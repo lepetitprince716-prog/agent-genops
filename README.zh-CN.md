@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1f2328"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1f2328"></a>
   <a href="README.md"><img alt="Docs in English and Chinese" src="https://img.shields.io/badge/docs-EN%20%7C%20%E4%B8%AD%E6%96%87-e8590c"></a>
   <a href="https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0"><img alt="Starter Pack: v0.1.0 (零插件入门包)" src="https://img.shields.io/badge/starter%20pack-v0.1.0%20(.zip)-2563eb"></a>
   <img alt="Status: field notes, October 2026" src="https://img.shields.io/badge/status-field%20notes%2C%202026--10-0f766e">
@@ -236,7 +236,7 @@ git config core.hooksPath .githooks
 
 ## 参与和许可
 
-欢迎提 issue 和 pull request，动手前请先读 [CONTRIBUTING.md](CONTRIBUTING.md)。顶层的文档、skill、模板和工具采用 [MIT 许可](LICENSE)。每个项目文件夹带有自己的许可文件：
+欢迎提 issue 和 pull request，动手前请先读 [CONTRIBUTING.md](CONTRIBUTING.md)。顶层的文档、skill、模板和工具采用 [Apache License 2.0](LICENSE)。每个项目文件夹带有自己的许可文件：
 
 - [cwc/](cwc/LICENSE) 采用 Apache License 2.0。`cwc` 生成的文件归生成它们所依据的工作流的所有者，见 [cwc/LICENSE-OUTPUTS.md](cwc/LICENSE-OUTPUTS.md)。
 - [rdbg/](rdbg/) 可任选 [Apache License 2.0](rdbg/LICENSE-APACHE) 或 [MIT 许可](rdbg/LICENSE-MIT)。

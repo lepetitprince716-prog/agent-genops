@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Read-only shared mmap loader and verifier for .safetensors files on unified-memory boxes.
 
 On unified-memory Linux machines (such as an ARM64 UMA Box where CPU and GPU share physical
