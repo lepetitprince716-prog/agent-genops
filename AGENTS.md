@@ -22,7 +22,9 @@ Never copy whole files from a private repository without a line-by-line review. 
      select. The output lists the changed guard files under `GUARD CHANGES`; a path that no longer exists
      (deleted or renamed away, staged or committed on the branch) is marked `(removed)`. The workflow policy
      step runs when `workflows/` or its policy changes, also with `--no-tests`.
-   - There is no mode that runs every suite. All guard tests: `python3 -B -m unittest discover -s tests`.
+   - The guard tests run in parallel through `tools/run_guard_tests.py` (up to 8 workers).
+   - There is no mode that runs every suite. All guard tests: `python3 -B -m unittest discover -s tests`,
+     or in parallel `python3 -B tools/run_guard_tests.py --workers 8`.
    - Contributors without private rules run in contributor mode (`not a release check`).
    - Maintainers with `git config genops.mode maintainer` (or `AGENT_GENOPS_REQUIRE_PRIVATE=1`)
      fail closed if private rules are missing, empty, or invalid, if `core.hooksPath` is not

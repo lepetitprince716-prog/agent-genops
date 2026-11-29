@@ -532,7 +532,12 @@ def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
         return run_workflow_policy(root)
 
     cmd_map: dict[str, tuple[list[str], Path]] = {
-        "guard-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root),
+        # Capped at 8 workers: on a 10-core laptop (2026-11-29, Python 3.11) the 303 guard tests took
+        # about 1030 s serially, 482 s with 4 workers and 310 s with 8.
+        "guard-tests": (
+            [sys.executable, "-B", "tools/run_guard_tests.py", "--workers", str(min(os.cpu_count() or 2, 8))],
+            root,
+        ),
         "cwc-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "cwc"),
         "rdbg-tests": (["cargo", "test", "--locked"], root / "rdbg"),
         "artfetch-tests": (["cargo", "test", "--all-targets"], root / "artfetch"),

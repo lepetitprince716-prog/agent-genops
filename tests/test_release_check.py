@@ -98,6 +98,7 @@ class SyntheticRepo:
             "secret_scan.sh",
             "secret_scan.tmpl",
             "release_check.py",
+            "run_guard_tests.py",
         ):
             shutil.copy2(ROOT / "tools" / name, tools / name)
         shutil.copy2(ROOT / "check", self.work / "check")
