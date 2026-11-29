@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1f2328"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1f2328"></a>
   <a href="README.zh-CN.md"><img alt="Docs in English and Chinese" src="https://img.shields.io/badge/docs-EN%20%7C%20%E4%B8%AD%E6%96%87-e8590c"></a>
   <a href="https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0"><img alt="Starter Pack: v0.1.0 (Zero Custom Nodes)" src="https://img.shields.io/badge/starter%20pack-v0.1.0%20(.zip)-2563eb"></a>
   <img alt="Status: field notes, October 2026" src="https://img.shields.io/badge/status-field%20notes%2C%202026--10-0f766e">
@@ -278,7 +278,7 @@ or unverified.
 ## Contributing and license
 
 Issues and pull requests are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first. The docs, skill,
-templates and tools at the top level are under the [MIT License](LICENSE). Each project folder
+templates and tools at the top level are under the [Apache License 2.0](LICENSE). Each project folder
 carries its own license files:
 
 - [cwc/](cwc/LICENSE) is under the Apache License 2.0. Files that `cwc` generates belong to whoever

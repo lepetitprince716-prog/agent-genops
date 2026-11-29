@@ -1,0 +1,62 @@
+name: Bug report / 问题报告
+description: A tool, check, workflow or project folder does not work as documented. / 工具、检查、工作流或项目文件夹和文档说的不一致。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you paste logs or settings, remove hostnames, IP addresses, home paths, usernames, tokens and anything else private. Security problems and leaks go to [private reporting](https://github.com/lepetitprince716-prog/agent-genops/security/advisories/new) instead.
+
+        贴日志或配置之前，先删掉主机名、IP 地址、用户目录路径、用户名、token 和其他私密内容。安全问题和泄露请走[私下报告](https://github.com/lepetitprince716-prog/agent-genops/security/advisories/new)。
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where / 位置
+      options:
+        - Pages and rules (docs/)
+        - Skill (skills/)
+        - Templates (templates/)
+        - Workflows (workflows/)
+        - ./check and the guards (tools/, .githooks/)
+        - cwc/
+        - rdbg/
+        - artfetch/
+        - canvas-turbo/
+        - workbench/
+        - Starter pack release
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / 发生了什么
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: OS, Python version, ComfyUI version, GPU, and the commit (`git rev-parse --short HEAD`). / 系统、Python 版本、ComfyUI 版本、GPU，以及所在提交（`git rev-parse --short HEAD`）。
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output / 输出
+      description: The relevant lines only, with private details removed. / 只贴相关的几行，先去掉私密内容。
+      render: text

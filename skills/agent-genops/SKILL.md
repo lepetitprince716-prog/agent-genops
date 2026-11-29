@@ -1,7 +1,7 @@
 ---
 name: agent-genops
 description: Agent-first method for running, debugging, deploying and benchmarking local generative image and video models (ComfyUI boxes, sidecar instances) and routing work to cloud services (NovelAI, Midjourney, Civitai, GPT Image). Use when bringing up a new model or ComfyUI runtime, fixing a broken graph or a remote GPU box, planning or running a batch render, A/B-testing speed or quality, managing model/LoRA/recipe inventory, choosing a provider, delegating any of this to subagents or worker agents, or recording what was learned. Triggers include 部署模型, 上新模型, 接入新模型, 调试工作流, 出图慢, 批量出图, 测速, A/B, 盘点 LoRA, 选哪个服务出图, 派工, bring up a model, debug ComfyUI, batch render, benchmark. Not for writing a single creative prompt (use the provider's own skill) or for UI work.
-license: MIT
+license: Apache-2.0
 ---
 
 # agent-genops

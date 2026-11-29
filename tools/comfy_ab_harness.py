@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 """Interleaved A-B-A / ABBA benchmark harness for ComfyUI HTTP endpoints (stdlib only).
 
 Runs paired API workflow JSON files against a local or tunnelled ComfyUI server, discards

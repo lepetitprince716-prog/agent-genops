@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem or leaked private data / 安全问题或隐私泄露
+    url: https://github.com/lepetitprince716-prog/agent-genops/security/advisories/new
+    about: Report it privately. Never paste a secret or private detail into a public issue. / 请私下报告，不要把密钥或隐私内容贴进公开 issue。

@@ -1,0 +1,34 @@
+name: Wrong or stale page / 页面有误或过时
+description: A rule, number or claim in the pages is wrong or out of date. / 页面里的规则、数字或说法有误或已过时。
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page / 页面
+      description: Link to the page, with the section if you can. / 页面链接，能带上小节更好。
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong / 哪里不对
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / 依据
+      description: What you measured or read, with the date, hardware and software version. Remove private details first. / 你测到或读到的内容，附日期、硬件和软件版本。先去掉私密内容。
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / 语言
+      options:
+        - English
+        - 中文
+        - Both / 两种都有
+    validations:
+      required: true
