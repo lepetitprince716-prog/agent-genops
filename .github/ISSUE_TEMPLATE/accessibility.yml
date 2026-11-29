@@ -1,0 +1,32 @@
+name: Accessibility barrier / 可访问性障碍
+description: Something in a page, tool or interface is hard or impossible to read or operate. / 页面、工具或界面里有难以阅读或操作的地方。
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you prefer not to write in public, use the [private form](https://github.com/lepetitprince716-prog/agent-genops/security/advisories/new) and start the title with `Accessibility:`.
+
+        不想公开写的话，用[私密表单](https://github.com/lepetitprince716-prog/agent-genops/security/advisories/new)，标题以 `Accessibility:` 开头。
+  - type: input
+    id: where
+    attributes:
+      label: Where / 位置
+      description: Page link, tool name or interface. / 页面链接、工具名或界面。
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What gets in the way / 遇到了什么障碍
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: How you read or operate it / 你用什么方式阅读或操作
+      description: For example a screen reader, keyboard only, zoom, high contrast, a text browser. Name and version help. / 比如读屏软件、纯键盘、放大、高对比度、文本浏览器，能写上名称和版本更好。
+  - type: textarea
+    id: help
+    attributes:
+      label: What would help / 怎样会有帮助

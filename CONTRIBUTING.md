@@ -2,7 +2,9 @@
 
 English | [中文](#中文)
 
-Open an issue before a substantial change. Keep pull requests focused.
+Open an issue before a substantial change. Keep pull requests focused. Everyone taking part
+follows the [Code of Conduct](CODE_OF_CONDUCT.md). Security problems and leaks are reported
+privately, as [SECURITY.md](SECURITY.md) describes, never in a public issue.
 
 ## Set up once per clone
 
@@ -77,7 +79,8 @@ Fixing problems before a push:
   a maintainer decides, see [PRIVACY.md](PRIVACY.md).
 - A finding in history that is not yours: do not rewrite history, and **do not paste matched
   values, secrets, or sensitive file paths into a public pull request or issue**. Notify the
-  maintainer privately so it can be verified and handled safely.
+  maintainer privately through the form in [SECURITY.md](SECURITY.md) so it can be verified and
+  handled safely.
 
 ## Writing rules
 
@@ -104,7 +107,7 @@ them runs that project's workflow in `.github/workflows/`.
 
 ## 中文
 
-较大的改动请先开 issue，pull request 保持聚焦。
+较大的改动请先开 issue，pull request 保持聚焦。参与的每个人都遵守[行为准则](CODE_OF_CONDUCT.md)。安全问题和泄露请按 [SECURITY.md](SECURITY.md) 私下报告，不要开公开 issue。
 
 ### 每个克隆设置一次
 
@@ -140,7 +143,7 @@ them runs that project's workflow in `.github/workflows/`.
 
 - 还没推送的提交里邮箱写错了：先设置 `user.email`，最后一个提交用 `git commit --amend --reset-author --no-edit`，分支上的所有提交用 `git rebase -r main --exec 'git commit --amend --reset-author --no-edit'`。已经推送了，就在 pull request 里说明。
 - 误报：在自己的私有规则里加放行，只能让本地 hook 不报，CI 照样失败。请在 pull request 里修改 `tools/privacy_rules.json` 并写明理由，或者开一个不含敏感内容的 issue。Betterleaks 的命中也一样：你的 pull request 自己加的行内 `betterleaks:allow` 注释或 `.betterleaksignore` 条目，都压不住 CI，要由维护者来定，见 [PRIVACY.md](PRIVACY.md)。
-- 历史里有不是你造成的命中：不要改写历史，也**不要把命中值、密钥或敏感路径贴到公开 pull request 或 issue 里**；请私下通知维护者核查处理。
+- 历史里有不是你造成的命中：不要改写历史，也**不要把命中值、密钥或敏感路径贴到公开 pull request 或 issue 里**；请用 [SECURITY.md](SECURITY.md) 里的表单私下通知维护者核查处理。
 
 ### 写作规则
 
