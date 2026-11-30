@@ -1,6 +1,10 @@
-use crate::model::{RatingPolicy, RatingTier};
-use crate::safe_path::FileName;
-use image::{DynamicImage, GenericImageView, ImageReader, RgbImage, imageops::FilterType};
+use crate::http::verify_image_file;
+use crate::manifest::{compute_snapshot_id, load_manifest};
+use crate::model::{ImageFreezeEntry, ImageFreezeManifest, RatingPolicy, RatingTier, StageFormat};
+use crate::safe_path::{FileName, join_rel_under, parse_export_prefix};
+use image::{
+    DynamicImage, GenericImageView, ImageFormat, ImageReader, RgbImage, imageops::FilterType,
+};
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 use rayon::prelude::*;
 use regex::Regex;
@@ -8,8 +12,486 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+
+pub const IMAGE_FREEZE_SCHEMA: &str = "artfetch.image_freeze/v1";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StageAction {
+    CopyRaw,
+    EncodePng { target_wh: (u32, u32) },
+    EncodeJpeg95 { target_wh: (u32, u32) },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StageAssetPlan {
+    pub orig_wh: (u32, u32),
+    pub staged_wh: (u32, u32),
+    pub source_format: String,
+    pub output_ext: String,
+    pub action: StageAction,
+    pub transform_label: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StagedAssetInfo {
+    pub orig_wh: (u32, u32),
+    pub staged_wh: (u32, u32),
+    pub raw_sha256: String,
+    pub staged_sha256: String,
+    pub output_ext: String,
+    pub transform_label: String,
+}
+
+fn compute_resized_wh(orig_wh: (u32, u32), max_edge: Option<u32>) -> ((u32, u32), bool) {
+    let Some(cap) = max_edge else {
+        return (orig_wh, false);
+    };
+    let long_edge = orig_wh.0.max(orig_wh.1);
+    if cap == 0 || long_edge <= cap {
+        return (orig_wh, false);
+    }
+    let scale = f64::from(cap) / f64::from(long_edge);
+    let nw = ((f64::from(orig_wh.0) * scale).round() as u32).max(1);
+    let nh = ((f64::from(orig_wh.1) * scale).round() as u32).max(1);
+    ((nw, nh), true)
+}
+
+pub fn plan_stage_transform(
+    src_path: &Path,
+    format: StageFormat,
+    max_edge: Option<u32>,
+) -> Result<StageAssetPlan, String> {
+    let info = verify_image_file(src_path)?;
+    let orig_wh = (info.width, info.height);
+    let (staged_wh, needs_resize) = compute_resized_wh(orig_wh, max_edge);
+
+    match format {
+        StageFormat::Preserve => {
+            if needs_resize {
+                return Err(format!(
+                    "transform_required: {} ({}x{}) exceeds max_edge {:?}",
+                    src_path.display(),
+                    orig_wh.0,
+                    orig_wh.1,
+                    max_edge
+                ));
+            }
+            Ok(StageAssetPlan {
+                orig_wh,
+                staged_wh,
+                source_format: info.format,
+                output_ext: info.ext,
+                action: StageAction::CopyRaw,
+                transform_label: "raw_copy".to_string(),
+            })
+        }
+        StageFormat::Lossless => {
+            if !needs_resize && matches!(info.format.as_str(), "jpeg" | "png" | "webp" | "bmp") {
+                return Ok(StageAssetPlan {
+                    orig_wh,
+                    staged_wh,
+                    source_format: info.format,
+                    output_ext: info.ext,
+                    action: StageAction::CopyRaw,
+                    transform_label: "raw_copy".to_string(),
+                });
+            }
+            Ok(StageAssetPlan {
+                orig_wh,
+                staged_wh,
+                source_format: info.format,
+                output_ext: "png".to_string(),
+                action: StageAction::EncodePng {
+                    target_wh: staged_wh,
+                },
+                transform_label: if needs_resize {
+                    format!("resize_lanczos3_png:{}x{}", staged_wh.0, staged_wh.1)
+                } else {
+                    "transcode_png".to_string()
+                },
+            })
+        }
+        StageFormat::Jpeg95 => {
+            if info.format == "jpeg" {
+                if needs_resize {
+                    return Err(format!(
+                        "would_reencode_jpeg: {} requires resize; use --stage-format lossless to emit lossless PNG instead of double-JPEG",
+                        src_path.display()
+                    ));
+                }
+                return Ok(StageAssetPlan {
+                    orig_wh,
+                    staged_wh,
+                    source_format: info.format,
+                    output_ext: "jpg".to_string(),
+                    action: StageAction::CopyRaw,
+                    transform_label: "raw_copy".to_string(),
+                });
+            }
+            if info.format == "webp" {
+                return Err(format!(
+                    "would_reencode_jpeg: refusing lossy jpeg95 transcode from webp {}",
+                    src_path.display()
+                ));
+            }
+            Ok(StageAssetPlan {
+                orig_wh,
+                staged_wh,
+                source_format: info.format,
+                output_ext: "jpg".to_string(),
+                action: StageAction::EncodeJpeg95 {
+                    target_wh: staged_wh,
+                },
+                transform_label: if needs_resize {
+                    format!("resize_lanczos3_jpeg95_444:{}x{}", staged_wh.0, staged_wh.1)
+                } else {
+                    "encode_jpeg95_444".to_string()
+                },
+            })
+        }
+    }
+}
+
+pub fn write_stage_asset(
+    src_path: &Path,
+    dest_dir: &Path,
+    stem: &str,
+    format: StageFormat,
+    max_edge: Option<u32>,
+) -> Result<StagedAssetInfo, String> {
+    let checked_stem = parse_export_prefix(stem)?;
+    let info = verify_image_file(src_path)?;
+    let plan = plan_stage_transform(src_path, format, max_edge)?;
+    let out_name = format!("{}.{}", checked_stem.as_str(), plan.output_ext);
+    let dest = FileName::parse(&out_name)?.path_in(dest_dir)?;
+    let tmp = dest.with_file_name(format!(".{}.{}.part", out_name, std::process::id()));
+
+    let staged_sha = match plan.action {
+        StageAction::CopyRaw => {
+            let raw = std::fs::read(src_path)
+                .map_err(|e| format!("read {} failed: {e}", src_path.display()))?;
+            let digest = hex::encode(Sha256::digest(&raw));
+            {
+                let mut f = std::fs::File::create(&tmp)
+                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
+                f.write_all(&raw)
+                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
+                f.sync_all()
+                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
+            }
+            std::fs::rename(&tmp, &dest)
+                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            digest
+        }
+        StageAction::EncodePng { target_wh } => {
+            let decoded = ImageReader::open(src_path)
+                .map_err(|e| format!("open {} failed: {e}", src_path.display()))?
+                .with_guessed_format()
+                .map_err(|e| format!("format guess {} failed: {e}", src_path.display()))?
+                .decode()
+                .map_err(|e| format!("decode {} failed: {e}", src_path.display()))?;
+            let out_img = if decoded.dimensions() != target_wh {
+                decoded.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
+            } else {
+                decoded
+            };
+            let mut buf = std::io::Cursor::new(Vec::new());
+            out_img
+                .write_to(&mut buf, ImageFormat::Png)
+                .map_err(|e| format!("PNG encode failed: {e}"))?;
+            let bytes = buf.into_inner();
+            let digest = hex::encode(Sha256::digest(&bytes));
+            {
+                let mut f = std::fs::File::create(&tmp)
+                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
+                f.write_all(&bytes)
+                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
+                f.sync_all()
+                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
+            }
+            std::fs::rename(&tmp, &dest)
+                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            digest
+        }
+        StageAction::EncodeJpeg95 { target_wh } => {
+            let decoded = ImageReader::open(src_path)
+                .map_err(|e| format!("open {} failed: {e}", src_path.display()))?
+                .with_guessed_format()
+                .map_err(|e| format!("format guess {} failed: {e}", src_path.display()))?
+                .decode()
+                .map_err(|e| format!("decode {} failed: {e}", src_path.display()))?;
+            let rgb = flatten_to_white_rgb(decoded);
+            let final_rgb = if rgb.dimensions() != target_wh {
+                image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3)
+            } else {
+                rgb
+            };
+            let (w, h) = final_rgb.dimensions();
+            if w > u32::from(u16::MAX) || h > u32::from(u16::MAX) {
+                return Err("image dimensions exceed JPEG u16 limit".to_string());
+            }
+            let mut encoded = Vec::with_capacity((w as usize) * (h as usize) / 2);
+            let mut enc = Encoder::new(&mut encoded, 95);
+            enc.set_sampling_factor(SamplingFactor::R_4_4_4);
+            enc.encode(final_rgb.as_raw(), w as u16, h as u16, ColorType::Rgb)
+                .map_err(|e| format!("JPEG95 encode failed: {e}"))?;
+            let digest = hex::encode(Sha256::digest(&encoded));
+            {
+                let mut f = std::fs::File::create(&tmp)
+                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
+                f.write_all(&encoded)
+                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
+                f.sync_all()
+                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
+            }
+            std::fs::rename(&tmp, &dest)
+                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            digest
+        }
+    };
+
+    Ok(StagedAssetInfo {
+        orig_wh: plan.orig_wh,
+        staged_wh: plan.staged_wh,
+        raw_sha256: info.sha256,
+        staged_sha256: staged_sha,
+        output_ext: plan.output_ext,
+        transform_label: plan.transform_label,
+    })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SelectionRow {
+    pub id: String,
+    pub raw_sha256: String,
+    pub work_family_id: String,
+    pub decision: String,
+    pub split: String,
+    #[serde(default)]
+    pub signature_action: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SelectionPayload {
+    pub ingest_snapshot_sha256: String,
+    #[serde(default)]
+    pub holdout_lock_sha256: Option<String>,
+    pub approval_ref: String,
+    pub entries: Vec<SelectionRow>,
+    #[serde(default)]
+    pub recurring_elements: Vec<String>,
+}
+
+pub fn execute_freeze(
+    manifest_path: &Path,
+    selection_path: &Path,
+    out_dir: &Path,
+    format: StageFormat,
+    max_edge: Option<u32>,
+    run: bool,
+) -> Result<Value, String> {
+    let manifest = load_manifest(manifest_path)?;
+    let pool_root = manifest_path
+        .parent()
+        .ok_or_else(|| format!("manifest has no parent dir: {}", manifest_path.display()))?;
+    let expected_snap = compute_snapshot_id(&manifest);
+    let manifest_file_sha = {
+        let bytes = std::fs::read(manifest_path)
+            .map_err(|e| format!("read {} failed: {e}", manifest_path.display()))?;
+        hex::encode(Sha256::digest(&bytes))
+    };
+
+    let sel_bytes = std::fs::read(selection_path)
+        .map_err(|e| format!("read selection {} failed: {e}", selection_path.display()))?;
+    let selection_sha = hex::encode(Sha256::digest(&sel_bytes));
+    let sel: SelectionPayload = serde_json::from_slice(&sel_bytes)
+        .map_err(|e| format!("invalid selection JSON {}: {e}", selection_path.display()))?;
+
+    if sel.approval_ref.trim().is_empty() {
+        return Err("selection.approval_ref must be non-empty before freezing".to_string());
+    }
+    if sel.ingest_snapshot_sha256 != expected_snap
+        && sel.ingest_snapshot_sha256 != manifest_file_sha
+    {
+        return Err(format!(
+            "selection.ingest_snapshot_sha256 ({}) does not match manifest snapshot ({expected_snap})",
+            sel.ingest_snapshot_sha256
+        ));
+    }
+
+    let kept_rows: Vec<&SelectionRow> = sel
+        .entries
+        .iter()
+        .filter(|r| {
+            r.decision.eq_ignore_ascii_case("keep") || r.decision.eq_ignore_ascii_case("approve")
+        })
+        .collect();
+    if kept_rows.is_empty() {
+        return Err("selection contains zero kept entries".to_string());
+    }
+
+    let mut train_shas = HashSet::new();
+    let mut holdout_shas = HashSet::new();
+    let mut train_fams = HashSet::new();
+    let mut holdout_fams = HashSet::new();
+    let mut seen_ids = HashSet::new();
+
+    for row in &kept_rows {
+        let _ = parse_export_prefix(&row.id).map_err(|e| format!("invalid entry id: {e}"))?;
+        if !seen_ids.insert(row.id.clone()) {
+            return Err(format!("duplicate entry id in selection: {}", row.id));
+        }
+        if !manifest.blobs.contains_key(&row.raw_sha256) {
+            return Err(format!(
+                "raw_sha256 not found in manifest: {}",
+                row.raw_sha256
+            ));
+        }
+        match row.split.as_str() {
+            "train" => {
+                train_shas.insert(row.raw_sha256.clone());
+                train_fams.insert(row.work_family_id.clone());
+            }
+            "holdout" => {
+                holdout_shas.insert(row.raw_sha256.clone());
+                holdout_fams.insert(row.work_family_id.clone());
+            }
+            other => {
+                return Err(format!("unsupported split '{other}' for entry {}", row.id));
+            }
+        }
+    }
+
+    if let Some(sha) = train_shas.intersection(&holdout_shas).next() {
+        return Err(format!(
+            "split leak: raw_sha256 {sha} appears in both train and holdout"
+        ));
+    }
+    if let Some(fam) = train_fams.intersection(&holdout_fams).next() {
+        return Err(format!(
+            "split leak: work_family_id {fam} appears in both train and holdout"
+        ));
+    }
+
+    if !run {
+        return Ok(json!({
+            "mode": "PLAN",
+            "schema": IMAGE_FREEZE_SCHEMA,
+            "stage_format": format.as_str(),
+            "max_edge": max_edge,
+            "train_count": train_shas.len(),
+            "holdout_count": holdout_shas.len(),
+            "out_dir": out_dir.display().to_string(),
+        }));
+    }
+
+    if out_dir.exists() {
+        return Err(format!(
+            "freeze output directory already exists (refusing overwrite): {}",
+            out_dir.display()
+        ));
+    }
+    let out_parent = out_dir
+        .parent()
+        .ok_or_else(|| format!("out_dir has no parent: {}", out_dir.display()))?;
+    std::fs::create_dir_all(out_parent)
+        .map_err(|e| format!("mkdir {} failed: {e}", out_parent.display()))?;
+    let staging_name = format!(
+        ".{}.{}.freeze_tmp",
+        out_dir
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("version"),
+        std::process::id()
+    );
+    let staging_dir = out_parent.join(staging_name);
+    std::fs::create_dir_all(staging_dir.join("train"))
+        .map_err(|e| format!("mkdir staging train failed: {e}"))?;
+    std::fs::create_dir_all(staging_dir.join("holdout"))
+        .map_err(|e| format!("mkdir staging holdout failed: {e}"))?;
+
+    let mut freeze_entries = Vec::with_capacity(kept_rows.len());
+    let mut staged_train_shas = HashSet::new();
+    let mut staged_holdout_shas = HashSet::new();
+
+    for row in &kept_rows {
+        let blob = &manifest.blobs[&row.raw_sha256];
+        let src_path = join_rel_under(pool_root, Path::new(&blob.raw_relpath))?;
+        let split_dir = staging_dir.join(&row.split);
+        let asset = write_stage_asset(&src_path, &split_dir, &row.id, format, max_edge)?;
+        if asset.raw_sha256 != row.raw_sha256 {
+            return Err(format!(
+                "raw SHA mismatch for {}: manifest has {}, disk has {}",
+                row.id, row.raw_sha256, asset.raw_sha256
+            ));
+        }
+        if row.split == "train" {
+            staged_train_shas.insert(asset.staged_sha256.clone());
+        } else {
+            staged_holdout_shas.insert(asset.staged_sha256.clone());
+        }
+        freeze_entries.push(ImageFreezeEntry {
+            id: row.id.clone(),
+            split: row.split.clone(),
+            image_relpath: format!("{}.{}", row.id, asset.output_ext),
+            image_sha256: asset.staged_sha256,
+            raw_sha256: asset.raw_sha256,
+            work_family_id: row.work_family_id.clone(),
+            staged_width: asset.staged_wh.0,
+            staged_height: asset.staged_wh.1,
+            stage_format: format,
+            transform: asset.transform_label,
+            signature_action: row.signature_action.clone(),
+        });
+    }
+
+    if let Some(sha) = staged_train_shas.intersection(&staged_holdout_shas).next() {
+        return Err(format!(
+            "split leak: staged image_sha256 {sha} appears in both train and holdout"
+        ));
+    }
+
+    let freeze_doc = ImageFreezeManifest {
+        schema: IMAGE_FREEZE_SCHEMA.to_string(),
+        ingest_snapshot_sha256: sel.ingest_snapshot_sha256,
+        selection_sha256: selection_sha,
+        holdout_lock_sha256: sel.holdout_lock_sha256,
+        entries: freeze_entries,
+        recurring_elements: sel.recurring_elements,
+    };
+    let freeze_json = serde_json::to_string_pretty(&freeze_doc)
+        .map_err(|e| format!("serialize image_freeze failed: {e}"))?
+        + "\n";
+    let freeze_path = staging_dir.join("image_freeze.json");
+    {
+        let mut f = std::fs::File::create(&freeze_path)
+            .map_err(|e| format!("create image_freeze.json failed: {e}"))?;
+        f.write_all(freeze_json.as_bytes())
+            .map_err(|e| format!("write image_freeze.json failed: {e}"))?;
+        f.sync_all()
+            .map_err(|e| format!("sync image_freeze.json failed: {e}"))?;
+    }
+
+    std::fs::rename(&staging_dir, out_dir).map_err(|e| {
+        format!(
+            "atomic publish {} -> {} failed: {e}",
+            staging_dir.display(),
+            out_dir.display()
+        )
+    })?;
+
+    Ok(json!({
+        "mode": "RUN",
+        "schema": IMAGE_FREEZE_SCHEMA,
+        "stage_format": format.as_str(),
+        "out_dir": out_dir.display().to_string(),
+        "image_freeze": out_dir.join("image_freeze.json").display().to_string(),
+        "entries": freeze_doc.entries.len(),
+    }))
+}
 
 static PIXIV_FILENAME_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?:^|[^0-9])(\d{7,11})_p(\d+)(?:[^0-9]|$)").expect("valid regex")
@@ -415,7 +897,7 @@ fn walk_image_files(root: &Path, dir: &Path, out: &mut Vec<PathBuf>, seen: &mut 
 }
 
 pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
-    let prefix = FileName::parse(&cfg.prefix).map_err(|e| format!("--prefix {e}"))?;
+    let prefix = parse_export_prefix(&cfg.prefix).map_err(|e| format!("--prefix {e}"))?;
     for d in &cfg.in_dirs {
         if !d.is_dir() {
             return Err(format!("--in-dir is not a directory: {}", d.display()));

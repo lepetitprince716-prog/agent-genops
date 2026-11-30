@@ -57,6 +57,49 @@ impl FileName {
     }
 }
 
+pub fn parse_export_prefix(raw: &str) -> Result<FileName, String> {
+    if raw.starts_with('.') {
+        return Err(format!(
+            "{raw:?} starts with '.'; hidden export prefixes are refused"
+        ));
+    }
+    FileName::parse(raw)
+}
+
+pub fn join_rel_under(root: &Path, rel: &Path) -> Result<PathBuf, String> {
+    use std::path::Component;
+    if rel.as_os_str().is_empty() || rel.is_absolute() {
+        return Err(format!("invalid relative path {:?}", rel));
+    }
+    let mut cur = root.to_path_buf();
+    for comp in rel.components() {
+        match comp {
+            Component::Normal(seg) => {
+                let s = seg
+                    .to_str()
+                    .ok_or_else(|| format!("non-UTF-8 path component in {:?}", rel))?;
+                let checked = FileName::parse(s)?;
+                cur.push(checked.as_str());
+                if let Ok(meta) = std::fs::symlink_metadata(&cur)
+                    && meta.file_type().is_symlink()
+                {
+                    return Err(format!(
+                        "refusing symlink along managed output path: {}",
+                        cur.display()
+                    ));
+                }
+            }
+            _ => {
+                return Err(format!(
+                    "disallowed path component in relative path {:?}",
+                    rel
+                ));
+            }
+        }
+    }
+    Ok(cur)
+}
+
 #[cfg(test)]
 mod tests {
     use super::FileName;

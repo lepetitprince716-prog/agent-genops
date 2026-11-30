@@ -1,4 +1,4 @@
-use crate::model::{CandidateItem, RatingPolicy};
+use crate::model::{CandidateItem, PageKey, RatingPolicy};
 use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::LazyLock;
@@ -321,12 +321,83 @@ pub fn annotate_and_filter(
     out
 }
 
+pub fn is_multipage_container_source(source: &str) -> bool {
+    matches!(
+        source,
+        "pixiv" | "artstation" | "twitter" | "bluesky" | "mastodon"
+    )
+}
+
+pub fn extract_page_key(item: &CandidateItem) -> Option<PageKey> {
+    if item.id.trim().is_empty() {
+        return None;
+    }
+    if item.source == "pixiv" {
+        if let Some((post_id, page_str)) = item.id.rsplit_once("_p")
+            && !post_id.is_empty()
+            && let Ok(page_idx) = page_str.parse::<u32>()
+        {
+            return Some(PageKey {
+                source_channel: "pixiv".to_string(),
+                authority: None,
+                source_post_id: post_id.to_string(),
+                page_index: Some(page_idx),
+                attachment_id: item.attachment_id.clone(),
+            });
+        }
+        return Some(PageKey {
+            source_channel: "pixiv".to_string(),
+            authority: None,
+            source_post_id: item.parent_id.clone().unwrap_or_else(|| item.id.clone()),
+            page_index: item.page_index,
+            attachment_id: item.attachment_id.clone(),
+        });
+    }
+    if is_multipage_container_source(&item.source) {
+        let (post_id, parsed_idx) = match item.id.rsplit_once('_') {
+            Some((p, tail)) if !p.is_empty() && tail.chars().all(|c| c.is_ascii_digit()) => {
+                (p.to_string(), tail.parse::<u32>().ok())
+            }
+            _ => (item.id.clone(), item.page_index),
+        };
+        let attachment_id = item.attachment_id.clone().or_else(|| {
+            item.image_url
+                .as_deref()
+                .and_then(|u| TWIMG_MEDIA_RE.captures(u))
+                .map(|c| c[1].to_string())
+        });
+        return Some(PageKey {
+            source_channel: item.source.clone(),
+            authority: None,
+            source_post_id: post_id,
+            page_index: item.page_index.or(parsed_idx),
+            attachment_id,
+        });
+    }
+    Some(PageKey {
+        source_channel: item.source.clone(),
+        authority: None,
+        source_post_id: item.id.clone(),
+        page_index: item.page_index,
+        attachment_id: item.attachment_id.clone(),
+    })
+}
+
 pub fn dedupe_parent_items(items: Vec<CandidateItem>) -> Vec<CandidateItem> {
     let mut best: HashMap<(String, String), CandidateItem> = HashMap::new();
     let mut order: Vec<(String, String)> = Vec::new();
 
     for item in items {
-        let cluster = item.parent_id.clone().unwrap_or_else(|| item.id.clone());
+        // Multi-page posts (e.g. Pixiv p0..p3, Twitter/ArtStation attachments) represent
+        // distinct works/pages and must never collapse by shared parent_id.
+        let cluster = if is_multipage_container_source(&item.source)
+            || item.id.contains("_p")
+            || item.page_index.is_some()
+        {
+            item.id.clone()
+        } else {
+            item.parent_id.clone().unwrap_or_else(|| item.id.clone())
+        };
         let key = (item.source.clone(), cluster);
         if let Some(cur) = best.get(&key) {
             let cur_score = (

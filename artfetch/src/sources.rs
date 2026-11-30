@@ -1259,7 +1259,17 @@ pub async fn probe_pixiv(
             .and_then(Value::as_i64)
             .map(|v| v.to_string())
             .unwrap_or_default();
-        let num = meta.get("num").and_then(Value::as_i64).unwrap_or(0);
+        let url_page_idx = img_url
+            .rsplit('/')
+            .next()
+            .and_then(|name| name.split('.').next())
+            .and_then(|stem| stem.rsplit_once("_p"))
+            .and_then(|(_, p)| p.parse::<u32>().ok());
+        let page_index = meta
+            .get("num")
+            .and_then(Value::as_u64)
+            .map(|v| v as u32)
+            .or(url_page_idx);
         let page_count = meta.get("page_count").and_then(Value::as_i64).unwrap_or(1);
         let tag_vec: Vec<String> = meta
             .get("tags")
@@ -1272,8 +1282,13 @@ pub async fn probe_pixiv(
             })
             .unwrap_or_default();
 
+        let item_id = match page_index {
+            Some(p) => format!("{pid}_p{p}"),
+            None => pid.clone(),
+        };
+
         items.push(CandidateItem {
-            id: format!("{pid}_p{num}"),
+            id: item_id,
             source: "pixiv".to_string(),
             created_at: (!cdate.is_empty()).then(|| cdate.to_string()),
             rating: rating.to_string(),
@@ -1282,6 +1297,7 @@ pub async fn probe_pixiv(
             image_url: Some(img_url.to_string()),
             source_url: Some(format!("https://www.pixiv.net/artworks/{pid}")),
             parent_id: (page_count > 1).then_some(pid),
+            page_index,
             title: meta
                 .get("title")
                 .and_then(Value::as_str)
@@ -1365,10 +1381,20 @@ pub async fn probe_artstation(
             continue;
         }
         let hid = meta.get("hash_id").and_then(Value::as_str).unwrap_or("");
-        let aid = meta
+        let asset_id_real = meta
             .pointer("/asset/id")
             .and_then(Value::as_i64)
-            .map(|v| v.to_string())
+            .map(|v| v.to_string());
+        let url_stem = img_url
+            .split(['?', '#'])
+            .next()
+            .and_then(|u| u.rsplit('/').next())
+            .and_then(|f| f.split('.').next())
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+        let aid = asset_id_real
+            .clone()
+            .or(url_stem)
             .unwrap_or_else(|| items.len().to_string());
         let acount = meta
             .get("assets_count")
@@ -1377,7 +1403,7 @@ pub async fn probe_artstation(
 
         items.push(CandidateItem {
             id: if hid.is_empty() {
-                aid
+                aid.clone()
             } else {
                 format!("{hid}_{aid}")
             },
@@ -1404,6 +1430,7 @@ pub async fn probe_artstation(
                     .unwrap_or_else(|| format!("https://www.artstation.com/artwork/{hid}")),
             ),
             parent_id: (acount > 1 && !hid.is_empty()).then(|| hid.to_string()),
+            attachment_id: asset_id_real,
             title: meta
                 .get("title")
                 .and_then(Value::as_str)

@@ -1,11 +1,16 @@
 use artfetch::filter::{
     FilterOptions, annotate_and_filter, dedupe_cross_platform_items, dedupe_parent_items,
+    extract_page_key,
 };
-use artfetch::http::{HttpEngine, HttpLimits};
-use artfetch::model::{ALL_SOURCES, ArtistProfile, CandidateItem, RatingPolicy};
+use artfetch::http::{HttpEngine, HttpLimits, now_utc_rfc3339};
+use artfetch::manifest::{
+    derive_observation_id, empty_manifest, ingest_local_dir, load_manifest, record_receipt,
+    write_manifest_atomic,
+};
+use artfetch::model::{ALL_SOURCES, ArtistProfile, CandidateItem, RatingPolicy, StageFormat};
 use artfetch::safe_path::FileName;
 use artfetch::sources::{check_all_status, probe_single_source, resolve_artist, resolve_bin};
-use artfetch::stage::{StageConfig, execute_stage, merge_manifest_atomic};
+use artfetch::stage::{StageConfig, execute_freeze, execute_stage, merge_manifest_atomic};
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
@@ -134,18 +139,43 @@ enum Commands {
         max_download_mib: u64,
         #[arg(long)]
         run: bool,
+        #[arg(
+            long,
+            help = "Verify decoded image bytes and write content-addressed INGEST_MANIFEST.json"
+        )]
+        verify_pool: bool,
         #[command(flatten)]
         filters: SharedFilterFlags,
     },
 
     #[command(
-        about = "Multi-core parallel perceptual deduplication (dHash) and 1536px 4:4:4 JPEG staging"
+        about = "Multi-core parallel perceptual deduplication, lossless/preserve staging, pool ingest, or S3 image freeze"
     )]
     Stage {
-        #[arg(long, num_args = 1.., required = true)]
+        #[arg(long, num_args = 1..)]
         in_dir: Vec<PathBuf>,
         #[arg(long)]
         out_dir: PathBuf,
+        #[arg(
+            long,
+            help = "Ingest local images into a verified content-addressed pool without resizing"
+        )]
+        ingest_only: bool,
+        #[arg(
+            long,
+            help = "Path to POOL/INGEST_MANIFEST.json for verified S3 image freeze"
+        )]
+        manifest: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Path to approved selection.json for verified S3 image freeze"
+        )]
+        selection: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Stage format for freeze mode: lossless (default), preserve, or jpeg95"
+        )]
+        stage_format: Option<String>,
         #[arg(long)]
         rating_tier: Option<String>,
         #[arg(long, visible_alias = "allow-nsfw")]
@@ -158,8 +188,11 @@ enum Commands {
         min_long_edge: u32,
         #[arg(long, default_value_t = 640)]
         min_short_edge: u32,
-        #[arg(long, default_value_t = 1536)]
-        max_edge: u32,
+        #[arg(
+            long,
+            help = "Optional max long edge (defaults to 1536 in legacy candidate export, unlimited in freeze mode)"
+        )]
+        max_edge: Option<u32>,
         #[arg(long, default_value_t = 93)]
         jpeg_quality: u8,
         #[arg(long, default_value_t = 6)]
@@ -497,6 +530,7 @@ async fn real_main() -> Result<(), String> {
             per_host,
             max_download_mib,
             run,
+            verify_pool,
             filters,
         } => {
             let limits = HttpLimits {
@@ -538,6 +572,7 @@ async fn real_main() -> Result<(), String> {
                     "target": target,
                     "rating_tier": policy.tier.as_str(),
                     "allow_mature": policy.allow_mature,
+                    "verify_pool": verify_pool,
                     "out_dir": out.display().to_string(),
                     "candidate_count": direct_items.len(),
                     "sample_urls": sample_urls,
@@ -560,6 +595,81 @@ async fn real_main() -> Result<(), String> {
                 .await
                 .map_err(|e| format!("mkdir {} failed: {e}", out.display()))?;
 
+            if verify_pool {
+                let manifest_path = out.join("INGEST_MANIFEST.json");
+                let mut ingest = if manifest_path.is_file() {
+                    let prev = load_manifest(&manifest_path)?;
+                    let pid = prev.snapshot_id.clone();
+                    let mut next = prev;
+                    next.parent_snapshot_id = Some(pid);
+                    next
+                } else {
+                    empty_manifest(None)
+                };
+                let batch_id = format!("fetch_{}", now_utc_rfc3339());
+                let global_sem = Arc::new(Semaphore::new(concurrency.max(1)));
+                let dl_futs = direct_items.into_iter().map(|it| {
+                    let sem = global_sem.clone();
+                    let eng = engine.clone();
+                    let pool_dir = out.clone();
+                    async move {
+                        let _permit = sem.acquire().await.map_err(|e| e.to_string())?;
+                        let url = it.image_url.clone().unwrap();
+                        let pk = extract_page_key(&it);
+                        let obs_id = derive_observation_id(pk.as_ref(), "original", &url);
+                        let referer = download_referer(&it.source, it.source_url.as_deref());
+                        let receipt = eng
+                            .download_verified(&url, referer.as_deref(), &pool_dir, &obs_id)
+                            .await?;
+                        Ok::<(CandidateItem, artfetch::model::RawReceipt), String>((it, receipt))
+                    }
+                });
+                let mut dl_errors = Vec::new();
+                let mut committed = 0usize;
+                for res in futures_util::future::join_all(dl_futs).await {
+                    match res {
+                        Ok((it, receipt)) => {
+                            let pk = extract_page_key(&it);
+                            record_receipt(
+                                &mut ingest,
+                                &receipt,
+                                pk,
+                                it.source_url,
+                                it.rating,
+                                it.created_at,
+                                it.md5,
+                                it.parent_id,
+                                &batch_id,
+                            );
+                            committed += 1;
+                        }
+                        Err(e) => dl_errors.push(e),
+                    }
+                }
+                let snap_sha = write_manifest_atomic(&manifest_path, &mut ingest)?;
+                let mut summary = json!({
+                    "mode": "RUN",
+                    "verify_pool": true,
+                    "content_rating": policy.content_rating_label(),
+                    "downloaded": committed,
+                    "failed_downloads": dl_errors.len(),
+                    "blobs_total": ingest.blobs.len(),
+                    "observations_total": ingest.observations.len(),
+                    "snapshot_id": ingest.snapshot_id,
+                    "manifest_file_sha256": snap_sha,
+                    "out_dir": out.display().to_string(),
+                    "manifest": manifest_path.display().to_string(),
+                });
+                if !dl_errors.is_empty() {
+                    summary["download_errors"] = json!(dl_errors);
+                }
+                if !channel_errors.is_empty() {
+                    summary["channel_errors"] = json!(channel_errors);
+                }
+                println!("{}", serde_json::to_string_pretty(&summary).unwrap());
+                return Ok(());
+            }
+
             let mut all_records = Vec::new();
             if !eh_items.is_empty() {
                 let eh_recs = fetch_ehentai_isolated(&eh_items, &out, limit).await?;
@@ -580,12 +690,16 @@ async fn real_main() -> Result<(), String> {
                     let dest = FileName::parse(&fname)
                         .and_then(|n| n.path_in(&out_dir))
                         .map_err(|e| format!("refusing {} item {:?}: {e}", it.source, it.id))?;
+                    let existed_before = dest.is_file();
                     let referer = download_referer(&it.source, it.source_url.as_deref());
                     let sha256 = eng.download_atomic(&url, referer.as_deref(), &dest).await?;
                     let mut rec = serde_json::to_value(&it).unwrap();
                     rec["file"] = json!(fname);
                     rec["sha256"] = json!(sha256);
                     rec["content_rating"] = json!(ctag);
+                    if !existed_before {
+                        rec["fetched_at_utc"] = json!(now_utc_rfc3339());
+                    }
                     Ok::<Value, String>(rec)
                 }
             });
@@ -620,6 +734,10 @@ async fn real_main() -> Result<(), String> {
         Commands::Stage {
             in_dir,
             out_dir,
+            ingest_only,
+            manifest,
+            selection,
+            stage_format,
             rating_tier,
             allow_mature,
             exclude_censored,
@@ -635,6 +753,51 @@ async fn real_main() -> Result<(), String> {
             allow_unverified_sfw,
             run,
         } => {
+            if let (Some(mpath), Some(spath)) = (manifest.as_deref(), selection.as_deref()) {
+                let fmt = match stage_format.as_deref() {
+                    Some(raw) => StageFormat::parse_str(raw)?,
+                    None => StageFormat::Lossless,
+                };
+                let res = execute_freeze(mpath, spath, &out_dir, fmt, max_edge, run)?;
+                println!("{}", serde_json::to_string_pretty(&res).unwrap());
+                return Ok(());
+            }
+            if manifest.is_some() || selection.is_some() {
+                return Err("--manifest and --selection must be provided together".to_string());
+            }
+            if ingest_only {
+                if in_dir.len() != 1 {
+                    return Err("--ingest-only requires exactly one --in-dir".to_string());
+                }
+                if !run {
+                    let plan = json!({
+                        "mode": "PLAN",
+                        "ingest_only": true,
+                        "in_dir": in_dir[0].display().to_string(),
+                        "out_dir": out_dir.display().to_string(),
+                    });
+                    println!("{}", serde_json::to_string_pretty(&plan).unwrap());
+                    return Ok(());
+                }
+                let m = ingest_local_dir(
+                    &in_dir[0],
+                    &out_dir,
+                    &format!("import_{}", now_utc_rfc3339()),
+                )?;
+                let summary = json!({
+                    "mode": "RUN",
+                    "ingest_only": true,
+                    "blobs_total": m.blobs.len(),
+                    "observations_total": m.observations.len(),
+                    "snapshot_id": m.snapshot_id,
+                    "manifest": out_dir.join("INGEST_MANIFEST.json").display().to_string(),
+                });
+                println!("{}", serde_json::to_string_pretty(&summary).unwrap());
+                return Ok(());
+            }
+            if in_dir.is_empty() {
+                return Err("stage requires --in-dir (or --manifest + --selection)".to_string());
+            }
             let policy = RatingPolicy::resolve(rating_tier.as_deref(), allow_mature)?;
             let cfg = StageConfig {
                 in_dirs: in_dir,
@@ -645,7 +808,7 @@ async fn real_main() -> Result<(), String> {
                 allow_unverified_sfw,
                 min_long_edge,
                 min_short_edge,
-                max_edge,
+                max_edge: max_edge.unwrap_or(1536),
                 jpeg_quality,
                 dhash_max_dist,
                 prefix,

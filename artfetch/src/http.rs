@@ -1,15 +1,212 @@
+use crate::model::{RawBlob, RawReceipt};
 use futures_util::StreamExt;
+use image::{GenericImageView, ImageFormat, ImageReader};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Response, StatusCode};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
+use std::io::Read;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::Semaphore;
 use url::{Host, Url};
+
+static TMP_SEQ: AtomicU64 = AtomicU64::new(1);
+
+pub fn unix_secs_to_rfc3339(secs: u64) -> String {
+    let days = (secs / 86_400) as i64;
+    let rem = secs % 86_400;
+    let hour = rem / 3_600;
+    let min = (rem % 3_600) / 60;
+    let sec = rem % 60;
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
+}
+
+pub fn now_utc_rfc3339() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    unix_secs_to_rfc3339(secs)
+}
+
+pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
+    let s = header_val.trim();
+    if let Ok(secs) = s.parse::<u64>() {
+        return Some(Duration::from_secs(secs));
+    }
+    // IMF-fixdate (RFC 9110): "Sun, 06 Nov 1994 08:49:37 GMT"
+    let parts: Vec<&str> = s.split_whitespace().collect();
+    if parts.len() != 6 || !parts[5].eq_ignore_ascii_case("GMT") {
+        return None;
+    }
+    let day: u64 = parts[1].parse().ok()?;
+    let month: u64 = match parts[2].to_ascii_lowercase().as_str() {
+        "jan" => 1,
+        "feb" => 2,
+        "mar" => 3,
+        "apr" => 4,
+        "may" => 5,
+        "jun" => 6,
+        "jul" => 7,
+        "aug" => 8,
+        "sep" => 9,
+        "oct" => 10,
+        "nov" => 11,
+        "dec" => 12,
+        _ => return None,
+    };
+    let year: i64 = parts[3].parse().ok()?;
+    let mut hms = parts[4].split(':');
+    let hour: u64 = hms.next()?.parse().ok()?;
+    let min: u64 = hms.next()?.parse().ok()?;
+    let sec: u64 = hms.next()?.parse().ok()?;
+    if hms.next().is_some() || day == 0 || day > 31 || hour > 23 || min > 59 || sec > 60 {
+        return None;
+    }
+    let y = year - i64::from(month <= 2);
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u64;
+    let mp = if month > 2 { month - 3 } else { month + 9 };
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe as i64 - 719_468;
+    if days < 0 {
+        return None;
+    }
+    let target = (days as u64) * 86_400 + hour * 3_600 + min * 60 + sec;
+    Some(Duration::from_secs(target.saturating_sub(now_unix)))
+}
+
+#[derive(Debug, Clone)]
+pub struct VerifiedImageInfo {
+    pub sha256: String,
+    pub bytes: u64,
+    pub width: u32,
+    pub height: u32,
+    pub format: String,
+    pub ext: String,
+    pub orientation: u8,
+}
+
+fn verify_container_tail(fmt: ImageFormat, bytes: &[u8]) -> Result<(), String> {
+    match fmt {
+        ImageFormat::Jpeg => {
+            if bytes.len() < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8 {
+                return Err("invalid JPEG SOI header".to_string());
+            }
+            // Reject truncated JPEGs missing EOI (0xFF 0xD9) near the end.
+            let tail_start = bytes.len().saturating_sub(64);
+            let has_eoi = bytes[tail_start..].windows(2).any(|w| w == [0xFF, 0xD9]);
+            if !has_eoi {
+                return Err("truncated JPEG missing EOI marker".to_string());
+            }
+        }
+        ImageFormat::Png => {
+            if bytes.len() < 24 || &bytes[..8] != b"\x89PNG\r\n\x1a\n" {
+                return Err("invalid PNG signature".to_string());
+            }
+            let tail_start = bytes.len().saturating_sub(64);
+            let has_iend = bytes[tail_start..].windows(4).any(|w| w == b"IEND");
+            if !has_iend {
+                return Err("truncated PNG missing IEND chunk".to_string());
+            }
+        }
+        ImageFormat::WebP => {
+            if bytes.len() < 12 || &bytes[..4] != b"RIFF" || &bytes[8..12] != b"WEBP" {
+                return Err("invalid WebP RIFF header".to_string());
+            }
+            let riff_size = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+            if bytes.len() < riff_size.saturating_add(8) {
+                return Err("truncated WebP RIFF payload".to_string());
+            }
+        }
+        ImageFormat::Bmp => {
+            if bytes.len() < 14 || &bytes[..2] != b"BM" {
+                return Err("invalid BMP header".to_string());
+            }
+        }
+        other => {
+            return Err(format!("unsupported static image format: {other:?}"));
+        }
+    }
+    Ok(())
+}
+
+pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
+    let mut file =
+        std::fs::File::open(path).map_err(|e| format!("open {} failed: {e}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|e| format!("read {} failed: {e}", path.display()))?;
+    if bytes.is_empty() {
+        return Err("empty image file".to_string());
+    }
+    let fmt =
+        image::guess_format(&bytes).map_err(|e| format!("unrecognized image magic bytes: {e}"))?;
+    verify_container_tail(fmt, &bytes)?;
+
+    let cursor = std::io::Cursor::new(&bytes);
+    let mut reader = ImageReader::with_format(cursor, fmt);
+    reader.no_limits();
+    let img = reader
+        .decode()
+        .map_err(|e| format!("corrupt image decode failure: {e}"))?;
+    let (width, height) = img.dimensions();
+    if width == 0 || height == 0 {
+        return Err("zero-dimension image".to_string());
+    }
+    let (format_name, ext) = match fmt {
+        ImageFormat::Jpeg => ("jpeg", "jpg"),
+        ImageFormat::Png => ("png", "png"),
+        ImageFormat::WebP => ("webp", "webp"),
+        ImageFormat::Bmp => ("bmp", "bmp"),
+        _ => return Err(format!("unsupported format {fmt:?}")),
+    };
+    let sha256 = hex::encode(Sha256::digest(&bytes));
+    Ok(VerifiedImageInfo {
+        sha256,
+        bytes: bytes.len() as u64,
+        width,
+        height,
+        format: format_name.to_string(),
+        ext: ext.to_string(),
+        orientation: 1,
+    })
+}
+
+struct TempFileGuard(Option<PathBuf>);
+impl TempFileGuard {
+    fn disarm(&mut self) {
+        self.0 = None;
+    }
+}
+impl Drop for TempFileGuard {
+    fn drop(&mut self) {
+        if let Some(p) = self.0.take() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+struct HostGate {
+    sem: Arc<Semaphore>,
+    blocked_until: Mutex<Option<Instant>>,
+}
 
 const DEFAULT_UA: &str = "artfetch/0.1 (multi-source illustration dataset tool)";
 
@@ -231,7 +428,7 @@ pub struct HttpEngine {
     client: Client,
     limits: HttpLimits,
     per_host_limit: usize,
-    host_semaphores: Arc<Mutex<HashMap<String, Arc<Semaphore>>>>,
+    host_gates: Arc<Mutex<HashMap<String, Arc<HostGate>>>>,
 }
 
 impl HttpEngine {
@@ -256,20 +453,53 @@ impl HttpEngine {
             client,
             limits,
             per_host_limit: per_host_limit.max(1),
-            host_semaphores: Arc::new(Mutex::new(HashMap::new())),
+            host_gates: Arc::new(Mutex::new(HashMap::new())),
         })
     }
 
-    fn host_semaphore(&self, url: &str) -> Arc<Semaphore> {
+    fn host_gate(&self, url: &str) -> Arc<HostGate> {
         let host = Url::parse(url)
             .ok()
             .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
             .unwrap_or_else(|| "default".to_string());
-        let mut guard = self.host_semaphores.lock().expect("host mutex");
+        let mut guard = self.host_gates.lock().expect("host mutex");
         guard
             .entry(host)
-            .or_insert_with(|| Arc::new(Semaphore::new(self.per_host_limit)))
+            .or_insert_with(|| {
+                Arc::new(HostGate {
+                    sem: Arc::new(Semaphore::new(self.per_host_limit)),
+                    blocked_until: Mutex::new(None),
+                })
+            })
             .clone()
+    }
+
+    async fn wait_host_cooldown(gate: &HostGate) {
+        let wait_dur = {
+            let guard = gate.blocked_until.lock().expect("cooldown mutex");
+            guard.and_then(|until| until.checked_duration_since(Instant::now()))
+        };
+        if let Some(d) = wait_dur {
+            tokio::time::sleep(d).await;
+        }
+    }
+
+    fn note_retry_after(gate: &HostGate, resp: &Response) -> Option<Duration> {
+        let raw = resp.headers().get("retry-after")?.to_str().ok()?;
+        let now_unix = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        let delay = parse_retry_after(raw, now_unix)?;
+        // Cap in-flight single-retry sleep to 30s; longer waits defer cleanly.
+        let capped = delay.min(Duration::from_secs(30));
+        let target = Instant::now() + capped;
+        let mut guard = gate.blocked_until.lock().expect("cooldown mutex");
+        *guard = Some(match *guard {
+            Some(prev) if prev > target => prev,
+            _ => target,
+        });
+        Some(delay)
     }
 
     fn should_retry(status: StatusCode) -> bool {
@@ -308,8 +538,7 @@ impl HttpEngine {
     }
 
     pub async fn get_text(&self, url: &str) -> Result<String, String> {
-        let sem = self.host_semaphore(url);
-        let _permit = sem.acquire().await.map_err(|e| e.to_string())?;
+        let gate = self.host_gate(url);
         let safe_url = Self::redact_url(url);
         let max = self.limits.max_text_bytes;
         let mut last_err = String::new();
@@ -318,17 +547,21 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(350 * (1 << attempt))).await;
             }
-            match self
+            Self::wait_host_cooldown(&gate).await;
+            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let resp_res = self
                 .client
                 .get(url)
                 .header("Accept", "application/json, text/html;q=0.9")
                 .send()
-                .await
-            {
+                .await;
+            match resp_res {
                 Ok(resp) => {
                     let status = resp.status();
                     if status.is_success() {
-                        return match read_capped(resp, max).await {
+                        let body_res = read_capped(resp, max).await;
+                        drop(permit);
+                        return match body_res {
                             Ok(body) => Ok(String::from_utf8_lossy(&body).into_owned()),
                             Err(BodyError::TooLarge) => Err(format!(
                                 "response for {safe_url} exceeds the {} limit",
@@ -339,12 +572,19 @@ impl HttpEngine {
                             }
                         };
                     }
+                    if status == StatusCode::TOO_MANY_REQUESTS
+                        || status == StatusCode::SERVICE_UNAVAILABLE
+                    {
+                        let _ = Self::note_retry_after(&gate, &resp);
+                    }
+                    drop(permit);
                     last_err = format!("HTTP {} for {safe_url}", status.as_u16());
                     if !Self::should_retry(status) {
                         return Err(last_err);
                     }
                 }
                 Err(e) => {
+                    drop(permit);
                     let redirect = e.is_redirect();
                     last_err = format!("request failed for {safe_url}: {}", describe(e));
                     if redirect {
@@ -361,8 +601,7 @@ impl HttpEngine {
         url: &str,
         payload: &serde_json::Value,
     ) -> Result<serde_json::Value, String> {
-        let sem = self.host_semaphore(url);
-        let _permit = sem.acquire().await.map_err(|e| e.to_string())?;
+        let gate = self.host_gate(url);
         let safe_url = Self::redact_url(url);
         let max = self.limits.max_text_bytes;
         let mut last_err = String::new();
@@ -371,11 +610,16 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(400 * (1 << attempt))).await;
             }
-            match self.client.post(url).json(payload).send().await {
+            Self::wait_host_cooldown(&gate).await;
+            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let resp_res = self.client.post(url).json(payload).send().await;
+            match resp_res {
                 Ok(resp) => {
                     let status = resp.status();
                     if status.is_success() {
-                        return match read_capped(resp, max).await {
+                        let body_res = read_capped(resp, max).await;
+                        drop(permit);
+                        return match body_res {
                             Ok(body) => serde_json::from_slice(&body)
                                 .map_err(|e| format!("JSON decode failed for {safe_url}: {e}")),
                             Err(BodyError::TooLarge) => Err(format!(
@@ -387,12 +631,19 @@ impl HttpEngine {
                             }
                         };
                     }
+                    if status == StatusCode::TOO_MANY_REQUESTS
+                        || status == StatusCode::SERVICE_UNAVAILABLE
+                    {
+                        let _ = Self::note_retry_after(&gate, &resp);
+                    }
+                    drop(permit);
                     last_err = format!("HTTP {} for {safe_url}", status.as_u16());
                     if !Self::should_retry(status) {
                         return Err(last_err);
                     }
                 }
                 Err(e) => {
+                    drop(permit);
                     let redirect = e.is_redirect();
                     last_err = format!("POST error for {safe_url}: {}", describe(e));
                     if redirect {
@@ -419,15 +670,7 @@ impl HttpEngine {
             }
         }
 
-        let sem = self.host_semaphore(url);
-        let _permit = sem.acquire().await.map_err(|e| e.to_string())?;
-        let part_name = format!(
-            ".{}.part",
-            dest.file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("download")
-        );
-        let part_path = dest.with_file_name(part_name);
+        let gate = self.host_gate(url);
         let max = self.limits.max_download_bytes;
         let too_large = |safe_url: &str| {
             format!(
@@ -436,12 +679,25 @@ impl HttpEngine {
             )
         };
         let mut last_err = String::new();
-
         let safe_url = Self::redact_url(url);
+
         for attempt in 0..3u64 {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(500 * (1 << attempt))).await;
             }
+            Self::wait_host_cooldown(&gate).await;
+            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+            let part_name = format!(
+                ".{}.{}.{seq}.part",
+                dest.file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("download"),
+                std::process::id()
+            );
+            let part_path = dest.with_file_name(part_name);
+            let mut guard = TempFileGuard(Some(part_path.clone()));
+
             let mut req = self.client.get(url);
             if let Some(r) = referer.filter(|s| !s.is_empty()) {
                 req = req.header("Referer", r);
@@ -450,6 +706,12 @@ impl HttpEngine {
                 Ok(resp) => {
                     let status = resp.status();
                     if !status.is_success() {
+                        if status == StatusCode::TOO_MANY_REQUESTS
+                            || status == StatusCode::SERVICE_UNAVAILABLE
+                        {
+                            let _ = Self::note_retry_after(&gate, &resp);
+                        }
+                        drop(permit);
                         last_err = format!("HTTP {} downloading {}", status.as_u16(), safe_url);
                         if !Self::should_retry(status) {
                             return Err(last_err);
@@ -457,9 +719,13 @@ impl HttpEngine {
                         continue;
                     }
                     if resp.content_length().is_some_and(|n| n > max) {
+                        drop(permit);
                         return Err(too_large(&safe_url));
                     }
-                    let mut file = tokio::fs::File::create(&part_path)
+                    let mut file = tokio::fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&part_path)
                         .await
                         .map_err(|e| format!("create {} failed: {e}", part_path.display()))?;
                     let mut hasher = Sha256::new();
@@ -472,7 +738,7 @@ impl HttpEngine {
                                 written += chunk.len() as u64;
                                 if written > max {
                                     drop(file);
-                                    let _ = tokio::fs::remove_file(&part_path).await;
+                                    drop(permit);
                                     return Err(too_large(&safe_url));
                                 }
                                 hasher.update(&chunk);
@@ -489,15 +755,204 @@ impl HttpEngine {
                             }
                         }
                     }
-                    if stream_ok && file.flush().await.is_ok() {
+                    drop(permit);
+                    if stream_ok {
+                        file.flush()
+                            .await
+                            .map_err(|e| format!("flush failed: {e}"))?;
+                        file.sync_all()
+                            .await
+                            .map_err(|e| format!("sync_all failed: {e}"))?;
                         drop(file);
                         tokio::fs::rename(&part_path, dest)
                             .await
                             .map_err(|e| format!("atomic rename failed: {e}"))?;
+                        guard.disarm();
                         return Ok(hex::encode(hasher.finalize()));
                     }
                 }
                 Err(e) => {
+                    drop(permit);
+                    let redirect = e.is_redirect();
+                    last_err = format!("download request failed for {safe_url}: {}", describe(e));
+                    if redirect {
+                        return Err(last_err);
+                    }
+                }
+            }
+        }
+        Err(last_err)
+    }
+
+    pub async fn download_verified(
+        &self,
+        url: &str,
+        referer: Option<&str>,
+        pool_root: &Path,
+        observation_id: &str,
+    ) -> Result<RawReceipt, String> {
+        let tmp_dir = pool_root.join("raw").join(".tmp");
+        tokio::fs::create_dir_all(&tmp_dir)
+            .await
+            .map_err(|e| format!("mkdir {} failed: {e}", tmp_dir.display()))?;
+
+        let gate = self.host_gate(url);
+        let max = self.limits.max_download_bytes;
+        let safe_url = Self::redact_url(url);
+        let mut last_err = String::new();
+
+        for attempt in 0..3u64 {
+            if attempt > 0 {
+                tokio::time::sleep(Duration::from_millis(500 * (1 << attempt))).await;
+            }
+            Self::wait_host_cooldown(&gate).await;
+            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+            let tmp_path = tmp_dir.join(format!("dl.{}.{seq}.part", std::process::id()));
+            let mut guard = TempFileGuard(Some(tmp_path.clone()));
+
+            let mut req = self.client.get(url);
+            if let Some(r) = referer.filter(|s| !s.is_empty()) {
+                req = req.header("Referer", r);
+            }
+            match req.send().await {
+                Ok(resp) => {
+                    let status = resp.status();
+                    if status == StatusCode::PARTIAL_CONTENT {
+                        drop(permit);
+                        return Err(format!(
+                            "refused unsolicited 206 Partial Content from {safe_url}"
+                        ));
+                    }
+                    if !status.is_success() {
+                        if status == StatusCode::TOO_MANY_REQUESTS
+                            || status == StatusCode::SERVICE_UNAVAILABLE
+                        {
+                            let _ = Self::note_retry_after(&gate, &resp);
+                        }
+                        drop(permit);
+                        last_err = format!("HTTP {} downloading {safe_url}", status.as_u16());
+                        if !Self::should_retry(status) {
+                            return Err(last_err);
+                        }
+                        continue;
+                    }
+                    if resp.content_length().is_some_and(|n| n > max) {
+                        drop(permit);
+                        return Err(format!(
+                            "download of {safe_url} exceeds the {} limit (--max-download-mib)",
+                            mib(max)
+                        ));
+                    }
+                    let mut file = tokio::fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&tmp_path)
+                        .await
+                        .map_err(|e| format!("create {} failed: {e}", tmp_path.display()))?;
+                    let mut written = 0u64;
+                    let mut stream = resp.bytes_stream();
+                    let mut stream_ok = true;
+                    while let Some(chunk_res) = stream.next().await {
+                        match chunk_res {
+                            Ok(chunk) => {
+                                written += chunk.len() as u64;
+                                if written > max {
+                                    drop(file);
+                                    drop(permit);
+                                    return Err(format!(
+                                        "download of {safe_url} exceeds the {} limit (--max-download-mib)",
+                                        mib(max)
+                                    ));
+                                }
+                                if let Err(e) = file.write_all(&chunk).await {
+                                    last_err = format!("write failed: {e}");
+                                    stream_ok = false;
+                                    break;
+                                }
+                            }
+                            Err(e) => {
+                                last_err = format!("stream error on {safe_url}: {}", describe(e));
+                                stream_ok = false;
+                                break;
+                            }
+                        }
+                    }
+                    drop(permit);
+                    if !stream_ok {
+                        continue;
+                    }
+                    if written == 0 {
+                        return Err(format!("empty response body downloading {safe_url}"));
+                    }
+                    file.flush()
+                        .await
+                        .map_err(|e| format!("flush failed: {e}"))?;
+                    file.sync_all()
+                        .await
+                        .map_err(|e| format!("sync_all failed: {e}"))?;
+                    drop(file);
+
+                    let verify_path = tmp_path.clone();
+                    let info = tokio::task::spawn_blocking(move || verify_image_file(&verify_path))
+                        .await
+                        .map_err(|e| format!("verify join error: {e}"))??;
+
+                    let shard = &info.sha256[..2];
+                    let rel = format!("raw/{shard}/{}.{}", info.sha256, info.ext);
+                    let final_path = pool_root.join(&rel);
+                    if let Some(parent) = final_path.parent() {
+                        tokio::fs::create_dir_all(parent)
+                            .await
+                            .map_err(|e| format!("mkdir {} failed: {e}", parent.display()))?;
+                    }
+                    let mut cache_hit = false;
+                    if final_path.is_file() {
+                        let check_path = final_path.clone();
+                        let existing =
+                            tokio::task::spawn_blocking(move || verify_image_file(&check_path))
+                                .await
+                                .map_err(|e| format!("verify existing join error: {e}"))?;
+                        match existing {
+                            Ok(ex) if ex.sha256 == info.sha256 => {
+                                cache_hit = true;
+                            }
+                            _ => {
+                                tokio::fs::rename(&tmp_path, &final_path)
+                                    .await
+                                    .map_err(|e| {
+                                        format!("atomic replace corrupt blob failed: {e}")
+                                    })?;
+                                guard.disarm();
+                            }
+                        }
+                    } else {
+                        tokio::fs::rename(&tmp_path, &final_path)
+                            .await
+                            .map_err(|e| format!("atomic commit failed: {e}"))?;
+                        guard.disarm();
+                    }
+
+                    let fetched_at = now_utc_rfc3339();
+                    return Ok(RawReceipt {
+                        observation_id: observation_id.to_string(),
+                        blob: RawBlob {
+                            raw_sha256: info.sha256,
+                            raw_md5: None,
+                            raw_relpath: rel,
+                            raw_bytes: info.bytes,
+                            raw_width: info.width,
+                            raw_height: info.height,
+                            raw_format: info.format,
+                            orientation: info.orientation,
+                        },
+                        fetched_at_utc: Some(fetched_at),
+                        imported_at_utc: None,
+                        cache_hit,
+                    });
+                }
+                Err(e) => {
+                    drop(permit);
                     let redirect = e.is_redirect();
                     last_err = format!("download request failed for {safe_url}: {}", describe(e));
                     if redirect {
