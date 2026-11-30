@@ -1,3 +1,4 @@
+pub mod family;
 pub mod filter;
 pub mod http;
 pub mod manifest;

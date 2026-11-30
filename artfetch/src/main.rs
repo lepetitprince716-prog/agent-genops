@@ -646,6 +646,7 @@ async fn real_main() -> Result<(), String> {
                         Err(e) => dl_errors.push(e),
                     }
                 }
+                artfetch::family::cluster_manifest_families(&out, &mut ingest)?;
                 let snap_sha = write_manifest_atomic(&manifest_path, &mut ingest)?;
                 let mut summary = json!({
                     "mode": "RUN",

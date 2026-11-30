@@ -1,3 +1,4 @@
+use crate::family::cluster_manifest_families;
 use crate::http::{now_utc_rfc3339, verify_image_file};
 use crate::model::{IngestManifest, Observation, PageKey, RawBlob, RawReceipt};
 use crate::safe_path::join_rel_under;
@@ -294,6 +295,7 @@ pub fn ingest_local_dir(
         );
     }
 
+    cluster_manifest_families(pool_root, &mut manifest)?;
     write_manifest_atomic(&manifest_path, &mut manifest)?;
     Ok(manifest)
 }
