@@ -2965,3 +2965,66 @@ fn r5_p2_mislabeled_manifest_format_webp_as_png_plan_and_run_parity() {
         assert!(!out.exists());
     }
 }
+
+#[test]
+fn r6_p1_g5_resize_branches_and_verify_pair_budget_accounting() {
+    let root = tempfile::tempdir().unwrap();
+    let gray = image::GrayImage::from_pixel(512, 512, image::Luma([128u8]));
+    let src_l8 = root.path().join("l8_512.png");
+    DynamicImage::ImageLuma8(gray)
+        .save_with_format(&src_l8, ImageFormat::Png)
+        .unwrap();
+
+    // Both Lossless PNG resize and Jpeg95 resize branches must complete cleanly with source
+    // pixel buffers dropped before permit release.
+    let out_png = root.path().join("out_png");
+    let out_jpg = root.path().join("out_jpg");
+    std::fs::create_dir_all(&out_png).unwrap();
+    std::fs::create_dir_all(&out_jpg).unwrap();
+    let info_png = write_stage_asset(
+        &src_l8,
+        &out_png,
+        "l8_resized",
+        StageFormat::Lossless,
+        Some(511),
+    )
+    .unwrap();
+    assert_eq!(info_png.staged_wh, (511, 511));
+    assert_eq!(info_png.output_ext, "png");
+    let info_jpg = write_stage_asset(
+        &src_l8,
+        &out_jpg,
+        "l8_resized",
+        StageFormat::Jpeg95,
+        Some(511),
+    )
+    .unwrap();
+    assert_eq!(info_jpg.staged_wh, (511, 511));
+    assert_eq!(info_jpg.output_ext, "jpg");
+
+    // verify_pair_work_budget_bytes accounts for retained fingerprint pixels + 4-way Lanczos3 buffers.
+    let p_a = root.path().join("pair_a.png");
+    let p_b = root.path().join("pair_b.png");
+    let bytes_a = make_png_bytes(256, 256, 77);
+    let mut img_b = image::load_from_memory(&bytes_a).unwrap().to_rgb8();
+    // Perturb 1 pixel slightly so SHA differs while FullFrame match succeeds.
+    img_b.put_pixel(0, 0, Rgb([1, 2, 3]));
+    let mut bytes_b = Vec::new();
+    DynamicImage::ImageRgb8(img_b)
+        .write_to(&mut Cursor::new(&mut bytes_b), ImageFormat::Png)
+        .unwrap();
+    std::fs::write(&p_a, &bytes_a).unwrap();
+    std::fs::write(&p_b, &bytes_b).unwrap();
+    let sha_a = hex::encode(Sha256::digest(&bytes_a));
+    let sha_b = hex::encode(Sha256::digest(&bytes_b));
+    let fp_a = artfetch::family::fingerprint_file_verified(&sha_a, &p_a).unwrap();
+    let fp_b = artfetch::family::fingerprint_file_verified(&sha_b, &p_b).unwrap();
+    let pair_budget = artfetch::family::verify_pair_work_budget_bytes(&fp_a, &fp_b);
+    assert!(
+        pair_budget >= 1_000_000,
+        "verify_pair work budget {pair_budget} too small to cover retained fingerprints + resize intermediates"
+    );
+    let edge = artfetch::family::verify_pair(&fp_a, &fp_b).expect("expected FullFrame match");
+    assert_eq!(edge.reason, ClusterReason::FullFrame);
+    assert_eq!(edge.decision, EdgeDecision::Accepted);
+}

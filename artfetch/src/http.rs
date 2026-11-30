@@ -96,6 +96,10 @@ pub fn current_decode_budget_in_use_bytes() -> u64 {
     *budget.in_use.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+pub fn acquire_pixel_work_permit(bytes: u64) -> PixelDecodePermit {
+    PixelDecodeBudget::acquire(bytes)
+}
+
 impl Drop for PixelDecodePermit {
     fn drop(&mut self) {
         let budget = PixelDecodeBudget::global();

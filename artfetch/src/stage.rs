@@ -274,7 +274,10 @@ pub fn write_stage_asset(
         }
         StageAction::EncodePng { target_wh } => {
             let out_img = if decoded_img.dimensions() != target_wh {
-                decoded_img.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
+                let resized =
+                    decoded_img.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3);
+                drop(decoded_img);
+                resized
             } else {
                 decoded_img
             };
@@ -292,7 +295,10 @@ pub fn write_stage_asset(
         StageAction::EncodeJpeg95 { target_wh } => {
             let rgb = flatten_to_white_rgb(decoded_img);
             let final_rgb = if rgb.dimensions() != target_wh {
-                image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3)
+                let resized =
+                    image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3);
+                drop(rgb);
+                resized
             } else {
                 rgb
             };
@@ -1262,7 +1268,9 @@ pub fn write_training_jpeg(
         let scale = f64::from(max_edge) / f64::from(long_edge);
         let nw = ((f64::from(orig_wh.0) * scale).round() as u32).max(1);
         let nh = ((f64::from(orig_wh.1) * scale).round() as u32).max(1);
-        image::imageops::resize(&rgb, nw, nh, FilterType::Lanczos3)
+        let resized = image::imageops::resize(&rgb, nw, nh, FilterType::Lanczos3);
+        drop(rgb);
+        resized
     } else {
         rgb
     };

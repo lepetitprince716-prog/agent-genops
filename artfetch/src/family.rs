@@ -1,4 +1,7 @@
-use crate::http::{decode_image_file, decode_image_file_with_sha};
+use crate::http::{
+    MAX_DECODE_ALLOC_BYTES, acquire_pixel_work_permit, decode_image_file,
+    decode_image_file_with_sha,
+};
 use crate::manifest::FAMILY_ALGO_V1;
 use crate::model::{
     ClusterReason, CropFit, EdgeDecision, FamilyConfidence, FamilyEdge, FamilyMember,
@@ -792,6 +795,27 @@ fn fit_directional_crop(src: &ImageFingerprint, dst: &ImageFingerprint) -> Optio
     best_fit
 }
 
+pub fn verify_pair_work_budget_bytes(a: &ImageFingerprint, b: &ImageFingerprint) -> u64 {
+    let retained_a = (a.gray_trim.as_raw().len()
+        + a.rgb_trim.as_raw().len()
+        + a.gray_work.as_raw().len()) as u64;
+    let retained_b = (b.gray_trim.as_raw().len()
+        + b.rgb_trim.as_raw().len()
+        + b.gray_work.as_raw().len()) as u64;
+    let max_w = u64::from(a.gray_trim.width().max(b.gray_trim.width()));
+    let cw = u64::from(a.gray_trim.width().min(b.gray_trim.width()).min(160));
+    let ch = u64::from(a.gray_trim.height().min(b.gray_trim.height()).min(160));
+    // Covers 16 B/px Rgba32F Lanczos3 intermediate + 4 resized targets (2x Luma8 + 2x Rgb8 = 8 B/px).
+    let resize_work = max_w
+        .saturating_mul(ch)
+        .saturating_mul(16)
+        .saturating_add(cw.saturating_mul(ch).saturating_mul(8));
+    retained_a
+        .saturating_add(retained_b)
+        .saturating_add(resize_work)
+        .clamp(1, MAX_DECODE_ALLOC_BYTES)
+}
+
 pub fn verify_pair(a: &ImageFingerprint, b: &ImageFingerprint) -> Option<FamilyEdge> {
     let (left, right) = if a.raw_sha256 <= b.raw_sha256 {
         (a, b)
@@ -801,6 +825,8 @@ pub fn verify_pair(a: &ImageFingerprint, b: &ImageFingerprint) -> Option<FamilyE
     if left.raw_sha256 == right.raw_sha256 {
         return None;
     }
+
+    let _pair_permit = acquire_pixel_work_permit(verify_pair_work_budget_bytes(left, right));
 
     if let Some(ev) = verify_full_frame(left, right) {
         return Some(FamilyEdge {
