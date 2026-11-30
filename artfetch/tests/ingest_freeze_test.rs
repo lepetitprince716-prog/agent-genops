@@ -2,8 +2,9 @@ mod common;
 
 use artfetch::filter::{dedupe_cross_platform_items, dedupe_parent_items};
 use artfetch::http::{
-    HttpEngine, MAX_METADATA_CHUNK_BYTES, decode_image_file, parse_retry_after, verify_image_bytes,
-    verify_image_file, verify_image_file_with_max_bytes,
+    HttpEngine, MAX_METADATA_CHUNK_BYTES, decode_image_file, estimated_decode_peak_bytes,
+    parse_retry_after, verify_and_decode_image_bytes, verify_image_bytes, verify_image_file,
+    verify_image_file_with_max_bytes,
 };
 use artfetch::manifest::{
     derive_observation_id, ingest_local_dir, load_manifest, record_receipt, write_manifest_atomic,
@@ -2548,5 +2549,167 @@ fn r3_p1_cli_mutual_exclusion_and_p2_portable_unicode_id_parity() {
             .unwrap_err();
         assert!(err.contains("non-ASCII"), "run={run}: {err}");
         assert!(!out.exists());
+    }
+}
+
+#[test]
+fn r4_p1_g5_post_sos_jpeg_metadata_flood_and_grayscale_peak_budget() {
+    // 1. Build a valid baseline JPEG, then splice >16 MiB of COM (0xFF 0xFE) segments AFTER SOS
+    // and right BEFORE EOI (0xFF 0xD9). The JPEG metadata walker must scan past SOS to EOI.
+    let img = RgbImage::from_pixel(32, 32, Rgb([120, 160, 200]));
+    let mut base_jpg = Vec::new();
+    DynamicImage::ImageRgb8(img)
+        .write_to(&mut Cursor::new(&mut base_jpg), ImageFormat::Jpeg)
+        .unwrap();
+    assert!(base_jpg.len() >= 4 && base_jpg.ends_with(&[0xFF, 0xD9]));
+    let body_without_eoi = &base_jpg[..base_jpg.len() - 2];
+
+    // Control: a small 64-byte post-SOS COM segment before EOI stays accepted.
+    let mut small_post_sos = Vec::from(body_without_eoi);
+    small_post_sos.extend_from_slice(&[0xFF, 0xFE]);
+    small_post_sos.extend_from_slice(&(66u16).to_be_bytes());
+    small_post_sos.resize(small_post_sos.len() + 64, b'A');
+    small_post_sos.extend_from_slice(&[0xFF, 0xD9]);
+    assert!(verify_image_bytes(&small_post_sos).is_ok());
+
+    // Flood: 270 x 64 KiB = ~17.3 MiB (> 16 MiB) post-SOS COM segments MUST be rejected.
+    let mut flood_jpg = Vec::with_capacity(base_jpg.len() + 270 * 65_530);
+    flood_jpg.extend_from_slice(body_without_eoi);
+    let com_payload_len = 65_500usize;
+    let com_seg_len = (com_payload_len + 2) as u16;
+    for _ in 0..270 {
+        flood_jpg.extend_from_slice(&[0xFF, 0xFE]);
+        flood_jpg.extend_from_slice(&com_seg_len.to_be_bytes());
+        flood_jpg.resize(flood_jpg.len() + com_payload_len, b'Z');
+    }
+    flood_jpg.extend_from_slice(&[0xFF, 0xD9]);
+    let err = verify_image_bytes(&flood_jpg).unwrap_err();
+    assert!(
+        err.contains("JPEG metadata segment 0xFFFE") && err.contains("exceeds metadata limit"),
+        "expected post-SOS COM flood rejection, got: {err}"
+    );
+
+    // 2. 512x512 grayscale (L8) PNG must reserve >= 1,835,008 bytes (covers RGBA8 + RGB8 peak),
+    // not naive 2 * 262,144 = 524,288 bytes.
+    let gray = image::GrayImage::from_pixel(512, 512, image::Luma([128u8]));
+    let mut gray_png = Vec::new();
+    DynamicImage::ImageLuma8(gray)
+        .write_to(&mut Cursor::new(&mut gray_png), ImageFormat::Png)
+        .unwrap();
+    let (_info, decoded) = verify_and_decode_image_bytes(&gray_png, false).unwrap();
+    assert_eq!(
+        decoded.budget_reserved_bytes(),
+        estimated_decode_peak_bytes(512, 512, 512 * 512)
+    );
+    assert!(
+        decoded.budget_reserved_bytes() >= 1_835_008,
+        "L8 512x512 reserved only {} bytes (< 1,835,008 RGBA+RGB peak)",
+        decoded.budget_reserved_bytes()
+    );
+}
+
+#[test]
+fn r4_p1_g8_rfc850_exact_50th_anniversary_three_point_check() {
+    // now = 2026-11-30T12:00:00Z == 1_796_040_000
+    // exact 50th anniversary = 2076-11-30T12:00:00Z (18,263 days = 1,577,923,200 seconds ahead)
+    let now_2026 = 1_796_040_000u64;
+    assert_eq!(
+        parse_retry_after("Monday, 30-Nov-76 11:59:59 GMT", now_2026),
+        Some(Duration::from_secs(1_577_923_199))
+    );
+    assert_eq!(
+        parse_retry_after("Monday, 30-Nov-76 12:00:00 GMT", now_2026),
+        Some(Duration::from_secs(1_577_923_200))
+    );
+    // 1 second past the 50th anniversary rolls back 100 years to 1976-11-30T12:00:01Z -> 0s wait.
+    assert_eq!(
+        parse_retry_after("Monday, 30-Nov-76 12:00:01 GMT", now_2026),
+        Some(Duration::from_secs(0))
+    );
+
+    // Century-wrap check: now = 2076-11-30T12:00:00Z == 3_373_963_200
+    let now_2076 = 3_373_963_200u64;
+    assert!(
+        parse_retry_after("Thursday, 01-Jan-05 00:00:00 GMT", now_2076).unwrap()
+            > Duration::from_secs(86_400 * 365 * 28),
+        "2105 must be interpreted as future relative to 2076"
+    );
+    // 2076-11-30 -> 2126-11-30 spans 50 years with 11 leap days (2100 is NOT a leap year):
+    // 18,261 days * 86,400 = 1,577,750,400 seconds.
+    assert_eq!(
+        parse_retry_after("Saturday, 30-Nov-26 12:00:00 GMT", now_2076),
+        Some(Duration::from_secs(1_577_750_400))
+    );
+    assert_eq!(
+        parse_retry_after("Saturday, 30-Nov-26 12:00:01 GMT", now_2076),
+        Some(Duration::from_secs(0))
+    );
+}
+
+#[test]
+fn r4_p2_staged_filename_255_byte_limit_plan_and_run_parity() {
+    let root = tempfile::tempdir().unwrap();
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&inbox).unwrap();
+    std::fs::write(inbox.join("img.png"), make_png_bytes(120, 100, 41)).unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r4_p2").unwrap();
+    let m = mark_all_observations_rating(&pool, "general");
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    let sha = m.blobs.keys().next().unwrap().clone();
+    let fam = family_map(&m);
+
+    // 251-char ASCII ID + ".png" (4 bytes) == 255 bytes -> MUST succeed in BOTH PLAN and RUN.
+    let id_251 = "a".repeat(251);
+    let sel_ok = root.path().join("sel_251.json");
+    std::fs::write(
+        &sel_ok,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "r4_p2_251",
+            "entries": [
+                {"id": id_251, "raw_sha256": sha, "work_family_id": fam[&sha], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let out_ok = root.path().join("ver_251");
+    assert!(execute_freeze(&mpath, &sel_ok, &out_ok, StageFormat::Lossless, None, false).is_ok());
+    assert!(execute_freeze(&mpath, &sel_ok, &out_ok, StageFormat::Lossless, None, true).is_ok());
+    assert!(out_ok.join("train").join(format!("{id_251}.png")).is_file());
+
+    // 252-char ASCII ID + ".png" (4 bytes) == 256 bytes -> MUST fail identically in BOTH PLAN and RUN.
+    let id_252 = "b".repeat(252);
+    let sel_too_long = root.path().join("sel_252.json");
+    std::fs::write(
+        &sel_too_long,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "r4_p2_252",
+            "entries": [
+                {"id": id_252, "raw_sha256": sha, "work_family_id": fam[&sha], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    for run in [false, true] {
+        let out_bad = root.path().join(format!("ver_252_{run}"));
+        let err = execute_freeze(
+            &mpath,
+            &sel_too_long,
+            &out_bad,
+            StageFormat::Lossless,
+            None,
+            run,
+        )
+        .unwrap_err();
+        assert!(
+            err.contains("255-byte filesystem limit"),
+            "run={run}: expected 255-byte filename rejection, got: {err}"
+        );
+        assert!(!out_bad.exists());
     }
 }

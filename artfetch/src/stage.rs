@@ -23,8 +23,64 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const IMAGE_FREEZE_SCHEMA: &str = "artfetch.image_freeze/v1";
+pub const MAX_STAGE_FILENAME_BYTES: usize = 255;
 
 static STAGE_TMP_SEQ: AtomicU64 = AtomicU64::new(1);
+
+fn ext_for_raw_format(raw_format: &str) -> Result<&'static str, String> {
+    match raw_format.trim().to_ascii_lowercase().as_str() {
+        "jpeg" | "jpg" => Ok("jpg"),
+        "png" => Ok("png"),
+        "webp" => Ok("webp"),
+        "bmp" => Ok("bmp"),
+        other => Err(format!("unsupported manifest blob raw_format '{other}'")),
+    }
+}
+
+fn planned_output_ext_from_blob(
+    blob: &crate::model::RawBlob,
+    format: StageFormat,
+    max_edge: Option<u32>,
+) -> Result<&'static str, String> {
+    let fmt_lc = blob.raw_format.trim().to_ascii_lowercase();
+    let raw_ext = ext_for_raw_format(&fmt_lc)?;
+    let display_wh = oriented_dimensions(blob.raw_width, blob.raw_height, blob.orientation);
+    let (_staged_wh, needs_resize) = compute_resized_wh(display_wh, max_edge);
+    let needs_orient_bake = blob.orientation != 1;
+    match format {
+        StageFormat::Preserve => {
+            if needs_resize {
+                return Err(format!(
+                    "transform_required: {} ({}x{}) exceeds max_edge {:?}",
+                    blob.raw_relpath, display_wh.0, display_wh.1, max_edge
+                ));
+            }
+            Ok(raw_ext)
+        }
+        StageFormat::Lossless => {
+            if !needs_resize && !needs_orient_bake {
+                Ok(raw_ext)
+            } else {
+                Ok("png")
+            }
+        }
+        StageFormat::Jpeg95 => {
+            if fmt_lc == "jpeg" && (needs_resize || needs_orient_bake) {
+                return Err(format!(
+                    "would_reencode_jpeg: {} requires transform (resize={}, exif_orientation={}); use --stage-format lossless to emit lossless PNG instead of double-JPEG",
+                    blob.raw_relpath, needs_resize, blob.orientation
+                ));
+            }
+            if fmt_lc == "webp" {
+                return Err(format!(
+                    "would_reencode_jpeg: refusing lossy jpeg95 transcode from webp {}",
+                    blob.raw_relpath
+                ));
+            }
+            Ok("jpg")
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StageAction {
@@ -243,6 +299,13 @@ pub fn write_stage_asset(
     let (info, decoded) = verify_and_decode_image_bytes(&raw_bytes, true)?;
     let plan = plan_stage_transform_from_info(src_path, &info, format, max_edge)?;
     let out_name = format!("{}.{}", checked_stem.as_str(), plan.output_ext);
+    if out_name.len() > MAX_STAGE_FILENAME_BYTES {
+        return Err(format!(
+            "staged filename {:?} ({} bytes) exceeds {MAX_STAGE_FILENAME_BYTES}-byte filesystem limit",
+            out_name,
+            out_name.len()
+        ));
+    }
     let dest = FileName::parse(&out_name)?.path_in(dest_dir)?;
 
     let staged_sha = match plan.action {
@@ -825,8 +888,18 @@ pub fn execute_freeze_with_policy(
                 row.id, row.raw_sha256
             ));
         }
-        // Validate pool blob relative path (refusing symlinks and traversal) in both PLAN and RUN.
+        // Validate pool blob relative path (refusing symlinks and traversal) and final output
+        // filename byte length (including actual extension) identically in both PLAN and RUN.
         let _ = join_rel_under(effective_pool_root, Path::new(&blob.raw_relpath))?;
+        let planned_ext = planned_output_ext_from_blob(blob, format, max_edge)?;
+        let planned_filename = format!("{}.{}", row.id, planned_ext);
+        if planned_filename.len() > MAX_STAGE_FILENAME_BYTES {
+            return Err(format!(
+                "invalid entry id: staged filename {:?} ({} bytes) exceeds {MAX_STAGE_FILENAME_BYTES}-byte filesystem limit",
+                planned_filename,
+                planned_filename.len()
+            ));
+        }
         if !seen_shas_all.insert(row.raw_sha256.clone()) {
             return Err(format!(
                 "duplicate raw_sha256 in selection (split leak or duplicate entry): {}",
@@ -1148,6 +1221,17 @@ pub fn extract_pixiv_id_from_filename(filename: &str) -> Option<(String, u32)> {
 pub fn flatten_to_white_rgb(img: DynamicImage) -> RgbImage {
     match img {
         DynamicImage::ImageRgb8(rgb) => rgb,
+        DynamicImage::ImageLuma8(luma) => {
+            let (w, h) = luma.dimensions();
+            let mut rgb = RgbImage::new(w, h);
+            for (src_px, dst_px) in luma.pixels().zip(rgb.pixels_mut()) {
+                let y = src_px[0];
+                dst_px[0] = y;
+                dst_px[1] = y;
+                dst_px[2] = y;
+            }
+            rgb
+        }
         other => {
             let rgba = other.to_rgba8();
             let (w, h) = rgba.dimensions();

@@ -17,13 +17,13 @@ use url::{Host, Url};
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(1);
 
-pub fn unix_secs_to_rfc3339(secs: u64) -> String {
+fn unix_secs_to_civil_utc(secs: u64) -> (i64, u64, u64, u64, u64, u64) {
     let days = (secs / 86_400) as i64;
     let rem = secs % 86_400;
     let hour = rem / 3_600;
     let min = (rem % 3_600) / 60;
     let sec = rem % 60;
-    let z = days + 719_468;
+    let z = days.saturating_add(719_468);
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
     let doe = (z - era * 146_097) as u64;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
@@ -33,6 +33,11 @@ pub fn unix_secs_to_rfc3339(secs: u64) -> String {
     let day = doy - (153 * mp + 2) / 5 + 1;
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = y + i64::from(month <= 2);
+    (year, month, day, hour, min, sec)
+}
+
+pub fn unix_secs_to_rfc3339(secs: u64) -> String {
+    let (year, month, day, hour, min, sec) = unix_secs_to_civil_utc(secs);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
 }
 
@@ -110,6 +115,22 @@ pub struct DecodedImage {
     pub raw_height: u32,
     pub orientation: u8,
     _budget: PixelDecodePermit,
+}
+
+impl DecodedImage {
+    pub fn budget_reserved_bytes(&self) -> u64 {
+        self._budget.bytes
+    }
+}
+
+/// Worst-case simultaneous pixel working-buffer peak across decode, EXIF transpose,
+/// RGBA8/RGB8 flattening (4 + 3 B/px), and resize pipelines.
+pub fn estimated_decode_peak_bytes(width: u32, height: u32, total_bytes: u64) -> u64 {
+    let pixels = u64::from(width).saturating_mul(u64::from(height));
+    let conversion_work = pixels.saturating_mul(7);
+    total_bytes
+        .saturating_add(conversion_work)
+        .max(total_bytes.saturating_mul(2))
 }
 
 pub fn read_bounded_image_bytes(path: &Path, max_bytes: u64) -> Result<Vec<u8>, String> {
@@ -206,7 +227,7 @@ fn verify_metadata_chunk_limits(fmt: ImageFormat, bytes: &[u8]) -> Result<(), St
             let mut meta_total = 0u64;
             while pos + 1 < bytes.len() {
                 if bytes[pos] != 0xFF {
-                    return Err("invalid JPEG marker alignment before SOS".to_string());
+                    return Err("invalid JPEG marker alignment".to_string());
                 }
                 while pos < bytes.len() && bytes[pos] == 0xFF {
                     pos += 1;
@@ -216,9 +237,11 @@ fn verify_metadata_chunk_limits(fmt: ImageFormat, bytes: &[u8]) -> Result<(), St
                 }
                 let marker = bytes[pos];
                 pos += 1;
-                // Stop scanning metadata once entropy-coded image data (SOS) or EOI starts.
-                if marker == 0xDA || marker == 0xD9 {
+                if marker == 0xD9 {
                     break;
+                }
+                if marker == 0x00 {
+                    return Err("invalid JPEG stuffed byte 0xFF00 outside entropy scan".to_string());
                 }
                 // Standalone markers (TEM, RST0..RST7, SOI) carry no length field.
                 if marker == 0x01 || (0xD0..=0xD8).contains(&marker) {
@@ -241,6 +264,31 @@ fn verify_metadata_chunk_limits(fmt: ImageFormat, bytes: &[u8]) -> Result<(), St
                     }
                 }
                 pos = pos.saturating_add(seg_len);
+                // Advance through entropy-coded scan data after SOS so multi-scan and post-SOS
+                // COM/APPn metadata segments up to EOI are also accounted for.
+                if marker == 0xDA {
+                    loop {
+                        let Some(rel) = bytes[pos..].iter().position(|&b| b == 0xFF) else {
+                            pos = bytes.len();
+                            break;
+                        };
+                        pos += rel;
+                        let ff_start = pos;
+                        while pos < bytes.len() && bytes[pos] == 0xFF {
+                            pos += 1;
+                        }
+                        if pos >= bytes.len() {
+                            break;
+                        }
+                        let next = bytes[pos];
+                        if next == 0x00 || (0xD0..=0xD7).contains(&next) {
+                            pos += 1;
+                            continue;
+                        }
+                        pos = ff_start;
+                        break;
+                    }
+                }
             }
         }
         _ => {}
@@ -270,7 +318,13 @@ fn validate_decoder_budget(decoder: &impl ImageDecoder) -> Result<(u32, u32, u64
             "decoded image requires {total_bytes} bytes, exceeding memory limit {MAX_DECODE_ALLOC_BYTES}"
         ));
     }
-    Ok((width, height, total_bytes))
+    let peak_bytes = estimated_decode_peak_bytes(width, height, total_bytes);
+    if peak_bytes > MAX_DECODE_ALLOC_BYTES {
+        return Err(format!(
+            "decoded image working buffer peak ({peak_bytes} bytes for {width}x{height}) exceeds memory limit {MAX_DECODE_ALLOC_BYTES}"
+        ));
+    }
+    Ok((width, height, peak_bytes))
 }
 
 pub fn decode_image_bytes(bytes: &[u8], apply_orientation: bool) -> Result<DecodedImage, String> {
@@ -292,10 +346,10 @@ pub fn decode_image_bytes(bytes: &[u8], apply_orientation: bool) -> Result<Decod
     let mut decoder = reader
         .into_decoder()
         .map_err(|e| format!("decode failed: {e}"))?;
-    let (raw_width, raw_height, total_bytes) = validate_decoder_budget(&decoder)?;
+    let (raw_width, raw_height, peak_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    // Reserve 2x decoded bytes up front (non-nested) to cover RGBA/RGB conversion and resize working buffers.
-    let permit = PixelDecodeBudget::acquire(total_bytes.saturating_mul(2));
+    // Reserve full decode + RGBA/RGB conversion peak up front (non-nested).
+    let permit = PixelDecodeBudget::acquire(peak_bytes);
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("decode failed: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {
         img.apply_orientation(orient);
@@ -408,19 +462,6 @@ fn civil_utc_to_unix_secs(
         .checked_add(hour * 3_600 + min * 60 + sec)
 }
 
-fn unix_secs_to_year(secs: u64) -> i64 {
-    let days = (secs / 86_400) as i64;
-    let z = days + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
-    let doe = (z - era * 146_097) as u64;
-    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
-    let y = (yoe as i64) + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let month = if mp < 10 { mp + 3 } else { mp - 9 };
-    y + i64::from(month <= 2)
-}
-
 fn parse_http_date_unix(s: &str, now_unix: u64) -> Option<u64> {
     const SHORT_DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const LONG_DAYS: [&str; 7] = [
@@ -473,15 +514,24 @@ fn parse_http_date_unix(s: &str, now_unix: u64) -> Option<u64> {
             let day = parse_two_digit_u64(dmy[0])?;
             let month = parse_month_abbr(dmy[1])?;
             let yy = parse_two_digit_u64(dmy[2])? as i64;
-            let now_year = unix_secs_to_year(now_unix);
-            let century = (now_year / 100) * 100;
+            let (hour, min, sec) = parse_hms_strict(parts[2])?;
+            let (now_y, now_mo, now_d, now_h, now_mi, now_s) = unix_secs_to_civil_utc(now_unix);
+            let anniv_y = now_y.saturating_add(50);
+            let anniv_d = now_d.min(days_in_month(anniv_y, now_mo));
+            let anniv = (anniv_y, now_mo, anniv_d, now_h, now_mi, now_s);
+            let century = (now_y / 100) * 100;
             let mut year = century + yy;
-            if year > now_year + 50 {
+            if (year, month, day, hour, min, sec) > anniv {
                 year -= 100;
-            } else if year <= now_year - 50 {
+            } else if (year + 100, month, day, hour, min, sec) <= anniv {
                 year += 100;
             }
-            let (hour, min, sec) = parse_hms_strict(parts[2])?;
+            if day == 0 || day > days_in_month(year, month) {
+                return None;
+            }
+            if year < 1970 {
+                return Some(0);
+            }
             return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
         }
     }
@@ -601,9 +651,9 @@ pub fn verify_and_decode_image_bytes(
     let mut decoder = reader
         .into_decoder()
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
-    let (width, height, total_bytes) = validate_decoder_budget(&decoder)?;
+    let (width, height, peak_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let permit = PixelDecodeBudget::acquire(total_bytes.saturating_mul(2));
+    let permit = PixelDecodeBudget::acquire(peak_bytes);
     let mut img = DynamicImage::from_decoder(decoder)
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {
