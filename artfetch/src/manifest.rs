@@ -1,7 +1,8 @@
 use crate::family::cluster_manifest_families;
 use crate::http::{VerifiedImageInfo, now_utc_rfc3339, oriented_dimensions, verify_image_file};
 use crate::model::{
-    IngestManifest, Observation, PageKey, RawBlob, RawReceipt, normalize_rating_code,
+    IngestManifest, Observation, PageKey, RawBlob, RawReceipt, is_canonical_unknown_rating,
+    normalize_rating_code,
 };
 use crate::safe_path::join_rel_under;
 use sha2::{Digest, Sha256};
@@ -165,35 +166,65 @@ pub fn record_receipt(
         .entry(receipt.blob.raw_sha256.clone())
         .or_insert_with(|| receipt.blob.clone());
 
-    let prev = manifest.observations.get(&receipt.observation_id).cloned();
-    let effective_rating = match prev.as_ref() {
+    // Bind observation identity and rating inheritance strictly to raw_sha256:
+    // if an existing observation_id recorded a different blob SHA, keep the prior audit record
+    // intact and mint a distinct content-bound observation_id without inheriting the old rating.
+    let (target_obs_id, same_sha_prev) = match manifest.observations.get(&receipt.observation_id) {
         Some(existing)
-            if normalize_rating_code(&post_rating) == "unknown"
+            if existing
+                .raw_sha256
+                .as_deref()
+                .is_some_and(|prev_sha| prev_sha != receipt.blob.raw_sha256) =>
+        {
+            let content_obs_id = derive_observation_id(
+                page.as_ref(),
+                &format!("original:{}", receipt.blob.raw_sha256),
+                &receipt.observation_id,
+            );
+            let prev_same = manifest
+                .observations
+                .get(&content_obs_id)
+                .filter(|o| o.raw_sha256.as_deref() == Some(receipt.blob.raw_sha256.as_str()))
+                .cloned();
+            (content_obs_id, prev_same)
+        }
+        Some(existing) => (receipt.observation_id.clone(), Some(existing.clone())),
+        None => (receipt.observation_id.clone(), None),
+    };
+
+    let effective_rating = match same_sha_prev.as_ref() {
+        Some(existing)
+            if existing.raw_sha256.as_deref() == Some(receipt.blob.raw_sha256.as_str())
+                && is_canonical_unknown_rating(&post_rating)
                 && normalize_rating_code(&existing.post_rating) != "unknown" =>
         {
             existing.post_rating.clone()
         }
         _ => post_rating,
     };
-    let effective_fetched = receipt
-        .fetched_at_utc
-        .clone()
-        .or_else(|| prev.as_ref().and_then(|p| p.fetched_at_utc.clone()));
-    let effective_imported = receipt
-        .imported_at_utc
-        .clone()
-        .or_else(|| prev.as_ref().and_then(|p| p.imported_at_utc.clone()));
-    let effective_page = page.or_else(|| prev.as_ref().and_then(|p| p.page.clone()));
+    let effective_fetched = receipt.fetched_at_utc.clone().or_else(|| {
+        same_sha_prev
+            .as_ref()
+            .and_then(|p| p.fetched_at_utc.clone())
+    });
+    let effective_imported = receipt.imported_at_utc.clone().or_else(|| {
+        same_sha_prev
+            .as_ref()
+            .and_then(|p| p.imported_at_utc.clone())
+    });
+    let effective_page = page.or_else(|| same_sha_prev.as_ref().and_then(|p| p.page.clone()));
     let effective_source_url =
-        source_url.or_else(|| prev.as_ref().and_then(|p| p.source_url.clone()));
-    let effective_original_page = prev.as_ref().and_then(|p| p.original_page.clone());
+        source_url.or_else(|| same_sha_prev.as_ref().and_then(|p| p.source_url.clone()));
+    let effective_original_page = same_sha_prev.as_ref().and_then(|p| p.original_page.clone());
     let effective_posted =
-        posted_at_utc.or_else(|| prev.as_ref().and_then(|p| p.posted_at_utc.clone()));
-    let effective_md5 = reported_md5.or_else(|| prev.as_ref().and_then(|p| p.reported_md5.clone()));
-    let effective_parent = parent_id.or_else(|| prev.as_ref().and_then(|p| p.parent_id.clone()));
+        posted_at_utc.or_else(|| same_sha_prev.as_ref().and_then(|p| p.posted_at_utc.clone()));
+    let effective_md5 =
+        reported_md5.or_else(|| same_sha_prev.as_ref().and_then(|p| p.reported_md5.clone()));
+    let effective_parent =
+        parent_id.or_else(|| same_sha_prev.as_ref().and_then(|p| p.parent_id.clone()));
 
     let obs = Observation {
-        observation_id: receipt.observation_id.clone(),
+        observation_id: target_obs_id.clone(),
         page: effective_page,
         rendition_key: "original".to_string(),
         source_url: effective_source_url,
@@ -212,9 +243,7 @@ pub fn record_receipt(
             "imported".to_string()
         },
     };
-    manifest
-        .observations
-        .insert(receipt.observation_id.clone(), obs);
+    manifest.observations.insert(target_obs_id, obs);
 }
 
 fn collect_local_images(

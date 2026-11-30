@@ -137,6 +137,14 @@ pub fn normalize_rating_code(raw: &str) -> &'static str {
     }
 }
 
+pub fn is_canonical_unknown_rating(raw: &str) -> bool {
+    raw.trim().eq_ignore_ascii_case("unknown")
+}
+
+pub fn is_valid_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CandidateItem {
     pub id: String,
@@ -424,6 +432,8 @@ pub struct ImageFreezeManifest {
     pub selection_sha256: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub holdout_lock_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_lock_verified: Option<bool>,
     pub entries: Vec<ImageFreezeEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub recurring_elements: Vec<String>,

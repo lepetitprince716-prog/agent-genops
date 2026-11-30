@@ -759,6 +759,24 @@ async fn real_main() -> Result<(), String> {
             allow_unverified_sfw,
             run,
         } => {
+            if ingest_only && (manifest.is_some() || selection.is_some()) {
+                return Err(
+                    "conflicting flags: --ingest-only cannot be combined with --manifest or --selection"
+                        .to_string(),
+                );
+            }
+            if ingest_only && (rating_tier.is_some() || allow_mature) {
+                return Err(
+                    "--rating-tier and --allow-mature cannot be used with --ingest-only (local ingests record unverified 'unknown' observations; filter ratings during freeze)"
+                        .to_string(),
+                );
+            }
+            if (manifest.is_some() || selection.is_some()) && !in_dir.is_empty() {
+                return Err(
+                    "conflicting flags: --manifest/--selection freeze mode cannot be combined with --in-dir"
+                        .to_string(),
+                );
+            }
             if let (Some(mpath), Some(spath)) = (manifest.as_deref(), selection.as_deref()) {
                 let policy = RatingPolicy::resolve(rating_tier.as_deref(), allow_mature)?;
                 let fmt = match stage_format.as_deref() {
@@ -775,12 +793,6 @@ async fn real_main() -> Result<(), String> {
                 return Err("--manifest and --selection must be provided together".to_string());
             }
             if ingest_only {
-                if rating_tier.is_some() || allow_mature {
-                    return Err(
-                        "--rating-tier and --allow-mature cannot be used with --ingest-only (local ingests record unverified 'unknown' observations; filter ratings during freeze)"
-                            .to_string(),
-                    );
-                }
                 if in_dir.len() != 1 {
                     return Err("--ingest-only requires exactly one --in-dir".to_string());
                 }

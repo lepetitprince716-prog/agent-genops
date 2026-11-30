@@ -451,13 +451,7 @@ pub async fn probe_dapi(
         let mut reached_cutoff = false;
 
         for p in rows {
-            let raw_r = p.get("rating").and_then(Value::as_str).unwrap_or(
-                if source_name == "safebooru_org" {
-                    "general"
-                } else {
-                    "unknown"
-                },
-            );
+            let raw_r = p.get("rating").and_then(Value::as_str).unwrap_or("unknown");
             let rating = normalize_rating_code(raw_r);
             if !policy.probe_ratings.contains(rating) {
                 continue;
@@ -1244,11 +1238,10 @@ pub async fn probe_pixiv(
         {
             continue;
         }
-        let x_restrict = meta.get("x_restrict").and_then(Value::as_i64).unwrap_or(0);
-        let rating = if x_restrict >= 1 {
-            "explicit"
-        } else {
-            "general"
+        let rating = match meta.get("x_restrict").and_then(Value::as_i64) {
+            Some(0) => "general",
+            Some(v) if v >= 1 => "explicit",
+            _ => "unknown",
         };
         if !policy.probe_ratings.contains(rating) {
             continue;
@@ -1368,15 +1361,13 @@ pub async fn probe_artstation(
         {
             continue;
         }
-        let adult = meta
-            .get("adult_content")
-            .and_then(Value::as_bool)
-            .unwrap_or(false)
-            || meta
-                .get("admin_adult_content")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
-        let rating = if adult { "explicit" } else { "general" };
+        let adult_flag = meta.get("adult_content").and_then(Value::as_bool);
+        let admin_adult_flag = meta.get("admin_adult_content").and_then(Value::as_bool);
+        let rating = match (adult_flag, admin_adult_flag) {
+            (Some(true), _) | (_, Some(true)) => "explicit",
+            (Some(false), Some(false)) => "general",
+            _ => "unknown",
+        };
         if !policy.probe_ratings.contains(rating) {
             continue;
         }

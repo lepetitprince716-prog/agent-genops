@@ -201,6 +201,48 @@ fn verify_metadata_chunk_limits(fmt: ImageFormat, bytes: &[u8]) -> Result<(), St
                 }
             }
         }
+        ImageFormat::Jpeg if bytes.len() >= 2 => {
+            let mut pos = 2usize;
+            let mut meta_total = 0u64;
+            while pos + 1 < bytes.len() {
+                if bytes[pos] != 0xFF {
+                    return Err("invalid JPEG marker alignment before SOS".to_string());
+                }
+                while pos < bytes.len() && bytes[pos] == 0xFF {
+                    pos += 1;
+                }
+                if pos >= bytes.len() {
+                    break;
+                }
+                let marker = bytes[pos];
+                pos += 1;
+                // Stop scanning metadata once entropy-coded image data (SOS) or EOI starts.
+                if marker == 0xDA || marker == 0xD9 {
+                    break;
+                }
+                // Standalone markers (TEM, RST0..RST7, SOI) carry no length field.
+                if marker == 0x01 || (0xD0..=0xD8).contains(&marker) {
+                    continue;
+                }
+                if pos + 2 > bytes.len() {
+                    return Err("truncated JPEG segment header".to_string());
+                }
+                let seg_len = u16::from_be_bytes([bytes[pos], bytes[pos + 1]]) as usize;
+                if seg_len < 2 || pos.saturating_add(seg_len) > bytes.len() {
+                    return Err("invalid or truncated JPEG segment length".to_string());
+                }
+                let payload_len = (seg_len - 2) as u64;
+                if marker == 0xFE || (0xE0..=0xEF).contains(&marker) {
+                    meta_total = meta_total.saturating_add(payload_len);
+                    if meta_total > MAX_METADATA_CHUNK_BYTES {
+                        return Err(format!(
+                            "JPEG metadata segment 0xFF{marker:02X} ({meta_total} bytes total) exceeds metadata limit ({MAX_METADATA_CHUNK_BYTES} bytes)"
+                        ));
+                    }
+                }
+                pos = pos.saturating_add(seg_len);
+            }
+        }
         _ => {}
     }
     Ok(())
@@ -252,7 +294,8 @@ pub fn decode_image_bytes(bytes: &[u8], apply_orientation: bool) -> Result<Decod
         .map_err(|e| format!("decode failed: {e}"))?;
     let (raw_width, raw_height, total_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let permit = PixelDecodeBudget::acquire(total_bytes);
+    // Reserve 2x decoded bytes up front (non-nested) to cover RGBA/RGB conversion and resize working buffers.
+    let permit = PixelDecodeBudget::acquire(total_bytes.saturating_mul(2));
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("decode failed: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {
         img.apply_orientation(orient);
@@ -365,7 +408,20 @@ fn civil_utc_to_unix_secs(
         .checked_add(hour * 3_600 + min * 60 + sec)
 }
 
-fn parse_http_date_unix(s: &str) -> Option<u64> {
+fn unix_secs_to_year(secs: u64) -> i64 {
+    let days = (secs / 86_400) as i64;
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    y + i64::from(month <= 2)
+}
+
+fn parse_http_date_unix(s: &str, now_unix: u64) -> Option<u64> {
     const SHORT_DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const LONG_DAYS: [&str; 7] = [
         "Monday",
@@ -376,57 +432,81 @@ fn parse_http_date_unix(s: &str) -> Option<u64> {
         "Saturday",
         "Sunday",
     ];
-    let parts: Vec<&str> = s.split_whitespace().collect();
+    if !s.is_ascii() {
+        return None;
+    }
+    let b = s.as_bytes();
 
-    // 1. IMF-fixdate (RFC 9110 §5.6.7): "Sun, 06 Nov 1994 08:49:37 GMT"
-    if parts.len() == 6 && parts[5] == "GMT" {
-        let wd = parts[0].strip_suffix(',')?;
-        if !SHORT_DAYS.contains(&wd) {
+    // 1. IMF-fixdate (RFC 9110 §5.6.7): "Sun, 06 Nov 1994 08:49:37 GMT" (exact 29 bytes, single SP)
+    if b.len() == 29
+        && &s[3..5] == ", "
+        && b[7] == b' '
+        && b[11] == b' '
+        && b[16] == b' '
+        && &s[25..29] == " GMT"
+    {
+        if !SHORT_DAYS.contains(&&s[0..3]) {
             return None;
         }
-        let day = parse_two_digit_u64(parts[1])?;
-        let month = parse_month_abbr(parts[2])?;
-        if parts[3].len() != 4 || !parts[3].bytes().all(|b| b.is_ascii_digit()) {
+        let day = parse_two_digit_u64(&s[5..7])?;
+        let month = parse_month_abbr(&s[8..11])?;
+        if !s[12..16].bytes().all(|c| c.is_ascii_digit()) {
             return None;
         }
-        let year: i64 = parts[3].parse().ok()?;
-        let (hour, min, sec) = parse_hms_strict(parts[4])?;
+        let year: i64 = s[12..16].parse().ok()?;
+        let (hour, min, sec) = parse_hms_strict(&s[17..25])?;
         return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
     }
 
-    // 2. Obsolete RFC 850 format: "Sunday, 06-Nov-94 08:49:37 GMT"
-    if parts.len() == 4 && parts[3] == "GMT" {
-        let wd = parts[0].strip_suffix(',')?;
-        if !LONG_DAYS.contains(&wd) {
-            return None;
+    // 2. Obsolete RFC 850 format: "Sunday, 06-Nov-94 08:49:37 GMT" (single SP, 50-year sliding window)
+    if !s.bytes().any(|c| c == b'\t' || c == b'\r' || c == b'\n') {
+        let parts: Vec<&str> = s.split(' ').collect();
+        if parts.len() == 4 && parts[3] == "GMT" {
+            let wd = parts[0].strip_suffix(',')?;
+            if !LONG_DAYS.contains(&wd) {
+                return None;
+            }
+            let dmy: Vec<&str> = parts[1].split('-').collect();
+            if dmy.len() != 3 {
+                return None;
+            }
+            let day = parse_two_digit_u64(dmy[0])?;
+            let month = parse_month_abbr(dmy[1])?;
+            let yy = parse_two_digit_u64(dmy[2])? as i64;
+            let now_year = unix_secs_to_year(now_unix);
+            let century = (now_year / 100) * 100;
+            let mut year = century + yy;
+            if year > now_year + 50 {
+                year -= 100;
+            } else if year <= now_year - 50 {
+                year += 100;
+            }
+            let (hour, min, sec) = parse_hms_strict(parts[2])?;
+            return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
         }
-        let dmy: Vec<&str> = parts[1].split('-').collect();
-        if dmy.len() != 3 {
-            return None;
-        }
-        let day = parse_two_digit_u64(dmy[0])?;
-        let month = parse_month_abbr(dmy[1])?;
-        let yy = parse_two_digit_u64(dmy[2])? as i64;
-        let year = if yy >= 70 { 1900 + yy } else { 2000 + yy };
-        let (hour, min, sec) = parse_hms_strict(parts[2])?;
-        return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
     }
 
-    // 3. Obsolete ANSI C asctime() format: "Sun Nov  6 08:49:37 1994"
-    if parts.len() == 5 {
-        if !SHORT_DAYS.contains(&parts[0]) {
+    // 3. Obsolete ANSI C asctime() format: "Sun Nov  6 08:49:37 1994" (exact 24 bytes)
+    if b.len() == 24 && b[3] == b' ' && b[7] == b' ' && b[10] == b' ' && b[19] == b' ' {
+        if !SHORT_DAYS.contains(&&s[0..3]) {
             return None;
         }
-        let month = parse_month_abbr(parts[1])?;
-        if !(1..=2).contains(&parts[2].len()) || !parts[2].bytes().all(|b| b.is_ascii_digit()) {
+        let month = parse_month_abbr(&s[4..7])?;
+        let day_field = &s[8..10];
+        let day: u64 = if let Some(d1) = day_field.strip_prefix(' ') {
+            if d1.len() == 1 && d1.bytes().all(|c| c.is_ascii_digit()) {
+                d1.parse().ok()?
+            } else {
+                return None;
+            }
+        } else {
+            parse_two_digit_u64(day_field)?
+        };
+        let (hour, min, sec) = parse_hms_strict(&s[11..19])?;
+        if !s[20..24].bytes().all(|c| c.is_ascii_digit()) {
             return None;
         }
-        let day: u64 = parts[2].parse().ok()?;
-        let (hour, min, sec) = parse_hms_strict(parts[3])?;
-        if parts[4].len() != 4 || !parts[4].bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        let year: i64 = parts[4].parse().ok()?;
+        let year: i64 = s[20..24].parse().ok()?;
         return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
     }
 
@@ -434,11 +514,11 @@ fn parse_http_date_unix(s: &str) -> Option<u64> {
 }
 
 pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
-    let s = header_val.trim();
+    let s = header_val.trim_matches(|c| c == ' ' || c == '\t');
     if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) {
         return s.parse::<u64>().ok().map(Duration::from_secs);
     }
-    let target = parse_http_date_unix(s)?;
+    let target = parse_http_date_unix(s, now_unix)?;
     Some(Duration::from_secs(target.saturating_sub(now_unix)))
 }
 
@@ -523,7 +603,7 @@ pub fn verify_and_decode_image_bytes(
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     let (width, height, total_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let permit = PixelDecodeBudget::acquire(total_bytes);
+    let permit = PixelDecodeBudget::acquire(total_bytes.saturating_mul(2));
     let mut img = DynamicImage::from_decoder(decoder)
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {

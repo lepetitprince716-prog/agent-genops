@@ -5,7 +5,7 @@ use crate::http::{
 use crate::manifest::{compute_snapshot_id, parse_manifest_bytes};
 use crate::model::{
     EdgeDecision, ImageFreezeEntry, ImageFreezeManifest, RatingPolicy, RatingTier, StageFormat,
-    WorkFamily, normalize_rating_code,
+    WorkFamily, is_canonical_unknown_rating, is_valid_sha256_hex, normalize_rating_code,
 };
 use crate::safe_path::{FileName, join_rel_under, parse_export_prefix};
 use image::{DynamicImage, GenericImageView, ImageFormat, RgbImage, imageops::FilterType};
@@ -445,10 +445,75 @@ pub struct SelectionPayload {
     pub ingest_snapshot_sha256: String,
     #[serde(default)]
     pub holdout_lock_sha256: Option<String>,
+    #[serde(default)]
+    pub holdout_lock_path: Option<String>,
     pub approval_ref: String,
     pub entries: Vec<SelectionRow>,
     #[serde(default)]
     pub recurring_elements: Vec<String>,
+}
+
+fn reject_symlink_entry(path: &Path, label: &str) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Ok(());
+    }
+    if let Ok(meta) = std::fs::symlink_metadata(path)
+        && meta.file_type().is_symlink()
+    {
+        return Err(format!("refusing symlink for {label}: {}", path.display()));
+    }
+    Ok(())
+}
+
+/// Portable output ID shared by PLAN and RUN so case-insensitive and NFC/NFD filesystems
+/// (e.g. macOS APFS, Windows NTFS, Linux ext4) always agree on validity and collision checks.
+fn parse_portable_freeze_id(raw: &str) -> Result<String, String> {
+    let checked = parse_export_prefix(raw)?;
+    let s = checked.as_str();
+    if s.ends_with('.') {
+        return Err(format!(
+            "{s:?} ends with '.'; portable freeze entry IDs may not have trailing dots"
+        ));
+    }
+    if !s
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+    {
+        return Err(format!(
+            "{s:?} contains non-portable or non-ASCII characters; freeze entry IDs must use ASCII [A-Za-z0-9._-]"
+        ));
+    }
+    let upper_stem = s.split('.').next().unwrap_or(s).to_ascii_uppercase();
+    if matches!(
+        upper_stem.as_str(),
+        "CON"
+            | "PRN"
+            | "AUX"
+            | "NUL"
+            | "COM1"
+            | "COM2"
+            | "COM3"
+            | "COM4"
+            | "COM5"
+            | "COM6"
+            | "COM7"
+            | "COM8"
+            | "COM9"
+            | "LPT1"
+            | "LPT2"
+            | "LPT3"
+            | "LPT4"
+            | "LPT5"
+            | "LPT6"
+            | "LPT7"
+            | "LPT8"
+            | "LPT9"
+    ) {
+        return Err(format!(
+            "{s:?} is a reserved OS filename; choose a portable freeze entry ID"
+        ));
+    }
+    Ok(s.to_ascii_lowercase())
 }
 
 pub fn execute_freeze(
@@ -480,14 +545,23 @@ pub fn execute_freeze_with_policy(
     policy: &RatingPolicy,
     run: bool,
 ) -> Result<Value, String> {
+    reject_symlink_entry(manifest_path, "manifest path")?;
+    let pool_root = manifest_path
+        .parent()
+        .ok_or_else(|| format!("manifest has no parent dir: {}", manifest_path.display()))?;
+    let effective_pool_root = if pool_root.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        pool_root
+    };
+    reject_symlink_entry(effective_pool_root, "pool root directory")?;
+    reject_symlink_entry(selection_path, "selection path")?;
+
     // Single-read manifest buffer prevents TOCTOU between JSON parse and file-level SHA check.
     let manifest_bytes = std::fs::read(manifest_path)
         .map_err(|e| format!("failed reading manifest {}: {e}", manifest_path.display()))?;
     let manifest_file_sha = hex::encode(Sha256::digest(&manifest_bytes));
     let manifest = parse_manifest_bytes(&manifest_bytes, manifest_path)?;
-    let pool_root = manifest_path
-        .parent()
-        .ok_or_else(|| format!("manifest has no parent dir: {}", manifest_path.display()))?;
     let expected_snap = compute_snapshot_id(&manifest);
 
     let sel_bytes = std::fs::read(selection_path)
@@ -508,6 +582,43 @@ pub fn execute_freeze_with_policy(
         ));
     }
 
+    // Validate holdout_lock_sha256 format and verify read-back when holdout_lock_path is provided.
+    let holdout_lock_verified: Option<bool> = match (
+        sel.holdout_lock_sha256.as_deref(),
+        sel.holdout_lock_path.as_deref(),
+    ) {
+        (None, Some(_)) => {
+            return Err(
+                "selection.holdout_lock_path requires selection.holdout_lock_sha256".to_string(),
+            );
+        }
+        (Some(lock_sha), lock_path_opt) => {
+            if !is_valid_sha256_hex(lock_sha) {
+                return Err(format!(
+                    "selection.holdout_lock_sha256 ({lock_sha:?}) must be a valid 64-character hex SHA-256"
+                ));
+            }
+            if let Some(lp_str) = lock_path_opt {
+                let lp = Path::new(lp_str);
+                reject_symlink_entry(lp, "holdout lock path")?;
+                let lock_bytes = std::fs::read(lp).map_err(|e| {
+                    format!("failed reading holdout_lock_path {}: {e}", lp.display())
+                })?;
+                let actual_lock_sha = hex::encode(Sha256::digest(&lock_bytes));
+                if !actual_lock_sha.eq_ignore_ascii_case(lock_sha) {
+                    return Err(format!(
+                        "holdout_lock_sha256 mismatch for {}: expected {lock_sha}, disk has {actual_lock_sha}",
+                        lp.display()
+                    ));
+                }
+                Some(true)
+            } else {
+                Some(false)
+            }
+        }
+        (None, None) => None,
+    };
+
     let kept_rows: Vec<&SelectionRow> = sel
         .entries
         .iter()
@@ -519,8 +630,15 @@ pub fn execute_freeze_with_policy(
         return Err("selection contains zero kept entries".to_string());
     }
 
-    // Validate structural integrity of manifest.families (reject duplicate SHAs across families,
-    // mismatched member family IDs, colliding/duplicate aliases, and invalid split_lock values).
+    // Validate structural integrity of manifest.blobs, manifest.families, and manifest.edges.
+    for (blob_key, blob) in &manifest.blobs {
+        if !is_valid_sha256_hex(blob_key) || blob.raw_sha256 != *blob_key {
+            return Err(format!(
+                "inconsistent manifest: blob map key '{blob_key}' disagrees with raw_sha256 '{}'",
+                blob.raw_sha256
+            ));
+        }
+    }
     let mut manifest_family_by_sha: HashMap<&str, (&str, &WorkFamily)> = HashMap::new();
     let mut alias_owner: HashMap<&str, &str> = HashMap::new();
     let mut split_uf = StrUnionFind::new();
@@ -528,6 +646,12 @@ pub fn execute_freeze_with_policy(
         if wf_key.trim().is_empty() || fam.work_family_id != *wf_key {
             return Err(format!(
                 "inconsistent manifest: family key '{wf_key}' disagrees with work_family_id '{}'",
+                fam.work_family_id
+            ));
+        }
+        if fam.members.is_empty() {
+            return Err(format!(
+                "inconsistent manifest: family '{}' has zero members",
                 fam.work_family_id
             ));
         }
@@ -561,7 +685,14 @@ pub fn execute_freeze_with_policy(
             }
         }
         let mut first_member: Option<&str> = None;
+        let mut fam_member_shas: HashSet<&str> = HashSet::with_capacity(fam.members.len());
         for mem in &fam.members {
+            if !manifest.blobs.contains_key(&mem.raw_sha256) {
+                return Err(format!(
+                    "inconsistent manifest: family '{}' references unknown blob raw_sha256 {}",
+                    fam.work_family_id, mem.raw_sha256
+                ));
+            }
             if mem.work_family_id != fam.work_family_id {
                 return Err(format!(
                     "inconsistent manifest: member {} carries work_family_id '{}' inside family '{}'",
@@ -576,12 +707,25 @@ pub fn execute_freeze_with_policy(
                     mem.raw_sha256, fam.work_family_id
                 ));
             }
+            fam_member_shas.insert(mem.raw_sha256.as_str());
             split_uf.ensure(&mem.raw_sha256);
             if let Some(first) = first_member {
                 split_uf.union(first, &mem.raw_sha256);
             } else {
                 first_member = Some(mem.raw_sha256.as_str());
             }
+        }
+        if !fam_member_shas.contains(fam.anchor_sha256.as_str()) {
+            return Err(format!(
+                "inconsistent manifest: family '{}' anchor_sha256 {} is not a member of that family",
+                fam.work_family_id, fam.anchor_sha256
+            ));
+        }
+        if !fam_member_shas.contains(fam.master_sha256.as_str()) {
+            return Err(format!(
+                "inconsistent manifest: family '{}' master_sha256 {} is not a member of that family",
+                fam.work_family_id, fam.master_sha256
+            ));
         }
     }
 
@@ -601,6 +745,14 @@ pub fn execute_freeze_with_policy(
         }
     }
     for edge in &manifest.edges {
+        if !manifest.blobs.contains_key(&edge.left_sha256)
+            || !manifest.blobs.contains_key(&edge.right_sha256)
+        {
+            return Err(format!(
+                "inconsistent manifest: edge ({} <-> {}) references unknown blob SHA",
+                edge.left_sha256, edge.right_sha256
+            ));
+        }
         if edge.decision == EdgeDecision::Accepted {
             split_uf.union(&edge.left_sha256, &edge.right_sha256);
             non_rejected_uf.union(&edge.left_sha256, &edge.right_sha256);
@@ -609,8 +761,10 @@ pub fn execute_freeze_with_policy(
         }
     }
 
-    // Collect component-level split_lock constraints across connected components.
+    // Collect component-level split_lock constraints across both Accepted components
+    // and Review-extended components so an unresolved Review edge to a locked split fails closed.
     let mut component_split_locks: HashMap<String, String> = HashMap::new();
+    let mut non_rejected_split_locks: HashMap<String, HashSet<String>> = HashMap::new();
     for fam in manifest.families.values() {
         if let Some(lock) = fam.split_lock.as_deref() {
             for mem in &fam.members {
@@ -623,6 +777,11 @@ pub fn execute_freeze_with_policy(
                     ));
                 }
                 component_split_locks.insert(comp, lock.to_string());
+                let nr_comp = non_rejected_uf.find(&mem.raw_sha256);
+                non_rejected_split_locks
+                    .entry(nr_comp)
+                    .or_default()
+                    .insert(lock.to_string());
             }
         }
     }
@@ -646,8 +805,8 @@ pub fn execute_freeze_with_policy(
     let mut auth_family_for_row: Vec<&str> = Vec::with_capacity(kept_rows.len());
 
     for row in &kept_rows {
-        let _ = parse_export_prefix(&row.id).map_err(|e| format!("invalid entry id: {e}"))?;
-        let id_key = row.id.to_lowercase();
+        let id_key =
+            parse_portable_freeze_id(&row.id).map_err(|e| format!("invalid entry id: {e}"))?;
         if !seen_ids_ci.insert(id_key) {
             return Err(format!(
                 "duplicate or case-colliding entry id in selection: {}",
@@ -667,7 +826,7 @@ pub fn execute_freeze_with_policy(
             ));
         }
         // Validate pool blob relative path (refusing symlinks and traversal) in both PLAN and RUN.
-        let _ = join_rel_under(pool_root, Path::new(&blob.raw_relpath))?;
+        let _ = join_rel_under(effective_pool_root, Path::new(&blob.raw_relpath))?;
         if !seen_shas_all.insert(row.raw_sha256.clone()) {
             return Err(format!(
                 "duplicate raw_sha256 in selection (split leak or duplicate entry): {}",
@@ -691,7 +850,9 @@ pub fn execute_freeze_with_policy(
         auth_family_for_row.push(auth_wf);
 
         // Strict G6 rating verification bound to the blob SHA:
-        // Default SFW / Ecchi / MatureOnly reject unknown, empty, unrecognized, or un-evidenced blobs.
+        // Default SFW / Ecchi / MatureOnly reject unknown-only, malformed/empty, unrecognized,
+        // forbidden, or zero-observation blobs. Canonical "unknown" is tolerated alongside a
+        // qualifying observation for the same SHA (e.g. Danbooru general + Twitter unknown).
         if let Some(sel_rating) = row.rating.as_deref() {
             let norm = normalize_rating_code(sel_rating);
             if !policy.freeze_qualifies_rating(norm) {
@@ -711,6 +872,18 @@ pub fn execute_freeze_with_policy(
         let mut has_qualifying_evidence = policy.tier == RatingTier::All;
         for &(oid, raw_rating) in obs_list {
             let norm = normalize_rating_code(raw_rating);
+            if norm == "unknown" && !is_canonical_unknown_rating(raw_rating) {
+                if policy.tier != RatingTier::All {
+                    return Err(format!(
+                        "rating policy ({}) refused entry {} ({}): observation {} has malformed or unrecognized rating '{}'",
+                        policy.tier.as_str(),
+                        row.id,
+                        row.raw_sha256,
+                        oid,
+                        raw_rating
+                    ));
+                }
+            }
             if policy.freeze_forbids_rating(norm) {
                 return Err(format!(
                     "rating policy ({}) refused entry {} ({}): observation {} has forbidden rating '{}' (normalized '{norm}')",
@@ -740,6 +913,15 @@ pub fn execute_freeze_with_policy(
         {
             return Err(format!(
                 "split_lock violation for {} ({}): work component is locked to '{locked_split}', cannot assign to '{}'",
+                row.id, row.raw_sha256, row.split
+            ));
+        }
+        let nr_comp = non_rejected_uf.find(&row.raw_sha256);
+        if let Some(nr_locks) = non_rejected_split_locks.get(&nr_comp)
+            && let Some(conflict_lock) = nr_locks.iter().find(|l| l.as_str() != row.split.as_str())
+        {
+            return Err(format!(
+                "split_lock violation via unresolved review edge for {} ({}): connected component has '{conflict_lock}' lock; resolve review edge to rejected before assigning to '{}'",
                 row.id, row.raw_sha256, row.split
             ));
         }
@@ -820,6 +1002,7 @@ pub fn execute_freeze_with_policy(
             "stage_format": format.as_str(),
             "rating_tier": policy.tier.as_str(),
             "content_rating": policy.content_rating_label(),
+            "holdout_lock_verified": holdout_lock_verified,
             "max_edge": max_edge,
             "train_count": train_shas.len(),
             "holdout_count": holdout_shas.len(),
@@ -827,7 +1010,7 @@ pub fn execute_freeze_with_policy(
         }));
     }
 
-    if out_dir.exists() {
+    if std::fs::symlink_metadata(out_dir).is_ok() {
         return Err(format!(
             "freeze output directory already exists (refusing overwrite): {}",
             out_dir.display()
@@ -859,7 +1042,7 @@ pub fn execute_freeze_with_policy(
 
     for (row, auth_wf) in kept_rows.iter().zip(auth_family_for_row.iter()) {
         let blob = &manifest.blobs[&row.raw_sha256];
-        let src_path = join_rel_under(pool_root, Path::new(&blob.raw_relpath))?;
+        let src_path = join_rel_under(effective_pool_root, Path::new(&blob.raw_relpath))?;
         let split_dir = staging_dir.join(&row.split);
         let asset = write_stage_asset(&src_path, &split_dir, &row.id, format, max_edge)?;
         if asset.raw_sha256 != row.raw_sha256 {
@@ -906,6 +1089,7 @@ pub fn execute_freeze_with_policy(
         ingest_snapshot_sha256: sel.ingest_snapshot_sha256,
         selection_sha256: selection_sha,
         holdout_lock_sha256: sel.holdout_lock_sha256,
+        holdout_lock_verified,
         entries: freeze_entries,
         recurring_elements: sel.recurring_elements,
     };
@@ -929,6 +1113,7 @@ pub fn execute_freeze_with_policy(
         "stage_format": format.as_str(),
         "rating_tier": policy.tier.as_str(),
         "content_rating": policy.content_rating_label(),
+        "holdout_lock_verified": holdout_lock_verified,
         "out_dir": out_dir.display().to_string(),
         "image_freeze": out_dir.join("image_freeze.json").display().to_string(),
         "entries": freeze_doc.entries.len(),

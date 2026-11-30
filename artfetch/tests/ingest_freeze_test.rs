@@ -5,7 +5,9 @@ use artfetch::http::{
     HttpEngine, MAX_METADATA_CHUNK_BYTES, decode_image_file, parse_retry_after, verify_image_bytes,
     verify_image_file, verify_image_file_with_max_bytes,
 };
-use artfetch::manifest::{ingest_local_dir, load_manifest, write_manifest_atomic};
+use artfetch::manifest::{
+    derive_observation_id, ingest_local_dir, load_manifest, record_receipt, write_manifest_atomic,
+};
 use artfetch::model::{
     CandidateItem, ClusterReason, EdgeDecision, FamilyEdge, IngestManifest, MatchEvidence,
     RatingPolicy, StageFormat,
@@ -31,6 +33,39 @@ fn mark_all_observations_rating(pool: &Path, rating: &str) -> IngestManifest {
     }
     write_manifest_atomic(&mpath, &mut m).unwrap();
     m
+}
+
+fn assert_raw_unknown_sfw_refused(pool: &Path, root: &Path, tag: &str) {
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    let raw_m = load_manifest(&mpath).unwrap();
+    let fam = family_map(&raw_m);
+    let sha = raw_m.blobs.keys().next().unwrap().clone();
+    let sel = root.join(format!("sel_raw_unknown_{tag}.json"));
+    std::fs::write(
+        &sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": raw_m.snapshot_id,
+            "approval_ref": format!("raw_unknown_{tag}"),
+            "entries": [
+                {"id": "tr_raw_01", "raw_sha256": sha, "work_family_id": fam[&sha], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let err = execute_freeze(
+        &mpath,
+        &sel,
+        &root.join(format!("ver_raw_unknown_{tag}")),
+        StageFormat::Lossless,
+        None,
+        true,
+    )
+    .unwrap_err();
+    assert!(
+        err.contains("missing qualifying rating evidence"),
+        "{tag}: expected raw unknown refusal, got: {err}"
+    );
 }
 
 fn make_png_bytes(w: u32, h: u32, seed: u8) -> Vec<u8> {
@@ -323,11 +358,12 @@ fn local_ingest_and_freeze_enforce_approval_and_split_disjointness() {
 
     // Disjoint authoritative families freeze cleanly and preserve raw hashes.
     let ok_sel = root.path().join("ok_sel.json");
+    let lock_sha = "a".repeat(64);
     std::fs::write(
         &ok_sel,
         serde_json::to_string_pretty(&json!({
             "ingest_snapshot_sha256": reloaded.snapshot_id,
-            "holdout_lock_sha256": "lock_abc",
+            "holdout_lock_sha256": lock_sha,
             "approval_ref": "review_002",
             "entries": [
                 {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": fam_by_sha[&shas[0]], "decision": "keep", "split": "train"},
@@ -340,10 +376,12 @@ fn local_ingest_and_freeze_enforce_approval_and_split_disjointness() {
     let ver_dir = root.path().join("ver_ok");
     let res = execute_freeze(&mpath, &ok_sel, &ver_dir, StageFormat::Lossless, None, true).unwrap();
     assert_eq!(res["entries"], 2);
+    assert_eq!(res["holdout_lock_verified"], false);
     let freeze_doc: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(ver_dir.join("image_freeze.json")).unwrap())
             .unwrap();
     assert_eq!(freeze_doc["schema"], "artfetch.image_freeze/v1");
+    assert_eq!(freeze_doc["holdout_lock_verified"], false);
     for ent in freeze_doc["entries"].as_array().unwrap() {
         assert_eq!(ent["image_sha256"], ent["raw_sha256"]);
         let split = ent["split"].as_str().unwrap();
@@ -471,6 +509,7 @@ fn g1_freeze_blocks_accepted_edge_crossing_star_families() {
     }
 
     let _ = ingest_local_dir(&inbox, &pool, "g1_batch").unwrap();
+    assert_raw_unknown_sfw_refused(&pool, root.path(), "g1");
     let manifest = mark_all_observations_rating(&pool, "general");
     let fam = family_map(&manifest);
     assert_eq!(manifest.families.len(), 2);
@@ -529,6 +568,7 @@ fn g2_freeze_rejects_forged_distinct_family_ids_for_same_manifest_family() {
     }
 
     let _ = ingest_local_dir(&inbox, &pool, "g2_batch").unwrap();
+    assert_raw_unknown_sfw_refused(&pool, root.path(), "g2");
     let manifest = mark_all_observations_rating(&pool, "general");
     let fam = manifest
         .families
@@ -957,7 +997,8 @@ fn g7_exif_orientation_recorded_and_applied_before_png_staging_and_resize() {
         "expected blue background at top-left, got {top_left:?}"
     );
 
-    // Freeze records accurate upright dimensions and source_orientation metadata.
+    // Freeze refuses raw unverified local import first, then records accurate upright dimensions once verified.
+    assert_raw_unknown_sfw_refused(&pool, root.path(), "g7");
     let manifest = mark_all_observations_rating(&pool, "general");
     let blob = manifest.blobs.values().next().unwrap();
     assert_eq!(blob.display_width, Some(32));
@@ -1857,4 +1898,655 @@ async fn p1_g9_queued_same_host_request_honors_cooldown_after_permit_acquisition
         d2 >= Duration::from_millis(1800),
         "queued same-host second request bypassed Retry-After cooldown after acquiring permit ({d2:?})"
     );
+}
+
+#[tokio::test]
+async fn r3_p0_g6_same_url_changed_sha_does_not_inherit_rating_and_sources_missing_rating_unknown()
+{
+    // 1. Same URL returning PNG A then PNG B with incoming post_rating="unknown" MUST NOT
+    // let PNG B inherit PNG A's audited "general" rating.
+    let root = tempfile::tempdir().unwrap();
+    let pool = root.path().join("pool");
+    let png_a = make_png_bytes(100, 100, 11);
+    let png_b = make_png_bytes(100, 100, 99);
+    let srv = FakeServer::start_seq(vec![("/img.png", vec![Reply::ok(png_a), Reply::ok(png_b)])]);
+    let eng = HttpEngine::new_no_proxy(2, 15).unwrap();
+    let url = srv.url("/img.png");
+    let obs_id = derive_observation_id(None, "original", &url);
+
+    let r1 = eng
+        .download_verified(&url, None, &pool, &obs_id)
+        .await
+        .unwrap();
+    let mut manifest = artfetch::manifest::empty_manifest(None);
+    record_receipt(
+        &mut manifest,
+        &r1,
+        None,
+        Some(url.clone()),
+        "unknown".to_string(),
+        None,
+        None,
+        None,
+        "fetch_1",
+    );
+    // Reviewer approves PNG A as "general".
+    manifest.observations.get_mut(&obs_id).unwrap().post_rating = "general".to_string();
+    artfetch::family::cluster_manifest_families(&pool, &mut manifest).unwrap();
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    write_manifest_atomic(&mpath, &mut manifest).unwrap();
+
+    // Same URL now serves a different valid PNG (r2.blob.raw_sha256 != r1.blob.raw_sha256).
+    let r2 = eng
+        .download_verified(&url, None, &pool, &obs_id)
+        .await
+        .unwrap();
+    assert_ne!(r1.blob.raw_sha256, r2.blob.raw_sha256);
+    record_receipt(
+        &mut manifest,
+        &r2,
+        None,
+        Some(url.clone()),
+        "unknown".to_string(),
+        None,
+        None,
+        None,
+        "fetch_2",
+    );
+    artfetch::family::cluster_manifest_families(&pool, &mut manifest).unwrap();
+    write_manifest_atomic(&mpath, &mut manifest).unwrap();
+
+    assert_eq!(manifest.blobs.len(), 2);
+    assert_eq!(
+        manifest.observations.len(),
+        2,
+        "changing blob SHA at same URL must preserve old observation and mint a new content-bound observation"
+    );
+    let obs_a = manifest
+        .observations
+        .values()
+        .find(|o| o.raw_sha256.as_deref() == Some(r1.blob.raw_sha256.as_str()))
+        .unwrap();
+    let obs_b = manifest
+        .observations
+        .values()
+        .find(|o| o.raw_sha256.as_deref() == Some(r2.blob.raw_sha256.as_str()))
+        .unwrap();
+    assert_eq!(obs_a.post_rating, "general");
+    assert_eq!(obs_b.post_rating, "unknown");
+
+    let fam = family_map(&manifest);
+    let sel_b = root.path().join("sel_b.json");
+    std::fs::write(
+        &sel_b,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": manifest.snapshot_id,
+            "approval_ref": "review_b",
+            "entries": [
+                {"id": "tr_b", "raw_sha256": r2.blob.raw_sha256, "work_family_id": fam[&r2.blob.raw_sha256], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    for run in [false, true] {
+        let err = execute_freeze(
+            &mpath,
+            &sel_b,
+            &root.path().join(format!("ver_b_{run}")),
+            StageFormat::Lossless,
+            None,
+            run,
+        )
+        .unwrap_err();
+        assert!(
+            err.contains("missing qualifying rating evidence"),
+            "new SHA inherited old SHA rating (run={run}): {err}"
+        );
+    }
+
+    // 2. Cross-end rating consistency on same SHA:
+    // general + canonical "unknown" passes, while general + empty "" or typo "mystery" fails closed.
+    let mut r1_dup = r1.clone();
+    r1_dup.observation_id = "obs_extra_unknown".to_string();
+    record_receipt(
+        &mut manifest,
+        &r1_dup,
+        None,
+        None,
+        "unknown".to_string(),
+        None,
+        None,
+        None,
+        "fetch_extra",
+    );
+    write_manifest_atomic(&mpath, &mut manifest).unwrap();
+    let sel_a = root.path().join("sel_a.json");
+    std::fs::write(
+        &sel_a,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": manifest.snapshot_id,
+            "approval_ref": "review_a",
+            "entries": [
+                {"id": "tr_a", "raw_sha256": r1.blob.raw_sha256, "work_family_id": fam[&r1.blob.raw_sha256], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    execute_freeze(
+        &mpath,
+        &sel_a,
+        &root.path().join("ver_a_ok"),
+        StageFormat::Lossless,
+        None,
+        false,
+    )
+    .unwrap();
+
+    for bad_rating in ["", "mystery_typo"] {
+        manifest
+            .observations
+            .get_mut("obs_extra_unknown")
+            .unwrap()
+            .post_rating = bad_rating.to_string();
+        write_manifest_atomic(&mpath, &mut manifest).unwrap();
+        std::fs::write(
+            &sel_a,
+            serde_json::to_string_pretty(&json!({
+                "ingest_snapshot_sha256": manifest.snapshot_id,
+                "approval_ref": "review_a_bad",
+                "entries": [
+                    {"id": "tr_a", "raw_sha256": r1.blob.raw_sha256, "work_family_id": fam[&r1.blob.raw_sha256], "decision": "keep", "split": "train"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let err = execute_freeze(
+            &mpath,
+            &sel_a,
+            &root.path().join("ver_a_bad"),
+            StageFormat::Lossless,
+            None,
+            false,
+        )
+        .unwrap_err();
+        assert!(
+            err.contains("malformed or unrecognized rating"),
+            "bad rating {bad_rating:?} alongside general should fail closed: {err}"
+        );
+    }
+
+    // 3. Pixiv & ArtStation connectors record "unknown" when rating metadata is omitted.
+    #[cfg(unix)]
+    {
+        let bin = root.path().join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let pix_json = root.path().join("pix.json");
+        let art_json = root.path().join("art.json");
+        std::fs::write(
+            &pix_json,
+            r#"[
+                [3, "https://img.example.invalid/111_p0.jpg", {"id": 111, "num": 0, "create_date": "2026-01-01"}],
+                [3, "https://img.example.invalid/222_p0.jpg", {"id": 222, "num": 0, "x_restrict": 0, "create_date": "2026-01-01"}]
+            ]"#,
+        )
+        .unwrap();
+        std::fs::write(
+            &art_json,
+            r#"[
+                [3, "https://img.example.invalid/a1.jpg", {"hash_id": "h1", "created_at": "2026-01-01", "asset": {"id": 1, "asset_type": "image", "has_image": true}}],
+                [3, "https://img.example.invalid/a2.jpg", {"hash_id": "h2", "adult_content": false, "created_at": "2026-01-01", "asset": {"id": 2, "asset_type": "image", "has_image": true}}],
+                [3, "https://img.example.invalid/a3.jpg", {"hash_id": "h3", "adult_content": false, "admin_adult_content": false, "created_at": "2026-01-01", "asset": {"id": 3, "asset_type": "image", "has_image": true}}]
+            ]"#,
+        )
+        .unwrap();
+        common::write_stub(
+            &bin,
+            "gallery-dl",
+            &format!(
+                "case \"$*\" in *artstation*) cat '{}';; *) cat '{}';; esac",
+                art_json.display(),
+                pix_json.display()
+            ),
+        );
+        let pix_out = artfetch_cmd_offline(&bin)
+            .args(["probe", "--source", "pixiv", "--target", "12345"])
+            .output()
+            .unwrap();
+        assert!(pix_out.status.success());
+        let pix_doc = common::stdout_json(&pix_out);
+        let pix_items = pix_doc["items"].as_array().unwrap();
+        assert_eq!(pix_items[0]["rating"], "unknown");
+        assert_eq!(pix_items[1]["rating"], "general");
+
+        let art_out = artfetch_cmd_offline(&bin)
+            .args(["probe", "--source", "artstation", "--target", "someone"])
+            .output()
+            .unwrap();
+        assert!(art_out.status.success());
+        let art_doc = common::stdout_json(&art_out);
+        let art_items = art_doc["items"].as_array().unwrap();
+        assert_eq!(art_items[0]["rating"], "unknown");
+        assert_eq!(art_items[1]["rating"], "unknown");
+        assert_eq!(art_items[2]["rating"], "general");
+    }
+}
+
+#[test]
+fn r3_p0_g1_review_edge_single_end_holdout_lock_and_root_manifest_symlinks() {
+    let root = tempfile::tempdir().unwrap();
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&inbox).unwrap();
+    DynamicImage::ImageRgb8(synth_textured_artwork(180, 180, 301))
+        .save_with_format(inbox.join("a.png"), ImageFormat::Png)
+        .unwrap();
+    DynamicImage::ImageRgb8(synth_textured_artwork(180, 180, 402))
+        .save_with_format(inbox.join("b.png"), ImageFormat::Png)
+        .unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r3_g1").unwrap();
+    let mut m = mark_all_observations_rating(&pool, "general");
+    assert_eq!(m.families.len(), 2);
+    let shas: Vec<String> = m.blobs.keys().cloned().collect();
+    let (sha_a, sha_b) = (shas[0].clone(), shas[1].clone());
+    let fam = family_map(&m);
+    let wf_a = fam[&sha_a].clone();
+    let wf_b = fam[&sha_b].clone();
+
+    // Lock A as holdout and connect A --Review-- B; selecting ONLY B=train MUST fail in PLAN & RUN.
+    m.families.get_mut(&wf_a).unwrap().split_lock = Some("holdout".to_string());
+    m.edges.push(FamilyEdge {
+        left_sha256: sha_a.clone(),
+        right_sha256: sha_b.clone(),
+        reason: ClusterReason::ReviewedLink,
+        decision: EdgeDecision::Review,
+        evidence: MatchEvidence {
+            algorithm: "manual_review".to_string(),
+            dhash_distance: None,
+            phash_distance: None,
+            fit: None,
+            review_ref: Some("rev_single_lock".to_string()),
+        },
+    });
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    write_manifest_atomic(&mpath, &mut m).unwrap();
+
+    let sel_b_train = root.path().join("sel_b_train.json");
+    std::fs::write(
+        &sel_b_train,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "rev_b_train",
+            "entries": [
+                {"id": "tr_b", "raw_sha256": sha_b, "work_family_id": wf_b, "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    for run in [false, true] {
+        let out = root.path().join(format!("ver_rev_lock_{run}"));
+        let err = execute_freeze(&mpath, &sel_b_train, &out, StageFormat::Lossless, None, run)
+            .unwrap_err();
+        assert!(
+            err.contains("split_lock violation via unresolved review edge"),
+            "run={run}: {err}"
+        );
+        assert!(!out.exists());
+    }
+
+    // Resolving the edge to Rejected allows selecting B=train cleanly.
+    m.edges.last_mut().unwrap().decision = EdgeDecision::Rejected;
+    write_manifest_atomic(&mpath, &mut m).unwrap();
+    std::fs::write(
+        &sel_b_train,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "rev_b_train_ok",
+            "entries": [
+                {"id": "tr_b", "raw_sha256": sha_b, "work_family_id": wf_b, "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    execute_freeze(
+        &mpath,
+        &sel_b_train,
+        &root.path().join("ver_rej_ok"),
+        StageFormat::Lossless,
+        None,
+        true,
+    )
+    .unwrap();
+
+    // Explicit symlink for manifest path or pool root directory MUST fail in both PLAN and RUN.
+    #[cfg(unix)]
+    {
+        let sym_manifest = pool.join("SYMLINK_MANIFEST.json");
+        std::os::unix::fs::symlink(&mpath, &sym_manifest).unwrap();
+        for run in [false, true] {
+            let err = execute_freeze(
+                &sym_manifest,
+                &sel_b_train,
+                &root.path().join(format!("ver_sym_m_{run}")),
+                StageFormat::Lossless,
+                None,
+                run,
+            )
+            .unwrap_err();
+            assert!(err.contains("symlink"), "manifest symlink run={run}: {err}");
+        }
+
+        let sym_pool = root.path().join("symlink_pool");
+        std::os::unix::fs::symlink(&pool, &sym_pool).unwrap();
+        for run in [false, true] {
+            let err = execute_freeze(
+                &sym_pool.join("INGEST_MANIFEST.json"),
+                &sel_b_train,
+                &root.path().join(format!("ver_sym_p_{run}")),
+                StageFormat::Lossless,
+                None,
+                run,
+            )
+            .unwrap_err();
+            assert!(
+                err.contains("symlink"),
+                "pool root symlink run={run}: {err}"
+            );
+        }
+    }
+}
+
+#[test]
+fn r3_p1_g2_blob_key_anchor_master_and_holdout_lock_validation() {
+    let root = tempfile::tempdir().unwrap();
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&inbox).unwrap();
+    DynamicImage::ImageRgb8(synth_textured_artwork(180, 180, 501))
+        .save_with_format(inbox.join("a.png"), ImageFormat::Png)
+        .unwrap();
+    DynamicImage::ImageRgb8(synth_textured_artwork(180, 180, 602))
+        .save_with_format(inbox.join("b.png"), ImageFormat::Png)
+        .unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r3_g2").unwrap();
+    let base = mark_all_observations_rating(&pool, "general");
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    let shas: Vec<String> = base.blobs.keys().cloned().collect();
+    let fam = family_map(&base);
+    let wf0 = fam[&shas[0]].clone();
+
+    let assert_manifest_err = |m: &mut IngestManifest, needle: &str| {
+        write_manifest_atomic(&mpath, m).unwrap();
+        let sel = root.path().join("sel_g2_fk.json");
+        std::fs::write(
+            &sel,
+            serde_json::to_string_pretty(&json!({
+                "ingest_snapshot_sha256": m.snapshot_id,
+                "approval_ref": "g2_fk",
+                "entries": [
+                    {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": wf0, "decision": "keep", "split": "train"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let err = execute_freeze(
+            &mpath,
+            &sel,
+            &root.path().join("ver_g2_fk"),
+            StageFormat::Lossless,
+            None,
+            false,
+        )
+        .unwrap_err();
+        assert!(err.contains(needle), "expected {needle:?}, got: {err}");
+    };
+
+    // 1. Blob map key disagrees with internal blob.raw_sha256.
+    let mut bad_blob = base.clone();
+    bad_blob.blobs.get_mut(&shas[1]).unwrap().raw_sha256 = shas[0].clone();
+    assert_manifest_err(&mut bad_blob, "blob map key");
+
+    // 2. anchor_sha256 points to another family's member.
+    let mut bad_anchor = base.clone();
+    bad_anchor.families.get_mut(&wf0).unwrap().anchor_sha256 = shas[1].clone();
+    assert_manifest_err(&mut bad_anchor, "anchor_sha256");
+
+    // 3. master_sha256 points to another family's member.
+    let mut bad_master = base.clone();
+    bad_master.families.get_mut(&wf0).unwrap().master_sha256 = shas[1].clone();
+    assert_manifest_err(&mut bad_master, "master_sha256");
+
+    // Restore clean manifest and validate holdout_lock_sha256 + holdout_lock_path read-back.
+    let mut clean = base;
+    write_manifest_atomic(&mpath, &mut clean).unwrap();
+
+    let bad_lock_sel = root.path().join("sel_bad_lock.json");
+    std::fs::write(
+        &bad_lock_sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": clean.snapshot_id,
+            "holdout_lock_sha256": "not-a-sha",
+            "approval_ref": "g2_lock_bad",
+            "entries": [
+                {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": wf0, "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let err_lock = execute_freeze(
+        &mpath,
+        &bad_lock_sel,
+        &root.path().join("ver_lock_bad"),
+        StageFormat::Lossless,
+        None,
+        false,
+    )
+    .unwrap_err();
+    assert!(err_lock.contains("64-character hex SHA-256"), "{err_lock}");
+
+    let lock_file = root.path().join("EVAL_PROTOCOL_LOCKED.json");
+    let lock_bytes = br#"{"lock_state":"locked","unseen_holdouts":[]}"#;
+    std::fs::write(&lock_file, lock_bytes).unwrap();
+    let real_lock_sha = hex::encode(Sha256::digest(lock_bytes));
+
+    let mismatch_lock_sel = root.path().join("sel_mismatch_lock.json");
+    std::fs::write(
+        &mismatch_lock_sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": clean.snapshot_id,
+            "holdout_lock_sha256": "f".repeat(64),
+            "holdout_lock_path": lock_file.display().to_string(),
+            "approval_ref": "g2_lock_mismatch",
+            "entries": [
+                {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": wf0, "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(
+        execute_freeze(
+            &mpath,
+            &mismatch_lock_sel,
+            &root.path().join("ver_lock_mm"),
+            StageFormat::Lossless,
+            None,
+            false,
+        )
+        .unwrap_err()
+        .contains("holdout_lock_sha256 mismatch")
+    );
+
+    let ok_lock_sel = root.path().join("sel_ok_lock.json");
+    std::fs::write(
+        &ok_lock_sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": clean.snapshot_id,
+            "holdout_lock_sha256": real_lock_sha,
+            "holdout_lock_path": lock_file.display().to_string(),
+            "approval_ref": "g2_lock_ok",
+            "entries": [
+                {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": wf0, "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let ver_ok = root.path().join("ver_lock_ok");
+    let res = execute_freeze(
+        &mpath,
+        &ok_lock_sel,
+        &ver_ok,
+        StageFormat::Lossless,
+        None,
+        true,
+    )
+    .unwrap();
+    assert_eq!(res["holdout_lock_verified"], true);
+}
+
+#[test]
+fn r3_p1_g5_jpeg_cumulative_metadata_limit_rejected() {
+    let base_jpg = make_jpeg_bytes(16, 16, 7);
+    assert_eq!(&base_jpg[0..2], &[0xFF, 0xD8]);
+    // Inject repeated COM (0xFF 0xFE) segments totaling > MAX_METADATA_CHUNK_BYTES (16 MiB).
+    let seg_payload = 60_000usize;
+    let count = ((MAX_METADATA_CHUNK_BYTES as usize) / seg_payload) + 2;
+    let mut bloated = Vec::with_capacity(base_jpg.len() + count * (seg_payload + 4));
+    bloated.extend_from_slice(&[0xFF, 0xD8]);
+    let seg_len = (seg_payload + 2) as u16;
+    let mut one_seg = Vec::with_capacity(seg_payload + 4);
+    one_seg.extend_from_slice(&[0xFF, 0xFE]);
+    one_seg.extend_from_slice(&seg_len.to_be_bytes());
+    one_seg.resize(seg_payload + 4, b'A');
+    for _ in 0..count {
+        bloated.extend_from_slice(&one_seg);
+    }
+    bloated.extend_from_slice(&base_jpg[2..]);
+
+    let err = verify_image_bytes(&bloated).unwrap_err();
+    assert!(
+        err.contains("JPEG metadata segment") && err.contains("exceeds metadata limit"),
+        "expected JPEG metadata cap rejection, got: {err}"
+    );
+}
+
+#[test]
+fn r3_p1_g8_rfc850_sliding_50_year_window_and_strict_whitespace() {
+    // 2070-01-01T00:00:00Z == 3_155_760_000
+    let y2070 = 3_155_760_000u64;
+    assert_eq!(
+        parse_retry_after("Wednesday, 01-Jan-70 00:00:02 GMT", y2070),
+        Some(Duration::from_secs(2))
+    );
+    // Relative to 2026-11-30T00:00:00Z (1_795_996_800), year 70 is 2070 (44 yrs ahead, <= 50), not 1970.
+    let d_2026 = parse_retry_after("Wednesday, 01-Jan-70 00:00:02 GMT", 1_795_996_800).unwrap();
+    assert!(
+        d_2026 > Duration::from_secs(86_400 * 365 * 40),
+        "2070 RFC 850 date relative to 2026 must be future, got {d_2026:?}"
+    );
+    // Reject non-canonical extra internal spaces or tabs in all 3 date formats.
+    for bad_ws in [
+        "Sun,  06 Nov 1994 08:49:37 GMT",
+        "Sun,\t06 Nov 1994 08:49:37 GMT",
+        "Sunday,  06-Nov-94 08:49:37 GMT",
+        "Sunday,\t06-Nov-94 08:49:37 GMT",
+        "Sun  Nov  6 08:49:37 1994",
+        "Sun Nov   6 08:49:37 1994",
+    ] {
+        assert_eq!(
+            parse_retry_after(bad_ws, 784_111_767),
+            None,
+            "extra whitespace {bad_ws:?} must be rejected"
+        );
+    }
+}
+
+#[test]
+fn r3_p1_cli_mutual_exclusion_and_p2_portable_unicode_id_parity() {
+    let root = tempfile::tempdir().unwrap();
+    let stub = root.path().join("stub");
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&stub).unwrap();
+    std::fs::create_dir_all(&inbox).unwrap();
+    std::fs::write(inbox.join("a.png"), make_png_bytes(120, 100, 17)).unwrap();
+    std::fs::write(inbox.join("b.png"), make_png_bytes(120, 100, 83)).unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r3_cli").unwrap();
+    let m = mark_all_observations_rating(&pool, "general");
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    let shas: Vec<String> = m.blobs.keys().cloned().collect();
+    let fam = family_map(&m);
+
+    // 1. CLI --ingest-only combined with --manifest/--selection MUST be refused even with --rating-tier/--allow-mature.
+    let valid_sel = root.path().join("sel_valid.json");
+    std::fs::write(
+        &valid_sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "r3_cli_mutex",
+            "entries": [
+                {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": fam[&shas[0]], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let ver_mutex = root.path().join("ver_mutex");
+    for extra_flag in ["--rating-tier", "--allow-mature"] {
+        let mut args = vec![
+            "stage",
+            "--ingest-only",
+            "--manifest",
+            mpath.to_str().unwrap(),
+            "--selection",
+            valid_sel.to_str().unwrap(),
+            "--out-dir",
+            ver_mutex.to_str().unwrap(),
+        ];
+        if extra_flag == "--rating-tier" {
+            args.extend(["--rating-tier", "sfw"]);
+        } else {
+            args.push("--allow-mature");
+        }
+        let out = artfetch_cmd_offline(&stub).args(&args).output().unwrap();
+        assert!(
+            !out.status.success(),
+            "--ingest-only with --manifest/--selection ({extra_flag}) must fail"
+        );
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("conflicting flags"), "{stderr}");
+    }
+
+    // 2. P2: NFC ("Caf\u{00e9}") and NFD ("Cafe\u{0301}") must get identical refusal in BOTH PLAN and RUN.
+    let unicode_sel = root.path().join("sel_unicode.json");
+    std::fs::write(
+        &unicode_sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "r3_unicode",
+            "entries": [
+                {"id": "Caf\u{00e9}", "raw_sha256": shas[0], "work_family_id": fam[&shas[0]], "decision": "keep", "split": "train"},
+                {"id": "Cafe\u{0301}", "raw_sha256": shas[1], "work_family_id": fam[&shas[1]], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    for run in [false, true] {
+        let out = root.path().join(format!("ver_uni_{run}"));
+        let err = execute_freeze(&mpath, &unicode_sel, &out, StageFormat::Lossless, None, run)
+            .unwrap_err();
+        assert!(err.contains("non-ASCII"), "run={run}: {err}");
+        assert!(!out.exists());
+    }
 }
