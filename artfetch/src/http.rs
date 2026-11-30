@@ -69,15 +69,20 @@ impl PixelDecodeBudget {
         })
     }
 
-    fn acquire(bytes: u64) -> PixelDecodePermit {
-        let charge = bytes.clamp(1, MAX_DECODE_ALLOC_BYTES);
+    fn try_acquire(bytes: u64) -> Result<PixelDecodePermit, String> {
+        if bytes > MAX_DECODE_ALLOC_BYTES {
+            return Err(format!(
+                "pixel work budget request ({bytes} bytes) exceeds hard limit ({MAX_DECODE_ALLOC_BYTES} bytes)"
+            ));
+        }
+        let charge = bytes.max(1);
         let budget = Self::global();
         let mut guard = budget.in_use.lock().unwrap_or_else(|e| e.into_inner());
         while *guard > 0 && guard.saturating_add(charge) > MAX_DECODE_ALLOC_BYTES {
             guard = budget.cv.wait(guard).unwrap_or_else(|e| e.into_inner());
         }
         *guard = guard.saturating_add(charge);
-        PixelDecodePermit { bytes: charge }
+        Ok(PixelDecodePermit { bytes: charge })
     }
 }
 
@@ -96,8 +101,12 @@ pub fn current_decode_budget_in_use_bytes() -> u64 {
     *budget.in_use.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-pub fn acquire_pixel_work_permit(bytes: u64) -> PixelDecodePermit {
-    PixelDecodeBudget::acquire(bytes)
+pub fn try_acquire_pixel_work_permit(bytes: u64) -> Result<PixelDecodePermit, String> {
+    PixelDecodeBudget::try_acquire(bytes)
+}
+
+pub fn acquire_pixel_work_permit(bytes: u64) -> Result<PixelDecodePermit, String> {
+    try_acquire_pixel_work_permit(bytes)
 }
 
 impl Drop for PixelDecodePermit {
@@ -143,14 +152,19 @@ impl DecodedImage {
 }
 
 /// Worst-case simultaneous pixel working-buffer peak across decode, EXIF transpose,
-/// RGBA8/RGB8 flattening, and image::imageops::resize (16 B/px Rgba32F intermediate + output).
+/// RGBA8/RGB8 flattening, and image::imageops::resize (source + 16 B/px Rgba32F
+/// intermediate + resized output at full channel depth + scanline encoder scratch).
 pub fn estimated_decode_peak_bytes(width: u32, height: u32, total_bytes: u64) -> u64 {
     let pixels = u64::from(width).saturating_mul(u64::from(height));
-    let src_work = total_bytes.max(pixels.saturating_mul(4));
-    let resize_work = pixels.saturating_mul(20);
-    src_work
-        .saturating_add(resize_work)
-        .max(total_bytes.saturating_mul(2))
+    let frame_bytes = total_bytes.max(pixels.saturating_mul(4));
+    let lanczos_intermediate = pixels.saturating_mul(16);
+    let scanline_scratch = (total_bytes / u64::from(height).max(1))
+        .saturating_mul(4)
+        .max(4096);
+    frame_bytes
+        .saturating_mul(2)
+        .saturating_add(lanczos_intermediate)
+        .saturating_add(scanline_scratch)
 }
 
 pub fn read_bounded_image_bytes(path: &Path, max_bytes: u64) -> Result<Vec<u8>, String> {
@@ -369,7 +383,7 @@ pub fn decode_image_bytes(bytes: &[u8], apply_orientation: bool) -> Result<Decod
     let (raw_width, raw_height, peak_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     // Reserve full decode + RGBA/RGB conversion peak up front (non-nested).
-    let permit = PixelDecodeBudget::acquire(peak_bytes);
+    let permit = PixelDecodeBudget::try_acquire(peak_bytes)?;
     let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("decode failed: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {
         img.apply_orientation(orient);
@@ -673,7 +687,7 @@ pub fn verify_and_decode_image_bytes(
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     let (width, height, peak_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let permit = PixelDecodeBudget::acquire(peak_bytes);
+    let permit = PixelDecodeBudget::try_acquire(peak_bytes)?;
     let mut img = DynamicImage::from_decoder(decoder)
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {

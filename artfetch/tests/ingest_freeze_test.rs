@@ -2,8 +2,9 @@ mod common;
 
 use artfetch::filter::{dedupe_cross_platform_items, dedupe_parent_items};
 use artfetch::http::{
-    HttpEngine, MAX_METADATA_CHUNK_BYTES, current_decode_budget_in_use_bytes, decode_image_file,
-    estimated_decode_peak_bytes, parse_retry_after, verify_and_decode_image_bytes,
+    HttpEngine, MAX_DECODE_ALLOC_BYTES, MAX_METADATA_CHUNK_BYTES, acquire_pixel_work_permit,
+    current_decode_budget_in_use_bytes, decode_image_file, estimated_decode_peak_bytes,
+    parse_retry_after, try_acquire_pixel_work_permit, verify_and_decode_image_bytes,
     verify_image_bytes, verify_image_file, verify_image_file_with_max_bytes,
 };
 use artfetch::manifest::{
@@ -3027,4 +3028,117 @@ fn r6_p1_g5_resize_branches_and_verify_pair_budget_accounting() {
     let edge = artfetch::family::verify_pair(&fp_a, &fp_b).expect("expected FullFrame match");
     assert_eq!(edge.reason, ClusterReason::FullFrame);
     assert_eq!(edge.decision, EdgeDecision::Accepted);
+    assert!(
+        pair_budget >= 1_515_616,
+        "256x256 verify_pair work budget {pair_budget} must cover measured 1,515,616 B heap peak"
+    );
+}
+
+#[test]
+fn r7_p1_g5_rgb16_rgba16_resize_budget_exactness_and_oversized_permit_rejection() {
+    let root = tempfile::tempdir().unwrap();
+
+    // 1. RGBA8, RGB16, and RGBA16 512x512 lossless PNGs must reserve >= full stage resize heap peak.
+    let rgba8 = image::RgbaImage::from_pixel(512, 512, image::Rgba([90, 120, 150, 255]));
+    let mut rgba8_png = Vec::new();
+    DynamicImage::ImageRgba8(rgba8)
+        .write_to(&mut Cursor::new(&mut rgba8_png), ImageFormat::Png)
+        .unwrap();
+    let (_info8, dec8) = verify_and_decode_image_bytes(&rgba8_png, false).unwrap();
+    assert!(
+        dec8.budget_reserved_bytes() >= 6_287_593,
+        "RGBA8 512x512 reserved {} (< 6,287,593 measured full stage peak)",
+        dec8.budget_reserved_bytes()
+    );
+    drop(dec8);
+
+    let rgb16 = image::ImageBuffer::<image::Rgb<u16>, Vec<u16>>::from_pixel(
+        512,
+        512,
+        image::Rgb([1000, 2000, 3000]),
+    );
+    let mut rgb16_png = Vec::new();
+    DynamicImage::ImageRgb16(rgb16)
+        .write_to(&mut Cursor::new(&mut rgb16_png), ImageFormat::Png)
+        .unwrap();
+    let (_info16, dec16) = verify_and_decode_image_bytes(&rgb16_png, false).unwrap();
+    assert!(
+        dec16.budget_reserved_bytes() >= 7_342_315,
+        "RGB16 512x512 reserved {} (< 7,342,315 measured full stage peak)",
+        dec16.budget_reserved_bytes()
+    );
+    drop(dec16);
+
+    let rgba16 = image::ImageBuffer::<image::Rgba<u16>, Vec<u16>>::from_pixel(
+        512,
+        512,
+        image::Rgba([1000, 2000, 3000, 65535]),
+    );
+    let mut rgba16_png = Vec::new();
+    DynamicImage::ImageRgba16(rgba16)
+        .write_to(&mut Cursor::new(&mut rgba16_png), ImageFormat::Png)
+        .unwrap();
+    let (_infoa16, deca16) = verify_and_decode_image_bytes(&rgba16_png, false).unwrap();
+    assert!(
+        deca16.budget_reserved_bytes() >= 8_388_848,
+        "RGBA16 512x512 reserved {} (< 8,388,848 measured full stage peak)",
+        deca16.budget_reserved_bytes()
+    );
+    drop(deca16);
+
+    // End-to-end write_stage_asset lossless resize on RGB16 & RGBA16 succeeds cleanly.
+    let src_rgb16 = root.path().join("rgb16_512.png");
+    let src_rgba16 = root.path().join("rgba16_512.png");
+    std::fs::write(&src_rgb16, &rgb16_png).unwrap();
+    std::fs::write(&src_rgba16, &rgba16_png).unwrap();
+    let out_dir = root.path().join("out_16bit");
+    std::fs::create_dir_all(&out_dir).unwrap();
+    let st16 = write_stage_asset(
+        &src_rgb16,
+        &out_dir,
+        "rgb16_511",
+        StageFormat::Lossless,
+        Some(511),
+    )
+    .unwrap();
+    assert_eq!(st16.staged_wh, (511, 511));
+    assert_eq!(st16.output_ext, "png");
+    let sta16 = write_stage_asset(
+        &src_rgba16,
+        &out_dir,
+        "rgba16_511",
+        StageFormat::Lossless,
+        Some(511),
+    )
+    .unwrap();
+    assert_eq!(sta16.staged_wh, (511, 511));
+    assert_eq!(sta16.output_ext, "png");
+
+    // 2. Oversized budget requests MUST be explicitly rejected (NEVER silently clamped to cap).
+    let err_over = try_acquire_pixel_work_permit(MAX_DECODE_ALLOC_BYTES + 1)
+        .err()
+        .expect("MAX_DECODE_ALLOC_BYTES + 1 must fail");
+    assert!(
+        err_over.contains("exceeds hard limit"),
+        "unexpected err: {err_over}"
+    );
+    let err_max = try_acquire_pixel_work_permit(u64::MAX)
+        .err()
+        .expect("u64::MAX must fail");
+    assert!(
+        err_max.contains("exceeds hard limit"),
+        "unexpected err: {err_max}"
+    );
+    let err_alias = acquire_pixel_work_permit(MAX_DECODE_ALLOC_BYTES + 1)
+        .err()
+        .expect("acquire_pixel_work_permit must also reject oversized requests");
+    assert!(
+        err_alias.contains("exceeds hard limit"),
+        "unexpected err: {err_alias}"
+    );
+
+    // 3. Zero-byte request still reserves 1 byte and releases cleanly on drop.
+    let p_zero = try_acquire_pixel_work_permit(0).unwrap();
+    assert_eq!(p_zero.reserved_bytes(), 1);
+    drop(p_zero);
 }
