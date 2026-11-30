@@ -1,6 +1,8 @@
 use crate::family::cluster_manifest_families;
-use crate::http::{VerifiedImageInfo, now_utc_rfc3339, verify_image_file};
-use crate::model::{IngestManifest, Observation, PageKey, RawBlob, RawReceipt};
+use crate::http::{VerifiedImageInfo, now_utc_rfc3339, oriented_dimensions, verify_image_file};
+use crate::model::{
+    IngestManifest, Observation, PageKey, RawBlob, RawReceipt, normalize_rating_code,
+};
 use crate::safe_path::join_rel_under;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
@@ -26,6 +28,7 @@ pub fn acquire_pool_lock(pool_root: &Path) -> Result<PoolLock, String> {
     let lock_path = pool_root.join(".INGEST_MANIFEST.lock");
     let file = OpenOptions::new()
         .create(true)
+        .truncate(false)
         .read(true)
         .write(true)
         .open(&lock_path)
@@ -58,10 +61,8 @@ pub fn compute_snapshot_id(manifest: &IngestManifest) -> String {
     hex::encode(Sha256::digest(&canonical))
 }
 
-pub fn load_manifest(path: &Path) -> Result<IngestManifest, String> {
-    let raw = std::fs::read_to_string(path)
-        .map_err(|e| format!("failed reading manifest {}: {e}", path.display()))?;
-    let m: IngestManifest = serde_json::from_str(&raw)
+pub fn parse_manifest_bytes(bytes: &[u8], path: &Path) -> Result<IngestManifest, String> {
+    let m: IngestManifest = serde_json::from_slice(bytes)
         .map_err(|e| format!("invalid manifest JSON {}: {e}", path.display()))?;
     if m.schema != INGEST_SCHEMA {
         return Err(format!(
@@ -70,6 +71,12 @@ pub fn load_manifest(path: &Path) -> Result<IngestManifest, String> {
         ));
     }
     Ok(m)
+}
+
+pub fn load_manifest(path: &Path) -> Result<IngestManifest, String> {
+    let raw = std::fs::read(path)
+        .map_err(|e| format!("failed reading manifest {}: {e}", path.display()))?;
+    parse_manifest_bytes(&raw, path)
 }
 
 pub fn write_manifest_atomic(path: &Path, manifest: &mut IngestManifest) -> Result<String, String> {
@@ -158,21 +165,48 @@ pub fn record_receipt(
         .entry(receipt.blob.raw_sha256.clone())
         .or_insert_with(|| receipt.blob.clone());
 
+    let prev = manifest.observations.get(&receipt.observation_id).cloned();
+    let effective_rating = match prev.as_ref() {
+        Some(existing)
+            if normalize_rating_code(&post_rating) == "unknown"
+                && normalize_rating_code(&existing.post_rating) != "unknown" =>
+        {
+            existing.post_rating.clone()
+        }
+        _ => post_rating,
+    };
+    let effective_fetched = receipt
+        .fetched_at_utc
+        .clone()
+        .or_else(|| prev.as_ref().and_then(|p| p.fetched_at_utc.clone()));
+    let effective_imported = receipt
+        .imported_at_utc
+        .clone()
+        .or_else(|| prev.as_ref().and_then(|p| p.imported_at_utc.clone()));
+    let effective_page = page.or_else(|| prev.as_ref().and_then(|p| p.page.clone()));
+    let effective_source_url =
+        source_url.or_else(|| prev.as_ref().and_then(|p| p.source_url.clone()));
+    let effective_original_page = prev.as_ref().and_then(|p| p.original_page.clone());
+    let effective_posted =
+        posted_at_utc.or_else(|| prev.as_ref().and_then(|p| p.posted_at_utc.clone()));
+    let effective_md5 = reported_md5.or_else(|| prev.as_ref().and_then(|p| p.reported_md5.clone()));
+    let effective_parent = parent_id.or_else(|| prev.as_ref().and_then(|p| p.parent_id.clone()));
+
     let obs = Observation {
         observation_id: receipt.observation_id.clone(),
-        page,
+        page: effective_page,
         rendition_key: "original".to_string(),
-        source_url,
-        original_page: None,
-        post_rating,
-        posted_at_utc,
-        fetched_at_utc: receipt.fetched_at_utc.clone(),
-        imported_at_utc: receipt.imported_at_utc.clone(),
+        source_url: effective_source_url,
+        original_page: effective_original_page,
+        post_rating: effective_rating,
+        posted_at_utc: effective_posted,
+        fetched_at_utc: effective_fetched.clone(),
+        imported_at_utc: effective_imported,
         raw_sha256: Some(receipt.blob.raw_sha256.clone()),
-        reported_md5,
-        parent_id,
+        reported_md5: effective_md5,
+        parent_id: effective_parent,
         batch_id: batch_id.to_string(),
-        outcome: if receipt.fetched_at_utc.is_some() {
+        outcome: if effective_fetched.is_some() {
             "committed".to_string()
         } else {
             "imported".to_string()
@@ -304,6 +338,7 @@ pub fn ingest_local_dir(
             .to_string();
         let obs_id = derive_observation_id(None, &format!("local:{rel_src}"), &info.sha256);
         new_shas.insert(info.sha256.clone());
+        let (disp_w, disp_h) = oriented_dimensions(info.width, info.height, info.orientation);
         let receipt = RawReceipt {
             observation_id: obs_id,
             blob: RawBlob {
@@ -313,6 +348,8 @@ pub fn ingest_local_dir(
                 raw_bytes: info.bytes,
                 raw_width: info.width,
                 raw_height: info.height,
+                display_width: (info.orientation != 1).then_some(disp_w),
+                display_height: (info.orientation != 1).then_some(disp_h),
                 raw_format: info.format,
                 orientation: info.orientation,
             },

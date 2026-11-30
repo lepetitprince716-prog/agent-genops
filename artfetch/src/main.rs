@@ -775,7 +775,12 @@ async fn real_main() -> Result<(), String> {
                 return Err("--manifest and --selection must be provided together".to_string());
             }
             if ingest_only {
-                let _ = RatingPolicy::resolve(rating_tier.as_deref(), allow_mature)?;
+                if rating_tier.is_some() || allow_mature {
+                    return Err(
+                        "--rating-tier and --allow-mature cannot be used with --ingest-only (local ingests record unverified 'unknown' observations; filter ratings during freeze)"
+                            .to_string(),
+                    );
+                }
                 if in_dir.len() != 1 {
                     return Err("--ingest-only requires exactly one --in-dir".to_string());
                 }
@@ -783,6 +788,7 @@ async fn real_main() -> Result<(), String> {
                     let plan = json!({
                         "mode": "PLAN",
                         "ingest_only": true,
+                        "rating_unverified": true,
                         "in_dir": in_dir[0].display().to_string(),
                         "out_dir": out_dir.display().to_string(),
                     });
@@ -797,6 +803,7 @@ async fn real_main() -> Result<(), String> {
                 let summary = json!({
                     "mode": "RUN",
                     "ingest_only": true,
+                    "rating_unverified": true,
                     "blobs_total": m.blobs.len(),
                     "observations_total": m.observations.len(),
                     "snapshot_id": m.snapshot_id,

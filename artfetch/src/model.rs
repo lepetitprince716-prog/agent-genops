@@ -107,6 +107,24 @@ impl RatingPolicy {
     pub fn content_rating_label(&self) -> &'static str {
         if self.allow_mature { "mature" } else { "sfw" }
     }
+
+    pub fn freeze_qualifies_rating(&self, normalized: &str) -> bool {
+        match self.tier {
+            RatingTier::Sfw => matches!(normalized, "general" | "sensitive"),
+            RatingTier::Ecchi => matches!(normalized, "general" | "sensitive" | "questionable"),
+            RatingTier::MatureOnly => matches!(normalized, "questionable" | "explicit"),
+            RatingTier::All => true,
+        }
+    }
+
+    pub fn freeze_forbids_rating(&self, normalized: &str) -> bool {
+        match self.tier {
+            RatingTier::Sfw => matches!(normalized, "questionable" | "explicit"),
+            RatingTier::Ecchi => normalized == "explicit",
+            RatingTier::MatureOnly => matches!(normalized, "general" | "sensitive"),
+            RatingTier::All => false,
+        }
+    }
 }
 
 pub fn normalize_rating_code(raw: &str) -> &'static str {
@@ -201,6 +219,10 @@ pub struct RawBlob {
     pub raw_bytes: u64,
     pub raw_width: u32,
     pub raw_height: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_width: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_height: Option<u32>,
     pub raw_format: String,
     pub orientation: u8,
 }
@@ -381,6 +403,12 @@ pub struct ImageFreezeEntry {
     pub work_family_id: String,
     pub staged_width: u32,
     pub staged_height: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_width: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_height: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub staged_orientation: Option<u8>,
     pub stage_format: StageFormat,
     pub transform: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]

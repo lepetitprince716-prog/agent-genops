@@ -20,6 +20,8 @@ pub struct Reply {
     pub body: Vec<u8>,
     /// Declare the full `Content-Length` but close the socket after this many bytes.
     pub truncate_to: Option<usize>,
+    /// Optional server-side delay before sending the reply (for deterministic concurrency tests).
+    pub delay_ms: Option<u64>,
 }
 
 impl Reply {
@@ -29,6 +31,7 @@ impl Reply {
             headers: Vec::new(),
             body: body.into(),
             truncate_to: None,
+            delay_ms: None,
         }
     }
 
@@ -38,6 +41,7 @@ impl Reply {
             headers: vec![("Location".to_string(), location.to_string())],
             body: Vec::new(),
             truncate_to: None,
+            delay_ms: None,
         }
     }
 
@@ -47,11 +51,17 @@ impl Reply {
             headers: Vec::new(),
             body: body.into(),
             truncate_to: None,
+            delay_ms: None,
         }
     }
 
     pub fn header(mut self, k: &str, v: &str) -> Self {
         self.headers.push((k.to_string(), v.to_string()));
+        self
+    }
+
+    pub fn delay_ms(mut self, ms: u64) -> Self {
+        self.delay_ms = Some(ms);
         self
     }
 }
@@ -150,7 +160,12 @@ fn serve_one(
             headers: Vec::new(),
             body: b"not found".to_vec(),
             truncate_to: None,
+            delay_ms: None,
         });
+
+    if let Some(ms) = reply.delay_ms {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+    }
 
     let mut out = stream;
     let mut head = format!("HTTP/1.1 {} X\r\n", reply.status);

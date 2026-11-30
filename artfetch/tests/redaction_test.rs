@@ -29,7 +29,7 @@ async fn error_messages_never_carry_credentials() {
             },
         ),
     ]);
-    let eng = HttpEngine::new(2, 5).unwrap();
+    let eng = HttpEngine::new_no_proxy(2, 5).unwrap();
     let dir = tempfile::tempdir().unwrap();
 
     let dead_q = format!("http://127.0.0.1:1/dead.jpg?api_key={secret}&user_id=4242");

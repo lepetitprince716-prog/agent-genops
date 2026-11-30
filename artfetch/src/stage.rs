@@ -1,5 +1,8 @@
-use crate::http::{decode_image_file, oriented_dimensions, verify_image_file};
-use crate::manifest::{compute_snapshot_id, load_manifest};
+use crate::http::{
+    MAX_INPUT_IMAGE_BYTES, VerifiedImageInfo, decode_image_file, oriented_dimensions,
+    read_bounded_image_bytes, verify_and_decode_image_bytes, verify_image_file,
+};
+use crate::manifest::{compute_snapshot_id, parse_manifest_bytes};
 use crate::model::{
     EdgeDecision, ImageFreezeEntry, ImageFreezeManifest, RatingPolicy, RatingTier, StageFormat,
     WorkFamily, normalize_rating_code,
@@ -13,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -33,22 +37,26 @@ pub enum StageAction {
 pub struct StageAssetPlan {
     pub orig_wh: (u32, u32),
     pub staged_wh: (u32, u32),
+    pub display_wh: (u32, u32),
     pub source_format: String,
     pub output_ext: String,
     pub action: StageAction,
     pub transform_label: String,
     pub source_orientation: u8,
+    pub staged_orientation: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StagedAssetInfo {
     pub orig_wh: (u32, u32),
     pub staged_wh: (u32, u32),
+    pub display_wh: (u32, u32),
     pub raw_sha256: String,
     pub staged_sha256: String,
     pub output_ext: String,
     pub transform_label: String,
     pub source_orientation: u8,
+    pub staged_orientation: u8,
 }
 
 fn compute_resized_wh(orig_wh: (u32, u32), max_edge: Option<u32>) -> ((u32, u32), bool) {
@@ -65,12 +73,12 @@ fn compute_resized_wh(orig_wh: (u32, u32), max_edge: Option<u32>) -> ((u32, u32)
     ((nw, nh), true)
 }
 
-pub fn plan_stage_transform(
+fn plan_stage_transform_from_info(
     src_path: &Path,
+    info: &VerifiedImageInfo,
     format: StageFormat,
     max_edge: Option<u32>,
 ) -> Result<StageAssetPlan, String> {
-    let info = verify_image_file(src_path)?;
     let orig_wh = (info.width, info.height);
     let display_wh = oriented_dimensions(info.width, info.height, info.orientation);
     let (staged_wh, needs_resize) = compute_resized_wh(display_wh, max_edge);
@@ -90,11 +98,13 @@ pub fn plan_stage_transform(
             Ok(StageAssetPlan {
                 orig_wh,
                 staged_wh: orig_wh,
-                source_format: info.format,
-                output_ext: info.ext,
+                display_wh,
+                source_format: info.format.clone(),
+                output_ext: info.ext.clone(),
                 action: StageAction::CopyRaw,
                 transform_label: "raw_copy".to_string(),
                 source_orientation: info.orientation,
+                staged_orientation: info.orientation,
             })
         }
         StageFormat::Lossless => {
@@ -105,11 +115,13 @@ pub fn plan_stage_transform(
                 return Ok(StageAssetPlan {
                     orig_wh,
                     staged_wh: orig_wh,
-                    source_format: info.format,
-                    output_ext: info.ext,
+                    display_wh,
+                    source_format: info.format.clone(),
+                    output_ext: info.ext.clone(),
                     action: StageAction::CopyRaw,
                     transform_label: "raw_copy".to_string(),
                     source_orientation: info.orientation,
+                    staged_orientation: info.orientation,
                 });
             }
             let transform_label = match (needs_orient_bake, needs_resize) {
@@ -124,13 +136,15 @@ pub fn plan_stage_transform(
             Ok(StageAssetPlan {
                 orig_wh,
                 staged_wh,
-                source_format: info.format,
+                display_wh: staged_wh,
+                source_format: info.format.clone(),
                 output_ext: "png".to_string(),
                 action: StageAction::EncodePng {
                     target_wh: staged_wh,
                 },
                 transform_label,
                 source_orientation: info.orientation,
+                staged_orientation: 1,
             })
         }
         StageFormat::Jpeg95 => {
@@ -146,11 +160,13 @@ pub fn plan_stage_transform(
                 return Ok(StageAssetPlan {
                     orig_wh,
                     staged_wh: orig_wh,
-                    source_format: info.format,
+                    display_wh,
+                    source_format: info.format.clone(),
                     output_ext: "jpg".to_string(),
                     action: StageAction::CopyRaw,
                     transform_label: "raw_copy".to_string(),
                     source_orientation: info.orientation,
+                    staged_orientation: info.orientation,
                 });
             }
             if info.format == "webp" {
@@ -173,16 +189,45 @@ pub fn plan_stage_transform(
             Ok(StageAssetPlan {
                 orig_wh,
                 staged_wh,
-                source_format: info.format,
+                display_wh: staged_wh,
+                source_format: info.format.clone(),
                 output_ext: "jpg".to_string(),
                 action: StageAction::EncodeJpeg95 {
                     target_wh: staged_wh,
                 },
                 transform_label,
                 source_orientation: info.orientation,
+                staged_orientation: 1,
             })
         }
     }
+}
+
+pub fn plan_stage_transform(
+    src_path: &Path,
+    format: StageFormat,
+    max_edge: Option<u32>,
+) -> Result<StageAssetPlan, String> {
+    let info = verify_image_file(src_path)?;
+    plan_stage_transform_from_info(src_path, &info, format, max_edge)
+}
+
+fn write_exclusive_file(dest: &Path, bytes: &[u8]) -> Result<(), String> {
+    let mut f = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(dest)
+        .map_err(|e| {
+            format!(
+                "exclusive create {} failed (collision or existing file): {e}",
+                dest.display()
+            )
+        })?;
+    f.write_all(bytes)
+        .map_err(|e| format!("write {} failed: {e}", dest.display()))?;
+    f.sync_all()
+        .map_err(|e| format!("sync {} failed: {e}", dest.display()))?;
+    Ok(())
 }
 
 pub fn write_stage_asset(
@@ -193,36 +238,27 @@ pub fn write_stage_asset(
     max_edge: Option<u32>,
 ) -> Result<StagedAssetInfo, String> {
     let checked_stem = parse_export_prefix(stem)?;
-    let info = verify_image_file(src_path)?;
-    let plan = plan_stage_transform(src_path, format, max_edge)?;
+    // Single bounded read + single decode eliminates TOCTOU and redundant pixel buffers.
+    let raw_bytes = read_bounded_image_bytes(src_path, MAX_INPUT_IMAGE_BYTES)?;
+    let (info, decoded) = verify_and_decode_image_bytes(&raw_bytes, true)?;
+    let plan = plan_stage_transform_from_info(src_path, &info, format, max_edge)?;
     let out_name = format!("{}.{}", checked_stem.as_str(), plan.output_ext);
     let dest = FileName::parse(&out_name)?.path_in(dest_dir)?;
-    let seq = STAGE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
-    let tmp = dest.with_file_name(format!(".{}.{}.{seq}.part", out_name, std::process::id()));
 
     let staged_sha = match plan.action {
         StageAction::CopyRaw => {
-            let raw = std::fs::read(src_path)
-                .map_err(|e| format!("read {} failed: {e}", src_path.display()))?;
-            let digest = hex::encode(Sha256::digest(&raw));
-            {
-                let mut f = std::fs::File::create(&tmp)
-                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
-                f.write_all(&raw)
-                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
-                f.sync_all()
-                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
-            }
-            std::fs::rename(&tmp, &dest)
-                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            drop(decoded);
+            let digest = info.sha256.clone();
+            write_exclusive_file(&dest, &raw_bytes)?;
             digest
         }
         StageAction::EncodePng { target_wh } => {
-            let decoded = decode_image_file(src_path, true)?.image;
-            let out_img = if decoded.dimensions() != target_wh {
-                decoded.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
-            } else {
+            let out_img = if decoded.image.dimensions() != target_wh {
                 decoded
+                    .image
+                    .resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
+            } else {
+                decoded.image
             };
             let mut buf = std::io::Cursor::new(Vec::new());
             out_img
@@ -230,21 +266,11 @@ pub fn write_stage_asset(
                 .map_err(|e| format!("PNG encode failed: {e}"))?;
             let bytes = buf.into_inner();
             let digest = hex::encode(Sha256::digest(&bytes));
-            {
-                let mut f = std::fs::File::create(&tmp)
-                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
-                f.write_all(&bytes)
-                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
-                f.sync_all()
-                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
-            }
-            std::fs::rename(&tmp, &dest)
-                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            write_exclusive_file(&dest, &bytes)?;
             digest
         }
         StageAction::EncodeJpeg95 { target_wh } => {
-            let decoded = decode_image_file(src_path, true)?.image;
-            let rgb = flatten_to_white_rgb(decoded);
+            let rgb = flatten_to_white_rgb(decoded.image);
             let final_rgb = if rgb.dimensions() != target_wh {
                 image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3)
             } else {
@@ -260,16 +286,7 @@ pub fn write_stage_asset(
             enc.encode(final_rgb.as_raw(), w as u16, h as u16, ColorType::Rgb)
                 .map_err(|e| format!("JPEG95 encode failed: {e}"))?;
             let digest = hex::encode(Sha256::digest(&encoded));
-            {
-                let mut f = std::fs::File::create(&tmp)
-                    .map_err(|e| format!("create {} failed: {e}", tmp.display()))?;
-                f.write_all(&encoded)
-                    .map_err(|e| format!("write {} failed: {e}", tmp.display()))?;
-                f.sync_all()
-                    .map_err(|e| format!("sync {} failed: {e}", tmp.display()))?;
-            }
-            std::fs::rename(&tmp, &dest)
-                .map_err(|e| format!("rename {} failed: {e}", dest.display()))?;
+            write_exclusive_file(&dest, &encoded)?;
             digest
         }
     };
@@ -277,12 +294,137 @@ pub fn write_stage_asset(
     Ok(StagedAssetInfo {
         orig_wh: plan.orig_wh,
         staged_wh: plan.staged_wh,
+        display_wh: plan.display_wh,
         raw_sha256: info.sha256,
         staged_sha256: staged_sha,
         output_ext: plan.output_ext,
         transform_label: plan.transform_label,
         source_orientation: plan.source_orientation,
+        staged_orientation: plan.staged_orientation,
     })
+}
+
+struct StrUnionFind {
+    parent: HashMap<String, String>,
+}
+
+impl StrUnionFind {
+    fn new() -> Self {
+        Self {
+            parent: HashMap::new(),
+        }
+    }
+
+    fn ensure(&mut self, key: &str) {
+        if !self.parent.contains_key(key) {
+            self.parent.insert(key.to_string(), key.to_string());
+        }
+    }
+
+    fn find(&mut self, key: &str) -> String {
+        self.ensure(key);
+        let mut cur = key.to_string();
+        while let Some(p) = self.parent.get(&cur) {
+            if p == &cur {
+                break;
+            }
+            cur = p.clone();
+        }
+        let root = cur;
+        let mut node = key.to_string();
+        while let Some(p) = self.parent.get(&node).cloned() {
+            if p == root {
+                break;
+            }
+            self.parent.insert(node, root.clone());
+            node = p;
+        }
+        root
+    }
+
+    fn union(&mut self, a: &str, b: &str) {
+        let ra = self.find(a);
+        let rb = self.find(b);
+        if ra != rb {
+            if ra < rb {
+                self.parent.insert(rb, ra);
+            } else {
+                self.parent.insert(ra, rb);
+            }
+        }
+    }
+}
+
+fn verify_staged_directory_readback(
+    staging_dir: &Path,
+    entries: &[ImageFreezeEntry],
+) -> Result<(), String> {
+    let mut expected_by_split: HashMap<&str, HashMap<&str, &str>> = HashMap::new();
+    expected_by_split.insert("train", HashMap::new());
+    expected_by_split.insert("holdout", HashMap::new());
+    for ent in entries {
+        let split_map = expected_by_split
+            .get_mut(ent.split.as_str())
+            .ok_or_else(|| format!("unexpected split '{}' during readback check", ent.split))?;
+        if split_map
+            .insert(ent.image_relpath.as_str(), ent.image_sha256.as_str())
+            .is_some()
+        {
+            return Err(format!(
+                "duplicate staged filename {}/{} during readback check",
+                ent.split, ent.image_relpath
+            ));
+        }
+    }
+
+    for split in ["train", "holdout"] {
+        let split_dir = staging_dir.join(split);
+        let expected = &expected_by_split[split];
+        let mut actual_names: HashSet<String> = HashSet::new();
+        for dir_entry in std::fs::read_dir(&split_dir)
+            .map_err(|e| format!("readback readdir {} failed: {e}", split_dir.display()))?
+        {
+            let de = dir_entry.map_err(|e| format!("readback entry error: {e}"))?;
+            let ft = de
+                .file_type()
+                .map_err(|e| format!("readback filetype error: {e}"))?;
+            if !ft.is_file() {
+                return Err(format!(
+                    "readback found non-regular file in {split}: {}",
+                    de.path().display()
+                ));
+            }
+            let fname = de
+                .file_name()
+                .into_string()
+                .map_err(|_| format!("non-UTF8 filename in {split}"))?;
+            if !expected.contains_key(fname.as_str()) {
+                return Err(format!(
+                    "readback found unexpected file {split}/{fname} not in image_freeze.json"
+                ));
+            }
+            actual_names.insert(fname);
+        }
+        if actual_names.len() != expected.len() {
+            return Err(format!(
+                "readback file count mismatch in {split}: disk has {}, manifest expects {}",
+                actual_names.len(),
+                expected.len()
+            ));
+        }
+        for (&rel, &expected_sha) in expected {
+            let p = split_dir.join(rel);
+            let disk_bytes = std::fs::read(&p)
+                .map_err(|e| format!("readback read {} failed: {e}", p.display()))?;
+            let actual_sha = hex::encode(Sha256::digest(&disk_bytes));
+            if actual_sha != expected_sha {
+                return Err(format!(
+                    "readback SHA-256 mismatch for {split}/{rel}: manifest has {expected_sha}, disk has {actual_sha}"
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -338,16 +480,15 @@ pub fn execute_freeze_with_policy(
     policy: &RatingPolicy,
     run: bool,
 ) -> Result<Value, String> {
-    let manifest = load_manifest(manifest_path)?;
+    // Single-read manifest buffer prevents TOCTOU between JSON parse and file-level SHA check.
+    let manifest_bytes = std::fs::read(manifest_path)
+        .map_err(|e| format!("failed reading manifest {}: {e}", manifest_path.display()))?;
+    let manifest_file_sha = hex::encode(Sha256::digest(&manifest_bytes));
+    let manifest = parse_manifest_bytes(&manifest_bytes, manifest_path)?;
     let pool_root = manifest_path
         .parent()
         .ok_or_else(|| format!("manifest has no parent dir: {}", manifest_path.display()))?;
     let expected_snap = compute_snapshot_id(&manifest);
-    let manifest_file_sha = {
-        let bytes = std::fs::read(manifest_path)
-            .map_err(|e| format!("read {} failed: {e}", manifest_path.display()))?;
-        hex::encode(Sha256::digest(&bytes))
-    };
 
     let sel_bytes = std::fs::read(selection_path)
         .map_err(|e| format!("read selection {} failed: {e}", selection_path.display()))?;
@@ -378,17 +519,111 @@ pub fn execute_freeze_with_policy(
         return Err("selection contains zero kept entries".to_string());
     }
 
+    // Validate structural integrity of manifest.families (reject duplicate SHAs across families,
+    // mismatched member family IDs, colliding/duplicate aliases, and invalid split_lock values).
     let mut manifest_family_by_sha: HashMap<&str, (&str, &WorkFamily)> = HashMap::new();
+    let mut alias_owner: HashMap<&str, &str> = HashMap::new();
+    let mut split_uf = StrUnionFind::new();
     for (wf_key, fam) in &manifest.families {
-        if fam.work_family_id != *wf_key {
+        if wf_key.trim().is_empty() || fam.work_family_id != *wf_key {
             return Err(format!(
-                "manifest family key '{wf_key}' disagrees with work_family_id '{}'",
+                "inconsistent manifest: family key '{wf_key}' disagrees with work_family_id '{}'",
                 fam.work_family_id
             ));
         }
+        if let Some(lock) = fam.split_lock.as_deref()
+            && !matches!(lock, "train" | "holdout")
+        {
+            return Err(format!(
+                "inconsistent manifest: family '{}' has unsupported split_lock '{lock}'",
+                fam.work_family_id
+            ));
+        }
+        for alias in &fam.aliases {
+            let a = alias.trim();
+            if a.is_empty() {
+                return Err(format!(
+                    "inconsistent manifest: family '{}' contains empty alias",
+                    fam.work_family_id
+                ));
+            }
+            if manifest.families.contains_key(a) && a != fam.work_family_id {
+                return Err(format!(
+                    "inconsistent manifest: alias '{a}' on family '{}' collides with another work_family_id",
+                    fam.work_family_id
+                ));
+            }
+            if let Some(prev_owner) = alias_owner.insert(a, fam.work_family_id.as_str()) {
+                return Err(format!(
+                    "inconsistent manifest: alias '{a}' claimed by multiple families ('{prev_owner}' and '{}')",
+                    fam.work_family_id
+                ));
+            }
+        }
+        let mut first_member: Option<&str> = None;
         for mem in &fam.members {
-            manifest_family_by_sha
-                .insert(mem.raw_sha256.as_str(), (fam.work_family_id.as_str(), fam));
+            if mem.work_family_id != fam.work_family_id {
+                return Err(format!(
+                    "inconsistent manifest: member {} carries work_family_id '{}' inside family '{}'",
+                    mem.raw_sha256, mem.work_family_id, fam.work_family_id
+                ));
+            }
+            if let Some((prev_wf, _)) = manifest_family_by_sha
+                .insert(mem.raw_sha256.as_str(), (fam.work_family_id.as_str(), fam))
+            {
+                return Err(format!(
+                    "inconsistent manifest: raw_sha256 {} belongs to multiple families ('{prev_wf}' and '{}')",
+                    mem.raw_sha256, fam.work_family_id
+                ));
+            }
+            split_uf.ensure(&mem.raw_sha256);
+            if let Some(first) = first_member {
+                split_uf.union(first, &mem.raw_sha256);
+            } else {
+                first_member = Some(mem.raw_sha256.as_str());
+            }
+        }
+    }
+
+    // Build full-manifest connected components over all Accepted similarity/reviewed edges
+    // (including unselected and warned intermediates) to block transitive cross-split leakage (G1),
+    // and a second graph including unresolved Review edges so unreviewed links also fail closed.
+    let mut non_rejected_uf = StrUnionFind::new();
+    for fam in manifest.families.values() {
+        let mut first_member: Option<&str> = None;
+        for mem in &fam.members {
+            non_rejected_uf.ensure(&mem.raw_sha256);
+            if let Some(first) = first_member {
+                non_rejected_uf.union(first, &mem.raw_sha256);
+            } else {
+                first_member = Some(mem.raw_sha256.as_str());
+            }
+        }
+    }
+    for edge in &manifest.edges {
+        if edge.decision == EdgeDecision::Accepted {
+            split_uf.union(&edge.left_sha256, &edge.right_sha256);
+            non_rejected_uf.union(&edge.left_sha256, &edge.right_sha256);
+        } else if edge.decision == EdgeDecision::Review {
+            non_rejected_uf.union(&edge.left_sha256, &edge.right_sha256);
+        }
+    }
+
+    // Collect component-level split_lock constraints across connected components.
+    let mut component_split_locks: HashMap<String, String> = HashMap::new();
+    for fam in manifest.families.values() {
+        if let Some(lock) = fam.split_lock.as_deref() {
+            for mem in &fam.members {
+                let comp = split_uf.find(&mem.raw_sha256);
+                if let Some(prev_lock) = component_split_locks.get(&comp)
+                    && prev_lock != lock
+                {
+                    return Err(format!(
+                        "inconsistent manifest: connected work component has conflicting split_lock values ('{prev_lock}' vs '{lock}')"
+                    ));
+                }
+                component_split_locks.insert(comp, lock.to_string());
+            }
         }
     }
 
@@ -404,26 +639,39 @@ pub fn execute_freeze_with_policy(
 
     let mut train_shas = HashSet::new();
     let mut holdout_shas = HashSet::new();
+    let mut seen_shas_all = HashSet::new();
     let mut train_fams = HashSet::new();
     let mut holdout_fams = HashSet::new();
-    let mut seen_ids = HashSet::new();
+    let mut seen_ids_ci = HashSet::new();
     let mut auth_family_for_row: Vec<&str> = Vec::with_capacity(kept_rows.len());
 
     for row in &kept_rows {
         let _ = parse_export_prefix(&row.id).map_err(|e| format!("invalid entry id: {e}"))?;
-        if !seen_ids.insert(row.id.clone()) {
-            return Err(format!("duplicate entry id in selection: {}", row.id));
+        let id_key = row.id.to_lowercase();
+        if !seen_ids_ci.insert(id_key) {
+            return Err(format!(
+                "duplicate or case-colliding entry id in selection: {}",
+                row.id
+            ));
         }
-        if !manifest.blobs.contains_key(&row.raw_sha256) {
+        let Some(blob) = manifest.blobs.get(&row.raw_sha256) else {
             return Err(format!(
                 "raw_sha256 not found in manifest: {}",
                 row.raw_sha256
             ));
-        }
+        };
         if let Some(warn) = manifest.blob_warnings.get(&row.raw_sha256) {
             return Err(format!(
                 "refusing to freeze unreadable pool blob {} ({}): {warn}",
                 row.id, row.raw_sha256
+            ));
+        }
+        // Validate pool blob relative path (refusing symlinks and traversal) in both PLAN and RUN.
+        let _ = join_rel_under(pool_root, Path::new(&blob.raw_relpath))?;
+        if !seen_shas_all.insert(row.raw_sha256.clone()) {
+            return Err(format!(
+                "duplicate raw_sha256 in selection (split leak or duplicate entry): {}",
+                row.raw_sha256
             ));
         }
 
@@ -442,9 +690,11 @@ pub fn execute_freeze_with_policy(
         }
         auth_family_for_row.push(auth_wf);
 
+        // Strict G6 rating verification bound to the blob SHA:
+        // Default SFW / Ecchi / MatureOnly reject unknown, empty, unrecognized, or un-evidenced blobs.
         if let Some(sel_rating) = row.rating.as_deref() {
             let norm = normalize_rating_code(sel_rating);
-            if !policy.probe_ratings.contains(norm) {
+            if !policy.freeze_qualifies_rating(norm) {
                 return Err(format!(
                     "rating policy ({}) refused entry {} ({}): selection rating '{}' (normalized '{norm}') is not permitted",
                     policy.tier.as_str(),
@@ -454,20 +704,44 @@ pub fn execute_freeze_with_policy(
                 ));
             }
         }
-        if let Some(obs_list) = obs_by_sha.get(row.raw_sha256.as_str()) {
-            for &(oid, raw_rating) in obs_list {
-                let norm = normalize_rating_code(raw_rating);
-                if !policy.probe_ratings.contains(norm) {
-                    return Err(format!(
-                        "rating policy ({}) refused entry {} ({}): observation {} has rating '{}' (normalized '{norm}')",
-                        policy.tier.as_str(),
-                        row.id,
-                        row.raw_sha256,
-                        oid,
-                        raw_rating
-                    ));
-                }
+        let obs_list = obs_by_sha
+            .get(row.raw_sha256.as_str())
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        let mut has_qualifying_evidence = policy.tier == RatingTier::All;
+        for &(oid, raw_rating) in obs_list {
+            let norm = normalize_rating_code(raw_rating);
+            if policy.freeze_forbids_rating(norm) {
+                return Err(format!(
+                    "rating policy ({}) refused entry {} ({}): observation {} has forbidden rating '{}' (normalized '{norm}')",
+                    policy.tier.as_str(),
+                    row.id,
+                    row.raw_sha256,
+                    oid,
+                    raw_rating
+                ));
             }
+            if policy.freeze_qualifies_rating(norm) {
+                has_qualifying_evidence = true;
+            }
+        }
+        if !has_qualifying_evidence {
+            return Err(format!(
+                "rating policy ({}) refused entry {} ({}): missing qualifying rating evidence bound to raw_sha256 (unverified/unknown observations are not freeze-eligible)",
+                policy.tier.as_str(),
+                row.id,
+                row.raw_sha256
+            ));
+        }
+
+        let comp = split_uf.find(&row.raw_sha256);
+        if let Some(locked_split) = component_split_locks.get(&comp)
+            && locked_split != &row.split
+        {
+            return Err(format!(
+                "split_lock violation for {} ({}): work component is locked to '{locked_split}', cannot assign to '{}'",
+                row.id, row.raw_sha256, row.split
+            ));
         }
 
         match row.split.as_str() {
@@ -507,6 +781,34 @@ pub fn execute_freeze_with_policy(
             return Err(format!(
                 "split leak: accepted similarity edge ({:?}) connects train and holdout ({} <-> {})",
                 edge.reason, edge.left_sha256, edge.right_sha256
+            ));
+        }
+    }
+    let mut train_components: HashMap<String, String> = HashMap::new();
+    for sha in &train_shas {
+        let comp = split_uf.find(sha);
+        train_components.entry(comp).or_insert_with(|| sha.clone());
+    }
+    for sha in &holdout_shas {
+        let comp = split_uf.find(sha);
+        if let Some(train_sha) = train_components.get(&comp) {
+            return Err(format!(
+                "split leak: train ({train_sha}) and holdout ({sha}) belong to the same connected work component via manifest families or accepted similarity edges"
+            ));
+        }
+    }
+    let mut train_non_rejected: HashMap<String, String> = HashMap::new();
+    for sha in &train_shas {
+        let comp = non_rejected_uf.find(sha);
+        train_non_rejected
+            .entry(comp)
+            .or_insert_with(|| sha.clone());
+    }
+    for sha in &holdout_shas {
+        let comp = non_rejected_uf.find(sha);
+        if let Some(train_sha) = train_non_rejected.get(&comp) {
+            return Err(format!(
+                "split leak: train ({train_sha}) and holdout ({sha}) are linked by an unresolved review edge; resolve to accepted or rejected before freezing"
             ));
         }
     }
@@ -580,6 +882,9 @@ pub fn execute_freeze_with_policy(
             work_family_id: (*auth_wf).to_string(),
             staged_width: asset.staged_wh.0,
             staged_height: asset.staged_wh.1,
+            display_width: Some(asset.display_wh.0),
+            display_height: Some(asset.display_wh.1),
+            staged_orientation: Some(asset.staged_orientation),
             stage_format: format,
             transform: asset.transform_label,
             source_orientation: Some(asset.source_orientation),
@@ -593,6 +898,9 @@ pub fn execute_freeze_with_policy(
         ));
     }
 
+    // Mandatory post-write read-back check before writing image_freeze.json or publishing out_dir.
+    verify_staged_directory_readback(&staging_dir, &freeze_entries)?;
+
     let freeze_doc = ImageFreezeManifest {
         schema: IMAGE_FREEZE_SCHEMA.to_string(),
         ingest_snapshot_sha256: sel.ingest_snapshot_sha256,
@@ -605,14 +913,7 @@ pub fn execute_freeze_with_policy(
         .map_err(|e| format!("serialize image_freeze failed: {e}"))?
         + "\n";
     let freeze_path = staging_dir.join("image_freeze.json");
-    {
-        let mut f = std::fs::File::create(&freeze_path)
-            .map_err(|e| format!("create image_freeze.json failed: {e}"))?;
-        f.write_all(freeze_json.as_bytes())
-            .map_err(|e| format!("write image_freeze.json failed: {e}"))?;
-        f.sync_all()
-            .map_err(|e| format!("sync image_freeze.json failed: {e}"))?;
-    }
+    write_exclusive_file(&freeze_path, freeze_json.as_bytes())?;
 
     std::fs::rename(&staging_dir, out_dir).map_err(|e| {
         format!(

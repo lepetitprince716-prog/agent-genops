@@ -1,4 +1,4 @@
-use crate::http::decode_image_file;
+use crate::http::{decode_image_file, decode_image_file_with_sha};
 use crate::manifest::FAMILY_ALGO_V1;
 use crate::model::{
     ClusterReason, CropFit, EdgeDecision, FamilyConfidence, FamilyEdge, FamilyMember,
@@ -332,9 +332,9 @@ fn extract_pyramid_keypoints(gray_work: &GrayImage) -> Vec<LocalKeypoint> {
     out
 }
 
-pub fn fingerprint_from_image(raw_sha256: &str, img: &DynamicImage) -> ImageFingerprint {
+pub fn fingerprint_from_owned_image(raw_sha256: &str, img: DynamicImage) -> ImageFingerprint {
     let (orig_w, orig_h) = img.dimensions();
-    let rgb_full = flatten_to_white_rgb(img.clone());
+    let rgb_full = flatten_to_white_rgb(img);
     let long_edge = orig_w.max(orig_h);
     let rgb_work = if long_edge > WORK_MAX_EDGE {
         let scale = f64::from(WORK_MAX_EDGE) / f64::from(long_edge);
@@ -379,9 +379,27 @@ pub fn fingerprint_from_image(raw_sha256: &str, img: &DynamicImage) -> ImageFing
     }
 }
 
+pub fn fingerprint_from_image(raw_sha256: &str, img: &DynamicImage) -> ImageFingerprint {
+    fingerprint_from_owned_image(raw_sha256, img.clone())
+}
+
 pub fn fingerprint_file(raw_sha256: &str, path: &Path) -> Result<ImageFingerprint, String> {
     let decoded = decode_image_file(path, true)?;
-    Ok(fingerprint_from_image(raw_sha256, &decoded.image))
+    Ok(fingerprint_from_owned_image(raw_sha256, decoded.image))
+}
+
+pub fn fingerprint_file_verified(
+    expected_sha256: &str,
+    path: &Path,
+) -> Result<ImageFingerprint, String> {
+    let (decoded, actual_sha256) = decode_image_file_with_sha(path, true)?;
+    if actual_sha256 != expected_sha256 {
+        return Err(format!(
+            "sha256 mismatch for {}: expected {expected_sha256}, disk has {actual_sha256}",
+            path.display()
+        ));
+    }
+    Ok(fingerprint_from_owned_image(expected_sha256, decoded.image))
 }
 
 fn verify_full_frame(a: &ImageFingerprint, b: &ImageFingerprint) -> Option<MatchEvidence> {
@@ -830,14 +848,46 @@ pub fn derive_family_id(anchor_sha256: &str) -> String {
     format!("wf_{}", &hex_str[..16])
 }
 
+fn canonical_pair(a: &str, b: &str) -> (String, String) {
+    if a <= b {
+        (a.to_string(), b.to_string())
+    } else {
+        (b.to_string(), a.to_string())
+    }
+}
+
 /// Deterministic hub-based star clustering: every member of a visual family must have a direct
 /// accepted edge to the family hub, preventing transitive A-B-C-D drift chains.
 pub fn assign_families(
     fingerprints: &[ImageFingerprint],
     obs_by_sha: &BTreeMap<String, Vec<String>>,
 ) -> (BTreeMap<String, WorkFamily>, Vec<FamilyEdge>) {
+    assign_families_with_reviewed(fingerprints, obs_by_sha, &[])
+}
+
+pub fn assign_families_with_reviewed(
+    fingerprints: &[ImageFingerprint],
+    obs_by_sha: &BTreeMap<String, Vec<String>>,
+    reviewed_edges: &[FamilyEdge],
+) -> (BTreeMap<String, WorkFamily>, Vec<FamilyEdge>) {
     let mut sorted_fps: Vec<&ImageFingerprint> = fingerprints.iter().collect();
     sorted_fps.sort_by(|a, b| a.raw_sha256.cmp(&b.raw_sha256));
+    let fp_shas: BTreeSet<&str> = sorted_fps.iter().map(|fp| fp.raw_sha256.as_str()).collect();
+
+    let mut reviewed_by_pair: BTreeMap<(String, String), FamilyEdge> = BTreeMap::new();
+    for re in reviewed_edges {
+        if re.reason == ClusterReason::ReviewedLink
+            && re.left_sha256 != re.right_sha256
+            && fp_shas.contains(re.left_sha256.as_str())
+            && fp_shas.contains(re.right_sha256.as_str())
+        {
+            let (l, r) = canonical_pair(&re.left_sha256, &re.right_sha256);
+            let mut normalized = re.clone();
+            normalized.left_sha256 = l.clone();
+            normalized.right_sha256 = r.clone();
+            reviewed_by_pair.insert((l, r), normalized);
+        }
+    }
 
     let mut pairs = Vec::new();
     for i in 0..sorted_fps.len() {
@@ -846,15 +896,23 @@ pub fn assign_families(
         }
     }
 
-    let mut edges: Vec<FamilyEdge> = pairs
+    let auto_edges: Vec<FamilyEdge> = pairs
         .par_iter()
         .filter_map(|&(i, j)| verify_pair(sorted_fps[i], sorted_fps[j]))
         .collect();
-    edges.sort_by(|a, b| {
-        a.left_sha256
-            .cmp(&b.left_sha256)
-            .then_with(|| a.right_sha256.cmp(&b.right_sha256))
-    });
+
+    let mut edge_by_pair: BTreeMap<(String, String), FamilyEdge> = BTreeMap::new();
+    for e in auto_edges {
+        let key = canonical_pair(&e.left_sha256, &e.right_sha256);
+        if reviewed_by_pair.contains_key(&key) {
+            continue;
+        }
+        edge_by_pair.insert(key, e);
+    }
+    for (key, re) in reviewed_by_pair {
+        edge_by_pair.insert(key, re);
+    }
+    let edges: Vec<FamilyEdge> = edge_by_pair.into_values().collect();
 
     let mut adj: BTreeMap<String, BTreeMap<String, &FamilyEdge>> = BTreeMap::new();
     let mut area_by_sha: BTreeMap<String, u64> = BTreeMap::new();
@@ -1017,12 +1075,7 @@ pub fn cluster_manifest_families(
                 .push(oid.clone());
         }
     }
-    let mut prev_fam_by_sha: BTreeMap<String, String> = BTreeMap::new();
-    for fam in manifest.families.values() {
-        for mem in &fam.members {
-            prev_fam_by_sha.insert(mem.raw_sha256.clone(), fam.work_family_id.clone());
-        }
-    }
+    let prev_families = manifest.families.clone();
     let prev_edges = manifest.edges.clone();
 
     let blob_list: Vec<(String, String)> = manifest
@@ -1035,7 +1088,7 @@ pub fn cluster_manifest_families(
         .par_iter()
         .map(|(sha, rel)| {
             let res = join_rel_under(pool_root, Path::new(rel))
-                .and_then(|full| fingerprint_file(sha, &full));
+                .and_then(|full| fingerprint_file_verified(sha, &full));
             (sha.clone(), res)
         })
         .collect();
@@ -1046,68 +1099,160 @@ pub fn cluster_manifest_families(
         match res {
             Ok(fp) => fps.push(fp),
             Err(err) => {
-                eprintln!("warning: skipping unreadable pool blob {sha}: {err}");
+                eprintln!("warning: skipping unreadable or mismatched pool blob {sha}: {err}");
                 warnings.insert(sha, format!("missing_or_unreadable: {err}"));
             }
         }
     }
 
-    let (mut families, mut edges) = assign_families(&fps, &obs_by_sha);
+    let (mut families, mut edges) = assign_families_with_reviewed(&fps, &obs_by_sha, &prev_edges);
 
-    if !warnings.is_empty() {
-        for sha in warnings.keys() {
-            let mut oids = obs_by_sha.get(sha).cloned().unwrap_or_default();
-            oids.sort();
-            let candidate_id = prev_fam_by_sha
-                .get(sha)
-                .cloned()
-                .unwrap_or_else(|| derive_family_id(sha));
-            let wf_id = if families.contains_key(&candidate_id) {
-                derive_family_id(sha)
-            } else {
-                candidate_id
-            };
-            families.insert(
-                wf_id.clone(),
-                WorkFamily {
-                    work_family_id: wf_id.clone(),
-                    anchor_sha256: sha.clone(),
-                    master_sha256: sha.clone(),
-                    members: vec![FamilyMember {
-                        raw_sha256: sha.clone(),
-                        work_family_id: wf_id,
-                        observation_ids: oids,
-                        family_confidence: FamilyConfidence::Singleton,
-                        cluster_reason: ClusterReason::NewWork,
-                    }],
-                    split_lock: None,
-                    aliases: Vec::new(),
-                },
-            );
+    // Isolate unreadable/tampered blobs into deterministic singleton families so they never
+    // disappear from the family map while remaining explicitly quarantined in blob_warnings.
+    for sha in warnings.keys() {
+        let mut oids = obs_by_sha.get(sha).cloned().unwrap_or_default();
+        oids.sort();
+        let wf_id = derive_family_id(sha);
+        families.insert(
+            wf_id.clone(),
+            WorkFamily {
+                work_family_id: wf_id.clone(),
+                anchor_sha256: sha.clone(),
+                master_sha256: sha.clone(),
+                members: vec![FamilyMember {
+                    raw_sha256: sha.clone(),
+                    work_family_id: wf_id,
+                    observation_ids: oids,
+                    family_confidence: FamilyConfidence::Singleton,
+                    cluster_reason: ClusterReason::NewWork,
+                }],
+                split_lock: None,
+                aliases: Vec::new(),
+            },
+        );
+    }
+
+    // Preserve historical ReviewedLink edges and any prior non-Rejected edges touching quarantined
+    // blobs so missing/tampered files or re-ingest never silently drop split protection.
+    let mut existing_pairs: BTreeSet<(String, String)> = edges
+        .iter()
+        .map(|e| canonical_pair(&e.left_sha256, &e.right_sha256))
+        .collect();
+    for old_edge in prev_edges {
+        if !manifest.blobs.contains_key(&old_edge.left_sha256)
+            || !manifest.blobs.contains_key(&old_edge.right_sha256)
+            || old_edge.left_sha256 == old_edge.right_sha256
+        {
+            continue;
         }
-
-        let mut existing_pairs: BTreeSet<(String, String)> = edges
-            .iter()
-            .map(|e| (e.left_sha256.clone(), e.right_sha256.clone()))
-            .collect();
-        for old_edge in prev_edges {
-            if old_edge.decision == EdgeDecision::Accepted
-                && manifest.blobs.contains_key(&old_edge.left_sha256)
-                && manifest.blobs.contains_key(&old_edge.right_sha256)
-                && (warnings.contains_key(&old_edge.left_sha256)
-                    || warnings.contains_key(&old_edge.right_sha256))
-            {
-                let key = (old_edge.left_sha256.clone(), old_edge.right_sha256.clone());
-                if existing_pairs.insert(key) {
-                    edges.push(old_edge);
-                }
+        let is_reviewed = old_edge.reason == ClusterReason::ReviewedLink;
+        let touches_warned = old_edge.decision != EdgeDecision::Rejected
+            && (warnings.contains_key(&old_edge.left_sha256)
+                || warnings.contains_key(&old_edge.right_sha256));
+        if is_reviewed || touches_warned {
+            let (l, r) = canonical_pair(&old_edge.left_sha256, &old_edge.right_sha256);
+            if existing_pairs.insert((l.clone(), r.clone())) {
+                let mut preserved = old_edge;
+                preserved.left_sha256 = l;
+                preserved.right_sha256 = r;
+                edges.push(preserved);
             }
         }
-        edges.sort_by(|a, b| {
-            a.left_sha256
-                .cmp(&b.left_sha256)
-                .then_with(|| a.right_sha256.cmp(&b.right_sha256))
-        });
+    }
+    edges.sort_by(|a, b| {
+        a.left_sha256
+            .cmp(&b.left_sha256)
+            .then_with(|| a.right_sha256.cmp(&b.right_sha256))
+    });
+
+    // Migrate split_lock and aliases from prior families cleanly.
+    // Every fragment of a previously locked family inherits its split_lock (conflicting locks
+    // fail closed). Each prior family's aliases and old work_family_id migrate uniquely to the
+    // single canonical successor family (preferring anchor ownership, then largest overlap).
+    let mut new_fam_by_sha: BTreeMap<String, String> = BTreeMap::new();
+    for (wf_id, fam) in &families {
+        for mem in &fam.members {
+            new_fam_by_sha.insert(mem.raw_sha256.clone(), wf_id.clone());
+        }
+    }
+    let active_wf_ids: BTreeSet<String> = families.keys().cloned().collect();
+    let mut claimed_aliases: BTreeSet<String> = BTreeSet::new();
+    let mut migrated_locks: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut migrated_aliases: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
+    for prev_fam in prev_families.values() {
+        let mut overlap_counts: BTreeMap<String, usize> = BTreeMap::new();
+        for mem in &prev_fam.members {
+            if let Some(new_wf) = new_fam_by_sha.get(&mem.raw_sha256) {
+                *overlap_counts.entry(new_wf.clone()).or_insert(0) += 1;
+            }
+        }
+        if overlap_counts.is_empty() {
+            continue;
+        }
+        if let Some(lock) = prev_fam
+            .split_lock
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            for new_wf in overlap_counts.keys() {
+                migrated_locks
+                    .entry(new_wf.clone())
+                    .or_default()
+                    .insert(lock.to_string());
+            }
+        }
+        let alias_owner = new_fam_by_sha
+            .get(&prev_fam.anchor_sha256)
+            .cloned()
+            .or_else(|| {
+                overlap_counts
+                    .iter()
+                    .max_by(|(wf_a, cnt_a), (wf_b, cnt_b)| {
+                        cnt_a.cmp(cnt_b).then_with(|| wf_b.cmp(wf_a))
+                    })
+                    .map(|(wf, _)| wf.clone())
+            });
+        if let Some(owner_wf) = alias_owner {
+            let mut candidates: Vec<String> = prev_fam.aliases.clone();
+            if prev_fam.work_family_id != owner_wf {
+                candidates.push(prev_fam.work_family_id.clone());
+            }
+            for alias in candidates {
+                let clean = alias.trim();
+                if clean.is_empty()
+                    || clean == owner_wf
+                    || active_wf_ids.contains(clean)
+                    || !claimed_aliases.insert(clean.to_string())
+                {
+                    continue;
+                }
+                migrated_aliases
+                    .entry(owner_wf.clone())
+                    .or_default()
+                    .insert(clean.to_string());
+            }
+        }
+    }
+
+    for (wf_id, locks) in &migrated_locks {
+        if locks.len() > 1 {
+            return Err(format!(
+                "conflicting split_lock values {:?} across merged work family {wf_id}",
+                locks
+            ));
+        }
+        if let Some(lock) = locks.iter().next()
+            && let Some(fam) = families.get_mut(wf_id)
+        {
+            fam.split_lock = Some(lock.clone());
+        }
+    }
+    for (wf_id, aliases) in migrated_aliases {
+        if let Some(fam) = families.get_mut(&wf_id) {
+            fam.aliases = aliases.into_iter().collect();
+        }
     }
 
     manifest.family_algorithm = FAMILY_ALGO_V1.to_string();

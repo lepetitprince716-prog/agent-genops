@@ -9,7 +9,7 @@ use std::io::Read;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::Semaphore;
@@ -44,9 +44,50 @@ pub fn now_utc_rfc3339() -> String {
     unix_secs_to_rfc3339(secs)
 }
 
+pub const MAX_INPUT_IMAGE_BYTES: u64 = 256 * 1024 * 1024;
+pub const MAX_METADATA_CHUNK_BYTES: u64 = 16 * 1024 * 1024;
 pub const MAX_DECODE_EDGE: u32 = 16_384;
 pub const MAX_DECODE_PIXELS: u64 = 100_000_000;
 pub const MAX_DECODE_ALLOC_BYTES: u64 = 512 * 1024 * 1024;
+
+struct PixelDecodeBudget {
+    in_use: Mutex<u64>,
+    cv: Condvar,
+}
+
+impl PixelDecodeBudget {
+    fn global() -> &'static Self {
+        static BUDGET: OnceLock<PixelDecodeBudget> = OnceLock::new();
+        BUDGET.get_or_init(|| PixelDecodeBudget {
+            in_use: Mutex::new(0),
+            cv: Condvar::new(),
+        })
+    }
+
+    fn acquire(bytes: u64) -> PixelDecodePermit {
+        let charge = bytes.clamp(1, MAX_DECODE_ALLOC_BYTES);
+        let budget = Self::global();
+        let mut guard = budget.in_use.lock().unwrap_or_else(|e| e.into_inner());
+        while *guard > 0 && guard.saturating_add(charge) > MAX_DECODE_ALLOC_BYTES {
+            guard = budget.cv.wait(guard).unwrap_or_else(|e| e.into_inner());
+        }
+        *guard = guard.saturating_add(charge);
+        PixelDecodePermit { bytes: charge }
+    }
+}
+
+struct PixelDecodePermit {
+    bytes: u64,
+}
+
+impl Drop for PixelDecodePermit {
+    fn drop(&mut self) {
+        let budget = PixelDecodeBudget::global();
+        let mut guard = budget.in_use.lock().unwrap_or_else(|e| e.into_inner());
+        *guard = guard.saturating_sub(self.bytes);
+        budget.cv.notify_all();
+    }
+}
 
 pub fn image_decode_limits() -> Limits {
     let mut limits = Limits::default();
@@ -68,9 +109,104 @@ pub struct DecodedImage {
     pub raw_width: u32,
     pub raw_height: u32,
     pub orientation: u8,
+    _budget: PixelDecodePermit,
 }
 
-fn validate_decoder_budget(decoder: &impl ImageDecoder) -> Result<(u32, u32), String> {
+pub fn read_bounded_image_bytes(path: &Path, max_bytes: u64) -> Result<Vec<u8>, String> {
+    let file =
+        std::fs::File::open(path).map_err(|e| format!("open {} failed: {e}", path.display()))?;
+    if let Ok(meta) = file.metadata()
+        && meta.len() > max_bytes
+    {
+        return Err(format!(
+            "image file {} ({} bytes) exceeds max input size limit ({max_bytes} bytes)",
+            path.display(),
+            meta.len()
+        ));
+    }
+    let mut bytes = Vec::new();
+    let cap = max_bytes.saturating_add(1);
+    file.take(cap)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("read {} failed: {e}", path.display()))?;
+    if (bytes.len() as u64) > max_bytes {
+        return Err(format!(
+            "image file {} exceeds max input size limit ({max_bytes} bytes)",
+            path.display()
+        ));
+    }
+    if bytes.is_empty() {
+        return Err("empty image file".to_string());
+    }
+    Ok(bytes)
+}
+
+fn verify_metadata_chunk_limits(fmt: ImageFormat, bytes: &[u8]) -> Result<(), String> {
+    match fmt {
+        ImageFormat::WebP if bytes.len() >= 12 => {
+            let mut pos = 12usize;
+            let mut meta_total = 0u64;
+            while pos + 8 <= bytes.len() {
+                let tag = &bytes[pos..pos + 4];
+                let chunk_len = u32::from_le_bytes([
+                    bytes[pos + 4],
+                    bytes[pos + 5],
+                    bytes[pos + 6],
+                    bytes[pos + 7],
+                ]) as usize;
+                pos += 8;
+                let padded = chunk_len.saturating_add(chunk_len & 1);
+                if pos.saturating_add(chunk_len) > bytes.len() {
+                    return Err("truncated WebP chunk payload".to_string());
+                }
+                if matches!(tag, b"EXIF" | b"XMP " | b"ICCP") {
+                    meta_total = meta_total.saturating_add(chunk_len as u64);
+                    if meta_total > MAX_METADATA_CHUNK_BYTES {
+                        return Err(format!(
+                            "WebP metadata chunk {:?} ({meta_total} bytes total) exceeds metadata limit ({MAX_METADATA_CHUNK_BYTES} bytes)",
+                            String::from_utf8_lossy(tag)
+                        ));
+                    }
+                }
+                pos = pos.saturating_add(padded);
+            }
+        }
+        ImageFormat::Png if bytes.len() >= 8 => {
+            let mut pos = 8usize;
+            let mut meta_total = 0u64;
+            while pos + 12 <= bytes.len() {
+                let chunk_len = u32::from_be_bytes([
+                    bytes[pos],
+                    bytes[pos + 1],
+                    bytes[pos + 2],
+                    bytes[pos + 3],
+                ]) as usize;
+                let tag = &bytes[pos + 4..pos + 8];
+                let next_pos = pos.saturating_add(12).saturating_add(chunk_len);
+                if next_pos > bytes.len() {
+                    return Err("truncated PNG chunk payload".to_string());
+                }
+                if matches!(tag, b"iCCP" | b"zTXt" | b"iTXt" | b"eXIf" | b"tEXt") {
+                    meta_total = meta_total.saturating_add(chunk_len as u64);
+                    if meta_total > MAX_METADATA_CHUNK_BYTES {
+                        return Err(format!(
+                            "PNG metadata chunk {:?} ({meta_total} bytes total) exceeds metadata limit ({MAX_METADATA_CHUNK_BYTES} bytes)",
+                            String::from_utf8_lossy(tag)
+                        ));
+                    }
+                }
+                pos = next_pos;
+                if tag == b"IEND" {
+                    break;
+                }
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn validate_decoder_budget(decoder: &impl ImageDecoder) -> Result<(u32, u32, u64), String> {
     let (width, height) = decoder.dimensions();
     if width == 0 || height == 0 {
         return Err("zero-dimension image".to_string());
@@ -92,22 +228,32 @@ fn validate_decoder_budget(decoder: &impl ImageDecoder) -> Result<(u32, u32), St
             "decoded image requires {total_bytes} bytes, exceeding memory limit {MAX_DECODE_ALLOC_BYTES}"
         ));
     }
-    Ok((width, height))
+    Ok((width, height, total_bytes))
 }
 
-pub fn decode_image_file(path: &Path, apply_orientation: bool) -> Result<DecodedImage, String> {
-    let mut reader = ImageReader::open(path)
-        .map_err(|e| format!("open {} failed: {e}", path.display()))?
-        .with_guessed_format()
-        .map_err(|e| format!("format guess {} failed: {e}", path.display()))?;
+pub fn decode_image_bytes(bytes: &[u8], apply_orientation: bool) -> Result<DecodedImage, String> {
+    if bytes.is_empty() {
+        return Err("empty image file".to_string());
+    }
+    if (bytes.len() as u64) > MAX_INPUT_IMAGE_BYTES {
+        return Err(format!(
+            "image payload ({} bytes) exceeds max input size limit ({MAX_INPUT_IMAGE_BYTES} bytes)",
+            bytes.len()
+        ));
+    }
+    let fmt =
+        image::guess_format(bytes).map_err(|e| format!("unrecognized image magic bytes: {e}"))?;
+    verify_metadata_chunk_limits(fmt, bytes)?;
+    let cursor = std::io::Cursor::new(bytes);
+    let mut reader = ImageReader::with_format(cursor, fmt);
     reader.limits(image_decode_limits());
     let mut decoder = reader
         .into_decoder()
-        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
-    let (raw_width, raw_height) = validate_decoder_budget(&decoder)?;
+        .map_err(|e| format!("decode failed: {e}"))?;
+    let (raw_width, raw_height, total_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let mut img = DynamicImage::from_decoder(decoder)
-        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
+    let permit = PixelDecodeBudget::acquire(total_bytes);
+    let mut img = DynamicImage::from_decoder(decoder).map_err(|e| format!("decode failed: {e}"))?;
     if apply_orientation && orient != Orientation::NoTransforms {
         img.apply_orientation(orient);
     }
@@ -116,7 +262,24 @@ pub fn decode_image_file(path: &Path, apply_orientation: bool) -> Result<Decoded
         raw_width,
         raw_height,
         orientation: orient.to_exif(),
+        _budget: permit,
     })
+}
+
+pub fn decode_image_file_with_sha(
+    path: &Path,
+    apply_orientation: bool,
+) -> Result<(DecodedImage, String), String> {
+    let bytes = read_bounded_image_bytes(path, MAX_INPUT_IMAGE_BYTES)?;
+    let sha256 = hex::encode(Sha256::digest(&bytes));
+    let decoded = decode_image_bytes(&bytes, apply_orientation)
+        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
+    Ok((decoded, sha256))
+}
+
+pub fn decode_image_file(path: &Path, apply_orientation: bool) -> Result<DecodedImage, String> {
+    let (decoded, _) = decode_image_file_with_sha(path, apply_orientation)?;
+    Ok(decoded)
 }
 
 fn is_leap_year(year: i64) -> bool {
@@ -138,50 +301,52 @@ fn days_in_month(year: i64, month: u64) -> u64 {
     }
 }
 
-pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
-    let s = header_val.trim();
-    if let Ok(secs) = s.parse::<u64>() {
-        return Some(Duration::from_secs(secs));
+fn parse_month_abbr(s: &str) -> Option<u64> {
+    match s {
+        "Jan" => Some(1),
+        "Feb" => Some(2),
+        "Mar" => Some(3),
+        "Apr" => Some(4),
+        "May" => Some(5),
+        "Jun" => Some(6),
+        "Jul" => Some(7),
+        "Aug" => Some(8),
+        "Sep" => Some(9),
+        "Oct" => Some(10),
+        "Nov" => Some(11),
+        "Dec" => Some(12),
+        _ => None,
     }
-    // IMF-fixdate (RFC 9110): "Sun, 06 Nov 1994 08:49:37 GMT"
-    let parts: Vec<&str> = s.split_whitespace().collect();
-    if parts.len() != 6 || !parts[5].eq_ignore_ascii_case("GMT") {
+}
+
+fn parse_two_digit_u64(s: &str) -> Option<u64> {
+    if s.len() == 2 && s.bytes().all(|b| b.is_ascii_digit()) {
+        s.parse::<u64>().ok()
+    } else {
+        None
+    }
+}
+
+fn parse_hms_strict(s: &str) -> Option<(u64, u64, u64)> {
+    let mut parts = s.split(':');
+    let hour = parse_two_digit_u64(parts.next()?)?;
+    let min = parse_two_digit_u64(parts.next()?)?;
+    let sec = parse_two_digit_u64(parts.next()?)?;
+    if parts.next().is_some() || hour > 23 || min > 59 || sec > 60 {
         return None;
     }
-    let day: u64 = parts[1].parse().ok()?;
-    let month: u64 = match parts[2].to_ascii_lowercase().as_str() {
-        "jan" => 1,
-        "feb" => 2,
-        "mar" => 3,
-        "apr" => 4,
-        "may" => 5,
-        "jun" => 6,
-        "jul" => 7,
-        "aug" => 8,
-        "sep" => 9,
-        "oct" => 10,
-        "nov" => 11,
-        "dec" => 12,
-        _ => return None,
-    };
-    if parts[3].len() != 4 || !parts[3].bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let year: i64 = parts[3].parse().ok()?;
-    if !(1970..=9999).contains(&year) {
-        return None;
-    }
-    let mut hms = parts[4].split(':');
-    let hour: u64 = hms.next()?.parse().ok()?;
-    let min: u64 = hms.next()?.parse().ok()?;
-    let sec: u64 = hms.next()?.parse().ok()?;
-    if hms.next().is_some()
-        || day == 0
-        || day > days_in_month(year, month)
-        || hour > 23
-        || min > 59
-        || sec > 60
-    {
+    Some((hour, min, sec))
+}
+
+fn civil_utc_to_unix_secs(
+    year: i64,
+    month: u64,
+    day: u64,
+    hour: u64,
+    min: u64,
+    sec: u64,
+) -> Option<u64> {
+    if !(1970..=9999).contains(&year) || day == 0 || day > days_in_month(year, month) {
         return None;
     }
     let y = year.checked_sub(i64::from(month <= 2))?;
@@ -195,9 +360,85 @@ pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
         .checked_add(i64::try_from(doe).ok()?)?
         .checked_sub(719_468)?;
     let days_u64 = u64::try_from(days).ok()?;
-    let target = days_u64
+    days_u64
         .checked_mul(86_400)?
-        .checked_add(hour * 3_600 + min * 60 + sec)?;
+        .checked_add(hour * 3_600 + min * 60 + sec)
+}
+
+fn parse_http_date_unix(s: &str) -> Option<u64> {
+    const SHORT_DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const LONG_DAYS: [&str; 7] = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ];
+    let parts: Vec<&str> = s.split_whitespace().collect();
+
+    // 1. IMF-fixdate (RFC 9110 §5.6.7): "Sun, 06 Nov 1994 08:49:37 GMT"
+    if parts.len() == 6 && parts[5] == "GMT" {
+        let wd = parts[0].strip_suffix(',')?;
+        if !SHORT_DAYS.contains(&wd) {
+            return None;
+        }
+        let day = parse_two_digit_u64(parts[1])?;
+        let month = parse_month_abbr(parts[2])?;
+        if parts[3].len() != 4 || !parts[3].bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let year: i64 = parts[3].parse().ok()?;
+        let (hour, min, sec) = parse_hms_strict(parts[4])?;
+        return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
+    }
+
+    // 2. Obsolete RFC 850 format: "Sunday, 06-Nov-94 08:49:37 GMT"
+    if parts.len() == 4 && parts[3] == "GMT" {
+        let wd = parts[0].strip_suffix(',')?;
+        if !LONG_DAYS.contains(&wd) {
+            return None;
+        }
+        let dmy: Vec<&str> = parts[1].split('-').collect();
+        if dmy.len() != 3 {
+            return None;
+        }
+        let day = parse_two_digit_u64(dmy[0])?;
+        let month = parse_month_abbr(dmy[1])?;
+        let yy = parse_two_digit_u64(dmy[2])? as i64;
+        let year = if yy >= 70 { 1900 + yy } else { 2000 + yy };
+        let (hour, min, sec) = parse_hms_strict(parts[2])?;
+        return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
+    }
+
+    // 3. Obsolete ANSI C asctime() format: "Sun Nov  6 08:49:37 1994"
+    if parts.len() == 5 {
+        if !SHORT_DAYS.contains(&parts[0]) {
+            return None;
+        }
+        let month = parse_month_abbr(parts[1])?;
+        if !(1..=2).contains(&parts[2].len()) || !parts[2].bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let day: u64 = parts[2].parse().ok()?;
+        let (hour, min, sec) = parse_hms_strict(parts[3])?;
+        if parts[4].len() != 4 || !parts[4].bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let year: i64 = parts[4].parse().ok()?;
+        return civil_utc_to_unix_secs(year, month, day, hour, min, sec);
+    }
+
+    None
+}
+
+pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
+    let s = header_val.trim();
+    if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) {
+        return s.parse::<u64>().ok().map(Duration::from_secs);
+    }
+    let target = parse_http_date_unix(s)?;
     Some(Duration::from_secs(target.saturating_sub(now_unix)))
 }
 
@@ -256,29 +497,38 @@ fn verify_container_tail(fmt: ImageFormat, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
-    let mut file =
-        std::fs::File::open(path).map_err(|e| format!("open {} failed: {e}", path.display()))?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes)
-        .map_err(|e| format!("read {} failed: {e}", path.display()))?;
+pub fn verify_and_decode_image_bytes(
+    bytes: &[u8],
+    apply_orientation: bool,
+) -> Result<(VerifiedImageInfo, DecodedImage), String> {
     if bytes.is_empty() {
         return Err("empty image file".to_string());
     }
+    if (bytes.len() as u64) > MAX_INPUT_IMAGE_BYTES {
+        return Err(format!(
+            "image payload ({} bytes) exceeds max input size limit ({MAX_INPUT_IMAGE_BYTES} bytes)",
+            bytes.len()
+        ));
+    }
     let fmt =
-        image::guess_format(&bytes).map_err(|e| format!("unrecognized image magic bytes: {e}"))?;
-    verify_container_tail(fmt, &bytes)?;
+        image::guess_format(bytes).map_err(|e| format!("unrecognized image magic bytes: {e}"))?;
+    verify_container_tail(fmt, bytes)?;
+    verify_metadata_chunk_limits(fmt, bytes)?;
 
-    let cursor = std::io::Cursor::new(&bytes);
+    let cursor = std::io::Cursor::new(bytes);
     let mut reader = ImageReader::with_format(cursor, fmt);
     reader.limits(image_decode_limits());
     let mut decoder = reader
         .into_decoder()
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
-    let (width, height) = validate_decoder_budget(&decoder)?;
+    let (width, height, total_bytes) = validate_decoder_budget(&decoder)?;
     let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
-    let _img = DynamicImage::from_decoder(decoder)
+    let permit = PixelDecodeBudget::acquire(total_bytes);
+    let mut img = DynamicImage::from_decoder(decoder)
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
+    if apply_orientation && orient != Orientation::NoTransforms {
+        img.apply_orientation(orient);
+    }
     let (format_name, ext) = match fmt {
         ImageFormat::Jpeg => ("jpeg", "jpg"),
         ImageFormat::Png => ("png", "png"),
@@ -286,16 +536,42 @@ pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
         ImageFormat::Bmp => ("bmp", "bmp"),
         _ => return Err(format!("unsupported format {fmt:?}")),
     };
-    let sha256 = hex::encode(Sha256::digest(&bytes));
-    Ok(VerifiedImageInfo {
+    let sha256 = hex::encode(Sha256::digest(bytes));
+    let orient_code = orient.to_exif();
+    let info = VerifiedImageInfo {
         sha256,
         bytes: bytes.len() as u64,
         width,
         height,
         format: format_name.to_string(),
         ext: ext.to_string(),
-        orientation: orient.to_exif(),
-    })
+        orientation: orient_code,
+    };
+    let decoded = DecodedImage {
+        image: img,
+        raw_width: width,
+        raw_height: height,
+        orientation: orient_code,
+        _budget: permit,
+    };
+    Ok((info, decoded))
+}
+
+pub fn verify_image_bytes(bytes: &[u8]) -> Result<VerifiedImageInfo, String> {
+    let (info, _decoded) = verify_and_decode_image_bytes(bytes, false)?;
+    Ok(info)
+}
+
+pub fn verify_image_file_with_max_bytes(
+    path: &Path,
+    max_bytes: u64,
+) -> Result<VerifiedImageInfo, String> {
+    let bytes = read_bounded_image_bytes(path, max_bytes)?;
+    verify_image_bytes(&bytes)
+}
+
+pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
+    verify_image_file_with_max_bytes(path, MAX_INPUT_IMAGE_BYTES)
 }
 
 struct TempFileGuard(Option<PathBuf>);
@@ -545,17 +821,42 @@ impl HttpEngine {
         Self::with_limits(per_host_limit, timeout_secs, HttpLimits::default())
     }
 
+    pub fn new_no_proxy(per_host_limit: usize, timeout_secs: u64) -> Result<Self, String> {
+        Self::build_with_options(per_host_limit, timeout_secs, HttpLimits::default(), true)
+    }
+
     pub fn with_limits(
         per_host_limit: usize,
         timeout_secs: u64,
         limits: HttpLimits,
     ) -> Result<Self, String> {
-        let client = Client::builder()
+        Self::build_with_options(per_host_limit, timeout_secs, limits, false)
+    }
+
+    pub fn with_limits_no_proxy(
+        per_host_limit: usize,
+        timeout_secs: u64,
+        limits: HttpLimits,
+    ) -> Result<Self, String> {
+        Self::build_with_options(per_host_limit, timeout_secs, limits, true)
+    }
+
+    fn build_with_options(
+        per_host_limit: usize,
+        timeout_secs: u64,
+        limits: HttpLimits,
+        disable_proxy: bool,
+    ) -> Result<Self, String> {
+        let mut builder = Client::builder()
             .user_agent(DEFAULT_UA)
             .timeout(Duration::from_secs(timeout_secs))
             .connect_timeout(Duration::from_secs(10))
             .pool_max_idle_per_host(4)
-            .redirect(redirect_policy(limits.max_redirects))
+            .redirect(redirect_policy(limits.max_redirects));
+        if disable_proxy {
+            builder = builder.no_proxy();
+        }
+        let client = builder
             .build()
             .map_err(|e| format!("failed to build HTTP client: {}", describe(e)))?;
         Ok(Self {
@@ -593,6 +894,29 @@ impl HttpEngine {
                 Some(d) if !d.is_zero() => tokio::time::sleep(d).await,
                 _ => break,
             }
+        }
+    }
+
+    async fn acquire_host_permit(
+        gate: &HostGate,
+    ) -> Result<tokio::sync::OwnedSemaphorePermit, String> {
+        loop {
+            Self::wait_host_cooldown(gate).await;
+            let permit = gate
+                .sem
+                .clone()
+                .acquire_owned()
+                .await
+                .map_err(|e| e.to_string())?;
+            let still_cooling = {
+                let guard = gate.blocked_until.lock().expect("cooldown mutex");
+                guard.is_some_and(|until| until > Instant::now())
+            };
+            if still_cooling {
+                drop(permit);
+                continue;
+            }
+            return Ok(permit);
         }
     }
 
@@ -659,8 +983,7 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(350 * (1 << attempt))).await;
             }
-            Self::wait_host_cooldown(&gate).await;
-            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let permit = Self::acquire_host_permit(&gate).await?;
             let resp_res = self
                 .client
                 .get(url)
@@ -722,8 +1045,7 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(400 * (1 << attempt))).await;
             }
-            Self::wait_host_cooldown(&gate).await;
-            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let permit = Self::acquire_host_permit(&gate).await?;
             let resp_res = self.client.post(url).json(payload).send().await;
             match resp_res {
                 Ok(resp) => {
@@ -797,8 +1119,7 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(500 * (1 << attempt))).await;
             }
-            Self::wait_host_cooldown(&gate).await;
-            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let permit = Self::acquire_host_permit(&gate).await?;
             let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
             let part_name = format!(
                 ".{}.{}.{seq}.part",
@@ -917,8 +1238,7 @@ impl HttpEngine {
             if attempt > 0 {
                 tokio::time::sleep(Duration::from_millis(500 * (1 << attempt))).await;
             }
-            Self::wait_host_cooldown(&gate).await;
-            let permit = gate.sem.acquire().await.map_err(|e| e.to_string())?;
+            let permit = Self::acquire_host_permit(&gate).await?;
             let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
             let tmp_path = tmp_dir.join(format!("dl.{}.{seq}.part", std::process::id()));
             let mut guard = TempFileGuard(Some(tmp_path.clone()));
@@ -1046,6 +1366,8 @@ impl HttpEngine {
                     }
 
                     let fetched_at = now_utc_rfc3339();
+                    let (disp_w, disp_h) =
+                        oriented_dimensions(info.width, info.height, info.orientation);
                     return Ok(RawReceipt {
                         observation_id: observation_id.to_string(),
                         blob: RawBlob {
@@ -1055,6 +1377,8 @@ impl HttpEngine {
                             raw_bytes: info.bytes,
                             raw_width: info.width,
                             raw_height: info.height,
+                            display_width: (info.orientation != 1).then_some(disp_w),
+                            display_height: (info.orientation != 1).then_some(disp_h),
                             raw_format: info.format,
                             orientation: info.orientation,
                         },
