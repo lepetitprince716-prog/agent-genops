@@ -1,3 +1,4 @@
+use crate::http::decode_image_file;
 use crate::manifest::FAMILY_ALGO_V1;
 use crate::model::{
     ClusterReason, CropFit, EdgeDecision, FamilyConfidence, FamilyEdge, FamilyMember,
@@ -5,9 +6,7 @@ use crate::model::{
 };
 use crate::safe_path::join_rel_under;
 use crate::stage::flatten_to_white_rgb;
-use image::{
-    DynamicImage, GenericImageView, GrayImage, ImageReader, RgbImage, imageops::FilterType,
-};
+use image::{DynamicImage, GenericImageView, GrayImage, RgbImage, imageops::FilterType};
 use rayon::prelude::*;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -381,13 +380,8 @@ pub fn fingerprint_from_image(raw_sha256: &str, img: &DynamicImage) -> ImageFing
 }
 
 pub fn fingerprint_file(raw_sha256: &str, path: &Path) -> Result<ImageFingerprint, String> {
-    let decoded = ImageReader::open(path)
-        .map_err(|e| format!("open {} failed: {e}", path.display()))?
-        .with_guessed_format()
-        .map_err(|e| format!("format guess {} failed: {e}", path.display()))?
-        .decode()
-        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
-    Ok(fingerprint_from_image(raw_sha256, &decoded))
+    let decoded = decode_image_file(path, true)?;
+    Ok(fingerprint_from_image(raw_sha256, &decoded.image))
 }
 
 fn verify_full_frame(a: &ImageFingerprint, b: &ImageFingerprint) -> Option<MatchEvidence> {
@@ -1023,23 +1017,102 @@ pub fn cluster_manifest_families(
                 .push(oid.clone());
         }
     }
+    let mut prev_fam_by_sha: BTreeMap<String, String> = BTreeMap::new();
+    for fam in manifest.families.values() {
+        for mem in &fam.members {
+            prev_fam_by_sha.insert(mem.raw_sha256.clone(), fam.work_family_id.clone());
+        }
+    }
+    let prev_edges = manifest.edges.clone();
+
     let blob_list: Vec<(String, String)> = manifest
         .blobs
         .iter()
         .map(|(sha, b)| (sha.clone(), b.raw_relpath.clone()))
         .collect();
 
-    let fps_res: Result<Vec<ImageFingerprint>, String> = blob_list
+    let fp_outcomes: Vec<(String, Result<ImageFingerprint, String>)> = blob_list
         .par_iter()
         .map(|(sha, rel)| {
-            let full = join_rel_under(pool_root, Path::new(rel))?;
-            fingerprint_file(sha, &full)
+            let res = join_rel_under(pool_root, Path::new(rel))
+                .and_then(|full| fingerprint_file(sha, &full));
+            (sha.clone(), res)
         })
         .collect();
-    let fps = fps_res?;
-    let (families, edges) = assign_families(&fps, &obs_by_sha);
+
+    let mut fps = Vec::with_capacity(fp_outcomes.len());
+    let mut warnings: BTreeMap<String, String> = BTreeMap::new();
+    for (sha, res) in fp_outcomes {
+        match res {
+            Ok(fp) => fps.push(fp),
+            Err(err) => {
+                eprintln!("warning: skipping unreadable pool blob {sha}: {err}");
+                warnings.insert(sha, format!("missing_or_unreadable: {err}"));
+            }
+        }
+    }
+
+    let (mut families, mut edges) = assign_families(&fps, &obs_by_sha);
+
+    if !warnings.is_empty() {
+        for sha in warnings.keys() {
+            let mut oids = obs_by_sha.get(sha).cloned().unwrap_or_default();
+            oids.sort();
+            let candidate_id = prev_fam_by_sha
+                .get(sha)
+                .cloned()
+                .unwrap_or_else(|| derive_family_id(sha));
+            let wf_id = if families.contains_key(&candidate_id) {
+                derive_family_id(sha)
+            } else {
+                candidate_id
+            };
+            families.insert(
+                wf_id.clone(),
+                WorkFamily {
+                    work_family_id: wf_id.clone(),
+                    anchor_sha256: sha.clone(),
+                    master_sha256: sha.clone(),
+                    members: vec![FamilyMember {
+                        raw_sha256: sha.clone(),
+                        work_family_id: wf_id,
+                        observation_ids: oids,
+                        family_confidence: FamilyConfidence::Singleton,
+                        cluster_reason: ClusterReason::NewWork,
+                    }],
+                    split_lock: None,
+                    aliases: Vec::new(),
+                },
+            );
+        }
+
+        let mut existing_pairs: BTreeSet<(String, String)> = edges
+            .iter()
+            .map(|e| (e.left_sha256.clone(), e.right_sha256.clone()))
+            .collect();
+        for old_edge in prev_edges {
+            if old_edge.decision == EdgeDecision::Accepted
+                && manifest.blobs.contains_key(&old_edge.left_sha256)
+                && manifest.blobs.contains_key(&old_edge.right_sha256)
+                && (warnings.contains_key(&old_edge.left_sha256)
+                    || warnings.contains_key(&old_edge.right_sha256))
+            {
+                let key = (old_edge.left_sha256.clone(), old_edge.right_sha256.clone());
+                if existing_pairs.insert(key) {
+                    edges.push(old_edge);
+                }
+            }
+        }
+        edges.sort_by(|a, b| {
+            a.left_sha256
+                .cmp(&b.left_sha256)
+                .then_with(|| a.right_sha256.cmp(&b.right_sha256))
+        });
+    }
+
     manifest.family_algorithm = FAMILY_ALGO_V1.to_string();
     manifest.families = families;
     manifest.edges = edges;
+    manifest.blob_warnings = warnings;
     Ok(())
 }

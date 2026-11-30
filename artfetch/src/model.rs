@@ -111,10 +111,10 @@ impl RatingPolicy {
 
 pub fn normalize_rating_code(raw: &str) -> &'static str {
     match raw.trim().to_ascii_lowercase().as_str() {
-        "g" | "general" | "safe" => "general",
+        "g" | "general" | "safe" | "sfw" => "general",
         "s" | "sensitive" => "sensitive",
-        "q" | "questionable" => "questionable",
-        "e" | "explicit" => "explicit",
+        "q" | "questionable" | "ecchi" => "questionable",
+        "e" | "explicit" | "nsfw" | "r18" | "r-18" | "r_18" | "mature" | "adult" => "explicit",
         _ => "unknown",
     }
 }
@@ -367,6 +367,8 @@ pub struct IngestManifest {
     pub blobs: BTreeMap<String, RawBlob>,
     pub families: BTreeMap<String, WorkFamily>,
     pub edges: Vec<FamilyEdge>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub blob_warnings: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -381,6 +383,8 @@ pub struct ImageFreezeEntry {
     pub staged_height: u32,
     pub stage_format: StageFormat,
     pub transform: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_orientation: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature_action: Option<String>,
 }

@@ -4,13 +4,15 @@ use artfetch::filter::{
 };
 use artfetch::http::{HttpEngine, HttpLimits, now_utc_rfc3339};
 use artfetch::manifest::{
-    derive_observation_id, empty_manifest, ingest_local_dir, load_manifest, record_receipt,
-    write_manifest_atomic,
+    acquire_pool_lock, derive_observation_id, empty_manifest, ingest_local_dir, load_manifest,
+    record_receipt, write_manifest_atomic,
 };
 use artfetch::model::{ALL_SOURCES, ArtistProfile, CandidateItem, RatingPolicy, StageFormat};
 use artfetch::safe_path::FileName;
 use artfetch::sources::{check_all_status, probe_single_source, resolve_artist, resolve_bin};
-use artfetch::stage::{StageConfig, execute_freeze, execute_stage, merge_manifest_atomic};
+use artfetch::stage::{
+    StageConfig, execute_freeze_with_policy, execute_stage, merge_manifest_atomic,
+};
 use clap::{Args, Parser, Subcommand};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
@@ -596,16 +598,6 @@ async fn real_main() -> Result<(), String> {
                 .map_err(|e| format!("mkdir {} failed: {e}", out.display()))?;
 
             if verify_pool {
-                let manifest_path = out.join("INGEST_MANIFEST.json");
-                let mut ingest = if manifest_path.is_file() {
-                    let prev = load_manifest(&manifest_path)?;
-                    let pid = prev.snapshot_id.clone();
-                    let mut next = prev;
-                    next.parent_snapshot_id = Some(pid);
-                    next
-                } else {
-                    empty_manifest(None)
-                };
                 let batch_id = format!("fetch_{}", now_utc_rfc3339());
                 let global_sem = Arc::new(Semaphore::new(concurrency.max(1)));
                 let dl_futs = direct_items.into_iter().map(|it| {
@@ -624,9 +616,22 @@ async fn real_main() -> Result<(), String> {
                         Ok::<(CandidateItem, artfetch::model::RawReceipt), String>((it, receipt))
                     }
                 });
+                let results = futures_util::future::join_all(dl_futs).await;
+
+                let _pool_lock = acquire_pool_lock(&out)?;
+                let manifest_path = out.join("INGEST_MANIFEST.json");
+                let mut ingest = if manifest_path.is_file() {
+                    let prev = load_manifest(&manifest_path)?;
+                    let pid = prev.snapshot_id.clone();
+                    let mut next = prev;
+                    next.parent_snapshot_id = Some(pid);
+                    next
+                } else {
+                    empty_manifest(None)
+                };
                 let mut dl_errors = Vec::new();
                 let mut committed = 0usize;
-                for res in futures_util::future::join_all(dl_futs).await {
+                for res in results {
                     match res {
                         Ok((it, receipt)) => {
                             let pk = extract_page_key(&it);
@@ -755,11 +760,14 @@ async fn real_main() -> Result<(), String> {
             run,
         } => {
             if let (Some(mpath), Some(spath)) = (manifest.as_deref(), selection.as_deref()) {
+                let policy = RatingPolicy::resolve(rating_tier.as_deref(), allow_mature)?;
                 let fmt = match stage_format.as_deref() {
                     Some(raw) => StageFormat::parse_str(raw)?,
                     None => StageFormat::Lossless,
                 };
-                let res = execute_freeze(mpath, spath, &out_dir, fmt, max_edge, run)?;
+                let res = execute_freeze_with_policy(
+                    mpath, spath, &out_dir, fmt, max_edge, &policy, run,
+                )?;
                 println!("{}", serde_json::to_string_pretty(&res).unwrap());
                 return Ok(());
             }
@@ -767,6 +775,7 @@ async fn real_main() -> Result<(), String> {
                 return Err("--manifest and --selection must be provided together".to_string());
             }
             if ingest_only {
+                let _ = RatingPolicy::resolve(rating_tier.as_deref(), allow_mature)?;
                 if in_dir.len() != 1 {
                     return Err("--ingest-only requires exactly one --in-dir".to_string());
                 }

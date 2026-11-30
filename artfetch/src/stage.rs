@@ -1,10 +1,11 @@
-use crate::http::verify_image_file;
+use crate::http::{decode_image_file, oriented_dimensions, verify_image_file};
 use crate::manifest::{compute_snapshot_id, load_manifest};
-use crate::model::{ImageFreezeEntry, ImageFreezeManifest, RatingPolicy, RatingTier, StageFormat};
-use crate::safe_path::{FileName, join_rel_under, parse_export_prefix};
-use image::{
-    DynamicImage, GenericImageView, ImageFormat, ImageReader, RgbImage, imageops::FilterType,
+use crate::model::{
+    EdgeDecision, ImageFreezeEntry, ImageFreezeManifest, RatingPolicy, RatingTier, StageFormat,
+    WorkFamily, normalize_rating_code,
 };
+use crate::safe_path::{FileName, join_rel_under, parse_export_prefix};
+use image::{DynamicImage, GenericImageView, ImageFormat, RgbImage, imageops::FilterType};
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
 use rayon::prelude::*;
 use regex::Regex;
@@ -15,8 +16,11 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const IMAGE_FREEZE_SCHEMA: &str = "artfetch.image_freeze/v1";
+
+static STAGE_TMP_SEQ: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StageAction {
@@ -33,6 +37,7 @@ pub struct StageAssetPlan {
     pub output_ext: String,
     pub action: StageAction,
     pub transform_label: String,
+    pub source_orientation: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +48,7 @@ pub struct StagedAssetInfo {
     pub staged_sha256: String,
     pub output_ext: String,
     pub transform_label: String,
+    pub source_orientation: u8,
 }
 
 fn compute_resized_wh(orig_wh: (u32, u32), max_edge: Option<u32>) -> ((u32, u32), bool) {
@@ -66,7 +72,9 @@ pub fn plan_stage_transform(
 ) -> Result<StageAssetPlan, String> {
     let info = verify_image_file(src_path)?;
     let orig_wh = (info.width, info.height);
-    let (staged_wh, needs_resize) = compute_resized_wh(orig_wh, max_edge);
+    let display_wh = oriented_dimensions(info.width, info.height, info.orientation);
+    let (staged_wh, needs_resize) = compute_resized_wh(display_wh, max_edge);
+    let needs_orient_bake = info.orientation != 1;
 
     match format {
         StageFormat::Preserve => {
@@ -74,31 +82,45 @@ pub fn plan_stage_transform(
                 return Err(format!(
                     "transform_required: {} ({}x{}) exceeds max_edge {:?}",
                     src_path.display(),
-                    orig_wh.0,
-                    orig_wh.1,
+                    display_wh.0,
+                    display_wh.1,
                     max_edge
                 ));
             }
             Ok(StageAssetPlan {
                 orig_wh,
-                staged_wh,
+                staged_wh: orig_wh,
                 source_format: info.format,
                 output_ext: info.ext,
                 action: StageAction::CopyRaw,
                 transform_label: "raw_copy".to_string(),
+                source_orientation: info.orientation,
             })
         }
         StageFormat::Lossless => {
-            if !needs_resize && matches!(info.format.as_str(), "jpeg" | "png" | "webp" | "bmp") {
+            if !needs_resize
+                && !needs_orient_bake
+                && matches!(info.format.as_str(), "jpeg" | "png" | "webp" | "bmp")
+            {
                 return Ok(StageAssetPlan {
                     orig_wh,
-                    staged_wh,
+                    staged_wh: orig_wh,
                     source_format: info.format,
                     output_ext: info.ext,
                     action: StageAction::CopyRaw,
                     transform_label: "raw_copy".to_string(),
+                    source_orientation: info.orientation,
                 });
             }
+            let transform_label = match (needs_orient_bake, needs_resize) {
+                (true, true) => format!(
+                    "bake_exif_orient_{}+resize_lanczos3_png:{}x{}",
+                    info.orientation, staged_wh.0, staged_wh.1
+                ),
+                (true, false) => format!("bake_exif_orient_{}_png", info.orientation),
+                (false, true) => format!("resize_lanczos3_png:{}x{}", staged_wh.0, staged_wh.1),
+                (false, false) => "transcode_png".to_string(),
+            };
             Ok(StageAssetPlan {
                 orig_wh,
                 staged_wh,
@@ -107,28 +129,28 @@ pub fn plan_stage_transform(
                 action: StageAction::EncodePng {
                     target_wh: staged_wh,
                 },
-                transform_label: if needs_resize {
-                    format!("resize_lanczos3_png:{}x{}", staged_wh.0, staged_wh.1)
-                } else {
-                    "transcode_png".to_string()
-                },
+                transform_label,
+                source_orientation: info.orientation,
             })
         }
         StageFormat::Jpeg95 => {
             if info.format == "jpeg" {
-                if needs_resize {
+                if needs_resize || needs_orient_bake {
                     return Err(format!(
-                        "would_reencode_jpeg: {} requires resize; use --stage-format lossless to emit lossless PNG instead of double-JPEG",
-                        src_path.display()
+                        "would_reencode_jpeg: {} requires transform (resize={}, exif_orientation={}); use --stage-format lossless to emit lossless PNG instead of double-JPEG",
+                        src_path.display(),
+                        needs_resize,
+                        info.orientation
                     ));
                 }
                 return Ok(StageAssetPlan {
                     orig_wh,
-                    staged_wh,
+                    staged_wh: orig_wh,
                     source_format: info.format,
                     output_ext: "jpg".to_string(),
                     action: StageAction::CopyRaw,
                     transform_label: "raw_copy".to_string(),
+                    source_orientation: info.orientation,
                 });
             }
             if info.format == "webp" {
@@ -137,6 +159,17 @@ pub fn plan_stage_transform(
                     src_path.display()
                 ));
             }
+            let transform_label = match (needs_orient_bake, needs_resize) {
+                (true, true) => format!(
+                    "bake_exif_orient_{}+resize_lanczos3_jpeg95_444:{}x{}",
+                    info.orientation, staged_wh.0, staged_wh.1
+                ),
+                (true, false) => format!("bake_exif_orient_{}_jpeg95_444", info.orientation),
+                (false, true) => {
+                    format!("resize_lanczos3_jpeg95_444:{}x{}", staged_wh.0, staged_wh.1)
+                }
+                (false, false) => "encode_jpeg95_444".to_string(),
+            };
             Ok(StageAssetPlan {
                 orig_wh,
                 staged_wh,
@@ -145,11 +178,8 @@ pub fn plan_stage_transform(
                 action: StageAction::EncodeJpeg95 {
                     target_wh: staged_wh,
                 },
-                transform_label: if needs_resize {
-                    format!("resize_lanczos3_jpeg95_444:{}x{}", staged_wh.0, staged_wh.1)
-                } else {
-                    "encode_jpeg95_444".to_string()
-                },
+                transform_label,
+                source_orientation: info.orientation,
             })
         }
     }
@@ -167,7 +197,8 @@ pub fn write_stage_asset(
     let plan = plan_stage_transform(src_path, format, max_edge)?;
     let out_name = format!("{}.{}", checked_stem.as_str(), plan.output_ext);
     let dest = FileName::parse(&out_name)?.path_in(dest_dir)?;
-    let tmp = dest.with_file_name(format!(".{}.{}.part", out_name, std::process::id()));
+    let seq = STAGE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = dest.with_file_name(format!(".{}.{}.{seq}.part", out_name, std::process::id()));
 
     let staged_sha = match plan.action {
         StageAction::CopyRaw => {
@@ -187,12 +218,7 @@ pub fn write_stage_asset(
             digest
         }
         StageAction::EncodePng { target_wh } => {
-            let decoded = ImageReader::open(src_path)
-                .map_err(|e| format!("open {} failed: {e}", src_path.display()))?
-                .with_guessed_format()
-                .map_err(|e| format!("format guess {} failed: {e}", src_path.display()))?
-                .decode()
-                .map_err(|e| format!("decode {} failed: {e}", src_path.display()))?;
+            let decoded = decode_image_file(src_path, true)?.image;
             let out_img = if decoded.dimensions() != target_wh {
                 decoded.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
             } else {
@@ -217,12 +243,7 @@ pub fn write_stage_asset(
             digest
         }
         StageAction::EncodeJpeg95 { target_wh } => {
-            let decoded = ImageReader::open(src_path)
-                .map_err(|e| format!("open {} failed: {e}", src_path.display()))?
-                .with_guessed_format()
-                .map_err(|e| format!("format guess {} failed: {e}", src_path.display()))?
-                .decode()
-                .map_err(|e| format!("decode {} failed: {e}", src_path.display()))?;
+            let decoded = decode_image_file(src_path, true)?.image;
             let rgb = flatten_to_white_rgb(decoded);
             let final_rgb = if rgb.dimensions() != target_wh {
                 image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3)
@@ -260,6 +281,7 @@ pub fn write_stage_asset(
         staged_sha256: staged_sha,
         output_ext: plan.output_ext,
         transform_label: plan.transform_label,
+        source_orientation: plan.source_orientation,
     })
 }
 
@@ -270,6 +292,8 @@ pub struct SelectionRow {
     pub work_family_id: String,
     pub decision: String,
     pub split: String,
+    #[serde(default)]
+    pub rating: Option<String>,
     #[serde(default)]
     pub signature_action: Option<String>,
 }
@@ -291,6 +315,27 @@ pub fn execute_freeze(
     out_dir: &Path,
     format: StageFormat,
     max_edge: Option<u32>,
+    run: bool,
+) -> Result<Value, String> {
+    let default_sfw = RatingPolicy::resolve(None, false)?;
+    execute_freeze_with_policy(
+        manifest_path,
+        selection_path,
+        out_dir,
+        format,
+        max_edge,
+        &default_sfw,
+        run,
+    )
+}
+
+pub fn execute_freeze_with_policy(
+    manifest_path: &Path,
+    selection_path: &Path,
+    out_dir: &Path,
+    format: StageFormat,
+    max_edge: Option<u32>,
+    policy: &RatingPolicy,
     run: bool,
 ) -> Result<Value, String> {
     let manifest = load_manifest(manifest_path)?;
@@ -333,11 +378,36 @@ pub fn execute_freeze(
         return Err("selection contains zero kept entries".to_string());
     }
 
+    let mut manifest_family_by_sha: HashMap<&str, (&str, &WorkFamily)> = HashMap::new();
+    for (wf_key, fam) in &manifest.families {
+        if fam.work_family_id != *wf_key {
+            return Err(format!(
+                "manifest family key '{wf_key}' disagrees with work_family_id '{}'",
+                fam.work_family_id
+            ));
+        }
+        for mem in &fam.members {
+            manifest_family_by_sha
+                .insert(mem.raw_sha256.as_str(), (fam.work_family_id.as_str(), fam));
+        }
+    }
+
+    let mut obs_by_sha: HashMap<&str, Vec<(&str, &str)>> = HashMap::new();
+    for obs in manifest.observations.values() {
+        if let Some(sha) = obs.raw_sha256.as_deref() {
+            obs_by_sha
+                .entry(sha)
+                .or_default()
+                .push((obs.observation_id.as_str(), obs.post_rating.as_str()));
+        }
+    }
+
     let mut train_shas = HashSet::new();
     let mut holdout_shas = HashSet::new();
     let mut train_fams = HashSet::new();
     let mut holdout_fams = HashSet::new();
     let mut seen_ids = HashSet::new();
+    let mut auth_family_for_row: Vec<&str> = Vec::with_capacity(kept_rows.len());
 
     for row in &kept_rows {
         let _ = parse_export_prefix(&row.id).map_err(|e| format!("invalid entry id: {e}"))?;
@@ -350,14 +420,64 @@ pub fn execute_freeze(
                 row.raw_sha256
             ));
         }
+        if let Some(warn) = manifest.blob_warnings.get(&row.raw_sha256) {
+            return Err(format!(
+                "refusing to freeze unreadable pool blob {} ({}): {warn}",
+                row.id, row.raw_sha256
+            ));
+        }
+
+        let Some(&(auth_wf, fam)) = manifest_family_by_sha.get(row.raw_sha256.as_str()) else {
+            return Err(format!(
+                "manifest has no authoritative work_family_id for {} ({})",
+                row.id, row.raw_sha256
+            ));
+        };
+        let sel_wf = row.work_family_id.trim();
+        if sel_wf.is_empty() || (sel_wf != auth_wf && !fam.aliases.iter().any(|a| a == sel_wf)) {
+            return Err(format!(
+                "work_family_id mismatch for {} ({}): selection has '{}', manifest has '{auth_wf}'",
+                row.id, row.raw_sha256, row.work_family_id
+            ));
+        }
+        auth_family_for_row.push(auth_wf);
+
+        if let Some(sel_rating) = row.rating.as_deref() {
+            let norm = normalize_rating_code(sel_rating);
+            if !policy.probe_ratings.contains(norm) {
+                return Err(format!(
+                    "rating policy ({}) refused entry {} ({}): selection rating '{}' (normalized '{norm}') is not permitted",
+                    policy.tier.as_str(),
+                    row.id,
+                    row.raw_sha256,
+                    sel_rating
+                ));
+            }
+        }
+        if let Some(obs_list) = obs_by_sha.get(row.raw_sha256.as_str()) {
+            for &(oid, raw_rating) in obs_list {
+                let norm = normalize_rating_code(raw_rating);
+                if !policy.probe_ratings.contains(norm) {
+                    return Err(format!(
+                        "rating policy ({}) refused entry {} ({}): observation {} has rating '{}' (normalized '{norm}')",
+                        policy.tier.as_str(),
+                        row.id,
+                        row.raw_sha256,
+                        oid,
+                        raw_rating
+                    ));
+                }
+            }
+        }
+
         match row.split.as_str() {
             "train" => {
                 train_shas.insert(row.raw_sha256.clone());
-                train_fams.insert(row.work_family_id.clone());
+                train_fams.insert(auth_wf.to_string());
             }
             "holdout" => {
                 holdout_shas.insert(row.raw_sha256.clone());
-                holdout_fams.insert(row.work_family_id.clone());
+                holdout_fams.insert(auth_wf.to_string());
             }
             other => {
                 return Err(format!("unsupported split '{other}' for entry {}", row.id));
@@ -375,12 +495,29 @@ pub fn execute_freeze(
             "split leak: work_family_id {fam} appears in both train and holdout"
         ));
     }
+    for edge in &manifest.edges {
+        if edge.decision != EdgeDecision::Accepted {
+            continue;
+        }
+        let crosses = (train_shas.contains(&edge.left_sha256)
+            && holdout_shas.contains(&edge.right_sha256))
+            || (train_shas.contains(&edge.right_sha256)
+                && holdout_shas.contains(&edge.left_sha256));
+        if crosses {
+            return Err(format!(
+                "split leak: accepted similarity edge ({:?}) connects train and holdout ({} <-> {})",
+                edge.reason, edge.left_sha256, edge.right_sha256
+            ));
+        }
+    }
 
     if !run {
         return Ok(json!({
             "mode": "PLAN",
             "schema": IMAGE_FREEZE_SCHEMA,
             "stage_format": format.as_str(),
+            "rating_tier": policy.tier.as_str(),
+            "content_rating": policy.content_rating_label(),
             "max_edge": max_edge,
             "train_count": train_shas.len(),
             "holdout_count": holdout_shas.len(),
@@ -399,8 +536,9 @@ pub fn execute_freeze(
         .ok_or_else(|| format!("out_dir has no parent: {}", out_dir.display()))?;
     std::fs::create_dir_all(out_parent)
         .map_err(|e| format!("mkdir {} failed: {e}", out_parent.display()))?;
+    let seq = STAGE_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let staging_name = format!(
-        ".{}.{}.freeze_tmp",
+        ".{}.{}.{seq}.freeze_tmp",
         out_dir
             .file_name()
             .and_then(|s| s.to_str())
@@ -417,7 +555,7 @@ pub fn execute_freeze(
     let mut staged_train_shas = HashSet::new();
     let mut staged_holdout_shas = HashSet::new();
 
-    for row in &kept_rows {
+    for (row, auth_wf) in kept_rows.iter().zip(auth_family_for_row.iter()) {
         let blob = &manifest.blobs[&row.raw_sha256];
         let src_path = join_rel_under(pool_root, Path::new(&blob.raw_relpath))?;
         let split_dir = staging_dir.join(&row.split);
@@ -439,11 +577,12 @@ pub fn execute_freeze(
             image_relpath: format!("{}.{}", row.id, asset.output_ext),
             image_sha256: asset.staged_sha256,
             raw_sha256: asset.raw_sha256,
-            work_family_id: row.work_family_id.clone(),
+            work_family_id: (*auth_wf).to_string(),
             staged_width: asset.staged_wh.0,
             staged_height: asset.staged_wh.1,
             stage_format: format,
             transform: asset.transform_label,
+            source_orientation: Some(asset.source_orientation),
             signature_action: row.signature_action.clone(),
         });
     }
@@ -487,6 +626,8 @@ pub fn execute_freeze(
         "mode": "RUN",
         "schema": IMAGE_FREEZE_SCHEMA,
         "stage_format": format.as_str(),
+        "rating_tier": policy.tier.as_str(),
+        "content_rating": policy.content_rating_label(),
         "out_dir": out_dir.display().to_string(),
         "image_freeze": out_dir.join("image_freeze.json").display().to_string(),
         "entries": freeze_doc.entries.len(),
@@ -570,12 +711,7 @@ pub fn write_training_jpeg(
     max_edge: u32,
     quality: u8,
 ) -> Result<StagedJpegInfo, String> {
-    let decoded = ImageReader::open(src_path)
-        .map_err(|e| format!("open {} failed: {e}", src_path.display()))?
-        .with_guessed_format()
-        .map_err(|e| format!("format guess {} failed: {e}", src_path.display()))?
-        .decode()
-        .map_err(|e| format!("decode {} failed: {e}", src_path.display()))?;
+    let decoded = decode_image_file(src_path, true)?.image;
 
     let orig_wh = decoded.dimensions();
     let rgb = flatten_to_white_rgb(decoded);
@@ -944,17 +1080,12 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
     let scanned_results: Vec<Result<LocalCandidate, RejectedFile>> = raw_files
         .par_iter()
         .map(|p| {
-            let decoded = ImageReader::open(p)
-                .and_then(|r| r.with_guessed_format())
-                .map_err(|e| RejectedFile {
-                    path: p.display().to_string(),
-                    reasons: vec![format!("io_error:{e}")],
-                })?
-                .decode()
+            let decoded = decode_image_file(p, true)
                 .map_err(|e| RejectedFile {
                     path: p.display().to_string(),
                     reasons: vec![format!("corrupt_image:{e}")],
-                })?;
+                })?
+                .image;
 
             let (w, h) = decoded.dimensions();
             let long_edge = w.max(h);

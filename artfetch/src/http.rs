@@ -1,6 +1,6 @@
 use crate::model::{RawBlob, RawReceipt};
 use futures_util::StreamExt;
-use image::{GenericImageView, ImageFormat, ImageReader};
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Limits, metadata::Orientation};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Response, StatusCode};
 use sha2::{Digest, Sha256};
@@ -44,6 +44,100 @@ pub fn now_utc_rfc3339() -> String {
     unix_secs_to_rfc3339(secs)
 }
 
+pub const MAX_DECODE_EDGE: u32 = 16_384;
+pub const MAX_DECODE_PIXELS: u64 = 100_000_000;
+pub const MAX_DECODE_ALLOC_BYTES: u64 = 512 * 1024 * 1024;
+
+pub fn image_decode_limits() -> Limits {
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_DECODE_EDGE);
+    limits.max_image_height = Some(MAX_DECODE_EDGE);
+    limits.max_alloc = Some(MAX_DECODE_ALLOC_BYTES);
+    limits
+}
+
+pub fn oriented_dimensions(width: u32, height: u32, orientation: u8) -> (u32, u32) {
+    match orientation {
+        5..=8 => (height, width),
+        _ => (width, height),
+    }
+}
+
+pub struct DecodedImage {
+    pub image: DynamicImage,
+    pub raw_width: u32,
+    pub raw_height: u32,
+    pub orientation: u8,
+}
+
+fn validate_decoder_budget(decoder: &impl ImageDecoder) -> Result<(u32, u32), String> {
+    let (width, height) = decoder.dimensions();
+    if width == 0 || height == 0 {
+        return Err("zero-dimension image".to_string());
+    }
+    if width > MAX_DECODE_EDGE || height > MAX_DECODE_EDGE {
+        return Err(format!(
+            "image dimensions {width}x{height} exceed max edge {MAX_DECODE_EDGE}"
+        ));
+    }
+    let pixels = u64::from(width).saturating_mul(u64::from(height));
+    if pixels > MAX_DECODE_PIXELS {
+        return Err(format!(
+            "image pixel count {pixels} ({width}x{height}) exceeds max pixel limit {MAX_DECODE_PIXELS}"
+        ));
+    }
+    let total_bytes = decoder.total_bytes();
+    if total_bytes > MAX_DECODE_ALLOC_BYTES {
+        return Err(format!(
+            "decoded image requires {total_bytes} bytes, exceeding memory limit {MAX_DECODE_ALLOC_BYTES}"
+        ));
+    }
+    Ok((width, height))
+}
+
+pub fn decode_image_file(path: &Path, apply_orientation: bool) -> Result<DecodedImage, String> {
+    let mut reader = ImageReader::open(path)
+        .map_err(|e| format!("open {} failed: {e}", path.display()))?
+        .with_guessed_format()
+        .map_err(|e| format!("format guess {} failed: {e}", path.display()))?;
+    reader.limits(image_decode_limits());
+    let mut decoder = reader
+        .into_decoder()
+        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
+    let (raw_width, raw_height) = validate_decoder_budget(&decoder)?;
+    let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let mut img = DynamicImage::from_decoder(decoder)
+        .map_err(|e| format!("decode {} failed: {e}", path.display()))?;
+    if apply_orientation && orient != Orientation::NoTransforms {
+        img.apply_orientation(orient);
+    }
+    Ok(DecodedImage {
+        image: img,
+        raw_width,
+        raw_height,
+        orientation: orient.to_exif(),
+    })
+}
+
+fn is_leap_year(year: i64) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+}
+
+fn days_in_month(year: i64, month: u64) -> u64 {
+    match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if is_leap_year(year) {
+                29
+            } else {
+                28
+            }
+        }
+        _ => 0,
+    }
+}
+
 pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
     let s = header_val.trim();
     if let Ok(secs) = s.parse::<u64>() {
@@ -70,25 +164,40 @@ pub fn parse_retry_after(header_val: &str, now_unix: u64) -> Option<Duration> {
         "dec" => 12,
         _ => return None,
     };
+    if parts[3].len() != 4 || !parts[3].bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
     let year: i64 = parts[3].parse().ok()?;
+    if !(1970..=9999).contains(&year) {
+        return None;
+    }
     let mut hms = parts[4].split(':');
     let hour: u64 = hms.next()?.parse().ok()?;
     let min: u64 = hms.next()?.parse().ok()?;
     let sec: u64 = hms.next()?.parse().ok()?;
-    if hms.next().is_some() || day == 0 || day > 31 || hour > 23 || min > 59 || sec > 60 {
+    if hms.next().is_some()
+        || day == 0
+        || day > days_in_month(year, month)
+        || hour > 23
+        || min > 59
+        || sec > 60
+    {
         return None;
     }
-    let y = year - i64::from(month <= 2);
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = (y - era * 400) as u64;
+    let y = year.checked_sub(i64::from(month <= 2))?;
+    let era = y.div_euclid(400);
+    let yoe = u64::try_from(y.rem_euclid(400)).ok()?;
     let mp = if month > 2 { month - 3 } else { month + 9 };
     let doy = (153 * mp + 2) / 5 + day - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146_097 + doe as i64 - 719_468;
-    if days < 0 {
-        return None;
-    }
-    let target = (days as u64) * 86_400 + hour * 3_600 + min * 60 + sec;
+    let days = era
+        .checked_mul(146_097)?
+        .checked_add(i64::try_from(doe).ok()?)?
+        .checked_sub(719_468)?;
+    let days_u64 = u64::try_from(days).ok()?;
+    let target = days_u64
+        .checked_mul(86_400)?
+        .checked_add(hour * 3_600 + min * 60 + sec)?;
     Some(Duration::from_secs(target.saturating_sub(now_unix)))
 }
 
@@ -162,14 +271,14 @@ pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
 
     let cursor = std::io::Cursor::new(&bytes);
     let mut reader = ImageReader::with_format(cursor, fmt);
-    reader.no_limits();
-    let img = reader
-        .decode()
+    reader.limits(image_decode_limits());
+    let mut decoder = reader
+        .into_decoder()
         .map_err(|e| format!("corrupt image decode failure: {e}"))?;
-    let (width, height) = img.dimensions();
-    if width == 0 || height == 0 {
-        return Err("zero-dimension image".to_string());
-    }
+    let (width, height) = validate_decoder_budget(&decoder)?;
+    let orient = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let _img = DynamicImage::from_decoder(decoder)
+        .map_err(|e| format!("corrupt image decode failure: {e}"))?;
     let (format_name, ext) = match fmt {
         ImageFormat::Jpeg => ("jpeg", "jpg"),
         ImageFormat::Png => ("png", "png"),
@@ -185,7 +294,7 @@ pub fn verify_image_file(path: &Path) -> Result<VerifiedImageInfo, String> {
         height,
         format: format_name.to_string(),
         ext: ext.to_string(),
-        orientation: 1,
+        orientation: orient.to_exif(),
     })
 }
 
@@ -475,12 +584,15 @@ impl HttpEngine {
     }
 
     async fn wait_host_cooldown(gate: &HostGate) {
-        let wait_dur = {
-            let guard = gate.blocked_until.lock().expect("cooldown mutex");
-            guard.and_then(|until| until.checked_duration_since(Instant::now()))
-        };
-        if let Some(d) = wait_dur {
-            tokio::time::sleep(d).await;
+        loop {
+            let wait_dur = {
+                let guard = gate.blocked_until.lock().expect("cooldown mutex");
+                guard.and_then(|until| until.checked_duration_since(Instant::now()))
+            };
+            match wait_dur {
+                Some(d) if !d.is_zero() => tokio::time::sleep(d).await,
+                _ => break,
+            }
         }
     }
 

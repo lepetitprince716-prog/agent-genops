@@ -1,7 +1,8 @@
-use artfetch::family::{assign_families, fingerprint_from_image, verify_pair};
+use artfetch::family::{assign_families, fingerprint_file, fingerprint_from_image, verify_pair};
 use artfetch::model::{ClusterReason, EdgeDecision};
-use image::{DynamicImage, Rgb, RgbImage, imageops::FilterType};
+use image::{DynamicImage, ImageFormat, Rgb, RgbImage, imageops::FilterType};
 use std::collections::BTreeMap;
+use std::io::Cursor;
 
 /// Deterministic richly-textured synthetic artwork (high-frequency non-periodic corners & shapes)
 /// so local multi-scale crop registration can be verified offline with zero external assets.
@@ -144,4 +145,97 @@ fn flat_white_bordered_distinct_artworks_do_not_false_merge() {
         verify_pair(&fp1, &fp2).is_none(),
         "distinct illustrations on heavy white background falsely merged"
     );
+}
+
+#[test]
+fn star_clustering_does_not_transitively_chain_four_crop_panorama() {
+    let w = 560u32;
+    let h = 560u32;
+    let step = 340u32;
+    let pano = synth_artwork(step * 3 + w, h, 4242);
+    let names = ["sha_a", "sha_b", "sha_c", "sha_d"];
+    let fps: Vec<_> = (0..4u32)
+        .map(|i| {
+            let crop = image::imageops::crop_imm(&pano, i * step, 0, w, h).to_image();
+            fingerprint_from_image(names[i as usize], &DynamicImage::ImageRgb8(crop))
+        })
+        .collect();
+
+    let (families, edges) = assign_families(&fps, &BTreeMap::new());
+    assert_eq!(
+        edges.len(),
+        3,
+        "expected exactly 3 adjacent overlap edges A~B, B~C, C~D; got {edges:?}"
+    );
+    // Star clustering keeps {hub + direct neighbors} in one family and leaves the 2-hop tail
+    // in its own family instead of transitively chaining all 4 into a single family.
+    assert_eq!(
+        families.len(),
+        2,
+        "star clustering must NOT transitively merge 4-crop chain into 1 family: {families:?}"
+    );
+    let mut sizes: Vec<usize> = families.values().map(|f| f.members.len()).collect();
+    sizes.sort_unstable();
+    assert_eq!(sizes, vec![1, 3]);
+}
+
+#[test]
+fn master_selection_prefers_highest_pixel_area() {
+    let big_master = synth_artwork(720, 960, 701);
+    let small_crop_raw = image::imageops::crop_imm(&big_master, 80, 60, 480, 640).to_image();
+    let small_crop = image::imageops::resize(&small_crop_raw, 360, 480, FilterType::Lanczos3);
+    let med_crop_raw = image::imageops::crop_imm(&big_master, 20, 220, 660, 380).to_image();
+    let med_crop = image::imageops::resize(&med_crop_raw, 480, 276, FilterType::Lanczos3);
+
+    // Give big_master a lexicographically larger SHA than the smaller crops to ensure area wins
+    // over tie-break order.
+    let fps = vec![
+        fingerprint_from_image("sha_01_small", &DynamicImage::ImageRgb8(small_crop)),
+        fingerprint_from_image("sha_02_med", &DynamicImage::ImageRgb8(med_crop)),
+        fingerprint_from_image("sha_zz_big_master", &DynamicImage::ImageRgb8(big_master)),
+    ];
+    let (families, _) = assign_families(&fps, &BTreeMap::new());
+    assert_eq!(families.len(), 1);
+    let fam = families.values().next().unwrap();
+    assert_eq!(fam.members.len(), 3);
+    assert_eq!(
+        fam.master_sha256, "sha_zz_big_master",
+        "master_sha256 must select highest pixel area member, not smallest"
+    );
+}
+
+#[test]
+fn fingerprint_file_applies_exif_orientation_before_matching() {
+    let dir = tempfile::tempdir().unwrap();
+    let upright = synth_artwork(480, 320, 31415);
+    let upright_png = dir.path().join("upright.png");
+    DynamicImage::ImageRgb8(upright.clone())
+        .save_with_format(&upright_png, ImageFormat::Png)
+        .unwrap();
+
+    // Rotate upright pixels 270 deg CW (= 90 deg CCW) and tag EXIF Orientation 6 (Rotate 90 CW)
+    // so applying EXIF restores the upright 480x320 image.
+    let raw_rotated = image::imageops::rotate270(&upright);
+    let mut cur = Cursor::new(Vec::new());
+    DynamicImage::ImageRgb8(raw_rotated)
+        .write_to(&mut cur, ImageFormat::Jpeg)
+        .unwrap();
+    let jpg = cur.into_inner();
+    let tiff: &[u8] =
+        b"MM\x00\x2a\x00\x00\x00\x08\x00\x01\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00\x00\x00\x00\x00";
+    let mut app1 = b"Exif\x00\x00".to_vec();
+    app1.extend_from_slice(tiff);
+    let mut oriented_jpg = vec![0xFF, 0xD8, 0xFF, 0xE1];
+    oriented_jpg.extend_from_slice(&((app1.len() + 2) as u16).to_be_bytes());
+    oriented_jpg.extend_from_slice(&app1);
+    oriented_jpg.extend_from_slice(&jpg[2..]);
+    let rot_jpg = dir.path().join("oriented.jpg");
+    std::fs::write(&rot_jpg, &oriented_jpg).unwrap();
+
+    let fp_png = fingerprint_file("sha_upright", &upright_png).unwrap();
+    let fp_jpg = fingerprint_file("sha_rot_jpg", &rot_jpg).unwrap();
+    assert_eq!((fp_jpg.orig_w, fp_jpg.orig_h), (480, 320));
+    let edge = verify_pair(&fp_png, &fp_jpg)
+        .expect("EXIF-oriented JPEG must match its upright PNG counterpart");
+    assert_eq!(edge.decision, EdgeDecision::Accepted);
 }

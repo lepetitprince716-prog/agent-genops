@@ -1,14 +1,39 @@
 use crate::family::cluster_manifest_families;
-use crate::http::{now_utc_rfc3339, verify_image_file};
+use crate::http::{VerifiedImageInfo, now_utc_rfc3339, verify_image_file};
 use crate::model::{IngestManifest, Observation, PageKey, RawBlob, RawReceipt};
 use crate::safe_path::join_rel_under;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
+use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const INGEST_SCHEMA: &str = "artfetch.ingest/v1";
 pub const FAMILY_ALGO_V1: &str = "artfetch.family/multiscale-v1";
+
+static MANIFEST_TMP_SEQ: AtomicU64 = AtomicU64::new(1);
+
+/// Exclusive OS-level file lock for serializing read-modify-write updates to a pool manifest.
+/// Released automatically by the OS when dropped or if the process terminates abnormally.
+pub struct PoolLock {
+    _file: std::fs::File,
+}
+
+pub fn acquire_pool_lock(pool_root: &Path) -> Result<PoolLock, String> {
+    std::fs::create_dir_all(pool_root)
+        .map_err(|e| format!("mkdir {} failed: {e}", pool_root.display()))?;
+    let lock_path = pool_root.join(".INGEST_MANIFEST.lock");
+    let file = OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .open(&lock_path)
+        .map_err(|e| format!("open pool lock {} failed: {e}", lock_path.display()))?;
+    file.lock()
+        .map_err(|e| format!("acquire pool lock {} failed: {e}", lock_path.display()))?;
+    Ok(PoolLock { _file: file })
+}
 
 pub fn empty_manifest(parent_snapshot_id: Option<String>) -> IngestManifest {
     let mut m = IngestManifest {
@@ -20,6 +45,7 @@ pub fn empty_manifest(parent_snapshot_id: Option<String>) -> IngestManifest {
         blobs: BTreeMap::new(),
         families: BTreeMap::new(),
         edges: Vec::new(),
+        blob_warnings: BTreeMap::new(),
     };
     m.snapshot_id = compute_snapshot_id(&m);
     m
@@ -57,8 +83,9 @@ pub fn write_manifest_atomic(path: &Path, manifest: &mut IngestManifest) -> Resu
         .map_err(|e| format!("serialize manifest failed: {e}"))?
         + "\n";
     let file_sha = hex::encode(Sha256::digest(payload.as_bytes()));
+    let seq = MANIFEST_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let tmp_name = format!(
-        ".{}.{}.tmp",
+        ".{}.{}.{seq}.tmp",
         path.file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("INGEST_MANIFEST.json"),
@@ -219,6 +246,15 @@ pub fn ingest_local_dir(
     let mut seen = HashSet::new();
     collect_local_images(&root, &root, &mut files, &mut seen);
 
+    // Verify all incoming files before mutating the pool so corrupt inputs or decode bombs
+    // never leave orphaned blobs on disk.
+    let mut verified_inputs: Vec<(PathBuf, VerifiedImageInfo)> = Vec::with_capacity(files.len());
+    for src in files {
+        let info = verify_image_file(&src)?;
+        verified_inputs.push((src, info));
+    }
+
+    let _pool_lock = acquire_pool_lock(pool_root)?;
     let manifest_path = pool_root.join("INGEST_MANIFEST.json");
     let mut manifest = if manifest_path.is_file() {
         let prev = load_manifest(&manifest_path)?;
@@ -231,8 +267,8 @@ pub fn ingest_local_dir(
     };
 
     let imported_at = now_utc_rfc3339();
-    for src in files {
-        let info = verify_image_file(&src)?;
+    let mut new_shas = HashSet::new();
+    for (src, info) in verified_inputs {
         let shard = &info.sha256[..2];
         let rel = format!("raw/{shard}/{}.{}", info.sha256, info.ext);
         let dest = join_rel_under(pool_root, Path::new(&rel))?;
@@ -249,8 +285,9 @@ pub fn ingest_local_dir(
             }
         }
         if !cache_hit {
+            let seq = MANIFEST_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
             let tmp = dest.with_file_name(format!(
-                ".{}.{}.tmp",
+                ".{}.{}.{seq}.tmp",
                 dest.file_name().and_then(|s| s.to_str()).unwrap_or("blob"),
                 std::process::id()
             ));
@@ -266,6 +303,7 @@ pub fn ingest_local_dir(
             .display()
             .to_string();
         let obs_id = derive_observation_id(None, &format!("local:{rel_src}"), &info.sha256);
+        new_shas.insert(info.sha256.clone());
         let receipt = RawReceipt {
             observation_id: obs_id,
             blob: RawBlob {
@@ -296,6 +334,13 @@ pub fn ingest_local_dir(
     }
 
     cluster_manifest_families(pool_root, &mut manifest)?;
+    for sha in &new_shas {
+        if let Some(reason) = manifest.blob_warnings.get(sha) {
+            return Err(format!(
+                "newly ingested blob {sha} failed fingerprinting: {reason}"
+            ));
+        }
+    }
     write_manifest_atomic(&manifest_path, &mut manifest)?;
     Ok(manifest)
 }

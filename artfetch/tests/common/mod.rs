@@ -41,6 +41,15 @@ impl Reply {
         }
     }
 
+    pub fn status(code: u16, body: impl Into<Vec<u8>>) -> Self {
+        Self {
+            status: code,
+            headers: Vec::new(),
+            body: body.into(),
+            truncate_to: None,
+        }
+    }
+
     pub fn header(mut self, k: &str, v: &str) -> Self {
         self.headers.push((k.to_string(), v.to_string()));
         self
@@ -48,7 +57,7 @@ impl Reply {
 }
 
 /// A tiny HTTP/1.1 server on 127.0.0.1 that answers each path (query ignored)
-/// with a canned reply and records every request path it saw.
+/// with a canned reply (or sequence of replies) and records every request path it saw.
 pub struct FakeServer {
     pub addr: SocketAddr,
     hits: Arc<Mutex<Vec<String>>>,
@@ -56,23 +65,29 @@ pub struct FakeServer {
 
 impl FakeServer {
     pub fn start(routes: Vec<(&str, Reply)>) -> Self {
+        Self::start_seq(routes.into_iter().map(|(p, r)| (p, vec![r])).collect())
+    }
+
+    pub fn start_seq(routes: Vec<(&str, Vec<Reply>)>) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
         let addr = listener.local_addr().unwrap();
-        let routes: Arc<HashMap<String, Reply>> = Arc::new(
+        let routes: Arc<HashMap<String, Vec<Reply>>> = Arc::new(
             routes
                 .into_iter()
-                .map(|(p, r)| (p.to_string(), r))
+                .map(|(p, rs)| (p.to_string(), rs))
                 .collect(),
         );
         let hits = Arc::new(Mutex::new(Vec::new()));
+        let seq_counts: Arc<Mutex<HashMap<String, usize>>> = Arc::new(Mutex::new(HashMap::new()));
         let hits_srv = hits.clone();
         std::thread::spawn(move || {
             for conn in listener.incoming() {
                 let Ok(stream) = conn else { continue };
                 let routes = routes.clone();
                 let hits = hits_srv.clone();
+                let seq_counts = seq_counts.clone();
                 std::thread::spawn(move || {
-                    let _ = serve_one(stream, &routes, &hits);
+                    let _ = serve_one(stream, &routes, &hits, &seq_counts);
                 });
             }
         });
@@ -90,8 +105,9 @@ impl FakeServer {
 
 fn serve_one(
     stream: TcpStream,
-    routes: &HashMap<String, Reply>,
+    routes: &HashMap<String, Vec<Reply>>,
     hits: &Mutex<Vec<String>>,
+    seq_counts: &Mutex<HashMap<String, usize>>,
 ) -> std::io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut request_line = String::new();
@@ -118,12 +134,23 @@ fn serve_one(
 
     let path = target.split('?').next().unwrap_or("/").to_string();
     hits.lock().unwrap().push(path.clone());
-    let reply = routes.get(&path).cloned().unwrap_or(Reply {
-        status: 404,
-        headers: Vec::new(),
-        body: b"not found".to_vec(),
-        truncate_to: None,
-    });
+    let hit_idx = {
+        let mut counts = seq_counts.lock().unwrap();
+        let entry = counts.entry(path.clone()).or_insert(0);
+        let idx = *entry;
+        *entry += 1;
+        idx
+    };
+    let reply = routes
+        .get(&path)
+        .and_then(|seq| seq.get(hit_idx).or_else(|| seq.last()))
+        .cloned()
+        .unwrap_or(Reply {
+            status: 404,
+            headers: Vec::new(),
+            body: b"not found".to_vec(),
+            truncate_to: None,
+        });
 
     let mut out = stream;
     let mut head = format!("HTTP/1.1 {} X\r\n", reply.status);
@@ -222,6 +249,86 @@ pub fn gzip_zeros(n: usize) -> Vec<u8> {
     gz.extend_from_slice(&crc32(n, 0).to_le_bytes());
     gz.extend_from_slice(&(n as u32).to_le_bytes());
     gz
+}
+
+fn crc32_slice(data: &[u8]) -> u32 {
+    let mut table = [0u32; 256];
+    for (i, slot) in table.iter_mut().enumerate() {
+        let mut c = i as u32;
+        for _ in 0..8 {
+            c = if c & 1 != 0 {
+                0xEDB8_8320 ^ (c >> 1)
+            } else {
+                c >> 1
+            };
+        }
+        *slot = c;
+    }
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in data {
+        crc = table[((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
+    }
+    crc ^ 0xFFFF_FFFF
+}
+
+fn png_chunk(kind: &[u8; 4], data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(12 + data.len());
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(kind);
+    out.extend_from_slice(data);
+    let mut crc_input = Vec::with_capacity(4 + data.len());
+    crc_input.extend_from_slice(kind);
+    crc_input.extend_from_slice(data);
+    out.extend_from_slice(&crc32_slice(&crc_input).to_be_bytes());
+    out
+}
+
+/// Builds a valid, tiny, fixed-Huffman zlib-compressed all-zero RGBA PNG of arbitrary dimensions
+/// (e.g. 12000x12000 compresses to ~560 KB while expanding to 576 MB when decoded).
+pub fn make_zero_rgba_png(w: u32, h: u32) -> Vec<u8> {
+    let raw_len = (h as usize) * ((w as usize) * 4 + 1);
+    assert!(raw_len >= 1);
+    let mut bw = BitWriter {
+        out: Vec::new(),
+        acc: 0,
+        nbits: 0,
+    };
+    bw.bits(1, 1); // BFINAL
+    bw.bits(1, 2); // BTYPE = fixed Huffman
+    bw.code(0x30, 8); // literal 0x00
+    let mut remaining = raw_len - 1;
+    while remaining >= 258 {
+        bw.code(0xC0 + 5, 8); // length symbol 285 = 258 bytes
+        bw.code(0, 5); // distance code 0 = distance 1
+        remaining -= 258;
+    }
+    for _ in 0..remaining {
+        bw.code(0x30, 8);
+    }
+    bw.code(0, 7); // end of block (256)
+    let deflate = bw.finish();
+
+    // Adler-32 of `raw_len` zero bytes: s1 = 1, s2 = raw_len % 65521.
+    let s1 = 1u32;
+    let s2 = (raw_len % 65_521) as u32;
+    let adler32 = (s2 << 16) | s1;
+
+    let mut idat = Vec::with_capacity(2 + deflate.len() + 4);
+    idat.extend_from_slice(&[0x78, 0x01]);
+    idat.extend_from_slice(&deflate);
+    idat.extend_from_slice(&adler32.to_be_bytes());
+
+    let mut ihdr = Vec::with_capacity(13);
+    ihdr.extend_from_slice(&w.to_be_bytes());
+    ihdr.extend_from_slice(&h.to_be_bytes());
+    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]); // 8-bit RGBA
+
+    let mut png = Vec::with_capacity(64 + idat.len());
+    png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+    png.extend_from_slice(&png_chunk(b"IHDR", &ihdr));
+    png.extend_from_slice(&png_chunk(b"IDAT", &idat));
+    png.extend_from_slice(&png_chunk(b"IEND", &[]));
+    png
 }
 
 /// Writes an executable `#!/bin/sh` stub into `dir`.
