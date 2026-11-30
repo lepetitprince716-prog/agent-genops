@@ -81,8 +81,19 @@ impl PixelDecodeBudget {
     }
 }
 
-struct PixelDecodePermit {
+pub struct PixelDecodePermit {
     bytes: u64,
+}
+
+impl PixelDecodePermit {
+    pub fn reserved_bytes(&self) -> u64 {
+        self.bytes
+    }
+}
+
+pub fn current_decode_budget_in_use_bytes() -> u64 {
+    let budget = PixelDecodeBudget::global();
+    *budget.in_use.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl Drop for PixelDecodePermit {
@@ -121,15 +132,20 @@ impl DecodedImage {
     pub fn budget_reserved_bytes(&self) -> u64 {
         self._budget.bytes
     }
+
+    pub fn into_parts(self) -> (DynamicImage, PixelDecodePermit) {
+        (self.image, self._budget)
+    }
 }
 
 /// Worst-case simultaneous pixel working-buffer peak across decode, EXIF transpose,
-/// RGBA8/RGB8 flattening (4 + 3 B/px), and resize pipelines.
+/// RGBA8/RGB8 flattening, and image::imageops::resize (16 B/px Rgba32F intermediate + output).
 pub fn estimated_decode_peak_bytes(width: u32, height: u32, total_bytes: u64) -> u64 {
     let pixels = u64::from(width).saturating_mul(u64::from(height));
-    let conversion_work = pixels.saturating_mul(7);
-    total_bytes
-        .saturating_add(conversion_work)
+    let src_work = total_bytes.max(pixels.saturating_mul(4));
+    let resize_work = pixels.saturating_mul(20);
+    src_work
+        .saturating_add(resize_work)
         .max(total_bytes.saturating_mul(2))
 }
 

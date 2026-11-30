@@ -2,15 +2,16 @@ mod common;
 
 use artfetch::filter::{dedupe_cross_platform_items, dedupe_parent_items};
 use artfetch::http::{
-    HttpEngine, MAX_METADATA_CHUNK_BYTES, decode_image_file, estimated_decode_peak_bytes,
-    parse_retry_after, verify_and_decode_image_bytes, verify_image_bytes, verify_image_file,
-    verify_image_file_with_max_bytes,
+    HttpEngine, MAX_METADATA_CHUNK_BYTES, current_decode_budget_in_use_bytes, decode_image_file,
+    estimated_decode_peak_bytes, parse_retry_after, verify_and_decode_image_bytes,
+    verify_image_bytes, verify_image_file, verify_image_file_with_max_bytes,
 };
 use artfetch::manifest::{
-    derive_observation_id, ingest_local_dir, load_manifest, record_receipt, write_manifest_atomic,
+    compute_snapshot_id, derive_observation_id, ingest_local_dir, load_manifest,
+    parse_manifest_bytes, record_receipt, write_manifest_atomic,
 };
 use artfetch::model::{
-    CandidateItem, ClusterReason, EdgeDecision, FamilyEdge, IngestManifest, MatchEvidence,
+    CandidateItem, ClusterReason, CropFit, EdgeDecision, FamilyEdge, IngestManifest, MatchEvidence,
     RatingPolicy, StageFormat,
 };
 use artfetch::safe_path::{join_rel_under, parse_export_prefix};
@@ -2711,5 +2712,256 @@ fn r4_p2_staged_filename_255_byte_limit_plan_and_run_parity() {
             "run={run}: expected 255-byte filename rejection, got: {err}"
         );
         assert!(!out_bad.exists());
+    }
+}
+
+#[test]
+fn r5_p1_g5_resize_peak_budget_covers_float_intermediate_and_permit_lifetime() {
+    let gray = image::GrayImage::from_pixel(512, 512, image::Luma([128u8]));
+    let mut gray_png = Vec::new();
+    DynamicImage::ImageLuma8(gray)
+        .write_to(&mut Cursor::new(&mut gray_png), ImageFormat::Png)
+        .unwrap();
+
+    let (_info, decoded) = verify_and_decode_image_bytes(&gray_png, false).unwrap();
+    let expected_peak = estimated_decode_peak_bytes(512, 512, 512 * 512);
+    assert_eq!(decoded.budget_reserved_bytes(), expected_peak);
+    // Must cover Rgba32F 512x511 resize intermediate (~4.97 MiB) + full write_stage_asset peak (~5.76 MiB).
+    assert!(
+        expected_peak >= 5_758_190,
+        "L8 512x512 peak reservation {expected_peak} does not cover full Lanczos3 resize heap peak"
+    );
+
+    // Moving pixels via into_parts() MUST keep the budget permit live until processing finishes.
+    let (img, permit) = decoded.into_parts();
+    assert!(
+        current_decode_budget_in_use_bytes() >= expected_peak,
+        "budget permit released prematurely while image pixels remain live"
+    );
+    let rgb = artfetch::stage::flatten_to_white_rgb(img);
+    let _resized = image::imageops::resize(&rgb, 511, 511, image::imageops::FilterType::Lanczos3);
+    assert!(
+        current_decode_budget_in_use_bytes() >= expected_peak,
+        "budget permit dropped before resize completed"
+    );
+    drop(permit);
+}
+
+#[test]
+fn r5_p1_l2_exact_f64_roundtrip_530_and_cli_plan_run_parity() {
+    let root = tempfile::tempdir().unwrap();
+    let stub = root.path().join("stub");
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&stub).unwrap();
+    std::fs::create_dir_all(&inbox).unwrap();
+    std::fs::write(inbox.join("a.png"), make_png_bytes(120, 100, 51)).unwrap();
+    std::fs::write(inbox.join("b.png"), make_png_bytes(120, 100, 97)).unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r5_f64").unwrap();
+    let base = mark_all_observations_rating(&pool, "general");
+    let shas: Vec<String> = base.blobs.keys().cloned().collect();
+    let fam = family_map(&base);
+
+    // Build 530 finite f64 values: 10 exact edge cases + 520 deterministic finite bit patterns.
+    let mut vals: Vec<f64> = vec![
+        0.9999999999999999,
+        1e-34,
+        -0.0,
+        0.0,
+        1e-5,
+        -1e-6,
+        1e16,
+        1.234e-6,
+        f64::MIN_POSITIVE,
+        5e-324,
+    ];
+    let mut rng_state = 0x9E37_79B9_7F4A_7C15u64;
+    while vals.len() < 530 {
+        rng_state ^= rng_state << 13;
+        rng_state ^= rng_state >> 7;
+        rng_state ^= rng_state << 17;
+        let bits = rng_state;
+        let f = f64::from_bits(bits);
+        if f.is_finite() {
+            vals.push(f);
+        }
+    }
+    assert_eq!(vals.len(), 530);
+
+    // Verify 530/530 bit-exact f64 and snapshot_id roundtrip through JSON write + parse_manifest_bytes.
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    for (idx, &val) in vals.iter().enumerate() {
+        let mut m = base.clone();
+        m.edges = vec![FamilyEdge {
+            left_sha256: shas[0].clone(),
+            right_sha256: shas[1].clone(),
+            reason: ClusterReason::RegisteredCrop,
+            decision: EdgeDecision::Rejected,
+            evidence: MatchEvidence {
+                algorithm: "artfetch.family/multiscale-v1".to_string(),
+                dhash_distance: None,
+                phash_distance: None,
+                fit: Some(CropFit {
+                    scale: 1.0006,
+                    tx: val,
+                    ty: val,
+                    inliers: 16,
+                    textured_tiles: 20,
+                    matched_tiles: 12,
+                    occupied_cells: 8,
+                    overlap_box: [0, 0, 100, 100],
+                }),
+                review_ref: None,
+            },
+        }];
+        let expected_snap = compute_snapshot_id(&m);
+        m.snapshot_id = expected_snap.clone();
+        let raw_json = serde_json::to_vec(&m).unwrap();
+        let reparsed = parse_manifest_bytes(&raw_json, &mpath).unwrap();
+        let fit = reparsed.edges[0].evidence.fit.as_ref().unwrap();
+        assert_eq!(
+            fit.ty.to_bits(),
+            val.to_bits(),
+            "case #{idx} ({val:?}) lost precision on reparse (got {:?})",
+            fit.ty
+        );
+        assert_eq!(
+            compute_snapshot_id(&reparsed),
+            expected_snap,
+            "case #{idx} ({val:?}) snapshot_id drifted on reparse"
+        );
+    }
+
+    // Real CLI PLAN and RUN on Astra's exact failing cases: 0.9999999999999999 and 1e-34 -> 0/0.
+    for (tag, val) in [
+        ("near_one", 0.9999999999999999_f64),
+        ("tiny_e34", 1e-34_f64),
+    ] {
+        let mut m = base.clone();
+        m.edges = vec![FamilyEdge {
+            left_sha256: shas[0].clone(),
+            right_sha256: shas[1].clone(),
+            reason: ClusterReason::RegisteredCrop,
+            decision: EdgeDecision::Rejected,
+            evidence: MatchEvidence {
+                algorithm: "artfetch.family/multiscale-v1".to_string(),
+                dhash_distance: None,
+                phash_distance: None,
+                fit: Some(CropFit {
+                    scale: 1.0,
+                    tx: 0.0,
+                    ty: val,
+                    inliers: 16,
+                    textured_tiles: 20,
+                    matched_tiles: 12,
+                    occupied_cells: 8,
+                    overlap_box: [0, 0, 100, 100],
+                }),
+                review_ref: None,
+            },
+        }];
+        write_manifest_atomic(&mpath, &mut m).unwrap();
+        let sel = root.path().join(format!("sel_{tag}.json"));
+        std::fs::write(
+            &sel,
+            serde_json::to_string_pretty(&json!({
+                "ingest_snapshot_sha256": m.snapshot_id,
+                "approval_ref": format!("r5_f64_{tag}"),
+                "entries": [
+                    {"id": "tr_01", "raw_sha256": shas[0], "work_family_id": fam[&shas[0]], "decision": "keep", "split": "train"}
+                ]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let out_dir = root.path().join(format!("ver_{tag}"));
+        let plan_out = artfetch_cmd_offline(&stub)
+            .args([
+                "stage",
+                "--manifest",
+                mpath.to_str().unwrap(),
+                "--selection",
+                sel.to_str().unwrap(),
+                "--out-dir",
+                out_dir.to_str().unwrap(),
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            plan_out.status.success(),
+            "PLAN failed for {tag} ({val:?}): {}",
+            String::from_utf8_lossy(&plan_out.stderr)
+        );
+        let run_out = artfetch_cmd_offline(&stub)
+            .args([
+                "stage",
+                "--manifest",
+                mpath.to_str().unwrap(),
+                "--selection",
+                sel.to_str().unwrap(),
+                "--out-dir",
+                out_dir.to_str().unwrap(),
+                "--run",
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            run_out.status.success(),
+            "RUN failed for {tag} ({val:?}): {}",
+            String::from_utf8_lossy(&run_out.stderr)
+        );
+    }
+}
+
+#[test]
+fn r5_p2_mislabeled_manifest_format_webp_as_png_plan_and_run_parity() {
+    let root = tempfile::tempdir().unwrap();
+    let inbox = root.path().join("in");
+    let pool = root.path().join("pool");
+    std::fs::create_dir_all(&inbox).unwrap();
+
+    // Write a real lossless WebP file into inbox and ingest it.
+    let img = RgbImage::from_pixel(96, 96, Rgb([90, 140, 210]));
+    let mut webp_bytes = Vec::new();
+    DynamicImage::ImageRgb8(img)
+        .write_to(&mut Cursor::new(&mut webp_bytes), ImageFormat::WebP)
+        .unwrap();
+    std::fs::write(inbox.join("real.webp"), &webp_bytes).unwrap();
+
+    let _ = ingest_local_dir(&inbox, &pool, "r5_webp").unwrap();
+    let mut m = mark_all_observations_rating(&pool, "general");
+    let mpath = pool.join("INGEST_MANIFEST.json");
+    let sha = m.blobs.keys().next().unwrap().clone();
+    let fam = family_map(&m);
+    assert_eq!(m.blobs[&sha].raw_format, "webp");
+
+    // Mislabel manifest raw_format as "png" while leaving real WebP bytes/SHA untouched and recomputing snapshot_id.
+    m.blobs.get_mut(&sha).unwrap().raw_format = "png".to_string();
+    write_manifest_atomic(&mpath, &mut m).unwrap();
+
+    // 251-char ID would be 255 B as .png vs 256 B as .webp; BOTH PLAN and RUN MUST reject identically (1/1).
+    let id_251 = "w".repeat(251);
+    let sel = root.path().join("sel_mislabeled.json");
+    std::fs::write(
+        &sel,
+        serde_json::to_string_pretty(&json!({
+            "ingest_snapshot_sha256": m.snapshot_id,
+            "approval_ref": "r5_mislabeled_webp",
+            "entries": [
+                {"id": id_251, "raw_sha256": sha, "work_family_id": fam[&sha], "decision": "keep", "split": "train"}
+            ]
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    for run in [false, true] {
+        let out = root.path().join(format!("ver_mis_{run}"));
+        let err = execute_freeze(&mpath, &sel, &out, StageFormat::Lossless, None, run).unwrap_err();
+        assert!(
+            err.contains("raw_format mismatch"),
+            "run={run}: expected raw_format mismatch refusal, got: {err}"
+        );
+        assert!(!out.exists());
     }
 }

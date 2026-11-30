@@ -384,8 +384,8 @@ pub fn fingerprint_from_image(raw_sha256: &str, img: &DynamicImage) -> ImageFing
 }
 
 pub fn fingerprint_file(raw_sha256: &str, path: &Path) -> Result<ImageFingerprint, String> {
-    let decoded = decode_image_file(path, true)?;
-    Ok(fingerprint_from_owned_image(raw_sha256, decoded.image))
+    let (img, _decode_permit) = decode_image_file(path, true)?.into_parts();
+    Ok(fingerprint_from_owned_image(raw_sha256, img))
 }
 
 pub fn fingerprint_file_verified(
@@ -399,7 +399,8 @@ pub fn fingerprint_file_verified(
             path.display()
         ));
     }
-    Ok(fingerprint_from_owned_image(expected_sha256, decoded.image))
+    let (img, _decode_permit) = decoded.into_parts();
+    Ok(fingerprint_from_owned_image(expected_sha256, img))
 }
 
 fn verify_full_frame(a: &ImageFingerprint, b: &ImageFingerprint) -> Option<MatchEvidence> {

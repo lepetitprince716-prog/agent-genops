@@ -27,58 +27,13 @@ pub const MAX_STAGE_FILENAME_BYTES: usize = 255;
 
 static STAGE_TMP_SEQ: AtomicU64 = AtomicU64::new(1);
 
-fn ext_for_raw_format(raw_format: &str) -> Result<&'static str, String> {
+fn canonical_raw_format(raw_format: &str) -> Option<&'static str> {
     match raw_format.trim().to_ascii_lowercase().as_str() {
-        "jpeg" | "jpg" => Ok("jpg"),
-        "png" => Ok("png"),
-        "webp" => Ok("webp"),
-        "bmp" => Ok("bmp"),
-        other => Err(format!("unsupported manifest blob raw_format '{other}'")),
-    }
-}
-
-fn planned_output_ext_from_blob(
-    blob: &crate::model::RawBlob,
-    format: StageFormat,
-    max_edge: Option<u32>,
-) -> Result<&'static str, String> {
-    let fmt_lc = blob.raw_format.trim().to_ascii_lowercase();
-    let raw_ext = ext_for_raw_format(&fmt_lc)?;
-    let display_wh = oriented_dimensions(blob.raw_width, blob.raw_height, blob.orientation);
-    let (_staged_wh, needs_resize) = compute_resized_wh(display_wh, max_edge);
-    let needs_orient_bake = blob.orientation != 1;
-    match format {
-        StageFormat::Preserve => {
-            if needs_resize {
-                return Err(format!(
-                    "transform_required: {} ({}x{}) exceeds max_edge {:?}",
-                    blob.raw_relpath, display_wh.0, display_wh.1, max_edge
-                ));
-            }
-            Ok(raw_ext)
-        }
-        StageFormat::Lossless => {
-            if !needs_resize && !needs_orient_bake {
-                Ok(raw_ext)
-            } else {
-                Ok("png")
-            }
-        }
-        StageFormat::Jpeg95 => {
-            if fmt_lc == "jpeg" && (needs_resize || needs_orient_bake) {
-                return Err(format!(
-                    "would_reencode_jpeg: {} requires transform (resize={}, exif_orientation={}); use --stage-format lossless to emit lossless PNG instead of double-JPEG",
-                    blob.raw_relpath, needs_resize, blob.orientation
-                ));
-            }
-            if fmt_lc == "webp" {
-                return Err(format!(
-                    "would_reencode_jpeg: refusing lossy jpeg95 transcode from webp {}",
-                    blob.raw_relpath
-                ));
-            }
-            Ok("jpg")
-        }
+        "jpeg" | "jpg" => Some("jpeg"),
+        "png" => Some("png"),
+        "webp" => Some("webp"),
+        "bmp" => Some("bmp"),
+        _ => None,
     }
 }
 
@@ -308,32 +263,34 @@ pub fn write_stage_asset(
     }
     let dest = FileName::parse(&out_name)?.path_in(dest_dir)?;
 
+    let (decoded_img, decode_permit) = decoded.into_parts();
     let staged_sha = match plan.action {
         StageAction::CopyRaw => {
-            drop(decoded);
+            drop(decoded_img);
+            drop(decode_permit);
             let digest = info.sha256.clone();
             write_exclusive_file(&dest, &raw_bytes)?;
             digest
         }
         StageAction::EncodePng { target_wh } => {
-            let out_img = if decoded.image.dimensions() != target_wh {
-                decoded
-                    .image
-                    .resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
+            let out_img = if decoded_img.dimensions() != target_wh {
+                decoded_img.resize_exact(target_wh.0, target_wh.1, FilterType::Lanczos3)
             } else {
-                decoded.image
+                decoded_img
             };
             let mut buf = std::io::Cursor::new(Vec::new());
             out_img
                 .write_to(&mut buf, ImageFormat::Png)
                 .map_err(|e| format!("PNG encode failed: {e}"))?;
+            drop(out_img);
+            drop(decode_permit);
             let bytes = buf.into_inner();
             let digest = hex::encode(Sha256::digest(&bytes));
             write_exclusive_file(&dest, &bytes)?;
             digest
         }
         StageAction::EncodeJpeg95 { target_wh } => {
-            let rgb = flatten_to_white_rgb(decoded.image);
+            let rgb = flatten_to_white_rgb(decoded_img);
             let final_rgb = if rgb.dimensions() != target_wh {
                 image::imageops::resize(&rgb, target_wh.0, target_wh.1, FilterType::Lanczos3)
             } else {
@@ -348,6 +305,8 @@ pub fn write_stage_asset(
             enc.set_sampling_factor(SamplingFactor::R_4_4_4);
             enc.encode(final_rgb.as_raw(), w as u16, h as u16, ColorType::Rgb)
                 .map_err(|e| format!("JPEG95 encode failed: {e}"))?;
+            drop(final_rgb);
+            drop(decode_permit);
             let digest = hex::encode(Sha256::digest(&encoded));
             write_exclusive_file(&dest, &encoded)?;
             digest
@@ -888,11 +847,24 @@ pub fn execute_freeze_with_policy(
                 row.id, row.raw_sha256
             ));
         }
-        // Validate pool blob relative path (refusing symlinks and traversal) and final output
-        // filename byte length (including actual extension) identically in both PLAN and RUN.
-        let _ = join_rel_under(effective_pool_root, Path::new(&blob.raw_relpath))?;
-        let planned_ext = planned_output_ext_from_blob(blob, format, max_edge)?;
-        let planned_filename = format!("{}.{}", row.id, planned_ext);
+        // Validate pool blob relative path (refusing symlinks/traversal), disk-verified format/SHA,
+        // transform plan, and final output filename byte length identically in both PLAN and RUN.
+        let src_path = join_rel_under(effective_pool_root, Path::new(&blob.raw_relpath))?;
+        let disk_info = verify_image_file(&src_path)?;
+        if disk_info.sha256 != row.raw_sha256 {
+            return Err(format!(
+                "raw SHA mismatch for {}: manifest has {}, disk has {}",
+                row.id, row.raw_sha256, disk_info.sha256
+            ));
+        }
+        if canonical_raw_format(&blob.raw_format) != Some(disk_info.format.as_str()) {
+            return Err(format!(
+                "manifest raw_format mismatch for {} ({}): manifest has '{}', disk has '{}'",
+                row.id, row.raw_sha256, blob.raw_format, disk_info.format
+            ));
+        }
+        let disk_plan = plan_stage_transform_from_info(&src_path, &disk_info, format, max_edge)?;
+        let planned_filename = format!("{}.{}", row.id, disk_plan.output_ext);
         if planned_filename.len() > MAX_STAGE_FILENAME_BYTES {
             return Err(format!(
                 "invalid entry id: staged filename {:?} ({} bytes) exceeds {MAX_STAGE_FILENAME_BYTES}-byte filesystem limit",
@@ -1281,10 +1253,10 @@ pub fn write_training_jpeg(
     max_edge: u32,
     quality: u8,
 ) -> Result<StagedJpegInfo, String> {
-    let decoded = decode_image_file(src_path, true)?.image;
+    let (decoded_img, _decode_permit) = decode_image_file(src_path, true)?.into_parts();
 
-    let orig_wh = decoded.dimensions();
-    let rgb = flatten_to_white_rgb(decoded);
+    let orig_wh = decoded_img.dimensions();
+    let rgb = flatten_to_white_rgb(decoded_img);
     let long_edge = orig_wh.0.max(orig_wh.1);
     let final_rgb = if long_edge > max_edge {
         let scale = f64::from(max_edge) / f64::from(long_edge);
@@ -1650,14 +1622,12 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
     let scanned_results: Vec<Result<LocalCandidate, RejectedFile>> = raw_files
         .par_iter()
         .map(|p| {
-            let decoded = decode_image_file(p, true)
-                .map_err(|e| RejectedFile {
-                    path: p.display().to_string(),
-                    reasons: vec![format!("corrupt_image:{e}")],
-                })?
-                .image;
+            let decoded = decode_image_file(p, true).map_err(|e| RejectedFile {
+                path: p.display().to_string(),
+                reasons: vec![format!("corrupt_image:{e}")],
+            })?;
 
-            let (w, h) = decoded.dimensions();
+            let (w, h) = decoded.image.dimensions();
             let long_edge = w.max(h);
             let short_edge = w.min(h);
             let aspect = if h > 0 {
@@ -1693,7 +1663,7 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
                 });
             }
 
-            let dhash = compute_dhash64(&decoded);
+            let dhash = compute_dhash64(&decoded.image);
             let px_id = extract_pixiv_id_from_filename(fname).map(|(id, _)| id);
             let mut urls = Vec::new();
             if let Some(pr) = prov {

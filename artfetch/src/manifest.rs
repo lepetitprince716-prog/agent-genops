@@ -62,8 +62,335 @@ pub fn compute_snapshot_id(manifest: &IngestManifest) -> String {
     hex::encode(Sha256::digest(&canonical))
 }
 
+struct ExactJsonCursor<'a> {
+    src: &'a str,
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> ExactJsonCursor<'a> {
+    fn new(src: &'a str) -> Self {
+        Self {
+            src,
+            bytes: src.as_bytes(),
+            pos: 0,
+        }
+    }
+
+    fn skip_ws(&mut self) {
+        while self.pos < self.bytes.len()
+            && matches!(self.bytes[self.pos], b' ' | b'\t' | b'\r' | b'\n')
+        {
+            self.pos += 1;
+        }
+    }
+
+    fn peek(&mut self) -> Option<u8> {
+        self.skip_ws();
+        self.bytes.get(self.pos).copied()
+    }
+
+    fn expect_byte(&mut self, want: u8) -> Result<(), String> {
+        self.skip_ws();
+        match self.bytes.get(self.pos) {
+            Some(&b) if b == want => {
+                self.pos += 1;
+                Ok(())
+            }
+            _ => Err(format!("expected '{}' at byte {}", want as char, self.pos)),
+        }
+    }
+
+    fn parse_string(&mut self) -> Result<String, String> {
+        self.skip_ws();
+        let start = self.pos;
+        if self.bytes.get(self.pos) != Some(&b'"') {
+            return Err(format!("expected string at byte {}", self.pos));
+        }
+        self.pos += 1;
+        while self.pos < self.bytes.len() {
+            match self.bytes[self.pos] {
+                b'\\' => {
+                    self.pos += 2;
+                }
+                b'"' => {
+                    self.pos += 1;
+                    return serde_json::from_str::<String>(&self.src[start..self.pos])
+                        .map_err(|e| format!("invalid JSON string token: {e}"));
+                }
+                _ => {
+                    self.pos += 1;
+                }
+            }
+        }
+        Err("unterminated JSON string".to_string())
+    }
+
+    fn parse_exact_f64(&mut self) -> Result<f64, String> {
+        self.skip_ws();
+        let start = self.pos;
+        while self.pos < self.bytes.len()
+            && matches!(
+                self.bytes[self.pos],
+                b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9'
+            )
+        {
+            self.pos += 1;
+        }
+        let raw = &self.src[start..self.pos];
+        let val = raw
+            .parse::<f64>()
+            .map_err(|e| format!("invalid exact f64 token {raw:?}: {e}"))?;
+        if !val.is_finite() {
+            return Err(format!("non-finite f64 token {raw:?}"));
+        }
+        Ok(val)
+    }
+
+    fn skip_value(&mut self, depth: usize) -> Result<(), String> {
+        if depth > 128 {
+            return Err("JSON nesting depth exceeded".to_string());
+        }
+        match self.peek() {
+            Some(b'"') => {
+                let _ = self.parse_string()?;
+                Ok(())
+            }
+            Some(b'{') => {
+                self.pos += 1;
+                if self.peek() == Some(b'}') {
+                    self.pos += 1;
+                    return Ok(());
+                }
+                loop {
+                    let _ = self.parse_string()?;
+                    self.expect_byte(b':')?;
+                    self.skip_value(depth + 1)?;
+                    match self.peek() {
+                        Some(b',') => self.pos += 1,
+                        Some(b'}') => {
+                            self.pos += 1;
+                            return Ok(());
+                        }
+                        _ => return Err("malformed JSON object".to_string()),
+                    }
+                }
+            }
+            Some(b'[') => {
+                self.pos += 1;
+                if self.peek() == Some(b']') {
+                    self.pos += 1;
+                    return Ok(());
+                }
+                loop {
+                    self.skip_value(depth + 1)?;
+                    match self.peek() {
+                        Some(b',') => self.pos += 1,
+                        Some(b']') => {
+                            self.pos += 1;
+                            return Ok(());
+                        }
+                        _ => return Err("malformed JSON array".to_string()),
+                    }
+                }
+            }
+            Some(b't') => {
+                if self.src[self.pos..].starts_with("true") {
+                    self.pos += 4;
+                    Ok(())
+                } else {
+                    Err("invalid JSON literal".to_string())
+                }
+            }
+            Some(b'f') => {
+                if self.src[self.pos..].starts_with("false") {
+                    self.pos += 5;
+                    Ok(())
+                } else {
+                    Err("invalid JSON literal".to_string())
+                }
+            }
+            Some(b'n') => {
+                if self.src[self.pos..].starts_with("null") {
+                    self.pos += 4;
+                    Ok(())
+                } else {
+                    Err("invalid JSON literal".to_string())
+                }
+            }
+            Some(b'-' | b'0'..=b'9') => {
+                while self.pos < self.bytes.len()
+                    && matches!(
+                        self.bytes[self.pos],
+                        b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9'
+                    )
+                {
+                    self.pos += 1;
+                }
+                Ok(())
+            }
+            _ => Err(format!("unexpected JSON token at byte {}", self.pos)),
+        }
+    }
+
+    fn parse_fit_floats(
+        &mut self,
+    ) -> Result<Option<(Option<f64>, Option<f64>, Option<f64>)>, String> {
+        if self.peek() == Some(b'n') {
+            self.skip_value(0)?;
+            return Ok(None);
+        }
+        self.expect_byte(b'{')?;
+        let mut scale = None;
+        let mut tx = None;
+        let mut ty = None;
+        if self.peek() == Some(b'}') {
+            self.pos += 1;
+            return Ok(Some((scale, tx, ty)));
+        }
+        loop {
+            let key = self.parse_string()?;
+            self.expect_byte(b':')?;
+            match key.as_str() {
+                "scale" => scale = Some(self.parse_exact_f64()?),
+                "tx" => tx = Some(self.parse_exact_f64()?),
+                "ty" => ty = Some(self.parse_exact_f64()?),
+                _ => self.skip_value(1)?,
+            }
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b'}') => {
+                    self.pos += 1;
+                    return Ok(Some((scale, tx, ty)));
+                }
+                _ => return Err("malformed fit JSON object".to_string()),
+            }
+        }
+    }
+
+    fn parse_evidence_fit(
+        &mut self,
+    ) -> Result<Option<(Option<f64>, Option<f64>, Option<f64>)>, String> {
+        self.expect_byte(b'{')?;
+        let mut fit_vals = None;
+        if self.peek() == Some(b'}') {
+            self.pos += 1;
+            return Ok(None);
+        }
+        loop {
+            let key = self.parse_string()?;
+            self.expect_byte(b':')?;
+            if key == "fit" {
+                fit_vals = self.parse_fit_floats()?;
+            } else {
+                self.skip_value(1)?;
+            }
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b'}') => {
+                    self.pos += 1;
+                    return Ok(fit_vals);
+                }
+                _ => return Err("malformed evidence JSON object".to_string()),
+            }
+        }
+    }
+
+    fn parse_edges_fits(
+        &mut self,
+    ) -> Result<Vec<Option<(Option<f64>, Option<f64>, Option<f64>)>>, String> {
+        self.expect_byte(b'[')?;
+        let mut out = Vec::new();
+        if self.peek() == Some(b']') {
+            self.pos += 1;
+            return Ok(out);
+        }
+        loop {
+            self.expect_byte(b'{')?;
+            let mut edge_fit = None;
+            if self.peek() == Some(b'}') {
+                self.pos += 1;
+            } else {
+                loop {
+                    let key = self.parse_string()?;
+                    self.expect_byte(b':')?;
+                    if key == "evidence" {
+                        edge_fit = self.parse_evidence_fit()?;
+                    } else {
+                        self.skip_value(1)?;
+                    }
+                    match self.peek() {
+                        Some(b',') => self.pos += 1,
+                        Some(b'}') => {
+                            self.pos += 1;
+                            break;
+                        }
+                        _ => return Err("malformed edge JSON object".to_string()),
+                    }
+                }
+            }
+            out.push(edge_fit);
+            match self.peek() {
+                Some(b',') => self.pos += 1,
+                Some(b']') => {
+                    self.pos += 1;
+                    return Ok(out);
+                }
+                _ => return Err("malformed edges JSON array".to_string()),
+            }
+        }
+    }
+}
+
+/// Restore bit-exact IEEE-754 f64 values on CropFit via Rust stdlib str::parse::<f64>(),
+/// avoiding serde_json's default non-roundtrip float parser without altering Cargo.lock.
+fn restore_exact_crop_fit_floats(
+    bytes: &[u8],
+    manifest: &mut IngestManifest,
+) -> Result<(), String> {
+    if !manifest.edges.iter().any(|e| e.evidence.fit.is_some()) {
+        return Ok(());
+    }
+    let src = std::str::from_utf8(bytes).map_err(|e| format!("manifest UTF-8 error: {e}"))?;
+    let mut cur = ExactJsonCursor::new(src);
+    cur.expect_byte(b'{')?;
+    let mut fits: Option<Vec<Option<(Option<f64>, Option<f64>, Option<f64>)>>> = None;
+    if cur.peek() != Some(b'}') {
+        loop {
+            let key = cur.parse_string()?;
+            cur.expect_byte(b':')?;
+            if key == "edges" {
+                fits = Some(cur.parse_edges_fits()?);
+            } else {
+                cur.skip_value(1)?;
+            }
+            match cur.peek() {
+                Some(b',') => cur.pos += 1,
+                Some(b'}') => break,
+                _ => return Err("malformed manifest JSON object".to_string()),
+            }
+        }
+    }
+    if let Some(edge_fits) = fits {
+        for (edge, maybe_fit) in manifest.edges.iter_mut().zip(edge_fits.into_iter()) {
+            if let (Some(fit), Some((scale, tx, ty))) = (edge.evidence.fit.as_mut(), maybe_fit) {
+                if let Some(v) = scale {
+                    fit.scale = v;
+                }
+                if let Some(v) = tx {
+                    fit.tx = v;
+                }
+                if let Some(v) = ty {
+                    fit.ty = v;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn parse_manifest_bytes(bytes: &[u8], path: &Path) -> Result<IngestManifest, String> {
-    let m: IngestManifest = serde_json::from_slice(bytes)
+    let mut m: IngestManifest = serde_json::from_slice(bytes)
         .map_err(|e| format!("invalid manifest JSON {}: {e}", path.display()))?;
     if m.schema != INGEST_SCHEMA {
         return Err(format!(
@@ -71,6 +398,8 @@ pub fn parse_manifest_bytes(bytes: &[u8], path: &Path) -> Result<IngestManifest,
             m.schema, INGEST_SCHEMA
         ));
     }
+    restore_exact_crop_fit_floats(bytes, &mut m)
+        .map_err(|e| format!("exact float parse failed for {}: {e}", path.display()))?;
     Ok(m)
 }
 
