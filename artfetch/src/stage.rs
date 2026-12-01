@@ -923,17 +923,18 @@ pub fn execute_freeze_with_policy(
         let mut has_qualifying_evidence = policy.tier == RatingTier::All;
         for &(oid, raw_rating) in obs_list {
             let norm = normalize_rating_code(raw_rating);
-            if norm == "unknown" && !is_canonical_unknown_rating(raw_rating) {
-                if policy.tier != RatingTier::All {
-                    return Err(format!(
-                        "rating policy ({}) refused entry {} ({}): observation {} has malformed or unrecognized rating '{}'",
-                        policy.tier.as_str(),
-                        row.id,
-                        row.raw_sha256,
-                        oid,
-                        raw_rating
-                    ));
-                }
+            if norm == "unknown"
+                && !is_canonical_unknown_rating(raw_rating)
+                && policy.tier != RatingTier::All
+            {
+                return Err(format!(
+                    "rating policy ({}) refused entry {} ({}): observation {} has malformed or unrecognized rating '{}'",
+                    policy.tier.as_str(),
+                    row.id,
+                    row.raw_sha256,
+                    oid,
+                    raw_rating
+                ));
             }
             if policy.freeze_forbids_rating(norm) {
                 return Err(format!(

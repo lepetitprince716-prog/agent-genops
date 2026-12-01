@@ -164,25 +164,26 @@ fn compute_phash63(gray: &GrayImage) -> u64 {
     let small = image::imageops::resize(gray, 32, 32, FilterType::Lanczos3);
     let cos = &*DCT_COS_8X32;
     let mut temp = [[0.0f64; 8]; 32];
-    for y in 0..32 {
-        for u in 0..8 {
+    for (y, row) in temp.iter_mut().enumerate() {
+        for (slot, cos_u) in row.iter_mut().zip(cos.iter()) {
             let mut sum = 0.0f64;
-            for x in 0..32 {
-                sum += f64::from(small.get_pixel(x as u32, y as u32)[0]) * cos[u][x];
+            for (x, &c) in cos_u.iter().enumerate() {
+                sum += f64::from(small.get_pixel(x as u32, y as u32)[0]) * c;
             }
-            temp[y][u] = sum;
+            *slot = sum;
         }
     }
     let mut ac = Vec::with_capacity(63);
-    for v in 0..8 {
+    for (v, cos_v) in cos.iter().enumerate() {
         for u in 0..8 {
             if u == 0 && v == 0 {
                 continue;
             }
-            let mut sum = 0.0f64;
-            for y in 0..32 {
-                sum += cos[v][y] * temp[y][u];
-            }
+            let sum: f64 = cos_v
+                .iter()
+                .zip(temp.iter())
+                .map(|(&c, row)| c * row[u])
+                .sum();
             ac.push(sum);
         }
     }

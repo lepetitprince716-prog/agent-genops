@@ -233,9 +233,7 @@ impl<'a> ExactJsonCursor<'a> {
         }
     }
 
-    fn parse_fit_floats(
-        &mut self,
-    ) -> Result<Option<(Option<f64>, Option<f64>, Option<f64>)>, String> {
+    fn parse_fit_floats(&mut self) -> Result<Option<ExactFitFloats>, String> {
         if self.peek() == Some(b'n') {
             self.skip_value(0)?;
             return Ok(None);
@@ -268,9 +266,7 @@ impl<'a> ExactJsonCursor<'a> {
         }
     }
 
-    fn parse_evidence_fit(
-        &mut self,
-    ) -> Result<Option<(Option<f64>, Option<f64>, Option<f64>)>, String> {
+    fn parse_evidence_fit(&mut self) -> Result<Option<ExactFitFloats>, String> {
         self.expect_byte(b'{')?;
         let mut fit_vals = None;
         if self.peek() == Some(b'}') {
@@ -296,9 +292,7 @@ impl<'a> ExactJsonCursor<'a> {
         }
     }
 
-    fn parse_edges_fits(
-        &mut self,
-    ) -> Result<Vec<Option<(Option<f64>, Option<f64>, Option<f64>)>>, String> {
+    fn parse_edges_fits(&mut self) -> Result<Vec<Option<ExactFitFloats>>, String> {
         self.expect_byte(b'[')?;
         let mut out = Vec::new();
         if self.peek() == Some(b']') {
@@ -342,6 +336,8 @@ impl<'a> ExactJsonCursor<'a> {
     }
 }
 
+type ExactFitFloats = (Option<f64>, Option<f64>, Option<f64>);
+
 /// Restore bit-exact IEEE-754 f64 values on CropFit via Rust stdlib str::parse::<f64>(),
 /// avoiding serde_json's default non-roundtrip float parser without altering Cargo.lock.
 fn restore_exact_crop_fit_floats(
@@ -354,7 +350,7 @@ fn restore_exact_crop_fit_floats(
     let src = std::str::from_utf8(bytes).map_err(|e| format!("manifest UTF-8 error: {e}"))?;
     let mut cur = ExactJsonCursor::new(src);
     cur.expect_byte(b'{')?;
-    let mut fits: Option<Vec<Option<(Option<f64>, Option<f64>, Option<f64>)>>> = None;
+    let mut fits: Option<Vec<Option<ExactFitFloats>>> = None;
     if cur.peek() != Some(b'}') {
         loop {
             let key = cur.parse_string()?;
@@ -372,7 +368,7 @@ fn restore_exact_crop_fit_floats(
         }
     }
     if let Some(edge_fits) = fits {
-        for (edge, maybe_fit) in manifest.edges.iter_mut().zip(edge_fits.into_iter()) {
+        for (edge, maybe_fit) in manifest.edges.iter_mut().zip(edge_fits) {
             if let (Some(fit), Some((scale, tx, ty))) = (edge.evidence.fit.as_mut(), maybe_fit) {
                 if let Some(v) = scale {
                     fit.scale = v;
@@ -479,17 +475,26 @@ pub fn derive_observation_id(
     format!("obs_{}", &full[..24])
 }
 
-pub fn record_receipt(
-    manifest: &mut IngestManifest,
-    receipt: &RawReceipt,
-    page: Option<PageKey>,
-    source_url: Option<String>,
-    post_rating: String,
-    posted_at_utc: Option<String>,
-    reported_md5: Option<String>,
-    parent_id: Option<String>,
-    batch_id: &str,
-) {
+pub struct ReceiptMeta<'a> {
+    pub page: Option<PageKey>,
+    pub source_url: Option<String>,
+    pub post_rating: String,
+    pub posted_at_utc: Option<String>,
+    pub reported_md5: Option<String>,
+    pub parent_id: Option<String>,
+    pub batch_id: &'a str,
+}
+
+pub fn record_receipt(manifest: &mut IngestManifest, receipt: &RawReceipt, meta: ReceiptMeta<'_>) {
+    let ReceiptMeta {
+        page,
+        source_url,
+        post_rating,
+        posted_at_utc,
+        reported_md5,
+        parent_id,
+        batch_id,
+    } = meta;
     manifest
         .blobs
         .entry(receipt.blob.raw_sha256.clone())
@@ -669,12 +674,11 @@ pub fn ingest_local_dir(
                 .map_err(|e| format!("mkdir {} failed: {e}", parent.display()))?;
         }
         let mut cache_hit = false;
-        if dest.is_file() {
-            if let Ok(existing) = verify_image_file(&dest)
-                && existing.sha256 == info.sha256
-            {
-                cache_hit = true;
-            }
+        if dest.is_file()
+            && let Ok(existing) = verify_image_file(&dest)
+            && existing.sha256 == info.sha256
+        {
+            cache_hit = true;
         }
         if !cache_hit {
             let seq = MANIFEST_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
@@ -718,13 +722,15 @@ pub fn ingest_local_dir(
         record_receipt(
             &mut manifest,
             &receipt,
-            None,
-            None,
-            "unknown".to_string(),
-            None,
-            None,
-            None,
-            batch_id,
+            ReceiptMeta {
+                page: None,
+                source_url: None,
+                post_rating: "unknown".to_string(),
+                posted_at_utc: None,
+                reported_md5: None,
+                parent_id: None,
+                batch_id,
+            },
         );
     }
 

@@ -4,8 +4,8 @@ use artfetch::filter::{
 };
 use artfetch::http::{HttpEngine, HttpLimits, now_utc_rfc3339};
 use artfetch::manifest::{
-    acquire_pool_lock, derive_observation_id, empty_manifest, ingest_local_dir, load_manifest,
-    record_receipt, write_manifest_atomic,
+    ReceiptMeta, acquire_pool_lock, derive_observation_id, empty_manifest, ingest_local_dir,
+    load_manifest, record_receipt, write_manifest_atomic,
 };
 use artfetch::model::{ALL_SOURCES, ArtistProfile, CandidateItem, RatingPolicy, StageFormat};
 use artfetch::safe_path::FileName;
@@ -638,13 +638,15 @@ async fn real_main() -> Result<(), String> {
                             record_receipt(
                                 &mut ingest,
                                 &receipt,
-                                pk,
-                                it.source_url,
-                                it.rating,
-                                it.created_at,
-                                it.md5,
-                                it.parent_id,
-                                &batch_id,
+                                ReceiptMeta {
+                                    page: pk,
+                                    source_url: it.source_url,
+                                    post_rating: it.rating,
+                                    posted_at_utc: it.created_at,
+                                    reported_md5: it.md5,
+                                    parent_id: it.parent_id,
+                                    batch_id: &batch_id,
+                                },
                             );
                             committed += 1;
                         }

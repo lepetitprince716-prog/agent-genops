@@ -8,7 +8,7 @@ use artfetch::http::{
     verify_image_bytes, verify_image_file, verify_image_file_with_max_bytes,
 };
 use artfetch::manifest::{
-    compute_snapshot_id, derive_observation_id, ingest_local_dir, load_manifest,
+    ReceiptMeta, compute_snapshot_id, derive_observation_id, ingest_local_dir, load_manifest,
     parse_manifest_bytes, record_receipt, write_manifest_atomic,
 };
 use artfetch::model::{
@@ -1925,13 +1925,15 @@ async fn r3_p0_g6_same_url_changed_sha_does_not_inherit_rating_and_sources_missi
     record_receipt(
         &mut manifest,
         &r1,
-        None,
-        Some(url.clone()),
-        "unknown".to_string(),
-        None,
-        None,
-        None,
-        "fetch_1",
+        ReceiptMeta {
+            page: None,
+            source_url: Some(url.clone()),
+            post_rating: "unknown".to_string(),
+            posted_at_utc: None,
+            reported_md5: None,
+            parent_id: None,
+            batch_id: "fetch_1",
+        },
     );
     // Reviewer approves PNG A as "general".
     manifest.observations.get_mut(&obs_id).unwrap().post_rating = "general".to_string();
@@ -1948,13 +1950,15 @@ async fn r3_p0_g6_same_url_changed_sha_does_not_inherit_rating_and_sources_missi
     record_receipt(
         &mut manifest,
         &r2,
-        None,
-        Some(url.clone()),
-        "unknown".to_string(),
-        None,
-        None,
-        None,
-        "fetch_2",
+        ReceiptMeta {
+            page: None,
+            source_url: Some(url.clone()),
+            post_rating: "unknown".to_string(),
+            posted_at_utc: None,
+            reported_md5: None,
+            parent_id: None,
+            batch_id: "fetch_2",
+        },
     );
     artfetch::family::cluster_manifest_families(&pool, &mut manifest).unwrap();
     write_manifest_atomic(&mpath, &mut manifest).unwrap();
@@ -2015,13 +2019,15 @@ async fn r3_p0_g6_same_url_changed_sha_does_not_inherit_rating_and_sources_missi
     record_receipt(
         &mut manifest,
         &r1_dup,
-        None,
-        None,
-        "unknown".to_string(),
-        None,
-        None,
-        None,
-        "fetch_extra",
+        ReceiptMeta {
+            page: None,
+            source_url: None,
+            post_rating: "unknown".to_string(),
+            posted_at_utc: None,
+            reported_md5: None,
+            parent_id: None,
+            batch_id: "fetch_extra",
+        },
     );
     write_manifest_atomic(&mpath, &mut manifest).unwrap();
     let sel_a = root.path().join("sel_a.json");
