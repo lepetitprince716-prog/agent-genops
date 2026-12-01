@@ -9,6 +9,7 @@ keywords = ["dataset", "illustration", "deduplication", "booru", "lora"]
 categories = ["command-line-utilities", "multimedia::images"]
 
 [dependencies]
+base64 = "0.22"
 clap = { version = "4.5", features = ["derive"] }
 futures-util = "0.3"
 hex = "0.4"

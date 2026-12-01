@@ -16,7 +16,9 @@ Fast, single-binary Rust CLI for multi-source illustration discovery, completion
 - **Resilient Concurrent Fetcher (`fetch`)**:
   - `PLAN` mode by default; `--run` streams downloads over pooled HTTP/2 connections with bounded global (`--concurrency`) and per-host (`--per-host`) semaphores, exponential retry backoff on `429`/`5xx`, inline `SHA-256`, and crash-safe `.part` atomic renames.
 - **Multi-Core Perceptual Dataset Stager (`stage`)**:
-  - Uses `rayon` across all CPU cores to decode local folders or browser exports (extracting Pixiv IDs from filenames automatically), flatten alpha onto white RGB, compute 64-bit horizontal `dHash` (`Hamming <= 6` near-duplicate collapse), optionally apply external vision-tagger JSON scores (`--tagger-json`), and encode `Lanczos3` `<= 1536px` `4:4:4` (`subsampling=0`) JPEGs with `SHA256SUMS`, `staging_manifest.json`, `dataset_skeleton.json`, and `prep_template.json`.
+  - Uses `rayon` across all CPU cores to decode local folders or browser exports (extracting Pixiv IDs from filenames automatically), flatten alpha onto white RGB, compute 64-bit horizontal `dHash` (`Hamming <= 6` near-duplicate collapse), optionally apply external vision-tagger JSON scores (`--tagger-json`) and offline Decision API reports (`--decision-json`), and encode `Lanczos3` `<= 1536px` `4:4:4` (`subsampling=0`) JPEGs with `SHA256SUMS`, `staging_manifest.json`, `dataset_skeleton.json`, and `prep_template.json`.
+- **SFW-Only Visual Decision API Triage (`triage`)**:
+  - Opt-in visual quality gate (`PLAN` by default; `--run` executes bounded concurrent calls) supporting Google Gemini Decisions (`gemini-decision-1`) and OpenRouter Decisions Alpha (`liquid/d1.3-ultra`, configurable via `--model`), with strict SFW path/rating boundaries, single-read SHA-256 verification, append-only resumable SHA-256 JSONL caching (`--cache`), atomic `--max-calls` capping, and optional borderline/block-override second-opinion routing.
 
 ## Installation
 
@@ -33,6 +35,8 @@ Optional credentials are read from environment variables or `~/.config/artfetch/
 ```ini
 GELBOORU_API_KEY=your_api_key
 GELBOORU_USER_ID=your_user_id
+GEMINI_API_KEY=your_gemini_key
+OPENROUTER_API_KEY=your_openrouter_key
 ```
 
 ## Quick Start

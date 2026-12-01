@@ -292,6 +292,7 @@ fn parallel_stage_resizes_dedups_and_writes_prep_templates() {
         prefix: "demo".into(),
         trigger: Some("@demo_artist".into()),
         tagger_json: Some(tagger_path),
+        decision_json: None,
         run: true,
     };
 
