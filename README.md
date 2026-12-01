@@ -158,7 +158,7 @@ Also in the repo: [templates/](templates/) (task packet, model card, A/B write-u
 handoff, memory entry, LOCAL.md, subagent definitions) and [tools/](tools/) (the privacy scanner
 this repo runs on itself, plus a GPU kernel classifier and a GEMM probe from the performance page).
 
-Three projects live in folders of their own. Each has its own README with the build and test
+Four projects live in folders of their own. Each has its own README with the build and test
 commands.
 
 | Folder | What it is | Start with |
@@ -166,6 +166,7 @@ commands.
 | [cwc/](cwc/) | `cwc`, a Python tool that turns a ComfyUI API graph into a native canvas workflow: grouped, laid out by a preset, routed with link reroutes, and checked to export the same prompt it was compiled from. Pre-alpha. | [cwc/README.md](cwc/README.md) |
 | [rdbg/](rdbg/) | `rdbg`, a Rust command line that runs PowerShell on a Windows host over the system `ssh`, without shell quoting problems. Early. | [rdbg/README.md](rdbg/README.md) |
 | [artfetch/](artfetch/) | `artfetch`, a Rust command line for multi-source illustration discovery, dataset harvesting, cross-platform deduplication and staging as 1536 px JPEGs. | [artfetch/README.md](artfetch/README.md) |
+| [visual-2afc-eye/](visual-2afc-eye/) | `visual-2afc-eye`, a lightweight keyboard-driven 2AFC visual comparison UI with metadata-stripped lossless PNG packaging and pure-NumPy Bradley-Terry scoring. | [visual-2afc-eye/README.md](visual-2afc-eye/README.md) |
 
 Two companion ComfyUI custom node packs live in standalone repositories so they can be cloned directly into `ComfyUI/custom_nodes/`:
 
@@ -259,7 +260,7 @@ ComfyUI 0.42.1 on both boxes, plus loopback-only sidecar instances for newer mod
 This repo is public and its history has to stay free of personal data.
 [`tools/privacy_scan.py`](tools/privacy_scan.py) looks for LAN addresses, home paths, emails,
 token shapes and image-generation metadata. It runs in git hooks and in CI. The hooks and the
-scanner cover the whole repository, the three project folders included; the project folders
+scanner cover the whole repository, the four project folders included; the project folders
 carry no guard of their own. Turn the hooks on after cloning:
 
 ```bash
@@ -286,3 +287,4 @@ carries its own license files:
 - [rdbg/](rdbg/) is under either the [Apache License 2.0](rdbg/LICENSE-APACHE) or the
   [MIT License](rdbg/LICENSE-MIT), at your option.
 - [artfetch/](artfetch/LICENSE) is under the Apache License 2.0.
+- [visual-2afc-eye/](visual-2afc-eye/LICENSE) is under the MIT License.
