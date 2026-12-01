@@ -1,8 +1,7 @@
 use crate::decision::LoadedDecisionGate;
 use crate::http::{
-    MAX_INPUT_IMAGE_BYTES, VerifiedImageInfo, decode_image_file_with_sha,
-    oriented_dimensions, read_bounded_image_bytes, verify_and_decode_image_bytes,
-    verify_image_file,
+    MAX_INPUT_IMAGE_BYTES, VerifiedImageInfo, decode_image_file_with_sha, oriented_dimensions,
+    read_bounded_image_bytes, verify_and_decode_image_bytes, verify_image_file,
 };
 use crate::manifest::{compute_snapshot_id, parse_manifest_bytes};
 use crate::model::{

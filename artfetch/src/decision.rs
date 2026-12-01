@@ -11,8 +11,8 @@ use base64::engine::general_purpose::STANDARD as B64;
 use futures_util::StreamExt;
 use image::{GenericImageView, imageops::FilterType};
 use jpeg_encoder::{ColorType, Encoder, SamplingFactor};
-use reqwest::redirect::Policy;
 use reqwest::Client;
+use reqwest::redirect::Policy;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -854,7 +854,9 @@ pub fn build_builtin_questions(
     q.insert(
         "visual_craft".to_string(),
         QuestionSpec::Score {
-            instructions: "Rate the overall visual completion, sharpness, and craft quality of this image.".to_string(),
+            instructions:
+                "Rate the overall visual completion, sharpness, and craft quality of this image."
+                    .to_string(),
             criteria: craft_criteria.into_iter().map(String::from).collect(),
         },
     );
@@ -955,7 +957,10 @@ pub fn validate_questions(questions: &BTreeMap<String, QuestionSpec>) -> Result<
                             "choice question '{key}' has invalid option key '{opt_k}'"
                         ));
                     }
-                    validate_nonempty_bounded(opt_v, &format!("question '{key}' option '{opt_k}'"))?;
+                    validate_nonempty_bounded(
+                        opt_v,
+                        &format!("question '{key}' option '{opt_k}'"),
+                    )?;
                 }
             }
         }
@@ -976,8 +981,8 @@ fn validate_nonempty_bounded(text: &str, label: &str) -> Result<(), String> {
 }
 
 pub fn load_custom_questions(path: &Path) -> Result<BTreeMap<String, QuestionSpec>, String> {
-    let raw = std::fs::read_to_string(path)
-        .map_err(|e| format!("failed reading questions JSON: {e}"))?;
+    let raw =
+        std::fs::read_to_string(path).map_err(|e| format!("failed reading questions JSON: {e}"))?;
     let val: Value =
         serde_json::from_str(&raw).map_err(|e| format!("invalid questions JSON: {e}"))?;
     let obj = val
@@ -1204,7 +1209,9 @@ fn is_safety_token(raw: &str) -> bool {
 }
 
 fn is_daily_quota_error(err: &Value) -> bool {
-    if let Some(ls) = err.pointer("/metadata/limit_source").and_then(Value::as_str)
+    if let Some(ls) = err
+        .pointer("/metadata/limit_source")
+        .and_then(Value::as_str)
         && ls.eq_ignore_ascii_case("openrouter_free_tier_daily")
     {
         return true;
@@ -1221,7 +1228,10 @@ fn is_daily_quota_error(err: &Value) -> bool {
     }
     if let Some(msg) = err.get("message").and_then(Value::as_str) {
         let lower = msg.to_ascii_lowercase();
-        if lower.contains("perday") || lower.contains("daily limit") || lower.contains("quota_exceeded") {
+        if lower.contains("perday")
+            || lower.contains("daily limit")
+            || lower.contains("quota_exceeded")
+        {
             return true;
         }
     }
@@ -1344,7 +1354,9 @@ fn classify_error_status_and_body(
     if eff_status == 429 {
         let wait_hint_ms = retry_after_secs
             .map(|s| s.saturating_mul(1000))
-            .or_else(|| err_obj.and_then(|e| openrouter_reset_wait_ms(e, ratelimit_reset_ms, now_ms)));
+            .or_else(|| {
+                err_obj.and_then(|e| openrouter_reset_wait_ms(e, ratelimit_reset_ms, now_ms))
+            });
         return ClassifiedReply::Retryable {
             code: "rate_limited".to_string(),
             wait_hint_ms,
@@ -1370,9 +1382,7 @@ pub fn classify_and_normalize_response(
     let parsed: Option<Value> = serde_json::from_slice(&resp.body).ok();
 
     if !(200..300).contains(&resp.status) {
-        let err_obj = parsed
-            .as_ref()
-            .and_then(|v| v.get("error").or(Some(v)));
+        let err_obj = parsed.as_ref().and_then(|v| v.get("error").or(Some(v)));
         return classify_error_status_and_body(
             resp.status,
             err_obj,
@@ -1586,7 +1596,10 @@ pub fn classify_and_normalize_response(
         },
         DecisionProvider::Openrouter => {
             let input_tokens = usage_obj
-                .and_then(|u| u.get("input_tokens").or_else(|| u.get("total_input_tokens")))
+                .and_then(|u| {
+                    u.get("input_tokens")
+                        .or_else(|| u.get("total_input_tokens"))
+                })
                 .and_then(Value::as_u64);
             let output_tokens = usage_obj
                 .and_then(|u| {
@@ -1776,8 +1789,7 @@ fn acquire_cache_lock(cache_path: &Path) -> Result<CacheLock, String> {
     if let Some(parent) = cache_path.parent()
         && !parent.as_os_str().is_empty()
     {
-        std::fs::create_dir_all(parent)
-            .map_err(|e| format!("create cache dir failed: {e}"))?;
+        std::fs::create_dir_all(parent).map_err(|e| format!("create cache dir failed: {e}"))?;
     }
     let name = cache_path
         .file_name()
@@ -1850,7 +1862,10 @@ fn load_cache_records(
             };
             continue;
         }
-        match trimmed.ok().and_then(|s| serde_json::from_str::<CacheRecord>(s).ok()) {
+        match trimmed
+            .ok()
+            .and_then(|s| serde_json::from_str::<CacheRecord>(s).ok())
+        {
             Some(rec) if rec.schema == DECISION_CACHE_VERSION => {
                 map.insert(rec.cache_key.clone(), rec);
                 offset = if is_last_unterminated {
@@ -1947,7 +1962,10 @@ struct CandidateSource {
 enum Eligibility {
     EligibleVerified,
     EligibleUnverifiedUserAsserted,
-    Skipped { status: &'static str, reason: String },
+    Skipped {
+        status: &'static str,
+        reason: String,
+    },
 }
 
 fn evaluate_tagger_sfw_strict(
@@ -2194,8 +2212,8 @@ fn discover_candidates(
                 .map_err(|e| format!("canonicalize pool root failed: {e}"))?;
             assert_sfw_candidate_path(pool_root, &canon_root, "pool root")?;
 
-            let mbytes = std::fs::read(mpath)
-                .map_err(|e| format!("failed reading manifest: {e}"))?;
+            let mbytes =
+                std::fs::read(mpath).map_err(|e| format!("failed reading manifest: {e}"))?;
             let manifest = parse_manifest_bytes(&mbytes, mpath)?;
 
             let mut obs_by_sha: HashMap<&str, Vec<&str>> = HashMap::new();
@@ -2210,14 +2228,20 @@ fn discover_candidates(
 
             for (blob_key, blob) in &manifest.blobs {
                 if !is_valid_sha256_hex(blob_key) || blob.raw_sha256 != *blob_key {
-                    return Err("inconsistent manifest: blob key disagrees with raw_sha256".to_string());
+                    return Err(
+                        "inconsistent manifest: blob key disagrees with raw_sha256".to_string()
+                    );
                 }
                 let abs = join_rel_under(&canon_root, Path::new(&blob.raw_relpath))?;
                 reject_symlink_entry(&abs, "manifest blob")?;
                 let canon_blob = abs
                     .canonicalize()
                     .map_err(|e| format!("canonicalize manifest blob failed: {e}"))?;
-                assert_sfw_candidate_path(Path::new(&blob.raw_relpath), &canon_blob, "manifest blob")?;
+                assert_sfw_candidate_path(
+                    Path::new(&blob.raw_relpath),
+                    &canon_blob,
+                    "manifest blob",
+                )?;
                 let (disk_sha, disk_bytes) = hash_file_bounded(&canon_blob)?;
                 if !disk_sha.eq_ignore_ascii_case(&blob.raw_sha256) {
                     return Err("manifest blob raw_sha256 mismatch on disk".to_string());
@@ -2248,10 +2272,7 @@ fn discover_candidates(
                 if veto_reason.is_none()
                     && let Some(t) = tagger
                 {
-                    match evaluate_tagger_sfw_strict(
-                        t.lookup(&disk_sha, &canon_blob),
-                        &disk_sha,
-                    ) {
+                    match evaluate_tagger_sfw_strict(t.lookup(&disk_sha, &canon_blob), &disk_sha) {
                         Ok(true) => has_tagger_sfw = true,
                         Ok(false) => {
                             veto_reason = Some("sfw_boundary:tagger_not_sfw".to_string());
@@ -2319,10 +2340,7 @@ fn discover_candidates(
                     if veto_reason.is_none()
                         && let Some(t) = tagger
                     {
-                        match evaluate_tagger_sfw_strict(
-                            t.lookup(&disk_sha, &canon),
-                            &disk_sha,
-                        ) {
+                        match evaluate_tagger_sfw_strict(t.lookup(&disk_sha, &canon), &disk_sha) {
                             Ok(true) => has_tagger_sfw = true,
                             Ok(false) => {
                                 veto_reason = Some("sfw_boundary:tagger_not_sfw".to_string());
@@ -2652,7 +2670,12 @@ async fn infer_single_provider(
     if !is_owner {
         loop {
             let notified = slot.done.notified();
-            if let Some(res) = slot.result.lock().unwrap_or_else(|e| e.into_inner()).clone() {
+            if let Some(res) = slot
+                .result
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clone()
+            {
                 return match res {
                     Ok(rec) => outcome_from_answers(
                         provider,
@@ -2689,7 +2712,8 @@ async fn infer_single_provider(
     };
 
     // Bounded image prep: acquire input-byte permit & blocking worker permit, release BEFORE HTTP await.
-    let mem_mib = ((cand.expected_bytes / (1024 * 1024)) as u32).clamp(1, PREP_MEMORY_BUDGET_MIB as u32);
+    let mem_mib =
+        ((cand.expected_bytes / (1024 * 1024)) as u32).clamp(1, PREP_MEMORY_BUDGET_MIB as u32);
     let image_b64 = {
         let Ok(_mem_permit) = state.prep_mem_sem.acquire_many(mem_mib).await else {
             finish_slot(Err("prep_error".to_string()));
@@ -2712,7 +2736,8 @@ async fn infer_single_provider(
         }
     };
 
-    let body = match serialize_provider_request(provider, model, &image_b64, resolution, questions) {
+    let body = match serialize_provider_request(provider, model, &image_b64, resolution, questions)
+    {
         Ok(v) => v,
         Err(_) => {
             finish_slot(Err("invalid_request".to_string()));
@@ -2787,7 +2812,10 @@ async fn infer_single_provider(
                             .unwrap_or_else(|e| e.into_inner())
                             .insert(cache_key.clone(), rec.clone());
                         if let Some(ref cpath) = state.cache_path {
-                            let _wg = state.cache_write_mu.lock().unwrap_or_else(|e| e.into_inner());
+                            let _wg = state
+                                .cache_write_mu
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner());
                             let _ = append_cache_record(cpath, &rec);
                         }
                         finish_slot(Ok(rec));
@@ -3063,7 +3091,11 @@ pub async fn execute_triage_with_transport(
         ),
     };
     validate_questions(&questions)?;
-    let has_style = builtin && cfg.target_style.as_deref().is_some_and(|s| !s.trim().is_empty());
+    let has_style = builtin
+        && cfg
+            .target_style
+            .as_deref()
+            .is_some_and(|s| !s.trim().is_empty());
 
     let tagger = match &cfg.tagger_json {
         Some(tp) => Some(TaggerLookup::load(tp)?),
@@ -3211,10 +3243,9 @@ pub async fn execute_triage_with_transport(
                                 SecondOpinionPolicy::Advisory | SecondOpinionPolicy::Veto => {
                                     // Safety blocks NEVER auto-forward under advisory or veto.
                                     if primary.status == "ok"
-                                        && primary
-                                            .rubric
-                                            .as_ref()
-                                            .is_some_and(|r| is_borderline_quality(r, &c.thresholds))
+                                        && primary.rubric.as_ref().is_some_and(|r| {
+                                            is_borderline_quality(r, &c.thresholds)
+                                        })
                                     {
                                         Some("borderline_quality")
                                     } else {
@@ -3469,7 +3500,8 @@ impl LoadedDecisionGate {
                 return Err("invalid raw_sha256 in --decision-json report".to_string());
             }
             let key = entry.raw_sha256.to_ascii_lowercase();
-            let passed = entry.effective_status == "ok" && entry.effective_gate_passed == Some(true);
+            let passed =
+                entry.effective_status == "ok" && entry.effective_gate_passed == Some(true);
             let tuple = (entry.effective_status, passed, entry.effective_reasons);
             if let Some(prev) = entries_by_sha.get(&key) {
                 if prev.0 != tuple.0 || prev.1 != tuple.1 {

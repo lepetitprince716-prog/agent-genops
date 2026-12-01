@@ -231,9 +231,16 @@ enum Commands {
         in_dir: Vec<PathBuf>,
         #[arg(long, help = "Path to POOL/INGEST_MANIFEST.json to triage")]
         manifest: Option<PathBuf>,
-        #[arg(long, help = "Destination path for artfetch.decision_triage/v1 JSON report")]
+        #[arg(
+            long,
+            help = "Destination path for artfetch.decision_triage/v1 JSON report"
+        )]
         out: PathBuf,
-        #[arg(long, default_value = "gemini", help = "Primary provider: gemini or openrouter")]
+        #[arg(
+            long,
+            default_value = "gemini",
+            help = "Primary provider: gemini or openrouter"
+        )]
         provider: String,
         #[arg(
             long,
@@ -246,15 +253,31 @@ enum Commands {
             help = "Image detail level: low, medium (gemini only), or high"
         )]
         resolution: String,
-        #[arg(long, default_value_t = 512, help = "Max resized image edge in pixels (128..=2048)")]
+        #[arg(
+            long,
+            default_value_t = 512,
+            help = "Max resized image edge in pixels (128..=2048)"
+        )]
         max_edge: u32,
-        #[arg(long, help = "Built-in rubric domain: anime, painterly, photo, texture, or general")]
+        #[arg(
+            long,
+            help = "Built-in rubric domain: anime, painterly, photo, texture, or general"
+        )]
         domain: Option<String>,
-        #[arg(long, help = "Optional target visual style prompt for style_match question")]
+        #[arg(
+            long,
+            help = "Optional target visual style prompt for style_match question"
+        )]
         target_style: Option<String>,
-        #[arg(long, help = "Optional custom questions JSON file (disables built-in gate)")]
+        #[arg(
+            long,
+            help = "Optional custom questions JSON file (disables built-in gate)"
+        )]
         questions_json: Option<PathBuf>,
-        #[arg(long, help = "Optional local vision tagger JSON for SFW pre-verification before upload")]
+        #[arg(
+            long,
+            help = "Optional local vision tagger JSON for SFW pre-verification before upload"
+        )]
         tagger_json: Option<PathBuf>,
         #[arg(
             long,
@@ -263,9 +286,17 @@ enum Commands {
         allow_unverified_sfw: bool,
         #[arg(long, help = "Optional append-only SHA-256 JSONL inference cache")]
         cache: Option<PathBuf>,
-        #[arg(long, default_value_t = 4, help = "Max concurrent remote requests (1..=16)")]
+        #[arg(
+            long,
+            default_value_t = 4,
+            help = "Max concurrent remote requests (1..=16)"
+        )]
         concurrency: usize,
-        #[arg(long, default_value_t = 25, help = "Per-request timeout in seconds (5..=120)")]
+        #[arg(
+            long,
+            default_value_t = 25,
+            help = "Per-request timeout in seconds (5..=120)"
+        )]
         timeout_secs: u64,
         #[arg(
             long,
@@ -278,7 +309,10 @@ enum Commands {
             help = "Stop scheduling new requests once cumulative reported OpenRouter USD cost reaches this threshold"
         )]
         max_cost_usd: Option<f64>,
-        #[arg(long, help = "Minimum clean_master probability to pass built-in gate (default 0.38)")]
+        #[arg(
+            long,
+            help = "Minimum clean_master probability to pass built-in gate (default 0.38)"
+        )]
         min_clean_prob: Option<f64>,
         #[arg(
             long,
@@ -295,9 +329,15 @@ enum Commands {
             help = "Maximum AI-slop probability to pass built-in gate (default 0.35)"
         )]
         max_ai_prob: Option<f64>,
-        #[arg(long, help = "Minimum composite score to pass built-in gate (default 0.62)")]
+        #[arg(
+            long,
+            help = "Minimum composite score to pass built-in gate (default 0.62)"
+        )]
         min_composite: Option<f64>,
-        #[arg(long, help = "Optional opt-in second-opinion provider: gemini or openrouter")]
+        #[arg(
+            long,
+            help = "Optional opt-in second-opinion provider: gemini or openrouter"
+        )]
         second_opinion_provider: Option<String>,
         #[arg(long, help = "Optional opt-in second-opinion model ID")]
         second_opinion_model: Option<String>,
@@ -307,7 +347,10 @@ enum Commands {
             help = "Second-opinion policy: advisory, veto, or override-block (requires --tagger-json)"
         )]
         second_opinion_policy: String,
-        #[arg(long, help = "Execute remote calls and write outputs (default is read-only PLAN)")]
+        #[arg(
+            long,
+            help = "Execute remote calls and write outputs (default is read-only PLAN)"
+        )]
         run: bool,
     },
 }

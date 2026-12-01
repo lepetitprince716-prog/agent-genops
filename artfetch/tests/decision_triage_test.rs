@@ -8,10 +8,8 @@ use artfetch::decision::{
     compute_builtin_rubric, evaluate_builtin_gate, execute_triage_with_transport,
     serialize_provider_request,
 };
-use artfetch::manifest::{
-    ReceiptMeta, empty_manifest, record_receipt, write_manifest_atomic,
-};
-use artfetch::model::{RawBlob, RawReceipt, RatingPolicy};
+use artfetch::manifest::{ReceiptMeta, empty_manifest, record_receipt, write_manifest_atomic};
+use artfetch::model::{RatingPolicy, RawBlob, RawReceipt};
 use artfetch::stage::{StageConfig, execute_stage};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -33,8 +31,9 @@ struct RecordedCall {
     body: Value,
 }
 
-type ReplyHandler =
-    Arc<dyn Fn(&TransportRequest, usize) -> Result<TransportResponse, TransportError> + Send + Sync>;
+type ReplyHandler = Arc<
+    dyn Fn(&TransportRequest, usize) -> Result<TransportResponse, TransportError> + Send + Sync,
+>;
 
 struct RecordingTransport {
     calls: Arc<Mutex<Vec<RecordedCall>>>,
@@ -180,7 +179,10 @@ fn base_triage_cfg(input: TriageInput, out_path: PathBuf, run: bool) -> TriageCo
 
 fn dummy_keys() -> HashMap<DecisionProvider, String> {
     HashMap::from([
-        (DecisionProvider::Gemini, "DUMMY_GEMINI_CANARY_KEY_999".to_string()),
+        (
+            DecisionProvider::Gemini,
+            "DUMMY_GEMINI_CANARY_KEY_999".to_string(),
+        ),
         (
             DecisionProvider::Openrouter,
             "DUMMY_OPENROUTER_CANARY_KEY_888".to_string(),
@@ -257,7 +259,10 @@ fn wire_serialization_and_strict_answer_normalization() {
         "data:image/jpeg;base64,AAAA"
     );
     assert_eq!(or_body["state"][0]["image_url"]["detail"], "low");
-    assert_eq!(or_body["questions"]["flag"]["criteria"]["true"], "yes clean");
+    assert_eq!(
+        or_body["questions"]["flag"]["criteria"]["true"],
+        "yes clean"
+    );
 
     // Continuous float score + missing confidence + choice probabilities + omitted type.
     let resp = TransportResponse {
@@ -467,7 +472,11 @@ async fn plan_zero_writes_and_cache_re_gating_and_torn_tail_recovery() {
     let panic_transport = Arc::new(RecordingTransport::new(Arc::new(|_, _| {
         panic!("PLAN mode must never call transport")
     })));
-    let mut cfg = base_triage_cfg(TriageInput::Dirs(vec![in_dir.clone()]), out_path.clone(), false);
+    let mut cfg = base_triage_cfg(
+        TriageInput::Dirs(vec![in_dir.clone()]),
+        out_path.clone(),
+        false,
+    );
     cfg.cache_path = Some(cache_path.clone());
     let plan = execute_triage_with_transport(&cfg, panic_transport, HashMap::new())
         .await
@@ -641,7 +650,11 @@ async fn sfw_boundary_refuses_restricted_last_root_and_manifest_vetos() {
     let t2 = Arc::new(RecordingTransport::new(Arc::new(|_, _| {
         Ok(ok_builtin_reply(0.95, 0.02, 0.02, 0.02, 2.9, 2.9, None))
     })));
-    let mut mcfg = base_triage_cfg(TriageInput::Manifest(mpath), dir.path().join("m_out.json"), true);
+    let mut mcfg = base_triage_cfg(
+        TriageInput::Manifest(mpath),
+        dir.path().join("m_out.json"),
+        true,
+    );
     mcfg.allow_unverified_sfw = false;
     let res = execute_triage_with_transport(&mcfg, t2.clone(), dummy_keys())
         .await
@@ -722,7 +735,15 @@ async fn second_opinion_policies_and_max_calls_budget() {
                     .unwrap(),
             })
         } else {
-            Ok(ok_builtin_reply(0.95, 0.03, 0.02, 0.02, 2.9, 2.9, Some(0.00004)))
+            Ok(ok_builtin_reply(
+                0.95,
+                0.03,
+                0.02,
+                0.02,
+                2.9,
+                2.9,
+                Some(0.00004),
+            ))
         }
     })));
     let ov_res = execute_triage_with_transport(&cfg, ov_transport.clone(), dummy_keys())
@@ -738,7 +759,15 @@ async fn second_opinion_policies_and_max_calls_budget() {
         if req.provider == DecisionProvider::Gemini {
             Ok(ok_builtin_reply(0.85, 0.30, 0.05, 0.05, 2.8, 2.8, None))
         } else {
-            Ok(ok_builtin_reply(0.20, 0.95, 0.05, 0.05, 2.5, 2.5, Some(0.00003)))
+            Ok(ok_builtin_reply(
+                0.20,
+                0.95,
+                0.05,
+                0.05,
+                2.5,
+                2.5,
+                Some(0.00003),
+            ))
         }
     })));
     cfg.second_opinion_policy = SecondOpinionPolicy::Veto;
@@ -779,9 +808,11 @@ async fn stage_decision_json_gates_by_sha_before_dhash_dedup() {
     let big_bad = in_dir.join("big_watermarked.png");
     let small_clean = in_dir.join("small_clean.png");
     write_test_png(&big_bad, 1400, 1400, 42);
-    let small_img = image::open(&big_bad)
-        .unwrap()
-        .resize_exact(1100, 1100, image::imageops::FilterType::Lanczos3);
+    let small_img = image::open(&big_bad).unwrap().resize_exact(
+        1100,
+        1100,
+        image::imageops::FilterType::Lanczos3,
+    );
     small_img.save(&small_clean).unwrap();
 
     let sha_big = sha_of(&big_bad);
@@ -833,9 +864,10 @@ async fn stage_decision_json_gates_by_sha_before_dhash_dedup() {
     };
     let sres = execute_stage(&scfg).unwrap();
     assert_eq!(sres["kept_count"], 1);
-    let mf: Value =
-        serde_json::from_str(&std::fs::read_to_string(out_dir.join("staging_manifest.json")).unwrap())
-            .unwrap();
+    let mf: Value = serde_json::from_str(
+        &std::fs::read_to_string(out_dir.join("staging_manifest.json")).unwrap(),
+    )
+    .unwrap();
     assert_eq!(mf["kept"][0]["source_file"], "renamed_clean.png");
     assert_eq!(mf["decision_gate"]["applied"], true);
     assert_eq!(mf["decision_gate"]["passed_count"], 1);
