@@ -32,7 +32,8 @@ jobs:
           rustup default 1.97.1
       # The probe and comfy runtime tests skip without pwsh; fail here instead.
       - name: Check pwsh
-        run: pwsh -NoLogo -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+        shell: pwsh
+        run: $PSVersionTable.PSVersion.ToString()
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
