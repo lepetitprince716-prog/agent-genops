@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual 2AFC Eye</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/eye.css">
+<body data-state="loading">
+  <progress aria-label="Completed trials" value="0" max="1"></progress>
+  <main aria-label="Compare images"></main>
+  <output aria-live="polite"></output>
+  <footer aria-label="Actions">
+    <button data-action="left">A · Left</button>
+    <button data-action="tie">T · Tie</button>
+    <button data-action="right">B · Right</button>
+    <button data-action="undo">U · Undo</button>
+    <button data-action="zoom" aria-pressed="false">Z · 1:1</button>
+  </footer>
+  <script src="/eye.js" defer></script>
+</body>
+</html>
