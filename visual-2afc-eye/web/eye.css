@@ -1,0 +1,13 @@
+:root { color-scheme: dark; background: #000; color: #eee; font: 16px system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: 3px 1fr auto; }
+progress { width: 100%; height: 3px; accent-color: #ddd; }
+main { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; min-height: 0; }
+figure { margin: 0; min-height: 0; overflow: auto; }
+img { display: block; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+.inspect img { width: var(--native); height: auto; margin: auto; cursor: zoom-out; }
+footer { padding: 6px; display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+button { background: #151515; color: inherit; border: 1px solid #333; padding: 6px 10px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+output { grid-row: 2; align-self: center; justify-self: center; white-space: pre-line; overflow: auto; max-height: 100%; }
+output:empty, body[data-state="done"] main, body[data-state="error"] main { display: none; }
