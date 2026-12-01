@@ -36,11 +36,11 @@ jobs:
           scanner=tools/privacy_scan.py
           rules=tools/privacy_rules.json
           if [ -n "$BASE_REF" ]; then
-            base=$(git --no-replace-objects show-ref --verify --hash "refs/remotes/origin/$BASE_REF" 2>/dev/null) &&
-              base=$(git --no-replace-objects rev-parse --verify --quiet --end-of-options "$base^{commit}") || {
+            if ! base=$(git --no-replace-objects show-ref --verify --hash "refs/remotes/origin/$BASE_REF" 2>/dev/null) ||
+               ! base=$(git --no-replace-objects rev-parse --verify --quiet --end-of-options "$base^{commit}"); then
               echo "privacy_scan: error: refs/remotes/origin/$BASE_REF is not present in this clone" >&2
               exit 2
-            }
+            fi
             echo "privacy_scan: using trusted base commit $base (refs/remotes/origin/$BASE_REF)" >&2
             git --no-replace-objects show "$base:tools/privacy_scan.py" > "$RUNNER_TEMP/privacy_scan.py"
             git --no-replace-objects show "$base:tools/privacy_rules.json" > "$RUNNER_TEMP/privacy_rules.json"
@@ -84,11 +84,11 @@ jobs:
           rules=tools/privacy_rules.json
           ignore_path=""
           if [ -n "$BASE_REF" ]; then
-            base=$(git --no-replace-objects show-ref --verify --hash "refs/remotes/origin/$BASE_REF" 2>/dev/null) &&
-              base=$(git --no-replace-objects rev-parse --verify --quiet --end-of-options "$base^{commit}") || {
+            if ! base=$(git --no-replace-objects show-ref --verify --hash "refs/remotes/origin/$BASE_REF" 2>/dev/null) ||
+               ! base=$(git --no-replace-objects rev-parse --verify --quiet --end-of-options "$base^{commit}"); then
               echo "secret_scan: error: refs/remotes/origin/$BASE_REF is not present in this clone" >&2
               exit 2
-            }
+            fi
             echo "secret_scan: using trusted base commit $base (refs/remotes/origin/$BASE_REF)" >&2
             mkdir -p "$RUNNER_TEMP/trusted-tools"
             git --no-replace-objects show "$base:tools/secret_scan.sh" > "$RUNNER_TEMP/trusted-tools/secret_scan.sh"

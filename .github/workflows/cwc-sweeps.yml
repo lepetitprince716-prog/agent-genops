@@ -24,7 +24,7 @@ defaults:
 jobs:
   sweep:
     name: sweep (${{ matrix.preset }})
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
