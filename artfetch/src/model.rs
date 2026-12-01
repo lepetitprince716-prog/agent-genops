@@ -107,16 +107,42 @@ impl RatingPolicy {
     pub fn content_rating_label(&self) -> &'static str {
         if self.allow_mature { "mature" } else { "sfw" }
     }
+
+    pub fn freeze_qualifies_rating(&self, normalized: &str) -> bool {
+        match self.tier {
+            RatingTier::Sfw => matches!(normalized, "general" | "sensitive"),
+            RatingTier::Ecchi => matches!(normalized, "general" | "sensitive" | "questionable"),
+            RatingTier::MatureOnly => matches!(normalized, "questionable" | "explicit"),
+            RatingTier::All => true,
+        }
+    }
+
+    pub fn freeze_forbids_rating(&self, normalized: &str) -> bool {
+        match self.tier {
+            RatingTier::Sfw => matches!(normalized, "questionable" | "explicit"),
+            RatingTier::Ecchi => normalized == "explicit",
+            RatingTier::MatureOnly => matches!(normalized, "general" | "sensitive"),
+            RatingTier::All => false,
+        }
+    }
 }
 
 pub fn normalize_rating_code(raw: &str) -> &'static str {
     match raw.trim().to_ascii_lowercase().as_str() {
-        "g" | "general" | "safe" => "general",
+        "g" | "general" | "safe" | "sfw" => "general",
         "s" | "sensitive" => "sensitive",
-        "q" | "questionable" => "questionable",
-        "e" | "explicit" => "explicit",
+        "q" | "questionable" | "ecchi" => "questionable",
+        "e" | "explicit" | "nsfw" | "r18" | "r-18" | "r_18" | "mature" | "adult" => "explicit",
         _ => "unknown",
     }
+}
+
+pub fn is_canonical_unknown_rating(raw: &str) -> bool {
+    raw.trim().eq_ignore_ascii_case("unknown")
+}
+
+pub fn is_valid_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -172,8 +198,245 @@ pub struct CandidateItem {
     pub all_seen_urls: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page_index: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attachment_id: Option<String>,
     #[serde(skip)]
     pub raw_tags: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct PageKey {
+    pub source_channel: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authority: Option<String>,
+    pub source_post_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page_index: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attachment_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RawBlob {
+    pub raw_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw_md5: Option<String>,
+    pub raw_relpath: String,
+    pub raw_bytes: u64,
+    pub raw_width: u32,
+    pub raw_height: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_width: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_height: Option<u32>,
+    pub raw_format: String,
+    pub orientation: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Observation {
+    pub observation_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub page: Option<PageKey>,
+    pub rendition_key: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_page: Option<PageKey>,
+    pub post_rating: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub posted_at_utc: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetched_at_utc: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub imported_at_utc: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reported_md5: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_id: Option<String>,
+    pub batch_id: String,
+    pub outcome: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FamilyConfidence {
+    Exact,
+    PageVerified,
+    VisualVerified,
+    Reviewed,
+    Singleton,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClusterReason {
+    SameBytes,
+    SamePage,
+    FullFrame,
+    RegisteredCrop,
+    ReviewedLink,
+    NewWork,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EdgeDecision {
+    Accepted,
+    Review,
+    Rejected,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CropFit {
+    pub scale: f64,
+    pub tx: f64,
+    pub ty: f64,
+    pub inliers: u16,
+    pub textured_tiles: u16,
+    pub matched_tiles: u16,
+    pub occupied_cells: u16,
+    pub overlap_box: [u16; 4],
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MatchEvidence {
+    pub algorithm: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dhash_distance: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phash_distance: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fit: Option<CropFit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review_ref: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FamilyMember {
+    pub raw_sha256: String,
+    pub work_family_id: String,
+    pub observation_ids: Vec<String>,
+    pub family_confidence: FamilyConfidence,
+    pub cluster_reason: ClusterReason,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FamilyEdge {
+    pub left_sha256: String,
+    pub right_sha256: String,
+    pub reason: ClusterReason,
+    pub decision: EdgeDecision,
+    pub evidence: MatchEvidence,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkFamily {
+    pub work_family_id: String,
+    pub anchor_sha256: String,
+    pub master_sha256: String,
+    pub members: Vec<FamilyMember>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub split_lock: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RawReceipt {
+    pub observation_id: String,
+    pub blob: RawBlob,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fetched_at_utc: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub imported_at_utc: Option<String>,
+    pub cache_hit: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StageFormat {
+    Lossless,
+    Preserve,
+    Jpeg95,
+}
+
+impl StageFormat {
+    pub fn parse_str(value: &str) -> Result<Self, String> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "lossless" => Ok(Self::Lossless),
+            "preserve" => Ok(Self::Preserve),
+            "jpeg95" => Ok(Self::Jpeg95),
+            other => Err(format!(
+                "unsupported stage format '{other}'; expected lossless, preserve, or jpeg95"
+            )),
+        }
+    }
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Lossless => "lossless",
+            Self::Preserve => "preserve",
+            Self::Jpeg95 => "jpeg95",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct IngestManifest {
+    pub schema: String,
+    pub snapshot_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_snapshot_id: Option<String>,
+    pub family_algorithm: String,
+    pub observations: BTreeMap<String, Observation>,
+    pub blobs: BTreeMap<String, RawBlob>,
+    pub families: BTreeMap<String, WorkFamily>,
+    pub edges: Vec<FamilyEdge>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub blob_warnings: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ImageFreezeEntry {
+    pub id: String,
+    pub split: String,
+    pub image_relpath: String,
+    pub image_sha256: String,
+    pub raw_sha256: String,
+    pub work_family_id: String,
+    pub staged_width: u32,
+    pub staged_height: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_width: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_height: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub staged_orientation: Option<u8>,
+    pub stage_format: StageFormat,
+    pub transform: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_orientation: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature_action: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ImageFreezeManifest {
+    pub schema: String,
+    pub ingest_snapshot_sha256: String,
+    pub selection_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_lock_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub holdout_lock_verified: Option<bool>,
+    pub entries: Vec<ImageFreezeEntry>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recurring_elements: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

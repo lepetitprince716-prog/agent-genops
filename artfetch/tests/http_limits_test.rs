@@ -17,7 +17,7 @@ async fn get_text_refuses_a_body_that_inflates_past_the_default_limit() {
         "/bomb.json",
         Reply::ok(gzip_zeros(40 * MIB)).header("Content-Encoding", "gzip"),
     )]);
-    let eng = HttpEngine::new(2, 30).unwrap();
+    let eng = HttpEngine::new_no_proxy(2, 30).unwrap();
     let res = eng.get_text(&srv.url("/bomb.json")).await;
     let err = res
         .map(|body| format!("accepted {} decoded bytes", body.len()))
@@ -39,7 +39,7 @@ async fn download_refuses_a_body_that_inflates_past_the_download_limit() {
         max_download_bytes: MIB as u64,
         ..HttpLimits::default()
     };
-    let eng = HttpEngine::with_limits(2, 30, limits).unwrap();
+    let eng = HttpEngine::with_limits_no_proxy(2, 30, limits).unwrap();
     let dir = tempfile::tempdir().unwrap();
 
     for name in ["bomb.jpg", "big.jpg"] {
@@ -81,7 +81,7 @@ async fn redirect_chains_are_capped() {
             .map(|(p, r)| (p.as_str(), r.clone()))
             .collect(),
     );
-    let eng = HttpEngine::new(2, 30).unwrap();
+    let eng = HttpEngine::new_no_proxy(2, 30).unwrap();
 
     let res = eng.get_text(&srv.url("/r0")).await;
     assert!(
@@ -97,7 +97,7 @@ async fn a_short_redirect_on_the_same_host_still_works() {
         ("/a.jpg", Reply::redirect("/b.jpg")),
         ("/b.jpg", Reply::ok(vec![1u8; 10])),
     ]);
-    let eng = HttpEngine::new(2, 30).unwrap();
+    let eng = HttpEngine::new_no_proxy(2, 30).unwrap();
     let dir = tempfile::tempdir().unwrap();
     let dest = dir.path().join("a.jpg");
     eng.download_atomic(&srv.url("/a.jpg"), None, &dest)
