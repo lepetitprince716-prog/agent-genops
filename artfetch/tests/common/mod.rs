@@ -416,6 +416,7 @@ pub fn stage_cfg(in_dir: &Path, out_dir: &Path, prefix: &str, run: bool) -> Stag
         prefix: prefix.to_string(),
         trigger: None,
         tagger_json: None,
+        decision_json: None,
         run,
     }
 }

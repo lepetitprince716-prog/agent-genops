@@ -1,6 +1,8 @@
+use crate::decision::LoadedDecisionGate;
 use crate::http::{
-    MAX_INPUT_IMAGE_BYTES, VerifiedImageInfo, decode_image_file, oriented_dimensions,
-    read_bounded_image_bytes, verify_and_decode_image_bytes, verify_image_file,
+    MAX_INPUT_IMAGE_BYTES, VerifiedImageInfo, decode_image_file_with_sha,
+    oriented_dimensions, read_bounded_image_bytes, verify_and_decode_image_bytes,
+    verify_image_file,
 };
 use crate::manifest::{compute_snapshot_id, parse_manifest_bytes};
 use crate::model::{
@@ -1260,7 +1262,28 @@ pub fn write_training_jpeg(
     max_edge: u32,
     quality: u8,
 ) -> Result<StagedJpegInfo, String> {
-    let (decoded_img, _decode_permit) = decode_image_file(src_path, true)?.into_parts();
+    write_training_jpeg_checked(src_path, None, dest_path, max_edge, quality)
+}
+
+pub fn write_training_jpeg_checked(
+    src_path: &Path,
+    expected_raw_sha256: Option<&str>,
+    dest_path: &Path,
+    max_edge: u32,
+    quality: u8,
+) -> Result<StagedJpegInfo, String> {
+    let (decoded, actual_raw_sha) = decode_image_file_with_sha(src_path, true)?;
+    if let Some(expected) = expected_raw_sha256
+        && !actual_raw_sha.eq_ignore_ascii_case(expected)
+    {
+        return Err(format!(
+            "source image changed on disk before export: {} (expected raw_sha256 {}, got {})",
+            src_path.display(),
+            expected,
+            actual_raw_sha
+        ));
+    }
+    let (decoded_img, _decode_permit) = decoded.into_parts();
 
     let orig_wh = decoded_img.dimensions();
     let rgb = flatten_to_white_rgb(decoded_img);
@@ -1316,6 +1339,7 @@ pub fn write_training_jpeg(
 #[derive(Debug, Clone)]
 pub struct LocalCandidate {
     pub path: PathBuf,
+    pub raw_sha256: String,
     pub width: u32,
     pub height: u32,
     pub dhash: u64,
@@ -1364,10 +1388,11 @@ pub fn evaluate_tagger_entry(
         .unwrap_or(1.0);
 
     let mut reasons = Vec::new();
+    let valid_prob = |v: f64| v.is_finite() && (0.0..=1.0).contains(&v);
     match policy.tier {
         RatingTier::Sfw => {
-            if !exp.is_finite()
-                || !quest.is_finite()
+            if !valid_prob(exp)
+                || !valid_prob(quest)
                 || exp >= SFW_EXPLICIT_MAX
                 || quest >= SFW_QUESTIONABLE_MAX
             {
@@ -1375,13 +1400,13 @@ pub fn evaluate_tagger_entry(
             }
         }
         RatingTier::Ecchi => {
-            if !exp.is_finite() || exp >= SFW_EXPLICIT_MAX {
+            if !valid_prob(exp) || exp >= SFW_EXPLICIT_MAX {
                 reasons.push("tagger_explicit_exceeds_ecchi".to_string());
             }
         }
         RatingTier::MatureOnly => {
-            if !exp.is_finite()
-                || !quest.is_finite()
+            if !valid_prob(exp)
+                || !valid_prob(quest)
                 || (exp < SFW_EXPLICIT_MAX && quest < SFW_QUESTIONABLE_MAX)
             {
                 reasons.push("tagger_too_sfw_for_mature_only".to_string());
@@ -1528,6 +1553,7 @@ pub struct StageConfig {
     pub prefix: String,
     pub trigger: Option<String>,
     pub tagger_json: Option<PathBuf>,
+    pub decision_json: Option<PathBuf>,
     pub run: bool,
 }
 
@@ -1627,14 +1653,15 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
         collect_image_files(d, &mut raw_files, &mut seen);
     }
 
-    // Parallel decode + dHash across all CPU cores via Rayon!
+    // Parallel decode + raw SHA-256 + dHash across all CPU cores via Rayon!
     let scanned_results: Vec<Result<LocalCandidate, RejectedFile>> = raw_files
         .par_iter()
         .map(|p| {
-            let decoded = decode_image_file(p, true).map_err(|e| RejectedFile {
-                path: p.display().to_string(),
-                reasons: vec![format!("corrupt_image:{e}")],
-            })?;
+            let (decoded, raw_sha256) =
+                decode_image_file_with_sha(p, true).map_err(|e| RejectedFile {
+                    path: p.display().to_string(),
+                    reasons: vec![format!("corrupt_image:{e}")],
+                })?;
 
             let (w, h) = decoded.image.dimensions();
             let long_edge = w.max(h);
@@ -1698,6 +1725,7 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
 
             Ok(LocalCandidate {
                 path: p.clone(),
+                raw_sha256,
                 width: w,
                 height: h,
                 dhash,
@@ -1755,15 +1783,55 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
         tagger_passed = geom_passed;
     }
 
-    let (keepers, dhash_dropped) = dedupe_by_dhash(tagger_passed, cfg.dhash_max_dist);
+    let loaded_decision = match &cfg.decision_json {
+        Some(dpath) => Some(LoadedDecisionGate::load(dpath)?),
+        None => None,
+    };
+
+    // Apply Decision API gate strictly by raw_sha256 BEFORE dHash deduplication so a
+    // rejected larger variant can never displace an approved smaller variant.
+    let mut decision_passed_count = 0usize;
+    let mut decision_rejected_count = 0usize;
+    let decision_passed = if let Some(ref gate) = loaded_decision {
+        let mut kept_after_decision = Vec::with_capacity(tagger_passed.len());
+        for cand in tagger_passed {
+            let (ok, reasons) = gate.evaluate_sha(&cand.raw_sha256);
+            if ok {
+                decision_passed_count += 1;
+                kept_after_decision.push(cand);
+            } else {
+                decision_rejected_count += 1;
+                rejected.push(RejectedFile {
+                    path: cand.path.display().to_string(),
+                    reasons,
+                });
+            }
+        }
+        kept_after_decision
+    } else {
+        tagger_passed
+    };
+
+    let (keepers, dhash_dropped) = dedupe_by_dhash(decision_passed, cfg.dhash_max_dist);
     let content_tag = if cfg.policy.tier == RatingTier::Sfw && cfg.tagger_json.is_none() {
         "sfw_unverified"
     } else {
         cfg.policy.content_rating_label()
     };
 
+    let decision_gate_summary = loaded_decision.as_ref().map(|g| {
+        json!({
+            "applied": true,
+            "report_sha256": g.report_sha256,
+            "provider": g.provider,
+            "model": g.model,
+            "passed_count": decision_passed_count,
+            "rejected_count": decision_rejected_count,
+        })
+    });
+
     if !cfg.run {
-        return Ok(json!({
+        let mut plan = json!({
             "mode": "PLAN",
             "content_rating": content_tag,
             "rating_tier": cfg.policy.tier.as_str(),
@@ -1773,7 +1841,12 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
             "dhash_duplicates_dropped": dhash_dropped.len(),
             "keepers_count": keepers.len(),
             "tagger_applied": cfg.tagger_json.is_some(),
-        }));
+            "decision_applied": loaded_decision.is_some(),
+        });
+        if let Some(dg) = decision_gate_summary {
+            plan["decision_gate"] = dg;
+        }
+        return Ok(plan);
     }
 
     std::fs::create_dir_all(&cfg.out_dir)
@@ -1788,12 +1861,19 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
             let item_id = format!("{}_{idx:03}", prefix.as_str());
             let jpg_name = format!("{item_id}.jpg");
             let dest = FileName::parse(&jpg_name)?.path_in(&cfg.out_dir)?;
-            let info = write_training_jpeg(&kp.path, &dest, cfg.max_edge, cfg.jpeg_quality)?;
+            let info = write_training_jpeg_checked(
+                &kp.path,
+                Some(&kp.raw_sha256),
+                &dest,
+                cfg.max_edge,
+                cfg.jpeg_quality,
+            )?;
             Ok(json!({
                 "num_id": format!("#{idx:02}"),
                 "id": item_id,
                 "file": jpg_name,
                 "sha256": info.sha256,
+                "raw_sha256": kp.raw_sha256,
                 "orig_wh": [info.orig_wh.0, info.orig_wh.1],
                 "staged_wh": [info.staged_wh.0, info.staged_wh.1],
                 "source_file": kp.path.file_name().and_then(|s| s.to_str()).unwrap_or(""),
@@ -1849,7 +1929,7 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
     )
     .map_err(|e| format!("write prep_template.json failed: {e}"))?;
 
-    let manifest_doc = json!({
+    let mut manifest_doc = json!({
         "schema": "artfetch.staging_manifest/v1",
         "content_rating": content_tag,
         "rating_tier": cfg.policy.tier.as_str(),
@@ -1870,6 +1950,9 @@ pub fn execute_stage(cfg: &StageConfig) -> Result<Value, String> {
         "dhash_dropped": dhash_dropped,
         "rejected": rejected,
     });
+    if let Some(dg) = decision_gate_summary {
+        manifest_doc["decision_gate"] = dg;
+    }
     std::fs::write(
         cfg.out_dir.join("staging_manifest.json"),
         serde_json::to_string_pretty(&manifest_doc).unwrap() + "\n",

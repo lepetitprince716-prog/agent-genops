@@ -1,3 +1,7 @@
+use artfetch::decision::{
+    DecisionProvider, GateThresholds, ImageResolution, RubricDomain, SecondOpinionPolicy,
+    TriageConfig, TriageInput, decision_provider_status, execute_triage,
+};
 use artfetch::filter::{
     FilterOptions, annotate_and_filter, dedupe_cross_platform_items, dedupe_parent_items,
     extract_page_key,
@@ -207,10 +211,103 @@ enum Commands {
         tagger_json: Option<PathBuf>,
         #[arg(
             long,
+            help = "Optional offline artfetch.decision_triage/v1 RUN report (legacy stage only)"
+        )]
+        decision_json: Option<PathBuf>,
+        #[arg(
+            long,
             help = "Allow SFW staging without --tagger-json (marks output as sfw_unverified)"
         )]
         allow_unverified_sfw: bool,
         #[arg(long)]
+        run: bool,
+    },
+
+    #[command(
+        about = "SFW-only visual Decision API triage (PLAN by default; --run executes bounded API calls)"
+    )]
+    Triage {
+        #[arg(long, num_args = 1.., help = "Local SFW image directories to triage")]
+        in_dir: Vec<PathBuf>,
+        #[arg(long, help = "Path to POOL/INGEST_MANIFEST.json to triage")]
+        manifest: Option<PathBuf>,
+        #[arg(long, help = "Destination path for artfetch.decision_triage/v1 JSON report")]
+        out: PathBuf,
+        #[arg(long, default_value = "gemini", help = "Primary provider: gemini or openrouter")]
+        provider: String,
+        #[arg(
+            long,
+            help = "Model ID (defaults: gemini-decision-1 for gemini, liquid/d1.3-ultra for openrouter)"
+        )]
+        model: Option<String>,
+        #[arg(
+            long,
+            default_value = "low",
+            help = "Image detail level: low, medium (gemini only), or high"
+        )]
+        resolution: String,
+        #[arg(long, default_value_t = 512, help = "Max resized image edge in pixels (128..=2048)")]
+        max_edge: u32,
+        #[arg(long, help = "Built-in rubric domain: anime, painterly, photo, texture, or general")]
+        domain: Option<String>,
+        #[arg(long, help = "Optional target visual style prompt for style_match question")]
+        target_style: Option<String>,
+        #[arg(long, help = "Optional custom questions JSON file (disables built-in gate)")]
+        questions_json: Option<PathBuf>,
+        #[arg(long, help = "Optional local vision tagger JSON for SFW pre-verification before upload")]
+        tagger_json: Option<PathBuf>,
+        #[arg(
+            long,
+            help = "Explicit opt-in to upload images lacking manifest/tagger SFW evidence (still enforces path/rating vetoes)"
+        )]
+        allow_unverified_sfw: bool,
+        #[arg(long, help = "Optional append-only SHA-256 JSONL inference cache")]
+        cache: Option<PathBuf>,
+        #[arg(long, default_value_t = 4, help = "Max concurrent remote requests (1..=16)")]
+        concurrency: usize,
+        #[arg(long, default_value_t = 25, help = "Per-request timeout in seconds (5..=120)")]
+        timeout_secs: u64,
+        #[arg(
+            long,
+            default_value_t = 200,
+            help = "Hard atomic cap on physical remote HTTP attempts (including retries and second opinions)"
+        )]
+        max_calls: usize,
+        #[arg(
+            long,
+            help = "Stop scheduling new requests once cumulative reported OpenRouter USD cost reaches this threshold"
+        )]
+        max_cost_usd: Option<f64>,
+        #[arg(long, help = "Minimum clean_master probability to pass built-in gate (default 0.38)")]
+        min_clean_prob: Option<f64>,
+        #[arg(
+            long,
+            help = "Maximum watermark/promo probability to pass built-in gate (default 0.35)"
+        )]
+        max_watermark_prob: Option<f64>,
+        #[arg(
+            long,
+            help = "Maximum unfinished/layout probability to pass built-in gate (default 0.60)"
+        )]
+        max_unfinished_prob: Option<f64>,
+        #[arg(
+            long,
+            help = "Maximum AI-slop probability to pass built-in gate (default 0.35)"
+        )]
+        max_ai_prob: Option<f64>,
+        #[arg(long, help = "Minimum composite score to pass built-in gate (default 0.62)")]
+        min_composite: Option<f64>,
+        #[arg(long, help = "Optional opt-in second-opinion provider: gemini or openrouter")]
+        second_opinion_provider: Option<String>,
+        #[arg(long, help = "Optional opt-in second-opinion model ID")]
+        second_opinion_model: Option<String>,
+        #[arg(
+            long,
+            default_value = "advisory",
+            help = "Second-opinion policy: advisory, veto, or override-block (requires --tagger-json)"
+        )]
+        second_opinion_policy: String,
+        #[arg(long, help = "Execute remote calls and write outputs (default is read-only PLAN)")]
         run: bool,
     },
 }
@@ -456,7 +553,8 @@ async fn real_main() -> Result<(), String> {
     match cli.cmd {
         Commands::Status => {
             let engine = HttpEngine::new(2, 12)?;
-            let st = check_all_status(&engine).await;
+            let mut st = check_all_status(&engine).await;
+            st.insert("decision_providers".to_string(), decision_provider_status());
             println!("{}", serde_json::to_string_pretty(&st).unwrap());
         }
         Commands::Resolve {
@@ -758,9 +856,17 @@ async fn real_main() -> Result<(), String> {
             prefix,
             trigger,
             tagger_json,
+            decision_json,
             allow_unverified_sfw,
             run,
         } => {
+            if decision_json.is_some() && (ingest_only || manifest.is_some() || selection.is_some())
+            {
+                return Err(
+                    "conflicting flags: --decision-json is only supported in legacy --in-dir stage mode (not freeze or --ingest-only)"
+                        .to_string(),
+                );
+            }
             if ingest_only && (manifest.is_some() || selection.is_some()) {
                 return Err(
                     "conflicting flags: --ingest-only cannot be combined with --manifest or --selection"
@@ -845,9 +951,107 @@ async fn real_main() -> Result<(), String> {
                 prefix,
                 trigger,
                 tagger_json,
+                decision_json,
                 run,
             };
             let res = execute_stage(&cfg)?;
+            println!("{}", serde_json::to_string_pretty(&res).unwrap());
+        }
+        Commands::Triage {
+            in_dir,
+            manifest,
+            out,
+            provider,
+            model,
+            resolution,
+            max_edge,
+            domain,
+            target_style,
+            questions_json,
+            tagger_json,
+            allow_unverified_sfw,
+            cache,
+            concurrency,
+            timeout_secs,
+            max_calls,
+            max_cost_usd,
+            min_clean_prob,
+            max_watermark_prob,
+            max_unfinished_prob,
+            max_ai_prob,
+            min_composite,
+            second_opinion_provider,
+            second_opinion_model,
+            second_opinion_policy,
+            run,
+        } => {
+            let input = match (in_dir.is_empty(), manifest) {
+                (false, Some(_)) => {
+                    return Err(
+                        "conflicting flags: provide either --in-dir or --manifest, not both"
+                            .to_string(),
+                    );
+                }
+                (true, None) => {
+                    return Err("triage requires --in-dir or --manifest".to_string());
+                }
+                (false, None) => TriageInput::Dirs(in_dir),
+                (true, Some(m)) => TriageInput::Manifest(m),
+            };
+
+            let provider = DecisionProvider::parse_str(&provider)?;
+            let model = model.unwrap_or_else(|| provider.default_model().to_string());
+            let resolution = ImageResolution::parse_str(&resolution)?;
+            let domain_explicit = domain.is_some();
+            let domain = match domain.as_deref() {
+                Some(raw) => RubricDomain::parse_str(raw)?,
+                None => RubricDomain::Anime,
+            };
+            let defaults = GateThresholds::default();
+            let thresholds_explicit = min_clean_prob.is_some()
+                || max_watermark_prob.is_some()
+                || max_unfinished_prob.is_some()
+                || max_ai_prob.is_some()
+                || min_composite.is_some();
+            let thresholds = GateThresholds {
+                min_clean_prob: min_clean_prob.unwrap_or(defaults.min_clean_prob),
+                max_watermark_prob: max_watermark_prob.unwrap_or(defaults.max_watermark_prob),
+                max_unfinished_prob: max_unfinished_prob.unwrap_or(defaults.max_unfinished_prob),
+                max_ai_prob: max_ai_prob.unwrap_or(defaults.max_ai_prob),
+                min_composite: min_composite.unwrap_or(defaults.min_composite),
+            };
+            let second_opinion_provider = match second_opinion_provider.as_deref() {
+                Some(raw) => Some(DecisionProvider::parse_str(raw)?),
+                None => None,
+            };
+            let second_opinion_policy = SecondOpinionPolicy::parse_str(&second_opinion_policy)?;
+
+            let cfg = TriageConfig {
+                input,
+                out_path: out,
+                provider,
+                model,
+                resolution,
+                max_edge,
+                domain,
+                domain_explicit,
+                target_style,
+                questions_json,
+                tagger_json,
+                allow_unverified_sfw,
+                cache_path: cache,
+                concurrency,
+                timeout_secs,
+                max_calls,
+                max_cost_usd,
+                thresholds,
+                thresholds_explicit,
+                second_opinion_provider,
+                second_opinion_model,
+                second_opinion_policy,
+                run,
+            };
+            let res = execute_triage(&cfg).await?;
             println!("{}", serde_json::to_string_pretty(&res).unwrap());
         }
     }
