@@ -12,8 +12,12 @@
 
 ## 本地测试与 400 节点压测
 
+从仓库根目录进入 `canvas-turbo/`。如果是复制安装，请在已安装的扩展目录执行。用 Node.js 跑 JavaScript 测试和压测，用 Python 3 跑后端测试；无需 ComfyUI。
+
 ```bash
-node --test canvas-turbo/tests/test_canvas_turbo_core.mjs
-python3 -B -m unittest discover -s canvas-turbo/tests -v
-node canvas-turbo/tests/benchmark_400_nodes.mjs
+node --test tests/test_canvas_turbo_core.mjs
+python3 -B -m unittest discover -s tests -v
+node tests/benchmark_400_nodes.mjs
 ```
+
+压测使用自带的 [400 节点合成样例](tests/fixtures/flat_400_nodes.json)，在 Node.js 中测量固定视口下的节点筛选耗时，不测量浏览器帧耗时。在完整仓库中还会输出 Workbench 的对照结果。
