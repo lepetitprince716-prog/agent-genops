@@ -18,8 +18,12 @@ Copy or symlink `canvas-turbo/` into `ComfyUI/custom_nodes/ComfyUI-Canvas-Turbo`
 
 ## Run Tests & 400-Node Stress Benchmark
 
+From the repository root, enter `canvas-turbo/`. If you installed the extension by copying it, run the commands from the installed extension directory instead. Use Node.js for the JavaScript tests and benchmark, and Python 3 for the backend tests. ComfyUI is not required.
+
 ```bash
-node --test canvas-turbo/tests/test_canvas_turbo_core.mjs
-python3 -B -m unittest discover -s canvas-turbo/tests -v
-node canvas-turbo/tests/benchmark_400_nodes.mjs
+node --test tests/test_canvas_turbo_core.mjs
+python3 -B -m unittest discover -s tests -v
+node tests/benchmark_400_nodes.mjs
 ```
+
+The benchmark uses the bundled [synthetic 400-node fixture](tests/fixtures/flat_400_nodes.json). It measures culling for a fixed viewport in Node.js, not frame times in a browser. The full repository checkout also reports a Workbench comparison.
