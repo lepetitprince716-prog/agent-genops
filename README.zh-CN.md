@@ -28,13 +28,13 @@
 
 > **Agent 负责规划、派工、验收和记录；ComfyUI 和云服务只负责出图。**
 >
-> 仓库沉淀自一套真实生产环境——笔记本跑编码 Agent，统筹多台本地显卡机与云端后端——涵盖 **6 个独立工程工具**、**2 套伴生 ComfyUI 节点包**、**零插件入门包**、可一键加载的 **Agent Skill**，以及保留实测数据与事故日期的 **14 章实战手册**。
+> 仓库沉淀自一套真实生产环境——笔记本跑编码 Agent，统筹多台本地显卡机与云端后端——涵盖 **7 个独立工程工具**、**2 套伴生 ComfyUI 节点包**、**零插件入门包**、可一键加载的 **Agent Skill**，以及保留实测数据与事故日期的 **14 章实战手册**。
 
 ---
 
 ## 工程套件
 
-六个自包含工程项目各自独立维护 README、测试套件与构建入口：
+七个自包含工程项目各自独立维护 README、测试套件与构建入口：
 
 <table>
   <tr>
@@ -65,6 +65,12 @@
     <td width="50%" valign="top">
       <a href="rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
       单二进制 Rust 命令行工具，复用本机 OpenSSH 配置在远程 Windows 渲染机上直接运行 PowerShell 脚本，返回干净退出码，彻底告别多层引号转义地狱。
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · 视觉精选</code></sub><br><br>
+      Fail-closed 纯 SFW 图像数据集精选 CLI：确定性像素与 dHash 预筛、断点续跑并发 Codex 多模态九宫格初筛与原像素深审、内容寻址 SQLite 永久隔离台账、整体池级审计（OKLab 亮度分布 + 总览板）以及原子 SHA-256 数据集冻结。
     </td>
   </tr>
 </table>

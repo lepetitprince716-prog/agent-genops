@@ -28,13 +28,13 @@
 
 > **Agents plan, dispatch, verify, and record. ComfyUI and cloud services only render.**
 >
-> Everything here comes from one real production setup—a laptop running coding agents above local GPU boxes and cloud backends—distilled into **six standalone tools**, **two companion ComfyUI packs**, a **zero-custom-node starter kit**, an **installable Agent Skill**, and a **14-chapter field manual** backed by dated measurements and incident logs.
+> Everything here comes from one real production setup—a laptop running coding agents above local GPU boxes and cloud backends—distilled into **seven standalone tools**, **two companion ComfyUI packs**, a **zero-custom-node starter kit**, an **installable Agent Skill**, and a **14-chapter field manual** backed by dated measurements and incident logs.
 
 ---
 
 ## The Suite
 
-Six self-contained engineering tools live inside this repository, each with its own README, test suite, and build commands.
+Seven self-contained engineering tools live inside this repository, each with its own README, test suite, and build commands.
 
 <table>
   <tr>
@@ -65,6 +65,12 @@ Six self-contained engineering tools live inside this repository, each with its 
     <td width="50%" valign="top">
       <a href="rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
       Single-binary Rust CLI that executes PowerShell scripts on remote Windows GPU hosts over your system OpenSSH configuration with clean exit codes and zero nested shell-quoting traps.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · Vision Curation</code></sub><br><br>
+      Fail-closed SFW image dataset curation CLI using resumable parallel Codex multimodal screening, deterministic pixel/dHash prefiltering, content-addressed SQLite permanent quarantine, holistic pool audits (OKLab luminance + overview sheet), and atomic SHA-256 dataset freeze.
     </td>
   </tr>
 </table>
