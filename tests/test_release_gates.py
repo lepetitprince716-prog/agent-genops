@@ -112,6 +112,49 @@ class PretrainGateTests(unittest.TestCase):
             self.assertIn("BANNED_QUALITY_TAG", joined)
             self.assertIn("UNDERSCORE_TAG", joined)
 
+    def test_rejects_shared_caption_stem_and_orphan_captions(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "sample.png").write_bytes(b"png-bytes-1")
+            (d / "sample.jpg").write_bytes(b"jpg-bytes-2")
+            (d / "sample.txt").write_text("A quiet street under overcast light.", encoding="utf-8")
+            (d / "SHA256SUMS.txt").write_text("deadbeef  sample.png\n", encoding="utf-8")
+            (d / "orphan.txt").write_text("Unpaired leftover caption.", encoding="utf-8")
+            res = pt_gate.verify_dataset(d, min_images=1, skip_pixels=True, require_eyeball=False)
+            self.assertFalse(res["ok"])
+            joined = "\n".join(res["errors"])
+            self.assertIn("DUPLICATE_CAPTION_STEM: sample.txt", joined)
+            self.assertIn("ORPHAN_CAPTION: orphan.txt", joined)
+            self.assertNotIn("SHA256SUMS.txt", joined)
+
+    def test_palette_png_transparency_rejected_and_opaque_palette_allowed(self) -> None:
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow unavailable")
+
+        with tempfile.TemporaryDirectory() as td:
+            d_trns = Path(td) / "trns"
+            d_trns.mkdir()
+            # Palette-mode PNG with transparent index 0 (no explicit 'A' band)
+            pal_trns = Image.new("P", (512, 512), 0)
+            pal_trns.putpalette([0, 0, 0, 220, 180, 140] + [0] * (254 * 3))
+            pal_trns.save(d_trns / "pal_transparent.png", transparency=0)
+            (d_trns / "pal_transparent.txt").write_text("A ceramic cup resting on a cedar table.", encoding="utf-8")
+            res_trns = pt_gate.verify_dataset(d_trns, min_images=1, skip_pixels=False, require_eyeball=False)
+            self.assertFalse(res_trns["ok"])
+            self.assertTrue(any("TRANSPARENT_ALPHA: pal_transparent.png" in e for e in res_trns["errors"]), res_trns["errors"])
+
+            d_opaque = Path(td) / "opaque"
+            d_opaque.mkdir()
+            # Opaque palette-mode PNG (no transparency metadata)
+            pal_opaque = Image.new("P", (512, 512), 1)
+            pal_opaque.putpalette([0, 0, 0, 120, 160, 200] + [0] * (254 * 3))
+            pal_opaque.save(d_opaque / "pal_opaque.png")
+            (d_opaque / "pal_opaque.txt").write_text("A folded umbrella leaning against a stone wall.", encoding="utf-8")
+            res_opaque = pt_gate.verify_dataset(d_opaque, min_images=1, skip_pixels=False, require_eyeball=False)
+            self.assertTrue(res_opaque["ok"], res_opaque["errors"])
+
 
 class DatasetLakehouseTests(unittest.TestCase):
     def test_oklab_and_lighting_poles(self) -> None:
@@ -147,6 +190,59 @@ class DatasetLakehouseTests(unittest.TestCase):
         self.assertEqual((name, path, verified), ("curated", Path("/tmp/example"), True))
         with self.assertRaises(ValueError):
             lakehouse.parse_pool_spec("missing_equals")
+
+    def test_mark_eyeball_preserves_rejected_quarantine(self) -> None:
+        sha_rej = "a" * 64
+        sha_unv = "b" * 64
+        sha_nul = "c" * 64
+
+        where_clean = lakehouse.build_mark_eyeball_where([sha_rej, sha_unv], status="VERIFIED_CLEAN")
+        self.assertIn("eyeball_status != 'REJECTED'", where_clean)
+        self.assertIn("eyeball_status IS NULL", where_clean)
+
+        where_rej = lakehouse.build_mark_eyeball_where([sha_unv], status="REJECTED")
+        self.assertNotIn("!= 'REJECTED'", where_rej)
+
+        with self.assertRaises(ValueError):
+            lakehouse.validate_sha256_list(["not-a-sha"])
+        with self.assertRaises(ValueError):
+            lakehouse.validate_sha256_list([])
+
+        class FakeTable:
+            def __init__(self) -> None:
+                self.rows = {
+                    sha_rej: {"eyeball_status": "REJECTED", "eyeball_reason": "nsfw_quarantine"},
+                    sha_unv: {"eyeball_status": "UNVERIFIED", "eyeball_reason": ""},
+                    sha_nul: {"eyeball_status": None, "eyeball_reason": ""},
+                }
+
+            def count_rows(self, where: str) -> int:
+                return sum(
+                    1
+                    for sha, row in self.rows.items()
+                    if sha in where and row["eyeball_status"] == "REJECTED"
+                )
+
+            def update(self, *, where: str, values: dict[str, str]) -> None:
+                protect_rejected = "eyeball_status != 'REJECTED'" in where
+                for sha, row in self.rows.items():
+                    if f"'{sha}'" not in where:
+                        continue
+                    if protect_rejected and row["eyeball_status"] == "REJECTED":
+                        continue
+                    row.update(values)
+
+        tbl = FakeTable()
+        res = lakehouse.apply_eyeball_update(
+            tbl,
+            [sha_rej, sha_unv, sha_nul],
+            status="VERIFIED_CLEAN",
+            reason="batch_pass",
+        )
+        self.assertEqual(res, {"requested": 3, "preserved_rejected": 1})
+        self.assertEqual(tbl.rows[sha_rej], {"eyeball_status": "REJECTED", "eyeball_reason": "nsfw_quarantine"})
+        self.assertEqual(tbl.rows[sha_unv], {"eyeball_status": "VERIFIED_CLEAN", "eyeball_reason": "batch_pass"})
+        self.assertEqual(tbl.rows[sha_nul], {"eyeball_status": "VERIFIED_CLEAN", "eyeball_reason": "batch_pass"})
 
 
 if __name__ == "__main__":

@@ -182,18 +182,65 @@ def cmd_stats(db_path: Path, table_name: str) -> int:
     return 0
 
 
+def validate_sha256_list(shas: list[str]) -> list[str]:
+    seen: set[str] = set()
+    valid: list[str] = []
+    for raw in shas:
+        s = raw.strip().lower()
+        if not s:
+            continue
+        if len(s) != 64 or not all(c in "0123456789abcdef" for c in s):
+            raise ValueError(f"Invalid SHA-256 entry: {raw!r}")
+        if s not in seen:
+            seen.add(s)
+            valid.append(s)
+    if not valid:
+        raise ValueError("No valid SHA-256 entries provided.")
+    return valid
+
+
+def build_mark_eyeball_where(shas: list[str], *, status: str) -> str:
+    if status not in ("VERIFIED_CLEAN", "REJECTED"):
+        raise ValueError(f"Unsupported eyeball status: {status!r}")
+    valid = validate_sha256_list(shas)
+    quoted = ", ".join(f"'{s}'" for s in valid)
+    where = f"image_sha256 IN ({quoted})"
+    if status == "VERIFIED_CLEAN":
+        # Permanent quarantine: clean updates must never overwrite REJECTED rows.
+        where = f"{where} AND (eyeball_status IS NULL OR eyeball_status != 'REJECTED')"
+    return where
+
+
+def apply_eyeball_update(tbl: Any, shas: list[str], *, status: str, reason: str) -> dict[str, int]:
+    valid = validate_sha256_list(shas)
+    quoted = ", ".join(f"'{s}'" for s in valid)
+    preserved_rejected = 0
+    if status == "VERIFIED_CLEAN" and hasattr(tbl, "count_rows"):
+        preserved_rejected = int(tbl.count_rows(f"image_sha256 IN ({quoted}) AND eyeball_status = 'REJECTED'"))
+    where = build_mark_eyeball_where(valid, status=status)
+    tbl.update(where=where, values={"eyeball_status": status, "eyeball_reason": reason})
+    return {"requested": len(valid), "preserved_rejected": preserved_rejected}
+
+
 def cmd_mark_eyeball(db_path: Path, table_name: str, sha_file: Path, status: str, reason: str) -> int:
     import lancedb  # type: ignore
 
-    shas = [line.strip() for line in sha_file.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not shas:
-        print("No SHA-256 entries provided.", file=sys.stderr)
+    raw_lines = sha_file.read_text(encoding="utf-8").splitlines()
+    try:
+        valid = validate_sha256_list(raw_lines)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
     db = lancedb.connect(str(db_path))
     tbl = db.open_table(table_name)
-    quoted = ", ".join(f"'{s}'" for s in shas if all(c in "0123456789abcdefABCDEF" for c in s))
-    tbl.update(where=f"image_sha256 IN ({quoted})", values={"eyeball_status": status, "eyeball_reason": reason})
-    print(f"Updated {len(shas)} rows -> eyeball_status={status!r}")
+    res = apply_eyeball_update(tbl, valid, status=status, reason=reason)
+    if res["preserved_rejected"]:
+        print(
+            f"Preserved {res['preserved_rejected']} permanently REJECTED row(s); "
+            f"refused to overwrite with {status!r}.",
+            file=sys.stderr,
+        )
+    print(f"Processed {res['requested']} SHA-256 entries -> eyeball_status={status!r}")
     return 0
 
 

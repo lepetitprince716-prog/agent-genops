@@ -100,10 +100,37 @@ def audit_captions(
     mode: str = "prose",
     trigger: str = "",
     allow_style_words: bool = False,
+    dataset_dir: Path | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    cap_owners: dict[str, list[str]] = {}
+    expected_cap_names: set[str] = set()
     for img in imgs:
         cap_path = img.with_suffix(".txt")
+        expected_cap_names.add(cap_path.name)
+        cap_owners.setdefault(cap_path.name.lower(), []).append(img.name)
+
+    for cap_key, owners in sorted(cap_owners.items()):
+        if len(owners) > 1:
+            errors.append(f"DUPLICATE_CAPTION_STEM: {cap_key} shared by {', '.join(owners)}")
+
+    root_dir = dataset_dir if dataset_dir is not None else (imgs[0].parent if imgs else None)
+    if root_dir is not None and root_dir.is_dir():
+        for entry in sorted(root_dir.iterdir()):
+            if not entry.is_file() or entry.name.startswith("._"):
+                continue
+            if entry.name.lower() in {"sha256sums.txt", "checksums.txt"}:
+                continue
+            if entry.suffix.lower() == ".txt" and entry.name not in expected_cap_names:
+                errors.append(f"ORPHAN_CAPTION: {entry.name}")
+
+    audited_caps: set[str] = set()
+    for img in imgs:
+        cap_path = img.with_suffix(".txt")
+        cap_key = cap_path.name.lower()
+        if cap_key in audited_caps:
+            continue
+        audited_caps.add(cap_key)
         if not cap_path.is_file():
             errors.append(f"MISSING_CAPTION: {img.name}")
             continue
@@ -178,8 +205,10 @@ def audit_pixels(
                 ar = max(w / max(h, 1), h / max(w, 1))
                 if ar > max_aspect_ratio:
                     errors.append(f"EXTREME_ASPECT: {img.name} ({w}x{h}, AR={ar:.2f})")
-                if "A" in im.getbands():
-                    alpha = im.getchannel("A")
+                bands = im.getbands()
+                has_trns = "transparency" in im.info and im.info["transparency"] is not None
+                if "A" in bands or "a" in bands or has_trns:
+                    alpha = im.getchannel("A") if "A" in bands else im.convert("RGBA").getchannel("A")
                     lo, _ = alpha.getextrema()
                     if lo < 250:
                         errors.append(f"TRANSPARENT_ALPHA: {img.name} (alpha_min={lo})")
@@ -246,7 +275,15 @@ def verify_dataset(
     if len(imgs) < floor:
         errors.append(f"UNDER_FLOOR: found {len(imgs)} images, task {task!r} requires >= {floor}")
     img_sha, file_hashes = compute_image_set_sha256(imgs)
-    errors.extend(audit_captions(imgs, mode=caption_mode, trigger=trigger, allow_style_words=allow_style_words))
+    errors.extend(
+        audit_captions(
+            imgs,
+            mode=caption_mode,
+            trigger=trigger,
+            allow_style_words=allow_style_words,
+            dataset_dir=dataset_dir,
+        )
+    )
     if not skip_pixels:
         errors.extend(audit_pixels(imgs, file_hashes))
     if require_eyeball:
