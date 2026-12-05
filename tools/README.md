@@ -8,6 +8,9 @@ English | [中文](#中文)
 - [`gemm_probe.py`](gemm_probe.py): times a model's linear-layer GEMMs per kernel and accumulator under sustained load, with the GPU clock and power. Needs CUDA and torch.
 - [`safetensors_prot_read.py`](safetensors_prot_read.py): maps `.safetensors` checkpoints with `MAP_SHARED | PROT_READ` (`ACCESS_READ` on Windows), checks Linux `/proc/self/maps` (`r--s`) and `RssAnon` to prevent copy-on-write RSS bloat and on-disk corruption on unified-memory boxes, and guards PyTorch tensors against in-place writes when `torch` is installed.
 - [`comfy_ab_harness.py`](comfy_ab_harness.py): runs interleaved `A-B-A` or `ABBA` ComfyUI benchmarks with warm-up discard, `nvidia-smi` clock/power/throttle sampling, median/IQR summaries, JSONL output, and a fail-closed `--strict-cache` check against cached samplers or asymmetric encoder caching. Standard library only.
+- [`pretrain_gate.py`](pretrain_gate.py): fail-closed pre-training dataset & caption verifier enforcing task size floors, 1:1 caption pairing, tag/prose caption linting, pixel hygiene (corrupt, exact/dHash duplicates, alpha transparency, aspect strips, low-res), and a SHA-256-bound `EYEBALL_AUDIT.json` receipt.
+- [`dataset_lakehouse.py`](dataset_lakehouse.py): training-first multimodal image lakehouse CLI & pure-Python core (`LanceDB` + `DINOv3` + `SigLIP2`, OKLab lighting poles, `SemDeDup`, `K-Center Greedy` inlier coverage, and permanent SHA-256 eyeball quarantine).
+- [`civitai_card_lint.py`](civitai_card_lint.py): sanitizer-verified Civitai model/version HTML validator and Copy v3.0 anti-template linter (mandatory `<h3>Quick Start</h3>`, zero rainbow badge spam, zero hype boilerplate, cross-card opener dedup). Standard library only.
 
 ## Privacy guard
 
@@ -215,6 +218,9 @@ python3 tools/comfy_ab_harness.py --control ctl.json --candidate cand.json --off
 - [`gemm_probe.py`](gemm_probe.py)：持续满载下，按内核和累加类型给模型线性层的矩阵乘计时，同时记下 GPU 频率和功耗。要 CUDA 和 torch。
 - [`safetensors_prot_read.py`](safetensors_prot_read.py)：用 `MAP_SHARED | PROT_READ`（Windows 上用 `ACCESS_READ`）映射 `.safetensors` 权重，核验 Linux `/proc/self/maps`（`r--s`）与 `RssAnon`，在统一内存机器上消除写时复制内存膨胀，并挡住磁盘静默写坏；装了 `torch` 时启用 `ReadOnlyMmapTensor` 原地写入拦截。
 - [`comfy_ab_harness.py`](comfy_ab_harness.py)：用标准库驱动 ComfyUI `A-B-A` / `ABBA` 交替测速，支持丢弃预热轮、后台采样 `nvidia-smi` 频率与功耗墙占比、输出中位数与 IQR 及 JSONL，并通过 `--strict-cache` 拦截采样器命中缓存或文本编码器非对称缓存。
+- [`pretrain_gate.py`](pretrain_gate.py)：训练前 fail-closed 数据集与打标门禁，校验任务最小图量、1:1 图文配对、tag/自然语言打标规范、像素卫生（坏图、精确/dHash 去重、透明通道、极端长宽比、低分辨率）及绑定 `image_set_sha256` 的 `EYEBALL_AUDIT.json` 目检回执。
+- [`dataset_lakehouse.py`](dataset_lakehouse.py)：训练导向的多模态图像湖仓核心与 CLI（`LanceDB` + `DINOv3` + `SigLIP2`、OKLab 明度分区、`SemDeDup` 语义去重、验证内点上的 `K-Center Greedy` 多样性采样与 SHA-256 永久目检隔离）。
+- [`civitai_card_lint.py`](civitai_card_lint.py)：面向 Civitai 生产清洗规则的 HTML 校验器与 v3.0 反套壳文案检查器（强制 `<h3>Quick Start</h3>`、禁彩色徽章/吹捧套词/破折号副标题及跨卡片开篇查重）。只用标准库。
 
 ### 隐私防护
 
