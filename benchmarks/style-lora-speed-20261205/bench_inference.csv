@@ -1,0 +1,21 @@
+arch,arm,steps,nfe,batch_size,warm_med_s_per_img,speedup_vs_arch_gold,speedup_vs_moss_gold,med_lap_ratio,lap_ref,verdict
+Anima,Gold 30st CFG 4.5 (er_sde),30,60,1,8.655,1.0,2.4,1.0,self,GOLD
+Anima,Turbo 8st (er_sde/simple),8,8,1,1.365,6.34,15.23,1.0,turbo8,PASS
+Anima,Turbo 6st (dpmpp_2m/sgm_uniform),6,6,1,1.09,7.94,19.08,1.172,turbo8,PASS
+Anima,Turbo 5st (dpmpp_2m/sgm_uniform),5,5,1,0.966,8.96,21.52,1.113,turbo8,PASS
+Anima,"Turbo 4st (dpmpp_2m/sgm_uniform, bs=1)",4,4,1,0.856,10.11,24.29,1.007,turbo8,PASS
+Anima,Turbo 4st + 4m19s LoRA+ 8x (bs=1),4,4,1,0.829,10.44,25.08,0.978,gold_t4,PASS
+Anima,"Turbo 4st (dpmpp_2m/sgm_uniform, bs=4)",4,4,4,0.779,11.11,26.69,0.992,gold_t4,PASS
+Anima,"Turbo 4st (dpmpp_2m/sgm_uniform, bs=8)",4,4,8,0.742,11.66,28.02,0.986,gold_t4,PASS
+Anima,Turbo 4st (er_sde/simple),4,4,1,0.85,10.18,24.46,0.553,gold30,FAIL
+Anima,Turbo 4st (er_sde/beta),4,4,1,0.851,10.17,24.43,0.755,turbo8,FAIL
+Anima,Turbo 3st (dpmpp_2m/sgm_uniform),3,3,1,0.726,11.92,28.64,0.805,gold_t4,FAIL
+Anima,Turbo 2st (dpmpp_2m/sgm_uniform),2,2,1,0.593,14.6,35.06,0.606,gold_t4,FAIL
+Anima,Turbo 4st fp8_e4m3fn_fast (bs=1),4,4,1,1.069,8.1,19.45,0.653,bf16_t4,FAIL
+MOSS-Base,Gold 50st CFG 3.0 SLG 22 (Blackwell),50,100,1,20.792,1.0,1.0,1.0,self,GOLD
+MOSS-Base,"tcfg_15 AB2 (24 NFE, Blackwell)",15,24,1,5.301,4.45,4.45,1.065,gold50_s400,PASS
+MOSS-Base,"tcfg_15_reuse20 AB2 (20 NFE, Blackwell)",15,20,1,4.505,4.62,4.62,1.03,gold50_s1600,PASS
+MOSS-Base,"tcfg_15_reuse19 AB2 (19 NFE, Blackwell)",15,19,1,4.28,4.86,4.86,1.052,gold50_s1600,PASS
+MOSS-Base,opd-avg-base-r1v2 8st CFG 1.0,8,8,1,3.227,6.44,6.44,0.965,gold50_s1600,PASS_92PCT
+MOSS-Base,Public DMD2 LoRA 8st,8,8,1,3.56,6.62,6.62,0.598,gold50_s400,FAIL
+MOSS-Base,Public DMD2 LoRA 4st,4,4,1,1.615,14.6,14.6,0.562,gold50_s400,FAIL
