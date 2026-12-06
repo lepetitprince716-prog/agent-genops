@@ -2,9 +2,11 @@
 for 2D LoRA adapter matrices in Kohya sd-scripts (Anima DiT fast convergence lab).
 
 Uses 5-step quintic Newton-Schulz orthogonalization (Keller Jordan Muon coefficients)
-with aspect-ratio RMS scaling sqrt(max(1, rows/cols)) so both tall (B) and wide (A)
-low-rank matrices take unit-RMS spectral steps without blowing up thin dimensions.
-Falls back to standard decoupled Adam-style update for any non-2D parameters.
+scaled by sqrt(max(rows, cols)) so the elementwise update RMS equals lr * rms_scale
+independent of adapter rank r (since ||U V^T||_F ~= sqrt(r) and RMS(U V^T) ~= 1/sqrt(max(rows, cols))).
+Default lr=6.25e-5 with rms_scale=0.2 matches the effective step RMS (1.25e-5) used in
+the rank-32 2026-12-05 benchmark across any LoRA rank.
+Falls back to standard normalized update for any non-2D parameters.
 """
 from __future__ import annotations
 
@@ -36,7 +38,7 @@ class LoRAMuon(Optimizer):
     def __init__(
         self,
         params,
-        lr: float = 2e-3,
+        lr: float = 6.25e-5,
         momentum: float = 0.90,
         nesterov: bool = True,
         ns_steps: int = 5,
@@ -88,11 +90,10 @@ class LoRAMuon(Optimizer):
 
                 if p.ndim == 2 and min(p.shape) >= 2:
                     orth = _newton_schulz_5(u, steps=ns_steps)
-                    # Match AdamW RMS update magnitude (~0.2) scaled for rectangular LoRA factors
-                    scale = rms_scale * math.sqrt(max(p.shape[0], p.shape[1]) / max(1, min(p.shape[0], p.shape[1])))
-                    # Normalize by Frobenius norm of orth (~sqrt(rank)) so step RMS matches rms_scale * lr
-                    denom = math.sqrt(min(p.shape[0], p.shape[1]))
-                    p.add_(orth, alpha=-lr * scale / max(1.0, denom))
+                    # Polar factor has ||orth||_F ~= sqrt(min_dim), so RMS(orth) ~= 1 / sqrt(max_dim).
+                    # Scaling by sqrt(max_dim) makes elementwise update RMS ~= lr * rms_scale for any rank.
+                    scale = rms_scale * math.sqrt(max(p.shape[0], p.shape[1]))
+                    p.add_(orth, alpha=-lr * scale)
                 else:
                     # Fallback for 1D/scalar parameters
                     p.add_(u / (u.norm() + 1e-8), alpha=-lr * rms_scale)

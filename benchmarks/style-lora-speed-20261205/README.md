@@ -16,6 +16,6 @@ Controlled 2026-12-05 benchmark companion files covering Anima (Base v1.0) and M
 ## Required Custom Nodes (MOSS workflows only)
 
 - `anima_4step_dpmpp2m_sgm_api.json`: core ComfyUI nodes only.
-- `moss_base_ab2_{19,20}nfe.api.json`: [`comfyui-moss-accel`](https://github.com/lepetitprince716-prog/comfyui-moss-accel) (plus optional [`comfyui-blackwell-accel`](https://github.com/lepetitprince716-prog/comfyui-blackwell-accel) on RTX 50-series GPUs).
+- `moss_base_ab2_{19,20}nfe.api.json`: [`comfyui-moss-accel`](https://github.com/lepetitprince716-prog/comfyui-moss-accel) (includes portable `MOSSQuantLoRADelivery` node `"2"` for `style_lora.safetensors`; on RTX 50-series GPUs with [`comfyui-blackwell-accel`](https://github.com/lepetitprince716-prog/comfyui-blackwell-accel), replace node `"2"` with `LoraLoaderBypassModelOnly -> BlackwellPhaseOne(bypass=True, moss_situ=True, epilogue_mode="auto")`).
 
 Model names in the JSON files are standard bare filenames; select your own local checkpoints and LoRAs in ComfyUI.

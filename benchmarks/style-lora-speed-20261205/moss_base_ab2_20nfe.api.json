@@ -9,12 +9,31 @@
       "title": "MOSS-Image-Base DiT (INT8 convrot)"
     }
   },
+  "2": {
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "style": "style_lora.safetensors",
+      "style_strength": 1.0,
+      "speed": "(none)",
+      "speed_strength": 1.0,
+      "character": "(none)",
+      "character_strength": 1.0,
+      "mode": "reference_fp32"
+    },
+    "class_type": "MOSSQuantLoRADelivery",
+    "_meta": {
+      "title": "Style LoRA Delivery (portable; RTX 50-series swap for LoraLoaderBypassModelOnly -> BlackwellPhaseOne)"
+    }
+  },
   "3": {
     "inputs": {
       "shift": 5.0,
       "sampling": "flow",
       "model": [
-        "1",
+        "2",
         0
       ]
     },
