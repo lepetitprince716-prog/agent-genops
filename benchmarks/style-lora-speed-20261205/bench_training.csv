@@ -1,0 +1,14 @@
+arm,hardware,recipe,exposures,steps,wall_s,speedup_vs_anima_gold,verdict
+Anima Gold (24 ep),DGX Spark GB10 128GB,"AdamW8bit, bs=1, GC=on, 24 ep",1320,1320,3051,1.0,GOLD (best ep16)
+Anima LoRA+ 8x (ep04),RTX 5080 16GB,"AdamW8bit + LoRA+ 8x, bs=2, GC=on, 4 ep",220,144,259,11.78,PASS
+Anima Lion8 + LoRA+ 6x (ep04),RTX 5080 16GB,"Lion8bit + LoRA+ 6x, bs=2, GC=on, 4 ep",220,144,276,11.05,PASS
+Anima LoRAMuon (ep04),RTX 5080 16GB,"5-step Newton-Schulz LoRAMuon, bs=2, GC=on, 4 ep",220,144,313,9.75,PASS
+Anima LoRA+ 8x (H100 single-GPU loop),Modal H100 80GB,"AdamW + LoRA+ 8x, bs=4, GC=off, multi-AR buckets",220,112,233,13.09,BUCKET_BOUND
+Anima LoRA+ 8x (ep03),RTX 5080 16GB,"AdamW8bit + LoRA+ 8x, bs=2, GC=on, 3 ep",165,108,194,15.73,BORDERLINE (85-90%)
+Anima LoRA+ 8x (ep02),RTX 5080 16GB,"AdamW8bit + LoRA+ 8x, bs=2, GC=on, 2 ep",110,72,128,23.84,PARTIAL (~75%)
+Anima LoRA+ 8x (ep01),RTX 5080 16GB,"AdamW8bit + LoRA+ 8x, bs=2, GC=on, 1 ep",55,36,64,47.67,FAIL (underfit)
+Anima Prodigy (ep04),RTX 5080 16GB,"Prodigy d_coef=2.0, bs=2, GC=on, 4 ep",220,144,287,10.63,FAIL (overshoot lap 1.21)
+Anima Turbo-Native + LoRA+ 8x,RTX 5080 16GB,Direct train on distilled turbo student,220,144,277,11.01,FAIL (fogged lap 0.53)
+Anima GC=off on 16GB,RTX 5080 16GB,"AdamW8bit, bs=2, GC=off",0,0,,0.06,FAIL (WDDM 36 s/it)
+Anima bs=8 GC=off on H100,Modal H100 80GB,"AdamW + LoRA+ 8x, bs=8, GC=off",0,0,,,FAIL (OOM 79.14/79.19 GiB)
+"MOSS-Base Gold BF16 (2,200 st)",DGX Spark GB10 128GB,"Full BF16, 2,200 steps",2200,2200,6951,,GOLD (best s1600)

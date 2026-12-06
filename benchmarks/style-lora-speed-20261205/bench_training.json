@@ -1,0 +1,137 @@
+{
+  "benchmark_date": "2026-12-05",
+  "dataset": "55 curated SFW illustrations + 6 holdout plates + 3 blind original prompts",
+  "dataset_fingerprint_sha256": "e1699ae8495c31cb2279561ea9d65bcc45da03174ac5e41049b170a6f33d93b4",
+  "records": [
+    {
+      "arm": "Anima Gold (24 ep)",
+      "hardware": "DGX Spark GB10 128GB",
+      "recipe": "AdamW8bit, bs=1, GC=on, 24 ep",
+      "exposures": 1320,
+      "steps": 1320,
+      "wall_s": 3051,
+      "speedup_vs_anima_gold": 1.0,
+      "verdict": "GOLD (best ep16)"
+    },
+    {
+      "arm": "Anima LoRA+ 8x (ep04)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "AdamW8bit + LoRA+ 8x, bs=2, GC=on, 4 ep",
+      "exposures": 220,
+      "steps": 144,
+      "wall_s": 259,
+      "speedup_vs_anima_gold": 11.78,
+      "verdict": "PASS"
+    },
+    {
+      "arm": "Anima Lion8 + LoRA+ 6x (ep04)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "Lion8bit + LoRA+ 6x, bs=2, GC=on, 4 ep",
+      "exposures": 220,
+      "steps": 144,
+      "wall_s": 276,
+      "speedup_vs_anima_gold": 11.05,
+      "verdict": "PASS"
+    },
+    {
+      "arm": "Anima LoRAMuon (ep04)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "5-step Newton-Schulz LoRAMuon, bs=2, GC=on, 4 ep",
+      "exposures": 220,
+      "steps": 144,
+      "wall_s": 313,
+      "speedup_vs_anima_gold": 9.75,
+      "verdict": "PASS"
+    },
+    {
+      "arm": "Anima LoRA+ 8x (H100 single-GPU loop)",
+      "hardware": "Modal H100 80GB",
+      "recipe": "AdamW + LoRA+ 8x, bs=4, GC=off, multi-AR buckets",
+      "exposures": 220,
+      "steps": 112,
+      "wall_s": 233,
+      "speedup_vs_anima_gold": 13.09,
+      "verdict": "BUCKET_BOUND"
+    },
+    {
+      "arm": "Anima LoRA+ 8x (ep03)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "AdamW8bit + LoRA+ 8x, bs=2, GC=on, 3 ep",
+      "exposures": 165,
+      "steps": 108,
+      "wall_s": 194,
+      "speedup_vs_anima_gold": 15.73,
+      "verdict": "BORDERLINE (85-90%)"
+    },
+    {
+      "arm": "Anima LoRA+ 8x (ep02)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "AdamW8bit + LoRA+ 8x, bs=2, GC=on, 2 ep",
+      "exposures": 110,
+      "steps": 72,
+      "wall_s": 128,
+      "speedup_vs_anima_gold": 23.84,
+      "verdict": "PARTIAL (~75%)"
+    },
+    {
+      "arm": "Anima LoRA+ 8x (ep01)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "AdamW8bit + LoRA+ 8x, bs=2, GC=on, 1 ep",
+      "exposures": 55,
+      "steps": 36,
+      "wall_s": 64,
+      "speedup_vs_anima_gold": 47.67,
+      "verdict": "FAIL (underfit)"
+    },
+    {
+      "arm": "Anima Prodigy (ep04)",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "Prodigy d_coef=2.0, bs=2, GC=on, 4 ep",
+      "exposures": 220,
+      "steps": 144,
+      "wall_s": 287,
+      "speedup_vs_anima_gold": 10.63,
+      "verdict": "FAIL (overshoot lap 1.21)"
+    },
+    {
+      "arm": "Anima Turbo-Native + LoRA+ 8x",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "Direct train on distilled turbo student",
+      "exposures": 220,
+      "steps": 144,
+      "wall_s": 277,
+      "speedup_vs_anima_gold": 11.01,
+      "verdict": "FAIL (fogged lap 0.53)"
+    },
+    {
+      "arm": "Anima GC=off on 16GB",
+      "hardware": "RTX 5080 16GB",
+      "recipe": "AdamW8bit, bs=2, GC=off",
+      "exposures": 0,
+      "steps": 0,
+      "wall_s": null,
+      "speedup_vs_anima_gold": 0.06,
+      "verdict": "FAIL (WDDM 36 s/it)"
+    },
+    {
+      "arm": "Anima bs=8 GC=off on H100",
+      "hardware": "Modal H100 80GB",
+      "recipe": "AdamW + LoRA+ 8x, bs=8, GC=off",
+      "exposures": 0,
+      "steps": 0,
+      "wall_s": null,
+      "speedup_vs_anima_gold": null,
+      "verdict": "FAIL (OOM 79.14/79.19 GiB)"
+    },
+    {
+      "arm": "MOSS-Base Gold BF16 (2,200 st)",
+      "hardware": "DGX Spark GB10 128GB",
+      "recipe": "Full BF16, 2,200 steps",
+      "exposures": 2200,
+      "steps": 2200,
+      "wall_s": 6951,
+      "speedup_vs_anima_gold": null,
+      "verdict": "GOLD (best s1600)"
+    }
+  ]
+}
