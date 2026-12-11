@@ -16,7 +16,7 @@
     {"id": "comfyui-gguf", "name": "ComfyUI-GGUF", "repo": "https://github.com/city96/ComfyUI-GGUF"},
     {"id": "comfyui-crystools", "name": "ComfyUI-Crystools", "repo": "https://github.com/crystian/ComfyUI-Crystools"},
     {"id": "comfyui-prompt-assistant", "name": "ComfyUI-Prompt-Assistant", "repo": "https://github.com/yawiii/ComfyUI-Prompt-Assistant"},
-    {"id": "comfyui-canvas-turbo", "name": "ComfyUI-Canvas-Turbo", "repo": "(first-party: canvas-turbo/ in this repository)"}
+    {"id": "comfyui-canvas-turbo", "name": "ComfyUI-Canvas-Turbo", "repo": "(first-party: comfyui/canvas-turbo/ in this repository)"}
   ],
   "nodes": {
     "Any Switch (rgthree)": {

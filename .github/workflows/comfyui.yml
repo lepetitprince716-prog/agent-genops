@@ -5,10 +5,14 @@ on:
     branches: [main]
     paths:
       - "comfyui/**"
+      - "!comfyui/workbench/**"
+      - "!comfyui/canvas-turbo/**"
       - ".github/workflows/comfyui.yml"
   pull_request:
     paths:
       - "comfyui/**"
+      - "!comfyui/workbench/**"
+      - "!comfyui/canvas-turbo/**"
       - ".github/workflows/comfyui.yml"
 
 permissions:

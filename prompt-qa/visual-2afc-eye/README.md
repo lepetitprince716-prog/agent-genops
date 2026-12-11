@@ -7,13 +7,13 @@ Compare two images at a time on a black canvas. Candidate names stay hidden unti
 From the repository root on macOS or Linux, with Python 3.10 or newer:
 
 ```sh
-cd visual-2afc-eye
+cd prompt-qa/visual-2afc-eye
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-Try it with two synthetic PNGs. Run this once from `visual-2afc-eye/`; it creates `demo-images/` and refuses to overwrite an existing directory.
+Try it with two synthetic PNGs. Run this once from `prompt-qa/visual-2afc-eye/`; it creates `demo-images/` and refuses to overwrite an existing directory.
 
 ```sh
 python3 - <<'PY'
@@ -67,7 +67,7 @@ Each accepted action atomically replaces `votes.jsonl` in the directory set by `
 
 ## Verification · 验证
 
-Run from `visual-2afc-eye/` with the virtual environment active:
+Run from `prompt-qa/visual-2afc-eye/` with the virtual environment active:
 
 ```sh
 python3 -m unittest -v

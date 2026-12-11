@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "visual-2afc-eye/**"
+      - "prompt-qa/visual-2afc-eye/**"
       - ".github/workflows/visual-2afc-eye.yml"
   pull_request:
     paths:
-      - "visual-2afc-eye/**"
+      - "prompt-qa/visual-2afc-eye/**"
       - ".github/workflows/visual-2afc-eye.yml"
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: visual-2afc-eye
+    working-directory: prompt-qa/visual-2afc-eye
 
 jobs:
   tests:

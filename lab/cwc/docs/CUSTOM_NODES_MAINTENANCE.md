@@ -16,7 +16,7 @@ perpetual schema drift. Instead, `cwc` follows a three-tier strategy:
    `ComfyUI-Impact-Pack`, `ComfyUI-Lora-Manager`, `comfyui_controlnet_aux`, `ComfyUI_IPAdapter_plus`,
    `ComfyUI_UltimateSDUpscale`, `ComfyUI-Detail-Daemon`, `ComfyUI-TeaCache`, `ComfyUI_LayerStyle`,
    `ComfyUI-Florence2`, `ComfyUI-GGUF`, `ComfyUI-Crystools`, `ComfyUI-Prompt-Assistant`) plus our
-   first-party companion pack (`canvas-turbo/` in this repository).
+   first-party companion pack (`comfyui/canvas-turbo/` in this repository).
 3. **Live server or learned templates (`--nodedefs <FILE|URL>` + `cwc learn`)**: Always overrides bundled
    custom packs whenever a user points `cwc` at their live ComfyUI `/api/object_info` or records widget
    templates for custom frontend extensions.

@@ -3,7 +3,7 @@
 English | [中文](#中文)
 
 This repository is mostly text: Markdown pages in English and Chinese, SVG diagrams, command-line
-tools, ComfyUI workflow files, and one ComfyUI frontend extension (`canvas-turbo/`). This page says
+tools, ComfyUI workflow files, and one ComfyUI frontend extension (`comfyui/canvas-turbo/`). This page says
 what works, what does not yet, and how to report a barrier. Last checked on 2026-11-29.
 
 ## What the repository aims for
@@ -20,7 +20,7 @@ what works, what does not yet, and how to report a barrier. Last checked on 2026
 ## Where it runs
 
 - Pages: GitHub's web view and any Markdown reader.
-- `canvas-turbo/`: inside the ComfyUI frontend, in the browsers ComfyUI supports.
+- `comfyui/canvas-turbo/`: inside the ComfyUI frontend, in the browsers ComfyUI supports.
 - Workflow files: ComfyUI. Their accessibility is that of ComfyUI's own canvas, which this
   repository does not change.
 
@@ -59,7 +59,7 @@ without a fixed response time.
 
 ## 中文
 
-这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个 ComfyUI 前端扩展（`canvas-turbo/`）。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-11-29。
+这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个 ComfyUI 前端扩展（`comfyui/canvas-turbo/`）。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-11-29。
 
 ### 目标
 
@@ -71,7 +71,7 @@ without a fixed response time.
 ### 运行环境
 
 - 页面：GitHub 网页和任何 Markdown 阅读器。
-- `canvas-turbo/`：在 ComfyUI 前端里运行，浏览器以 ComfyUI 支持的为准。
+- `comfyui/canvas-turbo/`：在 ComfyUI 前端里运行，浏览器以 ComfyUI 支持的为准。
 - 工作流文件：在 ComfyUI 里打开，可访问性取决于 ComfyUI 自己的画布，本仓库不改动它。
 
 ### 已知障碍

@@ -20,10 +20,10 @@
 ## 本地重建与校验
 
 ```bash
-python3 workbench/build_workbench.py
-python3 workbench/validate_workbench.py
-python3 workbench/render_preview.py
-python3 -B -m unittest discover -s workbench/tests
+python3 comfyui/workbench/build_workbench.py
+python3 comfyui/workbench/validate_workbench.py
+python3 comfyui/workbench/render_preview.py
+python3 -B -m unittest discover -s comfyui/workbench/tests
 ```
 
 搭配 [`../canvas-turbo/`](../canvas-turbo/) 轻量前端防卡顿插件使用，可进一步在浏览器端开启远景 LOD 简化渲染、离屏 DOM 冻结与实时 FPS 遥测 HUD。

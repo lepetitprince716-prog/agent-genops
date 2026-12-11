@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "prompt-qa/**"
+      - "!prompt-qa/visual-2afc-eye/**"
       - "comfyui/skills/comfyui/scripts/**"
       - "comfyui/skills/comfyui/data/**"
       - ".github/workflows/prompt-qa.yml"
   pull_request:
     paths:
       - "prompt-qa/**"
+      - "!prompt-qa/visual-2afc-eye/**"
       - "comfyui/skills/comfyui/scripts/**"
       - "comfyui/skills/comfyui/data/**"
       - ".github/workflows/prompt-qa.yml"

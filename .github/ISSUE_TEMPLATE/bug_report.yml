@@ -21,8 +21,8 @@ body:
         - lab/cwc/
         - lab/rdbg/
         - lab/artfetch/
-        - canvas-turbo/
-        - workbench/
+        - comfyui/canvas-turbo/
+        - comfyui/workbench/
         - Starter pack release
         - Other
     validations:

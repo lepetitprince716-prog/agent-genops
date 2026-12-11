@@ -12,7 +12,7 @@
 
 ## 本地测试与 400 节点压测
 
-从仓库根目录进入 `canvas-turbo/`。如果是复制安装，请在已安装的扩展目录执行。用 Node.js 跑 JavaScript 测试和压测，用 Python 3 跑后端测试；无需 ComfyUI。
+从仓库根目录进入 `comfyui/canvas-turbo/`。如果是复制安装，请在已安装的扩展目录执行。用 Node.js 跑 JavaScript 测试和压测，用 Python 3 跑后端测试；无需 ComfyUI。
 
 ```bash
 node --test tests/test_canvas_turbo_core.mjs
