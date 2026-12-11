@@ -11,7 +11,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | hardware | The model builds a computer can run, with each file to download | `hardware/` | [hardware/README.md](../hardware/README.md) |
 | lab | The agent-genops method and the LoRA training guide; cwc, artfetch, gpt-curator, rdbg and benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
 | Docs | The whole method: 24 rules, architecture, dispatch, render discipline, debugging, performance, inventory, memory | `docs/en/`, `docs/zh/` | [Philosophy](en/00-philosophy.md) |
-| Plugin | Every skill as one Claude Code plugin, and the comfyui skill as a plugin of its own | `.claude-plugin/` | [README · Install](../README.md#install) |
+| Plugin | Every skill as one Claude Code plugin, and the comfyui skill as a plugin of its own | `.claude-plugin/` | [README · Install](../README.md#install-in-claude-code) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
 | Companion nodes | Standalone ComfyUI custom node repos that clone directly into `ComfyUI/custom_nodes/` | External repos | [Companion ComfyUI nodes](#companion-comfyui-nodes) |
 | Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [PRIVACY.md](../PRIVACY.md), [AGENTS.md](../AGENTS.md) |
@@ -76,7 +76,7 @@ Fourteen pages in English and fourteen in Chinese, matched page for page; the Ch
 | [Continuity](en/12-continuity.md) | Memory files, state snapshots, handoffs, the task tracker |
 | [Lessons](en/13-lessons.md) | Dated incidents and the rules they produced |
 
-Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify, record, clean. The diagram is in the [README](../README.md#how-the-agent-works); the stop condition for each step is in the loop table of SKILL.md.
+Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify, record, clean. The stop condition for each step is in the loop table of [SKILL.md](../lab/skills/agent-genops/SKILL.md).
 
 ## Templates and workflows
 
@@ -142,8 +142,8 @@ The guard covers every folder and runs on every commit and push.
 | Check finished pictures and repaint parts | [image-qa](../prompt-qa/README.md#image-qa) |
 | Choose a model for a graphics card | [hardware](../hardware/README.md) |
 | Train a LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
-| Understand the method | [Philosophy](en/00-philosophy.md), then the [module table in the README](../README.md#what-is-inside) |
-| Give your agent the skills | [README · Install](../README.md#install), then fill in `LOCAL.md` for agent-genops |
+| Understand the method | [Philosophy](en/00-philosophy.md), then the [modules in the README](../README.md#modules) |
+| Give your agent the skills | [README · Install](../README.md#install-in-claude-code) or [Other agents](../README.md#other-agents), then fill in `LOCAL.md` for agent-genops |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |
 | Drag a workflow into ComfyUI | `*.ui.json` in `workflows/` |
 | Turn an API graph into a clean canvas | [cwc tutorial](../lab/cwc/showcase/README.md) |

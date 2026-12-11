@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="387" viewBox="0 0 830 387" role="img" aria-labelledby="t d" xml:lang="en">
+<title id="t">A prompt check, from request to next step</title>
+<desc id="d">Check this prompt for Qwen-Image: masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella WARN this family reads sentences, and the prompt is a tag list: write one to three plain sentences (who, doing what, where, light, style) FAIL weights (red scarf:1.3): ComfyUI turns weight parsing off for this family's text encoder, so brackets and numbers reach the model as text. Say it in words (a large, bright red scarf) NEXT: rewrite the prompt so that no FAIL line is left, then run this command again with the new prompt</desc>
+<style>.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}</style>
+<rect width="830" height="387" rx="12" fill="#151B23"/>
+<path d="M0 289H830V375A12 12 0 0 1 818 387H12A12 12 0 0 1 0 375Z" fill="#231A14"/>
+<g class="s" font-size="13" font-weight="500" fill="#9198A1">
+<text x="32" y="54.48">You ask</text>
+<text x="32" y="164.92">Script checks</text>
+<text x="32" y="331.92">Agent follows</text>
+</g>
+<g font-size="13">
+<text class="s" x="150" y="54.48" fill="#E6EDF3" font-weight="500" font-size="22">Check this prompt for Qwen-Image:</text>
+<text class="s" x="150" y="84.48" fill="#E6EDF3" font-weight="500" font-size="22">masterpiece, best quality, 1girl, (red scarf:1.3),</text>
+<text class="s" x="150" y="114.48" fill="#E6EDF3" font-weight="500" font-size="22">standing in the rain, no umbrella</text>
+<text class="m" x="150" y="164.92" fill="#E6EDF3" font-weight="700">WARN</text>
+<text class="m" x="200" y="164.92" fill="#E6EDF3">this family reads sentences, and the prompt is a tag list: write</text>
+<text class="m" x="200" y="185.92" fill="#E6EDF3">one to three plain sentences (who, doing what, where, light, style)</text>
+<text class="m" x="150" y="212.92" fill="#F85149" font-weight="700">FAIL</text>
+<text class="m" x="200" y="212.92" fill="#E6EDF3">weights (red scarf:1.3): ComfyUI turns weight parsing off for</text>
+<text class="m" x="200" y="233.92" fill="#E6EDF3">this family's text encoder, so brackets and numbers reach the</text>
+<text class="m" x="200" y="254.92" fill="#E6EDF3">model as text. Say it in words (a large, bright red scarf)</text>
+<text class="m" x="150" y="331.92" fill="#FF8A3D" font-weight="700">NEXT:</text>
+<text class="m" x="200" y="331.92" fill="#FF8A3D">rewrite the prompt so that no FAIL line is left,</text>
+<text class="m" x="200" y="352.92" fill="#FF8A3D">then run this command again with the new prompt</text>
+</g>
+</svg>

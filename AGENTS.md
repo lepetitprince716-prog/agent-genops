@@ -25,6 +25,9 @@ Never copy whole files from a private repository without a line-by-line review. 
   gets a suite in `tools/release_check.py` and a workflow in `.github/workflows/`; code without a
   suite selects the guard tests.
 - `workflows/` stays at the root: the release check's workflow policy covers that folder.
+- The README pictures come from `assets/build.py`, which draws them from the tool outputs in
+  `assets/inputs/`; `assets/capture.py` refreshes those by running the tools. Change the script or
+  the inputs, not the SVGs.
 
 ## Two commands
 

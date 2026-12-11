@@ -13,7 +13,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | hardware | 这台电脑能跑哪些模型，以及每个要下载的文件 | `hardware/` | [hardware/README.zh-CN.md](../hardware/README.zh-CN.md) |
 | lab | agent-genops 工作方法和 LoRA 训练指南；cwc、artfetch、gpt-curator、rdbg 和测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
 | 说明书 | 完整的方法：24 条规则、架构、派工、出图纪律、调试、性能、库存、记忆 | `docs/zh/`、`docs/en/` | [理念](zh/00-philosophy.md) |
-| 插件 | 全部技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#安装) |
+| 插件 | 全部技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#在-claude-code-里安装) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
 | 伴生节点 | 可直接克隆进 `ComfyUI/custom_nodes/` 的独立自定义节点仓 | 外部独立仓 | [伴生 ComfyUI 节点](#伴生-comfyui-节点) |
 | 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [PRIVACY.md](../PRIVACY.md)、[AGENTS.md](../AGENTS.md) |
@@ -72,7 +72,7 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 | [记忆与交接](zh/12-continuity.md) | 记忆文件、状态快照、交接、任务库 |
 | [教训](zh/13-lessons.md) | 带日期的事故，以及它们变成了哪条规则 |
 
-每个任务都走同一个循环：受理、盘点、计划、探测、smoke、运行、验收、记录、清理。流程图在 [README](../README.zh-CN.md#agent-怎么干活)，每一步的停止条件在 SKILL.md 的循环表里。
+每个任务都走同一个循环：受理、盘点、计划、探测、smoke、运行、验收、记录、清理。每一步的停止条件在 [SKILL.md](../lab/skills/agent-genops/SKILL.md) 的循环表里。
 
 ## 模板与工作流
 
@@ -138,8 +138,8 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 | 检查成图、重画局部 | [image-qa](../prompt-qa/README.zh-CN.md#image-qa) |
 | 按显卡挑模型 | [hardware](../hardware/README.zh-CN.md) |
 | 训练一颗 LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
-| 弄懂这套方法 | [理念](zh/00-philosophy.md)，再看 [README 的模块表](../README.zh-CN.md#里面有什么) |
-| 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#安装)，用 agent-genops 的话再填 `LOCAL.md` |
+| 弄懂这套方法 | [理念](zh/00-philosophy.md)，再看 [README 里的模块](../README.zh-CN.md#模块) |
+| 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#在-claude-code-里安装)或[其他 agent](../README.zh-CN.md#其他-agent)，用 agent-genops 的话再填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |
 | 直接拖进 ComfyUI 出图 | `workflows/` 里的 `*.ui.json` |
 | 把 API 图变成整齐画布 | [cwc 教程](../lab/cwc/showcase/README.zh-CN.md) |

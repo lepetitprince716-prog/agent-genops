@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="577" viewBox="0 0 390 577" role="img" aria-labelledby="t d" xml:lang="zh-CN">
+<title id="t">一次 ComfyUI 检查：从提问到下一步</title>
+<desc id="d">我的 ComfyUI 开在 http://127.0.0.1:8188， 看看这个工作流能不能跑。 OK every node type in the workflow is installed FAIL node #1 CheckpointLoaderSimple.ckpt_name = 'Illustrious-XL-v2.0.safetensors' is not available NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0/blob/main/Illustrious-XL-v2.0.safetensors into ComfyUI/models/checkpoints/, then press R in the ComfyUI page</desc>
+<style>.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}</style>
+<rect width="390" height="577" rx="12" fill="#151B23"/>
+<path d="M0 337H390V565A12 12 0 0 1 378 577H12A12 12 0 0 1 0 565Z" fill="#231A14"/>
+<g class="s" font-size="13" font-weight="500" fill="#9198A1">
+<text x="20" y="35">你说</text>
+<text x="20" y="180">脚本检查</text>
+<text x="20" y="372">agent 照做</text>
+</g>
+<g font-size="13.5">
+<text class="s" x="20" y="71.16" fill="#E6EDF3" font-weight="500" font-size="24">我的 ComfyUI 开在</text>
+<text class="s" x="20" y="103.16" fill="#E6EDF3" font-weight="500" font-size="24">http://127.0.0.1:8188，</text>
+<text class="s" x="20" y="135.16" fill="#E6EDF3" font-weight="500" font-size="24">看看这个工作流能不能跑。</text>
+<text class="m" x="20" y="206.09" fill="#9198A1" font-weight="400">OK</text>
+<text class="m" x="66" y="206.09" fill="#E6EDF3">every node type in the</text>
+<text class="m" x="66" y="225.09" fill="#E6EDF3">workflow is installed</text>
+<text class="m" x="20" y="251.09" fill="#F85149" font-weight="700">FAIL</text>
+<text class="m" x="66" y="251.09" fill="#E6EDF3">node #1</text>
+<text class="m" x="66" y="270.09" fill="#E6EDF3">CheckpointLoaderSimple.ckpt_name =</text>
+<text class="m" x="66" y="289.09" fill="#E6EDF3">'Illustrious-XL-v2.0.safetensors'</text>
+<text class="m" x="66" y="308.09" fill="#E6EDF3">is not available</text>
+<text class="m" x="20" y="398.09" fill="#FF8A3D" font-weight="700">NEXT:</text>
+<text class="m" x="66" y="398.09" fill="#FF8A3D">download</text>
+<text class="m" x="66" y="417.09" fill="#FF8A3D">Illustrious-XL-v2.0.safetensors</text>
+<text class="m" x="66" y="436.09" fill="#FF8A3D">(illustrious-xl-v2, 6.9 GB)</text>
+<text class="m" x="66" y="455.09" fill="#FF8A3D">from https://huggingface.co/</text>
+<text class="m" x="66" y="474.09" fill="#FF8A3D">OnomaAIResearch/</text>
+<text class="m" x="66" y="493.09" fill="#FF8A3D">Illustrious-XL-v2.0/blob/main/</text>
+<text class="m" x="66" y="512.09" fill="#FF8A3D">Illustrious-XL-v2.0.safetensors</text>
+<text class="m" x="66" y="531.09" fill="#FF8A3D">into ComfyUI/models/checkpoints/,</text>
+<text class="m" x="66" y="550.09" fill="#FF8A3D">then press R in the ComfyUI page</text>
+</g>
+</svg>
