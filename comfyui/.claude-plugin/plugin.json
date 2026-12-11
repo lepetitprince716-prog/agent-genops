@@ -1,0 +1,12 @@
+{
+  "name": "genops-comfyui",
+  "version": "0.1.0",
+  "description": "Check, run, tune and fix a ComfyUI server from an agent: one stdlib-only command line whose output ends in exact next commands, a table of known errors with fixes, tested settings per model family, and the official download page of missing model files.",
+  "author": {
+    "name": "lepetitprince716-prog"
+  },
+  "homepage": "https://github.com/lepetitprince716-prog/agent-genops/tree/main/comfyui",
+  "repository": "https://github.com/lepetitprince716-prog/agent-genops",
+  "license": "Apache-2.0",
+  "keywords": ["comfyui", "troubleshooting", "image-generation", "flux", "sdxl", "agents", "skills", "deepseek"]
+}

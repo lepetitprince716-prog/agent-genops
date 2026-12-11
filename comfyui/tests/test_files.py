@@ -155,6 +155,9 @@ class ModelFileTests(unittest.TestCase):
         self.assertEqual(missing, ["Missing"])
         self.assertEqual([(b["node"], b["input"]) for b in bad], [("1", "ckpt_name")])
         self.assertEqual(models.loader_options(info), {"ckpt_name": ["a.safetensors"], "lora_name": ["l.safetensors"]})
+        info["Detector"] = {"input": {"required": {"class_name": [["person", "dog"]], "model_name": [["yolo.pt"]]}}}
+        info["KSampler"] = {"input": {"required": {"sampler_name": [["euler", "dpmpp_2m"]]}}}
+        self.assertEqual(sorted(models.loader_options(info)), ["ckpt_name", "lora_name", "model_name"])
 
 
 class ClosestNameTests(unittest.TestCase):

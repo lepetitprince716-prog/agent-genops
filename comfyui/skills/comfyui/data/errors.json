@@ -130,7 +130,7 @@
       "applies_to": "all",
       "sources": [
         "https://stackoverflow.com/questions/78641150/a-module-that-was-compiled-using-numpy-1-x-cannot-be-run-in-numpy-2-0-0",
-        "https://raw.githubusercontent.com/comfyanonymous/ComfyUI/master/requirements.txt",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/requirements.txt",
         "https://github.com/Comfy-Org/ComfyUI/issues/10154"
       ]
     },
@@ -349,15 +349,15 @@
       "title": "Comfy Desktop install/update stopped partway",
       "cause": "The Desktop installer step failed (network, disk space, antivirus, or a package error). The real error is in the log.",
       "fix": [
-        "Click Try again once; check at least 15 GB free disk and a working network.",
-        "Open Desktop settings, Logs, Diagnostics, Open logs folder; read app.log for the error line.",
+        "Click Try again once; check free disk space (a standalone build needs about 5 GB before any models) and the network.",
+        "Open Desktop settings, Logs, Diagnostics, Open logs folder; read app.log (and any app.log_*.log) for the error line.",
         "If an update failed: restore a snapshot from the build's Snapshots tab, then retry.",
-        "Windows: run the installer as administrator once; check antivirus quarantine."
+        "First install that never reaches Home: title bar Menu, Skip onboarding, then install the build from Home."
       ],
       "applies_to": "desktop",
       "sources": [
         "https://docs.comfy.org/installation/desktop/faq",
-        "https://docs.comfy.org/troubleshooting/overview"
+        "https://docs.comfy.org/installation/desktop/usage/build-troubleshooting"
       ]
     },
     {
@@ -408,7 +408,7 @@
       "title": "Which ComfyUI install do I have? (Desktop vs Portable vs manual)",
       "cause": "Fixes differ by install type because each one has its own Python and its own place for launch flags. A pip command run in the wrong Python is the most common reason a fix 'does nothing'.",
       "fix": [
-        "Comfy Desktop (app): every build has its own isolated Python; launch flags go in the installation's Manage panel, Startup Args tab; updates and snapshots are in the app; logs: Desktop settings, Logs, Open logs folder. Use Manager to install node dependencies.",
+        "Comfy Desktop (app): every build has its own isolated Python; launch flags go in the installation's Manage panel, Startup Args tab; updates and snapshots are in the app; startup logs and errors: the Manage panel's Terminal tab. Use Manager to install node dependencies.",
         "Windows Portable (ComfyUI_windows_portable): Python is python_embeded\\python.exe; always run .\\python_embeded\\python.exe -s -m pip install ...; add flags by copying run_nvidia_gpu.bat and editing the line that starts python_embeded\\python.exe; update with update\\update_comfyui.bat (avoid update_comfyui_and_python_dependencies.bat unless needed).",
         "Manual install (git clone + venv): activate the venv first, then pip install ...; flags go after python main.py; update with git pull and pip install -r requirements.txt.",
         "Check which Python runs ComfyUI: the first lines of the startup log print the Python and torch versions."
@@ -456,8 +456,9 @@
       "cause": "A native library crashed (seen when loading very large safetensors with mmap, on some AMD ROCm and driver combinations, or inside a custom-node wheel). No Python traceback is available.",
       "fix": [
         "Update the GPU driver and ComfyUI, then retry the same workflow.",
+        "Comfy Desktop: if the crash message says Microsoft Visual C++ Redistributable files appear to be missing, repair or install the latest redistributable, then restart the build.",
         "Test with python main.py --disable-all-custom-nodes to rule out a node.",
-        "Large model file (more than about 10 GB) crashing at load: try python main.py --disable-mmap; if it still crashes, use a smaller/quantized copy of that model (as of 2026-12-11 the fix that makes --disable-mmap skip mmap is still an open pull request).",
+        "Large model file (more than about 10 GB) crashing at load: try python main.py --disable-mmap; if it still crashes, use a smaller or quantized copy of that model.",
         "Try python main.py --disable-pinned-memory.",
         "Make sure the Windows pagefile is not tiny (see paging-file-1455)."
       ],
@@ -468,7 +469,8 @@
         "https://github.com/Comfy-Org/ComfyUI/pull/15438",
         "https://github.com/Comfy-Org/Comfy-Desktop/issues/1670",
         "https://github.com/Comfy-Org/ComfyUI/issues/14931",
-        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://docs.comfy.org/installation/desktop/usage/build-troubleshooting"
       ]
     },
     {
@@ -545,7 +547,7 @@
         "If an old git-cloned ComfyUI-Manager exists in custom_nodes, move it out of custom_nodes (do not run both), then restart.",
         "Hard-refresh the browser. Update ComfyUI frontend with pip install -r requirements.txt."
       ],
-      "check": "python main.py --help | findstr manager",
+      "check": "python main.py --help   (look for --enable-manager in the list)",
       "applies_to": "all",
       "kind": "symptom",
       "sources": [
@@ -1345,15 +1347,15 @@
       "fix": [
         "Close other apps, lower resolution/batch/frames, use smaller/fp16 model versions (fp8 does not work on MPS).",
         "The message itself says PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 disables the upper limit, but it can freeze/crash the whole Mac: try it last, with other apps closed.",
-        "Desktop app: the variable must be in the environment the app launches ComfyUI from (Manage panel, Startup Args tab).",
+        "Desktop app: add the variable in the build's Manage panel, Startup Args tab, Environment Variables, + Add Variable; then restart the build.",
         "python main.py --cpu-vae can move the VAE decode to CPU to save memory."
       ],
       "applies_to": "macos",
       "sources": [
         "https://github.com/Comfy-Org/ComfyUI/issues/7171",
         "https://github.com/Comfy-Org/ComfyUI/issues/7098",
-        "https://docs.comfy.org/installation/desktop/usage/build-startup-arguments",
-        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://docs.comfy.org/installation/desktop/usage/manage"
       ]
     },
     {
@@ -1498,10 +1500,35 @@
       ]
     },
     {
+      "id": "sdxl-vae-fp16-black",
+      "category": "numerics",
+      "match": [
+        "SDXL.{0,60}(black|NaN).{0,60}(image|final|output)",
+        "(preview|sampling) (looks )?(fine|ok).{0,30}(final|decoded) image (is )?black",
+        "SDXL.{0,60}(image|output|picture|result)s? (is|are|comes? out|turn(s|ed)? out|became|becomes) (all |completely |fully |pure |just )?black"
+      ],
+      "title": "SDXL image black at the end but preview looked fine",
+      "cause": "The original SDXL VAE overflows in fp16 and returns NaNs; ComfyUI normally chooses a safe VAE precision, but forced fp16 flags or some hardware paths bring the problem back.",
+      "fix": [
+        "Start with --fp32-vae (safe, a bit slower) or try --bf16-vae.",
+        "Or load madebyollin/sdxl-vae-fp16-fix in the Load VAE node.",
+        "Remove --fp16-vae from launch arguments."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://huggingface.co/stabilityai/sdxl-vae/discussions/6"
+      ]
+    },
+    {
       "id": "black-image-nan",
       "category": "numerics",
       "match": [
-        "invalid value encountered in cast"
+        "invalid value encountered in cast",
+        "\\b(all[- ]|completely |pure |just )?black (image|images|output|outputs|picture|pictures|result|results|square|squares)\\b",
+        "\\b(image|images|output|outputs|picture|pictures|result|results)( is| are)? (comes? out|turn(s|ed)? out|became|becomes|is|are) (all |completely |fully |pure |just )?black\\b"
       ],
       "title": "Black image (NaN values in the result)",
       "cause": "Some step produced NaN/inf (fp16 overflow in the VAE or attention, a bad VAE/model file, a fast attention add-on such as SageAttention, or a polluted long-running server), and NaN is saved as black.",
@@ -1520,28 +1547,6 @@
         "https://github.com/Comfy-Org/ComfyUI/issues/9077",
         "https://github.com/Comfy-Org/ComfyUI/issues/14743",
         "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
-      ]
-    },
-    {
-      "id": "sdxl-vae-fp16-black",
-      "category": "numerics",
-      "match": [
-        "SDXL.{0,60}(black|NaN).{0,60}(image|final|output)",
-        "(preview|sampling) (looks )?(fine|ok).{0,30}(final|decoded) image (is )?black"
-      ],
-      "title": "SDXL image black at the end but preview looked fine",
-      "cause": "The original SDXL VAE overflows in fp16 and returns NaNs; ComfyUI normally chooses a safe VAE precision, but forced fp16 flags or some hardware paths bring the problem back.",
-      "fix": [
-        "Start with --fp32-vae (safe, a bit slower) or try --bf16-vae.",
-        "Or load madebyollin/sdxl-vae-fp16-fix in the Load VAE node.",
-        "Remove --fp16-vae from launch arguments."
-      ],
-      "applies_to": "all",
-      "kind": "symptom",
-      "sources": [
-        "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix",
-        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
-        "https://huggingface.co/stabilityai/sdxl-vae/discussions/6"
       ]
     },
     {
@@ -1679,7 +1684,8 @@
       "match": [
         "(visible |faint )?(seams?|grid lines?|tile lines?|tiling lines?|checkerboard).{0,40}(vae|tiled|decode|upscal)",
         "(vae|tiled|decode|upscal).{0,40}(visible |faint )?(seams?|grid lines?|tile lines?)",
-        "\\btiles?\\b.{0,60}\\bseams?\\b"
+        "\\btiles?\\b.{0,60}\\bseams?\\b",
+        "(visible |faint )?\\b(seams?|grid lines?|tile lines?)\\b.{0,30}\\b(in|on|across|over) (the |my |each )?(image|picture|output|result|upscale)"
       ],
       "title": "Visible seams or grid lines in the image",
       "cause": "Tiled VAE decode/encode (manual or the automatic OOM fallback) or tiled upscaling stitched tiles with too little overlap.",
@@ -1730,7 +1736,7 @@
       "cause": "PyTorch's Metal backend has no kernel for that operation (for example aten::_int_mm for int8, or some upsample/index ops).",
       "fix": [
         "Launch with the CPU fallback enabled for that operation: PYTORCH_ENABLE_MPS_FALLBACK=1 python main.py (must be set before starting ComfyUI).",
-        "Desktop app: it is an environment variable, not a ComfyUI flag; set it in the environment the app launches ComfyUI from (check the Manage panel, Startup Args tab for an environment option).",
+        "Desktop app: add the variable in the build's Manage panel, Startup Args tab, Environment Variables, + Add Variable; then restart the build.",
         "Pick a different model format (fp16/bf16 instead of int8/fp8) or a different node for that step.",
         "Update PyTorch: more ops are added each release."
       ],
@@ -1739,7 +1745,7 @@
         "https://github.com/Comfy-Org/ComfyUI/issues/15133",
         "https://github.com/kijai/ComfyUI-LivePortraitKJ/issues/33",
         "https://github.com/pytorch/pytorch/issues/141287",
-        "https://docs.comfy.org/installation/desktop/usage/build-startup-arguments"
+        "https://docs.comfy.org/installation/desktop/usage/manage"
       ]
     },
     {
@@ -1832,21 +1838,42 @@
       "category": "platform",
       "match": [
         "torch_directml",
-        "--directml"
+        "unrecognized arguments:.*--directml"
       ],
       "title": "DirectML backend broken or deprecated",
-      "cause": "torch-directml stopped at torch 2.5 while ComfyUI needs torch 2.7+; the flag is deprecated and crashes with a DLL error when the package is missing or incompatible.",
+      "cause": "ComfyUI removed DirectML support on 2026-11-11 (pull request 17711): current versions stop with 'unrecognized arguments: --directml', older ones crash with a DLL error when torch-directml is missing or does not match torch.",
       "fix": [
-        "Do not use --directml on current ComfyUI; remove it from launch arguments.",
+        "Remove --directml from the launch arguments; current ComfyUI has no DirectML backend.",
         "AMD: use ROCm (Linux wheels, or AMD multi-architecture wheels on Windows 11 with Python 3.13).",
         "Intel Arc: install the XPU torch build (pip ... --index-url https://download.pytorch.org/whl/xpu).",
         "Nothing else works: python main.py --cpu."
       ],
       "applies_to": "windows, amd, intel",
       "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/pull/17711",
         "https://github.com/Comfy-Org/ComfyUI/issues/17695",
         "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
         "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "unknown-launch-flag",
+      "category": "install",
+      "match": [
+        "main\\.py: error: unrecognized arguments"
+      ],
+      "title": "ComfyUI does not know a launch flag",
+      "cause": "A flag on the launch line was removed or renamed in this ComfyUI version, or is misspelled. ComfyUI stops before it starts the server.",
+      "fix": [
+        "Remove the flag named after 'unrecognized arguments:' from the launch line (portable build: the .bat file; desktop app: Startup Arguments in the build's Manage panel, Startup Args tab).",
+        "python main.py --help lists every flag this version knows; add the flag back only if it is listed there.",
+        "--directml was removed in November 2026: on AMD use a ROCm build of PyTorch, on Intel Arc the XPU build."
+      ],
+      "check": "python main.py --help",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/Comfy-Org/ComfyUI/pull/17711"
       ]
     },
     {
@@ -1955,7 +1982,7 @@
       "cause": "A custom node needs a package that is not installed in the environment that runs ComfyUI. Most often pip installed it into a different Python (system Python instead of the embedded/venv one).",
       "fix": [
         "Install the pack's requirements with the SAME Python that runs ComfyUI: Windows Portable: .\\python_embeded\\python.exe -s -m pip install -r ComfyUI\\custom_nodes\\<pack>\\requirements.txt. Manual install: activate the ComfyUI venv, then pip install -r custom_nodes/<pack>/requirements.txt.",
-        "Comfy Desktop: each build has its own isolated Python; reinstall/repair the node from Manager (it installs dependencies for that build), then restart the build; if it fails read the build logs.",
+        "Comfy Desktop: each build has its own isolated Python; reinstall/repair the node from Manager (it installs dependencies for that build), then restart the build; if it fails, click View logs on the build page.",
         "Simple name = pip name for most packages (pip install <name>); for cv2 use opencv-python, for PIL use pillow, for sklearn use scikit-learn. 'diffusers.models.xxx' / 'transformers.xxx' missing means a version mismatch: install the version in the pack's requirements.",
         "Restart ComfyUI fully; check the startup log shows no '(IMPORT FAILED)' for the pack.",
         "Still failing: update the pack, or remove it (move the folder out of custom_nodes)."
@@ -2024,7 +2051,7 @@
       "title": "Something broke after an update or a new node pack",
       "cause": "Most issues reported to ComfyUI are custom nodes (frontend extensions that do not match the new frontend, or Python dependencies that clash).",
       "fix": [
-        "Start with python main.py --disable-all-custom-nodes (Desktop: start with custom nodes disabled from settings; Portable: copy the .bat and add the flag). If the problem is gone, a pack is the cause.",
+        "Start with python main.py --disable-all-custom-nodes (Desktop: add the flag to Startup Arguments in the build's Manage panel, Startup Args tab; Portable: copy the .bat and add the flag). If the problem is gone, a pack is the cause.",
         "Find it by binary search: re-enable half of custom_nodes, test, repeat (or use the Manager). For UI-only problems disable all frontend extensions in Settings, Extensions.",
         "Update the guilty pack; if abandoned, remove it.",
         "Desktop: restore the snapshot taken before the update (build's Snapshots tab)."

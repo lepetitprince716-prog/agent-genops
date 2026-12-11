@@ -373,6 +373,14 @@ def apply(graph: dict, patch: Patch) -> PatchResult:
             scheduler = scheduler or implied
         if scheduler is not None:
             put_first(("scheduler",), scheduler, "scheduler")
+        others = [n for n in samplers(g) if n != sampler]
+        changed = [name for name, value in (("steps", patch.steps), ("cfg", patch.cfg), ("denoise", patch.denoise),
+                                            ("sampler", patch.sampler_name), ("scheduler", patch.scheduler))
+                   if value is not None]
+        if others and changed:
+            warnings.append(f"--{', --'.join(changed)} changed the first sampler (#{sampler}) only; this graph has more "
+                            f"samplers ({', '.join('#' + n for n in others)}): change them with --set NODE.INPUT=VALUE "
+                            "if they should match")
 
         if any(v is not None for v in (patch.width, patch.height, patch.batch)):
             latent = empty_latent_of(g, sampler)
@@ -400,6 +408,10 @@ def apply(graph: dict, patch: Patch) -> PatchResult:
                 if targets.negative_state == "text":
                     for nid, name in targets.negative:
                         put(nid, name, patch.negative)
+                    cfg = next((g[n]["inputs"]["cfg"] for n in carriers
+                                if isinstance(g[n]["inputs"].get("cfg"), (int, float))), None)
+                    if cfg is not None and abs(cfg - 1.0) < 1e-6:
+                        warnings.append("--negative has no effect at cfg 1: ComfyUI skips the negative prompt there")
                 elif targets.negative_state == "zeroed":
                     warnings.append("--negative ignored: this graph zeroes the negative (typical for cfg 1 models)")
                 elif targets.negative_state == "shared":

@@ -120,16 +120,25 @@
     "onnxruntime-cuda-missing": "`CUDAExecutionProvider` missing",
     "black-image-nan": [
       "RuntimeWarning: invalid value encountered in cast",
-      "sageattention 2.2.0 result invalid value encountered in cast"
+      "sageattention 2.2.0 result invalid value encountered in cast",
+      "black image",
+      "my images come out completely black",
+      "the output is black"
     ],
-    "sdxl-vae-fp16-black": "SDXL, preview fine, final image black",
+    "sdxl-vae-fp16-black": [
+      "SDXL, preview fine, final image black",
+      "SDXL final image is black"
+    ],
     "dtype-mismatch-half-float": "RuntimeError: Input type (float) and bias type (struct c10::Half) should be the same",
     "device-mismatch": "RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu! (when checking argument for argument mat1 in method wrapper_CUDA_addmm)",
     "lora-key-not-loaded": "lora key not loaded: lora_te_layers_9_self_attn_v_proj.lora_down.weight",
     "lora-no-effect": "ComfyUI LoRA Not Working? 8 Fixes",
     "cfg-too-high-distilled": "burnt colors, and crunchy artifacts. CFG too high, so lower it.",
     "negative-prompt-ignored": "ComfyUI negative prompt not working? CFG 1 and the NAG fix",
-    "vae-tiling-seams": "decodes each with overlap (default 64) so the tile edges blend instead of showing seams",
+    "vae-tiling-seams": [
+      "decodes each with overlap (default 64) so the tile edges blend instead of showing seams",
+      "visible seams in the image"
+    ],
     "server-dies-no-traceback": "Server dies, no traceback, event log shows a driver reset",
     "mps-op-not-implemented": "NotImplementedError: The operator 'aten::_int_mm' is not currently implemented for the MPS device.",
     "mps-float8": "TypeError: Trying to convert Float8_e4m3fn to the MPS backend but it does not have support for that dtype.",
@@ -141,8 +150,10 @@
     ],
     "directml-flag": [
       "ModuleNotFoundError: No module named 'torch_directml'",
-      "ImportError: DLL load failed while importing torch_directml_native: The specified procedure could not be found."
+      "ImportError: DLL load failed while importing torch_directml_native: The specified procedure could not be found.",
+      "main.py: error: unrecognized arguments: --directml"
     ],
+    "unknown-launch-flag": "main.py: error: unrecognized arguments: --fast-mode",
     "ssl-certificate-verify-failed": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate",
     "hf-connection-proxy": [
       "(MaxRetryError(\"HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /ZhengPeng7/BiRefNet/resolve/main/config.json (Caused by",
@@ -176,6 +187,7 @@
     "[ComfyUI-Manager] All startup tasks have been completed.",
     "0.0 seconds: C:\\ComfyUI\\custom_nodes\\websocket_image_save.py",
     "Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None}",
-    "Model SDXL prepared for dynamic VRAM loading. 6246 MB Staged. 0 patches attached."
+    "Model SDXL prepared for dynamic VRAM loading. 6246 MB Staged. 0 patches attached.",
+    "Requested to load AutoencoderKL"
   ]
 }

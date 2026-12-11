@@ -49,6 +49,7 @@ OBJECT_INFO = {
 class FakeComfy:
     def __init__(self):
         self.mode = "ok"  # ok | oom | invalid | busy | slow
+        self.view_value: int | None = None  # None: a checkerboard image; a number: one flat gray value
         self.system = {"os": "posix", "python_version": "3.12.4 (main)", "comfyui_version": "0.45.0",
                        "pytorch_version": "2.9.0+cu128", "argv": ["main.py", "--lowvram"],
                        "ram_total": 32 * GB, "ram_free": 20 * GB}
@@ -88,7 +89,7 @@ class FakeComfy:
                 if parts.path == "/view":
                     q = parse_qs(parts.query)
                     if q.get("filename", [""])[0].endswith(".png"):
-                        return self._send(200, tiny_png(16, 16, None), "image/png")
+                        return self._send(200, tiny_png(16, 16, server.view_value), "image/png")
                     return self._send(404, {"error": "not found"})
                 return self._send(404, {"error": "unknown path"})
 

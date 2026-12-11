@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import doctor, explain, graph as graphlib, models as modellib, nodes as nodelib, presets, runner, sweep
+from . import doctor, explain, graph as graphlib, models as modellib, nodes as nodelib, png, presets, runner, sweep
 from .client import Client, ServerError
 from .report import EXIT_HOLD, EXIT_PROBLEM, EXIT_USAGE, Report, shell_quote
 
@@ -237,6 +237,16 @@ def cmd_run(args) -> Report:
                             "to a file, then " + report.cmd("explain --log FILE"))
             break
         files = ", ".join(result.files) or "no files (the graph has no Save/Preview node?)"
+        for name in result.files:
+            if name.lower().endswith(".png"):
+                try:
+                    flat = png.flat_color(Path(name))
+                except (png.PNGError, OSError):
+                    flat = None
+                if flat:
+                    report.warn(f"{name} is one flat color (brightness {flat['mean']:.0f} of 255)")
+                    report.next(report.cmd('explain "black image"') if flat["mean"] < 16 else
+                                "open the image: one flat color usually means a wrong VAE or a broken model file")
         tag = " (cached: nothing re-ran; change the seed or a setting)" if result.status == "cached" else ""
         seed_text = f" seed {seed}" if seed is not None else ""
         report.ok(f"job {index + 1}/{count}{seed_text} in {result.seconds:.1f} s{tag}: {files}")

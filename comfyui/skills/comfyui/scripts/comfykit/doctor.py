@@ -93,7 +93,7 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
         report.data["vram_gb"] = round(vram_gb, 1)
         if vram_gb < 6.5:
             report.warn(f"{vram_gb:.0f} GB VRAM: only small or heavily quantised models fit")
-        report.next(f"to see which models fit {vram_gb:.0f} GB, use the model-picker skill")
+        report.info(f"which models fit {vram_gb:.0f} GB: the model-picker skill")
 
     try:
         running, pending = (len(client.queue().get(k) or []) for k in ("queue_running", "queue_pending"))
@@ -174,17 +174,22 @@ def find_root(path: Path) -> Path | None:
 
 def install_folder(report: Report, folder: Path) -> None:
     root = find_root(folder)
-    if root is None:
-        report.fail(f"{folder} is not a ComfyUI folder (no main.py and comfy/ inside, nor in ComfyUI/)")
-        report.next("pass the folder that contains main.py, or the portable folder that contains ComfyUI/")
+    if root is None and (folder / "models").is_dir():
+        root = folder
+        report.ok(f"ComfyUI data folder {folder.name}/: models and custom nodes only, the program is elsewhere "
+                  "(the desktop app keeps it apart)")
+    elif root is None:
+        report.fail(f"{folder} is not a ComfyUI folder (no main.py and comfy/ inside, nor in ComfyUI/, and no models/)")
+        report.next("pass the folder that contains main.py or models/, or the portable folder that contains ComfyUI/")
         return
-    version_file = root / "comfyui_version.py"
-    version = "?"
-    if version_file.is_file():
-        found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", version_file.read_text(encoding="utf-8"))
-        version = found.group(1) if found else "?"
-    portable = (root.parent / "python_embeded").is_dir()
-    report.ok(f"ComfyUI {version} in {root.name}/ ({'portable build' if portable else 'manual or desktop install'})")
+    else:
+        version_file = root / "comfyui_version.py"
+        version = "?"
+        if version_file.is_file():
+            found = re.search(r"__version__\s*=\s*['\"]([^'\"]+)", version_file.read_text(encoding="utf-8"))
+            version = found.group(1) if found else "?"
+        portable = (root.parent / "python_embeded").is_dir()
+        report.ok(f"ComfyUI {version} in {root.name}/ ({'portable build' if portable else 'manual or desktop install'})")
     if (root / "extra_model_paths.yaml").is_file():
         report.info("extra_model_paths.yaml is present: some models may live outside models/")
 

@@ -19,8 +19,10 @@ printed. Do not work around a `FAIL` line; fix what it names first. Below, `comf
 is short for that full command.
 
 The server address is `--url`, else the `COMFY_URL` environment variable, else
-`http://127.0.0.1:8188`. Put `--url` before the command: `comfy.py --url http://127.0.0.1:8000 doctor`.
-The ComfyUI desktop app listens on port 8000; doctor tries it when nothing answers on 8188.
+`http://127.0.0.1:8188`. Put `--url` before the command: `comfy.py --url http://127.0.0.1:8189 doctor`.
+The desktop app also starts ComfyUI on 8188, or on the next free port when 8188 is busy; builds moved
+over from the older desktop app keep port 8000. The build's Manage panel, About tab shows the port.
+doctor tries 8189, 8190 and 8000 when nothing answers on 8188.
 
 ## Step 1, always: doctor
 
@@ -68,6 +70,9 @@ and `links`) does not work: the tool says how to export the API format.
    the tool did not print; if you add an idea of your own, say it is a guess.
 7. The tool rejects images only for machine-checkable faults. Whether an image is good is the
    user's call; for a strict check of hands, faces and text use the image-qa skill.
+8. Talk to the server through `comfy.py`, not hand-written HTTP calls. Look for files only where
+   the user or the tool pointed. Do not search the whole disk: ask where ComfyUI is installed,
+   then run `doctor --comfy-dir` on that folder.
 
 ## When to read more
 

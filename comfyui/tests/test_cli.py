@@ -104,6 +104,15 @@ class CLITests(unittest.TestCase):
         self.assertIn("allowed: euler, dpmpp_2m", out)
         self.assertNotIn("download euler_a", out)
 
+    def test_run_flags_black_output(self):
+        self.server.view_value = 0
+        _, out = call("--url", self.server.url, "run", str(self.wf), "--out", str(self.dir / "o"))
+        self.assertIn("one flat color (brightness 0 of 255)", out)
+        self.assertIn('explain "black image"', out)
+        self.server.view_value = None
+        _, out = call("--url", self.server.url, "run", str(self.wf), "--out", str(self.dir / "o2"))
+        self.assertNotIn("flat color", out)
+
     def test_run_accepts_webui_sampler_names(self):
         call("--url", self.server.url, "run", str(self.wf), "--sampler", "Euler a", "--out", str(self.dir / "o"))
         self.assertEqual(self.server.submitted[-1]["6"]["inputs"]["sampler_name"], "euler_ancestral")
@@ -127,6 +136,20 @@ class CLITests(unittest.TestCase):
         self.assertIn("models/loras/", out)
         self.assertIn("failed to import at the last start: ComfyUI-Broken", out)
         self.assertIn(f"explain --log {shell_quote(str(log))}", out)
+
+    def test_doctor_install_folder_without_the_program(self):
+        data = self.dir / "Documents" / "ComfyUI"
+        (data / "models" / "checkpoints").mkdir(parents=True)
+        fake_safetensors(data / "models" / "checkpoints" / "style.safetensors", ["lora_unet_x.lora_down.weight"])
+        (data / "custom_nodes" / "some-pack").mkdir(parents=True)
+        code, out = call("doctor", "--comfy-dir", str(data))
+        self.assertEqual(code, 1, out)
+        self.assertIn("data folder ComfyUI/", out)
+        self.assertIn("models/loras/", out)
+        self.assertIn("1 custom node folder(s)", out)
+        code, out = call("doctor", "--comfy-dir", str(self.dir))
+        self.assertEqual(code, 1, out)
+        self.assertIn("is not a ComfyUI folder", out)
 
     def test_doctor_unreachable_is_hold(self):
         code, out = call("--url", "http://127.0.0.1:9", "doctor")

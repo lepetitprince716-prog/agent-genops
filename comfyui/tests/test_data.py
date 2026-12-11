@@ -67,6 +67,26 @@ class PresetTableTests(unittest.TestCase):
                     self.assertTrue(src.get("url", "").startswith("https://"))
 
 
+class PresetGuessTests(unittest.TestCase):
+    def test_official_file_names_find_their_family(self):
+        cases = {
+            "sd_xl_base_1.0.safetensors": "sdxl",
+            "qwen_image_fp8_e4m3fn.safetensors": "qwen-image",
+            "qwen_image_edit_2509_fp8_e4m3fn.safetensors": "qwen-image-edit-2509",
+            "flux1-dev-kontext_fp8_scaled.safetensors": "flux1-kontext-dev",
+            "z_image_turbo_bf16.safetensors": "z-image-turbo",
+            "NoobAI-XL-Vpred-v1.0.safetensors": "noobai-vpred",
+            "anima-turbo-v1.2.safetensors": "anima-turbo",
+        }
+        for name, family in cases.items():
+            with self.subTest(name):
+                self.assertEqual(presets.guess(name)[0], family)
+
+    def test_unrelated_names_find_nothing(self):
+        for name in ("mymodel_v15.safetensors", "lensflare_lora.safetensors", "my_merge.safetensors"):
+            self.assertEqual(presets.guess(name), [], name)
+
+
 class DownloadTableTests(unittest.TestCase):
     def test_shape(self):
         rows = json.loads(models.KNOWN_FILES.read_text(encoding="utf-8"))["files"]

@@ -18,7 +18,9 @@ from typing import Any
 
 DEFAULT_URL = "http://127.0.0.1:8188"
 # Ports a local ComfyUI commonly listens on: the portable/manual default and the desktop app's.
-COMMON_PORTS = (8188, 8000)  # 8188: python main.py and the portable build; 8000: the desktop app
+# 8188 is ComfyUI's default everywhere. The desktop app moves a build to the next free port when 8188 is
+# busy, and builds migrated from the older desktop app keep its port 8000.
+COMMON_PORTS = (8188, 8189, 8190, 8000)
 
 
 class ServerError(Exception):

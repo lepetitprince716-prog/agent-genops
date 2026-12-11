@@ -204,7 +204,10 @@ def known_downloads(name: str) -> list[dict]:
 
 
 def loader_options(object_info: dict) -> dict[str, list[str]]:
-    """Map an input name such as ckpt_name or lora_name to the file names the server offers."""
+    """Map an input name such as ckpt_name or lora_name to the model files the server offers.
+
+    Only lists that hold at least one model file count, so sampler names or a detector's class
+    names never show up as models."""
     out: dict[str, set[str]] = {}
     for spec in object_info.values():
         required = ((spec or {}).get("input") or {}).get("required") or {}
@@ -213,7 +216,7 @@ def loader_options(object_info: dict) -> dict[str, list[str]]:
             if not name.endswith("_name") and not name.startswith("clip_name"):
                 continue
             options = combo_options(config)
-            if options:
+            if options and any(o.lower().endswith(MODEL_SUFFIXES) for o in options):
                 out.setdefault(name, set()).update(options)
     return {k: sorted(v) for k, v in sorted(out.items())}
 

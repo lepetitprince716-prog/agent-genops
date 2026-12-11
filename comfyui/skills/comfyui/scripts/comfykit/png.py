@@ -137,6 +137,30 @@ def sharpness(path: Path, max_side: int = 512) -> float:
     return total_sq / count - mean * mean
 
 
+def dimensions(path: Path) -> tuple[int, int] | None:
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    if not head.startswith(SIGNATURE) or head[12:16] != b"IHDR":
+        return None
+    width, height = struct.unpack(">II", head[16:24])
+    return width, height
+
+
+def flat_color(path: Path) -> dict[str, float] | None:
+    """Brightness stats when the image is one flat color (black output), else None.
+
+    A flat image compresses to a few bytes per thousand pixels, so a large image that takes more
+    than 0.02 bytes per pixel is passed without decoding it."""
+    size = dimensions(path)
+    if size is None:
+        return None
+    pixels = size[0] * size[1]
+    if pixels > 512 * 512 and path.stat().st_size / pixels > 0.02:
+        return None
+    found = stats(path)
+    return found if found["std"] < 2.0 else None
+
+
 def stats(path: Path) -> dict[str, float]:
     """Mean and spread of brightness; a near-zero spread means a blank (black/flat) image."""
     width, height, rows = decode_gray(path)

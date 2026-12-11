@@ -92,6 +92,9 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(out["6"]["inputs"]["steps"], 40)
         self.assertEqual(out["9"]["inputs"]["steps"], 12)
         self.assertEqual(out["3"]["inputs"]["width"], 896)
+        warnings = g.apply(graph, g.Patch(steps=40)).warnings
+        self.assertTrue(any("#9" in w for w in warnings), warnings)
+        self.assertFalse(g.apply(graph, g.Patch(seed=3)).warnings)
 
     def test_prompt_through_string_node(self):
         graph = sdxl()
@@ -150,6 +153,12 @@ class LoadTests(unittest.TestCase):
         self.assertEqual(info["negative_state"], "zeroed")
         self.assertEqual(info["size"], [1024, 1024])
         self.assertEqual(info["settings"]["noise_seed"], 42)
+
+    def test_negative_at_cfg_1_warns(self):
+        result = g.apply(sdxl(), g.Patch(negative="blurry", cfg=1.0))
+        self.assertEqual(result.graph["4"]["inputs"]["text"], "blurry")
+        self.assertTrue(any("cfg 1" in w for w in result.warnings), result.warnings)
+        self.assertFalse(g.apply(sdxl(), g.Patch(negative="blurry")).warnings)
 
     def test_webui_sampler_names(self):
         self.assertEqual(g.sampler_names("DPM++ 2M Karras"), ("dpmpp_2m", "karras"))
