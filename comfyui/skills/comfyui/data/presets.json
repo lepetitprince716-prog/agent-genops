@@ -1,0 +1,453 @@
+{
+  "families": {
+    "sd15": {
+      "name": "Stable Diffusion 1.5 and its fine-tunes",
+      "match": [
+        "v1-5",
+        "sd15",
+        "sd_15",
+        "sd1.5",
+        "sd-1.5"
+      ],
+      "prompt_style": "natural language or comma-separated phrases; negatives work",
+      "settings": {
+        "default": {
+          "steps": 20,
+          "cfg": 8.0,
+          "sampler": "euler",
+          "scheduler": "normal",
+          "size": "512x512"
+        }
+      },
+      "notes": [
+        "Trained at 512x512; much larger sizes repeat subjects. Upscale afterwards instead.",
+        "One CLIP text encoder with a 77-token window."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "ComfyUI's default graph (steps, cfg, sampler, size)",
+          "url": "https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/src/scripts/defaultGraph.ts"
+        },
+        {
+          "kind": "official",
+          "what": "model card",
+          "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5"
+        }
+      ]
+    },
+    "sdxl": {
+      "name": "SDXL 1.0 base and its general fine-tunes",
+      "match": [
+        "sdxl",
+        "sd_xl",
+        "xl_base",
+        "juggernaut",
+        "realvis"
+      ],
+      "prompt_style": "natural language or comma-separated phrases; negatives work",
+      "settings": {
+        "default": {
+          "steps": 25,
+          "cfg": 7.0,
+          "sampler": "dpmpp_2m",
+          "scheduler": "karras",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Keep about one megapixel: 1024x1024, 896x1152, 832x1216, 1152x896, 1216x832, 1344x768.",
+        "Black or NaN images with the stock VAE in half precision: use the fp16-fix SDXL VAE or start ComfyUI with --fp32-vae."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg, sampler, scheduler (ComfyUI SDXL template)",
+          "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_sdxl_simple.json"
+        },
+        {
+          "kind": "official",
+          "what": "size",
+          "url": "https://comfyanonymous.github.io/ComfyUI_examples/sdxl/"
+        }
+      ],
+      "sizes": [
+        "1024x1024",
+        "896x1152",
+        "832x1216",
+        "768x1344",
+        "1152x896",
+        "1216x832",
+        "1344x768"
+      ]
+    },
+    "illustrious": {
+      "name": "Illustrious-XL (SDXL anime base) and fine-tunes",
+      "match": [
+        "illustrious",
+        "ilxl",
+        "il-xl"
+      ],
+      "prompt_style": "Danbooru tags, natural language or both; quality tags from the card: masterpiece, best quality",
+      "settings": {
+        "default": {
+          "steps": 25,
+          "cfg": 6.0,
+          "sampler": "euler_ancestral",
+          "size": "832x1216"
+        }
+      },
+      "notes": [
+        "Card ranges: 20-28 steps, cfg 5-7.5; sizes from 512x512 up to about 1536x1536.",
+        "Negative from the card's family: worst quality, bad quality."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg, sampler ranges (v0.1 card; the v2.0 card gives none)",
+          "url": "https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0"
+        },
+        {
+          "kind": "official",
+          "what": "size range (v1.0 card)",
+          "url": "https://huggingface.co/OnomaAIResearch/Illustrious-XL-v1.0"
+        }
+      ],
+      "sizes": [
+        "832x1216",
+        "896x1152",
+        "1024x1024",
+        "1152x896",
+        "1216x832"
+      ]
+    },
+    "noobai-eps": {
+      "name": "NoobAI-XL (epsilon prediction)",
+      "match": [
+        "noobai"
+      ],
+      "prompt_style": "Danbooru tags in the card's order: subject count, character, series, artists, general tags, quality, period, safety",
+      "settings": {
+        "default": {
+          "steps": 28,
+          "cfg": 5.5,
+          "sampler": "euler_ancestral",
+          "size": "832x1216"
+        }
+      },
+      "notes": [
+        "Card ranges: 25-30 steps, cfg 5-6.",
+        "Card prefix: masterpiece, best quality, newest, absurdres, highres, safe.",
+        "Licence forbids commercial use of the model and of outputs sold as a product; read it before you use it."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg, sampler, sizes, prompt order",
+          "url": "https://huggingface.co/Laxhar/noobai-XL-1.1"
+        }
+      ],
+      "sizes": [
+        "768x1344",
+        "832x1216",
+        "896x1152",
+        "1024x1024",
+        "1152x896",
+        "1216x832",
+        "1344x768"
+      ]
+    },
+    "noobai-vpred": {
+      "name": "NoobAI-XL V-Pred",
+      "match": [
+        "noobai-xl-vpred",
+        "noobaixlvpred",
+        "vpred",
+        "v-pred"
+      ],
+      "prompt_style": "Danbooru tags, same order as NoobAI-XL",
+      "settings": {
+        "default": {
+          "steps": 30,
+          "cfg": 4.5,
+          "sampler": "euler",
+          "size": "832x1216"
+        }
+      },
+      "notes": [
+        "Card ranges: 28-35 steps, cfg 4-5; the card says other samplers do not work properly.",
+        "Needs ModelSamplingDiscrete (sampling v_prediction, zsnr true) right after the checkpoint loader, or images come out grey and washed."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg, sampler",
+          "url": "https://huggingface.co/Laxhar/noobai-XL-Vpred-1.0"
+        },
+        {
+          "kind": "official",
+          "what": "the ModelSamplingDiscrete node",
+          "url": "https://docs.comfy.org/built-in-nodes/ModelSamplingDiscrete"
+        },
+        {
+          "kind": "community",
+          "what": "v_prediction + zsnr setting for this model",
+          "url": "https://civitai.com/models/2292995"
+        }
+      ],
+      "sizes": [
+        "832x1216",
+        "768x1344",
+        "896x1152",
+        "1024x1024",
+        "1152x896",
+        "1216x832",
+        "1344x768"
+      ]
+    },
+    "pony-v6": {
+      "name": "Pony Diffusion V6 XL and fine-tunes",
+      "match": [
+        "pony",
+        "ponydiffusion",
+        "ponyxl"
+      ],
+      "prompt_style": "Danbooru tags after the full score prefix: score_9, score_8_up, score_7_up, score_6_up, score_5_up, score_4_up",
+      "settings": {
+        "default": {
+          "steps": 25,
+          "sampler": "euler_ancestral",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Clip skip 2 is required: put CLIPSetLastLayer with -2 after the checkpoint, or images turn into low-quality blobs.",
+        "The author says negatives are not needed in most cases; cfg is not stated by the author."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, sampler, clip skip, prefix (author's page)",
+          "url": "https://civitai.com/models/257749/pony-diffusion-v6-xl"
+        }
+      ]
+    },
+    "sd35": {
+      "name": "Stable Diffusion 3.5 Medium and Large",
+      "match": [
+        "sd3.5_medium",
+        "sd3.5_large",
+        "sd35",
+        "sd3.5"
+      ],
+      "prompt_style": "natural language; keep the T5 prompt under about 256 tokens",
+      "settings": {
+        "default": {
+          "steps": 30,
+          "cfg": 5.45,
+          "sampler": "euler",
+          "scheduler": "sgm_uniform",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Text encoders are separate: TripleCLIPLoader with clip_l, clip_g and t5xxl, or the all-in-one fp8 checkpoint.",
+        "Use EmptySD3LatentImage, not EmptyLatentImage."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "settings (Comfy-Org SD3.5 workflow)",
+          "url": "https://huggingface.co/Comfy-Org/stable-diffusion-3.5-fp8/blob/main/sd3.5-t2i-fp16-workflow.json"
+        }
+      ]
+    },
+    "sd35-turbo": {
+      "name": "Stable Diffusion 3.5 Large Turbo",
+      "match": [
+        "sd3.5_large_turbo",
+        "large_turbo"
+      ],
+      "prompt_style": "natural language; negatives have little effect at cfg near 1",
+      "settings": {
+        "default": {
+          "steps": 4,
+          "cfg": 1.2,
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Distilled for 4 steps; more steps do not help."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg",
+          "url": "https://comfyanonymous.github.io/ComfyUI_examples/sd3/"
+        }
+      ]
+    },
+    "lumina2": {
+      "name": "Lumina-Image 2.0",
+      "match": [
+        "lumina_2",
+        "lumina2",
+        "lumina-image-2"
+      ],
+      "prompt_style": "natural language, after the system prompt the ComfyUI Lumina 2 text node adds",
+      "settings": {
+        "default": {
+          "steps": 50,
+          "cfg": 4.0,
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Uses ModelSamplingAuraFlow and EmptySD3LatentImage like the ComfyUI example; the text node adds Lumina's system prompt."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "steps, cfg (card example)",
+          "url": "https://huggingface.co/Alpha-VLLM/Lumina-Image-2.0"
+        },
+        {
+          "kind": "official",
+          "what": "ComfyUI example workflow",
+          "url": "https://comfyanonymous.github.io/ComfyUI_examples/lumina2/"
+        }
+      ]
+    },
+    "netayume": {
+      "name": "NetaYume Lumina (anime fine-tune of Lumina 2)",
+      "match": [
+        "netayume",
+        "neta_lumina",
+        "neta-lumina"
+      ],
+      "prompt_style": "Danbooru tags and sentences; artists as @name",
+      "settings": {
+        "default": {
+          "steps": 30,
+          "cfg": 4.0,
+          "sampler": "res_multistep",
+          "scheduler": "simple",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "ModelSamplingAuraFlow shift 4 (ComfyUI template).",
+        "Card alternative: 40-50 steps, cfg 4-7, euler_ancestral with normal."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "settings (ComfyUI template)",
+          "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/blueprints/text_to_image_netayume_lumina.json"
+        },
+        {
+          "kind": "official",
+          "what": "model card",
+          "url": "https://huggingface.co/duongve/NetaYume-Lumina-Image-2.0"
+        }
+      ]
+    },
+    "anima": {
+      "name": "Anima Base v1.0 (anime)",
+      "match": [
+        "anima-base",
+        "anima_base",
+        "anima"
+      ],
+      "prompt_style": "Danbooru-style tags with spaces instead of underscores, sentences, or both; artists as @name",
+      "settings": {
+        "default": {
+          "steps": 30,
+          "cfg": 4.0,
+          "sampler": "er_sde",
+          "scheduler": "simple",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "Loaders: diffusion model in UNETLoader, qwen_3_06b_base text encoder in CLIPLoader (type stable_diffusion), qwen_image_vae.",
+        "Card ranges: 30-50 steps, cfg 4-5; sizes 512x512 to 1536x1536.",
+        "A same-seed A/B on this line found no quality gain from quality or score tags (2026-07); try the prompt without them first."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "settings (ComfyUI template and card)",
+          "url": "https://huggingface.co/circlestone-labs/Anima"
+        },
+        {
+          "kind": "measured",
+          "what": "quality tags: same-seed A/B, rules written up in the field manual",
+          "url": "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/10-prompting-and-review.md"
+        }
+      ],
+      "sizes": [
+        "1024x1024",
+        "832x1216",
+        "896x1152",
+        "1216x832",
+        "1152x896"
+      ]
+    },
+    "anima-aesthetic": {
+      "name": "Anima Aesthetic v1.1",
+      "match": [
+        "anima-aesthetic",
+        "anima_aesthetic"
+      ],
+      "prompt_style": "same as Anima Base; do not add score_* tags",
+      "settings": {
+        "default": {
+          "steps": 30,
+          "cfg": 4.0,
+          "sampler": "euler",
+          "scheduler": "simple",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "The card's Civitai copy says this version tolerates lower cfg such as 3 and often looks better."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "settings",
+          "url": "https://huggingface.co/circlestone-labs/Anima"
+        }
+      ]
+    },
+    "anima-turbo": {
+      "name": "Anima Turbo v1.2",
+      "match": [
+        "anima-turbo",
+        "anima_turbo"
+      ],
+      "prompt_style": "same as Anima Base, without quality tags (a long quality prefix fries the image)",
+      "settings": {
+        "default": {
+          "steps": 8,
+          "cfg": 1.0,
+          "sampler": "euler",
+          "scheduler": "simple",
+          "size": "1024x1024"
+        }
+      },
+      "notes": [
+        "ModelSamplingAuraFlow shift 3. Exactly 8 steps for v1.2; 12 or 16 steps blow out details (author).",
+        "Negatives do nothing at cfg 1."
+      ],
+      "sources": [
+        {
+          "kind": "official",
+          "what": "settings (author's page)",
+          "url": "https://civitai.com/models/2458426/anima"
+        }
+      ]
+    }
+  }
+}

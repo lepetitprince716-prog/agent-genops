@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: Apache-2.0
+"""PNG reading with the standard library: metadata text chunks and a grayscale decode for metrics."""
+
+from __future__ import annotations
+
+import struct
+import zlib
+from pathlib import Path
+
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+class PNGError(Exception):
+    """The file is not a PNG this module can read."""
+
+
+def _chunks(data: bytes):
+    if not data.startswith(SIGNATURE):
+        raise PNGError("not a PNG file")
+    pos = len(SIGNATURE)
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        yield kind, body
+        pos += 12 + length
+        if kind == b"IEND":
+            break
+
+
+def read_text_chunks(path: Path) -> dict[str, str]:
+    """Return tEXt/zTXt/iTXt chunks; ComfyUI stores the API graph under 'prompt'."""
+    out: dict[str, str] = {}
+    for kind, body in _chunks(path.read_bytes()):
+        try:
+            if kind == b"tEXt":
+                key, _, text = body.partition(b"\x00")
+                out[key.decode("latin-1")] = text.decode("latin-1")
+            elif kind == b"zTXt":
+                key, _, rest = body.partition(b"\x00")
+                out[key.decode("latin-1")] = zlib.decompress(rest[1:]).decode("latin-1")
+            elif kind == b"iTXt":
+                key, _, rest = body.partition(b"\x00")
+                compressed, rest = rest[0], rest[2:]
+                _lang, _, rest = rest.partition(b"\x00")
+                _translated, _, text = rest.partition(b"\x00")
+                if compressed:
+                    text = zlib.decompress(text)
+                out[key.decode("latin-1")] = text.decode("utf-8")
+        except (zlib.error, UnicodeDecodeError, IndexError):
+            continue
+    return out
+
+
+def _paeth(a: int, b: int, c: int) -> int:
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+
+def decode_gray(path: Path) -> tuple[int, int, list[bytearray]]:
+    """Decode a non-interlaced 8- or 16-bit PNG to 8-bit grayscale rows."""
+    width = height = depth = color = None
+    idat = bytearray()
+    for kind, body in _chunks(path.read_bytes()):
+        if kind == b"IHDR":
+            width, height, depth, color, _c, _f, interlace = struct.unpack(">IIBBBBB", body)
+            if interlace:
+                raise PNGError("interlaced PNG is not supported")
+        elif kind == b"IDAT":
+            idat.extend(body)
+    if width is None:
+        raise PNGError("missing IHDR")
+    channels = {0: 1, 2: 3, 4: 2, 6: 4}.get(color)
+    if channels is None or depth not in (8, 16):
+        raise PNGError(f"unsupported PNG (color type {color}, bit depth {depth})")
+    bpp = channels * depth // 8
+    stride = width * bpp
+    raw = zlib.decompress(bytes(idat))
+    prev = bytearray(stride)
+    rows: list[bytearray] = []
+    pos = 0
+    for _ in range(height):
+        ftype = raw[pos]
+        line = bytearray(raw[pos + 1:pos + 1 + stride])
+        pos += 1 + stride
+        if ftype == 1:
+            for i in range(bpp, stride):
+                line[i] = (line[i] + line[i - bpp]) & 0xFF
+        elif ftype == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 0xFF
+        elif ftype == 3:
+            for i in range(stride):
+                left = line[i - bpp] if i >= bpp else 0
+                line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif ftype == 4:
+            for i in range(stride):
+                left = line[i - bpp] if i >= bpp else 0
+                up_left = prev[i - bpp] if i >= bpp else 0
+                line[i] = (line[i] + _paeth(left, prev[i], up_left)) & 0xFF
+        elif ftype != 0:
+            raise PNGError(f"bad filter type {ftype}")
+        prev = line
+        step = depth // 8
+        gray = bytearray(width)
+        for x in range(width):
+            base = x * bpp
+            if channels >= 3:
+                r, g, b = line[base], line[base + step], line[base + 2 * step]
+                gray[x] = (r * 299 + g * 587 + b * 114) // 1000
+            else:
+                gray[x] = line[base]
+        rows.append(gray)
+    return width, height, rows
+
+
+def sharpness(path: Path, max_side: int = 512) -> float:
+    """Variance of a 4-neighbour Laplacian on a subsampled grayscale image (higher = sharper)."""
+    width, height, rows = decode_gray(path)
+    step = max(1, max(width, height) // max_side)
+    sub = [row[::step] for row in rows[::step]]
+    h, w = len(sub), len(sub[0]) if sub else 0
+    if h < 3 or w < 3:
+        return 0.0
+    total = total_sq = 0.0
+    count = 0
+    for y in range(1, h - 1):
+        above, row, below = sub[y - 1], sub[y], sub[y + 1]
+        for x in range(1, w - 1):
+            lap = above[x] + below[x] + row[x - 1] + row[x + 1] - 4 * row[x]
+            total += lap
+            total_sq += lap * lap
+            count += 1
+    mean = total / count
+    return total_sq / count - mean * mean
+
+
+def stats(path: Path) -> dict[str, float]:
+    """Mean and spread of brightness; a near-zero spread means a blank (black/flat) image."""
+    width, height, rows = decode_gray(path)
+    step = max(1, max(width, height) // 256)
+    values = [v for row in rows[::step] for v in row[::step]]
+    n = len(values)
+    mean = sum(values) / n
+    var = sum((v - mean) ** 2 for v in values) / n
+    return {"width": width, "height": height, "mean": mean, "std": var ** 0.5}
