@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""PNG reading with the standard library: metadata text chunks and a grayscale decode for metrics."""
+"""PNG with the standard library: metadata text chunks, grayscale and RGB decoding, RGB writing and crops."""
 
 from __future__ import annotations
 
@@ -59,8 +59,8 @@ def _paeth(a: int, b: int, c: int) -> int:
     return b if pb <= pc else c
 
 
-def decode_gray(path: Path) -> tuple[int, int, list[bytearray]]:
-    """Decode a non-interlaced 8- or 16-bit PNG to 8-bit grayscale rows."""
+def _decode(path: Path) -> tuple[int, int, int, int, list[bytearray]]:
+    """Unfiltered rows of a non-interlaced 8- or 16-bit PNG: width, height, channels, bit depth, rows."""
     width = height = depth = color = None
     idat = bytearray()
     for kind, body in _chunks(path.read_bytes()):
@@ -103,7 +103,50 @@ def decode_gray(path: Path) -> tuple[int, int, list[bytearray]]:
         elif ftype != 0:
             raise PNGError(f"bad filter type {ftype}")
         prev = line
-        step = depth // 8
+        rows.append(line)
+    return width, height, channels, depth, rows
+
+
+def decode_rgb(path: Path) -> tuple[int, int, list[bytes]]:
+    """Decode to 8-bit RGB rows (alpha dropped, gray expanded, 16-bit cut to its high byte)."""
+    width, height, channels, depth, rows = _decode(path)
+    out: list[bytes] = []
+    for line in rows:
+        if depth == 16:
+            line = line[0::2]
+        rgb = bytearray(width * 3)
+        if channels >= 3:
+            for c in range(3):
+                rgb[c::3] = line[c::channels]
+        else:
+            for c in range(3):
+                rgb[c::3] = line[0::channels]
+        out.append(bytes(rgb))
+    return width, height, out
+
+
+def write_rgb(path: Path, width: int, height: int, rows: list[bytes]) -> None:
+    """Write 8-bit RGB rows as a PNG."""
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF)
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    data = zlib.compress(b"".join(b"\x00" + row for row in rows), 6)
+    path.write_bytes(SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", data) + chunk(b"IEND", b""))
+
+
+def crop_rgb(rows: list[bytes], box: tuple[int, int, int, int]) -> list[bytes]:
+    x0, y0, x1, y1 = box
+    return [row[x0 * 3:x1 * 3] for row in rows[y0:y1]]
+
+
+def decode_gray(path: Path) -> tuple[int, int, list[bytearray]]:
+    """Decode a non-interlaced 8- or 16-bit PNG to 8-bit grayscale rows."""
+    width, height, channels, depth, rows = _decode(path)
+    step = depth // 8
+    bpp = channels * step
+    out: list[bytearray] = []
+    for line in rows:
         gray = bytearray(width)
         for x in range(width):
             base = x * bpp
@@ -112,8 +155,8 @@ def decode_gray(path: Path) -> tuple[int, int, list[bytearray]]:
                 gray[x] = (r * 299 + g * 587 + b * 114) // 1000
             else:
                 gray[x] = line[base]
-        rows.append(gray)
-    return width, height, rows
+        out.append(gray)
+    return width, height, out
 
 
 def sharpness(path: Path, max_side: int = 512) -> float:

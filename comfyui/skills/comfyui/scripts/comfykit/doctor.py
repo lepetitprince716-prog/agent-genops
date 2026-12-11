@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from . import explain, models as modellib
+from . import explain, kit, models as modellib
 from .client import Client, ServerError, find_local_server
 from .report import EXIT_HOLD, Report, shell_quote
 
@@ -93,7 +93,8 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
         report.data["vram_gb"] = round(vram_gb, 1)
         if vram_gb < 6.5:
             report.warn(f"{vram_gb:.0f} GB VRAM: only small or heavily quantised models fit")
-        report.info(f"which models fit {vram_gb:.0f} GB: the model-picker skill")
+        if kit.sibling("model-picker", "hardware"):
+            report.info(f"which models fit {vram_gb:.0f} GB: the model-picker skill")
 
     try:
         running, pending = (len(client.queue().get(k) or []) for k in ("queue_running", "queue_pending"))

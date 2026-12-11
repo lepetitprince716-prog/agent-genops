@@ -12,7 +12,6 @@ OK   ComfyUI 0.45.0 at http://127.0.0.1:8188
      system RAM 32.0 GB total, 20.0 GB free
      launch flags: --lowvram
      device cuda:0 NVIDIA GeForce RTX 4060 Ti (cuda): VRAM 16.0 GB total, 15.0 GB free
-     which models fit 16 GB: the model-picker skill
 OK   queue idle
 OK   8 node types loaded
      models visible: 2 checkpoints, 1 diffusion models, 0 VAEs, 0 text encoders, 1 LoRAs
@@ -39,6 +38,7 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 | `doctor` | 查服务、显卡、内存、队列、模型和节点；`--workflow F` 拿工作流对照服务器检查；`--comfy-dir D` 不开服务也能查安装目录（模型放错文件夹、没下完的文件、导入失败的节点包） |
 | `run F` | 按角色改工作流再出图：`--prompt --negative --seed --steps --cfg --size --sampler --scheduler --denoise --batch`，或 `--set NODE.INPUT=VALUE`；图会下载到本地；3 张以上先出 1 张，估算整批超过 `--max-minutes` 就停 |
 | `sweep F --vary cfg=4,5,6` | 固定种子扫一组参数，出一张对比图 |
+| `fix IMAGE.png --at X,Y` | 以成图上某一点为中心裁一个方块（`--at 0.5,0.5` 是正中；`--where bottom-left` 则取九宫格里的一整块），用成图自带的工作流、按模型家族的原生尺寸重画，羽化边缘贴回去，存成新文件（只用自带节点） |
 | `explain` | 给报错文本、失败的任务（`--prompt-id`）或控制台日志（`--log`）找已知原因和按顺序的修法 |
 | `preset` | 各模型家族的起步参数；`--guess` 按模型文件名认家族 |
 | `models`、`nodes`、`inspect` | 服务器能加载的模型文件；工作流需要的节点包；工作流里管提示词、种子、尺寸的是哪几个节点 |
@@ -50,9 +50,10 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 
 | 文件 | 内容 | 出处 |
 |---|---|---|
-| [`data/errors.json`](skills/comfyui/data/errors.json) | 92 种报错和症状，每条有原因、确认方法和按顺序的修法 | ComfyUI 源码、文档和 issue，PyTorch 与驱动文档；每条都列了来源 |
+| [`data/errors.json`](skills/comfyui/data/errors.json) | 93 种报错和症状，每条有原因、确认方法和按顺序的修法 | ComfyUI 源码、文档和 issue，PyTorch 与驱动文档；每条都列了来源 |
 | [`data/presets.json`](skills/comfyui/data/presets.json) | 71 个模型家族的步数、CFG、采样器、调度器、尺寸和注意事项，从 SD 1.5 到 Flux、Qwen-Image、Z-Image、HiDream、Wan 2.2 | 官方工作流模板和模型卡，每条标明 official、measured 或 community |
 | [`data/files.json`](skills/comfyui/data/files.json) | 365 个模型文件的下载页、该放的文件夹和大小 | Hugging Face 文件列表 |
+| [`references/lessons.md`](skills/comfyui/references/lessons.md) | 我们自己在参数、LoRA、修图和服务器上踩过的坑，每条附上能查出它的办法 | 我们自己的出图记录 |
 
 参数只是起点，图好不好由看图的人定。工具只报机器查得出的问题（文件缺失、整张图一个颜色、对比图上的模糊），不替人判断画面好坏。
 
@@ -60,6 +61,7 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 
 - 它通过 HTTP API 操作 ComfyUI，不会替你安装 ComfyUI、下载模型或安装节点包，只告诉你该做什么、放哪里。
 - 从画布保存的工作流（带 `nodes` 和 `links` 的那种）要先导出成 API 格式。
+- `fix` 要求最后一个采样器带 denoise 设置（KSampler，或调度器带 denoise 的自定义采样器）。ControlNet、参考图这类由另一张图控制的输入，不会跟着重画区域一起裁切。
 - 报错规则按 ComfyUI 0.45 收集、对 0.48 核对过，很老的版本报错文字可能对不上。
 
 ## 测试

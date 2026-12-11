@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import doctor, explain, graph as graphlib, models as modellib, nodes as nodelib, png, presets, runner, sweep
+from . import doctor, explain, graph as graphlib, kit, models as modellib, nodes as nodelib, png, presets, repair, runner, sweep
 from .client import Client, ServerError
 from .report import EXIT_HOLD, EXIT_PROBLEM, EXIT_USAGE, Report, shell_quote
 
@@ -268,6 +268,100 @@ def cmd_run(args) -> Report:
     return report
 
 
+def cmd_fix(args) -> Report:
+    report = Report("comfy.py fix", prog=args.prog)
+    image = Path(args.image)
+    size = png.dimensions(image) if image.is_file() else None
+    if size is None:
+        report.fail(f"{image} is not a PNG file" if image.is_file() else f"file not found: {image}")
+        report.code = EXIT_USAGE
+        return report
+    workflow = _load(report, args.workflow or args.image)
+    if workflow is None:
+        if not args.workflow:
+            report.next("this PNG carries no workflow: pass the API workflow it was made with: "
+                        + _rerun(args, extra="--workflow WORKFLOW.json"))
+        return report
+    try:
+        boxes = ([repair.parse_box(args.box, *size)] if args.box else []) \
+            + [repair.point_box(point, *size) for point in dict.fromkeys(args.at or [])] \
+            + [repair.area_box(area, *size) for area in dict.fromkeys(args.where or [])]
+        if not boxes:
+            raise repair.RepairError("say where to repaint: --at X,Y (fractions, 0.5,0.5 is the centre), --where "
+                                     + "|".join(repair.AREAS) + " or --box x0,y0,x1,y1")
+        family = next(iter(presets.guess_graph(workflow)), None)
+        native = (family and presets.native_long_side(family)) or 1024
+        long_side = args.long_side or min(native, max(size))
+        graphs = [repair.build(workflow, image.name, size, box, args.denoise, args.seed, args.add or "", long_side)
+                  for box in boxes]
+    except (repair.RepairError, graphlib.GraphError) as exc:
+        report.fail(str(exc))
+        report.code = EXIT_USAGE
+        return report
+    origin = f" ({family}'s own size)" if family and not args.long_side and long_side == native else ""
+    for box, (_, seed) in zip(boxes, graphs):
+        report.info(f"repainting x {box[0]}-{box[2]}, y {box[1]}-{box[3]} of {size[0]}x{size[1]} at denoise "
+                    f"{args.denoise}, seed {seed}; the area is rendered with a long side of {long_side} px{origin}")
+    if args.save:
+        Path(args.save).write_text(json.dumps(graphs[0][0], indent=2, ensure_ascii=False), encoding="utf-8")
+        report.ok(f"wrote the repaint graph to {args.save}")
+    if args.dry_run:
+        report.next("to repaint: " + _rerun(args, drop="--dry-run"))
+        return report
+    client = _client(args)
+    try:
+        runner.ensure_idle(client, args.wait_queue)
+    except runner.Busy as exc:
+        report.fail(f"server busy: {exc}")
+        report.next("wait until the queue is empty, or add --wait-queue 600 to wait up to 10 minutes")
+        report.code = EXIT_HOLD
+        return report
+    except ServerError as exc:
+        report.fail(str(exc))
+        report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
+        report.code = EXIT_HOLD
+        return report
+    out_dir = Path(args.out) if args.out else image.resolve().parent
+    current, files = image, []
+    for index, (graph, seed) in enumerate(graphs, start=1):
+        # Each area is repainted on the result of the one before, so several areas end in one file.
+        try:
+            uploaded = client.upload_image(current, overwrite=False)
+        except ServerError as exc:
+            report.fail(str(exc))
+            report.code = EXIT_HOLD
+            return report
+        stored = uploaded.get("name", current.name)
+        if uploaded.get("subfolder"):
+            stored = f"{uploaded['subfolder']}/{stored}"
+        for node in graph.values():
+            if node["class_type"] == "LoadImage" and node["inputs"].get("image") == image.name:
+                node["inputs"]["image"] = stored
+        result = runner.run_once(client, graph, out_dir, f"{image.stem}_fix", seed, args.timeout)
+        if result.status not in ("ok", "cached") or not result.files:
+            problem = result.status if result.status not in ("ok", "cached") else "saved no image"
+            report.fail(f"repaint {index}/{len(graphs)}: {problem}")
+            for line in result.error[:12]:
+                report.info(line)
+            if result.explanation:
+                _explain_into(report, result.explanation)
+            return report
+        current = Path(result.files[0])
+        files.append(str(current))
+        report.ok(f"area {index}/{len(graphs)} repainted in {result.seconds:.1f} s: {current}")
+    report.data.update({"files": files, "result": str(current), "boxes": boxes})
+    qa = kit.sibling("image-qa", "prompt-qa")
+    if qa:
+        python = "python" if os.name == "nt" else "python3"
+        report.next(f"put the new image on a review sheet: {python} {shell_quote(qa / 'scripts' / 'qa.py')} prepare "
+                    f"{shell_quote(current)} --out {shell_quote(out_dir / 'qa-fix')}")
+    else:
+        report.next(f"open {current} at full size and compare the repainted area with the original")
+    report.next("if the user says it is still wrong: run the same command again (a new seed each time), or add "
+                "--denoise 0.6 for a bigger change")
+    return report
+
+
 def cmd_sweep(args) -> Report:
     report = Report("comfy.py sweep", prog=args.prog)
     graph = _load(report, args.workflow)
@@ -501,6 +595,27 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", help="show the changes without rendering")
     p.add_argument("--save", help="write the changed graph to this file")
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("fix", help="repaint one area of a finished image with its own workflow")
+    p.add_argument("image", help="a PNG saved by ComfyUI (it carries its workflow)")
+    p.add_argument("--at", action="append", metavar="X,Y",
+                   help="repaint a square around this point, given as fractions of width and height; repeatable")
+    p.add_argument("--where", choices=repair.AREAS, action="append",
+                   help="repaint a whole tile of a 3x3 grid; repeatable")
+    p.add_argument("--box", metavar="X0,Y0,X1,Y1", help="repaint this pixel box")
+    p.add_argument("--denoise", type=float, default=0.4, help="how much the area may change (default 0.4)")
+    p.add_argument("--seed", type=int, help="seed for the repaint (default: a new one each run)")
+    p.add_argument("--add", help="words appended to the positive prompt for the repaint")
+    p.add_argument("--long-side", type=int,
+                   help="long side the area is rendered at (default: the model family's own size, at most the image's)")
+    p.add_argument("--workflow", help="API workflow, when the PNG carries none")
+    p.add_argument("--out", help="folder for the result (default: next to the image)")
+    p.add_argument("--dry-run", action="store_true", help="build the repaint graph without rendering")
+    p.add_argument("--save", help="write the repaint graph to this file")
+    p.add_argument("--timeout", type=float, default=900.0, help="seconds to wait for the repaint")
+    p.add_argument("--wait-queue", type=float, default=0.0, metavar="SECONDS",
+                   help="wait this long for a busy server instead of stopping")
+    p.set_defaults(func=cmd_fix)
 
     p = sub.add_parser("sweep", help="fixed-seed grid over settings, with a contact sheet")
     p.add_argument("workflow")

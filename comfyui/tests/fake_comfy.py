@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import struct
 import threading
 import uuid
@@ -43,6 +44,18 @@ OBJECT_INFO = {
     "SaveImage": {"input": {"required": {"images": ["IMAGE"], "filename_prefix": ["STRING", {}]}}},
     "LoraLoader": {"input": {"required": {"lora_name": ["COMBO", {"options": ["detail_tweaker.safetensors"]}]}}},
     "UNETLoader": {"input": {"required": {"unet_name": [["flux1-dev-fp8.safetensors"], {}]}}},
+    "LoadImage": {"input": {"required": {"image": [[], {"image_upload": True}]}}},
+    "ImageCrop": {"input": {"required": {"image": ["IMAGE"], "width": ["INT", {}], "height": ["INT", {}],
+                                         "x": ["INT", {}], "y": ["INT", {}]}}},
+    "ImageScale": {"input": {"required": {"image": ["IMAGE"], "upscale_method": [["nearest-exact", "lanczos"], {}],
+                                          "width": ["INT", {}], "height": ["INT", {}], "crop": [["disabled", "center"], {}]}}},
+    "VAEEncode": {"input": {"required": {"pixels": ["IMAGE"], "vae": ["VAE"]}}},
+    "SolidMask": {"input": {"required": {"value": ["FLOAT", {}], "width": ["INT", {}], "height": ["INT", {}]}}},
+    "FeatherMask": {"input": {"required": {"mask": ["MASK"], "left": ["INT", {}], "top": ["INT", {}],
+                                           "right": ["INT", {}], "bottom": ["INT", {}]}}},
+    "ImageCompositeMasked": {"input": {"required": {"destination": ["IMAGE"], "source": ["IMAGE"], "x": ["INT", {}],
+                                                    "y": ["INT", {}], "resize_source": ["BOOLEAN", {}]},
+                                       "optional": {"mask": ["MASK"]}}},
 }
 
 
@@ -56,6 +69,7 @@ class FakeComfy:
         self.devices = [{"name": "cuda:0 NVIDIA GeForce RTX 4060 Ti", "type": "cuda",
                          "vram_total": 16 * GB, "vram_free": 15 * GB}]
         self.submitted: list[dict] = []
+        self.uploads: list[str] = []
         self.history: dict[str, dict] = {}
         self.freed = 0
         self.interrupted = 0
@@ -97,6 +111,11 @@ class FakeComfy:
                 length = int(self.headers.get("Content-Length") or 0)
                 raw = self.rfile.read(length) if length else b""
                 path = urlsplit(self.path).path
+                if path == "/upload/image":
+                    found = re.search(rb'filename="([^"]+)"', raw)
+                    name = found.group(1).decode() if found else "upload.png"
+                    server.uploads.append(name)
+                    return self._send(200, {"name": name, "subfolder": "", "type": "input"})
                 if path == "/prompt":
                     body = json.loads(raw)
                     prompt = body["prompt"]

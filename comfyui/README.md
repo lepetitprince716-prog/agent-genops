@@ -15,7 +15,6 @@ OK   ComfyUI 0.45.0 at http://127.0.0.1:8188
      system RAM 32.0 GB total, 20.0 GB free
      launch flags: --lowvram
      device cuda:0 NVIDIA GeForce RTX 4060 Ti (cuda): VRAM 16.0 GB total, 15.0 GB free
-     which models fit 16 GB: the model-picker skill
 OK   queue idle
 OK   8 node types loaded
      models visible: 2 checkpoints, 1 diffusion models, 0 VAEs, 0 text encoders, 1 LoRAs
@@ -42,6 +41,7 @@ It needs Python 3.10 or newer and nothing else.
 | `doctor` | server, devices, memory, queue, models and nodes; `--workflow F` checks a workflow against the server; `--comfy-dir D` checks an install folder without a server (models in the wrong folder, half-downloaded files, node packs that failed to import) |
 | `run F` | renders a workflow with changes by role: `--prompt --negative --seed --steps --cfg --size --sampler --scheduler --denoise --batch`, or `--set NODE.INPUT=VALUE`; downloads the images; batches of 3 or more render one image first and stop when the whole batch would pass `--max-minutes` |
 | `sweep F --vary cfg=4,5,6` | the same seed over a grid of settings, with a contact sheet |
+| `fix IMAGE.png --at X,Y` | repaints a square around a point of a finished image (`--at 0.5,0.5` is the centre; `--where bottom-left` takes a whole tile of a 3x3 grid) with the image's own workflow at the model family's size, and pastes it back with soft edges into a new file (core nodes only) |
 | `explain` | known cause and fix steps for an error text, a failed job (`--prompt-id`) or a console log (`--log`) |
 | `preset` | starting settings for a model family; `--guess` finds the family from a model file name |
 | `models`, `nodes`, `inspect` | the model files the server can load, the node packs a workflow needs, the nodes that hold a workflow's prompt, seed and size |
@@ -58,9 +58,10 @@ prints the same report as JSON.
 
 | File | Contents | Taken from |
 |---|---|---|
-| [`data/errors.json`](skills/comfyui/data/errors.json) | 92 errors and symptoms with cause, a way to confirm, and fix steps in order | ComfyUI source, docs and issues, PyTorch and driver docs; every entry lists its sources |
+| [`data/errors.json`](skills/comfyui/data/errors.json) | 93 errors and symptoms with cause, a way to confirm, and fix steps in order | ComfyUI source, docs and issues, PyTorch and driver docs; every entry lists its sources |
 | [`data/presets.json`](skills/comfyui/data/presets.json) | steps, CFG, sampler, scheduler, size and notes for 71 model families, from SD 1.5 to Flux, Qwen-Image, Z-Image, HiDream and Wan 2.2 | official workflow templates and model cards, each marked official, measured or community |
 | [`data/files.json`](skills/comfyui/data/files.json) | download page, target folder and size of 365 model files | Hugging Face file listings |
+| [`references/lessons.md`](skills/comfyui/references/lessons.md) | mistakes we made with settings, LoRAs, repairs and servers, each with the check that catches it | our own renders |
 
 Settings are starting points; the person looking at the images decides. The tool flags only
 machine-checkable faults (missing files, an image that is one flat color, blur on the sweep sheet),
@@ -71,6 +72,9 @@ never whether an image is good.
 - It drives ComfyUI through its HTTP API. It does not install ComfyUI, download models or install
   node packs; it says what to do and where.
 - Workflows saved from the canvas (with `nodes` and `links`) must be exported in API format first.
+- `fix` needs a final sampler with a denoise setting (KSampler, or a custom sampler whose scheduler has
+  one). Inputs steered by another image, such as ControlNet or a reference image, are not cropped to
+  match the repainted area.
 - Error patterns were collected against ComfyUI 0.45 and checked against 0.48; texts from much older
   versions may not match.
 

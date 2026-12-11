@@ -58,7 +58,8 @@ Close every ComfyUI window and start it again; a server left running keeps old c
 
 Black images, a node that worked before failing, or memory that never frees up on a server that has
 run many different workflows: try `comfy.py free` (unloads models and frees memory), and when that
-does not help, restart ComfyUI before looking for a deeper cause.
+does not help, restart ComfyUI before looking for a deeper cause. `lessons.md` has the cases we
+met ourselves.
 
 ## Ask for help with the facts
 

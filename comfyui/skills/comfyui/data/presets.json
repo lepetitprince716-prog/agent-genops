@@ -34,7 +34,11 @@
      "what": "model card",
      "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied"
+   }
   },
   "sdxl": {
    "name": "SDXL 1.0 base and its general fine-tunes",
@@ -79,7 +83,11 @@
     "1152x896",
     "1216x832",
     "1344x768"
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied"
+   }
   },
   "illustrious": {
    "name": "Illustrious-XL (SDXL anime base) and fine-tunes",
@@ -119,7 +127,12 @@
     "1024x1024",
     "1152x896",
     "1216x832"
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
   },
   "noobai-eps": {
    "name": "NoobAI-XL (epsilon prediction)",
@@ -155,7 +168,12 @@
     "1152x896",
     "1216x832",
     "1344x768"
-   ]
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
   },
   "noobai-vpred": {
    "name": "NoobAI-XL V-Pred",
@@ -163,7 +181,8 @@
     "noobai-xl-vpred",
     "noobaixlvpred",
     "vpred",
-    "v-pred"
+    "v-pred",
+    "noobai"
    ],
    "prompt_style": "Danbooru tags, same order as NoobAI-XL",
    "settings": {
@@ -203,7 +222,12 @@
     "1152x896",
     "1216x832",
     "1344x768"
-   ]
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
   },
   "pony-v6": {
    "name": "Pony Diffusion V6 XL and fine-tunes",
@@ -230,7 +254,12 @@
      "what": "steps, sampler, clip skip, prefix (author's page)",
      "url": "https://civitai.com/models/257749/pony-diffusion-v6-xl"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "score prefix"
+   }
   },
   "sd35": {
    "name": "Stable Diffusion 3.5 Medium and Large",
@@ -260,7 +289,11 @@
      "what": "settings (Comfy-Org SD3.5 workflow)",
      "url": "https://huggingface.co/Comfy-Org/stable-diffusion-3.5-fp8/blob/main/sd3.5-t2i-fp16-workflow.json"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "sd35-turbo": {
    "name": "Stable Diffusion 3.5 Large Turbo",
@@ -285,7 +318,11 @@
      "what": "steps, cfg",
      "url": "https://comfyanonymous.github.io/ComfyUI_examples/sd3/"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "lumina2": {
    "name": "Lumina-Image 2.0",
@@ -316,7 +353,11 @@
      "what": "ComfyUI example workflow",
      "url": "https://comfyanonymous.github.io/ComfyUI_examples/lumina2/"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "netayume": {
    "name": "NetaYume Lumina (anime fine-tune of Lumina 2)",
@@ -350,7 +391,11 @@
      "what": "model card",
      "url": "https://huggingface.co/duongve/NetaYume-Lumina-Image-2.0"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
   },
   "anima": {
    "name": "Anima Base v1.0 (anime)",
@@ -392,7 +437,12 @@
     "896x1152",
     "1216x832",
     "1152x896"
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
   },
   "anima-aesthetic": {
    "name": "Anima Aesthetic v1.1",
@@ -419,7 +469,12 @@
      "what": "settings",
      "url": "https://huggingface.co/circlestone-labs/Anima"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
   },
   "anima-turbo": {
    "name": "Anima Turbo v1.2",
@@ -447,7 +502,12 @@
      "what": "settings (author's page)",
      "url": "https://civitai.com/models/2458426/anima"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
   },
   "flux1-dev": {
    "name": "FLUX.1 [dev]",
@@ -480,7 +540,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "flux1-schnell": {
    "name": "FLUX.1 [schnell]",
@@ -511,7 +575,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "flux1-kontext-dev": {
    "name": "FLUX.1 Kontext [dev]",
@@ -544,7 +612,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "flux1-krea-dev": {
    "name": "FLUX.1 Krea [dev]",
@@ -575,7 +647,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux1-krea-dev"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "flux2-dev": {
    "name": "FLUX.2 [dev]",
@@ -609,7 +685,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-2-dev"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux2-klein-4b": {
    "name": "FLUX.2 [klein] 4B (distilled)",
@@ -641,7 +721,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux2-klein-base-4b": {
    "name": "FLUX.2 [klein] Base 4B (undistilled)",
@@ -673,7 +757,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux2-klein-9b": {
    "name": "FLUX.2 [klein] 9B (distilled)",
@@ -705,7 +793,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux2-klein-base-9b": {
    "name": "FLUX.2 [klein] Base 9B (undistilled)",
@@ -737,7 +829,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux3-klein": {
    "name": "FLUX.3 Image Klein (distilled)",
@@ -771,7 +867,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-3-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "flux3-klein-base": {
    "name": "FLUX.3 Image Klein Base (undistilled)",
@@ -805,7 +905,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/flux/flux-3-klein"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image": {
    "name": "Qwen-Image",
@@ -849,7 +953,11 @@
     "1104x1472",
     "1584x1056",
     "1056x1584"
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-2512": {
    "name": "Qwen-Image-2512",
@@ -893,7 +1001,11 @@
     "1104x1472",
     "1584x1056",
     "1056x1584"
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-edit": {
    "name": "Qwen-Image-Edit",
@@ -927,7 +1039,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-edit-2509": {
    "name": "Qwen-Image-Edit-2509",
@@ -961,7 +1077,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-edit-2511": {
    "name": "Qwen-Image-Edit-2511",
@@ -990,7 +1110,11 @@
      "what": "settings",
      "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-layered": {
    "name": "Qwen-Image-Layered",
@@ -1024,7 +1148,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-2.1": {
    "name": "Qwen-Image-2.1",
@@ -1057,7 +1185,11 @@
    "sizes": [
     "1024x1024",
     "2048x2048"
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "qwen-image-2.1-turbo": {
    "name": "Qwen-Image-2.1-Turbo",
@@ -1085,7 +1217,11 @@
      "what": "settings",
      "url": "https://huggingface.co/unsloth/Qwen-Image-2.1-Turbo-GGUF"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "hidream-i1-full": {
    "name": "HiDream-I1 Full",
@@ -1118,7 +1254,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hidream-i1-dev": {
    "name": "HiDream-I1 Dev",
@@ -1151,7 +1291,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hidream-i1-fast": {
    "name": "HiDream-I1 Fast",
@@ -1184,7 +1328,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hidream-e1-full": {
    "name": "HiDream-E1-Full",
@@ -1215,7 +1363,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-e1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hidream-e1.1": {
    "name": "HiDream-E1.1",
@@ -1246,7 +1398,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-e1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hidream-o1": {
    "name": "HiDream-O1-Image",
@@ -1279,7 +1435,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-o1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "hidream-o1-dev": {
    "name": "HiDream-O1-Image Dev",
@@ -1312,7 +1472,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-o1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "z-image-turbo": {
    "name": "Z-Image-Turbo",
@@ -1345,7 +1509,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "z-image": {
    "name": "Z-Image (Base)",
@@ -1380,7 +1548,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/z-image/z-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "chroma1-hd": {
    "name": "Chroma1-HD",
@@ -1413,7 +1585,11 @@
      "what": "workflow guide",
      "url": "https://comfyanonymous.github.io/ComfyUI_examples/chroma/"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "chroma1-radiance": {
    "name": "Chroma1-Radiance",
@@ -1442,7 +1618,11 @@
      "what": "settings",
      "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_chroma1_radiance_text_to_image.json"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "moss-image-sft": {
    "name": "MOSS-Image (SFT)",
@@ -1476,7 +1656,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
   },
   "moss-image-base": {
    "name": "MOSS-Image Base",
@@ -1511,7 +1695,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
   },
   "moss-image-edit": {
    "name": "MOSS-Image Edit (SFT + edit LoRA)",
@@ -1544,7 +1732,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
   },
   "krea2-turbo": {
    "name": "Krea 2 Turbo",
@@ -1577,7 +1769,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/krea/krea-2"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "krea2-raw": {
    "name": "Krea 2 RAW",
@@ -1605,7 +1801,11 @@
      "what": "settings",
      "url": "https://docs.comfy.org/tutorials/image/krea/krea-2"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "minimax-h3-image": {
    "name": "MiniMax-H3-Image",
@@ -1640,7 +1840,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "hunyuanimage-2.1": {
    "name": "HunyuanImage 2.1",
@@ -1675,7 +1879,11 @@
      "what": "workflow guide",
      "url": "https://comfyanonymous.github.io/ComfyUI_examples/hunyuan_image/"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "boogu-image-0.1-turbo": {
    "name": "Boogu-Image-0.1 Turbo",
@@ -1709,7 +1917,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/boogu/boogu-image-0.1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "boogu-image-0.1-edit": {
    "name": "Boogu-Image-0.1 Edit",
@@ -1741,7 +1953,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/boogu/boogu-image-0.1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "ernie-image": {
    "name": "ERNIE-Image",
@@ -1773,7 +1989,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/ernie-image/ernie-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "ernie-image-turbo": {
    "name": "ERNIE-Image-Turbo",
@@ -1804,7 +2024,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/ernie-image/ernie-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "lens": {
    "name": "Lens (Microsoft)",
@@ -1837,7 +2061,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/lens/lens"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "lens-turbo": {
    "name": "Lens Turbo",
@@ -1870,7 +2098,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/lens/lens"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "mage-flow": {
    "name": "Mage-Flow (Microsoft)",
@@ -1903,7 +2135,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "mage-flow-turbo": {
    "name": "Mage-Flow Turbo",
@@ -1935,7 +2171,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "mage-flow-edit": {
    "name": "Mage-Flow Edit",
@@ -1967,7 +2207,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "newbie-image-exp0.1": {
    "name": "NewBie-image-Exp0.1",
@@ -2000,7 +2244,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/newbie-image/newbie-image-exp-0-1"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "xml",
+    "weights": "plain text"
+   }
   },
   "ovis-image-7b": {
    "name": "Ovis-Image 7B",
@@ -2033,7 +2281,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/ovis/ovis-image"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "pixeldit-1300m": {
    "name": "PixelDiT 1300M (NVIDIA)",
@@ -2065,7 +2317,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/pixeldit/pixeldit"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "sensenova-u1.6": {
    "name": "SenseNova-U1.6 8B MoT",
@@ -2094,7 +2350,10 @@
      "what": "settings",
      "url": "https://docs.comfy.org/tutorials/image/sensenova/sensenova-u1-6"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences"
+   }
   },
   "fibo-2.0-dev": {
    "name": "FIBO 2.0 Dev (BRIA)",
@@ -2128,7 +2387,11 @@
      "what": "workflow guide",
      "url": "https://docs.comfy.org/tutorials/image/bria/fibo-2-0"
     }
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "ming-image-0.2-design": {
    "name": "Ming-Image 0.2 Design (inclusionAI)",
@@ -2164,7 +2427,11 @@
    "sizes": [
     "2048x2048",
     "1024x1024"
-   ]
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "wan2.2-ti2v-5b": {
    "name": "Wan 2.2 TI2V 5B",
@@ -2199,7 +2466,11 @@
      "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "wan2.2-t2v-14b": {
    "name": "Wan 2.2 T2V A14B",
@@ -2237,7 +2508,11 @@
      "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "wan2.2-i2v-14b": {
    "name": "Wan 2.2 I2V A14B",
@@ -2275,7 +2550,11 @@
      "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
   },
   "hunyuanvideo-1.5-720p-t2v": {
    "name": "HunyuanVideo 1.5 720p T2V",
@@ -2314,7 +2593,11 @@
      "url": "https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video-1-5"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "ltx-2.5-22b-distilled": {
    "name": "LTX-2.5 22B (distilled, text/image to video + audio)",
@@ -2348,7 +2631,11 @@
      "url": "https://docs.comfy.org/tutorials/video/ltx/ltx-2-5"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   },
   "ltx-2.3-22b": {
    "name": "LTX-2.3 22B",
@@ -2384,7 +2671,11 @@
      "url": "https://docs.comfy.org/tutorials/video/ltx/ltx-2-3"
     }
    ],
-   "kind": "video"
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
   }
  }
 }

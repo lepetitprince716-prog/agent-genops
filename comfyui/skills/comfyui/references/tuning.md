@@ -36,6 +36,8 @@ same seed and puts them on one contact sheet; the user picks by eye.
 - **A repeated job may not run at all.** ComfyUI skips nodes whose inputs did not change. `run`
   reports such a job as cached; change the seed or a setting.
 
+`lessons.md` has the settings mistakes we made ourselves, each with the check that catches it.
+
 ## Order to tune
 
 1. Model and size from `preset`. Render one image: `comfy.py run F --count 1`.

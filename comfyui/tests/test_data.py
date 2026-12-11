@@ -76,6 +76,8 @@ class PresetGuessTests(unittest.TestCase):
             "flux1-dev-kontext_fp8_scaled.safetensors": "flux1-kontext-dev",
             "z_image_turbo_bf16.safetensors": "z-image-turbo",
             "NoobAI-XL-Vpred-v1.0.safetensors": "noobai-vpred",
+            "noobaiXLNAIXL_vPred10Version.safetensors": "noobai-vpred",
+            "noobaiXLNAIXL_epsilonPred11Version.safetensors": "noobai-eps",
             "anima-turbo-v1.2.safetensors": "anima-turbo",
         }
         for name, family in cases.items():
