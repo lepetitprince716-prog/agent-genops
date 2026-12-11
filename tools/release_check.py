@@ -90,7 +90,18 @@ NO_RENAMES = "--no-renames"
 CONTROL_PLANE_PREFIXES = (".githooks/", ".github/workflows/", "tests/")
 DOC_SUFFIXES = frozenset({".md", ".svg", ".txt"})
 DOC_EXACT = frozenset({"LICENSE", "LICENSE-APACHE", "LICENSE-MIT"})
-MODULE_PREFIXES = ("lab/", "comfyui/", "prompt-qa/", "hardware/")
+# Folders whose code has its own suite in select_test_suites. Code anywhere else selects the guard
+# tests, so a tool without a suite (lab/gpt-curator, lab/benchmarks) still runs them when it changes.
+SUITE_PREFIXES = (
+    "lab/cwc/",
+    "lab/rdbg/",
+    "lab/artfetch/",
+    "workbench/",
+    "canvas-turbo/",
+    "comfyui/",
+    "prompt-qa/",
+    "hardware/",
+)
 GUARD_TEST_PREFIXES = (".githooks/", "tools/", "tests/", "workflows/")
 WORKFLOW_POLICY_PATHS = frozenset({"tools/workflow_policy.py", "tools/workflow_policy.json"})
 GUARD_TEST_EXACT = frozenset(
@@ -437,8 +448,7 @@ def is_doc_only_path(rel: str) -> bool:
 
 
 def is_unclassified_executable(root: Path, rel: str) -> bool:
-    # Code in a module folder belongs to that module and its own tests and workflow.
-    if rel.startswith(MODULE_PREFIXES):
+    if rel.startswith(SUITE_PREFIXES):
         return False
     if is_doc_only_path(rel):
         return False
