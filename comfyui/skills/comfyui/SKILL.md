@@ -1,6 +1,6 @@
 ---
 name: comfyui
-description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI, a workflow .json or a PNG made by ComfyUI, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill).
+description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI, a workflow .json or a PNG made by ComfyUI, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill). Read it before running any command: it has hard rules, and its script does the checking.
 license: Apache-2.0
 ---
 
@@ -42,6 +42,9 @@ Break none of these, even when it looks helpful:
 6. Talk to the server only through `comfy.py`. Look for files only where the user or the tool
    pointed. Never search the disk: ask where ComfyUI is installed, then run `doctor --comfy-dir`
    on that folder.
+7. Never run commands that show details of the computer or its user (system_profiler, ioreg,
+   sysctl, wmic, `nvidia-smi -q`, env, ps and the like): everything a command prints goes to your
+   model's provider, serial numbers included. `doctor` reads what this skill needs.
 
 ## Step 1, always: doctor
 

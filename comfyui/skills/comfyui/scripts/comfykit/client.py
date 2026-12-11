@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import http.client
 import ipaddress
 import json
 import mimetypes
@@ -78,7 +79,10 @@ class Client:
     def __init__(self, url: str | None = None, timeout: float = 30.0):
         self.base = resolve_url(url)
         self.timeout = timeout
-        host = urllib.parse.urlsplit(self.base).hostname or ""
+        try:
+            host = urllib.parse.urlsplit(self.base).hostname or ""
+        except ValueError:
+            host = ""  # the first request reports the bad address
         # A local ComfyUI must not be sent through a system or environment proxy.
         handlers = [urllib.request.ProxyHandler({})] if _is_local_host(host) else []
         self._opener = urllib.request.build_opener(*handlers)
@@ -100,8 +104,8 @@ class Client:
             content_type = "application/json"
         if content_type:
             headers["Content-Type"] = content_type
-        req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
         try:
+            req = urllib.request.Request(self.base + path, data=data, method=method, headers=headers)
             with self._opener.open(req, timeout=timeout or self.timeout) as resp:
                 body = resp.read()
         except urllib.error.HTTPError as exc:
@@ -110,6 +114,12 @@ class Client:
         except (urllib.error.URLError, socket.timeout, ConnectionError, OSError) as exc:
             reason = getattr(exc, "reason", exc)
             raise ServerError(f"cannot reach {self.base}: {reason}", kind=_failure_kind(reason)) from None
+        except http.client.InvalidURL as exc:
+            raise ServerError(f"not a valid address: {self.base} ({exc})", kind="other") from None
+        except http.client.HTTPException as exc:
+            raise ServerError(f"{self.base} did not answer like a web server: {exc}", kind="other") from None
+        except ValueError as exc:
+            raise ServerError(f"not a valid address: {self.base} ({exc})", kind="other") from None
         if raw:
             return body
         decoded = _decode(body)
