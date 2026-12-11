@@ -436,7 +436,8 @@ def is_doc_only_path(rel: str) -> bool:
 
 
 def is_unclassified_executable(root: Path, rel: str) -> bool:
-    if rel.startswith(("cwc/", "rdbg/", "artfetch/", "workbench/", "canvas-turbo/", "comfyui/", "prompt-qa/")):
+    if rel.startswith(("cwc/", "rdbg/", "artfetch/", "workbench/", "canvas-turbo/", "comfyui/", "prompt-qa/",
+                       "hardware/")):
         return False
     if is_doc_only_path(rel):
         return False
@@ -472,6 +473,8 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     run_comfyui = any(p.startswith("comfyui/") for p in changed_paths)
     # prompt-qa imports the comfyui skill's scripts and model family table.
     run_prompt_qa = any(p.startswith(("prompt-qa/", "comfyui/")) for p in changed_paths)
+    # hardware reads the comfyui skill's model file table and presets.
+    run_hardware = any(p.startswith(("hardware/", "comfyui/")) for p in changed_paths)
     run_policy = any(p.startswith("workflows/") or p in WORKFLOW_POLICY_PATHS for p in changed_paths)
     run_guard = bool(guard_trigger_paths(root, changed_paths))
 
@@ -506,6 +509,10 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
         "prompt-qa-tests": (
             run_prompt_qa,
             "prompt-qa/ or comfyui/ changed" if run_prompt_qa else "prompt-qa/ and comfyui/ untouched",
+        ),
+        "hardware-tests": (
+            run_hardware,
+            "hardware/ or comfyui/ changed" if run_hardware else "hardware/ and comfyui/ untouched",
         ),
     }
 
@@ -553,6 +560,7 @@ def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
         "canvas-turbo-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "canvas-turbo"),
         "comfyui-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui"),
         "prompt-qa-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "prompt-qa"),
+        "hardware-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "hardware"),
     }
     cmd, cwd = cmd_map[suite]
     if not cwd.is_dir():

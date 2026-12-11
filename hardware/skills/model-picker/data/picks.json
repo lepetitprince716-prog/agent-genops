@@ -1,0 +1,25 @@
+{
+  "about": "Builds the model-picker suggests for each use, in the order we would try them. Each build lists the files to download; their folder, size and page come from the comfyui skill's files.json by file name (source names the files.json model when a file name is shared), and a file it does not list is described in extra_files. gpu_gb is the part that stays in GPU memory while sampling: the UNet of a single-file checkpoint. When gpu_gb is absent it is the size of the first file, the diffusion model.",
+  "headroom_gb": 1.5,
+  "os_ram_gb": 4,
+  "uses": {
+    "anime": [
+      {"name": "Anima Aesthetic 1.1", "family": "anima-aesthetic", "source": "anima-aesthetic-v1.1", "files": ["anima-aesthetic-v1.1.safetensors", "qwen_3_06b_base.safetensors", "qwen_image_vae.safetensors"], "note": "the official aesthetic version of Anima; tags with spaces or sentences, no quality tags"},
+      {"name": "WAI-Illustrious v17", "family": "illustrious", "files": ["WAI-Nsfw-Illustrious-17.safetensors"], "gpu_gb": 5.14, "extra_files": [{"file": "WAI-Nsfw-Illustrious-17.safetensors", "folder": "checkpoints", "size_gb": 6.94, "page": "https://civitai.com/models/827184"}], "note": "an Illustrious fine-tune made for looks; Danbooru tags, quality tags from its page"},
+      {"name": "Illustrious XL 2.0", "family": "illustrious", "source": "illustrious-xl-v2", "files": ["Illustrious-XL-v2.0.safetensors"], "gpu_gb": 5.14, "note": "the base model the fine-tunes start from"}
+    ],
+    "general": [
+      {"name": "Qwen-Image 2512 (fp8)", "family": "qwen-image-2512", "source": "qwen-image-2512", "files": ["qwen_image_2512_fp8_e4m3fn.safetensors", "qwen_2.5_vl_7b_fp8_scaled.safetensors", "qwen_image_vae.safetensors"]},
+      {"name": "Krea 2 Turbo (fp8)", "family": "krea2-turbo", "source": "krea2-turbo", "files": ["krea2_turbo_fp8_scaled.safetensors", "qwen3vl_4b_fp8_scaled.safetensors", "qwen_image_vae.safetensors"], "note": "8 steps at cfg 1: the negative prompt is ignored"},
+      {"name": "Z-Image Turbo (int8)", "family": "z-image-turbo", "source": "z-image-turbo", "files": ["z_image_turbo_int8_convrot.safetensors", "qwen_3_4b_fp8_mixed.safetensors", "ae.safetensors"]},
+      {"name": "MOSS-Image SFT (int8)", "family": "moss-image-sft", "source": "moss-image-sft", "files": ["moss_image_sft_int8_convrot.safetensors", "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"], "note": "the files of the official ComfyUI template; 50 steps at cfg 3"},
+      {"name": "Z-Image Turbo (GGUF Q4)", "family": "z-image-turbo", "source": "z-image-turbo", "files": ["z-image-turbo-Q4_K_M.gguf", "qwen_3_4b_fp8_mixed.safetensors", "ae.safetensors"], "note": "needs the ComfyUI-GGUF custom node pack"},
+      {"name": "Stable Diffusion 1.5", "family": "sd15", "source": "sd15", "files": ["v1-5-pruned-emaonly-fp16.safetensors"], "gpu_gb": 1.72, "note": "old and small; 512 px pictures"}
+    ],
+    "edit": [
+      {"name": "Qwen-Image-Edit 2511 (fp8)", "family": "qwen-image-edit-2511", "source": "qwen-image-edit-2511", "files": ["qwen_image_edit_2511_fp8mixed.safetensors", "qwen_2.5_vl_7b_fp8_scaled.safetensors", "qwen_image_vae.safetensors"], "note": "the official template adds a 4-step Lightning LoRA; without it, 40 steps at cfg 4"},
+      {"name": "FLUX.1 Kontext dev (fp8)", "family": "flux1-kontext-dev", "source": "flux1-kontext-dev", "files": ["flux1-dev-kontext_fp8_scaled.safetensors", "t5xxl_fp8_e4m3fn_scaled.safetensors", "clip_l.safetensors", "ae.safetensors"]},
+      {"name": "FLUX.1 Kontext dev (GGUF Q4)", "family": "flux1-kontext-dev", "source": "flux1-kontext-dev", "files": ["flux1-kontext-dev-Q4_K_M.gguf", "t5xxl_fp8_e4m3fn_scaled.safetensors", "clip_l.safetensors", "ae.safetensors"], "note": "needs the ComfyUI-GGUF custom node pack"}
+    ]
+  }
+}
