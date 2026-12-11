@@ -39,11 +39,11 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="artfetch/README.md"><b><code>artfetch</code></b></a> &nbsp;<sub><code>Rust · CLI</code></sub><br><br>
+      <a href="lab/artfetch/README.md"><b><code>artfetch</code></b></a> &nbsp;<sub><code>Rust · CLI</code></sub><br><br>
       13 渠道插画发现与完成度过滤、裁切感知作品族聚类、可验证 S3 数据集冻结，以及支持 Gemini 与 OpenRouter 的 <b>纯 SFW Decision API 视觉初筛</b>（<code>triage</code> + 离线 <code>stage --decision-json</code>）。
     </td>
     <td width="50%" valign="top">
-      <a href="cwc/README.md"><b><code>cwc</code></b></a> &nbsp;<sub><code>Python · Compiler</code></sub><br><br>
+      <a href="lab/cwc/README.md"><b><code>cwc</code></b></a> &nbsp;<sub><code>Python · Compiler</code></sub><br><br>
       把 ComfyUI API 图编译成整洁的原生画布工作流：自动分组、预设排版、转接点走线，并做回环校验，确保导出的提示词与编译前完全一致。
     </td>
   </tr>
@@ -63,13 +63,13 @@
       轻量键盘驱动 2AFC 盲评视觉对照界面，内置去元数据无损 PNG 打包与纯 NumPy Bradley-Terry 排序拟合，专治模型与 LoRA 盲测。
     </td>
     <td width="50%" valign="top">
-      <a href="rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
+      <a href="lab/rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
       单二进制 Rust 命令行工具，复用本机 OpenSSH 配置在远程 Windows 渲染机上直接运行 PowerShell 脚本，返回干净退出码，彻底告别多层引号转义地狱。
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <a href="gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · 视觉精选</code></sub><br><br>
+      <a href="lab/gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · 视觉精选</code></sub><br><br>
       Fail-closed 纯 SFW 图像数据集精选 CLI：确定性像素与 dHash 预筛、断点续跑并发 Codex 多模态九宫格初筛与原像素深审、内容寻址 SQLite 永久隔离台账、整体池级审计（OKLab 亮度分布 + 总览板）以及原子 SHA-256 数据集冻结。
     </td>
   </tr>
@@ -112,7 +112,7 @@ python3 comfy_sweep.py smoke workflows/compiled/01-moss-fast12-hires-20s.api.jso
 
 ### 2. 安装 Agent Skill
 
-[`skills/agent-genops/`](skills/agent-genops/) 让任意编码 Agent 按需加载同一套规则、角色与参考文档。
+[`lab/skills/agent-genops/`](lab/skills/agent-genops/) 让任意编码 Agent 按需加载同一套规则、角色与参考文档。
 
 **Claude Code（插件市场直装）：**
 
@@ -236,7 +236,7 @@ ln -s ~/agent-genops/skills/agent-genops ~/.claude/skills/agent-genops
 | [12 · 记忆与交接](docs/zh/12-continuity.md) | 记忆文件、状态快照、交接与任务库 |
 | [13 · 教训](docs/zh/13-lessons.md) | 带日期的真实事故及由此定下的规则 |
 
-**配套目录**：[`templates/`](templates/)（任务包、模型卡、A/B 记录、出图单、交接、`LOCAL.md`、subagent 定义）、[`tools/`](tools/)（隐私与发布扫描器、GPU 内核分类器、矩阵乘探针），以及[术语表](skills/agent-genops/references/glossary.md#中文)。正文提到的个人脚本（意图路由、模型索引、账本）仅作示例，未随仓分发；各角色契约见 [`SKILL.md`](skills/agent-genops/SKILL.md)。
+**配套目录**：[`templates/`](templates/)（任务包、模型卡、A/B 记录、出图单、交接、`LOCAL.md`、subagent 定义）、[`tools/`](tools/)（隐私与发布扫描器、GPU 内核分类器、矩阵乘探针），以及[术语表](lab/skills/agent-genops/references/glossary.md#中文)。正文提到的个人脚本（意图路由、模型索引、账本）仅作示例，未随仓分发；各角色契约见 [`SKILL.md`](lab/skills/agent-genops/SKILL.md)。
 
 </details>
 
@@ -287,6 +287,6 @@ git config core.hooksPath .githooks
 | 范围 | 许可协议 |
 | :--- | :--- |
 | 顶层文档、Skill、模板、工具、[`workbench/`](workbench/)、[`canvas-turbo/`](canvas-turbo/) | [Apache-2.0](LICENSE) |
-| [`artfetch/`](artfetch/LICENSE) · [`cwc/`](cwc/LICENSE) *(编译产物归原工作流作者所有 — [说明](cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
-| [`rdbg/`](rdbg/) | 双许可 [Apache-2.0](rdbg/LICENSE-APACHE) / [MIT](rdbg/LICENSE-MIT) |
+| [`lab/artfetch/`](lab/artfetch/LICENSE) · [`lab/cwc/`](lab/cwc/LICENSE) *(编译产物归原工作流作者所有 — [说明](lab/cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
+| [`lab/rdbg/`](lab/rdbg/) | 双许可 [Apache-2.0](lab/rdbg/LICENSE-APACHE) / [MIT](lab/rdbg/LICENSE-MIT) |
 | [`visual-2afc-eye/`](visual-2afc-eye/LICENSE) | MIT |

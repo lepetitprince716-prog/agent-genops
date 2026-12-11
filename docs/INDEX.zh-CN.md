@@ -9,9 +9,9 @@ Agent runs, ComfyUI generates, you enjoy.
 | 板块 | 是什么 | 在哪 | 从这里读起 |
 |---|---|---|---|
 | 说明书 | 完整的方法：24 条规则、架构、派工、出图纪律、调试、性能、库存、记忆 | `docs/zh/`、`docs/en/` | [理念](zh/00-philosophy.md) |
-| Skill | 同一套方法的 agent 版，按需加载，可作为 Claude Code 插件安装 | `skills/agent-genops/`、`.claude-plugin/` | [SKILL.md](../skills/agent-genops/SKILL.md) |
+| Skill | 同一套方法的 agent 版，按需加载，可作为 Claude Code 插件安装 | `lab/skills/agent-genops/`、`.claude-plugin/` | [SKILL.md](../lab/skills/agent-genops/SKILL.md) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
-| 三个工具 | `cwc` 编译 ComfyUI 画布，`rdbg` 远程跑 PowerShell，`artfetch` 整理训练图 | `cwc/`、`rdbg/`、`artfetch/` | 各自的 README |
+| 三个工具 | `cwc` 编译 ComfyUI 画布，`rdbg` 远程跑 PowerShell，`artfetch` 整理训练图 | `lab/cwc/`、`lab/rdbg/`、`lab/artfetch/` | 各自的 README |
 | 伴生节点 | 可直接克隆进 `ComfyUI/custom_nodes/` 的独立自定义节点仓 | 外部独立仓 | [伴生 ComfyUI 节点](#伴生-comfyui-节点) |
 | 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [PRIVACY.md](../PRIVACY.md)、[AGENTS.md](../AGENTS.md) |
 
@@ -40,7 +40,7 @@ Agent runs, ComfyUI generates, you enjoy.
 
 ## Skill
 
-[SKILL.md](../skills/agent-genops/SKILL.md) 是入口：角色表、循环、硬规则、派工分档、何时停下问人。细节在 `references/`，用到哪篇才打开哪篇。安装命令见 [README](../README.zh-CN.md#使用-skill)。
+[SKILL.md](../lab/skills/agent-genops/SKILL.md) 是入口：角色表、循环、硬规则、派工分档、何时停下问人。细节在 `references/`，用到哪篇才打开哪篇。安装命令见 [README](../README.zh-CN.md#使用-skill)。
 
 skill 启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，模板是 [LOCAL.example.md](../templates/LOCAL.example.md)。说明书里提到的路由器、模型索引、账本出自作者自己的环境，不随仓库发布；SKILL.md 的角色表写了每个角色要做什么，以及只有一台普通 ComfyUI 时用什么代替。
 
@@ -76,11 +76,11 @@ skill 启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，模板是 [LO
 
 | 工具 | 做什么 | 语言 | 子命令 | 读起 |
 |---|---|---|---|---|
-| `cwc` | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | Python，仅标准库 | `compile`、`render`、`guide`、`presets`、`node`、`learn` | [README](../cwc/README.zh-CN.md)、[ARCHITECTURE](../cwc/docs/ARCHITECTURE.md) |
-| `rdbg` | 经系统 `ssh` 在 Windows 主机上跑 PowerShell，不受本地引号和命令行长度影响 | Rust | `ps`、`doctor`、`comfy` | [README](../rdbg/README.md) |
-| `artfetch` | 多来源检索插画，按完成度过滤，跨平台去重，整理成 1536 px JPEG 数据集 | Rust | `status`、`resolve`、`probe`、`fetch`、`stage` | [README](../artfetch/README.md) |
+| `cwc` | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | Python，仅标准库 | `compile`、`render`、`guide`、`presets`、`node`、`learn` | [README](../lab/cwc/README.zh-CN.md)、[ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
+| `rdbg` | 经系统 `ssh` 在 Windows 主机上跑 PowerShell，不受本地引号和命令行长度影响 | Rust | `ps`、`doctor`、`comfy` | [README](../lab/rdbg/README.md) |
+| `artfetch` | 多来源检索插画，按完成度过滤，跨平台去重，整理成 1536 px JPEG 数据集 | Rust | `status`、`resolve`、`probe`、`fetch`、`stage` | [README](../lab/artfetch/README.md) |
 
-`cwc` 的流水线有两条入口：手写输入图走 normalize、instantiate，已有画布或 PNG 走 ingest，汇合后经过 annotate、layout、route、notes、verify、emit，每一步对应 `cwc/src/cwc/` 下一个目录。`cwc/tools/oracle/` 用真实 ComfyUI 前端测量节点尺寸和导出结果，作为测试基准；`cwc/showcase/` 有三张教学示例；`cwc/skills/` 是教 agent 写 API 图的 skill。
+`cwc` 的流水线有两条入口：手写输入图走 normalize、instantiate，已有画布或 PNG 走 ingest，汇合后经过 annotate、layout、route、notes、verify、emit，每一步对应 `lab/cwc/src/cwc/` 下一个目录。`lab/cwc/tools/oracle/` 用真实 ComfyUI 前端测量节点尺寸和导出结果，作为测试基准；`lab/cwc/showcase/` 有三张教学示例；`lab/cwc/skills/` 是教 agent 写 API 图的 skill。
 
 ## 伴生 ComfyUI 节点
 
@@ -121,9 +121,9 @@ ComfyUI 自定义节点包保留在各自独立的公开仓库里，不作为子
 | 让自己的 agent 用上 | [README · 使用 skill](../README.zh-CN.md#使用-skill)，然后填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |
 | 直接拖进 ComfyUI 出图 | `workflows/` 里的 `*.ui.json` |
-| 把 API 图变成整齐画布 | [cwc 教程](../cwc/showcase/README.zh-CN.md) |
-| 排查远程 Windows 机器 | [rdbg](../rdbg/README.md)，配合[调试](zh/05-debugging.md) |
-| 准备训练图 | [artfetch](../artfetch/README.md) |
+| 把 API 图变成整齐画布 | [cwc 教程](../lab/cwc/showcase/README.zh-CN.md) |
+| 排查远程 Windows 机器 | [rdbg](../lab/rdbg/README.md)，配合[调试](zh/05-debugging.md) |
+| 准备训练图 | [artfetch](../lab/artfetch/README.md) |
 | 在 ComfyUI 里跑 32 格 Anima 盲盒草图 | [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft) |
 | 给 ComfyUI 的 MOSS-Image 采样提速 | [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel) |
 | 提交改动 | 打开 hook，运行 `./check changed`，见 [CONTRIBUTING](../CONTRIBUTING.md) |

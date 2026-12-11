@@ -7,7 +7,7 @@ names, made-up hosts, random credentials), so no private-looking literal sits in
 
 The regression tests compile every registered workflow's input again with the cwc in this
 repository and compare the result with the committed canvas and API prompt, byte for byte
-(cwc promises identical bytes for the same input, version and data: cwc/docs/ARCHITECTURE.md,
+(cwc promises identical bytes for the same input, version and data: lab/cwc/docs/ARCHITECTURE.md,
 "Deterministic output"), and check with cwc's own equivalence check that the committed
 canvas exports the committed API prompt.
 """
@@ -28,7 +28,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / "workflows"
-CWC = ROOT / "cwc"
+CWC = ROOT / "lab" / "cwc"
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(CWC / "src"))
 

@@ -1,7 +1,7 @@
 name: cwc-sweeps
 
-# The random-graph sweep over every generator entry of cwc/, one job per preset, reconciled
-# with cwc/tools/sweep_known.json. Started by hand only: it takes minutes per preset, and its
+# The random-graph sweep over every generator entry of lab/cwc/, one job per preset, reconciled
+# with lab/cwc/tools/sweep_known.json. Started by hand only: it takes minutes per preset, and its
 # result matters when the layout changes, not on every push.
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: cwc
+    working-directory: lab/cwc
 
 jobs:
   sweep:

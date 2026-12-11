@@ -18,9 +18,9 @@ body:
         - Templates (templates/)
         - Workflows (workflows/)
         - ./check and the guards (tools/, .githooks/)
-        - cwc/
-        - rdbg/
-        - artfetch/
+        - lab/cwc/
+        - lab/rdbg/
+        - lab/artfetch/
         - canvas-turbo/
         - workbench/
         - Starter pack release
