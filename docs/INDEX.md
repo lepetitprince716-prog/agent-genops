@@ -6,12 +6,54 @@ Agent runs, ComfyUI generates, you enjoy.
 
 | Area | What it is | Where | Start with |
 |---|---|---|---|
+| comfyui | Daily ComfyUI work: check the server and a workflow, explain errors, starting settings, render, sweep, repaint one part; the workbench canvas and canvas-turbo | `comfyui/` | [comfyui/README.md](../comfyui/README.md) |
+| prompt-qa | Prompts in the form each model family reads, with a lint; a review sheet for finished pictures; blind A/B comparison | `prompt-qa/` | [prompt-qa/README.md](../prompt-qa/README.md) |
+| hardware | The model builds a computer can run, with each file to download | `hardware/` | [hardware/README.md](../hardware/README.md) |
+| lab | The agent-genops method and the LoRA training guide; cwc, artfetch, gpt-curator, rdbg and benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
 | Docs | The whole method: 24 rules, architecture, dispatch, render discipline, debugging, performance, inventory, memory | `docs/en/`, `docs/zh/` | [Philosophy](en/00-philosophy.md) |
-| Skill | The same method in a form an agent loads on demand; installs as a Claude Code plugin | `lab/skills/agent-genops/`, `.claude-plugin/` | [SKILL.md](../lab/skills/agent-genops/SKILL.md) |
+| Plugin | Every skill as one Claude Code plugin, and the comfyui skill as a plugin of its own | `.claude-plugin/` | [README · Install](../README.md#install) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
-| Three tools | `cwc` compiles ComfyUI canvases, `rdbg` runs PowerShell on remote Windows, `artfetch` builds training sets | `lab/cwc/`, `lab/rdbg/`, `lab/artfetch/` | Each folder's README |
 | Companion nodes | Standalone ComfyUI custom node repos that clone directly into `ComfyUI/custom_nodes/` | External repos | [Companion ComfyUI nodes](#companion-comfyui-nodes) |
 | Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [PRIVACY.md](../PRIVACY.md), [AGENTS.md](../AGENTS.md) |
+
+## Skills
+
+Six skills in four modules. The three in comfyui, prompt-qa and hardware are written for any agent,
+low-cost models included: each has hard rules and a script that does the checking and prints complete
+next commands. image-prompt, image-qa and model-picker read the comfyui skill next to them, so install
+them side by side. The two in lab assume a strong coding agent.
+
+| Skill | What it covers | Where |
+|---|---|---|
+| [comfyui](../comfyui/skills/comfyui/SKILL.md) | Server and workflow checks, 93 known errors with fixes, starting settings for 71 model families, render, sweep and point repair | `comfyui/skills/comfyui/` |
+| [image-prompt](../prompt-qa/skills/image-prompt/SKILL.md) | The prompt form each model family reads, and a lint that runs before rendering | `prompt-qa/skills/image-prompt/` |
+| [image-qa](../prompt-qa/skills/image-qa/SKILL.md) | A review sheet where the user clicks what to repaint, and the repaint commands it produces | `prompt-qa/skills/image-qa/` |
+| [model-picker](../hardware/skills/model-picker/SKILL.md) | The anime, general and editing builds that fit a computer's GPU memory and RAM | `hardware/skills/model-picker/` |
+| [agent-genops](../lab/skills/agent-genops/SKILL.md) | The working method: roles, the loop, hard rules, dispatch tiers, when to stop and ask | `lab/skills/agent-genops/` |
+| [lora-training](../lab/skills/lora-training/SKILL.md) | A LoRA from material to release: stages, checks, blind judging, verdicts, the two points where a person looks | `lab/skills/lora-training/` |
+
+On start the agent-genops skill reads `~/.config/agent-genops/LOCAL.md` on your machine; its template
+is [LOCAL.example.md](../templates/LOCAL.example.md). The router, model index and ledgers named in the
+docs come from the author's own setup and do not ship here. The roles table in SKILL.md says what each
+one must do and what a plain ComfyUI can stand in with.
+
+The docs and the agent-genops references cover the same ground. When one side changes, check the other.
+
+| Docs page | Skill reference |
+|---|---|
+| Philosophy | Hard rules in SKILL.md |
+| Architecture | `architecture.md` |
+| Dispatch | `dispatch.md` |
+| Model bring-up | `model-bringup.md` |
+| Debugging | `debug.md`, `windows-gpu-box.md` |
+| Render discipline | `render-discipline.md` |
+| Performance | `perf-ab.md` |
+| Inventory | `inventory.md` |
+| Providers | `providers.md` |
+| Prompting and review | `prompt-rules.md`, `review-loop.md` |
+| Safety and privacy | `safety.md` |
+| Continuity | `continuity.md` |
+| Environment, Lessons | No direct counterpart; the glossary `glossary.md` exists only in the skill |
 
 ## Docs
 
@@ -34,31 +76,7 @@ Fourteen pages in English and fourteen in Chinese, matched page for page; the Ch
 | [Continuity](en/12-continuity.md) | Memory files, state snapshots, handoffs, the task tracker |
 | [Lessons](en/13-lessons.md) | Dated incidents and the rules they produced |
 
-Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify, record, clean. The diagram is in the [README](../README.md#the-loop); the stop condition for each step is in the loop table of SKILL.md.
-
-## Skill
-
-[SKILL.md](../lab/skills/agent-genops/SKILL.md) is the entry point: the roles table, the loop, the hard rules, dispatch tiers and when to stop and ask. Details live in `references/`, opened only when needed. Install steps are in the [README](../README.md#use-the-skill).
-
-On start the skill reads `~/.config/agent-genops/LOCAL.md` on your machine; its template is [LOCAL.example.md](../templates/LOCAL.example.md). The router, model index and ledgers named in the docs come from the author's own setup and do not ship here. The roles table in SKILL.md says what each one must do and what a plain ComfyUI can stand in with.
-
-Docs and skill references cover the same ground. When one side changes, check the other.
-
-| Docs page | Skill reference |
-|---|---|
-| Philosophy | Hard rules in SKILL.md |
-| Architecture | `architecture.md` |
-| Dispatch | `dispatch.md` |
-| Model bring-up | `model-bringup.md` |
-| Debugging | `debug.md`, `windows-gpu-box.md` |
-| Render discipline | `render-discipline.md` |
-| Performance | `perf-ab.md` |
-| Inventory | `inventory.md` |
-| Providers | `providers.md` |
-| Prompting and review | `prompt-rules.md`, `review-loop.md` |
-| Safety and privacy | `safety.md` |
-| Continuity | `continuity.md` |
-| Environment, Lessons | No direct counterpart; the glossary `glossary.md` exists only in the skill |
+Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify, record, clean. The diagram is in the [README](../README.md#how-the-agent-works); the stop condition for each step is in the loop table of SKILL.md.
 
 ## Templates and workflows
 
@@ -66,17 +84,21 @@ Docs and skill references cover the same ground. When one side changes, check th
 
 `templates/agents/` holds the seven worker roles behind the dispatch tiers, from `haiku-worker` to `fact-checker`. Each file is Claude Code front matter over plain instructions that any agent can use. In Claude Code, copy them to `~/.claude/agents/`; the plugin does not install them. For other agents, [its README](../templates/agents/README.md) gives each role a model size, an effort and an access level.
 
-[workflows/](../workflows/README.md) holds three minimal SDXL workflows: text to image, hires fix, and two optional LoRAs. Each folder has the hand-written input graph, the canvas `*.ui.json` and API prompt `*.api.json` that `cwc compile` produced, and a README with the model source, licence and what was tested. Every file passes the `tools/workflow_policy.py` allowlist.
+[workflows/](../workflows/README.md) holds three minimal SDXL workflows: text to image, hires fix, and two optional LoRAs. Each folder has the hand-written input graph, the canvas `*.ui.json` and API prompt `*.api.json` that `cwc compile` produced, and a README with the model source, licence and what was tested. Every file passes the `tools/workflow_policy.py` allowlist. The folder stays at the root because the release check's workflow policy covers it there.
 
-## Three tools
+## Tools
 
-Since 2026-11-18 the three tools live here as folders of their own, each with its own README, licence, tests and CI. They do not call each other. The guard covers their folders.
+Each tool has its own README and tests and sits in the module it serves. They do not call each other. The guard covers their folders.
 
-| Tool | What it does | Language | Commands | Read |
-|---|---|---|---|---|
-| `cwc` | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | Python, standard library only | `compile`, `render`, `guide`, `presets`, `node`, `learn` | [README](../lab/cwc/README.md), [ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
-| `rdbg` | Runs PowerShell on a Windows host over the system `ssh`, free of local quoting and command-line length limits | Rust | `ps`, `doctor`, `comfy` | [README](../lab/rdbg/README.md) |
-| `artfetch` | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | Rust | `status`, `resolve`, `probe`, `fetch`, `stage` | [README](../lab/artfetch/README.md) |
+| Tool | Module | What it does | Read |
+|---|---|---|---|
+| `workbench` | comfyui | One ComfyUI canvas with blocks for 18 model architectures, folded into flat subgraphs | [README](../comfyui/workbench/README.md) |
+| `canvas-turbo` | comfyui | A front-end extension and node pack that keep graphs of 200 to 500 nodes responsive | [README](../comfyui/canvas-turbo/README.md) |
+| `visual-2afc-eye` | prompt-qa | Blind side-by-side picture comparison with a Bradley-Terry ranking | [README](../prompt-qa/visual-2afc-eye/README.md) |
+| `cwc` | lab | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | [README](../lab/cwc/README.md), [ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
+| `artfetch` | lab | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | [README](../lab/artfetch/README.md) |
+| `gpt-curator` | lab | Screens an image dataset with a vision model and keeps a resumable local ledger | [README](../lab/gpt-curator/README.md) |
+| `rdbg` | lab | Runs PowerShell on a Windows host over the system `ssh`, free of local quoting and command-line length limits | [README](../lab/rdbg/README.md) |
 
 The `cwc` pipeline takes authoring JSON through normalize and instantiate, or an existing canvas/PNG through ingest, then runs annotate, layout, route, notes, verify and emit — one folder each under `lab/cwc/src/cwc/`. `lab/cwc/tools/oracle/` measures node sizes and exports in a real ComfyUI frontend as the reference for the tests; `lab/cwc/showcase/` has three worked examples; `lab/cwc/skills/` teaches an agent to write API graphs.
 
@@ -99,15 +121,15 @@ ComfyUI custom node packs stay in standalone repositories rather than subfolders
 | `check` | `./check changed` while working, scans changes and runs the tests the paths select; `./check release` before publishing, read-only, maintainers only |
 | `.githooks/` | pre-commit, commit-msg, pre-push; turn on with `git config core.hooksPath .githooks` after cloning |
 | `tests/` | Tests for the guard itself |
-| `.github/workflows/` | `privacy.yml` on every push and pull request; each tool's CI on pushes to `main` and pull requests when its folder changes; `cwc-sweeps.yml` on demand |
+| `.github/workflows/` | `privacy.yml` on every push and pull request; each module's and tool's CI on pushes to `main` and pull requests when its folder changes; `cwc-sweeps.yml` on demand |
 
 `kernel_classes.py` and `gemm_probe.py` in `tools/` are probes from the [Performance](en/07-performance.md) page, unrelated to the guard.
 
 ## How it fits together
 
-The docs are for people and the skill is for agents; both carry the same rules. The skill learns the machine from `LOCAL.md`, dispatches with the task packets and subagents in `templates/`, and renders with the graphs in `workflows/`.
+The docs are for people and the skills are for agents. comfyui, prompt-qa and hardware cover the daily loop around a ComfyUI server: pick a model that fits, write the prompt, check the server and the workflow, render, look at the pictures and repaint what is broken. lab carries the method behind it and the work that needs a strong model: bringing up models, training LoRAs, building datasets and canvases.
 
-Each tool serves one step. `cwc` turns agent-written API graphs into canvases people can read, and `workflows/` is its output. `rdbg` handles the remote Windows render boxes in [Debugging](en/05-debugging.md). `artfetch` prepares training datasets for LoRA and style runs.
+The agent-genops skill learns the machine from `LOCAL.md`, dispatches with the task packets and subagents in `templates/`, and renders with the graphs in `workflows/`. `cwc` turns agent-written API graphs into canvases people can read, and `workflows/` is its output. `rdbg` handles the remote Windows render boxes in [Debugging](en/05-debugging.md). `artfetch` and `gpt-curator` prepare training sets for the LoRA line in lora-training.
 
 The guard covers every folder and runs on every commit and push.
 
@@ -115,17 +137,22 @@ The guard covers every folder and runs on every commit and push.
 
 | Goal | Start here |
 |---|---|
-| Understand the method | [Philosophy](en/00-philosophy.md), then the [setup table in the README](../README.md#what-is-inside) |
-| Give your agent the method | [README · Use the skill](../README.md#use-the-skill), then fill in `LOCAL.md` |
+| Keep a ComfyUI server working | [comfyui](../comfyui/README.md) |
+| Write a prompt for a model family | [image-prompt](../prompt-qa/README.md#image-prompt) |
+| Check finished pictures and repaint parts | [image-qa](../prompt-qa/README.md#image-qa) |
+| Choose a model for a graphics card | [hardware](../hardware/README.md) |
+| Train a LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
+| Understand the method | [Philosophy](en/00-philosophy.md), then the [module table in the README](../README.md#what-is-inside) |
+| Give your agent the skills | [README · Install](../README.md#install), then fill in `LOCAL.md` for agent-genops |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |
 | Drag a workflow into ComfyUI | `*.ui.json` in `workflows/` |
 | Turn an API graph into a clean canvas | [cwc tutorial](../lab/cwc/showcase/README.md) |
 | Debug a remote Windows box | [rdbg](../lab/rdbg/README.md), with [Debugging](en/05-debugging.md) |
-| Build a training set | [artfetch](../lab/artfetch/README.md) |
+| Build a training set | [artfetch](../lab/artfetch/README.md), then [gpt-curator](../lab/gpt-curator/README.md) |
 | Run 32-card Anima blind-box drafts in ComfyUI | [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft) |
 | Speed up MOSS-Image sampling in ComfyUI | [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel) |
 | Commit a change | Turn on the hooks and run `./check changed`; see [CONTRIBUTING](../CONTRIBUTING.md) |
 | Check before publishing | `./check release` in [AGENTS.md](../AGENTS.md) |
 | See what changed | [CHANGELOG](../CHANGELOG.md) |
 
-The starter pack at the top of the README (`comfy_sweep.py`, two moss workflows, the `comfyui-zero-node-pilot` skill) is a download on the [v0.1.0 release page](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0); it is not in the source tree.
+The starter pack in the README (`comfy_sweep.py`, two moss workflows, the `comfyui-zero-node-pilot` skill) is a download on the [v0.1.0 release page](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0); it is not in the source tree.

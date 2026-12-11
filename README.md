@@ -4,105 +4,134 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/banner-narrow-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/banner-narrow-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img alt="Agent GenOps — agent-first engineering for local generative models" src="assets/banner-light.svg" width="880">
+  <img alt="Agent GenOps — agent-first engineering for local generative models" src="assets/banner-light.svg" width="640">
 </picture>
-
-<br>
-
-**Agent-first engineering suite & field manual for running, debugging, and deploying local generative models.**
 
 **English** · [简体中文](README.zh-CN.md)
 
-<a href="#the-suite">The Suite</a> · <a href="#quickstart">Quickstart</a> · <a href="#architecture--execution-loop">Architecture</a> · <a href="#field-manual">Field Manual</a> · <a href="#governance--license">Governance</a>
-
-<br>
-
-<a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1f2328?style=flat-square"></a>
-<a href="README.zh-CN.md"><img alt="Bilingual: EN / 中文" src="https://img.shields.io/badge/docs-EN%20%7C%20%E4%B8%AD%E6%96%87-e8590c?style=flat-square"></a>
-<a href="https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0"><img alt="Starter Pack v0.1.0" src="https://img.shields.io/badge/starter_pack-v0.1.0-0f766e?style=flat-square"></a>
-<img alt="Updated December 2026" src="https://img.shields.io/badge/updated-2026--12-1f2328?style=flat-square">
-
 </div>
 
+Agent GenOps hands the routine work of local image generation to a coding agent: keeping ComfyUI
+working, writing each prompt the way its model family reads it, checking the finished pictures and
+picking the models your computer can run. Each skill comes with a script that does the checking and
+ends in complete next commands, so a low-cost model such as DeepSeek can follow it.
+
+```text
+$ python3 comfy.py --url http://127.0.0.1:8188 doctor --workflow illustrious.json
+== comfy.py doctor
+OK   ComfyUI 0.45.0 at http://127.0.0.1:8188
+     python 3.12.4, pytorch 2.9.0+cu128, os posix
+     system RAM 32.0 GB total, 20.0 GB free
+     launch flags: --lowvram
+     device cuda:0 NVIDIA GeForce RTX 4060 Ti (cuda): VRAM 16.0 GB total, 15.0 GB free
+OK   queue idle
+OK   15 node types loaded
+     models visible: 2 checkpoints, 1 diffusion models, 0 VAEs, 0 text encoders, 1 LoRAs
+OK   every node type in the workflow is installed
+FAIL node #1 CheckpointLoaderSimple.ckpt_name = 'Illustrious-XL-v2.0.safetensors' is not available
+NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0/blob/main/Illustrious-XL-v2.0.safetensors into ComfyUI/models/checkpoints/, then press R in the ComfyUI page
+```
+
+## Install
+
+In Claude Code the repository is a plugin marketplace, and one plugin holds every skill:
+
+```text
+/plugin marketplace add lepetitprince716-prog/agent-genops
+/plugin install agent-genops@agent-genops
+```
+
+Claude Code also runs with DeepSeek as its model ([DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)).
+Other agents load skills from a folder. Put the skill folders side by side in it: image-prompt,
+image-qa and model-picker read the comfyui skill next to them. With pi, from a clone of this
+repository:
+
+```bash
+pi --skill comfyui/skills/comfyui --skill prompt-qa/skills/image-prompt \
+   --skill prompt-qa/skills/image-qa --skill hardware/skills/model-picker
+```
+
+Then ask in plain words: "My ComfyUI is at http://127.0.0.1:8188. Check that it can run this
+workflow." or "I have an 8 GB graphics card and 16 GB of RAM. Which model should I download for anime
+pictures?" The scripts need Python 3.10 or newer and nothing else.
+
+<details>
+<summary>Skills folders for Codex, Cursor and Grok Build</summary>
+
 <br>
 
-> **Agents plan, dispatch, verify, and record. ComfyUI and cloud services only render.**
->
-> Everything here comes from one real production setup—a laptop running coding agents above local GPU boxes and cloud backends—distilled into **seven standalone tools**, **two companion ComfyUI packs**, a **zero-custom-node starter kit**, an **installable Agent Skill**, and a **14-chapter field manual** backed by dated measurements and incident logs.
+| Agent | Skills folder |
+| :--- | :--- |
+| Claude Code | `~/.claude/skills/`, or `.claude/skills/` in a project |
+| Codex | `~/.agents/skills/`, or `.agents/skills/` in a project |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` |
+| Grok Build | `~/.grok/skills/`, or `.grok/skills/` in a project |
 
----
+```bash
+git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
+mkdir -p ~/.agents/skills
+for s in comfyui/skills/comfyui prompt-qa/skills/image-prompt prompt-qa/skills/image-qa \
+         hardware/skills/model-picker lab/skills/agent-genops lab/skills/lora-training; do
+  ln -s ~/agent-genops/$s ~/.agents/skills/
+done
+```
 
-## The Suite
+The agent-genops skill reads `~/.config/agent-genops/LOCAL.md` on your machine; start from
+[`templates/LOCAL.example.md`](templates/LOCAL.example.md). [`templates/agents/`](templates/agents/)
+holds subagent definitions, and its README maps the worker tiers to model sizes on other platforms.
 
-Seven self-contained engineering tools live inside this repository, each with its own README, test suite, and build commands.
+</details>
+
+## What is inside
 
 <table>
+  <tr><th align="left">Module</th><th align="left">What it does</th></tr>
   <tr>
-    <td width="50%" valign="top">
-      <a href="lab/artfetch/README.md"><b><code>artfetch</code></b></a> &nbsp;<sub><code>Rust · CLI</code></sub><br><br>
-      Multi-source illustration discovery (13 channels), completion-gated harvesting, crop-aware work-family clustering, verified S3 dataset freeze, and <b>SFW-only Decision API visual triage</b> (<code>triage</code> + offline <code>stage --decision-json</code>) for Gemini &amp; OpenRouter.
-    </td>
-    <td width="50%" valign="top">
-      <a href="lab/cwc/README.md"><b><code>cwc</code></b></a> &nbsp;<sub><code>Python · Compiler</code></sub><br><br>
-      Compiles ComfyUI API graphs into clean native canvas workflows—grouped, laid out by preset, routed with link reroutes, and round-trip verified to export the exact prompt it was built from.
-    </td>
+    <td width="120"><a href="comfyui/">comfyui</a></td>
+    <td>Checks a ComfyUI server and its workflows, knows 93 errors and their fixes, gives starting settings for 71 model families, renders, sweeps settings and repaints one part of a picture.<br>Skill: comfyui. Tools: workbench, canvas-turbo.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <a href="comfyui/workbench/README.md"><b><code>workbench</code></b></a> &nbsp;<sub><code>ComfyUI · 18-Engine</code></sub><br><br>
-      Zero-lag 18-architecture ComfyUI <code>0.4</code> mega-workbench (300+ nodes across SDXL, Flux 1/2/3, Anima, MOSS-Image, Qwen-Image 2.1, MiniMax-H3, HiDream, and more) collapsed into ~47 flat 1-level native subgraph blocks.
-    </td>
-    <td width="50%" valign="top">
-      <a href="comfyui/canvas-turbo/README.md"><b><code>canvas-turbo</code></b></a> &nbsp;<sub><code>Frontend · Anti-Lag</code></sub><br><br>
-      Zero-dependency ComfyUI frontend extension and lazy/VRAM node pack for 200–500+ node graphs: zoom-adaptive LOD, offscreen Vue Nodes 2.0 DOM freeze, LRU preview texture capping, and a live HUD auditor.
-    </td>
+    <td width="120"><a href="prompt-qa/">prompt-qa</a></td>
+    <td>Writes prompts in the form each model family reads and checks them before rendering; puts finished pictures on a sheet where you click what to repaint.<br>Skills: image-prompt, image-qa. Tool: visual-2afc-eye.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <a href="prompt-qa/visual-2afc-eye/README.md"><b><code>visual-2afc-eye</code></b></a> &nbsp;<sub><code>Web · Pure NumPy</code></sub><br><br>
-      Keyboard-driven 2AFC blind visual comparison UI with metadata-stripped lossless PNG packaging and pure-NumPy Bradley-Terry ranking for honest A/B model and LoRA taste evaluations.
-    </td>
-    <td width="50%" valign="top">
-      <a href="lab/rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
-      Single-binary Rust CLI that executes PowerShell scripts on remote Windows GPU hosts over your system OpenSSH configuration with clean exit codes and zero nested shell-quoting traps.
-    </td>
+    <td width="120"><a href="hardware/">hardware</a></td>
+    <td>Names the models that fit a computer's GPU memory and RAM, with each file's ComfyUI folder, size and download page.<br>Skill: model-picker.</td>
   </tr>
   <tr>
-    <td colspan="2" valign="top">
-      <a href="lab/gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · Vision Curation</code></sub><br><br>
-      Fail-closed SFW image dataset curation CLI using resumable parallel Codex multimodal screening, deterministic pixel/dHash prefiltering, content-addressed SQLite permanent quarantine, holistic pool audits (OKLab luminance + overview sheet), and atomic SHA-256 dataset freeze.
-    </td>
+    <td width="120"><a href="lab/">lab</a></td>
+    <td>Development, training and research: the agent-genops working method and a LoRA production line from material to release.<br>Skills: agent-genops, lora-training. Tools: cwc, artfetch, gpt-curator, rdbg, benchmarks.</td>
   </tr>
 </table>
 
-### Companion ComfyUI Custom-Node Packs
+comfyui, prompt-qa and hardware are written for any agent, with hard rules in each skill and scripts
+that do the checking. lab assumes a strong coding agent.
 
-Two standalone repositories designed to clone directly into `ComfyUI/custom_nodes/`:
+## Tools
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://github.com/lepetitprince716-prog/comfyui-blindbox-draft"><b><code>comfyui-blindbox-draft</code></b></a> &nbsp;<sub><code>Apache-2.0</code></sub><br><br>
-      Local Midjourney-style Blind-Box Draft Mode for Anima (28-block): true multi-prompt <code>micro_batch=4</code> sampling, single <code>0–100</code> chaos knob, 4-role LoRA co-grouping, decoupled 32-tile preview wall, Strict/Creative HD Enhance, and headless <code>draft_cli.py</code>.
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://github.com/lepetitprince716-prog/comfyui-moss-accel"><b><code>comfyui-moss-accel</code></b></a> &nbsp;<sub><code>Apache-2.0</code></sub><br><br>
-      Zero-dependency consumer acceleration suite for MOSS-Image: DiT forward-count skipping (<code>fast</code> + <code>refine</code>, phased <code>fast_50</code> 2.05× on 50-step Base—2 MP two-pass in ~36 s on a 16 GB 4060 Ti) plus Slim Qwen3.5-9B Text Encoder loaders (<code>Row-W8A16</code> 7.94 GB / <code>W4A8</code> 4.93 GB).
-    </td>
-  </tr>
-</table>
+In this repository:
 
----
+- [workbench](comfyui/workbench/): one ComfyUI canvas with blocks for 18 model architectures, folded into flat subgraphs so the page stays responsive.
+- [canvas-turbo](comfyui/canvas-turbo/): a front-end extension and node pack that keep graphs of 200 to 500 nodes responsive in the browser.
+- [visual-2afc-eye](prompt-qa/visual-2afc-eye/): blind side-by-side picture comparison from the keyboard, with metadata stripped and a Bradley-Terry ranking.
+- [cwc](lab/cwc/): compiles a ComfyUI API graph into a grouped, laid-out canvas and checks that it exports the same prompt.
+- [artfetch](lab/artfetch/): finds illustrations across 13 sources, groups the crops of one work and freezes a training set.
+- [gpt-curator](lab/gpt-curator/): screens an image dataset with a vision model, drops near-duplicates and freezes the result; it stops and resumes.
+- [rdbg](lab/rdbg/): runs PowerShell scripts on a Windows GPU host over your ssh setup, with real exit codes and no nested quoting.
 
-## Quickstart
+Two ComfyUI node packs live in their own repositories, to clone into `ComfyUI/custom_nodes/`:
 
-### 1. Zero-Custom-Node ComfyUI Starter Pack (`v0.1.0`)
+- [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft): a Midjourney-style draft mode for Anima, with four prompts per batch, one 0 to 100 chaos knob, a 32-tile preview wall and an HD enhance pass, also from the command line.
+- [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel): faster MOSS-Image sampling by skipping DiT forward passes, and smaller loaders for its Qwen3.5-9B text encoder.
 
-Need drag-and-drop ComfyUI `>= 0.42` workflows (`100%` built-in core nodes) and a zero-`pip` sweep & sharpness benchmark CLI without cloning the monorepo?
+## Starter pack
 
-- **Direct download (`~568 KB`)**: **[`agent-comfyui-starter-v0.1.0.zip`](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip)** · [Release Notes](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)
-- **What's inside**: `cwc`-compiled canvases (`01-moss-fast12-hires-20s`, `02-moss-style-lora-ab` with `Ctrl+B` bypass + `.svg` previews), `comfy_sweep.py` (`probe` / `smoke` / `sweep` / pure-Python Laplacian `metrics`), and `skills/comfyui-zero-node-pilot/SKILL.md`.
-- **Companion weights & baselines**: Free SFW LoRAs at **[civitai.com/user/lepetitprince716355](https://civitai.com/user/lepetitprince716355)** (`#3063613` Fast-12 OPD, `#3061816` IceBrush), plus minimal SDXL graphs in [`workflows/`](workflows/).
+[`agent-comfyui-starter-v0.1.0.zip`](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip)
+(568 KB, [release notes](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0))
+holds two MOSS-Image canvases that use only built-in nodes of ComfyUI 0.42 or newer, `comfy_sweep.py`
+for probe, smoke, sweep and sharpness metrics with nothing to install, and a small skill that drives
+them. The LoRAs these canvases use are on [Civitai](https://civitai.com/user/lepetitprince716355), and
+minimal SDXL workflows are in [`workflows/`](workflows/).
 
 ```bash
 unzip agent-comfyui-starter-v0.1.0.zip && cd agent-comfyui-starter
@@ -110,45 +139,7 @@ python3 comfy_sweep.py probe --url http://127.0.0.1:8188
 python3 comfy_sweep.py smoke workflows/compiled/01-moss-fast12-hires-20s.api.json
 ```
 
-### 2. Install the Agent Skill
-
-The [`lab/skills/agent-genops/`](lab/skills/agent-genops/) folder lets any coding agent load the same rules, roles, and references on demand.
-
-**Claude Code (plugin marketplace):**
-
-```text
-/plugin marketplace add lepetitprince716-prog/agent-genops
-/plugin install agent-genops@agent-genops
-```
-
-Then copy [`templates/LOCAL.example.md`](templates/LOCAL.example.md) to `~/.config/agent-genops/LOCAL.md` (stays strictly on your machine), optionally copy [`templates/agents/`](templates/agents/) into `~/.claude/agents/`, and test with:
-*"Use agent-genops to plan one smoke render on my ComfyUI at http://127.0.0.1:8188."*
-
-<details>
-<summary><b>Codex, Cursor, Grok Build &amp; local symlink setup</b></summary>
-
-<br>
-
-```bash
-git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
-mkdir -p ~/.claude/skills
-ln -s ~/agent-genops/skills/agent-genops ~/.claude/skills/agent-genops
-```
-
-| Agent | Skill directory |
-| :--- | :--- |
-| **Claude Code** | `~/.claude/skills/` *(or `.claude/skills/` in a project)* |
-| **Codex** | `~/.agents/skills/` *(or `.agents/skills/` in a project)* |
-| **Cursor** | `~/.cursor/skills/` or `~/.agents/skills/` |
-| **Grok Build** | `~/.grok/skills/` *(or `.grok/skills/` in a project)* |
-
-See [`templates/agents/README.md`](templates/agents/README.md) for mapping worker tiers to small, mid, or large models on non-Claude platforms.
-
-</details>
-
----
-
-## Architecture & Execution Loop
+## How the agent works
 
 <p align="center">
   <a href="assets/architecture-light.svg">
@@ -161,15 +152,15 @@ See [`templates/agents/README.md`](templates/agents/README.md) for mapping worke
   </a>
 </p>
 
-Most generative-AI agent tools live *inside* ComfyUI or sit *beside* it as a thin bridge. **Agent GenOps places the agent platform above every backend**—holding budgets, task queues, artifact verification, and persistent memory while treating every local GPU box or cloud service as a swappable executor.
+Most agent tools for image generation live inside ComfyUI or sit beside it as a bridge. Agent GenOps
+puts the agent above every backend: budgets, task queues, checks on the files produced and memory stay
+with the agent, and each local GPU box or cloud service is a replaceable executor.
 
-| Placement | Scope |
+| Where the agent sits | What it can do |
 | :--- | :--- |
-| **Inside ComfyUI** *(copilot panels, in-graph LLM nodes)* | Build or tweak a single canvas |
-| **Beside ComfyUI** *(MCP servers, HTTP bridges)* | Submit graphs, list models, pull outputs |
-| **Above all backends** *(this repository)* | Route across local GPUs and cloud APIs, delegate to cheaper model tiers, enforce budgets, verify bytes on disk, and persist lessons |
-
-<br>
+| Inside ComfyUI: copilot panels, LLM nodes in the graph | Build or change one canvas |
+| Beside ComfyUI: MCP servers, HTTP bridges | Submit graphs, list models, fetch outputs |
+| Above all backends: this repository | Route work across local GPUs and cloud APIs, hand jobs to cheaper models, keep budgets, check the files on disk and keep what was learned |
 
 <p align="center">
   <a href="assets/loop-light.svg">
@@ -182,111 +173,110 @@ Most generative-AI agent tools live *inside* ComfyUI or sit *beside* it as a thi
   </a>
 </p>
 
-Every job—from a single smoke test to bringing up a new DiT architecture—walks the same nine gates:
+Every job, from one test image to bringing up a new model, runs the same nine steps: intake (what to
+prove), inventory (what exists), plan (print it before running), probe (idle, models present), smoke
+(one image first), run (into its own folder), verify (look at the files), record (ledgers and model
+cards) and clean (trash the test clutter).
 
-> **`01 Intake`** *(what to prove)* → **`02 Inventory`** *(existing assets)* → **`03 Plan`** *(print before running)* → **`04 Probe`** *(idle & models present?)* → **`05 Smoke`** *(1 image first)* → **`06 Run`** *(isolated output dir)* → **`07 Verify`** *(inspect actual artifacts)* → **`08 Record`** *(ledgers & cards)* → **`09 Clean`** *(trash test clutter)*
+Five ideas sit behind the [24 working rules](docs/en/00-philosophy.md):
 
-### Five Axioms Behind the 24 Rules
+1. Agents orchestrate and backends only render. Planning, dispatch, budgets and memory stay with the agent.
+2. Files on disk and live machines are the truth. Docs, exit codes and a worker's report are claims until checked.
+3. GPU time, paid credits and human attention are scarce, in that order of thrift.
+4. Machines narrow the candidates and people decide taste.
+5. Keep measured facts apart from assumptions. Keep the dated lesson and discard the test renders.
 
-1. **Agents orchestrate; backends only render.** Planning, dispatch, budgets, and memory stay in the control plane.
-2. **Disk & live machines are truth.** Docs, exit codes, and worker self-reports are claims until verified.
-3. **GPU time, credits, and human attention are scarce.** Spend them in that order of thriftiness.
-4. **Machines eliminate candidates; humans decide taste.** Never outsource final aesthetic judgment.
-5. **Separate measured facts from assumptions.** Keep the dated lesson; discard the test renders.
+## Field manual
 
-Browse the full **[24 rules](docs/en/00-philosophy.md)**:
-[Where the work lives](docs/en/00-philosophy.md#1-where-the-work-lives) (1–4) ·
-[Truth & evidence](docs/en/00-philosophy.md#2-truth-and-evidence) (5–8) ·
-[Scarce resources](docs/en/00-philosophy.md#3-scarce-resources) (9–13) ·
-[Agents & dispatch](docs/en/00-philosophy.md#4-agents-and-dispatch) (14–17) ·
-[Memory & honesty](docs/en/00-philosophy.md#5-memory-and-honesty) (18–21) ·
-[Creative work](docs/en/00-philosophy.md#6-creative-work) (22–24).
+Fourteen chapters in English and Chinese. Start with [Philosophy](docs/en/00-philosophy.md), then
+follow the line for your setup, or browse the [index](docs/INDEX.md).
 
----
-
-## Field Manual
-
-Start with [Philosophy](docs/en/00-philosophy.md), then jump straight to the track matching your setup—or browse the full [Documentation Index](docs/INDEX.md).
-
-| Your setup | Recommended reading path |
+| Your setup | Read |
 | :--- | :--- |
-| **Single local GPU** | [Render discipline](docs/en/06-render-discipline.md) · [Debugging](docs/en/05-debugging.md) · [Model bring-up](docs/en/04-model-bringup.md) · [Performance](docs/en/07-performance.md) |
-| **Cloud services only** | [Providers](docs/en/09-providers.md) · [Prompting & review](docs/en/10-prompting-and-review.md) · [Inventory](docs/en/08-inventory.md) |
-| **Multi-machine & multi-agent** | [Architecture](docs/en/01-architecture.md) · [Environment](docs/en/02-environment.md) · [Dispatch](docs/en/03-dispatch.md) · [Continuity](docs/en/12-continuity.md) |
+| One local GPU | [Render discipline](docs/en/06-render-discipline.md) · [Debugging](docs/en/05-debugging.md) · [Model bring-up](docs/en/04-model-bringup.md) · [Performance](docs/en/07-performance.md) |
+| Cloud services only | [Providers](docs/en/09-providers.md) · [Prompting and review](docs/en/10-prompting-and-review.md) · [Inventory](docs/en/08-inventory.md) |
+| Several machines and agents | [Architecture](docs/en/01-architecture.md) · [Environment](docs/en/02-environment.md) · [Dispatch](docs/en/03-dispatch.md) · [Continuity](docs/en/12-continuity.md) |
 
 <details>
-<summary><b>All 14 chapters, templates &amp; utility tools</b></summary>
+<summary>All 14 chapters, templates and utility tools</summary>
 
 <br>
 
 | Chapter | Focus |
 | :--- | :--- |
 | [00 · Philosophy](docs/en/00-philosophy.md) | The 24 working rules and why each one exists |
-| [01 · Architecture](docs/en/01-architecture.md) | Connecting the control plane and execution plane |
-| [02 · Environment](docs/en/02-environment.md) | Reference hardware topology and workload placement |
-| [03 · Dispatch](docs/en/03-dispatch.md) | Model tiers, task packets, and acceptance gates |
-| [04 · Model bring-up](docs/en/04-model-bringup.md) | Adopting a new model or runtime from download to verdict |
-| [05 · Debugging](docs/en/05-debugging.md) | Symptom → cause → first check; remote Windows traps |
+| [01 · Architecture](docs/en/01-architecture.md) | How the control plane and the execution plane connect |
+| [02 · Environment](docs/en/02-environment.md) | Reference hardware and what runs where |
+| [03 · Dispatch](docs/en/03-dispatch.md) | Model tiers, task packets and acceptance |
+| [04 · Model bring-up](docs/en/04-model-bringup.md) | A new model or runtime, from download to verdict |
+| [05 · Debugging](docs/en/05-debugging.md) | Symptom, cause, first check; remote Windows traps |
 | [06 · Render discipline](docs/en/06-render-discipline.md) | Smoke tests, isolation, queues, GPU etiquette, cleanup |
-| [07 · Performance](docs/en/07-performance.md) | A/B methodology, variance, quantization & distillation verdicts |
-| [08 · Inventory](docs/en/08-inventory.md) | Models, LoRAs, recipes, outputs, archives, and ledgers |
+| [07 · Performance](docs/en/07-performance.md) | A/B method, variance, quantization and distillation verdicts |
+| [08 · Inventory](docs/en/08-inventory.md) | Models, LoRAs, recipes, outputs, archives and ledgers |
 | [09 · Providers](docs/en/09-providers.md) | Local boxes, NovelAI, Midjourney, Civitai, GPT Image |
-| [10 · Prompting & review](docs/en/10-prompting-and-review.md) | Per-model prompt rules, delegated prompting, taste logs |
-| [11 · Safety & privacy](docs/en/11-safety-and-privacy.md) | Managed egress, gates, secrets, public/private split |
+| [10 · Prompting and review](docs/en/10-prompting-and-review.md) | Per-model prompt rules, delegated prompting, taste logs |
+| [11 · Safety and privacy](docs/en/11-safety-and-privacy.md) | Managed egress, gates, secrets, the public and private split |
 | [12 · Continuity](docs/en/12-continuity.md) | Memory files, state snapshots, handoffs, task tracking |
 | [13 · Lessons](docs/en/13-lessons.md) | Dated incidents and the rules they produced |
 
-**Supporting directories**: [`templates/`](templates/) (task packets, model cards, A/B write-ups, run orders, handoffs, `LOCAL.md`, subagent definitions), [`tools/`](tools/) (privacy & release scanner, GPU kernel classifier, GEMM probe), and the [Glossary](lab/skills/agent-genops/references/glossary.md). Note that example local scripts referenced in the prose (intent routers, model indexes, personal ledgers) do not ship here; [`SKILL.md`](lab/skills/agent-genops/SKILL.md) defines each role's contract.
+[`templates/`](templates/) holds task packets, model cards, A/B write-ups, run orders, handoffs,
+`LOCAL.md` and subagent definitions; [`tools/`](tools/) holds the privacy and release checks, a GPU
+kernel classifier and a GEMM probe; the [glossary](lab/skills/agent-genops/references/glossary.md)
+explains the terms. Local scripts named in the chapters (intent routers, model indexes, personal
+ledgers) do not ship here; [`SKILL.md`](lab/skills/agent-genops/SKILL.md) defines what each role must do.
 
 </details>
 
 <details>
-<summary><b>Dispatch tiers &amp; reference hardware</b></summary>
+<summary>Dispatch tiers and the reference setup</summary>
 
 <br>
-
-#### Dispatch at a glance
 
 | Workload | Assigned role |
 | :--- | :--- |
 | Bulk reading, extraction, log digests, run-and-report | Haiku worker |
-| Multi-source research; retries after a Haiku miss | Sonnet worker |
-| Ordinary implementation and debugging | Opus worker *(medium)* |
-| Multi-file changes, design calls, contract work | Opus worker *(high)* |
-| Settled designs; long goal-driven tuning runs | Sonnet worker *(max)* |
-| Pre-execution plan review / pre-commit claim audit | Plan reviewer / Fact checker |
-| Parallel lanes on external model providers | [herdr](https://github.com/herdrdev/herdr) workers *(Cursor Composer, DeepSeek)* |
+| Research across sources; retries after a Haiku miss | Sonnet worker |
+| Ordinary implementation and debugging | Opus worker, medium effort |
+| Multi-file changes, design calls, contract work | Opus worker, high effort |
+| Settled designs; long goal-driven tuning runs | Sonnet worker, max effort |
+| Plan review before running; claim checks before committing | Plan reviewer, fact checker |
+| Parallel lanes on other model providers | [herdr](https://github.com/herdrdev/herdr) workers (Cursor Composer, DeepSeek) |
 
-Single-chain work stays in the root session. See [Dispatch](docs/en/03-dispatch.md) and [`templates/agents/`](templates/agents/).
-
-#### Reference setup
+Single-chain work stays in the root session. See [Dispatch](docs/en/03-dispatch.md) and
+[`templates/agents/`](templates/agents/).
 
 | Node | Hardware | Role |
 | :--- | :--- | :--- |
-| **Controller** | MacBook Air, Apple M5 (10-core), 24 GB | Runs coding agents; renders nothing |
-| **Box A** | Windows · RTX 5080 16 GB · Ryzen 7 9800X3D · 48 GB RAM | Quality renders & LoRA training *(yields to gaming; sleeps when idle)* |
-| **Box B** | Windows · RTX 4060 Ti 16 GB · 32 GB RAM | Drafts, tests, and datasets *(sleeps when idle)* |
-| **Linux node** | Dual NVIDIA DGX Spark *(head + worker)* | Batch jobs and model serving |
+| Controller | MacBook Air, Apple M5 (10-core), 24 GB | Runs coding agents; renders nothing |
+| Box A | Windows · RTX 5080 16 GB · Ryzen 7 9800X3D · 48 GB RAM | Quality renders and LoRA training; yields to gaming, sleeps when idle |
+| Box B | Windows · RTX 4060 Ti 16 GB · 32 GB RAM | Drafts, tests and datasets; sleeps when idle |
+| Linux node | Two NVIDIA DGX Spark, head and worker | Batch jobs and model serving |
 
-Orchestration uses Claude Code (`Opus 5.5` root + tiered subagents), [herdr](https://github.com/herdrdev/herdr) for external workers, and [bd (beads)](https://github.com/gastownhall/beads) for task tracking. Rendering runs ComfyUI `0.42.1` plus loopback-only sidecar instances for newer architectures.
+Orchestration uses Claude Code (an Opus 5.5 root session with tiered subagents),
+[herdr](https://github.com/herdrdev/herdr) for external workers and
+[bd (beads)](https://github.com/gastownhall/beads) for task tracking. Rendering runs ComfyUI 0.42.1
+plus loopback-only side instances for newer architectures.
 
 </details>
 
----
+## Governance and license
 
-## Governance & License
-
-**Privacy-first public repository.** Every commit, branch, and pull request is scanned locally and in CI by [`tools/privacy_scan.py`](tools/privacy_scan.py) and Betterleaks for LAN addresses, home paths, credentials, and embedded image-generation metadata. Enable the repository hooks right after cloning:
+Every commit, branch and pull request is scanned locally and in CI by
+[`tools/privacy_scan.py`](tools/privacy_scan.py) and Betterleaks for LAN addresses, home paths,
+credentials and image-generation metadata embedded in pictures. Turn on the repository hooks right
+after cloning:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-Personal exclusion patterns belong outside the repository in `~/.config/agent-genops/private_rules.json` (see [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)). Contributions are welcome—please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Personal exclusion patterns stay outside the repository in `~/.config/agent-genops/private_rules.json`
+(see [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)). Contributions are welcome; please read
+[CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 | Scope | License |
 | :--- | :--- |
-| Top-level docs, skill, templates, tools, [`comfyui/workbench/`](comfyui/workbench/), [`comfyui/canvas-turbo/`](comfyui/canvas-turbo/) | [Apache-2.0](LICENSE) |
-| [`lab/artfetch/`](lab/artfetch/LICENSE) · [`lab/cwc/`](lab/cwc/LICENSE) *(generated graphs belong to their workflow owners — [details](lab/cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
-| [`lab/rdbg/`](lab/rdbg/) | Dual [Apache-2.0](lab/rdbg/LICENSE-APACHE) / [MIT](lab/rdbg/LICENSE-MIT) |
+| Everything not listed below: docs, skills, templates, tools, `comfyui/`, `prompt-qa/`, `hardware/`, `lab/gpt-curator/`, `lab/benchmarks/` | [Apache-2.0](LICENSE) |
+| [`lab/artfetch/`](lab/artfetch/LICENSE), [`lab/cwc/`](lab/cwc/LICENSE) (graphs it generates belong to their workflow owners, [details](lab/cwc/LICENSE-OUTPUTS.md)) | Apache-2.0 |
+| [`lab/rdbg/`](lab/rdbg/) | [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT) |
 | [`prompt-qa/visual-2afc-eye/`](prompt-qa/visual-2afc-eye/LICENSE) | MIT |

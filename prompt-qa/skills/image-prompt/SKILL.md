@@ -1,6 +1,7 @@
 ---
 name: image-prompt
 description: Write or fix a text-to-image prompt for a local model in ComfyUI (SD 1.5, SDXL, Illustrious, NoobAI, Pony, Anima, MOSS-Image, Krea 2, Flux, Qwen-Image, Z-Image, HiDream, Wan and others). Picks tags or sentences for the model family, makes five picture decisions, and checks the prompt with prompt_lint.py before anything is rendered. Use when the user asks for a prompt, wants one improved, or a render does not show what they asked for.
+license: Apache-2.0
 ---
 
 # Prompts for local image models

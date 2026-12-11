@@ -5,14 +5,26 @@ name, and test fixture must be safe to publish as written.
 
 ## Where content belongs
 
-- **In this repository:** generic methods, templates, tools, project folders (`lab/cwc/`, `lab/rdbg/`,
-  `lab/artfetch/`), synthetic fixtures, and placeholder configs.
+- **In this repository:** generic methods, templates, the four modules (`comfyui/`, `prompt-qa/`,
+  `hardware/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
 - **Outside this repository:** real production canvases, generated images or videos, prompt
   histories, hostnames, LAN addresses, home paths, private repo names, account identifiers,
   runtime logs, model weights, and any API key, token, cookie, or password.
 
 Never copy whole files from a private repository without a line-by-line review. Do not bypass
 `.githooks/` (`--no-verify` or changing `core.hooksPath`).
+
+## Where things go
+
+- `comfyui/`, `prompt-qa/` and `hardware/` hold skills that any agent can run, low-cost models
+  included. Each skill keeps its hard rules, and its script does the checking and ends in complete
+  `NEXT:` commands.
+- `lab/` holds development, training and research for strong agents, and the tools cwc, artfetch,
+  gpt-curator and rdbg.
+- A new skill goes under `<module>/skills/<name>/`, its tests under `<module>/tests/`. A new module
+  gets a suite in `tools/release_check.py` and a workflow in `.github/workflows/`; code without a
+  suite selects the guard tests.
+- `workflows/` stays at the root: the release check's workflow policy covers that folder.
 
 ## Two commands
 
