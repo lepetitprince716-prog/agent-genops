@@ -219,6 +219,46 @@ class CLITests(unittest.TestCase):
         self.assertEqual(len(self.server.submitted), 1)
         self.assertIn("stopped after the smoke image", out)
 
+    def _seed_from_primitive(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "PrimitiveInt", "inputs": {"value": 5}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+
+    def test_batch_advances_a_seed_fed_from_a_primitive_node(self):
+        self._seed_from_primitive()
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["value"] for p in self.server.submitted], [5, 6, 7])
+        self.assertTrue(all(p["6"]["inputs"]["seed"] == ["9", 0] for p in self.server.submitted))
+
+    def test_seed_option_sets_a_seed_fed_from_a_primitive_node(self):
+        self._seed_from_primitive()
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "2", "--seed", "100",
+                         "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["value"] for p in self.server.submitted], [100, 101])
+        self.assertNotIn("WARN", out)
+
+    def test_batch_without_a_seed_to_change_sends_nothing(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("all 3 images would be the same", out)
+
+    def test_seed_that_cannot_be_set_is_not_reported_as_used(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--seed", "100", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("--seed: no seed or noise_seed input found", out)
+        self.assertNotIn("seed 100", out)
+        self.assertFalse(any("100" in p.name for p in (self.dir / "o").iterdir()))
+
     def test_batch_increments_seed(self):
         code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--seed", "100",
                          "--out", str(self.dir / "o"))

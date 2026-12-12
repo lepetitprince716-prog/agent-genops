@@ -148,19 +148,15 @@ def run_once(
 
 
 def seeds_for(graph: dict, seed: int | None, count: int) -> list[int | None]:
-    if seed is None:
-        sampler = graphlib.main_sampler(graph)
-        if sampler:
-            for nid in graphlib.parameter_nodes(graph, sampler):
-                for name in graphlib.SEED_INPUTS:
-                    value = graph[nid]["inputs"].get(name)
-                    if isinstance(value, int):
-                        seed = value
-                        break
-                if seed is not None:
-                    break
-    if seed is None:
+    """The seed of each job, counting up from `seed` or the workflow's own; all None when the workflow has no
+    seed number that can be set."""
+    sampler = graphlib.main_sampler(graph)
+    slots = graphlib.seed_inputs(graph, graphlib.parameter_nodes(graph, sampler)) if sampler else []
+    if not slots:
         return [None] * count
+    if seed is None:
+        nid, name = slots[0]
+        seed = graph[nid]["inputs"][name]
     return [seed + i for i in range(count)]
 
 

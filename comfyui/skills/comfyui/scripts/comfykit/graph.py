@@ -26,6 +26,9 @@ NON_CONDITIONING_INPUTS = {
 }
 PARAMETER_HOPS = ("sigmas", "guider", "noise", "sampler")
 SEED_INPUTS = ("seed", "noise_seed")
+# A seed input linked to another node takes its number from there: PrimitiveInt keeps it in value, seed nodes
+# from node packs in seed or int.
+SEED_SOURCE_INPUTS = ("seed", "noise_seed", "value", "int")
 SIZE_INPUTS = ("width", "height")
 # Sampler names as A1111/Forge and most model cards write them, keyed without case, spaces or punctuation.
 WEBUI_SAMPLERS = {
@@ -166,6 +169,24 @@ def parameter_nodes(graph: dict, sampler_id: str) -> list[str]:
         if is_link(link) and str(link[0]) in graph:
             nodes.append(str(link[0]))
     return nodes
+
+
+def seed_inputs(graph: dict, carriers: list[str]) -> list[tuple[str, str]]:
+    """The (node, input) pairs that hold the sampler chain's seed as a number.
+
+    A seed input linked to another node, such as a PrimitiveInt, counts as that node's number input."""
+    found: list[tuple[str, str]] = []
+    for nid in carriers:
+        for name in SEED_INPUTS:
+            value = graph[nid]["inputs"].get(name)
+            target = (nid, name) if isinstance(value, int) else None
+            if is_link(value) and str(value[0]) in graph:
+                source = str(value[0])
+                key = next((k for k in SEED_SOURCE_INPUTS if isinstance(graph[source]["inputs"].get(k), int)), None)
+                target = (source, key) if key else None
+            if target and target not in found:
+                found.append(target)
+    return found
 
 
 def guider_of(graph: dict, sampler_id: str) -> str | None:
@@ -352,13 +373,10 @@ def apply(graph: dict, patch: Patch) -> PatchResult:
             warnings.append(f"--{label}: no {'/'.join(names)} input found on the main sampler chain")
 
         if patch.seed is not None:
-            hit = False
-            for nid in carriers:
-                for name in SEED_INPUTS:
-                    if isinstance(g[nid]["inputs"].get(name), int):
-                        put(nid, name, patch.seed)
-                        hit = True
-            if not hit:
+            slots = seed_inputs(g, carriers)
+            for nid, name in slots:
+                put(nid, name, patch.seed)
+            if not slots:
                 warnings.append("--seed: no seed or noise_seed input found on the main sampler chain")
         if patch.steps is not None:
             put_first(("steps",), patch.steps, "steps")

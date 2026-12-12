@@ -189,27 +189,34 @@ def dimensions(path: Path) -> tuple[int, int] | None:
     return width, height
 
 
+def _pixel_data_size(path: Path) -> int:
+    return sum(len(body) for kind, body in _chunks(path.read_bytes()) if kind == b"IDAT")
+
+
 def flat_color(path: Path) -> dict[str, float] | None:
     """Brightness stats when the image is one flat color (black output), else None.
 
-    A flat image compresses to a few bytes per thousand pixels, so a large image that takes more
-    than 0.02 bytes per pixel is passed without decoding it."""
+    Flat pixel data compresses to a few bytes per thousand pixels, so a large image whose pixel data takes
+    more than 0.02 bytes per pixel is passed without decoding it. Text chunks do not count: ComfyUI writes
+    the whole workflow into the file."""
     size = dimensions(path)
     if size is None:
         return None
     pixels = size[0] * size[1]
-    if pixels > 512 * 512 and path.stat().st_size / pixels > 0.02:
+    if pixels > 512 * 512 and _pixel_data_size(path) / pixels > 0.02:
         return None
     found = stats(path)
     return found if found["std"] < 2.0 else None
 
 
 def stats(path: Path) -> dict[str, float]:
-    """Mean and spread of brightness; a near-zero spread means a blank (black/flat) image."""
-    width, height, rows = decode_gray(path)
+    """Mean brightness and the largest spread of the red, green and blue values; a near-zero spread means
+    one flat color (a black or blank image). Colors of equal brightness still count as different."""
+    width, height, rows = decode_rgb(path)
     step = max(1, max(width, height) // 256)
-    values = [v for row in rows[::step] for v in row[::step]]
-    n = len(values)
-    mean = sum(values) / n
-    var = sum((v - mean) ** 2 for v in values) / n
-    return {"width": width, "height": height, "mean": mean, "std": var ** 0.5}
+    channels = [[v for row in rows[::step] for v in row[c::3][::step]] for c in range(3)]
+    n = len(channels[0])
+    means = [sum(values) / n for values in channels]
+    spread = max((sum((v - m) ** 2 for v in values) / n) ** 0.5 for values, m in zip(channels, means))
+    mean = (means[0] * 299 + means[1] * 587 + means[2] * 114) / 1000
+    return {"width": width, "height": height, "mean": mean, "std": spread}

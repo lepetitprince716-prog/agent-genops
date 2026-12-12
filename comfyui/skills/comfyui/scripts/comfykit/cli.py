@@ -187,6 +187,15 @@ def cmd_run(args) -> Report:
     patched = _apply(report, graph, patch)
     if patched is None:
         return report
+    count = max(1, args.count)
+    seeds = runner.seeds_for(patched, patch.seed, count)
+    if count > 1 and seeds[0] is None:
+        report.fail(f"--count {count}: the workflow has no seed number to change, "
+                    f"so all {count} images would be the same")
+        report.next("give the sampler's seed (or the node that feeds it) a number in ComfyUI and export the workflow "
+                    "again, or render one image with --count 1")
+        report.code = EXIT_USAGE
+        return report
     if args.save:
         Path(args.save).write_text(json.dumps(patched, indent=2, ensure_ascii=False), encoding="utf-8")
         report.ok(f"wrote the changed graph to {args.save}")
@@ -208,8 +217,6 @@ def cmd_run(args) -> Report:
         report.code = EXIT_HOLD
         return report
 
-    count = max(1, args.count)
-    seeds = runner.seeds_for(patched, patch.seed, count)
     out_dir = Path(args.out)
     results: list[runner.JobResult] = []
 
