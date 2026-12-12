@@ -59,10 +59,10 @@ A flagship, zero-lag, 18-architecture ComfyUI (`v0.4`) mega-workbench designed f
 ## Build, Validate & Preview Locally
 
 ```bash
-python3 workbench/build_workbench.py
-python3 workbench/validate_workbench.py
-python3 workbench/render_preview.py
-python3 -B -m unittest discover -s workbench/tests
+python3 comfyui/workbench/build_workbench.py
+python3 comfyui/workbench/validate_workbench.py
+python3 comfyui/workbench/render_preview.py
+python3 -B -m unittest discover -s comfyui/workbench/tests
 ```
 
 See `dist/custom_nodes_manifest.json` for the complete list of 15 custom node packs installable via ComfyUI-Manager, and pair this workflow with [`../canvas-turbo/`](../canvas-turbo/) for live browser LOD, offscreen DOM freezing, and preview texture capping.

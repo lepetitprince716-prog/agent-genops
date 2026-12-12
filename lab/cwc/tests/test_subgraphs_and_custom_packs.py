@@ -21,7 +21,7 @@ from cwc.render.svg import render_svg
 from cwc.subgraph import flatten_subgraphs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-WORKBENCH_UI = REPO_ROOT / "workbench" / "dist" / "omni_ubisoft_workbench.ui.json"
+WORKBENCH_UI = REPO_ROOT / "comfyui" / "workbench" / "dist" / "omni_ubisoft_workbench.ui.json"
 
 
 def _hires_custom_graph() -> dict:

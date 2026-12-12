@@ -49,17 +49,17 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="workbench/README.md"><b><code>workbench</code></b></a> &nbsp;<sub><code>ComfyUI · 18 引擎</code></sub><br><br>
+      <a href="comfyui/workbench/README.md"><b><code>workbench</code></b></a> &nbsp;<sub><code>ComfyUI · 18 引擎</code></sub><br><br>
       零卡顿 18 架构 ComfyUI <code>0.4</code> 超级工作台（涵盖 SDXL、Flux 1/2/3、Anima、MOSS-Image、Qwen-Image 2.1、MiniMax-H3、HiDream 等 300+ 节点），以单层原生 Subgraph 压缩至 ~47 个顶层模块。
     </td>
     <td width="50%" valign="top">
-      <a href="canvas-turbo/README.md"><b><code>canvas-turbo</code></b></a> &nbsp;<sub><code>Frontend · 防卡顿</code></sub><br><br>
+      <a href="comfyui/canvas-turbo/README.md"><b><code>canvas-turbo</code></b></a> &nbsp;<sub><code>Frontend · 防卡顿</code></sub><br><br>
       面向 200–500+ 节点巨型工作流的零依赖 ComfyUI 前端防卡顿扩展与惰性/显存节点包：缩放自适应 LOD、离屏 Vue Nodes 2.0 DOM 冻结、预览纹理 LRU 限额与实时 HUD 诊断。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="visual-2afc-eye/README.md"><b><code>visual-2afc-eye</code></b></a> &nbsp;<sub><code>Web · Pure NumPy</code></sub><br><br>
+      <a href="prompt-qa/visual-2afc-eye/README.md"><b><code>visual-2afc-eye</code></b></a> &nbsp;<sub><code>Web · Pure NumPy</code></sub><br><br>
       轻量键盘驱动 2AFC 盲评视觉对照界面，内置去元数据无损 PNG 打包与纯 NumPy Bradley-Terry 排序拟合，专治模型与 LoRA 盲测。
     </td>
     <td width="50%" valign="top">
@@ -286,7 +286,7 @@ git config core.hooksPath .githooks
 
 | 范围 | 许可协议 |
 | :--- | :--- |
-| 顶层文档、Skill、模板、工具、[`workbench/`](workbench/)、[`canvas-turbo/`](canvas-turbo/) | [Apache-2.0](LICENSE) |
+| 顶层文档、Skill、模板、工具、[`comfyui/workbench/`](comfyui/workbench/)、[`comfyui/canvas-turbo/`](comfyui/canvas-turbo/) | [Apache-2.0](LICENSE) |
 | [`lab/artfetch/`](lab/artfetch/LICENSE) · [`lab/cwc/`](lab/cwc/LICENSE) *(编译产物归原工作流作者所有 — [说明](lab/cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
 | [`lab/rdbg/`](lab/rdbg/) | 双许可 [Apache-2.0](lab/rdbg/LICENSE-APACHE) / [MIT](lab/rdbg/LICENSE-MIT) |
-| [`visual-2afc-eye/`](visual-2afc-eye/LICENSE) | MIT |
+| [`prompt-qa/visual-2afc-eye/`](prompt-qa/visual-2afc-eye/LICENSE) | MIT |

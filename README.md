@@ -49,17 +49,17 @@ Seven self-contained engineering tools live inside this repository, each with it
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="workbench/README.md"><b><code>workbench</code></b></a> &nbsp;<sub><code>ComfyUI · 18-Engine</code></sub><br><br>
+      <a href="comfyui/workbench/README.md"><b><code>workbench</code></b></a> &nbsp;<sub><code>ComfyUI · 18-Engine</code></sub><br><br>
       Zero-lag 18-architecture ComfyUI <code>0.4</code> mega-workbench (300+ nodes across SDXL, Flux 1/2/3, Anima, MOSS-Image, Qwen-Image 2.1, MiniMax-H3, HiDream, and more) collapsed into ~47 flat 1-level native subgraph blocks.
     </td>
     <td width="50%" valign="top">
-      <a href="canvas-turbo/README.md"><b><code>canvas-turbo</code></b></a> &nbsp;<sub><code>Frontend · Anti-Lag</code></sub><br><br>
+      <a href="comfyui/canvas-turbo/README.md"><b><code>canvas-turbo</code></b></a> &nbsp;<sub><code>Frontend · Anti-Lag</code></sub><br><br>
       Zero-dependency ComfyUI frontend extension and lazy/VRAM node pack for 200–500+ node graphs: zoom-adaptive LOD, offscreen Vue Nodes 2.0 DOM freeze, LRU preview texture capping, and a live HUD auditor.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="visual-2afc-eye/README.md"><b><code>visual-2afc-eye</code></b></a> &nbsp;<sub><code>Web · Pure NumPy</code></sub><br><br>
+      <a href="prompt-qa/visual-2afc-eye/README.md"><b><code>visual-2afc-eye</code></b></a> &nbsp;<sub><code>Web · Pure NumPy</code></sub><br><br>
       Keyboard-driven 2AFC blind visual comparison UI with metadata-stripped lossless PNG packaging and pure-NumPy Bradley-Terry ranking for honest A/B model and LoRA taste evaluations.
     </td>
     <td width="50%" valign="top">
@@ -286,7 +286,7 @@ Personal exclusion patterns belong outside the repository in `~/.config/agent-ge
 
 | Scope | License |
 | :--- | :--- |
-| Top-level docs, skill, templates, tools, [`workbench/`](workbench/), [`canvas-turbo/`](canvas-turbo/) | [Apache-2.0](LICENSE) |
+| Top-level docs, skill, templates, tools, [`comfyui/workbench/`](comfyui/workbench/), [`comfyui/canvas-turbo/`](comfyui/canvas-turbo/) | [Apache-2.0](LICENSE) |
 | [`lab/artfetch/`](lab/artfetch/LICENSE) · [`lab/cwc/`](lab/cwc/LICENSE) *(generated graphs belong to their workflow owners — [details](lab/cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
 | [`lab/rdbg/`](lab/rdbg/) | Dual [Apache-2.0](lab/rdbg/LICENSE-APACHE) / [MIT](lab/rdbg/LICENSE-MIT) |
-| [`visual-2afc-eye/`](visual-2afc-eye/LICENSE) | MIT |
+| [`prompt-qa/visual-2afc-eye/`](prompt-qa/visual-2afc-eye/LICENSE) | MIT |

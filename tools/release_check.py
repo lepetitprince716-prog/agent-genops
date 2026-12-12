@@ -96,12 +96,15 @@ SUITE_PREFIXES = (
     "lab/cwc/",
     "lab/rdbg/",
     "lab/artfetch/",
-    "workbench/",
-    "canvas-turbo/",
     "comfyui/",
     "prompt-qa/",
     "hardware/",
 )
+# visual-2afc-eye sits in prompt-qa/ but has no suite in ./check, so its code selects the guard
+# tests, as it did at the root.
+NO_SUITE_PREFIXES = ("prompt-qa/visual-2afc-eye/",)
+# Tools that moved into a module folder run their own checks, not the module's.
+MOVED_TOOL_PREFIXES = ("comfyui/workbench/", "comfyui/canvas-turbo/", "prompt-qa/visual-2afc-eye/")
 GUARD_TEST_PREFIXES = (".githooks/", "tools/", "tests/", "workflows/")
 WORKFLOW_POLICY_PATHS = frozenset({"tools/workflow_policy.py", "tools/workflow_policy.json"})
 GUARD_TEST_EXACT = frozenset(
@@ -448,7 +451,7 @@ def is_doc_only_path(rel: str) -> bool:
 
 
 def is_unclassified_executable(root: Path, rel: str) -> bool:
-    if rel.startswith(SUITE_PREFIXES):
+    if rel.startswith(SUITE_PREFIXES) and not rel.startswith(NO_SUITE_PREFIXES):
         return False
     if is_doc_only_path(rel):
         return False
@@ -479,13 +482,14 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     run_cwc = any(p.startswith("lab/cwc/") for p in changed_paths)
     run_rdbg = any(p.startswith("lab/rdbg/") for p in changed_paths)
     run_artfetch = any(p.startswith("lab/artfetch/") for p in changed_paths)
-    run_workbench = any(p.startswith("workbench/") for p in changed_paths)
-    run_canvas_turbo = any(p.startswith("canvas-turbo/") for p in changed_paths)
-    run_comfyui = any(p.startswith("comfyui/") for p in changed_paths)
+    run_workbench = any(p.startswith("comfyui/workbench/") for p in changed_paths)
+    run_canvas_turbo = any(p.startswith("comfyui/canvas-turbo/") for p in changed_paths)
+    module_paths = [p for p in changed_paths if not p.startswith(MOVED_TOOL_PREFIXES)]
+    run_comfyui = any(p.startswith("comfyui/") for p in module_paths)
     # prompt-qa imports the comfyui skill's scripts and model family table.
-    run_prompt_qa = any(p.startswith(("prompt-qa/", "comfyui/")) for p in changed_paths)
+    run_prompt_qa = any(p.startswith(("prompt-qa/", "comfyui/")) for p in module_paths)
     # hardware reads the comfyui skill's model file table and presets.
-    run_hardware = any(p.startswith(("hardware/", "comfyui/")) for p in changed_paths)
+    run_hardware = any(p.startswith(("hardware/", "comfyui/")) for p in module_paths)
     run_policy = any(p.startswith("workflows/") or p in WORKFLOW_POLICY_PATHS for p in changed_paths)
     run_guard = bool(guard_trigger_paths(root, changed_paths))
 
@@ -510,11 +514,11 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
         ),
         "workbench-tests": (
             run_workbench,
-            "workbench/ changed" if run_workbench else "workbench/ untouched",
+            "comfyui/workbench/ changed" if run_workbench else "comfyui/workbench/ untouched",
         ),
         "canvas-turbo-tests": (
             run_canvas_turbo,
-            "canvas-turbo/ changed" if run_canvas_turbo else "canvas-turbo/ untouched",
+            "comfyui/canvas-turbo/ changed" if run_canvas_turbo else "comfyui/canvas-turbo/ untouched",
         ),
         "comfyui-tests": (run_comfyui, "comfyui/ changed" if run_comfyui else "comfyui/ untouched"),
         "prompt-qa-tests": (
@@ -567,8 +571,8 @@ def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
         "cwc-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "lab" / "cwc"),
         "rdbg-tests": (["cargo", "test", "--locked"], root / "lab" / "rdbg"),
         "artfetch-tests": (["cargo", "test", "--all-targets"], root / "lab" / "artfetch"),
-        "workbench-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "workbench"),
-        "canvas-turbo-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "canvas-turbo"),
+        "workbench-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui" / "workbench"),
+        "canvas-turbo-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui" / "canvas-turbo"),
         "comfyui-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui"),
         "prompt-qa-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "prompt-qa"),
         "hardware-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "hardware"),

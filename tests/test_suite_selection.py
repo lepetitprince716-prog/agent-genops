@@ -31,7 +31,8 @@ class SuiteSelectionTests(unittest.TestCase):
             ("lab/cwc/src/cwc/__init__.py", "cwc-tests"),
             ("lab/rdbg/Cargo.toml", "rdbg-tests"),
             ("lab/artfetch/src/decision.rs", "artfetch-tests"),
-            ("workbench/build_workbench.py", "workbench-tests"),
+            ("comfyui/workbench/build_workbench.py", "workbench-tests"),
+            ("comfyui/canvas-turbo/nodes.py", "canvas-turbo-tests"),
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.selected(path), {suite})
@@ -40,6 +41,7 @@ class SuiteSelectionTests(unittest.TestCase):
         for path in (
             "lab/gpt-curator/gpt_curator/__init__.py",
             "lab/benchmarks/style-lora-speed-20261205/lora_muon.py",
+            "prompt-qa/visual-2afc-eye/catalog.py",
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.selected(path), {"guard-tests"})
@@ -49,6 +51,9 @@ class SuiteSelectionTests(unittest.TestCase):
             self.selected("comfyui/skills/comfyui/scripts/comfy.py"),
             {"comfyui-tests", "prompt-qa-tests", "hardware-tests"},
         )
+
+    def test_a_prompt_qa_skill_runs_only_its_module_suite(self) -> None:
+        self.assertEqual(self.selected("prompt-qa/skills/image-qa/scripts/qa.py"), {"prompt-qa-tests"})
 
     def test_a_document_runs_only_the_link_check(self) -> None:
         self.assertEqual(self.selected("lab/README.md"), {"doc-links"})
