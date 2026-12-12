@@ -1,0 +1,81 @@
+[English](README.md) | 中文
+
+# 提示词与成图检查
+
+两个 agent skill，管出图前后两步。**image-prompt** 按模型家族能读懂的写法写提示词，出图前用
+`prompt_lint.py` 按该家族的规则查一遍。**image-qa** 把成图放上审图页，你在页面上点出要重画的部分，它把这些部分
+送回 ComfyUI 重绘。
+
+```text
+$ python3 prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
+    --model qwen_image_fp8_e4m3fn.safetensors
+== prompt_lint.py
+     family qwen-image: natural language (English and Chinese); weights plain text; cfg 4.0
+WARN this family reads sentences, and the prompt is a tag list: write one to three plain sentences (who, doing what, where, light, style)
+WARN quality tags masterpiece, best quality: this family was trained on captions; they push a generic look and take space. Name the medium and technique instead (oil on canvas, cel shading, 35mm film photo)
+FAIL weights (red scarf:1.3): ComfyUI turns weight parsing off for this family's text encoder, so brackets and numbers reach the model as text. Say it in words (a large, bright red scarf)
+WARN no umbrella: image models draw the nouns they read, so 'no hat' can add a hat; put the unwanted things in the negative prompt
+NEXT: rewrite the prompt so that no FAIL line is left, then run this command again with the new prompt
+```
+
+## 安装
+
+两个 skill 都要 Python 3.10 以上，并且要和本仓库的 [comfyui skill](../comfyui/) 放在一起：它们读 comfyui
+skill 里的模型家族表，也用它的 PNG 读取和 ComfyUI 客户端。
+
+| 你用的是 | 这样装 |
+|---|---|
+| Claude Code（底层模型换成 DeepSeek 也一样），或其它从文件夹加载 skill 的 agent | 把 `skills/image-prompt/`、`skills/image-qa/` 和 `../comfyui/skills/comfyui/` 并排复制进 agent 的 skills 文件夹，比如项目里的 `.claude/skills/` |
+| pi | `pi --skill prompt-qa/skills/image-prompt --skill prompt-qa/skills/image-qa --skill comfyui/skills/comfyui` |
+
+## image-prompt
+
+skill 先从模型文件名认出家族，定下五件事（时刻、光、镜头、画风、颜色）并用一行给用户看，再按家族的写法写
+提示词、过 lint、出一张图。加 `--workflow F` 时，lint 通过后会打印出这一张图的 `comfy.py run` 命令。
+
+| lint 查什么 | 例子 |
+|---|---|
+| 写法 | 读句子的家族给了一串 tag，读 tag 的家族给了句子 |
+| 质量词 | Anima 上写 `masterpiece`（直接 FAIL），Pony 以外写 `score_9`，Pony 漏了 score 前缀 |
+| 权重 | ComfyUI 把括号当普通文字传给模型的家族里写 `(x:1.3)`；`[x]` 和 `{x}` 在 ComfyUI 里从来不算权重；名字里带括号的 tag 要加反斜杠 |
+| 人物 | 人数前后对不上（`1girl` 和 `2girls`），写了 `solo` 却有两个人，Anima 上的角色没写发色和瞳色 |
+| 负面提示词 | cfg 为 1 时还写负面提示词（ComfyUI 这时直接跳过它）；正面里写 `no hat` |
+| 套路词 | `bokeh`、`glowing`、`hyperrealistic` 这类会把每张图拉成同一个样子的词 |
+| 文字 | 写了 `sign`、`poster`、`logo`，却没把要出现的字放进引号 |
+
+每个家族怎么读提示词（写法、权重是否生效、要不要质量词）记在 comfyui skill 的
+[`presets.json`](../comfyui/skills/comfyui/data/presets.json) 的 `prompt` 字段里，已对照 ComfyUI 源码里的
+文本编码器核过。
+
+[`families.md`](skills/image-prompt/references/families.md) 专讲我们最常写的四个家族：MOSS-Image、Krea 2、
+Anima 和 SDXL 一系（SDXL、Illustrious、NoobAI、Pony）。每家吃什么写法、我们自己出图时发现了什么，以及同一个画面
+分别怎么写。
+
+## image-qa
+
+```text
+$ python3 qa.py prepare shot1.png shot2.png --out qa
+== qa.py prepare
+OK   2 picture(s) on the review sheet /home/me/renders/qa/sheet.html
+NEXT: show the user the sheet: python3 -m webbrowser -t file:///home/me/renders/qa/sheet.html
+NEXT: then stop and wait: the user clicks the parts to repaint and sends you the commands from the bottom of the sheet. Run each exactly as sent. Repaint nothing the user did not mark; if you see a problem, tell the user so they can mark it
+```
+
+审图页按给定顺序列出所有图。在图上画坏的地方点一下，就以那一点为中心标出一个方块（再点方块即可取消）；
+页面底部按图汇总成命令，一张图一条，比如 `comfy.py fix shot1.png --at 0.17,0.46 --at 0.62,0.80`。整张只有一种颜色的图标为坏图；没带工作流的 PNG
+标为无法重绘。
+
+`comfy.py fix` 把标出的每个方块裁下来，用这张图自带的工作流、按模型家族的原生尺寸重画（默认 denoise 0.4），
+再羽化边缘贴回去，存成新文件。只用 ComfyUI 自带的节点。
+
+我们测下来，视觉模型写的备注分不清手画坏了还是没坏，所以由看审图页的人来定。能看图的模型仍然可以写备注
+（`qa.py notes`），备注会显示在每张图下面。DeepSeek 里 deepseek-flash 能看图，deepseek-v4-pro 不能（2026 年
+12 月）。
+
+## 测试
+
+```bash
+cd prompt-qa && python3 -m unittest discover -s tests
+```
+
+测试需要本仓库的 comfyui 模块在同级目录；不需要 GPU，也不需要装 ComfyUI。
