@@ -90,6 +90,18 @@ NO_RENAMES = "--no-renames"
 CONTROL_PLANE_PREFIXES = (".githooks/", ".github/workflows/", "tests/")
 DOC_SUFFIXES = frozenset({".md", ".svg", ".txt"})
 DOC_EXACT = frozenset({"LICENSE", "LICENSE-APACHE", "LICENSE-MIT"})
+# Folders whose code has its own suite in select_test_suites. Code anywhere else selects the guard
+# tests, so a tool without a suite (lab/gpt-curator, lab/benchmarks) still runs them when it changes.
+SUITE_PREFIXES = (
+    "lab/cwc/",
+    "lab/rdbg/",
+    "lab/artfetch/",
+    "workbench/",
+    "canvas-turbo/",
+    "comfyui/",
+    "prompt-qa/",
+    "hardware/",
+)
 GUARD_TEST_PREFIXES = (".githooks/", "tools/", "tests/", "workflows/")
 WORKFLOW_POLICY_PATHS = frozenset({"tools/workflow_policy.py", "tools/workflow_policy.json"})
 GUARD_TEST_EXACT = frozenset(
@@ -428,7 +440,7 @@ def is_doc_only_path(rel: str) -> bool:
     p = Path(rel)
     if p.name in DOC_EXACT:
         return True
-    if p.suffix.lower() in DOC_SUFFIXES and not rel.startswith(("cwc/", "rdbg/", "artfetch/")):
+    if p.suffix.lower() in DOC_SUFFIXES and not rel.startswith(("lab/cwc/", "lab/rdbg/", "lab/artfetch/")):
         return True
     if rel.startswith(("docs/", "assets/", "templates/", "skills/")):
         return p.suffix.lower() in DOC_SUFFIXES
@@ -436,8 +448,7 @@ def is_doc_only_path(rel: str) -> bool:
 
 
 def is_unclassified_executable(root: Path, rel: str) -> bool:
-    if rel.startswith(("cwc/", "rdbg/", "artfetch/", "workbench/", "canvas-turbo/", "comfyui/", "prompt-qa/",
-                       "hardware/")):
+    if rel.startswith(SUITE_PREFIXES):
         return False
     if is_doc_only_path(rel):
         return False
@@ -465,9 +476,9 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     """Map changed paths to test suites, returning ``{suite: (should_run, reason)}``."""
     md_files = [p for p in changed_paths if p.lower().endswith(".md")]
     run_doc_links = bool(md_files)
-    run_cwc = any(p.startswith("cwc/") for p in changed_paths)
-    run_rdbg = any(p.startswith("rdbg/") for p in changed_paths)
-    run_artfetch = any(p.startswith("artfetch/") for p in changed_paths)
+    run_cwc = any(p.startswith("lab/cwc/") for p in changed_paths)
+    run_rdbg = any(p.startswith("lab/rdbg/") for p in changed_paths)
+    run_artfetch = any(p.startswith("lab/artfetch/") for p in changed_paths)
     run_workbench = any(p.startswith("workbench/") for p in changed_paths)
     run_canvas_turbo = any(p.startswith("canvas-turbo/") for p in changed_paths)
     run_comfyui = any(p.startswith("comfyui/") for p in changed_paths)
@@ -491,11 +502,11 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
             run_guard,
             "shared guard/policy/hook/executable changed" if run_guard else "no guard/root-code changes",
         ),
-        "cwc-tests": (run_cwc, "cwc/ changed" if run_cwc else "cwc/ untouched"),
-        "rdbg-tests": (run_rdbg, "rdbg/ changed" if run_rdbg else "rdbg/ untouched"),
+        "cwc-tests": (run_cwc, "lab/cwc/ changed" if run_cwc else "lab/cwc/ untouched"),
+        "rdbg-tests": (run_rdbg, "lab/rdbg/ changed" if run_rdbg else "lab/rdbg/ untouched"),
         "artfetch-tests": (
             run_artfetch,
-            "artfetch/ changed" if run_artfetch else "artfetch/ untouched",
+            "lab/artfetch/ changed" if run_artfetch else "lab/artfetch/ untouched",
         ),
         "workbench-tests": (
             run_workbench,
@@ -553,9 +564,9 @@ def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
             [sys.executable, "-B", "tools/run_guard_tests.py", "--workers", str(min(os.cpu_count() or 2, 8))],
             root,
         ),
-        "cwc-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "cwc"),
-        "rdbg-tests": (["cargo", "test", "--locked"], root / "rdbg"),
-        "artfetch-tests": (["cargo", "test", "--all-targets"], root / "artfetch"),
+        "cwc-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "lab" / "cwc"),
+        "rdbg-tests": (["cargo", "test", "--locked"], root / "lab" / "rdbg"),
+        "artfetch-tests": (["cargo", "test", "--all-targets"], root / "lab" / "artfetch"),
         "workbench-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "workbench"),
         "canvas-turbo-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "canvas-turbo"),
         "comfyui-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui"),

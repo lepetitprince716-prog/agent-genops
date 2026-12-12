@@ -1,16 +1,16 @@
 name: cwc
 
-# Tests, lint and a package smoke test for the cwc/ subproject. The privacy and secret
+# Tests, lint and a package smoke test for the lab/cwc/ subproject. The privacy and secret
 # scans of the whole repository live in privacy.yml.
 on:
   push:
     branches: [main]
     paths:
-      - "cwc/**"
+      - "lab/cwc/**"
       - ".github/workflows/cwc.yml"
   pull_request:
     paths:
-      - "cwc/**"
+      - "lab/cwc/**"
       - ".github/workflows/cwc.yml"
 
 permissions:
@@ -24,7 +24,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: cwc
+    working-directory: lab/cwc
 
 jobs:
   tests:

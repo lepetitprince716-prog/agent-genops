@@ -7,9 +7,9 @@ Agent runs, ComfyUI generates, you enjoy.
 | Area | What it is | Where | Start with |
 |---|---|---|---|
 | Docs | The whole method: 24 rules, architecture, dispatch, render discipline, debugging, performance, inventory, memory | `docs/en/`, `docs/zh/` | [Philosophy](en/00-philosophy.md) |
-| Skill | The same method in a form an agent loads on demand; installs as a Claude Code plugin | `skills/agent-genops/`, `.claude-plugin/` | [SKILL.md](../skills/agent-genops/SKILL.md) |
+| Skill | The same method in a form an agent loads on demand; installs as a Claude Code plugin | `lab/skills/agent-genops/`, `.claude-plugin/` | [SKILL.md](../lab/skills/agent-genops/SKILL.md) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
-| Three tools | `cwc` compiles ComfyUI canvases, `rdbg` runs PowerShell on remote Windows, `artfetch` builds training sets | `cwc/`, `rdbg/`, `artfetch/` | Each folder's README |
+| Three tools | `cwc` compiles ComfyUI canvases, `rdbg` runs PowerShell on remote Windows, `artfetch` builds training sets | `lab/cwc/`, `lab/rdbg/`, `lab/artfetch/` | Each folder's README |
 | Companion nodes | Standalone ComfyUI custom node repos that clone directly into `ComfyUI/custom_nodes/` | External repos | [Companion ComfyUI nodes](#companion-comfyui-nodes) |
 | Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [PRIVACY.md](../PRIVACY.md), [AGENTS.md](../AGENTS.md) |
 
@@ -38,7 +38,7 @@ Every job runs the same loop: intake, inventory, plan, probe, smoke, run, verify
 
 ## Skill
 
-[SKILL.md](../skills/agent-genops/SKILL.md) is the entry point: the roles table, the loop, the hard rules, dispatch tiers and when to stop and ask. Details live in `references/`, opened only when needed. Install steps are in the [README](../README.md#use-the-skill).
+[SKILL.md](../lab/skills/agent-genops/SKILL.md) is the entry point: the roles table, the loop, the hard rules, dispatch tiers and when to stop and ask. Details live in `references/`, opened only when needed. Install steps are in the [README](../README.md#use-the-skill).
 
 On start the skill reads `~/.config/agent-genops/LOCAL.md` on your machine; its template is [LOCAL.example.md](../templates/LOCAL.example.md). The router, model index and ledgers named in the docs come from the author's own setup and do not ship here. The roles table in SKILL.md says what each one must do and what a plain ComfyUI can stand in with.
 
@@ -74,11 +74,11 @@ Since 2026-11-18 the three tools live here as folders of their own, each with it
 
 | Tool | What it does | Language | Commands | Read |
 |---|---|---|---|---|
-| `cwc` | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | Python, standard library only | `compile`, `render`, `guide`, `presets`, `node`, `learn` | [README](../cwc/README.md), [ARCHITECTURE](../cwc/docs/ARCHITECTURE.md) |
-| `rdbg` | Runs PowerShell on a Windows host over the system `ssh`, free of local quoting and command-line length limits | Rust | `ps`, `doctor`, `comfy` | [README](../rdbg/README.md) |
-| `artfetch` | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | Rust | `status`, `resolve`, `probe`, `fetch`, `stage` | [README](../artfetch/README.md) |
+| `cwc` | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | Python, standard library only | `compile`, `render`, `guide`, `presets`, `node`, `learn` | [README](../lab/cwc/README.md), [ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
+| `rdbg` | Runs PowerShell on a Windows host over the system `ssh`, free of local quoting and command-line length limits | Rust | `ps`, `doctor`, `comfy` | [README](../lab/rdbg/README.md) |
+| `artfetch` | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | Rust | `status`, `resolve`, `probe`, `fetch`, `stage` | [README](../lab/artfetch/README.md) |
 
-The `cwc` pipeline takes authoring JSON through normalize and instantiate, or an existing canvas/PNG through ingest, then runs annotate, layout, route, notes, verify and emit — one folder each under `cwc/src/cwc/`. `cwc/tools/oracle/` measures node sizes and exports in a real ComfyUI frontend as the reference for the tests; `cwc/showcase/` has three worked examples; `cwc/skills/` teaches an agent to write API graphs.
+The `cwc` pipeline takes authoring JSON through normalize and instantiate, or an existing canvas/PNG through ingest, then runs annotate, layout, route, notes, verify and emit — one folder each under `lab/cwc/src/cwc/`. `lab/cwc/tools/oracle/` measures node sizes and exports in a real ComfyUI frontend as the reference for the tests; `lab/cwc/showcase/` has three worked examples; `lab/cwc/skills/` teaches an agent to write API graphs.
 
 ## Companion ComfyUI nodes
 
@@ -119,9 +119,9 @@ The guard covers every folder and runs on every commit and push.
 | Give your agent the method | [README · Use the skill](../README.md#use-the-skill), then fill in `LOCAL.md` |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |
 | Drag a workflow into ComfyUI | `*.ui.json` in `workflows/` |
-| Turn an API graph into a clean canvas | [cwc tutorial](../cwc/showcase/README.md) |
-| Debug a remote Windows box | [rdbg](../rdbg/README.md), with [Debugging](en/05-debugging.md) |
-| Build a training set | [artfetch](../artfetch/README.md) |
+| Turn an API graph into a clean canvas | [cwc tutorial](../lab/cwc/showcase/README.md) |
+| Debug a remote Windows box | [rdbg](../lab/rdbg/README.md), with [Debugging](en/05-debugging.md) |
+| Build a training set | [artfetch](../lab/artfetch/README.md) |
 | Run 32-card Anima blind-box drafts in ComfyUI | [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft) |
 | Speed up MOSS-Image sampling in ComfyUI | [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel) |
 | Commit a change | Turn on the hooks and run `./check changed`; see [CONTRIBUTING](../CONTRIBUTING.md) |

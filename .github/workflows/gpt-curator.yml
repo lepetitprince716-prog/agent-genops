@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "gpt-curator/**"
+      - "lab/gpt-curator/**"
       - ".github/workflows/gpt-curator.yml"
   pull_request:
     paths:
-      - "gpt-curator/**"
+      - "lab/gpt-curator/**"
       - ".github/workflows/gpt-curator.yml"
 
 permissions:
@@ -20,7 +20,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: gpt-curator
+    working-directory: lab/gpt-curator
 
 jobs:
   tests-stdlib:

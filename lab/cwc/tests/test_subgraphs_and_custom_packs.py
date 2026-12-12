@@ -20,7 +20,7 @@ from cwc.prompt.from_canvas import canvas_to_prompt
 from cwc.render.svg import render_svg
 from cwc.subgraph import flatten_subgraphs
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 WORKBENCH_UI = REPO_ROOT / "workbench" / "dist" / "omni_ubisoft_workbench.ui.json"
 
 

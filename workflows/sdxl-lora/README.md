@@ -55,7 +55,7 @@ or they stop matching the input.
   to this repository, as a bare file name.
 - Everything else: as in `../sdxl-txt2img/README.md`.
 
-Compile from the `cwc/` folder of this repository:
+Compile from the `lab/cwc/` folder of this repository:
 
 ```
 python3 -m cwc compile ../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>

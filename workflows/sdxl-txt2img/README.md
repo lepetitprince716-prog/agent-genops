@@ -47,7 +47,7 @@ or they stop matching the input.
   `_workflow` (or drop that entry if the file has no public download address).
 - Sampling: `seed`, `steps`, `cfg`, `sampler_name`, `scheduler` of the `sampler` node.
 
-Compile from the `cwc/` folder of this repository:
+Compile from the `lab/cwc/` folder of this repository:
 
 ```
 python3 -m cwc compile ../workflows/sdxl-txt2img/sdxl-txt2img.json -o <scratch folder> --preset bento

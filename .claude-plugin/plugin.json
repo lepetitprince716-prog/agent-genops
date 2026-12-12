@@ -8,5 +8,11 @@
   "homepage": "https://github.com/lepetitprince716-prog/agent-genops",
   "repository": "https://github.com/lepetitprince716-prog/agent-genops",
   "license": "Apache-2.0",
+  "skills": [
+    "./lab/skills",
+    "./comfyui/skills",
+    "./prompt-qa/skills",
+    "./hardware/skills"
+  ],
   "keywords": ["comfyui", "image-generation", "agents", "skills", "novelai", "midjourney", "civitai"]
 }

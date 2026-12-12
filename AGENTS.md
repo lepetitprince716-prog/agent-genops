@@ -5,8 +5,8 @@ name, and test fixture must be safe to publish as written.
 
 ## Where content belongs
 
-- **In this repository:** generic methods, templates, tools, project folders (`cwc/`, `rdbg/`,
-  `artfetch/`), synthetic fixtures, and placeholder configs.
+- **In this repository:** generic methods, templates, tools, project folders (`lab/cwc/`, `lab/rdbg/`,
+  `lab/artfetch/`), synthetic fixtures, and placeholder configs.
 - **Outside this repository:** real production canvases, generated images or videos, prompt
   histories, hostnames, LAN addresses, home paths, private repo names, account identifiers,
   runtime logs, model weights, and any API key, token, cookie, or password.

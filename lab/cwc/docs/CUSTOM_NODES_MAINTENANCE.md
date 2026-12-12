@@ -57,7 +57,7 @@ Nodes whose frontend JS injects extra widgets not declared in `/object_info` (e.
 
 ### Step D — Mandatory Verification Gates (Run All 4 Before Commit)
 ```bash
-cd cwc
+cd lab/cwc
 python3 -B tools/lint_no_node_names.py
 ruff check src tests tools
 python3 -B -m unittest discover -s tests

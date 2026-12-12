@@ -39,11 +39,11 @@ Seven self-contained engineering tools live inside this repository, each with it
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="artfetch/README.md"><b><code>artfetch</code></b></a> &nbsp;<sub><code>Rust · CLI</code></sub><br><br>
+      <a href="lab/artfetch/README.md"><b><code>artfetch</code></b></a> &nbsp;<sub><code>Rust · CLI</code></sub><br><br>
       Multi-source illustration discovery (13 channels), completion-gated harvesting, crop-aware work-family clustering, verified S3 dataset freeze, and <b>SFW-only Decision API visual triage</b> (<code>triage</code> + offline <code>stage --decision-json</code>) for Gemini &amp; OpenRouter.
     </td>
     <td width="50%" valign="top">
-      <a href="cwc/README.md"><b><code>cwc</code></b></a> &nbsp;<sub><code>Python · Compiler</code></sub><br><br>
+      <a href="lab/cwc/README.md"><b><code>cwc</code></b></a> &nbsp;<sub><code>Python · Compiler</code></sub><br><br>
       Compiles ComfyUI API graphs into clean native canvas workflows—grouped, laid out by preset, routed with link reroutes, and round-trip verified to export the exact prompt it was built from.
     </td>
   </tr>
@@ -63,13 +63,13 @@ Seven self-contained engineering tools live inside this repository, each with it
       Keyboard-driven 2AFC blind visual comparison UI with metadata-stripped lossless PNG packaging and pure-NumPy Bradley-Terry ranking for honest A/B model and LoRA taste evaluations.
     </td>
     <td width="50%" valign="top">
-      <a href="rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
+      <a href="lab/rdbg/README.md"><b><code>rdbg</code></b></a> &nbsp;<sub><code>Rust · SSH</code></sub><br><br>
       Single-binary Rust CLI that executes PowerShell scripts on remote Windows GPU hosts over your system OpenSSH configuration with clean exit codes and zero nested shell-quoting traps.
     </td>
   </tr>
   <tr>
     <td colspan="2" valign="top">
-      <a href="gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · Vision Curation</code></sub><br><br>
+      <a href="lab/gpt-curator/README.md"><b><code>gpt-curator</code></b></a> &nbsp;<sub><code>Python · Vision Curation</code></sub><br><br>
       Fail-closed SFW image dataset curation CLI using resumable parallel Codex multimodal screening, deterministic pixel/dHash prefiltering, content-addressed SQLite permanent quarantine, holistic pool audits (OKLab luminance + overview sheet), and atomic SHA-256 dataset freeze.
     </td>
   </tr>
@@ -112,7 +112,7 @@ python3 comfy_sweep.py smoke workflows/compiled/01-moss-fast12-hires-20s.api.jso
 
 ### 2. Install the Agent Skill
 
-The [`skills/agent-genops/`](skills/agent-genops/) folder lets any coding agent load the same rules, roles, and references on demand.
+The [`lab/skills/agent-genops/`](lab/skills/agent-genops/) folder lets any coding agent load the same rules, roles, and references on demand.
 
 **Claude Code (plugin marketplace):**
 
@@ -236,7 +236,7 @@ Start with [Philosophy](docs/en/00-philosophy.md), then jump straight to the tra
 | [12 · Continuity](docs/en/12-continuity.md) | Memory files, state snapshots, handoffs, task tracking |
 | [13 · Lessons](docs/en/13-lessons.md) | Dated incidents and the rules they produced |
 
-**Supporting directories**: [`templates/`](templates/) (task packets, model cards, A/B write-ups, run orders, handoffs, `LOCAL.md`, subagent definitions), [`tools/`](tools/) (privacy & release scanner, GPU kernel classifier, GEMM probe), and the [Glossary](skills/agent-genops/references/glossary.md). Note that example local scripts referenced in the prose (intent routers, model indexes, personal ledgers) do not ship here; [`SKILL.md`](skills/agent-genops/SKILL.md) defines each role's contract.
+**Supporting directories**: [`templates/`](templates/) (task packets, model cards, A/B write-ups, run orders, handoffs, `LOCAL.md`, subagent definitions), [`tools/`](tools/) (privacy & release scanner, GPU kernel classifier, GEMM probe), and the [Glossary](lab/skills/agent-genops/references/glossary.md). Note that example local scripts referenced in the prose (intent routers, model indexes, personal ledgers) do not ship here; [`SKILL.md`](lab/skills/agent-genops/SKILL.md) defines each role's contract.
 
 </details>
 
@@ -287,6 +287,6 @@ Personal exclusion patterns belong outside the repository in `~/.config/agent-ge
 | Scope | License |
 | :--- | :--- |
 | Top-level docs, skill, templates, tools, [`workbench/`](workbench/), [`canvas-turbo/`](canvas-turbo/) | [Apache-2.0](LICENSE) |
-| [`artfetch/`](artfetch/LICENSE) · [`cwc/`](cwc/LICENSE) *(generated graphs belong to their workflow owners — [details](cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
-| [`rdbg/`](rdbg/) | Dual [Apache-2.0](rdbg/LICENSE-APACHE) / [MIT](rdbg/LICENSE-MIT) |
+| [`lab/artfetch/`](lab/artfetch/LICENSE) · [`lab/cwc/`](lab/cwc/LICENSE) *(generated graphs belong to their workflow owners — [details](lab/cwc/LICENSE-OUTPUTS.md))* | Apache-2.0 |
+| [`lab/rdbg/`](lab/rdbg/) | Dual [Apache-2.0](lab/rdbg/LICENSE-APACHE) / [MIT](lab/rdbg/LICENSE-MIT) |
 | [`visual-2afc-eye/`](visual-2afc-eye/LICENSE) | MIT |

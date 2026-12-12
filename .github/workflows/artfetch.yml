@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "artfetch/**"
+      - "lab/artfetch/**"
       - ".github/workflows/artfetch.yml"
   pull_request:
     paths:
-      - "artfetch/**"
+      - "lab/artfetch/**"
       - ".github/workflows/artfetch.yml"
 
 permissions:
@@ -19,7 +19,7 @@ env:
 
 defaults:
   run:
-    working-directory: artfetch
+    working-directory: lab/artfetch
 
 jobs:
   check:

@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "rdbg/**"
+      - "lab/rdbg/**"
       - ".github/workflows/rdbg.yml"
   pull_request:
     paths:
-      - "rdbg/**"
+      - "lab/rdbg/**"
       - ".github/workflows/rdbg.yml"
 
 permissions:
@@ -16,7 +16,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: rdbg
+    working-directory: lab/rdbg
 
 jobs:
   test:
