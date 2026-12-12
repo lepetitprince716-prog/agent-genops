@@ -30,12 +30,17 @@ from test_release_check import SyntheticRepo  # noqa: E402
 from test_release_trusted import clean_candidate, manifests, need_betterleaks  # noqa: E402
 
 SHORT = "2"
+# The cleanup test needs git to have started the transport before the timeout. git starts it
+# twice, once for its ssh -G probe and once for the connection, and on a busy machine that can
+# take longer than SHORT, so that test gets this much.
+ROOMY = "8"
 
 # Shell lines that answer git's ``ssh -G`` variant probe, so the script below them is the connection.
 ANSWER_PROBE = 'case " $* " in *" -G "*) exit 0 ;; esac\n'
 
 
-def run_against_silent_remote(testcase: unittest.TestCase, transport: str) -> tuple[SyntheticRepo, subprocess.Popen[str], str, str]:
+def run_against_silent_remote(testcase: unittest.TestCase, transport: str,
+                              timeout: str = SHORT) -> tuple[SyntheticRepo, subprocess.Popen[str], str, str]:
     """``./check release`` for a clean candidate, with ``transport`` as the remote's ssh command.
 
     Returns once the check has ended (or failed the test after 30 s)."""
@@ -49,7 +54,7 @@ def run_against_silent_remote(testcase: unittest.TestCase, transport: str) -> tu
     repo.git("remote", "set-url", "origin", url)
     repo.git("config", "genops.allowedPushUrl", url)
     env = dict(repo.env, GIT_SSH_COMMAND=str(fake))
-    env[release_check.REMOTE_TIMEOUT_ENV] = SHORT
+    env[release_check.REMOTE_TIMEOUT_ENV] = timeout
     cmd = [sys.executable, "-B", str(repo.work / "check"), "release", "--to", "origin", "--ref",
            "refs/heads/main", "--commit", cand, "--manifest-dir", str(repo.manifest_dir)]
     proc = subprocess.Popen(cmd, cwd=repo.work, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -93,17 +98,19 @@ class SilentRemoteTests(unittest.TestCase):
             + f"echo $! > {probe}/grandchild.pid\n"
             + "wait\n"
         )
-        repo, proc, out, err = run_against_silent_remote(self, script)
-        pids = []
-        for name in ("transport.pid", "grandchild.pid"):
-            pids.append(int((probe / name).read_text().strip()))
+        repo, proc, out, err = run_against_silent_remote(self, script, timeout=ROOMY)
+        self.assertEqual(proc.returncode, 2, out + err)
+        self.assertIn("did not answer", out + err)
+        names = ("transport.pid", "grandchild.pid")
+        missing = [name for name in names if not (probe / name).exists()]
+        self.assertEqual(missing, [], "the transport did not start before the timeout\n" + out + err)
+        pids = [int((probe / name).read_text().strip()) for name in names]
         for pid in pids:
             self.addCleanup(self.kill_quietly, pid)
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline and any(is_running(pid) for pid in pids):
             time.sleep(0.1)
         self.assertEqual([pid for pid in pids if is_running(pid)], [], out + err)
-        self.assertEqual(proc.returncode, 2, out + err)
 
     @staticmethod
     def kill_quietly(pid: int) -> None:
