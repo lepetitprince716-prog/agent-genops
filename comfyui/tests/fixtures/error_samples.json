@@ -1,0 +1,193 @@
+{
+  "samples": {
+    "torch-no-cuda": "AssertionError: Torch not compiled with CUDA enabled",
+    "cuda-no-kernel-image": [
+      "RuntimeError: CUDA error: no kernel image is available for execution on the device",
+      "NVIDIA GeForce RTX 5090 with CUDA capability sm_120 is not compatible with the current PyTorch installation."
+    ],
+    "nvidia-driver-too-old": "RuntimeError: The NVIDIA driver on your system is too old (found version 11040). Please update your GPU driver by downloading and installing a new version from the URL:",
+    "cudnn-sdpa-no-plan": [
+      "cuDNN Frontend error: No valid execution plans built",
+      "RuntimeError: cuDNN Frontend error: [cudnn_frontend] Error: No execution plans support the graph."
+    ],
+    "torch-no-float8": "Exception Message: module 'torch' has no attribute 'float8_e4m3fn'",
+    "numpy2-abi": "A module that was compiled using NumPy 1.x cannot be run in NumPy 2.0.0 as it may crash. To support both 1.x and 2.x versions of NumPy, modules must be compiled with NumPy 2.0.",
+    "xformers-mismatch": "WARNING[XFORMERS]: xFormers can't load C++/CUDA extensions. xFormers was built for: PyTorch 2.7.1+cu126 with CUDA 1208 (you have 2.8.0+cu128)",
+    "sageattention-missing": [
+      "Can't import SageAttention: No module named 'sageattention'",
+      "ModuleNotFoundError: No module named 'sageattention'"
+    ],
+    "triton-missing": [
+      "ModuleNotFoundError: No module named 'triton'",
+      "No module named 'triton.ops' under Windows with ComfyUI"
+    ],
+    "port-in-use": "OSError: [Errno 10048] error while attempting to bind on address ('127.0.0.1', 8188): only one usage of each socket address (protocol/network address/port) is normally permitted",
+    "dll-load-failed-torch": "OSError: [WinError 126] The specified module could not be found. Error loading \"D:\\StabilityMatrix\\Data\\Packages\\ComfyUI\\venv\\lib\\site-packages\\torch\\lib\\fbgemm.dll\" or one of its dependencies.",
+    "pip-no-matching-torch": "ERROR: Could not find a version that satisfies the requirement torch==2.7.0 (from versions: none)\nERROR: No matching distribution found for torch==2.7.0",
+    "linux-lib-not-found": "libcuda.so.1: cannot open shared object file",
+    "frontend-package-outdated": "Frontend or Templates Package Not Updated",
+    "pip-dependency-conflict": "This behaviour is the source of the following dependency conflicts. xformers 0.0.32.post2 requires torch==2.8.0, but you have torch 2.10.0.dev20250930+cu130 which is incompatible.",
+    "desktop-couldnt-finish": "Install or update shows Couldn’t finish",
+    "appimage-libfuse": "dlopen(): error loading libfuse.so.2\n\nAppImages require FUSE to run.",
+    "cuda-invalid-device-ordinal": "Fix \"CUDA error: invalid device ordinal\" (error 101)",
+    "install-type-differences": "Does Comfy Desktop replace the Portable/Manual install?",
+    "windows-long-path": "HINT: This error might have occurred since this system does not have Windows Long Path support enabled.",
+    "windows-access-violation": [
+      "ComfyUI crashed with a memory access violation (exit code 3221225477 / 0xC0000005).",
+      "ComfyUI process crashes with `Windows fatal exception: access violation` when executing a prompt"
+    ],
+    "manager-security-level": "This action is not allowed with this security level configuration",
+    "manager-overlapped-object": "Overlapped Object has pending operation at deallocation on ComfyUI Manager load",
+    "manager-node-list-failed": [
+      "=> custom-node-list.json => Cannot connect to host raw.githubusercontent.com:443 ssl:default",
+      "Install Missing Nodes gives \"Failed to get custom node list\" error?"
+    ],
+    "manager-button-missing": "Since frontend 1.47.3 Comfyui Manager does not show in the canvas",
+    "cannot-import-name": "Cannot import C:\\comfyui2025\\ComfyUI\\custom_nodes\\ComfyUI-LTXVideo module for custom nodes: cannot import name 'interleaved_freqs_cis' from 'comfy.ldm.lightricks.model'",
+    "missing-node-types-graph": "When loading the graph, the following node types were not found:\n - KSamplerAdvanced (Custom)\n - ControlNetApplyAdvanced",
+    "node-not-found-prompt": [
+      "{\"error\": {\"type\": \"invalid_prompt\", \"message\": \"Cannot execute because node UNetLoader does not exist.\", \"details\": \"Node ID '#4'\", \"extra_info\": {}}, \"node_errors\": {}}",
+      "Node 'KSampler' not found. The custom node may not be installed."
+    ],
+    "import-failed": "10.3 seconds (IMPORT FAILED): I:\\AI\\ComfyUI\\custom_nodes\\ComfyUI-3D-Pack",
+    "api-format-submitted": "{\"error\": {\"type\": \"invalid_prompt\", \"message\": \"Cannot execute because a node is missing the class_type property.\", \"details\": \"Node ID '#id'\", \"extra_info\": {}}, \"node_errors\": {}}",
+    "class-type-missing": [
+      "Cannot execute because a node is missing the class_type property.: Node ID '#427'",
+      "Node 'KSampler' has no class_type. The workflow may be corrupted or a custom node is missing."
+    ],
+    "prompt-no-outputs": "Help with SD 1.5 Error Prompt has no outputs",
+    "value-not-in-list": "Prompt execution failed\nPrompt outputs failed validation:\nCheckpointLoaderSimple:\n- Value not in list: ckpt_name: 'model-name.safetensors' not in []",
+    "required-input-missing": "Prompt outputs failed validation: UNETLoader: - Required input is missing: unet_name",
+    "return-type-mismatch": "Failed to validate prompt for output 86: * ImageResize 183: - Return type mismatch between linked nodes: width, INT != INT,FLOAT",
+    "value-out-of-range": [
+      "Prompt outputs failed validation HighRes-Fix Script: - Value -1 smaller than min of 0:seed",
+      "Failed to convert an input value to a FLOAT value: crop_factor, OnlyExpression, could not convert string to float: 'OnlyExpression'"
+    ],
+    "dependency-cycle": "When a node expansion creates a dependency cycle, the execution dialog displays this message. Dependency cycle detected",
+    "exception-validating-node": [
+      "Prompt outputs failed validation: Exception when validating node: name 'full_type_name' is not defined SaveImage:",
+      "ImageCompositeMasked - Exception when validating inner node - Output will be ignored"
+    ],
+    "executed-instantly-cached": "[INFO] got prompt\n[INFO] Prompt executed in 0.01 seconds",
+    "safetensors-incomplete": [
+      "safetensors_rust.SafetensorError: Error while deserializing header: MetadataIncompleteBuffer File path: /workspace/ComfyUI/models/vae/ae.safetensors The safetensors file is corrupt/incomplete. Check the file size and make sure you have copied/downloaded it correctly.",
+      "incomplete metadata, file not fully covered"
+    ],
+    "safetensors-header-invalid": [
+      "safetensors_rust.SafetensorError: Error while deserializing header: HeaderTooLarge",
+      "invalid header length"
+    ],
+    "pickle-invalid-load-key": [
+      "_pickle.UnpicklingError: invalid load key, '\\xfe'.",
+      "RuntimeError: Model loading failed: invalid load key, 'v'."
+    ],
+    "weights-only-load-failed": "Weights only load failed. This file can still be loaded, to do so you have two options. WeightsUnpickler error: Unsupported global: GLOBAL ultralytics.nn.tasks.DetectionModel was not an allowed global by default.",
+    "could-not-detect-model-type": "Error occurred when executing CheckpointLoaderSimple: ERROR: Could not detect model type of: D:\\ComfyUI_windows_portable\\ComfyUI\\models\\checkpoints\\SSD-1B.safetensors",
+    "clip-input-invalid": "RuntimeError: ERROR: clip input is invalid: None\n\nIf the clip is from a checkpoint loader node your checkpoint does not contain a valid clip or text encoder model.",
+    "text-encoder-wrong-type": "Error(s) in loading state_dict for Qwen3_4B: size mismatch for model.embed_tokens.weight: copying a param with shape torch.Size([217204, 2048]) from checkpoint, the shape in current model is torch.Size([151936, 2048]).",
+    "state-dict-size-mismatch": "RuntimeError: Error(s) in loading state_dict for WanVAE: size mismatch for encoder.conv1.weight: copying a param with shape torch.Size([160, 12, 3, 3, 3]) from checkpoint, the shape in current model is torch.Size([96, 3, 3, 3, 3]).",
+    "state-dict-missing-keys": "RuntimeError: Error(s) in loading state_dict for AutoencoderKL: Missing key(s) in state_dict:",
+    "mat1-mat2-shape": "mat1 and mat2 shapes cannot be multiplied (154x2048 and 768x320)",
+    "channels-4-vs-16": "Given groups=1, weight of size [64, 4, 3, 3], expected input[1, 16, 128, 128] to have 4 channels, but got 16 channels instead",
+    "tensor-size-mismatch": "The size of tensor a (49) must match the size of tensor b (16) at non-singleton dimension 1",
+    "latent-shape-invalid": "RuntimeError: shape '[1, 24, 1, 1, 20, 2, 15, 2]' is invalid for input of size 29760",
+    "vae-pixel-space": "TypeError: Cannot handle this data type: (1, 1, 16), |u1",
+    "hf-gated-repo": "OSError: You are trying to access a gated repo. Make sure to have access to it at 401 Client Error.",
+    "clipvision-model-not-found": "Error occurred when executing IPAdapterUnifiedLoader: ClipVision model not found.",
+    "gguf-unexpected-architecture": "ValueError: Unexpected architecture type in GGUF file: 'qwen_image21'",
+    "missing-keys-warning-benign": [
+      "clip missing: ['clip_l.logit_scale', 'clip_l.transformer.text_projection.weight', 'clip_g.logit_scale']",
+      "Missing VAE keys ['encoder.mean', 'encoder.std']"
+    ],
+    "cuda-hostbuffer-read-slice": "CUDA error: out of memory ... raise RuntimeError(\"HostBuffer.read_file_slice failed\")\nRuntimeError: HostBuffer.read_file_slice failed",
+    "cuda-error-oom-async": "torch.AcceleratorError: CUDA error: out of memory CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.",
+    "cuda-oom": [
+      "torch.OutOfMemoryError: Allocation on device This error means you ran out of memory on your GPU.",
+      "torch.OutOfMemoryError: Allocation on device 0 would exceed allowed memory. (out of memory)Currently allocated : 3.21 GiB",
+      "Error occurred when executing VAEDecode: HIP out of memory. Tried to allocate 2.25 GiB",
+      "[ERROR] Got an OOM, unloading all loaded models."
+    ],
+    "mps-oom": "MPS backend out of memory (MPS allocated: 16.91 GB, other allocations: 2.77 MB, max allowed: 18.13 GB). Tried to allocate 1.28 GB on private pool. Use PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 to disable upper limit for memory allocations (may cause system failure).",
+    "system-ram-allocator": "RuntimeError: [enforce fail at ..\\c10\\core\\impl\\alloc_cpu.cpp:72] data. DefaultCPUAllocator: not enough memory: you tried to allocate 32237420544 bytes.",
+    "paging-file-1455": "OSError: [WinError 1455] The paging file is too small for this operation to complete.",
+    "tiled-vae-fallback": "Warning: Ran out of memory when regular VAE decoding, retrying with tiled VAE decoding.",
+    "directml-no-video-memory": "Error occurred when executing KSampler: Could not allocate tensor with 52428800 bytes. There is not enough GPU video memory available!",
+    "version-counter-inference-tensor": [
+      "RuntimeError: Cannot set version_counter for inference tensor triggered by prior node VRAM",
+      "Fix \"Cannot set version_counter for inference tensor\" for quantized weights"
+    ],
+    "aimdo-memory-compile-error": "RuntimeError: aimdo memory compile error inside malloc_graph_scope",
+    "onnxruntime-cuda-missing": "`CUDAExecutionProvider` missing",
+    "black-image-nan": [
+      "RuntimeWarning: invalid value encountered in cast",
+      "sageattention 2.2.0 result invalid value encountered in cast",
+      "black image",
+      "my images come out completely black",
+      "the output is black"
+    ],
+    "sdxl-vae-fp16-black": [
+      "SDXL, preview fine, final image black",
+      "SDXL final image is black"
+    ],
+    "dtype-mismatch-half-float": "RuntimeError: Input type (float) and bias type (struct c10::Half) should be the same",
+    "device-mismatch": "RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu! (when checking argument for argument mat1 in method wrapper_CUDA_addmm)",
+    "lora-key-not-loaded": "lora key not loaded: lora_te_layers_9_self_attn_v_proj.lora_down.weight",
+    "lora-no-effect": "ComfyUI LoRA Not Working? 8 Fixes",
+    "cfg-too-high-distilled": "burnt colors, and crunchy artifacts. CFG too high, so lower it.",
+    "negative-prompt-ignored": "ComfyUI negative prompt not working? CFG 1 and the NAG fix",
+    "vae-tiling-seams": [
+      "decodes each with overlap (default 64) so the tile edges blend instead of showing seams",
+      "visible seams in the image"
+    ],
+    "server-dies-no-traceback": "Server dies, no traceback, event log shows a driver reset",
+    "mps-op-not-implemented": "NotImplementedError: The operator 'aten::_int_mm' is not currently implemented for the MPS device.",
+    "mps-float8": "TypeError: Trying to convert Float8_e4m3fn to the MPS backend but it does not have support for that dtype.",
+    "torch-load-cuda-on-cpu": "Attempting to deserialize object on a CUDA device but torch.cuda.is_available() is False. If you are running on a CPU-only machine, please use torch.load with map_location=torch.device('cpu') to map your storages to the CPU.",
+    "rocm-invalid-device-function": "HIP error: invalid device function\nCompile with `TORCH_USE_HIP_DSA` to enable device-side assertions.",
+    "zluda-cublas-error": [
+      "CUDA Error: CUBLAS_STATUS_NOT_SUPPORTED when calling 'cublasSgemm( handle, Opa, opb, m, n , k, &Alpha, lda, b ldb,",
+      "ERROR: Could not call zluda_get_nightly_flag: function 'zluda_get_nightly_flag' not found"
+    ],
+    "directml-flag": [
+      "ModuleNotFoundError: No module named 'torch_directml'",
+      "ImportError: DLL load failed while importing torch_directml_native: The specified procedure could not be found.",
+      "main.py: error: unrecognized arguments: --directml"
+    ],
+    "unknown-launch-flag": "main.py: error: unrecognized arguments: --fast-mode",
+    "ssl-certificate-verify-failed": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate",
+    "hf-connection-proxy": [
+      "(MaxRetryError(\"HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /ZhengPeng7/BiRefNet/resolve/main/config.json (Caused by",
+      "Max retries exceeded with url: /repos/Comfy-Org/ComfyUI_frontend/releases/latest (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("
+    ],
+    "download-read-timeout": "ReadTimeout: (ReadTimeoutError(\"HTTPSConnectionPool(host='cdn-lfs.hf.co', port=443): Read timed out. (read timeout=10)\"), '(Request ID",
+    "frontend-reconnecting-failed-fetch": [
+      "TypeError: Failed to fetch",
+      "it spits out \"Reconnecting...\" and after trying again it follows up with \"TypeError: Failed to Fetch:\""
+    ],
+    "custom-node-no-module": "Traceback ... ModuleNotFoundError: No module named 'nvvfx'",
+    "exception-during-processing": [
+      "[ERROR] !!! Exception during processing !!!",
+      "Error occurred when executing KSampler:"
+    ],
+    "prompt-outputs-failed-validation": "Prompt outputs failed validation",
+    "isolate-custom-nodes": "Completely broken UI or blank screen"
+  },
+  "ordinary_lines": [
+    "got prompt",
+    "Requested to load SDXL",
+    "Prompt executed in 12.34 seconds",
+    "loaded completely 0.0 11340.311584472656 True",
+    "Using pytorch attention in VAE",
+    "Total VRAM 16303 MB, total RAM 65329 MB",
+    "pytorch version: 2.9.1+cu130",
+    "Device: cuda:0 NVIDIA GeForce RTX 4090 : cudaMallocAsync",
+    "model weight dtype torch.float16, manual cast: None",
+    "To see the GUI go to: http://127.0.0.1:8188",
+    "FETCH DATA from: D:\\ComfyUI\\custom_nodes\\ComfyUI-Manager\\extension-node-map.json [DONE]",
+    "[ComfyUI-Manager] All startup tasks have been completed.",
+    "0.0 seconds: C:\\ComfyUI\\custom_nodes\\websocket_image_save.py",
+    "Found comfy_kitchen backend triton: {'available': True, 'disabled': True, 'unavailable_reason': None}",
+    "Model SDXL prepared for dynamic VRAM loading. 6246 MB Staged. 0 patches attached.",
+    "Requested to load AutoencoderKL"
+  ]
+}

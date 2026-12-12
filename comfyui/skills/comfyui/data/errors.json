@@ -1,0 +1,2070 @@
+{
+  "errors": [
+    {
+      "id": "torch-no-cuda",
+      "category": "install",
+      "match": [
+        "Torch not compiled with CUDA enabled"
+      ],
+      "title": "PyTorch has no GPU support (CPU-only or wrong build)",
+      "cause": "The Python that runs ComfyUI has a CPU-only torch (or a torch for another GPU type). Often appears after an update script replaced torch, or on Mac/Intel where CUDA does not exist at all.",
+      "fix": [
+        "Run the check command with the SAME Python that starts ComfyUI (Portable: python_embeded\\python.exe; manual install: the activated venv). If it prints False the torch build is the problem.",
+        "NVIDIA: pip uninstall torch torchvision torchaudio, then pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130 (current stable per ComfyUI docs). Portable: use .\\python_embeded\\python.exe -m pip instead of pip.",
+        "Mac (Apple Silicon): CUDA does not exist; do not install a CUDA wheel. Install a current PyTorch (Apple guide), run python main.py, and check torch.backends.mps.is_available().",
+        "Intel Arc: do not install a CUDA wheel; install the XPU build: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/xpu.",
+        "AMD on Linux: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm7.2. AMD on Windows: follow the AMD multi-architecture wheels section in the ComfyUI install doc.",
+        "Last resort to just run: python main.py --cpu (very slow)."
+      ],
+      "check": "python -c \"import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())\"",
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI/issues/6679",
+        "https://github.com/Comfy-Org/ComfyUI/issues/8431"
+      ]
+    },
+    {
+      "id": "cuda-no-kernel-image",
+      "category": "install",
+      "match": [
+        "no kernel image is available for execution on the device",
+        "CUDA capability sm_\\d+ is not compatible with the current PyTorch"
+      ],
+      "title": "PyTorch build does not contain kernels for this GPU",
+      "cause": "The installed torch was compiled without your GPU architecture. Typical on RTX 50-series (Blackwell, sm_120) with a torch built for CUDA 12.4 or older, or in an old Docker image.",
+      "fix": [
+        "Update the NVIDIA driver, then reinstall torch from a current index: pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130 (ComfyUI requires cu130 or newer on NVIDIA 20-series and above; Blackwell needs at least CUDA 12.8).",
+        "Portable: run the update script update\\update_comfyui_and_python_dependencies.bat only after backing up the folder, or reinstall torch with .\\python_embeded\\python.exe -m pip.",
+        "If the error comes from a custom node (flash-attn, sageattention, xformers wheels), reinstall that package built for your torch + CUDA version or remove it.",
+        "Docker/cloud image: use an image built with CUDA 12.8+ torch."
+      ],
+      "check": "python -c \"import torch; print(torch.__version__, torch.cuda.get_arch_list(), torch.cuda.get_device_capability())\"",
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md",
+        "https://discuss.pytorch.org/t/nvidia-geforce-rtx-5090-with-cuda-capability-sm-120-is-not-compatible-with-the-current-pytorch-installation/216518",
+        "https://github.com/lllyasviel/Fooocus/issues/3862",
+        "https://docs.comfy.org/troubleshooting/overview"
+      ]
+    },
+    {
+      "id": "nvidia-driver-too-old",
+      "category": "install",
+      "match": [
+        "The NVIDIA driver on your system is too old"
+      ],
+      "title": "NVIDIA driver is older than the installed CUDA torch needs",
+      "cause": "torch was built for a newer CUDA than the driver supports.",
+      "fix": [
+        "Install the latest NVIDIA driver (ComfyUI docs: 580-series or newer for cu130 torch), reboot.",
+        "If you cannot update the driver (shared/cloud machine), install a torch build for an older CUDA index (for example .../whl/cu126) instead.",
+        "Re-run the check command to confirm cuda.is_available() is True."
+      ],
+      "check": "nvidia-smi --query-gpu=driver_version --format=csv",
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md",
+        "https://reddit.com/r/comfyui/comments/1c6tdue/runtimeerror_the_nvidia_driver_on_your_system_is",
+        "https://docs.comfy.org/troubleshooting/overview"
+      ]
+    },
+    {
+      "id": "cudnn-sdpa-no-plan",
+      "category": "install",
+      "match": [
+        "cuDNN Frontend error.*No (valid )?execution plans"
+      ],
+      "title": "cuDNN attention has no usable plan on this GPU",
+      "cause": "PyTorch picked the cuDNN scaled-dot-product-attention backend, which cannot build a plan for this GPU (documented for Blackwell sm_103; older reports on other cards after torch updates).",
+      "fix": [
+        "Start ComfyUI with a different attention: python main.py --use-split-cross-attention (documented workaround).",
+        "Make sure torch is a CUDA 12.8+ build for Blackwell cards.",
+        "Update ComfyUI and torch, then remove the flag again and retest."
+      ],
+      "applies_to": "nvidia",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/Comfy-Org/docs/pull/1491",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5365",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "torch-no-float8",
+      "category": "install",
+      "match": [
+        "module 'torch' has no attribute 'float8_e4m3fn'"
+      ],
+      "title": "torch is too old for fp8 models",
+      "cause": "fp8 dtypes need torch 2.3 or newer; the Python ComfyUI runs is older (or you upgraded a different Python).",
+      "fix": [
+        "Upgrade torch in the Python that runs ComfyUI (ComfyUI recommends cu130 builds; torch 2.7 is the minimum).",
+        "Verify with the check command that the upgraded environment is the one ComfyUI starts with.",
+        "Or load a non-fp8 (fp16/bf16) copy of the model."
+      ],
+      "check": "python -c \"import torch; print(torch.__version__)\"",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4297",
+        "https://reddit.com/r/comfyui/comments/1ettg44/module_torch_has_no_attribute_float8_e4m3fn"
+      ]
+    },
+    {
+      "id": "numpy2-abi",
+      "category": "install",
+      "match": [
+        "A module that was compiled using NumPy 1\\.x cannot be run in NumPy 2"
+      ],
+      "title": "A compiled package was built for NumPy 1 but NumPy 2 is installed",
+      "cause": "A custom node dependency (opencv, onnxruntime, insightface wheel, etc.) was compiled against NumPy 1.x. ComfyUI core accepts both (numpy>=1.25.0).",
+      "fix": [
+        "Read the traceback to find which package/custom node triggered it, then update that package/node first (pip install -U <package>).",
+        "Only if a node still needs it, pin: python -m pip install \"numpy<2\" in ComfyUI's Python (Portable: .\\python_embeded\\python.exe -m pip ...). Expect other packages to complain; this is a stop-gap.",
+        "Restart ComfyUI fully after changing packages."
+      ],
+      "check": "python -m pip list | findstr /i \"numpy opencv onnxruntime\"",
+      "applies_to": "all",
+      "sources": [
+        "https://stackoverflow.com/questions/78641150/a-module-that-was-compiled-using-numpy-1-x-cannot-be-run-in-numpy-2-0-0",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/requirements.txt",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10154"
+      ]
+    },
+    {
+      "id": "xformers-mismatch",
+      "category": "install",
+      "match": [
+        "xFormers can't load C\\+\\+/CUDA extensions"
+      ],
+      "title": "xformers was built for a different torch/Python",
+      "cause": "The installed xformers wheel does not match the installed torch, CUDA or Python version, so its fast kernels cannot load. ComfyUI does not need xformers (PyTorch attention is the default).",
+      "fix": [
+        "Easiest: ignore the warning, or start with python main.py --disable-xformers.",
+        "Or remove it: pip uninstall xformers (Portable: .\\python_embeded\\python.exe -m pip uninstall xformers).",
+        "If you really need it, install the xformers version that matches your torch (pip install -U xformers --index-url <the same whl index as torch>)."
+      ],
+      "check": "python -c \"import torch,xformers; print(torch.__version__, xformers.__version__)\"",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/LykosAI/StabilityMatrix/issues/1351",
+        "https://github.com/kijai/ComfyUI-Hunyuan3DWrapper/issues/205",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "sageattention-missing",
+      "category": "install",
+      "match": [
+        "No module named 'sageattention'",
+        "Can't import SageAttention"
+      ],
+      "title": "SageAttention is not installed (or does not match torch)",
+      "cause": "--use-sage-attention or a node (WanVideoWrapper, KJNodes patch) needs the sageattention package, which needs Triton and a build matching your torch/CUDA/Python.",
+      "fix": [
+        "If you do not need it, remove --use-sage-attention from the launch arguments or set the node's attention mode to sdpa.",
+        "Windows: install Triton for Windows first (python -m pip install triton-windows), then python -m pip install sageattention, using ComfyUI's own Python.",
+        "After a torch upgrade (reported after a Desktop update to torch 2.9/cu130) SageAttention may stop working: reinstall a sageattention build for the new torch or drop the flag.",
+        "Black images with SageAttention: remove it (see black-image-nan)."
+      ],
+      "check": "python -c \"import triton, sageattention\"",
+      "applies_to": "all",
+      "sources": [
+        "https://forum.comfy.org/t/modulenotfounderror-no-module-named-sageattention/4552/2",
+        "https://forum.comfy.org/t/cant-get-sageattention-to-work-after-0-7-2-update-desktop/4161",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "triton-missing",
+      "category": "install",
+      "match": [
+        "No module named 'triton(\\.\\w+)*'"
+      ],
+      "title": "Triton is not installed (Windows has no official Triton)",
+      "cause": "A node or SageAttention imports Triton. Triton is Linux-first; Windows needs the community triton-windows package matched to torch. A startup line 'comfy_kitchen backend triton' is only information, not an error.",
+      "fix": [
+        "If ComfyUI starts and generates normally, ignore it. Triton is off by default in ComfyUI (--enable-triton-backend is opt-in).",
+        "Windows: python -m pip install triton-windows (use .\\python_embeded\\python.exe -m pip on Portable) and restart.",
+        "'No module named triton.ops' means the installed triton is too new for that node: install the triton version the node's README names, or update the node.",
+        "Linux: pip install triton matching your torch (it normally ships with CUDA torch wheels)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/shenduldh/ComfyUI-Lightning/issues/31",
+        "https://github.com/woct0rdho/triton-windows/issues/65",
+        "https://github.com/Comfy-Org/ComfyUI/discussions/11738",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/quant_ops.py",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "port-in-use",
+      "category": "install",
+      "match": [
+        "error while attempting to bind on address",
+        "\\[Errno 98\\].*address already in use",
+        "only one usage of each socket address"
+      ],
+      "title": "Port 8188 is already taken",
+      "cause": "Another ComfyUI (maybe a hidden/old one) or another program already listens on that port.",
+      "fix": [
+        "Look for another ComfyUI window or background process and close it (a Desktop build, Stability Matrix, or a Python process left over from a crash).",
+        "Or start on another port: python main.py --port 8189 (Desktop: Manage panel, Startup Args tab).",
+        "Find the owner of the port with the check command and stop that process."
+      ],
+      "check": "Windows: netstat -ano | findstr :8188   Linux/macOS: lsof -i :8188",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/2305",
+        "https://github.com/Acly/krita-ai-diffusion/wiki/common-issues",
+        "https://docs.comfy.org/installation/desktop/usage/build-startup-arguments",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "dll-load-failed-torch",
+      "category": "install",
+      "match": [
+        "WinError 126.*(Error loading|specified module could not be found)",
+        "Error loading \\\".*torch.lib.*\\.dll\\\"",
+        "Microsoft Visual C\\+\\+ Redistributable is not installed"
+      ],
+      "title": "Windows cannot load a torch DLL",
+      "cause": "A DLL that torch depends on is missing or a different torch/CUDA mix was installed over the old one. The usual causes are a missing Visual C++ runtime, a half-finished torch upgrade, or running the wrong Python.",
+      "fix": [
+        "Install the latest Microsoft Visual C++ Redistributable (x64) (torch itself prints https://aka.ms/vs/16/release/vc_redist.x64.exe) and restart the PC.",
+        "Reinstall torch cleanly in ComfyUI's Python: pip uninstall torch torchvision torchaudio, then install from the index in the ComfyUI install doc.",
+        "Move the install to a shorter path without special characters (see windows-long-path).",
+        "A second 'DLL load failed while importing X' for a custom-node package: reinstall that package built for your Python and torch version."
+      ],
+      "applies_to": "windows",
+      "sources": [
+        "https://github.com/LykosAI/StabilityMatrix/issues/851",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10535",
+        "https://github.com/pytorch/pytorch/issues/126507",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md"
+      ]
+    },
+    {
+      "id": "pip-no-matching-torch",
+      "category": "install",
+      "match": [
+        "Could not find a version that satisfies the requirement torch",
+        "No matching distribution found for torch"
+      ],
+      "title": "pip cannot find a torch wheel for this Python",
+      "cause": "Your Python version is too new or too old (or 32-bit) for the wheels on the index, or the wrong index URL is used.",
+      "fix": [
+        "Check python --version. ComfyUI recommends Python 3.12 to 3.14 (3.13 is very well supported); 64-bit only.",
+        "If Python is 3.15 or older than 3.9, create a venv with Python 3.13 and reinstall there.",
+        "Use the exact install command from the ComfyUI install doc for your GPU (the --extra-index-url or --index-url matters).",
+        "Behind a proxy or offline: pip cannot reach download.pytorch.org (see hf-connection-proxy)."
+      ],
+      "check": "python --version && python -c \"import struct; print(struct.calcsize('P')*8, 'bit')\"",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/issues/6831",
+        "https://discuss.pytorch.org/t/error-could-not-find-a-version-that-satisfies-the-requirement-torch-from-versions-none/218843"
+      ]
+    },
+    {
+      "id": "linux-lib-not-found",
+      "category": "install",
+      "match": [
+        "lib(cuda|nccl|nvinfer|cudnn|cublas\\w*|nvJitLink|cusparse\\w*)[\\w.]*\\.so[\\d.]*: cannot open shared object file"
+      ],
+      "title": "Linux cannot find a CUDA shared library",
+      "cause": "The library path does not include the NVIDIA libraries that pip installed inside the venv, or the NVIDIA driver is not installed.",
+      "fix": [
+        "Check nvidia-smi works; if not, install the NVIDIA driver first.",
+        "Inside the venv: export LD_LIBRARY_PATH=$VIRTUAL_ENV/lib/python3.12/site-packages/nvidia/nvjitlink/lib:$LD_LIBRARY_PATH (adjust python version; conda: use $CONDA_PREFIX).",
+        "Find what torch needs: ldd $(python -c \"import torch; print(torch.__file__.replace('__init__.py','lib/libtorch_cuda.so'))\").",
+        "Make it permanent by adding the export to the venv's activate script."
+      ],
+      "check": "python -c \"import torch; print(torch.cuda.is_available(), torch.version.cuda)\"",
+      "applies_to": "linux",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview"
+      ]
+    },
+    {
+      "id": "frontend-package-outdated",
+      "category": "install",
+      "match": [
+        "Frontend or Templates Package Not Updated",
+        "comfyui-frontend-package is not installed",
+        "ComfyUI frontend is no longer shipped as part of the main repo"
+      ],
+      "title": "ComfyUI code was updated but its web UI package was not",
+      "cause": "After git pull, the pip packages in requirements.txt (comfyui-frontend-package, workflow templates, docs) are not reinstalled automatically.",
+      "fix": [
+        "Run from the ComfyUI folder in ComfyUI's Python: python -m pip install -r requirements.txt (Portable: .\\python_embeded\\python.exe -s -m pip install -r ComfyUI\\requirements.txt, or run update\\update_comfyui.bat).",
+        "Restart ComfyUI and hard-refresh the browser (Ctrl+F5)."
+      ],
+      "check": "python -m pip show comfyui-frontend-package",
+      "applies_to": "manual, portable",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://docs.comfy.org/installation/update_comfyui",
+        "https://github.com/Comfy-Org/ComfyUI/commit/29832b3b61591633d8f312f7df727c1bb8b4d9e4"
+      ]
+    },
+    {
+      "id": "pip-dependency-conflict",
+      "category": "custom-nodes",
+      "match": [
+        "pip's dependency resolver does not currently take into account all the packages that are installed",
+        "which is incompatible\\."
+      ],
+      "title": "pip reports conflicting package versions",
+      "cause": "A custom node (or update script) installed a package version that another package forbids (typically numpy, torch, opencv, transformers).",
+      "fix": [
+        "Read the line 'X requires Y<n, but you have Y n': it names the conflict. A warning alone does not break ComfyUI; only act if ComfyUI or a node fails afterward.",
+        "Do not run update_comfyui_and_python_dependencies.bat as a routine update: it reinstalls all dependencies and can break nodes (official warning). Use update_comfyui.bat or update_comfyui_stable.bat.",
+        "Find the node that pinned the old version: start with python main.py --disable-all-custom-nodes, then re-enable nodes in halves (binary search).",
+        "Update the offending node; if abandoned, remove it. Last resort: pip install the exact version the other package asks for, in ComfyUI's Python."
+      ],
+      "check": "python -m pip check",
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/installation/update_comfyui",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10154",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10143"
+      ]
+    },
+    {
+      "id": "desktop-couldnt-finish",
+      "category": "install",
+      "match": [
+        "Couldn.t finish"
+      ],
+      "title": "Comfy Desktop install/update stopped partway",
+      "cause": "The Desktop installer step failed (network, disk space, antivirus, or a package error). The real error is in the log.",
+      "fix": [
+        "Click Try again once; check free disk space (a standalone build needs about 5 GB before any models) and the network.",
+        "Open Desktop settings, Logs, Diagnostics, Open logs folder; read app.log (and any app.log_*.log) for the error line.",
+        "If an update failed: restore a snapshot from the build's Snapshots tab, then retry.",
+        "First install that never reaches Home: title bar Menu, Skip onboarding, then install the build from Home."
+      ],
+      "applies_to": "desktop",
+      "sources": [
+        "https://docs.comfy.org/installation/desktop/faq",
+        "https://docs.comfy.org/installation/desktop/usage/build-troubleshooting"
+      ]
+    },
+    {
+      "id": "appimage-libfuse",
+      "category": "install",
+      "match": [
+        "error loading libfuse\\.so\\.2",
+        "AppImages require FUSE to run"
+      ],
+      "title": "Linux AppImage needs FUSE 2",
+      "cause": "The Comfy Desktop AppImage needs libfuse.so.2, which new distributions no longer install by default.",
+      "fix": [
+        "Ubuntu 24.04 and newer: sudo apt install libfuse2t64. Ubuntu 22.04: sudo apt install libfuse2.",
+        "Or run without FUSE: APPIMAGE_EXTRACT_AND_RUN=1 ./<file>.AppImage.",
+        "Or use the .deb package instead."
+      ],
+      "applies_to": "linux, desktop",
+      "sources": [
+        "https://docs.comfy.org/installation/desktop/faq"
+      ]
+    },
+    {
+      "id": "cuda-invalid-device-ordinal",
+      "category": "install",
+      "match": [
+        "CUDA error: invalid device ordinal"
+      ],
+      "title": "A GPU number that does not exist was requested",
+      "cause": "Launch arguments or a node ask for cuda:1 (or --cuda-device 1) but this machine has fewer GPUs.",
+      "fix": [
+        "List GPUs with nvidia-smi -L and pick an existing id.",
+        "Remove --cuda-device (or --default-device) from the launch arguments or set it to 0.",
+        "In a node with a 'device' widget, choose cuda:0."
+      ],
+      "check": "nvidia-smi -L",
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "install-type-differences",
+      "category": "install",
+      "match": [
+        "replace the (portable|manual)",
+        "(desktop|portable|manual)[ /]+(vs\\.?|versus|or)[ /]+(desktop|portable|manual)"
+      ],
+      "title": "Which ComfyUI install do I have? (Desktop vs Portable vs manual)",
+      "cause": "Fixes differ by install type because each one has its own Python and its own place for launch flags. A pip command run in the wrong Python is the most common reason a fix 'does nothing'.",
+      "fix": [
+        "Comfy Desktop (app): every build has its own isolated Python; launch flags go in the installation's Manage panel, Startup Args tab; updates and snapshots are in the app; startup logs and errors: the Manage panel's Terminal tab. Use Manager to install node dependencies.",
+        "Windows Portable (ComfyUI_windows_portable): Python is python_embeded\\python.exe; always run .\\python_embeded\\python.exe -s -m pip install ...; add flags by copying run_nvidia_gpu.bat and editing the line that starts python_embeded\\python.exe; update with update\\update_comfyui.bat (avoid update_comfyui_and_python_dependencies.bat unless needed).",
+        "Manual install (git clone + venv): activate the venv first, then pip install ...; flags go after python main.py; update with git pull and pip install -r requirements.txt.",
+        "Check which Python runs ComfyUI: the first lines of the startup log print the Python and torch versions."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://docs.comfy.org/installation/desktop/faq",
+        "https://docs.comfy.org/installation/update_comfyui",
+        "https://docs.comfy.org/installation/install_custom_node",
+        "https://docs.comfy.org/installation/desktop/usage/build-startup-arguments",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues"
+      ]
+    },
+    {
+      "id": "windows-long-path",
+      "category": "platform",
+      "match": [
+        "Windows Long Path support",
+        "Filename too long"
+      ],
+      "title": "Windows path too long",
+      "cause": "Windows limits paths to 260 characters unless long paths are enabled; deep custom node/pip folders or an install inside a nested folder exceed it.",
+      "fix": [
+        "Move ComfyUI to a short path such as C:\\ComfyUI.",
+        "Enable long paths: set registry HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem LongPathsEnabled = 1 (admin PowerShell), restart Windows.",
+        "For git: git config --system core.longpaths true, then repeat the clone/update.",
+        "Retry the failed pip install or custom node install."
+      ],
+      "check": "git config --get core.longpaths",
+      "applies_to": "windows",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"
+      ]
+    },
+    {
+      "id": "windows-access-violation",
+      "category": "platform",
+      "match": [
+        "Windows fatal exception: access violation",
+        "0xC0000005",
+        "exit code 3221225477"
+      ],
+      "title": "Process crashed with a Windows memory access violation",
+      "cause": "A native library crashed (seen when loading very large safetensors with mmap, on some AMD ROCm and driver combinations, or inside a custom-node wheel). No Python traceback is available.",
+      "fix": [
+        "Update the GPU driver and ComfyUI, then retry the same workflow.",
+        "Comfy Desktop: if the crash message says Microsoft Visual C++ Redistributable files appear to be missing, repair or install the latest redistributable, then restart the build.",
+        "Test with python main.py --disable-all-custom-nodes to rule out a node.",
+        "Large model file (more than about 10 GB) crashing at load: try python main.py --disable-mmap; if it still crashes, use a smaller or quantized copy of that model.",
+        "Try python main.py --disable-pinned-memory.",
+        "Make sure the Windows pagefile is not tiny (see paging-file-1455)."
+      ],
+      "check": "Read the last lines of the console log before the crash; note the node name.",
+      "applies_to": "windows",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/15424",
+        "https://github.com/Comfy-Org/ComfyUI/pull/15438",
+        "https://github.com/Comfy-Org/Comfy-Desktop/issues/1670",
+        "https://github.com/Comfy-Org/ComfyUI/issues/14931",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://docs.comfy.org/installation/desktop/usage/build-troubleshooting"
+      ]
+    },
+    {
+      "id": "manager-security-level",
+      "category": "custom-nodes",
+      "match": [
+        "This action is not allowed with this security level configuration"
+      ],
+      "title": "ComfyUI-Manager security level blocks this action",
+      "cause": "Installing from a git URL, pip install, or nightly versions are high-risk actions; the Manager blocks them under the default security level (and blocks all installs when ComfyUI listens on the network).",
+      "fix": [
+        "Prefer installing the node by name from the Manager registry; that is allowed at the default level.",
+        "If you trust the source: set the level in config.ini (ComfyUI 0.3.76+: <user directory>/__manager/config.ini; older: user/default/ComfyUI-Manager/config.ini): security_level = weak, or enable only what you need with allow_git_url_install = true / allow_pip_install = true, then restart.",
+        "Desktop: Manage panel, Startup Args tab, Manager Security Level (Strict, Standard, Relaxed, Permissive).",
+        "With --listen, installs are blocked in Public network mode; use a trusted-network mode only on a computer you control."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/manager/troubleshooting",
+        "https://docs.comfy.org/installation/desktop/usage/build-startup-arguments",
+        "https://github.com/comfy-org/comfyui-manager/blob/main/README.md"
+      ]
+    },
+    {
+      "id": "manager-overlapped-object",
+      "category": "custom-nodes",
+      "match": [
+        "Overlapped Object has pending operation at deallocation"
+      ],
+      "title": "Manager startup error on Windows (event loop)",
+      "cause": "A Windows asyncio event-loop quirk triggered when ComfyUI-Manager loads.",
+      "fix": [
+        "Edit the Manager config.ini and add: windows_selector_event_loop_policy = True.",
+        "Restart ComfyUI."
+      ],
+      "applies_to": "windows",
+      "sources": [
+        "https://docs.comfy.org/manager/troubleshooting"
+      ]
+    },
+    {
+      "id": "manager-node-list-failed",
+      "category": "custom-nodes",
+      "match": [
+        "Failed to get custom node list",
+        "Cannot connect to host raw\\.githubusercontent\\.com"
+      ],
+      "title": "Manager cannot download the node list",
+      "cause": "The Manager fetches custom-node-list.json from GitHub; blocked or slow GitHub access (firewall, VPN, region) makes it fail.",
+      "fix": [
+        "Check you can open https://raw.githubusercontent.com in a browser; turn VPN/proxy on or off to test.",
+        "If GitHub is limited, set the environment variable GITHUB_ENDPOINT to a reachable mirror (documented by the Manager), restart.",
+        "SSL errors: see ssl-certificate-verify-failed.",
+        "Install the node by git clone into custom_nodes and install its requirements instead (see custom-node-no-module for the Python to use)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/manager/troubleshooting",
+        "https://github.com/Comfy-Org/ComfyUI/issues/12700",
+        "https://github.com/Comfy-Org/ComfyUI-Manager/issues/2186"
+      ]
+    },
+    {
+      "id": "manager-button-missing",
+      "category": "custom-nodes",
+      "match": [
+        "(comfy ?ui[- ]?)?manager( button| menu| icon)?.{0,25}(does not show|doesn't show|not show(ing)?|is missing|missing|disappeared|not visible|not appear)"
+      ],
+      "title": "No Manager button / Manager not available",
+      "cause": "Since the Manager moved into ComfyUI core as a pip package, it is not active unless dependencies are installed and the flag is set (Desktop enables it automatically). An old custom_nodes/ComfyUI-Manager folder or a frontend update can also hide the button.",
+      "fix": [
+        "Install its dependencies in ComfyUI's Python: python -m pip install -r manager_requirements.txt (Portable: .\\python_embeded\\python.exe -m pip install -r ComfyUI\\manager_requirements.txt).",
+        "Start with python main.py --enable-manager (Portable: add it to the .bat launcher).",
+        "If an old git-cloned ComfyUI-Manager exists in custom_nodes, move it out of custom_nodes (do not run both), then restart.",
+        "Hard-refresh the browser. Update ComfyUI frontend with pip install -r requirements.txt."
+      ],
+      "check": "python main.py --help   (look for --enable-manager in the list)",
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://docs.comfy.org/manager/install",
+        "https://github.com/Comfy-Org/ComfyUI/blob/v0.47.0/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/issues/13175"
+      ]
+    },
+    {
+      "id": "cannot-import-name",
+      "category": "custom-nodes",
+      "match": [
+        "cannot import name '[^']+' from '[^']+'"
+      ],
+      "title": "A custom node imports something that no longer exists (version mismatch)",
+      "cause": "The node was written for a different ComfyUI version, or a Python package (transformers, diffusers, huggingface_hub) it imports changed. If the module in the message starts with comfy., ComfyUI core renamed or moved the function.",
+      "fix": [
+        "Update that custom node to its latest version (Manager, Update).",
+        "If it is from comfy.*: either update ComfyUI (when the node is newer) or roll the node back to a version for your ComfyUI (when ComfyUI is newer and the node abandoned).",
+        "If it is from a pip package (diffusers/transformers): install the version the node's requirements.txt names, in ComfyUI's Python.",
+        "Disable the node (rename its folder) to get ComfyUI running again; report it to the node author with ComfyUI version."
+      ],
+      "check": "git -C custom_nodes/<node> log -1 --format=%cd",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/15070",
+        "https://github.com/Comfy-Org/ComfyUI/issues/11660",
+        "https://github.com/Comfy-Org/ComfyUI/issues/13394",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues"
+      ]
+    },
+    {
+      "id": "missing-node-types-graph",
+      "category": "custom-nodes",
+      "match": [
+        "When loading the graph, the following node types were not found",
+        "Missing Node Types"
+      ],
+      "title": "Workflow uses nodes that are not installed",
+      "cause": "The workflow file names node types that neither ComfyUI nor an installed custom node provides. Names starting with another pack name show which pack is missing. A pack that is installed but failed to import also shows here.",
+      "fix": [
+        "Click 'Install missing custom nodes' (Manager) or open Manager, Install missing nodes; restart ComfyUI fully (stop the process, start again), then reload the page.",
+        "Nothing found? Search the node name on GitHub / the Comfy registry, and git clone the pack into custom_nodes, then install its requirements.",
+        "If the pack is installed, look at the startup log for '(IMPORT FAILED)' lines (see import-failed).",
+        "Some nodes were renamed or moved to core in newer ComfyUI: update ComfyUI and the pack."
+      ],
+      "check": "Look at custom_nodes/ for the pack folder; check the startup log for IMPORT FAILED",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/5253",
+        "https://forum.comfy.org/t/missing-node-types-when-loading-the-graph-the-following-node-types-were-not-found/416",
+        "https://docs.comfy.org/installation/install_custom_node",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "node-not-found-prompt",
+      "category": "custom-nodes",
+      "match": [
+        "Cannot execute because node \\S+ does not exist",
+        "Node '.*' not found\\. The custom node may not be installed"
+      ],
+      "title": "Queued workflow contains a node type the server does not know",
+      "cause": "The server rejected the prompt because a node's class is not registered (custom node missing, failed to import, or the node was renamed).",
+      "fix": [
+        "Install the missing pack named in the message and restart ComfyUI fully.",
+        "Check the startup log for '(IMPORT FAILED)' for that pack and fix it first.",
+        "Posting to the API: use the exact class_type names from /object_info of the same server."
+      ],
+      "check": "http://127.0.0.1:8188/object_info/<ClassType>",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://www.reddit.com/r/comfyui/comments/1pbh4os/can_someone_help_me_out",
+        "https://github.com/Comfy-Org/ComfyUI/issues/6366"
+      ]
+    },
+    {
+      "id": "import-failed",
+      "category": "custom-nodes",
+      "match": [
+        "\\(IMPORT FAILED\\)",
+        "Cannot import .* module for custom nodes"
+      ],
+      "title": "A custom node failed to load at startup",
+      "cause": "The pack raised an error while importing. The real reason is the Python traceback printed ABOVE the 'IMPORT FAILED' summary line, not the summary itself.",
+      "fix": [
+        "Scroll up in the console to the line 'Cannot import ...custom_nodes\\<pack> module for custom nodes:' and read the last line of that traceback.",
+        "ModuleNotFoundError: install the package into ComfyUI's Python (see custom-node-no-module).",
+        "'cannot import name' or other ImportError: see cannot-import-name; update the pack.",
+        "Still broken: update the pack, then disable or remove it (move its folder out of custom_nodes) and restart. Use python main.py --disable-all-custom-nodes to confirm ComfyUI itself is fine.",
+        "Report to the pack's GitHub issues with the traceback and your ComfyUI version."
+      ],
+      "check": "python main.py --disable-all-custom-nodes",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/11454",
+        "https://github.com/yolain/ComfyUI-Easy-Use/issues/724",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues",
+        "https://docs.comfy.org/installation/install_custom_node"
+      ]
+    },
+    {
+      "id": "api-format-submitted",
+      "category": "workflow",
+      "match": [
+        "Node ID '#(id|nodes|links|version|revision|groups|config|extra|last_node_id|last_link_id)'"
+      ],
+      "title": "UI-format workflow JSON was sent to the API",
+      "cause": "The /prompt endpoint needs the API format. The file saved with Ctrl+S (UI format) has top-level keys like id, nodes, links; the server reads each key as a node and complains the first one has no class_type.",
+      "fix": [
+        "In the ComfyUI UI use File, Export (API) (menu name varies: 'Export Workflow (API)') and send THAT file.",
+        "Check: an API-format file starts with node IDs like \"3\": {\"inputs\": ..., \"class_type\": ...}; a UI file has \"nodes\" and \"links\" arrays.",
+        "Send the JSON inside {\"prompt\": <api json>}."
+      ],
+      "check": "python -c \"import json,sys; d=json.load(open(sys.argv[1])); print('UI format' if 'nodes' in d else 'API format?')\" workflow.json",
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/development/api-development/workflow-api-format",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/comfy-cli/blob/main/comfy_cli/workflow_to_api.py"
+      ]
+    },
+    {
+      "id": "class-type-missing",
+      "category": "workflow",
+      "match": [
+        "missing the class_type property",
+        "has no class_type\\. The workflow may be corrupted"
+      ],
+      "title": "A node in the submitted workflow has no type",
+      "cause": "Either the workflow JSON is corrupted, a node's custom pack is missing (older ComfyUI shows this cryptic message for it), or the frontend and server versions differ.",
+      "fix": [
+        "Update the ComfyUI frontend (pip install -r requirements.txt); newer versions name the node type and hint at missing custom nodes.",
+        "Install missing custom nodes (Manager, Install missing nodes), restart ComfyUI.",
+        "Find the node: the message gives the node id (#12 = node 12); look for red nodes in the UI, or search the workflow JSON for that id.",
+        "If you build JSON yourself: every node needs class_type and inputs."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/6366",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10696",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py"
+      ]
+    },
+    {
+      "id": "prompt-no-outputs",
+      "category": "workflow",
+      "match": [
+        "Prompt has no outputs"
+      ],
+      "title": "Workflow has no output node",
+      "cause": "Nothing in the graph saves or previews a result (no Save Image / Preview Image), or those nodes are muted/bypassed/disconnected.",
+      "fix": [
+        "Add a Save Image or Preview Image node and connect the IMAGE output.",
+        "Un-mute (Ctrl+M) or un-bypass (Ctrl+B) output nodes.",
+        "A pack that failed to import may have removed your output node: check startup log for IMPORT FAILED."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10588"
+      ]
+    },
+    {
+      "id": "value-not-in-list",
+      "category": "workflow",
+      "match": [
+        "Value not in list"
+      ],
+      "title": "A dropdown value (usually a model file) does not exist on this machine",
+      "cause": "The workflow names a file (checkpoint, VAE, LoRA, ...) that is not in the matching models folder (or the folder list is empty: 'not in []'). The list is read when ComfyUI starts or when you refresh.",
+      "fix": [
+        "Look at what is in brackets: [] means that folder is empty.",
+        "Open the new frontend's Errors tab / Missing models panel and use Download, or download the file named in the message (workflow note or model page) and put it in the right folder: models/checkpoints, models/diffusion_models, models/vae, models/text_encoders (older: models/clip), models/loras, models/controlnet.",
+        "Press R (refresh node definitions) in ComfyUI or restart; then pick the file in the dropdown.",
+        "Different folder or drive: add it in extra_model_paths.yaml (or --extra-model-paths-config PATH) and restart.",
+        "File half-downloaded or from a different box: check size on disk against the download page."
+      ],
+      "check": "dir models\\checkpoints (or ls models/checkpoints)",
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/ComfyUI/issues/11452",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/issues/6329",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/commit/e2ef04117061c1d638c950805d9c0e7c33dfd891",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "required-input-missing",
+      "category": "workflow",
+      "match": [
+        "Required input is missing"
+      ],
+      "title": "A node socket is not connected",
+      "cause": "A required input (model, clip, vae, image, ...) has no link. Common after loading a workflow where the loader node was missing or deleted, or a bypassed node removed a connection.",
+      "fix": [
+        "Find the node named under 'Prompt outputs failed validation' and connect the socket named after 'Required input is missing:'.",
+        "If a loader (Load Checkpoint, Load Diffusion Model) failed to show, install its pack or pick the right loader for your model type.",
+        "Missing unet_name / ckpt_name: choose a model in the dropdown (see value-not-in-list)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://huggingface.co/circlestone-labs/Anima/discussions/24",
+        "https://github.com/NimaNzrii/comfyui-photoshop/issues/356"
+      ]
+    },
+    {
+      "id": "return-type-mismatch",
+      "category": "workflow",
+      "match": [
+        "Return type mismatch between linked nodes"
+      ],
+      "title": "Two linked sockets have different types",
+      "cause": "An output is linked to an input of another type (INT into FLOAT list, scheduler list vs string, or a bypassed node passing a different type).",
+      "fix": [
+        "Delete the red link and reconnect to a socket of the same colour/type.",
+        "If it follows Bypass: un-bypass the node or reconnect around it; a bypassed node only passes through when types match.",
+        "After a ComfyUI update the dropdown list for sampler/scheduler can differ: re-create the node or update the custom node."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://reddit.com/r/comfyui/comments/1g4wdkw/why_is_there_an_error_here",
+        "https://github.com/Comfy-Org/ComfyUI/issues/14301",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10303",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/issues/4347"
+      ]
+    },
+    {
+      "id": "value-out-of-range",
+      "category": "workflow",
+      "match": [
+        "Value -?[\\d.]+ (smaller|bigger) than (min|max) of",
+        "Failed to convert an input value to a (INT|FLOAT|BOOLEAN|STRING) value"
+      ],
+      "title": "A number widget has an invalid value",
+      "cause": "A number is below the minimum / above the maximum (for example seed -1, steps 0), or text/None/a node name sits in a number field (wrong widget order after loading a workflow from another version).",
+      "fix": [
+        "Set the field named after the colon (for example seed) to a value inside the allowed range; use 'randomize' instead of -1 for seed.",
+        "'Failed to convert an input value': a widget got text where a number belongs; this happens when widgets shifted after a node update. Re-add the node and enter values again.",
+        "Update the custom node that owns the node."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/patientx/ComfyUI-Zluda/issues/75",
+        "https://forum.comfy.org/t/advanced-live-portrait-problem-error/1317"
+      ]
+    },
+    {
+      "id": "dependency-cycle",
+      "category": "workflow",
+      "match": [
+        "Dependency cycle detected"
+      ],
+      "title": "The graph loops back on itself",
+      "cause": "Node A (indirectly) needs its own output, so there is no execution order.",
+      "fix": [
+        "Look for a link that goes from a later node back to an earlier one and remove it.",
+        "Use the loop/for-each nodes that support looping instead of wiring a node's output into its own input chain."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/18345"
+      ]
+    },
+    {
+      "id": "exception-validating-node",
+      "category": "workflow",
+      "match": [
+        "Exception when validating (inner )?node"
+      ],
+      "title": "A custom node crashed while checking its own inputs",
+      "cause": "A node's validation code raised a Python error (version mismatch between the node, ComfyUI core and the frontend), so the whole prompt was rejected.",
+      "fix": [
+        "Read the traceback printed in the console right after 'Failed to validate prompt'; the last file path names the pack.",
+        "Update that pack and ComfyUI (+ pip install -r requirements.txt); restart.",
+        "Replace or remove the node, or disable the pack and test again (--disable-all-custom-nodes).",
+        "Only the named output is ignored ('Output will be ignored'); other outputs still run."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4006",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5253",
+        "https://github.com/Comfy-Org/ComfyUI/issues/11017"
+      ]
+    },
+    {
+      "id": "executed-instantly-cached",
+      "category": "workflow",
+      "match": [
+        "Prompt executed in 0\\.0\\d seconds"
+      ],
+      "title": "Run finished instantly because nothing changed",
+      "cause": "ComfyUI caches node results. If no input (seed, prompt, image) changed since the last run, it re-uses everything and generates nothing new.",
+      "fix": [
+        "Change the seed (set control_after_generate to 'randomize') or any prompt/setting, then queue again.",
+        "To force re-execution always: python main.py --cache-none (slower, uses less RAM).",
+        "API users: change the seed per request; do not add a client id just to get cached outputs back."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://reddit.com/r/StableDiffusion/comments/1ep3o7w/comfyui_issues",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "safetensors-incomplete",
+      "category": "model-loading",
+      "match": [
+        "MetadataIncompleteBuffer",
+        "file not fully covered",
+        "safetensors file is corrupt/incomplete"
+      ],
+      "title": "Model file is incomplete (or has trailing bytes)",
+      "cause": "The file ends earlier than its header says: an interrupted download or copy. Newer safetensors (0.8) also reports 'file not fully covered' for a complete file that carries extra bytes after the last tensor, which can still load on some ComfyUI memory modes.",
+      "fix": [
+        "Compare the file size on disk with the size on the download page (right-click, Properties). Re-download if smaller.",
+        "Download with a tool that resumes (browser download manager, huggingface-cli); do not move the file until it finishes.",
+        "Same size as the source and still fails: the file may have extra bytes; try python main.py --disable-dynamic-vram once as a test, and report to the model uploader.",
+        "Check disk space was not exhausted during download."
+      ],
+      "check": "ls -l models/<folder>/<file>.safetensors   (Windows: dir)",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/utils.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/15599",
+        "https://github.com/Comfy-Org/ComfyUI/issues/15602",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7659",
+        "https://github.com/Comfy-Org/ComfyUI/issues/6744"
+      ]
+    },
+    {
+      "id": "safetensors-header-invalid",
+      "category": "model-loading",
+      "match": [
+        "HeaderTooLarge",
+        "HeaderTooSmall",
+        "header too (large|small)",
+        "invalid header length",
+        "Error while deserializing header",
+        "safetensors file is corrupt or invalid"
+      ],
+      "title": "File is not a real safetensors model (pointer file, web page, or wrong format)",
+      "cause": "The first bytes are not a safetensors header. Usually the 'model' is a ~130-byte Git LFS pointer text file, an HTML page from a failed/blocked download (gated model, login page, proxy page), a .ckpt/.pt renamed to .safetensors, or a zero-byte/corrupt file.",
+      "fix": [
+        "Look at the file size: a few hundred bytes to a few KB means it is not the model.",
+        "Look inside: head -c 200 file (Windows PowerShell: Get-Content file -TotalCount 3). 'version https://git-lfs.github.com/spec/v1' = LFS pointer; '<html' = web page.",
+        "Re-download the real file from the model page's Download button (logged in if the repo is gated; see hf-gated-repo), not a git clone without git-lfs.",
+        "If the file really is .ckpt/.pt, keep its original extension."
+      ],
+      "check": "python -c \"import os;print(os.path.getsize(r'FILE'))\"; head -c 200 FILE",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/utils.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7510",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5826",
+        "https://discuss.huggingface.co/t/i-cannot-seem-to-run-any-workflow-on-runpod-on-comfyui/172239",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "pickle-invalid-load-key",
+      "category": "model-loading",
+      "match": [
+        "UnpicklingError: invalid load key",
+        "invalid load key, '"
+      ],
+      "title": "Old-format checkpoint (.ckpt/.pt) is not a valid file",
+      "cause": "A pickle-format file failed to open: it is a Git LFS pointer ('v' = 'version https://git-lfs...'), a web page ('<'), a truncated/corrupt download, or not a checkpoint at all.",
+      "fix": [
+        "Check file size; re-download from the original download button.",
+        "Prefer a .safetensors version of the model if one exists.",
+        "A key like 'v' or '<' means a text/HTML file was saved under the model's name."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/5729",
+        "https://github.com/PowerHouseMan/ComfyUI-AdvancedLivePortrait/issues/49"
+      ]
+    },
+    {
+      "id": "weights-only-load-failed",
+      "category": "model-loading",
+      "match": [
+        "Weights only load failed",
+        "WeightsUnpickler error"
+      ],
+      "title": "torch refuses to unpickle this .pt/.pth file",
+      "cause": "PyTorch 2.6+ loads checkpoints in safe 'weights_only' mode; custom nodes that load old detector/face models (ultralytics, impact-pack, reactor) hit classes that mode forbids.",
+      "fix": [
+        "Update the custom node first: authors fixed most of them.",
+        "Download the model in .safetensors form if offered.",
+        "Only load the file with weights_only=False if you got it from a source you fully trust (torch warns this can execute code)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/8208",
+        "https://github.com/ltdrdata/ComfyUI-Impact-Pack/issues/1159",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7859",
+        "https://github.com/Comfy-Org/ComfyUI/issues/9655"
+      ]
+    },
+    {
+      "id": "could-not-detect-model-type",
+      "category": "model-loading",
+      "match": [
+        "Could not detect model type of"
+      ],
+      "title": "ComfyUI cannot recognise this file as a checkpoint",
+      "cause": "Usually the file is a diffusion model only (UNet/DiT) put in models/checkpoints and opened with Load Checkpoint; or ComfyUI is too old for the model; or the file is incomplete/not a model.",
+      "fix": [
+        "Move the file to models/diffusion_models and load it with 'Load Diffusion Model' (UNETLoader); load text encoder and VAE with their own loader nodes (see the model's template workflow).",
+        "Update ComfyUI (new model families need new ComfyUI versions).",
+        "Check the file is complete (size equals the download page).",
+        "Use the workflow template for that model (Templates menu) so the loaders match."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/6588",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4329",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4866"
+      ]
+    },
+    {
+      "id": "clip-input-invalid",
+      "category": "model-loading",
+      "match": [
+        "clip input is invalid: None",
+        "The CLIP input is missing or invalid"
+      ],
+      "title": "No text encoder (CLIP) is connected",
+      "cause": "The checkpoint you loaded has no text encoder inside (UNet-only/diffusion model), so the CLIP output is empty.",
+      "fix": [
+        "Add a 'Load CLIP' (or DualCLIPLoader/TripleCLIPLoader) node with the text encoder files the model requires and connect it to the text-encode node.",
+        "Pick the correct 'type' in that loader (flux, sd3, wan, qwen_image, lumina2, ...).",
+        "Or use a full checkpoint that bundles CLIP."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/nodes.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/16015",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py"
+      ]
+    },
+    {
+      "id": "text-encoder-wrong-type",
+      "category": "model-loading",
+      "match": [
+        "Error\\(s\\) in loading state_dict for (Qwen\\w*|Ovis\\w*|T5\\w*|UMT5\\w*|Gemma\\w*|Llama\\w*|Mistral\\w*|CLIP\\w*|SD1ClipModel|SDXLClipModel)"
+      ],
+      "title": "Wrong text-encoder file or wrong 'type' in the CLIP loader",
+      "cause": "The text encoder you selected has different sizes than the model family expects (for example the wrong Qwen3 size, or type set to another family).",
+      "fix": [
+        "Open the model's official template workflow in ComfyUI and use exactly the text-encoder file it names; do not substitute another size or a different language-model.",
+        "Set the loader 'type' to the model family (the template shows it).",
+        "Update ComfyUI: newer models need the new text-encoder code.",
+        "Re-download the encoder if the size on disk differs from the download page."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/12278",
+        "https://huggingface.co/Comfy-Org/z_image_turbo/discussions/14",
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/docs/discussions/595"
+      ]
+    },
+    {
+      "id": "state-dict-size-mismatch",
+      "category": "model-loading",
+      "match": [
+        "size mismatch for [\\w.]+: copying a param with shape"
+      ],
+      "title": "Loaded weights do not fit the model architecture",
+      "cause": "A component of another family or version was loaded where this one is expected (VAE, ControlNet, adapter, diffusion model from a different release), or the checkpoint is a variant ComfyUI cannot build (e.g. Flux fill/depth needs its own template).",
+      "fix": [
+        "Read 'Error(s) in loading state_dict for <Name>': <Name> tells which part (VAE, Flux, Resampler, ...) is wrong.",
+        "Swap that file for the one from the model's official template workflow (same release: for example Wan 2.2 5B uses a different VAE than Wan 2.1).",
+        "Update ComfyUI if the model is new.",
+        "IP-Adapter/ControlNet: match their base (SD1.5 vs SDXL) and CLIP vision model."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/5769",
+        "https://huggingface.co/Comfy-Org/Wan-2.2/discussions/1",
+        "https://docs.comfy.org/troubleshooting/model-issues"
+      ]
+    },
+    {
+      "id": "state-dict-missing-keys",
+      "category": "model-loading",
+      "match": [
+        "Missing key\\(s\\) in state_dict"
+      ],
+      "title": "A component file is the wrong kind",
+      "cause": "The file selected as VAE/CLIP/adapter does not have the tensors expected for this loader (wrong model, or a different format).",
+      "fix": [
+        "Use the file named in the model's template workflow for this loader.",
+        "Check the folder: VAE files in models/vae, text encoders in models/text_encoders, not in checkpoints.",
+        "Update ComfyUI for newer model families."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/3718",
+        "https://github.com/Comfy-Org/ComfyUI/issues/14255",
+        "https://github.com/Tongyi-MAI/Z-Image/issues/106"
+      ]
+    },
+    {
+      "id": "mat1-mat2-shape",
+      "category": "model-loading",
+      "match": [
+        "mat1 and mat2 shapes cannot be multiplied"
+      ],
+      "title": "Models from different families are mixed",
+      "cause": "A tensor width does not match: usually the text encoder/CLIP (768=SD1.5 CLIP-L, 1280/2048=SDXL, 4096=T5) or a ControlNet/LoRA/IP-Adapter belongs to another model family than the checkpoint.",
+      "fix": [
+        "Check every loader in the sampler chain: CLIP loader files and 'type', ControlNet, IP-Adapter, LoRA must match the base checkpoint family (SD1.5, SDXL, Flux, SD3, ...).",
+        "Flux: DualCLIPLoader needs clip_l + t5xxl in different slots (not the same file twice) and type = flux.",
+        "Start from the model's official template workflow, then add one extra at a time to find the culprit.",
+        "ComfyUI itself hints: check the correct CLIP file(s) and type for the sampler's conditioning."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4669"
+      ]
+    },
+    {
+      "id": "channels-4-vs-16",
+      "category": "model-loading",
+      "match": [
+        "expected input\\[[^\\]]*\\] to have \\d+ channels, but got \\d+ channels"
+      ],
+      "title": "Wrong VAE for this model family (latent channel count differs)",
+      "cause": "The latent from the sampler (16 channels for Flux/SD3/Wan; 4 for SD1.5/SDXL) is decoded by a VAE for the other family.",
+      "fix": [
+        "Use the VAE that belongs to the model: Flux uses ae.safetensors; SD1.5/SDXL use their own VAEs (do not use taesd/sdxl_vae with Flux).",
+        "The channel number in the message tells the latent: 16 = Flux/SD3/Wan class, 4 = SD1.5/SDXL class.",
+        "Also check Empty Latent node type matches the model (use the template's latent node, e.g. EmptySD3LatentImage for Flux/SD3)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/ComfyUI/issues/6419",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4900",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5637"
+      ]
+    },
+    {
+      "id": "tensor-size-mismatch",
+      "category": "model-loading",
+      "match": [
+        "The size of tensor a \\(\\d+\\) must match the size of tensor b \\(\\d+\\) at non-singleton dimension"
+      ],
+      "title": "Tensor sizes disagree (mixed model families or mismatched latent/conditioning sizes)",
+      "cause": "Two tensors that should be the same size are not: wrong ControlNet/LoRA/VAE/CLIP for this checkpoint, or batch/size of an input latent differs from the conditioning.",
+      "fix": [
+        "Check that all loaded components belong to the same model family (see mat1-mat2-shape).",
+        "Reduce to the template workflow and add components back one by one.",
+        "Video models: width/height/frame count must follow the model's rule (for example frames = 4n+1) and match reference images.",
+        "Update ComfyUI and the custom node for a new model."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7177",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7444"
+      ]
+    },
+    {
+      "id": "latent-shape-invalid",
+      "category": "model-loading",
+      "match": [
+        "shape '\\[[\\d, ]+\\]' is invalid for input of size \\d+"
+      ],
+      "title": "Image/video size is not a multiple the model needs",
+      "cause": "The model splits the latent into patches; width/height (or frame count) that is not a multiple of the patch grid breaks the reshape. Different models need multiples of 8, 16 or 32.",
+      "fix": [
+        "Set width and height to multiples of 16 (try 32 for newest video models) and retry.",
+        "Qwen-Image canvases must be multiples of 16 (silent wrong size otherwise).",
+        "Resize/crop input images with a resize node set to the same multiple.",
+        "Update ComfyUI: this was fixed in code for some models."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/15768",
+        "https://github.com/Comfy-Org/ComfyUI/issues/8362",
+        "https://github.com/Comfy-Org/ComfyUI/issues/15253",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "vae-pixel-space",
+      "category": "model-loading",
+      "match": [
+        "Cannot handle this data type: \\(1, 1, \\d+\\), \\|u1"
+      ],
+      "title": "VAE loader set to pixel_space",
+      "cause": "The latent was saved as an image without decoding because the 'Load VAE' node was left on pixel_space, so a 16-channel latent was sent to Save Image.",
+      "fix": [
+        "In the Load VAE node pick the VAE that matches your model instead of pixel_space.",
+        "Make sure the sampler output goes through VAE Decode before Save Image."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5129"
+      ]
+    },
+    {
+      "id": "hf-gated-repo",
+      "category": "model-loading",
+      "match": [
+        "gated repo",
+        "GatedRepoError",
+        "Cannot access gated repo",
+        "401 Client Error",
+        "403 Client Error: Forbidden"
+      ],
+      "title": "Hugging Face file needs login and accepted license",
+      "cause": "The repository is gated (for example black-forest-labs/FLUX.1-dev): downloads without an account that accepted the license return 401/403 or an HTML page (which then fails as HeaderTooLarge).",
+      "fix": [
+        "Log in on huggingface.co, open the model page and accept the license.",
+        "Download in the browser while logged in; or for scripts/custom nodes use a Hugging Face token (read access) set as HF_TOKEN.",
+        "If the workflow template links a copy under huggingface.co/Comfy-Org, use that link (check it is not gated).",
+        "Put the file in the right models folder; check its size to confirm it is not a login page."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image",
+        "https://huggingface.co/docs/hub/en/models-gated",
+        "https://huggingface.co/docs/hub/en/security-tokens",
+        "https://discuss.huggingface.co/t/how-to-use-gated-models/53234"
+      ]
+    },
+    {
+      "id": "clipvision-model-not-found",
+      "category": "model-loading",
+      "match": [
+        "ClipVision model not found"
+      ],
+      "title": "IP-Adapter cannot find its CLIP Vision model",
+      "cause": "The IP-Adapter pack looks for CLIP vision files by a fixed name in models/clip_vision, and the file is missing or named differently.",
+      "fix": [
+        "Download the CLIP vision file named in the IP-Adapter README into ComfyUI/models/clip_vision and rename it exactly as the README says.",
+        "Restart ComfyUI so the loader refreshes.",
+        "Check the IP-Adapter model files are in models/ipadapter."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/6919",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5004",
+        "https://docs.comfy.org/built-in-nodes/ClipVisionLoader"
+      ]
+    },
+    {
+      "id": "gguf-unexpected-architecture",
+      "category": "model-loading",
+      "match": [
+        "Unexpected (text model )?architecture type in GGUF file",
+        "Unknown model architecture"
+      ],
+      "title": "ComfyUI-GGUF does not know this GGUF model",
+      "cause": "The installed ComfyUI-GGUF node is older than the model architecture (or ComfyUI core now loads the model natively).",
+      "fix": [
+        "Update the ComfyUI-GGUF custom node and ComfyUI; restart.",
+        "Check the GGUF file is for the family you load (UNET vs text encoder GGUF use different loader nodes).",
+        "ComfyUI's README recommends native formats (fp8/int8 convrot) over GGUF for speed: try a non-GGUF copy of the model."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/city96/ComfyUI-GGUF/issues/256",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10558",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "missing-keys-warning-benign",
+      "category": "model-loading",
+      "match": [
+        "\\b(clip|unet|vae) (missing|unexpected): \\[",
+        "Missing VAE keys \\["
+      ],
+      "title": "Harmless load warning about missing/extra keys",
+      "cause": "Many checkpoints do not contain every optional tensor (logit_scale, position_ids, ...); ComfyUI fills them in and continues.",
+      "fix": [
+        "If images generate normally, ignore it.",
+        "If output is wrong, the checkpoint family or text encoder is wrong (see mat1-mat2-shape and clip-input-invalid)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/2984",
+        "https://github.com/huchenlei/ComfyUI-layerdiffuse/issues/73"
+      ]
+    },
+    {
+      "id": "cuda-hostbuffer-read-slice",
+      "category": "memory",
+      "match": [
+        "HostBuffer\\.read_file_slice failed"
+      ],
+      "title": "Dynamic VRAM host-buffer failure (reported as 'out of memory' though VRAM is free)",
+      "cause": "A CUDA error in pinned-memory transfer, reported to NVIDIA (multi-GPU systems in the original report). It looks like OOM but nvidia-smi shows lots of free VRAM.",
+      "fix": [
+        "Single GPU use: python main.py --cuda-device 0 (pick the right id) .",
+        "Need several GPUs: python main.py --disable-pinned-memory.",
+        "As a test: python main.py --disable-dynamic-vram; if this fixes it, keep it until a ComfyUI update fixes the issue, then remove it.",
+        "Update the NVIDIA driver and ComfyUI."
+      ],
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/15255",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "cuda-error-oom-async",
+      "category": "memory",
+      "match": [
+        "CUDA error: out of memory",
+        "cudaErrorMemoryAllocation"
+      ],
+      "title": "CUDA reported out of memory at a low level",
+      "cause": "Either VRAM is really full (another program, a huge allocation) or CUDA is in a bad state after an earlier error (the 'asynchronously reported' text means the stack trace may point to the wrong place).",
+      "fix": [
+        "Close other GPU programs (browser with hardware acceleration, games, other ComfyUI instances); check with nvidia-smi.",
+        "Restart ComfyUI: after a CUDA error the process can stay broken.",
+        "Reserve memory for the OS/other software: python main.py --reserve-vram 2 (value in GB).",
+        "Lower resolution/batch/frames; then use a smaller model file (fp8/int8 versions).",
+        "Diagnose Dynamic VRAM: python main.py --disable-dynamic-vram, and python main.py --disable-pinned-memory; change one thing at a time.",
+        "Update NVIDIA driver and torch (cu130)."
+      ],
+      "check": "nvidia-smi",
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/10566",
+        "https://github.com/Comfy-Org/ComfyUI/issues/11186",
+        "https://github.com/Comfy-Org/ComfyUI/issues/11790",
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "cuda-oom",
+      "category": "memory",
+      "match": [
+        "torch\\.OutOfMemoryError",
+        "Allocation on device",
+        "CUDA out of memory",
+        "HIP out of memory",
+        "ran out of memory on your GPU",
+        "Got an OOM, unloading all loaded models"
+      ],
+      "title": "Out of GPU memory",
+      "cause": "The workflow needs more VRAM than is free at that moment (large resolution/batch/video length, big model, other programs holding VRAM). 'Got an OOM, unloading all loaded models' is ComfyUI cleaning up after it.",
+      "fix": [
+        "Lower image size, batch size or video frames first.",
+        "Close other programs that use the GPU; compare nvidia-smi total vs. used (your OS and apps may hold 1-3 GB).",
+        "python main.py --reserve-vram 2 keeps that much VRAM free for the OS/other apps (value in GB).",
+        "OOM only at the VAE Decode node: replace it with 'VAE Decode (Tiled)' (ComfyUI already tries tiled automatically and logs a warning), or start with --cpu-vae.",
+        "Use smaller weights: fp8 or int8 versions of the diffusion model/text encoder (Load Diffusion Model weight_dtype fp8_e4m3fn) or a smaller model; ComfyUI's README says native fp8/int8 convrot beat GGUF in speed.",
+        "NVIDIA (Windows/Linux, stable): Dynamic VRAM already offloads automatically and --lowvram does nothing there (cli_args help). On AMD/Intel/Mac try --lowvram, then --novram; on NVIDIA try --disable-dynamic-vram --lowvram only as a test.",
+        "python main.py --disable-smart-memory forces models back to RAM after use; --cache-none lowers RAM/VRAM use at the cost of speed.",
+        "Last resort: python main.py --cpu (very slow)."
+      ],
+      "check": "nvidia-smi --query-gpu=memory.used,memory.total --format=csv",
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://docs.comfy.org/troubleshooting/model-issues",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4936",
+        "https://github.com/Comfy-Org/ComfyUI/issues/13954",
+        "https://blog.comfy.org/p/dynamic-vram-in-comfyui-saving-local",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "mps-oom",
+      "category": "memory",
+      "match": [
+        "MPS backend out of memory"
+      ],
+      "title": "Mac GPU memory limit reached (MPS)",
+      "cause": "Apple's unified memory is shared with the system; PyTorch stops at a 'high watermark' ratio of memory.",
+      "fix": [
+        "Close other apps, lower resolution/batch/frames, use smaller/fp16 model versions (fp8 does not work on MPS).",
+        "The message itself says PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0 disables the upper limit, but it can freeze/crash the whole Mac: try it last, with other apps closed.",
+        "Desktop app: add the variable in the build's Manage panel, Startup Args tab, Environment Variables, + Add Variable; then restart the build.",
+        "python main.py --cpu-vae can move the VAE decode to CPU to save memory."
+      ],
+      "applies_to": "macos",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/7171",
+        "https://github.com/Comfy-Org/ComfyUI/issues/7098",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://docs.comfy.org/installation/desktop/usage/manage"
+      ]
+    },
+    {
+      "id": "system-ram-allocator",
+      "category": "memory",
+      "match": [
+        "DefaultCPUAllocator: not enough memory"
+      ],
+      "title": "Out of system RAM (not VRAM)",
+      "cause": "The CPU side tried to allocate a block bigger than free RAM + pagefile (big model load, huge latent upscale, too many cached nodes).",
+      "fix": [
+        "Close other programs; on Windows increase the pagefile (see paging-file-1455).",
+        "Use smaller model files (fp8/int8) and a smaller text encoder; load fewer models in one workflow.",
+        "Lower upscale/image size; batch of 1.",
+        "python main.py --cache-none reduces what is kept in RAM. Update ComfyUI (Dynamic VRAM lowers RAM use on NVIDIA)."
+      ],
+      "check": "Task Manager (Windows) / free -h (Linux): free RAM plus pagefile",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/1611",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5185",
+        "https://blog.comfy.org/p/dynamic-vram-in-comfyui-saving-local",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "paging-file-1455",
+      "category": "memory",
+      "match": [
+        "WinError 1455",
+        "paging file is too small"
+      ],
+      "title": "Windows virtual memory (pagefile) too small",
+      "cause": "Windows ran out of commit memory while loading libraries or large models, often with many Python processes alive.",
+      "fix": [
+        "Close leftover python.exe processes (Task Manager, Details) from crashed runs, and other heavy programs.",
+        "Set the pagefile larger: System Properties, Advanced, Performance, Advanced, Virtual memory: choose system managed size, or raise the custom size; keep it on an SSD.",
+        "Restart Windows.",
+        "Use smaller (fp8/int8) model files; update ComfyUI."
+      ],
+      "check": "tasklist | findstr /i python",
+      "applies_to": "windows",
+      "sources": [
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "tiled-vae-fallback",
+      "category": "memory",
+      "match": [
+        "Ran out of memory when regular VAE (decoding|encoding), retrying with tiled VAE"
+      ],
+      "title": "VAE ran out of memory and switched to tiled mode",
+      "cause": "A warning, not an error: ComfyUI re-did the VAE step in tiles to fit. It is slower and may leave faint seams.",
+      "fix": [
+        "If the image is fine, ignore it.",
+        "To avoid it: lower resolution, free VRAM, or pick VAE Decode (Tiled) with a larger tile_size.",
+        "Seams visible: see vae-tiling-seams."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/2cedcb0efb2aaddee7de40a6d0cade8156d08f35/comfy/sd.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/10355"
+      ]
+    },
+    {
+      "id": "directml-no-video-memory",
+      "category": "memory",
+      "match": [
+        "Could not allocate tensor with \\d+ bytes\\. There is not enough GPU video memory available"
+      ],
+      "title": "DirectML GPU out of memory",
+      "cause": "DirectML (older AMD/Intel Windows path) has a small allocation budget and fragments easily.",
+      "fix": [
+        "Lower resolution/batch size.",
+        "Switch to a better-supported backend: AMD on Windows now has ROCm wheels (ComfyUI install doc), Intel Arc has the XPU build.",
+        "Last resort: python main.py --cpu."
+      ],
+      "applies_to": "windows, amd, intel",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/2075",
+        "https://github.com/Comfy-Org/ComfyUI/issues/3967",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md"
+      ]
+    },
+    {
+      "id": "version-counter-inference-tensor",
+      "category": "memory",
+      "match": [
+        "Cannot set version_counter for inference tensor"
+      ],
+      "title": "LoRA/quantized-model bug after a model offload",
+      "cause": "A tensor created under inference mode was modified after the model was moved out of VRAM (seen with quantized INT8/ConvRot checkpoints plus LoRA, or with several copies of one model). VRAM may not be freed afterwards.",
+      "fix": [
+        "Restart ComfyUI to free the stuck VRAM.",
+        "Update ComfyUI: fixes landed in newer versions (quantized weights fix; ComfyUI 0.46.0 fixed INT8 ConvRot LoRA attachment).",
+        "Until then, run the workflow without the LoRA, or use the non-quantized model file."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/pull/15734",
+        "https://github.com/Comfy-Org/ComfyUI/issues/15733",
+        "https://github.com/Comfy-Org/ComfyUI/issues/18267",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "aimdo-memory-compile-error",
+      "category": "memory",
+      "match": [
+        "aimdo memory compile error"
+      ],
+      "title": "Custom node broke comfy-aimdo's memory graph",
+      "cause": "A node that reuses KV caches or changes tensor shapes between steps changed allocation shapes while ComfyUI replayed a captured malloc graph.",
+      "fix": [
+        "Disable the custom node/wrapper that changes per-step shapes; test with --disable-all-custom-nodes.",
+        "Update that node for your ComfyUI version.",
+        "Node authors: call comfy.model_prefetch.cleanup_malloc_graph() on mode or shape transitions."
+      ],
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "onnxruntime-cuda-missing",
+      "category": "install",
+      "match": [
+        "CUDAExecutionProvider"
+      ],
+      "title": "onnxruntime has no GPU provider",
+      "cause": "Both onnxruntime (CPU) and onnxruntime-gpu are installed; the CPU wheel overwrote the GPU one, so nodes (rembg, controlnet_aux, face tools) fall back to CPU or fail.",
+      "fix": [
+        "pip uninstall onnxruntime onnxruntime-gpu, then pip install onnxruntime-gpu only (in ComfyUI's Python).",
+        "Verify: python -c \"import onnxruntime as o; print(o.get_available_providers())\" lists CUDAExecutionProvider.",
+        "Small VRAM: some onnx models OOM at their conv layers; raise the node's gpu memory limit or fall back to CPU."
+      ],
+      "check": "python -c \"import onnxruntime as o; print(o.get_available_providers())\"",
+      "applies_to": "nvidia",
+      "sources": [
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "sdxl-vae-fp16-black",
+      "category": "numerics",
+      "match": [
+        "SDXL.{0,60}(black|NaN).{0,60}(image|final|output)",
+        "(preview|sampling) (looks )?(fine|ok).{0,30}(final|decoded) image (is )?black",
+        "SDXL.{0,60}(image|output|picture|result)s? (is|are|comes? out|turn(s|ed)? out|became|becomes) (all |completely |fully |pure |just )?black"
+      ],
+      "title": "SDXL image black at the end but preview looked fine",
+      "cause": "The original SDXL VAE overflows in fp16 and returns NaNs; ComfyUI normally chooses a safe VAE precision, but forced fp16 flags or some hardware paths bring the problem back.",
+      "fix": [
+        "Start with --fp32-vae (safe, a bit slower) or try --bf16-vae.",
+        "Or load madebyollin/sdxl-vae-fp16-fix in the Load VAE node.",
+        "Remove --fp16-vae from launch arguments."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://huggingface.co/stabilityai/sdxl-vae/discussions/6"
+      ]
+    },
+    {
+      "id": "black-image-nan",
+      "category": "numerics",
+      "match": [
+        "invalid value encountered in cast",
+        "\\b(all[- ]|completely |pure |just )?black (image|images|output|outputs|picture|pictures|result|results|square|squares)\\b",
+        "\\b(image|images|output|outputs|picture|pictures|result|results)( is| are)? (comes? out|turn(s|ed)? out|became|becomes|is|are) (all |completely |fully |pure |just )?black\\b"
+      ],
+      "title": "Black image (NaN values in the result)",
+      "cause": "Some step produced NaN/inf (fp16 overflow in the VAE or attention, a bad VAE/model file, a fast attention add-on such as SageAttention, or a polluted long-running server), and NaN is saved as black.",
+      "fix": [
+        "Restart ComfyUI (a long-running or shared server can start returning black images; a fresh process often fixes it).",
+        "Use the VAE that matches the model; for SDXL see sdxl-vae-fp16-black.",
+        "Start with --fp32-vae (slower, safe) or --bf16-vae.",
+        "Try --force-upcast-attention (the flag's help says to report if it fixes black images); remove --use-sage-attention if used.",
+        "Remove --fp16-vae and any --force-fp16 flags; try --force-fp32 as a diagnostic.",
+        "fp8 model with black output: try another weight dtype or the bf16 version."
+      ],
+      "check": "Look in the console for 'RuntimeWarning: invalid value encountered in cast'",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/Comfy-Org/ComfyUI/issues/9077",
+        "https://github.com/Comfy-Org/ComfyUI/issues/14743",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "dtype-mismatch-half-float",
+      "category": "numerics",
+      "match": [
+        "Input type \\(.*\\) and bias type \\(.*\\) should be the same"
+      ],
+      "title": "Mixed precision mismatch (float vs half)",
+      "cause": "One module runs in fp16/bf16/fp32 while its weights are in another precision. Usually from a custom node/wrapper or from forcing precision flags.",
+      "fix": [
+        "Find which node raised it (the console traceback path names the pack); update that pack.",
+        "Set that node's precision/dtype option to match the loaded model (bf16 with bf16, fp16 with fp16).",
+        "Remove forced precision flags (--force-fp16, --fp16-unet, ...) from the launch arguments.",
+        "Diagnostic: python main.py --force-fp32 (slow)."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/12808",
+        "https://github.com/Comfy-Org/ComfyUI/issues/13921",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/issues/1518",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "device-mismatch",
+      "category": "numerics",
+      "match": [
+        "Expected all tensors to be on the same device"
+      ],
+      "title": "Part of the model is on the CPU while the rest is on the GPU",
+      "cause": "A custom node (or a memory flag such as --lowvram/--novram combined with a node) moved some tensors without moving the others.",
+      "fix": [
+        "Test with python main.py --disable-all-custom-nodes; if it works, bisect nodes and update the guilty one.",
+        "Remove memory/device flags you added (--lowvram, --novram, --cpu-vae, --cuda-device) to see if one causes it.",
+        "Update ComfyUI and the node; report with the node name."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/3012",
+        "https://github.com/Comfy-Org/ComfyUI/issues/14084",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues"
+      ]
+    },
+    {
+      "id": "lora-key-not-loaded",
+      "category": "numerics",
+      "match": [
+        "lora key not loaded"
+      ],
+      "title": "LoRA does not fit the loaded model",
+      "cause": "ComfyUI prints one 'lora key not loaded' per tensor it cannot map. If it prints many/all keys the LoRA is for a different base model (SDXL LoRA on SD1.5 or Flux, etc.) or uses a key format ComfyUI does not know; the LoRA then does nothing ('0 patches attached'). A few text-encoder keys alone are harmless.",
+      "fix": [
+        "Check the LoRA's page for its base model and use it with that model (SD1.5, SDXL, Flux, Qwen-Image, ... are not interchangeable).",
+        "Load it with the LoRA node connected on BOTH model and clip, in the right place in the chain.",
+        "If the LoRA is for the right base but still fails with all keys dropped, the file format is unusual: convert it, or ask the author for a ComfyUI-compatible file.",
+        "Test strength 1.0 and compare with strength 0: if images are identical, nothing was applied."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/17334",
+        "https://github.com/Comfy-Org/ComfyUI/issues/16944",
+        "https://github.com/Comfy-Org/ComfyUI/issues/1144",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "lora-no-effect",
+      "category": "numerics",
+      "match": [
+        "lora.{0,40}(has )?no (visible )?effect",
+        "lora (does ?n.t|doesn.t|not) (change|work|apply)"
+      ],
+      "title": "LoRA seems to do nothing",
+      "cause": "Strength 0, LoRA node not on the sampler's model path, wrong base model (see lora-key-not-loaded), or trigger word missing.",
+      "fix": [
+        "Check the console for 'lora key not loaded' lines.",
+        "Make sure the model output of the LoRA node (not the checkpoint) goes into the sampler.",
+        "Use the trigger word from the LoRA page; try strength 1.0.",
+        "The prompt syntax <lora:name:1> does nothing in core ComfyUI: use a Load LoRA node."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/17334",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "cfg-too-high-distilled",
+      "category": "numerics",
+      "match": [
+        "(burnt|burned|overcooked|over-?saturated|washed.?out|fried|crunchy).{0,60}(flux|turbo|schnell|klein|z-image|lightning|lcm|distilled)",
+        "(flux|turbo|schnell|klein|z-image|lightning|lcm|distilled).{0,60}(burnt|burned|overcooked|over-?saturated|washed.?out|fried|crunchy)",
+        "(burnt|burned|overcooked|over-?saturated|washed.?out|fried|crunchy)\\b.{0,60}\\bcfg"
+      ],
+      "title": "Burnt, over-saturated or washed-out images from a distilled/turbo model",
+      "cause": "Distilled (guidance-distilled/turbo/lightning/LCM) models are trained for CFG 1 and few steps. A normal CFG (5-8) or the default 20 steps overcooks them. At CFG 1 the negative prompt is skipped by design.",
+      "fix": [
+        "Set KSampler cfg to 1.0 (Z-Image Turbo, Flux Dev/Schnell, Klein, turbo/lightning LoRAs) and use the steps/sampler/scheduler from the model's template workflow (for example 8 steps, euler, simple for Z-Image Turbo).",
+        "Flux Dev: control strength with the FluxGuidance node (about 3.5), not the KSampler cfg.",
+        "A negative prompt does nothing at cfg 1; for models that need one use a node that supports negatives at cfg 1 (NAG) or a non-distilled model.",
+        "Wrong sampler or too many steps can also overcook: copy settings from the template."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://github.com/Tongyi-MAI/Z-Image",
+        "https://github.com/Comfy-Org/workflow_templates/issues/931",
+        "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/samplers.py"
+      ]
+    },
+    {
+      "id": "negative-prompt-ignored",
+      "category": "numerics",
+      "match": [
+        "negative prompt.{0,30}(not working|ignored|does ?n.t work|no effect)"
+      ],
+      "title": "Negative prompt has no effect",
+      "cause": "At CFG 1.0 ComfyUI does not run the negative branch at all (a speed optimisation); distilled/turbo models are meant for CFG 1.",
+      "fix": [
+        "If you need negatives: raise cfg above 1 (for a non-distilled model) or use a negative-capable guidance node (NAG).",
+        "For distilled models describe what you want in the positive prompt instead."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/samplers.py"
+      ]
+    },
+    {
+      "id": "vae-tiling-seams",
+      "category": "numerics",
+      "match": [
+        "(visible |faint )?(seams?|grid lines?|tile lines?|tiling lines?|checkerboard).{0,40}(vae|tiled|decode|upscal)",
+        "(vae|tiled|decode|upscal).{0,40}(visible |faint )?(seams?|grid lines?|tile lines?)",
+        "\\btiles?\\b.{0,60}\\bseams?\\b",
+        "(visible |faint )?\\b(seams?|grid lines?|tile lines?)\\b.{0,30}\\b(in|on|across|over) (the |my |each )?(image|picture|output|result|upscale)"
+      ],
+      "title": "Visible seams or grid lines in the image",
+      "cause": "Tiled VAE decode/encode (manual or the automatic OOM fallback) or tiled upscaling stitched tiles with too little overlap.",
+      "fix": [
+        "Use VAE Decode (Tiled) with a larger tile_size (default 512, up to 4096 in steps of 32) and overlap of 64-128; keep overlap well below half of tile_size (an overlap of tile_size/2 or more can crash with ZeroDivisionError or NaN).",
+        "Or free VRAM and use normal VAE Decode so no tiling is needed (see cuda-oom).",
+        "If seams appear in the repeated pattern (texture): that is the model; use a tileable/seamless node, not VAE settings.",
+        "Upscale workflows: raise the tile overlap/feather in the upscaler node."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://docs.comfy.org/built-in-nodes/VAEDecodeTiled",
+        "https://github.com/Comfy-Org/ComfyUI/issues/18189"
+      ]
+    },
+    {
+      "id": "server-dies-no-traceback",
+      "category": "memory",
+      "match": [
+        "(comfy ?ui|server|console|python).{0,30}(closes?|closed|crash(es|ed)?|exits?|dies|died|disappears?).{0,40}(without|no) (any )?(error|traceback|message)"
+      ],
+      "title": "ComfyUI stops with no error message",
+      "cause": "The process was killed by the OS or driver (out of RAM, GPU driver reset, memory access violation) before Python could print anything.",
+      "fix": [
+        "Check the Windows Event Viewer / dmesg for out-of-memory or GPU driver reset entries at the crash time.",
+        "Raise the VRAM reserve for desktop apps: python main.py --reserve-vram 2.5 (size it to what your desktop uses); close GPU-heavy apps.",
+        "Check Windows pagefile and free RAM (see paging-file-1455); check leftover python processes.",
+        "Update NVIDIA driver, torch and ComfyUI; test with --disable-all-custom-nodes.",
+        "If it follows a large model load, see windows-access-violation."
+      ],
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md",
+        "https://github.com/Comfy-Org/ComfyUI/issues/15424",
+        "https://github.com/Comfy-Org/Comfy-Desktop/issues/1670",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "mps-op-not-implemented",
+      "category": "platform",
+      "match": [
+        "is not currently implemented for the MPS device"
+      ],
+      "title": "Mac GPU lacks this operation (MPS)",
+      "cause": "PyTorch's Metal backend has no kernel for that operation (for example aten::_int_mm for int8, or some upsample/index ops).",
+      "fix": [
+        "Launch with the CPU fallback enabled for that operation: PYTORCH_ENABLE_MPS_FALLBACK=1 python main.py (must be set before starting ComfyUI).",
+        "Desktop app: add the variable in the build's Manage panel, Startup Args tab, Environment Variables, + Add Variable; then restart the build.",
+        "Pick a different model format (fp16/bf16 instead of int8/fp8) or a different node for that step.",
+        "Update PyTorch: more ops are added each release."
+      ],
+      "applies_to": "macos",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/15133",
+        "https://github.com/kijai/ComfyUI-LivePortraitKJ/issues/33",
+        "https://github.com/pytorch/pytorch/issues/141287",
+        "https://docs.comfy.org/installation/desktop/usage/manage"
+      ]
+    },
+    {
+      "id": "mps-float8",
+      "category": "platform",
+      "match": [
+        "Float8_e4m3fn to the MPS backend"
+      ],
+      "title": "fp8 models do not run on Mac (MPS)",
+      "cause": "Metal has no fp8 storage type.",
+      "fix": [
+        "Download the fp16/bf16 version of the model instead of the fp8 one.",
+        "Check the model page for 'bf16' or 'fp16' files; smaller models need smaller resolution on Mac.",
+        "Discussion thread lists a macOS workaround for fp8 if no other file exists."
+      ],
+      "applies_to": "macos",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/6859",
+        "https://github.com/Comfy-Org/ComfyUI/issues/8785",
+        "https://github.com/Comfy-Org/ComfyUI/discussions/13273"
+      ]
+    },
+    {
+      "id": "torch-load-cuda-on-cpu",
+      "category": "platform",
+      "match": [
+        "Attempting to deserialize object on a CUDA device but torch\\.cuda\\.is_available\\(\\) is False"
+      ],
+      "title": "A node loads a CUDA-saved file on a machine without CUDA",
+      "cause": "The model file was saved from a GPU and the node did not pass map_location, so loading fails on Mac or CPU-only installs.",
+      "fix": [
+        "Update the node (authors usually add map_location); check its issues for Apple Silicon.",
+        "Use a node/model made for your platform.",
+        "Mac: use PYTORCH_ENABLE_MPS_FALLBACK=1 only for MPS ops; this error needs a code fix in the node."
+      ],
+      "applies_to": "macos, cpu",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/6339",
+        "https://github.com/Comfy-Org/ComfyUI/issues/4932",
+        "https://github.com/Comfy-Org/ComfyUI/issues/3222"
+      ]
+    },
+    {
+      "id": "rocm-invalid-device-function",
+      "category": "platform",
+      "match": [
+        "HIP error: invalid device function",
+        "hipErrorNoBinaryForGpu"
+      ],
+      "title": "ROCm torch has no kernels for this AMD GPU",
+      "cause": "The installed ROCm PyTorch was not built for your GPU architecture (common on RDNA2/RDNA3 cards that are not officially supported).",
+      "fix": [
+        "Linux: install the ROCm torch from the ComfyUI install doc (pip ... --index-url https://download.pytorch.org/whl/rocm7.2).",
+        "Unsupported cards: HSA_OVERRIDE_GFX_VERSION=10.3.0 python main.py for RDNA2 (6700, 6600); HSA_OVERRIDE_GFX_VERSION=11.0.0 for RDNA3 such as the 7600.",
+        "Windows: use AMD's multi-architecture PyTorch wheels (device-all or your gfx id), 64-bit Python 3.13, Windows 11.",
+        "Check ROCm and driver versions match the torch build."
+      ],
+      "applies_to": "amd, linux",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI/issues/6656",
+        "https://github.com/Comfy-Org/ComfyUI/issues/2842"
+      ]
+    },
+    {
+      "id": "zluda-cublas-error",
+      "category": "platform",
+      "match": [
+        "CUBLAS_STATUS_NOT_SUPPORTED",
+        "zluda_get_nightly_flag",
+        "Detected ZLUDA version"
+      ],
+      "title": "ZLUDA (CUDA-on-AMD translator) error",
+      "cause": "ZLUDA is a third-party layer, used by the separate ComfyUI-Zluda fork; many operations fail after updates. It is not supported by upstream ComfyUI.",
+      "fix": [
+        "Revert to the last working commit of the fork or update to its latest.",
+        "Better: switch to ROCm: official ComfyUI docs now cover AMD on Windows (RDNA2 and newer, Windows 11, Python 3.13).",
+        "Report to the ComfyUI-Zluda repository, not to ComfyUI."
+      ],
+      "applies_to": "amd, windows",
+      "sources": [
+        "https://github.com/patientx/ComfyUI-Zluda/issues/363",
+        "https://reddit.com/r/comfyui/comments/1lfndu1/zluda_cuda_error_cublas_status_not_supported",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md"
+      ]
+    },
+    {
+      "id": "directml-flag",
+      "category": "platform",
+      "match": [
+        "torch_directml",
+        "unrecognized arguments:.*--directml"
+      ],
+      "title": "DirectML backend broken or deprecated",
+      "cause": "ComfyUI removed DirectML support on 2026-11-11 (pull request 17711): current versions stop with 'unrecognized arguments: --directml', older ones crash with a DLL error when torch-directml is missing or does not match torch.",
+      "fix": [
+        "Remove --directml from the launch arguments; current ComfyUI has no DirectML backend.",
+        "AMD: use ROCm (Linux wheels, or AMD multi-architecture wheels on Windows 11 with Python 3.13).",
+        "Intel Arc: install the XPU torch build (pip ... --index-url https://download.pytorch.org/whl/xpu).",
+        "Nothing else works: python main.py --cpu."
+      ],
+      "applies_to": "windows, amd, intel",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/pull/17711",
+        "https://github.com/Comfy-Org/ComfyUI/issues/17695",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "unknown-launch-flag",
+      "category": "install",
+      "match": [
+        "main\\.py: error: unrecognized arguments"
+      ],
+      "title": "ComfyUI does not know a launch flag",
+      "cause": "A flag on the launch line was removed or renamed in this ComfyUI version, or is misspelled. ComfyUI stops before it starts the server.",
+      "fix": [
+        "Remove the flag named after 'unrecognized arguments:' from the launch line (portable build: the .bat file; desktop app: Startup Arguments in the build's Manage panel, Startup Args tab).",
+        "python main.py --help lists every flag this version knows; add the flag back only if it is listed there.",
+        "--directml was removed in November 2026: on AMD use a ROCm build of PyTorch, on Intel Arc the XPU build."
+      ],
+      "check": "python main.py --help",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py",
+        "https://github.com/Comfy-Org/ComfyUI/pull/17711"
+      ]
+    },
+    {
+      "id": "ssl-certificate-verify-failed",
+      "category": "network",
+      "match": [
+        "CERTIFICATE_VERIFY_FAILED",
+        "SSLError\\(SSLCertVerificationError"
+      ],
+      "title": "SSL certificate check failed on a download",
+      "cause": "Python could not verify the server certificate: wrong system date, a proxy/antivirus that re-signs HTTPS traffic, or outdated certificates.",
+      "fix": [
+        "Check the PC date and time are correct.",
+        "Turn off VPN/HTTPS-inspecting antivirus for the download, or add your proxy's root certificate to the system store.",
+        "ComfyUI-Manager only: edit its config.ini and add bypass_ssl = True, restart (this lowers security; remove it after the download).",
+        "Download the file in a browser and put it in the right folder instead."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/manager/troubleshooting",
+        "https://github.com/Comfy-Org/ComfyUI-Manager/issues/156",
+        "https://github.com/willmiao/ComfyUI-Lora-Manager/issues/952"
+      ]
+    },
+    {
+      "id": "hf-connection-proxy",
+      "category": "network",
+      "match": [
+        "HTTPSConnectionPool\\(host='(huggingface\\.co|cdn-lfs\\S*|raw\\.githubusercontent\\.com|github\\.com|api\\.github\\.com)'.*(Max retries exceeded|Connection)",
+        "MaxRetryError\\(.*huggingface",
+        "ProxyError",
+        "Cannot connect to proxy",
+        "Unable to connect to proxy"
+      ],
+      "title": "Cannot reach Hugging Face/GitHub (network, proxy or VPN)",
+      "cause": "A node tried to download a model/config and the connection failed or was routed through a dead proxy.",
+      "fix": [
+        "Test the site in a browser; turn VPN/proxy on or off.",
+        "Windows: run set proxy in a command window; a leftover HTTP_PROXY/HTTPS_PROXY pointing to a dead port causes ProxyError; clear it or fix it.",
+        "Region-limited: set HF_ENDPOINT to a reachable Hugging Face mirror and GITHUB_ENDPOINT for GitHub (documented by the Manager), then restart.",
+        "Offline use: download the files in a browser once and put them in the folder the node names; some nodes look in models/ before downloading."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://docs.comfy.org/manager/troubleshooting",
+        "https://github.com/Comfy-Org/ComfyUI/issues/5639",
+        "https://github.com/Azornes/Comfyui-LayerForge/issues/26",
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/05-debugging.md"
+      ]
+    },
+    {
+      "id": "download-read-timeout",
+      "category": "network",
+      "match": [
+        "Read timed out",
+        "ReadTimeoutError"
+      ],
+      "title": "Download timed out",
+      "cause": "The first connection worked but the file host stopped answering (large file, slow link, or a firewall that allows huggingface.co but not its storage hosts such as cdn-lfs.hf.co).",
+      "fix": [
+        "Retry; large files often succeed on a second try.",
+        "Allow the storage hostnames too, not just huggingface.co (firewall/proxy).",
+        "Download in a browser (resumable) and place the file manually.",
+        "Pip downloads: pip install --default-timeout 120 <package>."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://huggingface.co/docs/hub/en/models-downloading",
+        "https://discuss.huggingface.co/t/readtimeouterror-when-loading-model/112481",
+        "https://reddit.com/r/comfyui/comments/1qbsetu/having_issues_downloading_from_requirementstxt_in"
+      ]
+    },
+    {
+      "id": "frontend-reconnecting-failed-fetch",
+      "category": "network",
+      "match": [
+        "TypeError: Failed to fetch",
+        "Reconnecting\\.\\.\\.",
+        "\\bReconnecting\\b.*(server|backend)"
+      ],
+      "title": "Browser lost the connection to the ComfyUI server",
+      "cause": "The web page cannot reach the backend: the Python process died or is busy loading, the address/port is wrong, or a proxy/firewall/extension blocks it. A crash from out-of-memory shows exactly like this.",
+      "fix": [
+        "Look at the ComfyUI console window: if the process is gone or shows an error, that error is the real problem (start from the last lines).",
+        "If it is running, hard-refresh the browser (Ctrl+F5) after saving your workflow.",
+        "Check the address and port (default http://127.0.0.1:8188; --listen needed for other machines); try another browser without extensions.",
+        "Turn off VPN/proxy for localhost; allow Python through the firewall."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/issues/8483",
+        "https://github.com/Comfy-Org/ComfyUI_frontend/commit/4f1362f7a2c17f9a5b7d7bb6846edf07e395068c",
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py"
+      ]
+    },
+    {
+      "id": "custom-node-no-module",
+      "category": "custom-nodes",
+      "match": [
+        "(ModuleNotFoundError|ImportError): No module named '[^']+'",
+        "\\bNo module named '[^']+'"
+      ],
+      "title": "A Python package is not installed in ComfyUI's Python",
+      "cause": "A custom node needs a package that is not installed in the environment that runs ComfyUI. Most often pip installed it into a different Python (system Python instead of the embedded/venv one).",
+      "fix": [
+        "Install the pack's requirements with the SAME Python that runs ComfyUI: Windows Portable: .\\python_embeded\\python.exe -s -m pip install -r ComfyUI\\custom_nodes\\<pack>\\requirements.txt. Manual install: activate the ComfyUI venv, then pip install -r custom_nodes/<pack>/requirements.txt.",
+        "Comfy Desktop: each build has its own isolated Python; reinstall/repair the node from Manager (it installs dependencies for that build), then restart the build; if it fails, click View logs on the build page.",
+        "Simple name = pip name for most packages (pip install <name>); for cv2 use opencv-python, for PIL use pillow, for sklearn use scikit-learn. 'diffusers.models.xxx' / 'transformers.xxx' missing means a version mismatch: install the version in the pack's requirements.",
+        "Restart ComfyUI fully; check the startup log shows no '(IMPORT FAILED)' for the pack.",
+        "Still failing: update the pack, or remove it (move the folder out of custom_nodes)."
+      ],
+      "check": "Windows Portable: .\\python_embeded\\python.exe -m pip show <package>",
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI_Nvidia_VFX_Nodes/issues/33",
+        "https://github.com/comfyanonymous/ComfyUI_TensorRT/issues/107",
+        "https://docs.comfy.org/installation/install_custom_node",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues",
+        "https://docs.comfy.org/installation/desktop/faq"
+      ]
+    },
+    {
+      "id": "exception-during-processing",
+      "category": "workflow",
+      "match": [
+        "!!! Exception during processing !!!",
+        "Error occurred when executing \\w+"
+      ],
+      "title": "A node crashed while running",
+      "cause": "ComfyUI caught an error inside one node; the message under it and the file paths in the traceback say what failed. The same line is printed for every kind of failure, so read what follows.",
+      "fix": [
+        "Read the first error line after '!!! Exception during processing !!!' and look it up here (out of memory, mat1/mat2, state_dict, No module named, ...).",
+        "The red node in the UI is the node that failed; the traceback's last path names the code (a custom_nodes pack or comfy/).",
+        "If the path points into custom_nodes: update that pack, then test with --disable-all-custom-nodes.",
+        "Collect for a bug report: ComfyUI version, GPU, torch version, the traceback, and the workflow."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://docs.comfy.org/troubleshooting/custom-node-issues"
+      ]
+    },
+    {
+      "id": "prompt-outputs-failed-validation",
+      "category": "workflow",
+      "match": [
+        "Prompt outputs failed validation",
+        "Failed to validate prompt for output \\d+"
+      ],
+      "title": "Workflow rejected before running",
+      "cause": "ComfyUI checked the graph and found nodes with unusable inputs. The line under the heading names the node, the input and the reason; nothing was executed for those outputs.",
+      "fix": [
+        "Read the lines under the heading: 'NodeType:' then '- Value not in list / Required input is missing / Return type mismatch / Value smaller than min ...'. Look the reason up here.",
+        "In the UI the failing nodes are outlined red; fix those first.",
+        "Update the custom nodes involved and the frontend (pip install -r requirements.txt).",
+        "If the message mentions 'Output will be ignored', other outputs still run."
+      ],
+      "applies_to": "all",
+      "sources": [
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/execution.py",
+        "https://docs.comfy.org/troubleshooting/model-issues"
+      ]
+    },
+    {
+      "id": "isolate-custom-nodes",
+      "category": "custom-nodes",
+      "match": [
+        "(blank|black|white|empty) (screen|page|canvas|ui)",
+        "(ui|frontend|canvas|nodes?).{0,30}(broken|not loading|won.t load|misaligned)",
+        "fails? to (start|load).{0,40}after (an )?(update|installing)"
+      ],
+      "title": "Something broke after an update or a new node pack",
+      "cause": "Most issues reported to ComfyUI are custom nodes (frontend extensions that do not match the new frontend, or Python dependencies that clash).",
+      "fix": [
+        "Start with python main.py --disable-all-custom-nodes (Desktop: add the flag to Startup Arguments in the build's Manage panel, Startup Args tab; Portable: copy the .bat and add the flag). If the problem is gone, a pack is the cause.",
+        "Find it by binary search: re-enable half of custom_nodes, test, repeat (or use the Manager). For UI-only problems disable all frontend extensions in Settings, Extensions.",
+        "Update the guilty pack; if abandoned, remove it.",
+        "Desktop: restore the snapshot taken before the update (build's Snapshots tab)."
+      ],
+      "check": "python main.py --disable-all-custom-nodes",
+      "applies_to": "all",
+      "kind": "symptom",
+      "sources": [
+        "https://docs.comfy.org/troubleshooting/custom-node-issues",
+        "https://docs.comfy.org/troubleshooting/overview",
+        "https://docs.comfy.org/installation/desktop/faq",
+        "https://github.com/Comfy-Org/ComfyUI/blob/master/README.md"
+      ]
+    }
+  ]
+}

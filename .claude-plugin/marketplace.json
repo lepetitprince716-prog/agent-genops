@@ -9,6 +9,11 @@
       "name": "agent-genops",
       "source": "./",
       "description": "Agent-first methods for running, debugging and deploying local generative models."
+    },
+    {
+      "name": "genops-comfyui",
+      "source": "./comfyui",
+      "description": "Check, run, tune and fix a ComfyUI server: exact next commands, known errors and fixes, tested settings per model family."
     }
   ]
 }

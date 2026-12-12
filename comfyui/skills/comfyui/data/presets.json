@@ -1,0 +1,2681 @@
+{
+ "families": {
+  "sd15": {
+   "name": "Stable Diffusion 1.5 and its fine-tunes",
+   "match": [
+    "v1-5",
+    "sd15",
+    "sd_15",
+    "sd1.5",
+    "sd-1.5"
+   ],
+   "prompt_style": "natural language or comma-separated phrases; negatives work",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 8.0,
+     "sampler": "euler",
+     "scheduler": "normal",
+     "size": "512x512"
+    }
+   },
+   "notes": [
+    "Trained at 512x512; much larger sizes repeat subjects. Upscale afterwards instead.",
+    "One CLIP text encoder with a 77-token window."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "ComfyUI's default graph (steps, cfg, sampler, size)",
+     "url": "https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/src/scripts/defaultGraph.ts"
+    },
+    {
+     "kind": "official",
+     "what": "model card",
+     "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied"
+   }
+  },
+  "sdxl": {
+   "name": "SDXL 1.0 base and its general fine-tunes",
+   "match": [
+    "sdxl",
+    "sd_xl",
+    "xl_base",
+    "juggernaut",
+    "realvis"
+   ],
+   "prompt_style": "natural language or comma-separated phrases; negatives work",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 7.0,
+     "sampler": "dpmpp_2m",
+     "scheduler": "karras",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Keep about one megapixel: 1024x1024, 896x1152, 832x1216, 1152x896, 1216x832, 1344x768.",
+    "Black or NaN images with the stock VAE in half precision: use the fp16-fix SDXL VAE or start ComfyUI with --fp32-vae."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg, sampler, scheduler (ComfyUI SDXL template)",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_sdxl_simple.json"
+    },
+    {
+     "kind": "official",
+     "what": "size",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/sdxl/"
+    }
+   ],
+   "sizes": [
+    "1024x1024",
+    "896x1152",
+    "832x1216",
+    "768x1344",
+    "1152x896",
+    "1216x832",
+    "1344x768"
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied"
+   }
+  },
+  "illustrious": {
+   "name": "Illustrious-XL (SDXL anime base) and fine-tunes",
+   "match": [
+    "illustrious",
+    "ilxl",
+    "il-xl"
+   ],
+   "prompt_style": "Danbooru tags, natural language or both; quality tags from the card: masterpiece, best quality",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 6.0,
+     "sampler": "euler_ancestral",
+     "size": "832x1216"
+    }
+   },
+   "notes": [
+    "Card ranges: 20-28 steps, cfg 5-7.5; sizes from 512x512 up to about 1536x1536.",
+    "Negative from the card's family: worst quality, bad quality."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg, sampler ranges (v0.1 card; the v2.0 card gives none)",
+     "url": "https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0"
+    },
+    {
+     "kind": "official",
+     "what": "size range (v1.0 card)",
+     "url": "https://huggingface.co/OnomaAIResearch/Illustrious-XL-v1.0"
+    }
+   ],
+   "sizes": [
+    "832x1216",
+    "896x1152",
+    "1024x1024",
+    "1152x896",
+    "1216x832"
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
+  },
+  "noobai-eps": {
+   "name": "NoobAI-XL (epsilon prediction)",
+   "match": [
+    "noobai"
+   ],
+   "prompt_style": "Danbooru tags in the card's order: subject count, character, series, artists, general tags, quality, period, safety",
+   "settings": {
+    "default": {
+     "steps": 28,
+     "cfg": 5.5,
+     "sampler": "euler_ancestral",
+     "size": "832x1216"
+    }
+   },
+   "notes": [
+    "Card ranges: 25-30 steps, cfg 5-6.",
+    "Card prefix: masterpiece, best quality, newest, absurdres, highres, safe.",
+    "Licence forbids commercial use of the model and of outputs sold as a product; read it before you use it."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg, sampler, sizes, prompt order",
+     "url": "https://huggingface.co/Laxhar/noobai-XL-1.1"
+    }
+   ],
+   "sizes": [
+    "768x1344",
+    "832x1216",
+    "896x1152",
+    "1024x1024",
+    "1152x896",
+    "1216x832",
+    "1344x768"
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
+  },
+  "noobai-vpred": {
+   "name": "NoobAI-XL V-Pred",
+   "match": [
+    "noobai-xl-vpred",
+    "noobaixlvpred",
+    "vpred",
+    "v-pred",
+    "noobai"
+   ],
+   "prompt_style": "Danbooru tags, same order as NoobAI-XL",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.5,
+     "sampler": "euler",
+     "size": "832x1216"
+    }
+   },
+   "notes": [
+    "Card ranges: 28-35 steps, cfg 4-5; the card says other samplers do not work properly.",
+    "Needs ModelSamplingDiscrete (sampling v_prediction, zsnr true) right after the checkpoint loader, or images come out grey and washed."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg, sampler",
+     "url": "https://huggingface.co/Laxhar/noobai-XL-Vpred-1.0"
+    },
+    {
+     "kind": "official",
+     "what": "the ModelSamplingDiscrete node",
+     "url": "https://docs.comfy.org/built-in-nodes/ModelSamplingDiscrete"
+    },
+    {
+     "kind": "community",
+     "what": "v_prediction + zsnr setting for this model",
+     "url": "https://civitai.com/models/2292995"
+    }
+   ],
+   "sizes": [
+    "832x1216",
+    "768x1344",
+    "896x1152",
+    "1024x1024",
+    "1152x896",
+    "1216x832",
+    "1344x768"
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "card"
+   }
+  },
+  "pony-v6": {
+   "name": "Pony Diffusion V6 XL and fine-tunes",
+   "match": [
+    "pony",
+    "ponydiffusion",
+    "ponyxl"
+   ],
+   "prompt_style": "Danbooru tags after the full score prefix: score_9, score_8_up, score_7_up, score_6_up, score_5_up, score_4_up",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "sampler": "euler_ancestral",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Clip skip 2 is required: put CLIPSetLastLayer with -2 after the checkpoint, or images turn into low-quality blobs.",
+    "The author says negatives are not needed in most cases; cfg is not stated by the author."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, sampler, clip skip, prefix (author's page)",
+     "url": "https://civitai.com/models/257749/pony-diffusion-v6-xl"
+    }
+   ],
+   "prompt": {
+    "form": "tags",
+    "weights": "applied",
+    "quality_tags": "score prefix"
+   }
+  },
+  "sd35": {
+   "name": "Stable Diffusion 3.5 Medium and Large",
+   "match": [
+    "sd3.5_medium",
+    "sd3.5_large",
+    "sd35",
+    "sd3.5"
+   ],
+   "prompt_style": "natural language; keep the T5 prompt under about 256 tokens",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 5.45,
+     "sampler": "euler",
+     "scheduler": "sgm_uniform",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Text encoders are separate: TripleCLIPLoader with clip_l, clip_g and t5xxl, or the all-in-one fp8 checkpoint.",
+    "Use EmptySD3LatentImage, not EmptyLatentImage."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings (Comfy-Org SD3.5 workflow)",
+     "url": "https://huggingface.co/Comfy-Org/stable-diffusion-3.5-fp8/blob/main/sd3.5-t2i-fp16-workflow.json"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "sd35-turbo": {
+   "name": "Stable Diffusion 3.5 Large Turbo",
+   "match": [
+    "sd3.5_large_turbo",
+    "large_turbo"
+   ],
+   "prompt_style": "natural language; negatives have little effect at cfg near 1",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.2,
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Distilled for 4 steps; more steps do not help."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/sd3/"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "lumina2": {
+   "name": "Lumina-Image 2.0",
+   "match": [
+    "lumina_2",
+    "lumina2",
+    "lumina-image-2"
+   ],
+   "prompt_style": "natural language, after the system prompt the ComfyUI Lumina 2 text node adds",
+   "settings": {
+    "default": {
+     "steps": 50,
+     "cfg": 4.0,
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Uses ModelSamplingAuraFlow and EmptySD3LatentImage like the ComfyUI example; the text node adds Lumina's system prompt."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg (card example)",
+     "url": "https://huggingface.co/Alpha-VLLM/Lumina-Image-2.0"
+    },
+    {
+     "kind": "official",
+     "what": "ComfyUI example workflow",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/lumina2/"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "netayume": {
+   "name": "NetaYume Lumina (anime fine-tune of Lumina 2)",
+   "match": [
+    "netayume",
+    "neta_lumina",
+    "neta-lumina"
+   ],
+   "prompt_style": "Danbooru tags and sentences; artists as @name",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.0,
+     "sampler": "res_multistep",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "ModelSamplingAuraFlow shift 4 (ComfyUI template).",
+    "Card alternative: 40-50 steps, cfg 4-7, euler_ancestral with normal."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings (ComfyUI template)",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/blueprints/text_to_image_netayume_lumina.json"
+    },
+    {
+     "kind": "official",
+     "what": "model card",
+     "url": "https://huggingface.co/duongve/NetaYume-Lumina-Image-2.0"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
+  },
+  "anima": {
+   "name": "Anima Base v1.0 (anime)",
+   "match": [
+    "anima-base",
+    "anima_base",
+    "anima"
+   ],
+   "prompt_style": "Danbooru-style tags with spaces instead of underscores, sentences, or both; artists as @name",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.0,
+     "sampler": "er_sde",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Loaders: diffusion model in UNETLoader, qwen_3_06b_base text encoder in CLIPLoader (type stable_diffusion), qwen_image_vae.",
+    "Card ranges: 30-50 steps, cfg 4-5; sizes 512x512 to 1536x1536.",
+    "A same-seed A/B on this line found no quality gain from quality or score tags (2026-07); try the prompt without them first."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings (ComfyUI template and card)",
+     "url": "https://huggingface.co/circlestone-labs/Anima"
+    },
+    {
+     "kind": "measured",
+     "what": "quality tags: same-seed A/B, rules written up in the field manual",
+     "url": "https://github.com/lepetitprince716-prog/agent-genops/blob/main/docs/en/10-prompting-and-review.md"
+    }
+   ],
+   "sizes": [
+    "1024x1024",
+    "832x1216",
+    "896x1152",
+    "1216x832",
+    "1152x896"
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
+  },
+  "anima-aesthetic": {
+   "name": "Anima Aesthetic v1.1",
+   "match": [
+    "anima-aesthetic",
+    "anima_aesthetic"
+   ],
+   "prompt_style": "same as Anima Base; do not add score_* tags",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The card's Civitai copy says this version tolerates lower cfg such as 3 and often looks better."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://huggingface.co/circlestone-labs/Anima"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
+  },
+  "anima-turbo": {
+   "name": "Anima Turbo v1.2",
+   "match": [
+    "anima-turbo",
+    "anima_turbo"
+   ],
+   "prompt_style": "same as Anima Base, without quality tags (a long quality prefix fries the image)",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "ModelSamplingAuraFlow shift 3. Exactly 8 steps for v1.2; 12 or 16 steps blow out details (author).",
+    "Negatives do nothing at cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings (author's page)",
+     "url": "https://civitai.com/models/2458426/anima"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "applied",
+    "quality_tags": "none"
+   }
+  },
+  "flux1-dev": {
+   "name": "FLUX.1 [dev]",
+   "match": [
+    "flux1-dev"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Guidance 3.5 (FluxGuidance node).",
+    "Negative prompt: not used: cfg 1 and ConditioningZeroOut on the negative branch; docs say no negative prompt is needed.",
+    "Size: 1024x1024 (EmptySD3LatentImage)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/flux_dev_full_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "flux1-schnell": {
+   "name": "FLUX.1 [schnell]",
+   "match": [
+    "flux1-schnell"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: not used (cfg 1)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/flux_schnell_full_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-1-text-to-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "flux1-kontext-dev": {
+   "name": "FLUX.1 Kontext [dev]",
+   "match": [
+    "flux1-dev-kontext",
+    "flux1-kontext-dev"
+   ],
+   "prompt_style": "natural language (edit instructions)",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Guidance 2.5 (FluxGuidance node).",
+    "Negative prompt: ConditioningZeroOut; not used.",
+    "Size: input scaled by FluxKontextImageScale."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/flux_kontext_dev_basic.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-1-kontext-dev"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "flux1-krea-dev": {
+   "name": "FLUX.1 Krea [dev]",
+   "match": [
+    "flux1-krea-dev"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ConditioningZeroOut; not used."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/flux1_krea_dev.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux1-krea-dev"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "flux2-dev": {
+   "name": "FLUX.2 [dev]",
+   "match": [
+    "flux2-dev",
+    "flux2_dev"
+   ],
+   "prompt_style": "natural language (structured JSON prompts also supported per docs)",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with Flux2Scheduler; keep that node.",
+    "Guidance 4 (FluxGuidance node).",
+    "Negative prompt: not used: BasicGuider with FluxGuidance (no negative input).",
+    "Size: 1024x1024 default; up to 4 MP.",
+    "Template switch applies Turbo LoRA and 8 steps. Model card diffusers example: 50 steps ('28 steps can be a good trade-off'), guidance 4."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-2-dev"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux2-klein-4b": {
+   "name": "FLUX.2 [klein] 4B (distilled)",
+   "match": [
+    "flux-2-klein-4b",
+    "flux2-klein-4b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with Flux2Scheduler; keep that node.",
+    "Negative prompt: ignored: cfg 1 (negative is ConditioningZeroOut)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux2-klein-base-4b": {
+   "name": "FLUX.2 [klein] Base 4B (undistilled)",
+   "match": [
+    "flux-2-klein-base-4b",
+    "flux2-klein-base-4b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with Flux2Scheduler; keep that node.",
+    "Negative prompt: CFGGuider cfg 5 with an empty negative prompt."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux2-klein-9b": {
+   "name": "FLUX.2 [klein] 9B (distilled)",
+   "match": [
+    "flux-2-klein-9b",
+    "flux2-klein-9b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with Flux2Scheduler; keep that node.",
+    "Negative prompt: ignored: cfg 1 (negative is ConditioningZeroOut)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_klein_image_edit_9b_distilled.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux2-klein-base-9b": {
+   "name": "FLUX.2 [klein] Base 9B (undistilled)",
+   "match": [
+    "flux-2-klein-base-9b",
+    "flux2-klein-base-9b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with Flux2Scheduler; keep that node.",
+    "Negative prompt: CFGGuider cfg 5 with an empty negative prompt."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux2_text_to_image_9b.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-2-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux3-klein": {
+   "name": "FLUX.3 Image Klein (distilled)",
+   "match": [
+    "flux-3-image-klein",
+    "flux3-image-klein",
+    "flux3-klein"
+   ],
+   "prompt_style": "natural language, full-scene captions (upsampler recommended)",
+   "settings": {
+    "default": {
+     "steps": 16,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1; steps may be 4-16.",
+    "Size: 1024x1024 (ResolutionSelector, 1:1 default)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux3_klein_distilled_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-3-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "flux3-klein-base": {
+   "name": "FLUX.3 Image Klein Base (undistilled)",
+   "match": [
+    "flux-3-image-klein-base",
+    "flux3-image-klein-base",
+    "flux3-klein-base"
+   ],
+   "prompt_style": "natural language, full-scene captions",
+   "settings": {
+    "default": {
+     "steps": 50,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: empty negative = reference default; image-edit template uses cfg 1.",
+    "Image edit template (base): steps 50, cfg 1, euler/simple (ReferenceMultiLatent)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_flux3_klein_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/flux/flux-3-klein"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image": {
+   "name": "Qwen-Image",
+   "match": [
+    "qwen_image",
+    "qwen-image"
+   ],
+   "prompt_style": "natural language (English and Chinese)",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1328x1328"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3.1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 4); empty negative in template.",
+    "Size: 1328x1328 (1:1); also 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584.",
+    "Template switch for Lightning 8-step LoRA: 8 steps, cfg 1. Distilled non-official checkpoint: 15 steps cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image"
+    }
+   ],
+   "sizes": [
+    "1328x1328",
+    "1664x928",
+    "928x1664",
+    "1472x1104",
+    "1104x1472",
+    "1584x1056",
+    "1056x1584"
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-2512": {
+   "name": "Qwen-Image-2512",
+   "match": [
+    "qwen_image_2512",
+    "qwen-image-2512"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 50,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1328x1328"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3.1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 4); template ships a Chinese quality negative prompt.",
+    "Size: 1328x1328 (1:1); 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584.",
+    "Lightning 4-step LoRA: 4 steps, cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_Image_2512.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-2512"
+    }
+   ],
+   "sizes": [
+    "1328x1328",
+    "1664x928",
+    "928x1664",
+    "1472x1104",
+    "1104x1472",
+    "1584x1056",
+    "1056x1584"
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-edit": {
+   "name": "Qwen-Image-Edit",
+   "match": [
+    "qwen-image-edit",
+    "qwen_image_edit"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 2.5,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used; empty negative text.",
+    "Size: follows input image.",
+    "Lightning 4-step LoRA: 4 steps, cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_image_edit.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-edit-2509": {
+   "name": "Qwen-Image-Edit-2509",
+   "match": [
+    "qwen-image-edit-2509",
+    "qwen_image_edit_2509"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used; empty negative text.",
+    "Size: follows input image.",
+    "Lightning 4-step LoRA: 4 steps, cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_image_edit_2509.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-edit-2511": {
+   "name": "Qwen-Image-Edit-2511",
+   "match": [
+    "qwen_image_edit_2511",
+    "qwen-image-edit-2511"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3.1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used; empty negative text.",
+    "Size: follows input image.",
+    "Template default is Turbo mode on: 4 steps, cfg 1 with 4-step Lightning LoRA. Turbo off: 40 steps, cfg 4, no LoRA (docs)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-edit-2511"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-layered": {
+   "name": "Qwen-Image-Layered",
+   "match": [
+    "qwen_image_layered",
+    "qwen-image-layered"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 2.5,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Model sampling shift 1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 2.5).",
+    "Size: 640x640 default in template, 2 layers (EmptyQwenImageLayeredLatentImage).",
+    "Docs: original sampling settings are 50 steps and CFG 4.0 (at least double the time)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_image_layered.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-layered"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-2.1": {
+   "name": "Qwen-Image-2.1",
+   "match": [
+    "qwen_image_2.1",
+    "qwen-image-2.1"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1.",
+    "Size: 1024x1024 default; native up to 2048x2048 (set ResolutionSelector ~4.0 MP).",
+    "Model card diffusers example uses 40 steps."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://docs.comfy.org/tutorials/image/qwen/qwen-image-2-1"
+    }
+   ],
+   "sizes": [
+    "1024x1024",
+    "2048x2048"
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "qwen-image-2.1-turbo": {
+   "name": "Qwen-Image-2.1-Turbo",
+   "match": [
+    "qwen-image-2.1-turbo"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1.",
+    "Size: 1024x1024 and up (same presets as 2.1).",
+    "Official card: 8 steps, CFG 1, checkpoint ships its own sigma schedule (sample_sigmas); ComfyUI recipe is unsloth's (start from the Qwen-Image-2.1 template, swap loader, 8 steps cfg 1 euler simple)."
+   ],
+   "sources": [
+    {
+     "kind": "community",
+     "what": "settings",
+     "url": "https://huggingface.co/unsloth/Qwen-Image-2.1-Turbo-GGUF"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "hidream-i1-full": {
+   "name": "HiDream-I1 Full",
+   "match": [
+    "hidream-i1-full",
+    "hidream_i1_full"
+   ],
+   "prompt_style": "natural language (English/Chinese)",
+   "settings": {
+    "default": {
+     "steps": 50,
+     "cfg": 5.0,
+     "sampler": "uni_pc",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 5), template negative 'bad ugly jpeg artifacts'."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/hidream_i1_full.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hidream-i1-dev": {
+   "name": "HiDream-I1 Dev",
+   "match": [
+    "hidream_i1_dev",
+    "hidream-i1-dev"
+   ],
+   "prompt_style": "natural language (English/Chinese)",
+   "settings": {
+    "default": {
+     "steps": 28,
+     "cfg": 1.0,
+     "sampler": "lcm",
+     "scheduler": "normal",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 6 (the ModelSampling node in the official workflow).",
+    "Negative prompt: ignored: docs say set cfg 1.0 for dev/fast, no negative needed."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/hidream_i1_dev.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hidream-i1-fast": {
+   "name": "HiDream-I1 Fast",
+   "match": [
+    "hidream_i1_fast",
+    "hidream-i1-fast"
+   ],
+   "prompt_style": "natural language (English/Chinese)",
+   "settings": {
+    "default": {
+     "steps": 16,
+     "cfg": 1.0,
+     "sampler": "lcm",
+     "scheduler": "normal",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: ignored: docs say set cfg 1.0 for dev/fast."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/hidream_i1_fast.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-i1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hidream-e1-full": {
+   "name": "HiDream-E1-Full",
+   "match": [
+    "hidream-e1-full",
+    "hidream_e1_full"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 28,
+     "sampler": "euler",
+     "scheduler": "normal"
+    }
+   },
+   "notes": [
+    "Negative prompt: DualCFGGuider (cfg_cond/cfg_cond2) with negative 'low quality, blurry, distorted'.",
+    "Size: input image scaled (E1 full: 768x768; E1.1: ImageScaleToTotalPixels 1 MP)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/hidream_e1_full.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-e1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hidream-e1.1": {
+   "name": "HiDream-E1.1",
+   "match": [
+    "hidream_e1_1",
+    "hidream-e1.1"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: DualCFGGuider (cfg_cond/cfg_cond2) with negative 'low quality, blurry, distorted'.",
+    "Size: input image scaled (E1 full: 768x768; E1.1: ImageScaleToTotalPixels 1 MP)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/hidream_e1_1.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-e1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hidream-o1": {
+   "name": "HiDream-O1-Image",
+   "match": [
+    "hidream_o1_image",
+    "hidream-o1"
+   ],
+   "prompt_style": "natural language (Chinese/English); optional LLM prompt enhancement",
+   "settings": {
+    "default": {
+     "steps": 40,
+     "cfg": 5.0,
+     "sampler": "dpmpp_2m_sde_gpu",
+     "scheduler": "normal",
+     "size": "2048x2048"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (SamplerCustom cfg 5).",
+    "Size: 2048x2048 default (up to 2048)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_hidream_o1.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-o1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "hidream-o1-dev": {
+   "name": "HiDream-O1-Image Dev",
+   "match": [
+    "hidream_o1_image_dev",
+    "hidream-o1-dev"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 28,
+     "cfg": 1.0,
+     "sampler": "lcm",
+     "scheduler": "normal",
+     "size": "2048x2048"
+    }
+   },
+   "notes": [
+    "Negative prompt: not needed (cfg 1 per docs).",
+    "Size: 2048x2048 default."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_hidream_o1_dev.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/hidream/hidream-o1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "z-image-turbo": {
+   "name": "Z-Image-Turbo",
+   "match": [
+    "z_image_turbo",
+    "z-image-turbo"
+   ],
+   "prompt_style": "natural language (English/Chinese); bilingual text rendering",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "res_multistep",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: ignored at cfg 1 (template uses ConditioningZeroOut)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_z_image_turbo.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/z-image/z-image-turbo"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "z-image": {
+   "name": "Z-Image (Base)",
+   "match": [
+    "z_image",
+    "z-image"
+   ],
+   "prompt_style": "natural language; negative prompts supported",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 4.0,
+     "sampler": "res_multistep",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 4); docs: 'responsive to negative prompts'.",
+    "Size: 1024x1024 (ResolutionSelector, 1:1).",
+    "GitHub README model zoo lists 50 sampling steps with CFG enabled for the base model."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_z_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/z-image/z-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "chroma1-hd": {
+   "name": "Chroma1-HD",
+   "match": [
+    "chroma1-hd"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 26,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "beta",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used: template negative 'This low quality greyscale unfinished sketch...' via CFGGuider 3.5.",
+    "Model card diffusers example: 40 steps, guidance_scale 3.0, negative 'low quality, ugly, unfinished, out of focus, deformed, disfigure, blurry, smudged, restricted palette, flat colors'."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_chroma_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/chroma/"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "chroma1-radiance": {
+   "name": "Chroma1-Radiance",
+   "match": [
+    "chroma-radiance-x0",
+    "chroma1-radiance"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with BetaSamplingScheduler (alpha 0.4, beta 0.4); keep that node.",
+    "Model sampling shift 1 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (CFGGuider 3.5).",
+    "Size: 1024x1024 (EmptyChromaRadianceLatentImage)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_chroma1_radiance_text_to_image.json"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "moss-image-sft": {
+   "name": "MOSS-Image (SFT)",
+   "match": [
+    "moss-image-sft"
+   ],
+   "prompt_style": "natural language full-scene captions; Base also accepts tag sequences",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 2.5,
+     "sampler": "er_sde",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5.0 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used; templates ship 'nsfw, worst quality, bad anatomy, watermark, jpeg artifact'.",
+    "Size: 1024x1024 default (1-2 MP recommended, multiples of 16; extrapolates 0.25-4 MP).",
+    "Docs: official Base settings are 50 steps CFG 3 with euler; try if a result is undercooked. SFT card: 50 steps CFG 3."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
+  },
+  "moss-image-base": {
+   "name": "MOSS-Image Base",
+   "match": [
+    "moss-image-base",
+    "moss_image_base"
+   ],
+   "prompt_style": "natural language full-scene captions; Base also accepts tag sequences",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "cfg": 2.5,
+     "sampler": "er_sde",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5.0 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used; templates ship 'nsfw, worst quality, bad anatomy, watermark, jpeg artifact'.",
+    "Size: 1024x1024 default (1-2 MP recommended, multiples of 16; extrapolates 0.25-4 MP).",
+    "Docs: official Base settings are 50 steps, CFG 3 to 6, euler; templates ship 25 steps CFG 2.5."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_base_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
+  },
+  "moss-image-edit": {
+   "name": "MOSS-Image Edit (SFT + edit LoRA)",
+   "match": [
+    "moss-image-edit"
+   ],
+   "prompt_style": "natural language full-scene captions; Base also accepts tag sequences",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "normal"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5.0 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used and important at CFG 4 (template: 'nsfw, worst quality, bad anatomy, watermark, jpeg artifact').",
+    "Size: 1024x1024 default (1-2 MP recommended, multiples of 16; extrapolates 0.25-4 MP).",
+    "Docs: keep CFG at 4.0; the negative branch matters for this LoRA. Up to four references."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_moss_image_edit.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/moss-image/moss-image"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
+  },
+  "krea2-turbo": {
+   "name": "Krea 2 Turbo",
+   "match": [
+    "krea2-turbo",
+    "krea2_turbo"
+   ],
+   "prompt_style": "natural language (prompt enhancement via LLM is on by default in the template)",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "2048x2048"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1 (ConditioningZeroOut). Official inference script uses cfg 0.0 and mu 1.15.",
+    "Size: 1024 to 2048 px per side (4.0 MP = 2048x2048)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_krea2_turbo_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/krea/krea-2"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "krea2-raw": {
+   "name": "Krea 2 RAW",
+   "match": [
+    "krea2-raw",
+    "krea2_raw"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 52,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 3.5).",
+    "Size: up to 1024 px per side.",
+    "Docs: RAW needs 52 steps and cfg 3.5; change both on the KSampler inside the subgraph. Sampler/scheduler assumed same as the Turbo template (not stated for RAW)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://docs.comfy.org/tutorials/image/krea/krea-2"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "minimax-h3-image": {
+   "name": "MiniMax-H3-Image",
+   "match": [
+    "minimax_h3_image_pruned_w4a8",
+    "minimax_h3_image_pruned",
+    "minimax-h3-image"
+   ],
+   "prompt_style": "natural language; prompt expander on by default",
+   "settings": {
+    "default": {
+     "steps": 6,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "4096x4096"
+    }
+   },
+   "notes": [
+    "Negative prompt: no CFG pass and no negative prompt (docs).",
+    "Size: native ~16 MP (4096x4096 at 1:1); lower megapixels (~4 MP) on small GPUs.",
+    "Docs grid caption mentions res_multistep/simple; the shipped template widget values are euler/simple."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/minimax/minimax-h3-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "hunyuanimage-2.1": {
+   "name": "HunyuanImage 2.1",
+   "match": [
+    "hunyuanimage2.1_refiner",
+    "hunyuanimage-2.1",
+    "hunyuanimage2.1"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "2048x2048"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 3.5).",
+    "Size: 2048x2048 (model supports 2K only; 1K gives artifacts per card).",
+    "Model card reference code: 50 steps, guidance 3.5, shift 5. ComfyUI example workflow: 20 steps, cfg 3.5, euler/simple."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings (workflow embedded in the PNG)",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/hunyuan_image/hunyuan_image_example.png"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://comfyanonymous.github.io/ComfyUI_examples/hunyuan_image/"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "boogu-image-0.1-turbo": {
+   "name": "Boogu-Image-0.1 Turbo",
+   "match": [
+    "boogu_image_turbo_hotfix",
+    "boogu-image-0.1-turbo",
+    "boogu_image_turbo"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "lcm",
+     "scheduler": "sgm_uniform",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1.",
+    "Size: 1024x1024 (ResolutionSelector)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_boogu_image_0_1_turbo_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/boogu/boogu-image-0.1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "boogu-image-0.1-edit": {
+   "name": "Boogu-Image-0.1 Edit",
+   "match": [
+    "boogu_image_edit_turbo",
+    "boogu-image-0.1-edit",
+    "boogu_image_edit"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 25,
+     "sampler": "dpmpp_2m",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3.16 (the ModelSampling node in the official workflow).",
+    "Negative prompt: cfg value not extracted (custom guider graph)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_boogu_image_0_1_edit.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/boogu/boogu-image-0.1"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "ernie-image": {
+   "name": "ERNIE-Image",
+   "match": [
+    "ernie-image"
+   ],
+   "prompt_style": "natural language; strong dense text / poster / manga layouts",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 4.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 4).",
+    "Docs table: ~50 steps for the standard model."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_ernie_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/ernie-image/ernie-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "ernie-image-turbo": {
+   "name": "ERNIE-Image-Turbo",
+   "match": [
+    "ernie-image-turbo"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_ernie_image_turbo.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/ernie-image/ernie-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "lens": {
+   "name": "Lens (Microsoft)",
+   "match": [
+    "lens_bf16",
+    "lens_mxfp8"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1440x1440"
+    }
+   },
+   "notes": [
+    "Negative prompt: no negative/cfg input in template (CFGNorm + ModelSamplingFlux max_shift 1.15, base_shift 0.5).",
+    "Size: 1440x1440 default (ResolutionSelector 2 MP).",
+    "Docs table: standard ~50 steps, Turbo ~8 steps; template ships 20 and 4."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_lens_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/lens/lens"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "lens-turbo": {
+   "name": "Lens Turbo",
+   "match": [
+    "lens_turbo",
+    "lens-turbo"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1440x1440"
+    }
+   },
+   "notes": [
+    "Negative prompt: no cfg input in template.",
+    "Size: 1440x1440 default.",
+    "Docs table says ~8 steps; template default is 4."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_lens_turbo_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/lens/lens"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "mage-flow": {
+   "name": "Mage-Flow (Microsoft)",
+   "match": [
+    "mage_flow_base",
+    "mage_flow",
+    "mage-flow"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 5).",
+    "Size: 512 to 2048 px per side, any aspect ratio."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_mage_flow_t2i_int8.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "mage-flow-turbo": {
+   "name": "Mage-Flow Turbo",
+   "match": [
+    "mage_flow_turbo",
+    "mage-flow-turbo"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 4,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1.",
+    "Size: 512 to 2048 px per side."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_mage_flow_turbo_t2i_int8.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "mage-flow-edit": {
+   "name": "Mage-Flow Edit",
+   "match": [
+    "mage_flow_edit_turbo",
+    "mage-flow-edit",
+    "mage_flow_edit"
+   ],
+   "prompt_style": "natural language edit instructions",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 5)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_mage_flow_edit_int8.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/mage-flow/mage-flow"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "newbie-image-exp0.1": {
+   "name": "NewBie-image-Exp0.1",
+   "match": [
+    "newbie-image-exp0.1"
+   ],
+   "prompt_style": "XML-structured prompts with Danbooru tags inside tags (docs)",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 5.5,
+     "sampler": "res_multistep",
+     "scheduler": "simple",
+     "size": "1024x1536"
+    }
+   },
+   "notes": [
+    "Model sampling shift 6 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 5.5).",
+    "Size: 1024x1536 (template default)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_newbieimage_exp0_1-t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/newbie-image/newbie-image-exp-0-1"
+    }
+   ],
+   "prompt": {
+    "form": "xml",
+    "weights": "plain text"
+   }
+  },
+  "ovis-image-7b": {
+   "name": "Ovis-Image 7B",
+   "match": [
+    "ovis-image-7b",
+    "ovis_image"
+   ],
+   "prompt_style": "natural language (text rendering focus)",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Model sampling shift 3 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 5)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_ovis_text_to_image.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/ovis/ovis-image"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "pixeldit-1300m": {
+   "name": "PixelDiT 1300M (NVIDIA)",
+   "match": [
+    "pixeldit_1300m_1024px",
+    "pixeldit-1300m"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 30,
+     "cfg": 4.0,
+     "sampler": "er_sde",
+     "scheduler": "simple",
+     "size": "1024x1024"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 4)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_pixeldit_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/pixeldit/pixeldit"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "sensenova-u1.6": {
+   "name": "SenseNova-U1.6 8B MoT",
+   "match": [
+    "sensenova_u1.6_8b_mot",
+    "sensenova-u1.6"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 8,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "2368x1760"
+    }
+   },
+   "notes": [
+    "Negative prompt: ignored at cfg 1.",
+    "Size: default 4:3 at 4 MP (2368x1760); presets 1:1 to 21:9.",
+    "Two modes per docs: Turbo (8-step LoRA, 8 steps, CFG 1.0) or Quality (no LoRA, 50 steps, CFG 4.0). Unified generation + edit; checkpoint includes the text/vision backbone; template also loads qwen3.5_9b prompt-enhance encoder."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://docs.comfy.org/tutorials/image/sensenova/sensenova-u1-6"
+    }
+   ],
+   "prompt": {
+    "form": "sentences"
+   }
+  },
+  "fibo-2.0-dev": {
+   "name": "FIBO 2.0 Dev (BRIA)",
+   "match": [
+    "fibo2_edit_turbo",
+    "fibo-2.0-dev",
+    "fibo2_dev"
+   ],
+   "prompt_style": "structured natural language (prompt enhancer)",
+   "settings": {
+    "default": {
+     "steps": 50,
+     "cfg": 5.0,
+     "sampler": "euler",
+     "scheduler": "simple"
+    }
+   },
+   "notes": [
+    "Negative prompt: used (cfg 5).",
+    "Size: not captured.",
+    "Values from the dev edit template (image_fibo2_edit_dev_pe); the template also uses a Qwen3-VL-8B prompt-enhancer encoder."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_fibo2_edit_dev_pe.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/bria/fibo-2-0"
+    }
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "ming-image-0.2-design": {
+   "name": "Ming-Image 0.2 Design (inclusionAI)",
+   "match": [
+    "ming_image_0.2_design",
+    "ming-image-0.2-design"
+   ],
+   "prompt_style": "natural language; design/UI/infographic layouts with text",
+   "settings": {
+    "default": {
+     "steps": 12,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "2048x2048"
+    }
+   },
+   "notes": [
+    "Negative prompt: BasicGuider (no cfg/negative).",
+    "Size: 2048x2048 best quality; 1024x1024 faster."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_ming_image_01_design_t2i.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/image/ming-image/ming-image-0-1-design"
+    }
+   ],
+   "sizes": [
+    "2048x2048",
+    "1024x1024"
+   ],
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "wan2.2-ti2v-5b": {
+   "name": "Wan 2.2 TI2V 5B",
+   "match": [
+    "wan2.2_ti2v_5b",
+    "wan2.2-ti2v-5b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 5.0,
+     "sampler": "uni_pc",
+     "scheduler": "simple",
+     "size": "1280x704"
+    }
+   },
+   "notes": [
+    "Model sampling shift 8 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 5).",
+    "Size: 1280x704, 121 frames (Wan22ImageToVideoLatent; text-to-video and image-to-video in one workflow)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_wan2_2_5B_ti2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "wan2.2-t2v-14b": {
+   "name": "Wan 2.2 T2V A14B",
+   "match": [
+    "wan2.2_t2v_high_noise_14b",
+    "wan2.2_t2v_low_noise_14b",
+    "wan2.2-t2v-14b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "640x640"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 3.5).",
+    "Two samplers run one after the other (high noise, then low noise); run's flags change only the first, so change the second with --set or keep the official workflow's values.",
+    "Size: 640x640, 81 frames at 16 fps (5 s) default in template; ~720p if VRAM allows (docs).",
+    "Lightning LoRA path: 4 steps, cfg 1, split at step 2 (both stages). Text-to-video; EmptyHunyuanLatentVideo."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_wan2_2_14B_t2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "wan2.2-i2v-14b": {
+   "name": "Wan 2.2 I2V A14B",
+   "match": [
+    "wan2.2_i2v_high_noise_14b",
+    "wan2.2_i2v_low_noise_14b",
+    "wan2.2-i2v-14b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 3.5,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "640x640"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 3.5).",
+    "Two samplers run one after the other (high noise, then low noise); run's flags change only the first, so change the second with --set or keep the official workflow's values.",
+    "Size: 640x640, 81 frames at 16 fps (5 s) default in template; ~720p if VRAM allows (docs).",
+    "Lightning LoRA path: 4 steps, cfg 1, split at step 2 (both stages). Image-to-video; WanImageToVideo node."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_wan2_2_14B_i2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/wan/wan2_2"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "applied"
+   }
+  },
+  "hunyuanvideo-1.5-720p-t2v": {
+   "name": "HunyuanVideo 1.5 720p T2V",
+   "match": [
+    "hunyuanvideo1.5_480p_t2v_cfg_distilled",
+    "hunyuanvideo1.5_1080p_sr_distilled",
+    "hunyuanvideo1.5_720p_sr_distilled",
+    "hunyuanvideo-1.5-720p-t2v",
+    "hunyuanvideo1.5_720p_t2v",
+    "hunyuanvideo1.5_480p_t2v"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 20,
+     "cfg": 6.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1280x720"
+    }
+   },
+   "notes": [
+    "Model sampling shift 7 (the ModelSampling node in the official workflow).",
+    "Negative prompt: used (cfg 6).",
+    "Size: 1280x720, 121 frames (EmptyHunyuanVideo15Latent)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_hunyuan_video_1.5_720p_t2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/hunyuan/hunyuan-video-1-5"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "ltx-2.5-22b-distilled": {
+   "name": "LTX-2.5 22B (distilled, text/image to video + audio)",
+   "match": [
+    "ltx-2.5-22b-distilled",
+    "ltx-2.5-22b-dev"
+   ],
+   "prompt_style": "natural language (optional prompt enhancer)",
+   "settings": {
+    "default": {
+     "steps": 11,
+     "cfg": 1.0,
+     "sampler": "euler_ancestral",
+     "size": "1280x720"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with ManualSigmas; keep that node.",
+    "Negative prompt: LTXVDualCFGGuider 1/1: no negative.",
+    "Size: 1280x720 at 24 fps, 5 s default (second pass x2 spatial upscaler); native up to 4K per docs."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_ltx2_5_t2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/ltx/ltx-2-5"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  },
+  "ltx-2.3-22b": {
+   "name": "LTX-2.3 22B",
+   "match": [
+    "ltx-2.3-22b-distilled-1.1",
+    "ltx-2.3-22b-distilled",
+    "ltx-2.3-22b-dev",
+    "ltx-2.3-22b"
+   ],
+   "prompt_style": "natural language",
+   "settings": {
+    "default": {
+     "steps": 11,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "size": "1280x720"
+    }
+   },
+   "notes": [
+    "The official workflow sets the noise schedule with ManualSigmas; keep that node.",
+    "Negative prompt: cfg 1: no negative.",
+    "Size: 1280x720, 5 s, 24 fps (template; second pass upscaled x2)."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "settings",
+     "url": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_ltx2_3_t2v.json"
+    },
+    {
+     "kind": "official",
+     "what": "workflow guide",
+     "url": "https://docs.comfy.org/tutorials/video/ltx/ltx-2-3"
+    }
+   ],
+   "kind": "video",
+   "prompt": {
+    "form": "sentences",
+    "weights": "plain text"
+   }
+  }
+ }
+}
