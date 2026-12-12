@@ -354,12 +354,45 @@ def cmd_fix(args) -> Report:
     if qa:
         python = "python" if os.name == "nt" else "python3"
         report.next(f"put the new image on a review sheet: {python} {shell_quote(qa / 'scripts' / 'qa.py')} prepare "
-                    f"{shell_quote(current)} --out {shell_quote(out_dir / 'qa-fix')}")
+                    f"{shell_quote(current)} --out {shell_quote(out_dir / 'qa-fix')} --url {shell_quote(client.base)}")
     else:
         report.next(f"open {current} at full size and compare the repainted area with the original")
     report.next("if the user says it is still wrong: run the same command again (a new seed each time), or add "
                 "--denoise 0.6 for a bigger change")
     return report
+
+
+def _sweep_cells(report: Report, graph: dict, base: graphlib.Patch, grid: list) -> list | None:
+    """Apply every cell before anything is sent: a setting the graph cannot take would render the same picture twice."""
+    cells, first = [], {}
+    for i, cell in enumerate(grid, start=1):
+        try:
+            patch = sweep.cell_patch(base, cell)
+        except graphlib.GraphError as exc:
+            report.fail(str(exc))
+            report.code = EXIT_USAGE
+            return None
+        probe = Report("cell")
+        cell_graph = _apply(probe, graph, patch)
+        warned = [line for line in probe.lines if line[0] in ("warn", "fail")]
+        for line in warned:
+            if line not in report.lines:
+                report.lines.append(line)
+        if cell_graph is None:
+            report.fail(f"cell {i}: cannot apply {sweep.label(cell)}")
+            report.code = EXIT_USAGE
+            return None
+        key = json.dumps(cell_graph, sort_keys=True)
+        if key in first:
+            report.fail(f"cells {first[key]} and {i} ({sweep.label(grid[first[key] - 1])}; {sweep.label(cell)}) "
+                        "give the same workflow, so the sheet would show one setting twice")
+            report.next("vary only settings this workflow takes (the WARN line above names what it lacks)" if warned
+                        else "list each value once: values that mean the same (7 and 7.0) give the same workflow")
+            report.code = EXIT_USAGE
+            return None
+        first[key] = i
+        cells.append((cell, cell_graph))
+    return cells
 
 
 def cmd_sweep(args) -> Report:
@@ -381,8 +414,10 @@ def cmd_sweep(args) -> Report:
         report.code = EXIT_USAGE
         return report
     if base.seed is None:
-        seeds = runner.seeds_for(graph, None, 1)
-        base.seed = seeds[0] if seeds[0] is not None else 1
+        base.seed = runner.seeds_for(graph, None, 1)[0]
+    cells = _sweep_cells(report, graph, base, grid)
+    if cells is None:
+        return report
     client = _client(args)
     try:
         runner.ensure_idle(client, args.wait_queue)
@@ -393,11 +428,7 @@ def cmd_sweep(args) -> Report:
     out_dir = Path(args.out) / time.strftime("sweep-%Y%m%d-%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
-    for i, cell in enumerate(grid, start=1):
-        cell_graph = _apply(Report("cell"), graph, sweep.cell_patch(base, cell))
-        if cell_graph is None:
-            report.fail(f"cell {i}: cannot apply {sweep.label(cell)}")
-            break
+    for i, (cell, cell_graph) in enumerate(cells, start=1):
         result = runner.run_once(client, cell_graph, out_dir, f"cell{i:02d}", base.seed, args.timeout)
         first = result.files[0] if result.files else None
         rows.append({"label": sweep.label(cell), "status": result.status, "seconds": round(result.seconds, 1),
@@ -408,7 +439,8 @@ def cmd_sweep(args) -> Report:
                 _explain_into(report, result.explanation)
             break
         report.ok(f"cell {i}/{len(grid)} {sweep.label(cell)}: {result.seconds:.1f} s")
-    sheet = sweep.write_sheet(out_dir, rows, f"seed {base.seed} · " + " × ".join(f"{k}: {', '.join(v)}" for k, v in axes))
+    seed = f"seed {base.seed}" if base.seed is not None else "seed from the workflow"
+    sheet = sweep.write_sheet(out_dir, rows, f"{seed} · " + " × ".join(f"{k}: {', '.join(v)}" for k, v in axes))
     report.data["rows"] = rows
     report.ok(f"contact sheet: {sheet}")
     report.next(f"open {sheet} and pick by eye; sharpness only flags blur, it does not rank quality")

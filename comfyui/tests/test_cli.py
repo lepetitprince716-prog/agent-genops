@@ -238,6 +238,50 @@ class CLITests(unittest.TestCase):
         self.assertEqual(len(rows), 5)
         self.assertEqual({p["6"]["inputs"]["seed"] for p in self.server.submitted}, {0})
 
+    def test_sweep_refuses_a_setting_the_workflow_cannot_take(self):
+        graph = sdxl()
+        graph["3"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["8", 0], "vae": ["1", 2]}}
+        graph["8"] = {"class_type": "LoadImage", "inputs": {"image": "start.png"}}
+        self.wf.write_text(json.dumps(graph))
+        self.server.mode = "busy"  # the refusal comes before the queue check, so a busy server does not matter
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "size=512x512,1024x1024",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(out.count("does not start from an empty latent"), 1, out)
+        self.assertIn("give the same workflow", out)
+        self.assertIn("the WARN line above", out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertFalse((self.dir / "sw").exists())
+
+    def test_sweep_refuses_repeated_values(self):
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "cfg=7,7.0",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("give the same workflow", out)
+        self.assertIn("list each value once", out)
+        self.assertNotIn("WARN", out)
+        self.assertEqual(self.server.submitted, [])
+
+    def test_sweep_reports_a_value_that_is_not_a_number(self):
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "steps=a,b",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("--vary steps: 'a' is not a whole number", out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertFalse((self.dir / "sw").exists())
+
+    def test_sweep_without_a_seed_in_the_workflow_adds_no_seed_warning(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "steps=10,20",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("--seed", out)
+        self.assertEqual(len(self.server.submitted), 2)
+        page = next((self.dir / "sw").glob("sweep-*/index.html")).read_text(encoding="utf-8")
+        self.assertIn("seed from the workflow", page)
+
     def test_explain_matches_and_misses(self):
         code, out = call("explain", "RuntimeError: CUDA out of memory. Tried to allocate 1 GiB")
         self.assertEqual(code, 1)

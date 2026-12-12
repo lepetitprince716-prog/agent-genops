@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -157,6 +158,18 @@ class FixCommandTests(unittest.TestCase):
         self.assertTrue(any(p.name.startswith("made_fix-11") for p in (self.dir / "out").iterdir()))
         self.assertIn("long side of 1024 px (sdxl's own size)", out)
         self.assertIn(f"{shell_quote(str(qa / 'scripts' / 'qa.py'))} prepare", out)
+        prepare = next(line for line in out.splitlines() if " prepare " in line)
+        self.assertTrue(prepare.endswith(f" --url {self.server.url}"), prepare)
+
+    def test_fix_review_command_names_the_server_from_the_environment(self):
+        qa = self.dir / "image-qa"
+        with mock.patch.object(cli.kit, "sibling", return_value=qa), \
+                mock.patch.dict(os.environ, {"COMFY_URL": self.server.url}):
+            code, out = call("fix", str(self.image), "--where", "bottom-left", "--seed", "11",
+                             "--out", str(self.dir / "out"))
+        self.assertEqual(code, 0, out)
+        prepare = next(line for line in out.splitlines() if " prepare " in line)
+        self.assertTrue(prepare.endswith(f" --url {self.server.url}"), prepare)
         self.assertIn("area 1/1 repainted", out)
 
     def test_fix_without_the_check_skill_says_to_compare_by_eye(self):
