@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE.parents[0] / "skills" / "image-qa" / "scripts"))
 
 import qa  # noqa: E402
 from comfykit import png  # noqa: E402
+from comfykit.report import shell_quote  # noqa: E402
 
 
 def run(*argv):
@@ -48,7 +49,8 @@ WORKFLOW = {"1": {"class_type": "SaveImage", "inputs": {}}}
 class SheetTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.dir = Path(self.tmp.name)
+        # qa.py prints resolved paths; on Windows the temporary folder can come as an 8.3 short name.
+        self.dir = Path(self.tmp.name).resolve()
         self.out = self.dir / "qa"
 
     def tearDown(self):
@@ -83,7 +85,8 @@ class SheetTests(unittest.TestCase):
         run("prepare", str(self.dir / "shot.png"), "--out", str(self.out), "--url", "http://127.0.0.1:8000")
         commands = [html.unescape(c) for c in re.findall(r'data-cmd="([^"]+)"', self.sheet())]
         self.assertEqual(len(commands), 1)
-        self.assertIn("comfy.py --url http://127.0.0.1:8000 fix ", commands[0])
+        comfy = shell_quote(str(qa.SCRIPTS / "comfy.py"))
+        self.assertIn(f"{comfy} --url http://127.0.0.1:8000 fix ", commands[0])
         self.assertIn("shot.png", commands[0].rsplit(" fix ", 1)[1])
         self.assertIn('data-sx="0.9600" data-sy="0.6400"', self.sheet())
         self.assertIn("--at ${x.toFixed(2)},${y.toFixed(2)}", self.sheet())

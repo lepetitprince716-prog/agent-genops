@@ -71,8 +71,8 @@ class CLITests(unittest.TestCase):
         code, out = call("--url", self.server.url, "doctor", "--workflow", str(self.wf))
         self.assertEqual(code, 1)
         self.assertIn("closest: sd_xl_base_1.0.safetensors", out)
-        wf = shell_quote(str(self.wf))
-        self.assertIn(f"comfy.py --url {self.server.url} run {wf} --set 1.ckpt_name=sd_xl_base_1.0.safetensors --count 1", out)
+        wf, script = shell_quote(str(self.wf)), shell_quote(str(cli.SCRIPT))
+        self.assertIn(f"{script} --url {self.server.url} run {wf} --set 1.ckpt_name=sd_xl_base_1.0.safetensors --count 1", out)
 
     def test_next_command_runs_as_printed(self):
         graph = sdxl()
@@ -251,7 +251,8 @@ class CLITests(unittest.TestCase):
         self.assertEqual(code, 0)
         data = json.loads(out)
         self.assertEqual(data["data"]["family"], "sdxl")
-        self.assertTrue(any("comfy.py run WORKFLOW.json --steps" in n for n in data["next"]), data["next"])
+        script = shell_quote(str(cli.SCRIPT))
+        self.assertTrue(any(f"{script} run WORKFLOW.json --steps" in n for n in data["next"]), data["next"])
 
     def test_nodes_lookup_uses_cached_map(self):
         graph = sdxl()

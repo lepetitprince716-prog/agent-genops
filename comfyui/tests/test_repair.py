@@ -17,6 +17,7 @@ sys.path.insert(0, str(HERE.parent / "skills" / "comfyui" / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from comfykit import cli, graph as g, repair  # noqa: E402
+from comfykit.report import shell_quote  # noqa: E402
 from fake_comfy import FakeComfy, tiny_png  # noqa: E402
 from test_graph import flux, hires, sdxl  # noqa: E402
 
@@ -155,7 +156,7 @@ class FixCommandTests(unittest.TestCase):
         self.assertEqual(sent["6"]["inputs"]["seed"], 11)
         self.assertTrue(any(p.name.startswith("made_fix-11") for p in (self.dir / "out").iterdir()))
         self.assertIn("long side of 1024 px (sdxl's own size)", out)
-        self.assertIn(f"{qa / 'scripts' / 'qa.py'} prepare", out)
+        self.assertIn(f"{shell_quote(str(qa / 'scripts' / 'qa.py'))} prepare", out)
         self.assertIn("area 1/1 repainted", out)
 
     def test_fix_without_the_check_skill_says_to_compare_by_eye(self):
