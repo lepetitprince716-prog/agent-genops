@@ -114,6 +114,17 @@ class SheetTests(unittest.TestCase):
         self.assertIn("a broken render", page)
         self.assertEqual(list((self.out / "black").glob("view_*.png")), [])
 
+    def test_next_after_unreadable_files_holds_no_placeholder(self):
+        (self.dir / "broken.png").write_bytes(b"not a picture")
+        for argv in (("prepare", str(self.dir / "broken.png"), "--out", str(self.out)),
+                     ("sheet", str(self.out)), ("notes", str(self.out))):
+            with self.subTest(command=argv[0]):
+                code, report = run(*argv)
+                self.assertNotEqual(code, 0)
+                self.assertTrue(report["next"])
+                for text in report["next"]:
+                    self.assertNotRegex(text, r"IMAGE|[\[\]]|\.\.\.")
+
     def test_notes_are_shown_but_decide_nothing(self):
         picture(self.dir / "a.png", workflow=WORKFLOW)
         picture(self.dir / "b.png", workflow=WORKFLOW)

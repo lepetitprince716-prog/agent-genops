@@ -26,8 +26,8 @@ only those numbers. `--mac 24` describes a Mac, and `--url` reads the ComfyUI of
 
 ## Install
 
-The skill needs Python 3.10 or newer and the [comfyui skill](../comfyui/) next to it: it reads that
-skill's model file table and presets.
+The skill needs Python 3.10 or newer and the [comfyui skill](../comfyui/skills/comfyui/) beside
+it, copied under the name `comfyui`: it reads that skill's model file table and presets.
 
 | You use | Do this |
 |---|---|

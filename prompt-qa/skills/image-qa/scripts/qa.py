@@ -16,20 +16,25 @@ from urllib.parse import quote
 if sys.version_info < (3, 10):
     sys.exit("qa.py needs Python 3.10 or newer")
 
-SKILL = Path(__file__).resolve().parents[1]
+SCRIPT = Path(__file__).absolute()
+SKILL = SCRIPT.parents[1]
 
 
-def comfyui_scripts() -> Path | None:
+def comfyui_places() -> list[Path]:
     # The comfyui skill sits next to this one in the kit, and in the comfyui module of the repository.
-    for skill in (SKILL.parent / "comfyui", SKILL.parents[2] / "comfyui" / "skills" / "comfyui"):
-        if (skill / "scripts" / "comfykit").is_dir():
-            return skill / "scripts"
-    return None
+    # The path as installed and the resolved one both count, for skills linked into place.
+    places = []
+    for here in dict.fromkeys((SKILL, SCRIPT.resolve().parents[1])):
+        places += [here.parent / "comfyui"] + [root / "comfyui" / "skills" / "comfyui" for root in here.parents[2:3]]
+    return places
 
 
-SCRIPTS = comfyui_scripts()
+PLACES = comfyui_places()
+SCRIPTS = next((p / "scripts" for p in PLACES if (p / "scripts" / "comfykit").is_dir()), None)
 if SCRIPTS is None:
-    sys.exit("qa.py needs the comfyui skill next to this skill: it uses its PNG reader and repaint sizes")
+    sys.exit(f"qa.py needs the comfyui skill and found none in {', '.join(map(str, PLACES))}: copy the folder that "
+             f"holds the comfyui skill's SKILL.md and scripts/ (comfyui/skills/comfyui in the repository) to "
+             f"{SKILL.parent / 'comfyui'}, keeping the name comfyui")
 sys.path.insert(0, str(SCRIPTS))
 
 from comfykit import png, repair  # noqa: E402
@@ -106,15 +111,20 @@ def prepare(args) -> Report:
     return write_sheet(report, out, settings(out, args.url))
 
 
+def nothing_prepared(report: Report, out: Path) -> Report:
+    report.fail(f"no pictures prepared under {out}")
+    report.next(f"run prepare with PNG files that open and --out {shell_quote(out)}; the FAIL lines above, "
+                "if any, say what is wrong with each file")
+    report.code = EXIT_USAGE
+    return report
+
+
 def notes(args) -> Report:
     report = Report("qa.py notes", prog=args.prog)
     out = Path(args.folder).resolve()
     todo = [(folder, meta) for folder, meta in prepared(out) if not meta["flat"]]
     if not todo:
-        report.fail(f"no pictures prepared under {out}")
-        report.next(f"{args.prog} prepare IMAGE.png [IMAGE.png ...] --out {shell_quote(out)}")
-        report.code = EXIT_USAGE
-        return report
+        return nothing_prepared(report, out)
     report.info("notes go on the sheet for the user to read; they never start a repaint")
     for folder, meta in todo:
         files = [meta["image"]] + [str(p) for p in sorted(folder.glob("view_*.png"))]
@@ -154,10 +164,7 @@ def note_lines(found: dict) -> list[str]:
 def write_sheet(report: Report, out: Path, saved: dict) -> Report:
     pictures = prepared(out)
     if not pictures:
-        report.fail(f"no pictures prepared under {out}")
-        report.next(f"{report.prog} prepare IMAGE.png [IMAGE.png ...] --out {shell_quote(out)}")
-        report.code = EXIT_USAGE
-        return report
+        return nothing_prepared(report, out)
     cards = []
     for folder, meta in pictures:
         found, problem = read_notes(folder / "notes.json")
@@ -304,7 +311,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    args.prog = f"{PYTHON} {shell_quote(Path(__file__).resolve())}"
+    args.prog = f"{PYTHON} {shell_quote(SCRIPT)}"
     report = args.func(args)
     print(report.render(args.json))
     return report.exit_code

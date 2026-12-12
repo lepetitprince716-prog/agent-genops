@@ -9,9 +9,12 @@ license: Apache-2.0
 `scripts/qa.py` puts PNG pictures on a review sheet. The user clicks the parts that need a repaint
 and sends back the `comfy.py fix` commands the sheet lists. Run it by its full path:
 `python3 /full/path/to/this/skill/scripts/qa.py prepare IMAGE.png --out qa`.
-It needs Python 3.10+ and the comfyui skill: the plugin and this repository already provide it; when copying skills by hand, put the `comfyui` skill folder beside this one. A NEXT line that is a command is
-complete: run it as printed. On Windows the quoting is for PowerShell: do not run these commands in
-cmd.exe, which does not read single quotes.
+It needs Python 3.10+ and the comfyui skill: the plugin and this repository already provide it;
+when copying skills by hand, copy the folder that holds the comfyui skill's `SKILL.md` and
+`scripts/` (`comfyui/skills/comfyui` in this repository) beside this skill's folder, keeping the
+name `comfyui`; the top-level `comfyui/` folder of the repository is not that folder. A NEXT line
+that is a command is complete: run it as printed. On Windows the quoting is for PowerShell: do not
+run these commands in cmd.exe, which does not read single quotes.
 
 ## Hard rules
 

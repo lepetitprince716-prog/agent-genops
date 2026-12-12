@@ -14,20 +14,25 @@ from pathlib import Path
 if sys.version_info < (3, 10):
     sys.exit("prompt_lint.py needs Python 3.10 or newer")
 
-SKILL = Path(__file__).resolve().parents[1]
+SCRIPT = Path(__file__).absolute()
+SKILL = SCRIPT.parents[1]
 
 
-def comfyui_scripts() -> Path | None:
+def comfyui_places() -> list[Path]:
     # The comfyui skill sits next to this one in the kit, and in the comfyui module of the repository.
-    for skill in (SKILL.parent / "comfyui", SKILL.parents[2] / "comfyui" / "skills" / "comfyui"):
-        if (skill / "scripts" / "comfykit").is_dir():
-            return skill / "scripts"
-    return None
+    # The path as installed and the resolved one both count, for skills linked into place.
+    places = []
+    for here in dict.fromkeys((SKILL, SCRIPT.resolve().parents[1])):
+        places += [here.parent / "comfyui"] + [root / "comfyui" / "skills" / "comfyui" for root in here.parents[2:3]]
+    return places
 
 
-SCRIPTS = comfyui_scripts()
+PLACES = comfyui_places()
+SCRIPTS = next((p / "scripts" for p in PLACES if (p / "scripts" / "comfykit").is_dir()), None)
 if SCRIPTS is None:
-    sys.exit("prompt_lint.py needs the comfyui skill next to this skill: it reads the model family table there")
+    sys.exit(f"prompt_lint.py needs the comfyui skill and found none in {', '.join(map(str, PLACES))}: copy the "
+             f"folder that holds the comfyui skill's SKILL.md and scripts/ (comfyui/skills/comfyui in the repository) to "
+             f"{SKILL.parent / 'comfyui'}, keeping the name comfyui")
 sys.path.insert(0, str(SCRIPTS))
 
 from comfykit import presets  # noqa: E402
@@ -223,12 +228,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     python = "python" if os.name == "nt" else "python3"
-    report = Report("prompt_lint.py", prog=f"{python} {shell_quote(Path(__file__).resolve())}")
+    report = Report("prompt_lint.py", prog=f"{python} {shell_quote(SCRIPT)}")
     table = presets.families()
     family_id = args.family
     if family_id and family_id not in table:
-        report.fail(f"unknown family {family_id!r}")
-        report.next(f"{python} {shell_quote(SCRIPTS / 'comfy.py')} preset --list   (shows the family ids)")
+        report.fail(f"unknown family {family_id!r}: the command below lists the family ids")
+        report.next(f"{python} {shell_quote(SCRIPTS / 'comfy.py')} preset --list")
         report.code = EXIT_USAGE
         print(report.render(args.json))
         return report.exit_code
