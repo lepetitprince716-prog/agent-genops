@@ -92,7 +92,7 @@ test("auditWorkflowGraph flags UE nodes, nested subgraphs, and root DOM bloat, w
   assert.ok(codes.has("LAG_ROOT_DOM_BLOAT"));
   assert.ok(codes.has("LAG_PREVIEW_BLOAT"));
 
-  // Cross-check against Phase 1 OmniStudio Ubisoft Workbench!
+  // Cross-check against the workbench graph built in comfyui/workbench.
   if (fs.existsSync(WORKBENCH_JSON)) {
     const omni = JSON.parse(fs.readFileSync(WORKBENCH_JSON, "utf-8"));
     const omniReport = auditWorkflowGraph(omni);
