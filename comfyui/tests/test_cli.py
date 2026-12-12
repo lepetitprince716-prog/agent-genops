@@ -54,6 +54,16 @@ class CLITests(unittest.TestCase):
         self.assertIn("16.0 GB total", out)
         self.assertIn("every node type in the workflow is installed", out)
 
+    def test_doctor_names_the_model_picker_command_only_when_it_is_installed(self):
+        picker = self.dir / "model-picker"
+        with mock.patch.object(cli.doctor.kit, "sibling", return_value=picker):
+            _, out = call("--url", self.server.url, "doctor")
+        self.assertIn(f"which models fit 16 GB: {'python' if os.name == 'nt' else 'python3'} "
+                      f"{shell_quote(str(picker / 'scripts' / 'pick.py'))} --vram 16 --ram 32", out)
+        with mock.patch.object(cli.doctor.kit, "sibling", return_value=None):
+            _, out = call("--url", self.server.url, "doctor")
+        self.assertNotIn("which models fit", out)
+
     def test_doctor_flags_missing_file_with_fix(self):
         graph = sdxl()
         graph["1"]["inputs"]["ckpt_name"] = "sd_xl_base.safetensors"
@@ -150,6 +160,13 @@ class CLITests(unittest.TestCase):
         code, out = call("doctor", "--comfy-dir", str(self.dir))
         self.assertEqual(code, 1, out)
         self.assertIn("is not a ComfyUI folder", out)
+
+    def test_bad_address_is_a_report_not_a_traceback(self):
+        for url in ("http://[::1", "http://127.0.0.1:abc"):
+            code, out = call("--url", url, "doctor")
+            self.assertNotIn("Traceback", out)
+            self.assertIn("FAIL", out, url)
+            self.assertNotEqual(code, 0, url)
 
     def test_doctor_unreachable_is_hold(self):
         code, out = call("--url", "http://127.0.0.1:9", "doctor")

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -93,8 +94,12 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
         report.data["vram_gb"] = round(vram_gb, 1)
         if vram_gb < 6.5:
             report.warn(f"{vram_gb:.0f} GB VRAM: only small or heavily quantised models fit")
-        if kit.sibling("model-picker", "hardware"):
-            report.info(f"which models fit {vram_gb:.0f} GB: the model-picker skill")
+        picker = kit.sibling("model-picker", "hardware")
+        if picker:
+            python = "python" if os.name == "nt" else "python3"
+            ram = f" --ram {float(system['ram_total']) / GB:.0f}" if system.get("ram_total") else ""
+            report.info(f"which models fit {vram_gb:.0f} GB: {python} "
+                        f"{shell_quote(str(picker / 'scripts' / 'pick.py'))} --vram {vram_gb:.0f}{ram}")
 
     try:
         running, pending = (len(client.queue().get(k) or []) for k in ("queue_running", "queue_pending"))
