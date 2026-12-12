@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 if sys.version_info < (3, 10):
     sys.exit("qa.py needs Python 3.10 or newer")
@@ -177,7 +178,7 @@ def write_sheet(report: Report, out: Path, saved: dict) -> Report:
 
 def _src(image: str, out: Path) -> str:
     try:
-        return Path(os.path.relpath(image, out)).as_posix()
+        return quote(Path(os.path.relpath(image, out)).as_posix())
     except ValueError:  # another drive on Windows
         return Path(image).as_uri()
 
