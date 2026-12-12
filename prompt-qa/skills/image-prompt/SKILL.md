@@ -10,7 +10,8 @@ license: Apache-2.0
 WARN and NEXT lines. Run it by its full path, from the user's folder:
 `python3 /full/path/to/this/skill/scripts/prompt_lint.py "the prompt" --model <model file name>`.
 It needs Python 3.10+ and the comfyui skill next to this one (it reads the family table there).
-A NEXT line that is a command is complete: run it as printed.
+A NEXT line that is a command is complete: run it as printed. On Windows the quoting is for
+PowerShell: do not run these commands in cmd.exe, which does not read single quotes.
 
 ## Hard rules
 

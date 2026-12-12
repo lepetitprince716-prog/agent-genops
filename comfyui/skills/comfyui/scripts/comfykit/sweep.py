@@ -37,7 +37,11 @@ def cell_patch(base: Patch, cell: dict[str, str]) -> Patch:
     patch = Patch(**{**base.__dict__, "sets": list(base.sets)})
     for key, raw in cell.items():
         if key in SIMPLE_KEYS:
-            value: Any = SIMPLE_KEYS[key](raw)
+            try:
+                value: Any = SIMPLE_KEYS[key](raw)
+            except ValueError:
+                kind = "a whole number" if SIMPLE_KEYS[key] is int else "a number"
+                raise GraphError(f"--vary {key}: {raw!r} is not {kind}") from None
             attr = {"sampler": "sampler_name"}.get(key, key)
             setattr(patch, attr, value)
         elif key == "size":

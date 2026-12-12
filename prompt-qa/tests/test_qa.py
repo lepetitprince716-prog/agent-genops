@@ -80,6 +80,15 @@ class SheetTests(unittest.TestCase):
         self.assertFalse(any(" notes " in n for n in report["next"]))
         self.assertNotIn("pass", " ".join(lines(report, "ok")))
 
+    def test_sheet_links_survive_url_characters_in_file_names(self):
+        name = "shot #1 100% \u96ea.png"
+        picture(self.dir / name, workflow=WORKFLOW)
+        run("prepare", str(self.dir / name), "--out", str(self.out))
+        page = self.sheet()
+        self.assertIn('src="../shot%20%231%20100%25%20%E9%9B%AA.png"', page)
+        self.assertIn('href="../shot%20%231%20100%25%20%E9%9B%AA.png"', page)
+        self.assertIn(f">{name}<", page)
+
     def test_sheet_commands_repaint_with_comfy_fix(self):
         picture(self.dir / "shot.png", workflow=WORKFLOW)
         run("prepare", str(self.dir / "shot.png"), "--out", str(self.out), "--url", "http://127.0.0.1:8000")

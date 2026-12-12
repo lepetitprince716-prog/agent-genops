@@ -15,7 +15,8 @@ python3 /full/path/to/this/skill/scripts/comfy.py <command> ...
 
 It needs Python 3.10+ and nothing else. It is not the `comfy` command of comfy-cli. Every command
 ends with `NEXT:` lines, in order. A NEXT line that is a command is complete: run it exactly as
-printed. Do not work around a `FAIL` line; fix what it names first. Below, `comfy.py <command>`
+printed. On Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does
+not read single quotes. Do not work around a `FAIL` line; fix what it names first. Below, `comfy.py <command>`
 is short for that full command.
 
 The server address is `--url`, else the `COMFY_URL` environment variable, else
