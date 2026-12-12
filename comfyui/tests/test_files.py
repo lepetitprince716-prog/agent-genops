@@ -80,6 +80,22 @@ class PNGTests(unittest.TestCase):
                 r, gg, b = pixels[y][x]
                 self.assertEqual(rows[y][x], (r * 299 + gg * 587 + b * 114) // 1000)
 
+    def test_colours_of_equal_brightness_are_not_flat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "two.png"
+            row = bytes([255, 0, 0] * 300 + [0, 130, 0] * 300)
+            png.write_rgb(path, 600, 600, [row] * 600)
+            self.assertIsNone(png.flat_color(path))
+
+    def test_black_image_with_a_large_workflow_is_flat(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "black.png"
+            path.write_bytes(tiny_png(1024, 1024, 0, text={"workflow": "x" * 30000}))
+            self.assertGreater(path.stat().st_size / (1024 * 1024), 0.02)
+            found = png.flat_color(path)
+            self.assertIsNotNone(found)
+            self.assertEqual(found["mean"], 0.0)
+
     def test_sharpness_and_blank_stats(self):
         with tempfile.TemporaryDirectory() as tmp:
             flat = Path(tmp) / "flat.png"
