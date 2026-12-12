@@ -91,7 +91,7 @@ def run_once(
     timeout: float,
     log: Callable[[str], None] = lambda _m: None,
 ) -> JobResult:
-    started = time.monotonic()
+    started = time.perf_counter()
     try:
         answer = client.submit(graph)
     except ServerError as exc:
@@ -108,8 +108,8 @@ def run_once(
     delay = POLL_START
     missing = 0
     while True:
-        if time.monotonic() - started > timeout:
-            return JobResult(prompt_id, seed, time.monotonic() - started, status="timeout",
+        if time.perf_counter() - started > timeout:
+            return JobResult(prompt_id, seed, time.perf_counter() - started, status="timeout",
                              error=[f"no result after {timeout:.0f} s; the job may still be running (comfy cancel stops it)"])
         time.sleep(delay)
         delay = min(POLL_MAX, delay * 1.5)
@@ -120,7 +120,7 @@ def run_once(
             if status.get("status_str") == "error" or explain.error_text_from_history(item):
                 text = explain.error_text_from_history(item) or "the job failed without an error message"
                 hits = explain.match(text)
-                return JobResult(prompt_id, seed, time.monotonic() - started, status="failed",
+                return JobResult(prompt_id, seed, time.perf_counter() - started, status="failed",
                                  error=text.splitlines(), explanation=[h.entry for h in hits])
             if status.get("completed", True):
                 break
@@ -130,9 +130,9 @@ def run_once(
                    for entry in running.get(key) or [] if isinstance(entry, list) and len(entry) > 1}
             missing = 0 if prompt_id in ids else missing + 1
             if missing >= VANISHED_AFTER:
-                return JobResult(prompt_id, seed, time.monotonic() - started, status="failed",
+                return JobResult(prompt_id, seed, time.perf_counter() - started, status="failed",
                                  error=["the job left the queue without a result (was the server restarted or the queue cleared?)"])
-    seconds = time.monotonic() - started
+    seconds = time.perf_counter() - started
     result = JobResult(prompt_id, seed, seconds)
     if _fully_cached(item, graph):
         result.status = "cached"

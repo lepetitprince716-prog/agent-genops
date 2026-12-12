@@ -210,8 +210,11 @@ class CLITests(unittest.TestCase):
         self.assertIn("--wait-queue", out)
 
     def test_batch_stops_after_smoke_when_too_long(self):
-        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "5", "--max-minutes", "0",
-                         "--out", str(self.dir / "o"))
+        # Windows before Python 3.13 moves time.monotonic() in 15.6 ms steps, so a fast smoke image timed with it
+        # can take 0 s and slip past the limit; a frozen clock makes that case certain here.
+        with mock.patch.object(runner.time, "monotonic", return_value=1000.0):
+            code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "5", "--max-minutes", "0",
+                             "--out", str(self.dir / "o"))
         self.assertEqual(code, 0, out)
         self.assertEqual(len(self.server.submitted), 1)
         self.assertIn("stopped after the smoke image", out)
