@@ -157,8 +157,8 @@ def seed_slots(graph: dict) -> list[tuple[str, str]]:
     return graphlib.seed_inputs(graph, _chain(graph))
 
 
-def seed_kept_by(graph: dict) -> str | None:
-    """The node the sampler's seed comes from when that node also sets other inputs or computes its number."""
+def seed_kept_by(graph: dict) -> graphlib.KeptSeed | None:
+    """The seed input of the sampler chain that cannot take the seed, and why."""
     return graphlib.linked_seed_source(graph, _chain(graph))
 
 

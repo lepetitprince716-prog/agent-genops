@@ -42,6 +42,8 @@ def cell_patch(base: Patch, cell: dict[str, str]) -> Patch:
             except ValueError:
                 kind = "a whole number" if SIMPLE_KEYS[key] is int else "a number"
                 raise GraphError(f"--vary {key}: {raw!r} is not {kind}") from None
+            if key == "seed" and value < 0:
+                raise GraphError(f"--vary seed: a seed is a whole number from 0 up, got {raw}")
             attr = {"sampler": "sampler_name"}.get(key, key)
             setattr(patch, attr, value)
         elif key == "size":

@@ -65,6 +65,8 @@ class FakeComfy:
     def __init__(self):
         self.mode = "ok"  # ok | oom | invalid | busy | slow
         self.view_value: int | None = None  # None: a checkerboard image; a number: one flat gray value
+        self.view_bytes: bytes | None = None  # served by /view in place of the image above
+        self.fail_paths: dict[str, int] = {}  # path prefix -> HTTP status the server answers with instead
         self.system = {"os": "posix", "python_version": "3.12.4 (main)", "comfyui_version": "0.45.0",
                        "pytorch_version": "2.9.0+cu128", "argv": ["main.py", "--lowvram"],
                        "ram_total": 32 * GB, "ram_free": 20 * GB}
@@ -91,6 +93,9 @@ class FakeComfy:
 
             def do_GET(self):
                 parts = urlsplit(self.path)
+                failing = next((code for prefix, code in server.fail_paths.items() if parts.path.startswith(prefix)), None)
+                if failing:
+                    return self._send(failing, {"error": "failing on purpose"})
                 if parts.path == "/system_stats":
                     return self._send(200, {"system": server.system, "devices": server.devices})
                 if parts.path == "/queue":
@@ -105,7 +110,8 @@ class FakeComfy:
                 if parts.path == "/view":
                     q = parse_qs(parts.query)
                     if q.get("filename", [""])[0].endswith(".png"):
-                        return self._send(200, tiny_png(16, 16, server.view_value), "image/png")
+                        image = tiny_png(16, 16, server.view_value) if server.view_bytes is None else server.view_bytes
+                        return self._send(200, image, "image/png")
                     return self._send(404, {"error": "not found"})
                 return self._send(404, {"error": "unknown path"})
 
@@ -113,6 +119,9 @@ class FakeComfy:
                 length = int(self.headers.get("Content-Length") or 0)
                 raw = self.rfile.read(length) if length else b""
                 path = urlsplit(self.path).path
+                failing = next((code for prefix, code in server.fail_paths.items() if path.startswith(prefix)), None)
+                if failing:
+                    return self._send(failing, {"error": "failing on purpose"})
                 if path == "/upload/image":
                     found = re.search(rb'filename="([^"]+)"', raw)
                     name = found.group(1).decode() if found else "upload.png"

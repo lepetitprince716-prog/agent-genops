@@ -221,7 +221,8 @@ class FixCommandTests(unittest.TestCase):
         bare.write_bytes(tiny_png(64, 64, value=None))
         code, out = call("fix", str(bare), "--where", "top")
         self.assertEqual(code, 2)
-        self.assertIn("--workflow WORKFLOW.json", out)
+        self.assertIn("add --workflow and that file's path to the same command", out)
+        self.assertNotIn("WORKFLOW.json", out)
 
     def test_points_and_areas_can_be_combined(self):
         saved = self.dir / "fix.json"

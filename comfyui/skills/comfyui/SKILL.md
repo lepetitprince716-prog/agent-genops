@@ -14,10 +14,11 @@ python3 /full/path/to/this/skill/scripts/comfy.py <command> ...
 ```
 
 It needs Python 3.10+ and nothing else. It is not the `comfy` command of comfy-cli. Every command
-ends with `NEXT:` lines, in order. A NEXT line that is a command is complete: run it exactly as
-printed. On Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does
-not read single quotes. Do not work around a `FAIL` line; fix what it names first. Below, `comfy.py <command>`
-is short for that full command.
+ends with `NEXT:` lines, in order. When a NEXT line gives a command, alone or after a colon, the
+command is complete: run it exactly as printed, leaving out a note in parentheses after it. On
+Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does not read
+single quotes. Do not work around a `FAIL` line; fix what it names first. Below,
+`comfy.py <command>` is short for that full command.
 
 The server address is `--url`, else the `COMFY_URL` environment variable, else
 `http://127.0.0.1:8188`. Put `--url` before the command: `comfy.py --url http://127.0.0.1:8189 doctor`.
@@ -67,7 +68,7 @@ python3 /full/path/to/this/skill/scripts/comfy.py doctor
 | an error explained | `explain "<error text>"`, `explain --prompt-id ID` or `explain --log FILE` | do the fix steps in order, cheapest first |
 | missing nodes installed | `nodes F --lookup` | install the named packs, restart ComfyUI |
 | the model files it has | `models --find TEXT` | use exact names from this list |
-| settings for a model | `preset --guess <model file name>` | use the printed `run` command |
+| settings for a model | `preset --guess <model file name>` | add the printed flags to `run` |
 | to compare settings | `sweep F --vary cfg=4,5,6 --vary steps=20,30` | open the contact sheet; the user picks |
 | a change no flag covers | `inspect F`, then `run F --set NODE.INPUT=VALUE` | the node ids come from inspect |
 | one broken part of a finished image redone | the image-qa skill if installed (the user marks the part on its review sheet); else `fix IMAGE.png --at X,Y` at the place the user named, as fractions of width and height | show the user the new file |

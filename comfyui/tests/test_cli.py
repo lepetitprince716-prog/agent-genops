@@ -19,8 +19,9 @@ sys.path.insert(0, str(HERE.parent / "skills" / "comfyui" / "scripts"))
 sys.path.insert(0, str(HERE))
 
 from comfykit import cli, runner  # noqa: E402
+from comfykit.client import ServerError  # noqa: E402
 from comfykit.report import shell_quote  # noqa: E402
-from fake_comfy import FakeComfy  # noqa: E402
+from fake_comfy import FakeComfy, tiny_png  # noqa: E402
 from test_files import fake_safetensors  # noqa: E402
 from test_graph import sdxl  # noqa: E402
 
@@ -73,6 +74,12 @@ class CLITests(unittest.TestCase):
         self.assertIn("closest: sd_xl_base_1.0.safetensors", out)
         wf, script = shell_quote(str(self.wf)), shell_quote(str(cli.SCRIPT))
         self.assertIn(f"{script} --url {self.server.url} run {wf} --set 1.ckpt_name=sd_xl_base_1.0.safetensors --count 1", out)
+
+    def run_next(self, out: str, lead: str):
+        line = next(l for l in out.splitlines() if l.startswith("NEXT:") and lead in l)
+        words = shlex.split(line.split(lead, 1)[1].split("   (")[0])
+        self.assertEqual(Path(words[1]).name, "comfy.py")
+        return call(*words[2:])
 
     def test_next_command_runs_as_printed(self):
         graph = sdxl()
@@ -146,6 +153,7 @@ class CLITests(unittest.TestCase):
         self.assertIn("models/loras/", out)
         self.assertIn("failed to import at the last start: ComfyUI-Broken", out)
         self.assertIn(f"explain --log {shell_quote(str(log))}", out)
+        self.assertIn("move each model file the FAIL lines name", out)
 
     def test_doctor_install_folder_without_the_program(self):
         data = self.dir / "Documents" / "ComfyUI"
@@ -207,7 +215,16 @@ class CLITests(unittest.TestCase):
         self.server.mode = "busy"
         code, out = call("--url", self.server.url, "run", str(self.wf), "--out", str(self.dir / "o"))
         self.assertEqual(code, 3)
-        self.assertIn("--wait-queue", out)
+        self.assertIn("if they agree to wait", out)
+        self.assertEqual(out.split("NEXT:", 1)[-1].count("--wait-queue"), 1, out)
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--wait-queue", "0", "--out", str(self.dir / "o"))
+        step = out.split("NEXT:", 1)[-1]
+        self.assertIn("--wait-queue 600", step)
+        self.assertNotIn("--wait-queue 0 ", step)
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--wait-queue", "1", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 3)
+        self.assertIn("run the same command again once it is empty", out)
+        self.assertEqual(self.server.submitted, [])
 
     def test_batch_stops_after_smoke_when_too_long(self):
         # Windows before Python 3.13 moves time.monotonic() in 15.6 ms steps, so a fast smoke image timed with it
@@ -267,11 +284,18 @@ class CLITests(unittest.TestCase):
         code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
         self.assertEqual(code, 2, out)
         self.assertEqual(self.server.submitted, [])
-        self.assertIn("seed comes from node 9, which also sets other inputs", out)
-        self.assertIn("remove the link into the sampler's seed", out.split("NEXT:", 1)[-1])
+        self.assertIn("seed comes from node 9, which also sets width on node 3, so it is left alone", out)
+        self.assertIn("--set " + shell_quote("6.seed=5"), out.split("NEXT:", 1)[-1])
+        code, out = self.run_next(out, "give the sampler a seed of its own: ")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["6"]["inputs"]["seed"] for p in self.server.submitted], [5, 6, 7])
+        self.assertTrue(all(p["3"]["inputs"]["width"] == ["9", 0] and p["9"]["inputs"]["value"] == 5
+                            for p in self.server.submitted))
+        self.server.submitted.clear()
         code, out = call("--url", self.server.url, "run", str(self.wf), "--seed", "77", "--out", str(self.dir / "o"))
         self.assertEqual(code, 0, out)
-        self.assertIn("--seed: the sampler's seed comes from node 9", out)
+        self.assertIn("--seed: the sampler's seed comes from node 9, which also sets width on node 3", out)
+        self.assertIn("--set " + shell_quote("6.seed=77"), out.split("NEXT:", 1)[-1])
         self.assertEqual([p["9"]["inputs"]["value"] for p in self.server.submitted], [5])
 
     def test_batch_advances_a_seed_node_that_keeps_its_number_in_seed(self):
@@ -404,6 +428,256 @@ class CLITests(unittest.TestCase):
             self.assertIn("file not found", out)
             self.assertIn("NEXT:", out)
 
+    def test_after_one_image_the_next_step_fits_the_seed(self):
+        no_seed = sdxl()
+        del no_seed["6"]["inputs"]["seed"]
+        random_seed = sdxl()
+        random_seed["9"] = {"class_type": "Seed (rgthree)", "inputs": {"seed": -1}}
+        random_seed["6"]["inputs"]["seed"] = ["9", 0]
+        for graph, wanted, unwanted in ((sdxl(), "add --count N", "--set"),
+                                        (no_seed, "renders the same image every time", "add --count N"),
+                                        (random_seed, "--seed 1", "add --count N")):
+            self.wf.write_text(json.dumps(graph))
+            code, out = call("--url", self.server.url, "run", str(self.wf), "--out", str(self.dir / "o"))
+            self.assertEqual(code, 0, out)
+            self.assertIn(wanted, out)
+            self.assertNotIn(unwanted, out.split("NEXT:", 1)[-1])
+        code, out = self.run_next(out, "for a seed you can repeat, run: ")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.server.submitted[-1]["9"]["inputs"]["seed"], 1)
+
+    def test_a_batch_on_a_sampler_without_a_seed_offers_one_image(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        step = out.split("NEXT:", 1)[-1]
+        self.assertIn("render one image instead", step)
+        self.assertNotIn("--count", step)
+        code, out = self.run_next(out, "render one image instead: ")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(self.server.submitted), 1)
+
+    def test_a_batch_on_a_seed_written_as_text_counts_up_from_it(self):
+        graph = sdxl()
+        graph["6"]["inputs"]["seed"] = "7"
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "2", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("comes from node 6, where it is '7', not an integer", out)
+        code, out = self.run_next(out, "give the sampler a seed of its own: ")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["6"]["inputs"]["seed"] for p in self.server.submitted], [7, 8])
+
+    def test_a_negative_seed_is_refused_before_anything_is_sent(self):
+        image = self.dir / "made.png"
+        image.write_bytes(tiny_png(64, 64, value=None, text={"prompt": json.dumps(sdxl())}))
+        for argv in (["run", str(self.wf), "--seed", "-1", "--count", "3"],
+                     ["sweep", str(self.wf), "--seed", "-1", "--vary", "steps=10,20"],
+                     ["fix", str(image), "--seed=-5", "--where", "top"]):
+            code, out = call("--url", self.server.url, *argv, "--out", str(self.dir / "o"))
+            self.assertEqual(code, 2, (argv, out))
+            self.assertIn("a seed is a whole number from 0 up", out)
+            self.assertEqual(self.server.submitted, [])
+            with mock.patch.object(cli.kit, "sibling", return_value=self.dir / "image-qa"):
+                code, out = self.run_next(out, "run it without --seed: ")
+            self.assertEqual(code, 0, (argv, out))
+            self.assertNotIn("--seed", out.split("NEXT:", 1)[0])
+            self.server.submitted.clear()
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "seed=-1,2",
+                         "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("a seed is a whole number from 0 up", out)
+        self.assertIn("correct that --vary value", out)
+        self.assertEqual(self.server.submitted, [])
+
+    def test_sweep_over_the_seed_names_each_cell_by_its_own_seed(self):
+        graph = sdxl()
+        graph["6"]["inputs"]["seed"] = 5
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "seed=3,4",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        folder = next((self.dir / "sw").glob("sweep-*"))
+        self.assertNotIn("seed 5", (folder / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(p.name for p in folder.glob("cell*.png")), ["cell01-3-1.png", "cell02-4-1.png"])
+
+    def test_sweep_over_a_node_seed_input_runs_when_the_workflow_seed_is_random(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "Seed (rgthree)", "inputs": {"seed": -1}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "9.seed=3,4",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["seed"] for p in self.server.submitted], [3, 4])
+
+    def test_sweep_over_a_kept_seed_names_the_axis_that_works(self):
+        self._seed_from_primitive()
+        graph = json.loads(self.wf.read_text())
+        graph["3"]["inputs"]["width"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "seed=3,4",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("--vary " + shell_quote("6.seed=3,4"), out.split("NEXT:", 1)[-1])
+        code, out = self.run_next(out, "vary the sampler's own seed: ")
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["6"]["inputs"]["seed"] for p in self.server.submitted], [3, 4])
+        self.assertTrue(all(p["9"]["inputs"]["value"] == 5 for p in self.server.submitted))
+
+    def test_sweep_with_a_seed_it_cannot_set_names_the_way_to_set_it(self):
+        self._seed_from_primitive()
+        graph = json.loads(self.wf.read_text())
+        graph["3"]["inputs"]["width"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--seed", "7", "--vary", "steps=10,20",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("--seed: the sampler's seed comes from node 9", out)
+        self.assertTrue(out.split("NEXT:")[-1].strip().endswith("--set " + shell_quote("6.seed=7")), out)
+        self.server.submitted.clear()
+        code, out = self.run_next(out, "to compare at seed 7: ")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("left alone", out)
+        self.assertNotIn("to compare at seed", out)
+        self.assertEqual([p["6"]["inputs"]["seed"] for p in self.server.submitted], [7, 7])
+
+    def test_sweep_over_the_seed_of_a_sampler_without_one_sends_nothing(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "seed=1,2",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("no seed input on its sampler", out)
+
+    def test_a_server_error_during_a_render_ends_in_a_next_line(self):
+        image = self.dir / "made.png"
+        image.write_bytes(tiny_png(512, 512, value=None, text={"prompt": json.dumps(sdxl())}))
+        down = ServerError("cannot reach the server: [Errno 61] Connection refused", kind="refused")
+        broken = ServerError("HTTP 500 from /prompt", status=500)
+        for argv in (["run", str(self.wf)], ["sweep", str(self.wf), "--vary", "steps=10,20"],
+                     ["fix", str(image), "--where", "top"]):
+            for exc, wanted, step in ((down, 3, "doctor"), (broken, 1, "explain --log")):
+                with mock.patch.object(runner, "run_once", side_effect=exc):
+                    code, out = call("--url", self.server.url, *argv, "--out", str(self.dir / "o"))
+                self.assertEqual(code, wanted, (argv, out))
+                self.assertIn(step, out.split("NEXT:", 1)[-1], (argv, out))
+                self.assertNotIn("contact sheet", out)
+
+    def test_an_error_answer_is_told_apart_from_no_server(self):
+        self.server.fail_paths["/interrupt"] = 500
+        code, out = call("--url", self.server.url, "cancel")
+        self.assertEqual(code, 1, out)
+        step = out.split("NEXT:", 1)[-1]
+        self.assertIn("explain --log", step)
+        self.assertNotIn("doctor", step)
+
+    def test_a_damaged_or_fake_png_input_ends_in_a_next_line(self):
+        made = tiny_png(16, 16, 128, text={"prompt": json.dumps(sdxl())})
+        cut = self.dir / "cut.png"
+        cut.write_bytes(made[:made.index(b"prompt") + 60])
+        page = self.dir / "page.png"
+        page.write_text("<html>403 Forbidden</html>", encoding="utf-8")
+        for path in (cut, page):
+            for argv in (["inspect", str(path)], ["run", str(path), "--out", str(self.dir / "o")]):
+                code, out = call("--url", self.server.url, *argv)
+                self.assertEqual(code, 2, (argv, out))
+                self.assertIn("NEXT:", out, argv)
+        self.assertEqual(self.server.submitted, [])
+
+    def test_run_warns_when_its_image_cannot_be_read_back(self):
+        self.server.view_bytes = tiny_png(16, 16, 128)[:-30]
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("cannot be read back", out)
+
+    def test_next_lines_hold_no_placeholders(self):
+        for argv in (["--url", self.server.url, "doctor"], ["preset"], ["preset", "--guess", "nothing-known"],
+                     ["preset", "--guess", "sd_xl_base_1.0.safetensors"], ["explain", "something nobody has seen"]):
+            _, out = call(*argv)
+            for line in out.splitlines():
+                if line.startswith("NEXT:"):
+                    self.assertNotRegex(line, r"WORKFLOW|\bFILE\b|FAMILY|MODEL_FILE_NAME", (argv, line))
+
+    def test_every_failure_ends_with_a_next_line(self):
+        image = self.dir / "made.png"
+        image.write_bytes(tiny_png(64, 64, value=None, text={"prompt": json.dumps(sdxl())}))
+        no_seed = json.loads(self.wf.read_text())
+        failures = [
+            ["explain", "--log", str(self.dir / "console.txt")],
+            ["preset", "no-such-family"],
+            ["run", str(self.wf), "--set", "no-equals-sign"],
+            ["run", str(self.wf), "--set", "99.seed=1"],
+            ["sweep", str(self.wf), "--vary", "steps"],
+            ["sweep", str(self.wf), "--vary", "99.seed=1,2"],
+            ["fix", str(image)],
+            ["sweep", str(self.wf), "--vary", "steps=10,20,30", "--max-cells", "2"],
+            ["doctor", "--workflow", str(self.dir / "unknown-node.json")],
+        ]
+        (self.dir / "unknown-node.json").write_text(json.dumps({**sdxl(), "8": {"class_type": "NoSuchNode", "inputs": {}}}))
+        for argv in failures:
+            with self.subTest(argv=argv[:2]):
+                out_dir = ["--out", str(self.dir / "o")] if argv[0] in ("run", "sweep", "fix") else []
+                code, out = call("--url", self.server.url, *argv, *out_dir)
+                self.assertNotEqual(code, 0, out)
+                self.assertIn("FAIL", out)
+                self.assertIn("NEXT:", out)
+        with mock.patch.object(sys, "stdin", io.StringIO("")):
+            code, out = call("explain")
+        self.assertEqual(code, 2, out)
+        self.assertIn("explain --log comfyui-console.txt", out)
+        late = runner.JobResult("p1", None, 0.1, status="timeout", error=["no result after 0 s"])
+        for argv in (["run", str(self.wf)], ["sweep", str(self.wf), "--vary", "steps=10,20"],
+                     ["fix", str(image), "--where", "top"]):
+            with self.subTest(argv=argv[:1]), mock.patch.object(runner, "run_once", return_value=late):
+                code, out = call("--url", self.server.url, *argv, "--out", str(self.dir / "o"))
+                self.assertEqual(code, 1, out)
+                self.assertIn("see its queue: ", out)
+        self.assertEqual(no_seed, json.loads(self.wf.read_text()))
+
+    def test_doctor_node_list_error_ends_with_the_console_step(self):
+        for status in (500, 404):
+            with self.subTest(status=status):
+                self.server.fail_paths = {"/object_info": status}
+                code, out = call("--url", self.server.url, "doctor")
+                self.assertEqual(code, 1, out)
+                self.assertIn("ComfyUI 0.45.0 at", out)
+                self.assertIn(f"FAIL HTTP {status} from /object_info", out)
+                self.assertIn("could not list its nodes", out)
+                self.assertIn("explain --log comfyui-console.txt", out)
+                self.assertNotIn("finds the server", out)
+
+    def test_doctor_names_damaged_model_files_and_how_to_replace_them(self):
+        root = self.dir / "ComfyUI"
+        (root / "comfy").mkdir(parents=True)
+        (root / "main.py").write_text("")
+        (root / "models" / "checkpoints").mkdir(parents=True)
+        (root / "models" / "loras").mkdir(parents=True)
+        fake_safetensors(root / "models" / "checkpoints" / "cut.safetensors", ["model.diffusion_model.x.weight"],
+                         truncate=True)
+        (root / "models" / "loras" / "pointer.safetensors").write_text(
+            "version https://git-lfs.github.com/spec/v1\noid sha256:" + "0" * 64 + "\nsize 123\n")
+        code, out = call("doctor", "--comfy-dir", str(root))
+        self.assertEqual(code, 1, out)
+        self.assertIn("the download is incomplete", out)
+        self.assertIn("this is a Git LFS pointer", out)
+        self.assertIn("download each damaged model file again from its page", out)
+        self.assertNotIn("move each model file", out)
+
+    def test_a_missing_console_file_says_how_to_get_it(self):
+        log = self.dir / "console.txt"
+        code, out = call("explain", "--log", str(log))
+        self.assertEqual(code, 2, out)
+        self.assertIn("ask the user for the last 40 lines of the ComfyUI console", out)
+        log.write_text("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB\n", encoding="utf-8")
+        code, out = self.run_next(out, "then run: ")
+        self.assertIn("[cuda-oom]", out)
+
     def test_explain_matches_and_misses(self):
         code, out = call("explain", "RuntimeError: CUDA out of memory. Tried to allocate 1 GiB")
         self.assertEqual(code, 1)
@@ -418,7 +692,8 @@ class CLITests(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual(data["data"]["family"], "sdxl")
         script = shell_quote(str(cli.SCRIPT))
-        self.assertTrue(any(f"{script} run WORKFLOW.json --steps" in n for n in data["next"]), data["next"])
+        self.assertTrue(any(n.startswith("render with these settings: add --steps") for n in data["next"]), data["next"])
+        self.assertFalse(any(script in n for n in data["next"]), data["next"])
 
     def test_nodes_lookup_uses_cached_map(self):
         graph = sdxl()

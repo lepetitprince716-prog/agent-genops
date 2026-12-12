@@ -27,41 +27,78 @@ def _client(args) -> Client:
     return Client(args.url, timeout=args.http_timeout)
 
 
-def _server_down(report: Report, exc: ServerError) -> Report:
+def _console_step(report: Report, lead: str = "") -> None:
+    report.next(f"{lead}save the last 40 lines of the ComfyUI console as comfyui-console.txt in the current "
+                "folder, then " + report.cmd("explain --log comfyui-console.txt"))
+
+
+def _unexplained(report: Report, status: str) -> None:
+    """The next step after a job failure that no known pattern explains."""
+    if status == "timeout":
+        report.next("ComfyUI may still be working on it; see its queue: " + report.cmd("queue"))
+    else:
+        _console_step(report, "this error matched no known pattern: ")
+
+
+def _server_error(report: Report, exc: ServerError) -> Report:
     report.fail(str(exc))
-    report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
-    report.code = EXIT_HOLD
+    if exc.kind == "http" and (exc.status or 0) >= 500:
+        _console_step(report, "ComfyUI answered with an error: ")
+    else:
+        report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
+        report.code = EXIT_HOLD
     return report
 
 
-def _wait_for_idle(report: Report, client: Client, wait: float) -> bool:
+def _wait_for_idle(report: Report, client: Client, args) -> bool:
     try:
-        runner.ensure_idle(client, wait)
+        runner.ensure_idle(client, args.wait_queue)
     except runner.Busy as exc:
         report.fail(f"server busy: {exc}")
-        report.next("wait until the queue is empty, or add --wait-queue 600 to wait up to 10 minutes")
+        if args.wait_queue:
+            report.next("the queue stayed busy: tell the user, and run the same command again once it is empty")
+        else:
+            report.next("tell the user; if they agree to wait up to 10 minutes, run: "
+                        + _rerun(args, extra="--wait-queue 600", without="--wait-queue"))
         report.code = EXIT_HOLD
         return False
     except ServerError as exc:
-        _server_down(report, exc)
+        _server_error(report, exc)
         return False
     return True
 
 
-def _load(report: Report, path_text: str) -> dict | None:
+def _load(report: Report, path_text: str, hint: bool = True) -> dict | None:
     path = Path(path_text)
-    if not path.is_file():
-        report.fail(f"file not found: {path}")
+    try:
+        if path.is_file():
+            return graphlib.load(path)
+        problem = f"file not found: {path}"
+    except graphlib.GraphError as exc:
+        problem = str(exc)
+    report.fail(problem)
+    if hint:
         report.next("pass the path of an API-format workflow (in ComfyUI: Workflow menu > Export (API)) "
                     "or of a PNG that ComfyUI saved")
-        report.code = EXIT_USAGE
-        return None
-    try:
-        return graphlib.load(path)
-    except graphlib.GraphError as exc:
-        report.fail(str(exc))
-        report.code = EXIT_USAGE
-        return None
+    report.code = EXIT_USAGE
+    return None
+
+
+def _negative_seed(report: Report, args) -> bool:
+    if args.seed is None or args.seed >= 0:
+        return False
+    note = " (-1 does not mean random here)" if args.seed == -1 else ""
+    report.fail(f"--seed {args.seed}: a seed is a whole number from 0 up{note}")
+    report.next("run it without --seed: " + _rerun(args, without="--seed"))
+    report.code = EXIT_USAGE
+    return True
+
+
+def _own_seed(kept: graphlib.KeptSeed, patch: graphlib.Patch) -> str:
+    """The --set that gives the sampler's seed input a number of its own: the seed asked for, else the number
+    ComfyUI reads there now."""
+    start = patch.seed if patch.seed is not None else kept.start
+    return "--set " + shell_quote(f"{kept.node}.{kept.name}={start}")
 
 
 def _patch(args) -> graphlib.Patch:
@@ -88,13 +125,18 @@ def cmd_doctor(args) -> Report:
         doctor.install_folder(report, Path(args.comfy_dir).expanduser())
         if not args.server:
             return report
-    info = doctor.server(report, _client(args), explicit_url=bool(args.url))
+    try:
+        info = doctor.server(report, _client(args), explicit_url=bool(args.url))
+    except ServerError as exc:
+        report.fail(str(exc))
+        _console_step(report, "ComfyUI answered but could not list its nodes: ")
+        return report
     if info is not None and args.workflow:
         graph = _load(report, args.workflow)
         if graph is not None:
             doctor.workflow(report, graph, info, args.workflow)
     elif info is not None and not report.next_steps:
-        report.next("check a workflow before running it: " + report.cmd("doctor --workflow FILE.json"))
+        report.next("to check a workflow before running it, add --workflow and the workflow's path to the same command")
     return report
 
 
@@ -103,7 +145,7 @@ def cmd_models(args) -> Report:
     try:
         info = _client(args).object_info()
     except ServerError as exc:
-        return _server_down(report, exc)
+        return _server_error(report, exc)
     options = modellib.loader_options(info)
     if args.kind:
         options = {k: v for k, v in options.items() if args.kind.lower() in k.lower()}
@@ -184,6 +226,7 @@ def _apply(report: Report, graph: dict, patch: graphlib.Patch) -> dict | None:
         result = graphlib.apply(graph, patch)
     except graphlib.GraphError as exc:
         report.fail(str(exc))
+        report.next("correct the value the FAIL line names and run the same command again")
         report.code = EXIT_USAGE
         return None
     for change in result.changes:
@@ -195,6 +238,8 @@ def _apply(report: Report, graph: dict, patch: graphlib.Patch) -> dict | None:
 
 def cmd_run(args) -> Report:
     report = Report("comfy.py run", prog=args.prog)
+    if _negative_seed(report, args):
+        return report
     graph = _load(report, args.workflow)
     if graph is None:
         return report
@@ -202,6 +247,7 @@ def cmd_run(args) -> Report:
         patch = _patch(args)
     except graphlib.GraphError as exc:
         report.fail(str(exc))
+        report.next("correct the value the FAIL line names and run the same command again")
         report.code = EXIT_USAGE
         return report
     patched = _apply(report, graph, patch)
@@ -210,21 +256,19 @@ def cmd_run(args) -> Report:
     count = max(1, args.count)
     seeds = runner.seeds_for(patched, patch.seed, count)
     if count > 1 and seeds[0] is None:
-        source = runner.seed_kept_by(patched)
+        kept = runner.seed_kept_by(patched)
         if runner.seed_slots(patched):
             report.fail(f"--count {count}: the workflow's seed is negative, which seed nodes read as random, "
                         "so there is no number to count up from")
             report.next("give the first seed yourself: " + _rerun(args, extra="--seed 1"))
-        elif source:
-            report.fail(f"--count {count}: the sampler's seed comes from node {source}, which also sets other inputs "
-                        f"or computes its number, so it is left alone and all {count} images would be the same")
-            report.next("in ComfyUI, remove the link into the sampler's seed and type a number there, then export "
-                        "the workflow again (Workflow menu > Export (API)); or render one image with --count 1")
+        elif kept:
+            report.fail(f"--count {count}: the sampler's seed comes from node {kept.source}, {kept.why}, so it is "
+                        f"left alone and all {count} images would be the same")
+            report.next("give the sampler a seed of its own: " + _rerun(args, extra=_own_seed(kept, patch)))
         else:
-            report.fail(f"--count {count}: the workflow has no seed number to change, "
+            report.fail(f"--count {count}: the workflow has no seed input on its sampler, "
                         f"so all {count} images would be the same")
-            report.next("give the sampler's seed (or the node that feeds it) a number in ComfyUI and export the "
-                        "workflow again, or render one image with --count 1")
+            report.next("render one image instead: " + _rerun(args, without="--count"))
         report.code = EXIT_USAGE
         return report
     if args.save:
@@ -235,7 +279,7 @@ def cmd_run(args) -> Report:
         return report
 
     client = _client(args)
-    if not _wait_for_idle(report, client, args.wait_queue):
+    if not _wait_for_idle(report, client, args):
         return report
 
     out_dir = Path(args.out)
@@ -249,7 +293,14 @@ def cmd_run(args) -> Report:
         job_graph = patched
         if seed is not None and (count > 1 or patch.seed is not None):
             job_graph = graphlib.apply(patched, graphlib.Patch(seed=seed)).graph
-        result = runner.run_once(client, job_graph, out_dir, args.label, seed, args.timeout, log=progress)
+        try:
+            result = runner.run_once(client, job_graph, out_dir, args.label, seed, args.timeout, log=progress)
+        except ServerError as exc:
+            saved = [name for done in results for name in done.files]
+            if saved:
+                report.info("saved before the error: " + ", ".join(saved))
+            report.data["results"] = [r.__dict__ for r in results]
+            return _server_error(report, exc)
         results.append(result)
         if result.status in ("invalid", "failed", "timeout"):
             report.fail(f"job {index + 1}/{count} {result.status}")
@@ -260,16 +311,16 @@ def cmd_run(args) -> Report:
                 report.next(_rerun(args, extra=sets) + "   (if those are the files you meant)")
             if result.explanation:
                 _explain_into(report, result.explanation)
-            elif result.status != "timeout" and not result.fixes:
-                report.next("this error matched no known pattern: save the last 40 lines of the ComfyUI console "
-                            "to a file, then " + report.cmd("explain --log FILE"))
+            elif not result.fixes:
+                _unexplained(report, result.status)
             break
         files = ", ".join(result.files) or "no files (the graph has no Save/Preview node?)"
         for name in result.files:
             if name.lower().endswith(".png"):
                 try:
                     flat = png.flat_color(Path(name))
-                except (png.PNGError, OSError):
+                except (png.PNGError, OSError) as exc:
+                    report.warn(f"{name} cannot be read back ({exc}); open it to check that it saved whole")
                     flat = None
                 if flat:
                     report.warn(f"{name} is one flat color (brightness {flat['mean']:.0f} of 255)")
@@ -292,12 +343,30 @@ def cmd_run(args) -> Report:
     if results and results[-1].status in ("ok", "cached"):
         report.next("open the image(s) at full size and check hands, faces, text and edges before calling it done")
         if count == 1:
-            report.next("if this one is right, add --count N to the same command to render more")
+            _more_images(report, args, patched, patch)
     return report
+
+
+def _more_images(report: Report, args, graph: dict, patch: graphlib.Patch) -> None:
+    """After one image: how to render more of the same workflow, or why it cannot."""
+    if runner.seeds_for(graph, patch.seed, 1)[0] is not None:
+        report.next("if this one is right, add --count N to the same command to render more")
+        return
+    kept = runner.seed_kept_by(graph)
+    if runner.seed_slots(graph):
+        report.next("the workflow's seed is negative, which seed nodes read as random; for a seed you can repeat, "
+                    "run: " + _rerun(args, extra="--seed 1"))
+    elif kept:
+        report.next(f"the sampler's seed comes from node {kept.source}, {kept.why}; to change it or render more, "
+                    "give the sampler a seed of its own: " + _rerun(args, extra=_own_seed(kept, patch)))
+    else:
+        report.info("this workflow has no seed input on its sampler, so it renders the same image every time")
 
 
 def cmd_fix(args) -> Report:
     report = Report("comfy.py fix", prog=args.prog)
+    if _negative_seed(report, args):
+        return report
     image = Path(args.image)
     size = png.dimensions(image) if image.is_file() else None
     if size is None:
@@ -305,11 +374,11 @@ def cmd_fix(args) -> Report:
         report.next("pass a PNG that ComfyUI saved (it carries its workflow)")
         report.code = EXIT_USAGE
         return report
-    workflow = _load(report, args.workflow or args.image)
+    workflow = _load(report, args.workflow or args.image, hint=bool(args.workflow))
     if workflow is None:
         if not args.workflow:
-            report.next("this PNG carries no workflow: pass the API workflow it was made with: "
-                        + _rerun(args, extra="--workflow WORKFLOW.json"))
+            report.next("ask the user for the API workflow this image was made with (in ComfyUI: Workflow menu > "
+                        "Export (API)), then add --workflow and that file's path to the same command")
         return report
     try:
         boxes = ([repair.parse_box(args.box, *size)] if args.box else []) \
@@ -325,6 +394,9 @@ def cmd_fix(args) -> Report:
                   for box in boxes]
     except (repair.RepairError, graphlib.GraphError) as exc:
         report.fail(str(exc))
+        if isinstance(exc, repair.RepairError):
+            report.next("ask the user which part of the picture to repaint if they have not said, then run the same "
+                        "command with --where, --at or --box as the FAIL line describes")
         report.code = EXIT_USAGE
         return report
     origin = f" ({family}'s own size)" if family and not args.long_side and long_side == native else ""
@@ -338,7 +410,7 @@ def cmd_fix(args) -> Report:
         report.next("to repaint: " + _rerun(args, drop="--dry-run"))
         return report
     client = _client(args)
-    if not _wait_for_idle(report, client, args.wait_queue):
+    if not _wait_for_idle(report, client, args):
         return report
     out_dir = Path(args.out) if args.out else image.resolve().parent
     current, files = image, []
@@ -347,14 +419,18 @@ def cmd_fix(args) -> Report:
         try:
             uploaded = client.upload_image(current, overwrite=False)
         except ServerError as exc:
-            return _server_down(report, exc)
+            return _server_error(report, exc)
         stored = uploaded.get("name", current.name)
         if uploaded.get("subfolder"):
             stored = f"{uploaded['subfolder']}/{stored}"
         for node in graph.values():
             if node["class_type"] == "LoadImage" and node["inputs"].get("image") == image.name:
                 node["inputs"]["image"] = stored
-        result = runner.run_once(client, graph, out_dir, f"{image.stem}_fix", seed, args.timeout)
+        try:
+            result = runner.run_once(client, graph, out_dir, f"{image.stem}_fix", seed, args.timeout)
+        except ServerError as exc:
+            report.data["files"] = files
+            return _server_error(report, exc)
         if result.status not in ("ok", "cached") or not result.files:
             problem = result.status if result.status not in ("ok", "cached") else "saved no image"
             report.fail(f"repaint {index}/{len(graphs)}: {problem}")
@@ -362,6 +438,8 @@ def cmd_fix(args) -> Report:
                 report.info(line)
             if result.explanation:
                 _explain_into(report, result.explanation)
+            else:
+                _unexplained(report, result.status)
             return report
         current = Path(result.files[0])
         files.append(str(current))
@@ -379,6 +457,23 @@ def cmd_fix(args) -> Report:
     return report
 
 
+def _unsettable_seed_axis(report: Report, args, graph: dict) -> Report:
+    """Refuse a sweep over the seed when the workflow's seed cannot be set, naming the axis that works if one does."""
+    kept = runner.seed_kept_by(graph)
+    if kept:
+        report.fail(f"--vary seed: the sampler's seed comes from node {kept.source}, {kept.why}, "
+                    "so every cell would get the same seed")
+        spec = next(s for s in args.vary if s.split("=", 1)[0].strip() == "seed")
+        better = f"{kept.node}.{kept.name}=" + spec.split("=", 1)[1]
+        word = next(a for a in args.argv if a == spec or a.endswith("=" + spec))
+        report.next("vary the sampler's own seed: " + _rerun(args, swap=(word, word.replace(spec, better))))
+    else:
+        report.fail("--vary seed: the workflow has no seed input on its sampler, so every cell would be the same")
+        report.next("vary another setting: steps, cfg, denoise, sampler, scheduler, size or NODE.INPUT")
+    report.code = EXIT_USAGE
+    return report
+
+
 def _sweep_cells(report: Report, graph: dict, base: graphlib.Patch, grid: list) -> list | None:
     """Apply every cell before anything is sent: a setting the graph cannot take would render the same picture twice."""
     cells, first = [], {}
@@ -387,6 +482,7 @@ def _sweep_cells(report: Report, graph: dict, base: graphlib.Patch, grid: list) 
             patch = sweep.cell_patch(base, cell)
         except graphlib.GraphError as exc:
             report.fail(str(exc))
+            report.next("correct that --vary value and run the same command again")
             report.code = EXIT_USAGE
             return None
         probe = Report("cell")
@@ -397,6 +493,7 @@ def _sweep_cells(report: Report, graph: dict, base: graphlib.Patch, grid: list) 
                 report.lines.append(line)
         if cell_graph is None:
             report.fail(f"cell {i}: cannot apply {sweep.label(cell)}")
+            report.next("vary only settings this workflow takes: the FAIL lines above say what it lacks")
             report.code = EXIT_USAGE
             return None
         key = json.dumps(cell_graph, sort_keys=True)
@@ -414,6 +511,8 @@ def _sweep_cells(report: Report, graph: dict, base: graphlib.Patch, grid: list) 
 
 def cmd_sweep(args) -> Report:
     report = Report("comfy.py sweep", prog=args.prog)
+    if _negative_seed(report, args):
+        return report
     graph = _load(report, args.workflow)
     if graph is None:
         return report
@@ -423,6 +522,7 @@ def cmd_sweep(args) -> Report:
         grid = sweep.cells(axes)
     except graphlib.GraphError as exc:
         report.fail(str(exc))
+        report.next("correct the value the FAIL line names and run the same command again")
         report.code = EXIT_USAGE
         return report
     if len(grid) > args.max_cells:
@@ -432,24 +532,30 @@ def cmd_sweep(args) -> Report:
         return report
     if base.seed is None:
         base.seed = runner.seeds_for(graph, None, 1)[0]
-        if base.seed is None and runner.seed_slots(graph) and all(key != "seed" for key, _ in axes):
-            report.fail("the workflow's seed is negative, which seed nodes read as random, "
-                        "so the cells would not share one seed")
-            report.next("give the seed yourself: " + _rerun(args, extra="--seed 1"))
-            report.code = EXIT_USAGE
-            return report
-    shown_seed = runner.seeds_for(graph, base.seed, 1)[0]
+    if any(key == "seed" for key, _ in axes) and not runner.seed_slots(graph):
+        return _unsettable_seed_axis(report, args, graph)
     cells = _sweep_cells(report, graph, base, grid)
     if cells is None:
         return report
+    seeds = [runner.seeds_for(cell_graph, None, 1)[0] for _, cell_graph in cells]
+    if None in seeds and runner.seed_slots(graph):
+        report.fail("the workflow's seed is negative, which seed nodes read as random, "
+                    "so the cells would not share one seed")
+        report.next("give the seed yourself: " + _rerun(args, extra="--seed 1"))
+        report.code = EXIT_USAGE
+        return report
     client = _client(args)
-    if not _wait_for_idle(report, client, args.wait_queue):
+    if not _wait_for_idle(report, client, args):
         return report
     out_dir = Path(args.out) / time.strftime("sweep-%Y%m%d-%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
-    for i, (cell, cell_graph) in enumerate(cells, start=1):
-        result = runner.run_once(client, cell_graph, out_dir, f"cell{i:02d}", shown_seed, args.timeout)
+    for i, ((cell, cell_graph), seed) in enumerate(zip(cells, seeds), start=1):
+        try:
+            result = runner.run_once(client, cell_graph, out_dir, f"cell{i:02d}", seed, args.timeout)
+        except ServerError as exc:
+            _server_error(report, exc)
+            break
         first = result.files[0] if result.files else None
         rows.append({"label": sweep.label(cell), "status": result.status, "seconds": round(result.seconds, 1),
                      "sharpness": sweep.measure(result.files), "file": first})
@@ -457,13 +563,23 @@ def cmd_sweep(args) -> Report:
             report.fail(f"cell {i} ({sweep.label(cell)}) {result.status}: {' | '.join(result.error[:3])}")
             if result.explanation:
                 _explain_into(report, result.explanation)
+            else:
+                _unexplained(report, result.status)
             break
         report.ok(f"cell {i}/{len(grid)} {sweep.label(cell)}: {result.seconds:.1f} s")
-    seed = f"seed {shown_seed}" if shown_seed is not None else "seed from the workflow"
-    sheet = sweep.write_sheet(out_dir, rows, f"{seed} · " + " × ".join(f"{k}: {', '.join(v)}" for k, v in axes))
+    if not rows:
+        return report
+    if len(set(seeds)) > 1:
+        lead = ""
+    else:
+        lead = f"seed {seeds[0]} · " if seeds[0] is not None else "seed from the workflow · "
+    sheet = sweep.write_sheet(out_dir, rows, lead + " × ".join(f"{k}: {', '.join(v)}" for k, v in axes))
     report.data["rows"] = rows
     report.ok(f"contact sheet: {sheet}")
     report.next(f"open {sheet} and pick by eye; sharpness only flags blur, it does not rank quality")
+    kept = runner.seed_kept_by(graph) if base.seed is not None and not runner.seed_slots(graph) else None
+    if kept and (kept.node, kept.name) not in {(n, i) for n, i, _ in base.sets}:
+        report.next(f"to compare at seed {base.seed}: " + _rerun(args, extra=_own_seed(kept, base)))
     return report
 
 
@@ -474,18 +590,26 @@ def cmd_explain(args) -> Report:
         try:
             history = _client(args).history(args.prompt_id)
         except ServerError as exc:
-            return _server_down(report, exc)
+            return _server_error(report, exc)
         item = history.get(args.prompt_id) if isinstance(history, dict) else None
         text = (explain.error_text_from_history(item) if item else None) or text
         if not text:
             report.warn(f"no error recorded for {args.prompt_id}")
             return report
     if args.log:
-        text = explain.error_text_from_log(Path(args.log).read_text(encoding="utf-8", errors="replace"))
+        try:
+            text = explain.error_text_from_log(Path(args.log).read_text(encoding="utf-8", errors="replace"))
+        except OSError as exc:
+            report.fail(f"cannot read {args.log}: {exc.strerror or exc}")
+            report.next(f"ask the user for the last 40 lines of the ComfyUI console, save them as {args.log}, then run: "
+                        + _rerun(args))
+            report.code = EXIT_USAGE
+            return report
     if not text and not sys.stdin.isatty():
         text = sys.stdin.read()
     if not text.strip():
         report.fail("give the error text, --prompt-id ID, or --log FILE")
+        _console_step(report)
         report.code = EXIT_USAGE
         return report
     hits = explain.match(text)
@@ -493,7 +617,7 @@ def cmd_explain(args) -> Report:
     if not hits:
         report.warn("no known pattern matched")
         report.next(report.cmd("doctor") + "   (checks server, devices, models and nodes)")
-        report.next("save the last 40 lines of the ComfyUI console to a file, then " + report.cmd("explain --log FILE"))
+        _console_step(report)
         report.code = EXIT_PROBLEM
         return report
     top = hits[0].entry
@@ -516,14 +640,15 @@ def cmd_preset(args) -> Report:
     if args.list or (not args.family and not args.guess):
         for fid, fam in table.items():
             report.info(f"{fid}: {fam['name']}")
-        report.next(report.cmd("preset FAMILY") + "   or   " + report.cmd("preset --guess MODEL_FILE_NAME"))
+        report.next("for one family's settings, run preset with its id from the list above; for a model file, run "
+                    "preset --guess with the file name")
         return report
     fid = args.family
     if args.guess:
         found = presets.guess(args.guess)
         if not found:
             report.warn(f"cannot tell the family from {args.guess!r}")
-            report.next(report.cmd("preset --list") + ", then " + report.cmd("preset FAMILY"))
+            report.next(report.cmd("preset --list"))
             report.code = EXIT_PROBLEM
             return report
         fid = found[0]
@@ -531,6 +656,7 @@ def cmd_preset(args) -> Report:
     fam = table.get(fid)
     if fam is None:
         report.fail(f"unknown family {fid!r}; known: {', '.join(table)}")
+        report.next(report.cmd("preset --list"))
         report.code = EXIT_USAGE
         return report
     goal = args.goal if args.goal in fam["settings"] else next(iter(fam["settings"]))
@@ -545,7 +671,7 @@ def cmd_preset(args) -> Report:
         report.info(f"source ({src.get('kind')}): {src.get('url') or src.get('what')}")
     flags = presets.run_flags(settings)
     if flags:
-        report.next(report.cmd(f"run WORKFLOW.json {flags} --count 1"))
+        report.next(f"render with these settings: add {flags} --count 1 to the run command of the workflow")
     return report
 
 
@@ -554,7 +680,7 @@ def cmd_queue(args) -> Report:
     try:
         running, pending = runner.queue_load(_client(args))
     except ServerError as exc:
-        return _server_down(report, exc)
+        return _server_error(report, exc)
     report.info(f"{running} running, {pending} pending")
     report.data.update({"running": running, "pending": pending})
     return report
@@ -570,7 +696,7 @@ def cmd_cancel(args) -> Report:
         client.interrupt()
         report.ok("current job interrupted")
     except ServerError as exc:
-        _server_down(report, exc)
+        _server_error(report, exc)
     return report
 
 
@@ -580,7 +706,7 @@ def cmd_free(args) -> Report:
         _client(args).free()
         report.ok("asked ComfyUI to unload models and free memory")
     except ServerError as exc:
-        _server_down(report, exc)
+        _server_error(report, exc)
     return report
 
 
@@ -692,8 +818,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _rerun(args, extra: str = "", drop: str = "") -> str:
-    words = [shell_quote(a) for a in args.argv if a != drop]
+def _rerun(args, extra: str = "", drop: str = "", without: str = "", swap: tuple[str, str] | None = None) -> str:
+    """The command that was run, changed: `drop` removes a flag, `without` an option with its value, `swap`
+    replaces one argument, and `extra` goes at the end."""
+    words, skip = [], False
+    for word in args.argv:
+        if skip:
+            skip = False
+            continue
+        if (drop and word == drop) or (without and word.startswith(without + "=")):
+            continue
+        if without and word == without:
+            skip = True
+            continue
+        words.append(shell_quote(swap[1] if swap and word == swap[0] else word))
     return " ".join([args.script, *words, extra]).strip()
 
 
