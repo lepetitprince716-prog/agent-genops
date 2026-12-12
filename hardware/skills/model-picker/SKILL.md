@@ -12,7 +12,8 @@ full path: `python3 /full/path/to/this/skill/scripts/pick.py` (`python` on Windo
 Python 3.10+ and the comfyui skill next to this one (it reads that skill's model file table).
 
 When a NEXT line gives a command, alone or after a colon, the command is complete: run it as
-printed. A NEXT line in words tells you what to do first.
+printed. On Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does
+not read single quotes. A NEXT line in words tells you what to do first.
 
 ## Hard rules
 
