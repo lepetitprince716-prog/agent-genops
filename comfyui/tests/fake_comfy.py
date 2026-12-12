@@ -37,6 +37,7 @@ OBJECT_INFO = {
     "CLIPTextEncode": {"input": {"required": {"text": ["STRING", {"multiline": True}], "clip": ["CLIP"]}}},
     "EmptyLatentImage": {"input": {"required": {"width": ["INT", {}], "height": ["INT", {}], "batch_size": ["INT", {}]}}},
     "PrimitiveInt": {"input": {"required": {"value": ["INT", {}]}}},
+    "Seed (rgthree)": {"input": {"required": {"seed": ["INT", {}]}}},
     "KSampler": {"input": {"required": {"seed": ["INT", {}], "steps": ["INT", {}], "cfg": ["FLOAT", {}],
                                         "sampler_name": [["euler", "dpmpp_2m"], {}], "scheduler": [["normal", "karras"], {}],
                                         "denoise": ["FLOAT", {}], "model": ["MODEL"], "positive": ["CONDITIONING"],

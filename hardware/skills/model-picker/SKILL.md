@@ -9,7 +9,7 @@ license: Apache-2.0
 `scripts/pick.py` lists, for anime, general and editing pictures, the build that fits the user's
 GPU memory and system RAM, with each file's ComfyUI folder, size and download page. Run it by its
 full path: `python3 /full/path/to/this/skill/scripts/pick.py` (`python` on Windows). It needs
-Python 3.10+ and the comfyui skill next to this one (it reads that skill's model file table).
+Python 3.10+ and the comfyui skill, which holds the model file table it reads: the plugin and this repository already provide it; when copying skills by hand, put the `comfyui` skill folder beside this one.
 
 When a NEXT line gives a command, alone or after a colon, the command is complete: run it as
 printed. On Windows the quoting is for PowerShell: do not run these commands in cmd.exe, which does

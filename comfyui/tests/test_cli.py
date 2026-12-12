@@ -259,6 +259,44 @@ class CLITests(unittest.TestCase):
         self.assertNotIn("seed 100", out)
         self.assertFalse(any("100" in p.name for p in (self.dir / "o").iterdir()))
 
+    def test_batch_refuses_a_seed_shared_with_another_setting(self):
+        self._seed_from_primitive()
+        graph = json.loads(self.wf.read_text())
+        graph["3"]["inputs"]["width"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("seed comes from node 9, which also sets other inputs", out)
+        self.assertIn("remove the link into the sampler's seed", out.split("NEXT:", 1)[-1])
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--seed", "77", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("--seed: the sampler's seed comes from node 9", out)
+        self.assertEqual([p["9"]["inputs"]["value"] for p in self.server.submitted], [5])
+
+    def test_batch_advances_a_seed_node_that_keeps_its_number_in_seed(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "Seed (rgthree)", "inputs": {"seed": 7}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["seed"] for p in self.server.submitted], [7, 8, 9])
+
+    def test_batch_from_a_random_seed_asks_for_a_first_seed(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "Seed (rgthree)", "inputs": {"seed": -1}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--out", str(self.dir / "o"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("--seed 1", out)
+        code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--seed", "1",
+                         "--out", str(self.dir / "o"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["seed"] for p in self.server.submitted], [1, 2, 3])
+
     def test_batch_increments_seed(self):
         code, out = call("--url", self.server.url, "run", str(self.wf), "--count", "3", "--seed", "100",
                          "--out", str(self.dir / "o"))
@@ -324,6 +362,47 @@ class CLITests(unittest.TestCase):
         self.assertEqual(len(self.server.submitted), 2)
         page = next((self.dir / "sw").glob("sweep-*/index.html")).read_text(encoding="utf-8")
         self.assertIn("seed from the workflow", page)
+
+    def test_sweep_names_no_seed_it_could_not_set(self):
+        graph = sdxl()
+        del graph["6"]["inputs"]["seed"]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "steps=10,20", "--seed", "100",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("--seed: no seed or noise_seed input found", out)
+        page = next((self.dir / "sw").glob("sweep-*/index.html")).read_text(encoding="utf-8")
+        self.assertIn("seed from the workflow", page)
+        self.assertNotIn("seed 100", page)
+
+    def test_sweep_from_a_random_seed_asks_for_a_seed_unless_it_varies_the_seed(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "Seed (rgthree)", "inputs": {"seed": -1}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        self.wf.write_text(json.dumps(graph))
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "steps=10,20",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 2, out)
+        self.assertEqual(self.server.submitted, [])
+        self.assertIn("--seed 1", out)
+        code, out = call("--url", self.server.url, "sweep", str(self.wf), "--vary", "seed=3,4",
+                         "--out", str(self.dir / "sw"))
+        self.assertEqual(code, 0, out)
+        self.assertEqual([p["9"]["inputs"]["seed"] for p in self.server.submitted], [3, 4])
+
+    def test_commands_without_a_server_end_in_a_next_line(self):
+        for argv in (["queue"], ["free"], ["cancel"], ["explain", "--prompt-id", "abc"],
+                     ["sweep", str(self.wf), "--vary", "steps=10,20", "--out", str(self.dir / "sw")]):
+            code, out = call("--url", "http://127.0.0.1:9", *argv)
+            self.assertEqual(code, 3, (argv, out))
+            self.assertIn("doctor", out.split("NEXT:", 1)[-1], (argv, out))
+
+    def test_missing_files_end_in_a_next_line(self):
+        for argv in (["inspect", str(self.dir / "missing.json")], ["fix", str(self.dir / "missing.png"), "--at", "0.5,0.5"]):
+            code, out = call(*argv)
+            self.assertEqual(code, 2, (argv, out))
+            self.assertIn("file not found", out)
+            self.assertIn("NEXT:", out)
 
     def test_explain_matches_and_misses(self):
         code, out = call("explain", "RuntimeError: CUDA out of memory. Tried to allocate 1 GiB")

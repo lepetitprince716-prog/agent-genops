@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills" / "comfyui" / "scripts"))
 sys.path.insert(0, str(HERE))
 
-from comfykit import graph as g  # noqa: E402
+from comfykit import graph as g, runner  # noqa: E402
 from fake_comfy import tiny_png  # noqa: E402
 
 
@@ -176,6 +176,35 @@ class LoadTests(unittest.TestCase):
         self.assertEqual((done["6"]["inputs"]["sampler_name"], done["6"]["inputs"]["scheduler"]), ("dpmpp_2m", "karras"))
         done = g.apply(graph, g.Patch(sampler_name="DPM++ 2M Karras", scheduler="simple")).graph
         self.assertEqual(done["6"]["inputs"]["scheduler"], "simple")
+
+
+class SeedTests(unittest.TestCase):
+    def linked(self, **source):
+        graph = sdxl()
+        graph["9"] = {"class_type": "PrimitiveInt", "inputs": source or {"value": 5}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        return graph
+
+    def test_a_linked_seed_counts_when_a_constant_feeds_only_seeds(self):
+        self.assertEqual(g.seed_inputs(self.linked(), ["6"]), [("9", "value")])
+        self.assertEqual(g.seed_inputs(self.linked(seed=7), ["6"]), [("9", "seed")])
+        two_samplers = self.linked()
+        two_samplers["10"] = {"class_type": "KSamplerAdvanced", "inputs": {"noise_seed": ["9", 0]}}
+        self.assertEqual(g.seed_inputs(two_samplers, ["6"]), [("9", "value")])
+
+    def test_a_linked_seed_does_not_count_when_changing_it_would_change_something_else(self):
+        shared = self.linked()
+        shared["3"]["inputs"]["width"] = ["9", 0]
+        self.assertEqual(g.seed_inputs(shared, ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(value=3, a=["1", 0]), ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(value=True), ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(seed=7, value=3), ["6"]), [])
+
+    def test_a_batch_counts_up_from_the_sampler_seed_when_two_nodes_hold_one(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "RandomNoise", "inputs": {"noise_seed": 9}}
+        graph["6"]["inputs"]["noise"] = ["9", 0]
+        self.assertEqual(runner.seeds_for(graph, None, 2), [0, 1])
 
 
 if __name__ == "__main__":

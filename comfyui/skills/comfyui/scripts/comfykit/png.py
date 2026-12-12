@@ -77,7 +77,12 @@ def _decode(path: Path) -> tuple[int, int, int, int, list[bytearray]]:
         raise PNGError(f"unsupported PNG (color type {color}, bit depth {depth})")
     bpp = channels * depth // 8
     stride = width * bpp
-    raw = zlib.decompress(bytes(idat))
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error as exc:
+        raise PNGError(f"damaged PNG: {exc}") from None
+    if len(raw) < height * (stride + 1):
+        raise PNGError("damaged PNG: the image data is cut short")
     prev = bytearray(stride)
     rows: list[bytearray] = []
     pos = 0

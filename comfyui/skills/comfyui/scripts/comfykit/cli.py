@@ -27,10 +27,33 @@ def _client(args) -> Client:
     return Client(args.url, timeout=args.http_timeout)
 
 
+def _server_down(report: Report, exc: ServerError) -> Report:
+    report.fail(str(exc))
+    report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
+    report.code = EXIT_HOLD
+    return report
+
+
+def _wait_for_idle(report: Report, client: Client, wait: float) -> bool:
+    try:
+        runner.ensure_idle(client, wait)
+    except runner.Busy as exc:
+        report.fail(f"server busy: {exc}")
+        report.next("wait until the queue is empty, or add --wait-queue 600 to wait up to 10 minutes")
+        report.code = EXIT_HOLD
+        return False
+    except ServerError as exc:
+        _server_down(report, exc)
+        return False
+    return True
+
+
 def _load(report: Report, path_text: str) -> dict | None:
     path = Path(path_text)
     if not path.is_file():
         report.fail(f"file not found: {path}")
+        report.next("pass the path of an API-format workflow (in ComfyUI: Workflow menu > Export (API)) "
+                    "or of a PNG that ComfyUI saved")
         report.code = EXIT_USAGE
         return None
     try:
@@ -80,10 +103,7 @@ def cmd_models(args) -> Report:
     try:
         info = _client(args).object_info()
     except ServerError as exc:
-        report.fail(str(exc))
-        report.code = EXIT_HOLD
-        report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
-        return report
+        return _server_down(report, exc)
     options = modellib.loader_options(info)
     if args.kind:
         options = {k: v for k, v in options.items() if args.kind.lower() in k.lower()}
@@ -190,10 +210,21 @@ def cmd_run(args) -> Report:
     count = max(1, args.count)
     seeds = runner.seeds_for(patched, patch.seed, count)
     if count > 1 and seeds[0] is None:
-        report.fail(f"--count {count}: the workflow has no seed number to change, "
-                    f"so all {count} images would be the same")
-        report.next("give the sampler's seed (or the node that feeds it) a number in ComfyUI and export the workflow "
-                    "again, or render one image with --count 1")
+        source = runner.seed_kept_by(patched)
+        if runner.seed_slots(patched):
+            report.fail(f"--count {count}: the workflow's seed is negative, which seed nodes read as random, "
+                        "so there is no number to count up from")
+            report.next("give the first seed yourself: " + _rerun(args, extra="--seed 1"))
+        elif source:
+            report.fail(f"--count {count}: the sampler's seed comes from node {source}, which also sets other inputs "
+                        f"or computes its number, so it is left alone and all {count} images would be the same")
+            report.next("in ComfyUI, remove the link into the sampler's seed and type a number there, then export "
+                        "the workflow again (Workflow menu > Export (API)); or render one image with --count 1")
+        else:
+            report.fail(f"--count {count}: the workflow has no seed number to change, "
+                        f"so all {count} images would be the same")
+            report.next("give the sampler's seed (or the node that feeds it) a number in ComfyUI and export the "
+                        "workflow again, or render one image with --count 1")
         report.code = EXIT_USAGE
         return report
     if args.save:
@@ -204,17 +235,7 @@ def cmd_run(args) -> Report:
         return report
 
     client = _client(args)
-    try:
-        runner.ensure_idle(client, args.wait_queue)
-    except runner.Busy as exc:
-        report.fail(f"server busy: {exc}")
-        report.next("wait until the queue is empty, or add --wait-queue 600 to wait up to 10 minutes")
-        report.code = EXIT_HOLD
-        return report
-    except ServerError as exc:
-        report.fail(str(exc))
-        report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
-        report.code = EXIT_HOLD
+    if not _wait_for_idle(report, client, args.wait_queue):
         return report
 
     out_dir = Path(args.out)
@@ -281,6 +302,7 @@ def cmd_fix(args) -> Report:
     size = png.dimensions(image) if image.is_file() else None
     if size is None:
         report.fail(f"{image} is not a PNG file" if image.is_file() else f"file not found: {image}")
+        report.next("pass a PNG that ComfyUI saved (it carries its workflow)")
         report.code = EXIT_USAGE
         return report
     workflow = _load(report, args.workflow or args.image)
@@ -316,17 +338,7 @@ def cmd_fix(args) -> Report:
         report.next("to repaint: " + _rerun(args, drop="--dry-run"))
         return report
     client = _client(args)
-    try:
-        runner.ensure_idle(client, args.wait_queue)
-    except runner.Busy as exc:
-        report.fail(f"server busy: {exc}")
-        report.next("wait until the queue is empty, or add --wait-queue 600 to wait up to 10 minutes")
-        report.code = EXIT_HOLD
-        return report
-    except ServerError as exc:
-        report.fail(str(exc))
-        report.next(report.cmd("doctor") + "   (finds the server or tells you how to start it)")
-        report.code = EXIT_HOLD
+    if not _wait_for_idle(report, client, args.wait_queue):
         return report
     out_dir = Path(args.out) if args.out else image.resolve().parent
     current, files = image, []
@@ -335,9 +347,7 @@ def cmd_fix(args) -> Report:
         try:
             uploaded = client.upload_image(current, overwrite=False)
         except ServerError as exc:
-            report.fail(str(exc))
-            report.code = EXIT_HOLD
-            return report
+            return _server_down(report, exc)
         stored = uploaded.get("name", current.name)
         if uploaded.get("subfolder"):
             stored = f"{uploaded['subfolder']}/{stored}"
@@ -422,21 +432,24 @@ def cmd_sweep(args) -> Report:
         return report
     if base.seed is None:
         base.seed = runner.seeds_for(graph, None, 1)[0]
+        if base.seed is None and runner.seed_slots(graph) and all(key != "seed" for key, _ in axes):
+            report.fail("the workflow's seed is negative, which seed nodes read as random, "
+                        "so the cells would not share one seed")
+            report.next("give the seed yourself: " + _rerun(args, extra="--seed 1"))
+            report.code = EXIT_USAGE
+            return report
+    shown_seed = runner.seeds_for(graph, base.seed, 1)[0]
     cells = _sweep_cells(report, graph, base, grid)
     if cells is None:
         return report
     client = _client(args)
-    try:
-        runner.ensure_idle(client, args.wait_queue)
-    except (runner.Busy, ServerError) as exc:
-        report.fail(str(exc))
-        report.code = EXIT_HOLD
+    if not _wait_for_idle(report, client, args.wait_queue):
         return report
     out_dir = Path(args.out) / time.strftime("sweep-%Y%m%d-%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for i, (cell, cell_graph) in enumerate(cells, start=1):
-        result = runner.run_once(client, cell_graph, out_dir, f"cell{i:02d}", base.seed, args.timeout)
+        result = runner.run_once(client, cell_graph, out_dir, f"cell{i:02d}", shown_seed, args.timeout)
         first = result.files[0] if result.files else None
         rows.append({"label": sweep.label(cell), "status": result.status, "seconds": round(result.seconds, 1),
                      "sharpness": sweep.measure(result.files), "file": first})
@@ -446,7 +459,7 @@ def cmd_sweep(args) -> Report:
                 _explain_into(report, result.explanation)
             break
         report.ok(f"cell {i}/{len(grid)} {sweep.label(cell)}: {result.seconds:.1f} s")
-    seed = f"seed {base.seed}" if base.seed is not None else "seed from the workflow"
+    seed = f"seed {shown_seed}" if shown_seed is not None else "seed from the workflow"
     sheet = sweep.write_sheet(out_dir, rows, f"{seed} · " + " × ".join(f"{k}: {', '.join(v)}" for k, v in axes))
     report.data["rows"] = rows
     report.ok(f"contact sheet: {sheet}")
@@ -461,9 +474,7 @@ def cmd_explain(args) -> Report:
         try:
             history = _client(args).history(args.prompt_id)
         except ServerError as exc:
-            report.fail(str(exc))
-            report.code = EXIT_HOLD
-            return report
+            return _server_down(report, exc)
         item = history.get(args.prompt_id) if isinstance(history, dict) else None
         text = (explain.error_text_from_history(item) if item else None) or text
         if not text:
@@ -543,9 +554,7 @@ def cmd_queue(args) -> Report:
     try:
         running, pending = runner.queue_load(_client(args))
     except ServerError as exc:
-        report.fail(str(exc))
-        report.code = EXIT_HOLD
-        return report
+        return _server_down(report, exc)
     report.info(f"{running} running, {pending} pending")
     report.data.update({"running": running, "pending": pending})
     return report
@@ -561,8 +570,7 @@ def cmd_cancel(args) -> Report:
         client.interrupt()
         report.ok("current job interrupted")
     except ServerError as exc:
-        report.fail(str(exc))
-        report.code = EXIT_HOLD
+        _server_down(report, exc)
     return report
 
 
@@ -572,8 +580,7 @@ def cmd_free(args) -> Report:
         _client(args).free()
         report.ok("asked ComfyUI to unload models and free memory")
     except ServerError as exc:
-        report.fail(str(exc))
-        report.code = EXIT_HOLD
+        _server_down(report, exc)
     return report
 
 

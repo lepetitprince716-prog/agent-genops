@@ -171,19 +171,50 @@ def parameter_nodes(graph: dict, sampler_id: str) -> list[str]:
     return nodes
 
 
+def _number(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _seed_source(graph: dict, source: str) -> str | None:
+    """The input of `source` that holds the seed, when `source` is a constant that only seeds read.
+
+    A node with links among its inputs computes its number, and a number that also feeds another input
+    (a width, a step count) must not change with the seed."""
+    inputs = graph[source]["inputs"]
+    keys = [k for k in SEED_SOURCE_INPUTS if _number(inputs.get(k))]
+    if len(keys) != 1 or any(is_link(v) for v in inputs.values()):
+        return None
+    for node in graph.values():
+        for name, value in node["inputs"].items():
+            if is_link(value) and str(value[0]) == source and name not in SEED_INPUTS:
+                return None
+    return keys[0]
+
+
+def linked_seed_source(graph: dict, carriers: list[str]) -> str | None:
+    """The node a seed input of the sampler chain is linked to when seed_inputs cannot follow the link: that node
+    also sets other inputs or computes its number."""
+    for nid in carriers:
+        for name in SEED_INPUTS:
+            value = graph[nid]["inputs"].get(name)
+            if is_link(value) and str(value[0]) in graph and _seed_source(graph, str(value[0])) is None:
+                return str(value[0])
+    return None
+
+
 def seed_inputs(graph: dict, carriers: list[str]) -> list[tuple[str, str]]:
     """The (node, input) pairs that hold the sampler chain's seed as a number.
 
-    A seed input linked to another node, such as a PrimitiveInt, counts as that node's number input."""
+    A seed input linked to a constant node that feeds only seeds, such as a PrimitiveInt, counts as that
+    node's number input."""
     found: list[tuple[str, str]] = []
     for nid in carriers:
         for name in SEED_INPUTS:
             value = graph[nid]["inputs"].get(name)
-            target = (nid, name) if isinstance(value, int) else None
+            target = (nid, name) if _number(value) else None
             if is_link(value) and str(value[0]) in graph:
-                source = str(value[0])
-                key = next((k for k in SEED_SOURCE_INPUTS if isinstance(graph[source]["inputs"].get(k), int)), None)
-                target = (source, key) if key else None
+                key = _seed_source(graph, str(value[0]))
+                target = (str(value[0]), key) if key else None
             if target and target not in found:
                 found.append(target)
     return found
@@ -376,7 +407,11 @@ def apply(graph: dict, patch: Patch) -> PatchResult:
             slots = seed_inputs(g, carriers)
             for nid, name in slots:
                 put(nid, name, patch.seed)
-            if not slots:
+            source = None if slots else linked_seed_source(g, carriers)
+            if source:
+                warnings.append(f"--seed: the sampler's seed comes from node {source}, which also sets other "
+                                "inputs or computes its number, so it was left alone")
+            elif not slots:
                 warnings.append("--seed: no seed or noise_seed input found on the main sampler chain")
         if patch.steps is not None:
             put_first(("steps",), patch.steps, "steps")
