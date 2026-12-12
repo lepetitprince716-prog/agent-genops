@@ -3,12 +3,12 @@
   "owner": {
     "name": "lepetitprince716-prog"
   },
-  "description": "The agent-genops skill: agent-first methods for running, debugging and deploying local generative models.",
+  "description": "Agent skills for local image generation: ComfyUI upkeep, prompts, picture checks, model picks and LoRA training.",
   "plugins": [
     {
       "name": "agent-genops",
       "source": "./",
-      "description": "Agent-first methods for running, debugging and deploying local generative models."
+      "description": "Every skill: comfyui, image-prompt, image-qa, model-picker, agent-genops and lora-training."
     },
     {
       "name": "genops-comfyui",

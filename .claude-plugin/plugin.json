@@ -1,7 +1,7 @@
 {
   "name": "agent-genops",
-  "version": "0.1.0",
-  "description": "Agent-first methods for running, debugging and deploying local generative models: one skill with references for model bring-up, debugging, render discipline, A/B testing, inventory, providers and dispatch.",
+  "version": "0.2.0",
+  "description": "Agent skills for local image generation in four modules: ComfyUI upkeep and tuning (comfyui), prompts and picture checks (image-prompt, image-qa), models that fit a computer (model-picker), and development, LoRA training and research (agent-genops, lora-training).",
   "author": {
     "name": "lepetitprince716-prog"
   },
@@ -14,5 +14,5 @@
     "./prompt-qa/skills",
     "./hardware/skills"
   ],
-  "keywords": ["comfyui", "image-generation", "agents", "skills", "novelai", "midjourney", "civitai"]
+  "keywords": ["comfyui", "image-generation", "agents", "skills", "prompts", "lora", "deepseek", "novelai", "midjourney", "civitai"]
 }

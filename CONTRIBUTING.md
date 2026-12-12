@@ -92,7 +92,8 @@ Fixing problems before a push:
 - Mark claims that are unverified or stale.
 - English and Chinese pages are twins. Change both in the same pull request, or open an issue
   for the other language. The Chinese page is written natively, not translated line by line.
-  The project folders (`lab/cwc/`, `lab/rdbg/`, `lab/artfetch/`) are English only.
+  The module READMEs are twins too. Skills are written in English for agents, and a tool folder may
+  be English only.
 - Plain words. No marketing adjectives, no emoji in headings.
 
 ## Code
@@ -100,10 +101,15 @@ Fixing problems before a push:
 Standard library first. A new dependency needs a reason in the pull request. Code that talks to
 machines takes hosts, paths and credentials from configuration, never from literals.
 
-The project folders `lab/cwc/`, `lab/rdbg/` and `lab/artfetch/` have their own README with the build and
-test commands, run from inside the folder. `lab/cwc/` uses only the Python standard library; the two
-Rust projects use crates, and a new crate needs a reason too. A pull request that touches one of
-them runs that project's workflow in `.github/workflows/`.
+The repository has four modules, each with its own README: `comfyui/`, `prompt-qa/` and `hardware/`
+hold skills that any agent can run, and `lab/` holds development, training and research. The skills'
+tests sit in `comfyui/tests/`, `prompt-qa/tests/` and `hardware/tests/` and run from the module folder
+with `python3 -B -m unittest discover -s tests`. The tools (`lab/cwc/`, `lab/rdbg/`, `lab/artfetch/`,
+`lab/gpt-curator/`, `comfyui/workbench/`, `comfyui/canvas-turbo/`, `prompt-qa/visual-2afc-eye/`) have
+their own README with the build and test commands, run from inside the folder. The skills and
+`lab/cwc/` use only the Python standard library; the two Rust projects use crates, and a new crate
+needs a reason too. A pull request that touches a module or a tool runs its workflow in
+`.github/workflows/` where it has one, and `./check changed` runs the suites its paths select.
 
 ---
 
@@ -152,11 +158,11 @@ them runs that project's workflow in `.github/workflows/`.
 - 规则要附理由：背后的事故、测量或决定。没有记录理由的，就写明没有，不要编。
 - 数字要附日期、硬件和软件版本。
 - 没核实或已过期的说法要标出来。
-- 中英文页面是一对。同一个 pull request 里两边一起改，或者为另一种语言开个 issue。中文页按中文习惯来写，不逐句翻译。项目文件夹（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`）只有英文。
+- 中英文页面是一对。同一个 pull request 里两边一起改，或者为另一种语言开个 issue。中文页按中文习惯来写，不逐句翻译。模块的 README 也是中英一对。技能写给 agent 看，用英文；工具文件夹可以只有英文。
 - 用平实的说法，不用营销腔，标题里不放 emoji。
 
 ### 代码
 
 优先用标准库。新增依赖要在 pull request 里说明理由。和机器打交道的代码，主机、路径、凭据都从配置里读，不写死在代码里。
 
-项目文件夹 `lab/cwc/`、`lab/rdbg/`、`lab/artfetch/` 各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。`lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个项目的 pull request，会运行 `.github/workflows/` 里该项目的工作流。
+仓库分四个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。技能的测试在 `comfyui/tests/`、`prompt-qa/tests/`、`hardware/tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行。工具（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能和 `lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。

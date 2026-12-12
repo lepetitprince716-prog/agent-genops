@@ -1,0 +1,11 @@
+$ python3 pick.py --vram 8 --ram 16 --want anime
+== pick.py
+     as given: GPU memory 8 GB, system RAM 16 GB
+     a build fits when its diffusion model plus 1.5 GB of working memory fits in GPU memory, and all its files plus 4 GB fit in system RAM
+OK   anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags
+       models/diffusion_models/anima-aesthetic-v1.1.safetensors  4.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors
+       models/text_encoders/qwen_3_06b_base.safetensors  1.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors
+       models/vae/qwen_image_vae.safetensors  0.3 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors
+       also fits: WAI-Illustrious v17, Illustrious XL 2.0
+NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it
+NEXT: after downloading the anime build: python3 ~/.agents/skills/comfyui/scripts/comfy.py preset --guess anima-aesthetic-v1.1.safetensors

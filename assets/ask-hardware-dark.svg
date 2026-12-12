@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="543" viewBox="0 0 830 543" role="img" aria-labelledby="t d" xml:lang="en">
+<title id="t">A model pick, from request to next step</title>
+<desc id="d">I have an 8 GB graphics card and 16 GB of RAM. Which model should I download for anime pictures? OK anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags models/diffusion_models/anima-aesthetic-v1.1.safetensors  4.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors models/text_encoders/qwen_3_06b_base.safetensors  1.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors models/vae/qwen_image_vae.safetensors  0.3 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors also fits: WAI-Illustrious v17, Illustrious XL 2.0 NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it</desc>
+<style>.s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}</style>
+<rect width="830" height="543" rx="12" fill="#151B23"/>
+<path d="M0 445H830V531A12 12 0 0 1 818 543H12A12 12 0 0 1 0 531Z" fill="#231A14"/>
+<g class="s" font-size="13" font-weight="500" fill="#9198A1">
+<text x="32" y="54.48">You ask</text>
+<text x="32" y="134.92">Script checks</text>
+<text x="32" y="487.92">Agent follows</text>
+</g>
+<g font-size="13">
+<text class="s" x="150" y="54.48" fill="#E6EDF3" font-weight="500" font-size="22">I have an 8 GB graphics card and 16 GB of RAM.</text>
+<text class="s" x="150" y="84.48" fill="#E6EDF3" font-weight="500" font-size="22">Which model should I download for anime pictures?</text>
+<text class="m" x="150" y="134.92" fill="#9198A1" font-weight="400">OK</text>
+<text class="m" x="200" y="134.92" fill="#E6EDF3">anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB</text>
+<text class="m" x="200" y="155.92" fill="#E6EDF3">to download); the official aesthetic version of</text>
+<text class="m" x="200" y="176.92" fill="#E6EDF3">Anima; tags with spaces or sentences, no quality tags</text>
+<text class="m" x="215.6" y="203.92" fill="#E6EDF3">models/diffusion_models/anima-aesthetic-v1.1.safetensors</text>
+<text class="m" x="215.6" y="224.92" fill="#E6EDF3">4.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/</text>
+<text class="m" x="215.6" y="245.92" fill="#E6EDF3">split_files/diffusion_models/anima-aesthetic-v1.1.safetensors</text>
+<text class="m" x="215.6" y="272.92" fill="#E6EDF3">models/text_encoders/qwen_3_06b_base.safetensors  1.2 GB</text>
+<text class="m" x="215.6" y="293.92" fill="#E6EDF3">https://huggingface.co/circlestone-labs/Anima/blob/main/</text>
+<text class="m" x="215.6" y="314.92" fill="#E6EDF3">split_files/text_encoders/qwen_3_06b_base.safetensors</text>
+<text class="m" x="215.6" y="341.92" fill="#E6EDF3">models/vae/qwen_image_vae.safetensors  0.3 GB</text>
+<text class="m" x="215.6" y="362.92" fill="#E6EDF3">https://huggingface.co/circlestone-labs/Anima/blob/</text>
+<text class="m" x="215.6" y="383.92" fill="#E6EDF3">main/split_files/vae/qwen_image_vae.safetensors</text>
+<text class="m" x="215.6" y="410.92" fill="#E6EDF3">also fits: WAI-Illustrious v17, Illustrious XL 2.0</text>
+<text class="m" x="150" y="487.92" fill="#FF8A3D" font-weight="700">NEXT:</text>
+<text class="m" x="200" y="487.92" fill="#FF8A3D">show the user these picks; download only the build the user chooses, each</text>
+<text class="m" x="200" y="508.92" fill="#FF8A3D">file from its page into the ComfyUI models subfolder printed beside it</text>
+</g>
+</svg>

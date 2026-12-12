@@ -13,7 +13,7 @@ OK   ComfyUI 0.45.0 at http://127.0.0.1:8188
      launch flags: --lowvram
      device cuda:0 NVIDIA GeForce RTX 4060 Ti (cuda): VRAM 16.0 GB total, 15.0 GB free
 OK   queue idle
-OK   8 node types loaded
+OK   15 node types loaded
      models visible: 2 checkpoints, 1 diffusion models, 0 VAEs, 0 text encoders, 1 LoRAs
 OK   every node type in the workflow is installed
 FAIL node #1 CheckpointLoaderSimple.ckpt_name = 'Illustrious-XL-v2.0.safetensors' is not available
