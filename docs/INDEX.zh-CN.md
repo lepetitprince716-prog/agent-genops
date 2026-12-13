@@ -20,7 +20,7 @@ Agent runs, ComfyUI generates, you enjoy.
 
 ## 技能
 
-四个模块里一共六个技能。comfyui、prompt-qa、hardware 里的技能写给所有 agent，便宜模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。image-prompt、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。lab 里的两个技能默认你用的是强模型。
+四个模块里一共六个技能。comfyui、prompt-qa、hardware 里的技能写给所有 agent，Flash 性价比模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。image-prompt、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。lab 里的两个技能默认你用的是强模型。
 
 | 技能 | 管什么 | 在哪 |
 |---|---|---|
