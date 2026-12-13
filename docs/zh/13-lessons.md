@@ -75,7 +75,7 @@
 - 2026-08-14 — 一个 worker 调了一次 advisor，读两节文本找冗余，花了 7.7 分钟、10.2 万 token → worker 永远不调 advisor，也不再往下派。
 - 2026-09-20 — 给运行中的 worker 排队发的修正一直没送到，白下了约 4 GB → 改完指令之后，去看 worker 实际的文件活动。
 - 2026-10-08 — 4 条 Haiku 调研线里有 3 条跑偏 → 调研线交给 Sonnet。
-- 2026-10-15 — 一个文献复查 Workflow 让所有 agent 都跑最强模型，烧掉了额度 → Workflow 里每个 agent 调用都写明一个便宜的模型。
+- 2026-10-15 — 一个文献复查 Workflow 让所有 agent 都跑最强模型，烧掉了额度 → Workflow 里每个 agent 调用都写明一个性价比高的模型。
 - 2026-10-19 — 一个 Haiku subagent 连续三次只抄了约 20,000 个 base64 字符里的 1,643 个 → 由 root 分块推送，逐块核对哈希。
 - 2026-11-25 — 跨模型 Gate-1 有界评审在写代码前证伪了三项投机 CUDA 方案（按步切 `nvfp4` 到 `INT8` 换权、动态显存 DiT 套 `CUDA Graphs`、低于 4MP 的双机序列并行）→ 写内核或多文件代码前先跑限定边界的 `Subtract-Before-Add` 与状态转移证伪。
 
