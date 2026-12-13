@@ -18,62 +18,40 @@ Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提�
   </picture>
 </p>
 
-## 在 Claude Code 里安装
+## 安装
 
-```
-/plugin marketplace add lepetitprince716-prog/agent-genops
-```
+先装好 Git 和 Python 3.10 或更新版本。
 
-```
-/plugin install agent-genops@agent-genops
-```
+1. 装技能。用 Codex、Cursor、Grok Build 或 pi 的，在终端里运行：
 
-一个插件装上全部技能。脚本只要 Python 3.10 或更新的版本，别的都不用装。Claude Code 也可以换成 DeepSeek 当模型（见 [DeepSeek 的接入说明](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)）。
+   ```bash
+   git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
+   cd ~/agent-genops
+   mkdir -p ~/.agents/skills
+   for s in comfyui/skills/comfyui prompt-qa/skills/image-prompt \
+            prompt-qa/skills/image-qa hardware/skills/model-picker \
+            lab/skills/agent-genops lab/skills/lora-training; do
+     ln -s "$PWD/$s" ~/.agents/skills/
+   done
+   ```
 
-## 其他 agent
+   用 Claude Code 的，在 Claude Code 里先后输入这两行：
 
-别的 agent 从一个文件夹里读技能，把技能文件夹并排放进去就行：image-prompt、image-qa 和 model-picker 会读旁边的 comfyui 技能。用 pi 的话，在克隆下来的仓库里运行：
+   ```
+   /plugin marketplace add lepetitprince716-prog/agent-genops
+   ```
 
-```bash
-pi --skill comfyui/skills/comfyui \
-   --skill prompt-qa/skills/image-prompt \
-   --skill prompt-qa/skills/image-qa \
-   --skill hardware/skills/model-picker
-```
+   ```
+   /plugin install agent-genops@agent-genops
+   ```
 
-<details>
-<summary>Claude Code、Codex、Cursor、Grok Build 的技能文件夹</summary>
+2. 重开 agent，问它：「我的显卡 8GB，内存 16GB，能跑哪些模型？」它会列出装得下的模型和下载地址。
 
-<br>
+别的 agent 也一样，把这六个文件夹放进它读技能的文件夹就行。想让 Claude Code 用 DeepSeek 当模型，看 [DeepSeek 的接入说明](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)。
 
-| Agent | 技能文件夹 |
-| :--- | :--- |
-| Claude Code | `~/.claude/skills/`，或项目里的 `.claude/skills/` |
-| Codex | `~/.agents/skills/`，或项目里的 `.agents/skills/` |
-| Cursor | `~/.cursor/skills/` 或 `~/.agents/skills/` |
-| Grok Build | `~/.grok/skills/`，或项目里的 `.grok/skills/` |
-
-把全部技能链接进 `~/.agents/skills/`：
-
-```bash
-git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
-cd ~/agent-genops
-mkdir -p ~/.agents/skills
-for s in \
-  comfyui/skills/comfyui \
-  prompt-qa/skills/image-prompt \
-  prompt-qa/skills/image-qa \
-  hardware/skills/model-picker \
-  lab/skills/agent-genops \
-  lab/skills/lora-training
-do
-  ln -s "$PWD/$s" ~/.agents/skills/
-done
-```
+以后要更新，在 `~/agent-genops` 里运行 `git pull`。
 
 agent-genops 技能会读你本机的 `~/.config/agent-genops/LOCAL.md`，可以从 [`templates/LOCAL.example.md`](templates/LOCAL.example.md) 改起。[`templates/agents/`](templates/agents/) 里是 subagent 定义，它的 README 写了在别的平台上各档 worker 该配多大的模型。
-
-</details>
 
 ## 模块
 

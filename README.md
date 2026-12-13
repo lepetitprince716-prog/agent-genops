@@ -18,62 +18,40 @@ Agent GenOps hands routine local image generation to a coding agent. Its scripts
   </picture>
 </p>
 
-## Install in Claude Code
+## Install
 
-```
-/plugin marketplace add lepetitprince716-prog/agent-genops
-```
+You need Git and Python 3.10 or newer.
 
-```
-/plugin install agent-genops@agent-genops
-```
+1. Install the skills. For Codex, Cursor, Grok Build or pi, run this in a terminal:
 
-One plugin holds every skill. The scripts need Python 3.10 or newer and nothing else. Claude Code also runs with DeepSeek as its model ([DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)).
+   ```bash
+   git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
+   cd ~/agent-genops
+   mkdir -p ~/.agents/skills
+   for s in comfyui/skills/comfyui prompt-qa/skills/image-prompt \
+            prompt-qa/skills/image-qa hardware/skills/model-picker \
+            lab/skills/agent-genops lab/skills/lora-training; do
+     ln -s "$PWD/$s" ~/.agents/skills/
+   done
+   ```
 
-## Other agents
+   For Claude Code, type these two lines in Claude Code, one after the other:
 
-Other agents load skills from a folder. Put the skill folders side by side: image-prompt, image-qa and model-picker read the comfyui skill next to them. With pi, from a clone of this repository:
+   ```
+   /plugin marketplace add lepetitprince716-prog/agent-genops
+   ```
 
-```bash
-pi --skill comfyui/skills/comfyui \
-   --skill prompt-qa/skills/image-prompt \
-   --skill prompt-qa/skills/image-qa \
-   --skill hardware/skills/model-picker
-```
+   ```
+   /plugin install agent-genops@agent-genops
+   ```
 
-<details>
-<summary>Skills folders for Claude Code, Codex, Cursor and Grok Build</summary>
+2. Restart the agent and ask it: "My GPU has 8 GB and the computer has 16 GB of RAM. Which models can I run?" It lists the models that fit and where to download them.
 
-<br>
+Other agents work the same way: put the six folders in the folder the agent loads skills from. To run Claude Code with DeepSeek as its model, see [DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 
-| Agent | Skills folder |
-| :--- | :--- |
-| Claude Code | `~/.claude/skills/`, or `.claude/skills/` in a project |
-| Codex | `~/.agents/skills/`, or `.agents/skills/` in a project |
-| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` |
-| Grok Build | `~/.grok/skills/`, or `.grok/skills/` in a project |
-
-To link every skill into `~/.agents/skills/`:
-
-```bash
-git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
-cd ~/agent-genops
-mkdir -p ~/.agents/skills
-for s in \
-  comfyui/skills/comfyui \
-  prompt-qa/skills/image-prompt \
-  prompt-qa/skills/image-qa \
-  hardware/skills/model-picker \
-  lab/skills/agent-genops \
-  lab/skills/lora-training
-do
-  ln -s "$PWD/$s" ~/.agents/skills/
-done
-```
+To update later, run `git pull` in `~/agent-genops`.
 
 The agent-genops skill reads `~/.config/agent-genops/LOCAL.md` on your machine; start from [`templates/LOCAL.example.md`](templates/LOCAL.example.md). [`templates/agents/`](templates/agents/) holds subagent definitions, and its README maps the worker tiers to model sizes on other platforms.
-
-</details>
 
 ## Modules
 
