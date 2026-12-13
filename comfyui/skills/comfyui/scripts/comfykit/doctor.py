@@ -211,12 +211,12 @@ def install_folder(report: Report, folder: Path) -> None:
             level = report.fail if info.kind in ("broken", "lfs-pointer") else report.warn
             level(f"models/{folder_name}/{Path(info.path).name}: {note}")
             broken = broken or info.kind in ("broken", "lfs-pointer")
+        if info.kind == "lora" and info.base:
+            report.info(f"LoRA {Path(info.path).name}: trained for {info.base}")
     if misplaced:
         report.next("move each model file the FAIL lines name into the folder they give, then run the same command again")
     if broken:
         report.next("download each damaged model file again from its page, then run the same command again")
-        if info.kind == "lora" and info.base:
-            report.info(f"LoRA {Path(info.path).name}: trained for {info.base}")
     report.data["model_files"] = by_kind
     if entries:
         report.info("model files: " + ", ".join(f"{k} {v}" for k, v in sorted(by_kind.items())))

@@ -669,6 +669,29 @@ class CLITests(unittest.TestCase):
         self.assertIn("download each damaged model file again from its page", out)
         self.assertNotIn("move each model file", out)
 
+    def test_doctor_names_the_base_of_every_lora_whether_or_not_a_file_is_damaged(self):
+        root = self.dir / "ComfyUI"
+        (root / "comfy").mkdir(parents=True)
+        (root / "main.py").write_text("")
+        loras = root / "models" / "loras"
+        loras.mkdir(parents=True)
+        fake_safetensors(loras / "ink.safetensors", ["lora_unet_x.lora_down.weight"],
+                         meta={"ss_base_model_version": "sdxl_base_v1-0"})
+        fake_safetensors(loras / "paper.safetensors", ["lora_unet_double_blocks_0.lora_down.weight"])
+        lines = ("LoRA ink.safetensors: trained for sdxl_base_v1-0",
+                 "LoRA paper.safetensors: trained for flux-like (double/single blocks)")
+        _, out = call("doctor", "--comfy-dir", str(root))
+        for line in lines:
+            self.assertIn(line, out)
+        (root / "models" / "checkpoints").mkdir()
+        fake_safetensors(root / "models" / "checkpoints" / "cut.safetensors", ["model.diffusion_model.x.weight"],
+                         truncate=True)
+        code, out = call("doctor", "--comfy-dir", str(root))
+        self.assertEqual(code, 1, out)
+        for line in lines:
+            self.assertIn(line, out)
+        self.assertIn("download each damaged model file again from its page", out)
+
     def test_a_missing_console_file_says_how_to_get_it(self):
         log = self.dir / "console.txt"
         code, out = call("explain", "--log", str(log))
