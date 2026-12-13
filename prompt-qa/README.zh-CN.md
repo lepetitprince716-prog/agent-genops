@@ -20,7 +20,7 @@ NEXT: rewrite the prompt so that no FAIL line is left, then run this command aga
 
 ## 安装
 
-两个 skill 都要 Python 3.10 以上，并且要和本仓库的 [comfyui skill](../comfyui/) 放在一起：它们读 comfyui
+两个 skill 都要 Python 3.10 以上，并且要把本仓库的 [comfyui skill](../comfyui/skills/comfyui/) 以 `comfyui` 为文件夹名放在它们旁边：它们读 comfyui
 skill 里的模型家族表，也用它的 PNG 读取和 ComfyUI 客户端。
 
 | 你用的是 | 这样装 |

@@ -108,8 +108,8 @@ def _even16(value: float) -> int:
 
 
 def build(workflow: dict, image_name: str, size: tuple[int, int], box: tuple[int, int, int, int], denoise: float,
-          seed: int | None = None, add: str = "", long_side: int = 1024) -> tuple[dict, int]:
-    """The repaint graph and the seed it uses."""
+          seed: int | None = None, add: str = "", long_side: int = 1024) -> tuple[dict, int | None]:
+    """The repaint graph and the seed its sampler reads, None when the sampler takes no seed."""
     g = copy.deepcopy(workflow)
     decode, sampler = final_pass(g)
     vae = g[decode]["inputs"]["vae"]
@@ -153,5 +153,14 @@ def build(workflow: dict, image_name: str, size: tuple[int, int], box: tuple[int
             if isinstance(text, str):
                 g[nid]["inputs"][name] = f"{text.rstrip().rstrip(',')}, {add}" if text.strip() else add
     seed = random.randint(0, 2 ** 32 - 1) if seed is None else seed
+    kept = None if graphlib.seed_inputs(g, carriers) else graphlib.linked_seed_source(g, carriers)
+    if kept:
+        # apply leaves alone a seed shared with another setting, fed by another node or not a number;
+        # a repaint samples anew, so its sampler takes the seed itself.
+        g[kept.node]["inputs"][kept.name] = seed
+        keep = _reachable(g, save)
+        g = {nid: node for nid, node in g.items() if nid in keep}
+    if not graphlib.seed_inputs(g, carriers):
+        return graphlib.apply(g, graphlib.Patch(denoise=denoise)).graph, None
     result = graphlib.apply(g, graphlib.Patch(denoise=denoise, seed=seed))
     return result.graph, seed

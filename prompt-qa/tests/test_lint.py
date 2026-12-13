@@ -109,6 +109,10 @@ class GeneralRuleTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("preset --list", report["next"][0])
 
+    def test_unknown_family_next_is_only_the_command(self):
+        code, report = lint("a cat", "--family", "no-such-family")
+        self.assertTrue(report["next"][0].endswith("preset --list"))
+
     def test_unknown_model_name_still_checks_general_rules(self):
         code, report = lint("a cat with no tail sitting on a wall", "--model", "my_merge_v3.safetensors")
         self.assertIsNone(report["data"]["family"])

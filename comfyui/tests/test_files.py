@@ -96,6 +96,59 @@ class PNGTests(unittest.TestCase):
             self.assertIsNotNone(found)
             self.assertEqual(found["mean"], 0.0)
 
+    def test_damaged_png_is_a_png_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cut.png"
+            path.write_bytes(tiny_png(1024, 1024, 0, text={"workflow": "x" * 30000})[:-40])
+            with self.assertRaises(png.PNGError):
+                png.flat_color(path)
+
+            def chunk(kind: bytes, body: bytes) -> bytes:
+                return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+            short = Path(tmp) / "short.png"
+            short.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0))
+                              + chunk(b"IDAT", zlib.compress(bytes(13))) + chunk(b"IEND", b""))
+            with self.assertRaises(png.PNGError):
+                png.flat_color(short)
+
+    def test_a_png_cut_inside_its_header_is_a_png_error(self):
+        whole = tiny_png(16, 16, 128)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cut.png"
+            for size in range(8, 40):
+                path.write_bytes(whole[:size])
+                self.assertEqual(png.dimensions(path), None if size < 24 else (16, 16), size)
+                for read in (png.decode_rgb, png.sharpness):
+                    with self.assertRaises(png.PNGError, msg=f"{read.__name__} on {size} bytes"):
+                        read(path)
+                try:
+                    png.flat_color(path)
+                except png.PNGError:
+                    pass
+
+    def test_a_png_without_pixels_is_a_png_error(self):
+        def chunk(kind: bytes, body: bytes) -> bytes:
+            return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "empty.png"
+            path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 0, 4, 8, 2, 0, 0, 0))
+                             + chunk(b"IDAT", zlib.compress(b"\x00" * 4)) + chunk(b"IEND", b""))
+            self.assertIsNone(png.dimensions(path))
+            self.assertIsNone(png.flat_color(path))
+            for read in (png.decode_rgb, png.sharpness):
+                with self.assertRaises(png.PNGError):
+                    read(path)
+
+    def test_flat_color_reports_brightness_weighted_by_colour(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "red.png"
+            png.write_rgb(path, 64, 64, [bytes([255, 0, 0] * 64)] * 64)
+            found = png.flat_color(path)
+            self.assertIsNotNone(found)
+            self.assertAlmostEqual(found["mean"], 76.245, places=3)
+
     def test_sharpness_and_blank_stats(self):
         with tempfile.TemporaryDirectory() as tmp:
             flat = Path(tmp) / "flat.png"

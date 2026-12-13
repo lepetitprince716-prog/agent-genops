@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills" / "comfyui" / "scripts"))
 sys.path.insert(0, str(HERE))
 
-from comfykit import graph as g  # noqa: E402
+from comfykit import graph as g, runner  # noqa: E402
 from fake_comfy import tiny_png  # noqa: E402
 
 
@@ -136,6 +136,12 @@ class LoadTests(unittest.TestCase):
             g.normalise({"nodes": [], "links": [], "version": 0.4})
         self.assertIn("Export (API)", str(ctx.exception))
 
+    def test_a_node_whose_inputs_are_not_an_object_is_refused(self):
+        for inputs in (None, [1, 2], "x"):
+            with self.assertRaises(g.GraphError) as ctx:
+                g.normalise({"1": {"class_type": "SaveImage", "inputs": inputs}}, "wf.json")
+            self.assertIn("node '1'", str(ctx.exception))
+
     def test_prompt_wrapper_and_png(self):
         api = {"1": {"class_type": "SaveImage", "inputs": {}}}
         self.assertEqual(list(g.normalise({"prompt": api})), ["1"])
@@ -176,6 +182,60 @@ class LoadTests(unittest.TestCase):
         self.assertEqual((done["6"]["inputs"]["sampler_name"], done["6"]["inputs"]["scheduler"]), ("dpmpp_2m", "karras"))
         done = g.apply(graph, g.Patch(sampler_name="DPM++ 2M Karras", scheduler="simple")).graph
         self.assertEqual(done["6"]["inputs"]["scheduler"], "simple")
+
+
+class SeedTests(unittest.TestCase):
+    def linked(self, **source):
+        graph = sdxl()
+        graph["9"] = {"class_type": "PrimitiveInt", "inputs": source or {"value": 5}}
+        graph["6"]["inputs"]["seed"] = ["9", 0]
+        return graph
+
+    def test_a_linked_seed_counts_when_a_constant_feeds_only_seeds(self):
+        self.assertEqual(g.seed_inputs(self.linked(), ["6"]), [("9", "value")])
+        self.assertEqual(g.seed_inputs(self.linked(seed=7), ["6"]), [("9", "seed")])
+        two_samplers = self.linked()
+        two_samplers["10"] = {"class_type": "KSamplerAdvanced", "inputs": {"noise_seed": ["9", 0]}}
+        self.assertEqual(g.seed_inputs(two_samplers, ["6"]), [("9", "value")])
+
+    def test_a_linked_seed_does_not_count_when_changing_it_would_change_something_else(self):
+        shared = self.linked()
+        shared["3"]["inputs"]["width"] = ["9", 0]
+        self.assertEqual(g.seed_inputs(shared, ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(value=3, a=["1", 0]), ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(value=True), ["6"]), [])
+        self.assertEqual(g.seed_inputs(self.linked(seed=7, value=3), ["6"]), [])
+        by_number = self.linked()
+        by_number["3"]["inputs"]["width"] = [9, 0]
+        self.assertEqual(g.seed_inputs(by_number, ["6"]), [])
+
+    def test_a_seed_that_cannot_be_set_says_why(self):
+        shared = self.linked()
+        shared["3"]["inputs"]["width"] = ["9", 0]
+        kept = g.linked_seed_source(shared, ["6"])
+        self.assertEqual((kept.node, kept.name, kept.source, kept.why, kept.start),
+                         ("6", "seed", "9", "which also sets width on node 3", 5))
+        self.assertEqual(g.linked_seed_source(self.linked(value=3, a=["1", 0]), ["6"]).why, "which is fed by node 1")
+        for value, start in ((True, 1), ("7", 7), (7.0, 7)):
+            kept = g.linked_seed_source(self.linked(value=value), ["6"])
+            self.assertEqual((kept.why, kept.start), (f"where value is {value!r}, not an integer", start))
+        self.assertEqual(g.linked_seed_source(self.linked(other=3), ["6"]).why,
+                         "which holds no whole number in seed, noise_seed, value, int")
+        for value, start in (("7", 7), (7.0, 7), (None, 1), ("-3", 1), ("\u00b2", 1)):
+            graph = sdxl()
+            graph["6"]["inputs"]["seed"] = value
+            kept = g.linked_seed_source(graph, ["6"])
+            self.assertEqual((kept.node, kept.source, kept.why, kept.start),
+                             ("6", "6", f"where it is {value!r}, not an integer", start))
+        several = g.linked_seed_source(self.linked(seed=7, value=3), ["6"])
+        self.assertEqual((several.why, several.start), ("which holds more than one number (seed, value)", 1))
+        self.assertIsNone(g.linked_seed_source(self.linked(), ["6"]))
+
+    def test_a_batch_counts_up_from_the_sampler_seed_when_two_nodes_hold_one(self):
+        graph = sdxl()
+        graph["9"] = {"class_type": "RandomNoise", "inputs": {"noise_seed": 9}}
+        graph["6"]["inputs"]["noise"] = ["9", 0]
+        self.assertEqual(runner.seeds_for(graph, None, 2), [0, 1])
 
 
 if __name__ == "__main__":

@@ -57,13 +57,19 @@ def is_link(value: Any) -> bool:
 def load(path: Path) -> dict:
     """Load an API-format graph from a .json file or from a ComfyUI-made PNG."""
     if path.suffix.lower() == ".png":
-        chunks = png.read_text_chunks(path)
+        try:
+            chunks = png.read_text_chunks(path)
+        except png.PNGError as exc:
+            raise GraphError(f"{path.name} cannot be read as a PNG: {exc}") from None
         if "prompt" not in chunks:
             raise GraphError(
                 f"{path.name} has no ComfyUI graph in its metadata (it was not saved by "
                 "ComfyUI's SaveImage, or the metadata was stripped)"
             )
-        data = json.loads(chunks["prompt"])
+        try:
+            data = json.loads(chunks["prompt"])
+        except ValueError:
+            raise GraphError(f"{path.name}: the workflow stored in it is cut short or damaged") from None
     else:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -87,6 +93,9 @@ def normalise(data: Any, name: str = "graph") -> dict:
         if not isinstance(node, dict) or "class_type" not in node:
             raise GraphError(f"{name}: node {node_id!r} has no class_type; this is not an API-format graph")
         node.setdefault("inputs", {})
+        if not isinstance(node["inputs"], dict):
+            raise GraphError(f"{name}: the inputs of node {node_id!r} are not a JSON object; this is not an "
+                             "API-format graph")
         graph[str(node_id)] = node
     return graph
 
@@ -171,19 +180,91 @@ def parameter_nodes(graph: dict, sampler_id: str) -> list[str]:
     return nodes
 
 
+def _number(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _whole(value: Any) -> int | None:
+    """The seed ComfyUI reads from `value`: a whole number from 0 up, also when it is written as text or a float."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    elif isinstance(value, str) and value.strip().isdecimal():
+        value = int(value)
+    return value if isinstance(value, int) and value >= 0 else None
+
+
+@dataclass
+class KeptSeed:
+    """A seed input of the sampler chain that cannot take the seed: it is linked to a node whose number must not
+    follow the seed, or it holds something other than an integer."""
+
+    node: str
+    name: str
+    source: str
+    why: str
+    start: int
+
+
+def _seed_source(graph: dict, source: str) -> tuple[str | None, str]:
+    """The input of `source` that holds the seed, or why the seed cannot be set there.
+
+    Only a constant that nothing but seed inputs read may change with the seed: a number that also feeds a width
+    or a step count would change it too, and a node fed by another node has no number of its own to set."""
+    for nid, node in graph.items():
+        for name, value in node["inputs"].items():
+            if is_link(value) and str(value[0]) == source and name not in SEED_INPUTS:
+                return None, f"which also sets {name} on node {nid}"
+    inputs = graph[source]["inputs"]
+    feeder = next((str(v[0]) for v in inputs.values() if is_link(v)), None)
+    if feeder:
+        return None, f"which is fed by node {feeder}"
+    keys = [k for k in SEED_SOURCE_INPUTS if _number(inputs.get(k))]
+    if len(keys) > 1:
+        return None, f"which holds more than one number ({', '.join(keys)})"
+    if keys:
+        return keys[0], ""
+    odd = next((k for k in SEED_SOURCE_INPUTS if k in inputs), None)
+    if odd:
+        return None, f"where {odd} is {inputs[odd]!r}, not an integer"
+    return None, "which holds no whole number in " + ", ".join(SEED_SOURCE_INPUTS)
+
+
+def linked_seed_source(graph: dict, carriers: list[str]) -> KeptSeed | None:
+    """A seed input of the sampler chain that seed_inputs cannot write to, and why.
+
+    start is the number to give the sampler's own seed: the seed ComfyUI reads there now, when there is just one."""
+    for nid in carriers:
+        inputs = graph[nid]["inputs"]
+        for name in SEED_INPUTS:
+            value = inputs.get(name)
+            if is_link(value) and str(value[0]) in graph:
+                source = str(value[0])
+                key, why = _seed_source(graph, source)
+                if key is None:
+                    found = [_whole(graph[source]["inputs"].get(k)) for k in SEED_SOURCE_INPUTS]
+                    numbers = [n for n in found if n is not None]
+                    return KeptSeed(nid, name, source, why, numbers[0] if len(numbers) == 1 else 1)
+            elif name in inputs and not is_link(value) and not _number(value):
+                start = _whole(value)
+                return KeptSeed(nid, name, nid, f"where it is {value!r}, not an integer", 1 if start is None else start)
+    return None
+
+
 def seed_inputs(graph: dict, carriers: list[str]) -> list[tuple[str, str]]:
     """The (node, input) pairs that hold the sampler chain's seed as a number.
 
-    A seed input linked to another node, such as a PrimitiveInt, counts as that node's number input."""
+    A seed input linked to a constant node that feeds only seeds, such as a PrimitiveInt, counts as that
+    node's number input."""
     found: list[tuple[str, str]] = []
     for nid in carriers:
         for name in SEED_INPUTS:
             value = graph[nid]["inputs"].get(name)
-            target = (nid, name) if isinstance(value, int) else None
+            target = (nid, name) if _number(value) else None
             if is_link(value) and str(value[0]) in graph:
-                source = str(value[0])
-                key = next((k for k in SEED_SOURCE_INPUTS if isinstance(graph[source]["inputs"].get(k), int)), None)
-                target = (source, key) if key else None
+                key, _ = _seed_source(graph, str(value[0]))
+                target = (str(value[0]), key) if key else None
             if target and target not in found:
                 found.append(target)
     return found
@@ -376,7 +457,11 @@ def apply(graph: dict, patch: Patch) -> PatchResult:
             slots = seed_inputs(g, carriers)
             for nid, name in slots:
                 put(nid, name, patch.seed)
-            if not slots:
+            kept = None if slots else linked_seed_source(g, carriers)
+            if kept and (kept.node, kept.name) not in {(n, i) for n, i, _ in patch.sets}:
+                warnings.append(f"--seed: the sampler's seed comes from node {kept.source}, {kept.why}, "
+                                "so it was left alone")
+            elif not slots and not kept:
                 warnings.append("--seed: no seed or noise_seed input found on the main sampler chain")
         if patch.steps is not None:
             put_first(("steps",), patch.steps, "steps")

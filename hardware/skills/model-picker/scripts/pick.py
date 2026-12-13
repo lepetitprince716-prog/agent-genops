@@ -25,19 +25,21 @@ SKILL = SCRIPT.parents[1]
 PICKS = SKILL / "data" / "picks.json"
 
 
-def comfyui_skill() -> Path | None:
+def comfyui_places() -> list[Path]:
     # The comfyui skill sits next to this one in the kit, and in the comfyui module of the repository.
     # The path as installed and the resolved one both count, for skills linked into place.
+    places = []
     for here in dict.fromkeys((SKILL, SCRIPT.resolve().parents[1])):
-        for skill in (here.parent / "comfyui", here.parents[2] / "comfyui" / "skills" / "comfyui"):
-            if (skill / "scripts" / "comfykit").is_dir():
-                return skill
-    return None
+        places += [here.parent / "comfyui"] + [root / "comfyui" / "skills" / "comfyui" for root in here.parents[2:3]]
+    return places
 
 
-COMFYUI = comfyui_skill()
+PLACES = comfyui_places()
+COMFYUI = next((p for p in PLACES if (p / "scripts" / "comfykit").is_dir()), None)
 if COMFYUI is None:
-    sys.exit("pick.py needs the comfyui skill next to this skill: it reads its model file table")
+    sys.exit(f"pick.py needs the comfyui skill and found none in {', '.join(map(str, PLACES))}: copy the folder that "
+             f"holds the comfyui skill's SKILL.md and scripts/ (comfyui/skills/comfyui in the repository) to "
+             f"{SKILL.parent / 'comfyui'}, keeping the name comfyui")
 sys.path.insert(0, str(COMFYUI / "scripts"))
 
 from comfykit.client import Client, ServerError, find_local_server  # noqa: E402

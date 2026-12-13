@@ -25,7 +25,7 @@ ComfyUI。
 
 ## 安装
 
-需要 Python 3.10 或更新版本，并且 [comfyui skill](../comfyui/) 要放在它旁边：它读那个 skill 的模型文件表和预设。
+需要 Python 3.10 或更新版本，并且要把 [comfyui skill](../comfyui/skills/comfyui/) 以 `comfyui` 为文件夹名放在它旁边：它读那个 skill 的模型文件表和预设。
 
 | 你用的是 | 这样装 |
 |---|---|

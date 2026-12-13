@@ -35,7 +35,10 @@ def _gb(value: Any) -> str:
 
 
 def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
-    """Fill the report with server checks; returns object_info when the server answered."""
+    """Fill the report with server checks; returns object_info when the server answered.
+
+    A ServerError while reading the node list goes to the caller, after the system checks are in the report.
+    """
     try:
         stats = client.system_stats()
     except ServerError as exc:
@@ -112,11 +115,7 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
         else:
             report.ok("queue idle")
 
-    try:
-        info = client.object_info()
-    except ServerError as exc:
-        report.fail(f"cannot read the node list: {exc}")
-        return None
+    info = client.object_info()
     report.ok(f"{len(info)} node types loaded")
     options = modellib.loader_options(info)
     counts = {}
@@ -201,16 +200,23 @@ def install_folder(report: Report, folder: Path) -> None:
 
     entries = modellib.scan_models_dir(root / "models")
     by_kind: dict[str, int] = {}
+    misplaced = broken = False
     for folder_name, info in entries:
         by_kind[folder_name] = by_kind.get(folder_name, 0) + 1
         problem = modellib.misplacement(info, folder_name)
         if problem:
             report.fail(problem)
+            misplaced = True
         for note in info.notes:
             level = report.fail if info.kind in ("broken", "lfs-pointer") else report.warn
             level(f"models/{folder_name}/{Path(info.path).name}: {note}")
+            broken = broken or info.kind in ("broken", "lfs-pointer")
         if info.kind == "lora" and info.base:
             report.info(f"LoRA {Path(info.path).name}: trained for {info.base}")
+    if misplaced:
+        report.next("move each model file the FAIL lines name into the folder they give, then run the same command again")
+    if broken:
+        report.next("download each damaged model file again from its page, then run the same command again")
     report.data["model_files"] = by_kind
     if entries:
         report.info("model files: " + ", ".join(f"{k} {v}" for k, v in sorted(by_kind.items())))

@@ -21,8 +21,9 @@ NEXT: rewrite the prompt so that no FAIL line is left, then run this command aga
 
 ## Install
 
-Both skills need Python 3.10 or newer and the [comfyui skill](../comfyui/) next to them: they read
-its model family table and use its PNG reader and ComfyUI client.
+Both skills need Python 3.10 or newer and the [comfyui skill](../comfyui/skills/comfyui/) beside
+them, copied under the name `comfyui`: they read its model family table and use its PNG reader and
+ComfyUI client.
 
 | You use | Do this |
 |---|---|

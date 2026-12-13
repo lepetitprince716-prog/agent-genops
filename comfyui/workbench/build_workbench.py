@@ -33,7 +33,7 @@ from typing import Any
 
 NAMESPACE = uuid.UUID("7f3b5c1a-4b92-4e8d-9d21-00a1b2c3d4e5")
 
-# Clean, public-safe color palette (dark tactical HUD theme)
+# Color palette (dark tactical HUD theme)
 PALETTE = {
     "cockpit": "#1e3246",
     "prompt": "#1f4e46",

@@ -9,7 +9,11 @@ license: Apache-2.0
 `scripts/prompt_lint.py` checks a prompt against the rules of its model family and prints FAIL,
 WARN and NEXT lines. Run it by its full path, from the user's folder:
 `python3 /full/path/to/this/skill/scripts/prompt_lint.py "the prompt" --model <model file name>`.
-It needs Python 3.10+ and the comfyui skill next to this one (it reads the family table there).
+It needs Python 3.10+ and the comfyui skill, which holds the family table it reads: the plugin and
+this repository already provide it; when copying skills by hand, copy the folder that holds the
+comfyui skill's `SKILL.md` and `scripts/` (`comfyui/skills/comfyui` in this repository) beside
+this skill's folder, keeping the name `comfyui`; the top-level `comfyui/` folder of the repository
+is not that folder.
 A NEXT line that is a command is complete: run it as printed. On Windows the quoting is for
 PowerShell: do not run these commands in cmd.exe, which does not read single quotes.
 

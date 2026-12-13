@@ -147,16 +147,31 @@ def run_once(
     return result
 
 
+def _chain(graph: dict) -> list[str]:
+    sampler = graphlib.main_sampler(graph)
+    return graphlib.parameter_nodes(graph, sampler) if sampler else []
+
+
+def seed_slots(graph: dict) -> list[tuple[str, str]]:
+    """Where the main sampler chain's seed number can be set."""
+    return graphlib.seed_inputs(graph, _chain(graph))
+
+
+def seed_kept_by(graph: dict) -> graphlib.KeptSeed | None:
+    """The seed input of the sampler chain that cannot take the seed, and why."""
+    return graphlib.linked_seed_source(graph, _chain(graph))
+
+
 def seeds_for(graph: dict, seed: int | None, count: int) -> list[int | None]:
     """The seed of each job, counting up from `seed` or the workflow's own; all None when the workflow has no
-    seed number that can be set."""
-    sampler = graphlib.main_sampler(graph)
-    slots = graphlib.seed_inputs(graph, graphlib.parameter_nodes(graph, sampler)) if sampler else []
-    if not slots:
-        return [None] * count
-    if seed is None:
+    seed number that can be set, or when its own seed is negative (seed nodes read -1 as a random seed)."""
+    slots = seed_slots(graph)
+    if seed is None and slots:
         nid, name = slots[0]
-        seed = graph[nid]["inputs"][name]
+        own = graph[nid]["inputs"][name]
+        seed = own if own >= 0 else None
+    if not slots or seed is None:
+        return [None] * count
     return [seed + i for i in range(count)]
 
 

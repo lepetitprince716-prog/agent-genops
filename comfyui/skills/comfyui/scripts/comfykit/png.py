@@ -65,7 +65,11 @@ def _decode(path: Path) -> tuple[int, int, int, int, list[bytearray]]:
     idat = bytearray()
     for kind, body in _chunks(path.read_bytes()):
         if kind == b"IHDR":
+            if len(body) != 13:
+                raise PNGError("damaged PNG: the header is cut short")
             width, height, depth, color, _c, _f, interlace = struct.unpack(">IIBBBBB", body)
+            if not width or not height:
+                raise PNGError("damaged PNG: the image has no pixels")
             if interlace:
                 raise PNGError("interlaced PNG is not supported")
         elif kind == b"IDAT":
@@ -77,7 +81,12 @@ def _decode(path: Path) -> tuple[int, int, int, int, list[bytearray]]:
         raise PNGError(f"unsupported PNG (color type {color}, bit depth {depth})")
     bpp = channels * depth // 8
     stride = width * bpp
-    raw = zlib.decompress(bytes(idat))
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error as exc:
+        raise PNGError(f"damaged PNG: {exc}") from None
+    if len(raw) < height * (stride + 1):
+        raise PNGError("damaged PNG: the image data is cut short")
     prev = bytearray(stride)
     rows: list[bytearray] = []
     pos = 0
@@ -183,10 +192,10 @@ def sharpness(path: Path, max_side: int = 512) -> float:
 def dimensions(path: Path) -> tuple[int, int] | None:
     with open(path, "rb") as fh:
         head = fh.read(24)
-    if not head.startswith(SIGNATURE) or head[12:16] != b"IHDR":
+    if len(head) < 24 or not head.startswith(SIGNATURE) or head[12:16] != b"IHDR":
         return None
     width, height = struct.unpack(">II", head[16:24])
-    return width, height
+    return (width, height) if width and height else None
 
 
 def _pixel_data_size(path: Path) -> int:
