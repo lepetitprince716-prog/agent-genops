@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import io
 import json
 import os
@@ -118,6 +119,33 @@ class BuildTests(unittest.TestCase):
         with self.assertRaisesRegex(repair.RepairError, "SaveImage"):
             repair.build(graph, "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4)
 
+    def test_the_seed_returned_is_the_seed_the_sampler_reads(self):
+        constant = sdxl()
+        constant["8"] = {"class_type": "PrimitiveInt", "inputs": {"value": 123}}
+        constant["6"]["inputs"]["seed"] = ["8", 0]
+        shared = copy.deepcopy(constant)
+        shared["6"]["inputs"]["steps"] = ["8", 0]
+        fed = copy.deepcopy(constant)
+        fed["9"] = {"class_type": "SeedConverter", "inputs": {"value": ["8", 0]}}
+        fed["6"]["inputs"]["seed"] = ["9", 0]
+        text = sdxl()
+        text["6"]["inputs"]["seed"] = "123"
+        for name, workflow in (("own number", sdxl()), ("constant", constant), ("constant shared with steps", shared),
+                               ("fed by another node", fed), ("text", text)):
+            with self.subTest(name):
+                graph, seed = repair.build(workflow, "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4, seed=77)
+                value = graph["6"]["inputs"]["seed"]
+                read = graph[str(value[0])]["inputs"]["value"] if g.is_link(value) else value
+                self.assertEqual((seed, read), (77, 77))
+        graph, _ = repair.build(shared, "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4, seed=77)
+        self.assertEqual((graph["8"]["inputs"]["value"], graph["6"]["inputs"]["steps"]), (123, ["8", 0]))
+        graph, _ = repair.build(fed, "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4, seed=77)
+        self.assertFalse({"8", "9"} & set(graph))
+        noiseless = flux()
+        noiseless["16"] = {"class_type": "DisableNoise", "inputs": {}}
+        _, seed = repair.build(noiseless, "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4, seed=77)
+        self.assertIsNone(seed)
+
     def test_a_fixed_image_can_be_fixed_again(self):
         first, _ = repair.build(sdxl(), "shot.png", (1024, 1024), (0, 0, 460, 460), 0.4, seed=1)
         second, _ = repair.build(first, "shot_fix.png", (1024, 1024), (564, 564, 1024, 1024), 0.4, seed=2)
@@ -190,6 +218,16 @@ class FixCommandTests(unittest.TestCase):
         built = json.loads(saved.read_text())
         big = next(n["inputs"] for n in built.values() if n["class_type"] == "ImageScale" and n["inputs"]["height"] == 512)
         self.assertLessEqual(big["width"], 512)
+
+    def test_a_sampler_that_takes_no_seed_is_reported_without_one(self):
+        graph = flux()
+        graph["16"] = {"class_type": "DisableNoise", "inputs": {}}
+        self.image.write_bytes(tiny_png(1024, 1024, value=None, text={"prompt": json.dumps(graph)}))
+        code, out = call("fix", str(self.image), "--where", "top", "--seed", "77", "--dry-run")
+        self.assertEqual(code, 0, out)
+        line = next(line for line in out.splitlines() if "repainting" in line)
+        self.assertIn("no seed (this workflow's sampler takes none)", line)
+        self.assertNotIn("seed 77", line)
 
     def test_several_areas_are_repainted_one_after_another(self):
         with mock.patch.object(cli.kit, "sibling", return_value=None):

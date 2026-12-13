@@ -401,8 +401,9 @@ def cmd_fix(args) -> Report:
         return report
     origin = f" ({family}'s own size)" if family and not args.long_side and long_side == native else ""
     for box, (_, seed) in zip(boxes, graphs):
+        noise = f"seed {seed}" if seed is not None else "no seed (this workflow's sampler takes none)"
         report.info(f"repainting x {box[0]}-{box[2]}, y {box[1]}-{box[3]} of {size[0]}x{size[1]} at denoise "
-                    f"{args.denoise}, seed {seed}; the area is rendered with a long side of {long_side} px{origin}")
+                    f"{args.denoise}, {noise}; the area is rendered with a long side of {long_side} px{origin}")
     if args.save:
         Path(args.save).write_text(json.dumps(graphs[0][0], indent=2, ensure_ascii=False), encoding="utf-8")
         report.ok(f"wrote the repaint graph to {args.save}")
