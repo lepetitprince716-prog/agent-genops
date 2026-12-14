@@ -181,6 +181,12 @@ class CLITests(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertIn("NEXT:", out)
 
+    def test_doctor_unreachable_points_a_first_time_user_to_the_guide_it_names(self):
+        _, out = call("--url", "http://127.0.0.1:9", "doctor")
+        self.assertIn("references/first-image.md", out)
+        skill = Path(__file__).resolve().parents[1] / "skills" / "comfyui"
+        self.assertTrue((skill / "references" / "first-image.md").is_file())
+
     def test_run_downloads_and_patches(self):
         out_dir = self.dir / "out"
         code, out = call("--url", self.server.url, "run", str(self.wf), "--prompt", "a red fox",

@@ -45,7 +45,11 @@ You need Git and Python 3.10 or newer.
    /plugin install agent-genops@agent-genops
    ```
 
-2. Restart the agent and ask it: "My GPU has 8 GB and the computer has 16 GB of RAM. Which models can I run?" It lists the models that fit and where to download them.
+2. Restart the agent and tell it where you are:
+   - New to ComfyUI: "I have never installed ComfyUI. My GPU has 8 GB and the computer has 16 GB of RAM. Set it up and make my first picture." It checks what the computer can run, then walks you through the install and the model downloads.
+   - Already using it: "This workflow throws an error, have a look." Then paste the error.
+
+   It runs the checks itself, and asks you before it installs, downloads, renders a batch or changes your files.
 
 Other agents work the same way: put the six folders in the folder the agent loads skills from. To run Claude Code with DeepSeek as its model, see [DeepSeek's guide](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code).
 

@@ -30,7 +30,9 @@ PowerShell: do not run these commands in cmd.exe, which does not read single quo
 1. **Find the family.** Pass the model's file name with `--model`; the lint prints the family,
    its prompt form, whether weights work, and the cfg it was tested at. Take the file name from
    the workflow or from `comfy.py models`, never from memory.
-2. **Make five decisions** and show them to the user in one line before writing:
+2. **Make five decisions** and show them to the user in one line before writing. A vague request
+   ("a nice picture of a girl") is yours to fill in: decide all five and go on, without sending
+   questions back; the user changes the line if they want something else.
    - moment: an action half done (reaching for the door handle), not "standing, smiling"
    - light: one real source and where it falls (low sun from the left through the window)
    - camera: distance and angle (waist-up, slightly from below)
@@ -68,8 +70,12 @@ PowerShell: do not run these commands in cmd.exe, which does not read single quo
 7. If the user wants no text in the picture, avoid sign, poster, label and logo; in a sentence
    prompt end with "no text".
 8. Keep the user's own words. If one of them pulls toward the generic look (bokeh, cinematic
-   lighting, masterpiece), say so once and keep it.
-9. One change per render, and tell the user what you changed.
+   lighting, masterpiece), say so once and keep it. Rewrite the user's own prompt only after
+   showing them the new one and getting their yes.
+9. Keep what the user asked for as bold as they asked. Never swap it for a safer stock scene:
+   a cafe table, a cup in both hands, standing and smiling at the camera.
+10. One change per render, and tell the user what you changed.
+11. With every picture, give the user the prompt and the settings it was rendered with.
 
 ## When to read more
 
