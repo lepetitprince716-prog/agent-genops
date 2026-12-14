@@ -1,6 +1,6 @@
 ---
 name: comfyui
-description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI or wants it installed for the first time, a workflow .json or a PNG made by ComfyUI, checkpoint or LoRA files to download, place or check, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill). Read it before running any command: it has hard rules, and its script does the checking.
+description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI, on this computer or on another one, or wants it installed for the first time, a workflow .json or a PNG made by ComfyUI, checkpoint or LoRA files to download, place or check, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill). Read it before running any command: it has hard rules, and its script does the checking.
 license: Apache-2.0
 ---
 
@@ -24,7 +24,8 @@ The server address is `--url`, else the `COMFY_URL` environment variable, else
 `http://127.0.0.1:8188`. Put `--url` before the command: `comfy.py --url http://127.0.0.1:8189 doctor`.
 The desktop app also starts ComfyUI on 8188, or on the next free port when 8188 is busy; builds moved
 over from the older desktop app keep port 8000. The build's Manage panel, About tab shows the port.
-doctor tries 8189, 8190 and 8000 when nothing answers on 8188.
+doctor tries 8189, 8190 and 8000 when nothing answers on 8188. ComfyUI on another computer than
+you (a desktop with the GPU, you on a laptop): `references/remote.md`.
 
 ## Hard rules
 
@@ -45,7 +46,7 @@ Break none of these, even when it looks helpful:
    pointed. Never search the disk: ask where ComfyUI is installed, then run `doctor --comfy-dir`
    on that folder. Read workflows, logs and model files with this tool's commands (`inspect`,
    `doctor --workflow`, `explain --log`, `doctor --comfy-dir`), not with shell commands of your
-   own.
+   own, and do not write such commands for the user to run either.
 7. Never run commands that show details of the computer or its user (system_profiler, ioreg,
    sysctl, wmic, `nvidia-smi -q`, env, ps and the like): everything a command prints goes to your
    model's provider, serial numbers included. `doctor` reads what this skill needs.
@@ -85,6 +86,8 @@ Tell from what the user said. If you cannot, ask this one question.
 | has never installed ComfyUI | `references/first-image.md`, one step at a time |
 | has ComfyUI, but it will not start, shows errors or renders badly | Step 1, then the row for the problem |
 | uses ComfyUI already | Step 1, then the row for the request. Leave their install, model folders, workflows and launch flags as they are: change only what they asked about |
+
+In every row: when ComfyUI runs on another computer than you, read `references/remote.md` first.
 
 ## Step 1, always: doctor
 
@@ -142,6 +145,7 @@ and `links`) does not work: the tool says how to export the API format.
 |---|---|
 | A user with no ComfyUI yet: install, model files, the first picture | `references/first-image.md` |
 | Which model file to download, checking it, LoRAs | `references/models.md` |
+| ComfyUI on another computer than you | `references/remote.md` |
 | Installing ComfyUI, model folders, custom nodes, launch flags | `references/install.md` |
 | What steps, CFG, sampler, scheduler and size do; the order to tune them | `references/tuning.md` |
 | `explain` found nothing, or the fix did not work | `references/troubleshooting.md` |

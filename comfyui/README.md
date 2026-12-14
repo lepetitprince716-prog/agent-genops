@@ -64,6 +64,7 @@ prints the same report as JSON.
 | [`references/lessons.md`](skills/comfyui/references/lessons.md) | mistakes we made with settings, LoRAs, repairs and servers, each with the check that catches it | our own renders |
 | [`references/first-image.md`](skills/comfyui/references/first-image.md) | from no ComfyUI to the first picture, one step at a time, saying which steps need the user's hands | ComfyUI docs on the desktop app and its templates |
 | [`references/models.md`](skills/comfyui/references/models.md) | which model file to download, how to check it, and LoRAs | ComfyUI docs and our own renders |
+| [`references/remote.md`](skills/comfyui/references/remote.md) | an extra step for ComfyUI on another computer than the agent: `--listen`, `--url`, and what changes | ComfyUI docs and our own setup |
 
 Settings are starting points; the person looking at the images decides. The tool flags only
 machine-checkable faults (missing files, an image that is one flat color, blur on the sweep sheet),

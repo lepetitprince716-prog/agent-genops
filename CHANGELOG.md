@@ -2,6 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
+- 2026-12-14: the comfyui skill gains references/remote.md, an extra step for ComfyUI on another computer than the agent (`--listen`, `--url`, and which steps happen on the GPU computer), and doctor says when the server is not on this computer.
 - 2026-12-13: the comfyui skill now says which steps the agent takes on its own (checks) and which wait for the user's yes (installs, downloads, batches, changes to the user's files), and first tells a new user from one who already runs ComfyUI. Two new guides take a new user from no ComfyUI to the first picture through ComfyUI's own templates, and explain model files and LoRAs. image-prompt fills in a vague request itself, keeps the request as bold as asked and shows the prompt with every picture.
 - 2026-12-11: new comfyui module: a ComfyUI skill and command line (doctor, run, sweep, fix, explain, preset) with 93 known errors and fixes, starting settings for 71 model families and the download page of 365 model files; every answer ends in complete `NEXT:` commands so a low-cost model can follow it.
 - 2026-12-11: new prompt-qa module: image-prompt writes the prompt form each model family reads and lints it before rendering; image-qa puts finished pictures on a review sheet and sends the clicked parts back for repainting.

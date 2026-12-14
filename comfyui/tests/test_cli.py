@@ -187,6 +187,22 @@ class CLITests(unittest.TestCase):
         skill = Path(__file__).resolve().parents[1] / "skills" / "comfyui"
         self.assertTrue((skill / "references" / "first-image.md").is_file())
 
+    def test_doctor_says_when_comfyui_is_on_another_computer(self):
+        _, out = call("--url", self.server.url, "doctor")
+        self.assertNotIn("references/remote.md", out)
+        with mock.patch("comfykit.doctor._on_this_computer", return_value=False):
+            _, out = call("--url", self.server.url, "doctor")
+        self.assertIn("references/remote.md", out)
+        skill = Path(__file__).resolve().parents[1] / "skills" / "comfyui"
+        self.assertTrue((skill / "references" / "remote.md").is_file())
+
+    def test_only_loopback_addresses_count_as_this_computer(self):
+        from comfykit import doctor
+        for url in ("http://127.0.0.1:8188", "http://localhost:8188", "http://[::1]:8188", "http://0.0.0.0:8188"):
+            self.assertTrue(doctor._on_this_computer(url), url)
+        for url in ("http://192.0.2.20:8188", "http://render-box.example:8188", "http://198.51.100.7:8188"):
+            self.assertFalse(doctor._on_this_computer(url), url)
+
     def test_run_downloads_and_patches(self):
         out_dir = self.dir / "out"
         code, out = call("--url", self.server.url, "run", str(self.wf), "--prompt", "a red fox",

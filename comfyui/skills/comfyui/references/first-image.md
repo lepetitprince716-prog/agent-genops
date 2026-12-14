@@ -3,12 +3,18 @@
 For a user who has never installed ComfyUI. Go one step at a time. "User" marks a step that needs
 their hands: tell them that one step and where to click, then wait until they say it is done.
 "You" marks a step you run. Downloads and installs wait for the user's yes, as SKILL.md says.
+If ComfyUI is to run on another computer than you, follow `remote.md` as well: the user installs
+and downloads on that computer, and you connect with `--url`.
 
 ## 1. What this computer can run (you)
 
 Run the model-picker skill's `pick.py` with no flags. It reads the GPU memory and system RAM
 itself; when it cannot, ask the user for both numbers and pass them as it says. Show the user what
 it printed and let them pick one build. Stop until they have picked.
+
+ComfyUI going on another computer: `pick.py` with no flags reads your own computer, not that one.
+Ask the user for that computer's GPU memory and RAM (on Windows: Task Manager, Performance) and run
+`pick.py --vram GB --ram GB`.
 
 Without the model-picker skill: ask for the GPU and its memory, and pick no model yourself.
 

@@ -36,6 +36,9 @@ After every download the user presses R in the ComfyUI page, and you run
 To be sure a file is the one on its Civitai page, compare the first 10 characters of its SHA-256
 with the AutoV2 value on the page.
 
+ComfyUI on another computer: `doctor --comfy-dir` cannot read its folder from here; `remote.md`
+says what to use instead.
+
 ## LoRAs
 
 - They go in `models/loras/`. Subfolders are fine; the name then reads `folder/file.safetensors`.
