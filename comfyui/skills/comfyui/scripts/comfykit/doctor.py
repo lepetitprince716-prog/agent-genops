@@ -60,6 +60,8 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
             report.next("start ComfyUI first: portable build = run_nvidia_gpu.bat (or run_cpu.bat); "
                         "manual install = python main.py; desktop app = open it")
             report.next("if it runs on another port or computer, pass --url http://HOST:PORT")
+            report.next("if ComfyUI was never installed on this computer, follow references/first-image.md in this "
+                        "skill's folder, one step at a time")
         return None
 
     system = stats.get("system") or {}

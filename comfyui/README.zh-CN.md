@@ -44,7 +44,7 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 | `models`、`nodes`、`inspect` | 服务器能加载的模型文件；工作流需要的节点包；工作流里管提示词、种子、尺寸的是哪几个节点 |
 | `queue`、`cancel`、`free` | 队列数量；停掉当前任务（加 `--all` 连排队的一起清）；卸载模型 |
 
-`F` 是 API 格式的工作流（ComfyUI 菜单 Workflow、Export (API)），或者 ComfyUI 存下来的 PNG。服务器地址用 `--url` 指定，没给就读 `COMFY_URL`，再没有就是 `http://127.0.0.1:8188`；那里没回应时，`doctor` 会顺便看看 8189、8190 和 8000（桌面版可能把服务放在这几个端口），找到就打印带地址的命令。退出码：0 正常，1 查出问题，2 用法不对，3 连不上或者服务器正忙。加 `--json` 输出同样内容的 JSON。
+`F` 是 API 格式的工作流（ComfyUI 里 Comfy 菜单、File、Export (API)），或者 ComfyUI 存下来的 PNG。服务器地址用 `--url` 指定，没给就读 `COMFY_URL`，再没有就是 `http://127.0.0.1:8188`；那里没回应时，`doctor` 会顺便看看 8189、8190 和 8000（桌面版可能把服务放在这几个端口），找到就打印带地址的命令。退出码：0 正常，1 查出问题，2 用法不对，3 连不上或者服务器正忙。加 `--json` 输出同样内容的 JSON。
 
 ## 它知道什么
 
@@ -54,6 +54,8 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 | [`data/presets.json`](skills/comfyui/data/presets.json) | 71 个模型家族的步数、CFG、采样器、调度器、尺寸和注意事项，从 SD 1.5 到 Flux、Qwen-Image、Z-Image、HiDream、Wan 2.2 | 官方工作流模板和模型卡，每条标明 official、measured 或 community |
 | [`data/files.json`](skills/comfyui/data/files.json) | 365 个模型文件的下载页、该放的文件夹和大小 | Hugging Face 文件列表 |
 | [`references/lessons.md`](skills/comfyui/references/lessons.md) | 我们自己在参数、LoRA、修图和服务器上踩过的坑，每条附上能查出它的办法 | 我们自己的出图记录 |
+| [`references/first-image.md`](skills/comfyui/references/first-image.md) | 从没装 ComfyUI 到出第一张图，一步一步走，写明哪几步要用户自己动手 | ComfyUI 关于桌面版和工作流模板的文档 |
+| [`references/models.md`](skills/comfyui/references/models.md) | 模型文件该下哪个、下完怎么核对，以及 LoRA 怎么用 | ComfyUI 文档和我们自己的出图记录 |
 
 参数只是起点，图好不好由看图的人定。工具只报机器查得出的问题（文件缺失、整张图一个颜色、对比图上的模糊），不替人判断画面好坏。
 

@@ -45,7 +45,11 @@ Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提�
    /plugin install agent-genops@agent-genops
    ```
 
-2. 重开 agent，问它：「我的显卡 8GB，内存 16GB，能跑哪些模型？」它会列出装得下的模型和下载地址。
+2. 重开 agent，把你的情况告诉它：
+   - 没用过 ComfyUI：「我没装过 ComfyUI，显卡 8GB，内存 16GB，帮我装好，出第一张图。」它会先看你的电脑能跑什么，再一步步带你装、下模型。
+   - 已经在用：「这个工作流报错了，帮我看看。」再把报错贴给它。
+
+   能自己查的它会自己查；装东西、下载、批量出图、改你的文件之前，都会先问你。
 
 别的 agent 也一样，把这六个文件夹放进它读技能的文件夹就行。想让 Claude Code 用 DeepSeek 当模型，看 [DeepSeek 的接入说明](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code)。
 

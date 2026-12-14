@@ -1,6 +1,6 @@
 ---
 name: comfyui
-description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI, a workflow .json or a PNG made by ComfyUI, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill). Read it before running any command: it has hard rules, and its script does the checking.
+description: Check, run, tune and fix a ComfyUI install with one command-line helper (scripts/comfy.py). Use whenever the user mentions ComfyUI or wants it installed for the first time, a workflow .json or a PNG made by ComfyUI, checkpoint or LoRA files to download, place or check, an error from ComfyUI or PyTorch, missing nodes or models, out-of-memory or slow renders, black or broken images, which sampler, steps, CFG or size to use, or wants images rendered or batched through ComfyUI. Not for writing the prompt itself (image-prompt skill), judging finished images (image-qa skill) or choosing a model for a GPU (model-picker skill). Read it before running any command: it has hard rules, and its script does the checking.
 license: Apache-2.0
 ---
 
@@ -43,10 +43,48 @@ Break none of these, even when it looks helpful:
    from the user, never from memory. Mark any idea of your own as a guess.
 6. Talk to the server only through `comfy.py`. Look for files only where the user or the tool
    pointed. Never search the disk: ask where ComfyUI is installed, then run `doctor --comfy-dir`
-   on that folder.
+   on that folder. Read workflows, logs and model files with this tool's commands (`inspect`,
+   `doctor --workflow`, `explain --log`, `doctor --comfy-dir`), not with shell commands of your
+   own.
 7. Never run commands that show details of the computer or its user (system_profiler, ioreg,
    sysctl, wmic, `nvidia-smi -q`, env, ps and the like): everything a command prints goes to your
    model's provider, serial numbers included. `doctor` reads what this skill needs.
+
+## Do it, or ask first
+
+The user should have little to do and still decide everything that matters.
+
+Do these without asking, then tell the user in a line or two what you found: `doctor`,
+`explain`, `models`, `nodes F --lookup`, `inspect`, `preset`, `queue`, `run ... --dry-run`, and
+reading the files the user pointed you to.
+
+Show the exact command, file or change first, then stop and wait for the user's yes, before you:
+
+- install anything: ComfyUI, a custom node pack, a Python package
+- download a file: say its size and the folder it goes into
+- render more than the user asked for, run `sweep`, or run `fix`
+- change the install: launch flags, settings, `extra_model_paths.yaml`, a restart of ComfyUI
+- change the user's own things: their workflow file, their prompt words, or move, rename or delete
+  any file
+- stop work on the server: `cancel`, `free`
+
+When the user asked for exactly that step, the request is the yes. The user can also change the
+rules: "just do it" for a kind of step means do that kind without asking for the rest of the
+session; "show me every step" means show every command first, checks included.
+
+Ask only what only the user knows: what they want, which picture they like, where ComfyUI is
+installed, what they may spend. One question at a time, with the answer you would pick. Never ask
+the user to run a command, read a log or find a file when a command here does it.
+
+## Step 0: where the user is
+
+Tell from what the user said. If you cannot, ask this one question.
+
+| The user | Path |
+|---|---|
+| has never installed ComfyUI | `references/first-image.md`, one step at a time |
+| has ComfyUI, but it will not start, shows errors or renders badly | Step 1, then the row for the problem |
+| uses ComfyUI already | Step 1, then the row for the request. Leave their install, model folders, workflows and launch flags as they are: change only what they asked about |
 
 ## Step 1, always: doctor
 
@@ -55,7 +93,8 @@ python3 /full/path/to/this/skill/scripts/comfy.py doctor
 ```
 
 - Exit code 3: ComfyUI is not reachable. Do what `NEXT:` says, then run doctor again. Stop there
-  if it still fails, and tell the user what it printed.
+  if it still fails, and tell the user what it printed. If ComfyUI was never installed on this
+  computer, go to `references/first-image.md`.
 - ComfyUI does not start at all: `doctor --comfy-dir <ComfyUI folder>` checks the install on disk
   (wrong model folders, half-downloaded files, custom nodes that failed to import).
 
@@ -66,8 +105,10 @@ python3 /full/path/to/this/skill/scripts/comfy.py doctor
 | to know if a workflow will run | `doctor --workflow F` | fix every FAIL with its NEXT line |
 | an image | `run F --prompt "..." --count 1` | open the image; only then `--count N` |
 | an error explained | `explain "<error text>"`, `explain --prompt-id ID` or `explain --log FILE` | do the fix steps in order, cheapest first |
-| missing nodes installed | `nodes F --lookup` | install the named packs, restart ComfyUI |
+| a LoRA that changes nothing | `explain "LoRA has no effect"`; when the log shows many `lora key not loaded` lines, also `doctor --workflow F --comfy-dir <ComfyUI folder>` | do the checks in order; doctor prints the family each LoRA was trained for, to compare with the model's |
+| missing nodes installed | `nodes F --lookup` | show the user the named packs; after their yes, install them and restart ComfyUI |
 | the model files it has | `models --find TEXT` | use exact names from this list |
+| a model or LoRA downloaded, placed or checked | `references/models.md` | after downloads: `doctor --comfy-dir <ComfyUI folder>` |
 | settings for a model | `preset --guess <model file name>` | add the printed flags to `run` |
 | to compare settings | `sweep F --vary cfg=4,5,6 --vary steps=20,30` | open the contact sheet; the user picks |
 | a change no flag covers | `inspect F`, then `run F --set NODE.INPUT=VALUE` | the node ids come from inspect |
@@ -99,6 +140,8 @@ and `links`) does not work: the tool says how to export the API format.
 
 | Situation | Read |
 |---|---|
+| A user with no ComfyUI yet: install, model files, the first picture | `references/first-image.md` |
+| Which model file to download, checking it, LoRAs | `references/models.md` |
 | Installing ComfyUI, model folders, custom nodes, launch flags | `references/install.md` |
 | What steps, CFG, sampler, scheduler and size do; the order to tune them | `references/tuning.md` |
 | `explain` found nothing, or the fix did not work | `references/troubleshooting.md` |

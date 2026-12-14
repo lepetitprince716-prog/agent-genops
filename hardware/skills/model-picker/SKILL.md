@@ -26,7 +26,8 @@ not read single quotes. A NEXT line in words tells you what to do first.
 2. Never guess the GPU memory, and never look it up yourself with system tools (system_profiler,
    sysctl, wmic, nvidia-smi, ps and the like): everything a command prints goes to your model's
    provider, serial numbers included. `pick.py` reads what it needs; when it cannot, ask the user.
-3. Download nothing until the user has picked a build: the files are many gigabytes.
+3. Download nothing until the user has picked a build and agreed to its download size: the files
+   are many gigabytes.
 
 ## Steps
 
@@ -38,7 +39,8 @@ not read single quotes. A NEXT line in words tells you what to do first.
    saying a build fits the GPU but needs more RAM. When a use has no OK line, pass its WARN line on
    as printed and suggest nothing else.
 3. After the user has downloaded a build into the folders shown, run the `preset --guess` line for
-   that use, then render one picture with the comfyui skill.
+   that use, then render one picture with the comfyui skill. A user with no ComfyUI yet goes on
+   with the comfyui skill's `references/first-image.md`, from its step 2.
 
 ## How it decides
 

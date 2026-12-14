@@ -47,7 +47,7 @@ It needs Python 3.10 or newer and nothing else.
 | `models`, `nodes`, `inspect` | the model files the server can load, the node packs a workflow needs, the nodes that hold a workflow's prompt, seed and size |
 | `queue`, `cancel`, `free` | queue counts, stop the current job (`--all` also clears the queue), unload models |
 
-`F` is an API-format workflow (Workflow, Export (API) in ComfyUI) or a PNG that ComfyUI saved.
+`F` is an API-format workflow (in ComfyUI: Comfy menu, File, Export (API)) or a PNG that ComfyUI saved.
 `--url` sets the server, else `COMFY_URL`, else `http://127.0.0.1:8188`. When nothing answers
 there, `doctor` also looks on 8189, 8190 and 8000, where the desktop app can put a build, and prints
 the command that uses the one it finds.
@@ -62,6 +62,8 @@ prints the same report as JSON.
 | [`data/presets.json`](skills/comfyui/data/presets.json) | steps, CFG, sampler, scheduler, size and notes for 71 model families, from SD 1.5 to Flux, Qwen-Image, Z-Image, HiDream and Wan 2.2 | official workflow templates and model cards, each marked official, measured or community |
 | [`data/files.json`](skills/comfyui/data/files.json) | download page, target folder and size of 365 model files | Hugging Face file listings |
 | [`references/lessons.md`](skills/comfyui/references/lessons.md) | mistakes we made with settings, LoRAs, repairs and servers, each with the check that catches it | our own renders |
+| [`references/first-image.md`](skills/comfyui/references/first-image.md) | from no ComfyUI to the first picture, one step at a time, saying which steps need the user's hands | ComfyUI docs on the desktop app and its templates |
+| [`references/models.md`](skills/comfyui/references/models.md) | which model file to download, how to check it, and LoRAs | ComfyUI docs and our own renders |
 
 Settings are starting points; the person looking at the images decides. The tool flags only
 machine-checkable faults (missing files, an image that is one flat color, blur on the sweep sheet),
