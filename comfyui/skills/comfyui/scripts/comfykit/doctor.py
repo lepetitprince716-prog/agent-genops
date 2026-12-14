@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import re
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +34,17 @@ def _gb(value: Any) -> str:
         return f"{float(value) / GB:.1f} GB"
     except (TypeError, ValueError):
         return "?"
+
+
+def _on_this_computer(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if host in ("localhost", "") or host.endswith(".localhost"):
+        return True
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return addr.is_loopback or addr.is_unspecified
 
 
 def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
@@ -66,6 +79,9 @@ def server(report: Report, client: Client, explicit_url: bool) -> dict | None:
 
     system = stats.get("system") or {}
     report.ok(f"ComfyUI {system.get('comfyui_version', '?')} at {client.base}")
+    if not _on_this_computer(client.base):
+        report.info("ComfyUI is on another computer: downloads, installs and its folders are there; "
+                    "references/remote.md in this skill's folder says what changes")
     report.info(f"python {str(system.get('python_version', '?')).split()[0]}, "
                 f"pytorch {system.get('pytorch_version', '?')}, os {system.get('os', '?')}")
     if system.get("ram_total"):

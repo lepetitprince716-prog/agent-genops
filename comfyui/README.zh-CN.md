@@ -56,6 +56,7 @@ NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from 
 | [`references/lessons.md`](skills/comfyui/references/lessons.md) | 我们自己在参数、LoRA、修图和服务器上踩过的坑，每条附上能查出它的办法 | 我们自己的出图记录 |
 | [`references/first-image.md`](skills/comfyui/references/first-image.md) | 从没装 ComfyUI 到出第一张图，一步一步走，写明哪几步要用户自己动手 | ComfyUI 关于桌面版和工作流模板的文档 |
 | [`references/models.md`](skills/comfyui/references/models.md) | 模型文件该下哪个、下完怎么核对，以及 LoRA 怎么用 | ComfyUI 文档和我们自己的出图记录 |
+| [`references/remote.md`](skills/comfyui/references/remote.md) | ComfyUI 和 agent 不在同一台电脑时多走的一步：`--listen`、`--url`，以及哪些地方不一样 | ComfyUI 文档和我们自己的用法 |
 
 参数只是起点，图好不好由看图的人定。工具只报机器查得出的问题（文件缺失、整张图一个颜色、对比图上的模糊），不替人判断画面好坏。
 

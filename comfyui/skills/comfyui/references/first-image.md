@@ -3,6 +3,8 @@
 For a user who has never installed ComfyUI. Go one step at a time. "User" marks a step that needs
 their hands: tell them that one step and where to click, then wait until they say it is done.
 "You" marks a step you run. Downloads and installs wait for the user's yes, as SKILL.md says.
+If ComfyUI is to run on another computer than you, follow `remote.md` as well: the user installs
+and downloads on that computer, and you connect with `--url`.
 
 ## 1. What this computer can run (you)
 
