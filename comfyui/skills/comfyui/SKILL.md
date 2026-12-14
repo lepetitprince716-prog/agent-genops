@@ -105,7 +105,7 @@ python3 /full/path/to/this/skill/scripts/comfy.py doctor
 | to know if a workflow will run | `doctor --workflow F` | fix every FAIL with its NEXT line |
 | an image | `run F --prompt "..." --count 1` | open the image; only then `--count N` |
 | an error explained | `explain "<error text>"`, `explain --prompt-id ID` or `explain --log FILE` | do the fix steps in order, cheapest first |
-| a LoRA that changes nothing, or `lora key not loaded` | `explain "lora key not loaded"`, then `doctor --workflow F --comfy-dir <ComfyUI folder>` | it prints the family each LoRA was trained for: tell the user which LoRA does not match the model |
+| a LoRA that changes nothing | `explain "LoRA has no effect"`; when the log shows many `lora key not loaded` lines, also `doctor --workflow F --comfy-dir <ComfyUI folder>` | do the checks in order; doctor prints the family each LoRA was trained for, to compare with the model's |
 | missing nodes installed | `nodes F --lookup` | show the user the named packs; after their yes, install them and restart ComfyUI |
 | the model files it has | `models --find TEXT` | use exact names from this list |
 | a model or LoRA downloaded, placed or checked | `references/models.md` | after downloads: `doctor --comfy-dir <ComfyUI folder>` |

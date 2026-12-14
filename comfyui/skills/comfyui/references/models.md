@@ -43,8 +43,12 @@ with the AutoV2 value on the page.
   the sampler. `<lora:name:0.8>` written in a prompt is plain text in ComfyUI.
 - Use the trigger word and strength from the LoRA's page. Without its trigger word, many a style
   LoRA does nothing.
-- No visible effect, or `lora key not loaded` in the log: it was made for another family. Run
-  `comfy.py explain "lora key not loaded"`.
+- No visible effect: run `comfy.py explain "LoRA has no effect"`. The usual causes are a missing
+  trigger word, strength 0, a LoRA node whose outputs do not reach the sampler, or a LoRA made for
+  another family.
+- `lora key not loaded` in the log: many such lines mean the LoRA most likely does not fit the
+  model, and `doctor --comfy-dir` prints the family each LoRA was trained for; a few lines about
+  text-encoder keys alone are harmless. Run `comfy.py explain "lora key not loaded"`.
 - Two LoRAs together give stripes or smeared faces: take them out one at a time to find the pair,
   then lower both.
 - Keep each LoRA's page link, trigger word and strength in a text file with the same name beside

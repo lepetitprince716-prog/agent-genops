@@ -31,13 +31,19 @@ When the user has opened ComfyUI, run `comfy.py doctor`. Go on once it prints OK
 The easy way is ComfyUI's own template for the build the user picked:
 
 1. The user opens the Comfy menu (the Comfy logo at the top of the left sidebar), Browse
-   Templates, and searches for the build's name, for example `Anima` or `Z-Image Turbo`.
-2. They open its text-to-image template. ComfyUI lists the files it is missing.
-   - Desktop app: it downloads each one into the right folder.
-   - Portable or manual install: each file has a download link; after downloading, the user
-     moves it into the folder the list names, under `ComfyUI/models/`.
-3. If `pick.py` printed a different file for the build (another version of the model), the user
-   downloads it from the page `pick.py` printed, into the folder printed beside it.
+   Templates, searches for the build's name, for example `Anima` or `Z-Image Turbo`, and opens its
+   text-to-image template. ComfyUI lists the files it is missing.
+2. Before anything is downloaded, compare that list with the files `pick.py` printed.
+   - The same file names: download them from the list. The desktop app saves each one in the
+     right folder; in a portable or manual install each file has a download link, and the user
+     moves the file into the folder the list names, under `ComfyUI/models/`.
+   - A different file for the same part (another version or size of the model): download the
+     one `pick.py` printed, from its page into the folder printed beside it, and skip the
+     template's. After pressing R, the user clicks the file name in that loader node of the
+     template and picks the downloaded file.
+   - `pick.py` marked the build GGUF: it needs the ComfyUI-GGUF custom node pack (install it after
+     the user's yes, see `install.md`) and that pack's Unet Loader (GGUF) node in place of the
+     template's Load Diffusion Model node, wired the same way.
 
 Then the user presses R in the ComfyUI page, and you run `comfy.py doctor --comfy-dir <the
 ComfyUI folder>`: it finds files in the wrong folder and downloads that stopped half way.
