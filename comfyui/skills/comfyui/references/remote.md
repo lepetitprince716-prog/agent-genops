@@ -22,6 +22,7 @@ connect through a VPN that both computers join, such as Tailscale.
 
 | Step | With ComfyUI on another computer |
 |---|---|
+| choosing a model | `pick.py --url http://HOST:8188` reads that computer's GPU memory and RAM; before ComfyUI is installed there, ask the user for both and pass `--vram` and `--ram` |
 | downloading model files | the user downloads them on the GPU computer, into its `ComfyUI/models/` folders; nothing passes through your computer |
 | checking the files | `doctor --comfy-dir` cannot read that folder from here. `models --find TEXT` shows what the server can load, and `doctor --workflow F` names what a workflow is missing |
 | custom nodes | the user installs them on the GPU computer as `install.md` says, or with ComfyUI-Manager in the ComfyUI page where its security settings allow it |

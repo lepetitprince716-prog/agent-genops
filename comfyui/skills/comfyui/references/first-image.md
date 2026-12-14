@@ -12,6 +12,10 @@ Run the model-picker skill's `pick.py` with no flags. It reads the GPU memory an
 itself; when it cannot, ask the user for both numbers and pass them as it says. Show the user what
 it printed and let them pick one build. Stop until they have picked.
 
+ComfyUI going on another computer: `pick.py` with no flags reads your own computer, not that one.
+Ask the user for that computer's GPU memory and RAM (on Windows: Task Manager, Performance) and run
+`pick.py --vram GB --ram GB`.
+
 Without the model-picker skill: ask for the GPU and its memory, and pick no model yourself.
 
 ## 2. Install ComfyUI (user)
