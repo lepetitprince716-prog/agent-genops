@@ -29,6 +29,7 @@ class SuiteSelectionTests(unittest.TestCase):
     def test_a_tool_with_its_own_suite_runs_only_that_suite(self) -> None:
         for path, suite in (
             ("lab/cwc/src/cwc/__init__.py", "cwc-tests"),
+            ("midjourney/scripts/mj.ts", "midjourney-tests"),
             ("lab/rdbg/Cargo.toml", "rdbg-tests"),
             ("lab/artfetch/src/decision.rs", "artfetch-tests"),
             ("comfyui/workbench/build_workbench.py", "workbench-tests"),

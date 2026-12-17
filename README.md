@@ -67,6 +67,10 @@ Checks a ComfyUI server and its workflows, knows 93 errors and their fixes, give
 
 Skill: [comfyui](comfyui/skills/comfyui/). Tools: [workbench](comfyui/workbench/), [canvas-turbo](comfyui/canvas-turbo/).
 
+### [midjourney](midjourney/)
+
+Check prompts offline, preview a batch on a numbered sheet and download only your picks. [Quick start and parameter guide](midjourney/MIDJOURNEY_LAZY_PACK.md) (Chinese).
+
 ### [prompt-qa](prompt-qa/)
 
 Writes prompts in the form each model family reads and checks them before rendering; puts finished pictures on a sheet where you click what to repaint.

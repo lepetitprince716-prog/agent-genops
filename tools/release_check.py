@@ -98,6 +98,7 @@ SUITE_PREFIXES = (
     "lab/artfetch/",
     "comfyui/",
     "prompt-qa/",
+    "midjourney/",
     "hardware/",
 )
 # visual-2afc-eye sits in prompt-qa/ but has no suite in ./check, so its code selects the guard
@@ -486,6 +487,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     run_canvas_turbo = any(p.startswith("comfyui/canvas-turbo/") for p in changed_paths)
     module_paths = [p for p in changed_paths if not p.startswith(MOVED_TOOL_PREFIXES)]
     run_comfyui = any(p.startswith("comfyui/") for p in module_paths)
+    run_mj = any(p.startswith("midjourney/") for p in module_paths)
     # prompt-qa imports the comfyui skill's scripts and model family table.
     run_prompt_qa = any(p.startswith(("prompt-qa/", "comfyui/")) for p in module_paths)
     # hardware reads the comfyui skill's model file table and presets.
@@ -521,6 +523,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
             "comfyui/canvas-turbo/ changed" if run_canvas_turbo else "comfyui/canvas-turbo/ untouched",
         ),
         "comfyui-tests": (run_comfyui, "comfyui/ changed" if run_comfyui else "comfyui/ untouched"),
+        "midjourney-tests": (run_mj, "midjourney/ changed" if run_mj else "midjourney/ untouched"),
         "prompt-qa-tests": (
             run_prompt_qa,
             "prompt-qa/ or comfyui/ changed" if run_prompt_qa else "prompt-qa/ and comfyui/ untouched",
@@ -574,6 +577,7 @@ def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
         "workbench-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui" / "workbench"),
         "canvas-turbo-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui" / "canvas-turbo"),
         "comfyui-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui"),
+        "midjourney-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "midjourney"),
         "prompt-qa-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "prompt-qa"),
         "hardware-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "hardware"),
     }
