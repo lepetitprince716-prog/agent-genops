@@ -68,9 +68,14 @@ async function runEngine(
   handleEval: (script: string) => unknown | Promise<unknown>,
   onFill: (value: string) => void = () => {},
 ) {
-  const url = "https://www.midjourney.com/imagine";
+  let currentUrl = "https://www.midjourney.com/imagine";
+  const visited: string[] = [];
   const page = {
-    url: async () => url,
+    url: async () => currentUrl,
+    goto: async (next: string) => {
+      visited.push(next);
+      currentUrl = next;
+    },
     fill: async (selector: string, value: string) => {
       expect(selector).toBe("#desktop_input_bar");
       onFill(value);
@@ -87,7 +92,7 @@ async function runEngine(
   let time = 0;
   await engine(
     req,
-    async () => ({ tabs: async () => [{ label: "imagine", url }], page: () => page }),
+    async () => ({ tabs: async () => [{ label: "imagine", url: currentUrl }], page: () => page }),
     {
       log: (line: string) => {
         expect(line.startsWith("__MJ__:")).toBe(true);
@@ -99,7 +104,7 @@ async function runEngine(
     (cb: () => void) => cb(),
     { now: () => (time += 1_200) },
   );
-  return { rows, exitCode: proc.exitCode, errText: errors.join("\n") };
+  return { rows, exitCode: proc.exitCode, errText: errors.join("\n"), visited };
 }
 
 test("status reads the live speed without clicking and preserves both settings generations", async () => {
@@ -129,25 +134,26 @@ test.each([
   ["rerun","thinking","Rerun (Thinking)"],
   ["vary","strong","Vary strong"],
   ["vary","subtle","Vary subtle"],
-])("%s %s clicks the exact job button", async (cmd, kind, label) => {
+])("%s %s navigates directly and clicks the exact job button", async (cmd, kind, label) => {
   const clicked:string[] = [];
-  const path = "/jobs/" + jobA;
   const document = {
     getElementById: () => null,
     querySelector(selector:string) {
-      if (selector === 'a[href="' + path + '?index=1"]') return {click:() => clicked.push("tile")};
-      if (selector === 'button[aria-label="' + label + '"]') return {click:() => clicked.push(label)};
+      if (selector === 'button[aria-label="' + label + '"]') return {disabled:false, click:() => clicked.push(label)};
       return null;
     },
   };
   const result = await runEngine(parse(cmd,[jobA,"1",kind]), script => {
     if (script.includes("composerSpeed")) return JSON.stringify("relax");
-    if (script.includes("clickAction")) return new Function("document","location","setTimeout","return " + script)(
-      document, {pathname:path,search:"?index=1"}, (cb:()=>void) => cb());
+    if (script.includes("probeAndClickAction")) return new Function("document","return " + script)(document);
     if (script.includes("submit-jobs")) return response(200,{success:[responseJob(jobB)]});
     return 0;
   });
-  expect(clicked).toEqual(["tile",label]);
+  expect(result.visited).toEqual([
+    `https://www.midjourney.com/jobs/${jobA}?index=1`,
+    "https://www.midjourney.com/imagine",
+  ]);
+  expect(clicked).toEqual([label]);
   expect(result.rows[0].job_id).toBe(jobB);
 });
 

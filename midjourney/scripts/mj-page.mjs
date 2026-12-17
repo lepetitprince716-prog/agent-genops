@@ -345,49 +345,38 @@ const ACTIONS = {
   upscale: { group: "Upscalers", labels: { subtle: "Subtle", creative: "Creative" } },
 };
 
-async function clickAction({job, index, action, kind, motion, bs, hd, loop, prompt}, spec) {
-  const delay = () => new Promise(r => setTimeout(r, 500));
-  const path = "/jobs/" + job;
-  const link = 'a[href="' + path + '?index=' + index + '"]';
-  const scroll = document.getElementById("pageScroll");
-  for (let i = 0; scroll && i < 40 && !document.querySelector(link); i++) {
-    scroll.scrollTop += 600;
-    await delay();
-  }
-  const tile = document.querySelector(link);
-  if (!tile) return "job not found in feed";
-  tile.click();
+function probeAndClickAction({action, kind, motion, bs, hd, loop, prompt}, spec) {
   const aria = action === "vary" ? "Vary " + kind :
     action === "rerun" ? (kind === "thinking" ? "Rerun (Thinking)" : "Rerun") :
     kind === "4k" ? "Upscale (4K)" : null;
-  for (let i = 0; i < 20; i++) {
-    await delay();
-    if (location.pathname !== path || Number(new URLSearchParams(location.search).get("index")) !== index) continue;
-    let button = aria && document.querySelector('button[aria-label="' + aria + '"]');
-    if (!button && spec?.labels[kind]) {
-      const group = document.querySelector('a[href*="' + spec.group + '"]')?.parentElement.nextElementSibling;
-      button = [...group?.querySelectorAll("button") ?? []].find(b => b.innerText.trim().startsWith(spec.labels[kind]));
-    }
-    if (action === "animate") {
-      // Only submit from a configurable video form; never guess the defaults of a one-click preset.
-      const animate = [...document.querySelectorAll("button")].find(b => b.innerText.trim() === "Animate");
-      if (!animate) continue;
-      animate.click();
-      await delay();
-      const input = document.querySelector('[role="dialog"] textarea, form textarea[placeholder*="motion" i]');
-      const form = input?.closest('form,[role="dialog"]');
-      button = form?.querySelector('button[type="submit"]');
-      if (!button || !(input instanceof HTMLTextAreaElement)) return "check feed and video form manually before retrying";
-      const text = [prompt, "--motion", motion, "--bs", bs, hd ? "--hd" : "--sd", loop ? "--loop" : ""].filter(Boolean).join(" ");
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(input, text);
-      input.dispatchEvent(new Event("input", {bubbles:true}));
-      await delay();
-      if (input.value !== text) return "video options not retained";
-    }
-    if (button && !button.disabled) { button.click(); return "clicked"; }
-    if (action === "animate") return "video submission disabled";
+  let button = aria && document.querySelector('button[aria-label="' + aria + '"]');
+  if (!button && spec?.labels[kind]) {
+    const group = document.querySelector('a[href*="' + spec.group + '"]')?.parentElement.nextElementSibling;
+    button = [...group?.querySelectorAll("button") ?? []].find(b => b.innerText.trim().startsWith(spec.labels[kind]));
   }
-  return "job action unavailable";
+  if (action === "animate") {
+    const input = document.querySelector('[role="dialog"] textarea, form textarea[placeholder*="motion" i]');
+    if (!input) {
+      const animate = [...document.querySelectorAll("button")].find(b => b.innerText.trim() === "Animate");
+      if (!animate) return "waiting";
+      animate.click();
+      return "opened_animate";
+    }
+    const form = input.closest('form,[role="dialog"]');
+    button = form?.querySelector('button[type="submit"]');
+    if (!button || !(input instanceof HTMLTextAreaElement)) return "check feed and video form manually before retrying";
+    const text = [prompt, "--motion", motion, "--bs", bs, hd ? "--hd" : "--sd", loop ? "--loop" : ""].filter(Boolean).join(" ");
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(input, text);
+    input.dispatchEvent(new Event("input", {bubbles:true}));
+    if (input.value !== text) return "video options not retained";
+    if (button.disabled) return "video submission disabled";
+    button.click();
+    return "clicked";
+  }
+  if (!button) return "waiting";
+  if (button.disabled) return "disabled";
+  button.click();
+  return "clicked";
 }
 
 async function jobAction(request) {
@@ -398,14 +387,26 @@ async function jobAction(request) {
   if ((hd && speed !== "fast") || (speed !== "relax" && !(allowFast && speed === "fast"))) {
     throw new Error("Account speed: " + speed + ". Use Relax or authorize Fast with --fast; HD video needs Fast.");
   }
+  const jobUrl = `https://www.midjourney.com/jobs/${job}?index=${index}`;
+  await open(page, jobUrl);
+  await sleep(1200);
+  await hookFetch(page);
   const started = await logMark(page);
-  const clicked = await evalJson(page, "(async()=>JSON.stringify(await (" + clickAction + ")(" +
-    JSON.stringify(request) + "," + JSON.stringify(ACTIONS[action] ?? null) + ")))()");
+  let state = "waiting";
+  for (let i = 0; i < 24; i++) {
+    state = await evalJson(
+      page,
+      "JSON.stringify((" + probeAndClickAction + ")(" +
+        JSON.stringify(request) + "," + JSON.stringify(ACTIONS[action] ?? null) + "))",
+    );
+    if (state !== "waiting" && state !== "opened_animate") break;
+    await sleep(500);
+  }
+  const clicked = state === "waiting" ? "job action unavailable" : state;
   const detail = clicked === "clicked" ? await captured(page, "/api/submit-jobs", started) : null;
-  await evalJson(
-    page,
-    `(async()=>{if(location.pathname.startsWith('/jobs/')){history.back();await new Promise(r=>setTimeout(r,1500))}const sc=document.getElementById('pageScroll');if(sc)sc.scrollTop=0;return JSON.stringify(1)})()`,
-  );
+  await open(page, IMAGINE);
+  await sleep(1000);
+  await hookFetch(page);
   if (clicked !== "clicked") throw new Error(`${action} ${kind}: ${clicked}`);
   if (!detail) {
     emit({ action, kind, parent: job, index, status: "unknown", reason: "no submit-jobs request seen within 18 s; check feed before clicking again" });
