@@ -67,6 +67,10 @@ comfyui、prompt-qa、hardware 三个模块写给所有 agent 用：每个技能
 
 技能：[comfyui](comfyui/skills/comfyui/)。工具：[workbench](comfyui/workbench/)、[canvas-turbo](comfyui/canvas-turbo/)。
 
+### [midjourney](midjourney/)
+
+离线检查提示词，批量生成编号联系表，只下载选中的原图。[安装、参数速查和 Agent 指令](midjourney/MIDJOURNEY_LAZY_PACK.md)。
+
 ### [prompt-qa](prompt-qa/)
 
 按各模型家族能读懂的写法写提示词，出图前先检查；把成图排到一张审图页上，点哪儿就重画哪儿。

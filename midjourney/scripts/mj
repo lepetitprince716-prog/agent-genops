@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+if ! command -v bun >/dev/null; then
+  echo 'FAIL bun missing. NEXT: npm install -g bun' >&2
+  exit 1
+fi
+path=$0
+while [ -L "$path" ]; do
+  target=$(readlink "$path")
+  case $target in
+    /*) path=$target ;;
+    *) path=$(dirname "$path")/$target ;;
+  esac
+done
+exec bun "$(dirname "$path")/mj.ts" "$@"
