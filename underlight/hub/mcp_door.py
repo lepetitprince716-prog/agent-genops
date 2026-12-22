@@ -229,7 +229,11 @@ class Question:
 
 
 def serve() -> int:
-    # Whatever a library prints goes to the error stream: a stray line among the answers would end the conversation.
+    # The line belongs to us alone. A stray print among the answers would end the conversation, and on Windows a program we start hangs
+    # when it finds the same pipe that we are reading as its own input.
+    questions = os.fdopen(os.dup(sys.stdin.fileno()), "rb")
+    with open(os.devnull, "rb") as nothing:
+        os.dup2(nothing.fileno(), sys.stdin.fileno())
     answers = os.fdopen(os.dup(sys.stdout.fileno()), "wb", buffering=0)
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     sys.stdout = sys.stderr
@@ -243,7 +247,7 @@ def serve() -> int:
             os._exit(0)
 
     door = McpDoor(Desk("chat"), write)
-    for line in sys.stdin.buffer:
+    for line in questions:
         if line.strip():
             door.hear(line)
     door.finish(3)

@@ -48,10 +48,10 @@ class Texts(unittest.TestCase):
                     code = node.args[0].value
                     if path.name.startswith("test_") or path.parts[-2] == "machine":
                         continue
-                    self.assertIn(f"trouble.{code}", known, path)
+                    self.assertTrue(f"trouble.{code}" in known, f"{path}: no words for trouble.{code}")
                     for repair in node.args[1:]:
                         if isinstance(repair, ast.Call) and isinstance(repair.args[0], ast.Constant):
-                            self.assertIn(f"trouble.{code}.{repair.args[0].value}", known, path)
+                            self.assertTrue(f"trouble.{code}.{repair.args[0].value}" in known, f"{path}: no words for trouble.{code}.{repair.args[0].value}")
 
     def test_language_tags_find_the_nearest_language(self):
         for tag, language in {"zh-TW,zh;q=0.9": "zh-Hant", "zh_CN": "zh-Hans", "ja-JP": "ja", "pt-BR": "en", "ko": "ko", "": "en"}.items():

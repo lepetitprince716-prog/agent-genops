@@ -231,6 +231,23 @@ class Program(unittest.TestCase):
         self.assertIn("make", [tool["name"] for tool in answers[1]["result"]["tools"]])
         self.assertIn("没有", answers[2]["result"]["content"][0]["text"])
 
+    def test_a_program_started_during_a_call_does_not_touch_the_line(self):
+        code = f"""import sys; sys.path.insert(0, {str(PACK.parent)!r})
+import subprocess
+from {PACK.name}.hub import mcp_door
+def do(self, name, given, patience=45):
+    read = subprocess.run([sys.executable, '-c', 'import sys; print("loose"); print(repr(sys.stdin.read()), file=sys.stderr)'], timeout=10, stderr=subprocess.PIPE)
+    return {{'ok': True, 'result': {{'read': read.stderr.decode().strip()}}, 'next': None}}
+mcp_door.Desk.do = do
+mcp_door.serve()"""
+        with subprocess.Popen([sys.executable, "-B", "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as program:
+            for said in ({"id": 0, "method": "initialize", "params": CODEX}, {"id": 1, "method": "tools/call", "params": {"name": "wait"}}):
+                program.stdin.write(json.dumps({"jsonrpc": "2.0", **said}).encode() + b"\n")
+                program.stdin.flush()
+            answers = [json.loads(program.stdout.readline()) for _ in range(2)]
+            program.stdin.close()
+        self.assertEqual(answers[1]["result"]["content"][0]["text"], "read: ''")
+
     def test_it_starts_without_loading_what_draws(self):
         code = f"import sys; sys.argv=['cli.py', 'help']; import runpy\ntry: runpy.run_path({str(PACK / 'cli.py')!r}, run_name='__main__')\nexcept SystemExit: pass\nprint({{'torch', 'numpy', 'aiohttp'}} & set(sys.modules), file=sys.stderr)"
         done = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, timeout=60)

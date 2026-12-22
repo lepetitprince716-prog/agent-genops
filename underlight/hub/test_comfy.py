@@ -8,6 +8,7 @@ import http.client
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -131,6 +132,21 @@ class Running(unittest.TestCase):
         self.assertTrue(self.home.do(repair["do"], repair["with"])["ok"])
         self.assertEqual(self.home.do("wait", {"id": waiting})["result"]["state"], "done")
         self.assertEqual(len(self.home.do("read_sheet", {"sheet": waiting}, door="page")["result"]["versions"]), 1)
+
+    def test_the_chat_opens_a_closed_comfyui(self):
+        self.home.kill()
+        try:
+            until = time.monotonic() + 120
+            while "address:" not in (said := self.chat("open_desk", {})) and time.monotonic() < until:
+                self.assertIn("NEXT: open_desk(", said)
+            self.assertIn(f"{self.home.port}/underlight/", said)
+            started = json.loads((self.home.pack / ".state" / "last_start.json").read_text(encoding="utf-8"))["pid"]
+            self.assertNotEqual(started, self.home.process.pid)
+            self.assertIn("trial_draw", {op["name"] for op in self.home.comfy.get("/underlight/operations")})
+            os.kill(started, signal.SIGTERM)
+        finally:
+            time.sleep(1)
+            self.home.open()
 
     def test_somebody_takes_our_place_on_the_websocket(self):
         sheet = self.home.made("trial_draw", {"seconds": 2})["sheet"]
