@@ -203,6 +203,10 @@ class Chat(unittest.TestCase):
             self.arrived.wait_for(lambda: self.lines, 5)
         self.assertEqual([answer["id"] for answer in self.lines[0]], [1, 2])
 
+    def test_making_a_picture_stands_at_the_top_of_the_list(self):
+        names = [op.name for op in operations.offered("chat")]
+        self.assertEqual(names[: names.index("open_desk") + 1], [name for name in operations._FIRST if name in names])
+
     def test_no_operation_lets_an_ai_say_yes(self):
         for op in operations.offered("chat") + operations.offered("shell"):
             self.assertFalse({"yes", "agreed", "confirm", "confirmed", "force", "approved", "allow"} & set(op.schema["properties"]), op.name)

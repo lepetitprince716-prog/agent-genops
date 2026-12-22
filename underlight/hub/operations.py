@@ -31,6 +31,7 @@ class Operation:
     asks: Callable[..., dict[str, Any] | None] | None
 
 
+_FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
 _known: dict[str, Operation] = {}
 
 
@@ -54,7 +55,9 @@ def operation(
 
 
 def offered(door: Door) -> list[Operation]:
-    return [op for op in _known.values() if door in op.doors]
+    """What making a picture takes comes first: small models choose from the top of the list."""
+    known = [op for op in _known.values() if door in op.doors]
+    return sorted(known, key=lambda op: _FIRST.index(op.name) if op.name in _FIRST else len(_FIRST))
 
 
 def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:

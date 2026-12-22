@@ -10,6 +10,8 @@ Underlight is one ComfyUI custom node pack. Everything a person or their AI can 
 
 While ComfyUI runs, the chat and the terminal pass every call to it. While it is closed, operations marked `offline` still work.
 
+`import underlight` happens at the start of every terminal call and every chat. A part loads Pillow, numpy, torch and aiohttp inside the functions that use them.
+
 ## Parts
 
 | Folder | Holds |
@@ -47,8 +49,8 @@ The docstring and the annotations are what an AI reads, so they say when to use 
 
 - `doors=("page",)` keeps an operation away from the chat and the terminal.
 - `offline=True`: it works while ComfyUI is closed. Otherwise the hub answers `comfy_not_running`.
-- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, and a yes runs the operation. On the page the person's own click is the yes.
-- No operation runs longer than 45 seconds. Longer work is a task: `tasks.start(call, "download", work, total=bytes)`. `work` gets a `Progress` and calls `at(done)`, which also stops it when the person says so.
+- `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. A yes runs the operation. On the page the person's own click is the yes. No operation offered to the chat or the terminal takes a yes as an argument.
+- No operation runs longer than 45 seconds, and one that waits asks `call.patience` how long this caller can. Longer work is a task: `tasks.start(call, "download", work, total=bytes)`. `work` gets a `Progress` and calls `at(done)`, which also stops it when the person says so.
 
 ## Troubles
 
@@ -58,7 +60,9 @@ raise Trouble("model_missing", Repair("get_ready", {"card": card.id}), model=nam
 
 A trouble names what happened, carries the facts, and lists operations that repair it. Its words are `trouble.<code>` and `trouble.<code>.<repair>`. An exception that is not a `Trouble` is told as `our_fault` and logged.
 
-What ComfyUI itself reports arrives as a `jobs.Failure`. A function marked `@jobs.explains` may turn one it knows into a `Trouble` with a repair.
+What ComfyUI itself reports, when it refuses a graph and when a node fails, arrives as a `jobs.Failure` with the exception, the node, the trace and the graph. A function marked `@jobs.explains` may turn one it knows into a `Trouble` with a repair.
+
+A trouble kept on a sheet carries its `code` and `facts`, so whoever shows it words it in the reader's language. `sheet` messages on the websocket carry the words of the moment it happened.
 
 ## Texts
 
@@ -67,6 +71,12 @@ Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `
 ## Sheets
 
 A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it, `touched` lists what the person set by hand. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
+
+A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
+
+## Drawing
+
+`jobs.start(call, graph, sheet, version)` queues a graph and follows it by the messages on ComfyUI's websocket. The queue and the history decide: they are read at every reconnection and whenever the messages stop, so an end nobody heard is still found. The graph is kept, and `draw_again` runs it once more into the same version. After ComfyUI was closed in the middle, the version fails with `drawing_lost` and that repair. `stop` takes only our own jobs out, waiting or running.
 
 ## Cards
 
@@ -86,16 +96,35 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 |---|---|
 | `POST /underlight/do/<operation>` with JSON and the header `X-Underlight: 1` | `{"ok": true, "result", "next"}` or `{"ok": false, "trouble"}` |
 | `GET /underlight/operations` | the operations this door offers |
-| `GET /underlight/picture/<sheet>/<version>?width=&part=` | the picture, reduced or in part |
+| `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
+| the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
+| `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings", ...}`.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
+
+Every address answers only when it is asked for by this computer's own name or number, and only to our own page: a wrong `Host` or `Origin` gets 403. A program that already runs as the person can do what the person can.
+
+## The chat door
+
+It speaks the protocol versions with a handshake (`2024-11-05` to `2025-11-25`) and the one without (`2026-07-28`), where every request carries the client's abilities. Every tool call has a thread of its own, so `stop` works beside a `wait`. The answer is lines of text for the AI and, after `look`, one picture. Every tool costs an AI 100 to 350 tokens in every conversation, so an operation needs a good reason to be offered to the chat. The ones for making a picture come first in the list.
 
 ## State on disk
 
 `user/underlight/` holds the person's sheets and `settings.json`, where each part keeps its choices under its own name (`hub.settings`). `.state/` inside the pack holds how ComfyUI was last started, so the chat and the terminal can find it or start it again.
 
+| In `user/underlight/` | |
+|---|---|
+| `sheets/<id>.json`, `settings.json` | written whole or not at all. `.before` is the state before the last change |
+| `*.damaged` | a file that could not be read. `.before` took its place |
+| `graphs/<sheet>/<version>.json` | what `draw_again` runs |
+| `drawing.json` | what was being drawn, to find it again after a restart |
+
+`hub.places.write` and `read` do this for any part.
+
 ## Checking a change
 
-`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI.
+`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. A part in which no test is found has failed.
+
+`python hub/walk.py` goes through all three doors of a running desk and prints one line per promise. `UNDERLIGHT_COMFY=<ComfyUI folder> python check.py hub` starts a ComfyUI of its own on the processor, kills it in the middle of drawing, and looks at what is left.
