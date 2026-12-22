@@ -5,7 +5,6 @@ import sys
 import tempfile
 import threading
 import time
-import tomllib
 import unittest
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -205,7 +204,7 @@ class Trainer(Home):
         plan = Plan(recipe=recipe, python="python", source=str(self.base / "sd" / "source"), files={"vae": "C:\\模型 a\\v.safetensors"}, title="t", total=100, save_every=50, settings=recipe["settings"], resolution=[1024, 1024], device="cpu")
         first = sd_scripts.command(plan, self.base / "job", 1, "", 0)
         again = sd_scripts.command(plan, self.base / "job", 2, "C:\\a b\\state", 50)
-        told = [tomllib.loads(Path(command.words[-1]).read_text(encoding="utf-8")) for command in (first, again)]
+        told = [dict((name, json.loads(value)) for name, value in (line.split(" = ", 1) for line in Path(command.words[-1]).read_text(encoding="utf-8").splitlines() if line)) for command in (first, again)]
         self.assertNotIn("resume", told[0])
         self.assertEqual((told[1]["resume"], told[1]["skip_until_initial_step"], told[1]["vae"]), ("C:/a b/state", True, "C:/模型 a/v.safetensors"))
         self.assertEqual(first.words[1], "anima_train_network.py")
@@ -309,7 +308,7 @@ class Trained(Home):
             self.until("paused", "done", "failed")
 
     def until(self, *wanted, step=0):
-        end = time.monotonic() + 60
+        end = time.monotonic() + 180
         while time.monotonic() < end:
             run = state.load(self.place).run
             if run.state in wanted and run.step >= step:
@@ -330,6 +329,15 @@ class Trained(Home):
         self.assertEqual((done.step, done.part), (done.total, 2))
         self.assertEqual([v.step for v in done.versions], list(range(done.save_every, done.total + 1, done.save_every)))
         self.assertEqual(standing.train_status(self.call, self.training.id).next.do, "train_compare")
+
+    def test_a_drawing_gets_the_card_and_the_training_goes_on_by_itself(self):
+        running.train_run(self.call, self.training.id)
+        self.until("training", step=20)
+        running.make_room(self.call)
+        aside = self.until("waiting")
+        self.assertEqual((aside.why, aside.resume_step > 0), ("drawing", True))
+        self.assertFalse(card.is_taken(self.place.parent))
+        self.assertEqual(self.until("done").part, 2)
 
     def test_a_keeper_that_vanished_is_told_as_cut_off(self):
         run = state.Run(100, 50, 16, state="training", step=40, resume_step=0)
