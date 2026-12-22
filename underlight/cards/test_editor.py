@@ -31,9 +31,8 @@ class Editor(unittest.TestCase):
 
     def test_every_word_the_editor_says_is_there(self):
         words = {}
-        for folder in ("editor", "cards", "models", "hub", "desk"):
-            for file in (places.PACK / folder).rglob("texts/en.json"):
-                words |= json.loads(file.read_text(encoding="utf-8"))
+        for file in places.PACK.rglob("texts/en.json"):
+            words |= json.loads(file.read_text(encoding="utf-8"))
         said = {key for code in CODE.values() for key in re.findall(r"say\('([\w.]+)'", code)}
         self.assertTrue(said)
         self.assertEqual(said - set(words), set())
