@@ -113,9 +113,9 @@ def _cut(image: Image, part: str) -> Image:
         return image
     try:
         left, top, right, bottom = (min(max(float(share), 0), 1) for share in part.split(","))
+        box = round(left * image.width), round(top * image.height), round(right * image.width), round(bottom * image.height)
     except ValueError:
         raise Trouble("wrong_part", given=part) from None
-    box = round(left * image.width), round(top * image.height), round(right * image.width), round(bottom * image.height)
     if box[2] - box[0] < 1 or box[3] - box[1] < 1:
         raise Trouble("wrong_part", given=part)
     piece = image.crop(box)

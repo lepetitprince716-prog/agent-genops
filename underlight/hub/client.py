@@ -70,7 +70,7 @@ def plain(answer: dict[str, Any]) -> str:
         return "\n".join(lines)
     lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]
     if following := answer["next"]:
-        lines.append(f"NEXT: {following['do']}({_given(following['with'])}) - {following['say']}")
+        lines.append(f"NEXT: {following['do']}({_given(following['with'])})" + (f" - {following['say']}" if following["say"] else ""))
     return "\n".join(lines)
 
 
