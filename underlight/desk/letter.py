@@ -26,7 +26,7 @@ def write_letter(
     told = shelf.told(call, chosen)
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
-        idea=idea.strip(), card=told["name"], promise=told["promise"], model=entry["name"], writing=entry["how_to_write"].strip(),
+        idea=idea.strip(), card=told["name"], promise=told["promise"], model=entry["name"], writing=choice.advice.strip(),
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (chosen.only_for(control) or [choice.id])),
     )
     return Answer({"letter": letter.strip() + "\n"})
@@ -39,6 +39,7 @@ def take_answer(
     idea: Annotated[str, "The person's words."],
     card: Annotated[str, "Which card."] = "text_to_picture",
     model: Annotated[str, "Only when the person chose one."] = "",
+    written_for: Annotated[str, "The model whose letter this answers."] = "",
     settings: Annotated[dict[str, Any], "Only what the person set by hand."] = {},
     sheet: Annotated[str, "Put it on this sheet. Empty starts a new one."] = "",
 ) -> Answer:
@@ -47,7 +48,7 @@ def take_answer(
     read = parsed(answer, chosen)
     if not read["prompt"]:
         raise Trouble("answer_empty")
-    given = {"idea": idea, "card": card, "model": model, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
+    given = {"idea": idea, "card": card, "model": model or written_for, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
     return drawing.make(call, touched=(*settings, *(["model"] if model else [])), **given)
 
 

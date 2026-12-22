@@ -26,11 +26,20 @@ async function open() {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: desk.card ?? page.cards.find(card => card.id === new URLSearchParams(location.search).get('card')) ?? page.cards[0],
     sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
-    progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now() - job.running * 1000 }]))
+    progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   followTop()
   await askQuestions()
   document.body.classList.remove('opening')
+  show()
+}
+
+/** Every finished picture tells how long this computer takes. */
+async function learnTime(id) {
+  const answer = await ask('list_cards', { card: id })
+  const card = desk.cards.find(known => known.id === id)
+  if (!answer.ok || !card) return
+  card.models = answer.result.models
   show()
 }
 
@@ -52,13 +61,14 @@ hear('sheet', ({ sheet }) => {
   if (sheet.id === desk.sheet?.id) lay(sheet)
   else if (begun && !desk.unsent && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
+  if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnTime(newest.card) }
 })
 hear('progress', ({ sheet, version, share }) => {
   const name = nameOf(sheet, version)
   desk.progress[name] = { since: Date.now(), ...desk.progress[name], share }
   show()
 })
-hear('preview', ({ sheet, version, address }) => { desk.previews[nameOf(sheet, version)] = address; show() })
+hear('preview', ({ sheet, version, number }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number }; show() })
 hear('task', ({ task }) => { desk.tasks[task.id] = task; show() })
 hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
 hear('settings', ({ settings }) => {

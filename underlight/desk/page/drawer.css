@@ -11,6 +11,7 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 .inside li { display: grid; gap: 6px; justify-items: start }
 .inside li button { margin-top: 6px }
 .state { color: #B9D9D2 }
+.wrong { display: grid; gap: 10px; justify-items: start; background: var(--room); border-radius: 4px; padding: 16px 18px }
 .lines { display: grid; gap: 12px; justify-items: start }
 .lines pre { background: var(--room); border-radius: 4px; padding: 14px 16px; width: 100%; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap }
 @media (max-width: 560px) { .inside { padding: 20px 18px 40px } }

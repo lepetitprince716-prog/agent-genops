@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { ask, say, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
-import { act, repair } from './actions.js'
+import { act } from './actions.js'
 import { size } from './tasks.js'
 
 const drawer = $('drawer')
@@ -10,10 +10,13 @@ const INSIDE = { models, computer, ai }
 
 let opened = ''
 let found = null
+let done = ''
 
 export async function openDrawer(name) {
   opened = name
   found = null
+  done = ''
+  desk.trouble = null
   if (!drawer.open) drawer.showModal()
   show()
   await look()
@@ -27,16 +30,17 @@ async function look() {
   show()
 }
 
-drawer.addEventListener('close', () => { opened = '' })
+drawer.addEventListener('close', () => { opened = ''; desk.trouble = null; show() })
 drawer.addEventListener('click', event => { if (event.target === drawer) drawer.close() })
 
 view(() => {
   if (!opened) return
-  fill(drawer, [spoken(), opened, found, Object.values(desk.tasks).map(task => [task.id, task.state])], () => h('div', { class: 'inside' },
+  fill(drawer, [spoken(), opened, found, done, desk.trouble], () => h('div', { class: 'inside' },
     h('div', { class: 'head' }, h('h2', {}, say(`desk.title.${opened}`)), h('button', { type: 'button', onclick: () => drawer.close() }, say('desk.close'))),
     !found ? h('p', {}, say(`desk.reading.${opened}`))
       : found.ok ? INSIDE[opened](found.result)
-        : [h('p', {}, told(found.trouble).say)]))
+        : h('p', {}, told(found.trouble).say),
+    desk.trouble && h('div', { class: 'wrong', role: 'alert' }, h('p', {}, told(desk.trouble).say), ...told(desk.trouble).repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', onclick: () => doing(offered.do, offered.with) }, offered.say)))))
 })
 
 async function doing(name, given) {
@@ -44,31 +48,46 @@ async function doing(name, given) {
   if (opened) await look()
 }
 
-function models({ models }) {
-  return h('ul', {}, ...models.map(model => h('li', {},
-    h('h3', {}, model.name),
-    h('p', {}, model.terms),
-    model.here
-      ? h('p', { class: 'state' }, say('desk.model.here'))
-      : h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes) })))))
+function models({ computer, models, styles }) {
+  return [
+    h('p', { class: 'state' }, computer),
+    h('ul', {}, ...models.map(one)),
+    styles.length > 0 && [h('h2', {}, say('desk.title.styles')), h('ul', {}, ...styles.map(one))]
+  ].flat()
 }
 
-function computer({ summary, findings = [], fine }) {
+const one = model => h('li', {},
+  h('h3', {}, model.name),
+  model.what_for !== model.name && h('p', {}, model.what_for),
+  h('p', { class: 'state' }, [model.fits, model.terms].filter(Boolean).join(' ')),
+  model.ready
+    ? h('p', { class: 'state' }, say('desk.model.here'))
+    : model.runs !== false && h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes_missing) })))
+
+function computer({ computer, wrong, fine }) {
   return [
-    h('p', {}, summary),
-    h('ul', {}, ...findings.map(finding => h('li', {}, h('p', {}, finding.say),
-      ...(finding.repairs ?? []).map(offered => h('button', { type: 'button', onclick: async () => { await repair(finding, offered, openDrawer); await look() } }, offered.say))))),
-    fine && h('p', {}, fine)
+    h('p', {}, computer),
+    h('ul', {}, ...wrong.map(found => h('li', {}, h('p', {}, told(found).say),
+      ...told(found).repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', onclick: () => mend(found, offered) }, offered.say))))),
+    done && h('p', {}, done),
+    fine && h('p', { class: 'state' }, fine)
   ]
 }
 
-function ai({ programs = [], lines }) {
+async function mend(found, offered) {
+  const answer = await act(offered.do, offered.with)
+  done = answer?.did ?? ''
+  if (opened) await look()
+}
+
+function ai({ programs, lines }) {
   return [
     h('ul', {}, ...programs.map(program => h('li', {},
       h('h3', {}, program.name),
-      program.connected ? h('p', { class: 'state' }, say('desk.ai.connected')) : null,
+      program.connected && h('p', { class: 'state' }, say('desk.ai.connected')),
+      program.then && h('p', {}, program.then),
       h('button', { type: 'button', onclick: () => doing(program.connected ? 'disconnect_ai' : 'connect_ai', { program: program.id }) }, say(program.connected ? 'desk.ai.disconnect' : 'desk.ai.connect'))))),
-    lines && h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))
+    h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))
   ]
 }
 

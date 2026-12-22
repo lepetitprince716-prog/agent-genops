@@ -19,7 +19,8 @@ class Desk(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         root = Path(folder.name)
         self.call = Call("en", "page", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), mock.Mock())
-        self.call.comfy.post.side_effect = ({"prompt_id": f"p{n}"} for n in range(100))
+        self.call.comfy.get.return_value = {"devices": [{"name": "a card nobody measured"}]}
+        self.call.comfy.post.return_value = {"prompt_id": "p"}
         self.here = mock.patch("underlight.cards.drawing.missing", return_value=[])
         self.here.start()
         self.addCleanup(self.here.stop)
@@ -57,6 +58,16 @@ class Drawing(Desk):
         self.do("draw", idea="a red fox", sheet=sheet, settings={"shape": "square"})
         top = self.top(sheet)
         self.assertEqual((top.prompt, top.written_by, top.added, top.touched, top.settings["shape"]), ("a red fox", "", "", ("shape",), "square"))
+
+    def test_changed_words_keep_the_settings_that_the_page_shows(self):
+        sheet = self.by_ai()
+        self.do("draw", idea="a red fox", sheet=sheet)
+        self.assertEqual((self.top(sheet).settings["shape"], self.top(sheet).touched), ("tall", ()))
+
+    def test_words_that_the_model_cannot_read_are_not_drawn(self):
+        trouble = operations.run("draw", {"idea": "沙滩上的一条狗", "model": "anima"}, self.call)["trouble"]
+        self.assertEqual((trouble["code"], [repair["do"] for repair in trouble["repairs"]]), ("words_not_read", ["write_letter", "make"]))
+        self.assertEqual(sheets.recent(self.call), [])
 
     def test_the_next_picture_starts_from_the_version_on_top(self):
         sheet = self.by_ai()

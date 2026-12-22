@@ -30,6 +30,8 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .yours input { accent-color: var(--you) }
 
 .doing { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.takes { width: 100%; text-align: center; font-size: 14px; color: var(--soft); order: 1 }
+.empty .takes { color: var(--ink-soft) }
 .waits { flex: 1; font-size: 18px; min-height: 52px; display: flex; align-items: center }
 #work .send > .doing .main { font-size: 19px; min-height: 52px; flex: 1; box-shadow: 0 0 34px rgb(214 255 243 / .3) }
 #work .send > .doing .main:disabled { box-shadow: none }

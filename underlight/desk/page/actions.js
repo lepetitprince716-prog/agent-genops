@@ -1,6 +1,6 @@
-import { settle } from './dom.js'
+import { $, settle } from './dom.js'
 import { ask, told } from './server.js'
-import { desk, followTop, nameOf, rest, show, top } from './state.js'
+import { desk, followTop, model, nameOf, rest, show, top } from './state.js'
 
 export async function act(name, given = {}) {
   const answer = await ask(name, given)
@@ -53,7 +53,10 @@ async function send(name, given) {
 
 export async function draw() {
   if (!desk.words.trim() || desk.sending) return
-  const given = wanted()
+  await drawOrWait(wanted())
+}
+
+async function drawOrWait(given) {
   if (await send('draw', given) || desk.trouble?.code !== 'model_missing') return
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(given)
 }
@@ -62,9 +65,23 @@ export const again = () => { desk.unsent = false; followTop(); return send('draw
 
 export const redraw = () => { desk.unsent = false; followTop(); return send('draw', { ...wanted(), exactly: true }) }
 
-export const answered = answer => send('take_answer', { ...wanted(), answer })
+export const answered = answer => send('take_answer', { ...wanted(), answer, written_for: model() })
 
-export const letter = () => act('write_letter', { idea: desk.words.trim(), card: desk.card.id, model: desk.model })
+export async function copyLetter() {
+  const written = await letter()
+  if (!written) return
+  desk.letterText = null
+  try {
+    await navigator.clipboard.writeText(written.letter)
+  } catch {
+    desk.letterText = written.letter
+  }
+  desk.letterOut = true
+  show()
+  $('answer')?.focus()
+}
+
+const letter = () => act('write_letter', { idea: desk.words.trim(), card: desk.card.id, model: model() })
 
 export async function keepForLater(given) {
   const kept = await act('draw_when_ready', { given })
@@ -97,6 +114,12 @@ export function flip(step) {
 /** Do what a trouble offers. What failed because a model was missing is drawn once the model is there. */
 export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'check_computer') return openDrawer('computer')
+  if (repair.do === 'write_letter') { desk.trouble = null; return copyLetter() }
+  if (repair.do === 'make') {
+    desk.model = repair.with.model
+    desk.unsent = true
+    return drawOrWait(repair.with)
+  }
   const done = await act(repair.do, repair.with)
   if (!done) return
   if (trouble.code === 'model_missing' && trouble.tried === 'draw') await keepForLater(trouble.given)

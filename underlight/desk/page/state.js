@@ -1,7 +1,7 @@
 /** What the server last said, and the words and settings the person has not sent yet. */
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
-  cards: [], card: null, sheets: [], sheet: null, previews: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
+  cards: [], card: null, sheets: [], sheet: null, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
   words: '', touched: {}, model: '', unsent: false, letterOut: false
 }
 
@@ -18,6 +18,9 @@ export function show() {
 }
 
 export const top = () => desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
+
+/** The model that would draw now: the person's own choice, the one of the version on top, or the one that suits this computer. */
+export const model = () => desk.model || (top()?.card === desk.card.id ? top().choice : desk.card.model)
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 

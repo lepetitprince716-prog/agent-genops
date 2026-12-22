@@ -54,16 +54,18 @@ function foot(version, name) {
 
 /** The picture grows without the sheet being laid again. */
 function follow(version, name) {
-  const { share = 0, since = Date.now(), expected = 0 } = progressOf(version) ?? {}
+  const { share = 0, since = Date.now(), began = 0, expected = 0, preview } = progressOf(version) ?? {}
   const seconds = (Date.now() - since) / 1000
+  const left = share - began > .08 ? seconds * (1 - share) / (share - began) : expected * (1 - began) - seconds
   const line = stack.querySelector('.line')
   line.style.setProperty('--share', share)
   line.setAttribute('aria-valuenow', Math.round(share * 100))
-  stack.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : timeLeft(share > 0.08 ? seconds * (1 - share) / share : expected - seconds)
+  stack.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : timeLeft(left)
   const growing = stack.querySelector('.growing')
-  if (desk.previews[name] && growing.getAttribute('src') !== desk.previews[name]) {
-    growing.src = desk.previews[name]
-    growing.hidden = false
+  if (preview && growing.dataset.number !== String(preview)) {
+    growing.dataset.number = preview
+    growing.src = `/underlight/preview/${desk.sheet.id}?number=${preview}`
+    growing.onload = () => { growing.hidden = false }
   }
 }
 
@@ -75,7 +77,8 @@ export function timeLeft(seconds) {
 
 function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
-  return [h('p', {}, trouble.say), h('div', { class: 'choices' },
+  const page = URL.parse(trouble.facts?.page ?? '')
+  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), h('div', { class: 'choices' },
     ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
     !repairs.length && trouble.tried === 'draw' && h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))]
 }

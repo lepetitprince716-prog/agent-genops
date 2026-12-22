@@ -4,7 +4,7 @@ import { desk, show, view } from './state.js'
 import { act, choose } from './actions.js'
 import { size } from './tasks.js'
 
-const LIKES = ['drawing', 'painted', 'photograph']
+const LIKES = ['drawing', 'painterly', 'photograph']
 const place = h('main', { id: 'first' })
 $('table').before(place)
 
@@ -28,8 +28,10 @@ function like(name) {
   liked.length ? propose() : show()
 }
 
+const base = () => proposal.base
+
 async function begin() {
-  if (!await act('start_setup', { model: proposal.model.id, styles: proposal.styles.map(style => style.id) })) return
+  if (base().bytes_missing && !await act('start_setup', { base: proposal.base.id })) return
   leave()
 }
 
@@ -56,15 +58,15 @@ view(() => {
 })
 
 function offer() {
-  const { model, styles, bytes, free } = proposal
+  const { base, computer, free_bytes: free } = proposal
   return [
     h('div', {},
-      h('h3', {}, model.name),
-      h('p', {}, model.why),
-      styles.length > 0 && h('p', {}, say('desk.first.styles', { names: new Intl.ListFormat(spoken()).format(styles.map(style => style.name)) })),
-      model.terms && h('p', { class: 'terms' }, model.terms)),
+      h('h3', {}, base.name),
+      h('p', {}, base.what_for, ' ', base.why),
+      h('p', { class: 'terms' }, base.terms),
+      h('p', { class: 'terms' }, computer)),
     h('div', { class: 'go' },
-      h('button', { type: 'button', class: 'main', onclick: begin }, say('desk.first.fetch', { size: size(bytes) })),
+      h('button', { type: 'button', class: 'main', onclick: begin }, base.bytes_missing ? say('desk.first.fetch', { size: size(base.bytes_missing) }) : say('desk.first.start')),
       h('p', {}, say('desk.first.free', { free: size(free) })))
   ]
 }

@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, show, top, view } from './state.js'
-import { answered, draw, forget, letter } from './actions.js'
+import { desk, model, show, top, view } from './state.js'
+import { answered, copyLetter, draw, forget } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
 import { added, groups, thumbs } from './others.js'
@@ -40,11 +40,14 @@ view(() => {
     group.length > 1 && thumbs(desk.sheet, group)
   ])
   fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, version?.id, desk.cards.length], () => controls(version))
-  const waits = desk.waiting && desk.waiting.sheet === (desk.sheet?.id ?? '') && !desk.unsent
-  fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits)], () => waits ? [
+  const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
+  const waits = arriving && desk.waiting && desk.waiting.sheet === (desk.sheet?.id ?? '') && !desk.unsent
+  const time = timeOf(version)
+  fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits), time], () => waits ? [
     h('p', { class: 'waits' }, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind'))
   ] : [
-    h('button', { class: 'main', disabled: !desk.words.trim() || Boolean(desk.sending) }, say('desk.draw'))
+    h('button', { class: 'main', disabled: !desk.words.trim() || Boolean(desk.sending) }, say('desk.draw')),
+    time && h('p', { class: 'takes' }, time)
   ])
   fill(byAi, [spoken(), desk.letterOut, desk.letterOut && desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => desk.letterOut ? answerPlace() : [
     h('button', { type: 'button', disabled: !desk.words.trim(), onclick: copyLetter }, say('desk.copy')),
@@ -52,18 +55,12 @@ view(() => {
   ])
 })
 
-async function copyLetter() {
-  const written = await letter()
-  if (!written) return
-  desk.letterText = null
-  try {
-    await navigator.clipboard.writeText(written.letter)
-  } catch {
-    desk.letterText = written.letter
-  }
-  desk.letterOut = true
-  show()
-  $('answer')?.focus()
+/** Nothing is said about a graphics card that never ran it. */
+function timeOf(version) {
+  const chosen = desk.card.models.find(other => other.id === model())
+  const pace = desk.touched.pace ?? (version?.card === desk.card.id ? version.settings.pace : '')
+  const { seconds, time } = (pace === 'quick' && chosen?.quick) || chosen || {}
+  return seconds ? time : ''
 }
 
 function answerPlace() {

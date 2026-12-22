@@ -1,13 +1,13 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, show } from './state.js'
+import { desk, model as modelNow, show } from './state.js'
 
 /** The card on the table, its settings as the card describes them, and the choice of model where there is one. */
 export function controls(version) {
   const card = desk.card
   if (!card) return []
   const same = version?.card === card.id ? version : null
-  const model = desk.model || (same?.choice ?? card.model)
+  const model = modelNow()
   const settings = card.settings.filter(setting => setting.kind !== 'seed' && (setting.only_for ?? [model]).includes(model)).map(setting => {
     const value = desk.touched[setting.id] ?? same?.settings[setting.id] ?? setting.default
     return row(setting, value, setting.id in desk.touched, chosen => { desk.touched = { ...desk.touched, [setting.id]: chosen }; touch() })

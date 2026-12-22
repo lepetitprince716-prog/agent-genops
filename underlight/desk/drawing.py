@@ -22,15 +22,15 @@ def draw(
     sheet: Annotated[str, "Put it on this sheet. Empty starts a new one."] = "",
     exactly: Annotated[bool, "The very same picture again."] = False,
 ) -> Answer:
-    """Draw what the page shows. Words an AI wrote for this idea stay in use until the person changes the idea."""
+    """Draw what the page shows: the settings of the version on top with the person's own over them. Words an AI wrote stay in use until the person changes the idea."""
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet}
     before = _before(call, sheet)
-    if before and (before.idea, before.card) == (idea, card):
+    if before and before.card == card:
         seeds = {control.id for control in shelf.card(card).controls if control.kind == "seed"}
         kept = {name: value for name, value in before.settings.items() if exactly or name not in seeds}
-        given |= {"model": model or before.choice, "settings": {**kept, **settings}, "added": before.added, "written_by": before.written_by}
-        if before.prompt != before.idea:
-            given["prompt"] = before.prompt
+        given |= {"model": model or before.choice, "settings": {**kept, **settings}}
+        if before.idea == idea and before.prompt != idea:
+            given |= {"prompt": before.prompt, "added": before.added, "written_by": before.written_by}
     return make(call, touched=(*settings, *(["model"] if model else [])), **given)
 
 

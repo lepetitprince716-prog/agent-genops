@@ -12,7 +12,7 @@ export function size(bytes) {
   return new Intl.NumberFormat(spoken(), { style: 'unit', unit: small ? 'megabyte' : 'gigabyte', maximumFractionDigits: small ? 0 : 1 }).format(bytes / (small ? 1e6 : 1e9))
 }
 
-const name = task => task.facts.name ?? (known(`desk.task.${task.kind}`) ? say(`desk.task.${task.kind}`) : '')
+const name = task => task.facts.doing ?? task.facts.name ?? (known(`desk.task.${task.kind}`) ? say(`desk.task.${task.kind}`) : '')
 
 /** Speed over the last half minute, because a download that was asleep is not slow. */
 function secondsLeft(task) {
@@ -39,7 +39,7 @@ view(() => {
   }))
   for (const task of shown.filter(task => task.state === 'running')) {
     const row = document.getElementById(task.id)
-    const left = secondsLeft(task)
+    const left = task.facts.seconds_left ?? secondsLeft(task)
     row.querySelector('.name').textContent = name(task)
     row.querySelector('.line').style.setProperty('--share', task.total ? task.done / task.total : 0)
     row.querySelector('.how-far').textContent = [task.unit === 'bytes' && task.total ? say('desk.of', { done: size(task.done), total: size(task.total) }) : '', left > 0 ? timeLeft(left) : ''].filter(Boolean).join(say('desk.comma'))

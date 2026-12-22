@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from dataclasses import replace
 from typing import Annotated, Any, Literal
 
@@ -76,4 +75,4 @@ def _ready(call: Call) -> bool:
 
 
 def _progress(job: jobs.Job) -> dict[str, Any]:
-    return {"sheet": job.sheet, "version": job.version, "share": round(job.share, 3), "expected": job.expected, "running": time.monotonic() - job.started if job.started else 0}
+    return {"sheet": job.sheet, "version": job.version, "share": round(job.share, 3), "expected": job.expected}

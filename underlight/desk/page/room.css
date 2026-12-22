@@ -95,6 +95,7 @@ option { background: var(--room) }
 #sheets .blank { background: var(--slate); color: var(--text); padding: 12px; text-align: start; justify-content: flex-start }
 #sheets .blank:hover { background: var(--slate-up) }
 
+@media (max-height: 820px) and (min-width: 1001px) { #others .added { display: none }  #others .said { -webkit-line-clamp: 1 } }
 @media (max-width: 1000px) {
   body { display: flex; flex-direction: column; height: auto; gap: 18px; background-attachment: scroll }
   #side { display: contents }
