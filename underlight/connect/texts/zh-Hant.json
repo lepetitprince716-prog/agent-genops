@@ -1,0 +1,23 @@
+{
+ "ask.connect_ai": "要讓 {name} 認識這張畫桌嗎？會在 {file} 加入下面這一段，原本的檔案會在旁邊留一份標上日期的副本：\n{entry}",
+ "ask.disconnect_ai": "要把畫桌從 {name} 移出來嗎？{file} 裡只會拿掉我們加的那一段。",
+ "connect.then.claude_desktop": "請完全結束 Claude：在時鐘旁的 Claude 圖示按右鍵，選「結束」，再重新開啟。「設定」的「開發人員」裡會看到 underlight 正在執行。",
+ "connect.then.claude_code": "開一個新的 Claude Code 工作階段，輸入 /mcp，就會看到 underlight。",
+ "connect.then.codex": "關閉 Codex 再重新開啟，輸入 /mcp，就會看到 underlight。",
+ "connect.then.cursor": "關閉 Cursor 再重新開啟。設定的 MCP 那一欄會有 underlight，旁邊是綠點。",
+ "connect.then.gemini_cli": "重新啟動 Gemini CLI，輸入 /mcp，就會看到 underlight。",
+ "connect.then.antigravity": "關閉 Antigravity 再重新開啟。Plugins、Installed 的 MCP Servers 裡會有 underlight。",
+ "connect.then.vscode_copilot": "在 VS Code 按 Ctrl+Shift+P，選「MCP: List Servers」，點 underlight，再點啟動。第一次會問你是否信任它。",
+ "connect.then.windsurf": "關閉這個程式再重新開啟，設定的 MCP 清單裡會有 underlight。沒看到的話，在那裡按一下重新整理。",
+ "connect.then.other": "關閉 {name} 再重新開啟，設定的 MCP 那一欄會有 underlight。",
+ "connect.then.try": "接著問它：我的 Underlight 畫桌可以畫什麼？",
+ "connect.then.gone": "關閉 {name} 再重新開啟，underlight 就不在裡面了。",
+ "trouble.unknown_ai": "沒有叫 {given} 的 AI 程式。最接近的是：{nearest}。",
+ "trouble.ai_settings_unreadable": "{name} 的設定檔 {file} 有一處寫錯了（{detail}），所以什麼都沒改。請先把它修正，或自己把那幾行加進去。",
+ "trouble.ai_settings_busy": "{name} 剛好在儲存設定，所以什麼都沒改。",
+ "trouble.ai_settings_busy.connect_ai": "再試一次",
+ "trouble.ai_settings_busy.disconnect_ai": "再試一次",
+ "trouble.ai_settings_locked": "Windows 不允許寫入 {file}：{detail}。請先關閉 {name}。",
+ "trouble.ai_settings_locked.connect_ai": "關好了，再試一次",
+ "trouble.ai_settings_locked.disconnect_ai": "關好了，再試一次"
+}

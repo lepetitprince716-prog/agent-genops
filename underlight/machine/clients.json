@@ -13,7 +13,9 @@
     "https://code.visualstudio.com/docs/copilot/reference/mcp-configuration",
     "https://antigravity.google/docs/mcp/",
     "https://antigravity.google/docs/skills",
-    "https://www.workbuddy.ai/docs/cli/mcp"
+    "https://www.workbuddy.ai/docs/cli/mcp",
+    "https://docs.devin.ai/windsurf/plugins/cascade/mcp",
+    "https://github.com/anthropics/claude-ai-mcp/issues/1150"
   ],
   "clients": [
     {"id": "claude_code", "name": "Claude Code",
@@ -22,8 +24,8 @@
      "mcp": ["{home}/.claude.json"], "skills": ["{home}/.claude/skills"]},
     {"id": "claude_desktop", "name": "Claude desktop", "registered": "^Claude$",
      "program": ["{localappdata}/AnthropicClaude/claude.exe", "{localappdata}/Packages/Claude_*"],
-     "settings": ["{appdata}/Claude/claude_desktop_config.json"],
-     "mcp": ["{localappdata}/Packages/Claude_*/LocalCache/Roaming/Claude/claude_desktop_config.json", "{appdata}/Claude/claude_desktop_config.json"],
+     "settings": ["{appdata}/Claude/claude_desktop_config.json", "{localappdata}/Claude-Data/claude_*"],
+     "mcp": ["{localappdata}/Claude-Data/claude_*/claude_desktop_config.json", "{localappdata}/Packages/Claude_*/LocalCache/Roaming/Claude/claude_desktop_config.json", "{appdata}/Claude/claude_desktop_config.json"],
      "skills": []},
     {"id": "codex", "name": "Codex",
      "program": ["{appdata}/npm/codex.cmd", "{home}/.local/bin/codex.exe", "{localappdata}/Programs/OpenAI/Codex/bin/codex.exe", "{localappdata}/Packages/OpenAI.Codex_*"],
@@ -67,6 +69,10 @@
      "settings": ["{home}/.gemini/antigravity", "{appdata}/Antigravity"],
      "mcp": ["{home}/.gemini/config/mcp_config.json", "{home}/.gemini/antigravity/mcp_config.json"],
      "skills": ["{home}/.gemini/config/skills", "{home}/.gemini/antigravity/skills"]},
+    {"id": "windsurf", "name": "Windsurf / Devin Desktop", "registered": "^(Windsurf|Devin)( |$)",
+     "program": ["{localappdata}/Programs/Windsurf/Windsurf.exe", "{localappdata}/Programs/Devin/Devin.exe"],
+     "settings": ["{home}/.codeium/windsurf", "{appdata}/devin"],
+     "mcp": ["{appdata}/devin/mcp_config.json", "{home}/.codeium/windsurf/mcp_config.json"], "skills": []},
     {"id": "workbuddy", "name": "WorkBuddy", "registered": "^WorkBuddy",
      "program": ["{localappdata}/Programs/WorkBuddy/WorkBuddy.exe", "{programfiles}/WorkBuddy/WorkBuddy.exe"],
      "settings": ["{home}/.workbuddy"],

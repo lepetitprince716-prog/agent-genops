@@ -1,0 +1,23 @@
+{
+ "ask.connect_ai": "{name} にこの机を教えますか？{file} に次の部分を書き足します。元のファイルは、日付を付けた控えを隣に残します。\n{entry}",
+ "ask.disconnect_ai": "{name} からこの机を外しますか？{file} から消えるのは、こちらで書き足した部分だけです。",
+ "connect.then.claude_desktop": "Claude を完全に終了します。時計の横にある Claude のアイコンを右クリックして「終了」を選び、もう一度開いてください。「設定」の「開発者」に、underlight が実行中と表示されます。",
+ "connect.then.claude_code": "Claude Code で新しいセッションを始めて /mcp と入力すると、underlight が表示されます。",
+ "connect.then.codex": "Codex を閉じて開き直し、/mcp と入力すると、underlight が表示されます。",
+ "connect.then.cursor": "Cursor を閉じて開き直してください。設定の MCP に underlight があり、横に緑の点が付きます。",
+ "connect.then.gemini_cli": "Gemini CLI を起動し直して /mcp と入力すると、underlight が表示されます。",
+ "connect.then.antigravity": "Antigravity を閉じて開き直してください。Plugins、Installed の MCP Servers に underlight があります。",
+ "connect.then.vscode_copilot": "VS Code で Ctrl+Shift+P を押し、「MCP: List Servers」から underlight を選んで起動します。初回だけ、信頼するかどうかを聞かれます。",
+ "connect.then.windsurf": "プログラムを閉じて開き直すと、設定の MCP 一覧に underlight が出ます。出ないときは、そこで更新を押してください。",
+ "connect.then.other": "{name} を閉じて開き直すと、設定の MCP に underlight が出ます。",
+ "connect.then.try": "そのあと、「Underlight の机では何が描けますか」と聞いてみてください。",
+ "connect.then.gone": "{name} を閉じて開き直すと、underlight は一覧から消えています。",
+ "trouble.unknown_ai": "{given} という AI プログラムは見当たりません。近いもの：{nearest}。",
+ "trouble.ai_settings_unreadable": "{name} の設定ファイル {file} に書き間違いがあるため（{detail}）、何も変更していません。そこを直すか、必要な行をご自分で書き足してください。",
+ "trouble.ai_settings_busy": "ちょうど {name} が設定を保存していたため、何も変更していません。",
+ "trouble.ai_settings_busy.connect_ai": "もう一度試す",
+ "trouble.ai_settings_busy.disconnect_ai": "もう一度試す",
+ "trouble.ai_settings_locked": "Windows が {file} への書き込みを許可しませんでした（{detail}）。先に {name} を閉じてください。",
+ "trouble.ai_settings_locked.connect_ai": "閉じたので、もう一度試す",
+ "trouble.ai_settings_locked.disconnect_ai": "閉じたので、もう一度試す"
+}

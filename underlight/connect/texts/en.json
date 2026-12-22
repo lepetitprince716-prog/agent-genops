@@ -1,0 +1,23 @@
+{
+ "ask.connect_ai": "Tell {name} about the desk? This is added to {file}, and a dated copy of the file stays beside it:\n{entry}",
+ "ask.disconnect_ai": "Take the desk out of {name} again? Only our own entry leaves {file}.",
+ "connect.then.claude_desktop": "Close Claude completely: right-click its icon beside the clock and choose Quit. Open it again. Settings, Developer now lists underlight as running.",
+ "connect.then.claude_code": "Start a new Claude Code session. The command /mcp lists underlight.",
+ "connect.then.codex": "Close Codex and open it again. The command /mcp lists underlight.",
+ "connect.then.cursor": "Close Cursor and open it again. Its settings list underlight under MCP, with a green dot.",
+ "connect.then.gemini_cli": "Start Gemini CLI again. The command /mcp lists underlight.",
+ "connect.then.antigravity": "Close Antigravity and open it again. Plugins, Installed, MCP Servers lists underlight.",
+ "connect.then.vscode_copilot": "In VS Code press Ctrl+Shift+P, choose MCP: List Servers, then underlight, then Start. It asks once whether you trust it.",
+ "connect.then.windsurf": "Close the program and open it again. The MCP list in its settings shows underlight. Press refresh there if it does not.",
+ "connect.then.other": "Close {name} and open it again. Its settings list underlight under MCP.",
+ "connect.then.try": "Then ask it: What can you draw at my Underlight desk?",
+ "connect.then.gone": "Close {name} and open it again. underlight is no longer listed.",
+ "trouble.unknown_ai": "No AI program is known here as {given}. Closest: {nearest}.",
+ "trouble.ai_settings_unreadable": "{name} keeps its settings in {file}, and that file has a mistake in it ({detail}), so nothing was changed. Correct it there, or add the lines by hand.",
+ "trouble.ai_settings_busy": "{name} was just saving its settings, so nothing was changed.",
+ "trouble.ai_settings_busy.connect_ai": "Try again",
+ "trouble.ai_settings_busy.disconnect_ai": "Try again",
+ "trouble.ai_settings_locked": "Windows does not let us write to {file}: {detail}. Close {name} first.",
+ "trouble.ai_settings_locked.connect_ai": "It is closed, try again",
+ "trouble.ai_settings_locked.disconnect_ai": "It is closed, try again"
+}

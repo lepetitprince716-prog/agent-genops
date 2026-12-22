@@ -470,7 +470,7 @@ class Clients(Case):
         self.assertEqual((found["cursor"].mcp_config.path, found["cursor"].mcp_config.exists), (self.shown(home / ".cursor" / "mcp.json"), True))
         self.assertFalse(found["cursor"].skills_folder.exists)
         self.assertNotIn("SECRET-VALUE", look(host=self.host).to_json())
-        self.assertEqual(len(found), 13)
+        self.assertEqual(len(found), 14)
 
     def test_packaged_claude_desktop(self):
         package = self.host.folders.localappdata / "Packages" / "Claude_abc"
@@ -525,7 +525,7 @@ class Whole(Case):
         self.assertIsInstance(result.disks, Unknown)
         self.assertIsInstance(result.comfyui.servers, Unknown)
         self.assertEqual(result.graphics.gpus[0].vram_total_mb, 16303)
-        self.assertEqual(len(result.ai_clients), 13)
+        self.assertEqual(len(result.ai_clients), 14)
         json.loads(result.to_json())
 
     def test_one_drive_that_does_not_answer_its_type(self):

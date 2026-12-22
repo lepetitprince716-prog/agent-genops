@@ -49,6 +49,9 @@ def _config(patterns: list[str], host: Host) -> ConfigPath | None:
         for expanded in _expand(pattern, host):
             for found in _matches(expanded):
                 return ConfigPath(str(found), True)
+            # Claude's own data folder wins over a file that an older Claude left elsewhere, also before it holds one
+            for folder in _matches(expanded.parent) if "*" in pattern else []:
+                return ConfigPath(str(folder / expanded.name), False)
     # a packaged app keeps its settings under a versioned folder; prefer that one when the package is there
     expected = []
     for pattern in patterns:

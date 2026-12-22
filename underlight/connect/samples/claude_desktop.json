@@ -1,0 +1,16 @@
+{
+  "globalShortcut": "Alt+Space",
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "D:\\Pictures"
+      ]
+    }
+  },
+  "preferences": {
+    "menuBarEnabled": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+    // picked by hand
+    "theme": "GitHub", // light at noon
+    "mcpServers": {
+        "notes": { "command": "node", "args": ["notes.js"] }, // keep this one
+    },
+}

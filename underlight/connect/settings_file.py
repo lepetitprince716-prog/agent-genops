@@ -1,0 +1,144 @@
+from __future__ import annotations
+
+import codecs
+import os
+import shutil
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from ..hub import Repair, Trouble
+from . import jsonc, toml
+from .programs import NAME, AiProgram
+
+_FORMATS = {"json": jsonc, "toml": toml}
+
+
+def connected(program: AiProgram) -> bool:
+    return entry_in(program) == program.entry
+
+
+def entry_in(program: AiProgram) -> dict[str, Any] | None:
+    """What stands under our name in this program's settings, whoever wrote it."""
+    try:
+        text = _text(_read(program.file))
+        held = _FORMATS[program.format].read(text)
+        if held is None:
+            return program.entry if toml.put(text, program.section, NAME, program.entry) == text else None
+        return (held.get(program.section) or {}).get(NAME)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def connect(program: AiProgram) -> Path | None:
+    """Writes our entry. Returns the dated copy of the file as it was, None when there was no file."""
+    again = Repair("connect_ai", {"program": program.id})
+    return _change(program, again, lambda text: _FORMATS[program.format].put(text, program.section, NAME, program.entry), program.entry)
+
+
+def disconnect(program: AiProgram) -> Path | None:
+    """Takes our entry out. If nothing else was changed since, the file is byte for byte what it was before."""
+    again = Repair("disconnect_ai", {"program": program.id})
+    raw = _read(program.file)
+    before = _before_ours(program)
+    if before is not None:
+        return _swap(program, again, raw, before)
+    if raw and raw.decode("utf-8-sig", "replace") == _FORMATS[program.format].put("", program.section, NAME, program.entry):
+        kept = _dated(program.file)
+        _patiently(program, again, lambda: os.replace(program.file, kept))
+        return kept
+    return _change(program, again, lambda text: _FORMATS[program.format].take_out(text, program.section, NAME), None)
+
+
+def _change(program: AiProgram, again: Repair, edit: Any, entry: dict[str, Any] | None) -> Path | None:
+    raw = _read(program.file)
+    try:
+        text = _text(raw)
+        changed = edit(text)
+        _only_ours_differs(program, text, changed, entry)
+    except (ValueError, AttributeError, TypeError) as error:
+        raise Trouble("ai_settings_unreadable", name=program.name, file=str(program.file), detail=str(error)[:160]) from None
+    return _swap(program, again, raw, (codecs.BOM_UTF8 if raw.startswith(codecs.BOM_UTF8) else b"") + changed.encode("utf-8"))
+
+
+def _only_ours_differs(program: AiProgram, text: str, changed: str, entry: dict[str, Any] | None) -> None:
+    form = _FORMATS[program.format]
+    before, after = form.read(text), form.read(changed)
+    if before is None:
+        return
+    held = dict(before.get(program.section) or {})
+    held.pop(NAME, None)
+    now = dict(after.get(program.section) or {})
+    if now.pop(NAME, None) != entry or now != held or {**after, program.section: 0} != {**before, program.section: 0}:
+        raise ValueError("another entry would have changed")
+
+
+def _before_ours(program: AiProgram) -> bytes | None:
+    """The newest dated copy, if the file is still exactly that copy with our entry added."""
+    now = _read(program.file).decode("utf-8-sig", "replace")
+    for copy in sorted(program.file.parent.glob(f"{program.file.name}.*.before-{NAME}"), reverse=True):
+        raw = _read(copy)
+        try:
+            again = _FORMATS[program.format].put(_text(raw), program.section, NAME, program.entry)
+        except ValueError:
+            continue
+        if again != _text(raw) and again == now:
+            return raw
+    return None
+
+
+def _swap(program: AiProgram, again: Repair, raw: bytes, wanted: bytes) -> Path | None:
+    if wanted == raw:
+        return None
+    # A settings file may be a link into a folder the person keeps elsewhere; the link stays.
+    file = Path(os.path.realpath(program.file))
+    draft = file.with_name(f"{file.name}.{os.getpid()}.new")
+    kept = _dated(program.file) if raw or file.exists() else None
+
+    def write() -> None:
+        if _read(file) != raw:
+            raise Trouble("ai_settings_busy", again, name=program.name, file=str(file))
+        if kept:
+            shutil.copymode(file, draft)
+        os.replace(draft, file)
+
+    def prepare() -> None:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        if kept:
+            shutil.copy2(file, kept)
+        draft.write_bytes(wanted)
+
+    _patiently(program, again, prepare)
+    try:
+        _patiently(program, again, write)
+    finally:
+        draft.unlink(missing_ok=True)
+    return kept
+
+
+def _patiently(program: AiProgram, again: Repair, act: Callable[[], None]) -> None:
+    """Programs and virus scanners hold a settings file for a moment."""
+    for left in range(20, -1, -1):
+        try:
+            return act()
+        except OSError as error:
+            if not left or not isinstance(error, PermissionError):
+                raise Trouble("ai_settings_locked", again, name=program.name, file=str(program.file), detail=error.strerror or type(error).__name__) from None
+            time.sleep(0.1)
+
+
+def _dated(file: Path) -> Path:
+    stamp = time.strftime("%Y-%m-%d-%H%M%S")
+    return next(p for n in range(1, 100) if not (p := file.with_name(f"{file.name}.{stamp}-{n}.before-{NAME}")).exists())
+
+
+def _read(file: Path) -> bytes:
+    try:
+        return file.read_bytes()
+    except FileNotFoundError:
+        return b""
+
+
+def _text(raw: bytes) -> str:
+    return raw.decode("utf-8-sig")

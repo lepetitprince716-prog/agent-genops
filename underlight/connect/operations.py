@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+import json
+import subprocess
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, operation
+from ..hub.texts import load
+from . import keeping, settings_file, skills, toml
+from .programs import NAME, AiProgram, all_programs, one, server
+
+DOORS = ("page", "shell")
+
+
+@operation(doors=DOORS, offline=True)
+def list_ai(call: Call) -> Answer:
+    """The AI programs on this computer, whether each one knows the desk, and what connecting would write where. `lines` is for any program that is not listed."""
+    known = [(program, settings_file.connected(program)) for program in all_programs()]
+    return Answer({
+        "programs": [_told(call, program, connected) for program, connected in known if program.here or connected],
+        "lines": json.dumps({"mcpServers": {NAME: server()}}, indent=2, ensure_ascii=False),
+        "command": subprocess.list2cmdline([server()["command"], *server()["args"]]),
+    })
+
+
+def _what_connecting_writes(call: Call, program: str) -> dict[str, Any]:
+    found = one(program)
+    return {"name": found.name, "file": str(found.file), "entry": _entry(found)}
+
+
+def _what_disconnecting_changes(call: Call, program: str) -> dict[str, Any]:
+    found = one(program)
+    return {"name": found.name, "file": str(found.file)}
+
+
+@operation(doors=DOORS, offline=True, writes=True, asks=_what_connecting_writes)
+def connect_ai(call: Call, program: Annotated[str, "The id from list_ai, for example claude_desktop."]) -> Answer:
+    """Tell one AI program about the desk: adds one entry to its settings and keeps a dated copy of the file as it was."""
+    found = one(program)
+    kept = settings_file.connect(found)
+    skills.give(found)
+    keeping.see_through_restart(found, True)
+    return Answer({"program": found.name, "file": str(found.file), "copy_of_before": str(kept or ""), "then": _then(call, found)})
+
+
+@operation(doors=DOORS, offline=True, writes=True, asks=_what_disconnecting_changes)
+def disconnect_ai(call: Call, program: Annotated[str, "The id from list_ai."]) -> Answer:
+    """Take our entry out of one AI program's settings again. Everything else in the file stays as it is."""
+    found = one(program)
+    kept = settings_file.disconnect(found)
+    skills.take_back(found)
+    keeping.see_through_restart(found, False)
+    return Answer({"program": found.name, "file": str(found.file), "copy_of_before": str(kept or ""), "then": call.say("connect.then.gone", name=found.name)})
+
+
+def _told(call: Call, program: AiProgram, connected: bool) -> dict[str, Any]:
+    told = {"id": program.id, "name": program.name, "connected": connected, "file": str(program.file), "writes": _entry(program)}
+    return {**told, "then": _then(call, program)} if connected else told
+
+
+def _then(call: Call, program: AiProgram) -> str:
+    own = f"connect.then.{program.id}"
+    return call.say(own if own in load(call.language) else "connect.then.other", name=program.name) + " " + call.say("connect.then.try")
+
+
+def _entry(program: AiProgram) -> str:
+    if program.format == "toml":
+        return toml.put("", program.section, NAME, program.entry).strip()
+    return json.dumps({NAME: program.entry}, indent=2, ensure_ascii=False)

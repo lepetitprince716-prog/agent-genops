@@ -1,0 +1,23 @@
+{
+ "ask.connect_ai": "{name}에게 이 책상을 알려 줄까요? {file}에 아래 내용을 더하고, 원래 파일은 날짜를 붙인 사본으로 옆에 남겨 둡니다.\n{entry}",
+ "ask.disconnect_ai": "{name}에서 이 책상을 뺄까요? {file}에서 저희가 더한 부분만 빠집니다.",
+ "connect.then.claude_desktop": "Claude를 완전히 종료하세요. 시계 옆 Claude 아이콘을 마우스 오른쪽 버튼으로 눌러 '종료'를 고른 뒤 다시 여세요. '설정'의 '개발자'에 underlight가 실행 중으로 나옵니다.",
+ "connect.then.claude_code": "Claude Code에서 새 세션을 열고 /mcp를 입력하면 underlight가 보입니다.",
+ "connect.then.codex": "Codex를 닫았다가 다시 열고 /mcp를 입력하면 underlight가 보입니다.",
+ "connect.then.cursor": "Cursor를 닫았다가 다시 여세요. 설정의 MCP에 underlight가 초록 점과 함께 나옵니다.",
+ "connect.then.gemini_cli": "Gemini CLI를 다시 시작하고 /mcp를 입력하면 underlight가 보입니다.",
+ "connect.then.antigravity": "Antigravity를 닫았다가 다시 여세요. Plugins, Installed의 MCP Servers에 underlight가 있습니다.",
+ "connect.then.vscode_copilot": "VS Code에서 Ctrl+Shift+P를 누르고 'MCP: List Servers'에서 underlight를 골라 시작하세요. 처음 한 번만 신뢰할지 묻습니다.",
+ "connect.then.windsurf": "프로그램을 닫았다가 다시 열면 설정의 MCP 목록에 underlight가 나옵니다. 보이지 않으면 그 자리에서 새로 고침을 누르세요.",
+ "connect.then.other": "{name} 프로그램을 닫았다가 다시 열면 설정의 MCP에 underlight가 나옵니다.",
+ "connect.then.try": "그런 다음 이렇게 물어보세요. 내 Underlight 책상에서 무엇을 그릴 수 있어?",
+ "connect.then.gone": "{name} 프로그램을 닫았다가 다시 열면 underlight가 목록에 없습니다.",
+ "trouble.unknown_ai": "{given}(이)라는 AI 프로그램은 없습니다. 가장 가까운 것: {nearest}.",
+ "trouble.ai_settings_unreadable": "{name}의 설정 파일 {file}에 잘못 적힌 곳이 있어서({detail}) 아무것도 바꾸지 않았습니다. 그 부분을 고치거나 필요한 줄을 직접 더해 주세요.",
+ "trouble.ai_settings_busy": "{name}에서 마침 설정을 저장하고 있어서 아무것도 바꾸지 않았습니다.",
+ "trouble.ai_settings_busy.connect_ai": "다시 해 보기",
+ "trouble.ai_settings_busy.disconnect_ai": "다시 해 보기",
+ "trouble.ai_settings_locked": "Windows가 {file}에 쓰지 못하게 합니다({detail}). 먼저 {name} 프로그램을 닫아 주세요.",
+ "trouble.ai_settings_locked.connect_ai": "닫았으니 다시 해 보기",
+ "trouble.ai_settings_locked.disconnect_ai": "닫았으니 다시 해 보기"
+}

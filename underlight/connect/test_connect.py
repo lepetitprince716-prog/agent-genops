@@ -1,0 +1,239 @@
+import json
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import psutil
+
+from underlight.connect import jsonc, keeping, programs, settings_file, skills, toml
+from underlight.connect.programs import AiProgram
+from underlight.hub import Trouble
+from underlight.machine.host import Folders, Host
+
+SAMPLES = Path(__file__).with_name("samples")
+SERVER = {"command": r"E:\My Pictures\画桌 1号\python_embeded\python.exe", "args": ["-s", r"E:\My Pictures\画桌 1号\cli.py", "mcp"]}
+
+
+class Home(Host):
+    platform = "win32"
+
+    def __init__(self, root: Path) -> None:
+        home = root / "Users" / "画师 Zed"
+        self.folders = Folders(home, home / "AppData/Roaming", home / "AppData/Local", (root / "Program Files",), (), home, home, (), root)
+
+    def reg_subkeys(self, hive, key):
+        return []
+
+
+class Bench(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.host = Home(Path(folder.name))
+        patch = mock.patch.object(programs, "server", lambda: SERVER)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def program(self, name) -> AiProgram:
+        return programs.one(name, self.host)
+
+    def placed(self, name) -> tuple[AiProgram, bytes]:
+        program = self.program(name)
+        raw = (SAMPLES / f"{name}{'.toml' if program.format == 'toml' else '.json'}").read_bytes()
+        program.file.parent.mkdir(parents=True, exist_ok=True)
+        program.file.write_bytes(raw)
+        return program, raw
+
+
+class EveryProgram(Bench):
+    NAMES = [path.stem for path in sorted(SAMPLES.iterdir())]
+
+    def test_connecting_adds_one_entry_and_undoing_leaves_the_file_as_it_was(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program, raw = self.placed(name)
+                self.assertFalse(settings_file.connected(program))
+                kept = settings_file.connect(program)
+                self.assertEqual(kept.read_bytes(), raw)
+                self.assertEqual(settings_file.entry_in(program), program.entry)
+                self.assert_nothing_lost(raw, program.file.read_bytes())
+                settings_file.disconnect(program)
+                self.assertEqual(program.file.read_bytes(), raw)
+
+    def test_undoing_after_the_program_changed_its_file_keeps_that_change(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program, raw = self.placed(name)
+                settings_file.connect(program)
+                added = b'\n[later]\nx = 1\n' if program.format == "toml" else b" "
+                program.file.write_bytes(program.file.read_bytes() + added)
+                settings_file.disconnect(program)
+                self.assertIsNone(settings_file.entry_in(program))
+                form = settings_file._FORMATS[program.format]
+                before = form.read(raw.decode("utf-8-sig"))
+                if program.format == "toml":
+                    before["later"] = {"x": 1}
+                before.setdefault(program.section, {})
+                now = form.read(program.file.read_bytes().decode("utf-8-sig"))
+                self.assertEqual({program.section: {}, **now}, before)
+                self.assert_nothing_lost(raw, program.file.read_bytes())
+
+    def test_without_a_file_one_is_made_and_put_aside_again(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program = self.program(name)
+                self.assertIsNone(settings_file.connect(program))
+                self.assertTrue(settings_file.connected(program))
+                settings_file.disconnect(program)
+                self.assertFalse(program.file.exists())
+
+    def test_connecting_twice_changes_nothing_and_an_old_place_is_corrected(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                program, _ = self.placed(name)
+                with mock.patch.object(programs, "server", lambda: {**SERVER, "command": "D:\\old\\python.exe"}):
+                    settings_file.connect(self.program(name))
+                self.assertFalse(settings_file.connected(program))
+                settings_file.connect(program)
+                once = program.file.read_bytes()
+                self.assertIsNone(settings_file.connect(program))
+                self.assertEqual(program.file.read_bytes(), once)
+                self.assertNotIn(b"old", once)
+
+    def assert_nothing_lost(self, before: bytes, after: bytes) -> None:
+        left = iter(after.decode("utf-8-sig").replace(",", "").splitlines())
+        for line in before.decode("utf-8-sig").replace(",", "").splitlines():
+            if line.strip(" \t{}[]"):
+                self.assertTrue(any(line.rstrip("}") in other for other in left), line)
+
+
+class Refusals(Bench):
+    def test_a_file_with_a_mistake_is_left_alone(self):
+        for name, wrong in {"cursor": b'{"mcpServers": {"a": }}', "codex": b"[tui\nx=", "claude_code": b"\xff\xfe{", "vscode_copilot": b'{"a":1}}'}.items():
+            with self.subTest(name):
+                program, _ = self.placed(name)
+                program.file.write_bytes(wrong)
+                for act in (settings_file.connect, settings_file.disconnect):
+                    with self.assertRaises(Trouble) as caught:
+                        act(program)
+                    self.assertEqual(caught.exception.code, "ai_settings_unreadable")
+                self.assertEqual(program.file.read_bytes(), wrong)
+                self.assertEqual([p.name for p in program.file.parent.iterdir() if p.is_file()], [program.file.name])
+
+    def test_a_section_of_another_kind_is_left_alone(self):
+        program, _ = self.placed("gemini_cli")
+        program.file.write_text('{"mcpServers": []}', encoding="utf-8")
+        with self.assertRaises(Trouble):
+            settings_file.connect(program)
+        self.assertIsNone(settings_file.disconnect(program))
+        self.assertEqual(program.file.read_text(encoding="utf-8"), '{"mcpServers": []}')
+
+    def test_a_table_written_inside_a_line_is_not_broken(self):
+        program, _ = self.placed("codex")
+        program.file.write_text('mcp_servers = { a = { command = "b" } }\n', encoding="utf-8")
+        with self.assertRaises(Trouble):
+            settings_file.connect(program)
+
+    def test_a_save_in_between_is_noticed(self):
+        program, raw = self.placed("cursor")
+        with mock.patch.object(settings_file, "_read", side_effect=[raw, raw + b" "]), self.assertRaises(Trouble) as caught:
+            settings_file.connect(program)
+        self.assertEqual((caught.exception.code, caught.exception.repairs[0].do), ("ai_settings_busy", "connect_ai"))
+        self.assertEqual(program.file.read_bytes(), raw)
+
+    def test_an_unknown_program_names_the_nearest(self):
+        with self.assertRaises(Trouble) as caught:
+            self.program("cursr")
+        self.assertIn("cursor", caught.exception.facts["nearest"])
+
+
+class Places(Bench):
+    def test_claudes_own_data_folder_wins_over_an_older_file(self):
+        folders = self.host.folders
+        old = folders.appdata / "Claude/claude_desktop_config.json"
+        old.parent.mkdir(parents=True)
+        old.write_text("{}")
+        self.assertEqual(self.program("claude_desktop").file, old)
+        own = folders.localappdata / "Claude-Data/claude_abc"
+        own.mkdir(parents=True)
+        self.assertEqual(self.program("claude_desktop").file, own / old.name)
+
+    def test_a_linked_settings_file_stays_a_link(self):
+        program, raw = self.placed("cursor")
+        real = self.host.folders.home / "dotfiles.json"
+        real.write_bytes(raw)
+        program.file.unlink()
+        try:
+            program.file.symlink_to(real)
+        except OSError:
+            self.skipTest("Windows allows links only to developers")
+        settings_file.connect(program)
+        self.assertTrue(program.file.is_symlink())
+        self.assertIn(b"underlight", real.read_bytes())
+
+
+class Text(unittest.TestCase):
+    def test_the_comma_goes_before_a_remark_and_leaves_with_us(self):
+        text = '{\n  "s": {\n    "a": 1 // one, two\n  }\n}\n'
+        put = jsonc.put(text, "s", "u", {"b": [1]})
+        self.assertIn('"a": 1, // one, two\n    "u": {', put)
+        self.assertEqual(jsonc.take_out(put, "s", "u"), text)
+
+    def test_an_entry_in_the_middle_leaves_its_neighbours_alone(self):
+        text = '{"s": {\n  "a": 1, // about a\n  "u": {"x": "}"}, // about u\n  "b": 2 // about b\n}}'
+        self.assertEqual(jsonc.read(jsonc.take_out(text, "s", "u")), {"s": {"a": 1, "b": 2}})
+        self.assertIn("// about b", jsonc.take_out(text, "s", "u"))
+        self.assertIn("// about a", jsonc.take_out(text, "s", "u"))
+
+    def test_remarks_in_an_empty_section_stay(self):
+        text = '{\n  "s": {\n    // nothing yet\n  }\n}\n'
+        put = jsonc.put(text, "s", "u", {})
+        self.assertIn("// nothing yet", put)
+        self.assertEqual(jsonc.take_out(put, "s", "u"), text)
+
+    def test_a_table_with_tables_below_it_leaves_whole(self):
+        text = "[mcp_servers.underlight]\ncommand = 'x'\n\n[mcp_servers.\"underlight\".env]\nA = '1'\n\n# about the next\n[tui]\n"
+        self.assertEqual(toml.take_out(text, "mcp_servers", "underlight"), "# about the next\n[tui]\n")
+
+    def test_a_path_with_an_apostrophe_is_still_a_path(self):
+        put = toml.put("", "mcp_servers", "underlight", {"command": "D:\\it's\\python.exe"})
+        self.assertIn(json.dumps("D:\\it's\\python.exe"), put)
+
+
+class KeptThroughRestart(Bench):
+    def test_an_entry_that_the_program_dropped_while_running_returns_after_it_closed(self):
+        program, raw = self.placed("claude_desktop")
+        running = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+        with mock.patch.object(keeping, "_processes", lambda _: [psutil.Process(running.pid)]):
+            settings_file.connect(program)
+            keeping.see_through_restart(program, True)
+            program.file.write_bytes(raw)
+            time.sleep(0.3)
+            self.assertFalse(settings_file.connected(program))
+            running.communicate(b"\n")
+            until = time.monotonic() + 5
+            while not settings_file.connected(program) and time.monotonic() < until:
+                time.sleep(0.05)
+        self.assertTrue(settings_file.connected(program))
+
+
+class Skills(Bench):
+    def test_a_skill_is_given_and_taken_back_and_an_older_one_rests(self):
+        program = self.program("cursor")
+        ours = self.host.folders.home / "pack-skills"
+        (ours / "draw").mkdir(parents=True)
+        (ours / "draw/SKILL.md").write_text("new")
+        (program.skills / "draw").mkdir(parents=True)
+        (program.skills / "draw/SKILL.md").write_text("old")
+        self.assertEqual([p.read_text() for p in (g / "SKILL.md" for g in skills.give(program, ours))], ["new"])
+        skills.take_back(program, ours)
+        self.assertFalse((program.skills / "draw").exists())
+        self.assertEqual(sorted(p.read_text() for p in (program.skills / ".before-underlight").rglob("SKILL.md")), ["new", "old"])
+
+
+if __name__ == "__main__":
+    unittest.main()

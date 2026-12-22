@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Literal
+
+from ..hub import Trouble, near, places
+from ..machine.found import ai_programs
+from ..machine.host import Host
+
+NAME = "underlight"
+_KNOWN = json.loads(Path(__file__).with_name("programs.json").read_text(encoding="utf-8"))
+
+
+@dataclass(frozen=True)
+class AiProgram:
+    """`saves_over` names processes that write their settings back from memory while they run, and so undo ours."""
+
+    id: str
+    name: str
+    here: bool
+    file: Path
+    skills: Path | None
+    format: Literal["json", "toml"]
+    section: str
+    entry: dict[str, Any]
+    saves_over: tuple[str, ...] = field(default=())
+
+
+def all_programs(host: Host | None = None) -> list[AiProgram]:
+    found = []
+    for client in ai_programs(host):
+        known = _KNOWN.get(client.id)
+        if known and client.mcp_config:
+            found.append(AiProgram(
+                client.id, client.name, client.found == "program", Path(client.mcp_config.path),
+                Path(client.skills_folder.path) if client.skills_folder else None,
+                known["format"], known["section"], {**server(), **known.get("entry", {})}, tuple(known.get("saves_over", ())),
+            ))
+    return found
+
+
+def one(program: str, host: Host | None = None) -> AiProgram:
+    known = {p.id: p for p in all_programs(host)}
+    if program not in known:
+        raise Trouble("unknown_ai", given=program, nearest=", ".join(near(program, known)))
+    return known[program]
+
+
+def server() -> dict[str, Any]:
+    """How an AI program starts our chat door: with the Python that runs ComfyUI, wherever this was called from."""
+    last = places.last_start()
+    return {"command": last.python if last else sys.executable, "args": ["-s", str(places.PACK / "cli.py"), "mcp"]}
