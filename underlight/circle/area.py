@@ -9,6 +9,7 @@ from scipy.ndimage import distance_transform_edt
 
 GRID = 16
 SMALLEST_VIEW = 384
+MOST_MORE = 1.5
 
 
 @dataclass(frozen=True)
@@ -46,11 +47,14 @@ def bounds(area: np.ndarray) -> Box:
 def view(marked: Box, width: int, height: int, around: float, pixels: int) -> tuple[Box, int, int]:
     """How much of the picture the model sees, and the size it sees it in.
 
-    A view about as large as the model likes is taken pixel for pixel, because every change of size softens it.
+    Where the model has pixels to spare it sees up to half as much again, which costs no sharpness and lets it continue
+    more of what is there. A view about as large as the model likes is taken pixel for pixel, because every change of size softens it.
     """
     wide = max(marked.width * around, marked.width + 64, SMALLEST_VIEW)
     high = max(marked.height * around, marked.height + 64, SMALLEST_VIEW)
     wide, high = max(wide, high / 2), max(high, wide / 2)
+    more = min(max((pixels / (wide * high)) ** 0.5, 1), MOST_MORE)
+    wide, high = wide * more, high * more
     wide, high = min(wide, width), min(high, height)
     scale = (pixels / (wide * high)) ** 0.5
     across, down = (min(round(side / GRID), whole // GRID) * GRID for side, whole in ((wide, width), (high, height)))

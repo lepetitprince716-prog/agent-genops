@@ -181,6 +181,12 @@ class Views(unittest.TestCase):
                 self.assertFalse(across % 16 or down % 16)
                 self.assertLess(abs(across / down / (seen.width / seen.height) - 1), 0.05)
 
+    def test_the_model_sees_more_around_a_small_mark_only_while_that_costs_no_sharpness(self):
+        small, _, _ = area.view(area.Box(4000, 3000, 4300, 3300), 8000, 6000, 2.0, 1024 * 1024)
+        large, _, _ = area.view(area.Box(3000, 2000, 5000, 4000), 8000, 6000, 2.0, 1024 * 1024)
+        self.assertAlmostEqual(small.width / 300, 3, delta=0.1)
+        self.assertAlmostEqual(large.width / 2000, 2, delta=0.1)
+
     def test_a_view_of_about_the_right_size_is_not_resized(self):
         seen, across, down = area.view(area.Box(300, 200, 900, 700), 1216, 832, 2.0, 1024 * 1024)
         self.assertEqual((seen.width, seen.height), (across, down))
