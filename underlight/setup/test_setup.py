@@ -138,6 +138,17 @@ class StartFile(InAFolder):
         said = subprocess.run(["powershell", "-NoProfile", "-Command", script], env={**os.environ, "LINK": str(link)}, capture_output=True).stdout.decode("utf-8").splitlines()
         self.assertEqual([str(start), "打开画桌"], said)
 
+    @unittest.skipUnless(sys.platform == "win32", "shortcuts are a Windows thing")
+    def test_a_shortcut_to_another_underlight_is_not_ours(self):
+        ours = start_file.write(self.found, "Open the desk", self.links)
+        noted = {"setup": {"made": [str(path) for path in ours]}}
+        with mock.patch.object(start_file.settings, "read", return_value=noted):
+            self.assertEqual(ours, start_file.made(None))
+            (self.home / "second").mkdir()
+            comfyui(self.home / "second" / "portable")
+            start_file.write(placing.comfyui_in(str(self.home / "second" / "portable")), "Open the desk", self.links)
+            self.assertEqual(ours[:1], start_file.made(None))
+
 
 class Starting(InAFolder):
     def test_a_taken_port_moves_on(self):

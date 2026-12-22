@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from ..hub import Call, settings
+from ..machine import shortcuts
 from . import shortcut
 from .placing import ComfyUI
 
@@ -32,7 +33,9 @@ def write(comfyui: ComfyUI, about: str, links_in: Path | None) -> list[Path]:
 
 
 def made(call: Call) -> list[Path]:
-    return [path for text in settings.read(call).get("setup", {}).get("made", []) if (path := Path(text)).is_file()]
+    noted = [path for text in settings.read(call).get("setup", {}).get("made", []) if (path := Path(text)).is_file()]
+    # A second Underlight may have put its own shortcut in the place of ours.
+    return [path for path in noted if path.suffix != ".lnk" or any(str(start) in shortcuts.read(path) for start in noted if start.name == NAME)]
 
 
 def note(call: Call, paths: list[Path]) -> None:

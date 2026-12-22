@@ -54,6 +54,8 @@ def remove_underlight(call: Call) -> Answer:
     for program in all_programs():
         if settings_file.connected(program):
             settings_file.disconnect(program)
+    # read now: afterwards the words are in the moved folder
+    then = call.say("setup.then.removed")
     made = start_file.made(call)
     if Path.cwd().is_relative_to(places.PACK):
         os.chdir(places.PACK.parent)
@@ -62,7 +64,7 @@ def remove_underlight(call: Call) -> Answer:
         os.replace(path, kept / path.name) if path.drive == kept.drive else path.unlink()
     return Answer({
         "moved_to": str(kept), "pictures": str(call.places.output), "sheets": str(call.places.data),
-        "models": str(call.places.comfy / "models"), "then": call.say("setup.then.removed"),
+        "models": str(call.places.comfy / "models"), "then": then,
     })
 
 

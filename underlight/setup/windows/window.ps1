@@ -193,6 +193,9 @@ foreach ($tongue in $Tongues.Keys) {
 }
 
 if (-not $Rehearsal) {
+    $Host.UI.RawUI.WindowTitle = 'Underlight Sketchiii'
+    # Install.bat starts PowerShell minimised, and Windows hands that on to the first window of a program.
+    $Window.Add_Loaded({ $Window.WindowState = 'Normal'; [void]$Window.Activate() })
     Show-Page
     Start-Work '-Check'
     [void]$Window.ShowDialog()
