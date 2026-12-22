@@ -225,6 +225,43 @@
    ]
   },
   {
+   "id": "anima-lllite-inpainting",
+   "kind": "control",
+   "folder": "model_patches",
+   "name": "anima-lllite-inpainting-v2.safetensors",
+   "bytes": 65772872,
+   "sha256": "5242e677d2be34ee70ca7c97c3b14ff5ee49838c03fc1e60ac4852a180db6ef5",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "circlestone-nc-1.2",
+    "url": "https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "no",
+    "limits": {
+     "zh": "画出的图可以卖、可接稿；模型本身和衍生模型只限非商业用途，不能放进收费产品。同时受 NVIDIA Open Model License 约束。",
+     "en": "Pictures may be sold: yes, commissions included. Model inside a paid product: no (model and derivatives are non-commercial). The NVIDIA Open Model License also applies."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-inpainting-v2.safetensors",
+     "revision": "5b79999eead3359a3b888af05ae868d5abed34a2",
+     "match": "size+sha256"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-inpainting-v2.safetensors",
+     "revision": "master",
+     "match": "size+sha256"
+    }
+   ]
+  },
+  {
    "id": "zimage-turbo-int8",
    "kind": "diffusion",
    "folder": "diffusion_models",
@@ -2316,6 +2353,54 @@
     "qwen-image-vae"
    ],
    "bytes": 5628171998
+  },
+  {
+   "id": "circle-it",
+   "job": "circle-it",
+   "tier_gb": 8,
+   "title": {
+    "zh": "圈一处改一处",
+    "en": "Changing one place of a picture"
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting"
+   ],
+   "bytes": 5693944870
+  },
+  {
+   "id": "circle-it-12gb",
+   "job": "circle-it",
+   "tier_gb": 12,
+   "title": {
+    "zh": "圈一处改一处",
+    "en": "Changing one place of a picture"
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting"
+   ],
+   "bytes": 5693944870
+  },
+  {
+   "id": "circle-it-16gb",
+   "job": "circle-it",
+   "tier_gb": 16,
+   "title": {
+    "zh": "圈一处改一处",
+    "en": "Changing one place of a picture"
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting"
+   ],
+   "bytes": 5693944870
   },
   {
    "id": "anime-8gb",
