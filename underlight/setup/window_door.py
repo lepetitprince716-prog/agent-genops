@@ -7,8 +7,9 @@ import runpy
 import sys
 from pathlib import Path
 
-runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"]()
+runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"](whole=False)
 
+import underlight.setup  # noqa: E402, F401  brings its operations
 from underlight.hub.client import Desk  # noqa: E402
 
 language, operation, given = sys.argv[1:4]

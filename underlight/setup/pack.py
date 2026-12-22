@@ -1,13 +1,16 @@
-"""Opens the pack for a script that somebody starts by its path."""
 import importlib.util
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parents[1]
+PACK = Path(__file__).resolve().parents[1]
 
 
-def opened():
-    spec = importlib.util.spec_from_file_location("underlight", HERE / "__init__.py", submodule_search_locations=[str(HERE)])
+def opened(whole: bool = True) -> None:
+    """Makes `import underlight` work from any folder. Its real folder is called underlight-sketchiii, which is no Python name.
+
+    Without `whole`, the parts are not loaded: a Python that never ran ComfyUI lacks what some of them need.
+    """
+    spec = importlib.util.spec_from_file_location("underlight", PACK / "__init__.py", submodule_search_locations=[str(PACK)])
     package = sys.modules["underlight"] = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(package)
-    return package
+    if whole:
+        spec.loader.exec_module(package)

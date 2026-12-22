@@ -40,7 +40,7 @@ def main() -> int:
 
 
 def _lines(result: dict) -> list[str]:
-    return [finding["say"] for finding in result.get("findings", []) if "say" in finding] + [result[key] for key in ("then", "say") if isinstance(result.get(key), str)]
+    return [finding["say"] for finding in result.get("wrong", []) if "say" in finding] + [result[key] for key in ("then", "say") if isinstance(result.get(key), str)]
 
 
 sys.exit(main())

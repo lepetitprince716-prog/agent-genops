@@ -119,7 +119,7 @@ function Get-Found {
     $found.free = Format-Size (Get-FreeBytes $found.folder)
     try { $found.card = Assert-Computer $Engine $Smi } catch { if (-not $script:State.trouble) { throw }; $found.trouble = $script:State.trouble; $script:State.trouble = $null }
     $python = Find-Python ''
-    if ($python) { try { $found.comfyui = @((Invoke-Pack $python $Pack 'list_comfyui').result.comfyui) } catch { Write-Log "$_"; $script:State.trouble = $null } }
+    if ($python) { try { $found.comfyui = @((Invoke-Pack $python $Pack 'list_comfyui').result.comfyui | Where-Object { -not $_.too_old }) } catch { Write-Log "$_"; $script:State.trouble = $null } }
     $script:State.done = $found
 }
 

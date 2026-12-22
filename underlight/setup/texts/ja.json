@@ -23,8 +23,8 @@
  "setup.new.size": "ダウンロードは {fetch}、ディスクに {disk} 使います。空きは {free} です。絵を描く ComfyUI も一緒に入ります。",
  "setup.other_folder": "別の場所を選ぶ",
  "setup.into": "いまある ComfyUI に入れる",
- "setup.into.what": "{folder}、バージョン {version}。フォルダーが一つ増えるだけで、ほかは何も変わりません。",
- "setup.into.again": "{folder}、バージョン {version}。Underlight がもう入っています。新しいものに替えて、古いものは脇に移します。",
+ "setup.into.what": "フォルダーが一つ増えるだけで、ほかは何も変わりません。",
+ "setup.into.again": "Underlight がもう入っています。新しいものに替えて、古いものは脇に移します。",
  "setup.take_out": "外す",
  "setup.point": "ComfyUI は別の場所にある",
  "setup.go": "ここに置く",
@@ -81,5 +81,9 @@
  "trouble.not_started_by_us": "この ComfyUI はご自分で起動したものです。そのウィンドウを閉じると、ここから起動できます。",
  "trouble.not_started_by_us.open_desk": "閉じたので、起動する",
  "trouble.restart_first": "{folder} の ComfyUI は、Underlight を入れる前から開いています。一度閉じてください。",
- "trouble.restart_first.open_desk": "閉じたので、起動する"
+ "trouble.restart_first.open_desk": "閉じたので、起動する",
+ "setup.renew": "新しいものに替える",
+ "setup.start.first": "数分かかることがあります。終わると、ブラウザーに机が開きます。",
+ "setup.stopped": "うまくいきませんでした",
+ "setup.start.done": "閉じる"
 }

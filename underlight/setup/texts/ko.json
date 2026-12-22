@@ -23,8 +23,8 @@
  "setup.new.size": "내려받을 크기는 {fetch}, 디스크에는 {disk}를 씁니다. 남은 공간은 {free}입니다. 그림을 그리는 ComfyUI도 함께 들어갑니다.",
  "setup.other_folder": "다른 곳 고르기",
  "setup.into": "이미 있는 ComfyUI에 넣기",
- "setup.into.what": "{folder}, 버전 {version}. 폴더 하나만 늘고 다른 것은 그대로입니다.",
- "setup.into.again": "{folder}, 버전 {version}. Underlight가 이미 들어 있습니다. 새것으로 바꾸고 예전 것은 옆으로 옮깁니다.",
+ "setup.into.what": "폴더 하나만 늘고 다른 것은 그대로입니다.",
+ "setup.into.again": "Underlight가 이미 들어 있습니다. 새것으로 바꾸고 예전 것은 옆으로 옮깁니다.",
  "setup.take_out": "빼기",
  "setup.point": "내 ComfyUI는 다른 곳에 있어요",
  "setup.go": "여기에 두기",
@@ -81,5 +81,9 @@
  "trouble.not_started_by_us": "이 ComfyUI는 직접 켜신 것입니다. 그 창을 닫으면 여기에서 켤 수 있습니다.",
  "trouble.not_started_by_us.open_desk": "닫았으니 켜 주세요",
  "trouble.restart_first": "{folder}의 ComfyUI는 Underlight를 넣기 전부터 열려 있었습니다. 한 번 닫아 주세요.",
- "trouble.restart_first.open_desk": "닫았으니 켜 주세요"
+ "trouble.restart_first.open_desk": "닫았으니 켜 주세요",
+ "setup.renew": "새것으로 바꾸기",
+ "setup.start.first": "몇 분 걸릴 수 있습니다. 끝나면 브라우저에서 책상이 열립니다.",
+ "setup.stopped": "잘 되지 않았습니다",
+ "setup.start.done": "닫기"
 }

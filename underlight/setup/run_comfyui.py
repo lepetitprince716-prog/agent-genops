@@ -23,7 +23,7 @@ def main(log, title, sentence, command):
         ended = run(log, command)
         if not os.path.exists(again):
             return ended
-        os.replace(again, again + ".done")
+        os.remove(again)
 
 
 def run(log, command):

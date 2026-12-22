@@ -17,7 +17,7 @@ DOORS = ("page", "shell")
 
 @operation(doors=DOORS, offline=True)
 def list_comfyui(call: Call, folder: Annotated[str, "Look only here. Leave empty to search the computer, which takes up to 12 seconds."] = "") -> Answer:
-    """Every ComfyUI on this computer: its folder, kind and version, whether it runs, and whether Underlight is in it."""
+    """Every ComfyUI on this computer: its folder, kind and version, whether it runs, whether Underlight is in it, and whether it is too old for Underlight."""
     if folder:
         return Answer({"comfyui": [_told(placing.comfyui_in(folder))]})
     found = []
@@ -67,7 +67,7 @@ def remove_underlight(call: Call) -> Answer:
 
 
 def _told(comfyui: placing.ComfyUI) -> dict[str, Any]:
-    return {"folder": str(comfyui.root), "version": comfyui.version, "pack": str(comfyui.pack), "has_underlight": comfyui.pack.is_dir()}
+    return {"folder": str(comfyui.root), "version": comfyui.version, "pack": str(comfyui.pack), "has_underlight": comfyui.pack.is_dir(), "too_old": placing.too_old(comfyui)}
 
 
 def _facts(call: Call) -> dict[str, Any]:

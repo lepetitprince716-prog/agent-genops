@@ -23,8 +23,8 @@
  "setup.new.size": "要下载 {fetch}，占硬盘 {disk}，那里还空着 {free}。负责画图的 ComfyUI 会一起装好。",
  "setup.other_folder": "换个地方",
  "setup.into": "放进已有的 ComfyUI",
- "setup.into.what": "{folder}，版本 {version}。只多一个文件夹，别的都不动。",
- "setup.into.again": "{folder}，版本 {version}。里面已经有 Underlight，会换成新的，旧的挪到旁边。",
+ "setup.into.what": "只多一个文件夹，别的都不动。",
+ "setup.into.again": "里面已经有 Underlight，会换成新的，旧的挪到旁边。",
  "setup.take_out": "撤出来",
  "setup.point": "我的 ComfyUI 在别处",
  "setup.go": "就放这儿",
@@ -81,5 +81,9 @@
  "trouble.not_started_by_us": "这个 ComfyUI 是你自己打开的。先关掉它的窗口，就能从这里启动了。",
  "trouble.not_started_by_us.open_desk": "我关好了，启动吧",
  "trouble.restart_first": "{folder} 里的 ComfyUI 在放进 Underlight 之前就开着了。请先关掉一次。",
- "trouble.restart_first.open_desk": "我关好了，启动吧"
+ "trouble.restart_first.open_desk": "我关好了，启动吧",
+ "setup.renew": "换成新的",
+ "setup.start.first": "可能要几分钟，好了画桌会在浏览器里打开。",
+ "setup.stopped": "没有成功",
+ "setup.start.done": "关闭"
 }

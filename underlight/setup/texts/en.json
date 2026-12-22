@@ -23,8 +23,8 @@
  "setup.new.size": "{fetch} to download, {disk} on the disk, {free} free there. ComfyUI, which does the drawing, comes with it.",
  "setup.other_folder": "Choose another place",
  "setup.into": "In the ComfyUI you already have",
- "setup.into.what": "{folder}, version {version}. One folder is added, nothing else changes.",
- "setup.into.again": "{folder}, version {version}. Underlight is in there already. It is renewed, and the old one is moved aside.",
+ "setup.into.what": "One folder is added, nothing else changes.",
+ "setup.into.again": "Underlight is in there already. It is renewed, and the old one is moved aside.",
  "setup.take_out": "Take it out",
  "setup.point": "My ComfyUI is somewhere else",
  "setup.go": "Put it there",
@@ -81,5 +81,9 @@
  "trouble.not_started_by_us": "You started this ComfyUI yourself. Close its window, then it can be started from here.",
  "trouble.not_started_by_us.open_desk": "I closed it, start it",
  "trouble.restart_first": "The ComfyUI in {folder} has been open since before Underlight came. Close it once.",
- "trouble.restart_first.open_desk": "I closed it, start it"
+ "trouble.restart_first.open_desk": "I closed it, start it",
+ "setup.renew": "Renew it",
+ "setup.start.first": "This can take a few minutes. The desk then opens in your browser.",
+ "setup.stopped": "This did not work",
+ "setup.start.done": "Close"
 }

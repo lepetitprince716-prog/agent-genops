@@ -47,9 +47,8 @@ def comfyui_in(folder: str) -> ComfyUI:
 
 def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
     """Copies the pack. Returns where an older one of ours was moved to."""
-    needs = _needs(source)
-    if comfyui.version and _numbers(comfyui.version) < _numbers(needs):
-        raise Trouble("comfyui_too_old", folder=str(comfyui.root), version=comfyui.version, needs=needs)
+    if too_old(comfyui, source):
+        raise Trouble("comfyui_too_old", folder=str(comfyui.root), version=comfyui.version, needs=_needs(source))
     pack = comfyui.pack
     if pack.exists() and os.path.samefile(pack, source):
         return None
@@ -71,6 +70,10 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
             before.rename(pack)
         raise Trouble("cannot_write_there", folder=str(comfyui.nodes), detail=error.strerror or type(error).__name__) from None
     return before
+
+
+def too_old(comfyui: ComfyUI, source: Path = places.PACK) -> bool:
+    return bool(comfyui.version) and _numbers(comfyui.version) < _numbers(_needs(source))
 
 
 def aside(folder: Path) -> Path:

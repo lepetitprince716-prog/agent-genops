@@ -1,0 +1,208 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from underlight.hub import Trouble, places
+from underlight.setup import placing, shortcut, start_file, starting
+
+SETUP = Path(__file__).parent
+WINDOWS = SETUP / "windows"
+LANGUAGES = ("en", "zh-Hans", "zh-Hant", "ja", "ko")
+
+
+def comfyui(folder: Path, version: str = "0.49.0", portable: bool = True) -> Path:
+    code = folder / "ComfyUI" if portable else folder
+    for name in ("comfy", "custom_nodes", "models", "user", "app"):
+        (code / name).mkdir(parents=True)
+    for name in ("main.py", "nodes.py", "execution.py", "folder_paths.py"):
+        (code / name).write_text("")
+    (code / "comfyui_version.py").write_text(f'__version__ = "{version}"\n')
+    if portable:
+        (folder / "python_embeded").mkdir()
+        (folder / "python_embeded" / "python.exe").write_text("")
+    return code
+
+
+def pack(folder: Path, mark: str = "new") -> Path:
+    folder.mkdir(parents=True)
+    (folder / "pyproject.toml").write_text('name = "underlight-sketchiii"\nrequires-comfyui = ">=0.49.0"\n')
+    (folder / "mark.txt").write_text(mark)
+    return folder
+
+
+def everything(folder: Path) -> dict[str, bytes]:
+    return {path.relative_to(folder).as_posix(): path.read_bytes() for path in folder.rglob("*") if path.is_file()}
+
+
+class InAFolder(unittest.TestCase):
+    def setUp(self) -> None:
+        holder = tempfile.TemporaryDirectory(prefix="underlight 画桌 ")
+        self.addCleanup(holder.cleanup)
+        self.home = Path(holder.name).resolve()
+
+
+class Placing(InAFolder):
+    def test_adds_one_folder_and_touches_nothing_else(self):
+        root = self.home / "portable"
+        code = comfyui(root)
+        source = pack(self.home / "source")
+        (source / ".state").mkdir()
+        (source / ".state" / "start.json").write_text("of another ComfyUI")
+        before = everything(root)
+        placing.put_in(placing.comfyui_in(str(root)), source)
+        after = everything(root)
+        added = {name: after.pop(name) for name in list(after) if name.startswith("ComfyUI/custom_nodes/underlight-sketchiii/")}
+        self.assertEqual(before, after)
+        self.assertEqual({name.rsplit("/", 1)[1] for name in added}, {"pyproject.toml", "mark.txt"})
+        self.assertEqual(["underlight-sketchiii"], os.listdir(code / "custom_nodes"))
+
+    def test_finds_comfyui_from_the_folder_around_it_and_from_inside(self):
+        root = self.home / "portable"
+        code = comfyui(root)
+        for given in (root, code, code / "custom_nodes"):
+            self.assertEqual(placing.comfyui_in(str(given)).nodes, code / "custom_nodes", given)
+        for wrong in (self.home, self.home / "nowhere"):
+            with self.assertRaises(Trouble) as caught:
+                placing.comfyui_in(str(wrong))
+            self.assertEqual("not_a_comfyui", caught.exception.code)
+
+    def test_a_newer_one_moves_the_older_aside_and_keeps_what_it_remembered(self):
+        code = comfyui(self.home / "git", portable=False)
+        there = pack(code / "custom_nodes" / placing.FOLDER, "old")
+        (there / ".state").mkdir()
+        (there / ".state" / "start.json").write_text("kept")
+        before = placing.put_in(placing.comfyui_in(str(code)), pack(self.home / "source"))
+        self.assertEqual("new", (there / "mark.txt").read_text())
+        self.assertEqual("kept", (there / ".state" / "start.json").read_text())
+        self.assertEqual("old", (before / "mark.txt").read_text())
+        self.assertRegex(before.name, r"^underlight-sketchiii\.\d{4}-\d\d-\d\d\.disabled$")
+
+    def test_leaves_what_is_not_ours(self):
+        code = comfyui(self.home / "git", portable=False)
+        there = code / "custom_nodes" / placing.FOLDER
+        pack(there)
+        (there / ".git").mkdir()
+        with self.assertRaises(Trouble) as caught:
+            placing.put_in(placing.comfyui_in(str(code)), pack(self.home / "source"))
+        self.assertEqual("folder_is_taken", caught.exception.code)
+
+    def test_an_old_comfyui_is_refused_before_anything_is_written(self):
+        code = comfyui(self.home / "git", "0.42.1", portable=False)
+        before = everything(code)
+        with self.assertRaises(Trouble) as caught:
+            placing.put_in(placing.comfyui_in(str(code)), pack(self.home / "source"))
+        self.assertEqual("comfyui_too_old", caught.exception.code)
+        self.assertEqual(before, everything(code))
+
+    def test_setting_aside_twice_a_day(self):
+        names = {placing.aside(pack(self.home / placing.FOLDER)).name for _ in range(3)}
+        self.assertEqual(3, len(names))
+
+
+class StartFile(InAFolder):
+    def setUp(self) -> None:
+        super().setUp()
+        comfyui(self.home / "portable")
+        self.found = placing.comfyui_in(str(self.home / "portable"))
+        self.links = self.home / "桌面"
+        self.links.mkdir()
+
+    def test_every_code_page_reads_the_start_file(self):
+        start = start_file.write(self.found, "Open the desk", None)[0]
+        raw = start.read_bytes()
+        raw.decode("ascii")
+        self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+        self.assertIn(rb'"%~dp0portable\python_embeded\python.exe"', raw)
+        self.assertNotIn(self.home.name.encode(), raw)
+
+    @unittest.skipUnless(sys.platform == "win32", "shortcuts are a Windows thing")
+    def test_the_shortcut_leads_to_the_start_file(self):
+        start, link = start_file.write(self.found, "打开画桌", self.links)
+        script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK); $s.TargetPath; $s.Description"
+        said = subprocess.run(["powershell", "-NoProfile", "-Command", script], env={**os.environ, "LINK": str(link)}, capture_output=True).stdout.decode("utf-8").splitlines()
+        self.assertEqual([str(start), "打开画桌"], said)
+
+
+class Starting(InAFolder):
+    def test_a_taken_port_moves_on(self):
+        import socket
+
+        with socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            other.listen()
+            taken = other.getsockname()[1]
+            self.assertGreater(starting.free_port("127.0.0.1", taken), taken)
+
+    def test_the_persons_start_line_stays_except_port_and_browser(self):
+        line = starting._with_port(starting._quiet(("-s", "main.py", "--auto-launch", "--port", "8188", "--lowvram", "--listen")), 8190)
+        self.assertEqual(("-s", "main.py", "--lowvram", "--listen", "--disable-auto-launch", "--port", "8190"), line)
+        self.assertEqual(("main.py", "--disable-auto-launch", "--port", "8190"), starting._with_port(("main.py", "--port=8188", "--disable-auto-launch"), 8190))
+
+    def test_the_first_start_line_is_the_one_of_the_portable(self):
+        code = comfyui(self.home / "portable")
+        here = places.Places(code / "custom_nodes" / placing.FOLDER, code, code / "user", code / "input", code / "output", {})
+        with mock.patch.object(places, "guessed", return_value=here):
+            last = starting.first_time(None)
+        self.assertEqual(("-s", r"ComfyUI\main.py", "--windows-standalone-build"), last.arguments)
+        self.assertEqual(str(self.home / "portable"), last.folder)
+
+    def test_a_note_about_another_process_is_not_ours(self):
+        import psutil
+
+        me = psutil.Process()
+        self.assertTrue(starting.alive(starting.Started("", me.pid, me.create_time())))
+        self.assertFalse(starting.alive(starting.Started("", me.pid, me.create_time() - 100)))
+
+
+class Runner(InAFolder):
+    def test_keeps_the_log_and_starts_again_when_asked(self):
+        log = self.home / "user" / "comfyui.log"
+        child = self.home / "child.py"
+        child.write_text(
+            "import pathlib, sys\nseen = pathlib.Path(sys.argv[1] + '.seen')\nprint('画图', flush=True)\n"
+            "if not seen.exists():\n    seen.touch(); pathlib.Path(sys.argv[1] + '.again').touch()\nelse:\n    print('second'); sys.exit(3)\n", encoding="utf-8")
+        done = subprocess.run([sys.executable, str(SETUP / "run_comfyui.py"), str(log), "title", "sentence", sys.executable, str(child), str(log)], capture_output=True, timeout=60)
+        self.assertEqual(3, done.returncode)
+        self.assertEqual("画图\r\nsecond\r\n".replace("\r\n", os.linesep), log.read_bytes().decode("utf-8"))
+        self.assertEqual(2, done.stdout.count(b"sentence"))
+        self.assertFalse(Path(str(log) + ".again").exists())
+
+
+class Words(unittest.TestCase):
+    texts = {language: json.loads((SETUP / "texts" / f"{language}.json").read_text(encoding="utf-8")) for language in LANGUAGES}
+
+    def test_every_language_says_everything_with_the_same_facts(self):
+        for language, texts in self.texts.items():
+            self.assertEqual(self.texts["en"].keys(), texts.keys(), language)
+            for key, text in texts.items():
+                self.assertEqual(set(re.findall(r"{(\w+)}", self.texts["en"][key])), set(re.findall(r"{(\w+)}", text)), (language, key))
+
+    def test_the_installer_only_uses_words_that_exist(self):
+        for script in WINDOWS.glob("*.ps1"):
+            code = script.read_text(encoding="utf-8")
+            used = set(re.findall(r"Say '([\w.]+)'", code)) | {f"setup.trouble.{code_}" for code_ in re.findall(r"Stop-With '(\w+)'", code)} | {f"setup.step.{step}" for step in re.findall(r"Start-Step '(\w+)'", code)}
+            self.assertEqual(set(), {key for key in used if key not in self.texts["en"]}, script.name)
+
+
+class Scripts(unittest.TestCase):
+    def test_windows_powershell_reads_them_in_any_code_page(self):
+        for script in WINDOWS.glob("*.ps1"):
+            script.read_bytes().decode("ascii")
+
+    @unittest.skipUnless(sys.platform == "win32", "needs Windows PowerShell")
+    def test_powershell(self):
+        done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WINDOWS / "test_install.ps1")], capture_output=True)
+        self.assertEqual(0, done.returncode, done.stdout.decode("utf-8", "replace") + done.stderr.decode("utf-8", "replace"))
+
+
+if __name__ == "__main__":
+    unittest.main()
