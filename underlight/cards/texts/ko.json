@@ -6,5 +6,6 @@
  "trouble.unknown_model": "이 카드에는 {given}라는 모델이 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_setting": "{card}에는 {given}라는 설정이 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.model_missing": "이 카드에 필요한 모델이 아직 이 컴퓨터에 없습니다: {files}.",
- "trouble.model_missing.get_ready": "내려받기"
+ "trouble.model_missing.get_ready": "내려받기",
+ "cards.measured": "약 100만 화소 그림 한 장에 걸리는 초입니다. 메모리를 16, 12, 8 GB로 제한한 RTX 5080에서 쟀습니다. 실제 8 GB 카드에서는 더 걸립니다."
 }

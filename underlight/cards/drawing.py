@@ -34,10 +34,10 @@ def make(
     choice = chosen.choice(model) if model else suits(call, chosen.choices)
     if choice.model and (absent := missing(call, choice.model)):
         raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent))
-    set_to = chosen.settings(settings)
+    set_to = chosen.settings(settings, choice)
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)
-    graph = chosen.graph(choice, {"prompt": prompt or idea, **chosen.bound(set_to)})
+    graph = chosen.graph(choice.at(set_to.get("pace", "")), {"prompt": prompt or idea, **chosen.bound(set_to)})
     paper = sheets.read(call, sheet) if sheet else sheets.new(call, idea)
     version = sheets.add(
         call, paper.id, card=chosen.id, choice=choice.id, idea=idea, prompt=prompt or idea, written_by=written_by if prompt else "", added=added,

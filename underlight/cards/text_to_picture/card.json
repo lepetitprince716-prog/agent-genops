@@ -12,17 +12,23 @@
    "default": "wide",
    "options": {
     "wide": {
-     "width": 1216,
-     "height": 832
+     "shape": "wide"
     },
     "square": {
-     "width": 1024,
-     "height": 1024
+     "shape": "square"
     },
     "tall": {
-     "width": 832,
-     "height": 1216
+     "shape": "tall"
     }
+   }
+  },
+  {
+   "id": "pace",
+   "kind": "choice",
+   "default": "careful",
+   "options": {
+    "careful": {},
+    "quick": {}
    }
   },
   {
@@ -36,6 +42,9 @@
    "graph": "anima.json",
    "model": "anima-turbo",
    "writing": "anima",
+   "reads": [
+    "en"
+   ],
    "seconds": {
     "16": 1.7,
     "12": 1.7,
@@ -45,6 +54,49 @@
     "16": 6.6,
     "12": 4.9,
     "8": 5.0
+   }
+  },
+  {
+   "id": "moss",
+   "graph": "moss.json",
+   "model": "moss",
+   "writing": "moss",
+   "seconds": {
+    "16": 4.1,
+    "12": 4.1,
+    "8": 4.1
+   },
+   "first_seconds": {
+    "16": 27.9,
+    "12": 7.7,
+    "8": 9.7
+   },
+   "quick": {
+    "graph": "moss-quick.json",
+    "seconds": {
+     "16": 2.9,
+     "8": 2.9
+    },
+    "first_seconds": {
+     "16": 7.0,
+     "8": 7.0
+    }
+   }
+  },
+  {
+   "id": "krea2",
+   "graph": "krea2.json",
+   "model": "krea2-turbo",
+   "writing": "krea2",
+   "seconds": {
+    "16": 4.8,
+    "12": 4.8,
+    "8": 4.8
+   },
+   "first_seconds": {
+    "16": 10.1,
+    "12": 9.6,
+    "8": 10.9
    }
   }
  ]

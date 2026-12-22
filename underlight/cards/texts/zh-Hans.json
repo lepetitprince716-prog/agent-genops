@@ -6,5 +6,6 @@
  "trouble.unknown_model": "这张卡没有叫 {given} 的模型。最接近的：{nearest}。",
  "trouble.unknown_setting": "{card} 没有叫 {given} 的设置。最接近的：{nearest}。",
  "trouble.model_missing": "这张卡要用的模型还没下载：{files}。",
- "trouble.model_missing.get_ready": "下载"
+ "trouble.model_missing.get_ready": "下载",
+ "cards.measured": "一张约一百万像素的图要用的秒数，在限制到 16、12、8 GB 显存的 RTX 5080 上测得。真正的 8 GB 显卡会慢一些。"
 }

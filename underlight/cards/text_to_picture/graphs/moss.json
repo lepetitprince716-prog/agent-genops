@@ -1,0 +1,203 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.text"
+   ],
+   "shape": [
+    "shape.shape"
+   ],
+   "seed": [
+    "noise.noise_seed"
+   ]
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_image_base_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 5.0,
+   "sampling": "flow",
+   "model": [
+    "model",
+    0
+   ]
+  }
+ },
+ "structure": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "double_layers": "",
+   "single_layers": "22",
+   "start_percent": 0.0,
+   "end_percent": 1.0,
+   "model": [
+    "shift",
+    0
+   ]
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "words": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "shape": {
+  "class_type": "UnderlightShape",
+  "inputs": {
+   "shape": "wide"
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "shape",
+    0
+   ],
+   "height": [
+    "shape",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "fewer_calls": {
+  "class_type": "MOSSImageAccelerate",
+  "inputs": {
+   "preset": "tcfg_15",
+   "warmup": 0.6,
+   "pattern": "N",
+   "skip_mode": "hold",
+   "cache_space": "x0",
+   "model": [
+    "structure",
+    0
+   ]
+  }
+ },
+ "guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": 3.0,
+   "model": [
+    "fewer_calls",
+    0
+   ],
+   "positive": [
+    "words",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ]
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "steps": {
+  "class_type": "MOSSPinnedTCFGScheduler",
+  "inputs": {
+   "steps": 15,
+   "guided_steps": 9,
+   "cutoff_sigma": 0.701,
+   "shift": 5.0
+  }
+ },
+ "stepper": {
+  "class_type": "MOSSRestartedAB2Sampler",
+  "inputs": {
+   "cfg_cutoff_sigma": 0.701,
+   "ratio_cap": 0.5
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "stepper",
+    0
+   ],
+   "sigmas": [
+    "steps",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "develop",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

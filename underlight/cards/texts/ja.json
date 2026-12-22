@@ -6,5 +6,6 @@
  "trouble.unknown_model": "このカードに {given} というモデルはありません。近いもの：{nearest}。",
  "trouble.unknown_setting": "{card} に {given} という設定はありません。近いもの：{nearest}。",
  "trouble.model_missing": "このカードのモデルがまだこのパソコンにありません：{files}。",
- "trouble.model_missing.get_ready": "ダウンロードする"
+ "trouble.model_missing.get_ready": "ダウンロードする",
+ "cards.measured": "約 100 万画素の絵 1 枚にかかる秒数です。使えるメモリを 16、12、8 GB に抑えた RTX 5080 で測りました。実際の 8 GB のカードではもう少しかかります。"
 }

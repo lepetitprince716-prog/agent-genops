@@ -3,20 +3,24 @@
   "format": 1,
   "bind": {
    "prompt": [
-    "pos.text"
+    "words.text"
+   ],
+   "shape": [
+    "shape.shape"
    ],
    "seed": [
     "draw.seed"
-   ],
-   "width": [
-    "size.width"
-   ],
-   "height": [
-    "size.height"
    ]
   }
  },
- "clip": {
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "anima-turbo-v1.2b.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "reader": {
   "class_type": "CLIPLoader",
   "inputs": {
    "clip_name": "qwen_3_06b_base.safetensors",
@@ -24,44 +28,48 @@
    "device": "default"
   }
  },
- "vae": {
+ "developer": {
   "class_type": "VAELoader",
   "inputs": {
    "vae_name": "qwen_image_vae.safetensors"
   }
  },
- "unet": {
-  "class_type": "UNETLoader",
-  "inputs": {
-   "unet_name": "anima-turbo-v1.2b.safetensors",
-   "weight_dtype": "default"
-  }
- },
- "pos": {
+ "words": {
   "class_type": "CLIPTextEncode",
   "inputs": {
    "clip": [
-    "clip",
+    "reader",
     0
    ],
-   "text": "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left."
+   "text": ""
   }
  },
- "neg": {
-  "class_type": "CLIPTextEncode",
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
   "inputs": {
-   "clip": [
-    "clip",
+   "conditioning": [
+    "words",
     0
-   ],
-   "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, extra fingers, text, watermark"
+   ]
   }
  },
- "size": {
+ "shape": {
+  "class_type": "UnderlightShape",
+  "inputs": {
+   "shape": "wide"
+  }
+ },
+ "paper": {
   "class_type": "EmptyLatentImage",
   "inputs": {
-   "width": 1216,
-   "height": 832,
+   "width": [
+    "shape",
+    0
+   ],
+   "height": [
+    "shape",
+    1
+   ],
    "batch_size": 1
   }
  },
@@ -69,30 +77,30 @@
   "class_type": "KSampler",
   "inputs": {
    "model": [
-    "unet",
+    "model",
     0
    ],
    "positive": [
-    "pos",
+    "words",
     0
    ],
    "negative": [
-    "neg",
+    "nothing",
     0
    ],
    "latent_image": [
-    "size",
+    "paper",
     0
    ],
-   "seed": 20261222,
+   "seed": 0,
    "steps": 8,
    "cfg": 1.0,
    "sampler_name": "euler",
    "scheduler": "simple",
-   "denoise": 1
+   "denoise": 1.0
   }
  },
- "open": {
+ "develop": {
   "class_type": "VAEDecode",
   "inputs": {
    "samples": [
@@ -100,7 +108,7 @@
     0
    ],
    "vae": [
-    "vae",
+    "developer",
     0
    ]
   }
@@ -109,7 +117,7 @@
   "class_type": "SaveImage",
   "inputs": {
    "images": [
-    "open",
+    "develop",
     0
    ],
    "filename_prefix": "underlight/sheet"

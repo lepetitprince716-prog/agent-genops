@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -29,7 +29,11 @@ class Control:
 
 @dataclass(frozen=True)
 class Choice:
-    """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words."""
+    """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words.
+
+    `reads` lists the languages the model understands, all of them when empty. `quick` holds what differs when the person
+    wants it sooner: another graph and its seconds. A choice without it has one pace, and the card's `pace` does not apply.
+    """
 
     id: str
     graph: str
@@ -38,6 +42,16 @@ class Choice:
     seconds: dict[str, float] = field(default_factory=dict)
     first_seconds: dict[str, float] = field(default_factory=dict)
     smallest_card: int = 8
+    reads: tuple[str, ...] = ()
+    quick: dict[str, Any] = field(default_factory=dict)
+
+    def at(self, pace: str) -> Choice:
+        return replace(self, **self.quick, quick={}) if pace == "quick" and self.quick else self
+
+    @property
+    def advice(self) -> str:
+        path = HERE / "writing" / f"{self.writing}.md"
+        return path.read_text(encoding="utf-8") if self.writing else ""
 
 
 @dataclass(frozen=True)
@@ -66,20 +80,24 @@ class Card:
                 graph[node]["inputs"][port] = value
         return graph
 
-    def settings(self, given: dict[str, Any]) -> dict[str, Any]:
+    def settings(self, given: dict[str, Any], choice: Choice) -> dict[str, Any]:
         known = {control.id: control for control in self.controls}
         for name in given:
             if name not in known:
                 raise Trouble("unknown_setting", card=self.id, given=name, nearest=", ".join(near(name, known)))
-        return {name: _fitting(control, given.get(name, control.default)) for name, control in known.items()}
+        return {name: _fitting(control, given.get(name, control.default)) for name, control in known.items() if choice.quick or name != "pace"}
 
     def bound(self, settings: dict[str, Any]) -> dict[str, Any]:
         """Settings as the graph takes them: a choice stands for the values listed beside it."""
         values: dict[str, Any] = {}
         for control in self.controls:
-            value = settings[control.id]
-            values.update(control.options[value] if control.kind == "choice" else {control.id: value})
+            if control.id in settings:
+                value = settings[control.id]
+                values.update(control.options[value] if control.kind == "choice" else {control.id: value})
         return values
+
+    def only_for(self, control: Control) -> list[str]:
+        return [choice.id for choice in self.choices if choice.quick] if control.id == "pace" else []
 
 
 @lru_cache(maxsize=None)
@@ -95,11 +113,23 @@ def card(wanted: str) -> Card:
 
 
 def told(call: Call, card: Card) -> dict[str, Any]:
-    say = lambda key: call.say(f"card.{card.id}.{key}")
+    def say(key: str) -> str:
+        return call.say(f"card.{card.id}.{key}")
+
+    def setting(control: Control) -> dict[str, Any]:
+        options = {"options": {option: say(f"{control.id}.{option}") for option in control.options}} if control.options else {}
+        only = {"only_for": models} if (models := card.only_for(control)) else {}
+        return {"id": control.id, "name": say(control.id), "kind": control.kind, "default": control.default, **options, **only}
+
+    def model(choice: Choice) -> dict[str, Any]:
+        quick = {"quick_seconds": choice.quick["seconds"]} if choice.quick else {}
+        return {"id": choice.id, "name": say(f"model.{choice.id}"), "seconds": choice.seconds, "first_seconds": choice.first_seconds, **quick, "how_to_write": choice.advice}
+
     return {
         "id": card.id, "envelope": card.envelope, "name": say("name"), "promise": say("promise"), "takes": card.takes, "gives": card.gives,
-        "settings": [{"id": c.id, "name": say(c.id), "kind": c.kind, "default": c.default, **({"options": {o: say(f"{c.id}.{o}") for o in c.options}} if c.options else {})} for c in card.controls],
-        "models": [{"id": c.id, "name": say(f"model.{c.id}"), "seconds": c.seconds, "writing": c.writing} for c in card.choices],
+        "settings": [setting(control) for control in card.controls],
+        "models": [model(choice) for choice in card.choices],
+        "measured": call.say("cards.measured"),
     }
 
 
@@ -114,5 +144,5 @@ def _fitting(control: Control, value: Any) -> Any:
 def _read(path: Path) -> Card:
     data = json.loads(path.read_text(encoding="utf-8"))
     controls = tuple(Control(**c) for c in data.pop("controls"))
-    choices = tuple(Choice(**c) for c in data.pop("choices"))
+    choices = tuple(Choice(**{**c, "reads": tuple(c.get("reads", ()))}) for c in data.pop("choices"))
     return Card(**data, controls=controls, choices=choices, folder=path.parent)

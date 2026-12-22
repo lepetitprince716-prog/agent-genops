@@ -6,5 +6,6 @@
  "trouble.unknown_model": "This card has no model called {given}. Closest: {nearest}.",
  "trouble.unknown_setting": "{card} has no setting called {given}. Closest: {nearest}.",
  "trouble.model_missing": "The model for this card is not on this computer yet: {files}.",
- "trouble.model_missing.get_ready": "Download it"
+ "trouble.model_missing.get_ready": "Download it",
+ "cards.measured": "Seconds for one picture of about one megapixel, measured on an RTX 5080 held down to 16, 12 or 8 GB. A real 8 GB card is slower."
 }
