@@ -2,7 +2,7 @@
  "setup.window.title": "Underlight가 켜져 있습니다. 이 창을 닫으면 멈춥니다",
  "setup.window.close": "이 창에서 ComfyUI가 Underlight의 그림을 그립니다. 다 쓰면 닫으세요. 그림은 저장되어 있습니다.",
  "setup.shortcut.about": "Underlight 책상 열기",
- "setup.then.started": "이제부터 Underlight 바로 가기로 책상을 여세요.",
+ "setup.then.started": "이제부터 {file} 파일로 책상을 여세요. 바탕 화면에 Underlight 바로 가기가 있으면 그것으로도 열립니다.",
  "setup.then.restart": "ComfyUI가 열려 있으면 닫고 평소처럼 다시 켜세요. 책상은 {address} 에 있습니다",
  "setup.then.removed": "이 ComfyUI에서 Underlight를 뺐습니다. 그림과 종이와 모델은 제자리에 있습니다. ComfyUI가 열려 있으면 닫아 주세요.",
  "setup.next.back_soon": "ComfyUI를 다시 켜는 중입니다. 30초쯤 걸립니다.",

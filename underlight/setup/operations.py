@@ -43,7 +43,7 @@ def add_to_comfyui(
         made = start_file.write(comfyui, call.say("setup.shortcut.about"), Path(shortcut_in) if shortcut_in else None)
         start_file.note(replace(call, places=_places(comfyui)), made)
     return Answer({
-        "folder": str(comfyui.pack), "older_one": str(before or ""), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started") if made else call.say("setup.then.restart", address="http://127.0.0.1:8188/underlight/"),
+        "folder": str(comfyui.pack), "older_one": str(before or ""), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else call.say("setup.then.restart", address="http://127.0.0.1:8188/underlight/"),
     })
 
 

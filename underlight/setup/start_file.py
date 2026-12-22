@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from ..hub import Call, settings
 from ..machine import shortcuts
@@ -24,7 +24,7 @@ def write(comfyui: ComfyUI, about: str, links_in: Path | None) -> list[Path]:
     script = (comfyui.pack / "setup" / "start_here.py").relative_to(home)
     start = home / NAME
     # Written in ASCII so that every code page reads it the same way.
-    start.write_bytes(_TEXT.format(python=python, script=script).replace("\n", "\r\n").encode("ascii"))
+    start.write_bytes(_TEXT.format(python=PureWindowsPath(python), script=PureWindowsPath(script)).replace("\n", "\r\n").encode("ascii"))
     made = [start]
     if links_in and sys.platform == "win32":
         shortcut.write(links_in / LINK, start, about, comfyui.pack / "setup" / "underlight.ico")

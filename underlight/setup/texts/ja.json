@@ -2,7 +2,7 @@
  "setup.window.title": "Underlight が動いています。このウィンドウを閉じると止まります",
  "setup.window.close": "このウィンドウで、ComfyUI が Underlight の絵を描いています。使い終わったら閉じてください。絵は保存されています。",
  "setup.shortcut.about": "Underlight の机を開く",
- "setup.then.started": "次からは Underlight のショートカットで机を開けます。",
+ "setup.then.started": "次からは {file} で机を開けます。デスクトップに Underlight のショートカットがあれば、そちらでも開けます。",
  "setup.then.restart": "ComfyUI が開いていたら一度閉じて、いつもの方法で開き直してください。机は {address} にあります",
  "setup.then.removed": "この ComfyUI から Underlight を外しました。絵も紙もモデルも元の場所にあります。ComfyUI が開いていたら閉じてください。",
  "setup.next.back_soon": "ComfyUI を起動し直しています。30 秒ほどかかります。",

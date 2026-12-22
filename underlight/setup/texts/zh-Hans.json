@@ -2,7 +2,7 @@
  "setup.window.title": "Underlight 正在运行，关掉这个窗口就停",
  "setup.window.close": "ComfyUI 正在这个窗口里替 Underlight 画图。用完关掉就行，图都存好了。",
  "setup.shortcut.about": "打开 Underlight 画桌",
- "setup.then.started": "以后用 Underlight 快捷方式打开画桌。",
+ "setup.then.started": "以后用 {file} 打开画桌，桌面上有 Underlight 快捷方式的话用它也行。",
  "setup.then.restart": "ComfyUI 开着的话先关掉，再照平时的方式打开。画桌在 {address}",
  "setup.then.removed": "Underlight 已经从这个 ComfyUI 里撤出来了。图、画稿和模型都还在原处。ComfyUI 开着的话，关掉它。",
  "setup.next.back_soon": "ComfyUI 正在重新启动，大约半分钟。",

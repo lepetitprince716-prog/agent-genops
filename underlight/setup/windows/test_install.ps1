@@ -7,7 +7,7 @@ $Beside = 'the folder of Install'
 $Log = ''
 $script:Report = ''
 $Failed = 0
-$Home1 = Join-Path ([IO.Path]::GetTempPath()) "underlight-test-$PID"
+$Home1 = Join-Path ([IO.Path]::GetTempPath()) "ul-$PID"
 [void][IO.Directory]::CreateDirectory($Home1)
 
 function Assert-Equal($Wanted, $Got, [string]$About) {

@@ -2,7 +2,7 @@
  "setup.window.title": "Underlight is running. Close this window to stop.",
  "setup.window.close": "ComfyUI draws for Underlight in this window. Close it when you are finished. Your pictures are saved.",
  "setup.shortcut.about": "Open the Underlight desk",
- "setup.then.started": "Open the desk with the Underlight shortcut.",
+ "setup.then.started": "Open the desk with {file}, or with the Underlight shortcut if there is one on the desktop.",
  "setup.then.restart": "Close ComfyUI if it is open and start it again the way you always do. The desk is then at {address}",
  "setup.then.removed": "Underlight is out of this ComfyUI. Your pictures, sheets and models are where they were. Close ComfyUI if it is open.",
  "setup.next.back_soon": "ComfyUI is starting again. This takes about half a minute.",
