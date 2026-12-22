@@ -24,7 +24,7 @@ export function slip({ picture, words = '', say, done, away }) {
         <button type="button" id="away"></button>
       </div>
       <div class="stage" tabindex="0" role="application">
-        <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"></p>
+        <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
       </div>
       <div class="line"><input id="words" autocomplete="off" maxlength="400"><button id="done"></button></div>
     </form>`
@@ -33,7 +33,7 @@ export function slip({ picture, words = '', say, done, away }) {
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
   $('#away').textContent = say('slip.away')
   $('#done').textContent = say('slip.done')
-  $('.first').textContent = say('slip.first')
+  $('.first span').textContent = say('slip.first')
   stage.setAttribute('aria-label', say('slip.stage'))
   written.placeholder = say('slip.words')
   written.setAttribute('aria-label', say('slip.words'))
@@ -80,8 +80,6 @@ export function slip({ picture, words = '', say, done, away }) {
     if (!marked || event.button > 0 && event.button !== 5) return
     if (event.pointerType === 'pen') penSeen = true
     if (event.pointerType === 'touch' && (penSeen || drawing)) return
-    event.preventDefault()
-    stage.focus({ preventScroll: true })
     stage.setPointerCapture(event.pointerId)
     drawing = { id: event.pointerId, stroke: marked.begin(event.button === 5 ? 'eraser' : tool, at(event)) }
     refresh()
