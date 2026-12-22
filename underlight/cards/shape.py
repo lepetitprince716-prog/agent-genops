@@ -1,6 +1,6 @@
 from comfy_api.latest import io
 
-SIZES = {"wide": (1216, 832), "square": (1024, 1024), "tall": (832, 1216)}
+from .sizes import SIZES
 
 
 class Shape(io.ComfyNode):

@@ -84,6 +84,15 @@ def start(
     _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts), canvas)
 
 
+def follow(call: Call, prompt: str, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None) -> None:
+    """Take charge of a job that ComfyUI's editor queued itself. It has to be in ComfyUI's queue or history by now."""
+    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": []}, ensure_ascii=False))
+    with _changed:
+        _running[prompt] = Job(prompt, call, sheet, version, graph, expected, accepted=True)
+    _remember(call)
+    reconcile()
+
+
 def again(call: Call, sheet: str, version: str) -> None:
     """Draw a version once more in its own place, with the graph it had."""
     try:

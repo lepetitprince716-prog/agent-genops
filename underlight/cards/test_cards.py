@@ -4,12 +4,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import drawing, shelf
+from underlight.cards import drawing, from_editor, on_the_canvas, shelf
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 
+NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 CARD = shelf.card("text_to_picture")
 MODEL_FILES = ("unet_name", "clip_name", "vae_name")
 
@@ -57,13 +58,18 @@ class Desk(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
         self.comfy = mock.Mock()
-        self.comfy.get.return_value = {"devices": [{"name": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"}]}
+        self.graphics_card = "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"
+        self.comfy.get.side_effect = self.answer
         started = mock.patch.object(jobs, "start")
         self.started = started.start()
         self.addCleanup(started.stop)
         there = mock.patch.object(drawing, "missing", return_value=[])
         there.start()
         self.addCleanup(there.stop)
+
+    def answer(self, path):
+        kind = path.removeprefix("/object_info/")
+        return {kind: NODES[kind]} if kind in NODES else {"devices": [{"name": self.graphics_card}]}
 
     def call(self, door):
         root = self.root
@@ -103,6 +109,82 @@ class Making(Desk):
         self.assertEqual(len(loaded), 3)
 
 
+    def test_a_chinese_idea_goes_to_a_model_that_is_here_and_reads_it(self):
+        made = drawing.make(self.call("page"), "雨夜的橘猫").result
+        self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss")
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big"}]), self.assertRaises(Trouble) as caught:
+            drawing.make(self.call("page"), "雨夜的橘猫")
+        self.assertEqual(caught.exception.code, "words_not_read")
+
+    def test_a_bare_idea_is_led_in_and_the_words_of_an_ai_are_not(self):
+        for prompt, sent in {"": "safe, a cat", "1girl, a cat": "1girl, a cat"}.items():
+            made = drawing.make(self.call("page"), "a cat", prompt=prompt, model="anima").result
+            self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().prompt, sent)
+
+
+class Canvas(Desk):
+    def setUp(self):
+        super().setUp()
+        self.page = self.call("page")
+
+    def draw(self, **given):
+        made = drawing.make(self.page, "a cat", **given).result
+        return made["sheet"], self.started.call_args.args[1], self.started.call_args.args[5]
+
+    def as_sent(self, document, graph):
+        """The editor sends the graph with its document; the values are changed as a person would."""
+        return json.loads(json.dumps(graph)), json.loads(json.dumps(document))["extra"]["underlight"]
+
+    def test_the_document_says_the_same_as_the_graph_that_runs(self):
+        for model in ("anima", "moss", "krea2"):
+            sheet, graph, document = self.draw(model=model, settings={"shape": "tall", "seed": 7})
+            again = on_the_canvas.lay_sheet(self.page, sheet).result
+            self.assertEqual(again["document"], document)
+            mark = document["extra"]["underlight"]
+            self.assertEqual(set(mark["parts"]), set(graph))
+            self.assertEqual(from_editor.read_back(CARD, graph, mark), (graph_words(graph, mark), {**mark["settings"]}))
+            values = {name: value for node in document["nodes"] for name, value in zip([i["name"] for i in node["inputs"] if "widget" in i], node.get("widgets_values", []))}
+            self.assertEqual((values["shape"], values["seed"]), ("tall", 7))
+
+    def test_a_run_from_the_editor_becomes_the_next_version(self):
+        sheet, graph, document = self.draw(model="anima", prompt="1girl, a cat", written_by="Someone")
+        graph, mark = self.as_sent(document, graph)
+        ids = {name: id for id, name in mark["parts"].items()}
+        graph[ids["shape"]]["inputs"]["shape"] = "square"
+        graph[ids["draw"]]["inputs"]["seed"] = 99
+        version, paper = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((paper, version.id, version.source, version.written_by), (sheet, "v2", "v1", "Someone"))
+        self.assertEqual((version.settings, version.touched), ({"shape": "square", "seed": 99}, ("shape",)))
+        graph[ids["words"]]["inputs"]["text"] = "a dog"
+        version, _ = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((version.idea, version.prompt, version.written_by), ("a dog", "a dog", ""))
+
+    def test_a_sheet_from_another_computer_starts_a_new_one(self):
+        _, graph, document = self.draw(model="moss")
+        graph, mark = self.as_sent(document, graph)
+        version, paper = from_editor.keep(self.page, graph, {**mark, "sheet": "zzzz"})
+        self.assertEqual((version.id, version.prompt), ("v1", "a cat"))
+        self.assertEqual(sheets.read(self.page, paper).title, "a cat")
+
+    def test_a_setting_replaced_by_a_wire_keeps_its_last_value(self):
+        _, graph, document = self.draw(model="anima", settings={"seed": 7})
+        graph, mark = self.as_sent(document, graph)
+        graph[next(id for id, name in mark["parts"].items() if name == "draw")]["inputs"]["seed"] = ["50", 0]
+        self.assertEqual(from_editor.read_back(CARD, graph, mark)[1]["seed"], 7)
+
+    def test_another_kind_of_picture_keeps_the_words(self):
+        sheet, _, _ = self.draw(model="moss", settings={"pace": "quick", "shape": "tall"})
+        laid = on_the_canvas.lay_sheet(self.page, sheet, model="krea2", words="a dog").result
+        mark = laid["document"]["extra"]["underlight"]
+        self.assertEqual((mark["choice"], mark["settings"]["shape"], "pace" in mark["settings"]), ("krea2", "tall", False))
+        self.assertIn("a dog", json.dumps(laid["document"]["nodes"]))
+        self.assertEqual(laid["touched"], ["prompt", "shape", "model"])
+
+
+def graph_words(graph, mark):
+    return next(graph[id]["inputs"]["text"] for id, name in mark["parts"].items() if name == "words")
+
+
 class Times(Desk):
     def model(self, name):
         return next(m for m in shelf.told(self.call("page"), CARD)["models"] if m["id"] == name)
@@ -111,7 +193,7 @@ class Times(Desk):
         self.assertEqual(self.model("moss")["seconds"], 4.1)
         for other in ("RTX 5080 Laptop GPU", "RTX 4060 Ti", "cpu"):
             self.comfy = mock.Mock()
-            self.comfy.get.return_value = {"devices": [{"name": other}]}
+            self.comfy.get.side_effect, self.graphics_card = self.answer, other
             self.assertNotIn("seconds", self.model("moss"), other)
             self.assertIn("8 GB", self.model("moss")["time"])
 

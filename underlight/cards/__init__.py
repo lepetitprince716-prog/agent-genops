@@ -1,4 +1,4 @@
-from . import drawing
+from . import drawing, on_the_canvas
 
 
 def nodes() -> list:
@@ -7,4 +7,15 @@ def nodes() -> list:
     return [Shape]
 
 
-__all__ = ["drawing", "nodes"]
+def ready() -> None:
+    """ComfyUI has loaded us and is about to answer."""
+    from ..hub import places
+    from ..hub.call import Call
+    from ..hub.comfy import Comfy
+    from . import from_editor
+
+    start = places.last_start()
+    from_editor.listen(Call("en", "page", start.places, Comfy(start.url)))
+
+
+__all__ = ["drawing", "nodes", "on_the_canvas", "ready"]

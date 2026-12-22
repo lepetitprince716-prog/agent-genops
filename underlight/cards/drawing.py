@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from ..models import missing, suits
-from . import shelf, timing
+from . import laying, shelf, timing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
 
@@ -34,7 +34,7 @@ def make(
 ) -> Answer:
     """Draw a picture. Returns at once with a sheet number; the picture arrives with wait."""
     chosen = shelf.card(card)
-    choice = chosen.choice(model) if model else suits(call, chosen.choices)
+    choice = chosen.choice(model) if model else _suiting(call, chosen, prompt or idea)
     if not prompt and call.door == "chat" and choice.writing:
         given = {"idea": idea, "card": chosen.id, "model": choice.id, "prompt": "...", **({"sheet": sheet} if sheet else {}), **({"settings": settings} if settings else {})}
         return Answer({"drawn": False, "writing": choice.advice}, Next("make", given, call.say("cards.next.write")))
@@ -45,19 +45,33 @@ def make(
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)
     pace = set_to.get("pace", "")
-    graph = chosen.graph(choice.at(pace), {"prompt": prompt or idea, **chosen.bound(set_to)})
+    words = prompt or choice.lead + idea
+    laid = laying.lay(call, chosen, choice, words, set_to)
     paper = sheets.read(call, sheet) if sheet else sheets.new(call, idea)
     version = sheets.add(
-        call, paper.id, card=chosen.id, choice=choice.id, idea=idea, prompt=prompt or idea, written_by=written_by if prompt else "", added=added,
+        call, paper.id, card=chosen.id, choice=choice.id, idea=idea, prompt=words, written_by=written_by if prompt else "", added=added,
         settings=set_to, touched=tuple(settings) if call.door == "page" else (), source=paper.now,
     )
-    jobs.start(call, graph, paper.id, version.id, timing.expected(call, chosen.id, choice.at(pace), pace))
+    jobs.start(call, laid.graph, paper.id, version.id, timing.expected(call, chosen.id, choice.at(pace), pace), laid.of(paper.id, version.id))
     return Answer({"sheet": paper.id, "version": version.id}, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
+
+
+def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
+    """The model that suits this computer, or one that is here and reads these words when that one does not."""
+    best = suits(call, card.choices)
+    if _reads(best, words):
+        return best
+    return next((c for c in card.choices if _reads(c, words) and not (c.model and missing(call, c.model))), best)
+
+
+def _reads(choice: shelf.Choice, words: str) -> bool:
+    """Words in quotation marks are lettering to be drawn, not words to be understood."""
+    return not choice.reads or not _NOT_LATIN.search(re.sub(r"[\"“「『].*?[\"”」』]", "", words))
 
 
 def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:
     """A model that does not know the script draws something else entirely, so nothing is drawn."""
-    if not choice.reads or not _NOT_LATIN.search(re.sub(r"[\"“「『].*?[\"”」』]", "", words)):
+    if _reads(choice, words):
         return
     model = call.say(f"card.{card.id}.model.{choice.id}")
     if call.door == "chat":

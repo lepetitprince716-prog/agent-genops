@@ -33,7 +33,8 @@ class Choice:
     """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words.
 
     `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
-    `reads` lists the languages the model understands, all of them when empty. `quick` holds what differs when the person
+    `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
+    turned into words for the model. `quick` holds what differs when the person
     wants it sooner: another graph and its seconds. A choice without it has one pace, and the card's `pace` does not apply.
     """
 
@@ -44,6 +45,7 @@ class Choice:
     seconds: dict[str, float] = field(default_factory=dict)
     smallest_card: int = 8
     reads: tuple[str, ...] = ()
+    lead: str = ""
     quick: dict[str, Any] = field(default_factory=dict)
 
     def at(self, pace: str) -> Choice:
@@ -73,13 +75,19 @@ class Card:
 
     def graph(self, choice: Choice, values: dict[str, Any]) -> dict[str, Any]:
         """The flat graph ComfyUI runs, with the values written where the recipe says."""
-        graph = json.loads((self.folder / "graphs" / choice.graph).read_text(encoding="utf-8"))
+        graph = self._file(choice)
         places = graph.pop("_sheet")["bind"]
         for name, value in values.items():
             for place in places.get(name, []):
                 node, port = place.rsplit(".", 1)
                 graph[node]["inputs"][port] = value
         return graph
+
+    def recipe(self, choice: Choice) -> dict[str, Any]:
+        return self._file(choice)["_sheet"]
+
+    def _file(self, choice: Choice) -> dict[str, Any]:
+        return json.loads((self.folder / "graphs" / choice.graph).read_text(encoding="utf-8"))
 
     def settings(self, given: dict[str, Any], choice: Choice) -> dict[str, Any]:
         known = {control.id: control for control in self.controls}

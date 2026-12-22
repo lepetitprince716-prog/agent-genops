@@ -48,7 +48,8 @@
    "seconds": {
     "RTX 5080": 1.7
    },
-   "smallest_card": 8
+   "smallest_card": 8,
+   "lead": "safe, "
   },
   {
    "id": "moss",
