@@ -166,7 +166,8 @@ class McpDoor:
         while True:
             left = began + LONGEST - time.monotonic()
             answer = self._desk.do(name, given, min(_STEP, max(left, 0)))
-            still = answer["ok"] and (answer["next"] or {}).get("do") == "wait"
+            following = answer["next"] or {}
+            still = answer["ok"] and following.get("do") == "wait" and following["with"].get("id") == (given.get("id") or following["with"].get("id"))
             if not still or left <= _STEP or going.cancelled.is_set() or until():
                 return answer
             if going.progress_token is not None:

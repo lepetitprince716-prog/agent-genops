@@ -9,12 +9,12 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
-from underlight.doctor import aside, checks, computer, explaining, mending, report, silent
+from underlight.doctor import aside, break_it, checks, computer, explaining, mending, report, silent
 from underlight.doctor.around import Around, Engine
 from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
 from underlight.doctor.stage import Stage, computer as a_computer
-from underlight.hub import Call, Trouble, jobs, operations, requests, texts
+from underlight.hub import Call, Trouble, jobs, operations, places, requests, texts
 
 HERE = Path(__file__).parent
 SAMPLES = json.loads((HERE / "samples" / "comfyui_0_49.json").read_text(encoding="utf-8"))
@@ -328,6 +328,13 @@ class Report(Stage):
     def test_versions_and_times_are_not_taken_for_addresses(self):
         text = "ComfyUI 0.49.0, driver 630.20, PyTorch 2.14.1+cu130, at 12:30:45, 1024x1024"
         self.assertEqual(report.without_private(text), text)
+
+
+class OnlyABench(unittest.TestCase):
+    def test_the_persons_own_comfyui_is_never_broken(self):
+        for url, arguments in (("http://127.0.0.1:8188", ("main.py", "--base-directory", "x")), ("http://127.0.0.1:8188/", ("main.py", "--base-directory", "x")), ("http://127.0.0.1:8299", ("main.py",))):
+            with self.subTest(url), mock.patch.object(places, "last_start", return_value=SimpleNamespace(url=url, arguments=arguments, places=None)), self.assertRaises(SystemExit):
+                break_it._bench()
 
 
 class Headers(unittest.TestCase):

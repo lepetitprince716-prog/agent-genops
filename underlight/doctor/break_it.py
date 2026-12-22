@@ -6,6 +6,7 @@
 import importlib.util
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 PACK = Path(__file__).resolve().parents[1]
 
@@ -45,7 +46,7 @@ def _bench():
     from underlight.hub import Call, places
 
     last = places.last_start()
-    if last is None or "--base-directory" not in last.arguments or last.url.endswith(":8188"):
+    if last is None or "--base-directory" not in last.arguments or urlsplit(last.url).port in (None, 8188):
         raise SystemExit("This only breaks a bench: a ComfyUI started with --base-directory on a port other than 8188. Start one with this pack first.")
     base = Path(last.arguments[last.arguments.index("--base-directory") + 1])
     return Bench(Call("en", "shell", last.places, None), base / "custom_nodes")

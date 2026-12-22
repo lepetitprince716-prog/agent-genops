@@ -34,6 +34,8 @@ class Desk:
             return {"ok": True, "result": {"person_said": self.settled[0]}, "next": None}
         if name == "get_ready":
             return WAIT_FOR_PERSON
+        if name == "wait" and given == {"id": "r-2"}:
+            return {"ok": True, "result": {"person_said": "yes"}, "next": {"do": "wait", "with": {"id": "t-1"}, "say": ""}}
         if name == "wait":
             time.sleep(0.02)
             return {"ok": True, "result": {"share_done": 0.5}, "next": {"do": "wait", "with": given, "say": ""}}
@@ -138,6 +140,12 @@ class Chat(unittest.TestCase):
         told = [line["params"] for line in self.lines if line.get("method") == "notifications/progress"]
         self.assertEqual({t["progressToken"] for t in told}, {7})
         self.assertTrue(all(one["progress"] < other["progress"] for one, other in zip(told, told[1:])))
+
+    def test_a_yes_that_began_a_download_is_told_at_once(self):
+        self.begin(CODEX)
+        self.call(1, "wait", {"id": "r-2"})
+        self.reply(1)
+        self.assertEqual(self.desk.asked.count(("wait", {"id": "r-2"})), 1)
 
     def test_the_client_names_the_writer_unless_the_ai_did(self):
         self.begin(CLAUDE_CODE)
