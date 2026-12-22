@@ -7,12 +7,12 @@ import runpy
 import sys
 from pathlib import Path
 
-runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"](whole=False)
+language, operation, given = sys.argv[1:4]
+runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"](whole=operation == "open_desk")
 
 import underlight.setup  # noqa: E402, F401  brings its operations
 from underlight.hub.client import Desk  # noqa: E402
 
-language, operation, given = sys.argv[1:4]
 answer = Desk("page", language).do(operation, json.loads(Path(given).read_text(encoding="utf-8-sig")))
 print(json.dumps(answer))
 sys.exit(0 if answer["ok"] else 1)

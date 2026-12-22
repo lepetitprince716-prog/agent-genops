@@ -21,7 +21,7 @@ $Asked = ''         # the words given to install.ps1 for the work that runs
 function Start-Work([string]$Words) {
     if (Test-Path -LiteralPath $ReportFile) { [IO.File]::Delete($ReportFile) }
     $script:Asked = $Words
-    $start = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'install.ps1')`" $Words -Language $script:Language -Report `"$ReportFile`""
+    $start = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $PSScriptRoot 'install.ps1')`" $Words $HandedOn -Language $script:Language -Report `"$ReportFile`""
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
     $script:Work = [Diagnostics.Process]::Start($start)
     $Clock.Start()
@@ -84,7 +84,7 @@ function Show-Page {
         }
         'work' {
             $step = "$($script:Now.step)"
-            if ($step -in '', 'end') { $step = 'look' }
+            if (-not $step) { $step = 'look' } elseif ($step -eq 'end') { $step = 'settle' }
             $TheTitle.Text = Say "setup.step.$step"
             if ($step -in 'fetch', 'check', 'unpack') {
                 $TheTrack.Visibility = 'Visible'
@@ -177,6 +177,12 @@ $Clock.Add_Tick({
         else { $script:Page = 'done' }
     }
     Show-Page
+})
+
+$Window.Add_Closed({
+    $Clock.Stop()
+    # The long steps can go on another time. Anything later finishes on its own, and ComfyUI stays open.
+    if ($Work -and -not $Work.HasExited -and "$($script:Now.step)" -in '', 'look', 'fetch', 'check', 'unpack') { & (Join-Path ([Environment]::SystemDirectory) 'taskkill.exe') /F /T /PID $Work.Id 2>$null | Out-Null }
 })
 
 foreach ($tongue in $Tongues.Keys) {

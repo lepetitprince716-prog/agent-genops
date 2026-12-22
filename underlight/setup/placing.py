@@ -54,6 +54,8 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
         return None
     if pack.exists() and (_is_link(pack) or (pack / ".git").exists() or not _is_ours(pack)):
         raise Trouble("folder_is_taken", folder=str(pack))
+    if _content(pack) == _content(source):
+        return None
     draft = pack.with_name(f"{FOLDER}.new.disabled")
     if draft.exists():
         aside(draft)
@@ -95,6 +97,15 @@ def _patiently(act) -> None:
             if time.monotonic() > until:
                 raise
             time.sleep(0.25)
+
+
+def _content(folder: Path) -> dict[str, bytes]:
+    found = {}
+    for place, inside, names in os.walk(folder):
+        skipped = _LEFT_OUT(place, [*inside, *names])
+        inside[:] = [name for name in inside if name not in skipped]
+        found |= {os.path.relpath(os.path.join(place, name), folder): Path(place, name).read_bytes() for name in names if name not in skipped}
+    return found
 
 
 def _is_link(folder: Path) -> bool:

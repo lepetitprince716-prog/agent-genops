@@ -86,6 +86,13 @@ class Placing(InAFolder):
         self.assertEqual("old", (before / "mark.txt").read_text())
         self.assertRegex(before.name, r"^underlight-sketchiii\.\d{4}-\d\d-\d\d\.disabled$")
 
+    def test_the_same_one_again_changes_nothing(self):
+        code = comfyui(self.home / "git", portable=False)
+        source = pack(self.home / "source")
+        for _ in range(2):
+            self.assertIsNone(placing.put_in(placing.comfyui_in(str(code)), source))
+        self.assertEqual([placing.FOLDER], os.listdir(code / "custom_nodes"))
+
     def test_leaves_what_is_not_ours(self):
         code = comfyui(self.home / "git", portable=False)
         there = code / "custom_nodes" / placing.FOLDER

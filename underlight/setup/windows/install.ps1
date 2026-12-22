@@ -1,7 +1,7 @@
 <#
 Puts Underlight on this computer.
 
-  install.ps1                    opens the window
+  install.ps1                    opens the window, which hands on -From, -Smi, -ShortcutIn, -NoShortcut and -KeepDownload
   install.ps1 -Check             says what is here, and changes nothing
   install.ps1 -New <folder>      a ComfyUI of its own in a new folder
   install.ps1 -Into <folder>     one folder in a ComfyUI that is here already
@@ -128,7 +128,11 @@ try {
     elseif ($New) { Install-New $New }
     elseif ($Into) { Install-Into $Into }
     elseif ($Remove) { Remove-From $Remove }
-    else { . (Join-Path $PSScriptRoot 'window.ps1'); exit 0 }
+    else {
+        $HandedOn = @(foreach ($name in 'From', 'Smi', 'ShortcutIn') { if ($PSBoundParameters[$name]) { "-$name `"$($PSBoundParameters[$name])`"" } }) + @(foreach ($name in 'NoShortcut', 'KeepDownload') { if ($PSBoundParameters[$name]) { "-$name" } }) -join ' '
+        . (Join-Path $PSScriptRoot 'window.ps1')
+        exit 0
+    }
 } catch {
     if (-not $State.trouble) {
         $State.trouble = @{ code = 'unknown'; say = (Say 'setup.trouble.unknown' @{ detail = $_.Exception.Message }); link = ''; link_says = '' }
