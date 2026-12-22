@@ -10,10 +10,10 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import places, requests
+from underlight.hub import places, requests, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.packs import archive, at_start, changes, checking, drawing, fitting, packages, page, room, sets, settling, standing, storing, theirs, trying
+from underlight.packs import archive, at_start, changes, checking, drawing, fitting, operations, packages, page, room, sets, settling, standing, storing, theirs, trying
 from underlight.packs.offers import Offer, offers, wheels
 from underlight.packs.uses import of_graph, of_workflow
 
@@ -373,6 +373,20 @@ class Drawn(InAFolder):
         with self.assertRaises(Trouble) as caught:
             self.draw(trying.Tried("no such block"), use="proof")
         self.assertEqual(caught.exception.code, "pack_does_not_work")
+
+
+class Asking(InAFolder):
+    def test_the_question_is_in_the_persons_language_when_an_ai_asks_in_english(self):
+        with mock.patch.object(operations.settings, "language", return_value="ja"):
+            facts = operations._adding(self.call, "nkd-vfx-tools")
+        self.assertEqual(facts["does"], texts.say("ja", "packs.does.nkd-vfx-tools"))
+
+    def test_the_outcome_names_what_has_to_be_mended_and_what_was_broken_before(self):
+        fits = fitting.Fits([fitting.Card("Lens", "workflow", "needs_mending"), fitting.Card("Old", "card", "broken_before")], False, True, [], {})
+        with mock.patch.object(operations, "_restart_too", return_value=False):
+            said = " ".join(operations._outcome(self.call, an_offer(), fits))
+        self.assertTrue("Lens" in said and "Old" in said and "Chrome" in said)
+        self.assertNotIn("everything you had", said)
 
 
 class Theirs(InAFolder):

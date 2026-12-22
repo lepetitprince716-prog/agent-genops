@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, requests, tasks
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, requests, settings, tasks
 from ..setup import starting
 from . import at_start, drawing, fitting, sets, standing, storing, theirs
 from .offers import Offer, offer, offers, this_python, wheels
@@ -39,6 +40,8 @@ def list_packs(
 
 def _adding(call: Call, pack: str, anyway: bool = False) -> dict[str, Any]:
     chosen = offer(pack)
+    # The person reads this, whichever language the asking AI speaks.
+    call = replace(call, language=settings.language(call))
     return {"pack": chosen.name, "does": call.say(f"packs.does.{chosen.id}"), "terms": call.say(f"packs.terms.{chosen.id}"), "size": call.say("packs.megabytes", number=_megabytes(call, chosen))}
 
 

@@ -5,10 +5,11 @@ import asyncio
 import logging
 import os
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, events, places, requests
+from ..hub import Call, events, places, requests, settings
 from ..hub.comfy import Comfy
 from . import at_start, sets, standing
 from .offers import offers
@@ -32,7 +33,7 @@ async def _settle_when_open(server: Any) -> None:
     while not await asyncio.to_thread(call.running().answers):
         await asyncio.sleep(0.5)
     try:
-        await asyncio.to_thread(settle, call)
+        await asyncio.to_thread(settle, replace(call, language=settings.language(call)))
     except Exception:
         log.exception("the packs of this start were not settled")
 
