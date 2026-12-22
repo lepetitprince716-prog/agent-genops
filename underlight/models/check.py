@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from .catalogue import LIST, link
+from .model_list import LIST, link
 
 FOLDERS = {
     "background_removal", "checkpoints", "clip_vision", "diffusion_models", "geometry_estimation",

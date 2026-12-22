@@ -83,7 +83,7 @@
  "models.why.liked": "{likes}を選んだので。",
  "models.why.all_round": "いろいろな絵を選んだので、何でも描けるものにしました。",
  "models.why.first": "ダウンロードが小さく、最初の絵がすぐにできます。",
- "models.why.goes_with": "よく合います。",
+ "models.why.goes_with": "違う雰囲気も試せます。",
  "models.doing.download": "{name} をダウンロードしています",
  "models.doing.check": "{name} を確認しています",
  "models.doing.copy": "このパソコンにある {name} を取り込んでいます",

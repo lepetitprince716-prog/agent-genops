@@ -47,9 +47,12 @@ class Progress:
     def __init__(self, task: str) -> None:
         self._task = task
 
-    def at(self, done: float, total: float | None = None, **facts: Any) -> None:
+    def ask(self) -> None:
         if self._task in _stopping:
             raise Stopped
+
+    def at(self, done: float, total: float | None = None, **facts: Any) -> None:
+        self.ask()
         known = _tasks[self._task]
         _set(replace(known, done=done, total=known.total if total is None else total, facts={**known.facts, **facts}))
 

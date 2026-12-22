@@ -1,0 +1,271 @@
+from __future__ import annotations
+
+import errno
+import os
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
+from ..machine import shown, summary
+from .model_list import bundle, catalogue, files
+from .choosing import RUNS, fit, fit_said
+from .fetch import Stopped, fetch, part_of, take_over
+from .folders import elsewhere, free, home, index, look_up, volume
+
+SPARE = 3 * 10**9
+_going: dict[tuple[str, ...], str] = {}
+_starting = threading.Lock()
+
+
+@dataclass(frozen=True)
+class Item:
+    """One file that is not here yet: where it goes, a whole one elsewhere on this computer, or a damaged one in its place."""
+
+    file: dict[str, Any]
+    target: Path
+    lying: Path | None
+    damaged: bool
+
+    @property
+    def arrived(self) -> int:
+        part = part_of(self.target)
+        return min(part.stat().st_size, self.file["bytes"]) if part.is_file() else 0
+
+    @property
+    def to_download(self) -> int:
+        return 0 if self.lying else self.file["bytes"] - self.arrived
+
+
+@dataclass(frozen=True)
+class Plan:
+    items: tuple[Item, ...]
+
+    @property
+    def download(self) -> int:
+        return sum(item.to_download for item in self.items)
+
+    @property
+    def here(self) -> int:
+        return sum(item.file["bytes"] for item in self.items if item.lying)
+
+    @property
+    def folder(self) -> Path:
+        """What to show: the folder of the one file, or the models folder around several."""
+        largest = max(self.items, key=lambda item: item.file["bytes"]).target.parent
+        return largest if all(item.target.parent == largest for item in self.items) else largest.parent
+
+
+def plan(call: Call, wanted: list[str]) -> Plan:
+    needed = list({file["id"]: file for name in wanted for file in files(name)}.values())
+    known = index(call, (file["folder"] for file in needed))
+    absent = [(file, *look_up(known, file)) for file in needed]
+    absent = [(file, path) for file, path, whole in absent if not whole]
+    lying = elsewhere(call, [file for file, _ in absent])
+    homes = {kind: home(call, kind) for kind in {file["folder"] for file, path in absent if path is None}}
+    return Plan(tuple(Item(file, path or homes[file["folder"]] / file["name"], lying.get(file["id"]), path is not None) for file, path in absent))
+
+
+def told_size(size: float) -> str:
+    return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
+
+
+def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
+    if not model or _running((model,)):
+        return None
+    planned = plan(call, [model])
+    if not planned.items:
+        return None
+    _allow(model, planned)
+    return {
+        "name": bundle(model).get("name", model), "download": told_size(planned.download), "here": told_size(planned.here),
+        "folder": shown(planned.folder), "free": told_size(free(planned.folder)),
+    }
+
+
+@operation(writes=True, asks=_facts)
+def get_ready(call: Call, model: Annotated[str, "Which model or style, by its id. Leave empty to see what there is, what fits this computer and what may be done with the pictures."] = "") -> Answer:
+    """Bring a model or a style onto this computer. The person is asked first and sees the size. A download that broke off goes on where it stopped."""
+    if not model:
+        return Answer(listed(call), Next("get_ready", {"model": "anima-turbo"}, call.say("models.next.choose")))
+    return Answer(*_begin(call, [model]))
+
+
+@operation(doors=("page", "shell"))
+def list_models(call: Call) -> Answer:
+    """All models and styles: what each is for, its size, its terms, whether it fits this computer, and whether it is here."""
+    return Answer(listed(call))
+
+
+def listed(call: Call) -> dict[str, Any]:
+    known = index(call, {file["folder"] for file in catalogue()["files"].values()})
+    offered = [entry for entry in catalogue()["bundles"].values() if entry["offer"] != "reserve"]
+    return {
+        "computer": summary(call),
+        "models": [{**described(call, entry, known), "jobs": entry["jobs"], "runs": fit(call, entry["id"]) in RUNS, "fits": fit_said(call, entry["id"])} for entry in offered],
+        "styles": [{**described(call, entry, known), "works_on": entry["base"]} for entry in catalogue()["styles"].values()],
+        "unfinished": [name for name in settings.read(call).get("models", {}).get("wanted", []) if any(not look_up(known, file)[1] for file in files(name))],
+    }
+
+
+def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[str, Any]:
+    """One model or style as the page and the AI read it."""
+    wanted = files(entry["id"])
+    absent = [file for file in wanted if not look_up(known, file)[1]]
+    login = next((file["login"] for file in absent if "login" in file), "")
+    size = sum(file["bytes"] for file in wanted)
+    return {
+        "id": entry["id"], "name": entry.get("name") or call.say(f"models.for.{entry['id']}"), "what_for": call.say(f"models.for.{entry['id']}"),
+        "ready": not absent, "size": told_size(size), "bytes": size, "bytes_missing": sum(file["bytes"] for file in absent),
+        "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": catalogue()["terms"][entry["terms"]]["url"],
+        **({"login": login} if login else {}),
+    }
+
+
+def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
+    """Start getting these ready, in this order, or join the task that already does. None when all is here."""
+    key = tuple(wanted)
+    with _starting:
+        if running := _running(key):
+            return running
+        planned = plan(call, wanted)
+        if not planned.items:
+            return None
+        for name in wanted:
+            _allow(name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
+        _room(" + ".join(bundle(name).get("name", name) for name in wanted), planned)
+        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), model=wanted[0], models=wanted)
+        _going[key] = task.id
+        return task
+
+
+def _begin(call: Call, wanted: list[str]) -> tuple[dict[str, Any], Next]:
+    task = begin(call, wanted)
+    if task is None:
+        return {"model": wanted[0], "ready": True}, Next("list_cards", {}, call.say("models.next.draw"))
+    return {"model": wanted[0], "ready": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
+
+
+def _running(key: tuple[str, ...]) -> tasks.Task | None:
+    going = _going.get(key)
+    task = going and tasks.read(going)
+    return task if task and task.state == "running" else None
+
+
+def _allow(name: str, planned: Plan) -> None:
+    behind = next((item for item in planned.items if "login" in item.file and not item.lying), None)
+    if behind:
+        raise Trouble(
+            "login_needed", Repair("get_ready", {"model": name}), name=bundle(name).get("name", name),
+            page=behind.file["login"], file=behind.file["name"], folder=shown(behind.target.parent),
+        )
+
+
+def _room(name: str, planned: Plan) -> None:
+    by_volume: dict[int, list[Item]] = {}
+    for item in planned.items:
+        by_volume.setdefault(volume(item.target.parent), []).append(item)
+    for here, items in by_volume.items():
+        # a file on the same drive is linked and takes no room
+        needed = sum(i.file["bytes"] - i.arrived for i in items if not (i.lying and volume(i.lying.parent) == here))
+        folder = items[0].target.parent
+        if needed and free(folder) < needed + SPARE:
+            raise _full(name, items[0].file, needed + SPARE, folder)
+
+
+def _full(name: str, file: dict[str, Any], needed: int, folder: Path) -> Trouble:
+    owner = next(entry["id"] for entry in (*catalogue()["bundles"].values(), *catalogue()["styles"].values()) if file["id"] in entry["files"])
+    return Trouble("disk_full", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
+
+
+def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress) -> dict[str, Any]:
+    past, total = 0, sum(item.file["bytes"] for item in planned.items)
+    pace = _Pace()
+    arrived: list[str] = []
+    left = {item.file["id"] for item in planned.items}
+    for item in planned.items:
+        owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
+        name = bundle(owner).get("name") or call.say(f"models.for.{owner}")
+
+        def report(done: int, doing: str) -> None:
+            speed = pace.at(past + done) if doing == "download" else 0
+            if pace.due(doing, done == item.file["bytes"]):
+                seconds = round((total - past - done) / speed) if speed else None
+                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), model=owner, file=item.file["name"],
+                            speed=round(speed), seconds_left=seconds, arrived=list(arrived))
+            else:
+                progress.ask()
+
+        report(0, "download" if not item.lying else "check")
+        _bring(call, owner, name, item, report)
+        past += item.file["bytes"]
+        pace.start_again()
+        left.discard(item.file["id"])
+        arrived += [name for name in wanted if name not in arrived and not left & set(bundle(name)["files"])]
+        progress.at(past, total, arrived=list(arrived))
+    return {"models": wanted}
+
+
+def _bring(call: Call, owner: str, name: str, item: Item, report: Any) -> None:
+    again = Repair("get_ready", {"model": owner})
+    try:
+        if item.damaged:
+            _set_aside(call, name, item.target, again)
+        if item.lying and take_over(item.file, item.lying, item.target, report):
+            return
+        fetch(item.file, item.target, report)
+    except Stopped as stopped:
+        if stopped.damaged:
+            raise Trouble("download_damaged", again, name=name) from None
+        raise Trouble("download_stopped", again, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"])) from None
+    except OSError as error:
+        if error.errno == errno.ENOSPC:
+            raise _full(name, item.file, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None
+        raise
+
+
+def _set_aside(call: Call, name: str, target: Path, again: Repair) -> None:
+    """Keep a damaged file under a name ComfyUI does not list. ComfyUI has to let go of it first."""
+    if not target.exists():
+        return
+    call.running().post("/free", {"unload_models": True, "free_memory": True})
+    aside = next(path for n in range(1000) if not (path := target.with_name(f"{target.name}.damaged{n or ''}")).exists())
+    until = time.monotonic() + 15
+    while True:
+        try:
+            os.replace(target, aside)
+            return
+        except PermissionError:
+            if time.monotonic() > until:
+                raise Trouble("file_in_use", again, name=target.name) from None
+            time.sleep(0.5)
+
+
+class _Pace:
+    """Speed over the last ten seconds, and how often the page hears about it."""
+
+    def __init__(self) -> None:
+        self.start_again()
+        self._told, self._doing = 0.0, ""
+
+    def start_again(self) -> None:
+        self._seen: deque[tuple[float, int]] = deque(maxlen=400)
+
+    def at(self, done: int) -> float:
+        now = time.monotonic()
+        if not self._seen or now - self._seen[-1][0] > 0.05:
+            self._seen.append((now, done))
+        while now - self._seen[0][0] > 10:
+            self._seen.popleft()
+        then, had = self._seen[0]
+        return max(0.0, (done - had) / (now - then)) if now - then > 1 else 0.0
+
+    def due(self, doing: str, last: bool) -> bool:
+        now = time.monotonic()
+        if last or doing != self._doing or now - self._told > 0.5:
+            self._told, self._doing = now, doing
+            return True
+        return False

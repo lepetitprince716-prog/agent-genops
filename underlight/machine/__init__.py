@@ -21,11 +21,12 @@ from .model import (
     Trouble,
     Unknown,
 )
-from .privacy import Redactor
-from .survey import look, redactor
+from .summary import Computer, card_gb, comfyui_version, computer, downloads_folder, model_folders, shown, summary
+from .survey import look
 
 __all__ = [
-    "look", "redactor", "Redactor", "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
+    "look", "Computer", "card_gb", "comfyui_version", "computer", "downloads_folder", "model_folders", "shown", "summary",
+    "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
     "Trouble", "Comfy", "ComfyInstall", "ModelTotals", "Server", "Client", "ConfigPath", "Unknown",
     "Host", "ai_programs", "comfy_installs", "comfyui_at", "comfyui_version", "shortcuts",
 ]

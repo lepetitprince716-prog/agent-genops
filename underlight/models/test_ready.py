@@ -1,0 +1,418 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from underlight.hub import operations, requests, tasks
+from underlight.hub.call import Call
+from underlight.hub.places import Places
+from underlight.machine import Computer
+from underlight.models import model_list as lists
+from underlight.models import check_model_files, choosing, fetch, first_start, folders, missing, names_in_comfy, ready, suits, why
+from underlight.models.breaking_server import BreakingServer
+
+BODY = random.Random(7).randbytes(3_000_000)
+KINDS = ("vae", "loras", "diffusion_models")
+
+
+class Bench(unittest.TestCase):
+    """A ComfyUI folder of its own, a list with one small model, and a computer that never changes."""
+
+    def setUp(self):
+        self.server = BreakingServer(BODY)
+        self.addCleanup(self.server.close)
+        room = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(room.cleanup)
+        self.top = Path(room.name)
+        self.models = self.top / "comfy" / "models"
+        self.freed = []
+        comfy = SimpleNamespace(post=lambda path, body: self.freed.append(path))
+        self.places = Places(self.top, self.top / "comfy", self.top / "user", self.top, self.top, {kind: (self.models / kind,) for kind in KINDS})
+        self.call = Call("en", "page", self.places, comfy)
+        self.elsewhere: list[Path] = []
+        self.downloads = self.top / "Downloads"
+        for patch in (
+            mock.patch.object(folders, "model_folders", lambda: self.elsewhere),
+            mock.patch.object(folders, "downloads_folder", lambda: self.downloads),
+            mock.patch.object(choosing, "computer", lambda: self.computer),
+            mock.patch.object(fetch, "PAUSES", (0.01,)),
+            mock.patch.object(fetch, "SILENCE", 0.3),
+            mock.patch.object(ready, "SPARE", 0),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.computer = Computer("a card", 16, 32)
+
+    def listing(self, *ways: str, **more):
+        file = {"id": "file", "folder": "vae", "name": "small.safetensors", "bytes": len(BODY), "sha256": self.server.sha256,
+                "sources": [{"host": way, "url": self.server.link(way)} for way in ways], **more}
+        self.use([file], [self.bundle("small", "file")])
+        return file
+
+    def bundle(self, id, *files, **more):
+        return {"id": id, "name": id, "jobs": ["draw"], "offer": "yes", "terms": "mit", "needs": {"card_gb": 8, "memory_gb": 16, "easy_memory_gb": 16}, "files": list(files), **more}
+
+    def use(self, files, bundles):
+        path = self.top / "list.json"
+        path.write_text(json.dumps({"files": files, "bundles": bundles, "styles": [], "terms": [{"id": "mit", "url": "https://x"}]}), "utf-8")
+        patch = mock.patch.object(lists, "LIST", path)
+        patch.start()
+        lists.catalogue.cache_clear()
+        self.addCleanup(lists.catalogue.cache_clear)
+        self.addCleanup(patch.stop)
+
+    @property
+    def target(self):
+        return self.models / "vae" / "small.safetensors"
+
+    def do(self, name, door="page", **given):
+        return operations.run(name, given, Call("en", door, self.places, self.call.comfy))
+
+    def get(self, model="small"):
+        answer = self.do("get_ready", model=model)
+        self.assertTrue(answer["ok"], answer)
+        return tasks.wait(answer["result"]["task"], 30) if "task" in answer["result"] else None
+
+    def assertHere(self):
+        self.assertEqual(hashlib.sha256(self.target.read_bytes()).hexdigest(), self.server.sha256)
+        self.assertEqual(missing(self.call, "small"), [])
+
+
+class Downloads(Bench):
+    def test_goes_on_where_it_broke_off(self):
+        self.listing("breaks")
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        third = len(BODY) // 3
+        self.assertEqual([line for line in self.server.log if "from" in line], ["breaks from 0", f"breaks from {third}", f"breaks from {2 * third}"])
+
+    def test_starts_over_when_the_source_cannot_resume(self):
+        self.listing("no_resume")
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+
+    def test_second_source_takes_over(self):
+        for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer"):
+            with self.subTest(bad):
+                self.listing(bad, "good")
+                self.target.parent.mkdir(parents=True, exist_ok=True)
+                self.target.unlink(missing_ok=True)
+                fetch._worked_last = ""
+                task = self.get()
+                self.assertEqual((task.state, task.trouble), ("done", None))
+                self.assertHere()
+
+    def test_wrong_bytes_are_never_kept(self):
+        self.listing("wrong_bytes")
+        task = self.get()
+        self.assertEqual((task.state, task.trouble["code"]), ("failed", "download_damaged"))
+        self.assertFalse(self.target.exists())
+        self.assertEqual(fetch.part_of(self.target).stat().st_size, 0)
+
+    def test_what_arrived_is_kept_and_used_after_a_restart(self):
+        self.listing("always_breaks")
+        task = self.get()
+        self.assertEqual(task.trouble["code"], "download_stopped")
+        self.assertEqual(task.trouble["repairs"][0]["with"], {"model": "small"})
+        kept = fetch.part_of(self.target).stat().st_size
+        self.assertGreater(kept, 0)
+        self.server.log.clear()
+        self.listing("good")
+        self.assertEqual(self.get().state, "done")
+        self.assertEqual(self.server.log, [f"good from {kept}"])
+        self.assertHere()
+
+    def test_one_file_is_never_downloaded_twice_at_once(self):
+        file = self.listing("good")
+        self.use([file], [self.bundle("small", "file"), self.bundle("other", "file")])
+        self.server.gate.clear()
+        fetch.SILENCE = 10
+        first, again, other = (self.do("get_ready", model=name)["result"]["task"] for name in ("small", "small", "other"))
+        self.assertEqual(first, again)
+        self.assertNotEqual(first, other)
+        time.sleep(0.5)
+        self.server.gate.set()
+        self.assertEqual({tasks.wait(first, 20).state, tasks.wait(other, 20).state}, {"done"})
+        self.assertEqual((self.server.open_most, self.server.log), (1, ["good from 0"]))
+
+    def test_another_program_waits_for_the_part(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        with fetch._held(fetch.part_of(self.target), lambda: None):
+            answer = self.do("get_ready", model="small")
+            self.assertEqual(tasks.wait(answer["result"]["task"], 1).state, "running")
+            self.assertEqual(self.server.log, [])
+        self.assertEqual(tasks.wait(answer["result"]["task"], 20).state, "done")
+
+    def test_stop_keeps_the_part(self):
+        self.listing("good")
+        self.server.gate.clear()
+        task = self.do("get_ready", model="small")["result"]["task"]
+        time.sleep(0.3)
+        tasks.stop(task)
+        self.server.gate.set()
+        self.assertEqual(tasks.wait(task, 10).state, "stopped")
+        self.assertFalse(self.target.exists())
+
+    def test_full_disk_is_seen_before_it_starts(self):
+        self.listing("good")
+        with mock.patch.object(ready, "free", lambda folder: 1_000_000):
+            answer = self.do("get_ready", model="small")
+        self.assertEqual(answer["trouble"]["code"], "disk_full")
+        self.assertEqual(self.server.log, [])
+        self.assertIn("3 MB", answer["trouble"]["say"])
+
+    def test_a_damaged_file_is_put_aside_and_replaced(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(BODY[:1000])
+        self.assertEqual(len(missing(self.call, "small")), 1)
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertEqual(self.freed, ["/free"])
+        self.assertEqual((self.target.parent / "small.safetensors.damaged").stat().st_size, 1000)
+
+
+class Asking(Bench):
+    def test_the_person_reads_name_size_space_and_folder(self):
+        self.listing("good")
+        answer = self.do("get_ready", door="chat", model="small")
+        question = answer["result"]["question"]
+        for fact in ("small", "3 MB", "GB are free", "vae"):
+            self.assertIn(fact, question)
+        self.assertEqual(self.server.log, [])
+        self.assertEqual(requests.read(answer["result"]["asked"]).given, {"model": "small"})
+
+    def test_a_login_is_named_before_the_question(self):
+        self.listing("good", login="https://example.org/model")
+        for door in ("chat", "page"):
+            answer = self.do("get_ready", door=door, model="small")
+            self.assertEqual(answer["trouble"]["code"], "login_needed")
+            self.assertIn("https://example.org/model", answer["trouble"]["say"])
+        self.downloads.mkdir()
+        (self.downloads / "small (1).safetensors").write_bytes(BODY)
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertEqual(self.server.log, [])
+
+    def test_nothing_is_asked_when_all_is_here(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(BODY)
+        self.assertTrue(self.do("get_ready", door="chat", model="small")["result"]["ready"])
+
+    def test_without_a_model_it_lists_them(self):
+        operations_answer = self.do("get_ready", door="chat")
+        self.assertIn("moss", [m["id"] for m in operations_answer["result"]["models"]])
+        self.assertNotIn("klein-4b", [m["id"] for m in operations_answer["result"]["models"]])
+
+    def test_unknown_name(self):
+        self.assertEqual(self.do("get_ready", door="chat", model="mos")["trouble"]["facts"]["nearest"].split(", ")[0], "moss")
+
+
+class OtherComfyUI(Bench):
+    def setUp(self):
+        super().setUp()
+        other = self.top / "another" / "models"
+        (other / "VAE").mkdir(parents=True)
+        self.theirs = other / "VAE" / "renamed.safetensors"
+        self.elsewhere = [other]
+
+    def test_its_file_is_used_and_nothing_downloaded(self):
+        self.listing("good")
+        self.theirs.write_bytes(BODY)
+        question = self.do("get_ready", door="chat", model="small")["result"]["question"]
+        self.assertIn("To download: 0 MB. Already on this computer: 3 MB", question)
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertEqual(self.server.log, [])
+        self.assertTrue(os.path.samefile(self.theirs, self.target))
+
+    def test_is_copied_from_another_drive(self):
+        self.listing("good")
+        self.theirs.write_bytes(BODY)
+        with mock.patch.object(os, "link", side_effect=OSError):
+            self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertFalse(os.path.samefile(self.theirs, self.target))
+
+    def test_same_size_but_another_file_is_downloaded(self):
+        self.listing("good")
+        self.theirs.write_bytes(bytes(len(BODY)))
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertEqual(self.server.log, ["good from 0"])
+
+
+class Folders(Bench):
+    def test_new_files_go_beside_the_persons_models(self):
+        first, theirs = self.top / "c" / "models", self.top / "e" / "models"
+        (theirs / "checkpoints").mkdir(parents=True)
+        (theirs / "checkpoints" / "large.safetensors").write_bytes(bytes(5000))
+        (first / "loras").mkdir(parents=True)
+        (first / "loras" / "one.safetensors").write_bytes(bytes(100))
+        self.places.models.clear()
+        self.places.models.update({kind: (first / kind, theirs / kind) for kind in ("loras", "checkpoints", "vae")})
+        self.assertEqual(folders.home(self.call, "loras"), theirs / "loras")
+
+    def test_an_empty_comfyui_uses_the_folder_of_that_name(self):
+        self.places.models["diffusion_models"] = (self.models / "unet", self.models / "diffusion_models")
+        self.assertEqual(folders.home(self.call, "diffusion_models"), self.models / "diffusion_models")
+
+    def test_a_file_in_a_subfolder_is_found_with_its_listed_name(self):
+        self.listing("good")
+        (self.models / "vae" / "mine").mkdir(parents=True)
+        (self.models / "vae" / "mine" / "small.safetensors").write_bytes(BODY)
+        self.assertEqual(missing(self.call, "small"), [])
+        self.assertEqual(names_in_comfy(self.call, "small"), {"small.safetensors": os.path.join("mine", "small.safetensors")})
+
+    def test_a_file_of_another_kind_does_not_count(self):
+        self.listing("good")
+        (self.models / "loras").mkdir(parents=True)
+        (self.models / "loras" / "small.safetensors").write_bytes(BODY)
+        self.assertEqual(len(missing(self.call, "small")), 1)
+
+
+class Choosing(Bench):
+    CHOICES = [SimpleNamespace(model=m, smallest_card=8) for m in ("anima-turbo", "moss", "krea2-turbo")]
+
+    def here(self, *models):
+        data = json.loads(lists.LIST.read_text("utf-8"))
+        self.use([{**file, "bytes": 10} for file in data["files"]], data["bundles"])
+        for file in (file for model in models for file in lists.files(model)):
+            folder = self.models / file["folder"]
+            self.places.models[file["folder"]] = (folder,)
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / file["name"]).write_bytes(bytes(10))
+
+    def test_the_first_that_fits(self):
+        self.assertEqual(suits(self.call, self.CHOICES).model, "anima-turbo")
+        self.assertEqual(suits(self.call, self.CHOICES[::-1]).model, "krea2-turbo")
+        self.computer = Computer("a card", 8, 16)
+        self.assertEqual(suits(self.call, self.CHOICES[::-1]).model, "anima-turbo")
+        self.assertIn("too large", why(self.call, self.CHOICES[::-1]))
+
+    def test_what_is_here_comes_first_and_the_persons_choice_before_all(self):
+        self.here("moss")
+        self.assertEqual(suits(self.call, self.CHOICES).model, "moss")
+        self.assertIn("already on this computer", why(self.call, self.CHOICES))
+        with mock.patch.object(choosing, "chosen_base", lambda call: "krea2-turbo"):
+            self.assertEqual(suits(self.call, self.CHOICES).model, "krea2-turbo")
+            self.assertIn("you chose it", why(self.call, self.CHOICES))
+
+    def test_a_card_that_cannot_be_read_and_a_card_without_models(self):
+        self.computer = Computer()
+        self.assertEqual(suits(self.call, self.CHOICES).model, "anima-turbo")
+        blank = SimpleNamespace(model="", smallest_card=0)
+        self.assertIs(suits(self.call, [blank]), blank)
+        self.assertEqual(why(self.call, [blank]), "")
+
+
+class FirstStart(Bench):
+    def setUp(self):
+        super().setUp()
+        for file in lists.catalogue()["files"].values():
+            self.places.models[file["folder"]] = (self.models / file["folder"],)
+        for name in ("free",):
+            for part in (ready, first_start):
+                patch = mock.patch.object(part, name, lambda folder: self.space)
+                patch.start()
+                self.addCleanup(patch.stop)
+        self.space = 500 * 10**9
+
+    def proposed(self, likes, card, memory):
+        self.computer = Computer("a card", card, memory)
+        answer = self.do("propose_setup", likes=likes)
+        self.assertTrue(answer["ok"], answer)
+        return answer["result"]
+
+    def test_follows_the_pictures_and_the_computer(self):
+        photo, paint = ["photograph", "photograph", "material"], ["painterly", "watercolour"]
+        for likes, card, memory, base in (
+            (["drawing", "ink"], 8, 16, "anima-turbo"), (["drawing", "ink"], 16, 32, "anima-turbo"),
+            (photo, 8, 32, "krea2-turbo"), (photo, 12, 16, "moss"), (photo, 16, 47, "krea2-turbo"),
+            (paint, 12, 32, "moss"), (paint, 8, 16, "anima-turbo"), ([], 8, 16, "anima-turbo"), (["not a word we know"], 8, 16, "anima-turbo"),
+        ):
+            with self.subTest(likes=likes, card=card, memory=memory):
+                found = self.proposed(likes, card, memory)
+                self.assertEqual(found["base"]["id"], base)
+                self.assertIn(len(found["styles"]), (2, 3))
+                self.assertTrue(found["base"]["why"] and all(style["why"] for style in found["styles"]))
+                self.assertFalse(any("login" in style for style in found["styles"]))
+                self.assertEqual(found["download_bytes"], found["base"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
+
+    def test_a_small_disk_gets_the_small_model(self):
+        self.space = 10 * 10**9
+        self.assertEqual(self.proposed(["painterly"], 16, 64)["base"]["id"], "anima-turbo")
+
+    def test_a_style_of_another_model_is_refused(self):
+        answer = self.do("start_setup", base="anima-turbo", styles=["moss-gouache"])
+        self.assertEqual(answer["trouble"]["code"], "style_of_another_model")
+
+    def test_base_arrives_first_in_one_task(self):
+        sizes = {"base": BODY, "style": BODY}
+        sources = [{"host": "good", "url": self.server.link("good")}]
+        self.use(
+            [{"id": id, "folder": "vae", "name": f"{id}.safetensors", "bytes": len(body), "sha256": self.server.sha256, "sources": sources} for id, body in sizes.items()],
+            [self.bundle("moss-gouache", "style"), self.bundle("moss", "base", family="f")],
+        )
+        lists.catalogue()["styles"]["moss-gouache"] = {**lists.catalogue()["bundles"].pop("moss-gouache"), "base": "f"}
+        seen = []
+        with mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None):
+            answer = self.do("start_setup", base="moss", styles=["moss-gouache"])
+            self.assertEqual(self.do("list_models")["result"]["unfinished"], ["moss", "moss-gouache"])
+            self.assertEqual(tasks.wait(answer["result"]["task"], 20).state, "done")
+        files = [task["facts"]["file"] for task in seen if "file" in task["facts"]]
+        self.assertEqual(list(dict.fromkeys(files)), ["base.safetensors", "style.safetensors"])
+        self.assertIn(["moss"], [task["facts"].get("arrived") for task in seen])
+        self.assertIn("Downloading moss", [task["facts"].get("doing") for task in seen])
+        self.assertEqual(self.do("list_models")["result"]["unfinished"], [])
+
+
+class Damage(Bench):
+    def model(self, size=4000):
+        header = json.dumps({"w": {"dtype": "U8", "shape": [size], "data_offsets": [0, size]}}).encode()
+        return len(header).to_bytes(8, "little") + header + bytes(size)
+
+    def found(self, **more):
+        return {(d["file"], d["damage"], d["model"]) for d in check_model_files(self.call, **more)}
+
+    def test_names_what_is_cut_short_or_changed(self):
+        self.listing("good")
+        loras = self.models / "loras"
+        loras.mkdir(parents=True)
+        self.target.parent.mkdir(parents=True)
+        whole = self.model()
+        (loras / "whole.safetensors").write_bytes(whole)
+        (loras / "short.safetensors").write_bytes(whole[:-1])
+        (loras / "empty.safetensors").write_bytes(b"")
+        (loras / "page.safetensors").write_bytes(b"<!doctype html><html>not found</html>")
+        (loras / "old.pth").write_bytes(b"PK\x03\x04 and then nothing")
+        self.target.write_bytes(BODY[:-5])
+        self.assertEqual(self.found(), {
+            ("small.safetensors", "cut_short", "small"), ("short.safetensors", "cut_short", None), ("empty.safetensors", "cut_short", None),
+            ("page.safetensors", "cut_short", None), ("old.pth", "cut_short", None),
+        })
+
+    def test_the_hash_only_when_asked(self):
+        body = self.model(len(BODY))[: len(BODY)]
+        file = self.listing("good", bytes=len(self.model()), sha256=hashlib.sha256(self.model()).hexdigest())
+        self.target.parent.mkdir(parents=True)
+        changed = bytearray(self.model())
+        changed[-1] = 1
+        self.target.write_bytes(changed)
+        self.assertEqual(self.found(), set())
+        self.assertEqual(self.found(hashes=True), {("small.safetensors", "wrong_hash", "small")})
+
+
+if __name__ == "__main__":
+    unittest.main()

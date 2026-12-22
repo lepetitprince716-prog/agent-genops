@@ -1,0 +1,103 @@
+"""A download server for the tests that misbehaves on purpose, one way per path."""
+from __future__ import annotations
+
+import hashlib
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class BreakingServer:
+    def __init__(self, body: bytes) -> None:
+        self.body, self.sha256 = body, hashlib.sha256(body).hexdigest()
+        self.log: list[str] = []
+        self.open_now = self.open_most = 0
+        self.broken: dict[str, int] = {}
+        self.gate = threading.Event()
+        self.gate.set()
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def do_GET(self) -> None:
+                outer.open_now += 1
+                outer.open_most = max(outer.open_most, outer.open_now)
+                try:
+                    outer._answer(self)
+                except OSError:
+                    pass
+                finally:
+                    outer.open_now -= 1
+
+            def log_message(self, *words: object) -> None:
+                pass
+
+        class Server(ThreadingHTTPServer):
+            daemon_threads = True
+
+            def handle_error(self, *words: object) -> None:
+                pass
+
+        self.server = Server(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def link(self, way: str) -> str:
+        return f"http://127.0.0.1:{self.server.server_port}/{way}"
+
+    def close(self) -> None:
+        self.gate.set()
+        self.server.shutdown()
+        self.server.server_close()
+
+    def _answer(self, to: BaseHTTPRequestHandler) -> None:
+        way = to.path.strip("/")
+        asked = to.headers.get("Range")
+        start = int(asked.removeprefix("bytes=").split("-")[0]) if asked else 0
+        self.log.append(f"{way} from {start}")
+        body, status = self.body, 206 if asked else 200
+        if way == "gone":
+            return self._short(to, 404, b"")
+        if way == "login":
+            return self._short(to, 200, b"<html>Sign in</html>", "text/html; charset=utf-8")
+        if way == "wrong_bytes":
+            body = bytes(len(body))
+        if way == "another_file":
+            body = body[: len(body) // 2]
+        if way == "no_resume":
+            start, status = 0, 200
+        to.send_response(status)
+        if status == 206:
+            to.send_header("Content-Range", f"bytes {start}-{len(body) - 1}/{len(body)}")
+        to.send_header("Content-Type", "application/octet-stream")
+        if way == "longer":
+            body = body + b"more than was asked for"
+        else:
+            to.send_header("Content-Length", str(len(body) - start))
+        if way == "longer":
+            to.send_header("Connection", "close")
+            to.close_connection = True
+        to.end_headers()
+        end = len(body)
+        if way in ("breaks", "no_resume") and self.broken.setdefault(way, 0) < 2:
+            self.broken[way] += 1
+            end = min(end, start + len(body) // 3)
+        if way == "always_breaks":
+            end = start + 1000
+        if way == "falls_silent":
+            end = start + 1000
+        for at in range(start, end, 65536):
+            self.gate.wait()
+            to.wfile.write(body[at:min(end, at + 65536)])
+        if way == "falls_silent":
+            time.sleep(1)
+        if end < len(body):
+            to.close_connection = True
+            self.log.append(f"{way} hung up at {end}")
+
+    def _short(self, to: BaseHTTPRequestHandler, status: int, body: bytes, kind: str = "text/plain") -> None:
+        to.send_response(status)
+        to.send_header("Content-Type", kind)
+        to.send_header("Content-Length", str(len(body)))
+        to.end_headers()
+        to.wfile.write(body)

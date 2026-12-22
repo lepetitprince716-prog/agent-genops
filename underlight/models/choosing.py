@@ -1,0 +1,85 @@
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any, Literal, Protocol, TypeVar
+
+from ..hub import Call, settings
+from ..machine import comfyui_version, computer
+from .model_list import bundle, files
+from .folders import index, missing
+
+Fit = Literal["good", "tight", "unknown", "comfyui", "card", "memory"]
+RUNS = ("good", "tight", "unknown")
+
+
+class Choice(Protocol):
+    model: str
+    smallest_card: int
+
+
+C = TypeVar("C", bound=Choice)
+
+
+def suits(call: Call, choices: Sequence[C]) -> C:
+    """The choice that fits this computer best. It changes only when the person chooses, or when a model arrives or goes."""
+    return _picked(call, choices)[0]
+
+
+def why(call: Call, choices: Sequence[Choice]) -> str:
+    """One sentence for what `suits` answers."""
+    choice, reason = _picked(call, choices)
+    return call.say(f"models.why.{reason}", name=bundle(choice.model)["name"]) if choice.model else ""
+
+
+def fit(call: Call, model: str) -> Fit:
+    needs, here = bundle(model)["needs"], computer()
+    if (least := bundle(model).get("comfyui")) and (version := comfyui_version(call.places.comfy)) and _number(version) < _number(least):
+        return "comfyui"
+    if here.card_gb is not None and here.card_gb < needs["card_gb"]:
+        return "card"
+    if here.memory_gb is not None and _short(here.memory_gb, needs["memory_gb"]):
+        return "memory"
+    if here.card_gb is None:
+        return "unknown"
+    return "tight" if here.memory_gb is not None and _short(here.memory_gb, needs["easy_memory_gb"]) else "good"
+
+
+def fit_said(call: Call, model: str) -> str:
+    needs, here, found = bundle(model)["needs"], computer(), fit(call, model)
+    needed = {"card": needs["card_gb"], "memory": needs["memory_gb"], "comfyui": bundle(model).get("comfyui")}.get(found)
+    return call.say(f"models.fits.{found}", needed=needed, card=here.card_gb, memory=here.memory_gb, version=comfyui_version(call.places.comfy))
+
+
+def chosen_base(call: Call) -> str:
+    return settings.read(call).get("models", {}).get("base", "")
+
+
+def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
+    known = [choice for choice in choices if choice.model]
+    if not known:
+        return choices[0], "fits"
+    card = computer().card_gb
+    fits = {c.model: fit(call, c.model) for c in known if card is None or card >= c.smallest_card}
+    able = [c for c in known if fits.get(c.model) in RUNS] or [min(known, key=lambda c: _bytes(c.model))]
+    if chosen := next((c for c in able if c.model == chosen_base(call)), None):
+        return chosen, "chosen"
+    seen = index(call, {file["folder"] for c in able for file in files(c.model)})
+    here = [c for c in able if not missing(call, c.model, seen)]
+    pool = here or able
+    best = next((c for c in pool if fits.get(c.model) != "tight"), pool[0])
+    if here and best is not known[0]:
+        return best, "here"
+    return best, "fits" if best is known[0] or known[0] in able else "smaller"
+
+
+def _bytes(model: str) -> int:
+    return sum(file["bytes"] for file in files(model))
+
+
+def _short(has: int, needs: int) -> bool:
+    # a part of the memory may be set aside for built-in graphics
+    return has < needs * 0.9
+
+
+def _number(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split(".")[:3] if part.isdigit())

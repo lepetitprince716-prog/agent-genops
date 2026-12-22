@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+from collections import Counter
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Next, Trouble, operation, settings
+from ..machine import shown, summary
+from .model_list import bundle, files
+from .model_list import styles as styles_on
+from .choosing import RUNS, fit, fit_said
+from .folders import free, home, index, missing
+from .ready import SPARE, begin, described, plan, told_size
+
+LIKES = ("drawing", "photograph", "material", "painterly", "watercolour", "ink", "pencil", "flat", "print", "storybook", "retro", "lettering")
+_FOR = {
+    "krea2-turbo": {"photograph", "material"},
+    "anima-turbo": {"drawing", "flat", "ink", "pencil"},
+    "moss": {"painterly", "watercolour", "print", "storybook", "lettering", "retro"},
+}
+_INSTEAD = {"krea2-turbo": ("moss",), "moss": ("anima-turbo",), "anima-turbo": ()}
+MOST_STYLES = 3
+
+
+@operation(doors=("page",))
+def propose_setup(call: Call, likes: Annotated[list[str], f"What the pictures the person picked show, one word per picture and trait: {', '.join(LIKES)}."] = []) -> Answer:
+    """Read the computer and propose one base model and a few styles, with the reason for each and the total size."""
+    votes = Counter(like for like in likes if like in LIKES)
+    base, reason = _base(call, votes)
+    chosen = _styles(call, base, votes)
+    wanted = [base, *(style["id"] for style in chosen)]
+    planned = plan(call, wanted)
+    known = index(call, {file["folder"] for name in wanted for file in files(name)})
+    folder = planned.folder if planned.items else home(call, files(base)[0]["folder"])
+    needed = planned.download
+    result = {
+        "computer": summary(call),
+        "base": {**described(call, bundle(base), known), "why": reason, "fits": fit_said(call, base)},
+        "styles": [{**described(call, style, known), "why": _liked(call, set(style["likes"]) & set(votes)) or call.say("models.why.goes_with")} for style in chosen],
+        "download": told_size(needed), "download_bytes": needed, "on_this_computer": told_size(planned.here), "on_this_computer_bytes": planned.here,
+        "folder": shown(folder), "free": told_size(free(folder)), "free_bytes": free(folder),
+    }
+    return Answer(result, Next("start_setup", {"base": base, "styles": [style["id"] for style in chosen]}))
+
+
+@operation(doors=("page",), writes=True)
+def start_setup(
+    call: Call,
+    base: Annotated[str, "The base model from propose_setup."],
+    styles: Annotated[list[str], "The styles the person kept."] = [],
+) -> Answer:
+    """Get the base model and then the styles. The first picture can be drawn as soon as the base is in the task's `arrived`."""
+    allowed = [style["id"] for style in styles_on(base)]
+    for style in styles:
+        if style not in allowed:
+            raise Trouble("style_of_another_model", style=style, name=bundle(base).get("name", base), nearest=", ".join(allowed))
+    wanted = [base, *styles]
+    task = begin(call, wanted)
+    settings.change(call, "models", base=base, styles=styles, wanted=wanted)
+    if task is None:
+        return Answer({"ready": True, "base": base}, Next("list_cards", {}, call.say("models.next.draw")))
+    return Answer({"ready": False, "base": base, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait")))
+
+
+def _base(call: Call, votes: Counter[str]) -> tuple[str, str]:
+    if not votes:
+        return "anima-turbo", call.say("models.why.first")
+    score = {model: sum(votes[like] for like in likes) for model, likes in _FOR.items()}
+    first = max(score, key=lambda model: score[model])
+    mixed = score[first] * 2 <= sum(score.values())
+    if mixed:
+        first = "moss"
+    options = [first, *_INSTEAD[first]]
+    able = [model for model in options if fit(call, model) in RUNS and _has_room(call, model)] or ["anima-turbo"]
+    base = next((model for model in able if fit(call, model) == "good"), able[0])
+    if base != first:
+        return base, call.say("models.why.smaller", name=bundle(base)["name"])
+    return base, call.say("models.why.all_round") if mixed else _liked(call, _FOR[first] & set(votes))
+
+
+def _styles(call: Call, base: str, votes: Counter[str]) -> list[dict[str, Any]]:
+    def liked(style: dict[str, Any]) -> int:
+        return sum(votes[like] for like in style["likes"])
+
+    open_to_all = [style for style in styles_on(base) if not any("login" in file for file in files(style["id"])) or not missing(call, style["id"])]
+    ranked = sorted(open_to_all, key=liked, reverse=True)
+    return [style for place, style in enumerate(ranked[:MOST_STYLES]) if place < MOST_STYLES - 1 or liked(style)]
+
+
+def _has_room(call: Call, model: str) -> bool:
+    planned = plan(call, [model])
+    return not planned.items or free(planned.folder) >= planned.download + planned.here + SPARE
+
+
+def _liked(call: Call, likes: set[str]) -> str:
+    joint = "、" if call.language in ("zh-Hans", "zh-Hant", "ja") else ", "
+    return call.say("models.why.liked", likes=joint.join(call.say(f"models.like.{like}") for like in LIKES if like in likes)) if likes else ""

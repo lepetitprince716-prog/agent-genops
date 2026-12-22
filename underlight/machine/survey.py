@@ -52,7 +52,7 @@ def _short_name(path: Path) -> Path | None:
     return Path(buffer.value)
 
 
-def _redactor(host: Host) -> Redactor:
+def redactor(host: Host) -> Redactor:
     home = host.folders.home
     homes = [home]
     for other in (lambda: Path(os.path.realpath(home)), lambda: _short_name(home)):
@@ -123,4 +123,4 @@ def look(
         ai_clients=apps.result(deadline),
         seconds=round(time.monotonic() - started, 2),
     )
-    return _redactor(host).clean(machine)
+    return redactor(host).clean(machine)

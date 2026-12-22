@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from underlight.hub import texts
 from underlight.models import catalogue, check, files
-from underlight.models.catalogue import LIST, link
+from underlight.models.model_list import LIST, link
 
 DATA = json.loads(LIST.read_text("utf-8"))
 

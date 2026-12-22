@@ -83,7 +83,7 @@
  "models.why.liked": "{likes}을(를) 고르셨어요.",
  "models.why.all_round": "여러 가지를 고르셔서 모두 그릴 수 있는 것으로 골랐어요.",
  "models.why.first": "내려받을 양이 적고 첫 그림이 금방 나와요.",
- "models.why.goes_with": "잘 어울려요.",
+ "models.why.goes_with": "다른 느낌도 시도해 볼 수 있어요.",
  "models.doing.download": "{name} 내려받는 중",
  "models.doing.check": "{name} 확인하는 중",
  "models.doing.copy": "이 컴퓨터에 있는 {name} 가져오는 중",
