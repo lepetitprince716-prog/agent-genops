@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
-from functools import lru_cache
-from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
 from ..hub import Call
+from .catalogue import files
 
 
 class Choice(Protocol):
@@ -15,17 +13,6 @@ class Choice(Protocol):
 
 
 C = TypeVar("C", bound=Choice)
-
-
-@lru_cache(maxsize=None)
-def catalogue() -> dict[str, Any]:
-    data = json.loads(Path(__file__).with_name("models.json").read_text(encoding="utf-8"))
-    return {"files": {file["id"]: file for file in data["files"]}, "bundles": {bundle["id"]: bundle for bundle in data["bundles"]}}
-
-
-def files(bundle: str) -> list[dict[str, Any]]:
-    """The model files that belong together under this id."""
-    return [catalogue()["files"][file] for file in catalogue()["bundles"][bundle]["files"]]
 
 
 def missing(call: Call, bundle: str) -> list[dict[str, Any]]:

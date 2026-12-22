@@ -1,4 +1,5 @@
-"""Validate models.json, sum bundle sizes, and optionally re-check sizes online without downloading."""
+"""Check the model list: `python -m underlight.models.check [--online [id ...]]`."""
+from __future__ import annotations
 
 import argparse
 import json
@@ -6,180 +7,121 @@ import re
 import sys
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import quote, urlencode, urlsplit
+from typing import Any
+from urllib.parse import urlsplit
 
-DEFAULT = Path(__file__).with_name("models.json")
-FOLDERS = frozenset({
+from .catalogue import LIST, link
+
+FOLDERS = {
     "background_removal", "checkpoints", "clip_vision", "diffusion_models", "geometry_estimation",
     "latent_upscale_models", "loras", "model_patches", "text_encoders", "upscale_models", "vae",
-})
-TIERS = (8, 12, 16)
+}
+HOSTS = {"huggingface", "modelscope", "civitai", "github"}
+OFFERS = {"yes", "marked", "reserve"}
 SHA256 = re.compile(r"[0-9a-f]{64}")
-MATCHES = ("size+sha256", "size-only")
+AGENT = {"User-Agent": "Mozilla/5.0 (model downloader)"}
 
 
-def source_url(source: dict) -> str:
-    host = source["host"]
-    if host == "huggingface":
-        return f"https://huggingface.co/{source['repo']}/resolve/{source['revision']}/{quote(source['path'])}"
-    if host == "modelscope":
-        query = urlencode({"Revision": source["revision"], "FilePath": source["path"]})
-        return f"https://modelscope.cn/api/v1/models/{source['repo']}/repo?{query}"
-    return source["url"]
+def errors(data: dict[str, Any]) -> list[str]:
+    found = []
+    for part in ("files", "bundles", "styles", "terms"):
+        found += [f"{name} is listed twice in {part}" for name, times in Counter(e["id"] for e in data[part]).items() if times > 1]
+    found += [f"two files would overwrite {place}" for place, times in Counter((f["folder"], f["name"].lower()) for f in data["files"]).items() if times > 1]
+    found += [f"{name} is a model and a style" for name in {b["id"] for b in data["bundles"]} & {s["id"] for s in data["styles"]}]
+    for file in data["files"]:
+        found += [f"{file['id']}: {what}" for what in _file(file)]
+    known, terms = {f["id"] for f in data["files"]}, {t["id"] for t in data["terms"]}
+    families = {b.get("family") for b in data["bundles"]}
+    for entry in data["bundles"] + data["styles"]:
+        found += [f"{entry['id']}: unknown file {file}" for file in entry["files"] if file not in known]
+        if entry["terms"] not in terms:
+            found.append(f"{entry['id']}: unknown terms {entry['terms']}")
+    for entry in data["bundles"]:
+        if not entry["files"] or entry["offer"] not in OFFERS:
+            found.append(f"{entry['id']}: needs files, and an offer out of {sorted(OFFERS)}")
+        if entry["needs"]["easy_memory_gb"] < entry["needs"]["memory_gb"]:
+            found.append(f"{entry['id']}: easy memory is below the least memory")
+    for style in data["styles"]:
+        if style["base"] not in families:
+            found.append(f"{style['id']}: no model of the family {style['base']}")
+        if not style["files"] and not style["words"]:
+            found.append(f"{style['id']}: neither a file nor words")
+    used = {file for entry in data["bundles"] + data["styles"] for file in entry["files"]}
+    return found + [f"{file}: belongs to nothing" for file in sorted(known - used)]
 
 
-def bundle_bytes(data: dict, bundle: dict) -> int:
-    sizes = {f["id"]: f["bytes"] for f in data["files"]}
-    return sum(sizes[i] for i in bundle["files"])
+def _file(file: dict[str, Any]) -> list[str]:
+    found = []
+    if file["folder"] not in FOLDERS:
+        found.append(f"unknown folder {file['folder']}")
+    if not file["name"] or re.search(r'[\\/:*?"<>|]', file["name"]) or file["name"].startswith("."):
+        found.append("not a plain file name")
+    if type(file["bytes"]) is not int or file["bytes"] <= 0:
+        found.append("bytes must be a positive whole number")
+    if not SHA256.fullmatch(file["sha256"]):
+        found.append("sha256 must be 64 lowercase hex digits")
+    if not file["sources"]:
+        found.append("no source")
+    if "login" in file and len(file["sources"]) > 1:
+        found.append("a file behind a login has no second source around it")
+    for source in file["sources"]:
+        if source["host"] not in HOSTS or urlsplit(link(source)).scheme != "https":
+            found.append(f"source {source['host']} is not one we know over https")
+    return found
 
 
-def _duplicates(values) -> list:
-    seen, twice = set(), []
-    for value in values:
-        if value in seen:
-            twice.append(value)
-        seen.add(value)
-    return twice
-
-
-def _https(url: str) -> bool:
-    parts = urlsplit(url)
-    return parts.scheme == "https" and bool(parts.netloc)
-
-
-def _file_errors(entry: dict) -> list[str]:
-    errors = []
-    name = entry["id"]
-    if entry["folder"] not in FOLDERS:
-        errors.append(f"{name}: unknown folder {entry['folder']}")
-    if not entry["name"] or "/" in entry["name"] or "\\" in entry["name"] or entry["name"].startswith("."):
-        errors.append(f"{name}: file name must be a plain name")
-    if type(entry["bytes"]) is not int or entry["bytes"] <= 0:
-        errors.append(f"{name}: bytes must be a positive integer")
-    if not SHA256.fullmatch(entry["sha256"]):
-        errors.append(f"{name}: sha256 must be 64 lowercase hex digits")
-    if type(entry["gated"]) is not bool:
-        errors.append(f"{name}: gated must be true or false")
-    licence = entry["licence"]
-    if not licence["id"] or not _https(licence["url"]):
-        errors.append(f"{name}: licence needs an id and an https url")
-    if not licence["limits"].get("zh") or not licence["limits"].get("en"):
-        errors.append(f"{name}: limits need zh and en")
-    for key in ("pictures_sellable", "model_in_paid_product"):
-        if licence[key] not in ("yes", "no", "conditional"):
-            errors.append(f"{name}: {key} must be yes, no or conditional")
-    if not entry["sources"]:
-        errors.append(f"{name}: no source")
-    for source in entry["sources"]:
-        if source["host"] not in ("huggingface", "modelscope", "github"):
-            errors.append(f"{name}: unknown host {source['host']}")
-            continue
-        if not _https(source_url(source)):
-            errors.append(f"{name}: source url must be https")
-        if source["match"] not in MATCHES:
-            errors.append(f"{name}: unknown match level {source['match']}")
-    return errors
-
-
-def validate(data: dict) -> list[str]:
-    errors = []
-    files, bundles = data["files"], data["bundles"]
-    errors += [f"duplicate file id {i}" for i in _duplicates(f["id"] for f in files)]
-    errors += [f"two files would overwrite {p}" for p in _duplicates((f["folder"], f["name"]) for f in files)]
-    errors += [f"duplicate bundle id {i}" for i in _duplicates(b["id"] for b in bundles)]
-    for entry in files:
-        errors += _file_errors(entry)
-    known = {f["id"] for f in files}
-    used: set[str] = set()
-    for bundle in bundles:
-        name = bundle["id"]
-        if bundle["tier_gb"] not in TIERS:
-            errors.append(f"{name}: tier must be one of {TIERS}")
-        missing = [i for i in bundle["files"] if i not in known]
-        errors += [f"{name}: unknown file {i}" for i in missing]
-        errors += [f"{name}: file listed twice {i}" for i in _duplicates(bundle["files"])]
-        if not bundle["files"]:
-            errors.append(f"{name}: empty bundle")
-        if not missing and bundle["bytes"] != bundle_bytes(data, bundle):
-            errors.append(f"{name}: bytes {bundle['bytes']} differs from the sum {bundle_bytes(data, bundle)}")
-        used.update(bundle["files"])
-    errors += [f"{i}: in no bundle" for i in sorted(known - used)]
-    return errors
-
-
-class _KeepHead(urllib.request.HTTPRedirectHandler):
-    # urllib turns a redirected HEAD into a GET, which would download the weights.
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None:
-            new.method = req.get_method()
-        return new
-
-
-@dataclass(frozen=True)
-class Checked:
-    size: int
-
-
-@dataclass(frozen=True)
-class Unchecked:
-    reason: str
-
-
-def remote_size(url: str, opener: urllib.request.OpenerDirector | None = None) -> Checked | Unchecked:
-    opener = opener or urllib.request.build_opener(_KeepHead)
-    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "model-index-check/1.0"})
+def seen_online(file: dict[str, Any], source: dict[str, Any]) -> str:
+    """What the source itself says about size and hash, read from the first byte only."""
     try:
-        with opener.open(request, timeout=30) as response:
-            length = response.headers.get("Content-Length")
+        request = urllib.request.Request(link(source), headers={**AGENT, "Range": "bytes=0-0"})
+        opener = urllib.request.build_opener(_Remembering())
+        with opener.open(request, timeout=40) as answer:
+            size = int((answer.headers.get("Content-Range") or "/0").rsplit("/", 1)[-1])
+            told = getattr(request, "told_hash", "") or answer.headers.get("X-Linked-ETag", "")
     except urllib.error.HTTPError as error:
-        return Unchecked(f"HTTP {error.code}")
-    except OSError as error:
-        return Unchecked(type(error).__name__)
-    return Checked(int(length)) if length else Unchecked("no Content-Length")
+        return "login" if error.code in (401, 403) and "login" in file else f"WRONG: answers {error.code}"
+    except (OSError, ValueError) as error:
+        return f"WRONG: {type(error).__name__}"
+    if not size and "login" in file:
+        return "login"
+    if size != file["bytes"]:
+        return f"WRONG: {size} bytes, listed {file['bytes']}"
+    told = told.strip('"')
+    if SHA256.fullmatch(told):
+        return "size and hash" if told == file["sha256"] else f"WRONG: hash {told}"
+    return "size"
 
 
-def online(data: dict, only: set[str]) -> int:
-    wrong = 0
-    for entry in data["files"]:
-        if only and entry["id"] not in only:
-            continue
-        for source in entry["sources"]:
-            result = remote_size(source_url(source))
-            if isinstance(result, Unchecked):
-                print(f"  ?     {entry['id']} {source['host']}: {result.reason}")
-            elif result.size != entry["bytes"]:
-                wrong += 1
-                print(f"  WRONG {entry['id']} {source['host']}: {result.size} != {entry['bytes']}")
-            else:
-                print(f"  ok    {entry['id']} {source['host']}")
-    return wrong
+class _Remembering(urllib.request.HTTPRedirectHandler):
+    """The hash stands on the first answer, which only points elsewhere."""
+
+    def redirect_request(self, request, body, code, message, headers, address):
+        onward = super().redirect_request(request, body, code, message, headers, address)
+        first = getattr(request, "first", request)
+        first.told_hash = headers.get("X-Linked-ETag") or getattr(first, "told_hash", "")
+        onward.first = first
+        return onward
 
 
-def main(argv: list[str] | None = None) -> int:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", nargs="?", type=Path, default=DEFAULT)
-    parser.add_argument("--sum", action="store_true", help="rewrite bundle sizes from the file list")
-    parser.add_argument("--online", nargs="*", metavar="ID", help="HEAD the sources, all files or the given ids")
-    args = parser.parse_args(argv)
+    parser.add_argument("path", nargs="?", type=Path, default=LIST)
+    parser.add_argument("--online", nargs="*", metavar="ID", help="ask every source for size and hash, for all files or these")
+    args = parser.parse_args()
     data = json.loads(args.path.read_text("utf-8"))
-    if args.sum:
-        for bundle in data["bundles"]:
-            bundle["bytes"] = bundle_bytes(data, bundle)
-        args.path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    errors = validate(data)
-    for error in errors:
-        print("ERROR", error)
-    if errors:
-        return 1
-    for bundle in data["bundles"]:
-        print(f"{bundle['id']:28} {bundle['bytes'] / 1e9:7.2f} GB")
-    print(f"{len(data['files'])} files, {len(data['bundles'])} bundles: ok")
-    if args.online is not None:
-        return 1 if online(data, set(args.online)) else 0
-    return 0
+    wrong = errors(data)
+    print("\n".join(wrong) or f"{len(data['bundles'])} models, {len(data['styles'])} styles, {len(data['files'])} files: the list is sound")
+    if args.online is None or wrong:
+        return bool(wrong)
+    asked = [(f, s) for f in data["files"] if not args.online or f["id"] in args.online for s in f["sources"]]
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda pair: seen_online(*pair), asked))
+    for (file, source), answer in zip(asked, answers):
+        print(f"{file['id']:26} {source['host']:12} {answer}")
+    return any(answer.startswith("WRONG") for answer in answers)
 
 
 if __name__ == "__main__":
