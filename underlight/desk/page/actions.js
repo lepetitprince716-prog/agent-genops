@@ -132,6 +132,13 @@ export function flip(step) {
   if (next) putOnTop(next.id)
 }
 
+/** A repair names every setting. Only what differs from the sheet is the person's; what is not named any more is taken off. */
+function changed(settings) {
+  const before = top()?.settings ?? {}
+  const kept = Object.entries(settings).filter(([name, value]) => name in desk.touched || JSON.stringify(value) !== JSON.stringify(before[name]))
+  return { ...(before.base && !settings.base && { base: '' }), ...Object.fromEntries(kept) }
+}
+
 /** Do what a trouble offers. What failed because a model was missing is drawn once the model is there. */
 export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'check_computer') return openDrawer('computer')
@@ -140,7 +147,7 @@ export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'make') {
     if (repair.with.card === desk.card.id) desk.model = repair.with.model
     desk.unsent = true
-    return sendOrKeep('draw', repair.with)
+    return sendOrKeep('draw', { ...repair.with, settings: changed(repair.with.settings) })
   }
   const done = await act(repair.do, repair.with)
   if (!done) return
