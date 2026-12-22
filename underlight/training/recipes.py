@@ -25,6 +25,7 @@ class Recipe:
     base: str
     state: Literal["trial", "proven"]
     source: str
+    licence: str
     trainer: str
     program: str
     bundle: str

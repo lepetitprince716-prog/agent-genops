@@ -53,6 +53,15 @@ class Failure:
     node_id: str = ""
 
 
+_first: list[Callable[[Call], None]] = []
+
+
+def before(function: Callable[[Call], None]) -> Callable[[Call], None]:
+    """Offer a function that runs before a drawing is queued, for example to free the graphics card. It may raise a Trouble."""
+    _first.append(function)
+    return function
+
+
 _explainers: list[Callable[[Call, Failure], Trouble | None]] = []
 
 
@@ -231,9 +240,13 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
         _running[job.prompt] = job
     _remember(job.call)
     try:
+        for function in _first:
+            function(job.call)
         answer = job.call.running().post("/prompt", {"prompt": job.graph, "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
     except Refused as refused:
         trouble = explained(job.call, _refusal(job, refused.body))
+    except Trouble as told:
+        trouble = told
     except Exception as error:
         log.exception("could not queue a job")
         trouble = Trouble("our_fault", Repair("draw_again", {"sheet": job.sheet, "version": job.version}), operation="draw", detail=f"{type(error).__name__}: {error}")

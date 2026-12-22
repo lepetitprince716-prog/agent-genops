@@ -60,16 +60,27 @@ class Run:
 
 @dataclass(frozen=True)
 class Comparison:
-    """`columns` name a version or "without", each with its strength. `answers` are the person's, by row."""
+    """`columns` are without the style and with some versions of it, `rows` are ideas. `cells` hold files by "row/column".
+
+    `answers` are the person's: which columns look like their pictures, by row. A row without any is an answer too.
+    """
 
     columns: tuple[dict[str, Any], ...]
     rows: tuple[dict[str, Any], ...]
     cells: dict[str, str] = field(default_factory=dict)
-    answers: dict[str, bool] = field(default_factory=dict)
+    answers: dict[str, list[str]] = field(default_factory=dict)
 
     @property
-    def finished(self) -> bool:
-        return len(self.cells) == len(self.columns) * len(self.rows)
+    def missing(self) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        """Column by column, so that ComfyUI loads each version once."""
+        return [(row, column) for column in self.columns for row in self.rows if f"{row['id']}/{column['id']}" not in self.cells]
+
+    @property
+    def answered(self) -> bool:
+        return all(row["id"] in self.answers for row in self.rows)
+
+    def votes(self) -> dict[str, int]:
+        return {column["id"]: sum(column["id"] in answer for answer in self.answers.values()) for column in self.columns if column["version"]}
 
 
 @dataclass(frozen=True)
@@ -105,7 +116,7 @@ class Training:
             return "train"
         if self.kept:
             return "kept"
-        return "keep" if self.comparison and self.comparison.answers else "compare"
+        return "keep" if self.comparison and self.comparison.answered else "compare"
 
     def picture(self, number: int) -> Picture:
         for picture in self.pictures:

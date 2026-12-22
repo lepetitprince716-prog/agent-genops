@@ -28,6 +28,7 @@ class Plan:
     settings: dict[str, Any]
     resolution: int
     device: Literal["cuda", "cpu"] = "cuda"
+    practice: bool = False
 
 
 @dataclass(frozen=True)

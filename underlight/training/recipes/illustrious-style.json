@@ -5,6 +5,7 @@
  "base": "illustrious",
  "state": "trial",
  "source": "Settings of one passed run with 47 pictures and 994 steps on a 16 GB card, trained with an earlier version of the same trainer.",
+ "licence": "Derived from Illustrious XL 2.0: CreativeML Open RAIL-M, https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0",
  "trainer": "sd-scripts",
  "program": "sdxl_train_network.py",
  "bundle": "illustrious-to-train",

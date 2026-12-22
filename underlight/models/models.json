@@ -2290,6 +2290,36 @@
      "match": "size+sha256"
     }
    ]
+  },
+  {
+   "id": "illustrious-v2",
+   "kind": "diffusion",
+   "folder": "checkpoints",
+   "name": "Illustrious-XL-v2.0.safetensors",
+   "bytes": 6938040674,
+   "sha256": "c2a1a3eaa13d4c107dc7e00c3fe830cab427aa026362740ea094745b3422a331",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "creativeml-openrail-m",
+    "url": "https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "conditional",
+    "limits": {
+     "zh": "画出的图可以卖；模型可以放进收费产品，但要把许可里的使用限制一起传下去。",
+     "en": "Pictures may be sold: yes. Model inside a paid product: yes, if the use limits of the licence are passed on with it."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "OnomaAIResearch/Illustrious-XL-v2.0",
+     "path": "Illustrious-XL-v2.0.safetensors",
+     "revision": "69459c1fe6f46db41ab31e6114f05acc0e06bcaa",
+     "match": "size+sha256"
+    }
+   ]
   }
  ],
  "bundles": [
@@ -3314,6 +3344,34 @@
     "birefnet"
    ],
    "bytes": 9288548984
+  },
+  {
+   "id": "anima-to-train",
+   "job": "anima-to-train",
+   "tier_gb": 16,
+   "title": {
+    "zh": "训练画风：Anima",
+    "en": "Teach a style to Anima"
+   },
+   "files": [
+    "anima-base",
+    "qwen3-06b",
+    "qwen-image-vae"
+   ],
+   "bytes": 5628159670
+  },
+  {
+   "id": "illustrious-to-train",
+   "job": "illustrious-to-train",
+   "tier_gb": 16,
+   "title": {
+    "zh": "训练画风：Illustrious",
+    "en": "Teach a style to Illustrious"
+   },
+   "files": [
+    "illustrious-v2"
+   ],
+   "bytes": 6938040674
   }
  ]
 }

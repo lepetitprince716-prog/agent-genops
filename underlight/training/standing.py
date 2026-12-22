@@ -31,7 +31,7 @@ def train_status(
     kept = job.kept_pictures
     told: dict[str, Any] = {
         "training": job.id, "name": job.name, "aim": job.aim, "base": call.say(f"training.base.{job.recipe['base']}"), "stage": job.stage,
-        "pictures": len(kept), "described": sum(1 for p in kept if p.words), "trigger": job.trigger, "kept_as": job.kept and job.kept["file"],
+        "kept": len(kept), "described": sum(1 for p in kept if p.words), "trigger": job.trigger, "kept_as": job.kept and job.kept["file"],
     }
     do = {"check": "train_check", "describe": "train_words", "train": "train_run", "compare": "train_compare", "keep": "train_keep", "kept": "make"}[job.stage]
     given = {} if do == "make" else {"training": job.id}
@@ -41,6 +41,6 @@ def train_status(
 @operation(offline=True)
 def list_trainings(call: Call) -> Answer:
     """The trainings on this computer, the last one first."""
-    found = [{"training": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "state": job.run.state if job.run else "", "pictures": len(job.kept_pictures), "changed_at": job.changed_at} for job in state.recent(call)]
+    found = [{"training": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "state": job.run.state if job.run else "", "kept": len(job.kept_pictures), "changed_at": job.changed_at} for job in state.recent(call)]
     return Answer({"trainings": found}, Next("train_status", {"training": found[0]["training"]}, call.say("training.next.look")) if found else Next("train_pictures", {}, call.say("training.next.choose")))
 

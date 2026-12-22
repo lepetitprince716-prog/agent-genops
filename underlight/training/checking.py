@@ -3,11 +3,14 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import replace
 from pathlib import Path
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import contact, looking_over, state
+from . import state
 from .files import read_json
+
+if TYPE_CHECKING:
+    from . import looking_over
 
 _A_SHEET = 20
 
@@ -47,6 +50,8 @@ def train_check(
 
 
 def findings(place: Path, job: state.Training) -> list[looking_over.Finding]:
+    from . import looking_over
+
     traits = read_json(place / "traits.json") or {}
     pictures = [picture for picture in job.pictures if picture.file in traits]
     return looking_over.look_over([p.number for p in pictures], [(p.width, p.height) for p in pictures], [p.changes for p in pictures], [traits[p.file] for p in pictures])
@@ -68,7 +73,7 @@ def _told(call: Call, job: state.Training, place: Path, found: list[looking_over
         "doubtful_in_all": len(reasons), "page": page, "pages": max(1, -(-len(numbers) // _A_SHEET)),
     }
     if here and may_show(call, job):
-        result["pictures"] = [_sheet(job, place, reasons, here, f"check-{'all' if everything else 'doubtful'}-{page}.webp")]
+        result["pictures"] = [_sheet(job, place, reasons, here, f"check-{'all' if everything else 'doubtful'}-{page}.jpg")]
     if job.looked_over:
         if not kept:
             raise Trouble("training_all_left_out", Repair("train_check", {"training": job.id}), name=job.name)
@@ -78,6 +83,8 @@ def _told(call: Call, job: state.Training, place: Path, found: list[looking_over
 
 def _sheet(job: state.Training, place: Path, reasons: dict[int, list[looking_over.Finding]], numbers: list[int], name: str) -> dict[str, Any]:
     """Copies stand right after the picture they repeat."""
+    from . import contact
+
     like = {n: finding.like for n in numbers for finding in reasons.get(n, []) if finding.like}
     order = sorted({*numbers, *like.values()}, key=lambda n: (like.get(n, n), n))
     tiles = [contact.Tile(place / "pictures" / job.picture(n).file, f"{n} = {like[n]}" if n in like else str(n), faded=not job.picture(n).kept) for n in order]

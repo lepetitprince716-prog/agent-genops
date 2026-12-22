@@ -1,7 +1,7 @@
 from comfy_api.latest import ComfyExtension
 from nodes import NODE_CLASS_MAPPINGS
 
-from . import cards, circle, drawers, moss
+from . import cards, circle, drawers, moss, training
 
 
 class Nodes(ComfyExtension):
@@ -11,4 +11,4 @@ class Nodes(ComfyExtension):
         cards.ready()
 
     async def get_node_list(self) -> list:
-        return [node for part in (cards, circle, drawers, moss) for node in part.nodes() if node.define_schema().node_id not in NODE_CLASS_MAPPINGS]
+        return [node for part in (cards, circle, drawers, moss, training) for node in part.nodes() if node.define_schema().node_id not in NODE_CLASS_MAPPINGS]

@@ -1,7 +1,13 @@
 import sys
 
-from . import checking, choosing, describing, running, standing
+from . import checking, choosing, comparing, describing, keeping, running, standing
 from .trainers import installing
+
+
+def nodes() -> list:
+    from .nodes import nodes
+
+    return nodes()
 
 
 if "server" in sys.modules:

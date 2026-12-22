@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import card, imaging, state
+from . import card, formats, state
 from .files import read_json, write_json
 from .recipes import Recipe, choose, recipes
 
@@ -85,12 +85,14 @@ def _folder(given: str) -> Path:
 
 def _pictures_in(path: Path) -> Iterator[Path]:
     if path.is_file():
-        yield from [path] if path.suffix.lower() in imaging.SUFFIXES else []
+        yield from [path] if path.suffix.lower() in formats.SUFFIXES else []
         return
-    yield from sorted(p for p in path.rglob("*") if p.suffix.lower() in imaging.SUFFIXES and p.is_file() and not p.name.startswith("."))
+    yield from sorted(p for p in path.rglob("*") if p.suffix.lower() in formats.SUFFIXES and p.is_file() and not p.name.startswith("."))
 
 
 def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[str, Any]:
+    from . import imaging
+
     pictures = place / "pictures"
     pictures.mkdir(exist_ok=True)
     traits = read_json(place / "traits.json") or {}

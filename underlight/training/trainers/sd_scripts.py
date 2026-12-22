@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from ..files import read_json, write, write_json
-from . import PRACTICE, Command, Plan, Seen
+from . import Command, Plan, Seen
 
 _NAME = "style"
 
@@ -49,7 +49,7 @@ def command(plan: Plan, place: Path, part: int, resume: str, step: int) -> Comma
         # Without the second line it starts counting at 0 and trains the whole length once more.
         settings |= {"resume": _slashed(Path(resume)), "skip_until_initial_step": True}
     write(here / "settings.toml", _lines("", settings))
-    program = "trainer.py" if Path(plan.source) == PRACTICE else recipe["program"]
+    program = "trainer.py" if plan.practice else recipe["program"]
     hidden = {"CUDA_VISIBLE_DEVICES": "-1"} if plan.device == "cpu" else {}
     return Command([plan.python, program, "--config_file", _slashed(here / "settings.toml")], plan.source, {"HF_HOME": str(place / "run" / "hf"), **hidden})
 

@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
-SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".avif"}
 _AS_IT_IS = {"PNG": ".png", "JPEG": ".jpg", "WEBP": ".webp"}
 _SIDE = 16
 
@@ -133,5 +132,5 @@ def small(file: Path, target: Path, width: int = 1024) -> Path:
         with Image.open(file) as opened:
             image = opened.convert("RGB")
         image.thumbnail((width, width), Image.Resampling.LANCZOS)
-        image.save(target, "WEBP", quality=88)
+        image.save(target, "JPEG", quality=90)
     return target

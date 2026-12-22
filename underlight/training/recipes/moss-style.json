@@ -5,6 +5,7 @@
  "base": "moss",
  "state": "trial",
  "source": "Settings of one passed run with 69 pictures and 1,400 steps on a 16 GB card.",
+ "licence": "Derived from MOSS-Image: Apache-2.0, https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base",
  "trainer": "moss-thin-core",
  "program": "moss_core.engine",
  "bundle": "",

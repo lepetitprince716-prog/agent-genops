@@ -5,6 +5,7 @@
  "base": "anima",
  "state": "trial",
  "source": "Settings of one passed run with 47 pictures and 1,316 steps on a 16 GB card, trained with an earlier version of the same trainer.",
+ "licence": "Derived from Anima: CircleStone Labs Non-Commercial License 1.2, https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md",
  "trainer": "sd-scripts",
  "program": "anima_train_network.py",
  "bundle": "anima-to-train",

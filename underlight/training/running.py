@@ -80,7 +80,10 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     recipe = Recipe(**job.recipe)
     folder = _ready(call, recipe, place)
     if job.run is None:
-        job = _prepare(call, job, recipe, place, folder)
+        job = _prepare(job, recipe, place)
+    # Written anew at every start: the models or the trainer may lie somewhere else by now.
+    write_json(place / "run" / "plan.json", asdict(plan_for(call, recipe, folder, job.trigger or job.id, job.run)))
+    state.change_run(place, state="paused", trouble=None)
     _launch(call, place)
     job = _until(place, lambda run: run.state != "paused", 15)
     _follow(call, job)
@@ -99,7 +102,7 @@ def _ready(call: Call, recipe: Recipe, place: Path) -> Path:
     return folder
 
 
-def _prepare(call: Call, job: state.Training, recipe: Recipe, place: Path, folder: Path) -> state.Training:
+def _prepare(job: state.Training, recipe: Recipe, place: Path) -> state.Training:
     memory = card.memory()
     size = recipe.card(memory.total) if memory else 0
     if not size:
@@ -110,18 +113,15 @@ def _prepare(call: Call, job: state.Training, recipe: Recipe, place: Path, folde
             link(place / "pictures" / picture.file, file)
         write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
     steps, apart = recipe.steps(len(job.kept_pictures))
-    chosen = recipe.cards[str(size)]
-    plan = plan_for(call, recipe, folder, job.trigger or job.id, steps, apart, chosen)
-    write_json(place / "run" / "plan.json", asdict(plan))
     return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, state="paused", why="new")))
 
 
-def plan_for(call: Call, recipe: Recipe, folder: Path, title: str, steps: int, apart: int, chosen: dict[str, Any], device: Literal["cuda", "cpu"] = "cuda") -> trainers.Plan:
-    practice = folder == trainers.PRACTICE
+def plan_for(call: Call, recipe: Recipe, folder: Path, title: str, run: state.Run, device: Literal["cuda", "cpu"] = "cuda") -> trainers.Plan:
+    practice, chosen = folder == trainers.PRACTICE, recipe.cards[str(run.card_gb)]
     files = {key: _model_path(call, catalogue()["files"][file]["name"], practice) for key, file in recipe.files.items()} or {"model": str(folder / "model")}
     return trainers.Plan(
         recipe=recipe.told(), python=sys.executable if practice else str(trainers.python_of(folder)), source=str(folder if practice else folder / "source"), files=files, title=title,
-        total=steps, save_every=apart, settings={**recipe.settings, **chosen.get("settings", {})}, resolution=chosen["resolution"], device=device,
+        total=run.total, save_every=run.save_every, settings={**recipe.settings, **chosen.get("settings", {})}, resolution=chosen["resolution"], device=device, practice=practice,
     )
 
 
@@ -192,8 +192,8 @@ def _follow(call: Call, job: state.Training) -> None:
     tasks.start(call, "training", follow, total=job.run.total, unit="steps", training=job.id, name=job.name)
 
 
-# hooked below
-def step_aside(call: Call) -> None:
+@jobs.before
+def make_room(call: Call) -> None:
     """The person draws: a training on the card saves and lets go first."""
     for job in state.recent(call)[:3]:
         if job.run and job.run.state in ("starting", "training"):

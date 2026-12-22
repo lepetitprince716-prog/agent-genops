@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import imaging, state, trainers, words
+from . import state, trainers, words
 from .checking import copying, may_show, shown
 from .files import write_json
 
@@ -49,9 +49,10 @@ def train_words(
     again = [job.picture(entry["number"]) for entry in refused]
     chosen = [job.picture(number) for number in show] or [*again, *(p for p in blank if p not in again)][:_A_HANDFUL]
     if chosen and may_show(call, job):
+        result["shown_in_this_order"] = [picture.number for picture in chosen]
         result["pictures"] = [_one(job.id, place, picture) for picture in chosen]
-    elif chosen:
-        result["descriptions"] = [{"number": p.number, "words": p.words} for p in chosen if p.words]
+    if show:
+        result["descriptions"] = [{"number": p.number, "words": p.words, "written_by": p.written_by} for p in chosen]
     if blank and not may_show(call, job):
         return Answer(result, Next("train_words", {"training": job.id, "describer": True}, call.say("training.next.describer")))
     if blank:
@@ -90,7 +91,9 @@ def _sorted_out(call: Call, job: state.Training, write: dict[str, Any]) -> tuple
 
 
 def _one(training: str, place: Path, picture: state.Picture) -> dict[str, Any]:
-    name = f"{Path(picture.file).stem}-{_WIDTH}.webp"
+    name = f"{Path(picture.file).stem}-{_WIDTH}.jpg"
+    from . import imaging
+
     imaging.small(place / "pictures" / picture.file, place / "shown" / name, _WIDTH)
     known = {"words": picture.words, "written_by": picture.written_by} if picture.words else {}
     return shown(training, place, name, number=picture.number, **known)
