@@ -18,6 +18,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 |---|---|
 | `hub` | operations, doors, sheets, jobs, tasks, questions to the person, troubles, texts |
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
+| `circle` | changes one marked place of a picture and keeps every other pixel |
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
 | `desk` | the page |
@@ -85,6 +86,8 @@ cards/<id>/card.json      envelope, takes, gives, controls (five at most), choic
 cards/<id>/graphs/*.json  the graph ComfyUI runs, with named nodes and a "_sheet" entry
 cards/<id>/texts/         name, promise, and a name for every control, option and model
 ```
+
+`takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. A card with such a kind always works on a sheet.
 
 A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 
