@@ -24,7 +24,10 @@ in your project), or install the repository's root plugin, which carries every s
 | [artfetch](artfetch/) | Finds illustrations across sources, removes duplicates and stages a training set |
 | [gpt-curator](gpt-curator/) | Screens SFW image datasets with a vision model and keeps a resumable local ledger |
 | [rdbg](rdbg/) | Runs PowerShell on a Windows host over ssh without quoting problems |
+| [perf](perf/) | Speed-test scripts: interleaved A/B runs, a GPU kernel classifier, a GEMM probe and a read-only safetensors loader |
+| [training](training/) | Checks around a LoRA run: a dataset gate, an image store and a Civitai page lint |
 | [benchmarks](benchmarks/) | Graphs, scripts and raw numbers behind our speed measurements |
 
-Each tool has its own README with build and test commands, run from inside its folder, and its own
-CI workflow.
+Each tool has its own README. cwc, artfetch, gpt-curator and rdbg are built and tested from inside
+their folders and have their own CI workflows; the scripts in perf and training run from the
+repository root and are tested by the root `tests/`.

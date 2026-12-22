@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="228" viewBox="0 0 410 228" role="img" aria-labelledby="t" xml:lang="zh-CN">
+<title id="t">midjourney：离线检查提示词，给出图编号，只下载你选中的。</title>
+<path fill="#E6EDF3" d="M0 30h8v8h-8zM10 30h8v8h-8zM20 30h8v8h-8zM50 30h8v8h-8zM280 30h8v8h-8zM290 30h8v8h-8zM300 30h8v8h-8zM320 30h8v8h-8zM330 30h8v8h-8zM340 30h8v8h-8zM0 40h8v8h-8zM20 40h8v8h-8zM40 40h8v8h-8zM50 40h8v8h-8zM280 40h8v8h-8zM300 40h8v8h-8zM340 40h8v8h-8zM0 50h8v8h-8zM20 50h8v8h-8zM50 50h8v8h-8zM280 50h8v8h-8zM300 50h8v8h-8zM320 50h8v8h-8zM330 50h8v8h-8zM340 50h8v8h-8zM0 60h8v8h-8zM20 60h8v8h-8zM50 60h8v8h-8zM280 60h8v8h-8zM300 60h8v8h-8zM340 60h8v8h-8zM0 70h8v8h-8zM10 70h8v8h-8zM20 70h8v8h-8zM40 70h8v8h-8zM50 70h8v8h-8zM60 70h8v8h-8zM280 70h8v8h-8zM290 70h8v8h-8zM300 70h8v8h-8zM320 70h8v8h-8zM330 70h8v8h-8zM340 70h8v8h-8z"/>
+<path fill="#FF8A3D" d="M140 30h8v8h-8zM150 30h8v8h-8zM160 30h8v8h-8zM180 30h8v8h-8zM190 30h8v8h-8zM200 30h8v8h-8zM140 40h8v8h-8zM160 40h8v8h-8zM200 40h8v8h-8zM140 50h8v8h-8zM160 50h8v8h-8zM180 50h8v8h-8zM190 50h8v8h-8zM200 50h8v8h-8zM140 60h8v8h-8zM160 60h8v8h-8zM180 60h8v8h-8zM140 70h8v8h-8zM150 70h8v8h-8zM160 70h8v8h-8zM180 70h8v8h-8zM190 70h8v8h-8zM200 70h8v8h-8z"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<text x="0" y="148" font-size="22" font-weight="700" fill="#E6EDF3">midjourney</text>
+<text x="0" y="176" font-size="16" fill="#9198A1">离线检查提示词，给出图编号，</text>
+<text x="0" y="199" font-size="16" fill="#9198A1">只下载你选中的。</text>
+</g>
+</svg>

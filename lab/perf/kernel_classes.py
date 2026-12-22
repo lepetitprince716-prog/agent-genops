@@ -13,9 +13,9 @@ A kernel that no rule matches stops the run, so a new tensor kernel cannot drop 
 Add a rule to RULES, or pass --lenient: unmatched kernels then form class U and every ceiling
 becomes a range, with U counted as C at the low end and as A at the high end.
 
-Ceiling for a speed-up s of the A kernels: T' = T - A * (1 - 1/s). See tools/README.md.
+Ceiling for a speed-up s of the A kernels: T' = T - A * (1 - 1/s). See lab/perf/README.md.
 
-    python3 tools/kernel_classes.py TRACE [--seconds T] [--off TRACE_OFF] [--s S ...] [--lenient] [--json OUT]
+    python3 lab/perf/kernel_classes.py TRACE [--seconds T] [--off TRACE_OFF] [--s S ...] [--lenient] [--json OUT]
 """
 import argparse
 import json

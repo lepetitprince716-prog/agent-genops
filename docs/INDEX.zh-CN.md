@@ -11,16 +11,17 @@ Agent runs, ComfyUI generates, you enjoy.
 | comfyui | ComfyUI 日常：查服务和工作流、解释报错、起步参数、出图、扫参、局部重画；外加 workbench 画布和 canvas-turbo | `comfyui/` | [comfyui/README.zh-CN.md](../comfyui/README.zh-CN.md) |
 | prompt-qa | 按模型家族的读法写提示词并检查；成图审图表；盲选两图对比 | `prompt-qa/` | [prompt-qa/README.zh-CN.md](../prompt-qa/README.zh-CN.md) |
 | hardware | 这台电脑能跑哪些模型，以及每个要下载的文件 | `hardware/` | [hardware/README.zh-CN.md](../hardware/README.zh-CN.md) |
-| lab | agent-genops 工作方法和 LoRA 训练指南；cwc、artfetch、gpt-curator、rdbg 和测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
+| midjourney | 离线检查 Midjourney 提示词，批量生成编号联系表，只下载选中的图 | `midjourney/` | [midjourney/README.zh-CN.md](../midjourney/README.zh-CN.md) |
+| lab | agent-genops 工作方法和 LoRA 训练指南；cwc、artfetch、gpt-curator、rdbg、测速和训练集脚本、测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
 | 说明书 | 完整的方法：24 条规则、架构、派工、出图纪律、调试、性能、库存、记忆 | `docs/zh/`、`docs/en/` | [理念](zh/00-philosophy.md) |
-| 插件 | 全部技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#在-claude-code-里安装) |
+| 插件 | 除 midjourney 外的技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#安装) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
 | 伴生节点 | 可直接克隆进 `ComfyUI/custom_nodes/` 的独立自定义节点仓 | 外部独立仓 | [伴生 ComfyUI 节点](#伴生-comfyui-节点) |
 | 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [PRIVACY.md](../PRIVACY.md)、[AGENTS.md](../AGENTS.md) |
 
 ## 技能
 
-四个模块里一共六个技能。comfyui、prompt-qa、hardware 里的技能写给所有 agent，Flash 性价比模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。image-prompt、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。lab 里的两个技能默认你用的是强模型。
+五个模块里一共七个技能。comfyui、prompt-qa、hardware、midjourney 里的技能写给所有 agent，Flash 性价比模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。image-prompt、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。midjourney 要装 Bun，还要操作已登录的浏览器，所以不在插件里，按它自己的说明安装。lab 里的两个技能默认你用的是强模型。
 
 | 技能 | 管什么 | 在哪 |
 |---|---|---|
@@ -28,6 +29,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | [image-prompt](../prompt-qa/skills/image-prompt/SKILL.md) | 每个模型家族读得懂的提示词写法，以及出图前先跑的检查 | `prompt-qa/skills/image-prompt/` |
 | [image-qa](../prompt-qa/skills/image-qa/SKILL.md) | 一张审图表，用户点哪儿要重画，就生成对应的重画命令 | `prompt-qa/skills/image-qa/` |
 | [model-picker](../hardware/skills/model-picker/SKILL.md) | 按显存和内存挑出装得下的二次元、通用和改图模型 | `hardware/skills/model-picker/` |
+| [midjourney](../midjourney/skills/midjourney/SKILL.md) | 离线检查提示词，按节奏分批提交并拼出编号联系表，只取选中的 4K 图 | `midjourney/skills/midjourney/` |
 | [agent-genops](../lab/skills/agent-genops/SKILL.md) | 工作方法：角色、循环、硬规则、派工分档、何时停下问人 | `lab/skills/agent-genops/` |
 | [lora-training](../lab/skills/lora-training/SKILL.md) | 一颗 LoRA 从选材到发布：各阶段、检查、盲评、判定，以及需要人看的两处 | `lab/skills/lora-training/` |
 
@@ -94,6 +96,8 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 | `cwc` | lab | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | [README](../lab/cwc/README.zh-CN.md)、[ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
 | `artfetch` | lab | 多来源检索插画，按完成度过滤，跨平台去重，整理成 1536 px JPEG 数据集 | [README](../lab/artfetch/README.md) |
 | `gpt-curator` | lab | 用视觉模型筛图片数据集，本地台账可断点续跑 | [README](../lab/gpt-curator/README.md) |
+| `perf` | lab | 测速脚本：ComfyUI 交替 A/B、GPU 内核分类、矩阵乘探针、只读 safetensors 加载 | [README](../lab/perf/README.md#中文) |
+| `training` | lab | 训练集门禁、带语义去重的图库、Civitai 页面检查 | [README](../lab/training/README.md#中文) |
 | `rdbg` | lab | 经系统 `ssh` 在 Windows 主机上跑 PowerShell，不受本地引号和命令行长度影响 | [README](../lab/rdbg/README.md) |
 
 `cwc` 的流水线有两条入口：手写输入图走 normalize、instantiate，已有画布或 PNG 走 ingest，汇合后经过 annotate、layout、route、notes、verify、emit，每一步对应 `lab/cwc/src/cwc/` 下一个目录。`lab/cwc/tools/oracle/` 用真实 ComfyUI 前端测量节点尺寸和导出结果，作为测试基准；`lab/cwc/showcase/` 有三张教学示例；`lab/cwc/skills/` 是教 agent 写 API 图的 skill。
@@ -119,8 +123,6 @@ ComfyUI 自定义节点包保留在各自独立的公开仓库里，不作为子
 | `tests/` | 护栏自身的测试 |
 | `.github/workflows/` | `privacy.yml` 在每次推送和 pull request 都跑；各模块和工具的 CI 在推送到 `main` 和 pull request 且各自目录改动时跑；`cwc-sweeps.yml` 手动触发 |
 
-`tools/` 里的 `kernel_classes.py` 和 `gemm_probe.py` 是[性能](zh/07-performance.md)篇用到的探针，与护栏无关。
-
 ## 怎么串起来
 
 说明书写给人，技能写给 agent。comfyui、prompt-qa、hardware 覆盖 ComfyUI 周围的日常循环：挑一个装得下的模型、写提示词、查服务和工作流、出图、看图、把坏的地方重画。lab 放这套循环背后的方法，以及需要强模型的活：上线新模型、训练 LoRA、做数据集和画布。
@@ -137,17 +139,19 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 | 给某个模型家族写提示词 | [image-prompt](../prompt-qa/README.zh-CN.md#image-prompt) |
 | 检查成图、重画局部 | [image-qa](../prompt-qa/README.zh-CN.md#image-qa) |
 | 按显卡挑模型 | [hardware](../hardware/README.zh-CN.md) |
+| 用 Midjourney 出图 | [midjourney](../midjourney/README.zh-CN.md) |
 | 训练一颗 LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
 | 弄懂这套方法 | [理念](zh/00-philosophy.md)，再看 [README 里的模块](../README.zh-CN.md#模块) |
-| 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#在-claude-code-里安装)或[其他 agent](../README.zh-CN.md#其他-agent)，用 agent-genops 的话再填 `LOCAL.md` |
+| 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#安装)，用 agent-genops 的话再填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |
 | 直接拖进 ComfyUI 出图 | `workflows/` 里的 `*.ui.json` |
 | 把 API 图变成整齐画布 | [cwc 教程](../lab/cwc/showcase/README.zh-CN.md) |
+| 比两张图谱谁快 | [lab/perf](../lab/perf/README.md#中文)，配合[性能](zh/07-performance.md) |
 | 排查远程 Windows 机器 | [rdbg](../lab/rdbg/README.md)，配合[调试](zh/05-debugging.md) |
-| 准备训练图 | [artfetch](../lab/artfetch/README.md)，再用 [gpt-curator](../lab/gpt-curator/README.md) 筛 |
+| 准备训练图 | [artfetch](../lab/artfetch/README.md)，再用 [gpt-curator](../lab/gpt-curator/README.md) 筛，最后过 [lab/training](../lab/training/README.md#中文) 的门禁 |
 | 在 ComfyUI 里跑 32 格 Anima 盲盒草图 | [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft) |
 | 给 ComfyUI 的 MOSS-Image 采样提速 | [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel) |
-| 提交改动 | 打开 hook，运行 `./check changed`，见 [CONTRIBUTING](../CONTRIBUTING.md) |
+| 提交改动 | 打开 hook，运行 `./check changed`，见 [CONTRIBUTING](../.github/CONTRIBUTING.md) |
 | 发布前核验 | [AGENTS.md](../AGENTS.md) 里的 `./check release` |
 | 查改了什么 | [CHANGELOG](../CHANGELOG.md) |
 

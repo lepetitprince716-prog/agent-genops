@@ -197,6 +197,27 @@ class WorkflowPolicyStepTests(unittest.TestCase):
 
 
 
+class DocLinksStepTests(unittest.TestCase):
+    def test_renaming_a_heading_fails_on_the_unchanged_page_that_links_to_it(self) -> None:
+        need_betterleaks(self)
+        repo = SyntheticRepo(self, maintainer=True)
+        repo.write("docs/guide.md", "# Guide\n\n## Set up\n")
+        repo.write("docs/index.md", "# Index\n\nSee [set up](guide.md#set-up).\n")
+        repo.git("add", "docs")
+        repo.commit_unchecked("add a guide and an index")
+        repo.git("push", "-q", "origin", "main")
+
+        repo.write("docs/guide.md", "# Guide\n\n## Set up\n\nOne more line.\n")
+        rc, data = changed_json(repo)
+        self.assertEqual((rc, step(data, "doc-links")["status"]), (0, "PASS"), json.dumps(data))
+
+        repo.write("docs/guide.md", "# Guide\n\n## Install\n")
+        rc, data = changed_json(repo)
+        links = step(data, "doc-links")
+        self.assertEqual((rc, links["status"]), (1, "FAIL"), json.dumps(data))
+        self.assertIn("docs/index.md: no such heading -> guide.md#set-up", json.dumps(links))
+
+
 def stub_scanner(repo: SyntheticRepo, body: str) -> None:
     """Replace the repository's scanner by a committed, pushed stub so the tree stays clean."""
     repo.write("tools/privacy_scan.py", body)

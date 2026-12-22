@@ -17,7 +17,7 @@ Needs a CUDA GPU, torch 2.7 or later (allow_fp16_accumulation) and, for the Trit
 triton. The default shapes are the linear layers of a 3072-wide DiT block (MOSS-Image), with
 M = 4352 rows for a 1024x1024 image.
 
-    python3 tools/gemm_probe.py [--shape NAME=K,N ...] [--m M ...] [--seconds S] [--no-triton] [--out FILE]
+    python3 lab/perf/gemm_probe.py [--shape NAME=K,N ...] [--m M ...] [--seconds S] [--no-triton] [--out FILE]
 """
 import argparse
 import json

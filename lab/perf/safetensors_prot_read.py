@@ -19,7 +19,7 @@ This module enforces two layers:
      ``ProtReadWriteError`` instead of crashing with ``SIGSEGV`` / ``SIGBUS`` or mutating
      shared pages.
 
-    python3 tools/safetensors_prot_read.py FILE [--touch] [--verify-maps] [--load-torch] [--json]
+    python3 lab/perf/safetensors_prot_read.py FILE [--touch] [--verify-maps] [--load-torch] [--json]
 """
 
 from __future__ import annotations

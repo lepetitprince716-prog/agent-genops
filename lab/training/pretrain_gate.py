@@ -340,7 +340,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sign.add_argument("--reviewer", required=True)
     p_sign.add_argument("--notes", default="")
 
-    p_sheet = sub.add_parser("make-eyeball-sheet", help="Render numbered contact sheet for 100% visual audit.")
+    p_sheet = sub.add_parser("make-eyeball-sheet", help="Render numbered contact sheet for 100%% visual audit.")
     p_sheet.add_argument("dataset_dir", type=Path)
     p_sheet.add_argument("--out", type=Path, required=True)
     p_sheet.add_argument("--cols", type=int, default=6)

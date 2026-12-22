@@ -4,16 +4,17 @@ English | [中文](#中文)
 
 This repository is mostly text: Markdown pages in English and Chinese, SVG diagrams, command-line
 tools, ComfyUI workflow files, and one ComfyUI frontend extension (`comfyui/canvas-turbo/`). This page says
-what works, what does not yet, and how to report a barrier. Last checked on 2026-11-29.
+what works, what does not yet, and how to report a barrier. Last checked on 2026-12-22.
 
 ## What the repository aims for
 
 - Every page reads as plain text: with a screen reader, a text browser or a translation tool, in
   either language.
-- Every image says what it shows in its alt text. On 2026-11-29 all 30 images in the Markdown
+- Every image says what it shows in its alt text. On 2026-12-22 all 38 images in the Markdown
   files had alt text.
-- The README diagrams come in light and dark versions and in narrow versions for small screens.
-  The reader's theme and screen width pick the version.
+- The README pictures come in light and dark versions, and the wide ones also in narrow versions for
+  small screens. The reader's theme and screen width pick the version. The module cards repeat their
+  title and text in the alt text.
 - `./check` and the Python tools under `tools/` print plain text without colour codes, so no
   result depends on colour.
 
@@ -59,13 +60,13 @@ without a fixed response time.
 
 ## 中文
 
-这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个 ComfyUI 前端扩展（`comfyui/canvas-turbo/`）。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-11-29。
+这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个 ComfyUI 前端扩展（`comfyui/canvas-turbo/`）。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-12-22。
 
 ### 目标
 
 - 每个页面都能当纯文本读：用读屏软件、文本浏览器或翻译工具，中英文都一样。
-- 每张图都用替代文字说明画的是什么。2026-11-29 检查时，Markdown 文件里的 30 张图都有替代文字。
-- README 里的图表有浅色、深色两个版本，还有给小屏幕用的窄版，按读者的主题和屏幕宽度自动选择。
+- 每张图都用替代文字说明画的是什么。2026-12-22 检查时，Markdown 文件里的 38 张图都有替代文字。
+- README 里的图有浅色、深色两个版本，宽图还有给小屏幕用的窄版，按读者的主题和屏幕宽度自动选择。模块卡片上的标题和说明，替代文字里也有。
 - `./check` 和 `tools/` 下的 Python 工具输出纯文本，不带颜色控制码，结果不靠颜色区分。
 
 ### 运行环境

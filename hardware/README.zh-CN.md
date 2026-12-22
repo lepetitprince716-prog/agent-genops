@@ -5,18 +5,19 @@
 一个 agent skill，回答「我这张显卡该下哪个模型」。它按二次元、通用、改图三种用途，各挑出一套装得进你显存和
 内存的模型，列出每个文件该放的 ComfyUI 文件夹、大小和下载页。
 
-```text
-$ python3 pick.py --vram 8 --ram 32 --want anime
-== pick.py
-     as given: GPU memory 8 GB, system RAM 32 GB
-     a build fits when its diffusion model plus 1.5 GB of working memory fits in GPU memory, and all its files plus 4 GB fit in system RAM
-OK   anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags
-       models/diffusion_models/anima-aesthetic-v1.1.safetensors  4.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors
-       models/text_encoders/qwen_3_06b_base.safetensors  1.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors
-       models/vae/qwen_image_vae.safetensors  0.3 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors
-       also fits: WAI-Illustrious v17, Illustrious XL 2.0
-NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it
-NEXT: after downloading the anime build: python3 /home/me/skills/comfyui/scripts/comfy.py preset --guess anima-aesthetic-v1.1.safetensors
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="../assets/ask-hardware-zh-narrow-dark.svg">
+    <source media="(max-width: 700px)" srcset="../assets/ask-hardware-zh-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/ask-hardware-zh-dark.svg">
+    <img alt="你说：我显卡 8G、内存 16G，想画二次元，下哪个模型好？脚本检查：OK anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags。models/diffusion_models/anima-aesthetic-v1.1.safetensors 4.2 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors。models/text_encoders/qwen_3_06b_base.safetensors 1.2 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors。models/vae/qwen_image_vae.safetensors 0.3 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors。also fits: WAI-Illustrious v17, Illustrious XL 2.0。agent 照做：NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it" src="../assets/ask-hardware-zh-light.svg" width="830">
+  </picture>
+</p>
+
+图里这次选型用的命令：
+
+```bash
+python3 skills/model-picker/scripts/pick.py --vram 8 --ram 16 --want anime
 ```
 
 不带参数时，它先问正在运行的 ComfyUI；没有的话就读它所在的这台电脑：NVIDIA 显卡用 `nvidia-smi` 读型号和

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
@@ -29,6 +30,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
+import urllib.parse
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -56,6 +59,10 @@ INLINE_ALLOW_RE = re.compile(r"(?:betterleaks|gitleaks):allow")
 FINGERPRINT_RE = re.compile(r"[0-9a-f]{40}:[^\r\n]+:[^:\s]+:[0-9]+")
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 HTML_LINK_RE = re.compile(r"""(?:href|src|srcset)=["']([^"']+)["']""")
+HTML_ANCHOR_RE = re.compile(r"""<[^>]*\s(?:id|name)=["']([^"']+)["']""")
+MD_FENCE_RE = re.compile(r"^[\s>]*(?:[-*+]\s+|\d+[.)]\s+)?(`{3,}(?=[^`]*$)|~{3,})")
+MD_HEADING_RE = re.compile(r"^(?:\s{0,3}>)*\s{0,3}#{1,6}(?:\s+(.*?))??(?:\s+#+)?\s*$")
+MD_UNDERLINE_RE = re.compile(r"^\s{0,3}(?:=+|-{2,})\s*$")
 
 DEFAULT_ALLOWED_URLS = frozenset(
     {
@@ -407,15 +414,81 @@ def run_secret_subprocess(
     return proc.returncode, combined
 
 
+def without_fenced_code(text: str) -> str:
+    """The Markdown text with fenced code blocks blanked: a link or a heading in there is only text."""
+    kept: list[str] = []
+    fence = ""
+    for line in text.splitlines():
+        if fence:
+            closing = line.strip(" \t>")
+            if len(closing) >= len(fence) and set(closing) == {fence[0]}:
+                fence = ""
+            kept.append("")
+            continue
+        opening = MD_FENCE_RE.match(line)
+        if opening:
+            fence = opening.group(1)
+        kept.append("" if opening else line)
+    return "\n".join(kept)
+
+
+def heading_slug(heading: str) -> str:
+    """The anchor GitHub gives a heading: its visible text in lower case, spaces as hyphens, and only
+    letters, marks and digits of any script, hyphens and underscores kept."""
+    visible = MD_LINK_RE.sub(
+        lambda m: "" if m.group(0).startswith("!") else m.group(0)[1 : m.group(0).index("](")], heading
+    )
+    parts = re.split(r"(`+)(.+?)\1", visible)
+    # re.split gives plain text, backticks, code, plain text, ...: markup counts only outside code.
+    for i in range(0, len(parts), 3):
+        plain = html.unescape(re.sub(r"</?[A-Za-z][^>]*>|<!--.*?-->", "", parts[i]))
+        parts[i] = re.sub(r"(?<![\w\\])_(.+?)_(?!\w)", r"\1", plain)
+    text = "".join(part for i, part in enumerate(parts) if i % 3 != 1).strip().lower()
+    return "".join(
+        ch for ch in text if ch in " -" or unicodedata.category(ch)[0] in "LMN" or unicodedata.category(ch) == "Pc"
+    ).replace(" ", "-")
+
+
+def heading_anchors(text: str) -> set[str]:
+    """Every #fragment that a Markdown page answers to on GitHub."""
+    body = without_fenced_code(text)
+    anchors = set(HTML_ANCHOR_RE.findall(body))
+    seen: dict[str, int] = {}
+    previous = ""
+    for line in body.splitlines():
+        heading = MD_HEADING_RE.match(line)
+        if heading:
+            title = heading.group(1) or ""
+        elif previous.strip() and MD_UNDERLINE_RE.match(line):
+            title = previous
+        else:
+            previous = line
+            continue
+        previous = ""
+        slug = heading_slug(title)
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(f"{slug}-{count}" if count else slug)
+    return anchors
+
+
+def markdown_files(root: Path) -> list[str]:
+    """Every tracked or new Markdown file that git does not ignore."""
+    listed = split_names(run_git(["ls-files", "--cached", "--others", "--exclude-standard", "-z"], root).stdout)
+    return sorted({p for p in listed if p.lower().endswith(".md")})
+
+
 def check_relative_links(root: Path, md_paths: list[str]) -> list[str]:
-    """Check relative file links inside changed Markdown files (local only, stdlib)."""
+    """Check relative links inside Markdown files: the file exists, and so does the heading that a
+    #fragment names in a Markdown page (local only, stdlib)."""
     broken: list[str] = []
+    anchors: dict[Path, set[str]] = {}
     for rel in sorted(set(md_paths)):
         file_path = root / rel
         if not file_path.is_file() or file_path.is_symlink():
             continue
         try:
-            text = file_path.read_text(encoding="utf-8")
+            text = without_fenced_code(file_path.read_text(encoding="utf-8"))
         except OSError:
             continue
         targets: list[str] = []
@@ -427,16 +500,23 @@ def check_relative_links(root: Path, md_paths: list[str]) -> list[str]:
         for target in targets:
             if (
                 not target
-                or target.startswith(("#", "http://", "https://", "mailto:", "data:", "tel:"))
+                or target.startswith(("http://", "https://", "mailto:", "data:", "tel:"))
                 or "://" in target
             ):
                 continue
-            clean = target.split("#", 1)[0].split("?", 1)[0]
-            if not clean:
-                continue
-            resolved = (file_path.parent / clean).resolve()
+            path_part, _, fragment = target.partition("#")
+            clean, _, query = path_part.partition("?")
+            resolved = (file_path.parent / clean).resolve() if clean else file_path.resolve()
             if not resolved.exists():
                 broken.append(f"{rel}: broken relative link -> {clean}")
+                continue
+            # ?plain=1 shows the source, where a fragment names lines and not a heading.
+            if not fragment or resolved.suffix.lower() != ".md" or not resolved.is_file() or "plain=1" in query:
+                continue
+            if resolved not in anchors:
+                anchors[resolved] = heading_anchors(resolved.read_text(encoding="utf-8"))
+            if urllib.parse.unquote(fragment) not in anchors[resolved]:
+                broken.append(f"{rel}: no such heading -> {target}")
     return broken
 
 
@@ -552,14 +632,17 @@ def run_workflow_policy(root: Path) -> StepResult:
     return StepResult("workflow-policy", status, dt, tail or f"exit {proc.returncode}")
 
 
-def run_test_suite(root: Path, suite: str, md_files: list[str]) -> StepResult:
+def run_test_suite(root: Path, suite: str) -> StepResult:
     t0 = time.monotonic()
     if suite == "doc-links":
+        # All pages, not only the changed ones: renaming a heading or removing a page breaks links in
+        # files that did not change.
+        md_files = markdown_files(root)
         broken = check_relative_links(root, md_files)
         dt = time.monotonic() - t0
         if broken:
             return StepResult(suite, "FAIL", dt, "\n".join(broken))
-        return StepResult(suite, "PASS", dt, f"checked {len(set(md_files))} markdown file(s)")
+        return StepResult(suite, "PASS", dt, f"checked {len(md_files)} markdown file(s)")
 
     if suite == "workflow-policy":
         return run_workflow_policy(root)
@@ -746,13 +829,12 @@ def cmd_changed(args: argparse.Namespace) -> int:
         for p in guard_trigger_paths(root, all_changed)
     ]
     suite_plan = select_test_suites(root, all_changed)
-    md_files = [p for p in all_changed if p.lower().endswith(".md")]
     test_results: list[StepResult] = []
     for suite, (should_run, reason) in suite_plan.items():
         if args.no_tests and suite != "workflow-policy":
             test_results.append(StepResult(suite, "NOT RUN", 0.0, "skipped by --no-tests"))
         elif should_run:
-            test_results.append(run_test_suite(root, suite, md_files))
+            test_results.append(run_test_suite(root, suite))
         else:
             test_results.append(StepResult(suite, "NOT RUN", 0.0, reason))
 

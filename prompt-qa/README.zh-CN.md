@@ -6,16 +6,20 @@
 `prompt_lint.py` 按该家族的规则查一遍。**image-qa** 把成图放上审图页，你在页面上点出要重画的部分，它把这些部分
 送回 ComfyUI 重绘。
 
-```text
-$ python3 prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="../assets/ask-prompt-qa-zh-narrow-dark.svg">
+    <source media="(max-width: 700px)" srcset="../assets/ask-prompt-qa-zh-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/ask-prompt-qa-zh-dark.svg">
+    <img alt="你说：帮我检查这段 Qwen-Image 提示词：masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella。脚本检查：WARN this family reads sentences, and the prompt is a tag list: write one to three plain sentences (who, doing what, where, light, style)。FAIL weights (red scarf:1.3): ComfyUI turns weight parsing off for this family's text encoder, so brackets and numbers reach the model as text. Say it in words (a large, bright red scarf)。agent 照做：NEXT: rewrite the prompt so that no FAIL line is left, then run this command again with the new prompt" src="../assets/ask-prompt-qa-zh-light.svg" width="830">
+  </picture>
+</p>
+
+图里这次检查用的命令：
+
+```bash
+python3 skills/image-prompt/scripts/prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
     --model qwen_image_fp8_e4m3fn.safetensors
-== prompt_lint.py
-     family qwen-image: natural language (English and Chinese); weights plain text; cfg 4.0
-WARN this family reads sentences, and the prompt is a tag list: write one to three plain sentences (who, doing what, where, light, style)
-WARN quality tags masterpiece, best quality: this family was trained on captions; they push a generic look and take space. Name the medium and technique instead (oil on canvas, cel shading, 35mm film photo)
-FAIL weights (red scarf:1.3): ComfyUI turns weight parsing off for this family's text encoder, so brackets and numbers reach the model as text. Say it in words (a large, bright red scarf)
-WARN no umbrella: image models draw the nouns they read, so 'no hat' can add a hat; put the unwanted things in the negative prompt
-NEXT: rewrite the prompt so that no FAIL line is left, then run this command again with the new prompt
 ```
 
 ## 安装

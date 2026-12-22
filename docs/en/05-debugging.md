@@ -50,8 +50,8 @@ render boxes ran from 2026-10-20); rows marked 0.46.0 come from the 2026-11-25 r
 | Built-in `LoraLoaderBypassModelOnly` weak or missing effect on fused-`qkv` DiT (0.46.0) | Tuple-keyed `(weight_key, (0, start, dim))` adapters fail `key in model_sd_keys` (dropping `126` Q/K/V slices across `42` blocks); `dtype=None` leaves FP32 LoRAs uncast and `linear_input_act("situ")` skips module hooks | Check applied slice count; unpack offset tuples in BF16 and intercept `linear_input_act`, or use `LoraLoaderModelOnly` (`+0.50 s` GPU requant) |
 | `CUDAExecutionProvider` missing, or `isnet-anime.onnx` OOMs at `Conv_83` (`134 MiB` requested) | CPU `onnxruntime` wheel overwrote `onnxruntime-gpu` in the same venv; `512 MiB` BFC arena cap cannot fit `176 MB` weights + `256 MB` activations + `134 MB` cuDNN workspace | Keep only `onnxruntime-gpu` in a dedicated venv; raise `gpu_mem_limit` to `1536 MiB` and fall back to CPU on `sess.run()` OOM |
 | Service Scheduled Task dies with Last Run Result `3221225786` (`0xC000013A`) | `powershell.exe` launched without `-WindowStyle Hidden`; closing the desktop console window sent `CTRL_CLOSE_EVENT` | Prepend `-WindowStyle Hidden` in place with `Set-ScheduledTask` (do not unregister a running server task) |
-| `UMA Box` load adds `+4 GiB RssAnon` per `4 GiB` CUDA copy, or in-place patch `SIGSEGV`s / corrupts `.safetensors` | `MAP_PRIVATE` (`ACCESS_COPY`) triggers CoW page copies on H2D reads; writable `MAP_SHARED` writes mutations to disk; raw `PROT_READ` buffers `SIGSEGV` on `add_()` | Map with `MAP_SHARED \| PROT_READ` (`r--s` in `/proc/self/maps`) and wrap in `ReadOnlyMmapTensor` ([`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)) |
-| Second control bracket `ctl_2` in `A-B-A` finishes in `0.07 s`, or `ctl_1` trails `cand` by `~1.4 s` | `ctl_2` repeated `ctl_1`'s graph and seed (`execution_cached` on sampler); `ctl_1` paid cold `CLIPTextEncode` while `cand` hit conditioning cache | Run [`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py) with `--strict-cache --a2-seed-offset 100000` (or `abba` order) |
+| `UMA Box` load adds `+4 GiB RssAnon` per `4 GiB` CUDA copy, or in-place patch `SIGSEGV`s / corrupts `.safetensors` | `MAP_PRIVATE` (`ACCESS_COPY`) triggers CoW page copies on H2D reads; writable `MAP_SHARED` writes mutations to disk; raw `PROT_READ` buffers `SIGSEGV` on `add_()` | Map with `MAP_SHARED \| PROT_READ` (`r--s` in `/proc/self/maps`) and wrap in `ReadOnlyMmapTensor` ([`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)) |
+| Second control bracket `ctl_2` in `A-B-A` finishes in `0.07 s`, or `ctl_1` trails `cand` by `~1.4 s` | `ctl_2` repeated `ctl_1`'s graph and seed (`execution_cached` on sampler); `ctl_1` paid cold `CLIPTextEncode` while `cand` hit conditioning cache | Run [`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py) with `--strict-cache --a2-seed-offset 100000` (or `abba` order) |
 
 ## Rules for silent failures
 
@@ -82,9 +82,9 @@ render boxes ran from 2026-10-20); rows marked 0.46.0 come from the 2026-11-25 r
 6. **Audit execution-cache messages in `A-B-A` benchmarks (`--strict-cache`), and guard shared mmaps on `UMA Box` (`PROT_READ`).**
    Why: on 2026-11-25 (`0.46.0`), repeating `ctl_1`'s seed in `ctl_2` returned in `0.07 s` from
    ComfyUI's sampler cache while `ctl_1` paid `1.4 s` uncached `CLIPTextEncode`, skewing naive arm
-   medians; [`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py) rejects both fail-closed.
+   medians; [`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py) rejects both fail-closed.
    On `UMA Box`, mapping `.safetensors` with `MAP_SHARED | PROT_READ` plus `ReadOnlyMmapTensor`
-   ([`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)) avoids `+4.0 GiB RssAnon`
+   ([`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)) avoids `+4.0 GiB RssAnon`
    CoW duplication without exposing `.safetensors` files on disk to silent in-place mutation.
 
 ## Rules for remote Windows boxes

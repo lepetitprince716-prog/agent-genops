@@ -13,7 +13,7 @@ show either:
   - an asymmetric text-encoder cache hit across arms (preventing a cold 1.4 s ``CLIPTextEncode``
     on one arm from racing a cached encoder on the other).
 
-    python3 tools/comfy_ab_harness.py --control ctl.json --candidate cand.json \\
+    python3 lab/perf/comfy_ab_harness.py --control ctl.json --candidate cand.json \\
         [--off off.json] [--order aba|abba] [--seed 1001 --seed 1002 --seed 1003] \\
         [--a2-seed-offset 100000] [--strict-cache] [--out ab.jsonl]
 """
