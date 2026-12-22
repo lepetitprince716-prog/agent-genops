@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import base64
-import ctypes
 import json
 import mimetypes
-import msvcrt
 import os
 import posixpath
 import subprocess
@@ -12,7 +10,6 @@ import tempfile
 import threading
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -81,75 +78,6 @@ def find_browser() -> Path:
         "Edge normally comes with Windows; install or repair it from https://www.microsoft.com/edge "
         "and try again."
     )
-
-
-class _BasicLimits(ctypes.Structure):
-    _fields_ = [
-        ("PerProcessUserTimeLimit", ctypes.c_int64),
-        ("PerJobUserTimeLimit", ctypes.c_int64),
-        ("LimitFlags", wintypes.DWORD),
-        ("MinimumWorkingSetSize", ctypes.c_size_t),
-        ("MaximumWorkingSetSize", ctypes.c_size_t),
-        ("ActiveProcessLimit", wintypes.DWORD),
-        ("Affinity", ctypes.c_size_t),
-        ("PriorityClass", wintypes.DWORD),
-        ("SchedulingClass", wintypes.DWORD),
-    ]
-
-
-class _ExtendedLimits(ctypes.Structure):
-    _fields_ = [
-        ("BasicLimitInformation", _BasicLimits),
-        ("IoInfo", ctypes.c_uint64 * 6),
-        ("ProcessMemoryLimit", ctypes.c_size_t),
-        ("JobMemoryLimit", ctypes.c_size_t),
-        ("PeakProcessMemoryUsed", ctypes.c_size_t),
-        ("PeakJobMemoryUsed", ctypes.c_size_t),
-    ]
-
-
-_EXTENDED_LIMIT_INFORMATION = 9
-_KILL_ON_JOB_CLOSE = 0x2000
-_CREATE_SUSPENDED = 0x4
-
-_kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-_kernel32.CreateJobObjectW.restype = wintypes.HANDLE
-_kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
-_kernel32.SetInformationJobObject.argtypes = [
-    wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
-]
-_kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
-_kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
-_kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
-_ntdll = ctypes.WinDLL("ntdll")
-_ntdll.NtResumeProcess.argtypes = [wintypes.HANDLE]
-
-
-class _Job:
-    """Windows ends every process in the job when the handle closes, even if Python crashes."""
-
-    def __init__(self) -> None:
-        self._handle = _kernel32.CreateJobObjectW(None, None)
-        limits = _ExtendedLimits()
-        limits.BasicLimitInformation.LimitFlags = _KILL_ON_JOB_CLOSE
-        if not self._handle or not _kernel32.SetInformationJobObject(
-            self._handle, _EXTENDED_LIMIT_INFORMATION, ctypes.byref(limits), ctypes.sizeof(limits)
-        ):
-            raise ctypes.WinError(ctypes.get_last_error())
-
-    def adopt(self, process: subprocess.Popen) -> None:
-        handle = int(process._handle)
-        if not _kernel32.AssignProcessToJobObject(self._handle, handle):
-            error = ctypes.WinError(ctypes.get_last_error())
-            process.kill()
-            raise error
-        _ntdll.NtResumeProcess(handle)
-
-    def kill(self) -> None:
-        _kernel32.TerminateJobObject(self._handle, 1)
-
-    def close(self) -> None:
-        _kernel32.CloseHandle(self._handle)
 
 
 @dataclass(frozen=True)
@@ -280,6 +208,10 @@ def open_page(
     browser: str | os.PathLike | None,
     timeout: float,
 ) -> Iterator[Page]:
+    if os.name != "nt":
+        raise RenderError("Lettering is drawn by a browser that is driven the Windows way. It does not work on this system yet.")
+    from .windows_job import CREATE_SUSPENDED, Job, inheritable
+
     program = Path(browser) if browser else find_browser()
     if not program.is_file():
         raise BrowserNotFound(f"There is no browser at {program}. Leave it empty to find Edge or Chrome.")
@@ -294,9 +226,7 @@ def open_page(
     ) as profile:
         child_in, parent_out = os.pipe()
         parent_in, child_out = os.pipe()
-        handles = [msvcrt.get_osfhandle(fd) for fd in (child_in, child_out)]
-        for handle in handles:
-            os.set_handle_inheritable(handle, True)
+        handles = inheritable(child_in, child_out)
         startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles})
         command = [
             str(program),
@@ -305,7 +235,7 @@ def open_page(
             f"--user-data-dir={profile}",
             "about:blank",
         ]
-        job = _Job()
+        job = Job()
         expired = threading.Event()
 
         def expire() -> None:
@@ -325,7 +255,7 @@ def open_page(
                         stdin=subprocess.DEVNULL,
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
-                        creationflags=_CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW,
+                        creationflags=CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW,
                     )
                 finally:
                     os.close(child_in)

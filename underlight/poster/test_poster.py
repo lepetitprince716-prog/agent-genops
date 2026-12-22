@@ -73,6 +73,7 @@ def browsers_using(folder: Path) -> int:
     return int(result.stdout)
 
 
+@unittest.skipUnless(os.name == "nt", "the browser is driven the Windows way")
 class PosterTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
