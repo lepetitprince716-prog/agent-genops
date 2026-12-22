@@ -4,10 +4,9 @@ import sys
 import tempfile
 import time
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
-
-import psutil
 
 from underlight.connect import disconnect_every, jsonc, keeping, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
@@ -214,10 +213,13 @@ class Text(unittest.TestCase):
         self.assertIn(json.dumps("D:\\it's\\python.exe"), put)
 
 
+@unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
 class KeptThroughRestart(Bench):
     def test_an_entry_that_the_program_dropped_while_running_returns_after_it_closed(self):
         program, raw = self.placed("claude_desktop")
         running = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+        import psutil
+
         with mock.patch.object(keeping, "_processes", lambda _: [psutil.Process(running.pid)]):
             settings_file.connect(program)
             keeping.see_through_restart(program, True)

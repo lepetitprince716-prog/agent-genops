@@ -6,13 +6,13 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
 from underlight.hub import Trouble, places
-from underlight.setup import placing, shortcut, start_file, starting
+from underlight.setup import placing, start_file, starting
 
 SETUP = Path(__file__).parent
 WINDOWS = SETUP / "windows"
@@ -173,6 +173,7 @@ class Starting(InAFolder):
         self.assertEqual(("-s", r"ComfyUI\main.py", "--windows-standalone-build"), last.arguments)
         self.assertEqual(str(self.home / "portable"), last.folder)
 
+    @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
     def test_a_note_about_another_process_is_not_ours(self):
         import psutil
 
