@@ -21,7 +21,7 @@ export function fill(place, key, make) {
   if (drawn.get(place) === wanted) return false
   drawn.set(place, wanted)
   const focused = place.contains(document.activeElement) ? sameAs(document.activeElement) : null
-  place.replaceChildren(...[make()].flat().filter(Boolean))
+  place.replaceChildren(...[make()].flat(2).filter(Boolean))
   if (focused) [...place.querySelectorAll('button, input, a, select, textarea')].find(element => sameAs(element) === focused)?.focus({ preventScroll: true })
   return true
 }

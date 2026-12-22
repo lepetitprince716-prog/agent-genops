@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { nameOf, pictureAt, view } from './state.js'
+import { drawnFromWords, nameOf, pictureAt, top, view } from './state.js'
 import { putOnTop } from './actions.js'
 
 /** Versions drawn from the same words belong together. The group on top is what the slip shows; the others lie above it. */
@@ -29,7 +29,8 @@ export const added = version => version.written_by && h('div', { class: 'added' 
 
 view(({ sheet }) => {
   const place = $('others')
-  const resting = sheet ? groups(sheet.versions).filter(group => !group.some(version => version.id === sheet.now)) : []
+  const inHand = [top(), drawnFromWords(top())]
+  const resting = sheet ? groups(sheet.versions).filter(group => !group.some(version => inHand.includes(version))) : []
   place.hidden = !resting.length
   fill(place, [spoken(), sheet?.id, resting.map(group => group.map(version => [version.id, version.picture]))], () => h('div', {}, ...resting.map(group => h('article', {},
     h('button', { type: 'button', class: 'said', onclick: () => putOnTop((group.findLast(version => version.picture) ?? group.at(-1)).id) }, h('span', {}, group[0].idea)), added(group[0]), thumbs(sheet, group)))))

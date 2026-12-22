@@ -24,6 +24,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
         "depth": chosen.get("depth", "first"),
         "first_start": not known and not chosen.get("begun") and not _ready(call),
         "cards": [_card(call, card) for card in shelf.cards().values() if set(card.takes.values()) == {"words"}],
+        "circle": next((card.id for card in shelf.cards().values() if "mark" in card.takes.values()), ""),
         "sheets": [resting(paper) for paper in known],
         "sheet": on_table and on_table.told(),
         "drawing": [_progress(job) for paper in known if (job := jobs.of(paper.id))],

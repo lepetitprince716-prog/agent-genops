@@ -14,6 +14,7 @@
  "desk.model": "絵の種類",
  "desk.draw": "描いてもらう",
  "desk.again": "もう一枚",
+ "desk.change_place": "囲んで直す",
  "desk.redraw": "もう一度描く",
  "desk.save": "保存する",
  "desk.stop": "止める",

@@ -1,8 +1,9 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
 import { desk, nameOf, pictureAt, show, top, view } from './state.js'
-import { again, flip, progressOf, redraw, repair, reply, stop } from './actions.js'
+import { again, changePlace, flip, laySlip, progressOf, redraw, repair, reply, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
+import { slip } from './slip/slip.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
 const measured = {}
@@ -21,9 +22,11 @@ view(() => {
   const name = version ? nameOf(desk.sheet.id, version.id) : ''
   const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
   stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name)], () => [
+  const slipped = Boolean(name) && desk.slipOn === name + version.picture
+  stack.classList.toggle('slipped', slipped)
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, Boolean(desk.circle)], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
-    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, picture(version, name), foot(version, name)),
+    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : [picture(version, name), foot(version, name)])),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
   ])
   if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
@@ -44,11 +47,16 @@ function picture(version, name) {
   return h('div', { class: 'picture' }, h('img', { class: 'growing', alt: '', hidden: true }), h('div', { class: 'line', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
 }
 
+const slipOver = (version, name) => slip({
+  picture: pictureAt(name, version.picture, widest()), say, away: () => laySlip(''), done: given => changePlace(version, given)
+})
+
 function foot(version, name) {
   if (!version) return null
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
   if (version.state !== 'done' || isGone(version, name)) return null
   return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
+    desk.circle && h('button', { type: 'button', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
     h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
 }
 

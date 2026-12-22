@@ -2,7 +2,7 @@
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], card: null, sheets: [], sheet: null, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  words: '', touched: {}, model: '', unsent: false, letterOut: false
+  circle: '', slipOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false
 }
 
 const views = []
@@ -19,8 +19,14 @@ export function show() {
 
 export const top = () => desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
 
+/** What was drawn from words alone. A changed place keeps the words of the picture it was changed on. */
+export function drawnFromWords(version) {
+  while (version && !desk.cards.some(card => card.id === version.card)) version = desk.sheet.versions.find(other => other.id === version.source)
+  return version ?? null
+}
+
 /** The model that would draw now: the person's own choice, the one of the version on top, or the one that suits this computer. */
-export const model = () => desk.model || (top()?.card === desk.card.id ? top().choice : desk.card.model)
+export const model = () => desk.model || (drawnFromWords(top())?.card === desk.card.id ? drawnFromWords(top()).choice : desk.card.model)
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 
@@ -30,7 +36,7 @@ export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${n
 /** Take over the words and settings of the version on top, unless the person has begun to change them. */
 export function followTop() {
   if (desk.unsent) return
-  const version = top()
+  const version = drawnFromWords(top())
   if (!version && desk.waiting && !desk.waiting.given.sheet) {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })

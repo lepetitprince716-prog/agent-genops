@@ -44,6 +44,7 @@ async function send(name, given) {
   desk.sending = false
   if (drawn) {
     desk.unsent = desk.letterOut = false
+    desk.slipOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
     $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -63,14 +64,33 @@ async function sendOrKeep(name, given) {
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
 }
 
-export const again = () => { desk.unsent = false; followTop(); return send('draw', wanted()) }
+function sameAgain() {
+  const { idea, card, choice, settings, touched } = top()
+  return {
+    idea, card, model: touched.includes('model') ? choice : '', sheet: desk.sheet.id,
+    settings: Object.fromEntries(touched.filter(name => name !== 'model').map(name => [name, settings[name]]))
+  }
+}
 
-export const redraw = () => { desk.unsent = false; followTop(); return send('draw', { ...wanted(), exactly: true }) }
+export const again = () => { desk.unsent = false; return sendOrKeep('draw', sameAgain()) }
 
-export const answered = answer => sendOrKeep('take_answer', { ...wanted(), answer, written_for: model() })
+export const redraw = () => { desk.unsent = false; return sendOrKeep('draw', { ...sameAgain(), exactly: true }) }
 
-export async function copyLetter() {
-  const written = await letter()
+export const answered = answer => sendOrKeep('take_answer', { ...desk.letterFor.given, answer, written_for: desk.letterFor.model })
+
+/** What the slip of tracing paper gives back: a drawing over the picture, and what should be there. */
+export async function changePlace(version, { drawing, words }) {
+  const marked = await act('mark_drawn', { sheet: desk.sheet.id, version: version.id, drawing })
+  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, sheet: desk.sheet.id, settings: { mark: marked.mark } })
+}
+
+export function laySlip(on) {
+  desk.slipOn = on
+  show()
+}
+
+export async function copyLetter(given = wanted(), wantedModel = model()) {
+  const written = await act('write_letter', { idea: given.idea, card: given.card, model: wantedModel })
   if (!written) return
   desk.letterText = null
   try {
@@ -78,16 +98,15 @@ export async function copyLetter() {
   } catch {
     desk.letterText = written.letter
   }
+  desk.letterFor = { given, model: wantedModel }
   desk.letterOut = true
   show()
   $('answer')?.focus()
 }
 
-const letter = () => act('write_letter', { idea: desk.words.trim(), card: desk.card.id, model: model() })
-
 async function keepForLater(name, given) {
   const kept = await act('draw_when_ready', { do: name, given })
-  if (kept) { desk.waiting = kept.waiting; desk.unsent = desk.letterOut = false }
+  if (kept) { desk.waiting = kept.waiting; desk.slipOn = ''; desk.unsent = desk.letterOut = false }
   show()
 }
 
@@ -116,9 +135,9 @@ export function flip(step) {
 /** Do what a trouble offers. What failed because a model was missing is drawn once the model is there. */
 export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'check_computer') return openDrawer('computer')
-  if (repair.do === 'write_letter') { desk.trouble = null; return copyLetter() }
+  if (repair.do === 'write_letter') { desk.trouble = null; return copyLetter(trouble.given, repair.with.model) }
   if (repair.do === 'make') {
-    desk.model = repair.with.model
+    if (repair.with.card === desk.card.id) desk.model = repair.with.model
     desk.unsent = true
     return sendOrKeep('draw', repair.with)
   }
