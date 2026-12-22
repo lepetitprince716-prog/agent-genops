@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+import secrets
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field, replace
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
+
+from ..hub import Call, Repair, Trouble
+from .files import alone, is_held, read_json, write_json
+
+_LETTERS = "bcdfghjkmnpqrstvwxz23456789"
+Aim = Literal["style", "character"]
+RunState = Literal["starting", "training", "paused", "waiting", "done", "failed"]
+Stage = Literal["check", "describe", "train", "compare", "keep", "kept"]
+
+
+@dataclass(frozen=True)
+class Picture:
+    """A copy made for training. `source` is where it came from and never leaves this computer."""
+
+    number: int
+    file: str
+    source: str
+    width: int
+    height: int
+    changes: tuple[str, ...] = ()
+    kept: bool = True
+    doubt: str = ""
+    words: str = ""
+    written_by: str = ""
+
+
+@dataclass(frozen=True)
+class Version:
+    id: str
+    step: int
+    file: str
+
+
+@dataclass(frozen=True)
+class Run:
+    """`part` counts the trainer's starts: every pause ends one part and going on begins the next."""
+
+    total: int
+    save_every: int
+    card_gb: int
+    state: RunState = "starting"
+    part: int = 0
+    step: int = 0
+    resume: str = ""
+    resume_step: int = 0
+    versions: tuple[Version, ...] = ()
+    seconds_per_step: float = 0
+    why: str = ""
+    who: str = ""
+    trouble: dict[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """`columns` name a version or "without", each with its strength. `answers` are the person's, by row."""
+
+    columns: tuple[dict[str, Any], ...]
+    rows: tuple[dict[str, Any], ...]
+    cells: dict[str, str] = field(default_factory=dict)
+    answers: dict[str, bool] = field(default_factory=dict)
+
+    @property
+    def finished(self) -> bool:
+        return len(self.cells) == len(self.columns) * len(self.rows)
+
+
+@dataclass(frozen=True)
+class Training:
+    id: str
+    name: str
+    aim: Aim
+    recipe: dict[str, Any]
+    trigger: str
+    pictures: tuple[Picture, ...] = ()
+    refused: tuple[dict[str, str], ...] = ()
+    looked_over: bool = False
+    may_be_seen: bool = False
+    run: Run | None = None
+    comparison: Comparison | None = None
+    strengths: Comparison | None = None
+    chosen: str = ""
+    kept: dict[str, Any] | None = None
+    made_at: str = ""
+    changed_at: str = ""
+
+    @property
+    def kept_pictures(self) -> tuple[Picture, ...]:
+        return tuple(picture for picture in self.pictures if picture.kept)
+
+    @property
+    def stage(self) -> Stage:
+        if not self.looked_over:
+            return "check"
+        if any(not picture.words for picture in self.kept_pictures):
+            return "describe"
+        if self.run is None or self.run.state != "done":
+            return "train"
+        if self.kept:
+            return "kept"
+        return "keep" if self.comparison and self.comparison.answers else "compare"
+
+    def picture(self, number: int) -> Picture:
+        for picture in self.pictures:
+            if picture.number == number:
+                return picture
+        raise Trouble("training_no_such_picture", given=number, count=len(self.pictures))
+
+    def version(self, wanted: str) -> Version:
+        versions = self.run.versions if self.run else ()
+        for version in versions:
+            if version.id == wanted:
+                return version
+        raise Trouble("training_no_such_version", given=wanted, known=", ".join(v.id for v in versions) or "-")
+
+
+def home(call: Call) -> Path:
+    return call.places.data / "training"
+
+
+def folder(call: Call, training: str) -> Path:
+    return home(call) / training
+
+
+def new(call: Call, name: str, aim: Aim, recipe: dict[str, Any], trigger: str) -> Training:
+    while (folder(call, code := "".join(secrets.choice(_LETTERS) for _ in range(4)))).exists():
+        pass
+    training = Training(code, name.strip()[:60], aim, recipe, trigger, made_at=_now())
+    save(folder(call, code), training)
+    return training
+
+
+def read(call: Call, training: str = "") -> Training:
+    """The one with this id, or the one last worked on."""
+    if not training:
+        found = recent(call)
+        if not found:
+            raise Trouble("training_none_yet", Repair("train_pictures"))
+        return found[0]
+    if not training.isalnum() or not (folder(call, training) / "job.json").is_file():
+        raise Trouble("training_unknown", given=training, known=", ".join(t.id for t in recent(call)[:5]) or "-")
+    return load(folder(call, training))
+
+
+def recent(call: Call) -> list[Training]:
+    paths = sorted(home(call).glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return [load(path.parent) for path in paths]
+
+
+def load(place: Path) -> Training:
+    training = _of(read_json(place / "job.json"))
+    if _going(training) and not is_held(place / "keeper.lock"):
+        training = _of(read_json(place / "job.json"))  # the keeper may have finished between the first reading and the lock
+        if _going(training):
+            training = replace(training, run=replace(training.run, state="paused", why="cut_off"))
+    return training
+
+
+def _going(training: Training) -> bool:
+    return training.run is not None and training.run.state in ("starting", "training", "waiting")
+
+
+def change(place: Path, turn: Callable[[Training], Training]) -> Training:
+    with alone(place / "job.lock"):
+        return save(place, turn(load(place)))
+
+
+def change_run(place: Path, **known: Any) -> Training:
+    return change(place, lambda training: replace(training, run=replace(training.run, **known)))
+
+
+def save(place: Path, training: Training) -> Training:
+    training = replace(training, changed_at=_now())
+    write_json(place / "job.json", asdict(training))
+    return training
+
+
+def _of(data: dict[str, Any]) -> Training:
+    pictures = tuple(Picture(**{**p, "changes": tuple(p["changes"])}) for p in data.pop("pictures"))
+    run = data.pop("run")
+    if run:
+        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"])})
+    sheets = {name: sheet and Comparison(**{**sheet, "columns": tuple(sheet["columns"]), "rows": tuple(sheet["rows"])})
+              for name in ("comparison", "strengths") for sheet in [data.pop(name)]}
+    return Training(**{**data, "refused": tuple(data["refused"])}, pictures=pictures, run=run, **sheets)
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")

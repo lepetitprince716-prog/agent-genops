@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import json
+import subprocess
+from dataclasses import replace
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
+from . import imaging, state, trainers, words
+from .checking import copying, may_show, shown
+from .files import write_json
+
+_A_HANDFUL = 6
+_WIDTH = 768
+
+
+@operation(writes=True)
+def train_words(
+    call: Call,
+    training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
+    write: Annotated[dict[str, str], 'Descriptions by picture number, for example {"4": "1girl, red coat, ..."}. Follow the guide in the answer.'] = {},
+    show: Annotated[list[int], "Show these pictures with their descriptions again, to read or correct them."] = [],
+    describer: Annotated[bool, "Let the small describer on this computer write all that are missing. Use it only when you cannot or may not see the pictures; it knows less than you."] = False,
+    written_by: Annotated[str, "Your name."] = "",
+) -> Answer:
+    """Third step: describe the pictures. Call it without anything to get the guide and the first six pictures, send what you wrote, and get the next six. Let the person read some of them at the end; they can change every one."""
+    job = state.read(call, training)
+    if copying(job.id):
+        return Answer({"training": job.id}, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
+    if not job.looked_over:
+        raise Trouble("training_not_looked_over", Repair("train_check", {"training": job.id}), name=job.name)
+    if (write or describer) and job.run:
+        raise Trouble("training_already_trained", Repair("train_pictures"), name=job.name)
+    place, form = state.folder(call, job.id), job.recipe["words"]["form"]
+    if describer:
+        return _by_itself(call, job, place)
+    refused = []
+    if write:
+        good, refused = _sorted_out(call, job, write)
+        by = "person" if call.door == "page" else written_by or "AI"
+        job = state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=good[p.number], written_by=by) if p.number in good else p for p in now.pictures)))
+    blank = [p for p in job.kept_pictures if not p.words]
+    result: dict[str, Any] = {"training": job.id, "described": len(job.kept_pictures) - len(blank), "left": len(blank)}
+    if refused:
+        result["not_taken"] = refused
+    if not write and not show:
+        result["guide"] = words.guide(job.recipe["words"]["guide"])
+    again = [job.picture(entry["number"]) for entry in refused]
+    chosen = [job.picture(number) for number in show] or [*again, *(p for p in blank if p not in again)][:_A_HANDFUL]
+    if chosen and may_show(call, job):
+        result["pictures"] = [_one(job.id, place, picture) for picture in chosen]
+    elif chosen:
+        result["descriptions"] = [{"number": p.number, "words": p.words} for p in chosen if p.words]
+    if blank and not may_show(call, job):
+        return Answer(result, Next("train_words", {"training": job.id, "describer": True}, call.say("training.next.describer")))
+    if blank:
+        return Answer(result, Next("train_words", {"training": job.id, "write": {str(p.number): "..." for p in chosen if not p.words}}, call.say("training.next.write")))
+    result["notes"] = notes(call, job, form)
+    result["trigger"] = job.trigger
+    return Answer(result, Next("train_run", {"training": job.id}, call.say("training.next.train")))
+
+
+def notes(call: Call, job: state.Training, form: words.Form) -> list[str]:
+    texts, found = [p.words for p in job.kept_pictures if p.words], []
+    if shared := words.openings(texts, form):
+        found.append(call.say("training.words.openings", opening=shared[0], count=shared[1]))
+    if (same := words.repeated(texts)) > 1:
+        found.append(call.say("training.words.repeated", count=same))
+    if any(p.written_by == "describer" for p in job.kept_pictures):
+        found.append(call.say("training.words.by_describer"))
+    return found
+
+
+def _sorted_out(call: Call, job: state.Training, write: dict[str, Any]) -> tuple[dict[int, str], list[dict[str, Any]]]:
+    """What the person writes is always taken. An AI's text that would teach the wrong thing goes back with the reason."""
+    form, good, refused = job.recipe["words"]["form"], {}, []
+    for given, text in write.items():
+        if not str(given).isdigit() or not isinstance(text, str):
+            raise Trouble("wrong_argument", argument="write", wanted='{"number": "description"}', given=str(given)[:40])
+        number = job.picture(int(given)).number
+        text = words.tidy(text, form)
+        wrong = words.faults(text, form, job.aim, job.trigger)
+        if text and (call.door == "page" or not wrong):
+            good[number] = text
+        else:
+            why = [call.say(f"training.words.{code}", words=meant) for code, meant in wrong or [("short", "0")]]
+            refused.append({"number": number, "why": " ".join(why)})
+    return good, refused
+
+
+def _one(training: str, place: Path, picture: state.Picture) -> dict[str, Any]:
+    name = f"{Path(picture.file).stem}-{_WIDTH}.webp"
+    imaging.small(place / "pictures" / picture.file, place / "shown" / name, _WIDTH)
+    known = {"words": picture.words, "written_by": picture.written_by} if picture.words else {}
+    return shown(training, place, name, number=picture.number, **known)
+
+
+def _by_itself(call: Call, job: state.Training, place: Path) -> Answer:
+    if job.recipe["words"]["form"] != "tags":
+        raise Trouble("training_no_describer", Repair("train_words", {"training": job.id}), name=job.name)
+    if (running := describing(job.id)) is None:
+        python, model = trainers.describer(call)
+        blank = [p for p in job.kept_pictures if not p.words]
+        running = tasks.start(call, "training_words", lambda progress: _describe(place, blank, python, model, progress), total=len(blank), unit="steps", training=job.id, name=job.name)
+    ended = tasks.wait(running.id, 35)
+    if ended.trouble:
+        raise Trouble.again(ended.trouble)
+    if ended.state == "running":
+        return Answer({"training": job.id, "described": ended.done, "of": ended.total}, Next("train_status", {"training": job.id}, call.say("training.next.describing")))
+    return Answer({"training": job.id, "described": ended.done}, Next("train_words", {"training": job.id, "show": [p.number for p in job.kept_pictures[:_A_HANDFUL]]}, call.say("training.next.read_some")))
+
+
+
+def describing(training: str) -> tasks.Task | None:
+    return next((task for task in tasks.recent("training_words") if task.state == "running" and task.facts["training"] == training), None)
+
+
+def _describe(place: Path, pictures: list[state.Picture], python: Path, model: Path, progress: tasks.Progress) -> dict[str, Any]:
+    order = place / "run" / "describe.json"
+    write_json(order, {"model": str(model), "pictures": {p.number: str(place / "pictures" / p.file) for p in pictures}})
+    script = Path(__file__).with_name("describers") / "tags.py"
+    process = subprocess.Popen([str(python), "-B", "-I", str(script), str(order)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", errors="replace",
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), env=trainers.environment())
+    try:
+        done = 0
+        for line in process.stdout:
+            if not line.startswith("{"):
+                continue
+            said = json.loads(line)
+            text = _without_manner(said["tags"])
+            state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=text, written_by="describer") if p.number == said["number"] and not p.words else p for p in now.pictures)))
+            done += 1
+            progress.at(done)
+        if process.wait(60) or done < len(pictures):
+            raise Trouble("training_describer_failed", detail=(process.stderr.read().strip().splitlines() or ["-"])[-1][:300])
+    finally:
+        process.kill()
+    return {"described": done}
+
+
+def _without_manner(tags: list[str]) -> str:
+    return words.tidy(", ".join(tag for tag in tags if not words.faults(f"{tag}, a, b, c", "tags")), "tags")

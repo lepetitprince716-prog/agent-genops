@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+import re
+import secrets
+import shutil
+from collections.abc import Iterator
+from dataclasses import replace
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
+from . import card, imaging, state
+from .files import read_json, write_json
+from .recipes import Recipe, choose, recipes
+
+_AREA = 3_000_000
+_AT_MOST = 5000
+_PATIENCE = 35
+
+
+def _asks(call: Call, folder: str, name: str, may_see: bool = True, training: str = "", **_: Any) -> dict[str, Any]:
+    count = sum(1 for _ in _pictures_in(_folder(folder)))
+    return {"count": count, "folder": Path(folder).name, "name": name, "seeing": call.say("training.seeing.yes" if may_see else "training.seeing.no")}
+
+
+@operation(writes=True, asks=_asks)
+def train_pictures(
+    call: Call,
+    folder: Annotated[str, "The full path of the folder with the person's pictures. One picture's path works too."],
+    name: Annotated[str, "What the person calls this style or character."],
+    aim: Annotated[Literal["style", "character"], "style: how the pictures are drawn. character: who is in them."] = "style",
+    base: Annotated[str, "The model it is made for: anima (drawings), illustrious (drawings), moss (anything). Empty takes the first that this graphics card can train."] = "",
+    may_see: Annotated[bool, "true: you look at the pictures and describe them. If you run in the cloud they are sent to you, and the person is asked about that. false: a small describer on this computer does it and you never see them."] = True,
+    training: Annotated[str, "Add the pictures to this training instead of starting a new one."] = "",
+) -> Answer:
+    """First of six steps to a style of the person's own (a LoRA): copy their pictures into a new training. Their own files stay as they are. The person confirms that the pictures are theirs or that they may use them."""
+    sources = list(_pictures_in(_folder(folder)))
+    if not sources:
+        raise Trouble("training_no_pictures", folder=folder)
+    if len(sources) > _AT_MOST:
+        raise Trouble("training_too_many", count=len(sources), most=_AT_MOST)
+    if training:
+        job = state.read(call, training)
+    else:
+        recipe = _recipe(call, aim, base)
+        job = state.new(call, name, aim, recipe.told(), recipe.trigger(_word(name)))
+    place = state.folder(call, job.id)
+    known = {picture.source for picture in job.pictures}
+    fresh = [source for source in sources if str(source) not in known]
+    if job.run and fresh:
+        raise Trouble("training_already_trained", Repair("train_pictures", {"folder": folder, "name": name}), name=job.name)
+    state.change(place, lambda now: replace(now, may_be_seen=may_see and call.agreed or now.may_be_seen, looked_over=now.looked_over and not fresh))
+    task = tasks.start(call, "training_pictures", lambda progress: _gather(place, fresh, progress), total=len(fresh), unit="steps", training=job.id, name=job.name)
+    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id}
+    if tasks.wait(task.id, _PATIENCE).state == "running":
+        return Answer(told, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
+    if (ended := tasks.read(task.id)).trouble:
+        raise Trouble.again(ended.trouble)
+    after = state.load(place)
+    refused = [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in after.refused]
+    return Answer({**told, "pictures": len(after.pictures), "not_taken": refused}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
+
+
+def _recipe(call: Call, aim: state.Aim, base: str) -> Recipe:
+    if base and base not in {recipe.base for recipe in recipes().values()}:
+        raise Trouble("training_no_recipe", given=base, aim=aim, known=", ".join(r.base for r in recipes().values() if r.aim == aim))
+    memory = card.memory()
+    if memory is None:
+        raise Trouble("training_no_card", Repair("check_computer"))
+    return choose(aim, base, memory.total)
+
+
+def _word(name: str) -> str:
+    """A word the base model has never met, so that it stands for nothing else."""
+    letters = re.sub(r"[^a-z]", "", name.lower())[:8]
+    return f"{letters if len(letters) > 2 else 'mystyle'}{secrets.randbelow(90) + 10}"
+
+
+def _folder(given: str) -> Path:
+    path = Path(given.strip().strip('"')).expanduser()
+    if not path.is_absolute() or not path.exists():
+        raise Trouble("training_no_folder", given=given)
+    return path
+
+
+def _pictures_in(path: Path) -> Iterator[Path]:
+    if path.is_file():
+        yield from [path] if path.suffix.lower() in imaging.SUFFIXES else []
+        return
+    yield from sorted(p for p in path.rglob("*") if p.suffix.lower() in imaging.SUFFIXES and p.is_file() and not p.name.startswith("."))
+
+
+def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[str, Any]:
+    pictures = place / "pictures"
+    pictures.mkdir(exist_ok=True)
+    traits = read_json(place / "traits.json") or {}
+    fresh, refused, done = [], [], 0
+    number = max((p.number for p in state.load(place).pictures), default=0)
+
+    def keep() -> None:
+        write_json(place / "traits.json", traits)
+        taken, refusals = tuple(fresh), tuple(refused)
+        fresh.clear(), refused.clear()
+        state.change(place, lambda now: replace(now, pictures=(*now.pictures, *taken), refused=(*now.refused, *refusals)))
+
+    for source in sources:
+        try:
+            made = imaging.prepare(source, pictures / f"{number + 1:04d}", _AREA)
+            traits[made.file] = imaging.traits(pictures / made.file)
+            number += 1
+            fresh.append(state.Picture(number, made.file, str(source), made.width, made.height, made.changes))
+        except imaging.Unreadable as why:
+            refused.append({"source": str(source), "why": why.args[0]})
+        except OSError as error:
+            if shutil.disk_usage(place).free < 50_000_000:
+                raise Trouble("training_disk_full", needs="1") from error
+            refused.append({"source": str(source), "why": "broken"})
+        done += 1
+        progress.at(done)
+        if done % 50 == 0:
+            keep()
+    keep()
+    return {"pictures": number}
