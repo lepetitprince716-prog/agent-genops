@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import base64
+import binascii
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated, Any
+from urllib.parse import quote
+
+from ..cards import Taken, kind, loadable
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ..hub.pictures import path_of
+
+if TYPE_CHECKING:
+    import numpy as np
+    from PIL import Image
+
+_SHEET = "The sheet the picture is on. Leave empty for the one last worked on."
+_VERSION = "The version the place is on. Leave empty for the one on top."
+_TOO_MUCH = 0.8
+
+
+@operation(writes=True)
+def mark_place(
+    call: Call,
+    change: Annotated[list[list[float]], "Boxes around what may change, each [left, top, right, bottom] as shares of the picture from 0 to 1. A little larger than the thing itself."],
+    keep: Annotated[list[list[float]], "Boxes inside them that must stay as they are, such as a face or a hand."] = [],
+    sheet: Annotated[str, _SHEET] = "",
+    version: Annotated[str, _VERSION] = "",
+) -> Answer:
+    """Mark the place of a picture that should change, and see it tinted before anything is drawn. Look at the picture first; use look with part to be exact."""
+    paper, found, picture = _picture(call, sheet, version)
+    from . import marks
+
+    marked = marks.from_boxes(*picture.size, _boxes("change", change), _boxes("keep", keep))
+    return _marked(call, paper.id, found.id, picture, marked)
+
+
+@operation(doors=("page",), writes=True)
+def mark_drawn(call: Call, drawing: Annotated[str, "A PNG as a data address: solid where the person marked, see-through elsewhere."], sheet: Annotated[str, _SHEET] = "", version: Annotated[str, _VERSION] = "") -> Answer:
+    """Keep the place a person circled or painted on the page."""
+    from . import marks
+
+    paper, found, picture = _picture(call, sheet, version)
+    try:
+        marked = marks.from_drawing(base64.b64decode(drawing.partition(",")[2], validate=True))
+    except (binascii.Error, OSError, ValueError):
+        raise Trouble("wrong_argument", argument="drawing", wanted="a PNG", given=drawing[:40]) from None
+    return _marked(call, paper.id, found.id, picture, marked)
+
+
+@kind("mark")
+def _taken(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A mark brings its picture with it: the version it was made on, however many came after."""
+    if not given:
+        raise Trouble("mark_missing", Repair("mark_place", {"sheet": paper.id}))
+    from . import marks
+
+    marks.file(call, str(given))
+    made_on = marks.made_on(str(given))
+    version = paper.version(made_on[1] if made_on and made_on[0] == paper.id else "")
+    return Taken({name: given}, {name: given, "picture": loadable(call, paper.id, version.id)}, version.id)
+
+
+def _picture(call: Call, sheet: str, version: str) -> tuple[sheets.Sheet, sheets.Version, Image.Image]:
+    from PIL import Image, ImageOps
+
+    paper = sheets.read(call, sheet)
+    found = paper.version(version)
+    with Image.open(path_of(call, paper.id, found.id)) as opened:
+        return paper, found, ImageOps.exif_transpose(opened).convert("RGB")
+
+
+def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray) -> Answer:
+    import folder_paths
+    import numpy as np
+
+    from . import area, marks
+
+    name = marks.keep(call, sheet, version, picture, marked)
+    kept = area.of(marks.read(call, name).astype(np.float32), *picture.size)
+    seen = Path(name).stem + ".jpg"
+    folder = Path(folder_paths.get_temp_directory())
+    folder.mkdir(parents=True, exist_ok=True)
+    marks.shown(picture, kept).save(folder / seen, quality=88)
+    share = float(kept.mean())
+    told = {
+        "mark": name, "sheet": sheet, "version": version, "share_of_picture": round(share, 3), "you_see": call.say("circle.you_see"),
+        "note": call.say("circle.nearly_everything") if share > _TOO_MUCH else "",
+        "pictures": [{"path": f"/view?filename={quote(seen)}&type=temp"}],
+    }
+    return Answer(told, Next("make", {"card": "circle_it", "sheet": sheet, "settings": {"mark": name}}, call.say("circle.next.make")))
+
+
+def _boxes(argument: str, given: list[Any]) -> list[list[float]]:
+    boxes = [given] if given and all(isinstance(value, (int, float)) for value in given) else given
+    for box in boxes:
+        if not isinstance(box, list) or len(box) != 4 or not all(isinstance(value, (int, float)) and 0 <= value <= 1 for value in box) or box[0] >= box[2] or box[1] >= box[3]:
+            raise Trouble("wrong_box", argument=argument, given=str(box)[:80])
+    return boxes

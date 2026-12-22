@@ -1,6 +1,17 @@
 import sys
 
-from . import canvas, cards, connect, desk, doctor, models, packs, setup, training
+from . import (
+    canvas,
+    cards,
+    circle,
+    connect,
+    desk,
+    doctor,
+    models,
+    packs,
+    setup,
+    training,
+)
 from .hub import table
 
 WEB_DIRECTORY = "./editor"

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import struct
+import time
 import zlib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -84,7 +85,19 @@ def write(path: Path, picture: Pixels) -> None:
         file.write(b"\x89PNG\r\n\x1a\n")
         for kind, data in [*parts, *((b"IDAT", piece) for piece in body), (b"IEND", b"")]:
             file.write(struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)))
-    draft.replace(path)
+    _into_place(draft, path)
+
+
+def _into_place(draft: Path, path: Path) -> None:
+    """Windows refuses while another program, often a virus scanner, holds the file for a moment."""
+    for left in range(20, -1, -1):
+        try:
+            draft.replace(path)
+            return
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.05)
 
 
 def _deep(path: Path) -> np.ndarray | None:

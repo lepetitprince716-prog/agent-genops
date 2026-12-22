@@ -1,0 +1,12 @@
+{
+ "circle.you_see": "色のついたところだけが変わります。ほかは1ピクセルも変わりません。",
+ "circle.nearly_everything": "ほとんど絵の全体です。直すより、描き直したほうがきれいに仕上がります。",
+ "circle.next.make": "場所が合っていれば、そこをどうしたいか伝えて描きます。違っていれば囲み直してください。",
+ "trouble.nothing_marked": "まだどこも囲まれていないので、変えるところがありません。",
+ "trouble.nothing_marked.mark_place": "変えたいところを囲む",
+ "trouble.mark_missing": "先に、変えたいところを囲んでください。変わるのはそこだけです。",
+ "trouble.mark_missing.mark_place": "変えたいところを囲む",
+ "trouble.unknown_mark": "{given} という印は見つかりません。",
+ "trouble.unknown_mark.mark_place": "もう一度囲む",
+ "trouble.wrong_box": "{argument} には、左・上・右・下の順に0から1の数を4つ入れます。これは合いません：{given}"
+}

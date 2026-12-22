@@ -1,0 +1,12 @@
+{
+ "circle.you_see": "The tinted place is what will change. Everything outside it keeps its pixels.",
+ "circle.nearly_everything": "This is nearly the whole picture. Drawing it again from words gives a better result than changing it.",
+ "circle.next.make": "If the tinted place is right, say what it should show and draw it. If not, mark it again.",
+ "trouble.nothing_marked": "Nothing is marked, so there is nothing to change.",
+ "trouble.nothing_marked.mark_place": "Mark the place",
+ "trouble.mark_missing": "Mark the place first. Only that place will change.",
+ "trouble.mark_missing.mark_place": "Mark the place",
+ "trouble.unknown_mark": "There is no mark called {given}.",
+ "trouble.unknown_mark.mark_place": "Mark the place again",
+ "trouble.wrong_box": "{argument} takes boxes of four numbers from 0 to 1: left, top, right, bottom. This one does not fit: {given}."
+}

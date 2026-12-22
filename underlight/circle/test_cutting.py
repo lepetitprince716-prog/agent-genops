@@ -5,6 +5,7 @@ import unittest
 import zlib
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -112,6 +113,20 @@ class NothingElseChanges(Bench):
             with Image.open(self.folder / "own.png") as image:
                 np.testing.assert_array_equal(np.asarray(image).reshape(values.shape), values)
                 self.assertEqual(image.text, {"prompt": '{"a": 1}'})
+
+    def test_a_file_that_a_scanner_holds_for_a_moment_is_still_written(self):
+        really, refused = Path.replace, []
+
+        def held(draft, path):
+            if len(refused) < 3:
+                refused.append(path)
+                raise PermissionError(path)
+            return really(draft, path)
+
+        with mock.patch.object(Path, "replace", held):
+            pixels.write(self.folder / "own.png", pixels.Pixels(np.zeros((4, 4, 3), np.uint8)))
+        self.assertTrue((self.folder / "own.png").is_file())
+        self.assertEqual(len(refused), 3)
 
 
 class Edges(unittest.TestCase):

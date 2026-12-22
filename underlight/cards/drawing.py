@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from ..models import missing, suits
-from . import laying, shelf, timing, wearing
+from . import laying, shelf, takes, timing, wearing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
 
@@ -28,13 +28,16 @@ def make(
     added: Annotated[str, "One line for the person, in their language: what you added to their idea."] = "",
     card: Annotated[str, "Which card, from list_cards."] = "text_to_picture",
     model: Annotated[str, "Which of the card's models, by what the person wants to see. Empty takes the one that suits this computer."] = "",
-    settings: Annotated[dict[str, Any], "The card's settings by name. Leave out what the person did not ask for."] = {},
-    sheet: Annotated[str, "Put a new version on this sheet instead of starting a new one."] = "",
+    settings: Annotated[dict[str, Any], "The card's settings by name, and what else it takes, such as a mark. Leave out what the person did not ask for."] = {},
+    sheet: Annotated[str, "Put a new version on this sheet instead of starting a new one. A card that changes a picture always does; empty means the sheet last worked on."] = "",
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
     """Draw a picture. Returns at once with a sheet number; the picture arrives with wait."""
     chosen = shelf.card(card)
-    choice = chosen.choice(model) if model else _suiting(call, chosen, prompt or idea)
+    paper = sheets.read(call, sheet) if sheet or takes.needs_sheet(chosen.takes) else None
+    thing = takes.take(call, chosen.takes, paper, settings)
+    same = chosen.like(paper.version(thing.source)) if paper and thing.kept else None
+    choice = chosen.choice(model) if model else same or _suiting(call, chosen, prompt or idea)
     if not prompt and call.door == "chat" and choice.writing:
         given = {"idea": idea, "card": chosen.id, "model": choice.id, "prompt": "...", **({"sheet": sheet} if sheet else {}), **({"settings": settings} if settings else {})}
         return Answer({"drawn": False, "writing": choice.advice}, Next("make", given, call.say("cards.next.write")))
@@ -47,11 +50,11 @@ def make(
         set_to["seed"] = secrets.randbelow(2**48)
     pace = set_to.get("pace", "")
     words = wearing.said(call, prompt or choice.lead + idea, set_to, sheet)
-    laid = laying.lay(call, chosen, choice, words, set_to)
-    paper = sheets.read(call, sheet) if sheet else sheets.new(call, idea)
+    laid = laying.lay(call, chosen, choice, words, set_to, thing)
+    paper = paper or sheets.new(call, idea)
     version = sheets.add(
         call, paper.id, card=chosen.id, choice=choice.id, idea=idea, prompt=words, written_by=written_by if prompt else "", added=added,
-        settings=set_to, touched=tuple(settings) if call.door == "page" else (), source=paper.now,
+        settings={**thing.kept, **set_to}, touched=tuple(settings) if call.door == "page" else (), source=thing.source,
     )
     jobs.start(call, laid.graph, paper.id, version.id, timing.expected(call, chosen.id, choice.at(pace), pace), laid.of(paper.id, version.id))
     return Answer({"sheet": paper.id, "version": version.id}, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))

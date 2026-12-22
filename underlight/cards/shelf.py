@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Call, Trouble, near
+from ..hub.sheets import Version
 from . import timing, wearing
 
 HERE = Path(__file__).resolve().parent
@@ -73,6 +74,10 @@ class Card:
                 return choice
         raise Trouble("unknown_model", given=wanted, nearest=", ".join(near(wanted, [c.id for c in self.choices])))
 
+    def like(self, version: Version) -> Choice | None:
+        """The model that drew this version, if the card draws with it too, so that a change looks as if it had always been there."""
+        return next((choice for choice in self.choices if choice.id == version.choice), None)
+
     def graph(self, choice: Choice, values: dict[str, Any]) -> dict[str, Any]:
         """The flat graph ComfyUI runs, with the values written where the recipe says."""
         graph = self._file(choice)
@@ -92,7 +97,7 @@ class Card:
     def settings(self, given: dict[str, Any], choice: Choice) -> dict[str, Any]:
         known = {control.id: control for control in self.controls}
         for name in given:
-            if name not in known and name not in wearing.NAMES:
+            if name not in known and name not in self.takes and name not in wearing.NAMES:
                 raise Trouble("unknown_setting", card=self.id, given=name, nearest=", ".join(near(name, known)))
         own = {name: _fitting(control, given.get(name, control.default)) for name, control in known.items() if choice.quick or name != "pace"}
         return {**own, **wearing.worn(given)}

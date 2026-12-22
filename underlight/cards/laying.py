@@ -8,6 +8,7 @@ from .. import canvas
 from ..hub import Call
 from .sizes import SIZES
 from .shelf import Card, Choice
+from .takes import Taken
 
 _PICTURE_HEIGHT = 640
 _AROUND = (20, 120)
@@ -26,11 +27,11 @@ class Laid:
         return self.document
 
 
-def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], shown: dict[str, str] | None = None) -> Laid:
+def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
     paced = choice.at(settings.get("pace", ""))
-    graph = {"_sheet": _with_room(card.recipe(paced), settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings)})}
+    graph = {"_sheet": _with_room(card.recipe(paced), settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values})}
     document = canvas.sheet(graph, _definitions(call, graph), lambda key: call.say(f"card.{card.id}.{key}"), shown)
-    document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": settings, "language": call.language}
+    document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document), document)
 

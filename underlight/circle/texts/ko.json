@@ -1,0 +1,12 @@
+{
+ "circle.you_see": "색이 입혀진 곳만 바뀝니다. 나머지는 픽셀 하나도 바뀌지 않습니다.",
+ "circle.nearly_everything": "그림 거의 전체입니다. 고치기보다 새로 그리는 편이 더 잘 나옵니다.",
+ "circle.next.make": "자리가 맞으면 그곳이 어떻게 보이면 좋을지 말하고 그리세요. 아니면 다시 표시하세요.",
+ "trouble.nothing_marked": "표시한 곳이 없어서 바꿀 것이 없습니다.",
+ "trouble.nothing_marked.mark_place": "바꿀 곳 표시하기",
+ "trouble.mark_missing": "먼저 바꿀 곳을 표시해 주세요. 그곳만 바뀝니다.",
+ "trouble.mark_missing.mark_place": "바꿀 곳 표시하기",
+ "trouble.unknown_mark": "{given}(이)라는 표시를 찾을 수 없습니다.",
+ "trouble.unknown_mark.mark_place": "다시 표시하기",
+ "trouble.wrong_box": "{argument}에는 0에서 1 사이의 숫자 네 개가 필요합니다: 왼쪽, 위, 오른쪽, 아래. 이것은 맞지 않습니다: {given}"
+}

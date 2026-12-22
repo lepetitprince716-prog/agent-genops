@@ -1,0 +1,105 @@
+import base64
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import numpy as np
+from PIL import Image
+
+from underlight.cards import takes
+from underlight.circle import area, desk, marks
+from underlight.hub import places, sheets
+from underlight.hub.call import Call
+from underlight.hub.troubles import Trouble
+
+
+class Marks(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        self.call = Call("en", "chat", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), mock.Mock())
+        given = mock.patch.dict(sys.modules, {"folder_paths": SimpleNamespace(get_temp_directory=lambda: str(root / "temp"))})
+        given.start()
+        self.addCleanup(given.stop)
+        (root / "output").mkdir()
+        self.root = root
+        self.sheet = sheets.new(self.call, "a test").id
+        self.version("one.png", (400, 300))
+
+    def version(self, file, size, **known):
+        if file:
+            Image.new("RGB", size, (90, 120, 150)).save(self.root / "output" / file)
+        added = sheets.add(self.call, self.sheet, card="blank", choice="blank")
+        return sheets.change(self.call, self.sheet, added.id, state="done", picture=file, **known)
+
+    def mark(self, **given):
+        return desk.mark_place(self.call, **{"change": [[0.25, 0.5, 0.5, 1]], **given}).result
+
+    def test_boxes_become_the_same_place_in_the_picture(self):
+        told = self.mark(keep=[[0.25, 0.5, 0.3, 0.6]])
+        marked = marks.read(self.call, told["mark"])
+        self.assertEqual(marked.shape, (300, 400))
+        self.assertTrue(marked[299, 100] and marked[200, 199] and not marked[200, 200] and not marked[149, 150])
+        self.assertFalse(marked[150:180, 100:120].any())
+        self.assertAlmostEqual(told["share_of_picture"], (100 * 150 - 20 * 30) / 120000, 3)
+
+    def test_the_tinted_picture_shows_exactly_that_place(self):
+        told = self.mark()
+        with Image.open(self.root / "temp" / (Path(told["mark"]).stem + ".jpg")) as image:
+            shown = np.asarray(image.convert("RGB")).astype(int)
+        self.assertGreater(shown[225, 150, 0], 130)
+        self.assertLess(abs(shown[100, 300] - (90, 120, 150)).max(), 6)
+
+    def test_a_mark_opens_in_comfyuis_mask_editor(self):
+        with Image.open(self.root / "input" / self.mark()["mark"]) as image:
+            self.assertEqual(image.mode, "RGBA")
+            self.assertEqual(image.getpixel((150, 200)), (90, 120, 150, 0))
+            self.assertEqual(image.getpixel((10, 10)), (90, 120, 150, 255))
+
+    def test_a_drawing_and_a_box_around_the_same_place_are_the_same_mark(self):
+        drawn = Image.new("RGBA", (400, 300), (0, 0, 0, 0))
+        drawn.paste((255, 0, 0, 255), (100, 150, 200, 300))
+        out = io.BytesIO()
+        drawn.save(out, "PNG")
+        told = desk.mark_drawn(self.call, "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()).result
+        self.assertEqual(told["mark"], self.mark()["mark"])
+
+    def test_a_smaller_drawing_covers_the_same_shares_of_a_large_picture(self):
+        self.version("large.png", (3000, 2400))
+        name = self.mark()["mark"]
+        kept = marks.read(self.call, name)
+        self.assertEqual(max(kept.shape), marks.LONGEST_SIDE)
+        full = area.of(kept.astype(np.float32), 3000, 2400)
+        self.assertAlmostEqual(full.mean(), 0.125, 3)
+
+    def test_a_mark_brings_the_version_it_was_made_on(self):
+        name = self.mark()["mark"]
+        self.version("two.png", (400, 300))
+        thing = takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {"mark": name})
+        self.assertEqual((thing.source, thing.values), ("v1", {"mark": name, "picture": "one.png [output]"}))
+
+    def test_what_is_wrong_is_said_with_a_way_out(self):
+        for code, act in {
+            "wrong_box": lambda: self.mark(change=[[10, 20, 200, 300]]),
+            "nothing_marked": lambda: self.mark(keep=[[0, 0, 1, 1]]),
+            "unknown_mark": lambda: takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {"mark": "../user/x.png"}),
+            "mark_missing": lambda: takes.take(self.call, {"mark": "mark"}, sheets.read(self.call, self.sheet), {}),
+        }.items():
+            with self.assertRaises(Trouble) as raised:
+                act()
+            self.assertEqual(raised.exception.code, code)
+
+    def test_a_failed_try_does_not_become_the_picture_to_work_on(self):
+        failed = sheets.add(self.call, self.sheet, card="x", choice="x", source="v1")
+        sheets.change(self.call, self.sheet, failed.id, state="failed")
+        thing = takes.take(self.call, {"picture": "picture"}, sheets.read(self.call, self.sheet), {})
+        self.assertEqual((thing.source, thing.values), ("v1", {"picture": "one.png [output]"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

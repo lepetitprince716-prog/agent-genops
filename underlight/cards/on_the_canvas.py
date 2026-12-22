@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, jobs, operation, sheets
-from . import laying, shelf
+from . import laying, shelf, takes
 
 
 @operation(doors=("page",))
@@ -25,7 +25,8 @@ def lay_sheet(
     changed = bool(model or settings or words)
     wanted = replace(drawn, choice=choice.id, settings=card.settings({**_kept(card, choice, drawn.settings), **settings}, choice), prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
-    laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, shown)
+    thing = takes.take(call, card.takes, paper, {**drawn.settings, **settings})
+    laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown)
     if not changed and (altered := _altered(call, drawn, laid, shown)):
         laid = altered
     return Answer({
