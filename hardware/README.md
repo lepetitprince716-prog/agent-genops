@@ -6,18 +6,19 @@ An agent skill that answers "which model should I download for my graphics card"
 general and editing pictures it names the build that fits your GPU memory and system RAM, and lists
 each file with its ComfyUI folder, size and download page.
 
-```text
-$ python3 pick.py --vram 8 --ram 32 --want anime
-== pick.py
-     as given: GPU memory 8 GB, system RAM 32 GB
-     a build fits when its diffusion model plus 1.5 GB of working memory fits in GPU memory, and all its files plus 4 GB fit in system RAM
-OK   anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags
-       models/diffusion_models/anima-aesthetic-v1.1.safetensors  4.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors
-       models/text_encoders/qwen_3_06b_base.safetensors  1.2 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors
-       models/vae/qwen_image_vae.safetensors  0.3 GB  https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors
-       also fits: WAI-Illustrious v17, Illustrious XL 2.0
-NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it
-NEXT: after downloading the anime build: python3 /home/me/skills/comfyui/scripts/comfy.py preset --guess anima-aesthetic-v1.1.safetensors
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="../assets/ask-hardware-narrow-dark.svg">
+    <source media="(max-width: 700px)" srcset="../assets/ask-hardware-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/ask-hardware-dark.svg">
+    <img alt="You ask: I have an 8 GB graphics card and 16 GB of RAM. Which model should I download for anime pictures? Script checks: OK anime: Anima Aesthetic 1.1 (4.2 GB on the GPU, 5.6 GB to download); the official aesthetic version of Anima; tags with spaces or sentences, no quality tags. models/diffusion_models/anima-aesthetic-v1.1.safetensors 4.2 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/diffusion_models/anima-aesthetic-v1.1.safetensors. models/text_encoders/qwen_3_06b_base.safetensors 1.2 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/text_encoders/qwen_3_06b_base.safetensors. models/vae/qwen_image_vae.safetensors 0.3 GB https://huggingface.co/circlestone-labs/Anima/blob/main/split_files/vae/qwen_image_vae.safetensors. also fits: WAI-Illustrious v17, Illustrious XL 2.0. Agent follows: NEXT: show the user these picks; download only the build the user chooses, each file from its page into the ComfyUI models subfolder printed beside it" src="../assets/ask-hardware-light.svg" width="830">
+  </picture>
+</p>
+
+The command behind this pick:
+
+```bash
+python3 skills/model-picker/scripts/pick.py --vram 8 --ram 16 --want anime
 ```
 
 With no flags it asks a running ComfyUI, or reads the computer it runs on: the card's name and

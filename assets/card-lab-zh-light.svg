@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="228" viewBox="0 0 410 228" role="img" aria-labelledby="t" xml:lang="zh-CN">
+<title id="t">lab：训练 LoRA、做数据集、测速，还有背后的整套工作方法。</title>
+<path fill="#1F2328" d="M0 0h8v8h-8zM10 0h8v8h-8zM10 10h8v8h-8zM20 10h8v8h-8zM20 20h8v8h-8zM30 20h8v8h-8zM30 30h8v8h-8zM40 30h8v8h-8zM40 40h8v8h-8zM40 50h8v8h-8zM50 50h8v8h-8zM50 60h8v8h-8zM60 60h8v8h-8zM70 60h8v8h-8zM80 60h8v8h-8zM90 60h8v8h-8zM110 60h8v8h-8zM120 60h8v8h-8zM90 70h8v8h-8zM100 70h8v8h-8zM110 70h8v8h-8zM120 70h8v8h-8zM150 70h8v8h-8zM160 70h8v8h-8zM170 70h8v8h-8zM90 80h8v8h-8zM100 80h8v8h-8zM120 80h8v8h-8zM130 80h8v8h-8zM140 80h8v8h-8zM150 80h8v8h-8zM170 80h8v8h-8zM200 80h8v8h-8zM210 80h8v8h-8zM220 80h8v8h-8zM230 80h8v8h-8zM240 80h8v8h-8zM120 90h8v8h-8zM130 90h8v8h-8zM170 90h8v8h-8zM180 90h8v8h-8zM190 90h8v8h-8zM200 90h8v8h-8zM240 90h8v8h-8zM250 90h8v8h-8zM260 90h8v8h-8zM270 90h8v8h-8zM310 90h8v8h-8zM320 90h8v8h-8zM330 90h8v8h-8zM340 90h8v8h-8zM350 90h8v8h-8zM360 90h8v8h-8z"/>
+<path fill="#C2410C" d="M280 80h8v8h-8zM290 80h8v8h-8zM300 80h8v8h-8zM280 90h8v8h-8zM290 90h8v8h-8zM300 90h8v8h-8zM280 100h8v8h-8zM290 100h8v8h-8zM300 100h8v8h-8z"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<text x="0" y="148" font-size="22" font-weight="700" fill="#1F2328">lab</text>
+<text x="0" y="176" font-size="16" fill="#59636E">训练 LoRA、做数据集、测速，</text>
+<text x="0" y="199" font-size="16" fill="#59636E">还有背后的整套工作方法。</text>
+</g>
+</svg>
