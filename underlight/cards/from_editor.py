@@ -10,6 +10,7 @@ from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts
 from . import shelf, timing
+from .laying import in_order
 
 log = logging.getLogger("underlight")
 _EVERY = 0.4
@@ -25,7 +26,7 @@ def listen(call: Call) -> None:
         mark = (workflow.get("extra") or {}).get("underlight")
         if not mark or asked.get("client_id") == jobs.CLIENT or mark.get("card") not in shelf.cards():
             return asked
-        asked = {**asked, "prompt_id": asked.get("prompt_id") or str(uuid.uuid4())}
+        asked = {**asked, "prompt_id": asked.get("prompt_id") or str(uuid.uuid4()), "prompt": in_order(asked["prompt"])}
         its = replace(call, language=texts.nearest(mark.get("language") or call.language))
         threading.Thread(target=_take_over, args=(its, asked["prompt_id"], asked["prompt"], workflow, _progress), name="underlight editor run", daemon=True).start()
         return asked

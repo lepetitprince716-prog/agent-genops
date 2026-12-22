@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import ceil
 from typing import Any
+from unicodedata import east_asian_width
 from urllib.parse import quote
 
 from .. import canvas
@@ -12,6 +14,9 @@ from .takes import Taken
 
 _PICTURE_HEIGHT = 640
 _AROUND = (20, 120)
+_LINE = 23.1
+_AROUND_WORDS = 130
+_WORDS = (230, 700)
 
 
 @dataclass(frozen=True)
@@ -29,21 +34,32 @@ class Laid:
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
     paced = choice.at(settings.get("pace", ""))
-    graph = {"_sheet": _with_room(card.recipe(paced), settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values})}
+    graph = {"_sheet": _with_room(card.recipe(paced), prompt, settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values})}
     document = canvas.sheet(graph, _definitions(call, graph), lambda key: call.say(f"card.{card.id}.{key}"), shown)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document), document)
 
 
-def _with_room(recipe: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
-    """The result card takes the shape of the picture, so no empty border is left around it."""
+def _with_room(recipe: dict[str, Any], prompt: str, settings: dict[str, Any]) -> dict[str, Any]:
+    """The card with the words is as high as the words need, and the result card has the shape of the picture. Both keep their middle."""
     width, height = SIZES.get(settings.get("shape", ""), (0, 0))
-    if not width:
-        return recipe
-    room = [round(_PICTURE_HEIGHT * width / height) + _AROUND[0], _PICTURE_HEIGHT + _AROUND[1]]
-    cards = {name: {**card, "size": room} if card.get("picture") else card for name, card in recipe.get("cards", {}).items()}
-    return {**recipe, "cards": cards}
+
+    def fitted(card: dict[str, Any]) -> dict[str, Any]:
+        if card.get("picture") and width:
+            return {**card, "size": [round(_PICTURE_HEIGHT * width / height) + _AROUND[0], _PICTURE_HEIGHT + _AROUND[1]]}
+        if card["parts"] == [recipe["bind"].get("prompt", [""])[0].split(".")[0]]:
+            (x, y), (wide, high) = card["at"], card["size"]
+            needed = min(max(_AROUND_WORDS + _LINE * _lines(prompt, wide - 50), _WORDS[0]), _WORDS[1])
+            return {**card, "at": [x, round(y + (high - needed) / 2)], "size": [wide, needed]}
+        return card
+
+    return {**recipe, "cards": {name: fitted(card) for name, card in recipe.get("cards", {}).items()}}
+
+
+def _lines(words: str, wide: float) -> int:
+    """How many lines the words take. A letter of Chinese, Japanese or Korean is twice as wide as a Latin one."""
+    return sum(max(1, ceil(sum(14 if east_asian_width(letter) in "WF" else 7.4 for letter in line) / wide)) for line in words.split("\n"))
 
 
 def _definitions(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
@@ -54,18 +70,28 @@ def _definitions(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
 
 def _as_it_runs(graph: dict[str, Any], document: dict[str, Any]) -> dict[str, Any]:
     running = {name: id for id, name in document["extra"]["underlight"]["parts"].items()}
-    titles = {node["properties"].get("underlight"): node.get("title") for node in _every_node(document)}
+    titles = {running[name]: node.get("title") for name, node in _parts(document) if name in running}
 
     def value(given: Any) -> Any:
+        """A whole number stays whole on its way through a browser: 1.0 comes back as 1."""
+        if isinstance(given, float) and given.is_integer():
+            return int(given)
         linked = isinstance(given, list) and len(given) == 2 and given[0] in running
         return [running[given[0]], given[1]] if linked else given
 
-    return {
-        id: {"inputs": {name: value(given) for name, given in graph[part]["inputs"].items()}, "class_type": graph[part]["class_type"], "_meta": {"title": titles[part]}}
+    return in_order({
+        id: {"inputs": {name: value(given) for name, given in graph[part]["inputs"].items()}, "class_type": graph[part]["class_type"], "_meta": {"title": titles[id]}}
         for part, id in running.items()
-    }
+    })
 
 
-def _every_node(document: dict[str, Any]) -> list[dict[str, Any]]:
+def in_order(graph: dict[str, Any]) -> dict[str, Any]:
+    """One order for what the editor sends and what we build, so that the same sheet is the same bytes from every door."""
+    return {id: {**graph[id], "inputs": dict(sorted(graph[id]["inputs"].items()))} for id in sorted(graph)}
+
+
+def _parts(document: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Every node that computes something, with its name. A closed card is no such node, though it may share a part's name."""
+    closed = {subgraph["id"] for subgraph in document["definitions"]["subgraphs"]}
     inside = [node for subgraph in document["definitions"]["subgraphs"] for node in subgraph["nodes"]]
-    return [node for node in [*inside, *document["nodes"]] if "underlight" in node["properties"]]
+    return [(node["properties"]["underlight"], node) for node in [*inside, *(node for node in document["nodes"] if node["type"] not in closed)]]

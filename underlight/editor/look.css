@@ -12,7 +12,7 @@
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-frame] { border-top-left-radius: 0; border-top-right-radius: 0; }
-:root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font-family: 'Underlight Marker', var(--font-inter), sans-serif; font-weight: 400; }
+:root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font-family: 'Underlight Marker', var(--font-inter), sans-serif; font-weight: 400; line-height: 1.35; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { opacity: 0; width: 6px; }
 :root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button] { opacity: .6; width: 20px; }
 :root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }
@@ -39,12 +39,13 @@
 .underlight-slip {
   position: fixed; z-index: 900; top: 104px; left: 50%; translate: -50% 0; max-width: min(720px, 90vw);
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 16px; border-radius: 6px;
-  background: var(--ul-you); color: var(--ul-youink); font: 500 14px/1.5 var(--font-inter), sans-serif; box-shadow: 0 12px 30px var(--ul-shadow);
+  background: var(--ul-lit); color: var(--ul-litink); font: 500 14px/1.5 var(--font-inter), sans-serif; box-shadow: 0 12px 30px var(--ul-shadow);
 }
 .underlight-slip p { margin: 0; }
-.underlight-slip button { border: 0; border-radius: 4px; padding: 6px 12px; background: var(--ul-youink); color: var(--ul-you); font: inherit; cursor: pointer; }
+.underlight-slip button { border: 0; border-radius: 4px; padding: 6px 12px; background: var(--ul-litink); color: var(--ul-lit); font: inherit; cursor: pointer; }
 
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }
 :root[data-underlight-sheet] .lg-node [data-widget-name=filename_prefix] { display: none; }
 :root[data-underlight-sheet] .lg-node[data-node-type=SaveImage] .lg-slot--output { visibility: hidden; }
+:root[data-underlight-sheet] [data-testid=node-badges] { display: none; }

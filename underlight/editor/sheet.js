@@ -35,11 +35,18 @@ export async function open(sheet, version = '', changes = {}) {
   const laid = await ask('lay_sheet', { sheet, version, ...changes })
   laidOut.set(`${laid.sheet} ${laid.version}`, laid)
   await app.loadGraphData(laid.document, true, true, tabOf(laid.sheet) ?? `${laid.title.replace(/[\\/:*?"<>|.]/g, ' ').trim().slice(0, 40)} ${laid.sheet}`)
+  keepSeed()
   fit()
   return laid
 }
 
-const tabOf = sheet => app.extensionManager.workflow.openWorkflows.find(tab => tab.activeState?.extra?.underlight?.sheet === sheet)
+/** ComfyUI would roll the seed right after a run, and the sheet would no longer say what made its picture. The person can switch that on. */
+function keepSeed() {
+  const inside = [...(root().subgraphs?.values() ?? [])].flatMap(graph => graph.nodes)
+  for (const its of [...root().nodes, ...inside].flatMap(node => node.widgets ?? [])) if (its.name === 'control_after_generate') its.value = 'fixed'
+}
+
+const tabOf = sheet => app.extensionManager.workflow.openWorkflows.find(tab => tab.activeState?.extra?.underlight?.sheet === sheet || tab.path.endsWith(` ${sheet}.json`))
 
 /** Called whenever a document of ours has been put on the canvas. */
 export async function dress() {
@@ -83,7 +90,7 @@ function showPicture(shown) {
 /** Yellow stands on what the person changed, and a slip on words the model cannot read. */
 export function refresh() {
   const mark = current(), laid = facts()
-  if (!mark) return markYellow([])
+  if (!mark) return closeSlip(), markYellow([])
   const now = values(), was = laid?.document.extra.underlight.settings ?? {}
   const wrote = laid && now.words !== laid.words
   const yellow = new Set([...(laid?.touched ?? []), ...(wrote ? ['prompt'] : []), ...(was.shape !== now.settings.shape ? ['shape'] : [])])
@@ -153,14 +160,16 @@ function glow(on) {
   else delete page.dataset.underlightDrawing
 }
 
-/** All cards in view, a little below the bars at the top. */
+/** Everything in view, clear of the menu on the left and the bars at the top. */
 export function fit() {
-  const { ds, canvas } = app.canvas, nodes = app.graph.nodes
-  if (!nodes.length) return
-  const left = Math.min(...nodes.map(node => node.pos[0])), top = Math.min(...nodes.map(node => node.pos[1])) - 50
-  const right = Math.max(...nodes.map(node => node.pos[0] + node.size[0])), bottom = Math.max(...nodes.map(node => node.pos[1] + node.size[1]))
-  const room = canvas.getBoundingClientRect(), side = 90, bars = 110
-  ds.scale = Math.min((room.width - 2 * side) / (right - left), (room.height - bars - 40) / (bottom - top), 1.4)
-  ds.offset = [(side + (room.width - 2 * side - (right - left) * ds.scale) / 2) / ds.scale - left, (bars + (room.height - bars - 40 - (bottom - top) * ds.scale) / 2) / ds.scale - top]
+  const { ds, canvas, graph } = app.canvas
+  const boxes = [...graph.nodes, graph.inputNode, graph.outputNode].filter(Boolean)
+  if (!graph.nodes.length) return
+  const edge = (side, far = 0) => boxes.map(({ pos, size }) => pos[side] + far * size[side])
+  const left = Math.min(...edge(0)), top = Math.min(...edge(1)) - 50, right = Math.max(...edge(0, 1)), bottom = Math.max(...edge(1, 1))
+  const room = canvas.getBoundingClientRect(), menu = 84, margin = 34, bars = 110
+  const wide = room.width - menu - margin, high = room.height - bars - 40
+  ds.scale = Math.min(wide / (right - left), high / (bottom - top), 1.4)
+  ds.offset = [(menu + (wide - (right - left) * ds.scale) / 2) / ds.scale - left, (bars + (high - (bottom - top) * ds.scale) / 2) / ds.scale - top]
   app.canvas.setDirty(true, true)
 }

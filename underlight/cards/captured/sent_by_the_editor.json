@@ -1,0 +1,863 @@
+{
+ "anima": {
+  "1": {
+   "inputs": {
+    "value": "safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left."
+   },
+   "class_type": "PrimitiveStringMultiline",
+   "_meta": {
+    "title": "你的话"
+   }
+  },
+  "3": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "2:2001",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "成品"
+   }
+  },
+  "2:2002": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "把结果变成像素的模型"
+   }
+  },
+  "2:2004": {
+   "inputs": {
+    "unet_name": "anima-turbo-v1.2b.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "画图的模型"
+   }
+  },
+  "2:2007": {
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "读懂文字的模型"
+   }
+  },
+  "2:2009": {
+   "inputs": {
+    "shape": "wide"
+   },
+   "class_type": "UnderlightShape",
+   "_meta": {
+    "title": "画幅"
+   }
+  },
+  "2:2006": {
+   "inputs": {
+    "width": [
+     "2:2009",
+     0
+    ],
+    "height": [
+     "2:2009",
+     1
+    ],
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "白纸"
+   }
+  },
+  "2:2008": {
+   "inputs": {
+    "words": [
+     "1",
+     0
+    ]
+   },
+   "class_type": "UnderlightWords",
+   "_meta": {
+    "title": "你的话到这里"
+   }
+  },
+  "2:2010": {
+   "inputs": {
+    "text": [
+     "2:2008",
+     0
+    ],
+    "clip": [
+     "2:2007",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "理解文字"
+   }
+  },
+  "2:2005": {
+   "inputs": {
+    "conditioning": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "ConditioningZeroOut",
+   "_meta": {
+    "title": "没有要避开的"
+   }
+  },
+  "2:2003": {
+   "inputs": {
+    "seed": 71230313351079,
+    "steps": 8,
+    "cfg": 1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1,
+    "model": [
+     "2:2004",
+     0
+    ],
+    "positive": [
+     "2:2010",
+     0
+    ],
+    "negative": [
+     "2:2005",
+     0
+    ],
+    "latent_image": [
+     "2:2006",
+     0
+    ]
+   },
+   "class_type": "KSampler",
+   "_meta": {
+    "title": "画"
+   }
+  },
+  "2:2001": {
+   "inputs": {
+    "samples": [
+     "2:2003",
+     0
+    ],
+    "vae": [
+     "2:2002",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "显影"
+   }
+  }
+ },
+ "moss-quick": {
+  "1": {
+   "inputs": {
+    "value": "下雨的夜里，一只橘猫蹲在便利店门口的红色塑料凳上，看着玻璃门里的灯光。"
+   },
+   "class_type": "PrimitiveStringMultiline",
+   "_meta": {
+    "title": "你的话"
+   }
+  },
+  "3": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "2:2001",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "成品"
+   }
+  },
+  "2:2002": {
+   "inputs": {
+    "vae_name": "flux2-vae_small.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "把结果变成像素的模型"
+   }
+  },
+  "2:2006": {
+   "inputs": {
+    "unet_name": "moss_image_base_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "画图的模型"
+   }
+  },
+  "2:2007": {
+   "inputs": {
+    "noise_seed": 187392306130361
+   },
+   "class_type": "RandomNoise",
+   "_meta": {
+    "title": "起始的噪点"
+   }
+  },
+  "2:2010": {
+   "inputs": {
+    "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+    "type": "moss_image",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "读懂文字的模型"
+   }
+  },
+  "2:2012": {
+   "inputs": {
+    "shape": "wide"
+   },
+   "class_type": "UnderlightShape",
+   "_meta": {
+    "title": "画幅"
+   }
+  },
+  "2:2014": {
+   "inputs": {
+    "cfg_cutoff_sigma": 0.7532,
+    "ratio_cap": 0.25,
+    "late_ratio_cap": 1,
+    "tail_ratio_cap": 0.5
+   },
+   "class_type": "MOSSRestartedAB2Sampler",
+   "_meta": {
+    "title": "每一步怎么走"
+   }
+  },
+  "2:2015": {
+   "inputs": {
+    "sigmas": "1, 0.99, 0.98, 0.968, 0.948, 0.918, 0.86, 0.75318, 0.482168, 0.224939, 0"
+   },
+   "class_type": "ManualSigmas",
+   "_meta": {
+    "title": "每一步多大"
+   }
+  },
+  "2:2013": {
+   "inputs": {
+    "shift": 5,
+    "sampling": "flow",
+    "model": [
+     "2:2006",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingAuraFlow",
+   "_meta": {
+    "title": "多花时间定构图"
+   }
+  },
+  "2:2008": {
+   "inputs": {
+    "text": "",
+    "clip": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "没有要避开的"
+   }
+  },
+  "2:2009": {
+   "inputs": {
+    "width": [
+     "2:2012",
+     0
+    ],
+    "height": [
+     "2:2012",
+     1
+    ],
+    "batch_size": 1
+   },
+   "class_type": "EmptyFlux2LatentImage",
+   "_meta": {
+    "title": "白纸"
+   }
+  },
+  "2:2011": {
+   "inputs": {
+    "words": [
+     "1",
+     0
+    ]
+   },
+   "class_type": "UnderlightWords",
+   "_meta": {
+    "title": "你的话到这里"
+   }
+  },
+  "2:2016": {
+   "inputs": {
+    "double_layers": "",
+    "single_layers": "22",
+    "start_percent": 0,
+    "end_percent": 1,
+    "model": [
+     "2:2013",
+     0
+    ]
+   },
+   "class_type": "SkipLayerGuidanceDiTSimple",
+   "_meta": {
+    "title": "形体更稳"
+   }
+  },
+  "2:2017": {
+   "inputs": {
+    "text": [
+     "2:2011",
+     0
+    ],
+    "clip": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "理解文字"
+   }
+  },
+  "2:2004": {
+   "inputs": {
+    "preset": "exact",
+    "warmup": 0.32,
+    "pattern": "FFFFFFFNNN",
+    "skip_mode": "hold",
+    "cache_space": "v",
+    "model": [
+     "2:2016",
+     0
+    ]
+   },
+   "class_type": "MOSSImageAccelerate",
+   "_meta": {
+    "title": "少算几遍"
+   }
+  },
+  "2:2005": {
+   "inputs": {
+    "cfg": 3,
+    "model": [
+     "2:2004",
+     0
+    ],
+    "positive": [
+     "2:2017",
+     0
+    ],
+    "negative": [
+     "2:2008",
+     0
+    ]
+   },
+   "class_type": "CFGGuider",
+   "_meta": {
+    "title": "照文字画"
+   }
+  },
+  "2:2003": {
+   "inputs": {
+    "noise": [
+     "2:2007",
+     0
+    ],
+    "guider": [
+     "2:2005",
+     0
+    ],
+    "sampler": [
+     "2:2014",
+     0
+    ],
+    "sigmas": [
+     "2:2015",
+     0
+    ],
+    "latent_image": [
+     "2:2009",
+     0
+    ]
+   },
+   "class_type": "SamplerCustomAdvanced",
+   "_meta": {
+    "title": "画"
+   }
+  },
+  "2:2001": {
+   "inputs": {
+    "samples": [
+     "2:2003",
+     0
+    ],
+    "vae": [
+     "2:2002",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "显影"
+   }
+  }
+ },
+ "krea2": {
+  "1": {
+   "inputs": {
+    "value": "A photograph taken from a customer's low stool at a tiny oden stall on a winter night, light snow falling. In front, filling the lower half of the frame, a square steel pot divided into compartments, the clear amber broth barely simmering: thick rounds of daikon gone translucent at the edges, boiled eggs stained tea-brown, a row of fried tofu pouches tied shut with strips of dried gourd, one of them split so the rice cake inside shows. A worn wooden ladle rests across the rim, its handle dark from years of hands. Steam rolls up and catches the light of a single bare bulb hanging just out of frame at the upper left, so the air on that side glows warm and the right side falls into blue. Behind the pot the stall is closed in by a clear plastic curtain, beaded with condensation; through it a street of wet asphalt, a parked bicycle with snow on the saddle, and two soft headlights far away. On the counter, a small dish of yellow mustard, a pair of chopsticks, and a paper cup of sake with a thumbprint in the frost. Nobody is in the picture. Shot on a 35 mm lens at f/2.8, focus on the split tofu pouch, natural grain, true colours."
+   },
+   "class_type": "PrimitiveStringMultiline",
+   "_meta": {
+    "title": "你的话"
+   }
+  },
+  "3": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "2:2001",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "成品"
+   }
+  },
+  "2:2002": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "把结果变成像素的模型"
+   }
+  },
+  "2:2004": {
+   "inputs": {
+    "unet_name": "krea2_turbo_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "画图的模型"
+   }
+  },
+  "2:2007": {
+   "inputs": {
+    "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+    "type": "krea2",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "读懂文字的模型"
+   }
+  },
+  "2:2009": {
+   "inputs": {
+    "shape": "wide"
+   },
+   "class_type": "UnderlightShape",
+   "_meta": {
+    "title": "画幅"
+   }
+  },
+  "2:2006": {
+   "inputs": {
+    "width": [
+     "2:2009",
+     0
+    ],
+    "height": [
+     "2:2009",
+     1
+    ],
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "白纸"
+   }
+  },
+  "2:2008": {
+   "inputs": {
+    "words": [
+     "1",
+     0
+    ]
+   },
+   "class_type": "UnderlightWords",
+   "_meta": {
+    "title": "你的话到这里"
+   }
+  },
+  "2:2010": {
+   "inputs": {
+    "text": [
+     "2:2008",
+     0
+    ],
+    "clip": [
+     "2:2007",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "理解文字"
+   }
+  },
+  "2:2005": {
+   "inputs": {
+    "conditioning": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "ConditioningZeroOut",
+   "_meta": {
+    "title": "没有要避开的"
+   }
+  },
+  "2:2003": {
+   "inputs": {
+    "seed": 63039931709759,
+    "steps": 8,
+    "cfg": 1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1,
+    "model": [
+     "2:2004",
+     0
+    ],
+    "positive": [
+     "2:2010",
+     0
+    ],
+    "negative": [
+     "2:2005",
+     0
+    ],
+    "latent_image": [
+     "2:2006",
+     0
+    ]
+   },
+   "class_type": "KSampler",
+   "_meta": {
+    "title": "画"
+   }
+  },
+  "2:2001": {
+   "inputs": {
+    "samples": [
+     "2:2003",
+     0
+    ],
+    "vae": [
+     "2:2002",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "显影"
+   }
+  }
+ },
+ "moss": {
+  "1": {
+   "inputs": {
+    "value": "A hand-painted animation still of a tiny bookbinder's workshop at the end of a rainy afternoon. A young woman with short ink-black hair and rolled-up sleeves leans over a wooden press, tightening its screw with both hands, a strip of red linen thread held between her lips. Around her the narrow room is stacked with half-sewn books, paper offcuts and jars of brushes. One small window on the left lets in grey light that shines on the wet roofs outside, while a brass desk lamp warms the press, her hands and the edge of her cheek. The camera looks slightly down from the top of a ladder. Visible gouache brushwork, soft paper grain, muted green and ochre colours with the red thread as the only strong accent."
+   },
+   "class_type": "PrimitiveStringMultiline",
+   "_meta": {
+    "title": "你的话"
+   }
+  },
+  "3": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "2:2001",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "成品"
+   }
+  },
+  "2:2002": {
+   "inputs": {
+    "vae_name": "flux2-vae_small.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "把结果变成像素的模型"
+   }
+  },
+  "2:2006": {
+   "inputs": {
+    "unet_name": "moss_image_base_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "画图的模型"
+   }
+  },
+  "2:2007": {
+   "inputs": {
+    "noise_seed": 136484695770289
+   },
+   "class_type": "RandomNoise",
+   "_meta": {
+    "title": "起始的噪点"
+   }
+  },
+  "2:2010": {
+   "inputs": {
+    "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+    "type": "moss_image",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "读懂文字的模型"
+   }
+  },
+  "2:2012": {
+   "inputs": {
+    "shape": "wide"
+   },
+   "class_type": "UnderlightShape",
+   "_meta": {
+    "title": "画幅"
+   }
+  },
+  "2:2014": {
+   "inputs": {
+    "cfg_cutoff_sigma": 0.701,
+    "ratio_cap": 0.5,
+    "late_ratio_cap": -1,
+    "tail_ratio_cap": -1
+   },
+   "class_type": "MOSSRestartedAB2Sampler",
+   "_meta": {
+    "title": "每一步怎么走"
+   }
+  },
+  "2:2015": {
+   "inputs": {
+    "steps": 15,
+    "guided_steps": 9,
+    "cutoff_sigma": 0.701,
+    "shift": 5
+   },
+   "class_type": "MOSSPinnedTCFGScheduler",
+   "_meta": {
+    "title": "每一步多大"
+   }
+  },
+  "2:2013": {
+   "inputs": {
+    "shift": 5,
+    "sampling": "flow",
+    "model": [
+     "2:2006",
+     0
+    ]
+   },
+   "class_type": "ModelSamplingAuraFlow",
+   "_meta": {
+    "title": "多花时间定构图"
+   }
+  },
+  "2:2008": {
+   "inputs": {
+    "text": "",
+    "clip": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "没有要避开的"
+   }
+  },
+  "2:2009": {
+   "inputs": {
+    "width": [
+     "2:2012",
+     0
+    ],
+    "height": [
+     "2:2012",
+     1
+    ],
+    "batch_size": 1
+   },
+   "class_type": "EmptyFlux2LatentImage",
+   "_meta": {
+    "title": "白纸"
+   }
+  },
+  "2:2011": {
+   "inputs": {
+    "words": [
+     "1",
+     0
+    ]
+   },
+   "class_type": "UnderlightWords",
+   "_meta": {
+    "title": "你的话到这里"
+   }
+  },
+  "2:2016": {
+   "inputs": {
+    "double_layers": "",
+    "single_layers": "22",
+    "start_percent": 0,
+    "end_percent": 1,
+    "model": [
+     "2:2013",
+     0
+    ]
+   },
+   "class_type": "SkipLayerGuidanceDiTSimple",
+   "_meta": {
+    "title": "形体更稳"
+   }
+  },
+  "2:2017": {
+   "inputs": {
+    "text": [
+     "2:2011",
+     0
+    ],
+    "clip": [
+     "2:2010",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "理解文字"
+   }
+  },
+  "2:2004": {
+   "inputs": {
+    "preset": "tcfg_15",
+    "warmup": 0.6,
+    "pattern": "N",
+    "skip_mode": "hold",
+    "cache_space": "x0",
+    "model": [
+     "2:2016",
+     0
+    ]
+   },
+   "class_type": "MOSSImageAccelerate",
+   "_meta": {
+    "title": "少算几遍"
+   }
+  },
+  "2:2005": {
+   "inputs": {
+    "cfg": 3,
+    "model": [
+     "2:2004",
+     0
+    ],
+    "positive": [
+     "2:2017",
+     0
+    ],
+    "negative": [
+     "2:2008",
+     0
+    ]
+   },
+   "class_type": "CFGGuider",
+   "_meta": {
+    "title": "照文字画"
+   }
+  },
+  "2:2003": {
+   "inputs": {
+    "noise": [
+     "2:2007",
+     0
+    ],
+    "guider": [
+     "2:2005",
+     0
+    ],
+    "sampler": [
+     "2:2014",
+     0
+    ],
+    "sigmas": [
+     "2:2015",
+     0
+    ],
+    "latent_image": [
+     "2:2009",
+     0
+    ]
+   },
+   "class_type": "SamplerCustomAdvanced",
+   "_meta": {
+    "title": "画"
+   }
+  },
+  "2:2001": {
+   "inputs": {
+    "samples": [
+     "2:2003",
+     0
+    ],
+    "vae": [
+     "2:2002",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "显影"
+   }
+  }
+ }
+}

@@ -74,6 +74,12 @@ app.registerExtension({
       }
       return run(...given)
     }
+    const seen = new WeakSet()
+    app.canvas.canvas.addEventListener('subgraph-opened', () => setTimeout(() => {
+      if (!sheet.current() || seen.has(app.canvas.graph)) return
+      seen.add(app.canvas.graph)
+      sheet.fit()
+    }, 300))
     hear(told => told.kind === 'sheet' && sheet.follow(told.sheet))
     document.addEventListener('input', () => sheet.current() && setTimeout(sheet.refresh, 50), true)
     document.addEventListener('click', () => sheet.current() && setTimeout(sheet.refresh, 200), true)

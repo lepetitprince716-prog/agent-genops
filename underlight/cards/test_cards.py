@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -10,7 +11,8 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 
-NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
+CAPTURED = Path(__file__).parent / "captured"
+NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
 CARD = shelf.card("text_to_picture")
 MODEL_FILES = ("unet_name", "clip_name", "vae_name")
 
@@ -108,7 +110,6 @@ class Making(Desk):
         loaded = {next(n["inputs"]["unet_name"] for n in c.args[1].values() if "unet_name" in n["inputs"]) for c in self.started.call_args_list}
         self.assertEqual(len(loaded), 3)
 
-
     def test_a_chinese_idea_goes_to_a_model_that_is_here_and_reads_it(self):
         made = drawing.make(self.call("page"), "雨夜的橘猫").result
         self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss")
@@ -145,6 +146,29 @@ class Canvas(Desk):
             self.assertEqual(from_editor.read_back(CARD, graph, mark), (graph_words(graph, mark), {**mark["settings"]}))
             values = {name: value for node in document["nodes"] for name, value in zip([i["name"] for i in node["inputs"] if "widget" in i], node.get("widgets_values", []))}
             self.assertEqual((values["shape"], values["seed"]), ("tall", 7))
+
+    def test_the_same_sheet_is_the_same_bytes_from_the_editor_the_page_and_the_chat(self):
+        sent = json.loads((CAPTURED / "sent_by_the_editor.json").read_text(encoding="utf-8"))
+        for name, graph in sent.items():
+            model, _, pace = name.partition("-")
+            words = next(node for node in graph.values() if node["class_type"] == "PrimitiveStringMultiline")["inputs"]["value"]
+            shape = next(node for node in graph.values() if node["class_type"] == "UnderlightShape")["inputs"]["shape"]
+            seed = next(value for node in graph.values() for field, value in node["inputs"].items() if field in ("seed", "noise_seed") and isinstance(value, int))
+            ran = {"editor": self.through_the_handler(graph)}
+            for door in ("page", "chat"):
+                call = replace(self.call(door), language="zh-Hans")
+                drawing.make(call, "x", prompt=words, model=model, settings={"shape": shape, "seed": seed, **({"pace": pace or "careful"} if model == "moss" else {})})
+                ran[door] = self.started.call_args.args[1]
+            for door, graph in ran.items():
+                self.assertEqual(json.dumps(graph, ensure_ascii=False), json.dumps(ran["page"], ensure_ascii=False), f"{name} {door}")
+
+    def through_the_handler(self, graph):
+        server = mock.Mock()
+        with mock.patch.dict("sys.modules", {"server": server}), mock.patch.object(from_editor.threading, "Thread"):
+            from_editor.listen(self.page)
+            (seen,) = server.PromptServer.instance.add_on_prompt_handler.call_args.args
+            mark = {"card": "text_to_picture"}
+            return seen({"prompt": graph, "extra_data": {"extra_pnginfo": {"workflow": {"extra": {"underlight": mark}}}}})["prompt"]
 
     def test_a_run_from_the_editor_becomes_the_next_version(self):
         sheet, graph, document = self.draw(model="anima", prompt="1girl, a cat", written_by="Someone")

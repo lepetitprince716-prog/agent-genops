@@ -23,7 +23,7 @@
      110
     ],
     "size": [
-     430,
+     440,
      480
     ],
     "names": {
@@ -61,12 +61,12 @@
     ],
     "title": "card.draw",
     "at": [
-     530,
-     240
+     520,
+     250
     ],
     "size": [
-     340,
-     250
+     350,
+     200
     ],
     "names": {
      "STRING": "words",
@@ -92,12 +92,10 @@
     ],
     "title": "card.result",
     "at": [
-     970,
+     960,
      0
     ],
     "names": {
-     "STRING": "words",
-     "text": "words",
      "IMAGE": "result",
      "images": "result"
     },
@@ -239,7 +237,8 @@
    "model": [
     "structure",
     0
-   ]
+   ],
+   "warmup": 0.32
   }
  },
  "guide": {
