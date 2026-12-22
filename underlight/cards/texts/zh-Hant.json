@@ -7,5 +7,11 @@
  "trouble.unknown_setting": "{card} 沒有叫 {given} 的設定。最接近的：{nearest}。",
  "trouble.model_missing": "這張卡要用的模型還沒下載：{files}。",
  "trouble.model_missing.get_ready": "下載",
- "cards.measured": "一張約一百萬像素的圖所需秒數，在限制為 16、12、8 GB 顯示記憶體的 RTX 5080 上測得。真正的 8 GB 顯示卡會慢一些。"
+ "cards.next.write": "還沒有畫。照這張說明替模型寫好詞，再畫。",
+ "cards.time.own": "這台電腦上約 {seconds} 秒",
+ "cards.time.like": "約 {seconds} 秒，在另一張 {card} 上測得",
+ "cards.time.unknown": "{size} GB 顯示記憶體放得下。要多久，畫完第一張就知道。",
+ "trouble.words_not_read": "{model}只讀得懂英文。",
+ "trouble.words_not_read.write_letter": "讓我的 AI 來寫",
+ "trouble.words_not_read.make": "用讀得懂我的語言的模型畫"
 }

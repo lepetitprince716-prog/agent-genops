@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Call, Trouble, near
+from . import timing
 
 HERE = Path(__file__).resolve().parent
 _NOT_OFFERED = HERE.parent / "dev"
@@ -31,6 +32,7 @@ class Control:
 class Choice:
     """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words.
 
+    `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
     `reads` lists the languages the model understands, all of them when empty. `quick` holds what differs when the person
     wants it sooner: another graph and its seconds. A choice without it has one pace, and the card's `pace` does not apply.
     """
@@ -40,7 +42,6 @@ class Choice:
     model: str
     writing: str
     seconds: dict[str, float] = field(default_factory=dict)
-    first_seconds: dict[str, float] = field(default_factory=dict)
     smallest_card: int = 8
     reads: tuple[str, ...] = ()
     quick: dict[str, Any] = field(default_factory=dict)
@@ -113,6 +114,8 @@ def card(wanted: str) -> Card:
 
 
 def told(call: Call, card: Card) -> dict[str, Any]:
+    """Everything about a card in the reader's language, with the writing card of each model."""
+
     def say(key: str) -> str:
         return call.say(f"card.{card.id}.{key}")
 
@@ -122,14 +125,14 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         return {"id": control.id, "name": say(control.id), "kind": control.kind, "default": control.default, **options, **only}
 
     def model(choice: Choice) -> dict[str, Any]:
-        quick = {"quick_seconds": choice.quick["seconds"]} if choice.quick else {}
-        return {"id": choice.id, "name": say(f"model.{choice.id}"), "seconds": choice.seconds, "first_seconds": choice.first_seconds, **quick, "how_to_write": choice.advice}
+        quick = {"quick": timing.told(call, card.id, choice.at("quick"), "quick")} if choice.quick else {}
+        pace = "careful" if choice.quick else ""
+        return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card.id, choice, pace), **quick, "writing": choice.advice}
 
     return {
         "id": card.id, "envelope": card.envelope, "name": say("name"), "promise": say("promise"), "takes": card.takes, "gives": card.gives,
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
-        "measured": call.say("cards.measured"),
     }
 
 

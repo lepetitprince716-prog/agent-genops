@@ -7,5 +7,11 @@
  "trouble.unknown_setting": "{card} has no setting called {given}. Closest: {nearest}.",
  "trouble.model_missing": "The model for this card is not on this computer yet: {files}.",
  "trouble.model_missing.get_ready": "Download it",
- "cards.measured": "Seconds for one picture of about one megapixel, measured on an RTX 5080 held down to 16, 12 or 8 GB. A real 8 GB card is slower."
+ "cards.next.write": "Nothing is drawn yet. Write the words for the model as its card says, then draw.",
+ "cards.time.own": "About {seconds} s on this computer",
+ "cards.time.like": "About {seconds} s, measured on another {card}",
+ "cards.time.unknown": "Fits a card with {size} GB. How long it takes here shows after the first picture.",
+ "trouble.words_not_read": "{model} reads only English.",
+ "trouble.words_not_read.write_letter": "Let my AI write it",
+ "trouble.words_not_read.make": "Draw it with the model that reads my language"
 }

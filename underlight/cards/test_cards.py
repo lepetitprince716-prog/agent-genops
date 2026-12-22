@@ -51,5 +51,79 @@ class Writing(unittest.TestCase):
             self.assertTrue(12 <= len(choice.advice.splitlines()) <= 30, f"{choice.id}: {len(choice.advice.splitlines())} lines")
 
 
+class Desk(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.comfy = mock.Mock()
+        self.comfy.get.return_value = {"devices": [{"name": "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"}]}
+        started = mock.patch.object(jobs, "start")
+        self.started = started.start()
+        self.addCleanup(started.stop)
+        there = mock.patch.object(drawing, "missing", return_value=[])
+        there.start()
+        self.addCleanup(there.stop)
+
+    def call(self, door):
+        root = self.root
+        return Call("en", door, places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), self.comfy)
+
+
+class Making(Desk):
+    def test_an_ai_that_sends_no_words_gets_the_writing_card_and_nothing_is_drawn(self):
+        answer = drawing.make(self.call("chat"), "a cat", model="moss")
+        self.assertIn("MOSS-Image", answer.result["writing"])
+        self.assertEqual((answer.next.do, answer.next.given["idea"], answer.next.given["model"]), ("make", "a cat", "moss"))
+        self.started.assert_not_called()
+        self.assertEqual(sheets.recent(self.call("chat")), [])
+
+    def test_words_the_model_cannot_read_are_not_drawn(self):
+        for door, repairs in {"page": ["write_letter", "make"], "shell": ["make"], "chat": []}.items():
+            with self.assertRaises(Trouble) as caught:
+                drawing.make(self.call(door), "雨夜的橘猫", prompt="雨夜的橘猫", model="anima")
+            self.assertEqual([repair.do for repair in caught.exception.repairs], repairs)
+        self.started.assert_not_called()
+
+    def test_the_repair_draws_the_same_words_with_a_model_that_reads_them(self):
+        with self.assertRaises(Trouble) as caught:
+            drawing.make(self.call("page"), "雨夜的橘猫", model="anima", settings={"shape": "tall"})
+        answer = drawing.make(self.call("page"), **caught.exception.repairs[1].given)
+        version = sheets.read(self.call("page"), answer.result["sheet"]).version()
+        self.assertEqual((version.choice, version.prompt, version.settings["shape"]), ("moss", "雨夜的橘猫", "tall"))
+
+    def test_foreign_letters_to_be_drawn_on_a_sign_are_no_foreign_words(self):
+        drawing.make(self.call("chat"), "x", prompt='a bookshop, the sign reads "夜航书店"', model="anima")
+        self.started.assert_called_once()
+
+    def test_a_drawing_and_a_photograph_run_different_graphs(self):
+        for model in ("anima", "moss", "krea2"):
+            drawing.make(self.call("page"), "a cat", model=model)
+        loaded = {next(n["inputs"]["unet_name"] for n in c.args[1].values() if "unet_name" in n["inputs"]) for c in self.started.call_args_list}
+        self.assertEqual(len(loaded), 3)
+
+
+class Times(Desk):
+    def model(self, name):
+        return next(m for m in shelf.told(self.call("page"), CARD)["models"] if m["id"] == name)
+
+    def test_a_time_is_told_only_for_a_card_that_was_measured(self):
+        self.assertEqual(self.model("moss")["seconds"], 4.1)
+        for other in ("RTX 5080 Laptop GPU", "RTX 4060 Ti", "cpu"):
+            self.comfy = mock.Mock()
+            self.comfy.get.return_value = {"devices": [{"name": other}]}
+            self.assertNotIn("seconds", self.model("moss"), other)
+            self.assertIn("8 GB", self.model("moss")["time"])
+
+    def test_the_first_picture_here_replaces_the_measured_time(self):
+        call = self.call("page")
+        made = drawing.make(call, "a cat", model="moss").result
+        sheets.change(call, made["sheet"], made["version"], state="done", seconds=12.4)
+        self.assertEqual(self.model("moss")["seconds"], 12.4)
+        self.assertEqual(self.model("moss")["quick"]["seconds"], 2.9)
+        drawing.make(call, "a dog", model="moss")
+        self.assertEqual(self.started.call_args.args[4], 12.4)
+
+
 if __name__ == "__main__":
     unittest.main()

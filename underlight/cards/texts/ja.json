@@ -7,5 +7,11 @@
  "trouble.unknown_setting": "{card} に {given} という設定はありません。近いもの：{nearest}。",
  "trouble.model_missing": "このカードのモデルがまだこのパソコンにありません：{files}。",
  "trouble.model_missing.get_ready": "ダウンロードする",
- "cards.measured": "約 100 万画素の絵 1 枚にかかる秒数です。使えるメモリを 16、12、8 GB に抑えた RTX 5080 で測りました。実際の 8 GB のカードではもう少しかかります。"
+ "cards.next.write": "まだ描いていません。この説明に沿ってモデル向けのことばを書いてから描いてください。",
+ "cards.time.own": "このパソコンで約 {seconds} 秒",
+ "cards.time.like": "約 {seconds} 秒（別の {card} で計測）",
+ "cards.time.unknown": "{size} GB のグラフィックボードに収まります。かかる時間は、1 枚描くとわかります。",
+ "trouble.words_not_read": "{model} が読めるのは英語だけです。",
+ "trouble.words_not_read.write_letter": "自分の AI に書いてもらう",
+ "trouble.words_not_read.make": "この言語が読めるモデルで描く"
 }

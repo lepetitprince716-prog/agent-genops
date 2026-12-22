@@ -2297,10 +2297,10 @@
    },
    "files": [
     "krea2-turbo-int8",
-    "qwen3vl-4b-fp8",
+    "qwen3vl-4b-int8",
     "qwen-image-vae"
    ],
-   "bytes": 18988960710
+   "bytes": 18605051982
   },
   {
    "id": "anima-turbo",

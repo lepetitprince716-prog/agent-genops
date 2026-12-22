@@ -2,7 +2,7 @@
 
 It draws nearly anything: paintings, prints, photographs, scenes with several people, and signs whose letters are right.
 
-Language: English or Chinese. The same scene written in either gave the same picture, equally exact.
+Language: English or Chinese, equally exact. Japanese and Korean are understood, but details slip (the cat sat elsewhere, had another colour), so translate those.
 
 Form: plain prose, as you would describe a picture to somebody who cannot see it. Tags alone make it lose track of who does what.
 Order: what happens and who does it; the place; where the viewer stands and where the light comes from; how it is made and what the colours do.
