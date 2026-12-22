@@ -235,6 +235,12 @@ class ForAnyone(Pictures):
         leads = {id: by_id[source]["type"] for id, source, *_ in document["links"]}
         self.assertEqual(leads, {1: "UNETLoader", 2: "CLIPLoader", 3: "VAELoader", 4: "LoraLoader", 5: "LoraLoader", 6: "PrimitiveStringMultiline"})
         self.assertEqual(document["last_node_id"], max(by_id))
+        added = [node for node in document["nodes"] if node["id"] > 3]
+        self.assertEqual(len(added), 3)
+        for one in added:
+            for other in document["nodes"]:
+                if other is not one:
+                    self.assertGreaterEqual(abs(one["pos"][1] - other["pos"][1]), 100, (one["type"], other["type"]))
 
     def test_a_node_that_only_hands_on_words_is_left_out(self):
         nodes = [self.node(1, "PrimitiveStringMultiline", ["a tram"], outputs=([1],)), self.node(2, "UnderlightWords", [], inputs=(("words", 1),), outputs=([2, 3],)), self.node(3, "UNETLoader", [], inputs=(("a", 2), ("b", 3)))]

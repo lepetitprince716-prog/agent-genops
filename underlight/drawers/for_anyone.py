@@ -11,6 +11,7 @@ from .worn import trigger
 
 Node = dict[str, Any]
 _GAP = 60
+_HEIGHT = 110
 
 
 @operation(doors=("page",))
@@ -39,6 +40,7 @@ class _Swap:
     def all(self) -> int:
         count = 0
         for graph in _graphs(self._document):
+            self._taken = [(*_pair(node.get("pos")), *_pair(node.get("size"))) for node in graph["nodes"]]
             for node in list(graph["nodes"]):
                 if swap := {"UnderlightBase": self._base, "UnderlightStyle": self._style, "UnderlightPicture": self._picture, "UnderlightWords": self._bypass}.get(node["type"]):
                     fresh = swap(graph, node)
@@ -62,7 +64,7 @@ class _Swap:
         found = partners.of(self._call, base)
         made = {}
         for number, (part, one) in enumerate(found.nodes.items()):
-            made[part] = self._make(node, one["class_type"], list(one["inputs"].values()), keep_id=number == 0, down=number * 170)
+            made[part] = self._make(node, one["class_type"], list(one["inputs"].values()), keep_id=number == 0)
         kinds = {"UNETLoader": ["MODEL"], "CLIPLoader": ["CLIP"], "VAELoader": ["VAE"], "CheckpointLoaderSimple": ["MODEL", "CLIP", "VAE"]}
         for part, one in made.items():
             one["outputs"] = [_output(kind) for kind in kinds[one["type"]]]
@@ -128,20 +130,29 @@ class _Swap:
         """Our nodes hand on words as their last output. A text node says them when something listens."""
         if len(node.get("outputs") or ()) < 3 or not node["outputs"][2].get("links"):
             return []
-        said = self._make(node, "PrimitiveStringMultiline", [words], keep_id=False, down=200)
+        said = self._make(node, "PrimitiveStringMultiline", [words], keep_id=False)
         said["outputs"] = [_output("STRING")]
         self._hand_on(graph, node, 2, said, 0)
         return [said]
 
-    def _make(self, node: Node, kind: str, values: list[Any], keep_id: bool, down: float = 0) -> Node:
+    def _make(self, node: Node, kind: str, values: list[Any], keep_id: bool) -> Node:
         if not keep_id:
             self._node += 1
         x, y = _pair(node.get("pos"))
-        width, height = _pair(node.get("size"))
+        width, _ = _pair(node.get("size"))
+        if not keep_id:
+            y = self._free_below(x, y, width)
         return {
-            "id": node["id"] if keep_id else self._node, "type": kind, "pos": [x, y + (height + _GAP + down if down else 0)], "size": [width, 110], "flags": {}, "order": node.get("order", 0),
+            "id": node["id"] if keep_id else self._node, "type": kind, "pos": [x, y], "size": [width, _HEIGHT], "flags": {}, "order": node.get("order", 0),
             "mode": node.get("mode", 0), "inputs": [], "outputs": [], "properties": {"Node name for S&R": kind}, "widgets_values": values,
         }
+
+    def _free_below(self, x: float, y: float, width: float) -> float:
+        """The next place in this column where no node lies yet, its title bar included."""
+        while below := [top + tall for left, top, wide, tall in self._taken if left < x + width and x < left + wide and top < y + _HEIGHT + _GAP and y < top + tall + _GAP]:
+            y = max(below) + _GAP
+        self._taken.append((x, y, width, _HEIGHT))
+        return y
 
     def _hand_on(self, graph: dict[str, Any], node: Node, slot: int, fresh: Node, to: int) -> None:
         """Everything that listened to `slot` of the old node listens to `to` of the new one."""
