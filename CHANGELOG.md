@@ -2,6 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
+- 2026-12-22: the doc-links step of `./check changed` also checks the heading a link names, by GitHub's anchor rules, and reads every Markdown file, because a renamed heading breaks links in files that did not change. It finds the 8 dead links below and skips code blocks.
 - 2026-12-22: the README is a fifth shorter and opens on a picture; six module cards replace the module texts, and what the docs already cover (nine steps, dispatch tiers, reference setup, chapter table) is linked instead of repeated. `assets/build.py` is split into theme, exchange and pixels. The prompt-qa and hardware exchanges move to those modules' READMEs. Installing for agents other than Claude Code takes one `ln -s` line in place of a loop.
 - 2026-12-22: `tools/` holds only the guard. The speed-test scripts (comfy_ab_harness, kernel_classes, gemm_probe, safetensors_prot_read) move to `lab/perf/`, and pretrain_gate, dataset_lakehouse and civitai_card_lint to `lab/training/`, each with a README; the contributing, conduct, security and accessibility pages move to `.github/`. Fixes `pretrain_gate.py --help`, which crashed, and 8 links to README headings that no longer existed.
 - 2026-12-17: new midjourney module: an offline prompt lint, paced batches through a signed-in browser with a numbered sheet, and 4K downloads of the picks only. It is not in the plugin: it needs Bun and is installed by its own guide.
