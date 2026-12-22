@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Underlight Sketchiii</title>
-<body>
-<form><textarea name="idea" rows="3" cols="60"></textarea><button>draw</button></form>
-<pre></pre><img width="608" alt="">
-<script type="module">
-const [out, img] = [document.querySelector('pre'), document.querySelector('img')]
-const go = async (name, given) => (await fetch(`/underlight/do/${name}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: JSON.stringify(given) })).json()
-const show = sheet => {
-  const top = sheet.versions.find(v => v.id === sheet.now)
-  out.textContent = JSON.stringify(top, null, 1)
-  if (top?.picture) img.src = `/underlight/picture/${sheet.id}/${top.id}`
-}
-const card = new URLSearchParams(location.search).get('card') ?? 'text_to_picture'
-document.forms[0].onsubmit = async e => { e.preventDefault(); out.textContent = JSON.stringify(await go('make', { idea: e.target.idea.value, card })) }
-new WebSocket(`ws://${location.host}/ws`).onmessage = ({ data }) => {
-  if (typeof data !== 'string') return
-  const { type, data: told } = JSON.parse(data)
-  if (type === 'underlight' && told.kind === 'sheet') show(told.sheet)
-}
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131E22'/%3E%3Crect x='6' y='6' width='20' height='20' rx='3' fill='%23EDF8F4'/%3E%3C/svg%3E">
+<link rel="preload" href="/underlight/page/fonts/marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/underlight/page/room.css">
+<link rel="stylesheet" href="/underlight/page/table.css">
+<link rel="stylesheet" href="/underlight/page/work.css">
+<link rel="stylesheet" href="/underlight/page/drawer.css">
+<script type="module" src="/underlight/page/desk.js"></script>
+</head>
+<body class="opening">
+<header id="top"></header>
+<section id="tasks" aria-live="polite"></section>
+<section id="others"></section>
+<form id="work"></form>
+<main id="table"></main>
+<nav id="sheets"></nav>
+<dialog id="drawer"></dialog>
+</body>
+</html>

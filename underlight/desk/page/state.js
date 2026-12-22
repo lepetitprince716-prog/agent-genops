@@ -1,0 +1,42 @@
+/** What the server last said, and the words and settings the person has not sent yet. */
+export const desk = {
+  opened: false, closed: false, language: '', depth: 'first', firstStart: false,
+  cards: [], card: null, sheets: [], sheet: null, previews: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
+  words: '', touched: {}, model: '', unsent: false, letterOut: false
+}
+
+const views = []
+let due = false
+
+export const view = draw => views.push(draw)
+
+
+export function show() {
+  if (due) return
+  due = true
+  queueMicrotask(() => { due = false; views.forEach(draw => draw(desk)) })
+}
+
+export const top = () => desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
+
+export const nameOf = (sheet, version) => `${sheet}/${version}`
+
+/** Take over the words and settings of the version on top, unless the person has begun to change them. */
+export function followTop() {
+  if (desk.unsent) return
+  const version = top()
+  const card = desk.cards.find(card => card.id === version?.card)
+  if (card) desk.card = card
+  desk.words = version?.idea ?? ''
+  desk.touched = Object.fromEntries((version?.touched ?? []).filter(name => name !== 'model').map(name => [name, version.settings[name]]))
+  desk.model = version?.touched.includes('model') ? version.choice : ''
+}
+
+export function rest(sheet) {
+  const drawn = sheet.versions.filter(version => version.picture)
+  const shown = drawn.find(version => version.id === sheet.now) ?? drawn.at(-1)
+  const known = { id: sheet.id, title: sheet.title, picture: shown?.id ?? '' }
+  const place = desk.sheets.findIndex(other => other.id === sheet.id)
+  if (place < 0) desk.sheets.unshift(known)
+  else desk.sheets[place] = known
+}

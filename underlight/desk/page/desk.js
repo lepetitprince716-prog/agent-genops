@@ -1,0 +1,82 @@
+import { $ } from './dom.js'
+import { ask, hear, listen, offered, speak } from './server.js'
+import { desk, followTop, nameOf, rest, show } from './state.js'
+import { flip, lay, lift } from './actions.js'
+import './top.js'
+import './first.js'
+import './work.js'
+import './others.js'
+import './table.js'
+import './sheets.js'
+import './tasks.js'
+import './drawer.js'
+
+async function open() {
+  const asked = new URLSearchParams(location.search).get('language')
+  const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '' })
+  if (!answer.ok) {
+    desk.closed = Boolean(answer.closed)
+    desk.trouble = answer.closed ? null : answer.trouble
+    return show()
+  }
+  const page = answer.result
+  desk.offers = await offered()
+  await speak(asked || page.language)
+  Object.assign(desk, {
+    opened: true, closed: false, language: asked || page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
+    cards: page.cards, card: desk.card ?? page.cards.find(card => card.id === new URLSearchParams(location.search).get('card')) ?? page.cards[0],
+    sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
+    progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now() - job.running * 1000 }]))
+  })
+  if (page.waiting && !desk.sheet) Object.assign(desk, { words: page.waiting.idea, touched: page.waiting.settings, model: page.waiting.model })
+  else followTop()
+  await askQuestions()
+  document.body.classList.remove('opening')
+  show()
+}
+
+async function askQuestions() {
+  const answer = await ask('list_requests')
+  if (answer.ok) desk.questions = answer.result.requests
+  show()
+}
+
+hear('open', () => { if (desk.closed || !desk.opened) open() })
+hear('close', () => { desk.closed = true; show() })
+hear('request', askQuestions)
+hear('sheet', ({ sheet }) => {
+  const known = desk.sheets.find(other => other.id === sheet.id)
+  const newest = sheet.versions.at(-1)
+  const begun = newest?.state === 'waiting' && (desk.newest?.[sheet.id] !== newest.id)
+  desk.newest = { ...desk.newest, [sheet.id]: newest?.id }
+  rest(sheet)
+  if (sheet.id === desk.sheet?.id) lay(sheet)
+  else if (begun && !desk.unsent && !desk.sending) lay(sheet)
+  else if (!known || newest?.state === 'done') show()
+})
+hear('progress', ({ sheet, version, share }) => {
+  const name = nameOf(sheet, version)
+  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share }
+  show()
+})
+hear('preview', ({ sheet, version, address }) => { desk.previews[nameOf(sheet, version)] = address; show() })
+hear('task', ({ task }) => { desk.tasks[task.id] = task; show() })
+hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
+hear('settings', ({ settings }) => {
+  const chosen = settings.desk ?? {}
+  desk.waiting = chosen.waiting ?? null
+  desk.depth = chosen.depth ?? desk.depth
+  if (chosen.language && desk.opened && chosen.language !== desk.language && !location.search.includes('language=')) return open()
+  show()
+})
+
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== desk.sheet?.id) lift(id) })
+addEventListener('keydown', event => {
+  if (event.target.closest('input, textarea, select, dialog, [role=radiogroup]') || event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.key === 'ArrowLeft') flip(-1)
+  if (event.key === 'ArrowRight') flip(1)
+})
+setInterval(() => { if (Object.keys(desk.progress).length) show() }, 1000)
+
+await open()
+listen()

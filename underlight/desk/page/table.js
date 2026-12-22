@@ -1,0 +1,99 @@
+import { $, fill, h } from './dom.js'
+import { known, say, spoken, told } from './server.js'
+import { desk, nameOf, show, top, view } from './state.js'
+import { again, flip, forget, progressOf, redraw, repair, reply, stop } from './actions.js'
+import { openDrawer } from './drawer.js'
+
+const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
+const measured = {}
+const gone = new Set()
+
+const table = $('table')
+const stack = h('div', { class: 'stack' })
+const notes = h('div', { class: 'notes', 'aria-live': 'polite' })
+table.append(stack, notes)
+
+view(() => {
+  table.hidden = desk.firstStart || !desk.opened
+  if (table.hidden) return
+  const version = top()
+  const name = version ? nameOf(desk.sheet.id, version.id) : ''
+  const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
+  stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, gone.has(name), desk.waiting], () => [
+    ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
+    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, picture(version, name), foot(version, name)),
+    h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
+  ])
+  if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
+  showNotes()
+})
+
+function picture(version, name) {
+  if (!version) return h('div', { class: 'picture' })
+  if (version.state === 'done' && gone.has(name)) return h('div', { class: 'picture said-so' }, h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))
+  if (version.state === 'done') {
+    return h('a', { class: 'picture', href: `/underlight/picture/${name}`, target: '_blank', 'aria-label': say('desk.full_size') }, h('img', {
+      src: `/underlight/picture/${name}?width=${widest()}`, alt: version.idea,
+      onload: event => { measured[name] = event.target.naturalWidth / event.target.naturalHeight; stack.style.setProperty('--shape', measured[name]) },
+      onerror: () => { gone.add(name); show() }
+    }))
+  }
+  if (version.state === 'failed') return h('div', { class: 'picture said-so' }, ...troubled({ ...told(version.trouble), tried: 'draw' }))
+  if (version.state === 'stopped') return h('div', { class: 'picture said-so' }, h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))
+  return h('div', { class: 'picture' }, h('img', { class: 'growing', alt: '', hidden: true }), h('div', { class: 'line', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
+}
+
+function foot(version, name) {
+  if (!version) return desk.waiting && h('footer', {}, h('p', {}, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind')))
+  if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
+  if (version.state !== 'done' || gone.has(name)) return null
+  return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
+    h('a', { class: 'button', href: `/underlight/picture/${name}`, download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
+}
+
+/** The picture grows without the sheet being laid again. */
+function follow(version, name) {
+  const { share = 0, since = Date.now(), expected = 0 } = progressOf(version) ?? {}
+  const seconds = (Date.now() - since) / 1000
+  const line = stack.querySelector('.line')
+  line.style.setProperty('--share', share)
+  line.setAttribute('aria-valuenow', Math.round(share * 100))
+  stack.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : timeLeft(share > 0.08 ? seconds * (1 - share) / share : expected - seconds)
+  const growing = stack.querySelector('.growing')
+  if (desk.previews[name] && growing.getAttribute('src') !== desk.previews[name]) {
+    growing.src = desk.previews[name]
+    growing.hidden = false
+  }
+}
+
+export function timeLeft(seconds) {
+  if (!(seconds > 0)) return say('desk.drawing')
+  if (seconds < 5) return say('desk.left.soon')
+  return seconds < 90 ? say('desk.left.seconds', { count: Math.ceil(seconds / 5) * 5 }) : say('desk.left.minutes', { count: Math.round(seconds / 60) })
+}
+
+function troubled(trouble) {
+  const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
+  return [h('p', {}, trouble.say), h('div', { class: 'choices' },
+    ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
+    !repairs.length && trouble.tried === 'draw' && h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))]
+}
+
+function showNotes() {
+  const version = top()
+  const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
+  fill(notes, [spoken(), desk.closed, trouble, desk.questions.map(question => question.id)], () => [
+    desk.closed && h('div', { class: 'note' }, h('p', {}, known('desk.closed') ? say('desk.closed') : 'ComfyUI is closed.')),
+    ...desk.questions.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.question), h('div', { class: 'choices' },
+      h('button', { type: 'button', class: 'main', onclick: () => reply(question, true) }, say('desk.yes')),
+      h('button', { type: 'button', onclick: () => reply(question, false) }, say('desk.no'))))),
+    trouble && h('div', { class: 'note', role: 'alert' }, ...troubled({ ...trouble, tried: '' }), h('button', { type: 'button', class: 'away', 'aria-label': say('desk.close'), onclick: () => { desk.trouble = null; show() } }))
+  ])
+}
+
+const widest = () => Math.min(2560, Math.ceil(table.clientWidth * devicePixelRatio / 320) * 320)
+
+const fileName = words => words.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 60) || 'underlight'
+
+stack.addEventListener('click', event => { if (event.target.closest('.under-1, .under-2')) flip(-1) })

@@ -1,0 +1,15 @@
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--slate); color: var(--text); box-shadow: -20px 0 60px rgb(0 0 0 / .5) }
+dialog[open] { animation: slide .2s ease-out }
+dialog::backdrop { background: rgb(6 12 14 / .55) }
+@keyframes slide { from { transform: translateX(40px); opacity: 0 } }
+.inside { padding: 30px 32px 48px; display: grid; gap: 24px }
+.inside .head { display: flex; justify-content: space-between; align-items: center; gap: 16px }
+.inside button { background: #45606A }
+.inside button:hover:not(:disabled) { background: #55737E }
+.inside ul { display: grid; gap: 28px }
+.inside li { display: grid; gap: 6px; justify-items: start }
+.inside li button { margin-top: 6px }
+.state { color: #B9D9D2 }
+.lines { display: grid; gap: 12px; justify-items: start }
+.lines pre { background: var(--room); border-radius: 4px; padding: 14px 16px; width: 100%; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap }
+@media (max-width: 560px) { .inside { padding: 20px 18px 40px } }

@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..cards import shelf
+from ..hub import Answer, Call, Trouble, operation
+from ..models import suits
+from . import drawing
+
+_LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
+_LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+)[\s*_]*[:：][\s*_]*(.*)$")
+
+
+@operation(doors=("page",))
+def write_letter(
+    call: Call,
+    idea: Annotated[str, "The person's words."],
+    card: Annotated[str, "Which card."] = "text_to_picture",
+    model: Annotated[str, "Empty takes the one that suits this computer."] = "",
+) -> Answer:
+    """What the person copies into the chat of an AI that cannot reach the desk."""
+    chosen = shelf.card(card)
+    choice = chosen.choice(model) if model else suits(call, chosen.choices)
+    told = shelf.told(call, chosen)
+    entry = next(m for m in told["models"] if m["id"] == choice.id)
+    letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
+        idea=idea.strip(), card=told["name"], promise=told["promise"], model=entry["name"], writing=entry["writing"],
+        language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options),
+    )
+    return Answer({"letter": letter.strip() + "\n"})
+
+
+@operation(doors=("page",), writes=True)
+def take_answer(
+    call: Call,
+    answer: Annotated[str, "What the person's AI wrote back."],
+    idea: Annotated[str, "The person's words."],
+    card: Annotated[str, "Which card."] = "text_to_picture",
+    model: Annotated[str, "Only when the person chose one."] = "",
+    settings: Annotated[dict[str, Any], "Only what the person set by hand."] = {},
+    sheet: Annotated[str, "Put it on this sheet. Empty starts a new one."] = "",
+) -> Answer:
+    """Draw from the answer of the person's AI."""
+    chosen = shelf.card(card)
+    read = parsed(answer, chosen)
+    if not read["prompt"]:
+        raise Trouble("answer_empty")
+    given = {"idea": idea, "card": card, "model": model, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
+    return drawing.make(call, touched=(*settings, *(["model"] if model else [])), **given)
+
+
+def parsed(answer: str, card: shelf.Card) -> dict[str, Any]:
+    """The labelled lines of an answer. Chats wrap them in fences and bold type, and some leave the labels out."""
+    options = {control.id: control.options for control in card.controls if control.options}
+    found: dict[str, list[str]] = {}
+    label = ""
+    for line in answer.replace("\r\n", "\n").split("\n"):
+        if line.strip().startswith("```"):
+            continue
+        match = _LABEL.match(line)
+        if match and (name := match[1].lower()) in ("prompt", "added", "by", *options):
+            label, line = name, match[2]
+        found.setdefault(label, []).append(line)
+    said = {name: "\n".join(lines).strip() for name, lines in found.items()}
+    words = {name: said.get(name, "").rstrip("* ").lower() for name in options}
+    return {
+        "prompt": said.get("prompt", "" if len(said) > 1 else said.get("", "")),
+        "added": said.get("added", "").split("\n")[0],
+        "written_by": said.get("by", "").split("\n")[0][:60],
+        "settings": {name: word for name, word in words.items() if word in options[name]},
+    }
+
+
+def _setting(control: shelf.Control) -> str:
+    return f"{control.id.upper()}: only if my idea asks for it, one of {', '.join(control.options)}"
