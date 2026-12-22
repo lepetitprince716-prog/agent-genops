@@ -46,7 +46,7 @@ class Pixels:
 def read(path: Path) -> Pixels:
     with Image.open(path) as opened:
         profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
-        deep = _deep(path) if opened.format in ("PNG", "TIFF") else None
+        deep = _deep(path) if _bits(path, opened) == 16 else None
         if deep is not None:
             return Pixels(deep, profile, dots)
         image = ImageOps.exif_transpose(opened)
@@ -98,6 +98,16 @@ def _into_place(draft: Path, path: Path) -> None:
             if not left:
                 raise
             time.sleep(0.05)
+
+
+def _bits(path: Path, opened: Image.Image) -> int:
+    """Bits per colour as the file says it. Pillow tells only what it made of them."""
+    if opened.format == "TIFF":
+        return max(opened.tag_v2.get(258, (8,)))
+    if opened.format != "PNG":
+        return 8
+    with path.open("rb") as file:
+        return file.read(25)[24]
 
 
 def _deep(path: Path) -> np.ndarray | None:
