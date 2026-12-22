@@ -1,0 +1,1625 @@
+{
+"CFGGuider": {
+"input": {
+"required": {
+"model": [
+"MODEL",
+{}
+],
+"positive": [
+"CONDITIONING",
+{}
+],
+"negative": [
+"CONDITIONING",
+{}
+],
+"cfg": [
+"FLOAT",
+{
+"default": 8.0,
+"min": 0.0,
+"max": 100.0,
+"step": 0.1,
+"round": 0.01
+}
+]
+}
+},
+"input_order": {
+"required": [
+"model",
+"positive",
+"negative",
+"cfg"
+]
+},
+"is_input_list": false,
+"output": [
+"GUIDER"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"GUIDER"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "CFGGuider",
+"display_name": "CFG Guider",
+"description": "",
+"python_module": "comfy_extras.nodes_custom_sampler",
+"category": "model/sampling/guiders",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"CLIPLoader": {
+"input": {
+"required": {
+"clip_name": [
+[
+"qwen3.5_9b_w4a8_gptq.safetensors",
+"qwen3vl_4b_int8_convrot.safetensors",
+"qwen_3_06b_base.safetensors"
+]
+],
+"type": [
+[
+"stable_diffusion",
+"stable_cascade",
+"sd3",
+"stable_audio",
+"mochi",
+"ltxv",
+"pixart",
+"cosmos",
+"lumina2",
+"wan",
+"hidream",
+"chroma",
+"ace",
+"omnigen2",
+"qwen_image",
+"hunyuan_image",
+"flux2",
+"ovis",
+"longcat_image",
+"cogvideox",
+"lens",
+"pixeldit",
+"ideogram4",
+"boogu",
+"krea2",
+"joyimage",
+"mage",
+"minimax",
+"yue2",
+"flux3",
+"moss_image",
+"fibo2",
+"pan2"
+]
+]
+},
+"optional": {
+"device": [
+[
+"default",
+"cpu"
+],
+{
+"advanced": true
+}
+]
+}
+},
+"input_order": {
+"required": [
+"clip_name",
+"type"
+],
+"optional": [
+"device"
+]
+},
+"is_input_list": false,
+"output": [
+"CLIP"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"CLIP"
+],
+"name": "CLIPLoader",
+"display_name": "Load CLIP",
+"description": "Recipes:\nsd: clip-l\nstable cascade: clip-g\nsd3: t5 xxl / clip-g / clip-l\nstable audio: t5 base\nmochi: t5 xxl\ncogvideox: t5 xxl (226-token padding)\ncosmos: old t5 xxl\nlumina2: gemma 2 2B\nwan: umt5 xxl\nhidream: llama-3.1 (Recommend) or t5\nomnigen2: qwen vl 2.5 3B\njoyimage: qwen3-vl 8B\nlens: gpt-oss-20b\npixeldit: gemma 2 2B elm\nminimax: MiniMax H3 Qwen3-VL or Music3 Qwen/RVQ\nflux3: qwen3-vl 4B\nfibo2: qwen3-vl 4B",
+"python_module": "nodes",
+"category": "model/loaders",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": []
+},
+"CLIPTextEncode": {
+"input": {
+"required": {
+"text": [
+"STRING",
+{
+"multiline": true,
+"dynamicPrompts": true,
+"tooltip": "The text to be encoded."
+}
+],
+"clip": [
+"CLIP",
+{
+"tooltip": "The CLIP model used for encoding the text."
+}
+]
+}
+},
+"input_order": {
+"required": [
+"text",
+"clip"
+]
+},
+"is_input_list": false,
+"output": [
+"CONDITIONING"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"CONDITIONING"
+],
+"name": "CLIPTextEncode",
+"display_name": "CLIP Text Encode (Prompt)",
+"description": "Encodes a text prompt using a CLIP model into an embedding that can be used to guide the diffusion model towards generating specific images.",
+"python_module": "nodes",
+"category": "model/conditioning",
+"output_node": false,
+"has_intermediate_output": false,
+"output_tooltips": [
+"A conditioning containing the embedded text used to guide the diffusion model."
+],
+"search_aliases": [
+"text",
+"prompt",
+"text prompt",
+"positive prompt",
+"negative prompt",
+"encode text",
+"text encoder",
+"encode prompt"
+]
+},
+"ConditioningZeroOut": {
+"input": {
+"required": {
+"conditioning": [
+"CONDITIONING"
+]
+}
+},
+"input_order": {
+"required": [
+"conditioning"
+]
+},
+"is_input_list": false,
+"output": [
+"CONDITIONING"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"CONDITIONING"
+],
+"name": "ConditioningZeroOut",
+"display_name": "Conditioning Zero Out",
+"description": "",
+"python_module": "nodes",
+"category": "model/conditioning/transform",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": [
+"null conditioning",
+"clear conditioning"
+]
+},
+"EmptyFlux2LatentImage": {
+"input": {
+"required": {
+"width": [
+"INT",
+{
+"default": 1024,
+"min": 16,
+"max": 16384,
+"step": 16
+}
+],
+"height": [
+"INT",
+{
+"default": 1024,
+"min": 16,
+"max": 16384,
+"step": 16
+}
+],
+"batch_size": [
+"INT",
+{
+"default": 1,
+"min": 1,
+"max": 4096
+}
+]
+}
+},
+"input_order": {
+"required": [
+"width",
+"height",
+"batch_size"
+]
+},
+"is_input_list": false,
+"output": [
+"LATENT"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"LATENT"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "EmptyFlux2LatentImage",
+"display_name": "Empty Flux 2 Latent",
+"description": "",
+"python_module": "comfy_extras.nodes_flux",
+"category": "model/latent/flux",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"EmptyLatentImage": {
+"input": {
+"required": {
+"width": [
+"INT",
+{
+"default": 1024,
+"min": 16,
+"max": 16384,
+"step": 8,
+"tooltip": "The width of the latent images in pixels."
+}
+],
+"height": [
+"INT",
+{
+"default": 1024,
+"min": 16,
+"max": 16384,
+"step": 8,
+"tooltip": "The height of the latent images in pixels."
+}
+],
+"batch_size": [
+"INT",
+{
+"default": 1,
+"min": 1,
+"max": 4096,
+"tooltip": "The number of latent images in the batch."
+}
+]
+}
+},
+"input_order": {
+"required": [
+"width",
+"height",
+"batch_size"
+]
+},
+"is_input_list": false,
+"output": [
+"LATENT"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"LATENT"
+],
+"name": "EmptyLatentImage",
+"display_name": "Empty Latent Image",
+"description": "Create a new batch of empty latent images to be denoised via sampling.",
+"python_module": "nodes",
+"category": "model/latent",
+"output_node": false,
+"has_intermediate_output": false,
+"output_tooltips": [
+"The empty latent image batch."
+],
+"search_aliases": [
+"empty",
+"empty latent",
+"new latent",
+"create latent",
+"blank latent",
+"blank"
+]
+},
+"ImageCompare": {
+"input": {
+"required": {
+"compare_view": [
+"IMAGECOMPARE",
+{
+"socketless": true
+}
+]
+},
+"optional": {
+"image_a": [
+"IMAGE",
+{}
+],
+"image_b": [
+"IMAGE",
+{}
+]
+},
+"hidden": {
+"prompt": [
+"PROMPT"
+],
+"extra_pnginfo": [
+"EXTRA_PNGINFO"
+]
+}
+},
+"input_order": {
+"required": [
+"compare_view"
+],
+"optional": [
+"image_a",
+"image_b"
+],
+"hidden": [
+"prompt",
+"extra_pnginfo"
+]
+},
+"is_input_list": false,
+"output": [],
+"output_is_list": [],
+"output_name": [],
+"output_tooltips": [],
+"output_matchtypes": null,
+"name": "ImageCompare",
+"display_name": "Compare Images",
+"description": "Compares two images side by side with a slider.",
+"python_module": "comfy_extras.nodes_image_compare",
+"category": "image",
+"output_node": true,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": "Image Tools",
+"has_intermediate_output": false
+},
+"ImageScale": {
+"input": {
+"required": {
+"image": [
+"IMAGE"
+],
+"upscale_method": [
+[
+"nearest-exact",
+"bilinear",
+"area",
+"bicubic",
+"lanczos"
+]
+],
+"width": [
+"INT",
+{
+"default": 512,
+"min": 0,
+"max": 16384,
+"step": 1
+}
+],
+"height": [
+"INT",
+{
+"default": 512,
+"min": 0,
+"max": 16384,
+"step": 1
+}
+],
+"crop": [
+[
+"disabled",
+"center"
+]
+]
+}
+},
+"input_order": {
+"required": [
+"image",
+"upscale_method",
+"width",
+"height",
+"crop"
+]
+},
+"is_input_list": false,
+"output": [
+"IMAGE"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"IMAGE"
+],
+"name": "ImageScale",
+"display_name": "Upscale Image",
+"description": "",
+"python_module": "nodes",
+"category": "image/upscaling",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": [
+"resize",
+"resize image",
+"scale image",
+"image resize",
+"zoom",
+"zoom in",
+"change size"
+],
+"essentials_category": "Image Tools"
+},
+"KSampler": {
+"input": {
+"required": {
+"model": [
+"MODEL",
+{
+"tooltip": "The model used for denoising the input latent."
+}
+],
+"seed": [
+"INT",
+{
+"default": 0,
+"min": 0,
+"max": 18446744073709551615,
+"control_after_generate": true,
+"tooltip": "The random seed used for creating the noise."
+}
+],
+"steps": [
+"INT",
+{
+"default": 20,
+"min": 1,
+"max": 10000,
+"tooltip": "The number of steps used in the denoising process."
+}
+],
+"cfg": [
+"FLOAT",
+{
+"default": 8.0,
+"min": 0.0,
+"max": 100.0,
+"step": 0.1,
+"round": 0.01,
+"tooltip": "The Classifier-Free Guidance scale balances creativity and adherence to the prompt. Higher values result in images more closely matching the prompt however too high values will negatively impact quality."
+}
+],
+"sampler_name": [
+[
+"euler",
+"euler_cfg_pp",
+"euler_ancestral",
+"euler_ancestral_cfg_pp",
+"heun",
+"heunpp2",
+"exp_heun_2_x0",
+"exp_heun_2_x0_sde",
+"dpm_2",
+"dpm_2_ancestral",
+"lms",
+"ab3",
+"dpm_fast",
+"dpm_adaptive",
+"dpmpp_2s_ancestral",
+"dpmpp_2s_ancestral_cfg_pp",
+"dpmpp_sde",
+"dpmpp_sde_gpu",
+"dpmpp_2m",
+"dpmpp_2m_cfg_pp",
+"dpmpp_2m_sde",
+"dpmpp_2m_sde_gpu",
+"dpmpp_2m_sde_heun",
+"dpmpp_2m_sde_heun_gpu",
+"dpmpp_3m_sde",
+"dpmpp_3m_sde_gpu",
+"ddpm",
+"lcm",
+"ipndm",
+"ipndm_v",
+"deis",
+"cfgpp_ud10_ab",
+"res_multistep",
+"res_multistep_cfg_pp",
+"res_multistep_ancestral",
+"res_multistep_ancestral_cfg_pp",
+"gradient_estimation",
+"gradient_estimation_cfg_pp",
+"er_sde",
+"seeds_2",
+"seeds_3",
+"sa_solver",
+"sa_solver_pece",
+"ddim",
+"uni_pc",
+"uni_pc_bh2"
+],
+{
+"tooltip": "The algorithm used when sampling, this can affect the quality, speed, and style of the generated output."
+}
+],
+"scheduler": [
+[
+"simple",
+"sgm_uniform",
+"karras",
+"exponential",
+"ddim_uniform",
+"beta",
+"normal",
+"linear_quadratic",
+"kl_optimal"
+],
+{
+"tooltip": "The scheduler controls how noise is gradually removed to form the image."
+}
+],
+"positive": [
+"CONDITIONING",
+{
+"tooltip": "The conditioning describing the attributes you want to include in the image."
+}
+],
+"negative": [
+"CONDITIONING",
+{
+"tooltip": "The conditioning describing the attributes you want to exclude from the image."
+}
+],
+"latent_image": [
+"LATENT",
+{
+"tooltip": "The latent image to denoise."
+}
+],
+"denoise": [
+"FLOAT",
+{
+"default": 1.0,
+"min": 0.0,
+"max": 1.0,
+"step": 0.01,
+"tooltip": "The amount of denoising applied, lower values will maintain the structure of the initial image allowing for image to image sampling."
+}
+]
+}
+},
+"input_order": {
+"required": [
+"model",
+"seed",
+"steps",
+"cfg",
+"sampler_name",
+"scheduler",
+"positive",
+"negative",
+"latent_image",
+"denoise"
+]
+},
+"is_input_list": false,
+"output": [
+"LATENT"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"LATENT"
+],
+"name": "KSampler",
+"display_name": "KSampler",
+"description": "Uses the provided model, positive and negative conditioning to denoise the latent image.",
+"python_module": "nodes",
+"category": "model/sampling",
+"output_node": false,
+"has_intermediate_output": false,
+"output_tooltips": [
+"The denoised latent."
+],
+"search_aliases": [
+"sampler",
+"sample",
+"generate",
+"denoise",
+"diffuse",
+"txt2img",
+"img2img"
+]
+},
+"LoadImage": {
+"input": {
+"required": {
+"image": [
+[
+"example.png"
+],
+{
+"image_upload": true
+}
+]
+}
+},
+"input_order": {
+"required": [
+"image"
+]
+},
+"is_input_list": false,
+"output": [
+"IMAGE",
+"MASK"
+],
+"output_is_list": [
+false,
+false
+],
+"output_name": [
+"IMAGE",
+"MASK"
+],
+"name": "LoadImage",
+"display_name": "Load Image",
+"description": "",
+"python_module": "nodes",
+"category": "image",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": [
+"load image",
+"open image",
+"import image",
+"image input",
+"upload image",
+"read image",
+"image loader"
+],
+"essentials_category": "Basics"
+},
+"MOSSImageAccelerate": {
+"input": {
+"required": {
+"model": [
+"MODEL",
+{}
+],
+"preset": [
+"COMBO",
+{
+"tooltip": "off: unchanged. light, balanced, fast: about 16, 22 and 30 percent fewer forwards at 25 steps. fast_50: phased 50-step Base schedule (48/100 forwards, ~2x speedup, falls back to fast below 30 steps). tcfg_20: truncated-CFG 20-step Base schedule (13 full + 7 unguided = 33/40 forwards, 3.0x faster than 50-step Base, falls back to fast below 16 steps). tcfg_15: truncated-CFG 15-step Base schedule (9 full + 6 unguided = 24/30 forwards, ~4.0x faster when paired with MOSSRestartedAB2Sampler and MOSSPinnedTCFGScheduler, falls back to fast below 12 steps). tcfg_15_reuse20: 20-NFE front-anchored velocity-space CFG reuse + 6 unguided AB2 tail (FFCFCFCCFNNNNNN, ~5.0x vs 50-step Base, falls back to tcfg_15 below 15 steps). tcfg_15_reuse19: 19-NFE aggressive reuse (FFCFCCFCCNNNNNN, ~5.3x vs 50-step Base). refine: for the second, partial-denoise pass of an upscale or hires fix only (about 33 percent fewer forwards at 9 steps, denoise 0.35); it changes the content of a full-denoise first pass, so do not use it there. custom: the four inputs below. exact: pattern holds the whole run, one letter per step.",
+"default": "balanced",
+"multiselect": false,
+"options": [
+"off",
+"light",
+"balanced",
+"fast",
+"fast_50",
+"tcfg_20",
+"tcfg_15",
+"tcfg_15_reuse20",
+"tcfg_15_reuse19",
+"refine",
+"custom",
+"exact"
+]
+}
+]
+},
+"optional": {
+"warmup": [
+"FLOAT",
+{
+"tooltip": "custom only. Share of the steps, from the start, that always run full CFG.",
+"default": 0.32,
+"min": 0.2,
+"max": 0.9,
+"step": 0.01
+}
+],
+"pattern": [
+"STRING",
+{
+"tooltip": "custom: repeated after the warmup. exact: one letter per step, 6 to 32; at any other step count every step runs full CFG. F full CFG, C positive prompt only with reused guidance, N positive prompt only with no guidance, S no model call. No two S in a row; custom does not mix N and S.",
+"default": "CCF",
+"multiline": false
+}
+],
+"skip_mode": [
+"COMBO",
+{
+"tooltip": "custom and exact. hold: an S step repeats the last prediction. linear: extrapolates the last two over sigma.",
+"default": "hold",
+"multiselect": false,
+"options": [
+"hold",
+"linear"
+]
+}
+],
+"cache_space": [
+"COMBO",
+{
+"tooltip": "custom and exact. x0: hold and reuse guidance on the denoised prediction. v: on the flow velocity.",
+"default": "x0",
+"multiselect": false,
+"options": [
+"x0",
+"v"
+]
+}
+]
+}
+},
+"input_order": {
+"required": [
+"model",
+"preset"
+],
+"optional": [
+"warmup",
+"pattern",
+"skip_mode",
+"cache_space"
+]
+},
+"is_input_list": false,
+"output": [
+"MODEL"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"MODEL"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "MOSSImageAccelerate",
+"display_name": "MOSS-Image Accelerate",
+"description": "Runs fewer DiT forwards per image on flow-matching models: after a full-CFG warmup, scheduled steps evaluate the positive prompt only and reuse the last guidance, or skip the model and hold the last prediction. Inactive below 12 steps, where a partial-denoise run counts at the density of the full schedule it was cut from and needs at least 6 steps, on models that are not flow matching, and at CFG 1. The refine preset is for the second, low-denoise pass of an upscale or hires fix; it leaves guidance out of most steps and changes the content of a full-denoise first pass, so do not use it there.",
+"python_module": "custom_nodes.underlight-sketchiii",
+"category": "advanced/model",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"MOSSPinnedTCFGScheduler": {
+"input": {
+"required": {
+"steps": [
+"INT",
+{
+"default": 15,
+"min": 2,
+"max": 100,
+"step": 1
+}
+],
+"guided_steps": [
+"INT",
+{
+"default": 9,
+"min": 1,
+"max": 99,
+"step": 1
+}
+],
+"cutoff_sigma": [
+"FLOAT",
+{
+"default": 0.701,
+"min": 0.05,
+"max": 0.99,
+"step": 0.001
+}
+],
+"shift": [
+"FLOAT",
+{
+"default": 5.0,
+"min": 0.5,
+"max": 20.0,
+"step": 0.1
+}
+]
+}
+},
+"input_order": {
+"required": [
+"steps",
+"guided_steps",
+"cutoff_sigma",
+"shift"
+]
+},
+"is_input_list": false,
+"output": [
+"SIGMAS"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"SIGMAS"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "MOSSPinnedTCFGScheduler",
+"display_name": "MOSS Pinned TCFG Scheduler",
+"description": "Pins sigmas[guided_steps] to cutoff_sigma. The TCFG preset determines when guidance ends and AB2 restarts (tcfg_15: 9 guided steps + 6 unguided steps = 24 NFE).",
+"python_module": "custom_nodes.underlight-sketchiii",
+"category": "sampling/custom_sampling/sigmas",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"MOSSRestartedAB2Sampler": {
+"input": {
+"required": {
+"cfg_cutoff_sigma": [
+"FLOAT",
+{
+"tooltip": "Fallback restart sigma. With an active TCFG plan, AB2 restarts on its first unguided step.",
+"default": 0.701,
+"min": 0.0,
+"max": 1.0,
+"step": 0.001
+}
+],
+"ratio_cap": [
+"FLOAT",
+{
+"tooltip": "Upper bound on AB2 extrapolation ratio h_k / (2 * h_{k-1}). 0.50 balances crispness and line weight; 0.0 is Euler.",
+"default": 0.5,
+"min": 0.0,
+"max": 1.0,
+"step": 0.05
+}
+]
+},
+"optional": {
+"late_ratio_cap": [
+"FLOAT",
+{
+"tooltip": "Bound for guided steps that start below sigma 0.95. Short grids whose steps widen there need up to 1.0 to keep mid-size contrast. -1: same as ratio_cap.",
+"default": -1.0,
+"min": -1.0,
+"max": 1.0,
+"step": 0.005
+}
+],
+"tail_ratio_cap": [
+"FLOAT",
+{
+"tooltip": "Bound for the steps after guidance ends. -1: same as ratio_cap.",
+"default": -1.0,
+"min": -1.0,
+"max": 1.0,
+"step": 0.005
+}
+]
+}
+},
+"input_order": {
+"required": [
+"cfg_cutoff_sigma",
+"ratio_cap"
+],
+"optional": [
+"late_ratio_cap",
+"tail_ratio_cap"
+]
+},
+"is_input_list": false,
+"output": [
+"SAMPLER"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"SAMPLER"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "MOSSRestartedAB2Sampler",
+"display_name": "MOSS Restarted AB2 Sampler",
+"description": "Variable-step Adams-Bashforth-2 flow sampler that resets history to Euler at the CFG truncation cutoff so guided velocity does not leak into the unguided tail. Pair with MOSSImageAccelerate (tcfg_15) and MOSSPinnedTCFGScheduler for 24-NFE (~4x) MOSS-Image-Base generation.",
+"python_module": "custom_nodes.underlight-sketchiii",
+"category": "sampling/custom_sampling/samplers",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"ManualSigmas": {
+"input": {
+"required": {
+"sigmas": [
+"STRING",
+{
+"default": "1, 0.5",
+"multiline": false
+}
+]
+}
+},
+"input_order": {
+"required": [
+"sigmas"
+]
+},
+"is_input_list": false,
+"output": [
+"SIGMAS"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"SIGMAS"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "ManualSigmas",
+"display_name": null,
+"description": "",
+"python_module": "comfy_extras.nodes_custom_sampler",
+"category": "model/sampling/sigmas",
+"output_node": false,
+"deprecated": false,
+"experimental": true,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": [
+"custom noise schedule",
+"define sigmas"
+],
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"ModelSamplingAuraFlow": {
+"input": {
+"required": {
+"model": [
+"MODEL"
+],
+"shift": [
+"FLOAT",
+{
+"default": 1.73,
+"min": 0.0,
+"max": 100.0,
+"step": 0.01
+}
+]
+},
+"optional": {
+"sampling": [
+[
+"flow",
+"img_to_img_velocity"
+],
+{
+"default": "flow",
+"advanced": true
+}
+]
+}
+},
+"input_order": {
+"required": [
+"model",
+"shift"
+],
+"optional": [
+"sampling"
+]
+},
+"is_input_list": false,
+"output": [
+"MODEL"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"MODEL"
+],
+"name": "ModelSamplingAuraFlow",
+"display_name": "ModelSamplingAuraFlow",
+"description": "",
+"python_module": "comfy_extras.nodes_model_advanced",
+"category": "model/patch",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": []
+},
+"RandomNoise": {
+"input": {
+"required": {
+"noise_seed": [
+"INT",
+{
+"default": 0,
+"min": 0,
+"max": 18446744073709551615,
+"control_after_generate": true
+}
+]
+}
+},
+"input_order": {
+"required": [
+"noise_seed"
+]
+},
+"is_input_list": false,
+"output": [
+"NOISE"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"NOISE"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "RandomNoise",
+"display_name": null,
+"description": "",
+"python_module": "comfy_extras.nodes_custom_sampler",
+"category": "model/sampling/noise",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"SamplerCustomAdvanced": {
+"input": {
+"required": {
+"noise": [
+"NOISE",
+{}
+],
+"guider": [
+"GUIDER",
+{}
+],
+"sampler": [
+"SAMPLER",
+{}
+],
+"sigmas": [
+"SIGMAS",
+{}
+],
+"latent_image": [
+"LATENT",
+{}
+]
+}
+},
+"input_order": {
+"required": [
+"noise",
+"guider",
+"sampler",
+"sigmas",
+"latent_image"
+]
+},
+"is_input_list": false,
+"output": [
+"LATENT",
+"LATENT"
+],
+"output_is_list": [
+false,
+false
+],
+"output_name": [
+"output",
+"denoised_output"
+],
+"output_tooltips": [
+null,
+null
+],
+"output_matchtypes": null,
+"name": "SamplerCustomAdvanced",
+"display_name": null,
+"description": "",
+"python_module": "comfy_extras.nodes_custom_sampler",
+"category": "model/sampling/custom",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"SaveImage": {
+"input": {
+"required": {
+"images": [
+"IMAGE",
+{
+"tooltip": "The images to save."
+}
+],
+"filename_prefix": [
+"STRING",
+{
+"default": "ComfyUI",
+"tooltip": "The prefix for the file to save. This may include formatting information such as %date:yyyy-MM-dd% or %Empty Latent Image.width% to include values from nodes."
+}
+]
+},
+"hidden": {
+"prompt": "PROMPT",
+"extra_pnginfo": "EXTRA_PNGINFO"
+}
+},
+"input_order": {
+"required": [
+"images",
+"filename_prefix"
+],
+"hidden": [
+"prompt",
+"extra_pnginfo"
+]
+},
+"is_input_list": false,
+"output": [
+"IMAGE"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"images"
+],
+"name": "SaveImage",
+"display_name": "Save Image",
+"description": "Saves the input images to your ComfyUI output directory.",
+"python_module": "nodes",
+"category": "image",
+"output_node": true,
+"has_intermediate_output": false,
+"search_aliases": [
+"save",
+"save image",
+"export image",
+"output image",
+"write image",
+"download"
+],
+"essentials_category": "Basics"
+},
+"SkipLayerGuidanceDiTSimple": {
+"input": {
+"required": {
+"model": [
+"MODEL",
+{}
+],
+"double_layers": [
+"STRING",
+{
+"advanced": true,
+"default": "7, 8, 9",
+"multiline": false
+}
+],
+"single_layers": [
+"STRING",
+{
+"advanced": true,
+"default": "7, 8, 9",
+"multiline": false
+}
+],
+"start_percent": [
+"FLOAT",
+{
+"advanced": true,
+"default": 0.0,
+"min": 0.0,
+"max": 1.0,
+"step": 0.001
+}
+],
+"end_percent": [
+"FLOAT",
+{
+"advanced": true,
+"default": 1.0,
+"min": 0.0,
+"max": 1.0,
+"step": 0.001
+}
+]
+}
+},
+"input_order": {
+"required": [
+"model",
+"double_layers",
+"single_layers",
+"start_percent",
+"end_percent"
+]
+},
+"is_input_list": false,
+"output": [
+"MODEL"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"MODEL"
+],
+"output_tooltips": [
+null
+],
+"output_matchtypes": null,
+"name": "SkipLayerGuidanceDiTSimple",
+"display_name": null,
+"description": "Simple version of the SkipLayerGuidanceDiT node that only modifies the uncond pass.",
+"python_module": "comfy_extras.nodes_slg",
+"category": "advanced/guidance",
+"output_node": false,
+"deprecated": false,
+"experimental": true,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"UNETLoader": {
+"input": {
+"required": {
+"unet_name": [
+[
+"anima-turbo-v1.2b.safetensors",
+"krea2_turbo_int8_convrot.safetensors",
+"moss_image_base_int8_convrot.safetensors"
+]
+],
+"weight_dtype": [
+[
+"default",
+"fp8_e4m3fn",
+"fp8_e4m3fn_fast",
+"fp8_e5m2"
+],
+{
+"advanced": true
+}
+]
+}
+},
+"input_order": {
+"required": [
+"unet_name",
+"weight_dtype"
+]
+},
+"is_input_list": false,
+"output": [
+"MODEL"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"MODEL"
+],
+"name": "UNETLoader",
+"display_name": "Load Diffusion Model",
+"description": "",
+"python_module": "nodes",
+"category": "model/loaders",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": []
+},
+"UnderlightShape": {
+"input": {
+"required": {
+"shape": [
+"COMBO",
+{
+"default": "wide",
+"multiselect": false,
+"options": [
+"wide",
+"square",
+"tall"
+]
+}
+]
+}
+},
+"input_order": {
+"required": [
+"shape"
+]
+},
+"is_input_list": false,
+"output": [
+"INT",
+"INT"
+],
+"output_is_list": [
+false,
+false
+],
+"output_name": [
+"width",
+"height"
+],
+"output_tooltips": [
+null,
+null
+],
+"output_matchtypes": null,
+"name": "UnderlightShape",
+"display_name": "Shape of the picture",
+"description": "",
+"python_module": "custom_nodes.underlight-sketchiii",
+"category": "Underlight",
+"output_node": false,
+"deprecated": false,
+"experimental": false,
+"dev_only": false,
+"api_node": false,
+"price_badge": null,
+"search_aliases": null,
+"essentials_category": null,
+"has_intermediate_output": false
+},
+"VAEDecode": {
+"input": {
+"required": {
+"samples": [
+"LATENT",
+{
+"tooltip": "The latent to be decoded."
+}
+],
+"vae": [
+"VAE",
+{
+"tooltip": "The VAE model used for decoding the latent."
+}
+]
+}
+},
+"input_order": {
+"required": [
+"samples",
+"vae"
+]
+},
+"is_input_list": false,
+"output": [
+"IMAGE"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"IMAGE"
+],
+"name": "VAEDecode",
+"display_name": "VAE Decode",
+"description": "Decodes latent images back into pixel space images.",
+"python_module": "nodes",
+"category": "model/latent",
+"output_node": false,
+"has_intermediate_output": false,
+"output_tooltips": [
+"The decoded image."
+],
+"search_aliases": [
+"decode",
+"decode latent",
+"latent to image",
+"render latent"
+]
+},
+"VAEEncode": {
+"input": {
+"required": {
+"pixels": [
+"IMAGE"
+],
+"vae": [
+"VAE"
+]
+}
+},
+"input_order": {
+"required": [
+"pixels",
+"vae"
+]
+},
+"is_input_list": false,
+"output": [
+"LATENT"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"LATENT"
+],
+"name": "VAEEncode",
+"display_name": "VAE Encode",
+"description": "",
+"python_module": "nodes",
+"category": "model/latent",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": [
+"encode",
+"encode image",
+"image to latent"
+]
+},
+"VAELoader": {
+"input": {
+"required": {
+"vae_name": [
+[
+"flux2-vae_small.safetensors",
+"qwen_image_vae.safetensors"
+]
+]
+}
+},
+"input_order": {
+"required": [
+"vae_name"
+]
+},
+"is_input_list": false,
+"output": [
+"VAE"
+],
+"output_is_list": [
+false
+],
+"output_name": [
+"VAE"
+],
+"name": "VAELoader",
+"display_name": "Load VAE",
+"description": "",
+"python_module": "nodes",
+"category": "model/loaders",
+"output_node": false,
+"has_intermediate_output": false,
+"search_aliases": []
+}
+}

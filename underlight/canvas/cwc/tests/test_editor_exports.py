@@ -43,9 +43,9 @@ class ExportTest(unittest.TestCase):
 
     def test_a_value_set_on_the_outside_wins_over_the_one_inside(self):
         saved = copy.deepcopy(SAVED["saved"])
-        saved["nodes"][0]["widgets_values"] = ["a red kite", 7]
+        saved["nodes"][0]["widgets_values"] = [r"\(kite\) {red|blue} // sky", 7]
         prompt = canvas_to_prompt(Canvas(saved), DEFS, widget_layout=widget_layout, expand_subgraphs=True)
-        self.assertEqual((prompt["1:1005"]["inputs"]["text"], prompt["1:1002"]["inputs"]["seed"]), ("a red kite", 7))
+        self.assertEqual((prompt["1:1005"]["inputs"]["text"], prompt["1:1002"]["inputs"]["seed"]), (r"\(kite\) {red|blue} // sky", 7))
 
 
 if __name__ == "__main__":

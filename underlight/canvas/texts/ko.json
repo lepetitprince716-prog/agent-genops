@@ -1,0 +1,4 @@
+{
+ "trouble.nodes_unknown": "이 카드에 필요한 것이 이 ComfyUI에 없습니다: {nodes}. 보통 ComfyUI를 업데이트하면 해결됩니다.",
+ "trouble.nodes_unknown.check_computer": "컴퓨터 점검하기"
+}

@@ -7,9 +7,12 @@ from collections.abc import Callable
 from typing import Any
 
 from . import inside
-from .cwc.canvas.model import Canvas
+from .cwc.canvas.envelope import box_facts, envelope
+from .cwc.canvas.model import Canvas, Node
 from .cwc.instantiate import instantiate
 from .cwc.nodedefs.registry import NodeDefs
+from .cwc.nodedefs.sizing import multiline_flags
+from .cwc.nodedefs.types import NodeDef, WidgetKind
 from .cwc.normalize import normalize
 from .recipe import Card, Recipe, RecipeError
 
@@ -19,24 +22,27 @@ INSIDE = 1000
 Say = Callable[[str], str]
 
 
-def fold(nodes: dict[str, Any], recipe: Recipe, defs: NodeDefs, say: Say, seal: str = "") -> tuple[dict[str, Any], dict[str, str]]:
+def fold(nodes: dict[str, Any], recipe: Recipe, defs: NodeDefs, say: Say, id: str = "", inner_ids: dict[str, str] | None = None) -> tuple[dict[str, Any], dict[str, str]]:
     """The document ComfyUI's editor opens, and the name of every part by the id it has while it runs."""
     plain = {name: {"class_type": node["class_type"], "inputs": node["inputs"]} for name, node in nodes.items()}
     authoring, _ = normalize(copy.deepcopy(plain), defs, portable=True)
     flat = instantiate(authoring)
     names = {int(number): name for name, number in authoring.ids.items()}
-    folding = _Folding(flat, names, authoring.widget_values, recipe, say, str(uuid.uuid5(SPACE, seal + json.dumps(plain, sort_keys=True))))
+    id = id or str(uuid.uuid5(SPACE, json.dumps(plain, sort_keys=True)))
+    folding = _Folding(flat, names, authoring.widget_values, authoring.defs, recipe, say, id, inner_ids or {})
     return folding.document(), folding.parts()
 
 
 class _Folding:
-    def __init__(self, flat: Canvas, names: dict[int, str], values: dict[str, dict[str, Any]], recipe: Recipe, say: Say, id: str) -> None:
-        self.recipe, self.say, self.id, self.names, self.values = recipe, say, id, names, values
+    def __init__(self, flat: Canvas, names: dict[int, str], values: dict[str, dict[str, Any]], defs: dict[str, NodeDef], recipe: Recipe, say: Say, id: str, inner_ids: dict[str, str]) -> None:
+        self.recipe, self.say, self.id, self.names, self.values, self.defs = recipe, say, id, names, values, defs
+        self.inner_ids = inner_ids
         self.nodes: dict[int, dict[str, Any]] = {node["id"]: copy.deepcopy(node) for node in flat.raw["nodes"]}
         self.wires = [tuple(link[1:]) for link in flat.raw["links"]]
         self.card_of = self._shared_out()
         self.folded = {card.id for card in recipe.cards if card.fold or len(self._members(card)) > 1}
         self.number: dict[int, int] = {}
+        self.numeric = {name: str(number) for number, name in names.items()}
         self.host: dict[str, dict[str, Any]] = {}
         self.subgraphs: list[dict[str, Any]] = []
         self.last_link = 0
@@ -95,6 +101,8 @@ class _Folding:
             slot["links"] = []
             slot.pop("localized_name", None)
         node["properties"]["underlight"] = name
+        if any(widget.kind is WidgetKind.UPLOAD for widget in self.defs[self.numeric[name]].widgets):
+            node["size"] = [max(node["size"][0], 320), max(node["size"][1], 380)]  # room for the picture it shows
 
     def _plain(self, card: Card, place: int) -> dict[str, Any]:
         (node,) = self._members(card)
@@ -113,7 +121,7 @@ class _Folding:
             slot["label"] = self.say(key)
 
     def _folded(self, card: Card, place: int) -> dict[str, Any]:
-        graph = str(uuid.uuid5(uuid.UUID(self.id), card.id))
+        graph = self.inner_ids.get(card.id) or str(uuid.uuid5(SPACE, f"{self.id}/{card.id}"))
         members = {node["id"]: copy.deepcopy(node) for node in self._members(card)}
         links: list[dict[str, Any]] = []
         ins: list[dict[str, Any]] = []
@@ -129,7 +137,7 @@ class _Folding:
             taken = {each["name"] for each in ports}
             name = next(each for each in (name, *(f"{name}_{n}" for n in range(2, 999))) if each not in taken)
             side = "in" if ports is ins else "out"
-            entry = {"id": str(uuid.uuid5(uuid.UUID(graph), f"{side}:{name}")), "name": name, "type": kind, "linkIds": []}
+            entry = {"id": str(uuid.uuid5(SPACE, f"{graph}/{side}:{name}")), "name": name, "type": kind, "linkIds": []}
             self._label(entry, labels)
             ports.append(entry)
             return len(ports) - 1
@@ -155,7 +163,12 @@ class _Folding:
                 outs[index]["linkIds"].append(number)
         # A setting that is fed by another card is still a widget of the host, so it needs its place in the values.
         fed = [wire for wire in self.wires if wire[2] in members and wire[0] not in members]
-        for origin, origin_slot, target, target_slot, kind in sorted(fed, key=lambda wire: "widget" in members[wire[2]]["inputs"][wire[3]]):
+        places = [each.id for each in self.recipe.cards]
+
+        def order(wire: tuple) -> tuple:
+            return "widget" in members[wire[2]]["inputs"][wire[3]], places.index(self.card_of[wire[0]]), wire[1]
+
+        for origin, origin_slot, target, target_slot, kind in sorted(fed, key=order):
             slot = members[target]["inputs"][target_slot]
             if (card.id, origin, origin_slot) not in self.ports_in:
                 self.ports_in[card.id, origin, origin_slot] = port(ins, slot["name"], kind, card.names)
@@ -177,7 +190,7 @@ class _Folding:
                 slot["links"] = slot["links"] or None
         title = self.say(card.title) if card.title else card.id
         ordered = sorted(members.values(), key=lambda node: node["order"])
-        width, height = inside.arrange(ordered, links)
+        width, _ = inside.arrange(ordered, links, self._tall, lambda link: self._called(card, link, ins, members))
         host = {
             "id": place, "type": graph, "pos": [0, 0], "size": list(self._size(card, ins, outs)), "flags": {}, "order": 0, "mode": 0, "title": title,
             "inputs": [{**_face(each), **({"widget": {"name": each["name"]}} if each.pop("widget", None) else {}), "link": None} for each in ins],
@@ -185,16 +198,33 @@ class _Folding:
             "properties": {"underlight": card.id}, "widgets_values": values,
         }
         for index, each in enumerate(ins):
-            each["pos"] = [-120, 40 + 20 * index]
+            each["pos"] = [-110, 40 + 20 * index]
         for index, each in enumerate(outs):
             each["pos"] = [width + 120, 40 + 20 * index]
         self.subgraphs.append({
             "id": graph, "version": 1, "revision": 0, "config": {}, "name": title, "widgets": [], "groups": [], "extra": {},
             "state": {"lastGroupId": 0, "lastNodeId": max(node["id"] for node in ordered), "lastLinkId": self.last_link, "lastRerouteId": 0},
-            "inputNode": {"id": IN, "bounding": [-260, 20, 140, 40 + 20 * len(ins)]}, "outputNode": {"id": OUT, "bounding": [width + 120, 20, 140, 40 + 20 * len(outs)]},
+            "inputNode": {"id": IN, "bounding": [-370, 20, 260, 40 + 20 * len(ins)]}, "outputNode": {"id": OUT, "bounding": [width + 120, 20, 140, 40 + 20 * len(outs)]},
             "inputs": ins, "outputs": outs, "nodes": ordered, "links": links,
         })
         return host
+
+    def _tall(self, node: dict[str, Any]) -> float:
+        nodedef = self.defs[self.numeric[node["properties"]["underlight"]]]
+        fed = {slot["widget"]["name"] for slot in node["inputs"] if "widget" in slot and slot["link"] is not None}
+        texts = {widget.name for widget, large in zip(nodedef.widgets, multiline_flags(nodedef, nodedef.widgets)) if large}
+        if texts and texts <= fed:
+            node["size"][1] = 60 + 20 * len(node["inputs"])  # its words come from outside, so it needs no room for them
+        return envelope(Node({**node, "pos": [0, 0]}), box_facts(Node(node), nodedef)).h - inside.TITLE
+
+    def _called(self, card: Card, link: dict[str, Any], ins: list[dict[str, Any]], members: dict[int, dict[str, Any]]) -> str:
+        """What a wire that is not drawn is called at its two ends."""
+        if link["origin_id"] == IN:
+            return ins[link["origin_slot"]].get("label", ins[link["origin_slot"]]["name"])
+        origin = next(node for node in members.values() if node["id"] == link["origin_id"])
+        slot = origin["outputs"][link["origin_slot"]]
+        key = card.names.get(slot["name"]) or card.names.get(slot["type"])
+        return self.say(key) if key else origin.get("title") if len(origin["outputs"]) == 1 and "title" in origin else slot["name"]
 
     def _end(self, card: Card, place: str, members: dict[int, dict[str, Any]]) -> tuple[int, int]:
         part, name = place.rsplit(".", 1)

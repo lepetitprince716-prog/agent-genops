@@ -23,7 +23,7 @@ async function editor(look) {
     const url = new URL(request.url())
     const answer = body => request.respond({ status: 200, contentType: 'application/json', body })
     if (url.protocol.startsWith('http') && url.origin !== new URL(plan.url).origin) return request.abort()
-    if (request.method() !== 'GET') return answer('{}')
+    if (request.method() !== 'GET' && url.pathname !== '/underlight/do/lay_again') return answer('{}')
     if (definitions && /^(\/api)?\/object_info$/.test(url.pathname)) return answer(definitions)
     if (/^(\/api)?\/settings$/.test(url.pathname)) return answer(JSON.stringify(settings(look)))
     if (look.plain && url.pathname.includes('/extensions/underlight')) return request.respond({ status: 200, contentType: 'text/javascript', body: '' })
@@ -31,7 +31,7 @@ async function editor(look) {
   })
   page.on('pageerror', error => page.said?.push(`error: ${String(error).slice(0, 300)}`))
   page.on('console', message => ['error', 'warn'].includes(message.type()) && page.said?.push(message.text().slice(0, 300)))
-  await page.goto(plan.url, { waitUntil: 'load', timeout: 60000 })
+  await page.goto(look.skin ? `${plan.url}/?skin=${look.skin}` : plan.url, { waitUntil: 'load', timeout: 60000 })
   await page.waitForFunction(() => window.app?.graph && window.app?.extensionManager, { timeout: 60000 })
   await new Promise(done => setTimeout(done, 3000))
   await page.keyboard.press('Escape')
@@ -66,8 +66,12 @@ const open = async (document, job) => {
   await wait(900)
   found.sizes = graph._nodes.map(node => {
     const drawn = window.document.querySelector(`[data-node-id="${node.id}"]`)?.getBoundingClientRect()
-    return { id: node.id, title: node.title, size: [...node.size].map(Math.round), drawn: drawn && [drawn.width, drawn.height].map(length => Math.round(length / ds.scale)) }
+    return { id: node.id, title: node.title, size: [...node.size].map(Math.round), drawn: drawn && [drawn.width, drawn.height].map(length => Math.round(length / ds.scale)), box: drawn && [drawn.left, drawn.top, drawn.right, drawn.bottom] }
   })
+  const drawn = found.sizes.filter(node => node.box)
+  found.overlaps = drawn.flatMap((one, index) => drawn.slice(index + 1)
+    .filter(other => one.box[0] < other.box[2] && other.box[0] < one.box[2] && one.box[1] < other.box[3] && other.box[1] < one.box[3])
+    .map(other => `${one.title} covers ${other.title}`))
   return found
 }
 

@@ -71,6 +71,7 @@ def main() -> int:
     ask.add_argument("--out", type=Path, required=True)
     ask.add_argument("--look", action="store_true")
     ask.add_argument("--plain", action="store_true", help="without the pack's own colours")
+    ask.add_argument("--skin", default="", help="one of the pack's skins, by its id")
     ask.add_argument("--language", default="en")
     given = ask.parse_args()
     given.out.mkdir(parents=True, exist_ok=True)
@@ -79,7 +80,7 @@ def main() -> int:
     else:
         with urllib.request.urlopen(f"{given.url}/object_info") as answer:
             definitions = json.load(answer)
-    look = {"language": given.language, "plain": given.plain}
+    look = {"language": given.language, "plain": given.plain, "skin": given.skin}
     cases, jobs = [], []
     for path in given.graphs:
         graph = json.loads(path.read_text(encoding="utf-8"))
@@ -103,7 +104,8 @@ def main() -> int:
         "definitions": str(given.definitions) if given.definitions else None,
     }), encoding="utf-8")
     subprocess.run(["node", str(HERE / "compare.mjs"), str(plan)], check=True)
-    wrong = 0
+    covered = [f"{Path(job['found']).name}: {line}" for job in jobs for line in json.loads(Path(job["found"]).read_text(encoding="utf-8"))["overlaps"]]
+    wrong = len(covered)
     for name, graph, document, took in cases:
         found = json.loads((given.out / f"{name}.found.json").read_text(encoding="utf-8"))
         source = split(graph)[0]
@@ -111,6 +113,7 @@ def main() -> int:
         wrong += bool(differs)
         fields = sum(len(node["inputs"]) for node in source.values())
         print(f"{'DIFFERENT' if differs else 'same     '} {name:20} {len(source):3} nodes {fields:4} fields {took:5.0f} ms" + "".join(f"\n    {line}" for line in [*differs, *found["said"]]))
+    print(*covered, sep="\n", end="\n" if covered else "")
     return 1 if wrong else 0
 
 

@@ -1,0 +1,1316 @@
+{
+ "prompt": {
+  "3": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "2:2001",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "Mine"
+   }
+  },
+  "1:1002": {
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "Reads the words"
+   }
+  },
+  "1:1003": {
+   "inputs": {
+    "shape": "wide"
+   },
+   "class_type": "UnderlightShape",
+   "_meta": {
+    "title": "Shape of the picture"
+   }
+  },
+  "1:1004": {
+   "inputs": {
+    "text": "a red \\(kite\\) {x|y} // sky",
+    "clip": [
+     "1:1002",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "The words"
+   }
+  },
+  "1:1001": {
+   "inputs": {
+    "width": [
+     "1:1003",
+     0
+    ],
+    "height": [
+     "1:1003",
+     1
+    ],
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "Blank sheet"
+   }
+  },
+  "2:2002": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "Turns the result into pixels"
+   }
+  },
+  "2:2004": {
+   "inputs": {
+    "unet_name": "anima-turbo-v1.2b.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "Picture model"
+   }
+  },
+  "2:2005": {
+   "inputs": {
+    "conditioning": [
+     "1:1004",
+     0
+    ]
+   },
+   "class_type": "ConditioningZeroOut",
+   "_meta": {
+    "title": "Nothing to avoid"
+   }
+  },
+  "2:2003": {
+   "inputs": {
+    "seed": 77,
+    "steps": 11,
+    "cfg": 1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1,
+    "model": [
+     "2:2004",
+     0
+    ],
+    "positive": [
+     "1:1004",
+     0
+    ],
+    "negative": [
+     "2:2005",
+     0
+    ],
+    "latent_image": [
+     "1:1001",
+     0
+    ]
+   },
+   "class_type": "KSampler",
+   "_meta": {
+    "title": "Draw"
+   }
+  },
+  "2:2001": {
+   "inputs": {
+    "samples": [
+     "2:2003",
+     0
+    ],
+    "vae": [
+     "2:2002",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "Develop"
+   }
+  }
+ },
+ "saved": {
+  "id": "74b3a712-88c4-56ad-92f5-bc2a61711d90",
+  "revision": 0,
+  "last_node_id": 2006,
+  "last_link_id": 19,
+  "nodes": [
+   {
+    "id": 1,
+    "type": "7bff651e-8975-5661-851e-ac3a9bd7bfed",
+    "pos": [
+     0,
+     120
+    ],
+    "size": [
+     420,
+     520
+    ],
+    "flags": {},
+    "order": 0,
+    "mode": 0,
+    "properties": {
+     "underlight": "words",
+     "previewExposures": []
+    },
+    "inputs": [
+     {
+      "label": "What it should look like",
+      "name": "prompt",
+      "type": "STRING",
+      "widget": {
+       "name": "prompt"
+      },
+      "link": null
+     },
+     {
+      "label": "Shape",
+      "name": "shape",
+      "type": "COMBO",
+      "widget": {
+       "name": "shape"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "label": "What it should look like",
+      "name": "CONDITIONING",
+      "type": "CONDITIONING",
+      "links": [
+       17
+      ]
+     },
+     {
+      "label": "Blank sheet",
+      "name": "LATENT",
+      "type": "LATENT",
+      "links": [
+       18
+      ]
+     }
+    ],
+    "widgets_values": [
+     "a red \\(kite\\) {x|y} // sky",
+     "wide"
+    ],
+    "widgets_values_named": {
+     "prompt": "a red \\(kite\\) {x|y} // sky",
+     "shape": "wide"
+    }
+   },
+   {
+    "id": 2,
+    "type": "eee76970-d88c-51f1-9680-bd5cf884e33d",
+    "pos": [
+     600,
+     500
+    ],
+    "size": [
+     400,
+     350
+    ],
+    "flags": {},
+    "order": 2,
+    "mode": 0,
+    "properties": {
+     "underlight": "draw",
+     "previewExposures": [
+      {
+       "name": "$$canvas-image-preview",
+       "sourceNodeId": "2003",
+       "sourcePreviewName": "$$canvas-image-preview"
+      }
+     ]
+    },
+    "inputs": [
+     {
+      "label": "What it should look like",
+      "name": "positive",
+      "type": "CONDITIONING",
+      "link": 17
+     },
+     {
+      "label": "Blank sheet",
+      "name": "latent_image",
+      "type": "LATENT",
+      "link": 18
+     },
+     {
+      "label": "Another try",
+      "name": "seed",
+      "type": "INT",
+      "widget": {
+       "name": "seed"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "label": "The picture",
+      "name": "IMAGE",
+      "type": "IMAGE",
+      "links": [
+       19
+      ]
+     }
+    ],
+    "widgets_values": [
+     77
+    ],
+    "widgets_values_named": {
+     "seed": 77
+    }
+   },
+   {
+    "id": 3,
+    "type": "SaveImage",
+    "pos": [
+     960,
+     0
+    ],
+    "size": [
+     950,
+     760
+    ],
+    "flags": {},
+    "order": 3,
+    "mode": 0,
+    "properties": {
+     "Node name for S&R": "SaveImage",
+     "underlight": "save"
+    },
+    "inputs": [
+     {
+      "label": "The picture",
+      "name": "images",
+      "type": "IMAGE",
+      "link": 19
+     }
+    ],
+    "outputs": [
+     {
+      "label": "The picture",
+      "name": "images",
+      "type": "IMAGE",
+      "links": []
+     }
+    ],
+    "title": "Mine",
+    "widgets_values": [
+     "underlight/sheet"
+    ],
+    "widgets_values_named": {
+     "filename_prefix": "underlight/sheet"
+    },
+    "color": "#335533"
+   },
+   {
+    "id": 2006,
+    "type": "MarkdownNote",
+    "pos": [
+     0,
+     -300
+    ],
+    "size": [
+     140,
+     60
+    ],
+    "flags": {},
+    "order": 1,
+    "mode": 0,
+    "properties": {},
+    "inputs": [],
+    "outputs": [],
+    "widgets_values": [
+     "remember"
+    ],
+    "widgets_values_named": {
+     "text": "remember"
+    },
+    "color": "#432",
+    "bgcolor": "#653"
+   }
+  ],
+  "links": [
+   [
+    17,
+    1,
+    0,
+    2,
+    0,
+    "CONDITIONING"
+   ],
+   [
+    18,
+    1,
+    1,
+    2,
+    1,
+    "LATENT"
+   ],
+   [
+    19,
+    2,
+    0,
+    3,
+    0,
+    "IMAGE"
+   ]
+  ],
+  "groups": [],
+  "definitions": {
+   "subgraphs": [
+    {
+     "id": "7bff651e-8975-5661-851e-ac3a9bd7bfed",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2006,
+      "lastLinkId": 19,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Your words",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -260,
+       20,
+       140,
+       80
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       900,
+       20,
+       140,
+       80
+      ]
+     },
+     "inputs": [
+      {
+       "id": "26816294-f3be-5387-8b8b-ed5e9f53e8f7",
+       "name": "prompt",
+       "type": "STRING",
+       "linkIds": [
+        6
+       ],
+       "label": "What it should look like",
+       "pos": [
+        -120,
+        40
+       ]
+      },
+      {
+       "id": "779295d8-1e6e-50d8-b297-64679421edb4",
+       "name": "shape",
+       "type": "COMBO",
+       "linkIds": [
+        7
+       ],
+       "label": "Shape",
+       "pos": [
+        -120,
+        60
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "7641dd91-4841-5bd2-aa4e-4c6f23c73f39",
+       "name": "CONDITIONING",
+       "type": "CONDITIONING",
+       "linkIds": [
+        1
+       ],
+       "label": "What it should look like",
+       "pos": [
+        900,
+        40
+       ]
+      },
+      {
+       "id": "83a53b38-67d2-5380-9dfb-b7e5093e96d9",
+       "name": "LATENT",
+       "type": "LATENT",
+       "linkIds": [
+        2
+       ],
+       "label": "Blank sheet",
+       "pos": [
+        900,
+        60
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 1002,
+       "type": "CLIPLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "underlight": "reader"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "CLIP",
+         "name": "CLIP",
+         "type": "CLIP",
+         "links": [
+          5
+         ]
+        }
+       ],
+       "title": "Reads the words",
+       "widgets_values": [
+        "qwen_3_06b_base.safetensors",
+        "stable_diffusion",
+        "default"
+       ],
+       "widgets_values_named": {
+        "clip_name": "qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+       }
+      },
+      {
+       "id": 1003,
+       "type": "UnderlightShape",
+       "pos": [
+        0,
+        232
+       ],
+       "size": [
+        270,
+        78
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "UnderlightShape",
+        "underlight": "shape"
+       },
+       "inputs": [
+        {
+         "localized_name": "shape",
+         "name": "shape",
+         "type": "COMBO",
+         "widget": {
+          "name": "shape"
+         },
+         "link": 7
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "width",
+         "name": "width",
+         "type": "INT",
+         "links": [
+          3
+         ]
+        },
+        {
+         "localized_name": "height",
+         "name": "height",
+         "type": "INT",
+         "links": [
+          4
+         ]
+        }
+       ],
+       "widgets_values": [
+        "wide"
+       ],
+       "widgets_values_named": {
+        "shape": "wide"
+       }
+      },
+      {
+       "id": 1004,
+       "type": "CLIPTextEncode",
+       "pos": [
+        380,
+        0
+       ],
+       "size": [
+        400,
+        100
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "underlight": "words"
+       },
+       "inputs": [
+        {
+         "localized_name": "text",
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": 6
+        },
+        {
+         "localized_name": "clip",
+         "name": "clip",
+         "type": "CLIP",
+         "link": 5
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          1
+         ]
+        }
+       ],
+       "title": "The words",
+       "widgets_values": [
+        "a paper lamp"
+       ],
+       "widgets_values_named": {
+        "text": "a paper lamp"
+       }
+      },
+      {
+       "id": 1001,
+       "type": "EmptyLatentImage",
+       "pos": [
+        380,
+        222
+       ],
+       "size": [
+        400,
+        106
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "underlight": "paper"
+       },
+       "inputs": [
+        {
+         "localized_name": "width",
+         "name": "width",
+         "type": "INT",
+         "widget": {
+          "name": "width"
+         },
+         "link": 3
+        },
+        {
+         "localized_name": "height",
+         "name": "height",
+         "type": "INT",
+         "widget": {
+          "name": "height"
+         },
+         "link": 4
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          2
+         ]
+        }
+       ],
+       "title": "Blank sheet",
+       "widgets_values": [
+        1024,
+        1024,
+        1
+       ],
+       "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+       }
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 1,
+       "origin_id": 1004,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 2,
+       "origin_id": 1001,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 1,
+       "type": "LATENT"
+      },
+      {
+       "id": 3,
+       "origin_id": 1003,
+       "origin_slot": 0,
+       "target_id": 1001,
+       "target_slot": 0,
+       "type": "INT"
+      },
+      {
+       "id": 4,
+       "origin_id": 1003,
+       "origin_slot": 1,
+       "target_id": 1001,
+       "target_slot": 1,
+       "type": "INT"
+      },
+      {
+       "id": 5,
+       "origin_id": 1002,
+       "origin_slot": 0,
+       "target_id": 1004,
+       "target_slot": 1,
+       "type": "CLIP"
+      },
+      {
+       "id": 6,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 1004,
+       "target_slot": 0,
+       "type": "STRING",
+       "hidden": true,
+       "label": "What it should look like"
+      },
+      {
+       "id": 7,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 1003,
+       "target_slot": 0,
+       "type": "COMBO"
+      }
+     ],
+     "extra": {}
+    },
+    {
+     "id": "eee76970-d88c-51f1-9680-bd5cf884e33d",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 2006,
+      "lastLinkId": 19,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Draw",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -260,
+       20,
+       140,
+       100
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1020,
+       20,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "5232f1cf-b983-599d-9eb2-16d7a33b2626",
+       "name": "positive",
+       "type": "CONDITIONING",
+       "linkIds": [
+        13,
+        15
+       ],
+       "label": "What it should look like",
+       "pos": [
+        -120,
+        40
+       ]
+      },
+      {
+       "id": "4d8cdc06-55dd-5255-927b-6fa6d381ba8b",
+       "name": "latent_image",
+       "type": "LATENT",
+       "linkIds": [
+        14
+       ],
+       "label": "Blank sheet",
+       "pos": [
+        -120,
+        60
+       ]
+      },
+      {
+       "id": "8240a2bd-0530-5dc0-8223-f4d9d8386f63",
+       "name": "seed",
+       "type": "INT",
+       "linkIds": [
+        16
+       ],
+       "label": "Another try",
+       "pos": [
+        -120,
+        80
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "5fdfd564-0ecc-5b6c-af41-7e2a9d9ab6d4",
+       "name": "IMAGE",
+       "type": "IMAGE",
+       "linkIds": [
+        12
+       ],
+       "label": "The picture",
+       "pos": [
+        1020,
+        40
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 2002,
+       "type": "VAELoader",
+       "pos": [
+        380,
+        376
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAELoader",
+        "underlight": "developer"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "VAE",
+         "name": "VAE",
+         "type": "VAE",
+         "links": [
+          9
+         ]
+        }
+       ],
+       "title": "Turns the result into pixels",
+       "widgets_values": [
+        "qwen_image_vae.safetensors"
+       ],
+       "widgets_values_named": {
+        "vae_name": "qwen_image_vae.safetensors"
+       }
+      },
+      {
+       "id": 2004,
+       "type": "UNETLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "UNETLoader",
+        "underlight": "model"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          10
+         ]
+        }
+       ],
+       "title": "Picture model",
+       "widgets_values": [
+        "anima-turbo-v1.2b.safetensors",
+        "default"
+       ],
+       "widgets_values_named": {
+        "unet_name": "anima-turbo-v1.2b.safetensors",
+        "weight_dtype": "default"
+       }
+      },
+      {
+       "id": 2005,
+       "type": "ConditioningZeroOut",
+       "pos": [
+        0,
+        204
+       ],
+       "size": [
+        270,
+        26
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "ConditioningZeroOut",
+        "underlight": "nothing"
+       },
+       "inputs": [
+        {
+         "localized_name": "conditioning",
+         "name": "conditioning",
+         "type": "CONDITIONING",
+         "link": 15
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          11
+         ]
+        }
+       ],
+       "title": "Nothing to avoid"
+      },
+      {
+       "id": 2003,
+       "type": "KSampler",
+       "pos": [
+        420,
+        300
+       ],
+       "size": [
+        270,
+        262
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "KSampler",
+        "underlight": "draw"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 10
+        },
+        {
+         "localized_name": "seed",
+         "name": "seed",
+         "type": "INT",
+         "widget": {
+          "name": "seed"
+         },
+         "link": 16
+        },
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 13
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 11
+        },
+        {
+         "localized_name": "latent_image",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 14
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          8
+         ]
+        }
+       ],
+       "title": "Draw",
+       "widgets_values": [
+        0,
+        "randomize",
+        11,
+        1,
+        "euler",
+        "simple",
+        1
+       ],
+       "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "randomize",
+        "steps": 11,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+       }
+      },
+      {
+       "id": 2001,
+       "type": "VAEDecode",
+       "pos": [
+        760,
+        0
+       ],
+       "size": [
+        140,
+        46
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAEDecode",
+        "underlight": "develop"
+       },
+       "inputs": [
+        {
+         "localized_name": "samples",
+         "name": "samples",
+         "type": "LATENT",
+         "link": 8
+        },
+        {
+         "localized_name": "vae",
+         "name": "vae",
+         "type": "VAE",
+         "link": 9
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "IMAGE",
+         "name": "IMAGE",
+         "type": "IMAGE",
+         "links": [
+          12
+         ]
+        }
+       ],
+       "title": "Develop"
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 8,
+       "origin_id": 2003,
+       "origin_slot": 0,
+       "target_id": 2001,
+       "target_slot": 0,
+       "type": "LATENT"
+      },
+      {
+       "id": 9,
+       "origin_id": 2002,
+       "origin_slot": 0,
+       "target_id": 2001,
+       "target_slot": 1,
+       "type": "VAE"
+      },
+      {
+       "id": 10,
+       "origin_id": 2004,
+       "origin_slot": 0,
+       "target_id": 2003,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 12,
+       "origin_id": 2001,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "IMAGE"
+      },
+      {
+       "id": 11,
+       "origin_id": 2005,
+       "origin_slot": 0,
+       "target_id": 2003,
+       "target_slot": 3,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 13,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2003,
+       "target_slot": 2,
+       "type": "CONDITIONING",
+       "hidden": true,
+       "label": "What it should look like"
+      },
+      {
+       "id": 15,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 2005,
+       "target_slot": 0,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 14,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 2003,
+       "target_slot": 4,
+       "type": "LATENT",
+       "hidden": true,
+       "label": "Blank sheet"
+      },
+      {
+       "id": 16,
+       "origin_id": -10,
+       "origin_slot": 2,
+       "target_id": 2003,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "Another try"
+      }
+     ],
+     "extra": {}
+    }
+   ]
+  },
+  "config": {},
+  "extra": {
+   "underlight": {
+    "format": 1,
+    "recipe": {
+     "format": 1,
+     "bind": {
+      "prompt": [
+       "words.text"
+      ],
+      "shape": [
+       "shape.shape"
+      ],
+      "seed": [
+       "draw.seed"
+      ]
+     },
+     "cards": {
+      "words": {
+       "parts": [
+        "reader",
+        "words",
+        "shape",
+        "paper"
+       ],
+       "title": "card.words",
+       "at": [
+        0,
+        120
+       ],
+       "size": [
+        420,
+        520
+       ],
+       "names": {
+        "CONDITIONING": "words",
+        "LATENT": "part.paper",
+        "IMAGE": "result",
+        "CLIP": "part.reader"
+       },
+       "show": [
+        {
+         "control": "prompt",
+         "label": "words"
+        },
+        {
+         "control": "shape",
+         "label": "shape"
+        }
+       ]
+      },
+      "draw": {
+       "parts": [
+        "model",
+        "developer",
+        "nothing",
+        "draw",
+        "develop"
+       ],
+       "title": "card.draw",
+       "at": [
+        520,
+        220
+       ],
+       "size": [
+        340,
+        300
+       ],
+       "names": {
+        "CONDITIONING": "words",
+        "LATENT": "part.paper",
+        "IMAGE": "result",
+        "CLIP": "part.reader"
+       },
+       "show": [
+        {
+         "control": "seed",
+         "label": "seed"
+        }
+       ]
+      },
+      "result": {
+       "parts": [
+        "save"
+       ],
+       "title": "card.result",
+       "at": [
+        960,
+        0
+       ],
+       "size": [
+        950,
+        760
+       ],
+       "names": {
+        "CONDITIONING": "words",
+        "LATENT": "part.paper",
+        "IMAGE": "result",
+        "CLIP": "part.reader",
+        "images": "result"
+       },
+       "picture": true
+      }
+     },
+     "steps": {
+      "model": "part.model",
+      "reader": "part.reader",
+      "developer": "part.developer",
+      "words": "part.words",
+      "nothing": "part.nothing",
+      "shape": "part.shape",
+      "paper": "part.paper",
+      "draw": "part.draw",
+      "develop": "part.develop",
+      "save": "part.save"
+     }
+    },
+    "parts": {
+     "3": "save",
+     "2:2001": "develop",
+     "2:2002": "developer",
+     "2:2003": "draw",
+     "2:2004": "model",
+     "2:2005": "nothing",
+     "1:1001": "paper",
+     "1:1002": "reader",
+     "1:1003": "shape",
+     "1:1004": "words"
+    },
+    "said": {
+     "part.develop": "Develop",
+     "part.developer": "Turns the result into pixels",
+     "part.draw": "Draw",
+     "part.model": "Picture model",
+     "part.nothing": "Nothing to avoid",
+     "part.paper": "Blank sheet",
+     "part.reader": "Reads the words",
+     "part.save": "The picture",
+     "part.shape": "Shape of the picture",
+     "part.words": "The words",
+     "words": "What it should look like",
+     "shape": "Shape",
+     "card.words": "Your words",
+     "result": "The picture",
+     "seed": "Another try",
+     "card.draw": "Draw",
+     "card.result": "The picture"
+    },
+    "wiring": "83d1443542c063e8",
+    "card": "text_to_picture"
+   },
+   "ds": {
+    "scale": 0.6528497409326425,
+    "offset": [
+     315.8024691358024,
+     486.91358024691357
+    ]
+   },
+   "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+ }
+}

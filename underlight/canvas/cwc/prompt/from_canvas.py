@@ -52,7 +52,8 @@ from ..prompt.slots import (
 WidgetLayout = Callable[[NodeDef, Any], tuple[WidgetSpec, ...]]
 
 
-# Where a flattened subgraph leaves the values its instance shows, by widget name. They win over the inner node's own.
+# Where a flattened subgraph leaves the values its instance shows, by widget name. They win over the inner node's own, and
+# the frontend exports them as they are: only a widget inside goes through the dynamic prompts (seen in frontend 1.61.21).
 HOST_VALUES = "host_values"
 
 
@@ -100,8 +101,8 @@ def canvas_to_prompt(
         nodedef = nodedefs[node.key]
         if (nodedef is not None and nodedef.virtual) or node.mode in (NodeMode.NEVER, NodeMode.BYPASS):
             continue
-        set_outside = {**node.raw.get(HOST_VALUES, {}), **pushed.get(node.key, {})}
-        inputs = _widget_inputs(node, nodedef, widget_layout, set_outside, named_restore)
+        inputs = _widget_inputs(node, nodedef, widget_layout, pushed.get(node.key, {}), named_restore)
+        inputs.update({name: wrap_widget_value(value) for name, value in node.raw.get(HOST_VALUES, {}).items() if name in inputs})
         for index, socket in enumerate(graph[node.key].inputs):
             resolved = resolve_input(graph, node.key, index)
             if resolved is not None:
