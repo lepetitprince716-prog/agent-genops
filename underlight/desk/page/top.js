@@ -18,6 +18,7 @@ view(() => {
         ...Object.entries(LANGUAGES).map(([language, name]) => h('option', { value: language, selected: language === desk.language }, name)))),
     desk.depth === 'more' && !desk.firstStart && h('div', { class: 'more' },
       desk.offers.has('list_models') && h('button', { type: 'button', onclick: () => openDrawer('models') }, say('desk.title.models')),
-      desk.offers.has('check_computer') && h('button', { type: 'button', onclick: () => openDrawer('computer') }, say('desk.title.computer')))
+      desk.offers.has('check_computer') && h('button', { type: 'button', onclick: () => openDrawer('computer') }, say('desk.title.computer')),
+      desk.offers.has('list_packs') && h('button', { type: 'button', onclick: () => openDrawer('packs') }, say('desk.title.packs')))
   ])
 })

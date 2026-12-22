@@ -31,6 +31,7 @@ def list_packs(
         "packs": shown,
         "yours": [told for pack in own if (told := _known(call, pack))["say"] or call.door == "page"],
         "after_restart": [pack["name"] for pack in waiting["packs"]] if waiting else None,
+        "can_restart": starting.ours() is not None,
         "news": [_news(call, state, one) for one in state["news"]],
     }, first and Next("add_pack", {"pack": first["id"]}, call.say("packs.next.add", pack=first["name"])))
 
@@ -100,7 +101,7 @@ def _taking(call: Call, pack: str) -> dict[str, Any]:
     here = next((one for one in sets.wanted(state)["packs"] if one["id"] == pack), None)
     if here is None:
         raise Trouble("pack_not_here", pack=pack)
-    return {"pack": here["name"]}
+    return {"pack": here["name"], "why": ""}
 
 
 @operation(writes=True, offline=True, asks=_taking)
@@ -123,10 +124,10 @@ def try_pack_again(call: Call, pack: Annotated[str, "The id from list_packs."]) 
 
 
 def _restart_too(call: Call) -> bool:
-    """Puts the question on the desk when Underlight can restart this ComfyUI. Elsewhere the person does it in their own way."""
+    """Whether Underlight can restart this ComfyUI. The desk then has a button; after an AI asked, the question is put there."""
     if starting.ours() is None:
         return False
-    if not any(request.do == "restart_comfyui" for request in requests.waiting()):
+    if call.door != "page" and not any(request.do == "restart_comfyui" for request in requests.waiting()):
         requests.file(call, "restart_comfyui", {}, {})
     return True
 

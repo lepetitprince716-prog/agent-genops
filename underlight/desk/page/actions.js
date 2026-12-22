@@ -135,6 +135,7 @@ export function flip(step) {
 /** Do what a trouble offers. What failed because a model was missing is drawn once the model is there. */
 export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'check_computer') return openDrawer('computer')
+  if (repair.do === 'list_packs') return openDrawer('packs')
   if (repair.do === 'write_letter') { desk.trouble = null; return copyLetter(trouble.given, repair.with.model) }
   if (repair.do === 'make') {
     if (repair.with.card === desk.card.id) desk.model = repair.with.model

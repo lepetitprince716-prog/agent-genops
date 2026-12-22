@@ -3,20 +3,20 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import sys
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, events, places, requests
+from ..hub import Call, places, requests
 from ..hub.comfy import Comfy
-from . import at_start, sets
+from . import at_start, sets, standing
 from .offers import offers
 
 log = logging.getLogger("underlight")
 
 
 def on_trial() -> bool:
-    import os
-
     return bool(os.environ.get(at_start.TRY))
 
 
@@ -50,13 +50,13 @@ def settle(call: Call) -> None:
     for one in state["news"]:
         if one["code"] in ("came_back", "not_loaded", "changed"):
             _ask_again(call, state, one)
-    events.tell("packs")
+    if packs := sets.in_use(state)["packs"]:
+        standing.refresh(home, lambda: _warn(call, packs))
+        _warn(call, packs)
 
 
 def at_start_loaded() -> bool:
     """Whether this process is the one whose start is being watched, and not a second ComfyUI with the same folders."""
-    import sys
-
     return bool(getattr(sys.modules.get("underlight_packs_at_start"), "_held", None))
 
 
@@ -83,3 +83,11 @@ def _ask_again(call: Call, state: dict[str, Any], news: dict[str, Any]) -> None:
     gone = [pack for pack in tried if (pack["id"], pack["version"]) not in kept and pack["id"] in offers()] or [pack for pack in tried if pack["id"] in news.get("packs", ())]
     if gone and not any(request.do == "try_pack_again" for request in requests.waiting()):
         requests.file(call, "try_pack_again", {"pack": gone[0]["id"]}, {"pack": gone[0]["name"]})
+
+
+def _warn(call: Call, packs: list[dict[str, Any]]) -> None:
+    """A version in use that the registry withdrew. The person decides, because their graphs may need it."""
+    for pack in packs:
+        said = standing.known(sets.home(call)).get(pack["id"], {})
+        if said.get("version") == pack["version"] and said["state"] not in standing.GOOD and not any(request.do == "take_back_pack" and request.given == {"pack": pack["id"]} for request in requests.waiting()):
+            requests.file(call, "take_back_pack", {"pack": pack["id"]}, {"pack": pack["name"], "why": call.say("packs.withdrawn_since", pack=pack["name"])})

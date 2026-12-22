@@ -16,6 +16,7 @@ from .offers import Offer, offers
 log = logging.getLogger("underlight")
 REGISTRY = "https://api.comfy.org"
 A_DAY = 24 * 3600
+GOOD = ("Active", "Pending")
 _asking = threading.Lock()
 
 
@@ -44,7 +45,7 @@ def ask(home: Path, offer: Offer) -> dict[str, Any]:
 
 def stands(home: Path, offer: Offer) -> bool:
     said = known(home).get(offer.id, {})
-    return said.get("version") != offer.version or said["state"] in ("Active", "Pending")
+    return said.get("version") != offer.version or said["state"] in GOOD
 
 
 def refresh(home: Path, heard: Any = lambda: None) -> None:

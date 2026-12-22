@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from underlight.hub import places
+from underlight.hub import places, requests
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.packs import archive, at_start, changes, drawing, fitting, packages, page, room, sets, settling, standing, storing, theirs, trying
@@ -387,3 +387,14 @@ class Registry(InAFolder):
         with mock.patch("urllib.request.urlopen", side_effect=OSError), self.assertLogs("underlight", "INFO"):
             self.assertEqual(standing.ask(self.home, an_offer(registry="lens")), {})
         self.assertTrue(standing.stands(self.home, an_offer(registry="lens")))
+
+    def test_a_pack_in_use_that_is_withdrawn_is_asked_about_once(self):
+        used = [{"id": "nkd-vfx-tools", "name": "Lens pack", "version": "2.0"}]
+        self.addCleanup(requests._asked.clear)
+        self.ask("Active")
+        settling._warn(self.call, used)
+        self.assertEqual(requests.waiting(), [])
+        self.ask("Banned")
+        settling._warn(self.call, used)
+        settling._warn(self.call, used)
+        self.assertEqual([(asked.do, asked.given) for asked in requests.waiting()], [("take_back_pack", {"pack": "nkd-vfx-tools"})])
