@@ -15,6 +15,7 @@
  "packs.button.renew": "换成 {version}，{size}",
  "packs.button.take_back": "撤回",
  "packs.here": "已经有了。",
+ "packs.here_soon": "下次启动后就有了。",
  "packs.yours": "这个版本是你自己装的。",
  "packs.withdrawn": "ComfyUI 的节点库正在检查这个版本，暂时不能加。",
  "packs.withdrawn_since": "ComfyUI 的节点库撤下了你正在用的 {pack} 版本，或正在检查它。",

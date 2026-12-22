@@ -31,6 +31,12 @@ export async function openDrawer(name, said = '') {
   await look()
 }
 
+export function lookAgain(name) {
+  if (opened !== name) return
+  done = ''
+  look()
+}
+
 async function look() {
   const name = opened
   const answer = await ask(ASKS[name])

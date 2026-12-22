@@ -161,7 +161,7 @@ def _told(call: Call, one: Offer, state: dict[str, Any], own: list[theirs.Theirs
     if how in ("offered", "newer") and not standing.stands(sets.home(call), one):
         how = "withdrawn"
     return {
-        "id": one.id, "name": one.name, "does": call.say(f"packs.does.{one.id}"), "terms": call.say(f"packs.terms.{one.id}"), "state": how,
+        "id": one.id, "name": one.name, "does": call.say(f"packs.does.{one.id}"), "terms": call.say(f"packs.terms.{one.id}"), "state": how, "runs": here in sets.in_use(state)["packs"],
         "version": one.version, "have": here["version"] if here else their or "", "megabytes": _megabytes(call, one), "smallest_card": one.smallest_card, "home": one.home,
         "models": [{"name": file["name"], "megabytes": round(file["bytes"] / 1e6), "from": file["from"]} for file in one.weights], "cards": one.cards,
     }

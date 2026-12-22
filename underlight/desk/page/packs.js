@@ -1,7 +1,7 @@
 import { h } from './dom.js'
-import { say } from './server.js'
+import { hear, say } from './server.js'
 import { desk, view } from './state.js'
-import { openDrawer } from './drawer.js'
+import { lookAgain, openDrawer } from './drawer.js'
 
 const BUTTON = { offered: 'add', newer: 'renew', here: 'take_back' }
 const trying = new Set()
@@ -19,7 +19,7 @@ export function packs({ packs, yours, news, after_restart, can_restart }, doing)
     h('ul', {}, ...packs.map(pack => h('li', {},
       h('h3', {}, pack.name),
       h('p', {}, pack.does),
-      h('p', { class: 'state' }, [pack.state === 'here' ? say('packs.here') : pack.terms, pack.state === 'yours' && say('packs.yours'), pack.state === 'withdrawn' && say('packs.withdrawn')].filter(Boolean).join(' ')),
+      h('p', { class: 'state' }, [pack.state === 'here' ? say(pack.runs ? 'packs.here' : 'packs.here_soon') : pack.terms, pack.state === 'yours' && say('packs.yours'), pack.state === 'withdrawn' && say('packs.withdrawn')].filter(Boolean).join(' ')),
       BUTTON[pack.state] && h('button', { type: 'button', disabled: busy, onclick: () => press(pack, doing) }, say(`packs.button.${BUTTON[pack.state]}`, { size: say('packs.megabytes', { number: pack.megabytes }), version: pack.version })))))
   ]
 }
@@ -31,7 +31,13 @@ async function press(pack, doing) {
   if (!desk.trouble) document.getElementById('drawer').close()
 }
 
+/** ComfyUI came back, or the packs of this start are settled: what the open drawer says is old. */
+let away = false
+hear('packs', () => lookAgain('packs'))
+
 view(() => {
+  if (away && !desk.closed) lookAgain('packs')
+  away = desk.closed
   for (const task of Object.values(desk.tasks)) {
     if (task.kind !== 'fit_pack') continue
     if (task.state === 'running') trying.add(task.id)

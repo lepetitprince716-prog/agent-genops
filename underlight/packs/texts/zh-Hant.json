@@ -15,6 +15,7 @@
  "packs.button.renew": "換成 {version}，{size}",
  "packs.button.take_back": "復原",
  "packs.here": "已經有了。",
+ "packs.here_soon": "下次啟動後就有了。",
  "packs.yours": "這個版本是你自己裝的。",
  "packs.withdrawn": "ComfyUI 的節點庫正在檢查這個版本，暫時不能加。",
  "packs.withdrawn_since": "ComfyUI 的節點庫撤下了你正在用的 {pack} 版本，或正在檢查它。",

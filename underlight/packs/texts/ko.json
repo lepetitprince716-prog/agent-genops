@@ -15,6 +15,7 @@
  "packs.button.renew": "{version}(으)로 바꾸기, {size}",
  "packs.button.take_back": "되돌리기",
  "packs.here": "추가되어 있습니다.",
+ "packs.here_soon": "다음에 시작하면 쓸 수 있습니다.",
  "packs.yours": "이 버전은 직접 설치하신 것입니다.",
  "packs.withdrawn": "ComfyUI 레지스트리가 이 버전을 점검하고 있어 지금은 추가할 수 없습니다.",
  "packs.withdrawn_since": "ComfyUI 레지스트리가 쓰고 계신 {pack} 버전을 내렸거나 점검하고 있습니다. ",

@@ -15,6 +15,7 @@
  "packs.button.renew": "Bring it to {version}, {size}",
  "packs.button.take_back": "Take it back",
  "packs.here": "It is here.",
+ "packs.here_soon": "It is there after the next start.",
  "packs.yours": "You installed this version yourself.",
  "packs.withdrawn": "ComfyUI's registry is checking this version, so it cannot be added for now.",
  "packs.withdrawn_since": "ComfyUI's registry has withdrawn the version of {pack} that you use, or is checking it. ",

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, places, requests
+from ..hub import Call, events, places, requests
 from ..hub.comfy import Comfy
 from . import at_start, sets, standing
 from .offers import offers
@@ -50,6 +50,7 @@ def settle(call: Call) -> None:
     for one in state["news"]:
         if one["code"] in ("came_back", "not_loaded", "changed"):
             _ask_again(call, state, one)
+    events.tell("packs")
     if packs := sets.in_use(state)["packs"]:
         standing.refresh(home, lambda: _warn(call, packs))
         _warn(call, packs)

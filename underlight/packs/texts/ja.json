@@ -15,6 +15,7 @@
  "packs.button.renew": "{version} にする（{size}）",
  "packs.button.take_back": "元に戻す",
  "packs.here": "追加済みです。",
+ "packs.here_soon": "次に起動すると使えます。",
  "packs.yours": "このバージョンはご自分で入れたものです。",
  "packs.withdrawn": "ComfyUI の登録所がこのバージョンを確認中のため、今は追加できません。",
  "packs.withdrawn_since": "ComfyUI の登録所が、お使いの {pack} のバージョンを取り下げたか、確認中です。",
