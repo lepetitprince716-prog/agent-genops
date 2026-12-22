@@ -1,0 +1,5 @@
+{
+ "machine.summary.both": "{card} {card_gb} GB, 메모리 {memory_gb} GB.",
+ "machine.summary.memory": "메모리 {memory_gb} GB. 그래픽카드는 확인하지 못했어요.",
+ "machine.summary.nothing": "이 컴퓨터의 사양을 확인하지 못했어요."
+}

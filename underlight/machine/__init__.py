@@ -21,7 +21,7 @@ from .model import (
     Trouble,
     Unknown,
 )
-from .summary import Computer, card_gb, comfyui_version, computer, downloads_folder, model_folders, shown, summary
+from .this_computer import Computer, card_gb, comfyui_version, computer, downloads_folder, model_folders, shown, summary
 from .survey import look
 
 __all__ = [

@@ -1,0 +1,36 @@
+# Models
+
+Which models Underlight knows, which of them suits a computer, and how they get there.
+
+`models.json` holds everything that is known about them. The rest reads it:
+
+| File | What it does |
+|---|---|
+| `model_list.py` | reads the list, builds download links |
+| `folders.py` | finds files in ComfyUI's folders, in another ComfyUI on the same computer and in Downloads; decides where a new file goes |
+| `choosing.py` | `suits`, `why`, `fit` |
+| `fetch.py` | one file: resume, second source, hash |
+| `ready.py` | `get_ready` and `list_models` |
+| `first_start.py` | `propose_setup` and `start_setup`, for the page |
+| `damage.py` | `check_model_files`, for the computer check |
+
+Other parts import `missing`, `suits`, `why`, `names_in_comfy` and `check_model_files` from the package.
+
+## Add a model
+
+1. Add its files to `files`: ComfyUI's folder kind, the plain file name, size, SHA-256, and up to two sources. A file behind a login gets `login`, the page where the person signs in.
+2. Add an entry to `bundles` (a model with all it needs) or `styles` (a LoRA or a set of words for one `base`). Styles without files are words only.
+   - `offer`: `yes`; `marked` when it needs a login, newer ComfyUI or special terms; `reserve` keeps it out of the lists people see.
+   - `needs`: `memory_gb` is the least that works, below `easy_memory_gb` the person is told to close other programs.
+3. Add `models.for.<id>` to all five files in `texts/`, and `models.terms.<id>` if the licence is new.
+4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <id>`. The second asks every source for the size and hash without downloading.
+
+## Good to know
+
+- ComfyUI has two folders for some kinds, such as `unet` and `diffusion_models`. A new file goes to the drive where the person's models already are, never simply to the first folder.
+- A download is written to `<name>.part` and renamed when its hash is right. Leave a `.part` alone: the next try continues it, also after a restart. The lock on it belongs to the system, so a second ComfyUI waits for it.
+- Windows does not replace a file that a loaded model has open. ComfyUI is asked to free its models first, and the damaged file stays beside the new one as `<name>.damaged`.
+- A file from another ComfyUI on the same drive becomes a hard link and takes no space. The two names are then one file: a program that writes into it changes both.
+- Most Civitai files need a login even when their page opens without one. The check tells you.
+- `missing` compares sizes only, so it is quick. The hash is read once after a download, and in `check_model_files(call, hashes=True)`.
+- With `UNDERLIGHT_DEV=1`, `UNDERLIGHT_PRETEND` describes another computer: `{"card_gb": 8, "memory_gb": 16, "model_folders": []}`. An empty `model_folders` hides other installations.

@@ -1,0 +1,5 @@
+{
+ "machine.summary.both": "{card}，显存 {card_gb} GB，内存 {memory_gb} GB。",
+ "machine.summary.memory": "内存 {memory_gb} GB，没能读到显卡。",
+ "machine.summary.nothing": "没能读到这台电脑的配置。"
+}

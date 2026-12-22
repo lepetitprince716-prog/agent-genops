@@ -52,6 +52,9 @@ class Bench(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         self.computer = Computer("a card", 16, 32)
+        language = mock.patch("underlight.hub.settings.language", lambda call: "en")
+        language.start()
+        self.addCleanup(language.stop)
 
     def listing(self, *ways: str, **more):
         file = {"id": "file", "folder": "vae", "name": "small.safetensors", "bytes": len(BODY), "sha256": self.server.sha256,
@@ -196,10 +199,15 @@ class Asking(Bench):
         self.listing("good")
         answer = self.do("get_ready", door="chat", model="small")
         question = answer["result"]["question"]
-        for fact in ("small", "3 MB", "GB are free", "vae"):
+        for fact in ("small", "3 MB", "GB are free", "vae", "You may sell"):
             self.assertIn(fact, question)
         self.assertEqual(self.server.log, [])
         self.assertEqual(requests.read(answer["result"]["asked"]).given, {"model": "small"})
+
+    def test_the_question_speaks_the_persons_language(self):
+        with mock.patch.object(ready.settings, "language", lambda call: "zh-Hans"):
+            asked = self.do("get_ready", door="chat", model="moss-gouache")["result"]
+        self.assertNotIn("Gouache", asked["for_person"])
 
     def test_a_login_is_named_before_the_question(self):
         self.listing("good", login="https://example.org/model")
@@ -217,7 +225,7 @@ class Asking(Bench):
         self.listing("good")
         self.target.parent.mkdir(parents=True)
         self.target.write_bytes(BODY)
-        self.assertTrue(self.do("get_ready", door="chat", model="small")["result"]["here"])
+        self.assertTrue(self.do("get_ready", door="chat", model="small")["result"]["ready"])
 
     def test_without_a_model_it_lists_them(self):
         operations_answer = self.do("get_ready", door="chat")
@@ -240,7 +248,7 @@ class OtherComfyUI(Bench):
         self.listing("good")
         self.theirs.write_bytes(BODY)
         question = self.do("get_ready", door="chat", model="small")["result"]["question"]
-        self.assertIn("To download: 0 MB. Already on this computer: 3 MB", question)
+        self.assertIn("Nothing to download: its 3 MB are already on this computer.", question)
         self.assertEqual(self.get().state, "done")
         self.assertHere()
         self.assertEqual(self.server.log, [])
@@ -345,7 +353,7 @@ class FirstStart(Bench):
         return answer["result"]
 
     def test_follows_the_pictures_and_the_computer(self):
-        photo, paint = ["photograph", "photograph", "material"], ["painted", "watercolour"]
+        photo, paint = ["photograph", "photograph", "material"], ["painterly", "watercolour"]
         for likes, card, memory, base in (
             (["drawing", "ink"], 8, 16, "anima-turbo"), (["drawing", "ink"], 16, 32, "anima-turbo"),
             (photo, 8, 32, "krea2-turbo"), (photo, 12, 16, "moss"), (photo, 16, 47, "krea2-turbo"),
@@ -353,11 +361,11 @@ class FirstStart(Bench):
         ):
             with self.subTest(likes=likes, card=card, memory=memory):
                 found = self.proposed(likes, card, memory)
-                self.assertEqual(found["model"]["id"], base)
+                self.assertEqual(found["base"]["id"], base)
                 self.assertIn(len(found["styles"]), (2, 3))
-                self.assertTrue(found["model"]["why"] and all(style["why"] for style in found["styles"]))
+                self.assertTrue(found["base"]["why"] and all(style["why"] for style in found["styles"]))
                 self.assertFalse(any("login" in style for style in found["styles"]))
-                self.assertEqual(found["bytes"], found["model"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
+                self.assertEqual(found["download_bytes"], found["base"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
 
     def test_the_page_goes_on_with_all_that_was_agreed(self):
         with mock.patch.object(ready, "unfinished", lambda call: ["anima-turbo", "anima-spot-manga"]), mock.patch.object(ready, "begin", lambda call, wanted: asked.append(wanted)):
@@ -368,10 +376,10 @@ class FirstStart(Bench):
 
     def test_a_small_disk_gets_the_small_model(self):
         self.space = 10 * 10**9
-        self.assertEqual(self.proposed(["painted"], 16, 64)["model"]["id"], "anima-turbo")
+        self.assertEqual(self.proposed(["painterly"], 16, 64)["base"]["id"], "anima-turbo")
 
     def test_a_style_of_another_model_is_refused(self):
-        answer = self.do("start_setup", model="anima-turbo", styles=["moss-gouache"])
+        answer = self.do("start_setup", base="anima-turbo", styles=["moss-gouache"])
         self.assertEqual(answer["trouble"]["code"], "style_of_another_model")
 
     def test_base_arrives_first_in_one_task(self):
@@ -384,7 +392,7 @@ class FirstStart(Bench):
         lists.catalogue()["styles"]["moss-gouache"] = {**lists.catalogue()["bundles"].pop("moss-gouache"), "base": "f"}
         seen = []
         with mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None):
-            answer = self.do("start_setup", model="moss", styles=["moss-gouache"])
+            answer = self.do("start_setup", base="moss", styles=["moss-gouache"])
             self.assertEqual(self.do("list_models")["result"]["unfinished"], ["moss", "moss-gouache"])
             self.assertEqual(tasks.wait(answer["result"]["task"], 20).state, "done")
         files = [task["facts"]["file"] for task in seen if "file" in task["facts"]]

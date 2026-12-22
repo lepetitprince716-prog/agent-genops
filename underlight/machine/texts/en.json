@@ -1,0 +1,5 @@
+{
+ "machine.summary.both": "{card} with {card_gb} GB, and {memory_gb} GB of memory.",
+ "machine.summary.memory": "{memory_gb} GB of memory. The graphics card could not be read.",
+ "machine.summary.nothing": "This computer could not be read."
+}

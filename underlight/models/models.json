@@ -600,7 +600,7 @@
    "base": "anima",
    "likes": [
     "watercolour",
-    "painted"
+    "painterly"
    ],
    "terms": "anima",
    "words": "watercolor (medium), traditional media",
@@ -688,7 +688,7 @@
    "id": "moss-impressionism",
    "base": "moss",
    "likes": [
-    "painted"
+    "painterly"
    ],
    "terms": "apache-2.0",
    "words": "",
@@ -701,7 +701,7 @@
    "id": "moss-gouache",
    "base": "moss",
    "likes": [
-    "painted",
+    "painterly",
     "watercolour",
     "flat"
    ],
@@ -745,7 +745,7 @@
    "base": "krea2",
    "likes": [
     "watercolour",
-    "painted"
+    "painterly"
    ],
    "terms": "krea2",
    "words": "art deco watercolor style",

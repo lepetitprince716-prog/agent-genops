@@ -1,0 +1,5 @@
+{
+ "machine.summary.both": "{card}，顯示記憶體 {card_gb} GB，記憶體 {memory_gb} GB。",
+ "machine.summary.memory": "記憶體 {memory_gb} GB，沒能讀到顯示卡。",
+ "machine.summary.nothing": "沒能讀到這台電腦的配備。"
+}

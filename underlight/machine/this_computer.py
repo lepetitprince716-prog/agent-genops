@@ -42,10 +42,11 @@ def card_gb(call: Call) -> int:
     return computer().card_gb or 0
 
 
-def summary(call: Call) -> dict[str, Any]:
-    """The computer in a few words, for the page and the AI. Read once, then kept."""
+def summary(call: Call) -> str:
+    """The computer in one sentence, for the page and the AI. Read once, then kept."""
     found = computer()
-    return {"card": found.card, "card_gb": found.card_gb, "memory_gb": found.memory_gb}
+    known = "both" if found.card_gb and found.memory_gb else "memory" if found.memory_gb else "nothing"
+    return call.say(f"machine.summary.{known}", card=found.card or "GPU", card_gb=found.card_gb, memory_gb=found.memory_gb)
 
 
 @lru_cache(maxsize=None)

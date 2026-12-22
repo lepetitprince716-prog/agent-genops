@@ -5,7 +5,7 @@ import os
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -80,9 +80,13 @@ def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
     if not planned.items:
         return None
     _allow(call, model, planned)
+    # the question is for the person, whatever language the AI asked in
+    person = _for_person(call)
+    download, here = told_size(planned.download), told_size(planned.here)
+    how = "all_here" if not planned.download else "some_here" if planned.here else "download"
     return {
-        "name": _name(call, model), "download": told_size(planned.download), "here": told_size(planned.here),
-        "folder": shown(planned.folder), "free": told_size(free(planned.folder)),
+        "name": _name(person, model), "how": person.say(f"models.ask.{how}", download=download, here=here), "folder": shown(planned.folder),
+        "free": told_size(free(planned.folder)), "terms": person.say(f"models.terms.{bundle(model)['terms']}"),
     }
 
 
@@ -126,7 +130,7 @@ def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[
     size = sum(file["bytes"] for file in wanted)
     return {
         "id": entry["id"], "name": _name(call, entry["id"]), "what_for": call.say(f"models.for.{entry['id']}"),
-        "here": not absent, "size": told_size(size), "bytes": sum(file["bytes"] for file in absent),
+        "ready": not absent, "size": told_size(size), "bytes": size, "bytes_missing": sum(file["bytes"] for file in absent),
         "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": catalogue()["terms"][entry["terms"]]["url"],
         **({"login": login} if login else {}),
     }
@@ -144,7 +148,7 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
         _room(" + ".join(_name(call, name) for name in wanted), planned)
-        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(call, wanted[0]), models=wanted)
+        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         return task
 
@@ -152,14 +156,18 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
 def _begin(call: Call, wanted: list[str]) -> tuple[dict[str, Any], Next]:
     task = begin(call, wanted)
     if task is None:
-        return {"model": wanted[0], "here": True}, Next("list_cards", {}, call.say("models.next.draw"))
-    return {"model": wanted[0], "here": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
+        return {"model": wanted[0], "ready": True}, Next("list_cards", {}, call.say("models.next.draw"))
+    return {"model": wanted[0], "ready": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
 
 
 def _running(key: tuple[str, ...]) -> tasks.Task | None:
     """The task that already brings all of these, alone or with others."""
     going = (tasks.read(task) for models, task in _going.items() if set(key) <= set(models))
     return next((task for task in going if task.state == "running"), None)
+
+
+def _for_person(call: Call) -> Call:
+    return call if call.door == "page" else replace(call, language=settings.language(call))
 
 
 def _name(call: Call, model: str) -> str:
@@ -193,6 +201,7 @@ def _full(name: str, file: dict[str, Any], needed: int, folder: Path) -> Trouble
 
 
 def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress) -> dict[str, Any]:
+    call = _for_person(call)
     past, total = 0, sum(item.file["bytes"] for item in planned.items)
     pace = _Pace()
     arrived: list[str] = []
