@@ -21,6 +21,7 @@ NODE_KEYS = ("class_type", "inputs", "_meta")
 
 _POSITIVE = re.compile(r"[1-9][0-9]*")
 _DIGITS = re.compile(r"[0-9]+")
+_EXPORTED = re.compile(r"[0-9]+(:[0-9]+)+")  # the editor's id for a node inside a subgraph
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def _valid_id(key: str, out: Findings) -> bool:
             hint=f"only {WORKFLOW_INFO_KEY!r} may start with {RESERVED_PREFIX!r}; rename the node",
         )
         return False
-    if key.strip() == "" or ":" in key:
+    if key.strip() == "" or (":" in key and not _EXPORTED.fullmatch(key)):
         out.error(Code.E7, f"node id {key!r} is empty or contains ':'", [key], hint="use a plain name such as \"sampler\"")
         return False
     if _DIGITS.fullmatch(key) and len(key) > MAX_ID_DIGITS:

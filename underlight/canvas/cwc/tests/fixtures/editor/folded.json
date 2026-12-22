@@ -1,0 +1,918 @@
+{
+ "prompt": {
+  "2": {
+   "inputs": {
+    "filename_prefix": "underlight/sheet",
+    "images": [
+     "1:1004",
+     0
+    ]
+   },
+   "class_type": "SaveImage",
+   "_meta": {
+    "title": "Result"
+   }
+  },
+  "1:1001": {
+   "inputs": {
+    "clip_name": "qwen_3_06b_base.safetensors",
+    "type": "stable_diffusion",
+    "device": "default"
+   },
+   "class_type": "CLIPLoader",
+   "_meta": {
+    "title": "Load CLIP"
+   }
+  },
+  "1:1006": {
+   "inputs": {
+    "width": 1216,
+    "height": 832,
+    "batch_size": 1
+   },
+   "class_type": "EmptyLatentImage",
+   "_meta": {
+    "title": "Empty Latent Image"
+   }
+  },
+  "1:1007": {
+   "inputs": {
+    "unet_name": "anima-turbo-v1.2b.safetensors",
+    "weight_dtype": "default"
+   },
+   "class_type": "UNETLoader",
+   "_meta": {
+    "title": "Load Diffusion Model"
+   }
+  },
+  "1:1008": {
+   "inputs": {
+    "vae_name": "qwen_image_vae.safetensors"
+   },
+   "class_type": "VAELoader",
+   "_meta": {
+    "title": "Load VAE"
+   }
+  },
+  "1:1003": {
+   "inputs": {
+    "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, extra fingers, text, watermark",
+    "clip": [
+     "1:1001",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP Text Encode (Prompt)"
+   }
+  },
+  "1:1005": {
+   "inputs": {
+    "text": "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left.",
+    "clip": [
+     "1:1001",
+     0
+    ]
+   },
+   "class_type": "CLIPTextEncode",
+   "_meta": {
+    "title": "CLIP Text Encode (Prompt)"
+   }
+  },
+  "1:1002": {
+   "inputs": {
+    "seed": 20261222,
+    "steps": 8,
+    "cfg": 1,
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "denoise": 1,
+    "model": [
+     "1:1007",
+     0
+    ],
+    "positive": [
+     "1:1005",
+     0
+    ],
+    "negative": [
+     "1:1003",
+     0
+    ],
+    "latent_image": [
+     "1:1006",
+     0
+    ]
+   },
+   "class_type": "KSampler",
+   "_meta": {
+    "title": "KSampler"
+   }
+  },
+  "1:1004": {
+   "inputs": {
+    "samples": [
+     "1:1002",
+     0
+    ],
+    "vae": [
+     "1:1008",
+     0
+    ]
+   },
+   "class_type": "VAEDecode",
+   "_meta": {
+    "title": "VAE Decode"
+   }
+  }
+ },
+ "saved": {
+  "id": "608c8222-82d1-505f-b1b8-194fbeb7f217",
+  "revision": 0,
+  "last_node_id": 1008,
+  "last_link_id": 12,
+  "nodes": [
+   {
+    "id": 1,
+    "type": "bbf584e9-0438-5f17-9bfd-30b409cac29c",
+    "pos": [
+     0,
+     60
+    ],
+    "size": [
+     400,
+     560
+    ],
+    "flags": {},
+    "order": 0,
+    "mode": 0,
+    "properties": {
+     "underlight": "draw",
+     "previewExposures": [
+      {
+       "name": "$$canvas-image-preview",
+       "sourceNodeId": "1002",
+       "sourcePreviewName": "$$canvas-image-preview"
+      }
+     ]
+    },
+    "inputs": [
+     {
+      "label": "What you want to see",
+      "name": "prompt",
+      "type": "STRING",
+      "widget": {
+       "name": "prompt"
+      },
+      "link": null
+     },
+     {
+      "label": "Another try",
+      "name": "seed",
+      "type": "INT",
+      "widget": {
+       "name": "seed"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "label": "picture",
+      "name": "IMAGE",
+      "type": "IMAGE",
+      "links": [
+       12
+      ]
+     }
+    ],
+    "widgets_values": [
+     "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left.",
+     20261222
+    ],
+    "widgets_values_named": {
+     "prompt": "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left.",
+     "seed": 20261222
+    }
+   },
+   {
+    "id": 2,
+    "type": "SaveImage",
+    "pos": [
+     510,
+     0
+    ],
+    "size": [
+     860,
+     700
+    ],
+    "flags": {},
+    "order": 1,
+    "mode": 0,
+    "properties": {
+     "Node name for S&R": "SaveImage",
+     "underlight": "save"
+    },
+    "inputs": [
+     {
+      "label": "picture",
+      "name": "images",
+      "type": "IMAGE",
+      "link": 12
+     },
+     {
+      "label": "File name",
+      "name": "filename_prefix",
+      "type": "STRING",
+      "widget": {
+       "name": "filename_prefix"
+      },
+      "link": null
+     }
+    ],
+    "outputs": [
+     {
+      "label": "picture",
+      "name": "images",
+      "type": "IMAGE",
+      "links": []
+     }
+    ],
+    "title": "Result",
+    "widgets_values": [
+     "underlight/sheet"
+    ],
+    "widgets_values_named": {
+     "filename_prefix": "underlight/sheet"
+    }
+   }
+  ],
+  "links": [
+   [
+    12,
+    1,
+    0,
+    2,
+    0,
+    "IMAGE"
+   ]
+  ],
+  "groups": [],
+  "definitions": {
+   "subgraphs": [
+    {
+     "id": "bbf584e9-0438-5f17-9bfd-30b409cac29c",
+     "version": 1,
+     "state": {
+      "lastGroupId": 0,
+      "lastNodeId": 1008,
+      "lastLinkId": 12,
+      "lastRerouteId": 0
+     },
+     "revision": 0,
+     "config": {},
+     "name": "Draw",
+     "inputNode": {
+      "id": -10,
+      "bounding": [
+       -260,
+       20,
+       140,
+       80
+      ]
+     },
+     "outputNode": {
+      "id": -20,
+      "bounding": [
+       1470,
+       20,
+       140,
+       60
+      ]
+     },
+     "inputs": [
+      {
+       "id": "188aa007-b99b-5815-a492-c1c13a5204b1",
+       "name": "prompt",
+       "type": "STRING",
+       "linkIds": [
+        10
+       ],
+       "label": "What you want to see",
+       "pos": [
+        -120.00002380635075,
+        72.9999946319013
+       ]
+      },
+      {
+       "id": "8f60eec8-32c1-5fa9-b80a-1d5674995fc8",
+       "name": "seed",
+       "type": "INT",
+       "linkIds": [
+        11
+       ],
+       "label": "Another try",
+       "pos": [
+        -120.00002380635075,
+        119.99998342891271
+       ]
+      }
+     ],
+     "outputs": [
+      {
+       "id": "1300b9f1-fff2-5642-98a4-6a0a87516394",
+       "name": "IMAGE",
+       "type": "IMAGE",
+       "linkIds": [
+        9
+       ],
+       "label": "picture",
+       "pos": [
+        1470,
+        49.99999550713445
+       ]
+      }
+     ],
+     "widgets": [],
+     "nodes": [
+      {
+       "id": 1001,
+       "type": "CLIPLoader",
+       "pos": [
+        0,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "underlight": "clip"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "CLIP",
+         "name": "CLIP",
+         "type": "CLIP",
+         "links": [
+          5,
+          8
+         ]
+        }
+       ],
+       "widgets_values": [
+        "qwen_3_06b_base.safetensors",
+        "stable_diffusion",
+        "default"
+       ],
+       "widgets_values_named": {
+        "clip_name": "qwen_3_06b_base.safetensors",
+        "type": "stable_diffusion",
+        "device": "default"
+       }
+      },
+      {
+       "id": 1006,
+       "type": "EmptyLatentImage",
+       "pos": [
+        360,
+        0
+       ],
+       "size": [
+        270,
+        106
+       ],
+       "flags": {},
+       "order": 1,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "underlight": "size"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          4
+         ]
+        }
+       ],
+       "widgets_values": [
+        1216,
+        832,
+        1
+       ],
+       "widgets_values_named": {
+        "width": 1216,
+        "height": 832,
+        "batch_size": 1
+       }
+      },
+      {
+       "id": 1007,
+       "type": "UNETLoader",
+       "pos": [
+        360,
+        176
+       ],
+       "size": [
+        270,
+        82
+       ],
+       "flags": {},
+       "order": 2,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "UNETLoader",
+        "underlight": "unet"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "MODEL",
+         "name": "MODEL",
+         "type": "MODEL",
+         "links": [
+          1
+         ]
+        }
+       ],
+       "widgets_values": [
+        "anima-turbo-v1.2b.safetensors",
+        "default"
+       ],
+       "widgets_values_named": {
+        "unet_name": "anima-turbo-v1.2b.safetensors",
+        "weight_dtype": "default"
+       }
+      },
+      {
+       "id": 1008,
+       "type": "VAELoader",
+       "pos": [
+        850,
+        0
+       ],
+       "size": [
+        270,
+        58
+       ],
+       "flags": {},
+       "order": 3,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAELoader",
+        "underlight": "vae"
+       },
+       "inputs": [],
+       "outputs": [
+        {
+         "localized_name": "VAE",
+         "name": "VAE",
+         "type": "VAE",
+         "links": [
+          7
+         ]
+        }
+       ],
+       "widgets_values": [
+        "qwen_image_vae.safetensors"
+       ],
+       "widgets_values_named": {
+        "vae_name": "qwen_image_vae.safetensors"
+       }
+      },
+      {
+       "id": 1003,
+       "type": "CLIPTextEncode",
+       "pos": [
+        360,
+        328
+       ],
+       "size": [
+        400,
+        200
+       ],
+       "flags": {},
+       "order": 4,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "underlight": "neg"
+       },
+       "inputs": [
+        {
+         "localized_name": "clip",
+         "name": "clip",
+         "type": "CLIP",
+         "link": 5
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          3
+         ]
+        }
+       ],
+       "widgets_values": [
+        "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, extra fingers, text, watermark"
+       ],
+       "widgets_values_named": {
+        "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, extra fingers, text, watermark"
+       }
+      },
+      {
+       "id": 1005,
+       "type": "CLIPTextEncode",
+       "pos": [
+        360,
+        598
+       ],
+       "size": [
+        400,
+        200
+       ],
+       "flags": {},
+       "order": 7,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "underlight": "pos"
+       },
+       "inputs": [
+        {
+         "localized_name": "text",
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": 10
+        },
+        {
+         "localized_name": "clip",
+         "name": "clip",
+         "type": "CLIP",
+         "link": 8
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "CONDITIONING",
+         "name": "CONDITIONING",
+         "type": "CONDITIONING",
+         "links": [
+          2
+         ]
+        }
+       ],
+       "widgets_values": [
+        "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left."
+       ],
+       "widgets_values_named": {
+        "text": "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left."
+       }
+      },
+      {
+       "id": 1002,
+       "type": "KSampler",
+       "pos": [
+        850,
+        128
+       ],
+       "size": [
+        270,
+        262
+       ],
+       "flags": {},
+       "order": 5,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "KSampler",
+        "underlight": "draw"
+       },
+       "inputs": [
+        {
+         "localized_name": "model",
+         "name": "model",
+         "type": "MODEL",
+         "link": 1
+        },
+        {
+         "localized_name": "seed",
+         "name": "seed",
+         "type": "INT",
+         "widget": {
+          "name": "seed"
+         },
+         "link": 11
+        },
+        {
+         "localized_name": "positive",
+         "name": "positive",
+         "type": "CONDITIONING",
+         "link": 2
+        },
+        {
+         "localized_name": "negative",
+         "name": "negative",
+         "type": "CONDITIONING",
+         "link": 3
+        },
+        {
+         "localized_name": "latent_image",
+         "name": "latent_image",
+         "type": "LATENT",
+         "link": 4
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "LATENT",
+         "name": "LATENT",
+         "type": "LATENT",
+         "links": [
+          6
+         ]
+        }
+       ],
+       "widgets_values": [
+        20261222,
+        "randomize",
+        8,
+        1,
+        "euler",
+        "simple",
+        1
+       ],
+       "widgets_values_named": {
+        "seed": 20261222,
+        "control_after_generate": "randomize",
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+       }
+      },
+      {
+       "id": 1004,
+       "type": "VAEDecode",
+       "pos": [
+        1210,
+        0
+       ],
+       "size": [
+        140,
+        46
+       ],
+       "flags": {},
+       "order": 6,
+       "mode": 0,
+       "properties": {
+        "Node name for S&R": "VAEDecode",
+        "underlight": "open"
+       },
+       "inputs": [
+        {
+         "localized_name": "samples",
+         "name": "samples",
+         "type": "LATENT",
+         "link": 6
+        },
+        {
+         "localized_name": "vae",
+         "name": "vae",
+         "type": "VAE",
+         "link": 7
+        }
+       ],
+       "outputs": [
+        {
+         "localized_name": "IMAGE",
+         "name": "IMAGE",
+         "type": "IMAGE",
+         "links": [
+          9
+         ]
+        }
+       ]
+      }
+     ],
+     "groups": [],
+     "links": [
+      {
+       "id": 1,
+       "origin_id": 1007,
+       "origin_slot": 0,
+       "target_id": 1002,
+       "target_slot": 0,
+       "type": "MODEL"
+      },
+      {
+       "id": 6,
+       "origin_id": 1002,
+       "origin_slot": 0,
+       "target_id": 1004,
+       "target_slot": 0,
+       "type": "LATENT"
+      },
+      {
+       "id": 7,
+       "origin_id": 1008,
+       "origin_slot": 0,
+       "target_id": 1004,
+       "target_slot": 1,
+       "type": "VAE"
+      },
+      {
+       "id": 9,
+       "origin_id": 1004,
+       "origin_slot": 0,
+       "target_id": -20,
+       "target_slot": 0,
+       "type": "IMAGE"
+      },
+      {
+       "id": 5,
+       "origin_id": 1001,
+       "origin_slot": 0,
+       "target_id": 1003,
+       "target_slot": 0,
+       "type": "CLIP"
+      },
+      {
+       "id": 8,
+       "origin_id": 1001,
+       "origin_slot": 0,
+       "target_id": 1005,
+       "target_slot": 1,
+       "type": "CLIP"
+      },
+      {
+       "id": 2,
+       "origin_id": 1005,
+       "origin_slot": 0,
+       "target_id": 1002,
+       "target_slot": 2,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 3,
+       "origin_id": 1003,
+       "origin_slot": 0,
+       "target_id": 1002,
+       "target_slot": 3,
+       "type": "CONDITIONING"
+      },
+      {
+       "id": 4,
+       "origin_id": 1006,
+       "origin_slot": 0,
+       "target_id": 1002,
+       "target_slot": 4,
+       "type": "LATENT"
+      },
+      {
+       "id": 10,
+       "origin_id": -10,
+       "origin_slot": 0,
+       "target_id": 1005,
+       "target_slot": 0,
+       "type": "STRING",
+       "hidden": true,
+       "label": "Words"
+      },
+      {
+       "id": 11,
+       "origin_id": -10,
+       "origin_slot": 1,
+       "target_id": 1002,
+       "target_slot": 1,
+       "type": "INT",
+       "hidden": true,
+       "label": "Another try"
+      }
+     ],
+     "extra": {}
+    }
+   ]
+  },
+  "config": {},
+  "extra": {
+   "underlight": {
+    "format": 1,
+    "recipe": {
+     "format": 1,
+     "bind": {
+      "prompt": [
+       "pos.text"
+      ],
+      "seed": [
+       "draw.seed"
+      ],
+      "width": [
+       "size.width"
+      ],
+      "height": [
+       "size.height"
+      ]
+     },
+     "cards": {
+      "draw": {
+       "parts": [
+        "unet",
+        "clip",
+        "vae",
+        "pos",
+        "neg",
+        "size",
+        "draw",
+        "open"
+       ],
+       "title": "Draw",
+       "at": [
+        0,
+        60
+       ],
+       "size": [
+        400,
+        560
+       ],
+       "names": {
+        "IMAGE": "picture"
+       },
+       "show": [
+        {
+         "control": "prompt",
+         "label": "What you want to see"
+        },
+        {
+         "control": "seed",
+         "label": "Another try"
+        }
+       ]
+      },
+      "result": {
+       "parts": [
+        "save"
+       ],
+       "title": "Result",
+       "at": [
+        510,
+        0
+       ],
+       "size": [
+        860,
+        700
+       ],
+       "picture": true,
+       "names": {
+        "images": "picture",
+        "filename_prefix": "File name"
+       }
+      }
+     }
+    },
+    "parts": {
+     "2": "save",
+     "1:1001": "clip",
+     "1:1002": "draw",
+     "1:1003": "neg",
+     "1:1004": "open",
+     "1:1005": "pos",
+     "1:1006": "size",
+     "1:1007": "unet",
+     "1:1008": "vae"
+    },
+    "shown": {
+     "filename": "x.png",
+     "subfolder": "",
+     "type": "output"
+    }
+   },
+   "ds": {
+    "scale": 0.9064748201438849,
+    "offset": [
+     355.28662420382165,
+     222.49681528662416
+    ]
+   },
+   "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+ }
+}

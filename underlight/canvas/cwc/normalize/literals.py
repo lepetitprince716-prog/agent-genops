@@ -47,7 +47,7 @@ _FILE_SUFFIXES = (
 )
 
 
-def _looks_like_file_list(options: list[Any]) -> bool:
+def looks_like_file_list(options: list[Any]) -> bool:
     for item in options:
         if not isinstance(item, str):
             continue
@@ -145,12 +145,13 @@ def _combo(spec: InputSpec, value: Any, where: str, author_id: str, out: Finding
     else:
         picked = [value]
     missing = [v for v in picked if options and not any(values_equal(v, o) for o in options)]
-    if missing and not (portable and _looks_like_file_list(options)):
+    files = looks_like_file_list([*options, *missing])  # a computer without a single such file lists none
+    if missing and not (portable and files):
         out.warning(
             Code.E5,
             f"{where}: {', '.join(repr(v) for v in missing)} is not in the current option list",
             [author_id],
-            hint=f"known options: {listing(options)}; a file missing here may still exist on the target machine",
-            data={"options": options},
+            hint="this input names a file; it may still exist on the target machine" if files else f"known options: {listing(options)}",
+            data={} if files else {"options": options},
         )
     return value

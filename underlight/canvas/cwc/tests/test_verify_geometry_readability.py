@@ -406,7 +406,9 @@ class CockpitTitles(unittest.TestCase):
 
     def test_severity_by_mode(self) -> None:
         cv = self.cockpit(["Seed", "Seed"])
-        self.assertEqual(severities(run(cv, COMPILE, cockpit={0}), Code.C4), [ERROR])
+        self.assertEqual(severities(run(cv, COMPILE, cockpit={0}), Code.C4), [WARNING])
+        typed = self.cockpit([None, "Seed"])
+        self.assertEqual(severities(run(typed, COMPILE, cockpit={0}), Code.C4), [ERROR])
         self.assertEqual(severities(run(cv, BEAUTIFY, cockpit={0}), Code.C4), [INFO])
 
     def test_skipped_without_a_cockpit_and_a_bad_index_is_refused(self) -> None:

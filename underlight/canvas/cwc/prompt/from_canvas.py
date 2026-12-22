@@ -52,6 +52,10 @@ from ..prompt.slots import (
 WidgetLayout = Callable[[NodeDef, Any], tuple[WidgetSpec, ...]]
 
 
+# Where a flattened subgraph leaves the values its instance shows, by widget name. They win over the inner node's own.
+HOST_VALUES = "host_values"
+
+
 def static_layout(nodedef: NodeDef, values: Any) -> tuple[WidgetSpec, ...]:
     """The layout with no DynamicCombo sub-widgets selected."""
     return nodedef.widgets
@@ -96,7 +100,8 @@ def canvas_to_prompt(
         nodedef = nodedefs[node.key]
         if (nodedef is not None and nodedef.virtual) or node.mode in (NodeMode.NEVER, NodeMode.BYPASS):
             continue
-        inputs = _widget_inputs(node, nodedef, widget_layout, pushed.get(node.key, {}), named_restore)
+        set_outside = {**node.raw.get(HOST_VALUES, {}), **pushed.get(node.key, {})}
+        inputs = _widget_inputs(node, nodedef, widget_layout, set_outside, named_restore)
         for index, socket in enumerate(graph[node.key].inputs):
             resolved = resolve_input(graph, node.key, index)
             if resolved is not None:

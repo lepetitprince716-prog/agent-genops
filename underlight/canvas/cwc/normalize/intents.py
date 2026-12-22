@@ -59,6 +59,8 @@ def _seed(value: Any) -> SeedMode | None:
 
 # Keys parsed and checked, but read by nothing that shapes the canvas or the prompts yet.
 NO_EFFECT_KEYS = ("ui_locked", "ui_expose")
+# What the editor writes beside the title when it exports a prompt: which pack a node came from.
+EXPORTED_KEYS = ("cnr_id", "aux_id", "ver")
 
 # key -> (parser returning None on a bad value, expected-value text)
 _KEYS: dict[str, tuple[Callable[[Any], Any], str]] = {
@@ -78,6 +80,8 @@ _KEYS: dict[str, tuple[Callable[[Any], Any], str]] = {
 def parse_intent(author_id: str, meta: dict[str, Any], out: Findings) -> NodeIntent:
     fields: dict[str, Any] = {}
     for key, value in meta.items():
+        if key in EXPORTED_KEYS:
+            continue
         if key not in _KEYS:
             _unknown_key(author_id, key, out)
             continue

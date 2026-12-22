@@ -240,7 +240,7 @@ class ModuleEntryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             graph = Path(tmp) / "graph.json"
             doc = json.loads((support.FIXTURES / "normalize" / "txt2img.json").read_text(encoding="utf-8"))
-            doc["stray"] = {"class_type": "LoadImage", "inputs": {"image": "a.png"}}  # fails N1
+            doc["stray"] = {"class_type": "EmptyLatentImage", "inputs": {"width": 64, "height": 64, "batch_size": 1}}  # fails N1
             graph.write_text(json.dumps(doc), encoding="utf-8")
             cases = {
                 ExitCode.OK: ("compile", str(support.FIXTURES / "normalize" / "txt2img.json"), "-o", f"{tmp}/a"),
@@ -269,7 +269,7 @@ class BrokenPipeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             graph = Path(tmp) / "graph.json"
             doc = json.loads((support.FIXTURES / "normalize" / "txt2img.json").read_text(encoding="utf-8"))
-            doc["stray"] = {"class_type": "LoadImage", "inputs": {"image": "a.png"}}  # fails N1
+            doc["stray"] = {"class_type": "EmptyLatentImage", "inputs": {"width": 64, "height": 64, "batch_size": 1}}  # fails N1
             graph.write_text(json.dumps(doc), encoding="utf-8")
             err = io.StringIO()
             code = main(["compile", str(graph), "-o", str(Path(tmp) / "out"), "--json"], self._Closed(), err)

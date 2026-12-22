@@ -1,7 +1,10 @@
+import json
 import unittest
 
 from cwc.tests import support  # noqa: F401  (puts cwc on sys.path)
 
+from cwc.nodedefs.registry import NodeDefs
+from cwc.pipeline import compile_document
 from cwc.report import Code, Mode, Severity
 from cwc.verify import verify_canvas, verify_compile
 from cwc.tests.fixtures.prompt.build import CanvasBuilder
@@ -50,6 +53,14 @@ class DeadNodeTest(unittest.TestCase):
         self.assertEqual((strict.nodes, strict.severity), (("10",), Severity.ERROR))
         [lenient] = found(check(canvas), Code.N1)
         self.assertIs(lenient.severity, Severity.WARNING)
+
+    def test_an_unused_picture_and_what_waits_for_it_only_warn(self):
+        doc = json.loads((support.FIXTURES / "normalize" / "txt2img.json").read_text(encoding="utf-8"))
+        doc["extra"] = {"class_type": "LoadImage", "inputs": {"image": "a.png"}}
+        doc["encoded"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["extra", 0], "vae": ["ckpt", 2]}}
+        report = compile_document(doc, NodeDefs.load()).report
+        self.assertEqual([f.severity for f in found(report, Code.N1)], [Severity.WARNING] * 2)
+        self.assertTrue(report.ok)
 
     def test_verify_compile_reports_dead_node(self):
         canvas = with_extra(self.dead_encoder)

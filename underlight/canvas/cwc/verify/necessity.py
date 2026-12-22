@@ -17,7 +17,7 @@ from typing import Any
 from ..canvas.model import Node, NodeMode
 from ..prompt.model import values_equal
 from ..report import Code, Finding, Severity
-from ..nodedefs.types import Behavior
+from ..nodedefs.types import Behavior, WidgetKind
 from ..verify.graph import OFF_MODES, CanvasFacts, GroupMembers, reaching
 from ..verify.policy import Policy
 from ..verify.previews import check_stage_previews
@@ -39,9 +39,13 @@ def _dead_nodes(facts: CanvasFacts, policy: Policy) -> list[Finding]:
     outputs = {node.key for node in real if (nodedef := facts.nodedef(node)) is None or nodedef.output_node}
     if not outputs:
         return [Finding(Code.N2, policy.compile_only, "the graph has no output node, so nothing would run")]
-    alive = reaching(facts.canvas_edges(), outputs)
+    edges = facts.canvas_edges()
+    alive = reaching(edges, outputs)
+    # A picture the person may leave out, and whatever was waiting for it, is normal. ComfyUI skips both.
+    pictures = {node.key for node in real if (nodedef := facts.nodedef(node)) and any(w.kind is WidgetKind.UPLOAD for w in nodedef.widgets)}
+    waiting = reaching([(target, origin) for origin, target in edges], pictures)
     return [
-        Finding(Code.N1, policy.compile_only, f"node {node.key} ({node.type}) does not reach any output node", nodes=(node.key,))
+        Finding(Code.N1, Severity.WARNING if node.key in waiting else policy.compile_only, f"node {node.key} ({node.type}) does not reach any output node", nodes=(node.key,))
         for node in real
         if node.key not in alive
     ]

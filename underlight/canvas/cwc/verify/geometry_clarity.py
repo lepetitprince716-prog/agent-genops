@@ -139,7 +139,7 @@ def check_cockpit_titles(
     view: GeometryView, defs: DefLookup, policy: Policy, cockpit: frozenset[int]
 ) -> tuple[list[Finding], dict[str, Any]]:
     """C4: in the cockpit groups (innermost members of every part of a cockpit C1 split), a node
-    drawn under its type name, and members drawn under the same title. The parts are one panel,
+    drawn under its type name (an error), and members drawn under the same title (a warning). The parts are one panel,
     so a title repeated across two parts counts as repeated."""
     severity = Severity.ERROR if policy.strict else Severity.INFO
     by_group = innermost_members(view)
@@ -167,7 +167,7 @@ def check_cockpit_titles(
             findings.append(
                 Finding(
                     Code.C4,
-                    severity,
+                    Severity.WARNING if policy.strict else Severity.INFO,
                     f"cockpit nodes {', '.join(keys)} are all drawn as {title!r}",
                     nodes=tuple(keys),
                     data={"groups": groups, "title": title, "reason": "repeated"},

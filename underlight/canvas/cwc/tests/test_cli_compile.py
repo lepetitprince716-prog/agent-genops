@@ -148,7 +148,7 @@ class CompileTest(Folder):
         self.assertEqual(run("compile", self.graph(TXT2IMG), "-o", self.out)[0], ExitCode.OK)
         self.assertTrue((self.out / "graph.ui.json").exists())
         doc = copy.deepcopy(TXT2IMG)
-        doc["stray"] = {"class_type": "LoadImage", "inputs": {"image": "a.png"}}  # normalizes, then fails N1
+        doc["stray"] = {"class_type": "EmptyLatentImage", "inputs": {"width": 64, "height": 64, "batch_size": 1}}  # normalizes, then fails N1
         code, _, err = run("compile", self.graph(doc), "-o", self.out)
         self.assertEqual(code, ExitCode.CHECK_FAILED)
         self.assertEqual([p.name for p in self.out.iterdir()], ["graph.report.json"])
@@ -161,7 +161,7 @@ class CompileTest(Folder):
 
     def test_a_verify_finding_names_the_author_id(self):
         doc = copy.deepcopy(TXT2IMG)
-        doc["stray"] = {"class_type": "LoadImage", "inputs": {"image": "a.png"}}
+        doc["stray"] = {"class_type": "EmptyLatentImage", "inputs": {"width": 64, "height": 64, "batch_size": 1}}
         run("compile", self.graph(doc), "-o", self.out)
         [finding] = [f for f in self.read(".report.json")["findings"] if f["code"] == "N1"]
         [canvas_id] = finding["nodes"]

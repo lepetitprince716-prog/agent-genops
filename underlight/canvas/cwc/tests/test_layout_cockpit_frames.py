@@ -20,7 +20,7 @@ from cwc.annotate.types import CockpitSlot, Zone
 from cwc.layout import layout
 from cwc.layout.presets import get_preset
 from cwc.pipeline import compile_document
-from cwc.report import Code
+from cwc.report import Code, Severity
 
 PRESETS = ("bento", "swimlanes", "stepped", "cockpit-split", "tower-preview")
 
@@ -116,10 +116,10 @@ class OnePanelTest(unittest.TestCase):
             with self.subTest(preset=preset):
                 out, cockpit = run(doc, preset)
                 self.assertEqual(len(cockpit), 2)
-                c4 = [f for f in errors(out.report) if f.code is Code.C4]
-                self.assertEqual(len(c4), 1)
+                c4 = [f for f in out.report.findings if f.code is Code.C4]
+                self.assertEqual([f.severity for f in c4], [Severity.WARNING])
                 self.assertIn("'Knob'", c4[0].message)
-                self.assertEqual([f for f in errors(out.report) if f.code is not Code.C4], [])
+                self.assertEqual(errors(out.report), [])
 
 
 class SplitTest(unittest.TestCase):

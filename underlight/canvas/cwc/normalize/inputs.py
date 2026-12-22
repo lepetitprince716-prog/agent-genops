@@ -20,7 +20,7 @@ from ..nodedefs.types import NodeDef, WidgetKind
 from ..normalize.diagnostics import Findings, listing
 from ..normalize.ids import RawNode
 from ..normalize.intents import LOCK_ALL
-from ..normalize.literals import INVALID, check_dynamic_default, check_literal
+from ..normalize.literals import INVALID, check_dynamic_default, check_literal, looks_like_file_list
 from ..normalize.refs import Sources, as_ref, resolve
 from ..normalize.surface import Kind, Surface, Target, surface
 from ..normalize.types import NodeIntent
@@ -56,7 +56,7 @@ def _split(node: RawNode, out: Findings) -> _Split:
         elif isinstance(raw, list):
             out.error(Code.E5, f"node {node.author_id!r} input {name!r} is a list that is not a link", [node.author_id], LIST_HINT)
         elif isinstance(raw, dict) and VALUE_WRAPPER in raw:
-            if set(raw) != {VALUE_WRAPPER} or not isinstance(raw[VALUE_WRAPPER], list):
+            if set(raw) != {VALUE_WRAPPER} or not isinstance(raw[VALUE_WRAPPER], (list, dict)):
                 out.error(Code.E5, f"node {node.author_id!r} input {name!r} has a malformed {VALUE_WRAPPER} wrapper", [node.author_id], LIST_HINT)
             else:
                 split.literals[name] = raw[VALUE_WRAPPER]
@@ -224,6 +224,8 @@ def _check_omitted(node: RawNode, nodedef: NodeDef, surf: Surface, aid: str, out
             assert spec is not None
             if spec.required and not spec.has_default:
                 options = list(spec.combo_values or ())
+                if looks_like_file_list(options):  # the files on somebody's disk are nobody else's business
+                    options = []
                 enum = f"; options: {listing(options)}" if options else ""
                 out.error(
                     Code.E3,

@@ -11,8 +11,8 @@ frontend's double-configuration cold-load and O(nodes * subgraphs) traversal bot
   :class:`Canvas` so :func:`cwc.prompt.from_canvas.canvas_to_prompt` can export exact API
   prompts and verify 100% round-trip equivalence.
 * :func:`pack_subgraphs` packs eligible non-cockpit / non-output groups of a laid-out
-  :class:`Canvas` into deterministic 1-level Subgraphs, promoting key widgets via
-  ``proxyWidgets`` and computing anti-lag DOM reduction metrics.
+  :class:`Canvas` into deterministic 1-level Subgraphs and computes how much smaller the
+  root became. The settings stay inside.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from typing import Any
 
 from .canvas.geometry import GRID, TITLE_HEIGHT, Rect, snap_up
 from .canvas.model import Canvas, Node, NodeMode
-from .nodedefs.types import WidgetKind
+from .prompt.from_canvas import HOST_VALUES
 from .prompt.slots import DefLookup
 
 SUBGRAPH_INPUT_ID = -10
@@ -93,34 +93,6 @@ def _allocate_int_id(used: set[int], start: int = 1) -> int:
         candidate += 1
     used.add(candidate)
     return candidate
-
-
-def _extract_proxy_widgets(
-    inner_nodes: list[dict[str, Any]],
-    defs: DefLookup,
-    max_proxies: int = 4,
-) -> tuple[list[list[str]], list[Any]]:
-    """Promote up to ``max_proxies`` representative value widgets from inner nodes to the parent card."""
-    proxies: list[list[str]] = []
-    values: list[Any] = []
-    for raw in inner_nodes:
-        if len(proxies) >= max_proxies:
-            break
-        nodedef = defs.get(raw["type"])
-        if nodedef is None:
-            continue
-        wvals = raw.get("widgets_values")
-        if not isinstance(wvals, list):
-            continue
-        for idx, widget in enumerate(nodedef.widgets):
-            if widget.kind is not WidgetKind.VALUE or not widget.name:
-                continue
-            if idx >= len(wvals):
-                continue
-            proxies.append([str(raw["id"]), widget.name])
-            values.append(wvals[idx])
-            break
-    return proxies, values
 
 
 def pack_subgraphs(
@@ -282,7 +254,6 @@ def pack_subgraphs(
 
         # Partition links touching this group: internal, incoming, outgoing
         inner_links: list[dict[str, Any]] = []
-        next_inner_lid = 1
         sg_inputs: list[dict[str, Any]] = []
         sg_outputs: list[dict[str, Any]] = []
         inst_inputs: list[dict[str, Any]] = []
@@ -290,6 +261,7 @@ def pack_subgraphs(
 
         # Deduplicate incoming boundary ports by (origin_key, origin_slot)
         in_port_by_origin: dict[tuple[str, int], int] = {}
+        last_link = 0
         # Deduplicate outgoing boundary ports by (origin_key, origin_slot)
         out_port_by_origin: dict[tuple[str, int], int] = {}
 
@@ -298,8 +270,7 @@ def pack_subgraphs(
             o_in = okey in member_keys
             t_in = tkey in member_keys
             if o_in and t_in:
-                lid = next_inner_lid
-                next_inner_lid += 1
+                lid = last_link = _allocate_int_id(used_root_link_ids, next_root_link_hint)
                 inner_links.append(
                     {
                         "id": lid,
@@ -331,8 +302,7 @@ def pack_subgraphs(
                     )
                     inst_inputs.append({"name": pname, "type": lk.type, "link": None})
                 p_idx = in_port_by_origin[origin_pair]
-                lid = next_inner_lid
-                next_inner_lid += 1
+                lid = last_link = _allocate_int_id(used_root_link_ids, next_root_link_hint)
                 inner_links.append(
                     {
                         "id": lid,
@@ -364,8 +334,7 @@ def pack_subgraphs(
                         }
                     )
                     inst_outputs.append({"name": pname, "type": lk.type, "links": []})
-                    lid = next_inner_lid
-                    next_inner_lid += 1
+                    lid = last_link = _allocate_int_id(used_root_link_ids, next_root_link_hint)
                     inner_links.append(
                         {
                             "id": lid,
@@ -385,10 +354,9 @@ def pack_subgraphs(
         for odef in sg_outputs:
             odef["pos"][0] = max_inner_x + 120
 
-        proxies, proxy_vals = _extract_proxy_widgets(inner_nodes, defs)
         card_w = max(SUBGRAPH_CARD_MIN_W, snap_up(min(g_rect.w - SUBGRAPH_PADDING, 360)))
         slots_rows = max(len(inst_inputs), len(inst_outputs), 2)
-        card_h = max(SUBGRAPH_CARD_MIN_H, snap_up(60 + slots_rows * 24 + len(proxies) * 26))
+        card_h = max(SUBGRAPH_CARD_MIN_H, snap_up(60 + slots_rows * 24))
         card_x = snap_up(g_rect.x + GRID)
         card_y = snap_up(g_rect.y + GROUP_HEADER_PAD)
 
@@ -399,7 +367,7 @@ def pack_subgraphs(
             "state": {
                 "lastGroupId": 0,
                 "lastNodeId": max((int(n["id"]) for n in inner_nodes if isinstance(n["id"], int)), default=0),
-                "lastLinkId": next_inner_lid - 1,
+                "lastLinkId": last_link,
                 "lastRerouteId": 0,
             },
             "revision": 0,
@@ -428,10 +396,9 @@ def pack_subgraphs(
             "inputs": inst_inputs,
             "outputs": inst_outputs,
             "properties": {
-                "proxyWidgets": proxies,
                 "cwc_internal_nodes": len(inner_nodes),
             },
-            "widgets_values": proxy_vals,
+            "widgets_values": [],
         }
         new_root_nodes.append(inst_node)
         node_lookup[str(inst_id)] = inst_node
@@ -620,6 +587,15 @@ def flatten_subgraphs(canvas: Canvas, *, max_depth: int = 1) -> Canvas:
                 inst_out_source[(ikey, tslot)] = (f"{ikey}:{oid}", oslot, ltype)
             else:
                 add_flat_link(f"{ikey}:{oid}", oslot, f"{ikey}:{tid}", tslot, ltype)
+
+        # The instance keeps one value per input that is a widget, in input order.
+        shown = inst.get("widgets_values")
+        promoted = [index for index, slot in enumerate(inst.get("inputs") or []) if slot.get("widget")]
+        for index, value in zip(promoted, shown if isinstance(shown, list) else []):
+            for target, slot, _ in inst_in_targets.get((ikey, index), []):
+                widget = (node_map[target]["inputs"][slot].get("widget") or {}).get("name")
+                if widget:
+                    node_map[target].setdefault(HOST_VALUES, {})[widget] = value
 
     # Resolve any direct input->output passthrough inside a subgraph
     def resolve_source(okey: str, oslot: int, seen: set[tuple[str, int]] | None = None) -> tuple[Any, int] | None:

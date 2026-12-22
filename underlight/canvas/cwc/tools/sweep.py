@@ -16,7 +16,7 @@ Which checks make a run bad depends on the entry:
 ``wide``
     ``wide_graph(seed)`` compiled with the preset. Bad when the compile raises
     (``raised-<code>`` for a ``CwcError``, ``crash-<type>`` for anything else) or its report
-    holds any error finding.
+    holds any error finding, or a control title that is used twice (C4, which only warns).
 ``outputs``, ``scatter``, ``fed``, ``across``
     The graph of the matching ``wide_graph_<entry>`` entry, judged as ``wide``, and also bad
     when ``tests.test_layout_wide.stack_faults`` finds a stack fault (code ``stack``).
@@ -213,7 +213,7 @@ def _wide(entry: str, seed: int, preset_name: str) -> dict[str, str]:
         found["crash-" + type(exc).__name__] = str(exc)
         return found
     for f in compiled.report.findings:
-        if f.severity.value == "error":
+        if f.severity.value == "error" or f.code.value == "C4":
             found.setdefault(f.code.value, f.message)
     if entry in STACK_ENTRIES:
         # One compile serves both checks: it is deterministic, and the findings above only
