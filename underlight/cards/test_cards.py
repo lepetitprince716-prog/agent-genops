@@ -5,14 +5,13 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import drawing, from_editor, on_the_canvas, shelf
+from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 
 CAPTURED = Path(__file__).parent / "captured"
-NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
 CARD = shelf.card("text_to_picture")
 MODEL_FILES = ("unet_name", "clip_name", "vae_name")
 
@@ -59,19 +58,13 @@ class Desk(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.comfy = mock.Mock()
-        self.graphics_card = "cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"
-        self.comfy.get.side_effect = self.answer
+        self.comfy = pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync")
         started = mock.patch.object(jobs, "start")
         self.started = started.start()
         self.addCleanup(started.stop)
         there = mock.patch.object(drawing, "missing", return_value=[])
         there.start()
         self.addCleanup(there.stop)
-
-    def answer(self, path):
-        kind = path.removeprefix("/object_info/")
-        return {kind: NODES[kind]} if kind in NODES else {"devices": [{"name": self.graphics_card}]}
 
     def call(self, door):
         root = self.root
@@ -216,8 +209,7 @@ class Times(Desk):
     def test_a_time_is_told_only_for_a_card_that_was_measured(self):
         self.assertEqual(self.model("moss")["seconds"], 4.1)
         for other in ("RTX 5080 Laptop GPU", "RTX 4060 Ti", "cpu"):
-            self.comfy = mock.Mock()
-            self.comfy.get.side_effect, self.graphics_card = self.answer, other
+            self.comfy = pretend.comfy(other)
             self.assertNotIn("seconds", self.model("moss"), other)
             self.assertIn("8 GB", self.model("moss")["time"])
 
