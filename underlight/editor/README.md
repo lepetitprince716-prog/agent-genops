@@ -1,0 +1,27 @@
+# editor: our sheets inside ComfyUI
+
+`/?underlight=<sheet>` opens the version on top, with its picture. Run puts the new picture on the same sheet, and the page and the chat see it at once.
+
+| File | What it does |
+|---|---|
+| `underlight.js` | the way in: settings, tabs, Run |
+| `sheet.js` | opens a sheet, adds kind and pace to its card, marks changes, follows the sheet |
+| `look.js`, `look.css`, `palette.js`, `skins.js` | the look: dark room, lit table |
+| `from_picture.js`, `oklab.js` | a skin from the picture on the sheet |
+| `slip.js`, `yellow.js` | a note with ways out, and yellow for what the person changed |
+| `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
+
+## Rules
+
+- The person's settings are never written. New nodes are switched on in the memory of this browser tab while a sheet of ours is open, and go back with it.
+- Another tab of theirs looks as they left it. "Dress all of ComfyUI like the desk" in ComfyUI's settings is their choice.
+- Yellow means "you changed this". Nothing else is yellow but Run.
+- `python check.py cards` also tests this folder.
+
+## What bites
+
+- ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.
+- ComfyUI restores the tabs of last time after `setup`. A sheet opened before `workflow.tabsRestored` lands under them.
+- ComfyUI rolls a new seed right after a run. Then the sheet no longer says what made its picture, so a sheet opens with that switched off. Run without a change rolls one beforehand.
+- When the person switches back to the old nodes, a sheet still works and keeps its colours, wires and words. The peg holes, the lettering, the yellow marks and the glow need the new ones.
+- `node_title_color` and the wire colours live in the canvas, not in CSS. `look.js` writes down what was there and puts it back.

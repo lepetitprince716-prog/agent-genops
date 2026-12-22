@@ -8,6 +8,17 @@ document.head.append(Object.assign(document.createElement('link'), { rel: 'style
 const OURS = { connections_width: 3, render_connections_border: false, linkMarkerShape: 0, links_render_mode: 2, show_info: false }
 let worn = null, before = null
 
+/** What stood in a place before we wrote there. A name that was not there is taken out again. */
+class Kept {
+  constructor(place, written) {
+    this.place = place
+    this.had = Object.keys(written).map(name => [name, name in place, place[name]])
+  }
+  putBack() {
+    for (const [name, there, value] of this.had) there ? this.place[name] = value : delete this.place[name]
+  }
+}
+
 /** Everything the skin changes lives in one style sheet and in the canvas of this page. Nothing is written to the person's settings. */
 export function wear(skin) {
   worn = skin
@@ -22,7 +33,7 @@ function takeOff() {
   if (!root.dataset.underlight) return
   delete root.dataset.underlight
   sheetOfStyle.textContent = ''
-  Object.assign(app.canvas, before)
+  for (const kept of before) kept.putBack()
   before = null
   const { colorPalette, setting } = app.extensionManager
   return colorPalette.loadColorPalette(setting.get('Comfy.ColorPalette') ?? 'dark')
@@ -30,12 +41,14 @@ function takeOff() {
 
 function paintCanvas(skin) {
   const canvas = app.canvas
-  Object.assign(window.LiteGraph, canvasColors(skin), { linkStyle: 'solid' })
-  before ??= Object.fromEntries(Object.keys(OURS).map(name => [name, canvas[name]]))
-  Object.assign(canvas, OURS, {
-    clear_background_color: 'transparent', background_image: '', _pattern: undefined, node_title_color: skin.ink, default_link_color: skin.soft,
-  })
-  const wires = wireColors(skin)
+  const wires = wireColors(skin), graph = { ...canvasColors(skin), linkStyle: 'solid' }
+  const ours = { ...OURS, clear_background_color: 'transparent', background_image: '', _pattern: undefined, node_title_color: skin.ink, default_link_color: skin.soft }
+  before ??= [
+    new Kept(window.LiteGraph, graph), new Kept(canvas, ours),
+    new Kept(canvas.default_connection_color_byType, wires), new Kept(canvas.constructor.link_type_colors, wires),
+  ]
+  Object.assign(window.LiteGraph, graph)
+  Object.assign(canvas, ours)
   Object.assign(canvas.default_connection_color_byType, wires)
   Object.assign(canvas.constructor.link_type_colors, wires)
   canvas.setDirty(true, true)

@@ -91,7 +91,9 @@ cards/<id>/texts/         name, promise, and a name for every control, option an
 
 A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 
-A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and measured seconds by card size. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "width": ["size.width"]}`.
+A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and seconds by the name of the graphics card that was measured. A computer with another card is told no time until its own first picture. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "shape": ["shape.shape"]}`. `cards/README.md` lists every key.
+
+`/?underlight=<sheet>` opens a sheet in ComfyUI's editor. The page, a chat and the editor send the same graph for the same sheet, byte for byte but for the seed. A run from the editor becomes the next version of its sheet.
 
 ## The page and the web interface
 
