@@ -146,7 +146,8 @@ def hear(message: dict[str, Any]) -> None:
     """Take in one message from ComfyUI's websocket."""
     kind, data = message.get("type"), message.get("data") or {}
     if kind == "status":
-        return reconcile()
+        reconcile()
+        return
     job = _running.get(data.get("prompt_id"))
     if job is None:
         return
@@ -171,22 +172,27 @@ def see(prompt: str, picture: bytes, kind: str) -> None:
         events.tell("preview", sheet=job.sheet, version=job.version, number=number)
 
 
-def reconcile() -> None:
-    """Compare our jobs with ComfyUI's own queue and history. Finds what ended while nobody listened, and what somebody took out of the queue."""
+def reconcile() -> bool:
+    """Compare our jobs with ComfyUI's own queue and history. Finds what began or ended while nobody listened, and what somebody took out of the queue.
+    True when there was such news."""
     going = [job for job in list(_running.values()) if job.accepted]
+    news = False
     if not going:
-        return
+        return news
     try:
         # The queue is read before the history: a job that ends in between is then in the history for certain.
         queue = going[0].call.running().get("/queue")
         running, waiting = ({entry[1] for entry in queue[name]} for name in ("queue_running", "queue_pending"))
         for job in going:
             if job.prompt in running:
-                _draws(job)
-            elif job.prompt not in waiting and not _judge(job):
-                _end(job, state="stopped")
+                news = _draws(job) or news
+            elif job.prompt not in waiting:
+                news = True
+                if not _judge(job):
+                    _end(job, state="stopped")
     except (OSError, ValueError, Refused) as error:
         log.info("ComfyUI did not answer about its queue: %s", error)
+    return news
 
 
 def recover(call: Call) -> None:
@@ -274,10 +280,14 @@ def _size(path: Path) -> tuple[int, int]:
         return 0, 0
 
 
-def _draws(job: Job) -> None:
-    if not job.drawing:
+def _draws(job: Job) -> bool:
+    with _changed:
+        known = _running.get(job.prompt)
+        if known is None or known.drawing:
+            return False
         _set(job, drawing=True)
         sheets.change(job.call, job.sheet, job.version, state="drawing")
+        return True
 
 
 def _set(job: Job, **known: Any) -> Job:
