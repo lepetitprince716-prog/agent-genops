@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
@@ -58,10 +59,11 @@ def look(
     files = [str(pictures.path_of(call, paper.id, v.id, number if v is first else 0)) for v in wanted]
     given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
     count = sum(piece.kind == "picture" for piece in first.pieces)
+    before = next((v for v in paper.versions if v.id == first.source and v is not first), None)
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else first.id,
-        "part": part, "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
+        "part": part, **pictures.facts(Path(files[0])), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
@@ -134,6 +136,14 @@ def list_tasks(call: Call) -> Answer:
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
     return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+
+
+def _changed(before: sheets.Version, now: sheets.Version) -> str:
+    """What was done differently since the version this one came from."""
+    said = [name for name, one, other in (("idea", before.idea, now.idea), ("prompt", before.prompt, now.prompt)) if one != other]
+    said += [f"{name} {getattr(before, name)} -> {getattr(now, name)}" for name in ("card", "choice") if getattr(before, name) != getattr(now, name)]
+    said += [f"{name} {before.settings.get(name)} -> {now.settings.get(name)}" for name in {**before.settings, **now.settings} if before.settings.get(name) != now.settings.get(name)]
+    return f"since {before.id}: {', '.join(said) or 'nothing'}"
 
 
 def _answered(call: Call, request: requests.Request) -> Answer:

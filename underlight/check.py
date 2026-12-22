@@ -1,4 +1,7 @@
-"""Run the tests of every part at once: `python underlight/check.py [part ...]`."""
+"""Run the tests of every part at once: `python underlight/check.py [part ...]`.
+
+A part's `test_*.py` files are found in its packages. A `tests` folder with a `__main__.py` brings its own runner.
+"""
 import os
 import subprocess
 import sys
@@ -9,23 +12,34 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def run(part: str) -> tuple[str, float, subprocess.CompletedProcess]:
+def suites(part: str) -> list[tuple[str, Path, list[str]]]:
+    runners = [path.parent for path in sorted((HERE / part).glob("**/tests/__main__.py"))]
+    found = [(f"{part}/{folder.parent.relative_to(HERE / part).as_posix()}".removesuffix("/."), folder.parent, [str(folder)]) for folder in runners]
+    loose = [path for path in (HERE / part).glob("**/test_*.py") if not any(path.is_relative_to(folder) for folder in runners)]
+    if loose or not runners:
+        found.append((part, HERE.parent, ["-m", "unittest", "discover", "-s", f"{HERE.name}/{part}", "-p", "test_*.py", "-t", "."]))
+    return found
+
+
+def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, subprocess.CompletedProcess]:
+    name, folder, words = suite
     began = time.monotonic()
-    command = [sys.executable, "-B", "-m", "unittest", "discover", "-s", f"{HERE.name}/{part}", "-p", "test_*.py", "-t", "."]
-    done = subprocess.run(command, cwd=HERE.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
-    return part, time.monotonic() - began, done
+    done = subprocess.run([sys.executable, "-B", *words], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+    return name, time.monotonic() - began, done
 
 
 def main() -> int:
     parts = sys.argv[1:] or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
-    failed = 0
+    failed = []
     with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
-        for part, seconds, done in pool.map(run, parts):
-            tail = done.stderr.strip().splitlines()
-            print(f"{'ok  ' if done.returncode == 0 else 'FAIL'} {part:12} {seconds:5.1f} s  {tail[-1] if tail else ''}", flush=True)
+        for name, seconds, done in pool.map(run, [suite for part in parts for suite in suites(part)]):
+            tail = (done.stderr.strip() or done.stdout.strip()).splitlines()
+            print(f"{'ok  ' if done.returncode == 0 else 'FAIL'} {name:12} {seconds:5.1f} s  {tail[-1] if tail else ''}", flush=True)
             if done.returncode:
-                failed += 1
-                print(done.stderr)
+                failed.append(name)
+                print(done.stdout, done.stderr, sep="\n")
+    if failed:
+        print("failed:", ", ".join(failed))
     return 1 if failed else 0
 
 

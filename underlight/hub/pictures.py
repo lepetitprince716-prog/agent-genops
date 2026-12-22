@@ -70,6 +70,18 @@ def for_ai(call: Call, sheet: str, version: str, beside: str = "", part: str = "
     return _small(images[0]), "image/jpeg"
 
 
+def facts(path: Path) -> dict[str, str]:
+    """What a program can say about a picture for certain, for an AI that cannot see it."""
+    from PIL import ImageStat
+
+    image = _opened(path)
+    told = {"size": f"{image.width}x{image.height}"}
+    image.thumbnail((256, 256))
+    if max(ImageStat.Stat(image).stddev) < 2:
+        told["looks_empty"] = "one flat colour, #%02x%02x%02x" % image.getpixel((0, 0))
+    return told
+
+
 def draw_test_word() -> None:
     global _test_word
     _test_word = secrets.choice(_WORDS)
