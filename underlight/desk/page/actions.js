@@ -53,19 +53,20 @@ async function send(name, given) {
 
 export async function draw() {
   if (!desk.words.trim() || desk.sending) return
-  await drawOrWait(wanted())
+  await sendOrKeep('draw', wanted())
 }
 
-async function drawOrWait(given) {
-  if (await send('draw', given) || desk.trouble?.code !== 'model_missing') return
-  if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(given)
+/** While a model is on its way, an idea for it needs no second question. */
+async function sendOrKeep(name, given) {
+  if (await send(name, given) || desk.trouble?.code !== 'model_missing') return
+  if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
 }
 
 export const again = () => { desk.unsent = false; followTop(); return send('draw', wanted()) }
 
 export const redraw = () => { desk.unsent = false; followTop(); return send('draw', { ...wanted(), exactly: true }) }
 
-export const answered = answer => send('take_answer', { ...wanted(), answer, written_for: model() })
+export const answered = answer => sendOrKeep('take_answer', { ...wanted(), answer, written_for: model() })
 
 export async function copyLetter() {
   const written = await letter()
@@ -83,9 +84,9 @@ export async function copyLetter() {
 
 const letter = () => act('write_letter', { idea: desk.words.trim(), card: desk.card.id, model: model() })
 
-export async function keepForLater(given) {
-  const kept = await act('draw_when_ready', { given })
-  if (kept) { desk.waiting = kept.waiting; desk.unsent = false }
+async function keepForLater(name, given) {
+  const kept = await act('draw_when_ready', { do: name, given })
+  if (kept) { desk.waiting = kept.waiting; desk.unsent = desk.letterOut = false }
   show()
 }
 
@@ -118,11 +119,11 @@ export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'make') {
     desk.model = repair.with.model
     desk.unsent = true
-    return drawOrWait(repair.with)
+    return sendOrKeep('draw', repair.with)
   }
   const done = await act(repair.do, repair.with)
   if (!done) return
-  if (trouble.code === 'model_missing' && trouble.tried === 'draw') await keepForLater(trouble.given)
+  if (trouble.code === 'model_missing' && trouble.tried) await keepForLater(trouble.tried, trouble.given)
 }
 
 export async function reply(question, yes) {

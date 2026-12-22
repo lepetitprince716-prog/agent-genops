@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from ..cards import shelf
 from ..hub import Answer, Call, jobs, operation, settings, sheets, tasks, texts
 from ..models import missing, suits
-from . import drawing
+from . import waiting
 
 FIRST_CARD = "text_to_picture"
 
@@ -18,7 +18,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
     call = replace(call, language=texts.nearest(language or chosen.get("language") or call.language))
     known = sheets.recent(call)
     on_table = next((paper for paper in known if paper.id == sheet), None) or (known[0] if known and not sheet else None)
-    drawing.go_on_waiting(call)
+    waiting.go_on(call)
     return Answer({
         "language": call.language,
         "depth": chosen.get("depth", "first"),
@@ -27,7 +27,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
         "sheets": [resting(paper) for paper in known],
         "sheet": on_table and on_table.told(),
         "drawing": [_progress(job) for paper in known if (job := jobs.of(paper.id))],
-        "waiting": drawing.waiting(call),
+        "waiting": waiting.kept(call),
         "tasks": [task.told() for task in tasks.recent() if task.state == "running"],
     })
 

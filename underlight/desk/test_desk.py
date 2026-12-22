@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.cards import shelf
-from underlight.desk import drawing, fonts, letter, opening
+from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
 
@@ -79,17 +79,24 @@ class Drawing(Desk):
 
 class Waiting(Desk):
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
-        with mock.patch.object(drawing, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file"}]) as missing:
-            self.do("draw_when_ready", given={"idea": "a dog on a beach", "card": CARD, "model": "", "settings": {}, "sheet": ""})
+        self.assertEqual(self.waits("draw").prompt, "a dog on a beach")
+
+    def test_an_answer_waits_with_its_words(self):
+        self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
+
+    def waits(self, do, **more):
+        with mock.patch.object(waiting, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file"}]) as missing:
+            self.do("draw_when_ready", do=do, given={"idea": "a dog on a beach", "card": CARD, "model": "", "settings": {}, "sheet": "", **more})
             time.sleep(0.1)
             self.assertEqual(sheets.recent(self.call), [])
-            self.assertEqual(self.do("open_page")["waiting"]["idea"], "a dog on a beach")
+            self.assertEqual(self.do("open_page")["waiting"]["given"]["idea"], "a dog on a beach")
             missing.return_value = []
             until = time.monotonic() + 5
-            while drawing.waiting(self.call) and time.monotonic() < until:
+            while waiting.kept(self.call) and time.monotonic() < until:
                 time.sleep(0.02)
         self.assertEqual([len(paper.versions) for paper in sheets.recent(self.call)], [1])
-        self.assertIsNone(drawing.waiting(self.call))
+        self.assertIsNone(waiting.kept(self.call))
+        return sheets.recent(self.call)[0].version()
 
 
 class Opening(Desk):

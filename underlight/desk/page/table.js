@@ -10,10 +10,10 @@ const gone = new Set()
 
 const table = $('table')
 const stack = h('div', { class: 'stack' })
-const notes = h('div', { class: 'notes', 'aria-live': 'polite' })
-table.append(stack, notes)
+table.append(stack)
 
 view(() => {
+  showNotes()
   table.hidden = desk.firstStart || !desk.opened
   if (table.hidden) return
   const version = top()
@@ -26,7 +26,6 @@ view(() => {
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
   ])
   if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
-  showNotes()
 })
 
 function picture(version, name) {
@@ -39,7 +38,7 @@ function picture(version, name) {
       onerror: () => { gone.add(name); show() }
     }))
   }
-  if (version.state === 'failed') return h('div', { class: 'picture said-so' }, ...troubled({ ...told(version.trouble), tried: 'draw' }))
+  if (version.state === 'failed') return h('div', { class: 'picture said-so' }, ...troubled({ ...told(version.trouble), lies: true }))
   if (version.state === 'stopped') return h('div', { class: 'picture said-so' }, h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))
   return h('div', { class: 'picture' }, h('img', { class: 'growing', alt: '', hidden: true }), h('div', { class: 'line', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
 }
@@ -80,18 +79,20 @@ function troubled(trouble) {
   const page = URL.parse(trouble.facts?.page ?? '')
   return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), h('div', { class: 'choices' },
     ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
-    !repairs.length && trouble.tried === 'draw' && h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))]
+    !repairs.length && trouble.lies && h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))]
 }
 
 function showNotes() {
   const version = top()
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
+  const notes = $('notes')
+  notes.hidden = desk.firstStart && !desk.closed
   fill(notes, [spoken(), desk.closed, trouble, desk.questions.map(question => question.id)], () => [
     desk.closed && h('div', { class: 'note' }, h('p', {}, known('desk.closed') ? say('desk.closed') : 'ComfyUI is closed.')),
     ...desk.questions.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.question), h('div', { class: 'choices' },
       h('button', { type: 'button', class: 'main', onclick: () => reply(question, true) }, say('desk.yes')),
       h('button', { type: 'button', onclick: () => reply(question, false) }, say('desk.no'))))),
-    trouble && h('div', { class: 'note', role: 'alert' }, ...troubled({ ...trouble, tried: '' }), h('button', { type: 'button', class: 'away', 'aria-label': say('desk.close'), onclick: () => { desk.trouble = null; show() } }))
+    trouble && h('div', { class: 'note', role: 'alert' }, ...troubled(trouble), h('button', { type: 'button', class: 'away', 'aria-label': say('desk.close'), onclick: () => { desk.trouble = null; show() } }))
   ])
 }
 

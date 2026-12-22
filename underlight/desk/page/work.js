@@ -40,8 +40,9 @@ view(() => {
     group.length > 1 && thumbs(desk.sheet, group)
   ])
   fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, version?.id, desk.cards.length], () => controls(version))
+  settings.hidden = doing.hidden = desk.letterOut
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
-  const waits = arriving && desk.waiting && desk.waiting.sheet === (desk.sheet?.id ?? '') && !desk.unsent
+  const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
   const time = timeOf(version)
   fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits), time], () => waits ? [
     h('p', { class: 'waits' }, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind'))
@@ -67,8 +68,9 @@ function answerPlace() {
   const answer = h('textarea', { id: 'answer', rows: 4, oninput: () => { go.disabled = !answer.value.trim() } })
   const go = h('button', { type: 'button', class: 'main', disabled: true, onclick: () => answered(answer.value) }, say('desk.draw'))
   return [
-    h('label', { for: 'answer' }, say(desk.letterText ? 'desk.copy.by_hand' : 'desk.copied')),
-    desk.letterText && h('textarea', { readOnly: true, rows: 4, onfocus: event => event.target.select() }, desk.letterText),
+    h('label', { for: 'letter' }, say(desk.letterText ? 'desk.copy.by_hand' : 'desk.copied')),
+    desk.letterText && h('textarea', { id: 'letter', readOnly: true, rows: 4, onfocus: event => event.target.select() }, desk.letterText),
+    h('label', { for: 'answer' }, say('desk.answer')),
     answer,
     h('div', { class: 'doing' }, go, h('button', { type: 'button', onclick: () => { desk.letterOut = false; show() } }, say('desk.never_mind')))
   ]

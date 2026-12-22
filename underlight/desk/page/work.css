@@ -37,6 +37,7 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 #work .send > .doing .main:disabled { box-shadow: none }
 .by-ai { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: 10px }
 .by-ai > label, .by-ai > textarea, .by-ai > .doing { grid-column: 1 / -1 }
+#work .by-ai .main { font-size: 19px; min-height: 52px; flex: 1 }
 .by-ai textarea { width: 100%; background: var(--slate); border: 0; border-radius: 4px; padding: 10px 14px; resize: vertical }
 
 @media (min-width: 1001px) {
@@ -55,7 +56,8 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .empty #work .send > .doing .main { background: var(--ink); color: #FFFFFF; box-shadow: none }
 .empty .by-ai button, .empty .doing button:not(.main) { background: #DCEAE6; color: var(--ink) }
 .empty .by-ai button:hover:not(:disabled), .empty .doing button:not(.main):hover { background: #C9DDD7 }
-.empty .by-ai textarea { background: var(--paper) }
+.empty .by-ai textarea { background: #E3EFEB }
+.empty .by-ai .main { background: var(--ink); color: #FFFFFF }
 .empty #work :focus-visible { outline-color: var(--pencil) }
 @media (max-width: 1000px) {
   .empty #work { order: -1; margin: 0; padding: 30px clamp(16px, 5vw, 60px) 26px; gap: 18px; color: var(--ink); background: radial-gradient(ellipse 70% 70% at 50% 40%, #FFFFFF 0, var(--glass) 100%); border-radius: 14px; box-shadow: 0 0 60px rgb(214 255 243 / .4) }
