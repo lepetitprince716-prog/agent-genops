@@ -41,6 +41,11 @@ class File:
         return [self.path.with_name(name) for name in self.beside if name.lower().endswith(_NOTES)]
 
 
+def same(name: str) -> str:
+    """One spelling for a name that Windows, Linux and older graphs write in different ways."""
+    return name.replace("/", "\\").lower()
+
+
 def id_of(path: Path | str) -> str:
     return hashlib.sha1(os.path.normcase(os.path.abspath(path)).encode("utf-8", "replace")).hexdigest()[:10]
 

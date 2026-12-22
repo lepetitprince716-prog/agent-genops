@@ -35,6 +35,7 @@ class Facts:
     mark: str = ""
     words: tuple[str, ...] = ()
     changes_reader: bool = False
+    has_picture: bool = False
     readable: bool = True
 
     def told(self) -> dict[str, Any]:
@@ -86,11 +87,12 @@ def _from_header(notes: dict[str, str]) -> dict[str, Any]:
         "made_for": plain_base(notes.get("ss_base_model_version") or notes.get("modelspec.architecture") or ""),
         "mark": _line(notes.get("sshs_model_hash") or notes.get("modelspec.hash_sha256")).removeprefix("0x").lower()[:12],
     }
+    known["has_picture"] = notes.get("modelspec.thumbnail", "").startswith("data:image/")
     if said := _listed(notes.get("modelspec.trigger_phrase")):
         known["triggers"] = said
     elif shared := _in_every_picture(notes):
         known |= {"triggers": shared, "triggers_sure": False}
-    return {name: value for name, value in known.items() if value or value is False}
+    return {name: value for name, value in known.items() if value}
 
 
 def _in_every_picture(notes: dict[str, str]) -> tuple[str, ...]:

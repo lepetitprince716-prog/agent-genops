@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+from typing import Any
+
+from ..cards import shelf, wearing
+from ..hub import Call, Repair, Trouble, near, sheets
+from .hand import of_choice
+from .library import Library, Thing, library
+from .search import plain
+
+_LOADERS = {"UNETLoader": "unet_name", "CheckpointLoaderSimple": "ckpt_name", "UnderlightBase": "base"}
+
+
+class Wardrobe:
+    """How a picture on the desk wears styles, and another base model of the kind its card draws with."""
+
+    def fitted(self, call: Call, choice: shelf.Choice, worn: wearing.Worn, given: dict[str, Any]) -> wearing.Worn:
+        lib = library(call)
+        card = shelf.card(given["card"])
+        fitted: wearing.Worn = {}
+        base = ""
+        if worn.get("base"):
+            base = fitted["base"] = self._base(call, lib, card, choice, str(worn["base"]), given)
+        hand = of_choice(call, card, choice, base)
+        styles = []
+        for one in self._styles(worn.get("styles") or []):
+            thing = lib.find(call, "style", one["style"])
+            without = self._without(given, one["style"], thing)
+            if thing is None:
+                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(_like(call, lib, one["style"])))
+            fit = hand.fit(lib, thing)
+            if fit.state == "other":
+                raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or call.say("drawers.another_model"), model=hand.name)
+            styles.append({"name": thing.file.name, "strength": strength(one.get("strength"), thing), "trigger": trigger(thing)})
+        return {**fitted, **({"styles": styles} if styles else {})}
+
+    def said(self, call: Call, words: str, worn: wearing.Worn, sheet: str) -> str:
+        now = [style["trigger"] for style in worn.get("styles", ()) if style.get("trigger")]
+        for style in _before(call, sheet):
+            if (word := style.get("trigger")) and word not in now:
+                words = words.removesuffix(f", {word}")
+        for word in now:
+            if plain(word) not in plain(words):
+                words = f"{words}, {word}"
+        return words
+
+    def put_on(self, graph: wearing.Graph, worn: wearing.Worn) -> wearing.Graph:
+        return put_on(graph, worn.get("styles", ()), worn.get("base", ""))
+
+    def _styles(self, given: Any) -> list[dict[str, Any]]:
+        """An AI may name a style by its id alone, or by the name ComfyUI has for it."""
+        styles = []
+        for one in given if isinstance(given, list) else [given]:
+            one = {"style": one} if isinstance(one, str) else dict(one) if isinstance(one, dict) else {}
+            name = str(one.get("name") or one.get("id") or one.get("style") or "")
+            if not name:
+                raise Trouble("wrong_argument", argument="styles", wanted="list of {id, strength}", given=str(given)[:80])
+            if name not in {style["style"] for style in styles}:
+                styles.append({"style": name, "strength": one.get("strength")})
+        return styles
+
+    def _without(self, given: dict[str, Any], name: str, thing: Thing | None) -> dict[str, Any]:
+        out = {name, *((thing.file.name, thing.file.id) if thing else ())}
+        styles = [one for one in given["settings"].get("styles", []) if not out & ({one} if isinstance(one, str) else set(map(str, one.values())))]
+        return {**given, "settings": {**given["settings"], "styles": styles}}
+
+    def _base(self, call: Call, lib: Library, card: shelf.Card, choice: shelf.Choice, name: str, given: dict[str, Any]) -> str:
+        thing = lib.find(call, "base", name)
+        plainly = Repair("make", {**given, "settings": {key: value for key, value in given["settings"].items() if key != "base"}})
+        if thing is None:
+            raise Trouble("base_gone", plainly, base=name)
+        hand = of_choice(call, card, choice)
+        if lib.family(thing) is not hand.family or thing.file.shelf != "diffusion_models":
+            raise Trouble("base_does_not_fit", plainly, base=thing.title, model=hand.name)
+        return thing.file.name
+
+
+def put_on(graph: dict[str, Any], styles: Any, base: str = "") -> dict[str, Any]:
+    """Hang the styles one behind the other between the loader of the base model and everything it feeds."""
+    graph = {name: {**node, "inputs": dict(node["inputs"])} for name, node in graph.items()}
+    loaders = [name for name, node in graph.items() if node["class_type"] in _LOADERS]
+    for loader in loaders:
+        if base:
+            graph[loader]["inputs"][_LOADERS[graph[loader]["class_type"]]] = base
+        end: list[Any] = [loader, 0]
+        added = {}
+        for number, style in enumerate(styles, 1):
+            name = f"style_{number}" if len(loaders) == 1 else f"style_{number}_{loader}"
+            added[name] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": end, "lora_name": style["name"], "strength_model": style["strength"]}}
+            end = [name, 0]
+        for node in graph.values():
+            node["inputs"] = {port: end if value == [loader, 0] else value for port, value in node["inputs"].items()}
+        graph.update(added)
+    return graph
+
+
+def strength(given: Any, thing: Thing) -> float:
+    try:
+        return round(min(max(float(given), -2), 2), 2)
+    except (TypeError, ValueError):
+        return thing.facts.strength or 1.0
+
+
+def trigger(thing: Thing) -> str:
+    """The words this style waits for. A maker may list several sets of them; the first is the main one."""
+    said = thing.facts.triggers
+    return (said[0] if thing.facts.triggers_sure else ", ".join(said)) if said else ""
+
+
+def _before(call: Call, sheet: str) -> list[dict[str, Any]]:
+    if not sheet:
+        return []
+    paper = sheets.read(call, sheet)
+    return list(paper.version().settings.get("styles", ())) if paper.now else []
+
+
+def _like(call: Call, lib: Library, name: str) -> list[str]:
+    things, _ = lib.look(call, "style")
+    titles = {thing.title: thing for thing in things}
+    return near(name.rsplit("\\", 1)[-1].rsplit(".", 1)[0], titles) if titles else []

@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from ..models import missing, suits
-from . import laying, shelf, timing
+from . import laying, shelf, timing, wearing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
 
@@ -42,10 +42,11 @@ def make(
     _readable(call, prompt or idea, chosen, choice, {"idea": idea, "card": chosen.id, "settings": settings, "sheet": sheet})
     if choice.model and (absent := missing(call, choice.model)):
         raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent))
+    set_to |= wearing.fitted(call, choice, set_to, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "model": choice.id, "settings": settings, "sheet": sheet, "written_by": written_by})
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)
     pace = set_to.get("pace", "")
-    words = prompt or choice.lead + idea
+    words = wearing.said(call, prompt or choice.lead + idea, set_to, sheet)
     laid = laying.lay(call, chosen, choice, words, set_to)
     paper = sheets.read(call, sheet) if sheet else sheets.new(call, idea)
     version = sheets.add(

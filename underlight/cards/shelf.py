@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Call, Trouble, near
-from . import timing
+from . import timing, wearing
 
 HERE = Path(__file__).resolve().parent
 _NOT_OFFERED = HERE.parent / "dev"
@@ -81,7 +81,7 @@ class Card:
             for place in places.get(name, []):
                 node, port = place.rsplit(".", 1)
                 graph[node]["inputs"][port] = value
-        return graph
+        return wearing.put_on(graph, values)
 
     def recipe(self, choice: Choice) -> dict[str, Any]:
         return self._file(choice)["_sheet"]
@@ -92,13 +92,14 @@ class Card:
     def settings(self, given: dict[str, Any], choice: Choice) -> dict[str, Any]:
         known = {control.id: control for control in self.controls}
         for name in given:
-            if name not in known:
+            if name not in known and name not in wearing.NAMES:
                 raise Trouble("unknown_setting", card=self.id, given=name, nearest=", ".join(near(name, known)))
-        return {name: _fitting(control, given.get(name, control.default)) for name, control in known.items() if choice.quick or name != "pace"}
+        own = {name: _fitting(control, given.get(name, control.default)) for name, control in known.items() if choice.quick or name != "pace"}
+        return {**own, **wearing.worn(given)}
 
     def bound(self, settings: dict[str, Any]) -> dict[str, Any]:
         """Settings as the graph takes them: a choice stands for the values listed beside it."""
-        values: dict[str, Any] = {}
+        values: dict[str, Any] = wearing.worn(settings)
         for control in self.controls:
             if control.id in settings:
                 value = settings[control.id]

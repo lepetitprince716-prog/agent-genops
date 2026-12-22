@@ -1,0 +1,71 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+from ..hub import Call
+from ..models import catalogue
+from . import search
+from .families import Family
+from .files import same
+from .fit import Fit
+from .hand import Hand, choices_of, painter
+from .library import Library, Thing
+
+_STATES = {"fits": 0, "unsure": 1, "other": 2}
+_NOT_PAINTERS = ("upscaler", "detector", "pose", "depth", "background_removal")
+
+
+@dataclass(frozen=True)
+class Style:
+    thing: Thing
+    fit: Fit
+    worn: float | None
+    used: float
+
+
+@dataclass(frozen=True)
+class Base:
+    """`way`: it is in hand, the desk has a card for exactly this file, for its kind, or none, so that it is for the node graph."""
+
+    thing: Thing
+    family: Family | None
+    way: Literal["in_hand", "ready", "same_kind", "nodes"]
+    choice: str
+    used: float
+
+
+def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float) -> tuple[list[Style], int]:
+    """Worn ones first, then those that fit, then the rest. Among equals the better answer to the words, then the last used."""
+    things, unread = lib.look(call, "style", patience)
+    wanted = search.words(words)
+    worn = {same(style["name"]): style.get("strength", 1.0) for style in hand.styles}
+    found = []
+    for thing in things:
+        score = search.score(wanted, thing.fields) if wanted else 1
+        if not score:
+            continue
+        style = Style(thing, hand.fit(lib, thing), worn.get(same(thing.file.name)), lib.used(thing.file.name))
+        found.append(((style.worn is None, _STATES[style.fit.state], not thing.read, -score, -style.used, thing.title.lower()), style))
+    return [style for _, style in sorted(found, key=lambda one: one[0])], unread
+
+
+def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float) -> tuple[list[Base], int]:
+    things, unread = lib.look(call, "base", patience)
+    wanted = search.words(words)
+    others = {file["name"] for file in catalogue()["files"].values() if file["kind"] in _NOT_PAINTERS}
+    in_hand = same(hand.thing.file.name) if hand.thing else ""
+    ways = ("in_hand", "ready", "same_kind", "nodes")
+    found = []
+    for thing in things:
+        family = lib.family(thing)
+        fields = (*thing.fields, (2, search.plain(family.name))) if family else thing.fields
+        score = search.score(wanted, fields) if wanted else 1
+        if not score or thing.file.path.name in others:
+            continue
+        choices = choices_of(family) if thing.file.shelf == "diffusion_models" else []
+        own = next((choice for _, choice in choices if painter(choice) == thing.file.path.name), None)
+        way = "in_hand" if same(thing.file.name) == in_hand else "ready" if own else "same_kind" if choices else "nodes"
+        base = Base(thing, family, way, own.id if own else choices[0][1].id if choices else "", lib.used(thing.file.name))
+        found.append(((ways.index(way), -score, -base.used, thing.title.lower()), base))
+    return [base for _, base in sorted(found, key=lambda one: one[0])], unread

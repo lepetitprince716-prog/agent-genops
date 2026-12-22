@@ -14,7 +14,7 @@ from . import files, search, store
 from .blocks import Blocks
 from .facts import Facts
 from .families import Family, nearest
-from .files import File, Kind
+from .files import File, Kind, same
 from .fit import Fit, measure, measure_kind
 
 _AT_ONCE = 40
@@ -72,8 +72,7 @@ class Library:
     def find(self, call: Call, kind: Kind, wanted: str) -> Thing | None:
         """One file by its id, or by the name ComfyUI's loader has for it."""
         things, _ = self.look(call, kind, 5)
-        wanted = wanted.replace("/", "\\").lower()
-        return next((thing for thing in things if thing.file.id == wanted or thing.file.name.replace("/", "\\").lower() == wanted), None)
+        return next((thing for thing in things if thing.file.id == wanted or same(thing.file.name) == same(wanted)), None)
 
     def blocks(self, thing: Thing) -> Blocks:
         return self._blocks.get(thing.sizes, {})
@@ -93,11 +92,11 @@ class Library:
         return self._fits[key]
 
     def used(self, name: str) -> float:
-        return self._used.get(_key(name), 0)
+        return self._used.get(same(name), 0)
 
     def note_used(self, names: Iterable[str]) -> None:
         now = time.time()
-        fresh = {_key(name): now for name in names}
+        fresh = {same(name): now for name in names}
         self._used.update(fresh)
         self.store.keep("used", fresh.items())
 
@@ -167,10 +166,6 @@ def close_all() -> None:
         for one in _open.values():
             one.store.close()
         _open.clear()
-
-
-def _key(name: str) -> str:
-    return name.replace("/", "\\").lower()
 
 
 def _nameless(file: File) -> Thing:
