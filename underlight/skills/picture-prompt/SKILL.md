@@ -41,6 +41,7 @@ Read the card of the model in `models/` before the first word. It says which lan
 - [Anima](models/anima.md): drawn figures, anime
 - [MOSS-Image](models/moss.md): nearly anything, lettering
 - [Krea 2](models/krea2.md): photographs, materials
+- [One marked place, with Anima](models/anima_place.md): when only that place of a picture is drawn anew
 
 No card for this model? Newer models read whole sentences. The anime models of the SDXL family (Illustrious, NoobAI, Pony) read short tags separated by commas. If you can look things up, read what its maker wrote about prompts. Say that you are working without a card.
 
@@ -60,6 +61,8 @@ One prompt, ready to use, in a block of its own. Under it one line that says wha
 Copy the last prompt. Replace the words for what they named, and put in what follows from it: at night the light comes from somewhere else. Everything else stays word for word, also where you would write it better now. Add no new things. Only then can both of you see what the change did.
 
 ## When a model edits a finished picture
+
+If only a marked place is drawn anew, describe what is there afterwards, as the card for it says. If the model takes an instruction for the whole picture:
 
 - Say what changes and what it becomes, in one instruction: "Make the umbrella yellow".
 - Point at the thing so that it cannot be mistaken: "the mug at the left edge of the table".

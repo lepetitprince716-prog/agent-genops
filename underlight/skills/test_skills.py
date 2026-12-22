@@ -85,7 +85,7 @@ class Cards(unittest.TestCase):
     def test_the_skill_lists_every_card(self):
         text = (HERE / "picture-prompt/SKILL.md").read_text("utf-8")
         for path in WRITING.glob("*.md"):
-            self.assertIn(f"(models/{path.name})", text)
+            self.assertTrue(f"(models/{path.name})" in text, f"picture-prompt/SKILL.md has no line for the card {path.name}")
 
 
 if __name__ == "__main__":
