@@ -175,8 +175,10 @@ class Running(unittest.TestCase):
         self.assertEqual(history[theirs]["status"]["status_str"], "success")
 
     def test_stop_during_a_step_that_hears_nothing(self):
-        sheet = self.home.made("trial_draw", {"seconds": 22, "ends": "deaf"})["sheet"]
-        self.home.until(sheet, "drawing")
+        sheet = self.home.made("trial_draw", {"seconds": 16, "ends": "deaf"})["sheet"]
+        until = time.monotonic() + 20
+        while "the slow step ends deaf" not in (self.home.base / "log.txt").read_text(encoding="utf-8", errors="replace") and time.monotonic() < until:
+            time.sleep(0.1)
         answer = self.home.do("stop", {"id": sheet})
         self.assertEqual((answer["result"]["stopped"], (answer["next"] or {}).get("do")), (False, "wait"), answer)
         self.assertEqual(self.home.do("wait", {"id": sheet})["result"]["state"], "stopped")

@@ -21,6 +21,7 @@ class TrialSlow:
     def draw(self, image, seconds, ends):
         steps = max(int(seconds * 10), 1)
         bar = comfy.utils.ProgressBar(steps)
+        print(f"the slow step ends {ends}", flush=True)
         for step in range(steps):
             time.sleep(0.1)
             if ends == "deaf":
