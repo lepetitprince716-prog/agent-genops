@@ -381,6 +381,13 @@ class Asking(InAFolder):
             facts = operations._adding(self.call, "nkd-vfx-tools")
         self.assertEqual(facts["does"], texts.say("ja", "packs.does.nkd-vfx-tools"))
 
+    def test_nothing_is_changed_while_a_pack_is_tried(self):
+        with mock.patch.object(operations.tasks, "recent", return_value=[types.SimpleNamespace(state="running", id="t-1")]):
+            for act in (operations.add_pack, operations.take_back_pack):
+                with self.assertRaises(Trouble) as caught:
+                    act(self.call, "gguf")
+                self.assertEqual(caught.exception.code, "fitting_room_taken")
+
     def test_the_outcome_names_what_has_to_be_mended_and_what_was_broken_before(self):
         fits = fitting.Fits([fitting.Card("Lens", "workflow", "needs_mending"), fitting.Card("Old", "card", "broken_before")], False, True, [], {})
         with mock.patch.object(operations, "_restart_too", return_value=False):

@@ -55,14 +55,19 @@ def add_pack(
     chosen = offer(pack)
     home = sets.home(call)
     state = at_start.read(home)
-    if any(task.state == "running" for task in tasks.recent("fit_pack")):
-        raise Trouble("fitting_room_taken", Repair("wait", {"id": next(task.id for task in tasks.recent("fit_pack") if task.state == "running")}))
+    _one_at_a_time()
     if any(one["id"] == chosen.id and one["version"] == chosen.version for one in sets.wanted(state)["packs"]):
         return Answer({"pack": chosen.name, "state": "here", "waits_for_restart": state["next"] != state["now"]})
     instead_of = [copy.folder.name for copy in theirs.copies_of(call, chosen)]
     new = sets.with_pack(call, sets.wanted(state), chosen, instead_of)
     task = tasks.start(call, "fit_pack", lambda progress: _fit(call, chosen, new, progress, anyway), total=len(_STEPS), unit="steps", pack=chosen.id, doing=call.say("packs.doing.fetch", pack=chosen.name))
     return Answer({"task": task.id, "pack": chosen.name}, Next("wait", {"id": task.id}, call.say("packs.next.wait")))
+
+
+def _one_at_a_time() -> None:
+    """A trial ends by writing down the set it began with. Anything changed meanwhile would be lost."""
+    if running := next((task for task in tasks.recent("fit_pack") if task.state == "running"), None):
+        raise Trouble("fitting_room_taken", Repair("wait", {"id": running.id}))
 
 
 def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progress, anyway: bool) -> dict[str, Any]:
@@ -126,6 +131,7 @@ def _taking(call: Call, pack: str) -> dict[str, Any]:
 @operation(writes=True, offline=True, asks=_taking)
 def take_back_pack(call: Call, pack: Annotated[str, "The id from list_packs."]) -> Answer:
     """Take a node pack back to how it was before it was added or brought up to date. A copy the person had installed themselves is used again."""
+    _one_at_a_time()
     state = at_start.read(sets.home(call))
     name = _taking(call, pack)["pack"]
     sets.begin_next(call, sets.without_pack(call, state, pack))
