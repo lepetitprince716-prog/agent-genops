@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import os
+import threading
+from dataclasses import replace
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..connect import settings_file
+from ..connect.programs import all_programs
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, places
+from ..machine.found import comfy_installs
+from . import placing, start_file, starting
+
+DOORS = ("page", "shell")
+
+
+@operation(doors=DOORS, offline=True)
+def list_comfyui(call: Call, folder: Annotated[str, "Look only here. Leave empty to search the computer, which takes up to 12 seconds."] = "") -> Answer:
+    """Every ComfyUI on this computer: its folder, kind and version, whether it runs, and whether Underlight is in it."""
+    if folder:
+        return Answer({"comfyui": [_told(placing.comfyui_in(folder))]})
+    found = []
+    for install in comfy_installs():
+        try:
+            found.append({**_told(placing.comfyui_in(install.folder)), "folder": install.folder, "kind": install.kind, "runs": bool(install.running_ports)})
+        except Trouble:
+            continue
+    return Answer({"comfyui": found})
+
+
+@operation(doors=DOORS, offline=True, writes=True)
+def add_to_comfyui(
+    call: Call,
+    folder: Annotated[str, "The ComfyUI folder, as list_comfyui names it."],
+    start_file_too: Annotated[bool, "Only for a portable ComfyUI that was unpacked for Underlight: also write Underlight.bat beside it."] = False,
+    shortcut_in: Annotated[str, "With start_file_too: put a shortcut into this folder, usually the desktop."] = "",
+) -> Answer:
+    """Put Underlight into a ComfyUI that is on this computer. Adds one folder under custom_nodes and changes nothing else. An older Underlight there is moved aside."""
+    comfyui = placing.comfyui_in(folder)
+    before = placing.put_in(comfyui)
+    made = []
+    if start_file_too:
+        made = start_file.write(comfyui, call.say("setup.shortcut.about"), Path(shortcut_in) if shortcut_in else None)
+        start_file.note(replace(call, places=_places(comfyui)), made)
+    return Answer({
+        "folder": str(comfyui.pack), "older_one": str(before or ""), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started") if made else call.say("setup.then.restart", address="http://127.0.0.1:8188/underlight/"),
+    })
+
+
+@operation(doors=DOORS, offline=True, writes=True, asks=lambda call: {"folder": str(places.PACK)})
+def remove_underlight(call: Call) -> Answer:
+    """Take Underlight out of this ComfyUI: moves its folder aside, takes our entry out of the AI programs, and removes our shortcut. Pictures, sheets and models stay."""
+    for program in all_programs():
+        if settings_file.connected(program):
+            settings_file.disconnect(program)
+    made = start_file.made(call)
+    if Path.cwd().is_relative_to(places.PACK):
+        os.chdir(places.PACK.parent)
+    kept = placing.aside(places.PACK)
+    for path in made:
+        os.replace(path, kept / path.name) if path.drive == kept.drive else path.unlink()
+    return Answer({
+        "moved_to": str(kept), "pictures": str(call.places.output), "sheets": str(call.places.data),
+        "models": str(call.places.comfy / "models"), "then": call.say("setup.then.removed"),
+    })
+
+
+def _told(comfyui: placing.ComfyUI) -> dict[str, Any]:
+    return {"folder": str(comfyui.root), "version": comfyui.version, "pack": str(comfyui.pack), "has_underlight": comfyui.pack.is_dir()}
+
+
+def _facts(call: Call) -> dict[str, Any]:
+    return {}
+
+
+@operation(doors=DOORS, writes=True, asks=_facts)
+def restart_comfyui(call: Call) -> Answer:
+    """Close ComfyUI and start it again, for example after a node pack was added. Works when Underlight started it; otherwise the person does it."""
+    _only_ours(call)
+    starting.start_again()
+    _leave()
+    return Answer({"restarting": True}, Next("open_desk", {}, call.say("setup.next.back_soon")))
+
+
+@operation(doors=DOORS, writes=True, asks=_facts)
+def close_comfyui(call: Call) -> Answer:
+    """Close the ComfyUI that Underlight started. Gives the card's memory back."""
+    _only_ours(call)
+    _leave()
+    return Answer({"closed": True}, Next("open_desk", {}, call.say("setup.next.open_again")))
+
+
+def _only_ours(call: Call) -> None:
+    if starting.ours() is None:
+        raise Trouble("not_started_by_us", Repair("open_desk"))
+
+
+def _leave() -> None:
+    # The answer goes out first. Sheets are written in one step, so nothing is cut in half.
+    threading.Timer(0.8, os._exit, (0,)).start()
+
+
+def _places(comfyui: placing.ComfyUI) -> places.Places:
+    code = comfyui.nodes.parent
+    return places.Places(comfyui.pack, code, code / "user", code / "input", code / "output", {})

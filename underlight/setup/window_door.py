@@ -1,0 +1,17 @@
+"""How the installer's window calls an operation: `python window_door.py <language> <operation> <file with the arguments>`.
+
+The answer is one line of ASCII JSON, because Windows PowerShell reads other programs in the system's old code page.
+"""
+import json
+import runpy
+import sys
+from pathlib import Path
+
+runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"]()
+
+from underlight.hub.client import Desk  # noqa: E402
+
+language, operation, given = sys.argv[1:4]
+answer = Desk("page", language).do(operation, json.loads(Path(given).read_text(encoding="utf-8-sig")))
+print(json.dumps(answer))
+sys.exit(0 if answer["ok"] else 1)

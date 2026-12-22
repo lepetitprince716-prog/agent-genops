@@ -1,9 +1,9 @@
 {
  "claude_desktop": {"format": "json", "section": "mcpServers", "saves_over": ["claude.exe"]},
- "claude_code": {"format": "json", "section": "mcpServers", "entry": {"type": "stdio", "env": {}}},
- "codex": {"format": "toml", "section": "mcp_servers", "entry": {"startup_timeout_sec": 30}},
+ "claude_code": {"format": "json", "section": "mcpServers", "entry": {"type": "stdio", "env": {}}, "command": "claude"},
+ "codex": {"format": "toml", "section": "mcp_servers", "entry": {"startup_timeout_sec": 30}, "command": "codex"},
  "cursor": {"format": "json", "section": "mcpServers"},
- "gemini_cli": {"format": "json", "section": "mcpServers"},
+ "gemini_cli": {"format": "json", "section": "mcpServers", "command": "gemini"},
  "antigravity": {"format": "json", "section": "mcpServers"},
  "vscode_copilot": {"format": "json", "section": "servers", "entry": {"type": "stdio"}},
  "windsurf": {"format": "json", "section": "mcpServers"},

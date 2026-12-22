@@ -1,0 +1,113 @@
+"""Our one folder in a ComfyUI: put there, exchanged for a newer one, and moved aside."""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..hub import Repair, Trouble, places
+from ..machine.environment import comfyui_version
+from ..machine.found import comfyui_at
+from ..machine.model import Unknown
+
+FOLDER = "underlight-sketchiii"
+_LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
+
+
+@dataclass(frozen=True)
+class ComfyUI:
+    """`version` is empty when the program files lie elsewhere, as with older desktop apps."""
+
+    root: Path
+    nodes: Path
+    version: str
+
+    @property
+    def pack(self) -> Path:
+        return self.nodes / FOLDER
+
+
+def comfyui_in(folder: str) -> ComfyUI:
+    given = Path(os.path.expanduser(folder.strip().strip('"')))
+    if not given.is_absolute() or not given.is_dir():
+        raise Trouble("not_a_comfyui", Repair("list_comfyui"), folder=folder)
+    # The person may point at a folder inside, or at the one around it.
+    for place in (given, *given.parents[:2]):
+        if (found := comfyui_at(place)) and given.is_relative_to(found[0] if place != given else given):
+            root, code = found
+            version = comfyui_version(code)
+            return ComfyUI(root, code / "custom_nodes", "" if isinstance(version, Unknown) else version)
+    if all((given / name).is_dir() for name in ("custom_nodes", "models", "user")):
+        return ComfyUI(given, given / "custom_nodes", "")
+    raise Trouble("not_a_comfyui", Repair("list_comfyui"), folder=folder)
+
+
+def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
+    """Copies the pack. Returns where an older one of ours was moved to."""
+    needs = _needs(source)
+    if comfyui.version and _numbers(comfyui.version) < _numbers(needs):
+        raise Trouble("comfyui_too_old", folder=str(comfyui.root), version=comfyui.version, needs=needs)
+    pack = comfyui.pack
+    if pack.exists() and os.path.samefile(pack, source):
+        return None
+    if pack.exists() and (_is_link(pack) or (pack / ".git").exists() or not _is_ours(pack)):
+        raise Trouble("folder_is_taken", folder=str(pack))
+    draft = pack.with_name(f"{FOLDER}.new.disabled")
+    if draft.exists():
+        aside(draft)
+    before = None
+    try:
+        shutil.copytree(source, draft, ignore=_LEFT_OUT)
+        if pack.exists():
+            if (pack / ".state").is_dir():
+                shutil.copytree(pack / ".state", draft / ".state")
+            before = aside(pack)
+        _patiently(lambda: draft.rename(pack))
+    except OSError as error:
+        if before and not pack.exists():
+            before.rename(pack)
+        raise Trouble("cannot_write_there", folder=str(comfyui.nodes), detail=error.strerror or type(error).__name__) from None
+    return before
+
+
+def aside(folder: Path) -> Path:
+    """ComfyUI passes over names that end in `.disabled`."""
+    stamp = time.strftime("%Y-%m-%d")
+    name = folder.name.split(".")[0]
+    target = next(p for n in range(1, 1000) if not (p := folder.with_name(f"{name}.{stamp}{f'-{n}' if n > 1 else ''}.disabled")).exists())
+    _patiently(lambda: folder.rename(target))
+    return target
+
+
+def _patiently(act) -> None:
+    """A virus scanner reads new files and holds them for some seconds, and with them the folder."""
+    until = time.monotonic() + 20
+    while True:
+        try:
+            return act()
+        except PermissionError:
+            if time.monotonic() > until:
+                raise
+            time.sleep(0.25)
+
+
+def _is_link(folder: Path) -> bool:
+    return folder.is_symlink() or os.path.realpath(folder) != os.path.join(os.path.realpath(folder.parent), folder.name)
+
+
+def _is_ours(folder: Path) -> bool:
+    try:
+        return f'name = "{FOLDER}"' in (folder / "pyproject.toml").read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
+def _needs(source: Path) -> str:
+    return re.search(r'requires-comfyui\s*=\s*">=([\d.]+)', (source / "pyproject.toml").read_text(encoding="utf-8"))[1]
+
+
+def _numbers(version: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", version)[:3])

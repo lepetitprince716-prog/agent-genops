@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,11 +36,16 @@ def all_programs(host: Host | None = None) -> list[AiProgram]:
         known = _KNOWN.get(client.id)
         if known and client.mcp_config:
             found.append(AiProgram(
-                client.id, client.name, client.found == "program", Path(client.mcp_config.path),
+                client.id, client.name, _here(client.found, known.get("command")), Path(client.mcp_config.path),
                 Path(client.skills_folder.path) if client.skills_folder else None,
                 known["format"], known["section"], {**server(), **known.get("entry", {})}, tuple(known.get("saves_over", ())),
             ))
     return found
+
+
+def _here(found: str, command: str | None) -> bool:
+    """A command can come from many installers, so its settings or its name on the search path count as well."""
+    return found == "program" or command is not None and (found == "settings_only" or shutil.which(command) is not None)
 
 
 def one(program: str, host: Host | None = None) -> AiProgram:
