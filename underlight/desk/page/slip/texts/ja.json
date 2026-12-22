@@ -1,0 +1,10 @@
+{
+ "slip.pencil": "えんぴつ",
+ "slip.eraser": "消しゴム",
+ "slip.undo": "元に戻す",
+ "slip.away": "はがす",
+ "slip.done": "ここを変える",
+ "slip.first": "変えたいところを丸で囲む",
+ "slip.stage": "絵の上に描けます。キーボードでは、Enterで枠を置き、矢印で動かし、Shiftと矢印で大きさを変えます。",
+ "slip.words": "ここをどうしたい？"
+}

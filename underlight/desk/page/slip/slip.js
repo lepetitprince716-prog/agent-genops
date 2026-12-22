@@ -1,0 +1,135 @@
+import { Marked } from './marked.js'
+
+const css = new URL('slip.css', import.meta.url).href
+const icons = {
+  pencil: '<path d="M4 20l1.2-5L16 4.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
+  eraser: '<path d="M9 19.5l-4.7-4.7a2 2 0 0 1 0-2.8l7.7-7.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12.5 19.5z"/><path d="M8.5 7.8l7.7 7.7M9 19.5h11"/>',
+  undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/>'
+}
+
+/**
+ * A slip of yellow tracing paper on a picture. Returns an element to put where the picture was.
+ *
+ * `say(key)` gives a text of this folder. `done({ drawing, words })` gets a PNG as a data address, solid where the
+ * person marked, and what they wrote. `away()` is called when they take the slip off again.
+ */
+export function slip({ picture, words = '', say, done, away }) {
+  const host = document.createElement('div')
+  const root = host.attachShadow({ mode: 'open' })
+  root.innerHTML = `
+    <link rel="stylesheet" href="${css}">
+    <form class="paper">
+      <div class="tools" role="toolbar">
+        ${['pencil', 'eraser', 'undo'].map(tool => `<button type="button" id="${tool}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[tool]}</svg><span></span></button>`).join('')}
+        <button type="button" id="away"></button>
+      </div>
+      <div class="stage" tabindex="0" role="application">
+        <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"></p>
+      </div>
+      <div class="line"><input id="words" autocomplete="off" maxlength="400"><button id="done"></button></div>
+    </form>`
+  const $ = id => root.querySelector(id)
+  const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
+  for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
+  $('#away').textContent = say('slip.away')
+  $('#done').textContent = say('slip.done')
+  $('.first').textContent = say('slip.first')
+  stage.setAttribute('aria-label', say('slip.stage'))
+  written.placeholder = say('slip.words')
+  written.setAttribute('aria-label', say('slip.words'))
+  written.value = words
+
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0
+
+  image.onload = () => {
+    marked = new Marked(image.naturalWidth, image.naturalHeight)
+    stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
+    new ResizeObserver(paint).observe(stage)
+    refresh()
+  }
+  image.src = picture
+
+  function choose(wanted) {
+    tool = wanted
+    for (const name of ['pencil', 'eraser']) $(`#${name}`).setAttribute('aria-pressed', name === tool)
+    stage.dataset.tool = tool
+  }
+
+  function refresh() {
+    $('#undo').disabled = !marked?.strokes.length
+    $('#eraser').disabled = !marked?.strokes.length
+    $('#done').disabled = !marked?.any || !written.value.trim()
+    $('.first').hidden = Boolean(marked?.strokes.length)
+    if (!due) due = requestAnimationFrame(() => { due = 0; paint() })
+  }
+
+  function paint() {
+    const { width, height } = stage.getBoundingClientRect()
+    if (!marked || !width) return
+    canvas.width = Math.round(width * devicePixelRatio)
+    canvas.height = Math.round(height * devicePixelRatio)
+    marked.show(canvas, getComputedStyle(host).getPropertyValue('--you').trim() || '#FFD84A')
+  }
+
+  const at = event => {
+    const box = stage.getBoundingClientRect()
+    return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height, press: event.pointerType === 'pen' ? event.pressure : 0.5 }
+  }
+
+  stage.onpointerdown = event => {
+    if (!marked || event.button > 0 && event.button !== 5) return
+    if (event.pointerType === 'pen') penSeen = true
+    if (event.pointerType === 'touch' && (penSeen || drawing)) return
+    event.preventDefault()
+    stage.focus({ preventScroll: true })
+    stage.setPointerCapture(event.pointerId)
+    drawing = { id: event.pointerId, stroke: marked.begin(event.button === 5 ? 'eraser' : tool, at(event)) }
+    refresh()
+  }
+  stage.onpointermove = event => {
+    if (drawing?.id !== event.pointerId) return
+    for (const one of event.getCoalescedEvents?.().length ? event.getCoalescedEvents() : [event]) drawing.stroke.points.push(at(one))
+    refresh()
+  }
+  stage.onpointerup = event => {
+    if (drawing?.id !== event.pointerId) return
+    drawing = null
+    marked.end()
+    refresh()
+    if (event.pointerType === 'mouse' && tool === 'pencil' && !written.value) written.focus({ preventScroll: true })
+  }
+  stage.onpointercancel = event => {
+    if (drawing?.id !== event.pointerId) return
+    drawing = null
+    undo()
+  }
+  stage.onkeydown = event => {
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+    if (!marked || !way && event.key !== 'Enter') return
+    event.preventDefault()
+    marked.box(way, event.shiftKey)
+    refresh()
+  }
+  root.addEventListener('keydown', event => {
+    if (event.key === 'Escape') away()
+    if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0] !== written) { event.preventDefault(); undo() }
+  })
+
+  function undo() {
+    marked?.undo()
+    refresh()
+  }
+
+  $('#pencil').onclick = () => choose('pencil')
+  $('#eraser').onclick = () => choose('eraser')
+  $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
+  $('#away').onclick = () => away()
+  written.oninput = refresh
+  $('form').onsubmit = event => {
+    event.preventDefault()
+    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim() })
+  }
+  choose('pencil')
+  refresh()
+  return host
+}

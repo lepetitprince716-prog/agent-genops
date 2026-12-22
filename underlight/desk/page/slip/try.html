@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>The slip on a sheet of its own</title>
+<style>
+  :root { --you: #FFD84A; --body: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans SC', system-ui, sans-serif }
+  body { margin: 0; min-height: 100dvh; background: #131E22; display: grid; place-items: center; font: 18px/1.6 var(--body) }
+  main { width: min(1000px, 100vw - 24px); background: #FBFDFB; border-radius: 5px; padding: 44px 20px 24px; color: #1F2D33 }
+  main > img { display: block; width: 100% }
+  .pick { display: flex; gap: 12px; margin-top: 16px }
+  @media (max-width: 560px) { main { padding: 24px 14px 18px } }
+</style>
+<main></main>
+<script type="module">
+  // `?sheet=<id>` lays the slip on that sheet's picture and really changes it, the way the desk does.
+  import { slip } from './slip.js'
+  const asked = new URLSearchParams(location.search)
+  const language = asked.get('language') ?? navigator.language
+  const { texts } = await (await fetch(`/underlight/texts/${language}`)).json()
+  const main = document.querySelector('main')
+  const ask = async (name, given) => {
+    const answer = await (await fetch(`/underlight/do/${name}?language=${language}`, { method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given) })).json()
+    if (!answer.ok) throw new Error(answer.trouble.say)
+    return answer.result
+  }
+  const { id: sheet, now } = await ask('read_sheet', { sheet: asked.get('sheet') ?? '' })
+  const lay = version => {
+    const picture = `/underlight/picture/${sheet}/${version}`
+    main.replaceChildren(slip({
+      picture, say: key => texts[key], away: () => main.replaceChildren(Object.assign(new Image(), { src: picture })),
+      async done({ drawing, words }) {
+        try {
+          const { mark } = await ask('mark_drawn', { drawing, sheet, version })
+          const made = await ask('make', { idea: words, card: 'circle_it', sheet, settings: { mark } })
+          let state = 'drawing'
+          while (!['done', 'failed', 'stopped'].includes(state)) state = (await ask('wait', { id: sheet })).state
+          lay(made.version)
+        } catch (error) { main.append(Object.assign(document.createElement('p'), { textContent: error.message })) }
+      }
+    }))
+  }
+  lay(now)
+</script>
