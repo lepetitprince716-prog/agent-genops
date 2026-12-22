@@ -45,7 +45,7 @@
     "title": "card.mark",
     "at": [
      0,
-     460
+     490
     ],
     "size": [
      330,
@@ -57,31 +57,9 @@
     },
     "show": []
    },
-   "words": {
-    "parts": [
-     "words"
-    ],
-    "title": "card.words",
-    "at": [
-     410,
-     60
-    ],
-    "size": [
-     400,
-     300
-    ],
-    "names": {
-     "STRING": "words"
-    },
-    "show": [
-     {
-      "control": "prompt",
-      "label": "words"
-     }
-    ]
-   },
    "draw": {
     "parts": [
+     "words",
      "cut",
      "how_much",
      "model",
@@ -100,12 +78,12 @@
     ],
     "title": "card.draw",
     "at": [
-     410,
-     430
+     420,
+     230
     ],
     "size": [
-     400,
-     220
+     420,
+     380
     ],
     "names": {
      "STRING": "words",
@@ -113,9 +91,13 @@
      "IMAGE": "result",
      "picture": "picture",
      "mark": "place",
-     "UNDERLIGHT_CUT": "part.cut"
+     "UNDERLIGHT_CUT": "cut"
     },
     "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
      {
       "control": "how_much",
       "label": "how_much"
@@ -132,12 +114,12 @@
     ],
     "title": "card.result",
     "at": [
-     900,
-     0
+     930,
+     60
     ],
     "names": {
      "picture": "result",
-     "cut": "part.cut"
+     "cut": "cut"
     },
     "picture": true
    }

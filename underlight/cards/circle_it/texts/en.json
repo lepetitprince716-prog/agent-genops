@@ -15,7 +15,6 @@
  "card.circle_it.result": "The new picture",
  "card.circle_it.card.picture": "The picture",
  "card.circle_it.card.mark": "The marked place",
- "card.circle_it.card.words": "Your words",
  "card.circle_it.card.draw": "Change this place",
  "card.circle_it.card.result": "The new picture",
  "card.circle_it.part.picture": "The picture as it was",
@@ -35,5 +34,6 @@
  "card.circle_it.part.draw": "Draw",
  "card.circle_it.part.develop": "Develop",
  "card.circle_it.part.back": "Put it back, only inside the mark",
- "card.circle_it.part.save": "Save, the rest untouched"
+ "card.circle_it.part.save": "Save, the rest untouched",
+ "card.circle_it.cut": "The cut-out"
 }

@@ -15,7 +15,6 @@
  "card.circle_it.result": "新的图",
  "card.circle_it.card.picture": "原图",
  "card.circle_it.card.mark": "圈出的地方",
- "card.circle_it.card.words": "你的话",
  "card.circle_it.card.draw": "就改这里",
  "card.circle_it.card.result": "新的图",
  "card.circle_it.part.picture": "原来的图",
@@ -35,5 +34,6 @@
  "card.circle_it.part.draw": "画",
  "card.circle_it.part.develop": "显影",
  "card.circle_it.part.back": "放回去，只在圈内",
- "card.circle_it.part.save": "保存，其余原封不动"
+ "card.circle_it.part.save": "保存，其余原封不动",
+ "card.circle_it.cut": "剪下来的那块"
 }

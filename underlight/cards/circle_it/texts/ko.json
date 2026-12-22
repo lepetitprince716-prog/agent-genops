@@ -15,7 +15,6 @@
  "card.circle_it.result": "새 그림",
  "card.circle_it.card.picture": "원래 그림",
  "card.circle_it.card.mark": "표시한 곳",
- "card.circle_it.card.words": "내가 한 말",
  "card.circle_it.card.draw": "여기만 바꾸기",
  "card.circle_it.card.result": "새 그림",
  "card.circle_it.part.picture": "원래 그림",
@@ -35,5 +34,6 @@
  "card.circle_it.part.draw": "그리기",
  "card.circle_it.part.develop": "현상하기",
  "card.circle_it.part.back": "표시 안쪽만 제자리에 넣기",
- "card.circle_it.part.save": "저장, 나머지는 그대로"
+ "card.circle_it.part.save": "저장, 나머지는 그대로",
+ "card.circle_it.cut": "오려 낸 조각"
 }
