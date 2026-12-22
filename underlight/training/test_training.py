@@ -3,6 +3,7 @@ import os
 import struct
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 import unittest
@@ -13,12 +14,12 @@ from unittest import mock
 import numpy as np
 from PIL import Image, ImageDraw
 
-from underlight.cards import dressing, shelf
-from underlight.hub import places
+from underlight.cards import shelf
+from underlight.hub import places, tasks
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
-from underlight.training import card, comparing, imaging, keeping, looking_over, recipes, running, standing, state, trainers, words
+from underlight.training import card, comparing, dressing, imaging, keeping, looking_over, recipes, running, standing, state, trainers, words
 from underlight.training.files import Lock
 from underlight.training.trainers import Plan, fetching, sd_scripts
 
@@ -273,10 +274,20 @@ class Compared(unittest.TestCase):
         for name in ("anima", "moss"):
             graph = chosen.graph(chosen.choice(name), {"prompt": "x", "seed": 1, "shape": "square"})
             users = {n for n, node in graph.items() if ["model", 0] in node["inputs"].values()}
-            dressed = dressing.put_on(graph, dressing.from_drawer("a/b.safetensors", 0.8))
+            dressed = dressing.put_on(graph, {"class_type": "UnderlightTrainedStyle", "inputs": {"strength": 0.8}})
             self.assertTrue(users, name)
             self.assertEqual({n for n, node in dressed.items() if ["model", 0] in node["inputs"].values()}, {"style"}, name)
             self.assertEqual({n for n, node in dressed.items() if ["style", 0] in node["inputs"].values()}, users, name)
+
+
+class Standing(Home):
+    def test_without_a_number_it_still_knows_that_the_describer_is_at_work(self):
+        job = self.job()
+        state.save(state.folder(self.call, job.id), replace(job, pictures=tuple(replace(p, words="") for p in job.pictures)))
+        go_on = threading.Event()
+        self.addCleanup(go_on.set)
+        tasks.start(self.call, "training_words", lambda progress: go_on.wait(20) and {}, total=3, unit="steps", training=job.id)
+        self.assertEqual(standing.train_status(self.call).next.do, "train_status")
 
 
 @unittest.skipUnless(os.name == "nt", "the keeper was only tried on Windows")

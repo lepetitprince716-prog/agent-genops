@@ -20,8 +20,8 @@
     "digest": "e134c926ca78e16d087b2dd05306e668a1fd453b5814eee1b0fa02393c885769"
    },
    "packages": "python-3.12.txt",
-   "packages_bytes": 0,
-   "disk_bytes": 0,
+   "packages_bytes": 2056847067,
+   "disk_bytes": 3390388042,
    "files": [
     {
      "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/merges.txt",
@@ -95,8 +95,8 @@
     "digest": "90b1b1f6435a661d0e83e990ef7adb8c6a3e5677921449c499bf485b4218143c"
    },
    "packages": "python-3.12.txt",
-   "packages_bytes": 0,
-   "disk_bytes": 0,
+   "packages_bytes": 2056847067,
+   "disk_bytes": 3390388042,
    "files": [
     {
      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/resolve/85975793d8b3d432f1b6e27f352abaa4c2a4c0d3/model_index.json",

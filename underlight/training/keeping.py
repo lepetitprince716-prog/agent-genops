@@ -68,7 +68,7 @@ def _draw_with(call: Call, job: state.Training, file: str, strength: float) -> N
     drawn = job.recipe["draws_with"]
     if "card" not in drawn:
         return None
-    return Next("make", {"idea": "...", "card": drawn["card"], "model": drawn["choice"], "style": file, "style_strength": strength}, call.say("training.next.draw", trigger=job.trigger or "-"))
+    return Next("make", {"idea": "...", "card": drawn["card"], "model": drawn["choice"], "settings": {"styles": [{"name": file.replace("/", os.sep), "strength": strength}]}}, call.say("training.next.draw", trigger=job.trigger or "-"))
 
 
 def _judged_strength(job: state.Training, version: str) -> float:

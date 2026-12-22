@@ -11,11 +11,11 @@ from urllib.parse import urlencode
 
 from PIL import Image
 
-from ..cards import dressing, shelf
+from ..cards import shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
 from ..hub.comfy import Refused
 from ..models import missing
-from . import card, state, words
+from . import card, dressing, state, words
 from .checking import shown
 from .running import make_room
 

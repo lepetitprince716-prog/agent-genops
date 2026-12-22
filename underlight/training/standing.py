@@ -17,6 +17,7 @@ def train_status(
     wait: Annotated[bool, "Wait up to 40 seconds for news instead of answering at once."] = False,
 ) -> Answer:
     """How a training stands and what comes next. Every training is kept on this computer and goes on from where it was, also after a restart."""
+    training = training or next((job.id for job in state.recent(call)), "")
     if (task := copying(training)) or (task := describing(training)):
         if wait:
             task = tasks.wait(task.id, _LONGEST)
