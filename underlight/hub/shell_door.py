@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from typing import Any
 
 from . import operations
 from .client import Desk, plain
@@ -9,22 +10,53 @@ from .mcp_door import serve
 
 def main(words: list[str]) -> int:
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+        stream.reconfigure(encoding="utf-8", errors="replace")
     if words[:1] == ["mcp"]:
         return serve()
+    wants_help = "-h" in words or "--help" in words
     if not words or words[0] in ("-h", "--help", "help"):
         for op in operations.offered("shell"):
-            names = " ".join(f"--{n}" if n in op.schema["required"] else f"[--{n}]" for n in op.schema["properties"])
-            print(f"{op.name} {names}\n    {op.about.splitlines()[0]}")
+            print(f"{_usage(op)}\n    {op.about.splitlines()[0]}")
         return 0
-    name, given, rest = words[0], {}, words[1:]
-    while rest:
-        flag = rest.pop(0)
-        if not flag.startswith("--"):
-            print(f"expected --name value, got {flag}", file=sys.stderr)
-            return 2
-        key, _, value = flag[2:].partition("=")
-        given[key.replace("-", "_")] = value if "=" in flag else rest.pop(0) if rest else ""
-    answer = Desk("shell").do(name, given)
+    if wants_help and (op := next((op for op in operations.offered("shell") if op.name == words[0]), None)):
+        print(f"{_usage(op)}\n    {op.about}")
+        for name, field in op.schema["properties"].items():
+            print(f"    --{name}  {field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
+        return 0
+    given, wrong = _given(words[1:])
+    if wrong:
+        print(f"expected --name value, got {wrong}", file=sys.stderr)
+        return 2
+    desk = Desk("shell")
+    answer = desk.do(words[0], given)
+    if answer["ok"] and "asked" in answer["result"] and sys.stdin.isatty() and sys.stdout.isatty():
+        answer = _ask_here(desk, answer["result"])
     print(plain(answer))
     return 0 if answer["ok"] else 1
+
+
+def _ask_here(desk: Desk, asked: dict[str, Any]) -> dict[str, Any]:
+    try:
+        said = input(f"{asked['for_person']} [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        said = ""
+    desk.settle(asked["asked"], said.strip().lower() in ("y", "yes", "是", "好", "はい", "네", "예"))
+    return desk.do("wait", {"id": asked["asked"]})
+
+
+def _usage(op: operations.Operation) -> str:
+    return f"{op.name} " + " ".join(f"--{name}" if name in op.schema["required"] else f"[--{name}]" for name in op.schema["properties"])
+
+
+def _given(words: list[str]) -> tuple[dict[str, str], str]:
+    """`--name value`, `--name=value`, or a bare `--name`, which means yes."""
+    given: dict[str, str] = {}
+    while words:
+        flag, words = words[0], words[1:]
+        if not flag.startswith("--"):
+            return given, flag
+        name, equals, value = flag[2:].partition("=")
+        if not equals:
+            value, words = (words[0], words[1:]) if words and not words[0].startswith("--") else ("true", words)
+        given[name.replace("-", "_")] = value
+    return given, ""

@@ -1,0 +1,234 @@
+import threading
+import time
+import unittest
+from dataclasses import replace
+from unittest import mock
+
+import underlight.hub.table  # noqa: F401
+from underlight.hub import jobs, operations, sheets, watcher
+from underlight.hub.comfy import Refused
+from underlight.hub.test_hub import Bench
+from underlight.hub.troubles import Repair, Trouble
+
+GRAPH = {
+    "paper": {"class_type": "EmptyImage", "inputs": {"width": 1216, "height": 832, "batch_size": 1, "color": 4343871}},
+    "save": {"class_type": "SaveImage", "inputs": {"images": ["paper", 0], "filename_prefix": "underlight/sheet"}},
+}
+
+
+class Comfy:
+    """Answers the way ComfyUI 0.49 does, captured from a running one."""
+
+    def __init__(self):
+        self.running, self.waiting, self.history, self.posted = [], [], {}, []
+
+    def post(self, path, body, **_):
+        self.posted.append((path, body))
+        if path == "/prompt":
+            self.waiting.append(body["prompt_id"])
+            return {"prompt_id": body["prompt_id"], "number": 1, "node_errors": {}}
+        wanted = path.split("/")[-2]
+        if wanted in self.waiting:
+            self.waiting.remove(wanted)
+        elif wanted in self.running:
+            self.end(wanted, ["execution_interrupted", {"node_type": "EmptyImage"}])
+        return {"cancelled": True}
+
+    def get(self, path, **_):
+        if path == "/queue":
+            return {"queue_running": [[0, p, {}, {}, []] for p in self.running], "queue_pending": [[0, p, {}, {}, []] for p in self.waiting]}
+        prompt = path.split("/")[-1]
+        return {prompt: self.history[prompt]} if prompt in self.history else {}
+
+    def begin(self, prompt):
+        self.waiting.remove(prompt)
+        self.running.append(prompt)
+
+    def end(self, prompt, last, outputs=None):
+        for line in (self.running, self.waiting):
+            if prompt in line:
+                line.remove(prompt)
+        messages = [["execution_start", {"timestamp": 1000}], ["execution_cached", {"nodes": [], "timestamp": 1001}], [last[0], {**last[1], "timestamp": 4500}]]
+        self.history[prompt] = {"outputs": outputs or {}, "status": {"status_str": "success", "completed": True, "messages": messages}, "meta": {}}
+
+
+def saved(*names):
+    return {"save": {"images": [{"filename": name, "subfolder": "underlight", "type": "output"} for name in names]}}
+
+
+class Jobs(Bench):
+    def setUp(self):
+        super().setUp()
+        self.comfy = Comfy()
+        self.call = replace(self.call, comfy=self.comfy)
+        self.during(mock.patch.dict(jobs._running, clear=True))
+        self.during(mock.patch.object(jobs, "_explainers", []))
+        self.paper = sheets.new(self.call, "a fox")
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, GRAPH, self.paper.id, "v1")
+        self.prompt = jobs.of(self.paper.id).prompt
+
+    def tell(self, kind, **data):
+        jobs.hear({"type": kind, "data": {"prompt_id": self.prompt, **data}})
+
+    def over(self):
+        jobs.hear({"type": "executing", "data": {"node": None, "prompt_id": self.prompt}})
+
+    def version(self):
+        return sheets.read(self.call, self.paper.id).version("v1")
+
+    def test_a_finished_picture_lands_on_its_sheet(self):
+        self.comfy.begin(self.prompt)
+        self.tell("execution_start")
+        self.assertEqual(self.version().state, "drawing")
+        self.tell("progress_state", nodes={"draw": {"value": 4, "max": 8}, "save": {"value": 1, "max": 1}})
+        self.assertEqual(jobs.of(self.paper.id).share, 0.5)
+        self.comfy.end(self.prompt, ["execution_success", {}], saved("a.png"))
+        self.over()
+        version = self.version()
+        self.assertEqual((version.state, version.picture, version.seconds), ("done", "underlight/a.png", 3.5))
+        self.assertIsNone(jobs.of(self.paper.id))
+
+    def test_progress_never_runs_backwards(self):
+        shares = []
+        for nodes in ({"load": {"value": 9, "max": 10}}, {"load": {"value": 10, "max": 10}, "draw": {"value": 0, "max": 40}}, {"draw": {"value": 40, "max": 40}}):
+            self.tell("progress_state", nodes=nodes)
+            shares.append(jobs.of(self.paper.id).share)
+        self.assertEqual(shares, sorted(shares))
+        self.assertEqual(shares[-1], 1)
+
+    def test_a_job_that_is_over_before_its_request_returns_is_not_missed(self):
+        def quick(path, body, **_):
+            if path == "/prompt":
+                self.comfy.end(body["prompt_id"], ["execution_success", {}], saved("quick.png"))
+                jobs.hear({"type": "executing", "data": {"node": None, "prompt_id": body["prompt_id"]}})
+            return {"prompt_id": body["prompt_id"]}
+
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        with mock.patch.object(self.comfy, "post", quick):
+            jobs.start(self.call, GRAPH, self.paper.id, "v2")
+        self.assertEqual(sheets.read(self.call, self.paper.id).version("v2").picture, "underlight/quick.png")
+
+    def test_what_ended_while_nobody_listened_is_found(self):
+        self.comfy.end(self.prompt, ["execution_success", {}], saved("a.png"))
+        jobs.reconcile()
+        self.assertEqual(self.version().picture, "underlight/a.png")
+
+    def test_what_somebody_took_out_of_the_queue_is_stopped(self):
+        self.comfy.waiting.clear()
+        jobs.hear({"type": "status", "data": {"status": {"exec_info": {"queue_remaining": 0}}}})
+        self.assertEqual(self.version().state, "stopped")
+
+    def test_a_silent_comfyui_changes_nothing(self):
+        with mock.patch.object(self.comfy, "get", side_effect=TimeoutError):
+            jobs.reconcile()
+        self.assertEqual(self.version().state, "waiting")
+
+    def test_an_error_arrives_whole_and_wakes_the_waiting(self):
+        heard = []
+        jobs.explains(lambda call, failure: 1 / 0)
+        jobs.explains(lambda call, failure: heard.append(failure) or Trouble("model_missing", Repair("get_ready", {"model": "x"}), model="x", files="y"))
+        said = {"exception_type": "torch.OutOfMemoryError", "exception_message": "out of memory\n", "node_type": "KSampler", "node_id": "draw", "traceback": ["one\n", "two\n"]}
+
+        def fail():
+            self.comfy.end(self.prompt, ["execution_error", said])
+            self.over()
+
+        threading.Timer(0.05, fail).start()
+        began = time.monotonic()
+        with self.assertLogs("underlight", "ERROR"):
+            self.assertIsNone(jobs.wait(self.paper.id, 5))
+        self.assertLess(time.monotonic() - began, 2)
+        self.assertEqual(heard, [jobs.Failure("torch.OutOfMemoryError", "out of memory", "KSampler", "one\ntwo\n", GRAPH, "draw")])
+        self.assertEqual((self.version().state, self.version().trouble["code"]), ("failed", "model_missing"))
+
+    def test_a_refusal_arrives_whole(self):
+        refusals = [
+            ({"error": {"type": "prompt_outputs_failed_validation", "message": "Prompt outputs failed validation", "details": "", "extra_info": {}},
+              "node_errors": {"paper": {"errors": [{"type": "value_bigger_than_max", "message": "Value 99999 bigger than max of 16384", "details": "width"}], "dependent_outputs": ["save"], "class_type": "EmptyImage"}}},
+             "EmptyImage: Value 99999 bigger than max of 16384 width"),
+            ({"error": {"type": "missing_node_type", "message": "Node 'Gone' not found.", "details": "Node ID '#paper'", "extra_info": {"node_id": "paper", "class_type": "Gone"}}, "node_errors": {}}, "Node 'Gone' not found."),
+        ]
+        for body, words in refusals:
+            heard = []
+            jobs._explainers[:] = [lambda call, failure: heard.append(failure)]
+            sheets.add(self.call, self.paper.id, card="c", choice="m")
+            with mock.patch.object(self.comfy, "post", side_effect=Refused(400, body)), self.assertRaises(Trouble) as caught:
+                jobs.start(self.call, GRAPH, self.paper.id, (now := sheets.read(self.call, self.paper.id).now))
+            self.assertEqual(heard, [jobs.Failure("refused", words, "EmptyImage", "", GRAPH, "paper")])
+            self.assertEqual(caught.exception.code, "graph_refused")
+            self.assertEqual(sheets.read(self.call, self.paper.id).version(now).state, "failed")
+
+    def test_a_drawing_without_a_file_is_a_trouble(self):
+        self.tell("execution_error", exception_type="ExecutionBlocked", exception_message="Execution Blocked: nothing to do", node_type="Gate", traceback=[])
+        self.comfy.end(self.prompt, ["execution_success", {}])
+        self.over()
+        self.assertEqual(self.version().state, "failed")
+        self.assertIn("nothing to do", self.version().trouble["say"])
+
+    def test_a_version_keeps_everything_a_card_made(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"seed": 1}, {"seed": 2}])
+        outputs = {**saved("1.png", "2.png"), "clip": {"images": [{"filename": "a.mp4", "subfolder": "", "type": "output"}], "animated": [True]},
+                   "model": {"3d": [{"filename": "a.glb", "subfolder": "3d", "type": "output"}]}, "look": {"images": [{"filename": "t.png", "subfolder": "", "type": "temp"}]}}
+        self.comfy.end(jobs.of(self.paper.id).prompt, ["execution_success", {}], outputs)
+        jobs.reconcile()
+        version = sheets.read(self.call, self.paper.id).version("v2")
+        self.assertEqual([(p.file, p.kind, p.facts) for p in version.pieces],
+                         [("underlight/1.png", "picture", {"seed": 1}), ("underlight/2.png", "picture", {"seed": 2}), ("a.mp4", "clip", {}), ("3d/a.glb", "model", {})])
+        self.assertEqual(version.picture, "underlight/1.png")
+
+    def test_stop_takes_a_waiting_job_out_and_interrupts_a_running_one(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, GRAPH, self.paper.id, "v2")
+        self.comfy.begin(self.prompt)
+        self.comfy.running.append("somebody else")
+        answer = operations.run("stop", {"id": self.paper.id}, self.call)
+        self.assertEqual(answer["result"]["stopped"], True)
+        self.assertEqual([v.state for v in sheets.read(self.call, self.paper.id).versions], ["stopped", "stopped"])
+        self.assertEqual(self.comfy.running, ["somebody else"])
+        self.assertEqual(operations.run("wait", {"id": self.paper.id}, self.call)["next"]["do"], "draw_again")
+
+    def test_stop_does_not_hang_on_a_step_that_cannot_be_interrupted(self):
+        self.comfy.begin(self.prompt)
+        with mock.patch.object(self.comfy, "post"):
+            self.assertFalse(jobs.stop(self.paper.id, 0.6))
+
+    def test_after_a_restart_a_lost_drawing_says_so_and_can_be_drawn_again(self):
+        with mock.patch.dict(jobs._running, clear=True):
+            self.assertEqual(operations.run("wait", {"id": self.paper.id}, self.call)["trouble"]["code"], "drawing_lost")
+        jobs._running.clear()
+        jobs.recover(self.call)
+        self.assertEqual(self.version().state, "failed")
+        trouble = operations.run("wait", {"id": self.paper.id}, self.call)["trouble"]
+        self.assertEqual(trouble["code"], "drawing_lost")
+        repair = trouble["repairs"][0]
+        self.assertTrue(operations.run(repair["do"], repair["with"], self.call)["ok"])
+        again = self.comfy.posted[-1][1]["prompt"]
+        self.assertEqual(again["paper"], GRAPH["paper"])
+        self.assertEqual(again["save"]["inputs"] | GRAPH["save"]["inputs"], again["save"]["inputs"])
+        self.comfy.end(jobs.of(self.paper.id).prompt, ["execution_success", {}], saved("b.png"))
+        jobs.reconcile()
+        self.assertEqual((self.version().state, self.version().picture, self.version().trouble), ("done", "underlight/b.png", None))
+        jobs.recover(self.call)
+        self.assertEqual(self.version().state, "done")
+
+    def test_other_peoples_jobs_are_not_ours(self):
+        jobs.hear({"type": "execution_error", "data": {"prompt_id": "somebody", "node_type": "X"}})
+        self.assertEqual(self.version().state, "waiting")
+
+    def test_a_preview_finds_its_sheet_and_goes_with_the_job(self):
+        about = f'{{"prompt_id": "{self.prompt}", "image_type": "image/jpeg"}}'.encode()
+        raw = b"\0\0\0\4" + len(about).to_bytes(4, "big") + about + b"\xff\xd8picture"
+        jobs.see(*watcher.preview(raw))
+        self.assertEqual(jobs.preview(self.paper.id), (1, b"\xff\xd8picture", "image/jpeg"))
+        self.assertIsNone(watcher.preview(b"\0\0\0\1\0\0\0\1\xff\xd8"))
+        self.comfy.waiting.clear()
+        jobs.reconcile()
+        self.assertIsNone(jobs.preview(self.paper.id))
+
+
+
+
+if __name__ == "__main__":
+    unittest.main()

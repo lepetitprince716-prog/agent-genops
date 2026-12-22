@@ -4,24 +4,42 @@ import json
 import secrets
 import threading
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from . import events
+from . import events, places
 from .call import Call
-from .places import write
 from .troubles import Trouble
 
 State = Literal["waiting", "drawing", "done", "failed", "stopped"]
+Kind = Literal["picture", "clip", "model", "sound", "other"]
 _LETTERS = "bcdfghjkmnpqrstvwxz23456789"
+_KINDS: dict[Kind, tuple[str, ...]] = {
+    "picture": (".png", ".jpg", ".jpeg", ".webp", ".avif", ".tif", ".tiff", ".exr"),
+    "clip": (".mp4", ".webm", ".mkv", ".mov", ".gif"),
+    "model": (".glb", ".gltf", ".obj", ".ply", ".stl", ".fbx", ".vrm", ".usdz", ".spz", ".splat"),
+    "sound": (".wav", ".mp3", ".flac", ".opus", ".ogg"),
+}
 _lock = threading.RLock()
 
 
 @dataclass(frozen=True)
+class Piece:
+    """One file a card made, as a path inside ComfyUI's output folder. `facts` is what sets it apart from its neighbours, such as its own words or seed."""
+
+    file: str
+    kind: Kind = "picture"
+    facts: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class Version:
-    """One picture on a sheet. `idea` is what the person said; `prompt` is what the model read, and `written_by` wrote it."""
+    """One try on a sheet. `idea` is what the person said; `prompt` is what the model read, and `written_by` wrote it.
+
+    `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
+    """
 
     id: str
     card: str
@@ -40,6 +58,7 @@ class Version:
     seconds: float = 0
     trouble: dict[str, Any] | None = None
     made_at: str = ""
+    pieces: tuple[Piece, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -58,8 +77,17 @@ class Sheet:
                 return version
         raise Trouble("unknown_version", sheet=self.id, given=wanted, known=", ".join(v.id for v in self.versions))
 
-    def told(self) -> dict[str, Any]:
-        return asdict(self)
+    def told(self, language: str = "") -> dict[str, Any]:
+        """Everything on the sheet. With a language, troubles are worded in it instead of the one they were written down in."""
+        told = asdict(self)
+        for version in told["versions"] if language else ():
+            if version["trouble"]:
+                version["trouble"] = Trouble.again(version["trouble"]).told(language)
+        return told
+
+
+def kind_of(file: str) -> Kind:
+    return next((kind for kind, endings in _KINDS.items() if file.lower().endswith(endings)), "other")
 
 
 def stamp() -> str:
@@ -68,9 +96,10 @@ def stamp() -> str:
 
 def new(call: Call, title: str) -> Sheet:
     folder = _folder(call)
-    while (folder / f"{(code := ''.join(secrets.choice(_LETTERS) for _ in range(4)))}.json").exists():
-        pass
-    return _keep(call, Sheet(id=code, title=title.strip()[:80], made_at=stamp()))
+    with _lock:
+        while (folder / f"{(code := ''.join(secrets.choice(_LETTERS) for _ in range(4)))}.json").exists():
+            pass
+        return _keep(call, Sheet(id=code, title=title.strip()[:80], made_at=stamp()))
 
 
 def read(call: Call, sheet: str = "") -> Sheet:
@@ -87,8 +116,15 @@ def read(call: Call, sheet: str = "") -> Sheet:
 
 
 def recent(call: Call, limit: int = 50) -> list[Sheet]:
-    paths = sorted(_folder(call).glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return [_open(path) for path in paths[:limit]]
+    found: list[Sheet] = []
+    for path in sorted(_folder(call).glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True):
+        if len(found) == limit:
+            break
+        try:
+            found.append(_open(path))
+        except Trouble:
+            continue
+    return found
 
 
 def add(call: Call, sheet: str, **known: Any) -> Version:
@@ -119,13 +155,27 @@ def _folder(call: Call) -> Path:
 
 
 def _open(path: Path) -> Sheet:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    versions = tuple(Version(**{**v, "touched": tuple(v["touched"])}) for v in data.pop("versions"))
-    return Sheet(**data, versions=versions)
+    try:
+        data = places.read(path)
+        versions = tuple(_version(v) for v in data.pop("versions"))
+        return Sheet(**_known(Sheet, data), versions=versions)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise Trouble("sheet_damaged", sheet=path.stem, file=str(path)) from None
+
+
+def _version(data: dict[str, Any]) -> Version:
+    pieces = data.get("pieces") or ([{"file": data["picture"]}] if data.get("picture") else [])
+    return Version(**{**_known(Version, data), "touched": tuple(data.get("touched", ())), "pieces": tuple(Piece(**_known(Piece, p)) for p in pieces)})
+
+
+def _known(shape: type, data: dict[str, Any]) -> dict[str, Any]:
+    """A file written by a newer Underlight may hold fields this one has never heard of."""
+    names = {f.name for f in fields(shape)}
+    return {name: value for name, value in data.items() if name in names}
 
 
 def _keep(call: Call, sheet: Sheet) -> Sheet:
     sheet = replace(sheet, changed_at=stamp())
-    write(_folder(call) / f"{sheet.id}.json", json.dumps(sheet.told(), ensure_ascii=False, indent=1))
+    places.write(_folder(call) / f"{sheet.id}.json", json.dumps(sheet.told(), ensure_ascii=False, indent=1))
     events.tell("sheet", sheet=sheet.told())
     return sheet

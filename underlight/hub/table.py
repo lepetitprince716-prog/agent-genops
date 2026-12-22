@@ -1,72 +1,100 @@
 from __future__ import annotations
 
-import subprocess
-import time
-import webbrowser
 from dataclasses import replace
-from typing import Annotated
+from typing import Annotated, Any
+from urllib.parse import urlencode
 
-from . import jobs, operations, pictures, places, requests, sheets, tasks
+from . import jobs, opening, operations, pictures, requests, saving, sheets, tasks
 from .call import Answer, Call, Next
-from .comfy import Comfy
 from .operations import operation
-from .troubles import Trouble
+from .troubles import Repair, Trouble
 
-LONGEST_WAIT = 45
+__all__ = ["opening", "saving"]
+_LAST = "Leave empty for the one last worked on."
 
 
 @operation()
 def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question to the person (r-...). Leave empty for the sheet last worked on."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
     if id.startswith("t-"):
-        task = tasks.wait(id, LONGEST_WAIT)
-        return Answer({"task": task.told()}, Next("wait", {"id": id}, call.say("hub.next.wait_more")) if task.state == "running" else None)
+        task = tasks.wait(id, call.patience)
+        if task.trouble:
+            raise Trouble.again(task.trouble)
+        told = {"task": task.id, "kind": task.kind, "state": task.state, "share_done": round(task.done / task.total, 2) if task.total else 0, **task.result}
+        return Answer(told, Next("wait", {"id": id}, call.say("hub.next.still_going")) if task.state == "running" else None)
     if id.startswith("r-"):
-        request = requests.wait(id, LONGEST_WAIT)
-        return Answer({"request": request.told(call)}, Next("wait", {"id": id}, call.say("hub.next.person_decides")) if request.state == "asked" else None)
+        return _answered(call, requests.wait(id, call.patience))
     paper = sheets.read(call, id)
-    job = jobs.wait(paper.id, LONGEST_WAIT)
+    jobs.reconcile()
+    job = jobs.wait(paper.id, call.patience)
     version = sheets.read(call, paper.id).version()
     told = {"sheet": paper.id, "version": version.id, "state": version.state}
     if job is not None:
         return Answer({**told, "share_done": round(job.share, 2)}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
     if version.trouble:
         raise Trouble.again(version.trouble)
+    if version.state in ("waiting", "drawing"):
+        raise jobs.lost_trouble(paper.id, version.id)
+    if version.state == "stopped":
+        return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     return Answer({**told, "seconds": version.seconds}, _to_look(call, paper))
 
 
-@operation()
+@operation(offline=True)
 def look(
     call: Call,
-    sheet: Annotated[str, "The sheet to look at. Leave empty for the one last worked on."] = "",
-    version: Annotated[str, "Which version, for example v2. Leave empty for the one on top."] = "",
-    beside: Annotated[str, "A second version to show next to it."] = "",
+    sheet: Annotated[str, f'Which sheet. {_LAST} "test" shows a word instead, to find out whether you can see pictures.'] = "",
+    version: Annotated[str, "Which version, for example v2. Leave empty for the one on top. In the test: the word you read."] = "",
+    beside: Annotated[str, "A second version to show to the right of it."] = "",
     part: Annotated[str, "Only one part, enlarged: left,top,right,bottom as shares of the whole, for example 0.4,0.1,0.7,0.5."] = "",
+    number: Annotated[int, "One picture of a version that holds several."] = 0,
 ) -> Answer:
-    """Show a finished picture to you. Say what you see against what the person asked for. Never promise that hands or small details are right."""
+    """See a finished picture. Say what you see against what the person asked for. Never promise that hands or small details are right."""
+    if sheet == "test":
+        return _test(call, version)
     paper = sheets.read(call, sheet)
-    wanted = [paper.version(version), *([paper.version(beside)] if beside else [])]
-    for found in wanted:
-        pictures.path_of(call, paper.id, found.id)
-    tail = f"&part={part}" if part else ""
-    shown = [{"version": v.id, "path": f"/underlight/picture/{paper.id}/{v.id}?width=1024{tail}", "file": str(pictures.path_of(call, paper.id, v.id))} for v in wanted]
-    return Answer({"sheet": paper.id, "idea": wanted[0].idea, "prompt": wanted[0].prompt, "pictures": shown}, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
-
-
-@operation()
-def read_sheet(call: Call, sheet: Annotated[str, "Leave empty for the one last worked on."] = "") -> Answer:
-    """Read what is on a sheet: the person's words, every version, what the person set by hand, and any note they left for you."""
-    paper = sheets.read(call, sheet)
-    return Answer(paper.told(), _to_look(call, paper) if paper.now and paper.version().picture else None)
+    first = paper.version(version)
+    wanted = [first, *([paper.version(beside)] if beside else [])]
+    files = [str(pictures.path_of(call, paper.id, v.id, number if v is first else 0)) for v in wanted]
+    given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
+    count = sum(piece.kind == "picture" for piece in first.pieces)
+    told = {
+        "sheet": paper.id,
+        "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else first.id,
+        "part": part, "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
+        "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
+    }
+    return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
 
 
 @operation(offline=True)
-def open_desk(call: Call, sheet: Annotated[str, "Open this sheet. Leave empty for the one last worked on."] = "") -> Answer:
-    """Open the desk in the person's browser. Starts ComfyUI first if it is closed."""
-    comfy = call.comfy or _start()
-    address = f"{comfy.url}/underlight/" + (f"#{sheet}" if sheet else "")
-    webbrowser.open(address)
-    return Answer({"address": address}, Next("list_cards", {}, call.say("hub.next.cards")))
+def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
+    """Read what is on a sheet: the person's words, the version on top in full, the others in a line each, and any note the person left for you."""
+    paper = sheets.read(call, sheet)
+    if call.door == "page":
+        return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
+    told: dict[str, Any] = {"sheet": paper.id, "title": paper.title, "note": paper.note}
+    if not paper.now:
+        return Answer(told)
+    top = paper.version()
+    names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "settings", "touched", "source")
+    told["on_top"] = {name: value for name in names if (value := getattr(top, name))}
+    told["others"] = [f"{v.id} {v.state}: {v.idea[:60]}" for v in paper.versions if v is not top][-12:]
+    if top.trouble:
+        again = Trouble.again(top.trouble)
+        told["trouble"] = again.told(call.language)["say"]
+        return Answer(told, Next(again.repairs[0].do, again.repairs[0].given) if again.repairs else None)
+    return Answer(told, _to_look(call, paper) if top.picture else None)
+
+
+@operation(writes=True)
+def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated[str, "Leave empty for the one on top."] = "") -> Answer:
+    """Draw a version once more exactly as it was, after it was lost, stopped or failed. For a different picture use make with this sheet."""
+    paper = sheets.read(call, sheet)
+    wanted = paper.version(version)
+    if not any(job.version == wanted.id for job in jobs.on(paper.id)):
+        jobs.again(call, paper.id, wanted.id)
+    return Answer({"sheet": paper.id, "version": wanted.id}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
 
 
 @operation(writes=True)
@@ -74,13 +102,13 @@ def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. 
     """Stop our own drawing or task. Work that somebody else started in ComfyUI is left alone."""
     if id.startswith("t-"):
         tasks.stop(id)
-        return Answer({"task": tasks.wait(id, 10).told()})
+        return Answer({"task": id, "state": tasks.wait(id, 10).state})
     paper = sheets.read(call, id)
-    job = jobs.of(paper.id)
-    if job is not None:
-        call.running().post("/interrupt", {"prompt_id": job.prompt})
-        call.running().post("/queue", {"delete": [job.prompt]})
-    return Answer({"sheet": paper.id, "stopped": job is not None})
+    if not jobs.on(paper.id):
+        return Answer({"sheet": paper.id, "stopped": False, "why": call.say("hub.nothing_to_stop")})
+    if jobs.stop(paper.id):
+        return Answer({"sheet": paper.id, "stopped": True})
+    return Answer({"sheet": paper.id, "stopped": False, "why": call.say("hub.stops_soon")}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
 
 
 @operation(doors=("page",))
@@ -92,11 +120,8 @@ def list_requests(call: Call) -> Answer:
 @operation(doors=("page",), writes=True)
 def answer_request(call: Call, id: Annotated[str, "The question."], yes: Annotated[bool, "What the person pressed."]) -> Answer:
     """The person's yes or no. A yes does what was asked."""
-    request = requests.read(id)
-    if request.state != "asked":
-        raise Trouble("already_answered", given=id)
-    told = operations.run(request.do, request.given, replace(call, agreed=True)) if yes else None
-    return Answer({"request": requests.answer(id, yes, told).told(call)})
+    settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)))
+    return Answer({"request": settled.told(call)})
 
 
 @operation(doors=("page",))
@@ -108,24 +133,28 @@ def list_tasks(call: Call) -> Answer:
 @operation(doors=("page",))
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
-    return Answer({"sheets": [paper.told() for paper in sheets.recent(call)]})
+    return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+
+
+def _answered(call: Call, request: requests.Request) -> Answer:
+    if request.state == "no":
+        return Answer({"person_said": "no"})
+    if request.state != "yes" or request.answer is None:
+        return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, call.say("hub.next.person_decides")))
+    if not request.answer["ok"]:
+        raise Trouble.again(request.answer["trouble"])
+    following = request.answer["next"]
+    return Answer({"person_said": "yes", **request.answer["result"]}, following and Next(following["do"], following["with"], following["say"]))
+
+
+def _test(call: Call, said: str) -> Answer:
+    if not said:
+        pictures.draw_test_word()
+        return Answer({"you_see": "one word", "pictures": [{"path": "/underlight/picture/test/word?for=ai"}]}, Next("look", {"sheet": "test", "version": "..."}, call.say("hub.next.say_word")))
+    if pictures.is_test_word(said):
+        return Answer({"you_can_see": True})
+    raise Trouble("cannot_see", Repair("open_desk"), given=said)
 
 
 def _to_look(call: Call, paper: sheets.Sheet) -> Next:
     return Next("look", {"sheet": paper.id}, call.say("hub.next.look"))
-
-
-def _start() -> Comfy:
-    last = places.last_start()
-    if last is None:
-        raise Trouble("never_started")
-    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
-    process = subprocess.Popen([last.python, *last.arguments], cwd=last.folder, creationflags=flags)
-    comfy = Comfy(last.url)
-    until = time.monotonic() + LONGEST_WAIT
-    while time.monotonic() < until and process.poll() is None:
-        if comfy.answers():
-            return comfy
-        time.sleep(0.5)
-    raise Trouble("comfy_did_not_start", folder=last.folder)
-

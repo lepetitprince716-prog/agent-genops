@@ -1,8 +1,6 @@
 import ast
 import json
 import string
-import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -11,7 +9,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
-from underlight.hub import jobs, operations, places, requests, sheets, tasks, texts
+from underlight.hub import operations, places, requests, sheets, tasks, texts
 from underlight.hub.call import Answer, Call
 from underlight.hub.troubles import Repair, Trouble
 
@@ -96,6 +94,18 @@ class Operations(Bench):
         self.assertEqual(operations.run("fetch", {"size": 9}, page)["result"]["size"], 9)
         self.assertEqual(operations.run("fetch", {"size": 2}, self.call)["result"]["size"], 2)
 
+    def test_a_question_is_settled_once(self):
+        asked = operations.run("fetch", {"size": 9}, self.call)["result"]["asked"]
+        done = []
+        wait = threading.Thread(target=lambda: done.append(requests.wait(asked, 5)))
+        wait.start()
+        requests.answer(asked, True, lambda request: {"ok": True, "result": request.given, "next": None})
+        wait.join()
+        self.assertEqual((done[0].state, done[0].answer["result"]), ("yes", {"size": 9}))
+        with self.assertRaises(Trouble) as caught:
+            requests.answer(asked, False, self.fail)
+        self.assertEqual(caught.exception.code, "already_answered")
+
     def test_our_own_mistakes_are_told_and_not_raised(self):
         @operations.operation()
         def broken(call) -> Answer:
@@ -125,45 +135,54 @@ class Sheets(Bench):
         self.assertEqual(sheets.read(self.call).id, first.id)
         self.assertNotEqual(first.id, second.id)
 
+    def test_readers_and_writers_do_not_get_in_each_others_way(self):
+        paper = sheets.new(self.call, "a fox")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        wrong = []
+
+        def busy(act):
+            try:
+                for n in range(40):
+                    act(n)
+            except Exception as error:
+                wrong.append(error)
+
+        acts = [lambda n: sheets.change(self.call, paper.id, "v1", seconds=n), lambda n: sheets.read(self.call, paper.id), lambda n: sheets.recent(self.call)]
+        threads = [threading.Thread(target=busy, args=(act,)) for act in acts * 3]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(wrong, [])
+
+    def test_a_damaged_file_costs_one_change_at_most(self):
+        paper = sheets.new(self.call, "a fox")
+        sheets.add(self.call, paper.id, card="c", choice="m")
+        sheets.change(self.call, paper.id, "v1", state="done")
+        path = self.call.places.data / "sheets" / f"{paper.id}.json"
+        for damage in (b"", b"\x00" * 200, path.read_bytes()[:120], b"\xff\xfe{"):
+            path.write_bytes(damage)
+            self.assertEqual([v.id for v in sheets.read(self.call, paper.id).versions], ["v1"], damage[:10])
+            self.assertEqual(sheets.recent(self.call)[0].id, paper.id)
+        path.write_bytes(b"[]")
+        path.with_name(path.name + ".before").write_bytes(b"")
+        with self.assertRaises(Trouble) as caught:
+            sheets.read(self.call, paper.id)
+        self.assertEqual(caught.exception.code, "sheet_damaged")
+        self.assertEqual(sheets.recent(self.call), [])
+
+    def test_a_sheet_from_before_and_one_from_later_both_open(self):
+        folder = self.call.places.data / "sheets"
+        folder.mkdir(parents=True)
+        old = {"id": "bbbb", "title": "old", "now": "v1", "versions": [{"id": "v1", "card": "c", "choice": "m", "touched": [], "state": "done", "picture": "underlight/a.png"}]}
+        new = {**old, "id": "cccc", "smell": 1, "versions": [{**old["versions"][0], "weight": 3, "pieces": [{"file": "x.glb", "kind": "model", "bones": 4}]}]}
+        for sheet in (old, new):
+            (folder / f"{sheet['id']}.json").write_text(json.dumps(sheet), encoding="utf-8")
+        self.assertEqual([p.file for p in sheets.read(self.call, "bbbb").version().pieces], ["underlight/a.png"])
+        self.assertEqual(sheets.read(self.call, "cccc").version().pieces, (sheets.Piece("x.glb", "model"),))
+
     def test_an_id_cannot_leave_the_folder(self):
         with self.assertRaises(Trouble) as caught:
             sheets.read(self.call, "../../secret")
         self.assertEqual(caught.exception.code, "unknown_sheet")
-
-
-class Jobs(Bench):
-    def setUp(self):
-        super().setUp()
-        self.paper = sheets.new(self.call, "a fox")
-        sheets.add(self.call, self.paper.id, card="c", choice="m")
-        self.call.comfy.post.return_value = {"prompt_id": "p1"}
-        jobs.start(self.call, {}, self.paper.id, "v1")
-
-    def tell(self, kind, **data):
-        jobs.hear({"type": kind, "data": {"prompt_id": "p1", **data}})
-
-    def test_a_finished_picture_lands_on_its_sheet(self):
-        self.tell("execution_start")
-        self.tell("progress_state", nodes={"draw": {"value": 4, "max": 8}, "save": {"value": 1, "max": 1}})
-        self.assertEqual(jobs.of(self.paper.id).share, 0.5)
-        self.call.comfy.get.return_value = {"p1": {"outputs": {"save": {"images": [{"filename": "a.png", "subfolder": "underlight", "type": "output"}]}}}}
-        self.tell("execution_success")
-        version = sheets.read(self.call, self.paper.id).version()
-        self.assertEqual((version.state, version.picture), ("done", "underlight/a.png"))
-        self.assertIsNone(jobs.of(self.paper.id))
-
-    def test_an_error_is_kept_with_its_node_and_wakes_the_waiting(self):
-        threading.Timer(0.05, lambda: self.tell("execution_error", node_type="KSampler", exception_message="out of memory")).start()
-        began = time.monotonic()
-        self.assertIsNone(jobs.wait(self.paper.id, 5))
-        self.assertLess(time.monotonic() - began, 2)
-        version = sheets.read(self.call, self.paper.id).version()
-        self.assertEqual(version.state, "failed")
-        self.assertIn("KSampler", version.trouble["say"])
-
-    def test_other_peoples_jobs_are_not_ours(self):
-        jobs.hear({"type": "execution_error", "data": {"prompt_id": "somebody", "node_type": "X"}})
-        self.assertEqual(sheets.read(self.call, self.paper.id).version().state, "waiting")
 
 
 class Tasks(Bench):
@@ -188,30 +207,6 @@ class Tasks(Bench):
             raise Trouble("comfy_not_running", Repair("open_desk"))
 
         self.assertEqual(tasks.wait(tasks.start(self.call, "repair", work).id, 5).trouble["repairs"][0]["do"], "open_desk")
-
-
-class Doors(unittest.TestCase):
-    def run_cli(self, *words, said=""):
-        with tempfile.TemporaryDirectory() as away:
-            return subprocess.run([sys.executable, "-B", str(PACK / "cli.py"), *words], input=said.encode(), capture_output=True, cwd=away, timeout=60)
-
-    def test_the_terminal_lists_what_it_can_do(self):
-        listed = self.run_cli()
-        self.assertEqual(listed.returncode, 0, listed.stderr)
-        self.assertIn(b"make --idea", listed.stdout)
-
-    def test_the_chat_door_answers_line_by_line(self):
-        said = [
-            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "clientInfo": {"name": "t"}}},
-            {"jsonrpc": "2.0", "method": "notifications/initialized"},
-            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-            {"jsonrpc": "2.0", "id": 3, "method": "nope"},
-        ]
-        answers = [json.loads(line) for line in self.run_cli("mcp", said="\n".join(map(json.dumps, said)) + "\n").stdout.splitlines()]
-        self.assertEqual([a["id"] for a in answers], [1, 2, 3])
-        self.assertEqual(answers[0]["result"]["protocolVersion"], "2025-06-18")
-        self.assertIn("make", [tool["name"] for tool in answers[1]["result"]["tools"]])
-        self.assertEqual(answers[2]["error"]["code"], -32601)
 
 
 if __name__ == "__main__":

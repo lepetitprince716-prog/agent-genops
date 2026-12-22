@@ -2,65 +2,267 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import sys
+import threading
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from . import operations
-from .client import Desk, plain
+from .client import LONGEST, Desk, plain
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+"""Protocol versions that begin with a handshake."""
+STATELESS = ("2026-07-28",)
+"""Protocol versions in which every request says who asks and what they can do."""
+_STEP = 5
+_NAMES = {"claude-ai": "Claude", "claude-code": "Claude", "codex-mcp-client": "Codex"}
+_META = "io.modelcontextprotocol/"
+_WHO = {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0"}
+_MANNERS = (
+    "The person has the idea; you imagine the picture and write the words for the model. Start with list_cards, read the card you want, then make, wait and look. "
+    "Do what NEXT says. A line that starts with REPAIR fixes the trouble above it. Answer the person in their own language."
+)
+_EMPTY = {"resources/list": "resources", "resources/templates/list": "resourceTemplates", "prompts/list": "prompts"}
+
+Message = dict[str, Any]
 
 
-def serve() -> int:
-    desk = Desk("chat")
-    who = {"name": ""}
-    for line in sys.stdin.buffer:
-        if not line.strip():
-            continue
+class Wrong(Exception):
+    def __init__(self, code: int, message: str, **data: Any) -> None:
+        super().__init__(message)
+        self.told = {"code": code, "message": message, **({"data": data} if data else {})}
+
+
+@dataclass(frozen=True)
+class Client:
+    """The program at the other end. `stateless` ones get a question for the person as the result of a call, the others as a request."""
+
+    name: str = ""
+    shows_questions: bool = False
+    stateless: bool = False
+
+
+@dataclass
+class Going:
+    """A tool call that has not been answered yet."""
+
+    progress_token: Any = None
+    cancelled: threading.Event = field(default_factory=threading.Event)
+
+
+class McpDoor:
+    """One chat program, over lines of JSON. Every tool call has a thread of its own, so that a slow one never holds up `stop`."""
+
+    def __init__(self, desk: Desk, write: Callable[[bytes], None]) -> None:
+        self._desk, self._write = desk, write
+        self._client = Client()
+        self._writing = threading.Lock()
+        self._going: dict[Any, Going] = {}
+        self._questions: dict[str, Question] = {}
+
+    def hear(self, line: bytes) -> None:
         try:
             message = json.loads(line)
         except ValueError:
-            _send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}})
-            continue
+            return self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}})
+        if isinstance(message, dict) and "id" in message and not isinstance(message["id"], (str, int)):
+            self._send({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "an id is a string or a whole number"}})
+        elif isinstance(message, list) and message:
+            threading.Thread(target=self._take_batch, args=(message,), daemon=True).start()
+        elif isinstance(message, dict) and message.get("method") == "tools/call" and "id" in message:
+            going = self._going[message["id"]] = Going(((message.get("params") or {}).get("_meta") or {}).get("progressToken"))
+            threading.Thread(target=self._take, args=(message, going), daemon=True).start()
+        else:
+            self._take(message)
+
+    def finish(self, seconds: float) -> None:
+        """The client left. What is nearly done may still be answered."""
+        until = time.monotonic() + seconds
+        while self._going and time.monotonic() < until:
+            time.sleep(0.02)
+
+    def _take(self, message: Any, going: Going | None = None) -> None:
+        answer = self._answered(message, going or Going())
+        if going:
+            self._going.pop(message["id"], None)
+        if answer is not None and not (going and going.cancelled.is_set()):
+            self._send(answer)
+
+    def _take_batch(self, messages: list[Any]) -> None:
+        if answers := [answer for message in messages if (answer := self._answered(message, Going())) is not None]:
+            self._send(answers)
+
+    def _answered(self, message: Any, going: Going) -> Message | None:
+        if not isinstance(message, dict) or not isinstance(message.get("method", ""), str):
+            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "not a request"}}
+        if "method" not in message:
+            return self._hear_answer(message)
+        params = message.get("params") if isinstance(message.get("params"), dict) else {}
         if "id" not in message:
-            continue
+            return self._hear_notice(message["method"], params)
+        answer: Message = {"jsonrpc": "2.0", "id": message["id"]}
         try:
-            _send({"jsonrpc": "2.0", "id": message["id"], "result": _answer(desk, who, message.get("method", ""), message.get("params") or {})})
-        except LookupError as error:
-            _send({"jsonrpc": "2.0", "id": message["id"], "error": {"code": -32601, "message": str(error)}})
+            client = self._who_asks(params)
+            result = self._result(message["method"], params, client, going)
+            return {**answer, "result": {"resultType": "complete", **result, "_meta": {_META + "serverInfo": _WHO}} if client.stateless else result}
+        except Wrong as wrong:
+            return {**answer, "error": wrong.told}
+        except Exception as error:
+            return {**answer, "error": {"code": -32603, "message": f"{type(error).__name__}: {error}"}}
+
+    def _who_asks(self, params: Message) -> Client:
+        meta = params.get("_meta") or {}
+        version = meta.get(_META + "protocolVersion")
+        if version is None:
+            return self._client
+        if version not in STATELESS:
+            raise Wrong(-32022, "Unsupported protocol version", supported=[*STATELESS, *VERSIONS], requested=version)
+        if not isinstance(meta.get(_META + "clientCapabilities"), dict):
+            raise Wrong(-32602, f"_meta lacks {_META}clientCapabilities")
+        return _client(meta.get(_META + "clientInfo"), meta[_META + "clientCapabilities"], stateless=True)
+
+    def _result(self, method: str, params: Message, client: Client, going: Going) -> Message:
+        if method == "tools/call":
+            return self._call(params, client, going)
+        if method == "tools/list":
+            return {"tools": [_tool(op) for op in operations.offered("chat")], **({"ttlMs": 300_000, "cacheScope": "private"} if client.stateless else {})}
+        if method == "initialize":
+            self._client = _client(params.get("clientInfo"), params.get("capabilities"))
+            wanted = params.get("protocolVersion")
+            return {"protocolVersion": wanted if wanted in VERSIONS else VERSIONS[0], "capabilities": {"tools": {}}, "serverInfo": _WHO, "instructions": _MANNERS}
+        if method == "server/discover":
+            return {"supportedVersions": list(STATELESS), "capabilities": {"tools": {}}, "instructions": _MANNERS, "ttlMs": 300_000, "cacheScope": "private"}
+        if method in _EMPTY:
+            return {_EMPTY[method]: [], **({"ttlMs": 300_000, "cacheScope": "private"} if client.stateless else {})}
+        if method in ("ping", "logging/setLevel"):
+            return {}
+        raise Wrong(-32601, f"no method {method}")
+
+    def _call(self, params: Message, client: Client, going: Going) -> Message:
+        name, given = params.get("name"), params.get("arguments") or {}
+        if not isinstance(name, str) or not isinstance(given, dict):
+            raise Wrong(-32602, "tools/call needs a name and its arguments")
+        if state := params.get("requestState"):
+            answer = self._after_question(str(state), params.get("inputResponses"), going)
+        else:
+            if name in ("make", "change") and not given.get("written_by"):
+                given = {**given, "written_by": client.name}
+            answer = self._patiently(name, given, going)
+            if client.shows_questions and answer["ok"] and "asked" in answer["result"]:
+                if client.stateless:
+                    asked = answer["result"]
+                    return {"resultType": "input_required", "inputRequests": {"yes": {"method": "elicitation/create", "params": _window(asked["for_person"])}}, "requestState": asked["asked"]}
+                answer = self._ask_person(answer, going)
+        return self._told(answer)
+
+    def _patiently(self, name: str, given: dict[str, Any], going: Going, until: Callable[[], bool] = lambda: False) -> Message:
+        """Do an operation. Waiting is done in short steps, so that it can be cancelled and tells how far things are."""
+        if name != "wait":
+            return self._desk.do(name, given)
+        began, told = time.monotonic(), 0.0
+        while True:
+            left = began + LONGEST - time.monotonic()
+            answer = self._desk.do(name, given, min(_STEP, max(left, 0)))
+            still = answer["ok"] and (answer["next"] or {}).get("do") == "wait"
+            if not still or left <= _STEP or going.cancelled.is_set() or until():
+                return answer
+            if going.progress_token is not None:
+                told = max(told + 0.001, float(answer["result"].get("share_done") or 0))
+                self._send({"jsonrpc": "2.0", "method": "notifications/progress", "params": {"progressToken": going.progress_token, "progress": told, "total": max(1.0, told)}})
+
+    def _ask_person(self, answer: Message, going: Going) -> Message:
+        """Show the question in the client's own window. The desk page shows it as well; whichever is answered first counts."""
+        request = answer["result"]["asked"]
+        question = Question(request)
+        self._questions[question.id] = question
+        self._send({"jsonrpc": "2.0", "id": question.id, "method": "elicitation/create", "params": _window(answer["result"]["for_person"])})
+        settled = self._patiently("wait", {"id": request}, going, until=question.dismissed.is_set)
+        if settled["ok"] and (settled["next"] or {}).get("with") == {"id": request}:
+            return answer
+        if self._questions.pop(question.id, None):
+            self._send({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": question.id, "reason": "answered on the desk"}})
+        return settled
+
+    def _hear_answer(self, message: Message) -> None:
+        """The person answered in the client's window, perhaps long after the call that asked was over."""
+        question = self._questions.pop(message.get("id"), None)
+        if question is None:
+            return
+        action = (message.get("result") or {}).get("action")
+        if action in ("accept", "decline"):
+            threading.Thread(target=self._desk.settle, args=(question.request, action == "accept"), daemon=True).start()
+        else:
+            question.dismissed.set()
+
+    def _after_question(self, request: str, responses: Any, going: Going) -> Message:
+        action = ((responses or {}).get("yes") or {}).get("action") if isinstance(responses, dict) else None
+        if action in ("accept", "decline"):
+            self._desk.settle(request, action == "accept")
+            return self._patiently("wait", {"id": request}, going)
+        return self._desk.do("wait", {"id": request}, 0)
+
+    def _hear_notice(self, method: str, params: Message) -> None:
+        if method == "notifications/cancelled" and (going := self._going.get(params.get("requestId"))):
+            going.cancelled.set()
+
+    def _told(self, answer: Message) -> Message:
+        content: list[Message] = [{"type": "text", "text": plain(answer)}]
+        for picture in (answer.get("result") or {}).get("pictures", []):
+            try:
+                body, kind = self._desk.picture(picture["path"])
+                content.append({"type": "image", "data": base64.b64encode(body).decode(), "mimeType": kind})
+            except Exception as error:
+                content.append({"type": "text", "text": f"The picture could not be fetched ({type(error).__name__}). Do not describe it; open it by its file or ask the person."})
+        return {"content": content, "isError": not answer["ok"]}
+
+    def _send(self, message: Any) -> None:
+        with self._writing:
+            self._write(json.dumps(message, ensure_ascii=False).encode("utf-8", "replace") + b"\n")
+
+
+class Question:
+    def __init__(self, request: str) -> None:
+        self.id, self.request, self.dismissed = f"question-{request}", request, threading.Event()
+
+
+def serve() -> int:
+    # Whatever a library prints goes to the error stream: a stray line among the answers would end the conversation.
+    answers = os.fdopen(os.dup(sys.stdout.fileno()), "wb", buffering=0)
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    sys.stdout = sys.stderr
+
+    def write(line: bytes) -> None:
+        try:
+            view = memoryview(line)
+            while view:
+                view = view[answers.write(view):]
+        except OSError:
+            os._exit(0)
+
+    door = McpDoor(Desk("chat"), write)
+    for line in sys.stdin.buffer:
+        if line.strip():
+            door.hear(line)
+    door.finish(3)
     return 0
 
 
-def _answer(desk: Desk, who: dict[str, str], method: str, params: dict[str, Any]) -> dict[str, Any]:
-    if method == "initialize":
-        who["name"] = (params.get("clientInfo") or {}).get("title") or (params.get("clientInfo") or {}).get("name", "")
-        wanted = params.get("protocolVersion")
-        return {
-            "protocolVersion": wanted if wanted in VERSIONS else VERSIONS[0],
-            "capabilities": {"tools": {}},
-            "serverInfo": {"name": "underlight", "title": "Underlight Sketchiii", "version": "0.1.0"},
-            "instructions": "The person has the idea; you imagine the picture and write the words for the model. Start with list_cards, read the writing card, then make. Do what NEXT says.",
-        }
-    if method == "ping":
-        return {}
-    if method == "tools/list":
-        return {"tools": [
-            {"name": op.name, "description": op.about, "inputSchema": op.schema, "annotations": {"readOnlyHint": not op.writes, "openWorldHint": False}}
-            for op in operations.offered("chat")
-        ]}
-    if method == "tools/call":
-        given = dict(params.get("arguments") or {})
-        if params["name"] in ("make", "change") and not given.get("written_by"):
-            given["written_by"] = who["name"]
-        answer = desk.do(params["name"], given)
-        content: list[dict[str, Any]] = [{"type": "text", "text": plain(answer)}]
-        for picture in (answer.get("result") or {}).get("pictures", []):
-            body, kind = desk.picture(picture["path"])
-            content.append({"type": "image", "data": base64.b64encode(body).decode(), "mimeType": kind})
-        return {"content": content, "isError": not answer["ok"]}
-    raise LookupError(f"no method {method}")
+def _client(info: Any, abilities: Any, stateless: bool = False) -> Client:
+    info, abilities = (info if isinstance(info, dict) else {}), (abilities if isinstance(abilities, dict) else {})
+    name = str(info.get("name") or "")
+    window = abilities.get("elicitation")
+    return Client(_NAMES.get(name) or str(info.get("title") or name), isinstance(window, dict) and (not window or "form" in window), stateless)
 
 
-def _send(message: dict[str, Any]) -> None:
-    sys.stdout.buffer.write(json.dumps(message, ensure_ascii=False).encode("utf-8") + b"\n")
-    sys.stdout.buffer.flush()
+def _tool(op: operations.Operation) -> Message:
+    return {
+        "name": op.name, "description": op.about, "inputSchema": op.schema,
+        "annotations": {"readOnlyHint": not op.writes, "destructiveHint": False, "openWorldHint": False},
+    }
+
+
+def _window(question: str) -> Message:
+    return {"message": question, "requestedSchema": {"type": "object", "properties": {}}}

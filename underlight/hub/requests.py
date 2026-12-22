@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import secrets
 import threading
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal
 
-from . import events
+from . import events, settings, texts
 from .call import Call
 from .sheets import stamp
 from .troubles import Trouble
@@ -22,12 +23,16 @@ class Request:
     do: str
     given: dict[str, Any]
     facts: dict[str, Any] = field(default_factory=dict)
-    state: Literal["asked", "yes", "no"] = "asked"
+    state: Literal["asked", "doing", "yes", "no"] = "asked"
     answer: dict[str, Any] | None = None
     made_at: str = ""
 
     def told(self, call: Call) -> dict[str, Any]:
-        return {**asdict(self), "question": call.say(f"ask.{self.do}", **self.facts)}
+        return {**asdict(self), "question": call.say(f"ask.{self.do}", **self.facts), "for_person": self.for_person(call)}
+
+    def for_person(self, call: Call) -> str:
+        """The question in the person's own language, for a window or a terminal that shows it to them directly."""
+        return texts.say(settings.language(call), f"ask.{self.do}", **self.facts)
 
 
 def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any]) -> Request:
@@ -46,15 +51,21 @@ def waiting() -> list[Request]:
     return [request for request in _asked.values() if request.state == "asked"]
 
 
-def answer(request: str, yes: bool, told: dict[str, Any] | None = None) -> Request:
-    settled = replace(read(request), state="yes" if yes else "no", answer=told)
+def answer(request: str, yes: bool, act: Callable[[Request], dict[str, Any]]) -> Request:
+    """Settle a question once, whichever of its windows is answered first. A yes acts, and what came of it is kept."""
+    with _changed:
+        known = read(request)
+        if known.state != "asked":
+            raise Trouble("already_answered", given=request)
+        _set(replace(known, state="doing"))
+    settled = replace(known, state="yes", answer=act(known)) if yes else replace(known, state="no")
     _set(settled)
     return settled
 
 
 def wait(request: str, seconds: float) -> Request:
     with _changed:
-        _changed.wait_for(lambda: read(request).state != "asked", seconds)
+        _changed.wait_for(lambda: read(request).state in ("yes", "no"), seconds)
     return read(request)
 
 

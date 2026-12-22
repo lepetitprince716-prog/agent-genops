@@ -2,12 +2,17 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 PACK = Path(__file__).resolve().parents[1]
 _LAST_START = PACK / ".state" / "last_start.json"
+_lock = threading.RLock()
 
 
 @dataclass(frozen=True)
@@ -78,7 +83,38 @@ def last_start() -> LastStart | None:
 
 
 def write(path: Path, text: str) -> None:
+    """Replace a file in one step and keep the one before it, so that a damaged file costs one change at most."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    draft = path.with_name(path.name + ".new")
-    draft.write_text(text, encoding="utf-8", newline="\n")
-    os.replace(draft, path)
+    draft = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.new")
+    with _lock:
+        if path.is_file():
+            _patiently(lambda: shutil.copy2(path, _before(path)))
+        draft.write_text(text, encoding="utf-8", newline="\n")
+        _patiently(lambda: os.replace(draft, path))
+
+
+def read(path: Path) -> Any:
+    """The JSON in a file that `write` wrote. A damaged one is set aside as `.damaged` and the one before it returns."""
+    with _lock:
+        try:
+            return json.loads(_patiently(lambda: path.read_text(encoding="utf-8")))
+        except ValueError:
+            before = json.loads(_before(path).read_text(encoding="utf-8"))
+            os.replace(path, path.with_name(path.name + ".damaged"))
+            shutil.copy2(_before(path), path)
+            return before
+
+
+def _before(path: Path) -> Path:
+    return path.with_name(path.name + ".before")
+
+
+def _patiently(act: Any) -> Any:
+    """Windows refuses to replace or open a file while another program, often a virus scanner, holds it for a moment."""
+    for left in range(20, -1, -1):
+        try:
+            return act()
+        except PermissionError:
+            if not left:
+                raise
+            time.sleep(0.05)

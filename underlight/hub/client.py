@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import http.client
 import json
 from typing import Any
+from urllib.parse import urlencode, urlsplit
 
-from . import operations, places, texts
+from . import operations, pictures, places, texts
 from .call import Call, Door
-from .comfy import Comfy
+from .comfy import Comfy, Refused
+from .troubles import Repair, Trouble
+
+LONGEST = 45
+_NEEDS_THIS_PROCESS = ("open_desk",)
 
 
 class Desk:
@@ -14,41 +20,67 @@ class Desk:
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language = door, texts.nearest(language)
 
-    def do(self, name: str, given: dict[str, Any]) -> dict[str, Any]:
-        comfy = self.running()
-        if comfy is not None and name != "open_desk":
-            return comfy.post(f"/underlight/do/{name}?language={self.language}", given, timeout=90, headers={"X-Underlight-Door": self.door})
-        last = places.last_start()
-        here = last.places if last else places.guessed()
-        return operations.run(name, given, Call(self.language, self.door, here, comfy))
+    def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
+        return self._do(self.door, name, given, patience)
+
+    def settle(self, request: str, yes: bool) -> dict[str, Any]:
+        """Pass on what the person answered in a window or at the keyboard. Nothing an AI can call leads here."""
+        return self._do("page", "answer_request", {"id": request, "yes": yes}, LONGEST)
 
     def running(self) -> Comfy | None:
         last = places.last_start()
-        if last is None:
-            return None
-        comfy = Comfy(last.url)
-        try:
-            comfy.get("/underlight/operations", timeout=3)
-        except Exception:
-            return None
-        return comfy
+        comfy = Comfy(last.url) if last else None
+        return comfy if comfy and comfy.has_underlight() else None
 
     def picture(self, path: str) -> tuple[bytes, str]:
         comfy = self.running()
-        return (comfy.bytes(path), "image/webp") if comfy else (b"", "")
+        if comfy:
+            return comfy.bytes(path), "image/jpeg"
+        parts = urlsplit(path)
+        sheet, version = parts.path.split("/")[-2:]
+        given = dict(pair.split("=", 1) for pair in parts.query.split("&"))
+        given.pop("for", None)
+        return pictures.for_ai(self._call("chat", None), sheet, version, **given)
+
+    def _do(self, door: Door, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:
+        comfy = self.running()
+        if comfy is None or name in _NEEDS_THIS_PROCESS:
+            return operations.run(name, given, self._call(door, comfy, patience))
+        try:
+            return comfy.post(
+                f"/underlight/do/{name}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience)}
+            )
+        except (OSError, http.client.HTTPException, ValueError):
+            trouble = Trouble("comfy_went_away", Repair("open_desk"))
+        except Refused as refused:
+            trouble = Trouble("our_fault", operation=name, detail=f"{refused.status} {str(refused.body)[:200]}")
+        return {"ok": False, "trouble": trouble.told(self.language)}
+
+    def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
+        last = places.last_start()
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience)
 
 
 def plain(answer: dict[str, Any]) -> str:
-    """An answer as an AI reads it: the facts, then the one next step."""
+    """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
         trouble = answer["trouble"]
         lines = [f"{trouble['code']}: {trouble['say']}"]
         lines += [f"REPAIR: {r['do']}({_given(r['with'])}) - {r['say']}" for r in trouble["repairs"]]
         return "\n".join(lines)
-    lines = [json.dumps(answer["result"], ensure_ascii=False, indent=1)]
+    lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]
     if following := answer["next"]:
         lines.append(f"NEXT: {following['do']}({_given(following['with'])}) - {following['say']}")
     return "\n".join(lines)
+
+
+def _short(value: Any) -> str:
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list) and value:
+        items = [item if isinstance(item, str) else json.dumps(item, ensure_ascii=False) for item in value]
+        return items[0] if len(items) == 1 else "".join(f"\n- {item}" for item in items)
+    return json.dumps(value, ensure_ascii=False)
 
 
 def _given(given: dict[str, Any]) -> str:

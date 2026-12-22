@@ -1,36 +1,176 @@
 from __future__ import annotations
 
 import io
+import math
 import mimetypes
+import secrets
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from . import sheets
 from .call import Call
-from .troubles import Trouble
+from .troubles import Repair, Trouble
+
+if TYPE_CHECKING:
+    from PIL.Image import Image
+
+LARGEST = 700_000
+"""Bytes. A chat program refuses a tool's answer above 1 MB, and base64 adds a third."""
+_LONGEST_SIDE = 1024
+_WORDS = (
+    "ANCHOR APPLE BRIDGE BUTTON CANDLE CASTLE CHERRY CLOUD COMPASS COPPER DOLPHIN DRUM FALCON FEATHER FOREST GARDEN GINGER HAMMER HARBOR "
+    "HONEY ISLAND JACKET KETTLE LADDER LANTERN LEMON MAGNET MARBLE MEADOW MIRROR ORANGE PAPER PEPPER PIANO PLANET POCKET RABBIT RIVER "
+    "ROCKET SADDLE SILVER SPIDER THUNDER TICKET TIGER TUNNEL VELVET VIOLIN WALNUT WINDOW"
+).split()
+_test_word = ""
 
 
-def path_of(call: Call, sheet: str, version: str = "") -> Path:
+def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
+    """The picture that stands for a version, or the picture with this number when a card made several."""
     found = sheets.read(call, sheet).version(version)
-    path = (call.places.output / found.picture).resolve() if found.picture else None
+    files = [piece.file for piece in found.pieces if piece.kind == "picture"]
+    if number and not 1 <= number <= len(files):
+        raise Trouble("unknown_picture", sheet=sheet, version=found.id, given=number, count=len(files))
+    file = files[number - 1] if number else found.picture
+    path = (call.places.output / file).resolve() if file else None
     if path is None or not path.is_relative_to(call.places.output.resolve()) or not path.is_file():
-        raise Trouble("picture_gone", sheet=sheet, version=found.id)
+        if found.state in ("waiting", "drawing"):
+            raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=sheet, version=found.id)
+        raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=sheet, version=found.id)
     return path
 
 
-def shown(call: Call, sheet: str, version: str, width: str = "", part: str = "") -> tuple[bytes, str]:
-    """The picture as it is, or reduced to a width, or one part of it given as shares `left,top,right,bottom` of the whole."""
-    path = path_of(call, sheet, version)
+def shown(call: Call, sheet: str, version: str, width: str = "", part: str = "", number: str = "") -> tuple[bytes, str]:
+    """The picture as it is, or reduced to a width, or one part of it."""
+    path = path_of(call, sheet, version, _whole("number", number))
     if not width and not part:
         return path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    from PIL import Image
-
-    with Image.open(path) as opened:
-        image = opened.convert("RGB")
-    if part:
-        left, top, right, bottom = (min(max(float(share), 0), 1) for share in part.split(","))
-        image = image.crop((round(left * image.width), round(top * image.height), round(right * image.width), round(bottom * image.height)))
+    image = _cut(_opened(path), part)
     if width:
-        image.thumbnail((int(width), int(width) * 4))
+        image.thumbnail((limit := max(_whole("width", width), 16), limit * 4))
     out = io.BytesIO()
     image.save(out, "WEBP", quality=88)
     return out.getvalue(), "image/webp"
+
+
+def for_ai(call: Call, sheet: str, version: str, beside: str = "", part: str = "", number: str = "") -> tuple[bytes, str]:
+    """What an AI is given to look at: one JPEG, which every chat program takes, small enough to arrive.
+
+    A second version stands to the right of the first. A card's several pictures come as one sheet with their numbers.
+    """
+    if sheet == "test":
+        return _small(_test_picture()), "image/jpeg"
+    if not number and not beside and not part and (count := _count(call, sheet, version)) > 1:
+        return _small(_wall([_opened(path_of(call, sheet, version, n)) for n in range(1, count + 1)])), "image/jpeg"
+    images = [_cut(_opened(path_of(call, sheet, version, _whole("number", number))), part)]
+    if beside:
+        images.append(_cut(_opened(path_of(call, sheet, beside)), part))
+        return _small(_side_by_side(images, [version, beside])), "image/jpeg"
+    images[0].thumbnail((_LONGEST_SIDE, _LONGEST_SIDE))
+    return _small(images[0]), "image/jpeg"
+
+
+def draw_test_word() -> None:
+    global _test_word
+    _test_word = secrets.choice(_WORDS)
+
+
+def is_test_word(said: str) -> bool:
+    return bool(_test_word) and _test_word in said.upper()
+
+
+def _count(call: Call, sheet: str, version: str) -> int:
+    return sum(piece.kind == "picture" for piece in sheets.read(call, sheet).version(version).pieces)
+
+
+def _opened(path: Path) -> Image:
+    from PIL import Image, ImageOps
+
+    with Image.open(path) as opened:
+        image = ImageOps.exif_transpose(opened)
+    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+        image = image.convert("RGBA")
+        paper = Image.new("RGBA", image.size, "white")
+        paper.alpha_composite(image)
+        image = paper
+    return image.convert("RGB")
+
+
+def _cut(image: Image, part: str) -> Image:
+    if not part:
+        return image
+    try:
+        left, top, right, bottom = (min(max(float(share), 0), 1) for share in part.split(","))
+    except ValueError:
+        raise Trouble("wrong_part", given=part) from None
+    box = round(left * image.width), round(top * image.height), round(right * image.width), round(bottom * image.height)
+    if box[2] - box[0] < 1 or box[3] - box[1] < 1:
+        raise Trouble("wrong_part", given=part)
+    piece = image.crop(box)
+    if max(piece.size) < _LONGEST_SIDE // 2:
+        scale = _LONGEST_SIDE // 2 / max(piece.size)
+        piece = piece.resize((round(piece.width * scale), round(piece.height * scale)))
+    return piece
+
+
+def _side_by_side(images: list[Image], names: list[str]) -> Image:
+    height = min(768, max(image.height for image in images))
+    images = [image.resize((max(1, round(image.width * height / image.height)), height)) for image in images]
+    return _laid_out(images, names, len(images), max(image.width for image in images), height)
+
+
+def _wall(images: list[Image]) -> Image:
+    columns = math.ceil(math.sqrt(len(images)))
+    side = 1440 // columns
+    for image in images:
+        image.thumbnail((side, side))
+    return _laid_out(images, [str(n) for n in range(1, len(images) + 1)], columns, max(i.width for i in images), max(i.height for i in images))
+
+
+def _laid_out(images: list[Image], names: list[str], columns: int, width: int, height: int) -> Image:
+    from PIL import Image, ImageDraw
+
+    gap, strip = 12, 34
+    rows = math.ceil(len(images) / columns)
+    sheet = Image.new("RGB", (columns * (width + gap) - gap, rows * (height + strip + gap) - gap), "white")
+    draw = ImageDraw.Draw(sheet)
+    for n, (image, name) in enumerate(zip(images, names)):
+        left, top = n % columns * (width + gap), n // columns * (height + strip + gap)
+        draw.text((left + 6, top + 2), name, fill="black", font=_font(26))
+        sheet.paste(image, (left, top + strip))
+    return sheet
+
+
+def _test_picture() -> Image:
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGB", (480, 200), "white")
+    ImageDraw.Draw(image).text((240, 100), _test_word, fill="black", font=_font(72), anchor="mm")
+    return image
+
+
+def _font(size: int):
+    from PIL import ImageFont
+
+    return ImageFont.load_default(size)
+
+
+def _small(image: Image) -> bytes:
+    quality = 90
+    while True:
+        out = io.BytesIO()
+        image.save(out, "JPEG", quality=quality, subsampling=0 if quality > 80 else 2)
+        if out.tell() <= LARGEST:
+            return out.getvalue()
+        if quality > 60:
+            quality -= 10
+        else:
+            image = image.resize((image.width * 3 // 4, image.height * 3 // 4))
+
+
+def _whole(name: str, given: str) -> int:
+    if not given:
+        return 0
+    if not given.isdecimal():
+        raise Trouble("wrong_argument", argument=name, wanted="integer", given=given[:80])
+    return int(given)

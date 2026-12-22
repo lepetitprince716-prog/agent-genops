@@ -64,10 +64,13 @@ def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             raise Trouble("unknown_operation", given=name, nearest=", ".join(near(name, [o.name for o in offered(call.door)])))
         if not op.offline:
             call.running()
+        if not isinstance(given, dict):
+            raise Trouble("wrong_argument", argument=name, wanted="object", given=str(given)[:80])
         parsed = _parse(op, given)
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
-            request = requests.file(call, name, parsed, facts)
-            answer = Answer({"asked": request.id, "question": call.say(f"ask.{name}", **facts)}, Next("wait", {"id": request.id}, call.say("hub.next.person_decides")))
+            request = requests.file(call, name, parsed, facts).told(call)
+            asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
+            answer = Answer(asked, Next("wait", {"id": request["id"]}, call.say("hub.next.person_decides")))
         else:
             answer = op.function(call, **parsed)
         following = answer.next and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
@@ -132,6 +135,8 @@ def _value(name: str, field: dict[str, Any], value: Any) -> Any:
             value = json.loads(value)
         except ValueError:
             pass
+    if isinstance(value, str):
+        value = value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
     if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):
         raise Trouble("wrong_argument", argument=name, wanted=kind, given=str(value)[:80])
     if "enum" in field and value not in field["enum"]:

@@ -1,24 +1,30 @@
 from __future__ import annotations
 
+import json
+import logging
 import threading
 import time
-from collections.abc import Callable
+import uuid
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Any
 
-from . import events, sheets
+from . import events, places, sheets
 from .call import Call
 from .comfy import Refused
 from .troubles import Repair, Trouble
 
+log = logging.getLogger("underlight")
 CLIENT = "underlight"
 _changed = threading.Condition()
 _running: dict[str, Job] = {}
+_previews: dict[str, tuple[int, bytes, str]] = {}
 
 
 @dataclass(frozen=True)
 class Job:
-    """A graph in ComfyUI's queue, and the version on a sheet that waits for its picture."""
+    """A graph in ComfyUI's queue, and the version on a sheet that waits for what it makes."""
 
     prompt: str
     call: Call
@@ -26,23 +32,25 @@ class Job:
     version: str
     graph: dict[str, Any] = field(default_factory=dict, repr=False)
     expected: float = 0
-    started: float = 0
-    steps: dict[str, float] = field(default_factory=dict)
-
-    @property
-    def share(self) -> float:
-        return max(self.steps.values(), default=0.0)
+    facts: tuple[dict[str, Any], ...] = ()
+    accepted: bool = False
+    drawing: bool = False
+    share: float = 0
+    steps: dict[str, tuple[float, float]] = field(default_factory=dict)
+    blocked: Failure | None = None
 
 
 @dataclass(frozen=True)
 class Failure:
-    """What ComfyUI said when it refused a graph or stopped drawing one."""
+    """What ComfyUI said when it refused a graph (`kind` is "refused"), stopped drawing one (`kind` is the exception's
+    class, `trace` its traceback), or finished without making a file ("nothing_made")."""
 
     kind: str
     message: str
     node: str = ""
     trace: str = ""
     graph: dict[str, Any] = field(default_factory=dict)
+    node_id: str = ""
 
 
 _explainers: list[Callable[[Call, Failure], Trouble | None]] = []
@@ -55,32 +63,51 @@ def explains(function: Callable[[Call, Failure], Trouble | None]) -> Callable[[C
 
 
 def explained(call: Call, failure: Failure) -> Trouble:
-    known = next((trouble for function in _explainers if (trouble := function(call, failure))), None)
-    if known:
-        return known
+    for function in _explainers:
+        try:
+            if known := function(call, failure):
+                return known
+        except Exception:
+            log.exception("an explainer failed on %s", failure.kind)
     if failure.kind == "refused":
         return Trouble("graph_refused", Repair("check_computer"), detail=failure.message)
+    if failure.kind == "nothing_made":
+        return Trouble("nothing_made", Repair("check_computer"))
     return Trouble("drawing_failed", Repair("check_computer"), node=failure.node, detail=failure.message[:400])
 
 
-def start(call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None) -> None:
-    extra = {"extra_pnginfo": {"workflow": canvas}} if canvas else {}
+def start(
+    call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = ()
+) -> None:
+    """Queue a graph. What it saves lands on the version; `facts` go to the pieces one by one, in the order they are made."""
+    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": list(facts := tuple(facts))}, ensure_ascii=False))
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts), canvas)
+
+
+def again(call: Call, sheet: str, version: str) -> None:
+    """Draw a version once more in its own place, with the graph it had."""
     try:
-        answer = call.running().post("/prompt", {"prompt": graph, "client_id": CLIENT, "extra_data": extra})
-    except Refused as refused:
-        trouble = explained(call, Failure("refused", _reason(refused.body), graph=graph))
-        sheets.change(call, sheet, version, state="failed", trouble=trouble.told(call.language))
-        raise trouble from None
-    with _changed:
-        _running[answer["prompt_id"]] = Job(answer["prompt_id"], call, sheet, version, graph, expected)
+        kept = places.read(_kept(call, sheet, version))
+    except (OSError, ValueError):
+        raise Trouble("nothing_to_repeat", sheet=sheet, version=version) from None
+    sheets.change(call, sheet, version, state="waiting", picture="", pieces=(), seconds=0, trouble=None)
+    graph = kept["graph"]
+    linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
+    # ComfyUI skips a node whose inputs did not change, and would name the file that is gone. It ignores inputs it does not know.
+    fresh = {name: node if name in linked else {**node, "inputs": {**node["inputs"], "underlight_again": uuid.uuid4().hex}} for name, node in graph.items()}
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], tuple(kept["facts"])), kept["canvas"])
+
+
+def on(sheet: str) -> list[Job]:
+    return [job for job in list(_running.values()) if job.sheet == sheet]
 
 
 def of(sheet: str) -> Job | None:
-    return next((job for job in reversed(list(_running.values())) if job.sheet == sheet), None)
+    return next(reversed(on(sheet)), None)
 
 
 def wait(sheet: str, seconds: float) -> Job | None:
-    """The sheet's job if it is still going after this long, or None once it is over."""
+    """The sheet's job if it is still going after this long, or None once all are over."""
     until = time.monotonic() + seconds
     with _changed:
         while (job := of(sheet)) and (left := until - time.monotonic()) > 0:
@@ -88,56 +115,209 @@ def wait(sheet: str, seconds: float) -> Job | None:
         return job
 
 
+def stop(sheet: str, seconds: float = 10) -> bool:
+    """Stop our jobs on a sheet, waiting or running. False when one is still busy after this long, for example loading a model."""
+    until = time.monotonic() + seconds
+    while going := on(sheet):
+        for job in going:
+            # Unlike /interrupt this takes a waiting job out of the queue too, and never hits a job that started in between.
+            job.call.running().post(f"/api/jobs/{job.prompt}/cancel", {})
+        reconcile()
+        if wait(sheet, 0.5) and time.monotonic() > until:
+            return False
+    return True
+
+
+def preview(sheet: str) -> tuple[int, bytes, str] | None:
+    """The unfinished picture as last shown: its number, the bytes and their kind."""
+    return _previews.get(sheet)
+
+
 def hear(message: dict[str, Any]) -> None:
+    """Take in one message from ComfyUI's websocket."""
     kind, data = message.get("type"), message.get("data") or {}
+    if kind == "status":
+        return reconcile()
     job = _running.get(data.get("prompt_id"))
     if job is None:
         return
     if kind == "execution_start":
-        _set(replace(job, started=time.monotonic()))
-        sheets.change(job.call, job.sheet, job.version, state="drawing")
+        _draws(job)
     elif kind == "progress_state":
-        steps = {name: node["value"] / node["max"] for name, node in data["nodes"].items() if node.get("max", 0) > 1}
-        _set(replace(job, steps={**job.steps, **steps}))
-        events.tell("progress", sheet=job.sheet, version=job.version, share=round(_running[job.prompt].share, 3))
-    elif kind == "execution_success":
-        _end(job, state="done", seconds=_since(job), **_picture(job))
-    elif kind == "execution_interrupted":
-        _end(job, state="stopped", seconds=_since(job))
-    elif kind == "execution_error":
-        failure = Failure(data.get("exception_type", ""), str(data.get("exception_message", "")).strip(), data.get("node_type", ""), "".join(data.get("traceback") or []), job.graph)
-        trouble = explained(job.call, failure)
-        _end(job, state="failed", seconds=_since(job), trouble=trouble.told(job.call.language))
+        steps = {**job.steps, **{name: (node["value"], node["max"]) for name, node in data["nodes"].items() if node.get("max", 0) > 1}}
+        share = sum(value for value, _ in steps.values()) / (sum(whole for _, whole in steps.values()) or 1)
+        job = _set(job, steps=steps, share=max(job.share, share))
+        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3))
+    elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
+        _set(job, blocked=_failure(job, data))
+    elif kind == "executing" and data.get("node") is None:
+        _judge(job)
 
 
-def _picture(job: Job) -> dict[str, Any]:
-    entry = job.call.running().get(f"/history/{job.prompt}")[job.prompt]
-    for output in entry["outputs"].values():
-        for item in output.get("images", []):
-            if item["type"] == "output":
-                return {"picture": "/".join(filter(None, (item["subfolder"].replace("\\", "/"), item["filename"])))}
-    return {}
+def see(prompt: str, picture: bytes, kind: str) -> None:
+    """Take in one preview of a picture that is being drawn."""
+    if job := _running.get(prompt):
+        number = _previews.get(job.sheet, (0,))[0] + 1
+        _previews[job.sheet] = (number, picture, kind)
+        events.tell("preview", sheet=job.sheet, version=job.version, number=number)
 
 
-def _set(job: Job) -> None:
+def reconcile() -> None:
+    """Compare our jobs with ComfyUI's own queue and history. Finds what ended while nobody listened, and what somebody took out of the queue."""
+    going = [job for job in list(_running.values()) if job.accepted]
+    if not going:
+        return
+    try:
+        # The queue is read before the history: a job that ends in between is then in the history for certain.
+        queue = going[0].call.running().get("/queue")
+        running, waiting = ({entry[1] for entry in queue[name]} for name in ("queue_running", "queue_pending"))
+        for job in going:
+            if job.prompt in running:
+                _draws(job)
+            elif job.prompt not in waiting and not _judge(job):
+                _end(job, state="stopped")
+    except (OSError, ValueError, Refused) as error:
+        log.info("ComfyUI did not answer about its queue: %s", error)
+
+
+def recover(call: Call) -> None:
+    """At the start of ComfyUI: say so on every version whose drawing the last run took with it."""
+    try:
+        lost = places.read(_note(call))
+    except (OSError, ValueError):
+        return
+    for sheet, version in lost:
+        try:
+            if sheets.read(call, sheet).version(version).state in ("waiting", "drawing"):
+                sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(sheet, version).told(call.language))
+        except Trouble as trouble:
+            log.warning("could not mark %s %s as lost: %s", sheet, version, trouble.code)
+    _remember(call)
+
+
+def lost_trouble(sheet: str, version: str) -> Trouble:
+    return Trouble("drawing_lost", Repair("draw_again", {"sheet": sheet, "version": version}), sheet=sheet, version=version)
+
+
+def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
+    extra: dict[str, Any] = {"preview_method": "auto"}
+    if canvas:
+        extra["extra_pnginfo"] = {"workflow": canvas}
+    # Our own id, known before ComfyUI has it: a quick job is over before the answer to this request arrives.
     with _changed:
         _running[job.prompt] = job
+    _remember(job.call)
+    try:
+        answer = job.call.running().post("/prompt", {"prompt": job.graph, "prompt_id": job.prompt, "client_id": CLIENT, "extra_data": extra}, timeout=40)
+    except Refused as refused:
+        trouble = explained(job.call, _refusal(job, refused.body))
+    except Exception as error:
+        log.exception("could not queue a job")
+        trouble = Trouble("our_fault", Repair("draw_again", {"sheet": job.sheet, "version": job.version}), operation="draw", detail=f"{type(error).__name__}: {error}")
+    else:
+        # Accepted, although a second output of the graph may have been refused: that explains it if nothing arrives.
+        _set(job, accepted=True, blocked=_refusal(job, answer) if answer.get("node_errors") else None)
+        return
+    _end(job, state="failed", trouble=trouble.told(job.call.language))
+    raise trouble
+
+
+def _judge(job: Job) -> bool:
+    """End a job that ComfyUI's history tells about. False when it is not in there."""
+    entry = job.call.running().get(f"/history/{job.prompt}").get(job.prompt)
+    if entry is None:
+        return False
+    said = dict((entry.get("status") or {}).get("messages") or [])
+    ends = next((said[name] for name in ("execution_success", "execution_error", "execution_interrupted") if name in said), {})
+    seconds = round((ends.get("timestamp", 0) - said.get("execution_start", ends).get("timestamp", 0)) / 1000, 1)
+    if "execution_interrupted" in said:
+        _end(job, state="stopped", seconds=seconds)
+        return True
+    failure = _failure(job, said["execution_error"]) if "execution_error" in said else None
+    made = {} if failure else _made(job, entry.get("outputs") or {})
+    if not failure and not made:
+        failure = _running.get(job.prompt, job).blocked or Failure("nothing_made", "", graph=job.graph)
+    if failure:
+        _end(job, state="failed", seconds=seconds, trouble=explained(job.call, failure).told(job.call.language))
+    else:
+        _end(job, state="done", seconds=seconds, **made)
+    return True
+
+
+def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
+    items = [item for output in outputs.values() for told in output.values() if isinstance(told, list) for item in told if isinstance(item, dict)]
+    files = ["/".join(filter(None, (str(item.get("subfolder") or "").replace("\\", "/"), item["filename"]))) for item in items if item.get("type") == "output" and item.get("filename")]
+    pieces = tuple(sheets.Piece(file, sheets.kind_of(file), job.facts[n] if n < len(job.facts) else {}) for n, file in enumerate(files))
+    if not pieces:
+        return {}
+    picture = next((piece.file for piece in pieces if piece.kind == "picture"), "")
+    width, height = _size(job.call.places.output / picture) if picture else (0, 0)
+    return {"pieces": pieces, "picture": picture, "width": width, "height": height}
+
+
+def _size(path: Path) -> tuple[int, int]:
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            return image.size
+    except OSError:
+        return 0, 0
+
+
+def _draws(job: Job) -> None:
+    if not job.drawing:
+        _set(job, drawing=True)
+        sheets.change(job.call, job.sheet, job.version, state="drawing")
+
+
+def _set(job: Job, **known: Any) -> Job:
+    with _changed:
+        changed = replace(_running.get(job.prompt, job), **known)
+        if job.prompt in _running:
+            _running[job.prompt] = changed
+        return changed
 
 
 def _end(job: Job, **known: Any) -> None:
-    sheets.change(job.call, job.sheet, job.version, **known)
     with _changed:
-        _running.pop(job.prompt, None)
-        _changed.notify_all()
+        if job.prompt not in _running:
+            return
+        try:
+            sheets.change(job.call, job.sheet, job.version, **known)
+        finally:
+            _running.pop(job.prompt)
+            _previews.pop(job.sheet, None)
+            _changed.notify_all()
+    _remember(job.call)
 
 
-def _since(job: Job) -> float:
-    return round(time.monotonic() - job.started, 1) if job.started else 0
+def _remember(call: Call) -> None:
+    with _changed:
+        places.write(_note(call), json.dumps([[job.sheet, job.version] for job in _running.values()]))
 
 
-def _reason(body: Any) -> str:
+def _note(call: Call) -> Path:
+    return call.places.data / "drawing.json"
+
+
+def _kept(call: Call, sheet: str, version: str) -> Path:
+    return call.places.data / "graphs" / sheet / f"{version}.json"
+
+
+def _failure(job: Job, data: dict[str, Any]) -> Failure:
+    return Failure(
+        kind=data.get("exception_type", ""), message=str(data.get("exception_message", "")).strip(), node=data.get("node_type", ""),
+        trace="".join(data.get("traceback") or []), graph=job.graph, node_id=str(data.get("node_id", "")),
+    )
+
+
+def _refusal(job: Job, body: Any) -> Failure:
     if not isinstance(body, dict):
-        return str(body)
-    details = [f"{node.get('class_type')}: {error.get('message')} {error.get('details', '')}".strip()
-               for node in (body.get("node_errors") or {}).values() for error in node.get("errors", [])]
-    return "; ".join(details) or str((body.get("error") or {}).get("message", body))
+        return Failure("refused", str(body), graph=job.graph)
+    wrong = body.get("node_errors") or {}
+    details = [f"{node.get('class_type')}: {error.get('message')} {error.get('details', '')}".strip() for node in wrong.values() for error in node.get("errors", [])]
+    error = body.get("error") if isinstance(body.get("error"), dict) else {"message": str(body.get("error") or body)}
+    first = next(iter(wrong), "") or str((error.get("extra_info") or {}).get("node_id", ""))
+    node = job.graph.get(first, {}).get("class_type", "")
+    return Failure("refused", "; ".join(details) or str(error.get("message")), node=node, graph=job.graph, node_id=first)

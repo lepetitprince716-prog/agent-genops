@@ -33,6 +33,18 @@ class Comfy:
         with _direct.open(self.url + path, timeout=timeout) as answer:
             return answer.read()
 
+    def has_underlight(self) -> bool:
+        """Whether our desk is behind this address. One that is too busy to answer still counts; a closed one or another program does not."""
+        try:
+            self.get("/underlight/operations", timeout=5)
+            return True
+        except TimeoutError:
+            return True
+        except urllib.error.URLError as error:
+            return isinstance(error.reason, TimeoutError)
+        except (OSError, ValueError, Refused):
+            return False
+
     def answers(self) -> bool:
         try:
             self.get("/prompt", timeout=2)

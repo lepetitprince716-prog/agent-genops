@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import locale
+import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,4 +30,14 @@ def load(language: str) -> dict[str, str]:
 
 
 def say(language: str, key: str, **facts: object) -> str:
-    return load(language)[key].format(**facts)
+    known = load(language)
+    return (known if key in known else load("en"))[key].format(**facts)
+
+
+def computers() -> str:
+    """The language tag this computer is set to."""
+    if sys.platform == "win32":
+        import ctypes
+
+        return locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "en")
+    return os.environ.get("LC_ALL") or os.environ.get("LANG") or "en"
