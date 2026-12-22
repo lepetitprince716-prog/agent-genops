@@ -34,11 +34,7 @@
   {
    "id": "anima",
    "graph": "anima.json",
-   "files": [
-    "anima-turbo-v1.2b.safetensors",
-    "qwen_3_06b_base.safetensors",
-    "qwen_image_vae.safetensors"
-   ],
+   "model": "anima-turbo",
    "writing": "anima",
    "seconds": {
     "16": 1.7,

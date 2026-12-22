@@ -78,7 +78,7 @@ cards/<id>/texts/         name, promise, and a name for every control, option an
 
 A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 
-A choice is one model's way to do the card's work: a graph, the files it loads, the writing card for its prompt, and measured seconds by card size. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "width": ["size.width"]}`.
+A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and measured seconds by card size. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "width": ["size.width"]}`.
 
 ## The page and the web interface
 
@@ -90,11 +90,11 @@ A choice is one model's way to do the card's work: a graph, the files it loads, 
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request", ...}`.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings", ...}`.
 
 ## State on disk
 
-`user/underlight/` holds the person's sheets and settings. `.state/` inside the pack holds how ComfyUI was last started, so the chat and the terminal can find it or start it again.
+`user/underlight/` holds the person's sheets and `settings.json`, where each part keeps its choices under its own name (`hub.settings`). `.state/` inside the pack holds how ComfyUI was last started, so the chat and the terminal can find it or start it again.
 
 ## Checking a change
 

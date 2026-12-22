@@ -38,8 +38,8 @@
   {
    "id": "blank",
    "graph": "blank.json",
-   "files": [],
-   "writing": "anima"
+   "writing": "anima",
+   "model": ""
   }
  ]
 }

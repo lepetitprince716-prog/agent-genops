@@ -2109,6 +2109,21 @@
  ],
  "bundles": [
   {
+   "id": "anima-turbo",
+   "job": "anime",
+   "tier_gb": 8,
+   "title": {
+    "zh": "动漫插画（快速）",
+    "en": "Anime illustration (fast)"
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae"
+   ],
+   "bytes": 5628171998
+  },
+  {
    "id": "anime-8gb",
    "job": "anime",
    "tier_gb": 8,

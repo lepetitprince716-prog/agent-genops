@@ -29,11 +29,11 @@ class Control:
 
 @dataclass(frozen=True)
 class Choice:
-    """One way to do the card's work: a graph and the model files it loads. `seconds` holds measured times by card size."""
+    """One way to do the card's work: a graph, the bundle of `models.json` it loads, and the writing card for its words."""
 
     id: str
     graph: str
-    files: tuple[str, ...]
+    model: str
     writing: str
     seconds: dict[str, float] = field(default_factory=dict)
     first_seconds: dict[str, float] = field(default_factory=dict)
@@ -50,9 +50,7 @@ class Card:
     choices: tuple[Choice, ...]
     folder: Path
 
-    def choice(self, wanted: str = "") -> Choice:
-        if not wanted:
-            return self.choices[0]
+    def choice(self, wanted: str) -> Choice:
         for choice in self.choices:
             if choice.id == wanted:
                 return choice
@@ -116,5 +114,5 @@ def _fitting(control: Control, value: Any) -> Any:
 def _read(path: Path) -> Card:
     data = json.loads(path.read_text(encoding="utf-8"))
     controls = tuple(Control(**c) for c in data.pop("controls"))
-    choices = tuple(Choice(**{**c, "files": tuple(c["files"])}) for c in data.pop("choices"))
+    choices = tuple(Choice(**c) for c in data.pop("choices"))
     return Card(**data, controls=controls, choices=choices, folder=path.parent)

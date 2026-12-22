@@ -4,7 +4,7 @@ import secrets
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
-from ..models import missing
+from ..models import missing, suits
 from . import shelf
 
 
@@ -31,9 +31,9 @@ def make(
 ) -> Answer:
     """Draw a picture. Returns at once with a sheet number; the picture arrives with wait."""
     chosen = shelf.card(card)
-    choice = chosen.choice(model)
-    if absent := missing(call, choice.files):
-        raise Trouble("model_missing", Repair("get_ready", {"card": chosen.id, "model": choice.id}), model=choice.id, files=", ".join(absent))
+    choice = chosen.choice(model) if model else suits(call, chosen.choices)
+    if choice.model and (absent := missing(call, choice.model)):
+        raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent))
     set_to = chosen.settings(settings)
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)
