@@ -21,7 +21,7 @@ Report here:
 - a secret, a private detail or personal data that is already in a file or in the history.
 
 Say where it is (file, commit, rule or shape) and never paste the value itself. A leaked secret is
-handled as [PRIVACY.md](PRIVACY.md#if-something-leaks) describes: revoked first, removed from the
+handled as [PRIVACY.md](../PRIVACY.md#if-something-leaks) describes: revoked first, removed from the
 tree second, and history rewritten only if the owner decides so.
 
 Bugs in ComfyUI, custom nodes, model weights or the cloud services that the documents mention
@@ -51,7 +51,7 @@ the maintainer may publish the advisory, with credit to the reporter if they wan
 - 绕过隐私与密钥防护（hook、`tools/privacy_scan.py`、`tools/secret_scan.sh`、CI 任务）、让私密内容或密钥进入公开提交的办法；
 - 已经出现在文件或历史里的密钥、私密细节或个人信息。
 
-写清楚在哪里（文件、提交、命中的规则或形态），不要贴值本身。泄露的密钥按 [PRIVACY.md](PRIVACY.md#万一泄露了) 处理：先吊销，再从文件里删掉，要不要改写历史由仓库主人决定。
+写清楚在哪里（文件、提交、命中的规则或形态），不要贴值本身。泄露的密钥按 [PRIVACY.md](../PRIVACY.md#万一泄露了) 处理：先吊销，再从文件里删掉，要不要改写历史由仓库主人决定。
 
 ComfyUI、自定义节点、模型权重，以及文档里提到的云服务，它们自己的问题请报给各自的项目。
 

@@ -105,7 +105,7 @@ bf16 0.312 ms；fp8 0.153 ms（2.04 倍，相对误差 0.038）；nvfp4 0.071 ms
 3. 臂：对照、处理，开关类再加一个显式关闭臂。LoRA 对照臂用强度 0.001，绝不用 0。
 4. seed 至少 3 个，各臂用同一组。
 5. 每个臂先暖机一次，这次不计。
-6. 同一时段内用 [`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py) 开 `--strict-cache` 按 A-B-A（加 `--a2-seed-offset 100000` 防 `A_2` 撞上 `0.07 s` 采样器缓存）或 ABBA 跑，遇到文本编码器非对称缓存直接失败退出。单张采样时间和墙钟时间分开记。
+6. 同一时段内用 [`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py) 开 `--strict-cache` 按 A-B-A（加 `--a2-seed-offset 100000` 防 `A_2` 撞上 `0.07 s` 采样器缓存）或 ABBA 跑，遇到文本编码器非对称缓存直接失败退出。单张采样时间和墙钟时间分开记。
 7. 报中位数和离散范围。差异落在实测的 seed 方差以内，结论就写「分辨不出」。
 8. 画质：先比像素差和构图，再把图放到我面前。质量档以我的判断为准。
 9. 数字旁边写上日期、机器、ComfyUI 版本、torch 版本、启动参数。
@@ -171,7 +171,7 @@ GeForce 卡上，FP16 或 BF16 输入、FP32 累加的张量核运算只有专�
 我没有实测，而是估了上限：
 
 1. 每个工作负载热态剖析一张，只计设备内核（规则 2）。
-2. 用 [`tools/kernel_classes.py`](../../tools/kernel_classes.py) 按累加类型给每个内核归类。A 类：FP16 或 BF16
+2. 用 [`lab/perf/kernel_classes.py`](../../lab/perf/kernel_classes.py) 按累加类型给每个内核归类。A 类：FP16 或 BF16
    输入、FP32 累加（cuBLAS 和 CUTLASS 的 s 内核、cuDNN 卷积、精确注意力），只有这一类会变快。B 类：GeForce
    上本来就全速（FP16 累加、INT32 累加的 INT8、PV 乘积用 FP16 累加的 SageAttention）。C 类：不走张量核。
    哪条规则都对不上的内核名直接报错退出，新的张量核内核不会悄悄落进 C 类。有些内核要看模板参数才分得清：
@@ -205,7 +205,7 @@ Qwen-Image 没有能切的 FP16 矩阵乘，用 1.7），上沿用 s = 2.0：
 ## 功耗墙下的内核选择
 
 Box B，2026-10-29，PyTorch 2.10.0+cu130，Triton 3.8.0，驱动 610.88。
-[`tools/gemm_probe.py`](../../tools/gemm_probe.py) 拿随机 FP16 操作数，给一个 3072 宽 DiT 块（MOSS-Image）的
+[`lab/perf/gemm_probe.py`](../../lab/perf/gemm_probe.py) 拿随机 FP16 操作数，给一个 3072 宽 DiT 块（MOSS-Image）的
 四个线性层计时，M = 4352 行（1024x1024 的图加文本）。每种做法连续跑 2 秒，期间每 100 ms 采一次 nvidia-smi；
 再和 FP32 乘积比误差，看实际用的是哪种累加。表里是这个仓库里那份工具跑出来的；同一天更早的一轮内核、误差都一样，
 耗时相差不到 2.4%。
@@ -270,7 +270,7 @@ Box A（`RTX 5080 16 GB`，Ryzen 9800X3D，`48 GB` DDR5 实可用 `47.2 GiB`，P
 | 局部裁切叠 KV 复用 | `6.48 s` | `2.08 s` | `3.12x` | `0.883x` | 否掉：发糊跟裁切边缘伪影叠加 |
 
 - **辅助分割模型（`isnet-anime.onnx`，`1024x1024` FP32，Box A，`n=6` 组 `A-B-A`）：** Ryzen 9800X3D 上 `CPUExecutionProvider` 热态 `0.314 s`（冷启动 `0.514 s`）。`CUDAExecutionProvider` 配 `1536 MiB` BFC 内存池上限时热态 `0.052 s`（快 `6.07x`，alpha MAE `0.058 / 255`，显存增量 `+1.76 GiB`；设 `512 MiB` 会在 `Conv_83` 申请 `134 MiB` cuDNN 工作区时 OOM），但首次冷启动 cuDNN 寻优要花 `6.27 s`。单次命令行调用留给 CPU，常驻守护进程才上 GPU。
-- **`UMA Box`（`GB10 SM 12.1`，带宽 `221–237 GB/s`，2026-11-25）：** `FP8 e4m3fn`（配动态激活量化峰值 `185 TFLOPS`，不加 Hadamard 旋转跑完 `42` 块 `relL2 = 0.0128`）优于 `NVFP4`（`250 TFLOPS`，峰值算力只多 `1.35x`，单层舍入噪声却放大约 `9x`）。对 `comfy-kitchen 0.2.41`（`aarch64`）做静态 `cuobjdump` 检查确认：库内有 `0` 个原生 `sm_121` SASS cubin（`sm_75/80/89/90a/100/120` 各 `39` 个模块），靠 `1,615` 个前向兼容的 `.target sm_120f` PTX 9.0 入口在首次启动时编译到 `SM 12.1`，Python 分发层零静默回退；容器需持久化挂载 `~/.nv/ComputeCache`，并用 `MAP_SHARED | PROT_READ`（[`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)）加载权重。
+- **`UMA Box`（`GB10 SM 12.1`，带宽 `221–237 GB/s`，2026-11-25）：** `FP8 e4m3fn`（配动态激活量化峰值 `185 TFLOPS`，不加 Hadamard 旋转跑完 `42` 块 `relL2 = 0.0128`）优于 `NVFP4`（`250 TFLOPS`，峰值算力只多 `1.35x`，单层舍入噪声却放大约 `9x`）。对 `comfy-kitchen 0.2.41`（`aarch64`）做静态 `cuobjdump` 检查确认：库内有 `0` 个原生 `sm_121` SASS cubin（`sm_75/80/89/90a/100/120` 各 `39` 个模块），靠 `1,615` 个前向兼容的 `.target sm_120f` PTX 9.0 入口在首次启动时编译到 `SM 12.1`，Python 分发层零静默回退；容器需持久化挂载 `~/.nv/ComputeCache`，并用 `MAP_SHARED | PROT_READ`（[`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)）加载权重。
 
 ## 做不成 LoRA 的提速
 
@@ -322,4 +322,4 @@ LoRA 装的是权重增量。3.8B 的提速来自权重格式（mxfp8）、一�
 - [`05-debugging.md`](05-debugging.md)：OOM、驱动重置、进程污染。
 - [`06-render-discipline.md`](06-render-discipline.md)：批量前先拿 smoke 计时。
 - [`templates/ab-test.md`](../../templates/ab-test.md)：A/B 记录模板。
-- [`tools/README.md`](../../tools/README.md#中文)：上面用到的内核分类工具、矩阵乘探针、只读权重映射器和 ComfyUI A/B 测速器。
+- [`lab/perf/README.md`](../../lab/perf/README.md#中文)：上面用到的内核分类工具、矩阵乘探针、只读权重映射器和 ComfyUI A/B 测速器。

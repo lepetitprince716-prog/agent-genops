@@ -1,4 +1,4 @@
-"""Unit tests for ``tools/safetensors_prot_read.py`` and ``tools/comfy_ab_harness.py``."""
+"""Unit tests for ``lab/perf/safetensors_prot_read.py`` and ``lab/perf/comfy_ab_harness.py``."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import tempfile
 import threading
 import unittest
 
-TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools"
+TOOLS_DIR = Path(__file__).resolve().parent.parent / "lab" / "perf"
 sys.path.insert(0, str(TOOLS_DIR))
 
 import comfy_ab_harness  # noqa: E402

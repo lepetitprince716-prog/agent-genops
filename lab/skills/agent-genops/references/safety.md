@@ -93,7 +93,7 @@ Structure:
 
 ## Editing the agent-genops repository
 
-Only when changing agent-genops itself: follow its `CONTRIBUTING.md` (hooks on, a noreply
+Only when changing agent-genops itself: follow its `.github/CONTRIBUTING.md` (hooks on, a noreply
 identity, the privacy scan before a pull request).
 
 ## Report

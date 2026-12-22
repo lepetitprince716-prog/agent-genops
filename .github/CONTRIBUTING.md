@@ -19,7 +19,7 @@ macOS). The hooks fail closed if Betterleaks is missing.
    every other address.
 3. Your commits also carry `user.name`. Use your GitHub handle if you do not want your real name
    in a public history.
-4. Read [PRIVACY.md](PRIVACY.md). Do not add secrets, private infrastructure details, personal
+4. Read [PRIVACY.md](../PRIVACY.md). Do not add secrets, private infrastructure details, personal
    data, generated media or model weights.
 
 ## What the hooks print
@@ -45,7 +45,7 @@ macOS). The hooks fail closed if Betterleaks is missing.
   maintainer mode the hooks and `./check` fail instead of degrading: the private rules file must
   exist, be non-empty and be valid, `./check changed` also needs `core.hooksPath` set to `.githooks`
   with all three hooks executable, and `pre-push` refuses a remote that is not the registered
-  upstream. [AGENTS.md](AGENTS.md) describes `./check release`, which only a maintainer runs.
+  upstream. [AGENTS.md](../AGENTS.md) describes `./check release`, which only a maintainer runs.
 
 ## Open a pull request
 
@@ -78,7 +78,7 @@ Fixing problems before a push:
   CI still fails. Change `tools/privacy_rules.json` in the pull request and say why, or open an
   issue without pasting sensitive values. For a Betterleaks finding, an inline `betterleaks:allow`
   comment or an entry in `.betterleaksignore` that your pull request adds does not silence CI;
-  a maintainer decides, see [PRIVACY.md](PRIVACY.md).
+  a maintainer decides, see [PRIVACY.md](../PRIVACY.md).
 - A finding in history that is not yours: do not rewrite history, and **do not paste matched
   values, secrets, or sensitive file paths into a public pull request or issue**. Notify the
   maintainer privately through the form in [SECURITY.md](SECURITY.md) so it can be verified and
@@ -101,10 +101,11 @@ Fixing problems before a push:
 Standard library first. A new dependency needs a reason in the pull request. Code that talks to
 machines takes hosts, paths and credentials from configuration, never from literals.
 
-The repository has four modules, each with its own README: `comfyui/`, `prompt-qa/` and `hardware/`
-hold skills that any agent can run, and `lab/` holds development, training and research. The skills'
-tests sit in `comfyui/tests/`, `prompt-qa/tests/` and `hardware/tests/` and run from the module folder
-with `python3 -B -m unittest discover -s tests`. The tools (`lab/cwc/`, `lab/rdbg/`, `lab/artfetch/`,
+The repository has five modules, each with its own README: `comfyui/`, `prompt-qa/`, `hardware/` and
+`midjourney/` hold skills that any agent can run, and `lab/` holds development, training and research.
+Each of the first four keeps its tests in its own `tests/` folder and runs them from the module folder
+with `python3 -B -m unittest discover -s tests`; `midjourney/` also needs Bun and Pillow. The scripts in
+`lab/perf/` and `lab/training/` are tested from the root `tests/`. The tools (`lab/cwc/`, `lab/rdbg/`, `lab/artfetch/`,
 `lab/gpt-curator/`, `comfyui/workbench/`, `comfyui/canvas-turbo/`, `prompt-qa/visual-2afc-eye/`) have
 their own README with the build and test commands, run from inside the folder. The skills and
 `lab/cwc/` use only the Python standard library; the two Rust projects use crates, and a new crate
@@ -125,7 +126,7 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 1. 打开 hook：`git config core.hooksPath .githooks`。
 2. 给这个克隆设置 GitHub 的 noreply 邮箱。你的地址在 GitHub 的 Settings → Emails 里，形如 `<id>+<name>@users.noreply.github.com`。然后运行 `git config user.email "<id>+<name>@users.noreply.github.com"`。身份检查会拒绝其他任何地址。
 3. 提交里还会带上 `user.name`。不想让真名出现在公开的历史里，就填 GitHub 账号名。
-4. 先读 [PRIVACY.md](PRIVACY.md)。不要加入密钥、私有基础设施细节、个人信息、生成的媒体文件或模型权重。
+4. 先读 [PRIVACY.md](../PRIVACY.md)。不要加入密钥、私有基础设施细节、个人信息、生成的媒体文件或模型权重。
 
 ### hook 的输出怎么看
 
@@ -138,7 +139,7 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 ### 贡献者模式和维护者模式
 
 - 贡献者模式是默认的，不需要私有规则。`./check changed` 会说明这只是贡献者检查、不是发布检查，hook 也不看推送地址。
-- 维护者模式给负责发布的人用。用 `git config genops.mode maintainer`（大小写不限）或 `AGENT_GENOPS_REQUIRE_PRIVATE=1` 打开，其他取值一律是贡献者模式。维护者模式下，hook 和 `./check` 出问题就直接失败，不降级：私有规则文件必须存在、非空、格式正确；`./check changed` 还要求 `core.hooksPath` 设为 `.githooks`、三个 hook 都可执行；`pre-push` 会拒绝不是登记上游的远端。`./check release` 只有维护者运行，说明见 [AGENTS.md](AGENTS.md)。
+- 维护者模式给负责发布的人用。用 `git config genops.mode maintainer`（大小写不限）或 `AGENT_GENOPS_REQUIRE_PRIVATE=1` 打开，其他取值一律是贡献者模式。维护者模式下，hook 和 `./check` 出问题就直接失败，不降级：私有规则文件必须存在、非空、格式正确；`./check changed` 还要求 `core.hooksPath` 设为 `.githooks`、三个 hook 都可执行；`pre-push` 会拒绝不是登记上游的远端。`./check release` 只有维护者运行，说明见 [AGENTS.md](../AGENTS.md)。
 
 ### 开 pull request
 
@@ -150,7 +151,7 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 推送之前遇到问题：
 
 - 还没推送的提交里邮箱写错了：先设置 `user.email`，最后一个提交用 `git commit --amend --reset-author --no-edit`，分支上的所有提交用 `git rebase -r main --exec 'git commit --amend --reset-author --no-edit'`。已经推送了，就在 pull request 里说明。
-- 误报：在自己的私有规则里加放行，只能让本地 hook 不报，CI 照样失败。请在 pull request 里修改 `tools/privacy_rules.json` 并写明理由，或者开一个不含敏感内容的 issue。Betterleaks 的命中也一样：你的 pull request 自己加的行内 `betterleaks:allow` 注释或 `.betterleaksignore` 条目，都压不住 CI，要由维护者来定，见 [PRIVACY.md](PRIVACY.md)。
+- 误报：在自己的私有规则里加放行，只能让本地 hook 不报，CI 照样失败。请在 pull request 里修改 `tools/privacy_rules.json` 并写明理由，或者开一个不含敏感内容的 issue。Betterleaks 的命中也一样：你的 pull request 自己加的行内 `betterleaks:allow` 注释或 `.betterleaksignore` 条目，都压不住 CI，要由维护者来定，见 [PRIVACY.md](../PRIVACY.md)。
 - 历史里有不是你造成的命中：不要改写历史，也**不要把命中值、密钥或敏感路径贴到公开 pull request 或 issue 里**；请用 [SECURITY.md](SECURITY.md) 里的表单私下通知维护者核查处理。
 
 ### 写作规则
@@ -165,4 +166,4 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 
 优先用标准库。新增依赖要在 pull request 里说明理由。和机器打交道的代码，主机、路径、凭据都从配置里读，不写死在代码里。
 
-仓库分四个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。技能的测试在 `comfyui/tests/`、`prompt-qa/tests/`、`hardware/tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行。工具（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能和 `lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。
+仓库分五个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/`、`midjourney/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。前四个模块的测试各在自己的 `tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行；`midjourney/` 还要装 Bun 和 Pillow。`lab/perf/` 和 `lab/training/` 的脚本由根目录的 `tests/` 来测。工具（`lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能和 `lab/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。

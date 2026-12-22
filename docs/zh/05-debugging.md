@@ -48,8 +48,8 @@
 | 内置 `LoraLoaderBypassModelOnly` 挂在融合 `qkv` DiT 上几乎不生效（0.46.0） | 拆开的 `proj.q/k/v` 映射成元组键 `(weight_key, (0, start, dim))`，过不了 `key in model_sd_keys`（42 块共静默丢掉 `126` 个切片）；外加 `dtype=None` 不转 FP32、`linear_input_act("situ")` 绕过模块钩子 | 核对实际挂载切片数；按偏移元组解包并转 BF16、拦截 `linear_input_act`，或直接用原生 `LoraLoaderModelOnly`（`+0.50 s` 重量化） |
 | 看不到 `CUDAExecutionProvider`，或 `isnet-anime.onnx` 在 `Conv_83` 报 OOM（申请 `134 MiB`） | 同一个 venv 同时装了 CPU 版 `onnxruntime` 把 `onnxruntime-gpu` 盖掉了；`512 MiB` BFC 内存池装不下 `176 MB` 权重 + `256 MB` 特征图 + `134 MB` cuDNN 工作区 | 独立 venv 只装 `onnxruntime-gpu`；`gpu_mem_limit` 设到 `1536 MiB`，并在 `sess.run()` OOM 时回退 CPU |
 | 常驻计划任务中途退出，上次运行结果 `3221225786`（`0xC000013A`） | `powershell.exe` 没带 `-WindowStyle Hidden`，桌面上露出控制台窗口被人顺手关掉 | 用 `Set-ScheduledTask` 原地补上 `-WindowStyle Hidden`（别注销正在跑的服务任务） |
-| `UMA Box` 每向 CUDA 拷 `4 GiB` 就涨 `+4 GiB RssAnon`，或原地改权重触发 `SIGSEGV` / 写坏磁盘 `.safetensors` | `MAP_PRIVATE`（`ACCESS_COPY`）触发写时复制；可写 `MAP_SHARED` 会把改动刷回磁盘文件；裸 `PROT_READ` 缓冲碰到 `add_()` 直接段错误 | 固定用 `MAP_SHARED \| PROT_READ`（`/proc/self/maps` 为 `r--s`）并套 `ReadOnlyMmapTensor`（[`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)） |
-| `A-B-A` 第二组对照 `ctl_2` 只要 `0.07 s` 就跑完，或 `ctl_1` 比 `cand` 慢约 `1.4 s` | `ctl_2` 重复了 `ctl_1` 的图谱和 seed 命中采样器缓存；或 `ctl_1` 冷跑 `CLIPTextEncode` 而 `cand` 读了条件缓存 | 用 [`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py) 开 `--strict-cache --a2-seed-offset 100000`（或改走 `abba` 顺序） |
+| `UMA Box` 每向 CUDA 拷 `4 GiB` 就涨 `+4 GiB RssAnon`，或原地改权重触发 `SIGSEGV` / 写坏磁盘 `.safetensors` | `MAP_PRIVATE`（`ACCESS_COPY`）触发写时复制；可写 `MAP_SHARED` 会把改动刷回磁盘文件；裸 `PROT_READ` 缓冲碰到 `add_()` 直接段错误 | 固定用 `MAP_SHARED \| PROT_READ`（`/proc/self/maps` 为 `r--s`）并套 `ReadOnlyMmapTensor`（[`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)） |
+| `A-B-A` 第二组对照 `ctl_2` 只要 `0.07 s` 就跑完，或 `ctl_1` 比 `cand` 慢约 `1.4 s` | `ctl_2` 重复了 `ctl_1` 的图谱和 seed 命中采样器缓存；或 `ctl_1` 冷跑 `CLIPTextEncode` 而 `cand` 读了条件缓存 | 用 [`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py) 开 `--strict-cache --a2-seed-offset 100000`（或改走 `abba` 顺序） |
 
 ## 静默出错的规则
 
@@ -73,7 +73,7 @@
    正确修法是回查最近 200 条历史里同一个 prompt 的输出，查不到就立刻报错提示换 seed。
 
 6. **跑 `A-B-A` 测速必须开 `--strict-cache` 核执行缓存，在 `UMA Box` 上只用 `PROT_READ` 映射权重。**
-   理由：2026-11-25 在 `0.46.0` 上实测，`ctl_2` 跟 `ctl_1` 用同一组 seed 时直接命中采样器缓存，只要 `0.07 s` 就返回，而 `ctl_1` 冷跑 `CLIPTextEncode` 多花 `1.4 s`，直接把中位数带偏；[`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py) 遇到这两类缓存立刻报错退出。`UMA Box` 上用 `MAP_SHARED | PROT_READ` 加 `ReadOnlyMmapTensor`（[`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)）既省掉 `+4.0 GiB RssAnon` 写时复制开销，又挡住原地改权重把磁盘 `.safetensors` 改坏。
+   理由：2026-11-25 在 `0.46.0` 上实测，`ctl_2` 跟 `ctl_1` 用同一组 seed 时直接命中采样器缓存，只要 `0.07 s` 就返回，而 `ctl_1` 冷跑 `CLIPTextEncode` 多花 `1.4 s`，直接把中位数带偏；[`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py) 遇到这两类缓存立刻报错退出。`UMA Box` 上用 `MAP_SHARED | PROT_READ` 加 `ReadOnlyMmapTensor`（[`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)）既省掉 `+4.0 GiB RssAnon` 写时复制开销，又挡住原地改权重把磁盘 `.safetensors` 改坏。
 
 ## 远程 Windows 机的规则
 

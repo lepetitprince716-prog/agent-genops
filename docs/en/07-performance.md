@@ -121,7 +121,7 @@ nvfp4 0.071 ms (4.38x, relative error 0.134).
    strength 0.001, never 0.
 4. Seeds: at least 3. Same seeds in every arm.
 5. Warm up each arm once; discard that run.
-6. Run A-B-A (or ABBA) in one time window with [`tools/comfy_ab_harness.py`](../../tools/comfy_ab_harness.py)
+6. Run A-B-A (or ABBA) in one time window with [`lab/perf/comfy_ab_harness.py`](../../lab/perf/comfy_ab_harness.py)
    and `--strict-cache` (`--a2-seed-offset 100000` in `aba` mode so `A_2` never hits ComfyUI's
    `0.07 s` sampler cache and asymmetric `CLIPTextEncode` caching fails closed). Record per-image
    sampling time and wall time separately.
@@ -206,7 +206,7 @@ gain instead of measuring it:
 
 1. Profile one warm render per workload, device kernels only (rule 2).
 2. Put every kernel in a class by accumulator type with
-   [`tools/kernel_classes.py`](../../tools/kernel_classes.py). A: FP16 or BF16 inputs with FP32
+   [`lab/perf/kernel_classes.py`](../../lab/perf/kernel_classes.py). A: FP16 or BF16 inputs with FP32
    accumulation (cuBLAS and CUTLASS s-kernels, cuDNN convolution, exact attention); only these
    gain. B: already full rate on GeForce (FP16 accumulation, INT8 with INT32 accumulation,
    SageAttention with its PV product accumulated in FP16). C: no tensor-core math. A kernel no
@@ -249,7 +249,7 @@ end s = 2.0:
 ## Kernel choice under a power cap
 
 Box B, 2026-10-29, PyTorch 2.10.0+cu130, Triton 3.8.0, driver 610.88.
-[`tools/gemm_probe.py`](../../tools/gemm_probe.py) times the four linear layers of a 3072-wide DiT
+[`lab/perf/gemm_probe.py`](../../lab/perf/gemm_probe.py) times the four linear layers of a 3072-wide DiT
 block (MOSS-Image) with random FP16 operands and M = 4352 rows (a 1024x1024 image plus text).
 Each variant runs for 2 s while nvidia-smi is sampled every 100 ms; the error against an FP32
 product shows which accumulator ran. The table is the run of the tool in this repo; an earlier
@@ -358,7 +358,7 @@ load, `791.5 GB/s` D2D copy) and `UMA Box` (`NVIDIA GB10`, `SM 12.1`, `128 GB` u
   precompiled `sm_121` SASS cubins (`39` modules each for `sm_75/80/89/90a/100/120`), relying on
   `1,615` forward-compatible `.target sm_120f` PTX 9.0 entry points that JIT-compile onto `SM 12.1`
   at startup with zero silent Python fallbacks; persist `~/.nv/ComputeCache` across container restarts
-  and load `.safetensors` through `MAP_SHARED | PROT_READ` ([`tools/safetensors_prot_read.py`](../../tools/safetensors_prot_read.py)).
+  and load `.safetensors` through `MAP_SHARED | PROT_READ` ([`lab/perf/safetensors_prot_read.py`](../../lab/perf/safetensors_prot_read.py)).
 
 ## Speed-ups that cannot ship as a LoRA
 
@@ -425,4 +425,4 @@ launch flags. The only LoRA-shaped speed-up is a step-reducing turbo LoRA.
 - [`05-debugging.md`](05-debugging.md): OOM, driver resets, polluted processes.
 - [`06-render-discipline.md`](06-render-discipline.md): smoke timing before a batch.
 - [`templates/ab-test.md`](../../templates/ab-test.md): the write-up template.
-- [`tools/README.md`](../../tools/README.md): the kernel classifier, GEMM probe, read-only safetensors loader, and ComfyUI A/B harness used above.
+- [`lab/perf/README.md`](../../lab/perf/README.md): the kernel classifier, GEMM probe, read-only safetensors loader, and ComfyUI A/B harness used above.
