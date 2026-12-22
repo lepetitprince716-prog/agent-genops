@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
 import { desk, show, top, view } from './state.js'
-import { answered, draw, letter } from './actions.js'
+import { answered, draw, forget, letter } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
 import { added, groups, thumbs } from './others.js'
@@ -15,8 +15,8 @@ const slip = h('div', { class: 'slip' }, words)
 const came = h('div', { class: 'came' })
 const settings = h('div', { class: 'settings' })
 const doing = h('div', { class: 'doing' })
-const byHand = h('div', { class: 'by-ai' })
-form.append(label, slip, came, settings, doing, byHand)
+const byAi = h('div', { class: 'by-ai' })
+form.append(label, slip, came, settings, h('div', { class: 'send' }, doing, byAi))
 form.onsubmit = event => { event.preventDefault(); draw() }
 
 /** Firefox has no `field-sizing`. */
@@ -37,13 +37,16 @@ view(() => {
   fill(came, [spoken(), desk.sheet?.id, desk.depth, version, group.map(other => [other.id, other.picture])], () => version && [
     added(version),
     desk.depth === 'more' && version.prompt !== version.idea && h('p', { class: 'read' }, version.prompt),
-    thumbs(desk.sheet, group)
+    group.length > 1 && thumbs(desk.sheet, group)
   ])
   fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, version?.id, desk.cards.length], () => controls(version))
-  fill(doing, [spoken(), desk.sending, !desk.words.trim()], () => [
+  const waits = desk.waiting && desk.waiting.sheet === (desk.sheet?.id ?? '') && !desk.unsent
+  fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits)], () => waits ? [
+    h('p', { class: 'waits' }, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind'))
+  ] : [
     h('button', { class: 'main', disabled: !desk.words.trim() || Boolean(desk.sending) }, say('desk.draw'))
   ])
-  fill(byHand, [spoken(), desk.letterOut, desk.letterOut && desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => desk.letterOut ? answerPlace() : [
+  fill(byAi, [spoken(), desk.letterOut, desk.letterOut && desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => desk.letterOut ? answerPlace() : [
     h('button', { type: 'button', disabled: !desk.words.trim(), onclick: copyLetter }, say('desk.copy')),
     desk.offers.has('list_ai') && h('button', { type: 'button', onclick: () => openDrawer('ai') }, say('desk.title.ai'))
   ])

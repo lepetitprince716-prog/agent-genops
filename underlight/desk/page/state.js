@@ -25,6 +25,10 @@ export const nameOf = (sheet, version) => `${sheet}/${version}`
 export function followTop() {
   if (desk.unsent) return
   const version = top()
+  if (!version && desk.waiting && !desk.waiting.sheet) {
+    const { idea: words, settings: touched, model, card } = desk.waiting
+    return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
+  }
   const card = desk.cards.find(card => card.id === version?.card)
   if (card) desk.card = card
   desk.words = version?.idea ?? ''

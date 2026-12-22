@@ -1,8 +1,10 @@
 #work { display: grid; gap: 14px; align-content: start; overflow-y: auto; margin: -5px; padding: 5px; scrollbar-width: thin; scrollbar-color: var(--slate) transparent; view-transition-name: work }
 #work > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 .slip { background: linear-gradient(155deg, #FFE27A, var(--you) 60%); color: var(--you-ink); border-radius: 3px; box-shadow: 0 8px 18px rgb(0 0 0 / .3) }
-.slip textarea { display: block; width: 100%; background: none; border: 0; padding: 14px 16px; resize: none; field-sizing: content; min-height: 84px; max-height: 30vh; line-height: 1.6; font-size: 17px; border-radius: 3px; scrollbar-width: thin; scrollbar-color: #B08F12 transparent }
-.came, .settings, .by-ai { display: grid; gap: 12px }
+.slip textarea { display: block; width: 100%; background: none; border: 0; padding: 14px 16px; resize: none; field-sizing: content; min-height: 62px; max-height: 26vh; line-height: 1.6; font-size: 17px; border-radius: 3px; scrollbar-width: thin; scrollbar-color: #B08F12 transparent }
+.came, .settings, .by-ai, .send { display: grid; gap: 12px }
+.send { position: sticky; bottom: -5px; padding: 6px 5px 5px; margin: -6px -5px -5px }
+body:not(.empty) .send { background: linear-gradient(transparent, #0F191C 10px) }
 .came:empty, .settings:empty, .by-ai:empty { display: none }
 .read { color: var(--soft); font-size: 14px; line-height: 1.55; max-height: 9.3em; overflow-y: auto; white-space: pre-line }
 
@@ -28,28 +30,36 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .yours input { accent-color: var(--you) }
 
 .doing { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
-#work > .doing .main { font-size: 19px; min-height: 52px; flex: 1; box-shadow: 0 0 34px rgb(214 255 243 / .3) }
-#work > .doing .main:disabled { box-shadow: none }
+.waits { flex: 1; font-size: 18px; min-height: 52px; display: flex; align-items: center }
+#work .send > .doing .main { font-size: 19px; min-height: 52px; flex: 1; box-shadow: 0 0 34px rgb(214 255 243 / .3) }
+#work .send > .doing .main:disabled { box-shadow: none }
 .by-ai { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr)); gap: 10px }
 .by-ai > label, .by-ai > textarea, .by-ai > .doing { grid-column: 1 / -1 }
 .by-ai textarea { width: 100%; background: var(--slate); border: 0; border-radius: 4px; padding: 10px 14px; resize: vertical }
 
 @media (min-width: 1001px) {
-  .empty #work { grid-area: 1 / 2 / 6 / 3; place-self: center; width: min(620px, 76%); z-index: 1; gap: 18px; color: var(--ink); overflow: visible }
+  .empty #side { display: contents }
+  .empty #top { grid-area: 1 / 1; align-self: start } .empty #tasks { grid-area: 1 / 1; align-self: start; margin-top: 130px }
+  .empty #work { grid-area: 1 / 2; place-self: center; width: min(620px, 76%); z-index: 1; gap: 18px; color: var(--ink); overflow: visible }
 }
 .empty #work > label { position: static; width: auto; height: auto; clip-path: none; font: 400 clamp(28px, 2.7vw, 42px)/1.25 Marker, var(--body); text-align: center; text-wrap: balance }
 .empty .slip { transform: rotate(-.8deg); box-shadow: 0 12px 24px rgb(70 60 0 / .3) }
 .empty .slip textarea { font-size: 20px; min-height: 128px; padding: 20px 24px }
-@media (min-width: 1001px) {
-  .empty .settings { justify-self: center }
-  .empty .row > span, .empty legend, .empty .options label { color: var(--ink-soft) }
-  .empty .options label:has(:checked) { color: var(--ink) }
-  .empty .yours .options label:has(:checked) { color: var(--ink) }
-  .empty .yours .options :checked + span { background: var(--you); text-decoration: none; padding: 1px 7px; margin: 0 -7px; border-radius: 3px }
-  .empty #work > .doing .main { background: var(--ink); color: #FFFFFF; box-shadow: none }
-  .empty .by-ai button { background: #DCEAE6; color: var(--ink) }
-  .empty .by-ai button:hover:not(:disabled) { background: #C9DDD7 }
-  .empty .by-ai textarea { background: var(--paper) }
-  .empty #work :focus-visible { outline-color: var(--pencil) }
+.empty .settings { justify-self: center }
+.empty .row > span, .empty legend, .empty .options label { color: var(--ink-soft) }
+.empty .options label:has(:checked) { color: var(--ink) }
+.empty .yours .options label:has(:checked) { color: var(--ink) }
+.empty .yours .options :checked + span { background: var(--you); text-decoration: none; padding: 1px 7px; margin: 0 -7px; border-radius: 3px }
+.empty #work .send > .doing .main { background: var(--ink); color: #FFFFFF; box-shadow: none }
+.empty .by-ai button, .empty .doing button:not(.main) { background: #DCEAE6; color: var(--ink) }
+.empty .by-ai button:hover:not(:disabled), .empty .doing button:not(.main):hover { background: #C9DDD7 }
+.empty .by-ai textarea { background: var(--paper) }
+.empty #work :focus-visible { outline-color: var(--pencil) }
+@media (max-width: 1000px) {
+  .empty #work { order: -1; margin: 0; padding: 30px clamp(16px, 5vw, 60px) 26px; gap: 18px; color: var(--ink); background: radial-gradient(ellipse 70% 70% at 50% 40%, #FFFFFF 0, var(--glass) 100%); border-radius: 14px; box-shadow: 0 0 60px rgb(214 255 243 / .4) }
+ 
+  .empty #top { order: -3 } .empty #tasks { order: -2 } .empty #table { display: none }
+  #work { overflow: visible; order: 2 }
+  .send { position: static }
+  body:not(.empty) .send { background: none }
 }
-@media (max-width: 1000px) { .empty #work { order: -1 } .empty #top { order: -3 } .empty #tasks { order: -2 } .empty #table { display: none } #work { overflow: visible; order: 2 } }

@@ -31,5 +31,5 @@ view(({ sheet }) => {
   place.hidden = !resting.length
   const changed = fill(place, [spoken(), sheet?.id, resting.map(group => group.map(version => [version.id, version.picture]))], () => resting.map(group => h('article', {},
     h('p', { class: 'said' }, group[0].idea), added(group[0]), thumbs(sheet, group))))
-  if (changed) place.scrollTop = place.scrollHeight
+  if (changed) requestAnimationFrame(() => { place.scrollTop = place.scrollHeight })
 })

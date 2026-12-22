@@ -1,5 +1,5 @@
 import { h } from './dom.js'
-import { say } from './server.js'
+import { known, say } from './server.js'
 import { desk, show } from './state.js'
 
 /** The card on the table, its settings as the card describes them, and the choice of model where there is one. */
@@ -7,7 +7,8 @@ export function controls(version) {
   const card = desk.card
   if (!card) return []
   const same = version?.card === card.id ? version : null
-  const settings = card.settings.filter(setting => setting.kind !== 'seed').map(setting => {
+  const model = desk.model || (same?.choice ?? card.model)
+  const settings = card.settings.filter(setting => setting.kind !== 'seed' && (setting.only_for ?? [model]).includes(model)).map(setting => {
     const value = desk.touched[setting.id] ?? same?.settings[setting.id] ?? setting.default
     return row(setting, value, setting.id in desk.touched, chosen => { desk.touched = { ...desk.touched, [setting.id]: chosen }; touch() })
   })
@@ -16,7 +17,7 @@ export function controls(version) {
       Object.assign(desk, { card: desk.cards.find(other => other.id === chosen), touched: {}, model: '' })
       touch()
     }),
-    card.models.length > 1 && options('model', say('desk.model'), Object.fromEntries(card.models.map(model => [model.id, model.name])), desk.model || (same?.choice ?? card.model), Boolean(desk.model), chosen => { desk.model = chosen; touch() }),
+    card.models.length > 1 && options('model', say(known(`card.${card.id}.kind`) ? `card.${card.id}.kind` : 'desk.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), model, Boolean(desk.model), chosen => { desk.model = chosen; touch() }),
     ...settings
   ]
 }

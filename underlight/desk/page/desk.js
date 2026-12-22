@@ -13,7 +13,7 @@ import './drawer.js'
 
 async function open() {
   const asked = new URLSearchParams(location.search).get('language')
-  const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '' })
+  const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '', language: asked ?? '' })
   if (!answer.ok) {
     desk.closed = Boolean(answer.closed)
     desk.trouble = answer.closed ? null : answer.trouble
@@ -21,15 +21,14 @@ async function open() {
   }
   const page = answer.result
   desk.offers = await offered()
-  await speak(asked || page.language)
+  await speak(page.language)
   Object.assign(desk, {
-    opened: true, closed: false, language: asked || page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
+    opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: desk.card ?? page.cards.find(card => card.id === new URLSearchParams(location.search).get('card')) ?? page.cards[0],
     sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now() - job.running * 1000 }]))
   })
-  if (page.waiting && !desk.sheet) Object.assign(desk, { words: page.waiting.idea, touched: page.waiting.settings, model: page.waiting.model })
-  else followTop()
+  followTop()
   await askQuestions()
   document.body.classList.remove('opening')
   show()

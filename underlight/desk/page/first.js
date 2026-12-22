@@ -41,6 +41,7 @@ async function leave() {
 
 view(() => {
   place.hidden = !desk.firstStart
+  document.body.classList.toggle('first', desk.firstStart)
   if (place.hidden) return
   fill(place, [spoken(), liked, proposal, desk.trouble], () => [
     h('h2', {}, say('desk.title.like')),

@@ -49,10 +49,10 @@
 .choices { display: flex; flex-wrap: wrap; gap: 10px }
 .said-so .choices { justify-content: center }
 
-#first { padding: clamp(20px, 3vw, 48px); display: grid; align-content: center; justify-items: center; gap: clamp(16px, 2.4vh, 30px); overflow: auto; grid-column: 1 / 3; grid-row: 2 / 7 }
+#first { padding: clamp(20px, 3vw, 48px); display: grid; align-content: center; justify-items: center; gap: clamp(16px, 2.4vh, 30px); overflow: auto; grid-area: 1 / 1 / 3 / 3; margin-top: 66px }
 #first h2 { font-size: clamp(28px, 2.8vw, 42px); text-align: center }
 .likes { display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 40px); width: 100% }
-.likes label { flex: 0 1 min(400px, 52vh); background: var(--paper); border-radius: 4px; padding: 12px 12px 0; cursor: pointer; box-shadow: 0 1px 2px rgb(30 60 62 / .3), 0 14px 26px rgb(30 60 62 / .22); transition: transform .2s; position: relative }
+.likes label { flex: 0 1 min(460px, 54vh); background: var(--paper); border-radius: 4px; padding: 12px 12px 0; cursor: pointer; box-shadow: 0 1px 2px rgb(30 60 62 / .3), 0 14px 26px rgb(30 60 62 / .22); transition: transform .2s; position: relative }
 .likes label:nth-child(1) { transform: rotate(-1.6deg) }
 .likes label:nth-child(2) { transform: rotate(.7deg) }
 .likes label:nth-child(3) { transform: rotate(1.8deg) }
@@ -76,6 +76,7 @@
   #table { container-type: inline-size; padding: 34px 0; border-radius: 18px }
   .stack { --room-x: 64px; --wide: min(100cqw - 2 * var(--side) - var(--room-x), 62dvh * var(--shape)) }
 }
+@media (max-width: 1000px) { #first { margin-top: 0 } }
 @media (max-width: 760px) {
   .likes { gap: 10px }
   .proposal { flex-direction: column; align-items: stretch; text-align: start }
@@ -87,4 +88,4 @@
   .likes label { flex: none; width: min(100%, 260px) }
   .notes { position: static; padding: 14px 10px 0 }
 }
-@media (max-height: 800px) and (min-width: 1001px) { .stack { --room-x: 70px; --room-y: 44px; --head: 42px; --foot: 54px } }
+@media (max-height: 800px) and (min-width: 1001px) { .likes label { flex-basis: 45vh }  .stack { --room-x: 70px; --room-y: 44px; --head: 42px; --foot: 54px } }

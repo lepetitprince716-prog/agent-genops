@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Annotated, Any, Literal
 
 from ..cards import shelf
-from ..hub import Answer, Call, jobs, operation, settings, sheets, tasks
+from ..hub import Answer, Call, jobs, operation, settings, sheets, tasks, texts
 from ..models import missing, suits
 from . import drawing
 
@@ -13,10 +13,10 @@ FIRST_CARD = "text_to_picture"
 
 
 @operation(doors=("page",))
-def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. Empty takes the last one."] = "") -> Answer:
+def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. Empty takes the last one."] = "", language: Annotated[str, "Speak this one, whatever was chosen."] = "") -> Answer:
     """Everything the page needs to draw itself, in one answer."""
     chosen = settings.read(call).get("desk", {})
-    call = replace(call, language=chosen.get("language") or call.language)
+    call = replace(call, language=texts.nearest(language or chosen.get("language") or call.language))
     known = sheets.recent(call)
     on_table = next((paper for paper in known if paper.id == sheet), None) or (known[0] if known and not sheet else None)
     drawing.go_on_waiting(call)

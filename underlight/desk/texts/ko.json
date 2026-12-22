@@ -39,7 +39,7 @@
  "desk.picture_gone": "이 그림은 이제 출력 폴더에 없어요.",
  "desk.closed": "ComfyUI가 닫혀 있어요. 다시 켜면 이 페이지도 그대로 이어져요.",
  "desk.of": "{total} 중 {done}",
- "desk.comma": ", ",
+ "desk.comma": ". ",
  "desk.like.drawing": "일러스트",
  "desk.like.painted": "손으로 칠한 그림",
  "desk.like.photograph": "사진",

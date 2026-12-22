@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
 import { desk, nameOf, show, top, view } from './state.js'
-import { again, flip, forget, progressOf, redraw, repair, reply, stop } from './actions.js'
+import { again, flip, progressOf, redraw, repair, reply, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
@@ -20,7 +20,7 @@ view(() => {
   const name = version ? nameOf(desk.sheet.id, version.id) : ''
   const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
   stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, gone.has(name), desk.waiting], () => [
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, gone.has(name)], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
     h('div', { class: `sheet on-top ${version?.state ?? ''}` }, picture(version, name), foot(version, name)),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
@@ -45,7 +45,7 @@ function picture(version, name) {
 }
 
 function foot(version, name) {
-  if (!version) return desk.waiting && h('footer', {}, h('p', {}, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind')))
+  if (!version) return null
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
   if (version.state !== 'done' || gone.has(name)) return null
   return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
