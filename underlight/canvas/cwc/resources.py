@@ -11,10 +11,12 @@ import json
 from functools import lru_cache
 from typing import Any
 
+from . import data
+
 
 def read_bytes(name: str) -> bytes:
     """Return the raw bytes of a bundled data file."""
-    resource = importlib.resources.files("cwc.data").joinpath(name)
+    resource = importlib.resources.files(data).joinpath(name)
     if not resource.is_file():
         raise FileNotFoundError(f"bundled data file missing: {name}")
     return resource.read_bytes()
