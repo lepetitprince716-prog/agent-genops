@@ -11,6 +11,52 @@
    "seed": [
     "paper.color"
    ]
+  },
+  "cards": {
+   "paper": {
+    "parts": [
+     "paper"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     200
+    ],
+    "size": [
+     340,
+     260
+    ],
+    "fold": true,
+    "show": [
+     {
+      "control": "width",
+      "label": "shape"
+     },
+     {
+      "control": "height",
+      "label": "shape"
+     },
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "name",
+    "at": [
+     440,
+     0
+    ],
+    "size": [
+     950,
+     760
+    ],
+    "picture": true
+   }
   }
  },
  "paper": {

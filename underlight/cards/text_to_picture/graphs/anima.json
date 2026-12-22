@@ -11,6 +11,105 @@
    "seed": [
     "draw.seed"
    ]
+  },
+  "cards": {
+   "words": {
+    "parts": [
+     "reader",
+     "words",
+     "shape",
+     "paper"
+    ],
+    "title": "card.words",
+    "at": [
+     0,
+     120
+    ],
+    "size": [
+     420,
+     520
+    ],
+    "names": {
+     "CONDITIONING": "words",
+     "LATENT": "part.paper",
+     "IMAGE": "result",
+     "CLIP": "part.reader"
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "shape",
+      "label": "shape"
+     }
+    ]
+   },
+   "draw": {
+    "parts": [
+     "model",
+     "developer",
+     "nothing",
+     "draw",
+     "develop"
+    ],
+    "title": "card.draw",
+    "at": [
+     520,
+     220
+    ],
+    "size": [
+     340,
+     300
+    ],
+    "names": {
+     "CONDITIONING": "words",
+     "LATENT": "part.paper",
+     "IMAGE": "result",
+     "CLIP": "part.reader"
+    },
+    "show": [
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     960,
+     0
+    ],
+    "size": [
+     950,
+     760
+    ],
+    "names": {
+     "CONDITIONING": "words",
+     "LATENT": "part.paper",
+     "IMAGE": "result",
+     "CLIP": "part.reader",
+     "images": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "model": "part.model",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "words": "part.words",
+   "nothing": "part.nothing",
+   "shape": "part.shape",
+   "paper": "part.paper",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "save": "part.save"
   }
  },
  "model": {

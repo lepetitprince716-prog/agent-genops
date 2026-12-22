@@ -31,5 +31,8 @@
  "card.text_to_picture.part.guide": "글을 따라가기",
  "card.text_to_picture.part.noise": "시작할 때의 잡티",
  "card.text_to_picture.part.steps": "한 걸음의 크기",
- "card.text_to_picture.part.stepper": "걸음을 내딛는 방법"
+ "card.text_to_picture.part.stepper": "걸음을 내딛는 방법",
+ "card.text_to_picture.card.words": "당신의 말",
+ "card.text_to_picture.card.draw": "그리기",
+ "card.text_to_picture.card.result": "완성된 그림"
 }

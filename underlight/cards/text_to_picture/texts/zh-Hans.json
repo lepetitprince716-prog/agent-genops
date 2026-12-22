@@ -31,5 +31,8 @@
  "card.text_to_picture.part.guide": "照文字画",
  "card.text_to_picture.part.noise": "起始的噪点",
  "card.text_to_picture.part.steps": "每一步多大",
- "card.text_to_picture.part.stepper": "每一步怎么走"
+ "card.text_to_picture.part.stepper": "每一步怎么走",
+ "card.text_to_picture.card.words": "你的话",
+ "card.text_to_picture.card.draw": "画",
+ "card.text_to_picture.card.result": "成品"
 }

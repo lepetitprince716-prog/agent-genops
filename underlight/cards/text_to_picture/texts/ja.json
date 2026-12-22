@@ -31,5 +31,8 @@
  "card.text_to_picture.part.guide": "ことばに沿わせる",
  "card.text_to_picture.part.noise": "はじめの粒",
  "card.text_to_picture.part.steps": "一歩ごとの幅",
- "card.text_to_picture.part.stepper": "一歩の進め方"
+ "card.text_to_picture.part.stepper": "一歩の進め方",
+ "card.text_to_picture.card.words": "あなたのことば",
+ "card.text_to_picture.card.draw": "描く",
+ "card.text_to_picture.card.result": "できあがり"
 }

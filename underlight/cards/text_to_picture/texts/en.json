@@ -31,5 +31,8 @@
  "card.text_to_picture.part.guide": "Follow the words",
  "card.text_to_picture.part.noise": "Starting grain",
  "card.text_to_picture.part.steps": "Size of each step",
- "card.text_to_picture.part.stepper": "How a step is taken"
+ "card.text_to_picture.part.stepper": "How a step is taken",
+ "card.text_to_picture.card.words": "Your words",
+ "card.text_to_picture.card.draw": "Draw",
+ "card.text_to_picture.card.result": "The picture"
 }
