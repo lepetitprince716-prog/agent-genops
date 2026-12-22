@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import shelf
+from underlight.cards import laying, shelf
 from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
@@ -24,6 +24,9 @@ class Desk(unittest.TestCase):
         self.here = mock.patch("underlight.cards.drawing.missing", return_value=[])
         self.here.start()
         self.addCleanup(self.here.stop)
+        laid = mock.patch("underlight.cards.laying.lay", return_value=laying.Laid({}, {"extra": {"underlight": {}}}))
+        laid.start()
+        self.addCleanup(laid.stop)
 
     def do(self, name, **given):
         answer = operations.run(name, given, self.call)
@@ -57,7 +60,9 @@ class Drawing(Desk):
         sheet = self.by_ai()
         self.do("draw", idea="a red fox", sheet=sheet, settings={"shape": "square"})
         top = self.top(sheet)
-        self.assertEqual((top.prompt, top.written_by, top.added, top.touched, top.settings["shape"]), ("a red fox", "", "", ("shape",), "square"))
+        self.assertIn("a red fox", top.prompt)
+        self.assertNotIn("paper lamp", top.prompt)
+        self.assertEqual((top.written_by, top.added, top.touched, top.settings["shape"]), ("", "", ("shape",), "square"))
 
     def test_changed_words_keep_the_settings_that_the_page_shows(self):
         sheet = self.by_ai()
@@ -79,7 +84,7 @@ class Drawing(Desk):
 
 class Waiting(Desk):
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
-        self.assertEqual(self.waits("draw").prompt, "a dog on a beach")
+        self.assertIn("a dog on a beach", self.waits("draw").prompt)
 
     def test_an_answer_waits_with_its_words(self):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
@@ -138,6 +143,11 @@ class Letters(Desk):
 
     def test_an_answer_without_words_is_a_trouble(self):
         self.assertEqual(operations.run("take_answer", {"answer": "ADDED: rain", "idea": "a fox"}, self.call)["trouble"]["code"], "answer_empty")
+
+    def test_an_answer_without_a_name_is_still_kept_for_another_try(self):
+        sheet = self.do("take_answer", answer="PROMPT: a fox under a lamp", idea="狐狸")["sheet"]
+        self.do("draw", idea="狐狸", sheet=sheet)
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).written_by), ("a fox under a lamp", "My AI"))
 
     def test_only_what_the_person_set_is_theirs(self):
         sheet = self.do("take_answer", answer="PROMPT: a fox\nSHAPE: tall\nBY: Kimi", idea="狐狸")["sheet"]

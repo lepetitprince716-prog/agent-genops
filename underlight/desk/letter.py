@@ -48,6 +48,7 @@ def take_answer(
     read = parsed(answer, chosen)
     if not read["prompt"]:
         raise Trouble("answer_empty")
+    read["written_by"] = read["written_by"] or call.say("desk.my_ai")
     given = {"idea": idea, "card": card, "model": model or written_for, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
     return drawing.make(call, touched=(*settings, *(["model"] if model else [])), **given)
 

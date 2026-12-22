@@ -30,5 +30,6 @@ const sameAs = element => [element.tagName, element.id, element.name, element.va
 
 export function settle(change) {
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return change()
-  document.startViewTransition(change)
+  // a quicker second change skips the first movement, which is no error
+  document.startViewTransition(change).ready.catch(() => {})
 }

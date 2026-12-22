@@ -24,7 +24,7 @@ def draw(
         seeds = {control.id for control in shelf.card(card).controls if control.kind == "seed"}
         kept = {name: value for name, value in before.settings.items() if exactly or name not in seeds}
         given |= {"model": model or before.choice, "settings": {**kept, **settings}}
-        if before.idea == idea and before.prompt != idea:
+        if before.idea == idea and before.written_by:
             given |= {"prompt": before.prompt, "added": before.added, "written_by": before.written_by}
     return make(call, touched=(*settings, *(["model"] if model else [])), **given)
 
