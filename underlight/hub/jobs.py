@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -23,6 +24,7 @@ class Job:
     call: Call
     sheet: str
     version: str
+    graph: dict[str, Any] = field(default_factory=dict, repr=False)
     expected: float = 0
     started: float = 0
     steps: dict[str, float] = field(default_factory=dict)
@@ -32,16 +34,45 @@ class Job:
         return max(self.steps.values(), default=0.0)
 
 
+@dataclass(frozen=True)
+class Failure:
+    """What ComfyUI said when it refused a graph or stopped drawing one."""
+
+    kind: str
+    message: str
+    node: str = ""
+    trace: str = ""
+    graph: dict[str, Any] = field(default_factory=dict)
+
+
+_explainers: list[Callable[[Call, Failure], Trouble | None]] = []
+
+
+def explains(function: Callable[[Call, Failure], Trouble | None]) -> Callable[[Call, Failure], Trouble | None]:
+    """Offer a function that knows what some failures mean. The first one with an answer is believed."""
+    _explainers.append(function)
+    return function
+
+
+def explained(call: Call, failure: Failure) -> Trouble:
+    known = next((trouble for function in _explainers if (trouble := function(call, failure))), None)
+    if known:
+        return known
+    if failure.kind == "refused":
+        return Trouble("graph_refused", Repair("check_computer"), detail=failure.message)
+    return Trouble("drawing_failed", Repair("check_computer"), node=failure.node, detail=failure.message[:400])
+
+
 def start(call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None) -> None:
     extra = {"extra_pnginfo": {"workflow": canvas}} if canvas else {}
     try:
         answer = call.running().post("/prompt", {"prompt": graph, "client_id": CLIENT, "extra_data": extra})
     except Refused as refused:
-        trouble = Trouble("graph_refused", Repair("check_computer"), detail=_reason(refused.body))
+        trouble = explained(call, Failure("refused", _reason(refused.body), graph=graph))
         sheets.change(call, sheet, version, state="failed", trouble=trouble.told(call.language))
         raise trouble from None
     with _changed:
-        _running[answer["prompt_id"]] = Job(answer["prompt_id"], call, sheet, version, expected)
+        _running[answer["prompt_id"]] = Job(answer["prompt_id"], call, sheet, version, graph, expected)
 
 
 def of(sheet: str) -> Job | None:
@@ -74,7 +105,8 @@ def hear(message: dict[str, Any]) -> None:
     elif kind == "execution_interrupted":
         _end(job, state="stopped", seconds=_since(job))
     elif kind == "execution_error":
-        trouble = Trouble("drawing_failed", Repair("check_computer"), node=data.get("node_type", ""), detail=str(data.get("exception_message", "")).strip()[:400])
+        failure = Failure(data.get("exception_type", ""), str(data.get("exception_message", "")).strip(), data.get("node_type", ""), "".join(data.get("traceback") or []), job.graph)
+        trouble = explained(job.call, failure)
         _end(job, state="failed", seconds=_since(job), trouble=trouble.told(job.call.language))
 
 

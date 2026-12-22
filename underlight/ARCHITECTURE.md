@@ -24,6 +24,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `doctor` | checks and repairs |
 | `setup`, `connect` | installing, starting, and telling the person's AI about the desk |
 | `training` | making a style of one's own |
+| `moss` | the fast MOSS-Image nodes |
 | `trace`, `flats`, `keep`, `layers`, `export`, `poster` | picture work without a model |
 | `dev` | a card that needs no model, offered when `UNDERLIGHT_DEV` is set |
 
@@ -57,6 +58,8 @@ raise Trouble("model_missing", Repair("get_ready", {"card": card.id}), model=nam
 
 A trouble names what happened, carries the facts, and lists operations that repair it. Its words are `trouble.<code>` and `trouble.<code>.<repair>`. An exception that is not a `Trouble` is told as `our_fault` and logged.
 
+What ComfyUI itself reports arrives as a `jobs.Failure`. A function marked `@jobs.explains` may turn one it knows into a `Trouble` with a repair.
+
 ## Texts
 
 Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `ko.json`. Keys start with the part's name, `card.<id>`, `trouble` or `ask`. A test fails when a language lacks a key or a fact. `zh-Hant` is written for readers in Taiwan and is not converted from `zh-Hans`. The page speaks the person's language. The chat and the terminal speak English and the person's AI translates.
@@ -72,6 +75,8 @@ cards/<id>/card.json      envelope, takes, gives, controls (five at most), choic
 cards/<id>/graphs/*.json  the graph ComfyUI runs, with named nodes and a "_sheet" entry
 cards/<id>/texts/         name, promise, and a name for every control, option and model
 ```
+
+A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 
 A choice is one model's way to do the card's work: a graph, the files it loads, the writing card for its prompt, and measured seconds by card size. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "width": ["size.width"]}`.
 
