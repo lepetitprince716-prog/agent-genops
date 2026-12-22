@@ -84,9 +84,13 @@ export async function changePlace(version, { drawing, words }) {
   if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, sheet: desk.sheet.id, settings: { mark: marked.mark } })
 }
 
-export function laySlip(on) {
+/** The keyboard goes along: onto the slip, and back to its button when it is taken off. */
+export async function laySlip(on) {
   desk.slipOn = on
   show()
+  await null
+  const place = on ? document.querySelector('.slipped .on-top > *')?.shadowRoot.querySelector('[tabindex]') : $('change-place')
+  place?.focus()
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {
@@ -101,6 +105,7 @@ export async function copyLetter(given = wanted(), wantedModel = model()) {
   desk.letterFor = { given, model: wantedModel }
   desk.letterOut = true
   show()
+  await null
   $('answer')?.focus()
 }
 

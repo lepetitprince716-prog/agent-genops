@@ -56,7 +56,7 @@ function foot(version, name) {
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
   if (version.state !== 'done' || isGone(version, name)) return null
   return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
-    desk.circle && h('button', { type: 'button', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
+    desk.circle && h('button', { type: 'button', id: 'change-place', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
     h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
 }
 

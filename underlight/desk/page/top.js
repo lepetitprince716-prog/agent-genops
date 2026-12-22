@@ -1,25 +1,11 @@
 import { $, fill, h } from './dom.js'
 import { say } from './server.js'
-import { desk, show, top, view } from './state.js'
-import { choose, lift } from './actions.js'
+import { desk, view } from './state.js'
+import { choose } from './actions.js'
 import { openDrawer } from './drawer.js'
-import { openDrawers } from './drawers/drawers.js'
+import { drawers } from './wearing.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
-
-function change(settings, model) {
-  desk.touched = { ...desk.touched, ...settings }
-  if (model) desk.model = model
-  desk.unsent = true
-  show()
-}
-
-const drawers = on => openDrawers({
-  on, sheet: desk.sheet?.id, model: desk.model, styles: desk.touched.styles ?? top()?.settings.styles ?? [],
-  wear: styles => change({ styles }),
-  drawWith: ({ model, base, styles = [] }) => change({ base, styles }, model),
-  lay: ({ sheet }) => lift(sheet)
-})
 
 view(() => {
   document.body.dataset.depth = desk.depth

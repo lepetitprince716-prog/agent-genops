@@ -26,6 +26,9 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .number input { accent-color: var(--edge); height: 28px; width: 100% }
 .switch input { accent-color: var(--edge); width: 22px; height: 22px; margin: 3px 0 }
 .row input[type=text] { background: var(--slate); border: 0; border-radius: 4px; padding: 6px 10px; width: 100% }
+.wears { scroll-margin-bottom: 190px }
+.wears button { justify-self: start; max-width: 100%; white-space: pre-line; overflow-wrap: anywhere; text-align: start }
+.yours.wears button { background: var(--you); color: var(--ink) }
 .yours output { color: var(--you) }
 .yours input { accent-color: var(--you) }
 

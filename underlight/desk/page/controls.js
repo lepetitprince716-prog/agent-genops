@@ -1,6 +1,7 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
 import { desk, model as modelNow, show } from './state.js'
+import { wears } from './wearing.js'
 
 /** The card on the table, its settings as the card describes them, and the choice of model where there is one. */
 export function controls(version) {
@@ -18,7 +19,8 @@ export function controls(version) {
       touch()
     }),
     card.models.length > 1 && options('model', say(known(`card.${card.id}.kind`) ? `card.${card.id}.kind` : 'desk.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), model, Boolean(desk.model), chosen => { desk.model = chosen; touch() }),
-    ...settings
+    ...settings,
+    ...wears()
   ]
 }
 
