@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import folder_paths
+import numpy as np
+import torch
+from comfy_api.latest import io, ui
+
+from . import area as places
+from . import pixels
+
+_LOADERS = ("LoadImage", "LoadImageOutput")
+
+
+@dataclass(frozen=True)
+class CutOut:
+    """What the way back needs: the whole picture, the marked area, where the cut-out lay, and the file it all came from."""
+
+    picture: torch.Tensor
+    area: np.ndarray
+    box: places.Box
+    file: Path | None
+
+
+Cut = io.Custom("UNDERLIGHT_CUT")
+
+
+class CutOutPlace(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightCutOut",
+            display_name="Cut out the marked place",
+            category="Underlight",
+            inputs=[
+                io.Image.Input("picture"),
+                io.Mask.Input("mark"),
+                io.Float.Input("around", default=2.0, min=1.0, max=8.0, step=0.1, tooltip="How much of the picture the model sees: 1 is the marked place alone, 2 is twice as wide and high."),
+                io.Float.Input("megapixels", default=1.0, min=0.25, max=4.0, step=0.05, tooltip="The size this model draws best."),
+            ],
+            outputs=[io.Image.Output("piece", display_name="piece"), io.Mask.Output("place", display_name="place"), Cut.Output("cut", display_name="cut")],
+            hidden=[io.Hidden.prompt, io.Hidden.unique_id],
+        )
+
+    @classmethod
+    def execute(cls, picture: torch.Tensor, mark: torch.Tensor, around: float, megapixels: float) -> io.NodeOutput:
+        height, width = picture.shape[1:3]
+        area = places.of(mark.amax(0).float().cpu().numpy(), width, height)
+        if not area.any():
+            raise ValueError("Nothing is marked, so nothing can change.")
+        box, across, down = places.view(places.bounds(area), width, height, around, round(megapixels * 1024 * 1024))
+        rows, columns = box.rows
+        piece = _sized(picture[:, rows, columns, :3], across, down)
+        inside = torch.from_numpy(area[rows, columns].astype(np.float32))[None, ..., None]
+        place = _sized(inside, across, down)[..., 0]
+        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, box, _file(cls.hidden)))
+
+
+class PutBack(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightPutBack",
+            display_name="Put it back",
+            category="Underlight",
+            inputs=[
+                io.Image.Input("piece"),
+                Cut.Input("cut"),
+                io.Int.Input("edge", default=12, min=0, max=256, tooltip="How many pixels the change takes to fade in. The fade lies inside the mark."),
+                io.Boolean.Input("same_colours", default=True, tooltip="Take out the slight colour shift a model leaves everywhere."),
+            ],
+            outputs=[io.Image.Output("picture", display_name="picture")],
+        )
+
+    @classmethod
+    def execute(cls, piece: torch.Tensor, cut: CutOut, edge: int, same_colours: bool) -> io.NodeOutput:
+        rows, columns = cut.box.rows
+        area = cut.area[rows, columns]
+        share = torch.from_numpy(places.soft(area, edge))[..., None].to(cut.picture)
+        result = cut.picture.repeat(len(piece) if len(cut.picture) == 1 else 1, 1, 1, 1)
+        for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
+            old = result[index, rows, columns, :3]
+            if same_colours:
+                drawn = drawn + torch.from_numpy(places.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), area)).to(drawn)
+            result[index, rows, columns, :3] = torch.where(share > 0, old + (drawn.clamp(0, 1) - old) * share, old)
+        return io.NodeOutput(result)
+
+
+class KeepTheRest(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightKeep",
+            display_name="Save, the rest untouched",
+            category="Underlight",
+            description="Writes the change into the original file's own pixels. Everything else keeps its bytes, its 16 bits, its transparency and its colour profile.",
+            inputs=[
+                io.Image.Input("picture"),
+                Cut.Input("cut"),
+                io.String.Input("filename_prefix", default="underlight/sheet"),
+            ],
+            hidden=[io.Hidden.prompt, io.Hidden.extra_pnginfo],
+            is_output_node=True,
+        )
+
+    @classmethod
+    def execute(cls, picture: torch.Tensor, cut: CutOut, filename_prefix: str) -> io.NodeOutput:
+        before = cut.picture[0, ..., :3]
+        original = pixels.read(cut.file) if cut.file else None
+        if original is None or original.size != (before.shape[1], before.shape[0]):
+            original = pixels.Pixels(_bytes(before))
+        original = replace(original, texts=_texts(cls.hidden))
+        saved = []
+        for image in picture[..., :3]:
+            changed = (image != before).any(-1).cpu().numpy()
+            folder, name, count, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), image.shape[1], image.shape[0])
+            file = f"{name}_{count:05}_.png"
+            pixels.write(Path(folder) / file, original.with_change(changed, image.float().cpu().numpy()))
+            saved.append(ui.SavedResult(file, subfolder, io.FolderType.output))
+        return io.NodeOutput(ui=ui.SavedImages(saved))
+
+
+def _sized(image: torch.Tensor, width: int, height: int) -> torch.Tensor:
+    if image.shape[1:3] == (height, width):
+        return image
+    turned = torch.nn.functional.interpolate(image.movedim(-1, 1).float(), size=(height, width), mode="bicubic", antialias=True)
+    return turned.movedim(1, -1).clamp(0, 1).to(image)
+
+
+def _file(hidden: io.HiddenHolder) -> Path | None:
+    """The file behind the picture, if it comes straight from a loader. ComfyUI hands on colours only, not where they are from."""
+    prompt = hidden.prompt or {}
+    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
+    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
+    name = node.get("inputs", {}).get("image")
+    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
+        return None
+    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
+
+
+def _bytes(colours: torch.Tensor) -> np.ndarray:
+    return (colours.float().cpu().numpy() * 255).round().clip(0, 255).astype(np.uint8)
+
+
+def _texts(hidden: io.HiddenHolder) -> dict[str, str]:
+    from comfy.cli_args import args
+
+    if args.disable_metadata:
+        return {}
+    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}

@@ -1,0 +1,102 @@
+"""A picture file with its own numbers: 8 or 16 bits, with or without transparency. ComfyUI's own loader and saver keep neither."""
+from __future__ import annotations
+
+import struct
+import zlib
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageOps
+
+_KINDS = {1: 0, 2: 4, 3: 2, 4: 6}
+
+
+@dataclass(frozen=True)
+class Pixels:
+    values: np.ndarray
+    profile: bytes = b""
+    dots: tuple[float, float] | None = None
+    texts: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def most(self) -> int:
+        return int(np.iinfo(self.values.dtype).max)
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.values.shape[1], self.values.shape[0]
+
+    def shares(self) -> np.ndarray:
+        """Red, green and blue from 0 to 1."""
+        colours = self.values[..., :3] if self.values.shape[2] >= 3 else np.repeat(self.values[..., :1], 3, 2)
+        return colours.astype(np.float32) / self.most
+
+    def with_change(self, changed: np.ndarray, colours: np.ndarray) -> Pixels:
+        """These pixels, with new colours where `changed` is true. All others are not touched, and neither is any transparency."""
+        values = self.values
+        if values.shape[2] < 3:
+            values = np.concatenate([np.repeat(values[..., :1], 3, 2), values[..., 1:]], 2)
+        values = values.copy()
+        values[..., :3][changed] = np.rint(np.clip(colours[changed].astype(np.float64), 0, 1) * self.most)
+        return replace(self, values=values)
+
+
+def read(path: Path) -> Pixels:
+    with Image.open(path) as opened:
+        profile, dots = opened.info.get("icc_profile") or b"", opened.info.get("dpi")
+        deep = _deep(path) if opened.format in ("PNG", "TIFF") else None
+        if deep is not None:
+            return Pixels(deep, profile, dots)
+        image = ImageOps.exif_transpose(opened)
+        clear = image.has_transparency_data
+        wanted = ("LA" if clear else "L") if image.mode in ("L", "LA", "1") else "RGBA" if clear else "RGB"
+        if image.mode != wanted:
+            image = image.convert(wanted)
+        if opened.mode == "CMYK":
+            profile = b""
+        values = np.asarray(image)
+    return Pixels(values.reshape(*values.shape[:2], -1), profile, dots)
+
+
+def write(path: Path, picture: Pixels) -> None:
+    """A PNG. Pillow cannot write 16-bit colour, and this way one function covers every kind."""
+    values = picture.values
+    height, width, channels = values.shape
+    raw = values.astype(">u2") if values.dtype == np.uint16 else values
+    lines = np.ascontiguousarray(raw).view(np.uint8).reshape(height, -1)
+    above = np.zeros_like(lines)
+    above[1:] = lines[:-1]
+    packed = zlib.compressobj(4)
+    body = []
+    for start in range(0, height, 256):
+        rows = (lines[start : start + 256] - above[start : start + 256]).astype(np.uint8)
+        body.append(packed.compress(np.concatenate([np.full((len(rows), 1), 2, np.uint8), rows], 1).tobytes()))
+    body.append(packed.flush())
+    parts = [(b"IHDR", struct.pack(">IIBBBBB", width, height, values.dtype.itemsize * 8, _KINDS[channels], 0, 0, 0))]
+    if picture.profile:
+        parts.append((b"iCCP", b"profile\0\0" + zlib.compress(picture.profile)))
+    if picture.dots:
+        parts.append((b"pHYs", struct.pack(">IIB", *(round(float(d) / 0.0254) for d in picture.dots), 1)))
+    parts += [(b"tEXt", f"{name}\0{text}".encode("latin-1", "replace")) for name, text in picture.texts.items()]
+    draft = path.with_name(path.name + ".new")
+    with draft.open("wb") as file:
+        file.write(b"\x89PNG\r\n\x1a\n")
+        for kind, data in [*parts, *((b"IDAT", piece) for piece in body), (b"IEND", b"")]:
+            file.write(struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)))
+    draft.replace(path)
+
+
+def _deep(path: Path) -> np.ndarray | None:
+    """Sixteen bits per colour, which Pillow would cut down to eight."""
+    import av
+
+    try:
+        with av.open(str(path)) as container:
+            frame = next(container.decode(video=0))
+            if "16" not in frame.format.name and "48" not in frame.format.name and "64" not in frame.format.name:
+                return None
+            values = frame.to_ndarray()
+    except (av.error.FFmpegError, StopIteration, ValueError):
+        return None
+    return values.reshape(*values.shape[:2], -1).astype(np.uint16)
