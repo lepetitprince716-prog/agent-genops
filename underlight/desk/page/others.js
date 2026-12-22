@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { nameOf, view } from './state.js'
+import { nameOf, pictureAt, view } from './state.js'
 import { putOnTop } from './actions.js'
 
 /** Versions drawn from the same words belong together. The group on top is what the slip shows; the others lie above it. */
@@ -15,10 +15,12 @@ export function groups(versions) {
 
 export function thumbs(sheet, versions) {
   if (sheet.versions.length < 2) return null
-  return h('div', { class: 'thumbs' }, ...versions.map(version => h('button', {
+  const worthSeeing = versions.filter(version => version.picture || version.id === sheet.now || ['waiting', 'drawing'].includes(version.state))
+  if (worthSeeing.length === 1 && worthSeeing[0].id === sheet.now) return null
+  return h('div', { class: 'thumbs' }, ...(worthSeeing.length ? worthSeeing : versions.slice(-1)).map(version => h('button', {
     type: 'button', class: version.id === sheet.now ? 'now' : '', 'aria-current': version.id === sheet.now ? 'true' : null,
     'aria-label': say('desk.version', { number: version.id.slice(1) }), onclick: () => putOnTop(version.id)
-  }, version.picture && h('img', { src: `/underlight/picture/${nameOf(sheet.id, version.id)}?width=160`, alt: '', loading: 'lazy' }))))
+  }, version.picture && h('img', { src: pictureAt(nameOf(sheet.id, version.id), version.picture, 160), alt: '', loading: 'lazy', onerror: event => event.target.remove() }))))
 }
 
 export const added = version => version.written_by && h('div', { class: 'added' },
@@ -29,7 +31,8 @@ view(({ sheet }) => {
   const place = $('others')
   const resting = sheet ? groups(sheet.versions).filter(group => !group.some(version => version.id === sheet.now)) : []
   place.hidden = !resting.length
-  const changed = fill(place, [spoken(), sheet?.id, resting.map(group => group.map(version => [version.id, version.picture]))], () => resting.map(group => h('article', {},
-    h('p', { class: 'said' }, group[0].idea), added(group[0]), thumbs(sheet, group))))
-  if (changed) requestAnimationFrame(() => { place.scrollTop = place.scrollHeight })
+  fill(place, [spoken(), sheet?.id, resting.map(group => group.map(version => [version.id, version.picture]))], () => h('div', {}, ...resting.map(group => h('article', {},
+    h('p', { class: 'said' }, group[0].idea), added(group[0]), thumbs(sheet, group)))))
 })
+
+new ResizeObserver(([{ target }]) => target.classList.toggle('longer', target.scrollHeight > target.clientHeight + 1)).observe($('others'))

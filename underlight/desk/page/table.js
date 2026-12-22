@@ -1,12 +1,13 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
-import { desk, nameOf, show, top, view } from './state.js'
+import { desk, nameOf, pictureAt, show, top, view } from './state.js'
 import { again, flip, progressOf, redraw, repair, reply, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
 const measured = {}
 const gone = new Set()
+const isGone = (version, name) => gone.has(name + version?.picture)
 
 const table = $('table')
 const stack = h('div', { class: 'stack' })
@@ -20,7 +21,7 @@ view(() => {
   const name = version ? nameOf(desk.sheet.id, version.id) : ''
   const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
   stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, gone.has(name)], () => [
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name)], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
     h('div', { class: `sheet on-top ${version?.state ?? ''}` }, picture(version, name), foot(version, name)),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
@@ -30,12 +31,12 @@ view(() => {
 
 function picture(version, name) {
   if (!version) return h('div', { class: 'picture' })
-  if (version.state === 'done' && gone.has(name)) return h('div', { class: 'picture said-so' }, h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))
+  if (version.state === 'done' && isGone(version, name)) return h('div', { class: 'picture said-so' }, h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))
   if (version.state === 'done') {
-    return h('a', { class: 'picture', href: `/underlight/picture/${name}`, target: '_blank', 'aria-label': say('desk.full_size') }, h('img', {
-      src: `/underlight/picture/${name}?width=${widest()}`, alt: version.idea,
+    return h('a', { class: 'picture', href: pictureAt(name, version.picture), target: '_blank', 'aria-label': say('desk.full_size') }, h('img', {
+      src: pictureAt(name, version.picture, widest()), alt: version.idea,
       onload: event => { measured[name] = event.target.naturalWidth / event.target.naturalHeight; stack.style.setProperty('--shape', measured[name]) },
-      onerror: () => { gone.add(name); show() }
+      onerror: () => { gone.add(name + version.picture); show() }
     }))
   }
   if (version.state === 'failed') return h('div', { class: 'picture said-so' }, ...troubled({ ...told(version.trouble), lies: true }))
@@ -46,9 +47,9 @@ function picture(version, name) {
 function foot(version, name) {
   if (!version) return null
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
-  if (version.state !== 'done' || gone.has(name)) return null
+  if (version.state !== 'done' || isGone(version, name)) return null
   return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
-    h('a', { class: 'button', href: `/underlight/picture/${name}`, download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
+    h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
 }
 
 /** The picture grows without the sheet being laid again. */

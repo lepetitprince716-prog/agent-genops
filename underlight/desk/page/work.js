@@ -34,11 +34,12 @@ view(() => {
   if (words.value !== desk.words) { words.value = desk.words; fit() }
   const version = top()
   const group = version ? groups(desk.sheet.versions).find(found => found.includes(version)) : []
-  fill(came, [spoken(), desk.sheet?.id, desk.depth, version, group.map(other => [other.id, other.picture])], () => version && [
+  const laid = fill(came, [spoken(), desk.sheet?.id, desk.depth, version, group.map(other => [other.id, other.picture])], () => version && [
     added(version),
     desk.depth === 'more' && version.prompt !== version.idea && h('p', { class: 'read' }, version.prompt),
     group.length > 1 && thumbs(desk.sheet, group)
   ])
+  if (laid) came.querySelector('.thumbs .now')?.scrollIntoView({ block: 'nearest' })
   fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, version?.id, desk.cards.length], () => controls(version))
   settings.hidden = doing.hidden = desk.letterOut
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')

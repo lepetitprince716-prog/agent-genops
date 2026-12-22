@@ -82,11 +82,11 @@ async function mend(found, offered) {
 
 function ai({ programs, lines }) {
   return [
-    h('ul', {}, ...programs.map(program => h('li', {},
+    h('ul', { class: 'programs' }, ...programs.map(program => h('li', {},
       h('h3', {}, program.name),
+      h('button', { type: 'button', onclick: () => doing(program.connected ? 'disconnect_ai' : 'connect_ai', { program: program.id }) }, say(program.connected ? 'desk.ai.disconnect' : 'desk.ai.connect')),
       program.connected && h('p', { class: 'state' }, say('desk.ai.connected')),
-      program.then && h('p', {}, program.then),
-      h('button', { type: 'button', onclick: () => doing(program.connected ? 'disconnect_ai' : 'connect_ai', { program: program.id }) }, say(program.connected ? 'desk.ai.disconnect' : 'desk.ai.connect'))))),
+      program.then && h('p', {}, program.then)))),
     h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))
   ]
 }

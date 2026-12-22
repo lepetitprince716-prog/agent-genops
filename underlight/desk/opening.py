@@ -55,7 +55,7 @@ def resting(paper: sheets.Sheet) -> dict[str, Any]:
     """A sheet as it lies beside the table: its title and the newest picture on it."""
     drawn = [v for v in paper.versions if v.picture]
     top = next((v for v in drawn if v.id == paper.now), drawn[-1] if drawn else None)
-    return {"id": paper.id, "title": paper.title, "picture": top.id if top else ""}
+    return {"id": paper.id, "title": paper.title, "picture": top.id if top else "", "file": top.picture if top else ""}
 
 
 def _card(call: Call, card: shelf.Card) -> dict[str, Any]:

@@ -24,6 +24,9 @@ export const model = () => desk.model || (top()?.card === desk.card.id ? top().c
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 
+/** The file is part of the address because a version that is drawn again keeps its name. */
+export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${new URLSearchParams({ ...(width && { width }), file })}`
+
 /** Take over the words and settings of the version on top, unless the person has begun to change them. */
 export function followTop() {
   if (desk.unsent) return
@@ -42,7 +45,7 @@ export function followTop() {
 export function rest(sheet) {
   const drawn = sheet.versions.filter(version => version.picture)
   const shown = drawn.find(version => version.id === sheet.now) ?? drawn.at(-1)
-  const known = { id: sheet.id, title: sheet.title, picture: shown?.id ?? '' }
+  const known = { id: sheet.id, title: sheet.title, picture: shown?.id ?? '', file: shown?.picture ?? '' }
   const place = desk.sheets.findIndex(other => other.id === sheet.id)
   if (place < 0) desk.sheets.unshift(known)
   else desk.sheets[place] = known
