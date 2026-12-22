@@ -21,7 +21,7 @@ try:
     import nodes as core
     import torch
 
-    from underlight.circle import area, cutting, pixels
+    from underlight.circle import area, cutting, meeting, pixels
 except ImportError as error:
     raise unittest.SkipTest(f"needs ComfyUI: {error}") from None
 
@@ -150,9 +150,25 @@ class Edges(unittest.TestCase):
         inside = marked(256, 256, (90, 90, 170, 170)) > 0
         new = old + np.array([0.02, -0.01, 0.015], np.float32)
         new[100:160, 100:160] = (0.9, 0.1, 0.1)
-        shift = area.settled(old, new, inside)
+        shift = meeting.settled(old, new, inside)
         np.testing.assert_allclose((new + shift)[95, 95], 0.5, atol=0.002)
         np.testing.assert_allclose((new + shift)[130, 130], (0.88, 0.11, 0.085), atol=0.004)
+
+    def test_a_shift_that_differs_from_side_to_side_is_exact_at_every_edge(self):
+        across = np.linspace(-0.04, 0.05, 700, dtype=np.float32)[None, :, None]
+        old = np.full((500, 700, 3), 0.5, np.float32)
+        new = old - np.broadcast_to(across, old.shape)
+        inside = np.zeros((500, 700), bool)
+        inside[100:400, 120:560] = True
+        new[250:, 540:600] = 0.95
+        settled = new + meeting.settled(old, new, inside)
+        self.assertLess(np.abs(settled - old)[102:240, 121:558].max(), 0.003)
+
+    def test_a_change_that_crosses_the_edge_stains_nothing(self):
+        old = np.full((300, 300, 3), 0.2, np.float32)
+        new = old.copy()
+        new[100:200, 60:240] = 0.9
+        self.assertLess(np.abs(meeting.settled(old, new, marked(300, 300, (80, 80, 220, 220)) > 0)).max(), 0.001)
 
 
 class Views(unittest.TestCase):

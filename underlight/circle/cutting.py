@@ -10,7 +10,7 @@ import torch
 from comfy_api.latest import io, ui
 
 from . import area as places
-from . import pixels
+from . import meeting, pixels
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
 
@@ -59,6 +59,26 @@ class CutOutPlace(io.ComfyNode):
         return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, box, _file(cls.hidden)))
 
 
+class HowMuch(io.ComfyNode):
+    """Three words instead of a number that says nothing."""
+
+    STRENGTHS = {"touch_up": 0.35, "change": 0.65, "replace": 1.0}
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightHowMuch",
+            display_name="How much may change",
+            category="Underlight",
+            inputs=[io.Combo.Input("how_much", options=list(cls.STRENGTHS), default="replace")],
+            outputs=[io.Float.Output("strength", display_name="strength")],
+        )
+
+    @classmethod
+    def execute(cls, how_much: str) -> io.NodeOutput:
+        return io.NodeOutput(cls.STRENGTHS[how_much])
+
+
 class PutBack(io.ComfyNode):
     @classmethod
     def define_schema(cls) -> io.Schema:
@@ -84,7 +104,7 @@ class PutBack(io.ComfyNode):
         for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
             old = result[index, rows, columns, :3]
             if same_colours:
-                drawn = drawn + torch.from_numpy(places.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), area)).to(drawn)
+                drawn = drawn + torch.from_numpy(meeting.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), area)).to(drawn)
             result[index, rows, columns, :3] = torch.where(share > 0, old + (drawn.clamp(0, 1) - old) * share, old)
         return io.NodeOutput(result)
 

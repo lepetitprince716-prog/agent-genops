@@ -1,10 +1,10 @@
-from . import desk
+from . import bringing, desk
 
 
 def nodes() -> list:
-    from .cutting import CutOutPlace, KeepTheRest, PutBack
+    from .cutting import CutOutPlace, HowMuch, KeepTheRest, PutBack
 
-    return [CutOutPlace, PutBack, KeepTheRest]
+    return [CutOutPlace, HowMuch, PutBack, KeepTheRest]
 
 
 __all__ = ["desk", "nodes"]

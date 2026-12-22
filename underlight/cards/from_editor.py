@@ -9,7 +9,7 @@ from dataclasses import replace
 from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts
-from . import shelf, timing
+from . import shelf, takes, timing
 from .laying import in_order
 
 log = logging.getLogger("underlight")
@@ -71,7 +71,7 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     changed = [name for name, value in {**settings, "model": mark["choice"]}.items() if name != "seed" and was.get(name, value) != value]
     touched = tuple(dict.fromkeys([*(before.touched if before else ()), *changed]))
     paper = mark["sheet"] if before else sheets.new(call, prompt).id
-    version = sheets.add(call, paper, card=card.id, choice=mark["choice"], settings=settings, touched=touched, source=before.id if before else "", **words)
+    version = sheets.add(call, paper, card=card.id, choice=mark["choice"], settings=settings, touched=touched, source=_source(card, before), **words)
     return version, paper
 
 
@@ -91,7 +91,15 @@ def read_back(card: shelf.Card, graph: dict[str, Any], mark: dict[str, Any]) -> 
             settings.update({control.id: fits[0]} if fits else {})
         elif control.id in found:
             settings[control.id] = found[control.id]
+    settings |= takes.read_back(card.takes, found)
     return str(found.get("prompt", "")), settings
+
+
+def _source(card: shelf.Card, before: sheets.Version | None) -> str:
+    """A card that changes a picture starts from the same picture again, not from what it made of it."""
+    if not before:
+        return ""
+    return before.source if takes.needs_sheet(card.takes) else before.id
 
 
 def _before(call: Call, mark: dict[str, Any]) -> sheets.Version | None:

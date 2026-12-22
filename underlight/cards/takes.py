@@ -10,22 +10,29 @@ from ..hub.pictures import path_of
 
 @dataclass(frozen=True)
 class Taken:
-    """What a card works on beside words. `kept` goes into the sheet, `values` into the graph by the names its recipe binds, `source` is the version it all came from."""
+    """What a card works on beside words. `kept` goes into the sheet, `values` into the graph by the names its recipe binds, `source` is the version it all came from, `size` the width and height of its picture."""
 
     kept: dict[str, Any] = field(default_factory=dict)
     values: dict[str, Any] = field(default_factory=dict)
     source: str = ""
+    size: tuple[int, int] = (0, 0)
 
 
 Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
 _kinds: dict[str, Kind] = {}
+_as_given: set[str] = set()
 
 
-def kind(name: str) -> Callable[[Kind], Kind]:
-    """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was."""
+def kind(name: str, as_given: bool = False) -> Callable[[Kind], Kind]:
+    """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
+
+    `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
+    """
 
     def register(function: Kind) -> Kind:
         _kinds[name] = function
+        if as_given:
+            _as_given.add(name)
         return function
 
     return register
@@ -35,22 +42,32 @@ def needs_sheet(takes: dict[str, str]) -> bool:
     return any(what in _kinds for what in takes.values())
 
 
+def read_back(takes: dict[str, str], found: dict[str, Any]) -> dict[str, Any]:
+    return {name: found[name] for name, what in takes.items() if what in _as_given and name in found}
+
+
 def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: dict[str, Any]) -> Taken:
     all_of_it = Taken(source=paper.now if paper else "")
     for name, what in takes.items():
         if paper and what in _kinds:
             one = _kinds[what](call, paper, name, given.get(name))
-            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source)
+            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size)
     return all_of_it
+
+
+def on_top(paper: sheets.Sheet) -> sheets.Version:
+    """The version on top, or the one that a failed try started from."""
+    version = paper.version()
+    while version.state in ("failed", "stopped") and version.source:
+        version = paper.version(version.source)
+    return version
 
 
 @kind("picture")
 def _version(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
-    """A version of the sheet by its id. Without one, the version on top, or the one that a failed try started from."""
-    version = paper.version(str(given or ""))
-    while not given and version.state in ("failed", "stopped") and version.source:
-        version = paper.version(version.source)
-    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id)
+    """A version of the sheet by its id. Without one, the picture on top."""
+    version = paper.version(str(given)) if given else on_top(paper)
+    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
 
 
 def loadable(call: Call, sheet: str, version: str) -> str:

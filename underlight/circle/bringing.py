@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Annotated
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+
+
+@operation(writes=True)
+def bring_picture(
+    call: Call,
+    file: Annotated[str, "The full path of a picture on this computer, or the name of one in ComfyUI's input folder."],
+    title: Annotated[str, "What to call the sheet, in the person's words. Empty takes the file's name."] = "",
+) -> Answer:
+    """Put a picture from outside on a new sheet, so that one place of it can be changed. The file itself is left alone."""
+    path = _found(call, file)
+    from . import pixels
+
+    try:
+        picture = pixels.read(path)
+    except (OSError, ValueError, SyntaxError):
+        raise Trouble("not_a_picture", given=path.name) from None
+    paper = sheets.new(call, title or path.stem)
+    name = f"underlight/brought-{paper.id}.png"
+    target = call.places.output / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    pixels.write(target, picture)
+    width, height = picture.size
+    version = sheets.add(call, paper.id, card="", choice="", state="done", picture=name, pieces=(sheets.Piece(name),), width=width, height=height)
+    return Answer({"sheet": paper.id, "version": version.id, "size": f"{width}x{height}"}, Next("look", {"sheet": paper.id}, call.say("circle.next.look")))
+
+
+def _found(call: Call, file: str) -> Path:
+    """The page only names what was laid into the input folder. The person's own AI and the terminal can read the disk anyway."""
+    folder = call.places.input.resolve()
+    path = (folder / file.strip().strip('"').removesuffix(" [input]")).resolve()
+    if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
+        raise Trouble("no_such_picture", Repair("bring_picture"), given=file)
+    return path

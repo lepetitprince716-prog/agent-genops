@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 from urllib.parse import quote
 
-from ..cards import Taken, kind, loadable
+from ..cards import Taken, kind, loadable, on_top
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 
@@ -48,7 +48,7 @@ def mark_drawn(call: Call, drawing: Annotated[str, "A PNG as a data address: sol
     return _marked(call, paper.id, found.id, picture, marked)
 
 
-@kind("mark")
+@kind("mark", as_given=True)
 def _taken(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """A mark brings its picture with it: the version it was made on, however many came after."""
     if not given:
@@ -56,16 +56,26 @@ def _taken(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     from . import marks
 
     marks.file(call, str(given))
-    made_on = marks.made_on(str(given))
-    version = paper.version(made_on[1] if made_on and made_on[0] == paper.id else "")
-    return Taken({name: given}, {name: given, "picture": loadable(call, paper.id, version.id)}, version.id)
+    made_on = _made_on(paper, str(given))
+    version = paper.version(made_on) if made_on else on_top(paper)
+    return Taken({name: given}, {name: given, "picture": loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
+
+
+def _made_on(paper: sheets.Sheet, mark: str) -> str:
+    """The version a mark belongs to. One changed in ComfyUI's mask editor has a name that does not say, but the try it was used for does."""
+    from . import marks
+
+    said = marks.made_on(mark)
+    if said and said[0] == paper.id:
+        return said[1]
+    return next((version.source for version in reversed(paper.versions) if version.settings.get("mark") == mark), "")
 
 
 def _picture(call: Call, sheet: str, version: str) -> tuple[sheets.Sheet, sheets.Version, Image.Image]:
     from PIL import Image, ImageOps
 
     paper = sheets.read(call, sheet)
-    found = paper.version(version)
+    found = paper.version(version) if version else on_top(paper)
     with Image.open(path_of(call, paper.id, found.id)) as opened:
         return paper, found, ImageOps.exif_transpose(opened).convert("RGB")
 

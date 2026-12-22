@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt
 
 GRID = 16
 SMALLEST_VIEW = 384
@@ -73,29 +73,3 @@ def soft(area: np.ndarray, reach: float) -> np.ndarray:
     reach = max(1.0, min(reach, deep.max() * 0.5))
     share = np.clip(deep / (reach + 1), 0, 1)
     return (share * share * (3 - 2 * share)).astype(np.float32)
-
-
-def settled(old: np.ndarray, new: np.ndarray, area: np.ndarray) -> np.ndarray:
-    """What to add to `new` so that its colours meet the picture around the area.
-
-    Outside the area both should be the same picture; where they nearly are, the small difference is the model's
-    colour shift. It is measured there and carried smoothly inwards.
-    """
-    step = max(1, max(area.shape) // 128)
-    difference = old - new
-    known = ~area & (np.abs(difference).max(2) < 0.1)
-    down, across = area.shape[0] // step, area.shape[1] // step
-    if not known.any() or not down or not across:
-        return np.zeros_like(new)
-
-    def small(values: np.ndarray) -> np.ndarray:
-        cut = values[: down * step, : across * step]
-        return cut.reshape(down, step, across, step, -1).mean((1, 3))
-
-    weight = small(known.astype(np.float32))
-    amount = small(difference * known[..., None])
-    average = amount.sum((0, 1)) / weight.sum() if weight.sum() else 0
-    spread = [gaussian_filter(values, (6, 6, 0), mode="nearest") for values in (amount, weight)]
-    field = (spread[0] + 1e-3 * average) / (spread[1] + 1e-3)
-    size = (area.shape[1], area.shape[0])
-    return np.stack([np.asarray(Image.fromarray(field[..., c].astype(np.float32)).resize(size, Image.Resampling.BILINEAR)) for c in range(new.shape[2])], 2)

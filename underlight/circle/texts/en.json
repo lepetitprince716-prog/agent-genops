@@ -8,5 +8,9 @@
  "trouble.mark_missing.mark_place": "Mark the place",
  "trouble.unknown_mark": "There is no mark called {given}.",
  "trouble.unknown_mark.mark_place": "Mark the place again",
- "trouble.wrong_box": "{argument} takes boxes of four numbers from 0 to 1: left, top, right, bottom. This one does not fit: {given}."
+ "trouble.wrong_box": "{argument} takes boxes of four numbers from 0 to 1: left, top, right, bottom. This one does not fit: {given}.",
+ "circle.next.look": "Look at the picture, then mark the place that should change.",
+ "trouble.no_such_picture": "There is no picture at {given}.",
+ "trouble.no_such_picture.bring_picture": "Choose another picture",
+ "trouble.not_a_picture": "{given} is not a picture this computer can open. PNG, JPEG, WebP and TIFF work."
 }

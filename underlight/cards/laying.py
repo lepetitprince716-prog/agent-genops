@@ -34,16 +34,16 @@ class Laid:
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
     paced = choice.at(settings.get("pace", ""))
-    graph = {"_sheet": _with_room(card.recipe(paced), prompt, settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values})}
+    graph = {"_sheet": _with_room(card.recipe(paced), prompt, taken.size if all(taken.size) else SIZES.get(settings.get("shape", ""), (0, 0))), **card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values})}
     document = canvas.sheet(graph, _definitions(call, graph), lambda key: call.say(f"card.{card.id}.{key}"), shown)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document), document)
 
 
-def _with_room(recipe: dict[str, Any], prompt: str, settings: dict[str, Any]) -> dict[str, Any]:
+def _with_room(recipe: dict[str, Any], prompt: str, size: tuple[int, int]) -> dict[str, Any]:
     """The card with the words is as high as the words need, and the result card has the shape of the picture. Both keep their middle."""
-    width, height = SIZES.get(settings.get("shape", ""), (0, 0))
+    width, height = size
 
     def fitted(card: dict[str, Any]) -> dict[str, Any]:
         if card.get("picture") and width:
