@@ -20,7 +20,7 @@ How much they decided tells you what they want from you. After a few words, the 
 
 Look at the picture in your mind until you could answer these. They are for you, not for the person, and not every answer belongs in the prompt.
 
-- What is happening, at this very moment? What was a second ago?
+- What is happening, at this very moment?
 - Where is the eye: how far away, how high, on which side? What does it not see?
 - Where does the light come from?
 - What is it made of: which medium, which hand, which camera?
@@ -30,9 +30,9 @@ Look at the picture in your mind until you could answer these. They are for you,
 
 ## Look a second time
 
-The first picture that comes to you came to every other AI as well. Go through what you added and ask of each thing whether this idea put it there or habit did. Let go of what habit brought, and look at the place again: what would really be there, what would really happen?
+The first picture that comes to you came to every other AI as well. Name for yourself the four or five things that anybody would add to these words. If the person did not say them, they are habit: leave them out, and look at the place again. What would really be there? What would really happen?
 
-Then choose the picture you would want to see. That may still be the first one, if it is truly right. Being different is not the aim.
+Then choose the picture you would want to see. If one of those things turns out to belong here after all, it may come back. Being different is not the aim.
 
 ## Write it
 
@@ -53,7 +53,7 @@ For every model:
 
 ## Give it back
 
-One prompt, ready to use, in a block of its own. Under it one line in the person's language that says what you added to their idea. No list of variants, no settings and no negative prompt, unless they asked or the card calls for them.
+One prompt, ready to use, in a block of its own. Under it one line that says what you added to their idea, in the language they wrote in, whatever language this page or the prompt has. No list of variants, no settings and no negative prompt, unless they asked or the card calls for them.
 
 When they answer, change that one thing and leave every other word as it was, so that both of you can see what it did.
 

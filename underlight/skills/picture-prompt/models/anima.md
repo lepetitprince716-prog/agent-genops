@@ -10,14 +10,14 @@ Length: 30 to 120 words. With fewer, the model fills the rest from habit, differ
 
 - Begin with `safe`. It is one of the model's own four ratings (`safe`, `sensitive`, `nsfw`, `explicit`). Without a rating and with little else to go on, it leans towards undressed.
 - Name hair colour and eye colour of every person. What is not named changes from picture to picture.
-- Say what the hands and the props do: "holding the umbrella over her head", not "umbrella".
-- A medium works as the opening phrase ("watercolour on rough paper, visible pigment edges"), hardly at all in the middle.
+- Say what the hands and the props do. A thing that is only named turns up anywhere.
+- A medium works as the opening phrase, with what one sees of it on the paper; in the middle it does hardly anything.
 - An artist's name takes an `@` in front. Names are written with spaces, not underscores.
 - Two people: one sentence for each, left and right named.
 
 Ignored here:
 - a negative prompt. The fast version draws without one, so write what should be there;
-- weights such as `(red scarf:1.4)`. Write "a large, vivid red scarf";
+- weights such as `(word:1.4)`. Say in words how large or how strong;
 - `masterpiece`, `best quality`, `score_9`. Same seed, with and without: another arrangement, no better drawing.
 
 What cost us pictures:

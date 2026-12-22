@@ -8,11 +8,11 @@ Form: prose, in whole sentences. It takes a long description well and follows th
 Order: what kind of picture and from where it is taken; the main thing and its state; what lies around it; the light and its source; lens, focus, colour.
 Length: 80 to 220 words.
 
-- Describe states, not names: "thick rounds of radish gone translucent at the edges" gives more than "oden".
-- Give the light a place and a source: "a single bare bulb just out of frame at the upper left".
-- Lens and aperture are understood ("35 mm at f/2.8, focus on the split pouch") and change depth, not only mood.
+- Describe states, not names: what has happened to a thing, how old, wet, worn or hot it is, says more than what it is called.
+- Give the light a source and a place, also when the source itself is not in the picture.
+- Lens, aperture and point of focus are understood and change depth, not only mood.
 - An everyday scene comes out as a photograph. For anything else, open with the medium and keep describing it as that.
-- Say who or what is not a person, or that nobody is there, when that matters: "Nobody is in the picture" worked.
+- If the place must be empty of people, say that nobody is there. That works here.
 
 Ignored here:
 - a negative prompt. This version draws without one; write what should be there;
