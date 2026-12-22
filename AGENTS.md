@@ -5,8 +5,8 @@ name, and test fixture must be safe to publish as written.
 
 ## Where content belongs
 
-- **In this repository:** generic methods, templates, the four modules (`comfyui/`, `prompt-qa/`,
-  `hardware/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
+- **In this repository:** generic methods, templates, the five modules (`comfyui/`, `prompt-qa/`,
+  `hardware/`, `midjourney/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
 - **Outside this repository:** real production canvases, generated images or videos, prompt
   histories, hostnames, LAN addresses, home paths, private repo names, account identifiers,
   runtime logs, model weights, and any API key, token, cookie, or password.
@@ -16,18 +16,24 @@ Never copy whole files from a private repository without a line-by-line review. 
 
 ## Where things go
 
-- `comfyui/`, `prompt-qa/` and `hardware/` hold skills that any agent can run, low-cost models
-  included. Each skill keeps its hard rules, and its script does the checking and ends in complete
+- `comfyui/`, `prompt-qa/`, `hardware/` and `midjourney/` hold skills that any agent can run,
+  low-cost models included. Each skill keeps its hard rules, and its script does the checking and ends in complete
   `NEXT:` commands.
 - `lab/` holds development, training and research for strong agents, and the tools cwc, artfetch,
-  gpt-curator and rdbg.
+  gpt-curator and rdbg. Speed-test scripts go in `lab/perf/`, training-set and release-page checks in
+  `lab/training/`; their tests are in the root `tests/`.
+- `tools/` holds only the guard: the privacy, secret, workflow and release checks.
+- `midjourney/` is not in the root plugin or the README's install command: it needs Bun and drives
+  a signed-in browser, so people install it by its own guide.
+- Community files (contributing, conduct, security, accessibility) are in `.github/`.
 - A new skill goes under `<module>/skills/<name>/`, its tests under `<module>/tests/`. A new module
   gets a suite in `tools/release_check.py` and a workflow in `.github/workflows/`; code without a
   suite selects the guard tests.
 - `workflows/` stays at the root: the release check's workflow policy covers that folder.
-- The README pictures come from `assets/build.py`, which draws them from the tool outputs in
-  `assets/inputs/`; `assets/capture.py` refreshes those by running the tools. Change the script or
-  the inputs, not the SVGs.
+- The README pictures come from `assets/build.py`: `exchange.py` draws the request-to-next-step
+  pictures from the tool outputs in `assets/inputs/`, and `pixels.py` draws the opening picture, the
+  module cards and the wordmark. `assets/capture.py` refreshes the inputs by running the tools. Change
+  the scripts or the inputs, not the SVGs.
 
 ## Two commands
 
