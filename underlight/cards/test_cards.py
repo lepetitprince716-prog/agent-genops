@@ -155,7 +155,7 @@ class Canvas(Desk):
         version, paper = from_editor.keep(self.page, graph, mark)
         self.assertEqual((paper, version.id, version.source, version.written_by), (sheet, "v2", "v1", "Someone"))
         self.assertEqual((version.settings, version.touched), ({"shape": "square", "seed": 99}, ("shape",)))
-        graph[ids["words"]]["inputs"]["text"] = "a dog"
+        graph[ids["words"]]["inputs"]["value"] = "a dog"
         version, _ = from_editor.keep(self.page, graph, mark)
         self.assertEqual((version.idea, version.prompt, version.written_by), ("a dog", "a dog", ""))
 
@@ -182,7 +182,7 @@ class Canvas(Desk):
 
 
 def graph_words(graph, mark):
-    return next(graph[id]["inputs"]["text"] for id, name in mark["parts"].items() if name == "words")
+    return next(graph[id]["inputs"]["value"] for id, name in mark["parts"].items() if name == "words")
 
 
 class Times(Desk):

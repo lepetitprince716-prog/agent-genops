@@ -1,0 +1,10 @@
+{
+ "editor.look": "外觀",
+ "editor.skin": "桌面的顏色",
+ "editor.skin.night": "暗房",
+ "editor.skin.lit": "亮著的透寫台",
+ "editor.skin.picture": "取自紙上的畫",
+ "editor.everywhere": "把整個 ComfyUI 都換成桌面的樣子",
+ "editor.everywhere.why": "關掉時，只有桌上的畫紙是這個樣子，你自己的主題原樣不動。",
+ "editor.letter_copied": "已複製。貼到你和 AI 的對話裡，再把回答放進文字框。"
+}

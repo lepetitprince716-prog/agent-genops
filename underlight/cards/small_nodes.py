@@ -19,3 +19,21 @@ class Shape(io.ComfyNode):
     @classmethod
     def execute(cls, shape: str) -> io.NodeOutput:
         return io.NodeOutput(*SIZES[shape])
+
+
+class Words(io.ComfyNode):
+    """Words that come in by a wire only. A text box fed by a wire would leave an empty field on the card."""
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightWords",
+            display_name="Words",
+            category="Underlight",
+            inputs=[io.String.Input("words", force_input=True)],
+            outputs=[io.String.Output("text", display_name="words")],
+        )
+
+    @classmethod
+    def execute(cls, words: str) -> io.NodeOutput:
+        return io.NodeOutput(words.strip())

@@ -29,7 +29,7 @@ def lay_sheet(
     if not changed and (altered := _altered(call, drawn, laid, shown)):
         laid = altered
     return Answer({
-        "document": laid.of(paper.id, drawn.id), "title": paper.title, "sheet": paper.id, "version": drawn.id,
+        "document": laid.of(paper.id, drawn.id), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
         "drawing": bool(jobs.on(paper.id)), "touched": _touched(drawn, wanted),
         "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "paces": bool(c.quick), "reads": c.reads} for c in card.choices],
         "options": {control.id: {option: call.say(f"card.{card.id}.{control.id}.{option}") for option in control.options} for control in card.controls if control.options},

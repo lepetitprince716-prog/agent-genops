@@ -31,7 +31,7 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
     graph = {"_sheet": _with_room(card.recipe(paced), settings), **card.graph(paced, {"prompt": prompt, **card.bound(settings)})}
     document = canvas.sheet(graph, _definitions(call, graph), lambda key: call.say(f"card.{card.id}.{key}"), shown)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": settings, "language": call.language}
-    document["extra"]["workflowRendererVersion"] = "Vue"
+    document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document), document)
 
 

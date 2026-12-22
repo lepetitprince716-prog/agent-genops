@@ -34,5 +34,7 @@
  "card.text_to_picture.part.stepper": "一歩の進め方",
  "card.text_to_picture.card.words": "あなたのことば",
  "card.text_to_picture.card.draw": "描く",
- "card.text_to_picture.card.result": "できあがり"
+ "card.text_to_picture.card.result": "できあがり",
+ "card.text_to_picture.part.understand": "ことばを読み取る",
+ "card.text_to_picture.part.said": "ことばの入口"
 }

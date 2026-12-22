@@ -33,6 +33,8 @@
  "card.text_to_picture.part.steps": "每一步多大",
  "card.text_to_picture.part.stepper": "每一步怎麼走",
  "card.text_to_picture.card.words": "你的話",
- "card.text_to_picture.card.draw": "畫",
- "card.text_to_picture.card.result": "成品"
+ "card.text_to_picture.card.draw": "畫出來",
+ "card.text_to_picture.card.result": "成品",
+ "card.text_to_picture.part.understand": "理解文字",
+ "card.text_to_picture.part.said": "你的話到這裡"
 }

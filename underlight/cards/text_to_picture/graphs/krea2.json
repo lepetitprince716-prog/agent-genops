@@ -3,7 +3,7 @@
   "format": 1,
   "bind": {
    "prompt": [
-    "words.text"
+    "words.value"
    ],
    "shape": [
     "shape.shape"
@@ -15,61 +15,64 @@
   "cards": {
    "words": {
     "parts": [
-     "reader",
-     "words",
-     "shape",
-     "paper"
+     "words"
     ],
     "title": "card.words",
     "at": [
      0,
-     120
+     110
     ],
     "size": [
-     420,
-     520
+     430,
+     480
     ],
     "names": {
-     "CONDITIONING": "words",
-     "LATENT": "part.paper",
+     "STRING": "words",
+     "text": "words",
      "IMAGE": "result",
-     "CLIP": "part.reader"
+     "images": "result"
     },
     "show": [
      {
       "control": "prompt",
       "label": "words"
-     },
-     {
-      "control": "shape",
-      "label": "shape"
      }
     ]
    },
    "draw": {
     "parts": [
      "model",
+     "reader",
      "developer",
+     "said",
+     "understand",
      "nothing",
+     "shape",
+     "paper",
      "draw",
      "develop"
     ],
     "title": "card.draw",
     "at": [
-     520,
-     220
+     530,
+     240
     ],
     "size": [
      340,
-     300
+     250
     ],
     "names": {
-     "CONDITIONING": "words",
-     "LATENT": "part.paper",
+     "STRING": "words",
+     "text": "words",
      "IMAGE": "result",
-     "CLIP": "part.reader"
+     "images": "result",
+     "words": "words"
     },
     "show": [
+     {
+      "control": "shape",
+      "label": "shape"
+     },
      {
       "control": "seed",
       "label": "seed"
@@ -82,34 +85,37 @@
     ],
     "title": "card.result",
     "at": [
-     960,
+     970,
      0
     ],
-    "size": [
-     950,
-     760
-    ],
     "names": {
-     "CONDITIONING": "words",
-     "LATENT": "part.paper",
+     "STRING": "words",
+     "text": "words",
      "IMAGE": "result",
-     "CLIP": "part.reader",
      "images": "result"
     },
     "picture": true
    }
   },
   "steps": {
+   "words": "part.words",
    "model": "part.model",
    "reader": "part.reader",
    "developer": "part.developer",
-   "words": "part.words",
+   "said": "part.said",
+   "understand": "part.understand",
    "nothing": "part.nothing",
    "shape": "part.shape",
    "paper": "part.paper",
    "draw": "part.draw",
    "develop": "part.develop",
    "save": "part.save"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
   }
  },
  "model": {
@@ -133,21 +139,33 @@
    "vae_name": "qwen_image_vae.safetensors"
   }
  },
- "words": {
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "understand": {
   "class_type": "CLIPTextEncode",
   "inputs": {
    "clip": [
     "reader",
     0
    ],
-   "text": ""
+   "text": [
+    "said",
+    0
+   ]
   }
  },
  "nothing": {
   "class_type": "ConditioningZeroOut",
   "inputs": {
    "conditioning": [
-    "words",
+    "understand",
     0
    ]
   }
@@ -180,7 +198,7 @@
     0
    ],
    "positive": [
-    "words",
+    "understand",
     0
    ],
    "negative": [

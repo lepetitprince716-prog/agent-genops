@@ -2,9 +2,9 @@ from . import drawing, on_the_canvas
 
 
 def nodes() -> list:
-    from .shape import Shape
+    from .small_nodes import Shape, Words
 
-    return [Shape]
+    return [Shape, Words]
 
 
 def ready() -> None:
