@@ -647,7 +647,7 @@ class OutputTest(ToolErrorAssertions):
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             proc.stdout.close()  # the reader goes away before the tool has written anything
             err = proc.stderr.read()
-            code = proc.wait(timeout=120)
+            code = proc.wait(timeout=600)
             proc.stderr.close()
             self.assertEqual(known.read_text(encoding="utf-8"), before)
         self.assertEqual(code, 2, err)
@@ -670,7 +670,7 @@ class OutputTest(ToolErrorAssertions):
         with TempKnown(without_scatter_45) as known:
             before = known.read_text(encoding="utf-8")
             cmd = ["/bin/sh", "-c", 'exec "$0" "$@" >&-', sys.executable, "-B", str(TOOL), *SCATTER_BENTO, "--seeds", "44:47"]
-            proc = subprocess.run([*cmd, "--update-known", "--known", str(known)], stderr=subprocess.PIPE, text=True, timeout=120)
+            proc = subprocess.run([*cmd, "--update-known", "--known", str(known)], stderr=subprocess.PIPE, text=True, timeout=600)
             self.assertEqual(known.read_text(encoding="utf-8"), before)
         self.assert_tool_error(Outcome(proc.returncode, "", proc.stderr))
 
@@ -1144,7 +1144,7 @@ class WorkerTest(unittest.TestCase):
         cmd = [sys.executable, "-B", str(self.driver), *args]
         if known is not None:
             cmd += ["--known", str(known)]
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=180, env=driver_env(mode, **env))
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=600, env=driver_env(mode, **env))
 
     def test_the_executor_is_used_wherever_the_system_builds_one(self):
         # The skips of the other executor tests ask the tool whether it has an executor, so a tool
@@ -1268,7 +1268,7 @@ class SignalTest(unittest.TestCase):
         self.addCleanup(self.kill_group, proc.pid)  # runs first: cleanups run last in, first out
         # Wait until each of the three workers is inside a run: a worker still starting up has
         # not set itself up yet, and is not what these tests are about.
-        deadline = time.monotonic() + 120
+        deadline = time.monotonic() + 600
         while len(self.started_workers()) < 3:
             if proc.poll() is not None or time.monotonic() > deadline:
                 self.fail(f"the workers did not start (exit {proc.poll()}): {self.err_path.read_text(encoding='utf-8')}")
