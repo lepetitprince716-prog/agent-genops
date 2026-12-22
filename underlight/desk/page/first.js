@@ -1,5 +1,5 @@
 import { $, fill, h } from './dom.js'
-import { ask, say, spoken } from './server.js'
+import { ask, say, sentences, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { act, choose } from './actions.js'
 import { size } from './tasks.js'
@@ -28,10 +28,8 @@ function like(name) {
   liked.length ? propose() : show()
 }
 
-const base = () => proposal.base
-
 async function begin() {
-  if (base().bytes_missing && !await act('start_setup', { base: proposal.base.id })) return
+  if (!proposal.base.ready && !await act('start_setup', { base: proposal.base.id })) return
   leave()
 }
 
@@ -59,14 +57,15 @@ view(() => {
 
 function offer() {
   const { base, computer, free_bytes: free } = proposal
+  const toDownload = proposal.download_bytes - proposal.styles.reduce((sum, style) => sum + style.bytes_missing, 0)
   return [
     h('div', {},
       h('h3', {}, base.name),
-      h('p', {}, base.what_for, ' ', base.why),
+      h('p', {}, sentences(base.what_for, base.why)),
       h('p', { class: 'terms' }, base.terms),
       h('p', { class: 'terms' }, computer)),
     h('div', { class: 'go' },
-      h('button', { type: 'button', class: 'main', onclick: begin }, base.bytes_missing ? say('desk.first.fetch', { size: size(base.bytes_missing) }) : say('desk.first.start')),
+      h('button', { type: 'button', class: 'main', onclick: begin }, !base.ready && toDownload > 0 ? say('desk.first.fetch', { size: size(toDownload) }) : say('desk.first.start')),
       h('p', {}, say('desk.first.free', { free: size(free) })))
   ]
 }

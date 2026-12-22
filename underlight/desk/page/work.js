@@ -42,7 +42,7 @@ view(() => {
     group.length > 1 && thumbs(desk.sheet, group)
   ])
   if (laid) came.querySelector('.thumbs .now')?.scrollIntoView({ block: 'nearest' })
-  fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, version?.id, desk.cards.length], () => controls(begun))
+  fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, model(), version?.id, desk.cards.length], () => controls(begun))
   settings.hidden = doing.hidden = desk.letterOut
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent

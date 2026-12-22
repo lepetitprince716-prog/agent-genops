@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import laying, shelf
+from underlight.cards import pretend, shelf
 from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
@@ -18,15 +18,10 @@ class Desk(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         root = Path(folder.name)
-        self.call = Call("en", "page", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), mock.Mock())
-        self.call.comfy.get.return_value = {"devices": [{"name": "a card nobody measured"}]}
-        self.call.comfy.post.return_value = {"prompt_id": "p"}
+        self.call = Call("en", "page", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), pretend.comfy())
         self.here = mock.patch("underlight.cards.drawing.missing", return_value=[])
         self.here.start()
         self.addCleanup(self.here.stop)
-        laid = mock.patch("underlight.cards.laying.lay", return_value=laying.Laid({}, {"extra": {"underlight": {}}}))
-        laid.start()
-        self.addCleanup(laid.stop)
 
     def do(self, name, **given):
         answer = operations.run(name, given, self.call)

@@ -1,7 +1,7 @@
 /** What the server last said, and the words and settings the person has not sent yet. */
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
-  cards: [], card: null, sheets: [], sheet: null, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
+  cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
   circle: '', slipOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false
 }
 

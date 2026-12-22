@@ -1,5 +1,5 @@
 import { $, fill, h } from './dom.js'
-import { ask, say, spoken, told } from './server.js'
+import { ask, say, sentences, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
 import { act } from './actions.js'
 import { size } from './tasks.js'
@@ -48,18 +48,15 @@ async function doing(name, given) {
   if (opened) await look()
 }
 
-function models({ computer, models, styles }) {
-  return [
-    h('p', { class: 'state' }, computer),
-    h('ul', {}, ...models.map(one)),
-    styles.length > 0 && [h('h2', {}, say('desk.title.styles')), h('ul', {}, ...styles.map(one))]
-  ].flat()
+/** Only models that a card on this desk draws with. */
+function models({ computer, models }) {
+  return [h('p', { class: 'state' }, computer), h('ul', {}, ...models.filter(model => desk.models.includes(model.id)).map(one))]
 }
 
 const one = model => h('li', {},
   h('h3', {}, model.name),
   model.what_for !== model.name && h('p', {}, model.what_for),
-  h('p', { class: 'state' }, [model.fits, model.terms].filter(Boolean).join(' ')),
+  h('p', { class: 'state' }, sentences(model.fits, model.terms)),
   model.ready
     ? h('p', { class: 'state' }, say('desk.model.here'))
     : model.runs !== false && h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes_missing) })))

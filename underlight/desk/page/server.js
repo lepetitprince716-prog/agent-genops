@@ -15,6 +15,8 @@ export function say(key, facts = {}) {
   return (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => facts[name] ?? '')
 }
 
+export const sentences = (...said) => said.filter(Boolean).join(/^(zh|ja)/.test(language) ? '' : ' ')
+
 export const known = key => key in texts
 
 /** A trouble is stored in the language it happened in; tell it in the one the page speaks now. */

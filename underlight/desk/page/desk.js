@@ -25,7 +25,7 @@ async function open() {
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: desk.card ?? page.cards.find(card => card.id === new URLSearchParams(location.search).get('card')) ?? page.cards[0],
-    circle: page.circle, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
+    circle: page.circle, models: page.models, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   followTop()
@@ -34,12 +34,12 @@ async function open() {
   show()
 }
 
-/** Every finished picture tells how long this computer takes. */
-async function learnTime(id) {
-  const answer = await ask('list_cards', { card: id })
-  const card = desk.cards.find(known => known.id === id)
-  if (!answer.ok || !card) return
-  card.models = answer.result.models
+/** A finished picture tells how long this computer takes; a model that arrived or was chosen may be the one to draw with. */
+async function learnCards() {
+  const answer = await ask('open_page', { sheet: desk.sheet?.id ?? '', language: desk.language })
+  if (!answer.ok) return
+  desk.cards = answer.result.cards
+  desk.card = desk.cards.find(card => card.id === desk.card?.id) ?? desk.cards[0]
   show()
 }
 
@@ -61,7 +61,7 @@ hear('sheet', ({ sheet }) => {
   if (sheet.id === desk.sheet?.id) lay(sheet)
   else if (begun && !desk.unsent && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
-  if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnTime(newest.card) }
+  if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
 hear('progress', ({ sheet, version, share }) => {
   const name = nameOf(sheet, version)
@@ -69,10 +69,11 @@ hear('progress', ({ sheet, version, share }) => {
   show()
 })
 hear('preview', ({ sheet, version, number }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number }; show() })
-hear('task', ({ task }) => { desk.tasks[task.id] = task; show() })
+hear('task', ({ task }) => { desk.tasks[task.id] = task; show(); if (task.state === 'done') learnCards() })
 hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
 hear('settings', ({ settings }) => {
   const chosen = settings.desk ?? {}
+  if (settings.models?.base !== desk.base) { desk.base = settings.models?.base; learnCards() }
   desk.waiting = chosen.waiting ?? null
   desk.depth = chosen.depth ?? desk.depth
   if (chosen.language && desk.opened && chosen.language !== desk.language && !location.search.includes('language=')) return open()
