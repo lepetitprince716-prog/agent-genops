@@ -13,9 +13,10 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 .inside .programs { gap: 14px }
 .programs li { grid-template-columns: 1fr auto; align-items: center }
 .programs li button { margin: 0 }
-.programs p { grid-column: 1 / -1 }
+.programs p, .programs .asks { grid-column: 1 / -1 }
+.programs .asks button { margin: 12px 8px 0 0 }
 .state { color: #B9D9D2 }
 .wrong { display: grid; gap: 10px; justify-items: start; background: var(--room); border-radius: 4px; padding: 16px 18px }
 .lines { display: grid; gap: 12px; justify-items: start }
-.lines pre { background: var(--room); border-radius: 4px; padding: 14px 16px; width: 100%; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap }
+.lines pre, .asks pre { background: var(--room); border-radius: 4px; padding: 14px 16px; width: 100%; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
 @media (max-width: 560px) { .inside { padding: 20px 18px 40px } }

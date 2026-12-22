@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Trouble, near, places
-from ..machine.found import ai_programs
-from ..machine.host import Host
+from ..machine import Host, ai_programs
 
 NAME = "underlight"
 _KNOWN = json.loads(Path(__file__).with_name("programs.json").read_text(encoding="utf-8"))

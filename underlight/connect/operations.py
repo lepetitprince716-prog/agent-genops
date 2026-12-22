@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import json
 import subprocess
+from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, operation
+from ..hub import Answer, Call, operation, places
 from ..hub.texts import load
+from ..machine import Host
 from . import keeping, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, one, server
 
@@ -47,15 +49,28 @@ def connect_ai(call: Call, program: Annotated[str, "The id from list_ai, for exa
 def disconnect_ai(call: Call, program: Annotated[str, "The id from list_ai."]) -> Answer:
     """Take our entry out of one AI program's settings again. Everything else in the file stays as it is."""
     found = one(program)
-    kept = settings_file.disconnect(found)
-    skills.take_back(found)
-    keeping.see_through_restart(found, False)
+    kept = _leave(found)
     return Answer({"program": found.name, "file": str(found.file), "copy_of_before": str(kept or ""), "then": call.say("connect.then.gone", name=found.name)})
+
+
+def disconnect_every(host: Host | None = None) -> None:
+    """Only entries that lead to this folder. Another Underlight on the same computer keeps its own."""
+    for program in all_programs(host):
+        entry = settings_file.entry_in(program)
+        if entry and str(places.PACK / "cli.py") in entry.get("args", []):
+            _leave(program)
+
+
+def _leave(program: AiProgram) -> Path | None:
+    kept = settings_file.disconnect(program)
+    skills.take_back(program)
+    keeping.see_through_restart(program, False)
+    return kept
 
 
 def _told(call: Call, program: AiProgram, connected: bool) -> dict[str, Any]:
     told = {"id": program.id, "name": program.name, "connected": connected, "file": str(program.file), "writes": _entry(program)}
-    return {**told, "then": _then(call, program)} if connected else told
+    return {**told, **({"then": _then(call, program)} if connected else {"question": call.say("ask.connect_ai", **_what_connecting_writes(call, program.id))})}
 
 
 def _then(call: Call, program: AiProgram) -> str:

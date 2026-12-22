@@ -1,3 +1,3 @@
-from . import operations
+from .operations import disconnect_every
 
-__all__ = ["operations"]
+__all__ = ["disconnect_every"]

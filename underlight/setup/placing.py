@@ -9,9 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..hub import Repair, Trouble, places
-from ..machine.environment import comfyui_version
-from ..machine.found import comfyui_at
-from ..machine.model import Unknown
+from ..machine import Unknown, comfyui_at, comfyui_version
 
 FOLDER = "underlight-sketchiii"
 _LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")

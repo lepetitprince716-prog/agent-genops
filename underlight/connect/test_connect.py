@@ -9,9 +9,9 @@ from unittest import mock
 
 import psutil
 
-from underlight.connect import jsonc, keeping, programs, settings_file, skills, toml
+from underlight.connect import disconnect_every, jsonc, keeping, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
-from underlight.hub import Trouble
+from underlight.hub import Trouble, places
 from underlight.machine.host import Folders, Host
 
 SAMPLES = Path(__file__).with_name("samples")
@@ -63,6 +63,16 @@ class EveryProgram(Bench):
                 self.assert_nothing_lost(raw, program.file.read_bytes())
                 settings_file.disconnect(program)
                 self.assertEqual(program.file.read_bytes(), raw)
+
+    def test_taking_underlight_out_leaves_the_entry_of_another_one(self):
+        mine, raw = self.placed("cursor")
+        other, _ = self.placed("codex")
+        settings_file.connect(other)
+        with mock.patch.object(programs, "server", lambda: {"command": "python", "args": ["-s", str(places.PACK / "cli.py"), "mcp"]}):
+            settings_file.connect(self.program("cursor"))
+        disconnect_every(self.host)
+        self.assertEqual(mine.file.read_bytes(), raw)
+        self.assertTrue(settings_file.connected(other))
 
     def test_undoing_after_the_program_changed_its_file_keeps_that_change(self):
         for name in self.NAMES:

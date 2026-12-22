@@ -1,0 +1,14 @@
+# connect
+
+Tells an AI program about the desk: one entry in its settings, a dated copy of the file first, and the same entry out again.
+
+- `programs.json` holds what differs between programs: format, section, extra fields. Where a program and its settings lie is in `../machine/clients.json`. A new program needs a line in both, a sample in `samples/`, and a sentence `connect.then.<id>` in every language.
+- `jsonc.py` and `toml.py` change one entry in the text and leave comments, order and spacing alone.
+- `skills.py` copies the folders of `../skills/` that hold a `SKILL.md` into the program's skills folder and takes the same ones back.
+
+## What bites
+
+- Claude Desktop writes its settings from memory while it runs and drops what was added meanwhile. `keeping.py` waits until it has closed and puts our entry back.
+- Undoing restores the dated copy only when nobody else changed the file since. Otherwise only our entry leaves.
+- A settings file with a mistake in it is never written. The person is told where the mistake is.
+- Tests and tries never use the real home folder: Windows tells it regardless of the environment, so hand a `Host` with other `folders` to `all_programs` and `one`.

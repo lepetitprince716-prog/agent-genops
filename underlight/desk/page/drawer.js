@@ -12,10 +12,18 @@ const INSIDE = { models, computer, ai, packs: found => [done && h('p', {}, done)
 let opened = ''
 let found = null
 let done = ''
+/** The AI program whose settings the person is being asked about. */
+let asked = ''
+
+function wonder(program) {
+  asked = program
+  show()
+}
 
 export async function openDrawer(name, said = '') {
   opened = name
   found = null
+  asked = ''
   done = said
   desk.trouble = null
   if (!drawer.open) drawer.showModal()
@@ -36,7 +44,7 @@ drawer.addEventListener('click', event => { if (event.target === drawer) drawer.
 
 view(() => {
   if (!opened) return
-  fill(drawer, [spoken(), opened, found, done, desk.trouble], () => h('div', { class: 'inside' },
+  fill(drawer, [spoken(), opened, found, done, asked, desk.trouble], () => h('div', { class: 'inside' },
     h('div', { class: 'head' }, h('h2', {}, say(`desk.title.${opened}`)), h('button', { type: 'button', onclick: () => drawer.close() }, say('desk.close'))),
     !found ? h('p', {}, say(`desk.reading.${opened}`))
       : found.ok ? INSIDE[opened](found.result)
@@ -82,7 +90,11 @@ function ai({ programs, lines }) {
   return [
     h('ul', { class: 'programs' }, ...programs.map(program => h('li', {},
       h('h3', {}, program.name),
-      h('button', { type: 'button', onclick: () => doing(program.connected ? 'disconnect_ai' : 'connect_ai', { program: program.id }) }, say(program.connected ? 'desk.ai.disconnect' : 'desk.ai.connect')),
+      asked === program.id ? null
+        : h('button', { type: 'button', onclick: () => program.connected ? doing('disconnect_ai', { program: program.id }) : wonder(program.id) }, say(program.connected ? 'desk.ai.disconnect' : 'desk.ai.connect')),
+      asked === program.id && h('div', { class: 'asks' },
+        h('p', {}, program.question.split('\n')[0]), h('pre', { tabindex: '0' }, program.writes),
+        h('button', { type: 'button', onclick: () => { asked = ''; doing('connect_ai', { program: program.id }) } }, say('desk.yes')), h('button', { type: 'button', onclick: () => wonder('') }, say('desk.no'))),
       program.connected && h('p', { class: 'state' }, say('desk.ai.connected')),
       program.then && h('p', {}, program.then)))),
     h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))

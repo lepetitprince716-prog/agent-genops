@@ -1,0 +1,21 @@
+# setup
+
+Puts Underlight on a computer, starts it, and takes it out again.
+
+- `windows/Install.bat` opens the window (`window.ps1`, `window.xaml`). The window starts `install.ps1` in a second process and reads its small report file. An AI runs the same `install.ps1` with `-Check`, `-New`, `-Into` or `-Remove`; `../INSTALL.md` tells it how.
+- `engine.json` names the one ComfyUI we install, with its hash. A newer one means new numbers there and one full run.
+- `placing.py` copies our folder into a ComfyUI and moves an older one aside. `starting.py` starts ComfyUI for `open_desk` in a window that can be closed (`run_comfyui.py`), on the next free port, and keeps its words in `user/underlight/comfyui.log`.
+- `start_here.py` is behind `Underlight.bat` and the shortcut.
+- `build_zip.py <folder>` makes the file people download, from the files git knows.
+
+## What bites
+
+- `.ps1` files stay ASCII. Windows PowerShell 5.1 reads them in the system's old code page. Every word comes from `texts/`.
+- PowerShell names do not care about capitals: `$state` and `$State` are one variable.
+- `Install.bat` starts PowerShell minimised, and Windows hands that on to the first window. `window.ps1` undoes it.
+- `window_door.py` may run in a Python that never ran ComfyUI, without numpy or psutil. It loads only `setup`, `connect` and `hub`.
+- When our folder is moved while ComfyUI runs, nothing can be read from it any more. Read words before `placing.aside`.
+- The `tar` of Windows 11 opens `.7z`; the one of Windows 10 does not, so 7-Zip's own `7zr.exe` is fetched there.
+- `UNDERLIGHT_START_WITH="--lowvram"` adds words to ComfyUI's start line from the next start on.
+
+`python underlight/check.py setup` tests all of it without a download.

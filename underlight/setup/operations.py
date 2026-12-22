@@ -6,10 +6,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..connect import settings_file
-from ..connect.programs import all_programs
+from ..connect import disconnect_every
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, places
-from ..machine.found import comfy_installs
+from ..machine import comfy_installs
 from . import placing, start_file, starting
 
 DOORS = ("page", "shell")
@@ -51,9 +50,7 @@ def add_to_comfyui(
 @operation(doors=DOORS, offline=True, writes=True, asks=lambda call: {"folder": str(places.PACK)})
 def remove_underlight(call: Call) -> Answer:
     """Take Underlight out of this ComfyUI: moves its folder aside, takes our entry out of the AI programs, and removes our shortcut. Pictures, sheets and models stay."""
-    for program in all_programs():
-        if settings_file.connected(program):
-            settings_file.disconnect(program)
+    disconnect_every()
     # read now: afterwards the words are in the moved folder
     then = call.say("setup.then.removed")
     made = start_file.made(call)
