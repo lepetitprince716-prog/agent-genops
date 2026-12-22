@@ -25,7 +25,8 @@ import urllib.parse
 import urllib.request
 import zlib
 from dataclasses import replace
-from typing import Any, Iterator, Mapping
+from functools import lru_cache
+from typing import Any, Collection, Iterator, Mapping
 
 from ..ingest.limits import MAX_DEPTH, MAX_JSON_BYTES, exceeds_depth, reject_constant
 from ..nodedefs import templates as templates_mod
@@ -246,6 +247,21 @@ def _checked(parse: Any, doc: Any, where: str) -> Any:
         raise _missing(f"{where}: {exc}") from None
 
 
+@lru_cache(maxsize=1)
+def _bundled_core() -> tuple[dict[str, Any], dict[str, set[str]]]:
+    return _split(_parse_json(read_bytes(CORE_FILE), CORE_FILE), CORE_FILE)
+
+
+@lru_cache(maxsize=1)
+def _bundled_truth() -> Any:
+    return _checked(truth_mod.parse_truth, read_json(TRUTH_FILE), "truth")
+
+
+@lru_cache(maxsize=1)
+def _bundled_templates() -> Any:
+    return _checked(templates_mod.parse_templates, read_json(TEMPLATES_FILE), "templates")
+
+
 # --- the registry ---------------------------------------------------------------------
 
 
@@ -288,6 +304,7 @@ class NodeDefs:
         templates: Any = None,
         include_core: bool = True,
         include_custom: bool = False,
+        only: Collection[str] | None = None,
     ) -> NodeDefs:
         """Build the registry.
 
@@ -298,6 +315,8 @@ class NodeDefs:
         bundled core ``/object_info`` out. ``include_custom=True`` also loads the curated
         high-frequency custom node pack registry (``custom_nodedefs.json``), never shadowing
         bundled core nodes and always overridden by user-supplied ``object_info``.
+        ``only`` names the types to build, which is what a single graph needs; frontend-only
+        types are always there.
         """
         entries: dict[str, tuple[Mapping[str, Any], set[str], str]] = {}
         core: dict[str, tuple[Mapping[str, Any], set[str]]] = {}
@@ -305,17 +324,18 @@ class NodeDefs:
             custom_nodes, custom_held = _split(_parse_json(read_bytes(CUSTOM_FILE), CUSTOM_FILE), CUSTOM_FILE)
             entries.update((name, (entry, custom_held.get(name, set()), CUSTOM_FILE)) for name, entry in custom_nodes.items())
         if include_core:
-            nodes, held = _split(_parse_json(read_bytes(CORE_FILE), CORE_FILE), CORE_FILE)
+            nodes, held = _bundled_core()
             core = {name: (entry, held.get(name, set())) for name, entry in nodes.items()}
             entries.update((name, (entry, held.get(name, set()), CORE_FILE)) for name, entry in nodes.items())
         if object_info is not None:
             nodes, held = _split(object_info, "--nodedefs")
             entries.update((name, (entry, held.get(name, set()), "--nodedefs")) for name, entry in nodes.items())
         bundled_truth = truth is None
-        truth_nodes = _checked(truth_mod.parse_truth, read_json(TRUTH_FILE) if bundled_truth else truth, "truth")
-        chosen = _checked(
-            templates_mod.parse_templates, read_json(TEMPLATES_FILE) if templates is None else templates, "templates"
-        )
+        truth_nodes = _bundled_truth() if truth is None else _checked(truth_mod.parse_truth, truth, "truth")
+        chosen = _bundled_templates() if templates is None else _checked(templates_mod.parse_templates, templates, "templates")
+        if only is not None:
+            entries = {name: entry for name, entry in entries.items() if name in only}
+            chosen = {name: options for name, options in chosen.items() if name in only}
 
         defs: dict[str, NodeDef] = {}
         versioned: dict[tuple[str, str], NodeDef] = {}

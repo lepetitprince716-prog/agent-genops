@@ -22,4 +22,4 @@ def of_types(definitions: dict[str, Any], used: set[str]) -> NodeDefs:
 
 @lru_cache(maxsize=32)
 def _read(entries: str) -> NodeDefs:
-    return NodeDefs.load(object_info=json.loads(entries), include_core=False)
+    return NodeDefs.load(object_info=(known := json.loads(entries)), only=known)
