@@ -6,6 +6,7 @@ build isolation or a package index, and run from a folder outside the checkout w
 contents as the only ``cwc`` on the path.
 """
 
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -23,11 +24,18 @@ from cwc.tests.graphs import txt2img
 DATA = support.ROOT / "data"
 
 
+def _setuptools() -> int:
+    try:
+        return int(importlib.metadata.version("setuptools").split(".")[0])
+    except importlib.metadata.PackageNotFoundError:
+        return 0
+
+
 def _data_files() -> list[str]:
     return sorted(p.name for p in DATA.iterdir() if p.is_file() and p.suffix != ".pyc")
 
 
-@unittest.skipUnless(importlib.util.find_spec("setuptools"), "setuptools is needed to build the wheel")
+@unittest.skipUnless(_setuptools() >= 77, "setuptools 77 or newer is needed to build the wheel: older ones cannot read the licence line")
 @unittest.skipUnless(importlib.util.find_spec("pip"), "pip is needed to build the wheel")
 class BuiltWheelTest(unittest.TestCase):
     @classmethod

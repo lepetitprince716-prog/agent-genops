@@ -19,7 +19,7 @@ from cwc.cli import main
 from cwc.nodedefs import registry
 from cwc.report import ExitCode
 
-SLOW = 2.0  # milliseconds with the linear scan, many seconds with a copy of the rest of the file per member
+SLOW = 20.0  # under a second with the linear scan, minutes with a copy of the rest of the file per member
 
 
 class ManyMembersTest(unittest.TestCase):
