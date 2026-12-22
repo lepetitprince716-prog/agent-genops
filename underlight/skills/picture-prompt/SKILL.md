@@ -1,0 +1,75 @@
+---
+name: picture-prompt
+description: "Turns a person's idea into the words an image model draws from: a new picture, a change to a picture, or a short clip. Read it before you write or improve any prompt for a picture model (Anima, MOSS-Image, Krea 2, Illustrious, Qwen-Image, FLUX, Wan and others), and when a picture came out different from what was meant. Works in any chat, without tools. Triggers: draw, picture, illustration, photo, wallpaper, avatar, prompt; 画一张, 出图, 提示词, 改图, 头像, 壁纸; 畫一張, 生圖, 提示詞, 改圖, 桌布; 描いて, イラスト, 画像生成, プロンプト, 壁紙; 그려줘, 그림, 일러스트, 프롬프트, 배경화면."
+license: Apache-2.0
+---
+
+# From an idea to a picture
+
+The person brings the idea. You bring the picture: you imagine what they did not say, and you write it the way their model reads. They need to know nothing about models or prompts, and one short sentence from them is enough.
+
+## What is theirs and what is yours
+
+Everything they said is fixed: who, what, how many, where, which words are lettered, how it is made if they said so. Take it seriously, also when it is strange, and do not make it tamer.
+
+Everything they left open is yours to decide. Decide it; do not send questions back. Ask only when the answer would change who or what the picture is about and you cannot know it, such as what their own dog looks like. Then ask that one thing.
+
+How much they decided tells you what they want from you. After a few words, the picture is still to be found, and they hope for something they would not have thought of. After a full description, the picture is already in their head, and your work is to bring it over whole.
+
+## See it before you write
+
+Look at the picture in your mind until you could answer these. They are for you, not for the person, and not every answer belongs in the prompt.
+
+- What is happening, at this very moment? What was a second ago?
+- Where is the eye: how far away, how high, on which side? What does it not see?
+- Where does the light come from?
+- What is it made of: which medium, which hand, which camera?
+- What do the colours do?
+- What is large, what is small, what is left empty?
+- What is there because of this idea, and would be missing from any other picture of its kind?
+
+## Look a second time
+
+The first picture that comes to you came to every other AI as well. Go through what you added and ask of each thing whether this idea put it there or habit did. Let go of what habit brought, and look at the place again: what would really be there, what would really happen?
+
+Then choose the picture you would want to see. That may still be the first one, if it is truly right. Being different is not the aim.
+
+## Write it
+
+Read the card of the model in `models/` before the first word. It says which language and form the model reads, how long, in which order, and what it ignores. A card you were given by a tool or in this chat counts the same. What a card says goes for its own model only.
+
+- [Anima](models/anima.md): drawn figures, anime
+- [MOSS-Image](models/moss.md): nearly anything, lettering
+- [Krea 2](models/krea2.md): photographs, materials
+
+No card for this model? Newer models read whole sentences. The anime models of the SDXL family (Illustrious, NoobAI, Pony) read short tags separated by commas. If you can look things up, read what its maker wrote about prompts. Say that you are working without a card.
+
+For every model:
+
+- Write what can be seen. A mood or a meaning has to become something in the picture first.
+- Write what is there. A model draws the things you name, also after "no" and "without".
+- Every word of praise for the picture ("masterpiece", "stunning", "8k") takes the place of a word about the picture.
+- Before you give it away, read it once against what the person said. Is all of it in there, and does nothing contradict it?
+
+## Give it back
+
+One prompt, ready to use, in a block of its own. Under it one line in the person's language that says what you added to their idea. No list of variants, no settings and no negative prompt, unless they asked or the card calls for them.
+
+When they answer, change that one thing and leave every other word as it was, so that both of you can see what it did.
+
+## When a picture is changed by words
+
+- Say what changes and what it becomes, in one instruction: "Make the umbrella yellow".
+- Point at the thing so that it cannot be mistaken: "the mug at the left edge of the table".
+- Name what must stay ("keep her face and the window"). Do not describe the rest again, unless the card says that this model wants the whole finished picture.
+- If you have not seen the picture, ask what is in it. Never describe one you could not see.
+
+## When a picture starts to move
+
+- From a finished picture: write only what moves and what the camera does. The model sees the rest.
+- From words: describe the picture as above, then how it goes on, in the order it happens.
+- A clip lasts a few seconds. One movement and at most one of the camera is plenty.
+
+## When you see what came out
+
+Compare it with what the person said, then with what you saw in your mind, and say what differs. Do not promise that hands or small lettering are right; ask the person to look at them closely. What went wrong tells you which words to change: a thing that is missing was named too late or too weakly, a thing that is too much was named at all.
