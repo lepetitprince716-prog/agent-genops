@@ -50,7 +50,7 @@ def _node(used: UsedNode, old: dict[str, Any], new: dict[str, Any] | None) -> Br
         after = new["output"][place] if place < len(new["output"]) else None
         if after is None or not _goes_with(before, after):
             return Broken("output_changed", name, str((old.get("output_name") or old["output"])[place]) if place < len(old["output"]) else str(place + 1))
-    if used.by_place and _row(new)[: len(_row(old))] != _row(old):
+    if used.by_place and _shifted(_row(old), _row(new)):
         return Broken("values_shifted", name)
     return None
 
@@ -67,11 +67,17 @@ def _inputs(definition: dict[str, Any]) -> dict[str, tuple[str, tuple[Any, ...],
     return found
 
 
-def _row(definition: dict[str, Any]) -> list[str]:
+def _shifted(had: list[tuple[str, str]], has: list[tuple[str, str]]) -> bool:
+    """The editor fills the fields by place. A field with a new name in the old place still gets its value."""
+    old, new = ({name for name, _ in row} for row in (had, has))
+    return len(has) < len(had) or any(a != b and (a[0] in new or b[0] in old or a[1] != b[1]) for a, b in zip(had, has))
+
+
+def _row(definition: dict[str, Any]) -> list[tuple[str, str]]:
     order = definition.get("input_order") or {}
     inputs = _inputs(definition)
     names = [name for part in ("required", "optional") for name in order.get(part, [])] or list(inputs)
-    return [name for name in names if inputs.get(name, ("",))[0] in _IN_A_FIELD]
+    return [(name, inputs[name][0]) for name in names if name in inputs and inputs[name][0] in _IN_A_FIELD]
 
 
 def _goes_with(before: Any, after: Any) -> bool:

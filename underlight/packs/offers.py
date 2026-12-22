@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -62,9 +63,23 @@ class Wheel:
         return f"{self.name}-{self.version}-{self.sha256[:8]}"
 
 
-@lru_cache(maxsize=None)
 def offers() -> dict[str, Offer]:
-    return {offer["id"]: Offer(**offer) for offer in json.loads((HERE / "offers.json").read_text(encoding="utf-8"))}
+    return {**_ours(), **_practice()}
+
+
+@lru_cache(maxsize=None)
+def _ours() -> dict[str, Offer]:
+    return _read(HERE / "offers.json")
+
+
+def _practice() -> dict[str, Offer]:
+    """The stories bring packs of their own. They change between two clicks, so the file is read each time."""
+    practice = os.environ.get("UNDERLIGHT_PRACTICE_PACKS")
+    return _read(Path(practice)) if practice and os.environ.get("UNDERLIGHT_DEV") else {}
+
+
+def _read(path: Path) -> dict[str, Offer]:
+    return {offer["id"]: Offer(**offer) for offer in json.loads(path.read_text(encoding="utf-8"))}
 
 
 @lru_cache(maxsize=None)

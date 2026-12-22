@@ -4,7 +4,8 @@ import logging
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, requests, tasks
-from . import at_start, drawing, fitting, restart, sets, standing, storing, theirs
+from ..setup import starting
+from . import at_start, drawing, fitting, sets, standing, storing, theirs
 from .offers import Offer, offer, offers, this_python, wheels
 
 log = logging.getLogger("underlight")
@@ -30,7 +31,6 @@ def list_packs(
         "packs": shown,
         "yours": [told for pack in own if (told := _known(call, pack))["say"] or call.door == "page"],
         "after_restart": [pack["name"] for pack in waiting["packs"]] if waiting else None,
-        "can_restart": restart.ours(),
         "news": [_news(call, state, one) for one in state["news"]],
     }, first and Next("add_pack", {"pack": first["id"]}, call.say("packs.next.add", pack=first["name"])))
 
@@ -53,7 +53,7 @@ def add_pack(
     if any(task.state == "running" for task in tasks.recent("fit_pack")):
         raise Trouble("fitting_room_taken", Repair("wait", {"id": next(task.id for task in tasks.recent("fit_pack") if task.state == "running")}))
     if any(one["id"] == chosen.id and one["version"] == chosen.version for one in sets.wanted(state)["packs"]):
-        return Answer({"pack": chosen.name, "state": "here"}, _restart_next(call) if state["next"] != state["now"] else None)
+        return Answer({"pack": chosen.name, "state": "here", "waits_for_restart": state["next"] != state["now"]})
     instead_of = [copy.folder.name for copy in theirs.copies_of(call, chosen)]
     new = sets.with_pack(call, sets.wanted(state), chosen, instead_of)
     task = tasks.start(call, "fit_pack", lambda progress: _fit(call, chosen, new, progress, anyway), total=len(_STEPS), unit="steps", pack=chosen.id, doing=call.say("packs.doing.fetch", pack=chosen.name))
@@ -91,10 +91,8 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
     if drawing.card_has_room(call, chosen):
         fits = drawing.draw(call, home, old, new, chosen, fits, step)
     sets.begin_next(call, new)
-    if restart.ours():
-        requests.file(call, "restart_comfy", {}, {"why": call.say("packs.fits", pack=chosen.name)})
-    say = [call.say("packs.fits", pack=chosen.name), *([] if fits.page_checked else [call.say("packs.page_not_checked")]), call.say("packs.after_restart" if restart.ours() else "packs.next_start", pack=chosen.name)]
-    return {"pack": chosen.id, "say": " ".join(say), "can_restart": restart.ours(), **fits.told()}
+    say = [call.say("packs.fits", pack=chosen.name), *([] if fits.page_checked else [call.say("packs.page_not_checked")]), call.say("packs.after_restart" if _restart_too(call) else "packs.next_start", pack=chosen.name)]
+    return {"pack": chosen.id, "say": " ".join(say), **fits.told()}
 
 
 def _taking(call: Call, pack: str) -> dict[str, Any]:
@@ -111,7 +109,7 @@ def take_back_pack(call: Call, pack: Annotated[str, "The id from list_packs."]) 
     state = at_start.read(sets.home(call))
     name = _taking(call, pack)["pack"]
     sets.begin_next(call, sets.without_pack(call, state, pack))
-    return Answer({"pack": name, "say": call.say("packs.gone_after_restart" if restart.ours() else "packs.gone_next_start", pack=name), "can_restart": restart.ours()}, _restart_next(call))
+    return Answer({"pack": name, "say": call.say("packs.gone_after_restart" if _restart_too(call) else "packs.gone_next_start", pack=name)})
 
 
 def _again(call: Call, pack: str) -> dict[str, Any]:
@@ -124,24 +122,13 @@ def try_pack_again(call: Call, pack: Annotated[str, "The id from list_packs."]) 
     return add_pack(call, pack)
 
 
-def _restarting(call: Call) -> dict[str, Any]:
-    return {"why": ""}
-
-
-@operation(writes=True, asks=_restarting)
-def restart_comfy(call: Call) -> Answer:
-    """Close ComfyUI and start it again, so that a pack that was added is there. Works for a ComfyUI that Underlight started."""
-    if not restart.ours():
-        raise Trouble("cannot_restart")
-    queue = call.running().get("/queue")
-    if queue["queue_running"] or queue["queue_pending"]:
-        raise Trouble("comfy_is_drawing", Repair("restart_comfy"))
-    restart.restart()
-    return Answer({"say": call.say("packs.restarting")}, Next("list_packs", {}, call.say("packs.next.look")))
-
-
-def _restart_next(call: Call) -> Next | None:
-    return Next("restart_comfy", {}, call.say("packs.next.restart")) if restart.ours() else None
+def _restart_too(call: Call) -> bool:
+    """Puts the question on the desk when Underlight can restart this ComfyUI. Elsewhere the person does it in their own way."""
+    if starting.ours() is None:
+        return False
+    if not any(request.do == "restart_comfyui" for request in requests.waiting()):
+        requests.file(call, "restart_comfyui", {}, {})
+    return True
 
 
 def _told(call: Call, one: Offer, state: dict[str, Any], own: list[theirs.Theirs]) -> dict[str, Any]:

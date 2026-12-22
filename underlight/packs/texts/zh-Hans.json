@@ -26,15 +26,12 @@
  "packs.doing.draw": "正在用 {pack} 画几张小的试验图",
  "packs.next.add": "把 {pack} 能做什么、条款是什么告诉对方。对方想要就去请求；只有对方能点同意。",
  "packs.next.wait": "要一两分钟。等它做完，再说结果。",
- "packs.next.restart": "问一下现在能不能重启 ComfyUI。",
- "packs.next.look": "大约半分钟后再看一次。",
  "packs.fits": "{pack} 在这里能用，你原来的东西也都照常。",
  "packs.page_not_checked": "没有找到 Edge 或 Chrome，所以没检查页面。",
  "packs.after_restart": "重启 ComfyUI 后就能用。",
  "packs.next_start": "下次启动 ComfyUI 时就有了。",
  "packs.gone_after_restart": "重启 ComfyUI 后，{pack} 就恢复成原来的样子。",
  "packs.gone_next_start": "下次启动 ComfyUI 时，{pack} 就恢复成原来的样子。",
- "packs.restarting": "ComfyUI 正在重启，桌面会自己回来。",
  "packs.hole.run_code": "{pack} 有已知漏洞：陌生人做的工作流可以在这台电脑上运行程序。",
  "packs.hole.write_files": "{pack} 有已知漏洞：能连到这个 ComfyUI 的人可以在这台电脑上写入或替换文件。",
  "packs.hole.read_secrets": "{pack} 有已知漏洞：能连到这个 ComfyUI 的人可以读到你存在里面的密码。",
@@ -48,7 +45,6 @@
  "ask.add_pack": "要加上 {pack} 吗？{does}{terms}下载 {size}。会先在另一个 ComfyUI 里试用，之后随时可以撤回。",
  "ask.take_back_pack": "把 {pack} 恢复成之前的样子吗？",
  "ask.try_pack_again": "带着 {pack} 时 ComfyUI 没能正常启动，所以撤回了。要再试一次吗？",
- "ask.restart_comfy": "{why}现在重启 ComfyUI 吗？大约半分钟后桌面就回来。",
  "trouble.unknown_pack": "列表里没有叫 {given} 的节点包。相近的有：{nearest}。",
  "trouble.unknown_pack.list_packs": "看看别的节点包",
  "trouble.pack_not_as_tried": "收到的 {pack} 不是我们试过的那个版本，已经丢掉。什么都没有改动。",
@@ -86,8 +82,5 @@
  "trouble.pack_not_here": "{pack} 不是 Underlight 加的，没有可以撤回的。",
  "trouble.pack_not_here.list_packs": "看看别的节点包",
  "trouble.fitting_room_taken": "正在试用另一个节点包，一次只能试一个。",
- "trouble.fitting_room_taken.wait": "等它完成",
- "trouble.cannot_restart": "这个 ComfyUI 不是 Underlight 启动的，请你像平常那样关掉再打开。",
- "trouble.comfy_is_drawing": "ComfyUI 还在画。等图画完再重启。",
- "trouble.comfy_is_drawing.restart_comfy": "再试一次重启"
+ "trouble.fitting_room_taken.wait": "等它完成"
 }

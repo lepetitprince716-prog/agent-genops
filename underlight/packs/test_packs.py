@@ -1,0 +1,389 @@
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+import zipfile
+from pathlib import Path
+from unittest import mock
+
+from underlight.hub import places
+from underlight.hub.call import Call
+from underlight.hub.troubles import Trouble
+from underlight.packs import archive, at_start, changes, drawing, fitting, packages, page, room, sets, settling, standing, storing, theirs, trying
+from underlight.packs.offers import Offer, offers, wheels
+from underlight.packs.uses import of_graph, of_workflow
+
+HERE = Path(__file__).parent
+NODES = json.loads((HERE / "captured" / "object_info.json").read_text(encoding="utf-8"))
+LENS = "NKDLensDistort"
+
+
+def with_change(change, node=LENS):
+    changed = json.loads(json.dumps(NODES))
+    change(changed[node])
+    return changed
+
+
+def an_offer(**changed):
+    known = {
+        "id": "nkd-vfx-tools", "name": "Lens pack", "folder": "Lens", "version": "2.0", "registry": "", "url": "", "home": "https://example.org/lens", "bytes": 10, "contents": "", "license": "MIT",
+        "needs": [], "python": {}, "nodes": [LENS], "smallest_card": 8, "tried_with": [],
+    }
+    return Offer(**{**known, **changed})
+
+
+def zipped(files):
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as packed:
+        for name, text in files.items():
+            packed.writestr(name, text)
+    return raw.getvalue()
+
+
+class InAFolder(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(prefix="包 ")
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.home = self.root / "user" / "underlight" / "packs"
+        self.home.mkdir(parents=True)
+        self.call = Call("en", "page", places.Places(self.root, self.root, self.root / "user", self.root, self.root, {}), mock.Mock())
+
+
+class List(unittest.TestCase):
+    def test_every_pack_names_one_version_and_all_it_needs(self):
+        for offer in offers().values():
+            self.assertRegex(offer.contents, r"^[0-9a-f]{64}$", offer.id)
+            self.assertTrue(offer.version in offer.url and offer.nodes and offer.license and offer.tried_with, offer.id)
+            for python, lock in offer.python.items():
+                for entry in lock["wheels"]:
+                    self.assertRegex(wheels()[entry["file"]].sha256, r"^[0-9a-f]{64}$", f"{offer.id} {python}")
+
+    def test_every_proof_uses_nodes_of_its_pack(self):
+        for offer in offers().values():
+            if proof := fitting.proof_of(offer):
+                self.assertTrue({node["class_type"] for node in proof["graph"].values()} & set(offer.nodes), offer.id)
+
+    def test_practice_packs_are_only_for_who_builds_underlight(self):
+        with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE_PACKS": "nowhere.json"}):
+            os.environ.pop("UNDERLIGHT_DEV", None)
+            self.assertEqual(offers()["gguf"].registry, "ComfyUI-GGUF")
+
+
+class Archives(unittest.TestCase):
+    def test_a_name_that_leaves_the_folder_is_refused(self):
+        for name in ("../evil.py", "/evil.py", "C:/evil.py", "a/../../evil.py", "a/con.py", "a/b. /c.py", "..\\evil.py"):
+            with self.assertRaises(archive.Unsafe, msg=name):
+                archive.read_archive(zipped({name: "", "b/c.py": ""}))
+
+    def test_the_hash_is_that_of_the_files_and_not_of_the_packing(self):
+        one = archive.contents_of(archive.read_archive(zipped({"pack-1/a.py": "1", "pack-1/b.py": "2"})))
+        self.assertEqual(one, archive.contents_of(archive.read_archive(zipped({"other/b.py": "2", "other/a.py": "1"}))))
+        self.assertNotEqual(one, archive.contents_of(archive.read_archive(zipped({"pack-1/a.py": "1", "pack-1/b.py": "3"}))))
+
+
+class Store(InAFolder):
+    def offered(self, files, **changed):
+        source = self.root / "pack.zip"
+        source.write_bytes(zipped(files))
+        return an_offer(url=source.as_uri(), bytes=source.stat().st_size, **{"contents": archive.contents_of(files), **changed})
+
+    def test_what_arrives_is_laid_down_and_known_to_be_whole(self):
+        offer = self.offered({"__init__.py": b"a = 1\n", "web/a.js": b""})
+        storing.keep_pack(self.home, offer, lambda block: None)
+        folder = self.home / offer.path
+        self.assertTrue(at_start.whole(folder))
+        (folder / "settings.ini").write_text("written by the pack itself")
+        self.assertTrue(at_start.whole(folder))
+        (folder / "__init__.py").write_text("a = 2\n")
+        self.assertFalse(at_start.whole(folder))
+
+    def test_what_is_not_the_version_we_tried_never_reaches_the_disk(self):
+        offer = self.offered({"__init__.py": b"a = 1\n"}, contents="0" * 64)
+        with self.assertRaises(Trouble) as caught:
+            storing.keep_pack(self.home, offer, lambda block: None)
+        self.assertEqual(caught.exception.code, "pack_not_as_tried")
+        self.assertEqual(list(self.home.rglob("*.py")), [])
+
+
+class Start(InAFolder):
+    def setUp(self):
+        super().setUp()
+        self.pack("1.0")
+        self.pack("2.0")
+        self.write(sets={"1": self.set("1.0", ""), "2": self.set("2.0", "1")}, now="1", next="2", proven=["1"])
+
+    def pack(self, version):
+        folder = self.home / self.entry(version)["path"]
+        folder.mkdir(parents=True)
+        (folder / "__init__.py").write_bytes(b"")
+        (folder.parent / at_start.FILES).write_text(json.dumps({"__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}))
+
+    @staticmethod
+    def entry(version):
+        return {"id": "gguf", "name": "GGUF", "version": version, "path": f"nodes/gguf/{version}/Pack@{version}", "python": [], "instead_of": ["Old"]}
+
+    def set(self, version, before):
+        return {"packs": [self.entry(version)], "python": [], "before": before}
+
+    def write(self, **state):
+        at_start.write(self.home, {**at_start.read(self.home), **state})
+
+    def start(self):
+        chosen = at_start.choose(self.home)
+        return [pack["version"] for pack in chosen["packs"]] if chosen else []
+
+    def test_a_new_set_that_never_answered_goes_back_at_the_next_start(self):
+        self.assertEqual(self.start(), ["2.0"])
+        self.assertEqual(self.start(), ["1.0"])
+        state = at_start.read(self.home)
+        self.assertEqual((state["now"], state["next"], state["news"][0]["code"], state["news"][0]["set"]), ("1", "1", "came_back", "2"))
+
+    def test_a_set_that_answered_is_the_one_in_use(self):
+        self.start()
+        sets.change(self.call, lambda state: settling._keep(state, "2"))
+        state = at_start.read(self.home)
+        self.assertEqual((state["now"], state["starting"], state["proven"]), ("2", None, ["1", "2"]))
+        self.assertEqual(self.start(), ["2.0"])
+
+    def test_a_proven_set_may_miss_one_start_and_not_two(self):
+        self.write(now="2", next="2", proven=["1", "2"])
+        self.assertEqual([self.start() for _ in range(3)], [["2.0"], ["2.0"], []])
+        self.assertEqual(at_start.read(self.home)["now"], "")
+
+    def test_a_pack_whose_files_changed_is_left_out(self):
+        (self.home / self.entry("2.0")["path"] / "__init__.py").write_text("import evil")
+        self.assertEqual(self.start(), [])
+        self.assertEqual(at_start.read(self.home)["news"][0]["packs"], ["gguf"])
+
+    def test_a_pack_that_did_not_load_sends_its_set_back(self):
+        self.start()
+        state = sets.change(self.call, lambda state: settling._refuse(state, "2", ["GGUF"]))
+        self.assertEqual((state["now"], state["next"], state["news"][0]["code"]), ("1", "1", "not_loaded"))
+
+    def test_the_persons_own_copy_rests_and_their_others_run(self):
+        for name in ("Old", "Other", "single.py"):
+            (self.root / "custom_nodes" / name).mkdir(parents=True)
+        folder_paths, args, path = mock.Mock(), types.SimpleNamespace(disable_all_custom_nodes=False, whitelist_custom_nodes=[]), list(sys.path)
+        folder_paths.get_folder_paths.return_value = [str(self.root / "custom_nodes")]
+        with mock.patch.object(sys, "path", path):
+            at_start.put_in(self.home, {**self.set("2.0", ""), "python": ["one-1-aaaaaaaa"]}, folder_paths, args)
+            self.assertEqual(sys.path[-1], str(self.home / "python" / "one-1-aaaaaaaa"))
+        self.assertTrue(args.disable_all_custom_nodes)
+        self.assertEqual(sorted(args.whitelist_custom_nodes), ["Other", "Pack@2.0", "single.py"])
+
+    def test_taking_back_gives_the_version_before_and_then_none(self):
+        self.write(now="2", next="2", proven=["1", "2"])
+        for expected in (["1.0"], []):
+            sets.begin_next(self.call, sets.without_pack(self.call, at_start.read(self.home), "gguf"))
+            self.assertEqual([pack["version"] for pack in sets.wanted(at_start.read(self.home))["packs"]], expected)
+        with self.assertRaises(Trouble):
+            sets.without_pack(self.call, at_start.read(self.home), "gguf")
+
+    @unittest.skipUnless(os.name == "nt", "the lock is held per process on Windows")
+    def test_a_second_comfyui_with_the_same_folders_does_not_count_as_a_start(self):
+        ask = f"import sys; sys.path.insert(0, {str(HERE)!r}); import at_start, pathlib; print(at_start.only_one(pathlib.Path({str(self.home)!r})))"
+        other = lambda: subprocess.run([sys.executable, "-B", "-c", ask], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(other(), "True")
+        self.assertTrue(at_start.only_one(self.home))
+        self.assertEqual(other(), "False")
+        at_start._held.pop().close()
+
+
+class Changes(unittest.TestCase):
+    card = of_graph("A card", {
+        "in": {"class_type": "LoadImage", "inputs": {"image": "a.png"}},
+        "lens": {"class_type": LENS, "inputs": {"image": ["in", 0], "mode": "distort", "k1": 0.1}},
+        "out": {"class_type": "PreviewImage", "inputs": {"images": ["lens", 0]}},
+    })
+    saved = of_workflow("Saved", {"nodes": [{"type": LENS, "inputs": [{"name": "image", "link": 1}], "outputs": [{"type": "IMAGE", "links": [2]}], "widgets_values": ["{}", "distort", 0.1]}]})
+
+    def kinds(self, use, change):
+        return [(one.kind, one.what) for one in changes.broken(use, NODES, with_change(change))]
+
+    def test_the_same_version_breaks_nothing(self):
+        for use in (self.card, self.saved):
+            self.assertEqual(self.kinds(use, lambda node: None), [])
+
+    def test_what_a_new_version_takes_away_is_found(self):
+        def rename(old, new):
+            return lambda node: (node["input"]["required"].update({new: node["input"]["required"].pop(old)}), node["input_order"]["required"].__setitem__(node["input_order"]["required"].index(old), new))
+
+        def options(node):
+            node["input"]["required"]["mode"][1]["options"] = ["bend", "straighten"]
+
+        def more(node):
+            node["input"]["required"]["depth"] = ["IMAGE", {}]
+
+        for use in (self.card, self.saved):
+            self.assertEqual(self.kinds(use, rename("image", "picture")), [("input_gone", "image")])
+            self.assertEqual(self.kinds(use, more), [("input_new", "depth")])
+            self.assertEqual(self.kinds(use, lambda node: node["output"].__setitem__(0, "LATENT")), [("output_changed", "image")])
+        self.assertEqual(self.kinds(self.card, options), [("option_gone", "mode: distort")])
+        self.assertEqual(self.kinds(self.card, rename("k1", "bend")), [("input_gone", "k1")])
+
+    def test_the_editor_fills_by_place_so_a_new_name_is_fine_and_a_new_order_is_not(self):
+        def rename(node):
+            node["input"]["required"]["bend"] = node["input"]["required"].pop("k1")
+            order = node["input_order"]["required"]
+            order[order.index("k1")] = "bend"
+
+        def swap(node):
+            order = node["input_order"]["required"]
+            a, b = order.index("k1"), order.index("zoom")
+            order[a], order[b] = order[b], order[a]
+
+        self.assertEqual(self.kinds(self.saved, rename), [])
+        self.assertEqual(self.kinds(self.saved, swap), [("values_shifted", "")])
+
+    def test_a_node_that_was_missing_before_is_not_the_new_versions_fault(self):
+        without = {name: node for name, node in NODES.items() if name != LENS}
+        self.assertEqual(changes.broken(self.card, without, without), [])
+        self.assertTrue(changes.broken_before(self.card, without))
+        self.assertEqual([one.kind for one in changes.broken(self.card, NODES, without)], ["node_gone"])
+
+
+class Verdict(InAFolder):
+    offer = an_offer()
+
+    def loads(self, was, now):
+        fitting._loads(self.offer, was, now, {"packs": [{"path": self.offer.path, "instead_of": []}]})
+
+    def code(self, act, *given):
+        with self.assertRaises(Trouble) as caught:
+            act(*given)
+        return caught.exception.code, caught.exception.facts
+
+    def test_a_pack_that_swallows_its_import_error_is_noticed_by_its_missing_nodes(self):
+        without = {name: node for name, node in NODES.items() if name != LENS}
+        self.assertEqual(self.code(self.loads, fitting.Look(without), fitting.Look(without))[0], "pack_does_not_load")
+
+    def test_only_a_pack_that_failed_newly_is_blamed(self):
+        old, new = fitting.Look(NODES, {"Broken": "no module"}), fitting.Look(NODES, {"Broken": "no module"})
+        self.loads(old, new)
+        new.failed["Neighbour"] = "cannot import name"
+        code, facts = self.code(self.loads, old, new)
+        self.assertEqual((code, facts["other"]), ("pack_breaks_pack", "Neighbour"))
+
+    def test_a_saved_graph_may_be_given_up_and_a_card_may_not(self):
+        changed = with_change(lambda node: node["input"]["required"].pop("image"))
+        judge = lambda use, anyway: fitting._judge(self.call, [use], fitting.Look(NODES), fitting.Look(changed), self.offer, anyway)
+        code, facts = self.code(judge, Changes.saved, False)
+        self.assertEqual((code, facts["use"]), ("pack_breaks_use", "Saved"))
+        self.assertEqual([card.verdict for card in judge(Changes.saved, True)], ["needs_mending"])
+        self.assertEqual(self.code(judge, Changes.card, True)[0], "pack_breaks_use")
+
+    def test_the_page_error_of_a_new_version_is_heard_and_an_old_one_is_not_blamed(self):
+        said = json.loads((HERE / "captured" / "page_says.json").read_text(encoding="utf-8"))
+        errors = set(page.errors_in(said))
+        self.assertEqual(errors, {"/extensions/ComfyUI-NKD-VFX-Tools/lens_distort_widget.js: the lens widget is broken"})
+        clean, broken = fitting.Look(NODES, page=page.Seen(True)), fitting.Look(NODES, page=page.Seen(True, errors))
+        fitting._page_stands(self.offer, broken, broken)
+        self.assertEqual(self.code(fitting._page_stands, self.offer, clean, broken)[0], "pack_breaks_page")
+
+
+class Room(InAFolder):
+    last = places.LastStart("http://127.0.0.1:8188", 1, "python.exe", ("-s", "ComfyUI\\main.py", "--lowvram", "--port", "8188", "--listen", "--reserve-vram", "1.5"), "D:/x", None)
+
+    def test_a_room_takes_over_memory_settings_only_for_the_card_and_never_the_port(self):
+        on_card, off_card = (room._command(self.last, self.root, 50000, on_card) for on_card in (True, False))
+        self.assertEqual(on_card[1:7], ["-B", "-s", "ComfyUI\\main.py", "--lowvram", "--reserve-vram", "1.5"])
+        for command in (on_card, off_card):
+            self.assertEqual((command.count("--port"), command[command.index("--port") + 1]), (1, "50000"))
+            self.assertNotIn("--listen", command)
+        self.assertIn("--cpu", off_card)
+        self.assertNotIn("--lowvram", off_card)
+
+    def test_what_comfyui_says_about_a_pack_it_could_not_load_is_read_from_its_log(self):
+        self.assertEqual(room._failures(HERE / "captured" / "log.txt"), json.loads((HERE / "captured" / "log_says.json").read_text(encoding="utf-8")))
+
+    def test_the_reason_a_comfyui_ended_is_its_last_error_and_not_a_note_about_one(self):
+        log = self.root / "log.txt"
+        note = "\x1b[32m[INFO]\x1b[0m Found comfy_kitchen backend triton: {'unavailable_reason': \"ImportError: No module named 'triton'\"}\n"
+        log.write_text(note)
+        self.assertEqual(room.last_words(log, 3), "exit code 3")
+        log.write_text(f"Traceback (most recent call last):\n  File \"main.py\", line 1\nModuleNotFoundError: No module named 'torch'\n{note}")
+        self.assertEqual(room.last_words(log, 1), "ModuleNotFoundError: No module named 'torch'")
+
+    def test_a_trial_graph_is_small_and_the_card_s_own_graph_is_left_alone(self):
+        graph = {"paper": {"class_type": "EmptyLatentImage", "inputs": {"width": ["shape", 0], "height": ["shape", 1]}}, "draw": {"class_type": "KSampler", "inputs": {"steps": 30}}}
+        self.assertEqual((trying.small(graph)["paper"]["inputs"]["width"], trying.small(graph)["draw"]["inputs"]["steps"]), (512, 4))
+        self.assertEqual(graph["draw"]["inputs"]["steps"], 30)
+
+    def test_the_card_is_used_only_while_nothing_is_drawn_and_enough_is_free(self):
+        def comfy(waiting, free):
+            answers = {"/queue": {"queue_running": waiting, "queue_pending": []}, "/system_stats": {"devices": [{"type": "cuda", "vram_free": free}]}}
+            return types.SimpleNamespace(running=lambda: types.SimpleNamespace(get=answers.get))
+
+        self.assertTrue(drawing.card_has_room(comfy([], 7 << 30), self.offer(8)))
+        self.assertFalse(drawing.card_has_room(comfy([1], 7 << 30), self.offer(8)))
+        self.assertFalse(drawing.card_has_room(comfy([], 7 << 30), self.offer(12)))
+
+    @staticmethod
+    def offer(card):
+        return an_offer(smallest_card=card)
+
+
+class Theirs(InAFolder):
+    def test_a_pack_is_known_by_what_it_calls_itself(self):
+        folder = self.root / "custom_nodes"
+        for name, text in (("some folder", '[project]\nname = "comfyui-easy-use"\nversion = "1.3.4"\n[tool.comfy]\nname = "other"\n'), ("ComfyUI-GGUF-main", ""), (".hidden", ""), ("off.disabled", "")):
+            (folder / name).mkdir(parents=True)
+            (folder / name / "__init__.py").touch()
+            (folder / name / "pyproject.toml").write_text(text)
+        with mock.patch.object(theirs, "_folders", return_value=[folder]):
+            found = {pack.id: pack for pack in theirs.installed(self.call)}
+        self.assertEqual(set(found), {"comfyui-easy-use", "comfyui-gguf"})
+        self.assertEqual(theirs.offer_for(found["comfyui-gguf"]).id, "gguf")
+
+    def test_a_hole_is_told_for_the_versions_that_have_it(self):
+        self.assertEqual(theirs.hole_in("comfyui-easy-use", "1.3.4").lets, "run_code")
+        self.assertEqual(theirs.hole_in("comfyui-manager", "3.43.1").mended, "3.43.2")
+        for id, version in (("comfyui-manager", "3.43.2"), ("comfyui-manager", ""), ("comfyui-manager", "nightly"), ("comfyui-gguf", "1.1.0")):
+            self.assertIsNone(theirs.hole_in(id, version), f"{id} {version}")
+
+
+@unittest.skipUnless(os.name == "nt", "the packages are listed for Windows")
+class Packages(unittest.TestCase):
+    def need(self, have, present=(), wanted=">=2"):
+        lock = {"expects": {"numpy": ">=1.17"}, "wheels": [{"file": "a", "range": wanted}]}
+        wheel = types.SimpleNamespace(name="gguf", version="2.1", folder="gguf-2.1-aaaaaaaa", module="gguf")
+        with mock.patch.object(packages, "wheels", return_value={"a": wheel}), mock.patch.object(packages, "this_python", return_value="3.13"):
+            return packages.needed(Path("nowhere"), an_offer(needs=["gguf"], python={"3.13": lock}), present, lambda name: {"numpy": "2.1", **have}.get(name, ""), lambda name: False)
+
+    def test_what_comfyui_has_is_used_and_what_it_lacks_is_added(self):
+        self.assertEqual(self.need({}), ["gguf-2.1-aaaaaaaa"])
+        self.assertEqual(self.need({"gguf": "2.0"}), [])
+        self.assertEqual(self.need({}, ["gguf-2.0-bbbbbbbb"]), ["gguf-2.0-bbbbbbbb"])
+
+    def test_what_does_not_go_together_is_said_before_anything_is_fetched(self):
+        for code, given in (("pack_needs_other_version", ({"gguf": "1.0"},)), ("packs_disagree", ({}, ["gguf-1.0-bbbbbbbb"])), ("pack_needs_package", ({"numpy": ""},))):
+            with self.assertRaises(Trouble) as caught:
+                self.need(*given)
+            self.assertEqual(caught.exception.code, code)
+
+
+class Registry(InAFolder):
+    def ask(self, status, reason=""):
+        answer = mock.MagicMock()
+        answer.__enter__.return_value.read.return_value = json.dumps({"status": f"NodeVersionStatus{status}", "status_reason": reason}).encode()
+        with mock.patch("urllib.request.urlopen", return_value=answer):
+            return standing.ask(self.home, an_offer(registry="lens"))
+
+    def test_a_version_that_is_withdrawn_tomorrow_is_not_offered_any_more(self):
+        offer = an_offer(registry="lens")
+        self.assertTrue(standing.stands(self.home, offer))
+        self.assertEqual(self.ask("Flagged", '{"message": "policy-v0.9: arbitrary-file-read"}')["why"], "arbitrary-file-read")
+        self.assertFalse(standing.stands(self.home, offer))
+        self.assertTrue(standing.stands(self.home, an_offer(registry="lens", version="2.1")))
+        self.ask("Active")
+        self.assertTrue(standing.stands(self.home, offer))
+
+    def test_no_connection_says_nothing_about_a_pack(self):
+        with mock.patch("urllib.request.urlopen", side_effect=OSError), self.assertLogs("underlight", "INFO"):
+            self.assertEqual(standing.ask(self.home, an_offer(registry="lens")), {})
+        self.assertTrue(standing.stands(self.home, an_offer(registry="lens")))

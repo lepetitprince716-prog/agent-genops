@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import socket
 import subprocess
@@ -26,6 +27,8 @@ _KEPT_ON_CARD = {
     "--fp8_e4m3fn-unet": 0, "--fp16-unet": 0, "--bf16-unet": 0, "--fp16-vae": 0, "--fp32-vae": 0, "--bf16-vae": 0, "--use-pytorch-cross-attention": 0, "--disable-xformers": 0, "--cuda-device": 1,
 }
 _FAILED = re.compile(r"Cannot import (?P<path>.+?) module for custom nodes: (?P<said>.*)|Error while calling comfy_entrypoint in (?P<path2>.+?): (?P<said2>.*)")
+
+_COLOUR = re.compile(r"\x1b\[\d*m")
 
 
 @dataclass
@@ -59,7 +62,7 @@ def opened(call: Call, home: Path, chosen: dict[str, Any], name: str, on_card: b
     folder = home / "trial" / name
     for part in ("models", "input", "output", "temp", "user", "custom_nodes"):
         (folder / part).mkdir(parents=True, exist_ok=True)
-    port = _free_port()
+    port = free_port()
     plan = folder / "plan.json"
     plan.write_text(json.dumps({"home": str(home), "parent": os.getpid(), "set": chosen}, ensure_ascii=False), encoding="utf-8")
     (folder / "folders.yaml").write_text(json.dumps({"here": _folders(call, home)}, ensure_ascii=False), encoding="utf-8")
@@ -75,7 +78,7 @@ def opened(call: Call, home: Path, chosen: dict[str, Any], name: str, on_card: b
             spent = time.monotonic() - began
             waiting(spent)
             if process.poll() is not None or spent > LONGEST_START:
-                raise DoesNotStart(_last_words(log))
+                raise DoesNotStart(last_words(log, process.poll()))
             time.sleep(0.3)
         yield Room(comfy, folder, round(time.monotonic() - began, 1), process, _failures(log))
     finally:
@@ -110,24 +113,31 @@ def _surroundings(plan: Path, on_card: bool) -> dict[str, str]:
     return {**os.environ, **ours, **({} if on_card else {"CUDA_VISIBLE_DEVICES": "-1"})}
 
 
-def _free_port() -> int:
-    with socket.socket() as asked:
-        asked.bind(("127.0.0.1", 0))
-        return asked.getsockname()[1]
+def free_port() -> int:
+    """Below the ports a system gives to outgoing connections. Among those, asking a port that nobody listens on yet can reach the asker itself."""
+    for port in random.sample(range(20000, 30000), 200):
+        with socket.socket() as asked:
+            try:
+                asked.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    raise OSError("no free port")
 
 
 def _failures(log: Path) -> dict[str, str]:
     found = {}
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         if said := _FAILED.search(line):
-            found[Path(said["path"] or said["path2"]).name] = re.sub(r"\x1b\[\d*m", "", said["said"] or said["said2"])[:200]
+            found[Path(said["path"] or said["path2"]).name] = _COLOUR.sub("", said["said"] or said["said2"])[:200]
     return found
 
 
-def _last_words(log: Path) -> str:
-    lines = [line.strip() for line in log.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
-    telling = [line for line in lines if re.search(r"Error|Exception|fatal", line)]
-    return (telling or lines or [""])[-1][:200]
+def last_words(log: Path, ended: int | None) -> str:
+    """The last line that names an error. A program that is simply gone leaves none."""
+    lines = [_COLOUR.sub("", line).strip() for line in log.read_text(encoding="utf-8", errors="replace").splitlines()]
+    telling = [line for line in lines if re.match(r"[\w.]*(Error|Exception)\b|\[ERROR\]|Fatal|Windows fatal", line)]
+    return telling[-1][:200] if telling else f"exit code {ended}" if ended is not None else f"no answer after {LONGEST_START} s"
 
 
 def _end(process: subprocess.Popen) -> None:

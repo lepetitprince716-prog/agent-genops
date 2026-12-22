@@ -26,15 +26,12 @@
  "packs.doing.draw": "Drawing small test pictures with {pack}",
  "packs.next.add": "Tell the person what {pack} does and what its terms are. If they want it, ask for it; only they can say yes.",
  "packs.next.wait": "It takes a minute or two. Wait, then say how it went.",
- "packs.next.restart": "Ask whether ComfyUI may restart now.",
- "packs.next.look": "Look again in about half a minute.",
  "packs.fits": "{pack} works here, and everything you had still works.",
  "packs.page_not_checked": "The page was not checked, because neither Edge nor Chrome was found.",
  "packs.after_restart": "Restart ComfyUI to use it.",
  "packs.next_start": "It is there the next time you start ComfyUI.",
  "packs.gone_after_restart": "{pack} is back to how it was once ComfyUI restarts.",
  "packs.gone_next_start": "{pack} is back to how it was the next time you start ComfyUI.",
- "packs.restarting": "ComfyUI restarts. The desk comes back by itself.",
  "packs.hole.run_code": "{pack} has a known hole: a graph made by a stranger can run programs on this computer.",
  "packs.hole.write_files": "{pack} has a known hole: somebody who reaches this ComfyUI can write or replace files on this computer.",
  "packs.hole.read_secrets": "{pack} has a known hole: somebody who reaches this ComfyUI can read passwords you saved in it.",
@@ -48,7 +45,6 @@
  "ask.add_pack": "Add {pack}? {does} {terms} Download: {size}. It is tried in a second ComfyUI first, and you can take it back at any time.",
  "ask.take_back_pack": "Take {pack} back to how it was before?",
  "ask.try_pack_again": "ComfyUI did not start well with {pack}, so it was taken back. Try it once more?",
- "ask.restart_comfy": "{why} Restart ComfyUI now? The desk is back in about half a minute.",
  "trouble.unknown_pack": "There is no pack called {given} on the list. Near: {nearest}.",
  "trouble.unknown_pack.list_packs": "See the other packs",
  "trouble.pack_not_as_tried": "What arrived for {pack} is not the version we tried, so it was thrown away. Nothing was changed.",
@@ -86,8 +82,5 @@
  "trouble.pack_not_here": "{pack} was not added by Underlight, so there is nothing to take back.",
  "trouble.pack_not_here.list_packs": "See the other packs",
  "trouble.fitting_room_taken": "Another pack is being tried right now. One at a time.",
- "trouble.fitting_room_taken.wait": "Wait for it",
- "trouble.cannot_restart": "Underlight did not start this ComfyUI, so please close it and start it again the way you always do.",
- "trouble.comfy_is_drawing": "ComfyUI is still drawing. Restart it when the picture is done.",
- "trouble.comfy_is_drawing.restart_comfy": "Try the restart again"
+ "trouble.fitting_room_taken.wait": "Wait for it"
 }

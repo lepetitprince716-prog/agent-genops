@@ -26,15 +26,12 @@
  "packs.doing.draw": "{pack} で小さな試し絵を描いています",
  "packs.next.add": "{pack} でできることと条件を伝えてください。ほしいと言われたら頼みます。承諾できるのは本人だけです。",
  "packs.next.wait": "一、二分かかります。待ってから結果を伝えてください。",
- "packs.next.restart": "今 ComfyUI を再起動してよいか聞いてください。",
- "packs.next.look": "三十秒ほどしてからもう一度見てください。",
  "packs.fits": "{pack} はここで動きます。今までのものもすべてそのまま動きます。",
  "packs.page_not_checked": "Edge も Chrome も見つからなかったため、画面は確かめていません。",
  "packs.after_restart": "ComfyUI を再起動すると使えます。",
  "packs.next_start": "次に ComfyUI を起動すると使えます。",
  "packs.gone_after_restart": "ComfyUI を再起動すると、{pack} は元の状態に戻ります。",
  "packs.gone_next_start": "次に ComfyUI を起動すると、{pack} は元の状態に戻ります。",
- "packs.restarting": "ComfyUI を再起動しています。デスクは自動で戻ります。",
  "packs.hole.run_code": "{pack} には既知の弱点があります。知らない人が作ったワークフローから、このパソコンでプログラムを動かされるおそれがあります。",
  "packs.hole.write_files": "{pack} には既知の弱点があります。この ComfyUI に接続できる人が、このパソコンのファイルを書き込んだり置き換えたりできます。",
  "packs.hole.read_secrets": "{pack} には既知の弱点があります。この ComfyUI に接続できる人が、保存したパスワードを読めてしまいます。",
@@ -48,7 +45,6 @@
  "ask.add_pack": "{pack} を追加しますか。{does}{terms}ダウンロードは {size} です。先に別の ComfyUI で試し、いつでも元に戻せます。",
  "ask.take_back_pack": "{pack} を前の状態に戻しますか。",
  "ask.try_pack_again": "{pack} を入れると ComfyUI がうまく起動しなかったため、元に戻しました。もう一度試しますか。",
- "ask.restart_comfy": "{why}今 ComfyUI を再起動しますか。三十秒ほどでデスクが戻ります。",
  "trouble.unknown_pack": "{given} というパックは一覧にありません。近いもの: {nearest}",
  "trouble.unknown_pack.list_packs": "ほかのパックを見る",
  "trouble.pack_not_as_tried": "届いた {pack} が、確かめたバージョンと違っていたため捨てました。何も変えていません。",
@@ -86,8 +82,5 @@
  "trouble.pack_not_here": "{pack} は Underlight が追加したものではないので、戻すものがありません。",
  "trouble.pack_not_here.list_packs": "ほかのパックを見る",
  "trouble.fitting_room_taken": "今は別のパックを試しています。一度に一つずつです。",
- "trouble.fitting_room_taken.wait": "終わるまで待つ",
- "trouble.cannot_restart": "この ComfyUI は Underlight が起動したものではありません。いつもの方法で閉じて、もう一度起動してください。",
- "trouble.comfy_is_drawing": "ComfyUI がまだ描いています。絵ができてから再起動してください。",
- "trouble.comfy_is_drawing.restart_comfy": "もう一度再起動する"
+ "trouble.fitting_room_taken.wait": "終わるまで待つ"
 }

@@ -11,9 +11,16 @@
   "bytes": 5526055,
   "contents": "bcb9dcb4509ce84ad992b97e860fdd776a3be7e5b9596cf8727415ebd52dbc84",
   "smallest_card": 8,
-  "tried_with": [],
-  "nodes": [],
-  "proof": "",
+  "tried_with": [
+   "0.49.0"
+  ],
+  "nodes": [
+   "AnimaRefAdapter",
+   "AnimaRefAdapterLoader",
+   "AnimaRefLatent",
+   "AnimaRefGuider"
+  ],
+  "proof": "anima-ref-adapter.json",
   "cards": [],
   "weights": [
    {
@@ -38,9 +45,24 @@
   "bytes": 2574380,
   "contents": "d975a16ebf543cfa2e419c1f8bcb7c06d3eabdd5c50251ffea430e42b5552f62",
   "smallest_card": 8,
-  "tried_with": [],
-  "nodes": [],
-  "proof": "",
+  "tried_with": [
+   "0.49.0"
+  ],
+  "nodes": [
+   "RelightingNode",
+   "NKDLensBlurNode",
+   "NKDMaskScheduler",
+   "NKDfSpyCamera",
+   "NKDPreview3D",
+   "NKDPerspectiveUnwarp",
+   "NKDPerspectiveRewarp",
+   "NKDLensDistort",
+   "NKDCameraDeltaPrompt",
+   "NKDNormalDetail",
+   "NKDProjectionPass",
+   "NKDBakeProjection"
+  ],
+  "proof": "nkd-vfx-tools.json",
   "cards": [],
   "weights": [],
   "loads_last": false,
@@ -59,8 +81,13 @@
   "bytes": 18509405,
   "contents": "f3a03e0093085c31c02fa68e135c7de72ea1738ec4b98bfc9f8454303cb9f588",
   "smallest_card": 8,
-  "tried_with": [],
-  "nodes": [],
+  "tried_with": [
+   "0.49.0"
+  ],
+  "nodes": [
+   "SkinTokensModelLoader",
+   "SkinTokensGenerator"
+  ],
   "proof": "",
   "cards": [],
   "weights": [
@@ -86,8 +113,17 @@
   "bytes": 36013,
   "contents": "cb4657cf7202cad94a20347283bd9fbc8ef67127c11eb1c26daa87abc65580ca",
   "smallest_card": 8,
-  "tried_with": [],
-  "nodes": [],
+  "tried_with": [
+   "0.49.0"
+  ],
+  "nodes": [
+   "UnetLoaderGGUF",
+   "CLIPLoaderGGUF",
+   "DualCLIPLoaderGGUF",
+   "TripleCLIPLoaderGGUF",
+   "QuadrupleCLIPLoaderGGUF",
+   "UnetLoaderGGUFAdvanced"
+  ],
   "proof": "",
   "cards": [],
   "weights": [],

@@ -13,8 +13,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 READY = "!!(window.app?.graph && window.app.extensionManager && window.LiteGraph?.registered_node_types?.KSampler)"
+_NOT_LOADED = re.compile(r"^Failed extension: (/extensions/.+)$", re.M)
 LONGEST_OPENING = 60
 # After the page stands, extensions still finish their own start.
 SETTLES = 2.0
@@ -92,8 +94,8 @@ async def _look(door: int, url: str, nodes: list[str]) -> Seen:
                     said = json.loads(message.data)
                     if said.get("id") in asked:
                         asked.pop(said["id"]).set_result(said)
-                    elif error := _error(said):
-                        errors.add(error)
+                    else:
+                        errors.update(errors_in(said))
 
             async def do(method: str, **given: Any) -> dict[str, Any]:
                 number = len(asked) + time.monotonic_ns() % 1_000_000_000
@@ -122,19 +124,23 @@ async def _look(door: int, url: str, nodes: list[str]) -> Seen:
                 hearing.cancel()
 
 
-def _error(said: dict[str, Any]) -> str:
+def errors_in(said: dict[str, Any]) -> list[str]:
     """Uncaught errors, what a pack's own files report, and files of a pack that do not load. The rest of the console is full of notes nobody needs."""
     given = said.get("params", {})
     if said.get("method") == "Runtime.exceptionThrown":
         thrown = given["exceptionDetails"]
-        return _plain(thrown.get("exception", {}).get("description") or thrown.get("text", ""))
-    if said.get("method") == "Runtime.consoleAPICalled" and given["type"] == "error":
-        frames = given.get("stackTrace", {}).get("callFrames", [])
+        return [_plain(thrown.get("exception", {}).get("description") or thrown.get("text", ""))]
+    if said.get("method") == "Runtime.consoleAPICalled":
         text = " ".join(str(arg.get("value") or arg.get("description") or "") for arg in given["args"])
-        return _plain(text) if any(_of_pack(frame["url"]) for frame in frames) or _of_pack(text) else ""
+        # ComfyUI's page from 1.61 on warns once about all the scripts that did not load.
+        if failed := _NOT_LOADED.findall(text):
+            return [_plain(line) for line in failed]
+        if given["type"] == "error":
+            frames = given.get("stackTrace", {}).get("callFrames", [])
+            return [_plain(text)] if any(_of_pack(frame["url"]) for frame in frames) or _of_pack(text) else []
     if said.get("method") == "Log.entryAdded" and given["entry"]["level"] == "error" and _of_pack(given["entry"].get("url", "")):
-        return _plain(f"{given['entry']['text']} {given['entry']['url']}")
-    return ""
+        return [_plain(f"{given['entry']['text']} {given['entry']['url']}")]
+    return []
 
 
 def _of_pack(text: str) -> bool:
@@ -142,5 +148,6 @@ def _of_pack(text: str) -> bool:
 
 
 def _plain(text: str) -> str:
-    first = " ".join(line.strip() for line in text.strip().splitlines()[:2])
+    """Without what differs between two runs or two versions: the address, the version in a folder's name, numbers."""
+    first = unquote(" ".join(line.strip() for line in text.strip().splitlines()[:2]))
     return re.sub(r"\d+", "0", re.sub(r"https?://127\.0\.0\.1:\d+|@[\w.]+(?=/)|\?[^\s)]*", "", first))[:240]

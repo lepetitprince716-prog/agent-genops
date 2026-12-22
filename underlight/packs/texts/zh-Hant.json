@@ -26,15 +26,12 @@
  "packs.doing.draw": "正在用 {pack} 畫幾張小的測試圖",
  "packs.next.add": "把 {pack} 能做什麼、條款是什麼告訴對方。對方想要就提出請求；只有對方能同意。",
  "packs.next.wait": "需要一兩分鐘。等它完成，再說結果。",
- "packs.next.restart": "問一下現在能不能重新啟動 ComfyUI。",
- "packs.next.look": "大約半分鐘後再看一次。",
  "packs.fits": "{pack} 在這裡能用，你原有的東西也都正常。",
  "packs.page_not_checked": "沒有找到 Edge 或 Chrome，所以沒有檢查頁面。",
  "packs.after_restart": "重新啟動 ComfyUI 後就能使用。",
  "packs.next_start": "下次啟動 ComfyUI 時就有了。",
  "packs.gone_after_restart": "重新啟動 ComfyUI 後，{pack} 就會恢復原狀。",
  "packs.gone_next_start": "下次啟動 ComfyUI 時，{pack} 就會恢復原狀。",
- "packs.restarting": "ComfyUI 正在重新啟動，桌面會自己回來。",
  "packs.hole.run_code": "{pack} 有已知漏洞：陌生人做的工作流程可以在這台電腦上執行程式。",
  "packs.hole.write_files": "{pack} 有已知漏洞：能連到這個 ComfyUI 的人可以在這台電腦上寫入或取代檔案。",
  "packs.hole.read_secrets": "{pack} 有已知漏洞：能連到這個 ComfyUI 的人可以讀到你存在裡面的密碼。",
@@ -48,7 +45,6 @@
  "ask.add_pack": "要加上 {pack} 嗎？{does}{terms}下載 {size}。會先在另一個 ComfyUI 裡試用，之後隨時可以復原。",
  "ask.take_back_pack": "要把 {pack} 恢復成之前的樣子嗎？",
  "ask.try_pack_again": "帶著 {pack} 時 ComfyUI 無法正常啟動，所以復原了。要再試一次嗎？",
- "ask.restart_comfy": "{why}現在重新啟動 ComfyUI 嗎？大約半分鐘後桌面就會回來。",
  "trouble.unknown_pack": "清單裡沒有叫 {given} 的節點套件。相近的有：{nearest}。",
  "trouble.unknown_pack.list_packs": "看看其他節點套件",
  "trouble.pack_not_as_tried": "收到的 {pack} 不是我們試過的版本，已經捨棄。什麼都沒有更動。",
@@ -86,8 +82,5 @@
  "trouble.pack_not_here": "{pack} 不是 Underlight 加的，沒有可以復原的。",
  "trouble.pack_not_here.list_packs": "看看其他節點套件",
  "trouble.fitting_room_taken": "正在試用另一個節點套件，一次只能試一個。",
- "trouble.fitting_room_taken.wait": "等它完成",
- "trouble.cannot_restart": "這個 ComfyUI 不是 Underlight 啟動的，請你像平常那樣關掉再開啟。",
- "trouble.comfy_is_drawing": "ComfyUI 還在畫。等圖畫完再重新啟動。",
- "trouble.comfy_is_drawing.restart_comfy": "再試一次重新啟動"
+ "trouble.fitting_room_taken.wait": "等它完成"
 }
