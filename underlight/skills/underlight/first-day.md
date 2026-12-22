@@ -16,7 +16,7 @@ If you can only chat, the person opens the desk's page, writes the idea and pres
 
 Do not explain the desk. Ask for an idea, or take the one they came with, and make it. If they have none, offer three that differ in kind, in one line each, and make the one they like.
 
-The first picture may need a model that is not here yet. The desk asks the person before anything is fetched. Tell them how large it is, and use the time to talk about the idea. The first drawing after a start takes longer than the following ones, because the model is read from the disk.
+The first picture may need a model that is not here yet. The desk asks the person before anything is fetched. Tell them how large it is as soon as the desk says so, and use the time to talk about the idea. The first drawing after a start takes longer than the following ones, because the model is read from the disk.
 
 When the picture is there, open the desk for them and say two things: that they can tell you what should be different, and that nothing gets lost. The rest they will find.
 

@@ -15,7 +15,8 @@ The tools of the desk describe themselves. This page says how they belong togeth
 - A card is one kind of work, such as words to picture. `list_cards` shows the cards this computer has. What is not in the list cannot be done here; say so.
 - A sheet is one idea with all its versions. Nothing on it is ever overwritten.
 - The person sees the same sheets on a page in their browser, and sees them change while you work.
-- Every answer ends with one step after `NEXT`. Take it, unless the person wants something else. A line with `REPAIR` mends the trouble above it.
+- Every answer ends with one step after `NEXT`. Take it, unless the person wants something else. A line with `REPAIR` mends the trouble above it. If it names a tool you do not have, do not look for a way round: open the desk for the person and tell them what is waiting there.
+- Give the number of the sheet with every call. Without it you get the sheet that was worked on last, which can be from another day.
 - Names of cards, models, settings and sheets come from these answers, never from memory.
 
 ## The way through a wish
@@ -41,7 +42,7 @@ Then they say what they think, and the sheet goes on:
 
 Draw, wait, look, read and repair what you broke without asking. That is what they came for.
 
-Downloads, installs and changes to their programs are asked by the desk itself, in a window or on the page. Before that window comes, say in one sentence what you want to fetch, why, and how large it is. Then wait. Their yes belongs to them: do not press it, do not look for a way round it, and after a no, offer what works without it.
+Downloads, installs and changes to their programs are asked by the desk itself, in a window or on the page. Before that window comes, say in one sentence what you want to fetch and why, and how large it is if the desk has told you; never guess a size. Then wait. Their yes belongs to them: do not press it, do not look for a way round it, and after a no, offer what works without it.
 
 Some things you do not do even if they would work: fetch model files or node packs with commands of your own, stop a drawing somebody else started, close or restart ComfyUI while it is drawing, send their pictures anywhere.
 

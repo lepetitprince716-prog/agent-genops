@@ -17,6 +17,8 @@ A person has pictures that belong together and wants new ones in the same manner
 
 Tell them before you begin what it costs: a trainer of a few gigabytes that is fetched once, the graphics card for half an hour to several hours depending on the card, and two moments in which they are needed. Give no exact time before this computer has measured its own first steps.
 
+Do not ask them which base model they want, unless they use one already. Propose one and say why in a sentence: Anima for drawn figures, from 8 GB of graphics memory; MOSS-Image for paintings of anything, from 16 GB.
+
 ## With the desk, or without
 
 If you have the desk's training tools, `train_pictures` begins, and each answer names the next step. A training stays on the disk: `train_status` finds it again after a restart, days later, in another chat. This page tells you what to watch for on the way.
