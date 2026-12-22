@@ -35,7 +35,7 @@ function readable(L, C, h, on, step) {
   return c
 }
 
-export function skinFromPicture(img, { id = 'picture', name = '取自这张画', dark = false } = {}) {
+export function skinFromPicture(img, { dark = false } = {}) {
   const found = cluster(pixels(img))
   const broad = [...found].sort((a, b) => b.share * (0.02 + b.C) - a.share * (0.02 + a.C))[0]
   const vivid = [...found].filter(c => c.share > 0.012).sort((a, b) => b.C - a.C)
@@ -47,7 +47,7 @@ export function skinFromPicture(img, { id = 'picture', name = '取自这张画',
   const step = dark ? 0.02 : -0.02
   const youHex = hex(Math.max(0.74, you.L), Math.max(0.13, you.C * 1.15), you.h)
   return {
-    id, name, dark,
+    id: 'picture', dark,
     glow: hex(dark ? 0.36 : 0.93, base * 0.7, second.h), ground: hex(dark ? 0.24 : 0.8, base, broad.h), rim: hex(dark ? 0.15 : 0.6, Math.min(0.09, broad.C * 1.2), broad.h),
     lamp: hex(0.985, 0.02, second.h), lit: '#ffffff', litInk: hex(0.29, 0.05, deep.h),
     sheet, well: dark ? hex(0.27, base * 0.7, broad.h) : hex(0.94, 0.018, broad.h),
@@ -55,6 +55,6 @@ export function skinFromPicture(img, { id = 'picture', name = '取自这张画',
     you: youHex, youInk: contrast('#241505', youHex) > 4.5 ? '#241505' : '#ffffff',
     picture: readable(dark ? 0.72 : 0.58, Math.max(0.12, second.C), second.h, sheet, step), words: readable(dark ? 0.76 : 0.52, 0.1, second.h + 2.4, sheet, step),
     model: readable(dark ? 0.7 : 0.55, 0.03, broad.h, sheet, step), time: readable(dark ? 0.74 : 0.55, 0.13, broad.h + 0.5, sheet, step), wrong: dark ? '#ff8b7a' : '#c93a2c',
-    radius: 6, shadow: dark ? 'rgb(0 0 0 / .5)' : `color-mix(in srgb, ${hex(0.3, 0.07, broad.h)} 34%, transparent)`,
+    shadow: dark ? 'rgb(0 0 0 / .5)' : `color-mix(in srgb, ${hex(0.3, 0.07, broad.h)} 34%, transparent)`,
   }
 }

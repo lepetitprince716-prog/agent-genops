@@ -5,7 +5,7 @@ import { skinFromPicture } from './from_picture.js'
 import { SKINS } from './skins.js'
 import * as sheet from './sheet.js'
 
-const SKIN = 'Underlight.Skin', EVERYWHERE = 'Underlight.Everywhere', PICTURE = 'Underlight.Picture', NODES = 'Comfy.VueNodes.Enabled'
+const SKIN = 'Underlight.Skin', EVERYWHERE = 'Underlight.Everywhere', NODES = 'Comfy.VueNodes.Enabled'
 let borrowed = null, lastPicture = ''
 
 const settings = () => app.extensionManager.setting
@@ -27,10 +27,9 @@ function borrowNewNodes(want) {
 
 async function skin() {
   const chosen = settings().get(SKIN)
-  const from = chosen === 'picture' && (settings().get(PICTURE) || lastPicture)
-  if (!from) return SKINS[chosen] ?? SKINS.night
+  if (chosen !== 'picture' || !lastPicture) return SKINS[chosen] ?? SKINS.night
   const image = new Image()
-  image.src = from
+  image.src = lastPicture
   try {
     await image.decode()
   } catch {

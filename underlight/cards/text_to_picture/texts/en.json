@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "Words to picture",
  "card.text_to_picture.promise": "Say what you want to see. A finished picture comes out.",
- "card.text_to_picture.kind": "What kind of picture",
+ "card.text_to_picture.kind": "Kind of picture",
  "card.text_to_picture.model.anima": "A drawing (Anima)",
  "card.text_to_picture.model.moss": "Anything you like (MOSS-Image)",
  "card.text_to_picture.model.krea2": "A photograph (Krea 2)",
