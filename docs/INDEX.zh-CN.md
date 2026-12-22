@@ -12,7 +12,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | prompt-qa | 按模型家族的读法写提示词并检查；成图审图表；盲选两图对比 | `prompt-qa/` | [prompt-qa/README.zh-CN.md](../prompt-qa/README.zh-CN.md) |
 | hardware | 这台电脑能跑哪些模型，以及每个要下载的文件 | `hardware/` | [hardware/README.zh-CN.md](../hardware/README.zh-CN.md) |
 | midjourney | 离线检查 Midjourney 提示词，批量生成编号联系表，只下载选中的图 | `midjourney/` | [midjourney/README.zh-CN.md](../midjourney/README.zh-CN.md) |
-| lab | agent-genops 工作方法和 LoRA 训练指南；cwc、artfetch、gpt-curator、rdbg、测速和训练集脚本、测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
+| lab | agent-genops 工作方法和 LoRA 训练指南；artfetch、gpt-curator、rdbg、测速和训练集脚本、测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
 | 说明书 | 完整的方法：24 条规则、架构、派工、出图纪律、调试、性能、库存、记忆 | `docs/zh/`、`docs/en/` | [理念](zh/00-philosophy.md) |
 | 插件 | 除 midjourney 外的技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#安装) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
@@ -93,14 +93,14 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 | `workbench` | comfyui | 一张 ComfyUI 画布装下 18 种模型架构的积木，折成扁平子图 | [README](../comfyui/workbench/README.zh-CN.md) |
 | `canvas-turbo` | comfyui | 前端扩展加节点包，让 200 到 500 个节点的大图不卡 | [README](../comfyui/canvas-turbo/README.zh-CN.md) |
 | `visual-2afc-eye` | prompt-qa | 盲选两图对比，最后给 Bradley-Terry 排名 | [README](../prompt-qa/visual-2afc-eye/README.md) |
-| `cwc` | lab | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | [README](../lab/cwc/README.zh-CN.md)、[ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
+| `cwc` | underlight | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | [README](../underlight/canvas/cwc/README.zh-CN.md)、[ARCHITECTURE](../underlight/canvas/cwc/docs/ARCHITECTURE.md) |
 | `artfetch` | lab | 多来源检索插画，按完成度过滤，跨平台去重，整理成 1536 px JPEG 数据集 | [README](../lab/artfetch/README.md) |
 | `gpt-curator` | lab | 用视觉模型筛图片数据集，本地台账可断点续跑 | [README](../lab/gpt-curator/README.md) |
 | `perf` | lab | 测速脚本：ComfyUI 交替 A/B、GPU 内核分类、矩阵乘探针、只读 safetensors 加载 | [README](../lab/perf/README.md#中文) |
 | `training` | lab | 训练集门禁、带语义去重的图库、Civitai 页面检查 | [README](../lab/training/README.md#中文) |
 | `rdbg` | lab | 经系统 `ssh` 在 Windows 主机上跑 PowerShell，不受本地引号和命令行长度影响 | [README](../lab/rdbg/README.md) |
 
-`cwc` 的流水线有两条入口：手写输入图走 normalize、instantiate，已有画布或 PNG 走 ingest，汇合后经过 annotate、layout、route、notes、verify、emit，每一步对应 `lab/cwc/src/cwc/` 下一个目录。`lab/cwc/tools/oracle/` 用真实 ComfyUI 前端测量节点尺寸和导出结果，作为测试基准；`lab/cwc/showcase/` 有三张教学示例；`lab/cwc/skills/` 是教 agent 写 API 图的 skill。
+`cwc` 的流水线有两条入口：手写输入图走 normalize、instantiate，已有画布或 PNG 走 ingest，汇合后经过 annotate、layout、route、notes、verify、emit，每一步对应 `underlight/canvas/cwc/` 下一个目录。`underlight/canvas/cwc/tools/oracle/` 用真实 ComfyUI 前端测量节点尺寸和导出结果，作为测试基准；`underlight/canvas/cwc/showcase/` 有三张教学示例；`underlight/canvas/cwc/skills/` 是教 agent 写 API 图的 skill。
 
 ## 伴生 ComfyUI 节点
 
@@ -145,7 +145,7 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 | 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#安装)，用 agent-genops 的话再填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |
 | 直接拖进 ComfyUI 出图 | `workflows/` 里的 `*.ui.json` |
-| 把 API 图变成整齐画布 | [cwc 教程](../lab/cwc/showcase/README.zh-CN.md) |
+| 把 API 图变成整齐画布 | [cwc 教程](../underlight/canvas/cwc/showcase/README.zh-CN.md) |
 | 比两张图谱谁快 | [lab/perf](../lab/perf/README.md#中文)，配合[性能](zh/07-performance.md) |
 | 排查远程 Windows 机器 | [rdbg](../lab/rdbg/README.md)，配合[调试](zh/05-debugging.md) |
 | 准备训练图 | [artfetch](../lab/artfetch/README.md)，再用 [gpt-curator](../lab/gpt-curator/README.md) 筛，最后过 [lab/training](../lab/training/README.md#中文) 的门禁 |

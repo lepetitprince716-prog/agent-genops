@@ -103,7 +103,7 @@ The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; l
 
 Each one also runs on its own.
 
-- [cwc](lab/cwc/) turns a ComfyUI API graph into a laid-out canvas that exports the same prompt.
+- [cwc](underlight/canvas/cwc/) turns a ComfyUI API graph into a laid-out canvas that exports the same prompt.
 - [workbench](comfyui/workbench/) is one ComfyUI canvas with blocks for 18 model architectures.
 - [canvas-turbo](comfyui/canvas-turbo/) keeps graphs of 200 to 500 nodes responsive in the browser.
 - [visual-2afc-eye](prompt-qa/visual-2afc-eye/) ranks pictures by blind side-by-side comparison.
@@ -139,4 +139,4 @@ The LoRAs they use are on [Civitai](https://civitai.com/user/lepetitprince716355
 
 Contributions are welcome; [CONTRIBUTING](.github/CONTRIBUTING.md) has the setup. Every commit and pull request is scanned for private data and secrets, see [PRIVACY](PRIVACY.md). Report security problems as [SECURITY](.github/SECURITY.md) describes.
 
-[Apache-2.0](LICENSE), with two exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, and [rdbg](lab/rdbg/) is [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT), as you choose. Files that cwc makes from a workflow belong to [that workflow's owner](lab/cwc/LICENSE-OUTPUTS.md).
+[Apache-2.0](LICENSE), with two exceptions: [visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) is MIT, and [rdbg](lab/rdbg/) is [Apache-2.0](lab/rdbg/LICENSE-APACHE) or [MIT](lab/rdbg/LICENSE-MIT), as you choose. Files that cwc makes from a workflow belong to [that workflow's owner](underlight/canvas/cwc/LICENSE-OUTPUTS.md).

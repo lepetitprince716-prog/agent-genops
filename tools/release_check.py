@@ -100,7 +100,6 @@ DOC_EXACT = frozenset({"LICENSE", "LICENSE-APACHE", "LICENSE-MIT"})
 # Folders whose code has its own suite in select_test_suites. Code anywhere else selects the guard
 # tests, so a tool without a suite (lab/gpt-curator, lab/benchmarks) still runs them when it changes.
 SUITE_PREFIXES = (
-    "lab/cwc/",
     "lab/rdbg/",
     "lab/artfetch/",
     "comfyui/",
@@ -525,7 +524,7 @@ def is_doc_only_path(rel: str) -> bool:
     p = Path(rel)
     if p.name in DOC_EXACT:
         return True
-    if p.suffix.lower() in DOC_SUFFIXES and not rel.startswith(("lab/cwc/", "lab/rdbg/", "lab/artfetch/")):
+    if p.suffix.lower() in DOC_SUFFIXES and not rel.startswith(("underlight/canvas/cwc/", "lab/rdbg/", "lab/artfetch/")):
         return True
     if rel.startswith(("docs/", "assets/", "templates/", "skills/")):
         return p.suffix.lower() in DOC_SUFFIXES
@@ -561,7 +560,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
     """Map changed paths to test suites, returning ``{suite: (should_run, reason)}``."""
     md_files = [p for p in changed_paths if p.lower().endswith(".md")]
     run_doc_links = bool(md_files)
-    run_cwc = any(p.startswith("lab/cwc/") for p in changed_paths)
+    run_cwc = any(p.startswith("underlight/canvas/cwc/") for p in changed_paths)
     run_rdbg = any(p.startswith("lab/rdbg/") for p in changed_paths)
     run_artfetch = any(p.startswith("lab/artfetch/") for p in changed_paths)
     run_workbench = any(p.startswith("comfyui/workbench/") for p in changed_paths)
@@ -590,7 +589,7 @@ def select_test_suites(root: Path, changed_paths: list[str]) -> dict[str, tuple[
             run_guard,
             "shared guard/policy/hook/executable changed" if run_guard else "no guard/root-code changes",
         ),
-        "cwc-tests": (run_cwc, "lab/cwc/ changed" if run_cwc else "lab/cwc/ untouched"),
+        "cwc-tests": (run_cwc, "underlight/canvas/cwc/ changed" if run_cwc else "underlight/canvas/cwc/ untouched"),
         "rdbg-tests": (run_rdbg, "lab/rdbg/ changed" if run_rdbg else "lab/rdbg/ untouched"),
         "artfetch-tests": (
             run_artfetch,
@@ -657,7 +656,7 @@ def run_test_suite(root: Path, suite: str) -> StepResult:
             [sys.executable, "-B", "tools/run_guard_tests.py", "--workers", str(min(os.cpu_count() or 2, 8))],
             root,
         ),
-        "cwc-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "lab" / "cwc"),
+        "cwc-tests": ([sys.executable, "-B", "tests"], root / "underlight" / "canvas" / "cwc"),
         "rdbg-tests": (["cargo", "test", "--locked"], root / "lab" / "rdbg"),
         "artfetch-tests": (["cargo", "test", "--all-targets"], root / "lab" / "artfetch"),
         "workbench-tests": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"], root / "comfyui" / "workbench"),

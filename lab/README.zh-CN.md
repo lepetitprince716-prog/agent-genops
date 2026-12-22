@@ -19,7 +19,7 @@
 
 | 工具 | 做什么 |
 |---|---|
-| [cwc](cwc/) | 把 ComfyUI 的 API 图编译成分好组、排好版的画布，导出的 prompt 与原图一致 |
+| [cwc](../underlight/canvas/cwc/README.zh-CN.md) | 把 ComfyUI 的 API 图编译成分好组、排好版的画布，导出的 prompt 与原图一致 |
 | [artfetch](artfetch/) | 跨来源找插画、去重，整理成训练集 |
 | [gpt-curator](gpt-curator/) | 用视觉模型筛 SFW 图片数据集，本地台账可断点续跑 |
 | [rdbg](rdbg/) | 通过 ssh 在 Windows 主机上跑 PowerShell，不受引号转义困扰 |
@@ -27,4 +27,4 @@
 | [training](training/) | 训练 LoRA 前后的检查：数据集门禁、图库、Civitai 页面检查 |
 | [benchmarks](benchmarks/) | 我们测速用的工作流、脚本和原始数据 |
 
-每个工具都有自己的 README。cwc、artfetch、gpt-curator、rdbg 在各自文件夹里构建和测试，各有 CI 工作流；perf 和 training 的脚本从仓库根目录运行，由根目录的 `tests/` 来测。
+每个工具都有自己的 README。artfetch、gpt-curator、rdbg 在各自文件夹里构建和测试，各有 CI 工作流；perf 和 training 的脚本从仓库根目录运行，由根目录的 `tests/` 来测。

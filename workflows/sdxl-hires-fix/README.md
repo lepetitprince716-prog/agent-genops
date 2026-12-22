@@ -46,10 +46,10 @@ or they stop matching the input.
 - Prompts, size, seed and sampler: as in `../sdxl-txt2img/README.md`; the second pass has its
   own `seed`, `steps`, `cfg`, `sampler_name` and `scheduler`.
 
-Compile from the `lab/cwc/` folder of this repository:
+Compile from the `underlight/canvas/` folder of this repository:
 
 ```
-python3 -m cwc compile ../workflows/sdxl-hires-fix/sdxl-hires-fix.json -o <scratch folder>
+python3 -m cwc compile ../../workflows/sdxl-hires-fix/sdxl-hires-fix.json -o <scratch folder>
 ```
 
 (run with `PYTHONPATH=src`, or after `pip install -e .`; the preset is set in the input).

@@ -18,7 +18,7 @@ body:
         - Templates (templates/)
         - Workflows (workflows/)
         - ./check and the guards (tools/, .githooks/)
-        - lab/cwc/
+        - underlight/canvas/cwc/
         - lab/rdbg/
         - lab/artfetch/
         - comfyui/canvas-turbo/

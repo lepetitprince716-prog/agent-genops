@@ -55,10 +55,10 @@ or they stop matching the input.
   to this repository, as a bare file name.
 - Everything else: as in `../sdxl-txt2img/README.md`.
 
-Compile from the `lab/cwc/` folder of this repository:
+Compile from the `underlight/canvas/` folder of this repository:
 
 ```
-python3 -m cwc compile ../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
+python3 -m cwc compile ../../workflows/sdxl-lora/sdxl-lora.json -o <scratch folder>
 ```
 
 (run with `PYTHONPATH=src`, or after `pip install -e .`; the `bento` preset is set in the

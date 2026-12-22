@@ -103,7 +103,7 @@ comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用�
 
 每个都能单独用。
 
-- [cwc](lab/cwc/README.zh-CN.md)：把 ComfyUI API 图编译成排好版的画布，导出的 prompt 和原来一致。
+- [cwc](underlight/canvas/cwc/README.zh-CN.md)：把 ComfyUI API 图编译成排好版的画布，导出的 prompt 和原来一致。
 - [workbench](comfyui/workbench/README.zh-CN.md)：一张 ComfyUI 画布装下 18 种模型架构。
 - [canvas-turbo](comfyui/canvas-turbo/README.zh-CN.md)：200 到 500 个节点的大工作流，在浏览器里也不卡。
 - [visual-2afc-eye](prompt-qa/visual-2afc-eye/)：盲选两图对比，给图片排名。
@@ -139,4 +139,4 @@ python3 comfy_sweep.py smoke workflows/compiled/01-moss-fast12-hires-20s.api.jso
 
 欢迎贡献，准备工作写在 [CONTRIBUTING](.github/CONTRIBUTING.md#中文)。每次提交和 pull request 都会扫描隐私和密钥，见 [PRIVACY](PRIVACY.md#中文)。安全问题按 [SECURITY](.github/SECURITY.md#中文) 里的办法报告。
 
-[Apache-2.0](LICENSE)，两处例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 用 MIT；[rdbg](lab/rdbg/) 在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 里任选。cwc 从工作流生成的文件归[该工作流的作者](lab/cwc/LICENSE-OUTPUTS.md)所有。
+[Apache-2.0](LICENSE)，两处例外：[visual-2afc-eye](prompt-qa/visual-2afc-eye/LICENSE) 用 MIT；[rdbg](lab/rdbg/) 在 [Apache-2.0](lab/rdbg/LICENSE-APACHE) 和 [MIT](lab/rdbg/LICENSE-MIT) 里任选。cwc 从工作流生成的文件归[该工作流的作者](underlight/canvas/cwc/LICENSE-OUTPUTS.md)所有。

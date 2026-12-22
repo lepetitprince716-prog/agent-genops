@@ -10,7 +10,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | prompt-qa | Prompts in the form each model family reads, with a lint; a review sheet for finished pictures; blind A/B comparison | `prompt-qa/` | [prompt-qa/README.md](../prompt-qa/README.md) |
 | hardware | The model builds a computer can run, with each file to download | `hardware/` | [hardware/README.md](../hardware/README.md) |
 | midjourney | Midjourney prompts checked offline, batches previewed on a numbered sheet, only the picks downloaded | `midjourney/` | [midjourney/README.md](../midjourney/README.md) |
-| lab | The agent-genops method and the LoRA training guide; cwc, artfetch, gpt-curator, rdbg, speed-test and training-set scripts, benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
+| lab | The agent-genops method and the LoRA training guide; artfetch, gpt-curator, rdbg, speed-test and training-set scripts, benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
 | Docs | The whole method: 24 rules, architecture, dispatch, render discipline, debugging, performance, inventory, memory | `docs/en/`, `docs/zh/` | [Philosophy](en/00-philosophy.md) |
 | Plugin | Every skill but midjourney as one Claude Code plugin, and the comfyui skill as a plugin of its own | `.claude-plugin/` | [README · Install](../README.md#install) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
@@ -98,14 +98,14 @@ Each tool has its own README and tests and sits in the module it serves. They do
 | `workbench` | comfyui | One ComfyUI canvas with blocks for 18 model architectures, folded into flat subgraphs | [README](../comfyui/workbench/README.md) |
 | `canvas-turbo` | comfyui | A front-end extension and node pack that keep graphs of 200 to 500 nodes responsive | [README](../comfyui/canvas-turbo/README.md) |
 | `visual-2afc-eye` | prompt-qa | Blind side-by-side picture comparison with a Bradley-Terry ranking | [README](../prompt-qa/visual-2afc-eye/README.md) |
-| `cwc` | lab | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | [README](../lab/cwc/README.md), [ARCHITECTURE](../lab/cwc/docs/ARCHITECTURE.md) |
+| `cwc` | underlight | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | [README](../underlight/canvas/cwc/README.md), [ARCHITECTURE](../underlight/canvas/cwc/docs/ARCHITECTURE.md) |
 | `artfetch` | lab | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | [README](../lab/artfetch/README.md) |
 | `gpt-curator` | lab | Screens an image dataset with a vision model and keeps a resumable local ledger | [README](../lab/gpt-curator/README.md) |
 | `perf` | lab | Speed-test scripts: interleaved ComfyUI A/B runs, a GPU kernel classifier, a GEMM probe, a read-only safetensors loader | [README](../lab/perf/README.md) |
 | `training` | lab | A gate for training sets, an image store with semantic dedup, a lint for Civitai pages | [README](../lab/training/README.md) |
 | `rdbg` | lab | Runs PowerShell on a Windows host over the system `ssh`, free of local quoting and command-line length limits | [README](../lab/rdbg/README.md) |
 
-The `cwc` pipeline takes authoring JSON through normalize and instantiate, or an existing canvas/PNG through ingest, then runs annotate, layout, route, notes, verify and emit — one folder each under `lab/cwc/src/cwc/`. `lab/cwc/tools/oracle/` measures node sizes and exports in a real ComfyUI frontend as the reference for the tests; `lab/cwc/showcase/` has three worked examples; `lab/cwc/skills/` teaches an agent to write API graphs.
+The `cwc` pipeline takes authoring JSON through normalize and instantiate, or an existing canvas/PNG through ingest, then runs annotate, layout, route, notes, verify and emit — one folder each under `underlight/canvas/cwc/`. `underlight/canvas/cwc/tools/oracle/` measures node sizes and exports in a real ComfyUI frontend as the reference for the tests; `underlight/canvas/cwc/showcase/` has three worked examples; `underlight/canvas/cwc/skills/` teaches an agent to write API graphs.
 
 ## Companion ComfyUI nodes
 
@@ -150,7 +150,7 @@ The guard covers every folder and runs on every commit and push.
 | Give your agent the skills | [README · Install](../README.md#install), then fill in `LOCAL.md` for agent-genops |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |
 | Drag a workflow into ComfyUI | `*.ui.json` in `workflows/` |
-| Turn an API graph into a clean canvas | [cwc tutorial](../lab/cwc/showcase/README.md) |
+| Turn an API graph into a clean canvas | [cwc tutorial](../underlight/canvas/cwc/showcase/README.md) |
 | Compare the speed of two graphs | [lab/perf](../lab/perf/README.md), with [Performance](en/07-performance.md) |
 | Debug a remote Windows box | [rdbg](../lab/rdbg/README.md), with [Debugging](en/05-debugging.md) |
 | Build a training set | [artfetch](../lab/artfetch/README.md), then [gpt-curator](../lab/gpt-curator/README.md), then the gate in [lab/training](../lab/training/README.md) |

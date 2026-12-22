@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comfyui-workflow-compiler"
+dynamic = ["version"]
+description = "Compile agent-written ComfyUI API graphs into native, grouped, documented canvas workflows"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+oracle = ["playwright>=1.40"]
+
+[project.scripts]
+cwc = "cwc.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cwc.__version__" }
+
+# This folder is the package itself, so its parts are listed by name.
+[tool.setuptools]
+packages = [
+    "cwc", "cwc.annotate", "cwc.canvas", "cwc.data", "cwc.emit", "cwc.ingest", "cwc.instantiate", "cwc.layout", "cwc.nodedefs",
+    "cwc.normalize", "cwc.notes", "cwc.prompt", "cwc.render", "cwc.route", "cwc.verify",
+]
+
+[tool.setuptools.package-dir]
+cwc = "."
+
+[tool.setuptools.package-data]
+"cwc.data" = ["*.json", "*.md"]

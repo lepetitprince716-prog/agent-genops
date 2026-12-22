@@ -59,7 +59,7 @@ git config core.hooksPath .githooks
     are then scanned once more with inline allow comments switched off, so a pull request cannot
     exempt its own finding. An exemption that is already in the base branch still applies.
 - Commit with a GitHub noreply address; the identity check rejects anything else.
-- The hooks and the scanner cover the whole repository, the project folders `lab/cwc/`, `lab/rdbg/` and
+- The hooks and the scanner cover the whole repository, the project folders `underlight/canvas/cwc/`, `lab/rdbg/` and
   `lab/artfetch/` included. Those folders carry no hooks or scanner of their own.
 
 Run daily or pre-release checks from the repository root:
@@ -180,7 +180,7 @@ the same shape next time.
   - push 事件用被推送的提交自己的扫描器、规则和 ignore 文件。
   - pull request 上，扫描器、规则、包装脚本、模板和 ignore 文件从 base 分支的那个提交精确提取，不用 pull request 自己带的版本。然后再把 pull request 自己的提交关掉行内豁免扫一遍，所以 pull request 没法给自己的命中放行。base 分支里已有的豁免照常生效。
 - 提交时请用 GitHub 的 noreply 邮箱，身份检查会拒绝其他地址。
-- hook 和扫描器管整个仓库，项目文件夹 `lab/cwc/`、`lab/rdbg/`、`lab/artfetch/` 也包括在内。这些文件夹自己不带 hook 和扫描器。
+- hook 和扫描器管整个仓库，项目文件夹 `underlight/canvas/cwc/`、`lab/rdbg/`、`lab/artfetch/` 也包括在内。这些文件夹自己不带 hook 和扫描器。
 - 日常开发在仓库根目录运行 `./check changed`，发布前用 `./check release --to origin --ref refs/heads/main --commit <完整SHA>` 生成脱敏清单（只读、绝不执行推送）。发布检查用远端当前 `main` 提交里的检查器和扫描器来判，用法和选项见 [AGENTS.md](AGENTS.md)。
 
 ### 第二道扫描：Betterleaks

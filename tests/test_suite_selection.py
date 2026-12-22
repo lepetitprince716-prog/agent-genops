@@ -28,7 +28,6 @@ class SuiteSelectionTests(unittest.TestCase):
 
     def test_a_tool_with_its_own_suite_runs_only_that_suite(self) -> None:
         for path, suite in (
-            ("lab/cwc/src/cwc/__init__.py", "cwc-tests"),
             ("midjourney/scripts/mj.ts", "midjourney-tests"),
             ("lab/rdbg/Cargo.toml", "rdbg-tests"),
             ("lab/artfetch/src/decision.rs", "artfetch-tests"),
@@ -38,6 +37,9 @@ class SuiteSelectionTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.selected(path), {suite})
+
+    def test_the_compiler_runs_its_own_suite_and_the_pack_that_uses_it(self) -> None:
+        self.assertEqual(self.selected("underlight/canvas/cwc/__init__.py"), {"cwc-tests", "underlight-tests"})
 
     def test_a_tool_without_a_suite_runs_the_guard_tests(self) -> None:
         for path in (

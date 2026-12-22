@@ -14,7 +14,7 @@ request for a security problem.
 Report here:
 
 - a vulnerability in this repository's code: `./check` and the tools under `tools/`, the project
-  folders `lab/cwc/`, `lab/rdbg/`, `lab/artfetch/`, `comfyui/canvas-turbo/` and `comfyui/workbench/`, the workflows and the
+  folders `underlight/canvas/cwc/`, `lab/rdbg/`, `lab/artfetch/`, `comfyui/canvas-turbo/` and `comfyui/workbench/`, the workflows and the
   skills;
 - a way past the privacy and secret guards (the hooks, `tools/privacy_scan.py`,
   `tools/secret_scan.sh`, the CI jobs) that lets private content or a secret into a public commit;
@@ -47,7 +47,7 @@ the maintainer may publish the advisory, with credit to the reporter if they wan
 
 这些问题请走这里：
 
-- 本仓库代码里的漏洞：`./check` 和 `tools/` 下的工具，项目文件夹 `lab/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`comfyui/canvas-turbo/`、`comfyui/workbench/`，以及工作流和 skill；
+- 本仓库代码里的漏洞：`./check` 和 `tools/` 下的工具，项目文件夹 `underlight/canvas/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`comfyui/canvas-turbo/`、`comfyui/workbench/`，以及工作流和 skill；
 - 绕过隐私与密钥防护（hook、`tools/privacy_scan.py`、`tools/secret_scan.sh`、CI 任务）、让私密内容或密钥进入公开提交的办法；
 - 已经出现在文件或历史里的密钥、私密细节或个人信息。
 

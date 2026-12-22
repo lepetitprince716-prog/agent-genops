@@ -7,7 +7,7 @@ names, made-up hosts, random credentials), so no private-looking literal sits in
 
 The regression tests compile every registered workflow's input again with the cwc in this
 repository and compare the result with the committed canvas and API prompt, byte for byte
-(cwc promises identical bytes for the same input, version and data: lab/cwc/docs/ARCHITECTURE.md,
+(cwc promises identical bytes for the same input, version and data: underlight/canvas/cwc/docs/ARCHITECTURE.md,
 "Deterministic output"), and check with cwc's own equivalence check that the committed
 canvas exports the committed API prompt.
 """
@@ -28,9 +28,9 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / "workflows"
-CWC = ROOT / "lab" / "cwc"
+CWC = ROOT / "underlight" / "canvas" / "cwc"
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(CWC / "src"))
+sys.path.insert(0, str(CWC.parent))
 
 import workflow_policy  # noqa: E402
 
@@ -100,7 +100,7 @@ class RecompileTest(unittest.TestCase):
     def test_compiling_the_input_again_gives_the_committed_files(self):
         for slug in sorted(POLICY.workflows):
             with self.subTest(slug), tempfile.TemporaryDirectory() as tmp:
-                child = dict(os.environ, PYTHONPATH=str(CWC / "src"))
+                child = dict(os.environ, PYTHONPATH=str(CWC.parent))
                 source = WORKFLOWS / slug / f"{slug}.json"
                 done = subprocess.run(
                     [sys.executable, "-B", "-m", "cwc", "compile", str(source), "-o", tmp],
