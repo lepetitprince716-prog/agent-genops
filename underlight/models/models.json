@@ -2105,9 +2105,203 @@
      "match": "size+sha256"
     }
    ]
+  },
+  {
+   "id": "moss-base-int8",
+   "kind": "diffusion",
+   "folder": "diffusion_models",
+   "name": "moss_image_base_int8_convrot.safetensors",
+   "bytes": 5413698958,
+   "sha256": "f601c1e1161915fb3fea003da0c1782e374dd960fbb3978bc0e4e3fa1f2d8e6f",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "yes",
+    "limits": {
+     "zh": "图和模型都可以商用。",
+     "en": "Pictures and model may be used for any purpose."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "diffusion_models/moss_image_base_int8_convrot.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+     "match": "size+sha256"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "diffusion_models/moss_image_base_int8_convrot.safetensors",
+     "revision": "master",
+     "match": "size+sha256"
+    }
+   ]
+  },
+  {
+   "id": "qwen35-9b-w4a8",
+   "kind": "text_encoder",
+   "folder": "text_encoders",
+   "name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "bytes": 7343591088,
+   "sha256": "4cc6a1543ad2061806da46f35f90cadb4801dcba246c44782cf42ec0feb6407c",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "yes",
+    "limits": {
+     "zh": "图和模型都可以商用。",
+     "en": "Pictures and model may be used for any purpose."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+     "match": "size+sha256"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+     "revision": "master",
+     "match": "size+sha256"
+    }
+   ]
+  },
+  {
+   "id": "flux2-vae-small",
+   "kind": "vae",
+   "folder": "vae",
+   "name": "flux2-vae_small.safetensors",
+   "bytes": 249521340,
+   "sha256": "d8d52ba036475f5fb07c8b435e176d3d97ebfa82f0d1a1c317f9cc1e25bd013b",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "yes",
+    "limits": {
+     "zh": "图和模型都可以商用。",
+     "en": "Pictures and model may be used for any purpose."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "vae/flux2-vae_small.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+     "match": "size+sha256"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "vae/flux2-vae_small.safetensors",
+     "revision": "master",
+     "match": "size+sha256"
+    }
+   ]
+  },
+  {
+   "id": "moss-edit-lora",
+   "kind": "lora",
+   "folder": "loras",
+   "name": "moss_image_edit_lora_rank_64_bf16.safetensors",
+   "bytes": 297382216,
+   "sha256": "17a48b8c605dcffdedb92a2b887d18cf316505be90802717669fb6556098dcdf",
+   "sha256_from": "huggingface",
+   "licence": {
+    "id": "apache-2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "pictures_sellable": "yes",
+    "model_in_paid_product": "yes",
+    "limits": {
+     "zh": "图和模型都可以商用。",
+     "en": "Pictures and model may be used for any purpose."
+    }
+   },
+   "gated": false,
+   "regions_excluded": [],
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "loras/moss_image_edit_lora_rank_64_bf16.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095",
+     "match": "size+sha256"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "loras/moss_image_edit_lora_rank_64_bf16.safetensors",
+     "revision": "master",
+     "match": "size+sha256"
+    }
+   ]
   }
  ],
  "bundles": [
+  {
+   "id": "moss",
+   "job": "general-moss",
+   "tier_gb": 16,
+   "title": {
+    "zh": "通用出图",
+    "en": "Any kind of picture"
+   },
+   "files": [
+    "moss-base-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small"
+   ],
+   "bytes": 13006811386
+  },
+  {
+   "id": "moss-edit",
+   "job": "edit-moss",
+   "tier_gb": 16,
+   "title": {
+    "zh": "改图",
+    "en": "Changing a picture"
+   },
+   "files": [
+    "moss-base-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small",
+    "moss-edit-lora"
+   ],
+   "bytes": 13304193602
+  },
+  {
+   "id": "krea2-turbo",
+   "job": "general-krea",
+   "tier_gb": 16,
+   "title": {
+    "zh": "照片与材质",
+    "en": "Photographs and materials"
+   },
+   "files": [
+    "krea2-turbo-int8",
+    "qwen3vl-4b-fp8",
+    "qwen-image-vae"
+   ],
+   "bytes": 18988960710
+  },
   {
    "id": "anima-turbo",
    "job": "anime",
