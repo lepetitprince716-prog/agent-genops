@@ -2,7 +2,7 @@ import getpass
 import io
 import json
 import socket
-import time
+import tracemalloc
 from unittest import mock
 
 from PIL import Image
@@ -72,9 +72,10 @@ class Remembering(Pictures):
         (self.root / "output" / "broken.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\xff" * 40)
         (self.root / "output" / "empty.webp").write_bytes(b"")
         gallery.gallery(self.page).look_again()
-        began = time.monotonic()
+        tracemalloc.start()
+        self.addCleanup(tracemalloc.stop)
         page, total, _ = gallery.gallery(self.page).newest("", 0, 60)
-        self.assertLess(time.monotonic() - began, 2)
+        self.assertLess(tracemalloc.get_traced_memory()[1], 20_000_000)
         self.assertEqual(total, 3)
 
     def test_graphs_that_run_in_circles_or_are_nonsense_end(self):
@@ -133,8 +134,9 @@ class Sharing(Pictures):
         picture, _ = self.drawn(prompt=words)
         told, body = self.shared(picture, with_words=True)
         for word in ("下雨天", "Sekret", "Users", "my.png", "/home", "secretgarden", "rain", "painter", "example.org", getpass.getuser(), socket.gethostname(), "Someone", str(self.root)):
-            self.assertNotIn(word.lower().encode(), body.lower(), word)
+            self.assertNotIn(word.lower().encode(), _beside_the_pixels(body).lower(), word)
         info = Image.open(io.BytesIO(body)).info
+        self.assertEqual(set(info), {"parameters"})
         self.assertEqual(info["parameters"], told["how"])
         self.assertTrue(told["how"].startswith("a tram, green light\n"), told["how"])
         self.assertIn("a private style 0.8", told["how"])
@@ -237,6 +239,11 @@ class OnSheets(Pictures):
         with self.assertRaises(Trouble) as raised:
             acting.use_thing(self.page, self.picture("mute.png").id, "again")
         self.assertEqual((raised.exception.code, raised.exception.repairs[0].given["do"]), ("does_not_say_how", "carry_on"))
+
+
+def _beside_the_pixels(body):
+    """Every byte of the file but the packed pixels, in which a name of two letters turns up by chance."""
+    return b"|".join(body[at - 4 : at + int.from_bytes(body[at - 8 : at - 4], "big")] for at in _chunks(body) if body[at - 4 : at] != b"IDAT")
 
 
 def _chunks(body):

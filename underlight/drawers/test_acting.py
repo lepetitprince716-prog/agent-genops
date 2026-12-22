@@ -7,7 +7,7 @@ from unittest import mock
 
 from underlight import drawers
 from underlight.cards import drawing, shelf, wearing
-from underlight.drawers import acting, away, drawer, finding, for_anyone, made_up, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, worn
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
 from underlight.hub import jobs, operations, sheets
@@ -195,16 +195,14 @@ class Drawer(Shelf):
         self.assertEqual({one["state"] for one in drawer.open_drawer(self.page, "style", model="-").result["items"]}, {"unsure"})
 
     def test_twelve_hundred_styles_are_there_at_once_the_second_time(self):
-        import time
-
         for number in range(1200):
             self.style(f"set{number % 30}/style {number}")
         drawer.open_drawer(self.page, "style")
         self.look("style")
         drawers.finding.library(self.page).look_again()
-        began = time.monotonic()
-        found = drawer.open_drawer(self.page, "style").result
-        self.assertLess(time.monotonic() - began, 1.5)
+        with mock.patch.object(facts.header, "read", side_effect=AssertionError("read again")) as read:
+            found = drawer.open_drawer(self.page, "style").result
+        read.assert_not_called()
         self.assertEqual((len(found["items"]), found["total"], found["unread"]), (60, 1200, 0))
 
 

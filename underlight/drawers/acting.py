@@ -67,7 +67,7 @@ def again(call: Call, picture: Picture, same: bool) -> Answer:
     known = picture.memory
     if known and known.made_by == "desk" and known.card in shelf.cards():
         card = shelf.card(known.card)
-        names = {control.id for control in card.controls}
+        names = {*(control.id for control in card.controls), *card.takes}
         settings = {name: value for name, value in known.settings.items() if name in names}
         if same and known.seed is not None and "seed" in names:
             settings["seed"] = known.seed
