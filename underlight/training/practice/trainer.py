@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import json
 import os
+import struct
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
-from safetensors.numpy import save_file
 
 PACE = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02"))
 
@@ -21,6 +21,15 @@ def read_toml(path: Path) -> dict:
         if equals:
             found[name] = json.loads(value)
     return found
+
+
+def save_file(tensors: dict, path: Path, notes: dict) -> None:
+    """A safetensors file, written by hand: a computer that only tries the way has no such package."""
+    header, end = {"__metadata__": notes}, 0
+    for name, value in tensors.items():
+        header[name] = {"dtype": "F32", "shape": list(value.shape), "data_offsets": [end, end := end + value.nbytes]}
+    packed = json.dumps(header).encode()
+    path.write_bytes(struct.pack("<Q", len(packed)) + packed + b"".join(value.tobytes() for value in tensors.values()))
 
 
 class Run:
