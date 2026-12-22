@@ -1,0 +1,55 @@
+{
+ "id": "text_to_picture",
+ "envelope": "draw",
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "default": "wide",
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "files": [
+    "anima-turbo-v1.2b.safetensors",
+    "qwen_3_06b_base.safetensors",
+    "qwen_image_vae.safetensors"
+   ],
+   "writing": "anima",
+   "seconds": {
+    "16": 1.7,
+    "12": 1.7,
+    "8": 1.7
+   },
+   "first_seconds": {
+    "16": 6.6,
+    "12": 4.9,
+    "8": 5.0
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "card.text_to_picture.name": "말로 그림 그리기",
+ "card.text_to_picture.promise": "보고 싶은 것을 말하면 그림 한 장이 나옵니다.",
+ "card.text_to_picture.shape": "화면 모양",
+ "card.text_to_picture.shape.wide": "가로",
+ "card.text_to_picture.shape.square": "정사각형",
+ "card.text_to_picture.shape.tall": "세로",
+ "card.text_to_picture.seed": "다시 한 장",
+ "card.text_to_picture.model.anima": "Anima, 애니메이션 그림용"
+}

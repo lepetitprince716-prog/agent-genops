@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+
+LANGUAGES = ("en", "zh-Hans", "zh-Hant", "ja", "ko")
+PACK = Path(__file__).resolve().parents[1]
+
+
+def nearest(tag: str) -> str:
+    parts = tag.split(",")[0].split(";")[0].strip().lower().replace("_", "-").split("-")
+    if parts[0] == "zh":
+        return "zh-Hant" if {"hant", "tw", "hk", "mo"} & set(parts) else "zh-Hans"
+    return parts[0] if parts[0] in LANGUAGES else "en"
+
+
+@lru_cache(maxsize=None)
+def load(language: str) -> dict[str, str]:
+    merged: dict[str, str] = {}
+    for path in sorted(PACK.glob(f"**/texts/{language}.json")):
+        for key, text in json.loads(path.read_text(encoding="utf-8")).items():
+            if key in merged:
+                raise ValueError(f"{key} is written twice, the second time in {path}")
+            merged[key] = text
+    return merged
+
+
+def say(language: str, key: str, **facts: object) -> str:
+    return load(language)[key].format(**facts)

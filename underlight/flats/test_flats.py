@@ -1,0 +1,246 @@
+import unittest
+from dataclasses import dataclass
+
+import numpy as np
+from scipy import ndimage
+
+from underlight.flats import paint, regions, shade, split, stack
+
+SKIN, CLOTH, HAIR, SKY = (
+    np.array(colour, np.float32) / 255
+    for colour in ((250, 224, 208), (70, 96, 150), (226, 130, 72), (232, 240, 250))
+)
+
+
+@dataclass(frozen=True)
+class Drawing:
+    truth: np.ndarray
+    lines: np.ndarray
+    colours: np.ndarray
+
+    @property
+    def painted(self) -> np.ndarray:
+        return self.colours[self.truth]
+
+    @property
+    def rgba(self) -> np.ndarray:
+        ink = np.full(self.lines.shape + (3,), 0.1, np.float32)
+        return np.dstack([ink, self.lines])
+
+
+def drawing(side: int = 768, stroke: float = 4.0, openings: int = 0) -> Drawing:
+    unit = side / 768
+    y, x = np.mgrid[:side, :side] / unit
+    head = np.hypot(y - 250, x - 440) - 150
+    body = np.maximum(np.abs(y - 580) - 130, np.abs(x - 480) - 200 + 0.09 * (y - 450))
+    left = np.hypot(y - 260, x - 380) - 34
+    right = np.hypot(y - 260, x - 500) - 34
+    truth = np.zeros((side, side), int)
+    outline = np.full((side, side), np.inf)
+    colours = [SKY]
+    shapes = [(body, CLOTH), (head, SKIN), (left, CLOTH), (right, CLOTH)]
+    for index in range(5):
+        centre = 60 + 32 * index + 18 * np.sin(y / 60)
+        width = 9 * np.clip((640 - y) / 300, 0, 1)
+        strand = np.maximum(np.abs(x - centre) - width, np.maximum(120 - y, y - 640))
+        shapes.append((strand, HAIR))
+    for index, (shape, colour) in enumerate(shapes, 1):
+        inside = shape < 0
+        truth[inside] = index
+        outline = np.where(inside, -shape, np.minimum(outline, shape))
+        colours.append(colour)
+    lines = np.clip((stroke / 2 - outline) * unit + 0.5, 0, 1).astype(np.float32)
+    generator = np.random.default_rng(5)
+    centres = np.argwhere(outline * unit < 0.6)
+    rows, columns = np.mgrid[:side, :side]
+    for row, column in centres[generator.choice(len(centres), openings, replace=False)]:
+        radius = generator.uniform(3, 8) * unit / 2
+        lines[np.hypot(rows - row, columns - column) < radius] = 0
+    return Drawing(truth, lines, np.array(colours, np.float32))
+
+
+def rand_index(one: np.ndarray, two: np.ndarray) -> float:
+    one = np.unique(one, return_inverse=True)[1].ravel()
+    two = np.unique(two, return_inverse=True)[1].ravel()
+    table = np.bincount(one * (two.max() + 1) + two).astype(float)
+
+    def couples(counts: np.ndarray) -> float:
+        return float((counts * (counts - 1)).sum() / 2)
+
+    both, first, second = couples(table), couples(np.bincount(one)), couples(np.bincount(two))
+    expected = first * second / couples(np.array([one.size]))
+    return (both - expected) / ((first + second) / 2 - expected)
+
+
+def away(lines: np.ndarray, distance: float) -> np.ndarray:
+    return ndimage.distance_transform_edt(lines < 0.1) > distance
+
+
+class Regions(unittest.TestCase):
+    def test_openings_are_closed(self) -> None:
+        picture = drawing(openings=40)
+        labels = regions(picture.lines)
+        self.assertGreaterEqual(rand_index(labels, picture.truth), 0.97)
+        self.assertLess(rand_index(regions(picture.lines, gap=0), picture.truth), 0.97)
+        owners = [np.bincount(labels[picture.truth == part]) for part in range(10)]
+        self.assertEqual(len({int(count.argmax()) for count in owners}), 10)
+        self.assertGreater(min(count.max() / count.sum() for count in owners), 0.8)
+
+    def test_every_pixel_has_a_label_and_areas_meet_mid_stroke(self) -> None:
+        picture = drawing(stroke=9.0)
+        labels = regions(picture.lines)
+        self.assertEqual(labels.dtype, np.int32)
+        self.assertGreaterEqual(labels.min(), 1)
+        covered = picture.lines > 0.9
+        wrong = np.zeros(labels.shape, bool)
+        for label in np.unique(labels):
+            inside = labels == label
+            wrong |= inside & (picture.truth != np.bincount(picture.truth[inside]).argmax())
+        deep = ndimage.distance_transform_edt(picture.truth == ndimage.minimum_filter(picture.truth, 3)) > 2
+        self.assertLess((wrong & covered & deep).sum() / covered.sum(), 0.03)
+
+    def test_thin_strands_survive_and_specks_do_not(self) -> None:
+        lines = np.zeros((600, 600), np.float32)
+        lines[100:500, 298:300] = lines[100:500, 303:305] = 1
+        lines[100:102, 298:305] = lines[498:500, 298:305] = 1
+        lines[50:57, 50:57] = 1
+        lines[52:54, 52:54] = 0
+        labels = regions(lines)
+        self.assertNotEqual(labels[300, 301], labels[300, 200])
+        self.assertTrue((labels[110:490, 301] == labels[300, 301]).all())
+        self.assertEqual(labels[53, 53], labels[20, 20])
+
+    def test_sizes(self) -> None:
+        for side in (512, 1500):
+            with self.subTest(side=side):
+                picture = drawing(side, openings=20)
+                self.assertGreaterEqual(rand_index(regions(picture.lines), picture.truth), 0.97)
+
+    def test_blank_and_solid(self) -> None:
+        for value in (0.0, 1.0):
+            self.assertEqual(np.unique(regions(np.full((64, 80), value, np.float32))).size, 1)
+
+    def test_bad_input(self) -> None:
+        with self.assertRaises(ValueError):
+            regions(np.zeros((8, 8, 3), np.float32))
+        with self.assertRaises(TypeError):
+            regions(np.zeros((8, 8), np.uint8))
+
+
+class Paint(unittest.TestCase):
+    def test_messy_guide_gives_the_true_colours(self) -> None:
+        picture = drawing()
+        ink = picture.lines[..., None]
+        noise = np.random.default_rng(1).normal(0, 0.012, picture.painted.shape)
+        guide = picture.painted * (1 - ink) + 0.1 * ink
+        guide = np.roll(ndimage.gaussian_filter(guide, (1.5, 1.5, 0)), (2, -3), (0, 1)) + noise
+        labels = regions(picture.lines)
+        for lines in (None, picture.lines):
+            flat = paint(labels, guide.clip(0, 1), lines=lines)
+            clear = away(picture.lines, 1)
+            error = np.abs(flat - picture.painted).max(2)[clear]
+            self.assertLess(np.quantile(error, 0.995), 0.03)
+
+    def test_same_material_is_one_exact_colour(self) -> None:
+        picture = drawing()
+        guide = picture.painted.copy()
+        for index in range(5, 10):
+            guide[picture.truth == index] += 0.004 * (index - 7)
+        flat = paint(regions(picture.lines), guide)
+        hair = away(picture.lines, 1) & (picture.truth >= 5)
+        self.assertEqual(len(np.unique(flat[hair], axis=0)), 1)
+        self.assertEqual(len(np.unique(flat.reshape(-1, 3), axis=0)), 4)
+
+    def test_base_is_the_lit_colour(self) -> None:
+        labels = np.ones((300, 300), np.int32)
+        guide = np.full((300, 300, 3), CLOTH)
+        guide[:, :165] = CLOTH * 0.7
+        guide[100:120, 200:220] = 1.0
+        self.assertLess(np.abs(paint(labels, guide)[0, 0] - CLOTH).max(), 0.01)
+
+    def test_region_in_full_shadow_keeps_its_material(self) -> None:
+        labels = np.ones((300, 300), np.int32)
+        labels[:, 200:] = 2
+        labels[:, 260:] = 3
+        guide = np.full((300, 300, 3), HAIR)
+        guide[150:] = HAIR * np.array([0.78, 0.7, 0.8])
+        guide[:, 200:] = HAIR * np.array([0.78, 0.7, 0.8])
+        guide[:, 260:] = CLOTH
+        flat = paint(labels, guide.astype(np.float32))
+        self.assertTrue((flat[0, 230] == flat[0, 0]).all())
+        self.assertLess(np.abs(flat[0, 0] - HAIR).max(), 0.01)
+        self.assertLess(np.abs(flat[0, 280] - CLOTH).max(), 0.01)
+
+    def test_palette_is_exact(self) -> None:
+        picture = drawing()
+        palette = np.array([[0.9, 0.5, 0.3], [0.25, 0.4, 0.6], [1, 0.9, 0.8], [0.9, 0.95, 1]], np.float32)
+        flat = paint(regions(picture.lines), picture.painted, palette=palette)
+        used = np.unique(flat.reshape(-1, 3), axis=0)
+        self.assertTrue(all((colour == palette).all(1).any() for colour in used))
+        self.assertTrue((flat[20, 20] == palette[3]).all())
+        self.assertTrue((flat[600, 380] == palette[1]).all())
+
+
+class Split(unittest.TestCase):
+    def test_undrawn_material_edge_divides_but_shade_does_not(self) -> None:
+        labels = np.ones((400, 400), np.int32)
+        guide = np.full((400, 400, 3), HAIR)
+        guide[:, 300:] = 0.97
+        guide[200:, :300] *= 0.8
+        parts = split(labels, guide)
+        self.assertEqual(parts.max(), 2)
+        self.assertGreater(rand_index(parts, np.arange(400)[None].repeat(400, 0) >= 300), 0.97)
+
+    def test_gradient_stays_whole(self) -> None:
+        ramp = np.linspace(0, 1, 400, dtype=np.float32)[:, None, None]
+        guide = np.broadcast_to(HAIR * (1 - ramp) + CLOTH * ramp, (400, 400, 3))
+        self.assertEqual(split(np.ones((400, 400), np.int32), guide).max(), 1)
+
+
+class Shading(unittest.TestCase):
+    def setUp(self) -> None:
+        self.drawing = drawing()
+        height, width = self.drawing.truth.shape
+        flat = self.drawing.painted
+        cel = np.ones((height, width, 1), np.float32)
+        cel[560:640] = 0.72
+        soft = np.linspace(0.75, 1, width, dtype=np.float32)[None, :, None]
+        glow = np.zeros_like(cel)
+        glow[480:520, 300:460] = 0.3
+        self.surface = 1 - (1 - flat * cel * soft) * (1 - glow)
+        ink = self.drawing.lines[..., None]
+        self.coloured = self.surface * (1 - ink) + 0.1 * ink
+        self.layers = shade(self.coloured, flat, self.drawing.lines)
+
+    def test_layers_rebuild_the_picture(self) -> None:
+        nothing = np.zeros_like(self.drawing.rgba)
+        rebuilt = stack(self.drawing.painted, self.layers, nothing)
+        error = np.abs(rebuilt - self.surface).mean(2)
+        self.assertLess(error[away(self.drawing.lines, 3)].mean(), 1 / 255)
+        self.assertLess(error[self.drawing.lines > 0.5].mean(), 12 / 255)
+        full = stack(self.drawing.painted, self.layers, self.drawing.rgba)
+        self.assertLess(np.abs(full - self.coloured).mean(), 3 / 255)
+
+    def test_flat_picture_leaves_empty_layers(self) -> None:
+        ink = self.drawing.lines[..., None]
+        for shift in ((0, 0), (2, 3)):
+            drawn = self.drawing.painted * (1 - ink) + 0.1 * ink
+            drawn = np.roll(ndimage.gaussian_filter(drawn, (0.8, 0.8, 0)), shift, (0, 1))
+            layers = shade(drawn, self.drawing.painted, self.drawing.lines)
+            self.assertGreater(np.quantile(layers.shadow, 0.005), 0.9)
+            self.assertLess(np.quantile(layers.light, 0.995), 0.1)
+
+    def test_cel_edge_stays_crisp_and_gradient_soft(self) -> None:
+        column = self.layers.shadow[540:580, 380, 0]
+        self.assertGreater(np.abs(np.diff(column)).max(), 0.2)
+        row = self.layers.shadow[540, 240:520, 0]
+        self.assertLess(np.abs(np.diff(row)).max(), 0.01)
+
+    def test_stack_order(self) -> None:
+        rgba = np.zeros_like(self.drawing.rgba)
+        rgba[..., 3] = 1
+        self.assertEqual(stack(self.drawing.painted, self.layers, rgba).max(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

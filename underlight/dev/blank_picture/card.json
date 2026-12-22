@@ -1,0 +1,45 @@
+{
+ "id": "blank_picture",
+ "envelope": "draw",
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "default": "wide",
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "number",
+   "default": 4343871,
+   "low": 0,
+   "high": 16777215,
+   "step": 1
+  }
+ ],
+ "choices": [
+  {
+   "id": "blank",
+   "graph": "blank.json",
+   "files": [],
+   "writing": "anima"
+  }
+ ]
+}

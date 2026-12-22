@@ -1,0 +1,35 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "seed": [
+    "paper.color"
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyImage",
+  "inputs": {
+   "width": 1216,
+   "height": 832,
+   "batch_size": 1,
+   "color": 4343871
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "paper",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

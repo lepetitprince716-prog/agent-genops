@@ -1,0 +1,10 @@
+{
+ "card.text_to_picture.name": "ことばから絵",
+ "card.text_to_picture.promise": "見たいものを言うと、一枚の絵になります。",
+ "card.text_to_picture.shape": "画面の形",
+ "card.text_to_picture.shape.wide": "横長",
+ "card.text_to_picture.shape.square": "正方形",
+ "card.text_to_picture.shape.tall": "縦長",
+ "card.text_to_picture.seed": "もう一枚",
+ "card.text_to_picture.model.anima": "Anima、アニメ絵向き"
+}

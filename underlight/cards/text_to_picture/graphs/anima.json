@@ -1,0 +1,118 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "pos.text"
+   ],
+   "seed": [
+    "draw.seed"
+   ],
+   "width": [
+    "size.width"
+   ],
+   "height": [
+    "size.height"
+   ]
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_06b_base.safetensors",
+   "type": "stable_diffusion",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "anima-turbo-v1.2b.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "masterpiece, best quality, score_7, safe, 1girl, solo, fox ears, fox tail, orange hair, long hair, amber eyes, small smile, oversized cream cardigan over a dark dress, thick socks, sitting sideways on a deep window seat with her knees up and an open book against them, the big fluffy tail wrapped around her feet. A single paper lamp stands on the sill behind the book, so the pages glow and light her face from below while the rest of the room falls away into deep blue. Rain runs down the glass, the town outside is only soft dots of light. A mug steams next to the lamp. Side view, quiet, large area of dark empty wall on the left."
+  }
+ },
+ "neg": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, extra fingers, text, watermark"
+  }
+ },
+ "size": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1216,
+   "height": 832,
+   "batch_size": 1
+  }
+ },
+ "draw": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "size",
+    0
+   ],
+   "seed": 20261222,
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1
+  }
+ },
+ "open": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "open",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

@@ -1,0 +1,21 @@
+@font-face { font-family: Title; src: url("fonts/title"); }
+@font-face { font-family: Text; src: url("fonts/text"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; }
+body {
+  position: relative;
+  font-family: Text, "Microsoft YaHei", "Yu Gothic", sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  font-kerning: normal;
+  text-spacing-trim: trim-start;
+  background: {{paper}} url("picture.png") {{left}}px {{top}}px / {{picture_width}}px {{picture_height}}px no-repeat;
+}
+.letters-only, .letters-only body { background: none; }
+h1 { font-family: Title, "Microsoft YaHei", "Yu Gothic", sans-serif; font-weight: 400; }
+[data-word] { position: absolute; }
+.line { display: block; width: max-content; height: max-content; white-space: pre; }
+.small { font-size: 0.68em; }
+.upright { text-combine-upright: all; }
+@page { margin: 0; }

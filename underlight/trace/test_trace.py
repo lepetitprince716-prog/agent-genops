@@ -1,0 +1,247 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+
+from underlight.trace import ink, lift, method_for, trace
+
+OVER = 4
+
+
+def shrink(image: Image.Image, size: tuple[int, int]) -> np.ndarray:
+    return np.asarray(image.resize(size, Image.Resampling.BOX), np.float32) / 255
+
+
+def curve(points: list[tuple[float, float]], count: int = 200) -> list[tuple[float, float]]:
+    t = np.linspace(0, 1, count)[:, None]
+    p = [np.array(q, float) for q in points]
+    line = (1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1] + 3 * (1 - t) * t ** 2 * p[2] + t ** 3 * p[3]
+    return [tuple(q) for q in line]
+
+
+STROKES = [
+    ([(40, 60), (200, 10), (300, 200), (470, 90)], 3.0),
+    ([(60, 460), (90, 200), (250, 480), (300, 250)], 2.0),
+    ([(330, 470), (350, 300), (480, 420), (490, 230)], 4.0),
+    ([(120, 150), (160, 250), (120, 330), (200, 420)], 1.6),
+    ([(255, 60), (300, 120), (250, 200), (310, 330)], 2.4),
+]
+
+
+def drawing(scale: int = 1, noise: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    side = 512 * scale
+    k = OVER * scale
+    colour = Image.new("RGB", (512 * k, 512 * k), (250, 246, 240))
+    pen = ImageDraw.Draw(colour)
+    pen.ellipse([40 * k, 90 * k, 260 * k, 330 * k], fill=(235, 160, 110))
+    pen.rectangle([230 * k, 220 * k, 500 * k, 480 * k], fill=(90, 120, 190))
+    pen.polygon([(300 * k, 30 * k), (480 * k, 60 * k), (420 * k, 200 * k)], fill=(120, 180, 120))
+    truth = Image.new("L", colour.size, 0)
+    mark = ImageDraw.Draw(truth)
+    for points, width in STROKES:
+        for x, y in curve(points, 900):
+            r = width * k / 2
+            mark.ellipse([x * k - r, y * k - r, x * k + r, y * k + r], fill=255)
+    cover = shrink(truth, (side, side))
+    picture = shrink(colour, (side, side)) * (1 - cover[..., None]) + cover[..., None] * np.array([0.13, 0.1, 0.12])
+    picture += np.random.default_rng(1).normal(0, noise, picture.shape) if noise else 0
+    return picture.clip(0, 1).astype(np.float32), cover
+
+
+def f1(found: np.ndarray, truth: np.ndarray, tolerance: int = 1) -> float:
+    a, b = found > 0.5, truth > 0.5
+    around = np.ones((2 * tolerance + 1,) * 2)
+    precision = (a & ndi.binary_dilation(b, around)).sum() / max(a.sum(), 1)
+    recall = (b & ndi.binary_dilation(a, around)).sum() / max(b.sum(), 1)
+    return 2 * precision * recall / max(precision + recall, 1e-9)
+
+
+class Drawn(unittest.TestCase):
+    def test_strokes_are_recovered_over_colour(self):
+        for noise in (0.0, 0.015):
+            picture, truth = drawing(noise=noise)
+            with self.subTest(noise=noise):
+                self.assertGreaterEqual(f1(trace(picture, "drawn"), truth), 0.9)
+
+    def test_stroke_width_follows_the_original(self):
+        picture, truth = drawing()
+        found = trace(picture, "drawn")
+        self.assertAlmostEqual(found.sum() / truth.sum(), 1, delta=0.25)
+
+    def test_colour_borders_without_a_line_stay_empty(self):
+        picture = np.full((512, 512, 3), 0.95, np.float32)
+        y, x = np.mgrid[:512, :512]
+        picture[(y - 250) ** 2 + (x - 250) ** 2 < 150 ** 2] = (0.9, 0.55, 0.35)
+        picture[300:460, 200:480] = (0.3, 0.4, 0.7)
+        self.assertLess((trace(picture, "drawn") > 0.2).mean(), 0.0005)
+
+    def test_black_shape_becomes_one_outline(self):
+        picture = np.full((512, 512, 3), 0.95, np.float32)
+        picture[100:400, 120:380] = 0.04
+        found = trace(picture, "drawn") > 0.5
+        self.assertFalse(found[115:385, 135:365].any())
+        self.assertEqual(ndi.label(found[250])[1], 2)
+        self.assertLess(found[250].sum(), 10)
+
+    def test_grain_makes_no_dirt(self):
+        grain = np.random.default_rng(2).normal(0.6, 0.03, (512, 512, 1)).repeat(3, 2).clip(0, 1).astype(np.float32)
+        self.assertLess((trace(grain, "drawn") > 0.2).mean(), 0.001)
+
+    def test_twice_the_size_gives_the_same_lines(self):
+        small, large = trace(drawing(1)[0], "drawn"), trace(drawing(2)[0], "drawn")
+        halved = large.reshape(512, 2, 512, 2).mean((1, 3))
+        self.assertGreaterEqual(f1(halved, small), 0.95)
+
+    def test_detail_and_weight_are_monotonic(self):
+        picture, _ = drawing()
+        y = np.arange(512) % 40 == 0
+        picture[y] = picture[y] * 0.93
+        ink_by_detail = [trace(picture, "drawn", detail=d).sum() for d in (0, 0.5, 1)]
+        ink_by_weight = [trace(picture, "drawn", weight=w).sum() for w in (0, 0.5, 1)]
+        self.assertLess(ink_by_detail[0], ink_by_detail[2])
+        self.assertLess(ink_by_weight[0], ink_by_weight[1])
+        self.assertLess(ink_by_weight[1], ink_by_weight[2])
+
+
+class Photo(unittest.TestCase):
+    def scene(self, scale: int = 1) -> np.ndarray:
+        n = 512 * scale
+        y, x = (np.mgrid[:n, :n] + 0.5) / scale
+        disc = 1 / (1 + np.exp((np.hypot(y - 250, x - 260) - 140) / 1.2))
+        shade = 0.75 - 0.3 * disc + 0.05 * np.sin(x / 90)
+        return np.stack([shade] * 3, -1).astype(np.float32)
+
+    def test_edge_becomes_one_connected_contour(self):
+        found = trace(self.scene(), "photo") > 0.4
+        y, x = np.nonzero(found)
+        away = np.abs(np.hypot(y - 250, x - 260) - 140)
+        self.assertGreater((away < 5).mean(), 0.98)
+        angles = np.unique(np.degrees(np.arctan2(y - 250, x - 260)).astype(int) // 4)
+        self.assertGreater(len(angles), 85)
+        self.assertEqual(ndi.label(found, np.ones((3, 3)))[1], 1)
+
+    def test_twice_the_size_gives_the_same_lines(self):
+        small, large = trace(self.scene(1), "photo"), trace(self.scene(2), "photo")
+        self.assertGreaterEqual(f1(large.reshape(512, 2, 512, 2).mean((1, 3)), small), 0.95)
+
+
+class Manga(unittest.TestCase):
+    def page(self, pitch: float, radius: float, scale: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        k = OVER * scale
+        _, truth = drawing(scale)
+        y, x = (np.mgrid[: 512 * k, : 512 * k] + 0.5) / k
+        u, v = (x + y) / np.sqrt(2), (x - y) / np.sqrt(2)
+        dots = np.hypot(u % pitch - pitch / 2, v % pitch - pitch / 2) < radius
+        dots &= (y > 100) & (y < 420) & (x > 60) & (x < 450)
+        tone = dots.reshape(512 * scale, OVER, 512 * scale, OVER).mean((1, 3))
+        darkness = np.maximum(tone, truth)
+        return np.repeat(1 - darkness[..., None], 3, 2).astype(np.float32), truth, tone
+
+    def test_dots_go_and_lines_stay(self):
+        for pitch, radius in ((6, 1.6), (8, 2.6), (7, 3.0)):
+            page, truth, tone = self.page(pitch, radius)
+            found = trace(page, "manga")
+            clear = ndi.distance_transform_edt(truth == 0) > 4
+            with self.subTest(pitch=pitch, radius=radius):
+                self.assertLess(found[clear].sum(), 0.01 * tone[clear].sum())
+                self.assertGreaterEqual(f1(found, truth), 0.9)
+                kept = ndi.binary_dilation(found > 0.5, np.ones((3, 3)))[truth > 0.5].mean()
+                self.assertGreater(kept, 0.98)
+
+    def test_page_without_tone_is_kept(self):
+        _, truth = drawing()
+        page = np.repeat(1 - truth[..., None], 3, 2)
+        self.assertGreater(f1(trace(page, "manga"), truth, 0), 0.97)
+
+    def test_twice_the_size_gives_the_same_lines(self):
+        small, large = trace(self.page(8, 2.6)[0], "manga"), trace(self.page(8, 2.6, 2)[0], "manga")
+        self.assertGreaterEqual(f1(large.reshape(512, 2, 512, 2).mean((1, 3)), small), 0.95)
+
+
+class Lift(unittest.TestCase):
+    def sheet(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        _, cover = drawing()
+        y, x = np.mgrid[:512, :512] / 512
+        light = 0.95 - 0.35 * x - 0.15 * y
+        light = light * (1 - 0.35 / (1 + np.exp((np.hypot(y - 0.9, x - 0.8) - 0.4) / 0.03)))
+        mark = np.where(x[..., None] < 0.5, np.array([0.2, 0.2, 0.22]), np.array([0.85, 0.15, 0.1]))
+        sheet = 1 - cover[..., None] * (1 - mark)
+        return (sheet * np.array([1, 0.97, 0.9]) * light[..., None]).astype(np.float32), cover, mark
+
+    def test_uneven_light_is_removed(self):
+        scan, cover, _ = self.sheet()
+        alpha = lift(scan)[..., 3]
+        self.assertLess(alpha[cover == 0].mean(), 0.003)
+        self.assertGreater((alpha[cover == 0] == 0).mean(), 0.99)
+        self.assertGreaterEqual(f1(alpha, cover), 0.95)
+
+    def test_red_pencil_keeps_its_colour(self):
+        scan, cover, mark = self.sheet()
+        out = lift(scan)
+        edge = (cover > 0.3) & (cover < 0.7) & (mark[..., 0] > 0.5)
+        red, green, blue = out[edge][:, :3].mean(0)
+        self.assertGreater(red, 0.75)
+        self.assertLess(max(green, blue), 0.2)
+
+    def test_yellow_fill_is_not_taken_for_paper(self):
+        scan = np.full((512, 512, 3), 0.93, np.float32)
+        scan[120:400, 100:420] = (0.93, 0.83, 0.15)
+        out = lift(scan)[250, 250]
+        self.assertGreater(out[3], 0.8)
+        self.assertLess(out[2], 0.2)
+
+
+class Interface(unittest.TestCase):
+    def test_ink_is_one_colour_with_coverage_as_alpha(self):
+        cover = np.linspace(0, 1, 64, dtype=np.float32).reshape(8, 8)
+        out = ink(cover, (0.2, 0.3, 0.4))
+        np.testing.assert_allclose(out[..., 3], cover)
+        np.testing.assert_allclose(out[..., :3], np.broadcast_to(np.float32([0.2, 0.3, 0.4]), (8, 8, 3)))
+
+    def test_missing_weights_fall_back_to_the_classic_method(self):
+        picture, _ = drawing()
+        with tempfile.TemporaryDirectory() as empty:
+            self.assertEqual(method_for("drawn", empty), "classic")
+            np.testing.assert_array_equal(trace(picture, "drawn", weights=empty), trace(picture, "drawn"))
+
+    def test_input_is_not_changed_and_bad_input_is_refused(self):
+        picture, _ = drawing()
+        before = picture.copy()
+        for kind in ("drawn", "photo", "manga"):
+            out = trace(picture, kind)
+            self.assertEqual((out.shape, out.dtype), ((512, 512), np.float32))
+            self.assertTrue(0 <= out.min() and out.max() <= 1)
+        lift(picture)
+        np.testing.assert_array_equal(picture, before)
+        for call in (lambda: trace(picture[..., 0], "drawn"), lambda: trace(picture, "sketch"),
+                     lambda: trace(picture, "drawn", detail=2), lambda: lift(picture, 0.9, 0.1),
+                     lambda: trace((picture * 255).astype(np.uint8), "drawn"), lambda: ink(picture)):
+            with self.assertRaises(ValueError):
+                call()
+
+
+class Network(unittest.TestCase):
+    def setUp(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is not installed")
+        from underlight.trace import net
+
+        self.torch, self.net = torch, net
+
+    def test_random_weights_load_and_keep_the_picture_size(self):
+        picture = np.random.default_rng(0).random((130, 97, 3), np.float32)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sk_model.pth"
+            self.torch.save(self.net.ContourNet().state_dict(), path)
+            self.assertEqual(method_for("photo", folder), "network")
+            self.assertEqual(self.net.contour_darkness(picture, path).shape, (130, 97))
+            self.assertEqual(trace(picture, "drawn", weights=folder).shape, (130, 97))
+
+
+if __name__ == "__main__":
+    unittest.main()

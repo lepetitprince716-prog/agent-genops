@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Underlight Sketchiii</title>
+<body>
+<form><textarea name="idea" rows="3" cols="60"></textarea><button>draw</button></form>
+<pre></pre><img width="608" alt="">
+<script type="module">
+const [out, img] = [document.querySelector('pre'), document.querySelector('img')]
+const go = async (name, given) => (await fetch(`/underlight/do/${name}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: JSON.stringify(given) })).json()
+const show = sheet => {
+  const top = sheet.versions.find(v => v.id === sheet.now)
+  out.textContent = JSON.stringify(top, null, 1)
+  if (top?.picture) img.src = `/underlight/picture/${sheet.id}/${top.id}`
+}
+const card = new URLSearchParams(location.search).get('card') ?? 'text_to_picture'
+document.forms[0].onsubmit = async e => { e.preventDefault(); out.textContent = JSON.stringify(await go('make', { idea: e.target.idea.value, card })) }
+new WebSocket(`ws://${location.host}/ws`).onmessage = ({ data }) => {
+  if (typeof data !== 'string') return
+  const { type, data: told } = JSON.parse(data)
+  if (type === 'underlight' && told.kind === 'sheet') show(told.sheet)
+}
+</script>

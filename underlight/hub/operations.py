@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import difflib
+import inspect
+import json
+import logging
+import typing
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
+
+from . import requests
+from .call import Answer, Call, Door, Next
+from .troubles import Repair, Trouble
+
+log = logging.getLogger("underlight")
+
+_NAMES = {str: "string", int: "integer", float: "number", bool: "boolean", dict: "object"}
+_KINDS = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
+
+
+@dataclass(frozen=True)
+class Operation:
+    name: str
+    about: str
+    function: Callable[..., Answer]
+    schema: dict[str, Any]
+    doors: frozenset[Door]
+    writes: bool
+    offline: bool
+    asks: Callable[..., dict[str, Any] | None] | None
+
+
+_known: dict[str, Operation] = {}
+
+
+def operation(
+    *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None
+) -> Callable:
+    """Offer a function through the doors. Its docstring and annotations are what the AI reads.
+
+    `offline`: it works while ComfyUI is closed. `asks`: called with the same arguments, returns the facts for the
+    question `ask.<name>` when only the person may allow this, or None when nothing needs asking.
+    """
+
+    def register(function: Callable[..., Answer]) -> Callable[..., Answer]:
+        name = function.__name__
+        if name in _known:
+            raise ValueError(f"two operations are called {name}")
+        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks)
+        return function
+
+    return register
+
+
+def offered(door: Door) -> list[Operation]:
+    return [op for op in _known.values() if door in op.doors]
+
+
+def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
+    try:
+        op = _known.get(name)
+        if op is None or call.door not in op.doors:
+            raise Trouble("unknown_operation", given=name, nearest=", ".join(near(name, [o.name for o in offered(call.door)])))
+        if not op.offline:
+            call.running()
+        parsed = _parse(op, given)
+        if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
+            request = requests.file(call, name, parsed, facts)
+            answer = Answer({"asked": request.id, "question": call.say(f"ask.{name}", **facts)}, Next("wait", {"id": request.id}, call.say("hub.next.person_decides")))
+        else:
+            answer = op.function(call, **parsed)
+        following = answer.next and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
+        return {"ok": True, "result": answer.result, "next": following}
+    except Trouble as trouble:
+        return {"ok": False, "trouble": trouble.told(call.language)}
+    except Exception as error:
+        log.exception("operation %s failed", name)
+        return {"ok": False, "trouble": Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}").told(call.language)}
+
+
+def near(given: str, known: Iterable[str]) -> list[str]:
+    known = list(known)
+    return difflib.get_close_matches(given, known, n=3, cutoff=0.3) or known[:3]
+
+
+def _schema(function: Callable) -> dict[str, Any]:
+    hints = typing.get_type_hints(function, include_extras=True)
+    parameters = list(inspect.signature(function).parameters.values())[1:]
+    return {
+        "type": "object",
+        "properties": {p.name: _field(hints[p.name], p.default) for p in parameters},
+        "required": [p.name for p in parameters if p.default is p.empty],
+        "additionalProperties": False,
+    }
+
+
+def _field(hint: Any, default: Any) -> dict[str, Any]:
+    origin, inside = typing.get_origin(hint), typing.get_args(hint)
+    if origin is Annotated:
+        return {**_field(inside[0], default), "description": inside[1]}
+    if origin is Literal:
+        field: dict[str, Any] = {"type": "string", "enum": list(inside)}
+    elif origin is list:
+        field = {"type": "array", "items": _field(inside[0], inspect.Parameter.empty)}
+    elif origin is dict:
+        field = {"type": "object"}
+    else:
+        field = {"type": _NAMES[hint]}
+    if default is not inspect.Parameter.empty and default not in ("", None):
+        field["default"] = default
+    return field
+
+
+def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
+    fields = op.schema["properties"]
+    for name in given:
+        if name not in fields:
+            raise Trouble("unknown_argument", operation=op.name, given=name, nearest=", ".join(near(name, fields)))
+    for name in op.schema["required"]:
+        if given.get(name) in (None, ""):
+            raise Trouble("argument_missing", operation=op.name, argument=name)
+    return {name: _value(name, fields[name], value) for name, value in given.items() if value is not None}
+
+
+def _value(name: str, field: dict[str, Any], value: Any) -> Any:
+    kind = field["type"]
+    if kind == "string" and isinstance(value, (int, float)):
+        value = str(value)
+    elif kind != "string" and isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            pass
+    if not isinstance(value, _KINDS[kind]) or (isinstance(value, bool) and kind != "boolean"):
+        raise Trouble("wrong_argument", argument=name, wanted=kind, given=str(value)[:80])
+    if "enum" in field and value not in field["enum"]:
+        raise Trouble("not_a_choice", argument=name, given=value, choices=", ".join(field["enum"]))
+    return value
+
+
+__all__ = ["Answer", "Call", "Repair", "Trouble", "near", "offered", "operation", "run"]

@@ -1,0 +1,10 @@
+{
+ "card.text_to_picture.name": "文字出图",
+ "card.text_to_picture.promise": "说想看什么，出一张完整的图。",
+ "card.text_to_picture.shape": "画幅",
+ "card.text_to_picture.shape.wide": "横的",
+ "card.text_to_picture.shape.square": "方的",
+ "card.text_to_picture.shape.tall": "竖的",
+ "card.text_to_picture.seed": "换一张",
+ "card.text_to_picture.model.anima": "Anima，画动漫"
+}

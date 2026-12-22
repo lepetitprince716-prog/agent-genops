@@ -1,0 +1,14 @@
+[project]
+name = "underlight-sketchiii"
+version = "0.1.0"
+description = "A light table for ComfyUI. Say an idea to the AI you already use, look at the picture on a page, open the same picture as a node graph."
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/lepetitprince716-prog/agent-genops"
+
+[tool.comfy]
+DisplayName = "Underlight Sketchiii"
+requires-comfyui = ">=0.49.0"

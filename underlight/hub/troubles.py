@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from . import texts
+
+
+@dataclass(frozen=True)
+class Repair:
+    do: str
+    given: dict[str, Any] = field(default_factory=dict)
+
+
+class Trouble(Exception):
+    """Something the person or their AI can act on. `code` names it, `facts` fill its text, `repairs` are operations that fix it."""
+
+    def __init__(self, code: str, *repairs: Repair, **facts: Any) -> None:
+        super().__init__(code, facts)
+        self.code, self.repairs, self.facts = code, repairs, facts
+
+    @classmethod
+    def again(cls, told: dict[str, Any]) -> Trouble:
+        """A trouble that was written down earlier, raised once more."""
+        return cls(told["code"], *(Repair(r["do"], r["with"]) for r in told["repairs"]), **told["facts"])
+
+    def told(self, language: str) -> dict[str, Any]:
+        return {
+            "code": self.code,
+            "facts": self.facts,
+            "say": texts.say(language, f"trouble.{self.code}", **self.facts),
+            "repairs": [
+                {"do": repair.do, "with": repair.given, "say": texts.say(language, f"trouble.{self.code}.{repair.do}", **self.facts)}
+                for repair in self.repairs
+            ],
+        }

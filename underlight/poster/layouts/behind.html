@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>{{css}}</style>
+<style>
+[data-word] { font-feature-settings: "palt"; }
+.behind {
+  position: absolute; inset: 0;
+  -webkit-mask: url("character.png") {{left}}px {{top}}px / {{picture_width}}px {{picture_height}}px no-repeat;
+}
+</style>
+</head>
+<body>
+<div class="{{behind}}">
+<h1 data-word="title">{{title}}</h1>
+</div>
+<p data-word="line">{{line}}</p>
+<p data-word="date">{{date}}</p>
+<p data-word="place">{{place}}</p>
+<p data-word="credit">{{credit}}</p>
+<script type="application/json" id="scene">{{scene}}</script>
+<script>{{script}}</script>
+<script>
+const M = 4.5 * u;
+const put = (name, x, y) => { el(name).style.left = `${x}px`; el(name).style.top = `${y}px`; };
+const size = name => el(name).getBoundingClientRect();
+function place({ v, h, foot, from, s }) {
+  const big = fit("title", { inline: W - 2 * M, block: H * 0.8 * s, cap: 62 * u * s, leading: 1.0, from, lines: Math.max(from, 5) });
+  const box = size("title");
+  const facts = ["line", "date", "place", "credit"].filter(has);
+  const small = 2.9 * u;
+  facts.forEach(name => fit(name, { inline: W * (portrait ? 0.6 : 0.4), block: H * 0.12, cap: small, leading: 1.45 }));
+  const list = facts.reduce((sum, name) => sum + size(name).height, 0);
+  const above = foot.startsWith("top"), room = facts.length ? list + 2 * u : 0;
+  const first = M + (above ? room : 0), last = H - M - (above ? 0 : room) - box.height;
+  put("title", M + (W - 2 * M - box.width) * h, first + (last - first) * v);
+  let y = above ? M : H - M - list;
+  for (const name of facts) {
+    const { width, height } = size(name);
+    put(name, foot.endsWith("left") ? M : W - M - width, y);
+    y += height;
+  }
+}
+const options = sizes.flatMap(s => cross({ v: [0, 0.2, 0.4, 0.6, 0.8, 1], h: [0, 0.5, 1], from: [1, 2, 3], foot: ["bottomleft", "bottomright", "topleft", "topright"] }).map(o => ({ ...o, ...shrinkCost(s) })));
+window.pageReady = start(() => arrange(options, place, { behind: scene.behind }));
+</script>
+</body>
+</html>

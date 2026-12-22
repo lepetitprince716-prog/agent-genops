@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>{{css}}</style>
+<style>
+[data-word] { font-feature-settings: "palt"; }
+</style>
+</head>
+<body>
+<h1 data-word="title">{{title}}</h1>
+<p data-word="line">{{line}}</p>
+<p data-word="date">{{date}}</p>
+<p data-word="place">{{place}}</p>
+<p data-word="credit">{{credit}}</p>
+<script type="application/json" id="scene">{{scene}}</script>
+<script>{{script}}</script>
+<script>
+const M = 5.5 * u;
+el("title").dataset.accent = "always";
+const put = (name, x, y) => { el(name).style.left = `${x}px`; el(name).style.top = `${y}px`; };
+const size = name => el(name).getBoundingClientRect();
+function place({ v, h, foot, s }) {
+  const measureWidth = (portrait ? W - 2 * M : 0.62 * W) * Math.min(1, s * 1.08);
+  const big = fit("title", { inline: measureWidth, block: (portrait ? 0.44 : 0.62) * H * s, cap: 30 * u * s, leading: 1.02, small: true, indent: 0.55, lines: 6 });
+  const box = size("title");
+  const small = Math.max(2.7 * u, Math.min(big * 0.22, 4.2 * u));
+  fit("line", { inline: Math.max(box.width, W * 0.4), block: 5 * small, cap: small, leading: 1.45 });
+  const line = has("line") ? size("line") : { width: 0, height: 0 };
+  const group = Math.max(box.width, line.width);
+  const x = h === "left" ? M : W - M - group;
+  const tall = box.height + (has("line") ? small * 0.8 + line.height : 0);
+  const y = v === "top" ? M : H - M - tall;
+  put("title", x, y);
+  if (has("line")) put("line", x + (box.width > line.width ? big * 0.08 : 0), y + box.height + small * 0.8);
+  const facts = ["credit", "date", "place"].filter(has);
+  facts.forEach(name => fit(name, { inline: W * 0.5, block: H * 0.12, cap: name === "credit" ? 5 * u : 2.8 * u, leading: 1.3 }));
+  let base = v === "top" ? H - M : M + facts.reduce((sum, name) => sum + size(name).height, 0);
+  for (const name of [...facts].reverse()) {
+    const { width, height } = size(name);
+    put(name, foot === "left" ? M : W - M - width, base -= height);
+  }
+}
+const options = sizes.flatMap(s => cross({ v: ["top", "bottom"], h: ["left", "right"], foot: ["left", "right"] }).map(o => ({
+  ...o, ...shrinkCost(s), cost: 1.3 * shrinkCost(s).cost + (o.v === "bottom" ? 0.1 : 0) + (o.h === "right" && portrait ? 0.1 : 0) })));
+window.pageReady = start(() => arrange(options, place));
+</script>
+</body>
+</html>

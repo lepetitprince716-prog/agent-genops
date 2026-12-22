@@ -1,0 +1,10 @@
+{
+ "cards.next.read": "書く前にカードを一枚読んでください。",
+ "cards.next.make": "モデルが読みやすい書き方でことばを書いて、描きます。",
+ "cards.next.wait": "描いています。",
+ "trouble.unknown_card": "{given} というカードはありません。近いもの：{nearest}。",
+ "trouble.unknown_model": "このカードに {given} というモデルはありません。近いもの：{nearest}。",
+ "trouble.unknown_setting": "{card} に {given} という設定はありません。近いもの：{nearest}。",
+ "trouble.model_missing": "このカードのモデルがまだこのパソコンにありません：{files}。",
+ "trouble.model_missing.get_ready": "ダウンロードする"
+}

@@ -1,0 +1,10 @@
+{
+ "cards.next.read": "Read a card before you write for it.",
+ "cards.next.make": "Write the words the way the model reads them, then draw.",
+ "cards.next.wait": "It is being drawn.",
+ "trouble.unknown_card": "There is no card called {given}. Closest: {nearest}.",
+ "trouble.unknown_model": "This card has no model called {given}. Closest: {nearest}.",
+ "trouble.unknown_setting": "{card} has no setting called {given}. Closest: {nearest}.",
+ "trouble.model_missing": "The model for this card is not on this computer yet: {files}.",
+ "trouble.model_missing.get_ready": "Download it"
+}

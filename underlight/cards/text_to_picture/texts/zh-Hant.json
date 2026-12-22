@@ -1,0 +1,10 @@
+{
+ "card.text_to_picture.name": "文字出圖",
+ "card.text_to_picture.promise": "說想看什麼，出一張完整的圖。",
+ "card.text_to_picture.shape": "畫幅",
+ "card.text_to_picture.shape.wide": "橫式",
+ "card.text_to_picture.shape.square": "方形",
+ "card.text_to_picture.shape.tall": "直式",
+ "card.text_to_picture.seed": "換一張",
+ "card.text_to_picture.model.anima": "Anima，畫動漫"
+}
