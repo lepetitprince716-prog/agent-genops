@@ -7,11 +7,14 @@ const icons = {
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/>'
 }
 
+const amounts = ['touch_up', 'change', 'replace']
+
 /**
  * A slip of yellow tracing paper on a picture. Returns an element to put where the picture was.
  *
- * `say(key)` gives a text of this folder. `done({ drawing, words })` gets a PNG as a data address, solid where the
- * person marked, and what they wrote. `away()` is called when they take the slip off again.
+ * `say(key)` gives a text of this folder. `done({ drawing, words, how_much })` gets a PNG as a data address, solid where
+ * the person marked, what they wrote, and how much may
+ * change, or nothing when they left that alone. `away()` is called when they take the slip off again.
  */
 export function slip({ picture, words = '', say, done, away }) {
   const host = document.createElement('div')
@@ -27,10 +30,14 @@ export function slip({ picture, words = '', say, done, away }) {
         <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
       </div>
       <div class="line"><input id="words" autocomplete="off" maxlength="400"><button id="done"></button></div>
+      <fieldset class="much"><legend></legend>${amounts.map(amount => `<label><input type="radio" name="much" value="${amount}"><span></span></label>`).join('')}</fieldset>
     </form>`
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
+  $('.much legend').textContent = say('slip.how_much')
+  for (const amount of amounts) $(`[value=${amount}] + span`).textContent = say(`slip.${amount}`)
+  $('[value=replace]').checked = true
   $('#away').textContent = say('slip.away')
   $('#done').textContent = say('slip.done')
   $('.first span').textContent = say('slip.first')
@@ -39,7 +46,7 @@ export function slip({ picture, words = '', say, done, away }) {
   written.setAttribute('aria-label', say('slip.words'))
   written.value = words
 
-  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, chosen = ''
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
@@ -122,10 +129,11 @@ export function slip({ picture, words = '', say, done, away }) {
   $('#eraser').onclick = () => choose('eraser')
   $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
   $('#away').onclick = () => away()
+  $('.much').onchange = event => { chosen = event.target.value }
   written.oninput = refresh
   $('form').onsubmit = event => {
     event.preventDefault()
-    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim() })
+    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), how_much: chosen })
   }
   choose('pencil')
   refresh()

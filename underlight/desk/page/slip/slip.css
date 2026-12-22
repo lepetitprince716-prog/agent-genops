@@ -5,7 +5,7 @@
 .paper { position: relative; display: grid; padding: 0 0 2px; animation: lay .24s ease-out }
 .paper::before { content: ''; position: absolute; inset: -10px -12px; background: var(--you, #FFD84A); border-radius: 3px; transform: rotate(-.7deg); box-shadow: 0 1px 2px rgb(60 44 0 / .35), 0 14px 30px rgb(60 44 0 / .28) }
 @keyframes lay { from { transform: translateY(-18px) rotate(1.4deg); opacity: 0 } }
-.tools, .stage, .line { position: relative }
+.tools, .stage, .line, .much { position: relative }
 
 .tools, .line { display: flex; align-items: center; gap: 6px; padding: 2px 6px; color: var(--paper-ink) }
 #away { margin-inline-start: auto }
@@ -29,11 +29,22 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #words { flex: 1; min-width: 0; font: 600 20px/1.4 var(--body, system-ui, sans-serif); color: var(--lead); background: rgb(255 255 255 / .38); border: 0; border-radius: 4px; min-height: 48px; padding: 6px 12px }
 #words::placeholder { color: #6B5200; font-weight: 400; opacity: 1 }
 
+
+.much { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; border: 0; padding: 0 6px 6px; color: var(--paper-ink); font: 16px/1.2 var(--body, system-ui, sans-serif) }
+.much legend { float: left; padding: 0 10px 0 12px }
+.much input { position: absolute; opacity: 0 }
+.much span { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; cursor: pointer }
+.much span:hover { background: rgb(255 255 255 / .45) }
+.much :checked + span { font-weight: 600; background: rgb(255 255 255 / .75) }
+.much :focus-visible + span { outline: 3px solid #2456A8; outline-offset: 2px }
+
 @container (max-width: 520px) {
   .paper::before { inset: -8px -4px; transform: rotate(-.4deg) }
   .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  .line { flex-wrap: wrap }
-  #words { flex: 1 0 100% }
-  #done { width: 100%; justify-content: center }
+  .line { display: contents }
+  #words, #done { position: relative; margin: 8px 6px }
+  .much { order: 1 }
+  .much legend { flex: 1 0 100% }
+  #done { order: 2; justify-content: center }
 }
 @media (prefers-reduced-motion: reduce) { .paper { animation: none } }

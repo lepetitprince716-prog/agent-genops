@@ -32,14 +32,14 @@ LoadImage ─► mark ┘                  └─► cut ───────�
 
 ```js
 import { slip } from './slip/slip.js'
-place.append(slip({ picture, words, say, done: ({ drawing, words }) => …, away: () => … }))
+place.append(slip({ picture, words, say, done: ({ drawing, words, how_much }) => …, away: () => … }))
 ```
 
-`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `slip/try.html?sheet=<id>` shows it alone.
+`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `how_much` is empty while the person leaves it alone, so that an AI that writes the words may still choose it. `slip/try.html?sheet=<id>` shows it alone.
 
 ## What bites
 
 - ComfyUI's own `SaveImage` cuts to 8 bits, and its loader is off by a little for JPEG and 16-bit pictures. `Save, the rest untouched` therefore reads the file again and writes only the changed pixels. It finds the file only when the picture comes straight from a loader.
-- The model draws a scene of its own when the mark fills the whole view. `around` 2 leaves it something to continue.
+- The model draws a scene of its own when the mark fills the whole view. `around` 2 leaves it something to continue, and up to 3 where that costs no sharpness.
 - Colours that leave the model differ a little from those that went in. `meeting.settled` measures that outside the mark and leaves out places that really changed.
 - Anything below `replace` begins from the old picture, so the old colour stays.

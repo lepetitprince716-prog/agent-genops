@@ -3,7 +3,7 @@
 The model sees the marked place and about as much again around it, cut out of the picture. Your words say what that cut-out shows afterwards. It never hears what was there before.
 
 - Describe, do not command. `a bright red pleated skirt` works; "make the skirt red" and "remove the umbrella" do not.
-- Name what stays in the cut-out too: who it is, hair and eye colour, clothes, the ground. Look at the picture first.
+- Name what stays in the cut-out too: who it is, hair and eye colour, clothes, the ground. Look at the picture first; if you cannot see it, ask the person to show it to you.
 - To take something away, describe what lies behind it: `bare wet sand, small ripples`. Naming the thing brings it back.
 - Name the manner of the picture: `cel shading`, `photo`, `watercolour on rough paper`.
 - English only, 15 to 50 words, `safe` first, then tags or a sentence. An artist's name takes an `@` in front.

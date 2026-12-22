@@ -6,5 +6,9 @@
  "slip.done": "Change this place",
  "slip.first": "Circle what should change",
  "slip.stage": "The picture. Draw on it. With the keyboard: Enter lays a box, arrows move it, Shift and arrows change its size.",
- "slip.words": "What should be here?"
+ "slip.words": "What should be here?",
+ "slip.how_much": "How much may change",
+ "slip.touch_up": "touch it up",
+ "slip.change": "change it",
+ "slip.replace": "replace it"
 }
