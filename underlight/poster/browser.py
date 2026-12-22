@@ -32,6 +32,7 @@ _CANDIDATES = (
 
 # The proxy address has nothing listening behind it, so traffic that request
 # interception cannot see (WebSocket, telemetry, popups) dies there as well.
+# Started by an administrator, the browser would start itself again without those rights, out of reach of our pipe.
 _FLAGS = (
     "--headless=new",
     "--disable-gpu",
@@ -55,6 +56,7 @@ _FLAGS = (
     "--host-resolver-rules=MAP * ~NOTFOUND",
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--remote-debugging-pipe",
+    "--do-not-de-elevate",
 )
 
 

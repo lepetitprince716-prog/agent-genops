@@ -6,11 +6,14 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+LIMIT = 480
+WATCHED = "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True); unittest.main(module=None)"
 
 
 def suites(part: str) -> list[tuple[str, Path, list[str]]]:
@@ -18,29 +21,36 @@ def suites(part: str) -> list[tuple[str, Path, list[str]]]:
     found = [(f"{part}/{folder.parent.relative_to(HERE / part).as_posix()}".removesuffix("/."), folder.parent, [str(folder)]) for folder in runners]
     loose = [path for path in (HERE / part).glob("**/test_*.py") if not any(path.is_relative_to(folder) for folder in runners)]
     if loose or not runners:
-        found.append((part, HERE.parent, ["-m", "unittest", "discover", "-s", f"{HERE.name}/{part}", "-p", "test_*.py", "-t", "."]))
+        found.append((part, HERE.parent, ["-c", WATCHED, str(LIMIT), "discover", "-s", f"{HERE.name}/{part}", "-p", "test_*.py", "-t", "."]))
     return found
 
 
-def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, subprocess.CompletedProcess]:
+def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     name, folder, words = suite
     began = time.monotonic()
-    done = subprocess.run([sys.executable, "-B", *words], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
+    # A file instead of a pipe: a program that a test left behind would keep a pipe open for ever.
+    with tempfile.TemporaryFile() as told:
+        try:
+            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+        told.seek(0)
+        text = told.read().decode("utf-8", "replace").replace("\r\n", "\n")
+    if code is None:
+        text += f"\nstopped after {LIMIT + 30} s"
     # unittest calls zero tests a success before Python 3.12
-    good = done.returncode == 0 and not re.search(r"^Ran 0 tests", done.stderr, re.MULTILINE)
-    return name, time.monotonic() - began, good, done
+    return name, time.monotonic() - began, code == 0 and not re.search(r"^Ran 0 tests", text, re.MULTILINE), text
 
 
 def main() -> int:
     parts = sys.argv[1:] or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
-        for name, seconds, good, done in pool.map(run, [suite for part in parts for suite in suites(part)]):
-            tail = (done.stderr.strip() or done.stdout.strip()).splitlines()
-            print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {tail[-1] if tail else ''}", flush=True)
+        for name, seconds, good, text in pool.map(run, [suite for part in parts for suite in suites(part)]):
+            print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)
             if not good:
                 failed.append(name)
-                print(done.stdout, done.stderr, sep="\n")
+                print(text)
     if failed:
         print("failed:", ", ".join(failed))
     return 1 if failed else 0
