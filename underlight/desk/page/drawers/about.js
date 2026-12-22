@@ -8,15 +8,16 @@ const inside = { style, base, picture }
 export function about(place, item, with_) {
   const kind = item.what ?? 'picture'
   place.replaceChildren(h('div', { class: 'one' },
+    h('button', { type: 'button', class: 'quiet back', onclick: with_.back }, say('drawers.back')),
     h('figure', {}, item.face ? h('img', { src: face(item, 1920), alt: item.says ?? item.name, width: item.width || null, height: item.height || null }) : say('drawers.no_picture')),
-    h('div', {}, h('button', { type: 'button', class: 'quiet', onclick: with_.back }, say('drawers.back')), ...inside[kind](item, with_).filter(Boolean))))
+    h('div', {}, ...inside[kind](item, with_).filter(Boolean))))
 }
 
 const part = (title, ...inside) => h('section', {}, h('p', { class: 'soft' }, title), ...inside)
 
 const size = bytes => bytes > 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`
 
-function style(item, { act, given, state, wear, choose, back }) {
+function style(item, { act, given, state, wear, choose, back, drawWith }) {
   const worn = state.styles.find(known => known.name === item.file)
   const strength = h('input', { type: 'range', min: '0', max: '2', step: '0.05', value: String(worn?.strength ?? item.strength ?? 1), id: 'strength', oninput: () => { shown.value = Number(strength.value).toFixed(2); if (worn) wear(item, Number(strength.value)) } })
   const shown = h('output', { for: 'strength' }, Number(strength.value).toFixed(2))
@@ -24,13 +25,14 @@ function style(item, { act, given, state, wear, choose, back }) {
   return [
     h('h2', {}, item.name),
     !fits && h('p', {}, say('drawers.needs', { model: item.needs || say('drawers.another_model') })),
+    !fits && given.drawWith && item.choice && h('button', { type: 'button', class: 'main', onclick: () => drawWith({ model: item.choice, base: '', styles: [{ name: item.file, strength: item.strength ?? 1 }] }) }, say('drawers.draw_with.model', { model: item.needs })),
     fits && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say('drawers.strength')), strength, shown),
     (fits || worn) && h('div', { class: 'acts' }, given.choose
       ? h('button', { type: 'button', class: 'main', onclick: () => choose({ file: item.file, strength: Number(strength.value) }) }, say('drawers.choose'))
       : given.wear && (worn
         ? h('button', { type: 'button', class: 'main', onclick: () => { wear(item, null); item.worn = false; back() } }, say('drawers.take_off'))
         : h('button', { type: 'button', class: 'main', onclick: () => { wear(item, Number(strength.value)); item.worn = true; back() } }, say('drawers.put_on')))),
-    item.triggers.length > 0 && part(say(item.triggers_sure ? 'drawers.trigger' : 'drawers.trigger.maybe'), h('p', {}, item.triggers.join('\n')), given.wear && h('p', { class: 'soft' }, say('drawers.trigger.added'))),
+    item.triggers.length > 0 && part(say(item.triggers_sure ? 'drawers.trigger' : 'drawers.trigger.maybe'), h('p', {}, item.triggers.join('\n')), fits && given.wear && h('p', { class: 'soft' }, say('drawers.trigger.added'))),
     ...file(item, act, given)
   ]
 }

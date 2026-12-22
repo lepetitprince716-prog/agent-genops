@@ -12,7 +12,7 @@ from .acting import the
 from .files import same
 from .finding import may_tell_all
 from .gallery import Picture, gallery, sittings
-from .hand import Hand, of_sheet
+from .hand import Hand, choices_of, of_sheet
 from .library import Thing, library
 from .memory import Memory
 from .on_sheets import with_sheet
@@ -28,6 +28,7 @@ def open_drawer(
     sheet: Annotated[str, "The sheet in hand."] = "",
     model: Annotated[str, "The kind of picture, when the person chose one that the sheet does not have yet; or the base model of a node. A dash when nobody knows."] = "",
     worn: Annotated[list[str], "The styles in hand, by name, when they differ from the sheet's."] = [],
+    shelf: Annotated[str, "Only what lies in this folder of ComfyUI, for a node that loads nothing else."] = "",
     words: Annotated[str, "What to look for."] = "",
     after: Annotated[int, "Skip this many."] = 0,
 ) -> Answer:
@@ -41,13 +42,15 @@ def open_drawer(
     hand = Hand() if model == "-" else of_sheet(call, sheet, model)
     if worn:
         hand = Hand(**{**vars(hand), "styles": tuple({"name": name} for name in worn)})
-    found, unread = (order.styles if what == "style" else order.bases)(call, lib, hand, words, 0.25)
     last = gallery(call).last_with()
+    found, unread = (order.styles if what == "style" else order.bases)(call, lib, hand, words, 0.25, lambda thing: faces.there(thing, last))
+    if shelf:
+        found = [one for one in found if one.thing.file.shelf == shelf]
     page = found[after : after + PAGE]
     items = [_style(one, faces.there(one.thing, last)) if isinstance(one, order.Style) else _base(one, faces.there(one.thing, last)) for one in page]
     return Answer({
         "items": items, "total": len(found), "unread": unread, "bytes": sum(one.thing.file.size for one in found),
-        "hand": {"name": hand.name, "choice": hand.choice, "known": bool(hand.thing or hand.family)},
+        "hand": {"name": hand.kind, "choice": hand.choice, "known": bool(hand.thing or hand.family)},
     })
 
 
@@ -64,8 +67,9 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
         })
     facts, file = thing.facts, thing.file
     family = library(call).family(thing)
+    ways = choices_of(family)
     return Answer({
-        "id": file.id, "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
+        "id": file.id, "choice": ways[0][1].id if ways else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
         "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
     })
 

@@ -35,7 +35,7 @@ def find_things(
     told = [_style(style) for style in found[after : after + BEST]]
     best = found[after] if found[after : after + 1] and found[after].fit.state == "fits" and words else None
     wear = {"idea": "...", "prompt": "...", **({"model": hand.choice} if hand.choice else {}), "settings": {"styles": [{"id": best.thing.file.id}]}} if best else {}
-    return Answer({"for": hand.name, **_page(told, len(found), after, unread)}, Next("make", wear, call.say("drawers.next.wear")) if best else None)
+    return Answer({"for": hand.kind, **_page(told, len(found), after, unread)}, Next("make", wear, call.say("drawers.next.wear")) if best else None)
 
 
 def _page(told: list[dict[str, Any]], total: int, after: int, unread: int) -> dict[str, Any]:

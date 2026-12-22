@@ -37,7 +37,7 @@ function heading({ on, hand }, group, node) {
 function tile(item, on, pick) {
   const below = on === 'base' ? item.kind : item.state === 'other' ? say('drawers.needs', { model: item.needs || say('drawers.another_model') }) : item.state === 'unsure' ? item.made_for : ''
   return h('button', { type: 'button', class: 'tile', 'data-id': item.id, onclick: () => pick(item) },
-    h('span', { class: 'face' }, item.face ? h('img', { src: face(item, 480), alt: '', loading: 'lazy', decoding: 'async', onerror: event => event.target.replaceWith(say('drawers.no_picture')) }) : say('drawers.no_picture')),
+    h('span', { class: item.face ? 'face' : 'face bare' }, item.face ? h('img', { src: face(item, 480), alt: '', loading: 'lazy', decoding: 'async', onerror: event => event.target.replaceWith(say('drawers.no_picture')) }) : say('drawers.no_picture')),
     h('span', {}, h('span', { class: 'name' }, item.name), below && h('span', { class: 'soft' }, below)))
 }
 

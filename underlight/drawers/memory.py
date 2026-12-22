@@ -110,6 +110,8 @@ def _styles(inputs: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
     for given in inputs:
         found = [(given.get("lora_name"), given.get("strength_model", 1)), (given.get("style"), given.get("strength", 1))]
         found += [(one.get("lora"), one.get("strength", 1)) for one in given.values() if isinstance(one, dict) and one.get("on", True)]
+        rows = [port.removesuffix(".lora_name") for port in given if port.endswith(".lora_name")]
+        found += [(given[f"{row}.lora_name"], given.get(f"{row}.strength", 1)) for row in rows if given.get(f"{row}.enabled", True)]
         for name, strength in found:
             if isinstance(name, str) and _WEIGHTS.search(name) and name not in seen and isinstance(strength, (int, float)) and strength:
                 seen.add(name)

@@ -19,7 +19,7 @@ from .library import Thing, library
 from .on_sheets import with_sheet
 from .worn import like, trigger
 
-CATEGORY = "underlight"
+CATEGORY = "Underlight"
 
 
 class ChooseBase(io.ComfyNode):

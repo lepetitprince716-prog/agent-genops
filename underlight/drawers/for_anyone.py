@@ -34,13 +34,13 @@ class _Swap:
         self._call, self._document = call, document
         graphs = _graphs(document)
         self._node = max([0, *(node["id"] for graph in graphs for node in graph["nodes"] if isinstance(node["id"], int))])
-        self._link = max([0, *(link["id"] if isinstance(link, dict) else link[0] for graph in graphs for link in graph.get("links") or ())])
+        self._link = max([0, *(_id(link) for graph in graphs for link in graph.get("links") or ())])
 
     def all(self) -> int:
         count = 0
         for graph in _graphs(self._document):
             for node in list(graph["nodes"]):
-                if swap := {"UnderlightBase": self._base, "UnderlightStyle": self._style, "UnderlightPicture": self._picture}.get(node["type"]):
+                if swap := {"UnderlightBase": self._base, "UnderlightStyle": self._style, "UnderlightPicture": self._picture, "UnderlightWords": self._bypass}.get(node["type"]):
                     fresh = swap(graph, node)
                     if fresh is not None:
                         at = graph["nodes"].index(node)
@@ -105,6 +105,25 @@ class _Swap:
         known = found.memory if found else None
         return [fresh, *self._words(graph, node, known.words or known.idea if known else "")]
 
+    def _bypass(self, graph: dict[str, Any], node: Node) -> list[Node] | None:
+        """A node that only hands on what it gets: whoever listened to it listens to its source."""
+        came = next((port["link"] for port in node.get("inputs") or () if port.get("link") is not None), None)
+        source = next((link for link in _links(graph) if _id(link) == came), None)
+        if source is None:
+            return None
+        start, slot = (source["origin_id"], source["origin_slot"]) if isinstance(source, dict) else source[1:3]
+        leads = set(node["outputs"][0].get("links") or ())
+        for link in _links(graph):
+            if _id(link) in leads:
+                _begin(link, start, slot)
+        graph["links"] = [link for link in _links(graph) if _id(link) != came]
+        origin = next((other["outputs"][slot] for other in graph["nodes"] if other["id"] == start), None)
+        outer = origin or next((port for number, port in enumerate(graph.get("inputs") or ()) if number == slot and start == -10), None)
+        name = "links" if origin else "linkIds"
+        if outer is not None:
+            outer[name] = [*(id for id in outer.get(name) or () if id != came), *sorted(leads)]
+        return []
+
     def _words(self, graph: dict[str, Any], node: Node, words: str) -> list[Node]:
         """Our nodes hand on words as their last output. A text node says them when something listens."""
         if len(node.get("outputs") or ()) < 3 or not node["outputs"][2].get("links"):
@@ -130,11 +149,8 @@ class _Swap:
         links = list(outputs[slot].get("links") or ()) if slot < len(outputs) else []
         fresh["outputs"][to]["links"] = links
         for link in _links(graph):
-            if (link["id"] if isinstance(link, dict) else link[0]) in links:
-                if isinstance(link, dict):
-                    link |= {"origin_id": fresh["id"], "origin_slot": to}
-                else:
-                    link[1:3] = [fresh["id"], to]
+            if _id(link) in links:
+                _begin(link, fresh["id"], to)
 
     def _point(self, graph: dict[str, Any], wanted: int, node: int, slot: int) -> None:
         for link in _links(graph):
@@ -146,6 +162,17 @@ class _Swap:
 
 def _links(graph: dict[str, Any]) -> Iterator[Any]:
     yield from graph.get("links") or ()
+
+
+def _id(link: Any) -> int:
+    return link["id"] if isinstance(link, dict) else link[0]
+
+
+def _begin(link: Any, node: Any, slot: int) -> None:
+    if isinstance(link, dict):
+        link |= {"origin_id": node, "origin_slot": slot}
+    else:
+        link[1:3] = [node, slot]
 
 
 def _output(kind: str) -> dict[str, Any]:

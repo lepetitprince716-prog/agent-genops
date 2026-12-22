@@ -50,7 +50,8 @@ def share(of: Blocks, family: Family) -> float:
 
 def nearest(of: Blocks) -> Family | None:
     """The kind of base model these sizes belong to, if there is no doubt. Between kinds that differ only in depth, the depth decides."""
-    fitting = [family for family in families().values() if share(of, family) >= 0.95]
+    shares = {id: share(of, family) for id, family in families().items()}
+    fitting = [families()[id] for id, part in shares.items() if part >= 0.95 and part == max(shares.values())]
     deep = layers(of)
     same = [family for family in fitting if family.layers == deep]
     return (same or fitting or [None])[0]

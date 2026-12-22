@@ -43,6 +43,8 @@ class Gallery:
         self._by_id: dict[str, Picture] = {}
         self._read_already = {path: stamp for path, stamp in kept.ask("select path, stamp from pictures")}
         self._reading = False
+        self._closed = False
+        self._reader: threading.Thread | None = None
 
     def newest(self, wanted: str = "", after: int = 0, count: int = 60) -> tuple[list[Picture], int, int]:
         """A page of pictures, how many there are, and how many are still to be read before a search has seen them all."""
@@ -62,6 +64,7 @@ class Gallery:
     def last_with(self) -> dict[str, Picture]:
         """For each style and base model, the newest picture made with it that lies here."""
         there = {str(picture.path): picture for picture in self._list()}
+        self._read_behind()
         last: dict[str, Picture] = {}
         for path, facts in self._store.ask("select path, facts from pictures order by made desc"):
             if picture := there.get(path):
@@ -115,12 +118,20 @@ class Gallery:
             if self._reading or not self._unread():
                 return
             self._reading = True
-        threading.Thread(target=self._read_rest, name="underlight drawer pictures", daemon=True).start()
+        self._reader = threading.Thread(target=self._read_rest, name="underlight drawer pictures", daemon=True)
+        self._reader.start()
+
+    def close(self) -> None:
+        self._closed = True
+        if self._reader:
+            self._reader.join()
 
     def _read_rest(self) -> None:
         try:
             left = [picture for picture in self._listed[1] if self._read_already.get(str(picture.path)) != picture.stamp]
             for start in range(0, len(left), _AT_ONCE):
+                if self._closed:
+                    return
                 self._read(left[start : start + _AT_ONCE])
                 time.sleep(0.02)
             there = {str(picture.path) for picture in self._listed[1]}
@@ -171,4 +182,5 @@ def gallery(call: Call) -> Gallery:
 
 
 def close_all() -> None:
-    _open.clear()
+    while _open:
+        _open.popitem()[1].close()

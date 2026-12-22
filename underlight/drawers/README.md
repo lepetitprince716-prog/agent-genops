@@ -1,0 +1,46 @@
+# drawers: base models, styles, pictures and node packs
+
+One panel with four drawers and one search box. It lists what is in ComfyUI's own folders, says whether a style fits, and knows how every picture was made.
+
+| File | What it does |
+|---|---|
+| `files.py`, `header.py`, `facts.py` | which files there are, their first bytes, and the notes beside them |
+| `blocks.py`, `families.py`, `fit.py` | whether a style fits a base model, measured from the sizes in both files |
+| `library.py`, `store.py`, `search.py` | what was read once is kept in `user/underlight/drawers/seen.db` |
+| `picture_file.py`, `memory.py`, `gallery.py`, `on_sheets.py` | what pictures remember: ours, ComfyUI's, A1111's and NovelAI's |
+| `sharing.py` | a copy with nothing private in it |
+| `away.py` | putting away and bringing back. Nothing is deleted |
+| `hand.py`, `order.py`, `worn.py` | what belongs to the sheet in hand, and how a picture wears styles |
+| `finding.py`, `acting.py` | `find_things` and `use_thing`, the two operations an AI has |
+| `drawer.py`, `door.py`, `faces.py` | what the page asks for, and the reduced pictures |
+| `three_nodes.py`, `partners.py`, `for_anyone.py` | the nodes, and the exchange for ComfyUI's own |
+
+## Open the drawers from a page
+
+```js
+import { openDrawers } from './drawers/drawers.js'
+
+openDrawers({
+  on: 'style', sheet: desk.sheet?.id, model: desk.model, styles: desk.touched.styles ?? top()?.settings.styles ?? [],
+  wear: styles => change({ styles }),
+  drawWith: ({ model, base, styles = [] }) => change({ base, styles }, model),
+  lay: ({ sheet }) => lift(sheet)
+})
+```
+
+`styles` and `base` are settings of `make` and `draw`, though no card lists them as controls. An empty list takes all styles off, and the words they waited for go with them.
+
+## Add a kind of base model
+
+`python -m underlight.drawers.families learn <id> <name> <file>` reads the sizes from one file. Put the ids of its files in `models.json` under `files`, so that a style can be judged before the model is downloaded.
+
+## What bites
+
+- A style that fits loads. It does not say that the result looks right.
+- Kinds that differ only in depth (28, 40 and 52 layers) load each other's styles and change only some layers. These say "hard to say".
+- `.ckpt`, `.pt`, `.pth` and `.bin` can run code. They are listed by name and never opened.
+- Folders may overlap or be reached twice. Files are joined by their real path.
+- `_put_away` lies beside the model folder, on the same drive. A move is written down before it begins, so one that was cut short can still be brought back.
+- The words of a picture made elsewhere are not told to an AI until the person allows it.
+- `sharing.py` writes the pixels anew. When you add something to the lines in `told`, add it to the test that looks at the bytes.
+- Editing `texts` needs a restart of ComfyUI.

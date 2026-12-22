@@ -19,6 +19,6 @@ def open_door(server: Any) -> None:
 
 
 def nodes() -> list:
-    from .nodes import ChooseBase, ChoosePicture, ChooseStyle
+    from .three_nodes import ChooseBase, ChoosePicture, ChooseStyle
 
     return [ChooseBase, ChooseStyle, ChoosePicture]

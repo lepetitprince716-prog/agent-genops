@@ -24,6 +24,11 @@ class Hand:
     base: str = ""
     sheet: str = ""
 
+    @property
+    def kind(self) -> str:
+        """The base model by the name that styles are told apart with."""
+        return self.family.name if self.family else self.name
+
     def fit(self, lib: Library, style: Thing) -> Fit:
         return lib.fit(style, self.thing if self.thing and self.thing.sizes else self.family)
 

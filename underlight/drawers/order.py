@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -13,6 +14,7 @@ from .hand import Hand, choices_of, painter
 from .library import Library, Thing
 
 _STATES = {"fits": 0, "unsure": 1, "other": 2}
+Shown = Callable[[Thing], bool]
 _NOT_PAINTERS = ("upscaler", "detector", "pose", "depth", "background_removal")
 
 
@@ -35,8 +37,8 @@ class Base:
     used: float
 
 
-def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float) -> tuple[list[Style], int]:
-    """Worn ones first, then those that fit, then the rest. Among equals the better answer to the words, then the last used."""
+def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Style], int]:
+    """Worn ones first, then those that fit, then the rest. Among equals the better answer to the words, then the last used, those with a picture, the newest."""
     things, unread = lib.look(call, "style", patience)
     wanted = search.words(words)
     worn = {same(style["name"]): style.get("strength", 1.0) for style in hand.styles}
@@ -46,11 +48,11 @@ def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float) ->
         if not score:
             continue
         style = Style(thing, hand.fit(lib, thing), worn.get(same(thing.file.name)), lib.used(thing.file.name))
-        found.append(((style.worn is None, _STATES[style.fit.state], not thing.read, -score, -style.used, thing.title.lower()), style))
+        found.append(((style.worn is None, _STATES[style.fit.state], not thing.read, -score, -style.used, not shown(thing), -thing.file.changed), style))
     return [style for _, style in sorted(found, key=lambda one: one[0])], unread
 
 
-def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float) -> tuple[list[Base], int]:
+def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Base], int]:
     things, unread = lib.look(call, "base", patience)
     wanted = search.words(words)
     others = {file["name"] for file in catalogue()["files"].values() if file["kind"] in _NOT_PAINTERS}
@@ -67,5 +69,5 @@ def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float) -> 
         own = next((choice for _, choice in choices if painter(choice) == thing.file.path.name), None)
         way = "in_hand" if same(thing.file.name) == in_hand else "ready" if own else "same_kind" if choices else "nodes"
         base = Base(thing, family, way, own.id if own else choices[0][1].id if choices else "", lib.used(thing.file.name))
-        found.append(((ways.index(way), -score, -base.used, thing.title.lower()), base))
+        found.append(((ways.index(way), -score, -base.used, not shown(thing), -thing.file.changed), base))
     return [base for _, base in sorted(found, key=lambda one: one[0])], unread

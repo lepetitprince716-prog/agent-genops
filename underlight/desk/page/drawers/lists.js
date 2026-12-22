@@ -9,9 +9,11 @@ export function putAway(place, { items }, { act, back }) {
   place.querySelector('button').focus()
 }
 
+const DOES = { offered: 'add_pack', newer: 'add_pack', here: 'take_back_pack' }
+
 /** Node packs, told and changed by the operations of the part that knows them. */
 export function packs(place, { packs }, act) {
   place.replaceChildren(h('ul', { class: 'list' }, ...packs.map(pack => h('li', {},
-    h('h3', {}, pack.name), h('p', {}, pack.does), (pack.installed || pack.here) && h('p', { class: 'soft' }, say('drawers.pack.here', { version: pack.version })),
-    h('button', { type: 'button', onclick: () => act(pack.here ? 'take_back_pack' : 'add_pack', { pack: pack.id }) }, say(pack.here ? 'drawers.pack.take_back' : 'drawers.pack.add'))))))
+    h('h3', {}, pack.name), h('p', {}, pack.does), h('p', { class: 'soft' }, [pack.have && say('drawers.pack.have', { version: pack.have }), pack.terms, DOES[pack.state] === 'add_pack' && `${pack.megabytes} MB`].filter(Boolean).join(' · ')),
+    DOES[pack.state] && h('button', { type: 'button', onclick: () => act(DOES[pack.state], { pack: pack.id }) }, say(`drawers.pack.${pack.state}`))))))
 }

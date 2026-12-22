@@ -22,6 +22,7 @@ button.main { background: var(--glass); color: var(--ink); font-weight: 600; pad
 button.main:hover { background: #FFFFFF }
 button.quiet, a.quiet { background: none; padding: 6px 0; min-height: 32px; color: var(--soft); text-decoration: none }
 button.quiet:hover, a.quiet:hover { background: none; color: var(--text) }
+main:focus { outline: 0 }
 :focus-visible { outline: 3px solid var(--lit); outline-offset: 3px }
 h2, h3 { font-weight: 400; line-height: 1.25; text-wrap: balance }
 h2 { font-family: Marker, var(--body); font-size: 30px }
@@ -30,7 +31,8 @@ h3 { font-size: 20px; grid-column: 1 / -1 }
 
 header { padding: 26px 32px 18px; display: grid; gap: 16px }
 .row { display: flex; align-items: center; gap: 8px 28px; flex-wrap: wrap }
-.row > :last-child { margin-inline-start: auto }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start }
+.top > .quiet { min-height: 40px }
 nav { display: flex; flex-wrap: wrap; gap: 0 26px }
 nav button { background: none; padding: 2px 0; min-height: 40px; color: var(--soft); font: 400 27px/1.25 Marker, var(--body) }
 nav button:hover:not(:disabled) { background: none; color: var(--text) }
@@ -44,6 +46,7 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .tile { background: none; padding: 0; display: grid; gap: 8px; text-align: start; justify-content: stretch; border-radius: 4px; min-height: 0 }
 .tile:hover:not(:disabled) { background: none }
 .face { display: grid; place-items: center; aspect-ratio: 4 / 5; width: 100%; border-radius: 4px; background: var(--room); overflow: hidden; color: var(--soft); transition: filter .15s }
+.bare { background: #21323A }
 .face img { width: 100%; height: 100%; object-fit: cover; display: block }
 .tile:hover .face { filter: brightness(1.12) }
 .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4 }
@@ -52,15 +55,16 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .sittings { display: flex; flex-wrap: wrap; gap: 8px }
 .sittings h3 { flex: 1 0 100%; padding: 14px 0 4px }
 .sittings h3:first-child { padding-top: 0 }
-.sittings .tile { height: 210px; flex: calc(var(--shape) * 100) 1 calc(var(--shape) * 210px); max-width: calc(var(--shape) * 330px); overflow: hidden }
+.sittings .tile { height: 210px; flex: calc(var(--shape) * 100) 1 calc(var(--shape) * 210px); max-width: 100%; overflow: hidden }
 .sittings .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .15s }
 .sittings .tile:hover img { filter: brightness(1.12) }
 .sittings::after { content: ''; flex: 1000 0 0 }
 
 .one { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 32px; align-items: start }
+.back { grid-column: 1 / -1; justify-self: start; margin: -8px 0 -20px }
 .one > div { display: grid; gap: 18px; justify-items: start }
 .one figure { position: sticky; top: 0; display: grid; place-items: center; min-height: 240px; border-radius: 4px; background: var(--room); overflow: hidden; color: var(--soft) }
-.one figure img { display: block; max-width: 100%; max-height: calc(100dvh - 210px); object-fit: contain }
+.one figure img { display: block; max-width: 100%; height: auto; max-height: calc(100dvh - 210px); object-fit: contain }
 .one figure:has(img) { background: none; min-height: 0; justify-items: start }
 .one figure img { border-radius: 4px }
 .one section { display: grid; gap: 4px }
@@ -84,12 +88,13 @@ footer { padding: 14px 32px; background: var(--room); display: flex; flex-wrap: 
   header { padding: 16px 16px 12px; gap: 10px }
   main { padding: 4px 16px 32px }
   footer { padding: 12px 16px }
-  nav { gap: 0 18px }
-  nav button { font-size: 22px }
+  nav { gap: 0 16px }
+  nav button { font-size: 20px; min-height: 36px }
+  .back { margin: -4px 0 -8px }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px }
   .one { grid-template-columns: minmax(0, 1fr); gap: 20px }
   .one figure { position: static }
   .one figure img { max-height: 60dvh }
-  .sittings .tile { height: 150px; flex-basis: calc(var(--shape) * 150px); max-width: calc(var(--shape) * 240px) }
+  .sittings .tile { height: 150px; flex-basis: calc(var(--shape) * 150px) }
 }
 @media (prefers-reduced-motion: reduce) { *, dialog[open] { transition: none !important; animation: none !important } }

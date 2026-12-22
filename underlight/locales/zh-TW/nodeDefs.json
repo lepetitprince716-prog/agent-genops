@@ -1,0 +1,42 @@
+{
+ "UnderlightBase": {
+  "display_name": "選一個底模",
+  "description": "載入底模，並帶上讀詞的和把結果變成畫面的部分。",
+  "inputs": {
+   "base": {
+    "name": "底模"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "選一個風格",
+  "description": "把風格（LoRA）加到底模上，並送出它要聽到的詞。風格是給別的模型做的時候會停下來說明。",
+  "inputs": {
+   "style": {
+    "name": "風格"
+   },
+   "strength": {
+    "name": "強度"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "要聽到的詞"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "選一張圖",
+  "description": "打開這台電腦上畫過的圖，並送出畫它用的詞。",
+  "inputs": {
+   "picture": {
+    "name": "圖"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "詞"
+   }
+  }
+ }
+}

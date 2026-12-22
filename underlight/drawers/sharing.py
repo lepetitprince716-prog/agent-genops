@@ -128,4 +128,4 @@ def names_of_this_computer(call: Call) -> set[str]:
         found.add(getpass.getuser())
     except (OSError, KeyError, ImportError):
         pass
-    return {name for name in found if len(name) > 2}
+    return {name for name in found if len(name) > 1}

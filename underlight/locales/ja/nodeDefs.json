@@ -1,0 +1,42 @@
+{
+ "UnderlightBase": {
+  "display_name": "ベースモデルを選ぶ",
+  "description": "ベースモデルと、言葉を読む部分、結果を絵にする部分をまとめて読み込みます。",
+  "inputs": {
+   "base": {
+    "name": "ベースモデル"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "画風を選ぶ",
+  "description": "画風（LoRA）をベースモデルに重ね、反応する言葉を渡します。別のモデル用の画風なら、そこで止まって知らせます。",
+  "inputs": {
+   "style": {
+    "name": "画風"
+   },
+   "strength": {
+    "name": "強さ"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "反応する言葉"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "絵を選ぶ",
+  "description": "このパソコンで描いた絵を開き、描いたときの言葉を渡します。",
+  "inputs": {
+   "picture": {
+    "name": "絵"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "言葉"
+   }
+  }
+ }
+}

@@ -33,6 +33,10 @@ class File:
     link: bool = False
 
     @property
+    def changed(self) -> int:
+        return int(self.stamp.split("-")[1])
+
+    @property
     def face(self) -> Path | None:
         return next((self.path.with_name(name) for name in self.beside if name.lower().endswith(_FACES)), None)
 

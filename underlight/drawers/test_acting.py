@@ -1,0 +1,269 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from unittest import mock
+
+from underlight import drawers
+from underlight.cards import drawing, shelf, wearing
+from underlight.drawers import acting, away, drawer, finding, for_anyone, made_up, worn
+from underlight.drawers.test_library import Shelf
+from underlight.drawers.test_pictures import Pictures
+from underlight.hub import jobs, operations, sheets
+from underlight.hub.troubles import Trouble
+
+NODES = json.loads((Path(shelf.__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
+LORA = {"input": {"required": {"model": ["MODEL"], "lora_name": [["x"]], "strength_model": ["FLOAT", {}]}}, "output": ["MODEL"], "output_name": ["MODEL"], "output_is_list": [False], "name": "LoraLoaderModelOnly", "display_name": "Load LoRA", "input_order": {"required": ["model", "lora_name", "strength_model"]}, "python_module": "nodes", "category": "loaders", "output_node": False}
+
+
+class PuttingAway(Pictures):
+    def test_a_style_goes_and_comes_back_with_everything_that_belongs_to_it(self):
+        path = self.style("ink/rain")
+        path.with_suffix(".preview.png").write_bytes(b"p")
+        path.with_suffix(".metadata.json").write_text("{}")
+        before = {file: file.read_bytes() for file in self.loras.rglob("*") if file.is_file()}
+        (thing,) = self.look("style")
+        told = acting.use_thing(self.page, thing.file.id, "put_away")
+        self.assertEqual([file for file in self.loras.rglob("*") if file.is_file()], [])
+        self.assertEqual(self.look("style"), [])
+        self.assertEqual(drawer.list_put_away(self.page).result["items"][0]["name"], "rain.safetensors")
+        operations.run(told.next.do, told.next.given, self.page)
+        self.assertEqual({file: file.read_bytes() for file in self.loras.rglob("*") if file.is_file()}, before)
+        self.assertEqual(away.lying_away(self.page), [])
+
+    def test_what_a_sheet_wears_is_said_first(self):
+        self.style("ink/rain")
+        paper = sheets.new(self.page, "a tram")
+        sheets.add(self.page, paper.id, card="text_to_picture", choice="anima", settings={"styles": [{"name": "ink/rain.safetensors", "strength": 1}]})
+        (thing,) = self.look("style")
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, thing.file.id, "put_away")
+        self.assertEqual((raised.exception.code, raised.exception.facts["sheets"]), ("still_in_use", "a tram"))
+        repair = raised.exception.repairs[0]
+        self.assertTrue(operations.run(repair.do, repair.given, self.page)["ok"])
+
+    def test_nothing_moves_while_something_is_drawn(self):
+        self.style("rain")
+        (thing,) = self.look("style")
+        self.comfy.get.side_effect = lambda path: {"queue_running": [1]}
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, thing.file.id, "put_away")
+        self.assertEqual(raised.exception.code, "drawing_now")
+
+    def test_coming_back_never_lies_down_on_another_file(self):
+        path = self.style("rain")
+        told = acting.use_thing(self.page, self.look("style")[0].file.id, "put_away").result
+        path.write_bytes(b"another")
+        with self.assertRaises(Trouble) as raised:
+            away.bring_back(self.page, told["away"])
+        self.assertEqual((raised.exception.code, path.read_bytes()), ("place_is_taken", b"another"))
+
+    def test_two_of_the_same_name_lie_side_by_side(self):
+        for _ in range(2):
+            self.style("rain")
+            acting.use_thing(self.page, self.look("style")[0].file.id, "put_away")
+        self.assertEqual(len(away.lying_away(self.page)), 2)
+
+    def test_a_move_that_fails_half_way_is_taken_back(self):
+        path = self.style("rain")
+        path.with_suffix(".json").write_text("{}")
+        (thing,) = self.look("style")
+        move = os.rename
+
+        def stuck(source, target):
+            if str(source).endswith(".json"):
+                raise PermissionError(13, "in use")
+            move(source, target)
+
+        with mock.patch.object(away.os, "rename", stuck), self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, thing.file.id, "put_away")
+        self.assertEqual((raised.exception.code, path.is_file(), away.lying_away(self.page)), ("cannot_move", True, []))
+
+    def test_a_picture_goes_and_comes_back(self):
+        picture, _ = self.drawn()
+        told = acting.use_thing(self.page, picture.id, "put_away", anyway=True).result
+        self.assertFalse(picture.path.exists())
+        acting.use_thing(self.page, told["away"], "bring_back")
+        self.assertTrue(picture.path.exists())
+
+    def test_an_ai_has_to_ask_and_paths_open_nothing(self):
+        self.style("rain")
+        (thing,) = self.look("style")
+        self.assertIsNotNone(acting._asks(self.chat, id=thing.file.id, do="put_away"))
+        for given in (str(thing.file.path), "../../x", "..\\output"):
+            with self.assertRaises(Trouble) as raised:
+                acting.use_thing(self.page, given, "share")
+            self.assertEqual(raised.exception.code, "unknown_thing", given)
+
+
+class Wearing(Shelf):
+    def setUp(self):
+        super().setUp()
+        for target, name in ((jobs, "start"), (drawing, "missing")):
+            patch = mock.patch.object(target, name, return_value=[])
+            setattr(self, name, patch.start())
+            self.addCleanup(patch.stop)
+        plain = self.comfy.get.side_effect
+        kinds = {**NODES, "LoraLoaderModelOnly": LORA}
+        self.comfy.get.side_effect = lambda path: {kind: kinds[kind]} if (kind := path.removeprefix("/object_info/")) in kinds else plain(path) or {"devices": []}
+        made_up.base(self.painters / "anima-turbo-v1.2b.safetensors", "anima")
+        self.style("ink/rain", notes={"modelspec.trigger_phrase": "rnwndw"})
+        self.style("fog", "krea2")
+
+    def id(self, title):
+        return next(thing.file.id for thing in self.look("style") if thing.title == title)
+
+    def make(self, call=None, **more):
+        return drawing.make(call or self.page, "a tram", **{"prompt": "a tram", "model": "anima", **more})
+
+    def test_a_style_hangs_between_the_model_and_everything_it_feeds(self):
+        self.make(settings={"styles": [{"id": self.id("rain"), "strength": 0.7}]})
+        graph = self.start.call_args.args[1]
+        kind = {name: node["class_type"] for name, node in graph.items()}
+        (lora,) = [name for name, one in kind.items() if one == "LoraLoaderModelOnly"]
+        self.assertEqual((graph[lora]["inputs"]["lora_name"], graph[lora]["inputs"]["strength_model"]), (str(Path("ink/rain.safetensors")), 0.7))
+        self.assertEqual(kind[graph[lora]["inputs"]["model"][0]], "UNETLoader")
+        loader = graph[lora]["inputs"]["model"]
+        self.assertEqual([name for name, node in graph.items() if loader in node["inputs"].values()], [lora])
+        self.assertTrue(any([lora, 0] in node["inputs"].values() for node in graph.values()))
+
+    def test_the_words_a_style_waits_for_come_and_go_with_it(self):
+        told = self.make(settings={"styles": [self.id("rain")]}).result
+        version = sheets.read(self.page, told["sheet"]).version()
+        self.assertEqual(version.prompt, "a tram, rnwndw")
+        again = self.make(sheet=told["sheet"], prompt=version.prompt).result
+        self.assertEqual(sheets.read(self.page, again["sheet"]).version().prompt, "a tram")
+
+    def test_a_style_for_another_model_stops_before_anything_is_drawn(self):
+        with self.assertRaises(Trouble) as raised:
+            self.make(settings={"styles": [self.id("rain"), self.id("fog")]})
+        self.assertEqual((raised.exception.code, raised.exception.facts["needs"]), ("style_does_not_fit", "Krea 2"))
+        self.start.assert_not_called()
+        repair = raised.exception.repairs[0]
+        self.assertTrue(operations.run(repair.do, repair.given, self.page)["ok"])
+        self.assertEqual(len(sheets.read(self.page).version().settings["styles"]), 1)
+
+    def test_a_style_that_is_gone_names_the_nearest_and_can_be_left_out(self):
+        with self.assertRaises(Trouble) as raised:
+            self.make(settings={"styles": [{"name": "ink/rainy.safetensors"}]})
+        self.assertIn("rain", raised.exception.facts["nearest"])
+        self.assertTrue(operations.run("make", raised.exception.repairs[0].given, self.page)["ok"])
+
+    def test_another_base_model_of_the_same_kind_takes_the_place_and_one_of_another_kind_does_not(self):
+        made_up.base(self.painters / "mine.safetensors", "anima")
+        made_up.base(self.painters / "krea.safetensors", "krea2")
+        self.make(settings={"base": "mine.safetensors"})
+        self.assertIn("mine.safetensors", [node["inputs"].get("unet_name") for node in self.start.call_args.args[1].values()])
+        with self.assertRaises(Trouble) as raised:
+            self.make(settings={"base": "krea.safetensors"})
+        self.assertEqual(raised.exception.code, "base_does_not_fit")
+
+    def test_wearing_is_no_setting_of_a_card_and_nonsense_is_said(self):
+        self.assertNotIn("styles", {control.id for control in shelf.card("text_to_picture").controls})
+        with self.assertRaises(Trouble) as raised:
+            self.make(settings={"styles": [4]})
+        self.assertEqual(raised.exception.code, "wrong_argument")
+
+    def test_the_ai_finds_the_fitting_style_first_and_is_told_how_to_wear_it(self):
+        answer = finding.find_things(self.chat, "style", words="r", model="anima")
+        self.assertEqual((answer.result["found"][0]["name"], answer.result["found"][0]["fits"]), ("rain", "yes"))
+        self.assertEqual(answer.next.given["settings"], {"styles": [{"id": self.id("rain")}]})
+        found = finding.find_things(self.chat, "style", model="krea2").result["found"]
+        self.assertEqual([(one["name"], one["fits"]) for one in found], [("fog", "yes"), ("rain", "no, made for Anima")])
+
+    def test_again_draws_with_the_same_words_and_styles(self):
+        told = self.make(settings={"styles": [{"id": self.id("rain"), "strength": 0.6}], "seed": 7}).result
+        made_up.picture(self.root / "output" / "a.png")
+        sheets.change(self.page, told["sheet"], told["version"], state="done", picture="a.png")
+        picture = drawers.drawer.open_drawer(self.page, "picture").result["items"][0]
+        self.assertEqual(picture["says"], "a tram")
+        for same in (False, True):
+            again = acting.use_thing(self.page, picture["id"], "again", same=same).result
+            version = sheets.read(self.page, again["sheet"]).version()
+            self.assertEqual((again["sheet"], version.prompt, version.settings["styles"][0]["strength"], version.settings["seed"] == 7), (told["sheet"], "a tram, rnwndw", 0.6, same))
+
+
+class Drawer(Shelf):
+    def test_what_the_sheet_wears_comes_first_then_what_fits_then_the_rest(self):
+        made_up.base(self.painters / "anima-turbo-v1.2b.safetensors", "anima")
+        for name, family in ("a", "krea2"), ("b", "anima"), ("c", "anima"):
+            self.style(name, family)
+        self.look("style")
+        found = drawer.open_drawer(self.page, "style", model="anima", worn=["c.safetensors"]).result
+        self.assertEqual([(one["name"], one["worn"], one["state"], one["needs"]) for one in found["items"]], [("c", True, "fits", "Anima"), ("b", False, "fits", "Anima"), ("a", False, "other", "Krea 2")])
+        self.assertEqual({one["state"] for one in drawer.open_drawer(self.page, "style", model="-").result["items"]}, {"unsure"})
+
+    def test_twelve_hundred_styles_are_there_at_once_the_second_time(self):
+        import time
+
+        for number in range(1200):
+            self.style(f"set{number % 30}/style {number}")
+        drawer.open_drawer(self.page, "style")
+        self.look("style")
+        drawers.finding.library(self.page).look_again()
+        began = time.monotonic()
+        found = drawer.open_drawer(self.page, "style").result
+        self.assertLess(time.monotonic() - began, 1.5)
+        self.assertEqual((len(found["items"]), found["total"], found["unread"]), (60, 1200, 0))
+
+
+class ForAnyone(Pictures):
+    def swap(self, nodes, links, **more):
+        self.comfy.get.side_effect = lambda path: {"UNETLoader": {"python_module": "nodes"}, "Odd": {"python_module": "custom_nodes.odd-pack"}}
+        document = {"last_node_id": 9, "last_link_id": 9, "nodes": nodes, "links": links, **more}
+        return for_anyone.for_anyone(self.page, document).result
+
+    def node(self, id, kind, values, inputs=(), outputs=()):
+        return {"id": id, "type": kind, "pos": [0, 0], "size": [200, 100], "inputs": [{"name": name, "type": "*", "link": link} for name, link in inputs], "outputs": [{"name": str(n), "type": "*", "links": links} for n, links in enumerate(outputs)], "widgets_values": values}
+
+    def test_our_nodes_become_core_nodes_and_every_wire_still_leads_somewhere(self):
+        made_up.base(self.painters / "mine.safetensors", "anima")
+        self.style("rain", notes={"modelspec.trigger_phrase": "rnwndw"})
+        self.look("style")
+        nodes = [
+            self.node(1, "UnderlightBase", ["mine.safetensors"], outputs=([1], [2], [3])),
+            self.node(2, "UnderlightStyle", ["rain.safetensors", 0.8], inputs=(("model", 1), ("clip", 2)), outputs=([4], [5], [6])),
+            self.node(3, "Odd", [], inputs=(("model", 4), ("clip", 5), ("vae", 3), ("text", 6))),
+        ]
+        told = self.swap(nodes, [[1, 1, 0, 2, 0, "MODEL"], [2, 1, 1, 2, 1, "CLIP"], [3, 1, 2, 3, 2, "VAE"], [4, 2, 0, 3, 0, "MODEL"], [5, 2, 1, 3, 1, "CLIP"], [6, 2, 2, 3, 3, "STRING"]])
+        document = told["document"]
+        by_id = {node["id"]: node for node in document["nodes"]}
+        self.assertEqual(sorted(node["type"] for node in by_id.values()), ["CLIPLoader", "LoraLoader", "Odd", "PrimitiveStringMultiline", "UNETLoader", "VAELoader"])
+        self.assertEqual((told["swapped"], told["packs"], len(by_id)), (2, ["odd-pack"], 6))
+        for id, source, out, target, port, _ in document["links"]:
+            self.assertIn(id, by_id[source]["outputs"][out]["links"])
+            self.assertEqual(by_id[target]["inputs"][port]["link"], id)
+        leads = {id: by_id[source]["type"] for id, source, *_ in document["links"]}
+        self.assertEqual(leads, {1: "UNETLoader", 2: "CLIPLoader", 3: "VAELoader", 4: "LoraLoader", 5: "LoraLoader", 6: "PrimitiveStringMultiline"})
+        self.assertEqual(document["last_node_id"], max(by_id))
+
+    def test_a_node_that_only_hands_on_words_is_left_out(self):
+        nodes = [self.node(1, "PrimitiveStringMultiline", ["a tram"], outputs=([1],)), self.node(2, "UnderlightWords", [], inputs=(("words", 1),), outputs=([2, 3],)), self.node(3, "UNETLoader", [], inputs=(("a", 2), ("b", 3)))]
+        told = self.swap(nodes, [[1, 1, 0, 2, 0, "STRING"], [2, 2, 0, 3, 0, "STRING"], [3, 2, 0, 3, 1, "STRING"]])["document"]
+        self.assertEqual([node["id"] for node in told["nodes"]], [1, 3])
+        self.assertEqual((told["links"], told["nodes"][0]["outputs"][0]["links"]), ([[2, 1, 0, 3, 0, "STRING"], [3, 1, 0, 3, 1, "STRING"]], [2, 3]))
+
+    def test_a_node_inside_a_card_is_changed_too(self):
+        picture, _ = self.drawn()
+        inner = {"id": "s", "nodes": [self.node(4, "UnderlightPicture", [picture.file], outputs=([7], [], [8]))], "links": [{"id": 7, "origin_id": 4, "origin_slot": 0, "target_id": -20, "target_slot": 0}, {"id": 8, "origin_id": 4, "origin_slot": 2, "target_id": -20, "target_slot": 1}], "state": {"lastNodeId": 4, "lastLinkId": 8}}
+        told = self.swap([self.node(1, "s", [])], [], definitions={"subgraphs": [inner]})
+        load, words = told["document"]["definitions"]["subgraphs"][0]["nodes"]
+        self.assertEqual((load["type"], load["widgets_values"][0], words["widgets_values"]), ("LoadImage", "Underlight/a.png [output]", ["a tram in the rain"]))
+        self.assertEqual(told["document"]["definitions"]["subgraphs"][0]["links"][1]["origin_id"], words["id"])
+        self.assertEqual(told["packs"], [])
+
+
+class Shape(Shelf):
+    def test_an_ai_sees_two_operations_of_ours(self):
+        ours = {name for name, op in operations._known.items() if op.function.__module__.startswith("underlight.drawers") and "chat" in op.doors}
+        self.assertEqual(ours, {"find_things", "use_thing"})
+
+    def test_the_pack_loads_without_comfyui(self):
+        done = subprocess.run([sys.executable, "-B", "-c", f"import sys; sys.path.insert(0, {str(Path(__file__).parents[2])!r}); import underlight.hub, underlight.drawers; sys.exit(any(name.startswith('comfy') or name == 'torch' for name in sys.modules))"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_the_seam_is_empty_without_a_wardrobe(self):
+        with mock.patch.object(wearing, "_wardrobe", None):
+            self.assertEqual(wearing.put_on({"a": 1}, {"styles": [1]}), {"a": 1})
+        self.assertIsInstance(wearing._wardrobe, worn.Wardrobe)

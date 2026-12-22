@@ -11,12 +11,14 @@ let host = null
 /**
  * Open the drawers. `on`: which one first. `sheet`, `model`: what the person has in hand. `styles`: what it wears, as `{ name, strength }`.
  *
- * What the person decides comes back through the functions given: `wear(styles)`, `drawWith({ model, base })`, `lay({ sheet, version })`.
- * For a node, `choose({ file, strength })` is given instead, and only the drawer `on` is shown.
+ * `language`: when the page around does not speak one yet.
+ *
+ * What the person decides comes back through the functions given: `wear(styles)`, `drawWith({ model, base, styles })`, `lay({ sheet, version })`.
+ * For a node, `choose({ file, strength })` is given instead, and only the drawer `on` is shown, with `shelf` only what lies in that folder.
  */
 export async function openDrawers(given) {
   host?.remove()
-  const [offers] = await Promise.all([offered(), spoken() || speak(document.documentElement.lang || navigator.language)])
+  const [offers] = await Promise.all([offered(), given.language && given.language !== spoken() ? speak(given.language) : spoken() || speak(document.documentElement.lang || navigator.language)])
   host = document.createElement('div')
   document.body.append(host)
   lettering()
@@ -41,7 +43,7 @@ function drawer(host, given, offers) {
   const search = h('input', { type: 'search', autocomplete: 'off', spellcheck: false, oninput: () => { clearTimeout(timer); timer = setTimeout(() => { state.words = search.value.trim(); begin() }, 160) } })
   const place = h('main', { tabindex: '-1' })
   const foot = h('footer', { hidden: true, role: 'status' })
-  const head = h('header', {}, h('div', { class: 'row' }, nav, h('button', { type: 'button', class: 'quiet', onclick: () => dialog.close() }, say('drawers.close'))), search)
+  const head = h('header', {}, h('div', { class: 'top' }, nav, h('button', { type: 'button', class: 'quiet', onclick: () => dialog.close() }, say('drawers.close'))), search)
   const dialog = h('dialog', { 'aria-label': say(`drawers.${state.on}`), onclose: end, onclick: event => { if (event.target === dialog) dialog.close() } }, head, place, foot)
   const root = host.attachShadow({ mode: 'open' })
   root.append(h('link', { rel: 'stylesheet', href: new URL('./drawers.css', import.meta.url).href }), dialog)
@@ -56,7 +58,7 @@ function drawer(host, given, offers) {
     from?.focus?.()
   }
 
-  const inHand = () => ({ sheet: given.sheet, model: given.model, worn: state.styles.map(style => style.name) })
+  const inHand = () => ({ sheet: given.sheet, model: given.model, shelf: given.shelf, worn: state.styles.map(style => style.name) })
 
   function begin() {
     state.one = null
@@ -82,7 +84,15 @@ function drawer(host, given, offers) {
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
     Object.assign(state, { items: kept, total, unread, hand, tellAi: tell_ai })
     if (changed || !after) tiles(place, state, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away })
-    if (unread && !after) timer = setTimeout(() => { if (!state.one && state.items.length <= PAGE && place.scrollTop < 80) load(); else timer = setTimeout(load, 1500) }, 400)
+    if (unread) follow()
+  }
+
+  function follow() {
+    timer = setTimeout(() => {
+      if (state.one) return
+      if (state.items.length <= PAGE && place.scrollTop < 80) load()
+      else follow()
+    }, 400)
   }
 
   let left = 0
@@ -98,7 +108,7 @@ function drawer(host, given, offers) {
     foot.hidden = true
     about(place, { ...item, ...answer.result, face: item.face }, { back, act, given, state, wear, choose, drawWith, note: (text, repair) => note(null, text, repair) })
     place.scrollTop = 0
-    place.querySelector('button')?.focus()
+    place.focus({ preventScroll: true })
   }
 
   function back() {
@@ -144,7 +154,8 @@ function drawer(host, given, offers) {
       begin()
       return note(null, say('drawers.back.done', { name: answer.result.back }))
     }
-    if (name.includes('pack')) begin()
+    begin()
+    if (answer.next) note(null, answer.next.say)
   }
 
   async function away() {
@@ -152,7 +163,7 @@ function drawer(host, given, offers) {
     if (!answer.ok) return note(answer.trouble)
     clearTimeout(timer)
     asked++
-    search.hidden = true
+    search.hidden = foot.hidden = true
     putAway(place, answer.result, { act, back: begin })
   }
 

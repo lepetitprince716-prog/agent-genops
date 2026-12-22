@@ -1,0 +1,42 @@
+{
+ "UnderlightBase": {
+  "display_name": "베이스 모델 고르기",
+  "description": "베이스 모델과 함께 말을 읽는 부분, 결과를 그림으로 바꾸는 부분을 불러옵니다.",
+  "inputs": {
+   "base": {
+    "name": "베이스 모델"
+   }
+  }
+ },
+ "UnderlightStyle": {
+  "display_name": "화풍 고르기",
+  "description": "화풍(LoRA)을 베이스 모델에 입히고, 화풍이 기다리는 말을 넘겨줍니다. 다른 모델용 화풍이면 멈추고 알려 줍니다.",
+  "inputs": {
+   "style": {
+    "name": "화풍"
+   },
+   "strength": {
+    "name": "세기"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "기다리는 말"
+   }
+  }
+ },
+ "UnderlightPicture": {
+  "display_name": "그림 고르기",
+  "description": "이 컴퓨터에서 그린 그림을 열고, 그릴 때 쓴 말을 넘겨줍니다.",
+  "inputs": {
+   "picture": {
+    "name": "그림"
+   }
+  },
+  "outputs": {
+   "2": {
+    "name": "말"
+   }
+  }
+ }
+}

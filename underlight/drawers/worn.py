@@ -17,6 +17,9 @@ class Wardrobe:
     def fitted(self, call: Call, choice: shelf.Choice, worn: wearing.Worn, given: dict[str, Any]) -> wearing.Worn:
         lib = library(call)
         card = shelf.card(given["card"])
+        if call.door == "page":
+            # The page draws again from what the person said; words written for the model lie on the sheet already.
+            given = {name: given[name] for name in ("idea", "card", "model", "settings", "sheet")}
         fitted: wearing.Worn = {}
         base = ""
         if worn.get("base"):
@@ -30,7 +33,7 @@ class Wardrobe:
                 raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"])))
             fit = hand.fit(lib, thing)
             if fit.state == "other":
-                raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or call.say("drawers.another_model"), model=hand.name)
+                raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or call.say("drawers.another_model"), model=hand.kind)
             styles.append({"name": thing.file.name, "strength": strength(one.get("strength"), thing), "trigger": trigger(thing)})
         return {**fitted, **({"styles": styles} if styles else {})}
 

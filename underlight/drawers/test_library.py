@@ -1,0 +1,177 @@
+import json
+import os
+import struct
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from underlight.drawers import blocks, families, files, fit, gallery, header, library, made_up, search
+from underlight.hub import places
+from underlight.hub.call import Call
+
+
+class Shelf(unittest.TestCase):
+    """A computer with an empty library in a folder of its own."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(lambda: (gallery.close_all(), library.close_all()))
+        self.root = Path(folder.name).resolve()
+        self.loras, self.painters = self.root / "models" / "loras", self.root / "models" / "diffusion_models"
+        for place in (self.loras, self.painters, self.root / "output"):
+            place.mkdir(parents=True)
+        self.comfy = mock.Mock()
+        self.comfy.get.side_effect = lambda path: {"queue_running": [], "queue_pending": []} if path == "/queue" else {}
+        self.page, self.chat = self.call("page"), self.call("chat")
+
+    def call(self, door, language="en"):
+        root = self.root
+        shelves = {"loras": (self.loras,), "diffusion_models": (self.painters,), "checkpoints": (root / "models" / "checkpoints",)}
+        return Call(language, door, places.Places(places.PACK, root, root / "user", root / "input", root / "output", shelves), self.comfy)
+
+    def look(self, kind):
+        return library.library(self.page).look(self.page, kind, patience=20)[0]
+
+    def style(self, name, family="anima", notes=None, way="lora"):
+        return made_up.style(self.loras / f"{name}.safetensors", family, notes, way)
+
+
+class Reading(Shelf):
+    def test_a_header_that_lies_is_not_believed_and_costs_nothing(self):
+        for name, body in {
+            "longer than the file": struct.pack("<Q", 90_000_000) + b"{}", "endless": struct.pack("<Q", 2**63) + b"{}", "empty": b"", "short": b"\x01\x02",
+            "no json": struct.pack("<Q", 5) + b"hello", "a list": struct.pack("<Q", 2) + b"[]", "no shape": struct.pack("<Q", 8) + b'{"a": 1}', "deep": struct.pack("<Q", 40000) + b"[" * 40000,
+        }.items():
+            path = self.loras / f"{name}.safetensors"
+            path.write_bytes(body)
+            self.assertIsNone(header.read(path), name)
+        self.assertEqual({thing.facts.readable for thing in self.look("style")}, {False})
+        self.assertEqual(len(self.look("style")), 8)
+
+    def test_a_file_that_could_run_code_is_listed_and_never_opened(self):
+        (self.loras / "old.ckpt").write_bytes(b"cos\nsystem\n")
+        with mock.patch.object(Path, "open", side_effect=AssertionError("opened")):
+            things = self.look("style")
+        self.assertEqual([(thing.title, thing.facts.readable) for thing in things], [("old", False)])
+
+    def test_a_gguf_file_tells_its_sizes(self):
+        path = self.painters / "small.gguf"
+        name = b"blocks.0.self_attn.q_proj.weight"
+        path.write_bytes(b"GGUF" + struct.pack("<IQQ", 3, 1, 0) + struct.pack("<Q", len(name)) + name + struct.pack("<IQQIQ", 2, 2048, 4096, 1, 0))
+        self.assertEqual(header.read(path).sizes, {name.decode(): (4096, 2048)})
+
+    def test_notes_beside_a_file_and_in_its_header_come_together(self):
+        path = self.style("rain", notes={"ss_base_model_version": "anima", "modelspec.trigger_phrase": "rnwndw"})
+        path.with_suffix(".metadata.json").write_text(json.dumps({"model_name": "Rainy window", "civitai": {"modelId": 7, "trainedWords": ["rainy window, drops"], "creator": {"username": "someone"}}, "tags": ["雨", "창문"]}), encoding="utf-8")
+        (thing,) = self.look("style")
+        self.assertEqual((thing.title, thing.facts.triggers, thing.facts.made_for, thing.facts.maker, thing.facts.page), ("Rainy window", ("rainy window, drops",), "Anima", "someone", "https://civitai.com/models/7"))
+
+    def test_notes_that_are_broken_or_of_another_kind_do_no_harm(self):
+        for number, body in enumerate((b"\xff\xfe", b"[1,2]", b'{"civitai": [], "tags": 4, "usage_tips": "x"}', b"[" * 90000)):
+            self.style(f"s{number}").with_suffix(".json").write_bytes(body)
+        self.assertEqual(len([thing for thing in self.look("style") if thing.facts.readable]), 4)
+
+
+class Listing(Shelf):
+    def test_folders_that_overlap_and_folders_that_are_gone(self):
+        self.style("sub/one")
+        roots = (self.loras, self.loras / "sub", self.root / "not there")
+        self.page.places.models["loras"] = roots
+        self.assertEqual([file.name for file in files.listed(self.page, "style")], [str(Path("sub/one.safetensors"))])
+
+    def test_two_doors_to_one_folder_give_one_file(self):
+        self.style("one")
+        try:
+            os.symlink(self.loras, self.root / "again", target_is_directory=True)
+        except OSError:
+            import _winapi
+
+            _winapi.CreateJunction(str(self.loras), str(self.root / "again"))
+        self.page.places.models["loras"] = (self.loras, self.root / "again")
+        self.assertEqual(len(files.listed(self.page, "style")), 1)
+
+    def test_what_is_put_away_is_not_listed(self):
+        self.style("_put_away/one")
+        self.assertEqual(files.listed(self.page, "style"), [])
+
+    def test_a_second_start_opens_no_file_again(self):
+        for number in range(12):
+            self.style(f"s{number}")
+        self.look("style")
+        library.close_all()
+        with mock.patch.object(header, "read", side_effect=AssertionError("read again")):
+            self.assertEqual(sum(thing.read for thing in self.look("style")), 12)
+
+    def test_a_file_that_changed_is_read_again(self):
+        path = self.style("s", "anima")
+        self.look("style")
+        made_up.style(path, "sdxl")
+        os.utime(path, (1, 1))
+        library.library(self.page).look_again()
+        self.assertEqual(library.library(self.page).family(self.look("style")[0]).id, "sdxl")
+
+    def test_names_are_there_before_the_files_are_read(self):
+        for number in range(40):
+            self.style(f"s{number}")
+        slow = header.read
+
+        def slowly(path):
+            time.sleep(0.02)
+            return slow(path)
+
+        with mock.patch.object(header, "read", slowly):
+            things, unread = library.library(self.page).look(self.page, "style", patience=0.02)
+            self.assertEqual(len(things), 40)
+            self.assertGreater(unread, 0)
+            _, unread = library.library(self.page).look(self.page, "style", patience=20)
+        self.assertEqual(unread, 0)
+
+
+class Fitting(Shelf):
+    def measured(self, style, base, way="lora"):
+        one = blocks.of_style(header.read(self.style("s", style, way=way)).sizes)[0]
+        other = blocks.of_base(header.read(made_up.base(self.painters / "b.safetensors", base)).sizes)
+        return fit.measure(one, other), fit.measure_kind(one, families.families()[base])
+
+    def test_every_kind_of_style_fits_its_own_kind_of_model_and_no_other(self):
+        for style in families.families():
+            for base in families.families():
+                if {style[:5], base[:5]} == {"anima"} and style != base:
+                    continue
+                with self.subTest(style=style, base=base):
+                    for found in self.measured(style, base):
+                        self.assertEqual(found.state, "fits" if style == base else "other")
+                        self.assertEqual(found.needs, families.families()[style].name)
+
+    def test_the_other_ways_to_write_a_style_are_measured_too(self):
+        for way in ("lokr", "loha"):
+            self.assertEqual(self.measured("anima", "anima", way)[0].state, "fits", way)
+            self.assertEqual(self.measured("anima", "krea2", way)[0].state, "other", way)
+
+    def test_a_style_for_the_small_model_is_not_promised_for_the_deep_one(self):
+        self.assertEqual(self.measured("anima", "anima-2.9b")[0].state, "unsure")
+
+    def test_a_file_that_says_nothing_is_unsure(self):
+        self.assertEqual(fit.measure({}, {"a": (1, 2)}).state, "unsure")
+
+    def test_the_families_belong_to_files_of_the_model_list(self):
+        from underlight.models import catalogue
+
+        for family in families.families().values():
+            self.assertLessEqual(set(family.files), set(catalogue()["files"]), family.id)
+
+
+class Searching(unittest.TestCase):
+    def test_words_in_any_script_and_parts_of_words(self):
+        fields = ((3, search.plain("Rainy Window 雨の窓 창가")), (1, search.plain("玻璃上的水珠")))
+        for words in ("rain", "WINDOW", "雨", "の窓", "창", "水珠", "rainy 玻璃", "ｒａｉｎ"):
+            self.assertGreater(search.score(search.words(words), fields), 0, words)
+        for words in ("sun", "rainy sun", "雪"):
+            self.assertFalse(search.score(search.words(words), fields), words)
+
+
+if __name__ == "__main__":
+    unittest.main()

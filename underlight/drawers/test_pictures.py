@@ -1,0 +1,247 @@
+import getpass
+import io
+import json
+import socket
+import time
+from unittest import mock
+
+from PIL import Image
+
+from underlight.drawers import acting, faces, finding, gallery, made_up, memory, picture_file, sharing
+from underlight.drawers.test_library import Shelf
+from underlight.hub import settings, sheets
+from underlight.hub.troubles import Trouble
+
+GRAPH = {
+    "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "painter.safetensors"}},
+    "2": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": "ink\\rain.safetensors", "strength_model": 0.8}},
+    "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "a tram in the rain"}},
+    "4": {"class_type": "CLIPTextEncode", "inputs": {"text": "blurry"}},
+    "5": {"class_type": "KSampler", "inputs": {"model": ["2", 0], "positive": ["3", 0], "negative": ["4", 0], "seed": 41, "steps": 20, "cfg": 4.5, "sampler_name": "euler"}},
+}
+WEBUI = "a tram, <lora:rain:0.7>\nNegative prompt: blurry\nSteps: 20, Sampler: Euler a, CFG scale: 7, Seed: 41, Size: 512x768, Model: painter"
+
+
+class Pictures(Shelf):
+    def picture(self, name="one.png", texts=None, **more):
+        made_up.picture(self.root / "output" / name, texts, **more)
+        gallery.gallery(self.page).look_again()
+        return gallery.gallery(self.page).find(name)
+
+    def drawn(self, **known):
+        """A picture on a sheet, written the way the desk writes it."""
+        paper = sheets.new(self.page, "a tram")
+        given = {"card": "text_to_picture", "choice": "anima", "idea": "下雨天的电车", "prompt": "a tram in the rain", "written_by": "Someone", "settings": {"seed": 5, "shape": "wide"}, "state": "done", "picture": "Underlight/a.png", **known}
+        version = sheets.add(self.page, paper.id, **given)
+        return self.picture("Underlight/a.png", {"underlight": json.dumps(memory.block(paper.id, version)), "prompt": json.dumps(GRAPH)}), paper.id
+
+
+class Remembering(Pictures):
+    def test_a_picture_of_the_desk_tells_everything(self):
+        picture, sheet = self.drawn()
+        known = picture.memory
+        self.assertEqual((known.idea, known.words, known.written_by, known.seed, known.settings, known.sheet, known.version), ("下雨天的电车", "a tram in the rain", "Someone", 5, {"shape": "wide"}, sheet, "v1"))
+        self.assertEqual((known.base, known.styles), ("painter.safetensors", ({"name": "ink\\rain.safetensors", "strength": 0.8},)))
+
+    def test_pictures_of_comfyui_and_of_other_programs_are_read(self):
+        novelai = {"Software": "NovelAI", "Source": "Some model", "Comment": json.dumps({"prompt": "a tram", "uc": "blurry", "seed": 41, "steps": 28})}
+        for texts, by, words in ({"prompt": json.dumps(GRAPH)}, "comfyui", "a tram in the rain"), ({"parameters": WEBUI}, "webui", "a tram, <lora:rain:0.7>"), (novelai, "novelai", "a tram"):
+            known = self.picture(f"{by}.png", texts).memory
+            self.assertEqual((known.made_by, known.words, known.negative, known.seed), (by, words, "blurry", 41))
+
+    def test_every_way_a_graph_can_wear_styles_is_read(self):
+        rows = {"loras.0.lora_name": "a.safetensors", "loras.0.strength": 0.5, "loras.0.enabled": True, "loras.1.lora_name": "off.safetensors", "loras.1.enabled": False}
+        many = {"lora_1": {"on": True, "lora": "b.safetensors", "strength": 0.6}, "lora_2": {"on": False, "lora": "off.safetensors", "strength": 1}}
+        ours = {"style": "c.safetensors", "strength": 0.7}
+        graph = {str(number): {"class_type": "X", "inputs": inputs} for number, inputs in enumerate((rows, many, ours))}
+        self.assertEqual([(one["name"], one["strength"]) for one in memory.from_graph(graph).styles], [("a.safetensors", 0.5), ("b.safetensors", 0.6), ("c.safetensors", 0.7)])
+
+    def test_the_words_of_a_webp_and_a_jpeg_are_found(self):
+        for ending, kind in ((".jpg", "JPEG"), (".webp", "WEBP")):
+            path = self.root / "output" / f"one{ending}"
+            exif = Image.Exif()
+            exif[0x010F if ending == ".webp" else 0x9286] = f"prompt:{json.dumps(GRAPH)}" if ending == ".webp" else WEBUI
+            Image.new("RGB", (40, 30)).save(path, kind, exif=exif)
+            written = picture_file.read(path)
+            self.assertEqual((written.width, written.height), (40, 30))
+            if ending == ".webp":
+                self.assertEqual(memory.understand(written.texts).words, "a tram in the rain")
+
+    def test_an_endless_text_and_broken_files_cost_nothing(self):
+        self.picture("long.png", {"workflow": "x" * 50_000_000, "parameters": "a tram"})
+        (self.root / "output" / "broken.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\xff" * 40)
+        (self.root / "output" / "empty.webp").write_bytes(b"")
+        gallery.gallery(self.page).look_again()
+        began = time.monotonic()
+        page, total, _ = gallery.gallery(self.page).newest("", 0, 60)
+        self.assertLess(time.monotonic() - began, 2)
+        self.assertEqual(total, 3)
+
+    def test_graphs_that_run_in_circles_or_are_nonsense_end(self):
+        for graph in ({"1": {"class_type": "A", "inputs": {"positive": ["1", 0], "seed": ["1", 0]}}}, {"1": 4, "2": {"inputs": []}}, {"1": {"inputs": {"positive": [[], 0]}}}):
+            memory.understand({"prompt": json.dumps(graph)})
+
+    def test_pictures_are_found_by_what_was_said(self):
+        self.drawn()
+        self.picture("two.png", {"prompt": json.dumps({**GRAPH, "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "100% fog_light"}}})})
+        find = lambda words: [picture.file for picture in gallery.gallery(self.page).newest(words, 0, 9)[0]]
+        self.assertEqual(find("电车"), ["Underlight/a.png"])
+        self.assertEqual(find("100%"), ["two.png"])
+        self.assertEqual(find("snow"), [])
+
+    def test_a_style_without_a_picture_borrows_the_last_one_made_with_it(self):
+        self.style("ink/rain")
+        self.look("style")
+        thing = self.look("style")[0]
+        self.assertFalse(faces.there(thing, {}))
+        self.picture("one.png", {"prompt": json.dumps(GRAPH)})
+        gallery.gallery(self.page).newest("", 0, 60)
+        self.assertTrue(faces.there(thing, gallery.gallery(self.page).last_with()))
+        self.assertEqual(Image.open(io.BytesIO(faces.of(self.page, thing.file.id, 240))).format, "WEBP")
+
+
+class Sharing(Pictures):
+    PRIVATE = ("下雨天的电车", "secretgarden", "Sekret", "painter", "a tram", "Someone", "underlight", "workflow", "output", "tEXt", "iTXt", "eXIf", "iCCP")
+
+    def shared(self, picture, **more):
+        told = sharing.share(self.page, picture, **more)
+        return told, (self.root / "output" / "shared" / told["name"]).read_bytes()
+
+    def test_the_copy_is_the_picture_and_nothing_else(self):
+        self.style("ink/rain")
+        picture, _ = self.drawn(added="secretgarden")
+        exif = Image.Exif()
+        exif[0x010E] = "Sekret"
+        image = Image.open(picture.path)
+        pixels = image.tobytes()
+        note = made_up.PngImagePlugin.PngInfo()
+        for name, text in image.info.items():
+            note.add_text(name, str(text))
+        image.save(picture.path, pnginfo=note, exif=exif)
+        with picture.path.open("ab") as file:
+            file.write(b"secretgarden behind the end")
+        told, body = self.shared(gallery.gallery(self.page).find(picture.id))
+        for word in self.PRIVATE:
+            self.assertNotIn(word.encode(), body, word)
+        self.assertEqual({body[at - 4 : at] for at in _chunks(body)}, {b"IHDR", b"IDAT", b"IEND"})
+        self.assertEqual(Image.open(io.BytesIO(body)).tobytes(), pixels)
+        self.assertRegex(told["name"], r"^picture-[a-z0-9]{5}\.png$")
+
+    def test_how_it_was_made_holds_no_name_of_this_computer_and_no_private_style(self):
+        self.style("ink/rain", notes={"modelspec.trigger_phrase": "secretgarden"})
+        words = rf"a tram, <lora:Sekret:1>, C:\Users\user\Sekret\my.png, /home/user/Sekret/x, someone@example.org, {getpass.getuser()}, {socket.gethostname()}, Sekret.safetensors, secretgarden, green light"
+        picture, _ = self.drawn(prompt=words)
+        told, body = self.shared(picture, with_words=True)
+        for word in ("下雨天", "Sekret", "Users", "my.png", "/home", "secretgarden", "rain", "painter", "example.org", getpass.getuser(), socket.gethostname(), "Someone", str(self.root)):
+            self.assertNotIn(word.lower().encode(), body.lower(), word)
+        info = Image.open(io.BytesIO(body)).info
+        self.assertEqual(info["parameters"], told["how"])
+        self.assertTrue(told["how"].startswith("a tram, green light\n"), told["how"])
+        self.assertIn("a private style 0.8", told["how"])
+        self.assertIn("Seed: 5", told["how"])
+
+    def test_a_style_with_a_public_page_keeps_its_name(self):
+        path = self.style("ink/rain")
+        path.with_suffix(".metadata.json").write_text(json.dumps({"model_name": "Rainy window", "civitai": {"modelId": 7}}), encoding="utf-8")
+        picture, _ = self.drawn()
+        self.assertIn("Rainy window 0.8", self.shared(picture, with_words=True)[0]["how"])
+
+    def test_a_text_hidden_in_the_pixels_does_not_travel(self):
+        import numpy
+
+        hidden = b"stealth_pnginfo" + b"\0\0\1\0" + b"secretgarden" * 8
+        bits = numpy.unpackbits(numpy.frombuffer(hidden, numpy.uint8))
+        for bands in (4, 3):
+            pixels = numpy.full((64, 80, bands), 201, numpy.uint8)
+            if bands == 4:
+                pixels[..., 3] = 254
+                pixels[..., 3].T.reshape(-1)[: len(bits)] |= bits
+                alpha = pixels[..., 3].T.copy().reshape(-1)
+                alpha[: len(bits)] = 254 + bits
+                pixels[..., 3] = alpha.reshape(80, 64).T
+            else:
+                hidden = b"stealth_rgbinfo" + b"\0\0\1\0" + b"secretgarden" * 8
+                bits = numpy.unpackbits(numpy.frombuffer(hidden, numpy.uint8))
+                flat = pixels.transpose(1, 0, 2).reshape(-1).copy()
+                flat[: len(bits)] = (flat[: len(bits)] & 0xFE) | bits
+                pixels = flat.reshape(80, 64, 3).transpose(1, 0, 2)
+            path = self.root / "output" / f"hidden{bands}.png"
+            Image.fromarray(pixels).save(path)
+            clean = numpy.array(Image.open(io.BytesIO(sharing.clean(path))))
+            for plane in ([clean[..., 3].T] if clean.shape[2] == 4 else []) + [clean.transpose(1, 0, 2)]:
+                self.assertNotIn(b"secretgarden", numpy.packbits(plane.reshape(-1) & 1).tobytes(), bands)
+
+    def test_shared_copies_do_not_come_back_as_pictures(self):
+        picture, _ = self.drawn()
+        self.shared(picture)
+        gallery.gallery(self.page).look_again()
+        self.assertEqual(gallery.gallery(self.page).newest("", 0, 9)[1], 1)
+
+    def test_a_file_that_is_no_picture_is_said_plainly(self):
+        path = self.root / "output" / "no.png"
+        path.write_bytes(b"hello")
+        with self.assertRaises(Trouble) as raised:
+            sharing.clean(path)
+        self.assertEqual(raised.exception.code, "cannot_copy")
+
+
+class ForTheAi(Pictures):
+    def found(self, call, **more):
+        return finding.find_things(call, "picture", **more).result["found"]
+
+    def test_words_of_other_pictures_stay_here_until_the_person_says_so(self):
+        picture = self.picture("old.png", {"prompt": json.dumps(GRAPH)})
+        self.assertNotIn("tram", json.dumps(self.found(self.chat)))
+        self.assertIsNotNone(acting._asks(self.chat, id=picture.id, do="carry_on"))
+        settings.change(self.chat, "drawers", tell_ai=True)
+        self.assertIn("a tram in the rain", json.dumps(self.found(self.chat)))
+        self.assertIsNone(acting._asks(self.chat, id=picture.id, do="carry_on"))
+
+    def test_the_words_of_the_desk_are_told(self):
+        self.drawn()
+        self.assertIn("下雨天的电车", json.dumps(self.found(self.chat), ensure_ascii=False))
+
+    def test_ten_at_a_time_and_how_many_more(self):
+        for number in range(13):
+            made_up.picture(self.root / "output" / f"p{number}.png", {"prompt": json.dumps(GRAPH)})
+        first = finding.find_things(self.chat, "picture").result
+        self.assertEqual((len(first["found"]), first["more"]), (10, 3))
+        self.assertLess(len(json.dumps(first)), 3000)
+        self.assertEqual(len(finding.find_things(self.chat, "picture", after=10).result["found"]), 3)
+
+
+class OnSheets(Pictures):
+    def test_carry_on_lays_the_picture_on_top_of_its_sheet(self):
+        picture, sheet = self.drawn()
+        sheets.add(self.page, sheet, card="text_to_picture", choice="anima", state="done", picture="Underlight/b.png")
+        told = acting.use_thing(self.page, picture.id, "carry_on").result
+        self.assertEqual((told, sheets.read(self.page, sheet).now), ({"sheet": sheet, "version": "v1"}, "v1"))
+
+    def test_carry_on_with_a_picture_from_elsewhere_begins_a_sheet_with_it(self):
+        picture = self.picture("old.png", {"prompt": json.dumps(GRAPH)})
+        told = acting.use_thing(self.page, picture.id, "carry_on").result
+        version = sheets.read(self.page, told["sheet"]).version()
+        self.assertEqual((version.picture, version.prompt, version.state, version.width), ("old.png", "a tram in the rain", "done", 64))
+
+    def test_a_graph_from_elsewhere_runs_again_with_a_fresh_seed_or_the_same(self):
+        picture = self.picture("old.png", {"prompt": json.dumps(GRAPH), "workflow": json.dumps({"nodes": []})})
+        with mock.patch.object(acting.jobs, "start") as start:
+            acting.use_thing(self.page, picture.id, "again")
+            acting.use_thing(self.page, picture.id, "again", same=True)
+        fresh, same = (given.args[1]["5"]["inputs"]["seed"] for given in start.call_args_list)
+        self.assertNotEqual(fresh, 41)
+        self.assertEqual(same, 41)
+        self.assertEqual(start.call_args.kwargs["canvas"], {"nodes": []})
+
+    def test_a_silent_picture_offers_the_way_that_works(self):
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, self.picture("mute.png").id, "again")
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].given["do"]), ("does_not_say_how", "carry_on"))
+
+
+def _chunks(body):
+    at = 8
+    while at < len(body):
+        length = int.from_bytes(body[at : at + 4], "big")
+        yield at + 8
+        at += length + 12
