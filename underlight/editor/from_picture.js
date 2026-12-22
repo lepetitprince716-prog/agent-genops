@@ -41,6 +41,9 @@ export function skinFromPicture(img, { dark = false } = {}) {
   const vivid = [...found].filter(c => c.share > 0.012).sort((a, b) => b.C - a.C)
   const you = vivid.find(c => apart(c.h, broad.h) > 0.9) ?? vivid[0]
   const second = vivid.find(c => apart(c.h, you.h) > 0.6 && c !== you) ?? broad
+  // The colour for what the person changed stands alone, so the wires keep away from it.
+  const wire = apart(second.h, you.h) > 0.6 ? second.h : you.h + 2.1
+  const words = [wire + 2.4, wire - 2.4].sort((a, b) => apart(b, you.h) - apart(a, you.h))[0]
   const deep = [...found].sort((a, b) => a.L - b.L)[0]
   const base = Math.min(broad.C, 0.06)
   const sheet = dark ? hex(0.33, base * 0.7, broad.h) : hex(0.982, 0.008, second.h)
@@ -53,7 +56,7 @@ export function skinFromPicture(img, { dark = false } = {}) {
     sheet, well: dark ? hex(0.27, base * 0.7, broad.h) : hex(0.94, 0.018, broad.h),
     ink: dark ? hex(0.94, 0.015, broad.h) : hex(0.29, 0.055, broad.h), soft: readable(dark ? 0.7 : 0.55, 0.04, broad.h, sheet, step),
     you: youHex, youInk: contrast('#241505', youHex) > 4.5 ? '#241505' : '#ffffff',
-    picture: readable(dark ? 0.72 : 0.58, Math.max(0.12, second.C), second.h, sheet, step), words: readable(dark ? 0.76 : 0.52, 0.1, second.h + 2.4, sheet, step),
+    picture: readable(dark ? 0.72 : 0.58, Math.max(0.12, second.C), wire, sheet, step), words: readable(dark ? 0.76 : 0.52, 0.1, words, sheet, step),
     model: readable(dark ? 0.7 : 0.55, 0.03, broad.h, sheet, step), time: readable(dark ? 0.74 : 0.55, 0.13, broad.h + 0.5, sheet, step), wrong: dark ? '#ff8b7a' : '#c93a2c',
     shadow: dark ? 'rgb(0 0 0 / .5)' : `color-mix(in srgb, ${hex(0.3, 0.07, broad.h)} 34%, transparent)`,
   }
