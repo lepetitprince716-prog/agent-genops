@@ -5,6 +5,7 @@ import json
 import threading
 import time
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -19,6 +20,8 @@ from .fit import Fit, measure, measure_kind
 
 _AT_ONCE = 40
 _LIST_AGAIN = 3
+# Windows checks a file when it is opened for the first time. That is waiting, not work, and most of the time a first look takes.
+READERS = 8
 
 
 @dataclass(frozen=True)
@@ -125,15 +128,16 @@ class Library:
     def _read(self, kind: Kind, unread: list[File]) -> None:
         try:
             unread.sort(key=lambda file: str(file.path).lower())
-            for start in range(0, len(unread), _AT_ONCE):
-                self._keep(self._opened(file) for file in unread[start : start + _AT_ONCE])
+            with ThreadPoolExecutor(READERS, "underlight drawer reader") as readers:
+                for start in range(0, len(unread), _AT_ONCE):
+                    some = unread[start : start + _AT_ONCE]
+                    self._keep([self._opened(file, *read) for file, read in zip(some, readers.map(reading.read, some))])
         finally:
             with self._changed:
                 self._reading.discard(kind)
                 self._changed.notify_all()
 
-    def _opened(self, file: File) -> Thing:
-        told, blocks = reading.read(file)
+    def _opened(self, file: File, told: Facts, blocks: Blocks) -> Thing:
         same = frozenset(blocks.items())
         sizes = self._sizes.get(same, "")
         if blocks and not sizes:

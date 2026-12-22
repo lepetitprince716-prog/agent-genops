@@ -194,6 +194,22 @@ class Drawer(Shelf):
         self.assertEqual([(one["name"], one["worn"], one["state"], one["needs"]) for one in found["items"]], [("c", True, "fits", "Anima"), ("b", False, "fits", "Anima"), ("a", False, "other", "Krea 2")])
         self.assertEqual({one["state"] for one in drawer.open_drawer(self.page, "style", model="-").result["items"]}, {"unsure"})
 
+    def test_files_are_opened_several_at_once(self):
+        import threading
+
+        for number in range(8):
+            self.style(f"style {number}")
+        together, real = threading.Barrier(2), facts.read
+
+        def read(file):
+            together.wait(30)
+            return real(file)
+
+        with mock.patch.object(facts, "read", read):
+            self.look("style")
+        self.assertFalse(together.broken)
+        self.assertEqual(drawer.open_drawer(self.page, "style").result["unread"], 0)
+
     def test_twelve_hundred_styles_are_there_at_once_the_second_time(self):
         for number in range(1200):
             self.style(f"set{number % 30}/style {number}")

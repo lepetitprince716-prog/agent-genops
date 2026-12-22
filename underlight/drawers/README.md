@@ -43,4 +43,5 @@ openDrawers({
 - `_put_away` lies beside the model folder, on the same drive. A move is written down before it begins, so one that was cut short can still be brought back.
 - The words of a picture made elsewhere are not told to an AI until the person allows it.
 - `sharing.py` writes the pixels anew. When you add something to the lines in `told`, add it to the test that looks at the bytes.
+- The first opening of a file takes about 7 ms on Windows while it is being checked, later ones less than 1 ms. So files are read several at once, and a second run says nothing about the first.
 - Editing `texts` needs a restart of ComfyUI.

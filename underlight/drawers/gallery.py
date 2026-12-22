@@ -4,13 +4,14 @@ import json
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..hub import Call
 from . import memory, picture_file, search, store
 from .files import PUT_AWAY, id_of, same
-from .library import library
+from .library import READERS, library
 from .memory import Memory
 
 SHARED = "shared"
@@ -105,8 +106,9 @@ class Gallery:
 
     def _read(self, pictures: list[Picture]) -> None:
         rows = []
-        for picture in pictures:
-            written = picture_file.read(picture.path)
+        with ThreadPoolExecutor(READERS if len(pictures) > 1 else 1, "underlight drawer reader") as readers:
+            all_written = list(readers.map(lambda picture: picture_file.read(picture.path), pictures))
+        for picture, written in zip(pictures, all_written):
             known = memory.understand(written.texts)
             words = search.plain(" ".join([known.idea, known.words, known.base, known.written_by, *(style["name"] for style in known.styles), picture.file]).replace("_", " "))
             rows.append((str(picture.path), picture.stamp, picture.made, words, store.text({"width": written.width, "height": written.height, "memory": known.told()})))
