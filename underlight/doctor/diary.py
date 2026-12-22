@@ -1,0 +1,118 @@
+"""A note of how far ComfyUI's start got. Runs before the pack is a package, so it imports nothing of ours."""
+from __future__ import annotations
+
+import atexit
+import json
+import os
+import re
+import sys
+import threading
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Literal
+
+_SAID = (
+    re.compile(r"Cannot import (?P<path>.+?) module for custom nodes: (?P<said>.*)"),
+    re.compile(r"Failed to execute startup-script: (?P<path>.+?) / (?P<said>.*)"),
+    re.compile(r"Error while calling comfy_entrypoint in (?P<path>.+?): (?P<said>.*)"),
+)
+NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
+
+
+@dataclass
+class Start:
+    """`loading` is the pack ComfyUI was busy with last. `good` lists the packs of the last start that ended well.
+    `failed` holds what ComfyUI said about each pack it could not load."""
+
+    pid: int = 0
+    began: float = 0
+    state: Literal["starting", "up", "ended"] = "starting"
+    loading: str = ""
+    since: float = 0
+    folders: list[str] = field(default_factory=list)
+    good: list[str] = field(default_factory=list)
+    failed: dict[str, str] = field(default_factory=dict)
+
+
+def read() -> Start | None:
+    try:
+        return Start(**json.loads(NOTE.read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def packs(folders: list[str]) -> dict[str, Path]:
+    """What ComfyUI would load from these folders, by the name it has there."""
+    found = {}
+    for folder in map(Path, folders):
+        if folder.is_dir():
+            for path in sorted(folder.iterdir()):
+                hidden = path.name.startswith((".", "__")) or path.name.endswith(".disabled")
+                if not hidden and (path.is_dir() or path.suffix == ".py"):
+                    found[path.name] = path
+    return found
+
+
+def begin() -> None:
+    import folder_paths
+
+    before = read()
+    start = Start(pid=os.getpid(), began=time.time(), since=time.time(), folders=folder_paths.get_folder_paths("custom_nodes"), good=before.good if before else [])
+    write(start)
+    threading.Thread(target=_follow, args=(start,), name="underlight start diary", daemon=True).start()
+    atexit.register(_ended, start)
+
+
+def _follow(start: Start) -> None:
+    while start.state == "starting":
+        _look(start)
+        server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
+        if hasattr(server, "port"):
+            _hear(start)
+            start.state, start.loading, start.good = "up", "", list(packs(start.folders))
+            write(start)
+        time.sleep(0.02)
+
+
+def _ended(start: Start) -> None:
+    if start.state == "starting":
+        _look(start)
+        start.state = "ended"
+        write(start)
+
+
+def _look(start: Start) -> None:
+    # ComfyUI enters a pack in sys.modules under its path before running it, with "." written as "_x_".
+    roots = {folder.replace(".", "_x_").rstrip("\\/") + os.sep: folder for folder in start.folders}
+    for name in reversed(list(sys.modules)):
+        root = next((r for r in roots if name.startswith(r)), None)
+        if root:
+            loading = name[len(root):].split(os.sep)[0].split(".")[0].replace("_x_", ".")
+            if loading != start.loading:
+                _hear(start)
+                start.loading, start.since = loading, time.time()
+                write(start)
+            return
+
+
+def _hear(start: Start) -> None:
+    # ComfyUI keeps its last 300 pieces of log only, so they are read while it starts.
+    logger = sys.modules.get("app.logger")
+    pieces = [piece["m"] for piece in list(getattr(logger, "logs", None) or ())]
+    for line in "".join(pieces).splitlines():
+        for pattern in _SAID:
+            if found := pattern.search(line):
+                for folder in start.folders:
+                    if found["path"].startswith(folder):
+                        start.failed[found["path"][len(folder):].strip("\\/").replace("\\", "/").split("/")[0]] = re.sub(r"\x1b\[\d*m", "", found["said"])[:300]
+
+
+def write(start: Start) -> None:
+    try:
+        NOTE.parent.mkdir(exist_ok=True)
+        draft = NOTE.with_name(f"start.{os.getpid()}.new")
+        draft.write_text(json.dumps(asdict(start), ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(draft, NOTE)
+    except OSError:
+        pass

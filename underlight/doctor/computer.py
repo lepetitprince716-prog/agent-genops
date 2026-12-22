@@ -1,0 +1,86 @@
+"""The graphics card, its driver, the memory, and whether ComfyUI's own files are whole."""
+from __future__ import annotations
+
+import csv
+import re
+from collections.abc import Iterator
+from pathlib import Path
+
+from .. import machine
+from ..hub import Repair, Trouble
+from .around import Around
+from .checks import Wrong, check
+from .mending import Done, mends
+
+_OLDEST_COMFY = (0, 46)
+_CODE = {".dll", ".pyd", ".so", ".exe"}
+
+
+@check("card")
+def card(around: Around) -> Iterator[Wrong]:
+    seen = around.computer.graphics
+    if isinstance(seen, machine.Unknown):
+        yield Wrong(Trouble("card_does_not_answer", said=seen.reason), "stops")
+        return
+    cards = [g for g in seen.gpus if g.vendor == "nvidia"]
+    if not cards:
+        yield Wrong(Trouble("no_nvidia_card"), "slows")
+        return
+    if seen.problems:
+        yield Wrong(Trouble("card_does_not_answer", said="; ".join(seen.problems)), "stops")
+        return
+    build = around.engine.torch.partition("+")[2]
+    if build == "cpu":
+        yield Wrong(Trouble("torch_without_card", card=cards[0].name), "slows")
+        return
+    if around.last and "--cpu" in around.last.arguments:
+        yield Wrong(Trouble("draws_on_processor", card=cards[0].name), "slows")
+        return
+    builds = cards[0].torch_builds
+    if isinstance(builds, machine.Unknown) or not build.startswith("cu"):
+        return
+    ours = next((b for b in builds if b.tag == build), None)
+    if ours is None:
+        yield Wrong(Trouble("card_not_supported", card=cards[0].name, build=build), "stops")
+    elif ours.driver_ok is False:
+        yield Wrong(Trouble("driver_too_old", have=str(cards[0].driver_version), needs=ours.needs_driver), "stops")
+
+
+@check("memory")
+def memory(around: Around) -> Iterator[Wrong]:
+    seen = around.computer.memory
+    if isinstance(seen, machine.Unknown):
+        return
+    ram, page = seen.ram_total_mb / 1024, seen.page_file
+    if not isinstance(page, machine.Unknown):
+        if page.managed_by == "off" and ram < 60:
+            yield Wrong(Trouble("no_page_file", memory=f"{ram:.0f} GB"), "spoils")
+        elif page.managed_by == "user" and isinstance(page.size_mb, int) and ram + page.size_mb / 1024 < 40:
+            yield Wrong(Trouble("small_page_file", size=f"{page.size_mb / 1024:.0f} GB"), "watch")
+    if isinstance(seen.commit_free_mb, int) and seen.commit_free_mb < 4096:
+        yield Wrong(Trouble("memory_nearly_full", *((Repair("repair", {"id": "memory_nearly_full"}),) if around.running else ()), free=f"{seen.commit_free_mb / 1024:.1f} GB"), "spoils")
+
+
+@mends("memory_nearly_full")
+def let_go(around: Around, wrong: Wrong) -> Done:
+    around.call.running().post("/free", {"unload_models": True, "free_memory": True})
+    around.forget("computer")
+    return Done("memory_freed")
+
+
+@check("engine")
+def engine(around: Around) -> Iterator[Wrong]:
+    version = tuple(int(part) for part in re.findall(r"\d+", around.engine.comfy)[:2])
+    if version and version < _OLDEST_COMFY:
+        yield Wrong(Trouble("comfy_too_old", have=around.engine.comfy), "watch")
+    site = around.engine.packages
+    for record in site.glob("*.dist-info/RECORD") if site else ():
+        gone = [name for name in _listed(record) if Path(name).suffix in _CODE and not name.startswith("..") and not (site / name).exists()]
+        if gone:
+            package = record.parent.name.removesuffix(".dist-info")
+            yield Wrong(Trouble("engine_file_gone", file=gone[0].rsplit("/", 1)[-1], count=str(len(gone)), package=package), "stops", package)
+
+
+def _listed(record: Path) -> list[str]:
+    with record.open(encoding="utf-8", newline="") as file:
+        return [row[0] for row in csv.reader(file) if row]

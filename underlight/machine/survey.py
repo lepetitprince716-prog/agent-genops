@@ -69,6 +69,11 @@ def _redactor(host: Host) -> Redactor:
     return Redactor(homes, user, computer)
 
 
+def redactor() -> Redactor:
+    """Takes this person's names, folders and addresses out of a text."""
+    return _redactor(this_host())
+
+
 def look(
     target: str | os.PathLike[str] | None = None,
     min_free_gb: float = 40,

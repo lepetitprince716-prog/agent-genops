@@ -17,9 +17,10 @@ from .model import (
     Trouble,
     Unknown,
 )
-from .survey import look
+from .privacy import Redactor
+from .survey import look, redactor
 
 __all__ = [
-    "look", "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
+    "look", "redactor", "Redactor", "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
     "Trouble", "Comfy", "ComfyInstall", "ModelTotals", "Server", "Client", "ConfigPath", "Unknown",
 ]

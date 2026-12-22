@@ -1,5 +1,6 @@
 """ComfyUI runs this before it loads any node pack."""
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
@@ -16,3 +17,6 @@ def _run(name: str, file: str, start: str) -> None:
 
 
 _run("underlight_packs_at_start", "packs/at_start.py", "main")
+# After the packs, whose folders it writes down. A second ComfyUI that only tries a pack must not write over the note of the real one.
+if not os.environ.get("UNDERLIGHT_TRY"):
+    _run("underlight_start_diary", "doctor/diary.py", "begin")

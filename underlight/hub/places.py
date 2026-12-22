@@ -72,6 +72,18 @@ def remember(url: str, places: Places) -> None:
     write(_LAST_START, json.dumps(note, ensure_ascii=False, indent=1))
 
 
+def move_to(port: int) -> None:
+    """Start on another port from now on."""
+    note = json.loads(_LAST_START.read_text(encoding="utf-8"))
+    words = note["arguments"]
+    if "--port" in words:
+        words[words.index("--port") + 1] = str(port)
+    else:
+        words += ["--port", str(port)]
+    note["url"] = f"{note['url'].rsplit(':', 1)[0]}:{port}"
+    write(_LAST_START, json.dumps(note, ensure_ascii=False, indent=1))
+
+
 def last_start() -> LastStart | None:
     try:
         note = json.loads(_LAST_START.read_text(encoding="utf-8"))

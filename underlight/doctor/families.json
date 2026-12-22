@@ -1,0 +1,36 @@
+{
+ "anima": {
+  "name": "Anima",
+  "files": "^anima|[-_ ]anima",
+  "text_encoders": ["qwen_3_06b", "qwen3_0\\.?6b"],
+  "encoder_file": "qwen_3_06b_base.safetensors",
+  "vaes": ["qwen_image_vae"],
+  "vae_file": "qwen_image_vae.safetensors",
+  "smallest": 0.35,
+  "largest": 1.8
+ },
+ "moss": {
+  "name": "MOSS-Image",
+  "files": "moss[-_ ]?(image|base|sft|turbo)",
+  "text_encoders": ["qwen3\\.?5_9b"],
+  "encoder_file": "qwen3.5_9b_w4a8_gptq.safetensors",
+  "type": "moss_image",
+  "vaes": ["flux2"],
+  "vae_file": "flux2-vae_small.safetensors",
+  "smallest": 0.6,
+  "largest": 1.6,
+  "lora_loader": "LoraLoaderModelOnly"
+ },
+ "krea2": {
+  "name": "Krea 2",
+  "files": "krea[-_ ]?2",
+  "text_encoders": ["qwen3vl_4b"],
+  "encoder_file": "qwen3vl_4b_int8_convrot.safetensors",
+  "type": "krea2",
+  "vaes": ["qwen_image_vae"],
+  "vae_file": "qwen_image_vae.safetensors",
+  "smallest": 0.6,
+  "largest": 4.3,
+  "lora_loader": "LoraLoaderModelOnly"
+ }
+}
