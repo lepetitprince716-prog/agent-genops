@@ -1,15 +1,16 @@
 from __future__ import annotations
 
+import json
 import time
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, texts
 from . import aside, report as reports
 from .around import Around
 from .checks import Looked, Wrong, look_over
 from .mending import mend_for
 
-_STATES = {"": "repaired", "restart": "repaired after a restart", "drawing": "drawing again", "downloading": "repaired once the download is over"}
+_STATES = {"": "repaired", "start": "changed, the next start will show", "restart": "repaired after a restart", "drawing": "drawing again", "downloading": "repaired once the download is over"}
 
 
 @operation(offline=True)
@@ -20,7 +21,7 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
     looked = look_over(call, around)
     told = {
         "computer": reports.computer(around),
-        "wrong": [{"id": one.id, "weight": one.weight, **one.trouble.told(call.language)} for one in looked.wrong],
+        "wrong": [_for_page(call, one) if call.door == "page" else _in_words(call, one) for one in looked.wrong],
         "fine": _fine(call, looked),
         "seconds": round(time.monotonic() - began, 1),
     }
@@ -38,7 +39,7 @@ def _question(call: Call, id: str, undo: bool = False) -> dict[str, Any] | None:
         return None
     if not call.comfy:
         raise Trouble("ask_on_the_desk", Repair("open_desk"), what=wrong.trouble.told(call.language)["say"])
-    return {"ask": f"repair.{wrong.trouble.code}", **wrong.trouble.facts}
+    return {"question": texts.say(settings.language(call), f"doctor.ask.{wrong.trouble.code}", **wrong.trouble.facts)}
 
 
 @operation(writes=True, offline=True, asks=_question)
@@ -61,12 +62,24 @@ def repair(
     if not done.later and _find(around.again(), id):
         raise Trouble("repair_did_not_hold", Repair("repair", {"id": id, "undo": True}), what=wrong.trouble.told(call.language)["say"])
     told = {"id": id, "state": _STATES[done.later], "did": call.say(f"doctor.did.{done.did}", **done.facts), **done.result}
-    return Answer(told, done.next or Next("check_computer", {}, call.say("doctor.next.look_again")))
+    restart = Next("restart_comfyui", {}, call.say("doctor.next.restart")) if done.later == "restart" else None
+    return Answer(told, done.next or restart or Next("check_computer", {}, call.say("doctor.next.look_again")))
 
 
 def _find(around: Around, id: str) -> Wrong | None:
     looked = look_over(around.call, around)
     return next((one for one in looked.wrong if one.id == id), None)
+
+
+def _for_page(call: Call, one: Wrong) -> dict[str, Any]:
+    return {"id": one.id, "weight": one.weight, **one.trouble.told(call.language)}
+
+
+def _in_words(call: Call, one: Wrong) -> str:
+    """The same for an AI: the sentence, then what to call."""
+    told = one.trouble.told(call.language)
+    ways = [f"{way['do']}({', '.join(f'{name}={json.dumps(value, ensure_ascii=False)}' for name, value in way['with'].items())}): {way['say']}" for way in told["repairs"]]
+    return " | ".join([told["say"], *ways])
 
 
 def _fine(call: Call, looked: Looked) -> str:

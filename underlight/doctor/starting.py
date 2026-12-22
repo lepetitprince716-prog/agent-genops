@@ -1,10 +1,12 @@
 """ComfyUI does not start: which pack stops it, and how to get it going again."""
 from __future__ import annotations
 
+import errno
 import os
 import socket
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from ..hub import Next, Repair, Trouble, places
@@ -17,6 +19,7 @@ from .try_start import Tried, try_start
 
 PATIENCE = 60
 LONGEST_REPAIR = 42
+SHORTEST_TRY = 5
 
 
 @check("start", "closed")
@@ -27,7 +30,7 @@ def start(around: Around) -> Iterator[Wrong]:
     alive = _alive(seen.pid) and seen.state == "starting"
     if seen.state == "up":
         if fresh := [name for name in packs if name not in seen.good]:
-            yield mendable("packs_not_tried", "watch", packs=", ".join(fresh))
+            yield mendable("packs_not_tried", "stops", packs=", ".join(fresh))
     elif alive and time.time() - seen.since < PATIENCE:
         return
     elif pack := _named(packs, seen.loading):
@@ -48,26 +51,42 @@ def port(around: Around) -> Iterator[Wrong]:
 
 @mends("pack_stops_start", "pack_hangs_start", "start_broke_off", "packs_not_tried")
 def let_it_start(around: Around, wrong: Wrong) -> Done:
-    """Tries the start, puts aside each pack that stops it, and tries again until it gets through."""
+    """Tries the start without the packs that stop it, finding them one by one, and puts them aside once it gets through."""
     until = time.monotonic() + LONGEST_REPAIR
-    seen, off = around.start, []
+    seen, packs, guilty = around.start, dict(around.packs), {}
     if seen and seen.state == "starting" and _alive(seen.pid):
         _close(seen.pid, seen.began)
-    packs = dict(around.packs)
+
+    def attempt(names: list[str]) -> Tried:
+        return try_start(around.last, names, max(until - time.monotonic(), SHORTEST_TRY))
+
+    with ThreadPoolExecutor(1) as beside:
+        reason = None
+        if wrong.about in packs:
+            guilty[wrong.about] = ""
+            if wrong.trouble.code == "pack_stops_start":
+                reason = beside.submit(attempt, [wrong.about])
+        while (tried := attempt([name for name in packs if name not in guilty])).how not in ("starts", "slow"):
+            if tried.pack not in packs or tried.pack in guilty or until - time.monotonic() < 3:
+                raise Trouble("start_needs_help", Repair("check_computer", {"report": True}), said=tried.said or "-")
+            guilty[tried.pack] = tried.said
+        if reason and (alone := reason.result()).pack == wrong.about:
+            guilty[wrong.about] = alone.said
+    if tried.how == "slow" and not guilty:
+        raise Trouble("start_is_slow", Repair("open_desk"))
     with aside.changing(around.call, wrong.id) as hand:
-        while True:
-            tried = try_start(around.last, list(packs), max(until - time.monotonic(), 5))
-            if tried.how == "starts":
-                break
-            if tried.pack not in packs or until - time.monotonic() < 3:
-                raise _not_ours(tried)
-            hand.off(packs.pop(tried.pack), ".disabled")
-            off.append(tried)
-    _note_good(list(packs))
+        for name in guilty:
+            hand.off(packs[name], ".disabled")
     again = Next("open_desk", {}, around.call.say("doctor.next.open"))
-    if not off:
+    if tried.how == "slow":
+        return Done("start_unwatched", {"packs": ", ".join(guilty)}, again, later="start")
+    _note_good([name for name in packs if name not in guilty])
+    if not guilty:
         return Done("starts_anyway", next=again)
-    return Done("start_without", {"packs": ", ".join(t.pack for t in off), "said": "; ".join(t.said for t in off) or "-"}, again)
+    known = "; ".join(filter(None, guilty.values()))
+    if not known:
+        return Done("start_without_quiet", {"packs": ", ".join(guilty)}, again)
+    return Done("start_without", {"packs": ", ".join(guilty), "said": known}, again)
 
 
 @mends("port_taken")
@@ -77,10 +96,6 @@ def other_port(around: Around, wrong: Wrong) -> Done:
     new = next(p for p in range(old.port + 1, old.port + 200) if not _taken(old.hostname, p))
     places.move_to(new)
     return Done("other_port", {"port": str(new)}, Next("open_desk", {}, around.call.say("doctor.next.open")))
-
-
-def _not_ours(tried: Tried) -> Trouble:
-    return Trouble("start_needs_help", Repair("check_computer", {"report": True}), said=tried.said or "-")
 
 
 def _named(packs: dict, loading: str) -> str:
@@ -110,6 +125,14 @@ def _close(pid: int, noted: float) -> None:
 
 
 def _taken(host: str, port: int) -> bool:
+    """Asked by taking the port for a moment: a busy program may not answer a call."""
     with socket.socket() as probe:
-        probe.settimeout(0.5)
-        return probe.connect_ex((host, port)) == 0
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError as error:
+            return error.errno in (errno.EADDRINUSE, errno.EACCES)
+        return False

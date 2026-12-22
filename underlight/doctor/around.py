@@ -45,7 +45,7 @@ class Around:
 
     @property
     def computer(self) -> machine.Machine:
-        return self.once("computer", lambda: machine.look(seconds=6))
+        return self.once("computer", lambda: machine.look(seconds=5))
 
     @property
     def last(self) -> places.LastStart | None:

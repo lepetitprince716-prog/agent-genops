@@ -1,0 +1,344 @@
+import json
+import re
+import struct
+import unittest
+import uuid
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from underlight import machine
+from underlight.doctor import aside, checks, computer, explaining, mending, report, silent
+from underlight.doctor.around import Around, Engine
+from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
+from underlight.doctor.graphs import drawings
+from underlight.doctor.stage import Stage, computer as a_computer
+from underlight.hub import Call, Trouble, jobs, operations, requests, texts
+
+HERE = Path(__file__).parent
+SAMPLES = json.loads((HERE / "samples" / "comfyui_0_49.json").read_text(encoding="utf-8"))
+
+
+class Words(unittest.TestCase):
+    def test_everything_the_doctor_can_say_has_words(self):
+        known = texts.load("en")
+        code = "\n".join(path.read_text(encoding="utf-8") for path in HERE.glob("*.py") if not path.name.startswith("test_"))
+        for id in checks._checks:
+            self.assertIn(f"doctor.check.{id}", known)
+        for trouble in set(re.findall(r'(?:Trouble|mendable|_told|_wrong)\(\s*"(\w+)"', code)):
+            self.assertIn(f"trouble.{trouble}", known)
+        for trouble, mend in mending._mends.items():
+            self.assertIn(f"trouble.{trouble}.repair", known)
+            self.assertEqual(mend.asks, f"doctor.ask.{trouble}" in known, trouble)
+        for done in set(re.findall(r'Done\("(\w+)"', code)):
+            self.assertIn(f"doctor.did.{done}", known)
+
+    def test_every_word_is_used(self):
+        code = "\n".join(path.read_text(encoding="utf-8") for path in HERE.glob("*.py"))
+        for key in json.loads((HERE / "texts" / "en.json").read_text(encoding="utf-8")):
+            for part in key.split(".")[1:2] if key.startswith("trouble.") else key.split(".")[-1:]:
+                stem = re.sub(r"^card_full_\w+", "card_full_", part)
+                self.assertIn(stem, code, key)
+
+
+class Looking(Stage):
+    def test_a_healthy_computer_has_nothing_wrong(self):
+        told = self.do("check_computer")["result"]
+        self.assertEqual(told["wrong"], [])
+        self.assertIn("node packs", told["fine"])
+        self.assertLess(told["seconds"], 5)
+
+    def test_the_worst_comes_first_and_is_the_next_step(self):
+        with broken("model_missing", self.bench), broken("settings_damaged", self.bench), broken("pack_stops_start", self.bench):
+            self.start()
+            told = self.do("check_computer")
+        self.assertEqual([one["code"] for one in told["result"]["wrong"]], ["pack_stops_start", "model_missing", "settings_damaged"])
+        self.assertEqual(told["next"]["with"], {"id": "pack_stops_start:weather-nodes"})
+
+    def test_an_ai_reads_the_same_as_the_person(self):
+        with broken("model_cut_short", self.bench):
+            page = self.do("check_computer")["result"]["wrong"]
+            chat = operations.run("check_computer", {}, replace(self.call, door="chat"))["result"]["wrong"]
+        self.assertEqual(len(page), len(chat))
+        for seen, line in zip(page, chat):
+            self.assertIn(seen["say"], line)
+
+    def test_a_broken_check_is_never_called_fine(self):
+        def fails(around):
+            raise RuntimeError("a mistake of ours")
+
+        with mock.patch.dict(checks._checks, {"disk": checks.Check("disk", frozenset(), fails)}), self.assertLogs("underlight"):
+            fine = self.do("check_computer")["result"]["fine"]
+        self.assertIn("Not looked at this time: free space.", fine)
+
+    def test_a_late_check_does_not_hold_up_the_answer(self):
+        import threading
+
+        stop = threading.Event()
+        self.addCleanup(stop.set)
+        slow = checks.Check("disk", frozenset(), lambda around: stop.wait(20) and [])
+        with mock.patch.dict(checks._checks, {"disk": slow}):
+            looked = checks.look_over(self.call, seconds=1.5)
+        self.assertIn("disk", looked.unknown)
+
+
+class Repairing(Stage):
+    def test_undo_puts_everything_where_it_was(self):
+        with broken("pack_twice", self.bench):
+            self.do("repair", id="pack_twice:weather-nodes")
+            self.assertFalse((self.bench.packs / "weather-nodes").exists())
+            self.assertEqual(self.do("repair", id="pack_twice:weather-nodes", undo=True)["result"]["state"], "undone")
+            self.assertTrue((self.bench.packs / "weather-nodes").exists())
+            self.assertEqual(self.do("repair", id="pack_twice:weather-nodes", undo=True)["trouble"]["code"], "nothing_to_put_back")
+
+    def test_a_repair_that_fails_halfway_leaves_nothing_changed(self):
+        failing = SimpleNamespace(name="get_ready", doors={"page"}, offline=True, asks=None, schema={"properties": {"model": {"type": "string"}}, "required": []}, function=mock.Mock(side_effect=Trouble("comfy_not_running")))
+        with broken("model_cut_short", self.bench), mock.patch.dict(operations._known, {"get_ready": failing}):
+            path = self.bench.model()
+            before = path.read_bytes()
+            self.assertEqual(self.do("repair", id=f"model_cut_short:{path.name}")["trouble"]["code"], "comfy_not_running")
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(self.do("repair", id=f"model_cut_short:{path.name}", undo=True)["trouble"]["code"], "nothing_to_put_back")
+
+    def test_repaired_is_not_said_while_it_is_still_wrong(self):
+        with broken("settings_damaged", self.bench), mock.patch.dict(mending._mends, {"settings_damaged": mending.Mend(lambda around, wrong: mending.Done("nothing"), False)}):
+            answer = self.do("repair", id="settings_damaged")
+        self.assertEqual(answer["trouble"]["code"], "repair_did_not_hold")
+        self.assertIn("settings file is damaged", answer["trouble"]["say"])
+
+    def test_from_the_chat_the_person_is_asked_first(self):
+        with broken("pack_twice", self.bench):
+            chat = replace(self.call, door="chat")
+            closed = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)
+            self.assertEqual((closed["trouble"]["code"], closed["trouble"]["repairs"][0]["do"]), ("ask_on_the_desk", "open_desk"))
+            self.open()
+            chat = replace(self.call, door="chat")
+            asked = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)["result"]
+            self.assertIn("weather-nodes-main", requests.read(asked["asked"]).told(chat)["question"])
+            self.assertTrue((self.bench.packs / "weather-nodes").exists())
+            self.assertTrue(operations.run("repair", {"id": "pack_twice:weather-nodes"}, replace(chat, agreed=True))["ok"])
+            self.assertFalse((self.bench.packs / "weather-nodes").exists())
+
+    def test_a_file_that_another_program_holds_is_told_as_that(self):
+        file = self.root / "held.txt"
+        file.write_text("x", encoding="utf-8")
+        with mock.patch.object(aside.os, "rename", side_effect=PermissionError), self.assertRaises(Trouble) as raised, aside.changing(self.call, "x") as hand:
+            hand.off(file, ".disabled")
+        self.assertEqual(raised.exception.code, "file_in_use")
+
+    def test_a_model_with_the_same_size_but_another_content_is_not_renamed(self):
+        with broken("model_has_another_name", self.bench):
+            [stranger] = [path for path in (self.root / "models").rglob("* (1).safetensors")]
+            stranger.write_bytes(stranger.read_bytes()[:-1] + b"\x01")
+            answer = self.do("repair", id=f"model_has_another_name:{stranger.name}")
+            self.assertEqual(answer["trouble"]["code"], "model_is_another")
+            self.assertTrue(stranger.exists())
+
+    def test_a_model_we_do_not_know_is_only_put_aside(self):
+        path = self.root / "models" / "loras" / "my_own.safetensors"
+        path.write_bytes(_safetensors({"a.lora_A.weight": [8, 8]})[:-10])
+        self.assertIn("other_cut_short", self.codes())
+        answer = self.do("repair", id="other_cut_short:my_own.safetensors")
+        self.assertEqual(answer["result"]["state"], "repaired")
+        self.assertTrue(path.with_name("my_own.safetensors.damaged").exists())
+
+    def test_drawing_again_after_a_full_card_empties_it_and_draws_smaller(self):
+        graph = _card("anima")
+        graph["paper"]["inputs"].update(width=1536, height=1536)
+        comfy = self.open({"p": {"prompt": [0, "p", graph, {}, []], "outputs": {}, "status": {"messages": [["execution_error", {
+            "timestamp": 5, "node_type": "KSampler", "exception_type": "torch.OutOfMemoryError", "exception_message": "Allocation on device 0 would exceed allowed memory. (out of memory)", "traceback": []}]]}}})
+        self.assertIn("card_full_drawing", self.codes())
+        self.assertEqual(self.do("repair", id="card_full_drawing")["result"]["state"], "drawing again")
+        self.assertEqual(comfy.freed, 1)
+        self.assertEqual({comfy.graphs[-1]["paper"]["inputs"][side] for side in ("width", "height")}, {1024})
+
+
+class Explaining(Stage):
+    def explain(self, kind: str, message: str, node: str = "KSampler", graph: dict | None = None, trace: str = "") -> Trouble | None:
+        return explaining.explain(self.call, jobs.Failure(kind, message, node, trace, graph or {}))
+
+    def test_what_comfyui_0_49_really_says(self):
+        wanted = {
+            "file_not_listed": "file_not_here", "sampler_not_listed": "choice_not_known", "node_gone": "node_not_known", "picture_gone": "input_picture_gone", "cut": "other_cut_short",
+            "header": "other_cut_short", "page": "other_is_no_model", "lora_as_model": "model_not_known", "memory": "memory_full", "picture_broken": "input_picture_unreadable",
+        }
+        lora = self.root / "models" / "diffusion_models"
+        whole = _safetensors({"net.blocks.0.self_attn.q_proj.weight": [64, 64]})
+        for name, content in {"t_cut.safetensors": whole[:3000], "t_header.safetensors": whole[:40], "t_page.safetensors": b"<!DOCTYPE html><html>not here</html>"}.items():
+            (lora / name).write_bytes(content)
+        for name, code in wanted.items():
+            sample = SAMPLES[name]
+            with self.subTest(name):
+                if "refused" in sample:
+                    body = sample["refused"]
+                    details = [f"{node['class_type']}: {error['message']} {error['details']}" for node in body["node_errors"].values() for error in node["errors"]]
+                    trouble = self.explain("refused", "; ".join(details) or body["error"]["message"], "", sample["graph"])
+                else:
+                    error = sample["error"]
+                    trouble = self.explain(error["exception_type"], error["exception_message"].strip(), error["node_type"], sample["graph"], "".join(error["traceback"]))
+                self.assertEqual(trouble and trouble.code, code)
+                self.assertTrue(trouble.told("ja")["say"])
+
+    def test_words_from_comfyuis_source_and_from_logs(self):
+        for kind, message, node, code in (
+            ("torch.OutOfMemoryError", "Allocation on device 0 would exceed allowed memory. (out of memory)", "UNETLoader", "card_full_loading"),
+            ("torch.OutOfMemoryError", "CUDA out of memory. Tried to allocate 2.00 GiB.", "KSampler", "card_full_drawing"),
+            ("torch.cuda.OutOfMemoryError", "Allocation on device", "VAEDecode", "card_full_decoding"),
+            ("OSError", "The paging file is too small for this operation to complete. (os error 1455)", "CLIPLoader", "memory_full"),
+            ("OSError", "[Errno 28] No space left on device", "SaveImage", "disk_full"),
+            ("RuntimeError", "The NVIDIA driver on your system is too old (found version 12080).", "KSampler", "driver_too_old"),
+            ("AssertionError", "Torch not compiled with CUDA enabled", "KSampler", "torch_without_card"),
+            ("RuntimeError", "mat1 and mat2 shapes cannot be multiplied (77x2048 and 768x320)", "KSampler", "parts_do_not_fit"),
+            ("RuntimeError", "Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!", "KSampler", "model_half_loaded"),
+            ("RuntimeError", "ERROR: VAE is invalid: None", "VAEDecode", "checkpoint_without_vae"),
+            ("RuntimeError", "CUDA error: unspecified launch failure", "KSampler", "card_stopped"),
+        ):
+            with self.subTest(message):
+                trouble = self.explain(kind, message, node)
+                self.assertEqual(trouble and trouble.code, code)
+
+    def test_shapes_that_do_not_fit_name_the_part_from_another_model(self):
+        graph = _card("anima")
+        graph["reader"]["inputs"]["clip_name"] = "umt5_xxl_fp8.safetensors"
+        self.assertEqual(self.explain("RuntimeError", "mat1 and mat2 shapes cannot be multiplied (77x4096 and 1024x320)", graph=graph).code, "wrong_partner_file")
+
+    def test_a_model_of_our_list_that_is_not_there_can_be_fetched(self):
+        with broken("model_missing", self.bench):
+            name = next(file["name"] for file in self.models["files"].values() if file["folder"] == "vae" and file["name"].startswith("qwen"))
+            here = [path.name for path in (self.root / "models").rglob("*.safetensors")]
+            absent = next(self.models["files"][id]["name"] for id in self.models["bundles"]["anima-turbo"]["files"] if self.models["files"][id]["name"] not in here)
+            trouble = self.explain("refused", f"VAELoader: Value not in list vae_name: '{absent}' not in []", "")
+        self.assertEqual((trouble.code, trouble.repairs[0].given), ("model_missing", {"model": "anima-turbo"}), name)
+
+    def test_what_nobody_knows_stays_as_it_was(self):
+        self.assertIsNone(self.explain("ZeroDivisionError", "division by zero"))
+        self.assertIn("division by zero", jobs.explained(self.call, jobs.Failure("ZeroDivisionError", "division by zero", "KSampler")).told("en")["say"])
+
+    def test_a_pack_is_accused_only_when_its_code_ran(self):
+        (self.bench.packs / "weather-nodes").mkdir()
+        (self.bench.packs / "weather-nodes" / "__init__.py").write_text("", encoding="utf-8")
+        self.assertIsNone(self.explain("ValueError", "x", trace='File "C:\\ComfyUI\\nodes.py", line 5, in sample'))
+        trouble = self.explain("ValueError", "x", trace=f'File "{self.bench.packs}\\weather-nodes\\hook.py", line 5, in sample')
+        self.assertEqual((trouble.code, trouble.facts["pack"]), ("pack_in_the_way", "weather-nodes"))
+
+
+class Silent(unittest.TestCase):
+    def codes(self, graph, file_of=lambda name: None):
+        return [found.trouble.code for found in silent.faults(graph, file_of)]
+
+    def test_our_own_graphs_are_without_fault(self):
+        for name in ("anima", "krea2", "moss", "moss-quick"):
+            graph = _card(name)
+            self.assertEqual(self.codes(graph), [], name)
+            self.assertTrue(all(drawing.family for drawing in drawings(graph)), name)
+
+    def test_a_negative_that_is_read_or_empty_is_fine(self):
+        graph = _card("anima")
+        graph["nothing"] = {"class_type": "CLIPTextEncode", "inputs": {"clip": ["reader", 0], "text": " "}}
+        self.assertEqual(self.codes(graph), [])
+        graph["nothing"]["inputs"]["text"] = "rain"
+        graph["draw"]["inputs"]["cfg"] = 4.5
+        self.assertEqual(self.codes(graph), [])
+
+    def test_a_switch_that_is_off_rewrites_nothing(self):
+        graph = _card("krea2")
+        graph["words"]["inputs"]["text"] = ["switch", 0]
+        graph["writer"] = {"class_type": "TextGenerate", "inputs": {"clip": ["reader", 0], "prompt": "a boat"}}
+        graph["switch"] = {"class_type": "ComfySwitchNode", "inputs": {"switch": ["on", 0], "on_true": ["writer", 0], "on_false": "a boat"}}
+        graph["on"] = {"class_type": "PrimitiveBoolean", "inputs": {"value": False}}
+        self.assertEqual(self.codes(graph), [])
+        graph["on"]["inputs"]["value"] = True
+        self.assertEqual(self.codes(graph), ["words_rewritten"])
+        [found] = silent.faults(graph)
+        self.assertEqual(self.codes(found.right), [])
+
+    def test_the_edit_lora_needs_the_other_moss(self):
+        graph = _with_lora(_card("moss"), "LoraLoaderModelOnly", "moss_image_edit_lora_rank_64_bf16.safetensors")
+        [found] = silent.faults(graph)
+        self.assertEqual(found.trouble.code, "wrong_partner_file")
+        self.assertIn("sft", found.right["model"]["inputs"]["unet_name"])
+
+    def test_a_graph_without_a_model_we_know_is_left_alone(self):
+        graph = _card("anima")
+        graph["model"]["inputs"]["unet_name"] = "something_of_my_own.safetensors"
+        graph["reader"]["inputs"]["clip_name"] = "clip_l.safetensors"
+        self.assertEqual(self.codes(graph), [])
+
+
+class Computer(Stage):
+    def codes_of(self, check, engine: Engine = Engine(), arguments: tuple[str, ...] = (), **changed) -> list[str]:
+        around = Around(self.call)
+        around._kept = {"computer": a_computer(**changed), "engine": engine, "last": SimpleNamespace(arguments=arguments)}
+        return [one.trouble.code for one in check(around)]
+
+    def test_the_card_and_what_comfyui_makes_of_it(self):
+        builds = (machine.TorchBuild("cu130", "13.0", "2.9", "2.14", "", "580", True), machine.TorchBuild("cu126", "12.6", "2.6", "2.9", "", "560", True))
+        card = replace(a_computer().graphics.gpus[0], torch_builds=builds)
+        old = replace(card, torch_builds=(replace(builds[0], driver_ok=False),))
+        self.assertEqual(self.codes_of(computer.card, Engine(torch="2.14.1+cu130"), graphics=machine.Graphics((card,), ())), [])
+        self.assertEqual(self.codes_of(computer.card, Engine(torch="2.14.1+cu130"), graphics=machine.Graphics((old,), ())), ["driver_too_old"])
+        self.assertEqual(self.codes_of(computer.card, Engine(torch="2.4.0+cu118"), graphics=machine.Graphics((card,), ())), ["card_not_supported"])
+        self.assertEqual(self.codes_of(computer.card, Engine(torch="2.14.1+cpu")), ["torch_without_card"])
+        self.assertEqual(self.codes_of(computer.card, Engine(torch="2.14.1+cu130"), ("--cpu",)), ["draws_on_processor"])
+        self.assertEqual(self.codes_of(computer.card, graphics=machine.Graphics((), ())), ["no_nvidia_card"])
+        self.assertEqual(self.codes_of(computer.card, graphics=machine.Unknown("nvidia-smi says nothing")), ["card_does_not_answer"])
+
+    def test_memory(self):
+        off = replace(a_computer().memory, page_file=machine.PageFile("off", (), 0))
+        full = replace(a_computer().memory, commit_free_mb=900)
+        self.assertEqual(self.codes_of(computer.memory), [])
+        self.assertEqual(self.codes_of(computer.memory, memory=off), ["no_page_file"])
+        self.assertEqual(self.codes_of(computer.memory, memory=full), ["memory_nearly_full"])
+
+    def test_a_file_that_a_security_program_took_from_the_engine(self):
+        site = self.root / "site-packages"
+        (site / "torch").mkdir(parents=True)
+        (site / "torch-2.14.dist-info").mkdir()
+        (site / "torch-2.14.dist-info" / "RECORD").write_text("torch/lib/torch_cuda.dll,sha256=x,1\ntorch/lib/c10.dll,,\ntorch/gone.txt,,\n../../Scripts/gone.exe,,\n", encoding="utf-8")
+        (site / "torch" / "lib").mkdir()
+        (site / "torch" / "lib" / "c10.dll").write_bytes(b"")
+        self.assertEqual(self.codes_of(computer.engine, Engine("0.49.0", packages=site)), ["engine_file_gone"])
+        (site / "torch" / "lib" / "torch_cuda.dll").write_bytes(b"")
+        self.assertEqual(self.codes_of(computer.engine, Engine("0.49.0", packages=site)), [])
+        self.assertEqual(self.codes_of(computer.engine, Engine("0.31.0")), ["comfy_too_old"])
+
+
+class Report(Stage):
+    def test_nothing_private_is_in_the_bytes(self):
+        home = Path.home()
+        secrets = {
+            "home": str(home), "user": home.name, "address": "203.0.113.17", "address6": "2001:db8:4::2", "mail": "somebody@example.org",
+            "token": "hf_abcdefghijklmnopqrstuv", "key": "sk-proj-1234567890abcdef", "password": uuid.uuid4().hex, "folder": "Private Client Work",
+        }
+        message = (
+            f"cannot open {secrets['home']}\\Private Client Work\\portrait of Anna.png at http://{secrets['address']}:8188/x?token={secrets['token']} [{secrets['address6']}] "
+            f"for {secrets['mail']}, Authorization: Bearer {secrets['key']}, password={secrets['password']} in /srv/Private Client Work/model.safetensors"
+        )
+        self.open({"p": {"prompt": [0, "p", {}, {}, []], "outputs": {}, "status": {"messages": [["execution_error", {
+            "timestamp": 5, "node_type": "LoadImage", "exception_type": "ValueError", "exception_message": message, "traceback": [f'  File "{secrets["home"]}\\Private Client Work\\ComfyUI\\custom_nodes\\some-pack\\nodes.py", line 12, in load\n']}]]}}})
+        written = self.do("check_computer", report=True)["result"]["report"].encode("utf-8")
+        for name, secret in secrets.items():
+            self.assertNotIn(secret.lower().encode("utf-8"), written.lower(), name)
+        self.assertNotIn(str(self.root).encode("utf-8"), written)
+        for kept in (b"RTX 4060", b"driver 580.88", b"ValueError", b"custom_nodes/some-pack/nodes.py:12", b"model.safetensors"):
+            self.assertIn(kept, written)
+        self.assertLess(len(written), 6000)
+
+    def test_versions_and_times_are_not_taken_for_addresses(self):
+        text = "ComfyUI 0.49.0, driver 630.20, PyTorch 2.14.1+cu130, at 12:30:45, 1024x1024"
+        self.assertEqual(report.without_private(text), text)
+
+
+class Headers(unittest.TestCase):
+    def test_a_lora_fits_the_model_it_was_made_for(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            lora, model, other = (Path(folder, name) for name in ("lora", "model", "other"))
+            lora.write_bytes(_safetensors({"diffusion_model.blocks.0.attn.to_q.lora_A.weight": [4, 8], "diffusion_model.blocks.1.attn.to_q.lora_A.weight": [4, 8]}))
+            model.write_bytes(_safetensors({"model.diffusion_model.blocks.0.attn.to_q.weight": [8, 8], "model.diffusion_model.blocks.1.attn.to_q.weight": [8, 8]}))
+            other.write_bytes(_safetensors({"layers.0.wq.weight": [8, 8]}))
+            self.assertEqual((silent.fitting(lora, model), silent.fitting(lora, other)), (1, 0))
+            other.write_bytes(struct.pack("<Q", 5) + b"xx")
+            self.assertIsNone(silent.fitting(lora, other))

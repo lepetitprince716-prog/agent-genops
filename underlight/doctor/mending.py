@@ -17,7 +17,7 @@ class Done:
     did: str
     facts: dict[str, Any] = field(default_factory=dict)
     next: Next | None = None
-    later: Literal["", "restart", "drawing", "downloading"] = ""
+    later: Literal["", "start", "restart", "drawing", "downloading"] = ""
     result: dict[str, Any] = field(default_factory=dict)
 
 

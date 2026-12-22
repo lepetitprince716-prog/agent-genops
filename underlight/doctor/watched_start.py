@@ -25,11 +25,24 @@ def main() -> None:
                 return os.path.abspath(path)[len(root):].split(os.sep)[0]
         return ""
 
+    class Loaded(dict):
+        """Stands in for the list ComfyUI keeps of packs that are through."""
+
+        def __setitem__(self, name, folder) -> None:
+            nonlocal last
+            super().__setitem__(name, folder)
+            if pack_of(folder) == last:
+                last = ""
+                write(pack="")
+
     def hear(event: str, facts: tuple) -> None:
         nonlocal last
         if event == "exec" and (pack := pack_of(getattr(facts[0], "co_filename", ""))) and pack != last:
             last = pack
             write(pack=pack)
+            nodes = sys.modules.get("nodes")
+            if type(getattr(nodes, "LOADED_MODULE_DIRS", None)) is dict:
+                nodes.LOADED_MODULE_DIRS = Loaded(nodes.LOADED_MODULE_DIRS)
 
     sys.addaudithook(hear)
     try:
@@ -44,7 +57,7 @@ def main() -> None:
             write(starts=True)
         else:
             said = f"it closes ComfyUI with sys.exit({error.code!r})" if isinstance(error, SystemExit) else f"{type(error).__name__}: {error}"
-            write(pack=guilty[-1] if guilty else last, said=said[:300])
+            write(pack=guilty[-1] if guilty else "", said=said[:300])
         raise
 
 

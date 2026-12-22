@@ -15,14 +15,25 @@ from .around import Around
 from .checks import Wrong, check
 from .graphs import MEGAPIXEL, Graph, about_a_megapixel, drawings
 from .mending import Done, mends
-from .silent import Found, faults
+from .silent import faults
+
+
+_FOUND_ELSEWHERE = {
+    "model_missing", "model_cut_short", "model_is_no_model", "other_cut_short", "other_is_no_model", "model_unreadable", "file_not_here", "disk_full",
+    "driver_too_old", "torch_without_card", "card_not_supported", "comfy_not_running", "drawing_lost", "our_fault",
+}
 
 
 @dataclass(frozen=True)
 class Run:
+    """`sheet` and `version` are empty when it was drawn outside the desk. `trouble` is what the sheet says about it."""
+
     graph: Graph
+    at: float = 0
     failure: jobs.Failure | None = None
-    picture: str = ""
+    sheet: str = ""
+    version: str = ""
+    trouble: Trouble | None = None
 
 
 @check("last_picture")
@@ -30,29 +41,24 @@ def last_picture(around: Around) -> Iterator[Wrong]:
     run = last_run(around)
     if run is None:
         return
-    if run.failure:
-        yield _wrong(jobs.explained(around.call, run.failure))
+    told = jobs.explained(around.call, run.failure) if run.failure else run.trouble
+    if told and not (run.trouble and told is run.trouble and _is_over(around, told)):
+        # The check that finds the cause and the failure itself use the same id, so that it is told once.
+        given = next((r.given.get("id", "") for r in told.repairs if r.do == "repair"), "")
+        yield Wrong(told, "stops", given.partition(":")[2])
     for found in faults(run.graph, around.file_named):
         yield Wrong(found.trouble, "spoils", found.about)
 
 
-@check("last_refusal", "running")
-def last_refusal(around: Around) -> Iterator[Wrong]:
-    """A graph that ComfyUI refused never reaches its history; the sheet keeps what was said."""
-    for paper in sheets.recent(around.call, 1):
-        if paper.versions and (told := paper.version().trouble) and _asks_for_us(told) and around.start and _seconds(paper.version().made_at) > around.start.began:
-            yield _wrong(Trouble.again(told))
-
-
-@mends("words_rewritten", "lora_half_loaded", "wrong_partner_file", "size_too_large", "size_too_small")
+@mends("words_rewritten", "lora_half_loaded", "lora_not_connected", "wrong_partner_file", "size_too_large", "size_too_small")
 def draw_again(around: Around, wrong: Wrong) -> Done:
     """Draws the picture once more from the corrected graph, as a new version on its sheet."""
-    call, run = around.call, last_run(around)
-    call.running()
-    found: Found = next(f for f in faults(run.graph, around.file_named) if f.trouble.code == wrong.trouble.code and f.about == wrong.about)
+    run = last_run(around)
+    around.call.running()
+    found = next(f for f in faults(run.graph, around.file_named) if f.trouble.code == wrong.trouble.code and f.about == wrong.about)
     still = [f for f in faults(found.right, around.file_named) if (f.trouble.code, f.about) == (found.trouble.code, found.about)]
     if still:
-        raise Trouble("repair_did_not_hold", what=wrong.trouble.told(call.language)["say"])
+        raise Trouble("repair_did_not_hold", what=wrong.trouble.told(around.call.language)["say"])
     return _draw(around, run, found.right)
 
 
@@ -83,47 +89,69 @@ def _lighter(graph: Graph, code: str) -> Graph:
 
 def _draw(around: Around, run: Run, graph: Graph) -> Done:
     call = around.call
-    paper, source = _sheet_of(around, run)
-    if source is None:
-        paper = sheets.new(call, call.say("doctor.sheet"))
-        version = sheets.add(call, paper.id, card="", choice="")
-    else:
+    if run.sheet:
+        source = sheets.read(call, run.sheet).version(run.version)
         kept = {name: getattr(source, name) for name in ("card", "choice", "idea", "prompt", "written_by", "added", "settings", "touched")}
-        version = sheets.add(call, paper.id, source=source.id, **kept)
-    jobs.start(call, graph, paper.id, version.id)
-    return Done("drawn_again", next=Next("wait", {"id": paper.id}, call.say("doctor.next.wait")), later="drawing", result={"sheet": paper.id, "version": version.id})
+        sheet, version = run.sheet, sheets.add(call, run.sheet, source=source.id, **kept)
+    else:
+        sheet = sheets.new(call, call.say("doctor.sheet")).id
+        version = sheets.add(call, sheet, card="", choice="")
+    jobs.start(call, graph, sheet, version.id)
+    return Done("drawn_again", next=Next("wait", {"id": sheet}, call.say("doctor.next.wait")), later="drawing", result={"sheet": sheet, "version": version.id})
+
+
+def _is_over(around: Around, told: Trouble) -> bool:
+    """A sheet keeps its trouble for good. What another check looks at itself, or what has been put right since, is not told again."""
+    if told.code == "pack_in_the_way":
+        return told.facts["pack"] not in around.packs
+    if told.code == "input_picture_gone":
+        return (around.call.places.input / told.facts["file"]).exists()
+    return told.code in _FOUND_ELSEWHERE
 
 
 def last_run(around: Around) -> Run | None:
-    return around.once("last_run", lambda: _from_history(around) or _from_sheet(around))
+    """The newer one of what ComfyUI remembers and what lies on top of the desk."""
+    return around.once("last_run", lambda: max(filter(None, (_from_history(around), _from_sheet(around))), key=lambda run: run.at, default=None))
 
 
 def _from_history(around: Around) -> Run | None:
     if not around.running:
         return None
-    kept = around.call.running().get("/history?max_items=1", timeout=5)
-    for entry in kept.values():
+    for entry in around.call.running().get("/history?max_items=1", timeout=5).values():
         graph = entry["prompt"][2]
-        pictures = [item for output in entry.get("outputs", {}).values() for item in output.get("images", []) if item.get("type") == "output"]
-        picture = "/".join(filter(None, (pictures[0]["subfolder"].replace("\\", "/"), pictures[0]["filename"]))) if pictures else ""
-        return Run(graph, _failure(entry, graph), picture)
-    return None
-
-
-def _failure(entry: dict, graph: Graph) -> jobs.Failure | None:
-    for kind, data in (entry.get("status") or {}).get("messages", []):
-        if kind == "execution_error":
-            return jobs.Failure(data.get("exception_type", ""), str(data.get("exception_message", "")).strip(), data.get("node_type", ""), "".join(data.get("traceback") or []), graph)
+        said = dict((entry.get("status") or {}).get("messages") or [])
+        at = max((told.get("timestamp", 0) for told in said.values()), default=0) / 1000
+        wrong = said.get("execution_error")
+        failure = wrong and jobs.Failure(wrong.get("exception_type", ""), str(wrong.get("exception_message", "")).strip(), wrong.get("node_type", ""), "".join(wrong.get("traceback") or []), graph)
+        return Run(graph, at, failure, *_place_of(around, graph))
     return None
 
 
 def _from_sheet(around: Around) -> Run | None:
-    for paper in sheets.recent(around.call, 1):
+    call = around.call
+    for paper in sheets.recent(call, 1):
         for version in reversed(paper.versions):
-            if version.picture:
-                graph = graph_in(around.call.places.output / version.picture)
-                return Run(graph, picture=version.picture) if graph else None
+            graph = _graph_of(around, paper.id, version)
+            if graph:
+                told = Trouble.again(version.trouble) if version.trouble else None
+                changed = datetime.fromisoformat(version.made_at).timestamp() if version.made_at else 0
+                return Run(graph, changed, sheet=paper.id, version=version.id, trouble=told)
     return None
+
+
+def _place_of(around: Around, graph: Graph) -> tuple[str, str]:
+    for paper in sheets.recent(around.call, 10):
+        for version in reversed(paper.versions):
+            if _graph_of(around, paper.id, version) == graph:
+                return paper.id, version.id
+    return "", ""
+
+
+def _graph_of(around: Around, sheet: str, version: sheets.Version) -> Graph | None:
+    try:
+        return json.loads((around.call.places.data / "graphs" / sheet / f"{version.id}.json").read_text(encoding="utf-8"))["graph"]
+    except (OSError, ValueError, KeyError):
+        return graph_in(around.call.places.output / version.picture) if version.picture else None
 
 
 def graph_in(picture: Path) -> Graph | None:
@@ -133,25 +161,3 @@ def graph_in(picture: Path) -> Graph | None:
             return json.loads(opened.info["prompt"])
     except (OSError, KeyError, ValueError):
         return None
-
-
-def _sheet_of(around: Around, run: Run) -> tuple[sheets.Sheet | None, sheets.Version | None]:
-    for paper in sheets.recent(around.call, 20):
-        for version in reversed(paper.versions):
-            if run.picture and version.picture == run.picture or run.failure and version.state == "failed":
-                return paper, version
-    return None, None
-
-
-def _wrong(trouble: Trouble) -> Wrong:
-    """A failure and the check that finds its cause use the same id, so that it is told once."""
-    given = next((r.given.get("id", "") for r in trouble.repairs if r.do == "repair"), "")
-    return Wrong(trouble, "stops", given.partition(":")[2])
-
-
-def _asks_for_us(told: dict) -> bool:
-    return told["code"] not in ("comfy_not_running", "our_fault")
-
-
-def _seconds(stamp: str) -> float:
-    return datetime.fromisoformat(stamp).timestamp() if stamp else 0

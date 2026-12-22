@@ -22,7 +22,7 @@ NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
 
 @dataclass
 class Start:
-    """`loading` is the pack ComfyUI was busy with last. `good` lists the packs of the last start that ended well.
+    """`loading` is the pack ComfyUI is busy with. `good` lists the packs of the last start that ended well.
     `failed` holds what ComfyUI said about each pack it could not load."""
 
     pid: int = 0
@@ -69,7 +69,6 @@ def _follow(start: Start) -> None:
         _look(start)
         server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
         if hasattr(server, "port"):
-            _hear(start)
             start.state, start.loading, start.good = "up", "", list(packs(start.folders))
             write(start)
         time.sleep(0.02)
@@ -83,17 +82,27 @@ def _ended(start: Start) -> None:
 
 
 def _look(start: Start) -> None:
+    loading = _entered(start)
+    _hear(start)
+    if loading in start.failed or loading in _through():
+        loading = ""
+    if loading != start.loading:
+        start.loading, start.since = loading, time.time()
+        write(start)
+
+
+def _entered(start: Start) -> str:
     # ComfyUI enters a pack in sys.modules under its path before running it, with "." written as "_x_".
     roots = {folder.replace(".", "_x_").rstrip("\\/") + os.sep: folder for folder in start.folders}
     for name in reversed(list(sys.modules)):
         root = next((r for r in roots if name.startswith(r)), None)
         if root:
-            loading = name[len(root):].split(os.sep)[0].split(".")[0].replace("_x_", ".")
-            if loading != start.loading:
-                _hear(start)
-                start.loading, start.since = loading, time.time()
-                write(start)
-            return
+            return name[len(root):].split(os.sep)[0].split(".")[0].replace("_x_", ".")
+    return ""
+
+
+def _through() -> set[str]:
+    return {Path(name).name for name in list(getattr(sys.modules.get("nodes"), "LOADED_MODULE_DIRS", {}))}
 
 
 def _hear(start: Start) -> None:

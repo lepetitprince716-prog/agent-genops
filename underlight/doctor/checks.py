@@ -14,7 +14,7 @@ log = logging.getLogger("underlight")
 Weight = Literal["shut", "stops", "spoils", "slows", "watch"]
 Need = Literal["closed", "running", "free_card"]
 _ORDER = ("shut", "stops", "spoils", "slows", "watch")
-LONGEST = 8.5
+LONGEST = 6.5
 
 
 @dataclass(frozen=True)
@@ -73,7 +73,8 @@ def look_over(call: Call, around: Around | None = None, seconds: float = LONGEST
     running = {pool.submit(lambda c=c: list(c.look(around))): c for c in chosen}
     done, late = wait(running, max(until - time.monotonic(), 0))
     pool.shutdown(wait=False, cancel_futures=True)
-    wrong: list[Wrong] = []
+    order = {c.id: n for n, c in enumerate(_checks.values())}
+    wrong: list[tuple[int, Wrong]] = []
     fine, unknown = [], [running[one].id for one in late]
     for one in done:
         try:
@@ -82,13 +83,14 @@ def look_over(call: Call, around: Around | None = None, seconds: float = LONGEST
             log.exception("check %s failed", running[one].id)
             unknown.append(running[one].id)
             continue
-        wrong += found
+        wrong += [(order[running[one].id], w) for w in found]
         if not found:
             fine.append(running[one].id)
-    order = {c.id: n for n, c in enumerate(chosen)}
-    first_seen = {w.id: w for w in reversed(wrong)}
-    worst = sorted(first_seen.values(), key=lambda w: (_ORDER.index(w.weight), w.id))
-    return Looked(tuple(worst), tuple(sorted(fine, key=order.get)), tuple(sorted(unknown, key=order.get)))
+    worst = sorted(wrong, key=lambda found: (_ORDER.index(found[1].weight), found[0], found[1].id))
+    once: dict[str, Wrong] = {}
+    for _, one in worst:
+        once.setdefault(one.id, one)
+    return Looked(tuple(once.values()), tuple(sorted(fine, key=order.get)), tuple(sorted(unknown, key=order.get)))
 
 
 def _possible(one: Check, around: Around) -> bool:

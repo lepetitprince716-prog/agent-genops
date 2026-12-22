@@ -28,7 +28,7 @@ class Found:
 def faults(graph: Graph, file_of: FileOf = lambda name: None) -> Iterator[Found]:
     """`file_of` finds a model file by the name a graph uses."""
     for drawing in drawings(graph):
-        for rule in (_negative_ignored, _words_rewritten, _lora_without_effect, _lora_for_another, _wrong_partner, _size_untrained):
+        for rule in (_negative_ignored, _words_rewritten, _lora_without_effect, _lora_for_another, _lora_for_another_variant, _wrong_partner, _size_untrained):
             yield from rule(graph, drawing, file_of)
 
 
@@ -63,7 +63,10 @@ def _lora_without_effect(graph: Graph, drawing: Drawing, file_of: FileOf) -> Ite
     for id, node in graph.items():
         if "lora_name" in node["inputs"] and "model" in node["inputs"] and id not in used and not _feeds(graph, id):
             name = _name(node["inputs"]["lora_name"])
-            yield Found(Trouble("lora_not_connected", lora=name), name)
+            right = copy.deepcopy(graph)
+            right[id]["inputs"]["model"] = graph[drawing.guide]["inputs"]["model"]
+            right[drawing.guide]["inputs"]["model"] = [id, 0]
+            yield Found(_told("lora_not_connected", right, name, lora=name), name, right)
 
 
 def _lora_for_another(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterator[Found]:
@@ -73,6 +76,16 @@ def _lora_for_another(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterat
         if model and lora and fitting(lora, model) == 0:
             name = _name(graph[node]["inputs"]["lora_name"])
             yield Found(Trouble("lora_for_another", lora=name, model=_model_name(drawing)), name)
+
+
+def _lora_for_another_variant(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterator[Found]:
+    for start, needed in families().get(drawing.family, {}).get("lora_needs", {}).items():
+        for node in drawing.loras:
+            name = _name(graph[node]["inputs"]["lora_name"])
+            if name.lower().startswith(start) and "sft" not in drawing.file.lower():
+                right = copy.deepcopy(graph)
+                right[drawing.model]["inputs"]["unet_name"] = needed
+                yield Found(_told("wrong_partner_file", right, name, file=name, model=_name(drawing.file), right=needed), name, right)
 
 
 def _wrong_partner(graph: Graph, drawing: Drawing, file_of: FileOf) -> Iterator[Found]:
@@ -145,8 +158,8 @@ def _feeds(graph: Graph, id: str) -> bool:
     return any(isinstance(v, list) and v and str(v[0]) == id for node in graph.values() for v in node["inputs"].values())
 
 
-def _told(code: str, right: Graph | None, about: str = "", **facts: str) -> Trouble:
-    repairs = (Repair("repair", {"id": f"{code}:{about}" if about else code}),) if right else ()
+def _told(code: str, mended: Graph | None, about: str = "", /, **facts: str) -> Trouble:
+    repairs = (Repair("repair", {"id": f"{code}:{about}" if about else code}),) if mended else ()
     return Trouble(code, *repairs, **facts)
 
 

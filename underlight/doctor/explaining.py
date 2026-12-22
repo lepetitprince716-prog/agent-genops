@@ -64,7 +64,7 @@ def input_gone(around: Around, failure: jobs.Failure, found: re.Match) -> Troubl
     return Trouble("input_picture_gone", file=re.split(r"[\\/]", (found[1] or found[2]).strip())[-1])
 
 
-@says(r"UnidentifiedImageError|cannot identify image file")
+@says(r"UnidentifiedImageError|cannot identify image file|Truncated File Read|image file is truncated")
 def input_unreadable(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
     return Trouble("input_picture_unreadable", said=failure.message.splitlines()[0][:200])
 
@@ -91,7 +91,7 @@ def disk_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble
     return Trouble("disk_full", drive=where.drive or "/", free=free)
 
 
-@says(r"extends past the end of the file|header is incomplete|corrupt or invalid|corrupt/incomplete|MetadataIncompleteBuffer|HeaderTooSmall|InvalidHeader|PytorchStreamReader failed|header too large")
+@says(r"extends past the end of the file|header is incomplete|corrupt or invalid|corrupt/incomplete|MetadataIncompleteBuffer|HeaderTooSmall|InvalidHeader|incomplete metadata|invalid header length|PytorchStreamReader failed|header too large")
 def unreadable(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble | None:
     named = re.search(r"File path: (.+)", failure.message)
     path = Path(named[1].strip()) if named else _file_of(around, failure)

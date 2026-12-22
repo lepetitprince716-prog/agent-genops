@@ -1,0 +1,62 @@
+# doctor
+
+Says what is wrong with this computer, ComfyUI, its packs, its model files and the last picture, and repairs one thing at a time. It also works while ComfyUI is closed: `python cli.py check_computer`.
+
+    python cli.py check_computer                  what is wrong, worst first
+    python cli.py check_computer --report true    with a report for a forum or another AI
+    python cli.py repair --id <id>                repair one of them
+    python cli.py repair --id <id> --undo true    put it back
+
+## Add a check
+
+    @check("disk")
+    def disk(around: Around) -> Iterator[Wrong]:
+        if ...:
+            yield Wrong(Trouble("disk_full", drive="D:"), "stops")
+
+`@check("start", "closed")` runs only while ComfyUI is closed; `"running"` and `"free_card"` work the same way. `Around` holds what the checks look at, read once. All checks run side by side and have 6.5 seconds; a late or broken one is told as not looked at, never as fine. The check needs `doctor.check.<id>` in the texts, the trouble `trouble.<code>`.
+
+Weights: `shut` (ComfyUI does not start), `stops` (nothing can be drawn), `spoils` (what is drawn is wrong), `slows`, `watch`.
+
+## Add a repair
+
+    @mends("pack_twice", asks=True)
+    def put_aside(around: Around, wrong: Wrong) -> Done:
+        with aside.changing(around.call, wrong.id) as hand:
+            hand.off(around.packs[wrong.about], ".disabled")
+        return Done("pack_aside", {"pack": wrong.about})
+
+The check then yields `mendable("pack_twice", ...)`, which offers the repair. Everything goes through `Hand`: it renames, never deletes, writes down where things were, and goes back by itself when the repair fails halfway. Afterwards all checks run again; `repaired` is said only when the trouble is gone. What shows later says so with `later`.
+
+With `asks=True` the person is asked first, with `doctor.ask.<code>`.
+
+## Add an explanation
+
+    @says(r"No space left on device|WinError 112")
+    def disk_full(around, failure, found) -> Trouble | None: ...
+
+In `explaining.py`. The pattern is searched in ComfyUI's own words. Take them from a real run and add them to `samples/`. Return None when the words turn out to mean something else; what nobody explains reaches the person as ComfyUI said it.
+
+## Add a silent fault
+
+A rule in `silent.py` reads a graph and gives the graph without the fault. Which text encoder, VAE and sizes belong to a model stands in `families.json`.
+
+## Try it
+
+`break_it.py` breaks a bench on purpose and puts it right again:
+
+    python underlight/doctor/break_it.py                    what can be broken
+    python underlight/doctor/break_it.py pack_stops_start
+
+It refuses anything but a ComfyUI started with `--base-directory` on a port other than 8188. A new fault is a generator in `faults.py`: break, `yield`, put right. `test_faults.py` runs them all.
+
+## What bites
+
+- ComfyUI writes no log file. `prestartup_script.py` starts a diary that follows which pack is being loaded; that is how a pack that ends the process is known by name. A pack that comes earlier in the alphabet and ends the process in its own prestartup script leaves no trace there. The doctor then only knows which packs are new since the last good start, and finds the culprit by trying.
+- A pack that raises an error does not stop the start, ComfyUI catches it. Only `sys.exit`, a crash or waiting for ever does.
+- Trying the start uses `--quick-test-for-ci`: ComfyUI loads every pack and ends before it opens its port. Our own pack is left out, so that the note of the last real start stays.
+- `sys.modules` gets a pack's path with every `.` written as `_x_`.
+- ComfyUI keeps the files of loaded models open, and Windows does not move an open file. `/free` comes first.
+- Connecting to a closed port takes two seconds on Windows. To see whether a port is taken, take it.
+- A model put aside as `.damaged` keeps its space on the drive until the person throws it away.
+- A question and its answer live in ComfyUI's process. While it is closed nobody can be asked; such a repair offers to open the desk.

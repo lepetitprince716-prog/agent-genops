@@ -23,7 +23,7 @@ _READ_HEADERS = 400
 
 @check("models")
 def models(around: Around) -> Iterator[Wrong]:
-    known = _by_name()
+    known = by_name()
     several = [path for path in around.files if path.suffix in (".safetensors", ".sft")]
     # Files of our own list come first, then the newest: a download that broke off is one of those.
     several.sort(key=lambda path: (path.name not in known, -path.stat().st_mtime))
@@ -32,7 +32,7 @@ def models(around: Around) -> Iterator[Wrong]:
 
 
 def fault_of(around: Around, path: Path) -> Wrong | None:
-    ours = _by_name().get(path.name)
+    ours = by_name().get(path.name)
     whole, size = whole_size(path), around.files.get(path, 0)
     if whole is None:
         return _wrong("model_is_no_model" if ours else "other_is_no_model", path, ours)
@@ -51,8 +51,8 @@ def needed(around: Around) -> Iterator[Wrong]:
     here = {path.name for path in around.files}
     absent = {bundle: [f for f in _files(bundle) if f["name"] not in here] for bundle in wanted_bundles()}
     ready = any(not files for files in absent.values())
-    known = _by_name()
-    strangers = {size: path for path, size in around.files.items() if path.name not in known}
+    known = by_name()
+    strangers = {size: path for path, size in around.files.items() if path.name not in known and path.suffix == ".safetensors"}
     for bundle, files in absent.items():
         if not files or not _begun(bundle, here) and (ready or bundle != next(iter(absent))):
             continue
@@ -127,8 +127,9 @@ def whole_size(path: Path) -> int | None:
 
 @lru_cache(maxsize=None)
 def wanted_bundles() -> tuple[str, ...]:
-    """The bundles our cards draw with, the first card's first model first."""
-    cards = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(places.PACK.glob("cards/*/card.json"))]
+    """The bundles our cards draw with. Words to picture comes first: without a model for it nothing can be drawn."""
+    found = sorted(places.PACK.glob("cards/*/card.json"), key=lambda path: (path.parent.name != "text_to_picture", path.parent.name))
+    cards = [json.loads(path.read_text(encoding="utf-8")) for path in found]
     return tuple(dict.fromkeys(choice["model"] for card in cards for choice in card["choices"] if choice["model"]))
 
 
@@ -144,7 +145,7 @@ def _begun(bundle: str, here: set[str]) -> bool:
 
 
 @lru_cache(maxsize=None)
-def _by_name() -> dict[str, dict[str, Any]]:
+def by_name() -> dict[str, dict[str, Any]]:
     return {file["name"]: file for file in catalogue()["files"].values()}
 
 

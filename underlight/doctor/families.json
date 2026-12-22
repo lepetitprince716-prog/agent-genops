@@ -19,7 +19,8 @@
   "vae_file": "flux2-vae_small.safetensors",
   "smallest": 0.6,
   "largest": 1.6,
-  "lora_loader": "LoraLoaderModelOnly"
+  "lora_loader": "LoraLoaderModelOnly",
+  "lora_needs": {"moss_image_edit": "moss_image_sft_int8_convrot.safetensors"}
  },
  "krea2": {
   "name": "Krea 2",

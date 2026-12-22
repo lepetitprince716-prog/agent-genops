@@ -1,0 +1,125 @@
+import json
+import os
+import time
+from pathlib import Path
+from unittest import mock
+
+from underlight.doctor import diary, silent, starting
+from underlight.doctor.faults import broken, faults
+from underlight.doctor.process import process_began
+from underlight.doctor.stage import Stage
+
+SAMPLES = json.loads(Path(__file__).with_name("samples").joinpath("comfyui_0_49.json").read_text(encoding="utf-8"))
+NEEDS_THE_PERSON = {"negative_ignored", "lora_for_another"}
+
+
+class EveryFault(Stage):
+    def test_there_are_at_least_twenty(self):
+        self.assertGreaterEqual(len(faults), 20)
+
+
+def prove(name: str):
+    def test(self: Stage) -> None:
+        fault = faults[name]
+        self.assertNotIn(fault.code, self.codes())
+        with broken(name, self.bench):
+            comfy = None
+            if fault.restart:
+                hangs = fault.code == "pack_hangs_start"
+                self.during(mock.patch.object(starting, "PATIENCE", 0.1))
+                process = self.start(2 if hangs else 20)
+                self.assertEqual(process.poll() is None, hangs)
+            if fault.code == "pack_in_the_way":
+                self.open(_history(SAMPLES["pack_in_the_way"], self.root))
+            elif name in SILENT:
+                comfy = self.open()
+            seen = self.codes()
+            self.assertIn(fault.code, seen, fault.about)
+            if fault.code in NEEDS_THE_PERSON:
+                self.assertEqual(seen[fault.code]["repairs"], [])
+                return
+            for _ in range(2):
+                way = seen[fault.code]["repairs"][0]
+                answer = self.do(way["do"], **way["with"])
+                self.assertTrue(answer["ok"], answer)
+                if comfy:
+                    self.assertEqual(answer["result"]["state"], "drawing again")
+                    self.assertNotIn(fault.code, [f.trouble.code for f in silent.faults(comfy.graphs[-1])])
+                    return
+                seen = self.codes()
+                if fault.code not in seen:
+                    break
+            self.assertNotIn(fault.code, seen)
+            if fault.restart:
+                self.start()
+                self.call = self.closed
+                self.assertFalse({"pack_stops_start", "pack_hangs_start", "start_broke_off", fault.code} & set(self.codes()))
+        self.assertNotIn(fault.code, self.codes())
+
+    test.__doc__ = f"{name}: {faults[name].about}"
+    return test
+
+
+SILENT = {"words_rewritten", "negative_ignored", "lora_half_loaded", "lora_not_connected", "lora_for_another", "wrong_text_encoder", "size_too_large"}
+for _name in faults:
+    setattr(EveryFault, f"test_{_name}", prove(_name))
+
+
+class Starting(Stage):
+    def test_a_hanging_start_is_closed_before_it_is_tried_again(self):
+        self.during(mock.patch.object(starting, "PATIENCE", 0.1))
+        with broken("pack_hangs_start", self.bench):
+            process = self.start(2)
+            self.do("repair", id="pack_hangs_start:weather-nodes")
+            self.assertIsNotNone(process.wait(5))
+
+    def test_two_packs_that_stop_the_start_are_both_put_aside(self):
+        self.start()
+        with broken("pack_stops_start", self.bench), broken("pack_ends_start_early", self.bench):
+            self.start()
+            answer = self.do("repair", id="packs_not_tried")
+            self.assertEqual(answer["result"]["state"], "repaired", answer)
+            left = {path.name for path in self.bench.packs.iterdir()}
+            self.assertEqual({"weather-nodes.disabled", "a-weather-nodes.disabled", "underlight-sketchiii"}, left)
+
+    def test_the_reason_is_told(self):
+        with broken("pack_stops_start", self.bench):
+            self.start()
+            answer = self.do("repair", id="pack_stops_start:weather-nodes")
+            self.assertIn("sys.exit(1)", answer["result"]["did"])
+
+    def test_a_start_that_no_pack_stops_is_not_blamed_on_one(self):
+        (self.bench.packs / "good-nodes").mkdir()
+        (self.bench.packs / "good-nodes" / "__init__.py").write_text("", encoding="utf-8")
+        self.start()
+        (self.root / "server.py").write_text("raise RuntimeError('database is locked')\n", encoding="utf-8")
+        main = self.root / "main.py"
+        main.write_text(main.read_text(encoding="utf-8").replace("if args.quick_test_for_ci:", "import server\nif args.quick_test_for_ci:"), encoding="utf-8")
+        self.start()
+        self.assertIn("start_broke_off", self.codes())
+        answer = self.do("repair", id="start_broke_off")
+        self.assertEqual(answer["trouble"]["code"], "start_needs_help")
+        self.assertIn("database is locked", answer["trouble"]["say"])
+        self.assertTrue((self.bench.packs / "good-nodes").is_dir())
+
+    def test_a_start_that_is_only_slow_accuses_nobody(self):
+        (self.bench.packs / "slow-nodes").mkdir()
+        (self.bench.packs / "slow-nodes" / "__init__.py").write_text("import time\nfor n in range(60):\n    print(n, flush=True)\n    time.sleep(0.1)\n", encoding="utf-8")
+        self.start()
+        note = diary.read()
+        note.good = []
+        diary.write(note)
+        with mock.patch.object(starting, "LONGEST_REPAIR", 2), mock.patch.object(starting, "SHORTEST_TRY", 1):
+            answer = self.do("repair", id="packs_not_tried")
+        self.assertEqual(answer["trouble"]["code"], "start_is_slow")
+        self.assertTrue((self.bench.packs / "slow-nodes").is_dir())
+
+    def test_a_process_is_known_by_when_it_began(self):
+        self.assertLess(abs(time.time() - process_began(os.getpid())), 600)
+        self.assertIsNone(process_began(0))
+
+
+def _history(sample: dict, root: Path) -> dict:
+    """The entry as ComfyUI's history has it, with the folders of this stage."""
+    error = json.loads(json.dumps(sample["error"]).replace("C:\\\\ComfyUI", json.dumps(str(root))[1:-1]))
+    return {"p": {"prompt": [0, "p", sample["graph"], {}, []], "outputs": {}, "status": {"messages": [["execution_start", {"timestamp": 1}], ["execution_error", {**error, "timestamp": int(time.time() * 1000)}]]}}}

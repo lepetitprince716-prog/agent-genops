@@ -19,6 +19,7 @@ class Drawing:
     """One drawing step of a graph. The names are node ids; empty where the graph has no such node."""
 
     sampler: str
+    guide: str
     model: str = ""
     file: str = ""
     loras: tuple[str, ...] = ()
@@ -53,7 +54,7 @@ def drawings(graph: Graph) -> Iterator[Drawing]:
         positive, negative = _words(graph, asks.get("positive") or asks.get("conditioning")), _words(graph, asks.get("negative"))
         cfg = asks.get("cfg")
         yield Drawing(
-            sampler=id, model=loader, file=_file_of(graph[loader]) if loader else "",
+            sampler=id, guide=guide, model=loader, file=_file_of(graph[loader]) if loader else "",
             loras=tuple(n for n in chain if _is_lora(graph[n])),
             positive=positive, negative=negative, cfg=float(cfg) if isinstance(cfg, (int, float)) else None,
             encoder=next((n for n in _up(graph, positive, "clip") if _file_of(graph[n], "clip")), "") if positive else "",
