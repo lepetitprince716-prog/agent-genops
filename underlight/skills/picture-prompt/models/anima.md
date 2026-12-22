@@ -8,7 +8,7 @@ Form: tags, sentences, or both together. Tags suit what a figure is and wears; a
 Order: `safe`, how many people (`1girl`, `2boys`, `no humans`), the character and series if there is one, appearance, clothes, action, place, light, view.
 Length: 30 to 120 words. With fewer, the model fills the rest from habit, differently every time.
 
-- Begin with `safe`. It is one of the model's own four ratings (`safe`, `sensitive`, `nsfw`, `explicit`). Without a rating and with little else to go on, it leans towards undressed.
+- Begin with `safe`, one of the model's own ratings. With it people wore more in five pairs out of five. It does not decide everything ("a girl at the beach" is a bikini either way), so name the clothes.
 - Name hair colour and eye colour of every person. What is not named changes from picture to picture.
 - Say what the hands and the props do. A thing that is only named turns up anywhere.
 - A medium works as the opening phrase, with what one sees of it on the paper; in the middle it does hardly anything.
@@ -21,6 +21,7 @@ Ignored here:
 - `masterpiece`, `best quality`, `score_9`. Same seed, with and without: another arrangement, no better drawing.
 
 What cost us pictures:
+- "my cat" is a girl with cat ears. `no humans, a black and white cat asleep on the windowsill` is a cat.
 - "no hat" brings a hat. Name the bare hair instead.
 - Signs come out as invented letters. Leave lettering to another model.
 - Strong warm light from behind turns black hair brown.
