@@ -32,7 +32,9 @@
  "cards": {
   "16": {
    "resolution": 1024,
-   "seconds": 1.3
+   "seconds": {
+    "RTX 5080": 1.3
+   }
   }
  },
  "settings": {

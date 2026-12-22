@@ -1,0 +1,336 @@
+import json
+import os
+import struct
+import sys
+import tempfile
+import time
+import tomllib
+import unittest
+from dataclasses import asdict, replace
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from underlight.cards import dressing, shelf
+from underlight.hub import places
+from underlight.hub.call import Call
+from underlight.hub.troubles import Trouble
+from underlight.models import catalogue
+from underlight.training import card, comparing, imaging, keeping, looking_over, recipes, running, standing, state, trainers, words
+from underlight.training.files import Lock
+from underlight.training.trainers import Plan, fetching, sd_scripts
+
+HERE = Path(__file__).parent
+
+
+def drawing(seed: int, size=(900, 900)) -> Image.Image:
+    chance = np.random.default_rng(seed)
+    image = Image.new("RGB", size, (238, 226, 200))
+    draw = ImageDraw.Draw(image)
+    for _ in range(5):
+        x, y, r = chance.integers(100, size[0] - 100), chance.integers(100, size[1] - 100), chance.integers(40, 180)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=tuple(int(v) for v in chance.integers(40, 230, 3)), outline=(30, 26, 40), width=6)
+    return image
+
+
+def style_file(path: Path, notes: dict[str, str]) -> bytes:
+    body = bytes(range(64))
+    header = json.dumps({"__metadata__": notes, "lora_down": {"dtype": "F32", "shape": [4, 4], "data_offsets": [0, 64]}}).encode()
+    path.write_bytes(struct.pack("<Q", len(header)) + header + body)
+    return body
+
+
+def header_of(path: Path) -> tuple[dict, bytes]:
+    raw = path.read_bytes()
+    length, = struct.unpack("<Q", raw[:8])
+    return json.loads(raw[8:8 + length]), raw[8 + length:]
+
+
+class Home(unittest.TestCase):
+    def setUp(self):
+        hold = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(hold.cleanup)
+        self.base = Path(hold.name) / "我的 base"
+        self.base.mkdir()
+        for name in ("user", "output", "comfy"):
+            (self.base / name).mkdir()
+        self.call = self.here({"loras": (self.base / "models" / "loras",)})
+
+    def here(self, models):
+        found = places.Places(HERE.parent, self.base / "comfy", self.base / "user", self.base / "input", self.base / "output", models)
+        return Call("en", "shell", found, None)
+
+    def job(self, pictures=3, **more) -> state.Training:
+        recipe = asdict(recipes.recipes()["anima-style"])
+        job = state.new(self.call, "Ink: dots?", "style", recipe, "@dots7")
+        place = state.folder(self.call, job.id)
+        (place / "pictures").mkdir()
+        kept = []
+        for number in range(1, pictures + 1):
+            file = f"{number:04}.png"
+            drawing(number).save(place / "pictures" / file)
+            kept.append(state.Picture(number, file, f"C:/private/{number}.png", 900, 900, words=f"no humans, ball, ground, plate {number}, day", written_by="An AI"))
+        return state.save(place, replace(job, pictures=tuple(kept), looked_over=True, may_be_seen=True, **more))
+
+    def finished(self) -> state.Training:
+        job = self.job()
+        place = state.folder(self.call, job.id)
+        (place / "run").mkdir()
+        self.body = style_file(place / "run" / "v1.safetensors", {"ss_output_name": "private", "ss_training_started_at": "1797973426"})
+        run = state.Run(100, 100, 16, state="done", step=100, versions=(state.Version("v1", 100, "run/v1.safetensors"),))
+        return state.save(place, replace(job, run=run))
+
+
+class Descriptions(unittest.TestCase):
+    def test_what_teaches_nothing_or_names_the_style_is_sent_back(self):
+        for text, code in (("beautiful, cat, sitting, sofa", "quality"), ("cat, flat color, sitting, sofa", "manner"), ("cat, sofa", "short"), ("猫, 沙发, 坐, 白天", "language"), ("dots7, cat, sofa, day", "trigger")):
+            self.assertIn(code, [found for found, _ in words.faults(text, "tags", trigger="@dots7")], text)
+
+    def test_plain_descriptions_pass(self):
+        self.assertEqual(words.faults("1girl, red scarf, bench, park, day", "tags", trigger="@dots7"), [])
+        self.assertEqual(words.faults('A sign that says "開店" hangs over the door of a small bakery on a quiet street.', "prose"), [])
+
+    def test_the_trigger_comes_first(self):
+        self.assertEqual(words.finished(words.tidy("Red_Scarf, cat, cat.", "tags"), "tags", "@dots7"), "@dots7, red scarf, cat")
+
+
+class LookingOver(unittest.TestCase):
+    def found(self, images):
+        with tempfile.TemporaryDirectory() as folder:
+            traits = []
+            for number, image in enumerate(images):
+                image.save(Path(folder) / f"{number}.png")
+                traits.append(imaging.traits(Path(folder) / f"{number}.png"))
+        return {(f.number, f.code, f.like) for f in looking_over.look_over(range(1, len(images) + 1), [i.size for i in images], [()] * len(images), traits)}
+
+    def test_copies_mirrors_small_ones_and_strips_are_found_and_nothing_else(self):
+        first = drawing(1)
+        images = [first, drawing(2), first.resize((700, 700)), drawing(2).transpose(Image.Transpose.FLIP_LEFT_RIGHT), drawing(3, (300, 300)), drawing(4, (1800, 500))]
+        found = self.found(images)
+        self.assertIn((3, 1), {(number, like) for number, code, like in found if code in ("copy", "near_copy")})
+        self.assertIn((4, "mirror", 2), found)
+        self.assertIn((5, "small", 0), found)
+        self.assertIn((6, "strip", 0), found)
+        self.assertEqual({number for number, _, _ in found}, {3, 4, 5, 6})
+
+    def test_every_kind_of_file_becomes_a_plain_picture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            place = Path(folder)
+            see_through = drawing(1).convert("RGBA")
+            see_through.putalpha(Image.new("L", see_through.size, 0))
+            see_through.save(place / "a.png")
+            drawing(2).convert("CMYK").save(place / "b.jpg")
+            drawing(3).save(place / "c.gif", save_all=True, append_images=[drawing(4)])
+            for name, change in (("a.png", "see_through"), ("b.jpg", ""), ("c.gif", "first_frame")):
+                made = imaging.prepare(place / name, place / "out", 1 << 20)
+                file = next(place.glob("out*"))
+                with Image.open(file) as opened:
+                    self.assertEqual(opened.mode, "RGB", name)
+                    if name == "a.png":
+                        self.assertEqual(opened.getpixel((450, 450)), (255, 255, 255))
+                if change:
+                    self.assertIn(change, made.changes)
+                file.replace(place / f"done-{name}")
+
+    def test_something_that_is_no_picture_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "a.png").write_bytes(b"not a picture")
+            with self.assertRaises(imaging.Unreadable):
+                imaging.prepare(Path(folder) / "a.png", Path(folder) / "out", 1 << 20)
+
+
+class Recipes(unittest.TestCase):
+    def test_every_recipe_names_models_and_ways_to_draw_that_exist(self):
+        known = catalogue()
+        for name, recipe in recipes.recipes().items():
+            if recipe.bundle:
+                self.assertIn(recipe.bundle, known["bundles"], name)
+                self.assertEqual(set(recipe.files.values()), set(known["bundles"][recipe.bundle]["files"]), name)
+            if "card" in recipe.draws_with:
+                shelf.card(recipe.draws_with["card"]).choice(recipe.draws_with["choice"])
+            else:
+                self.assertTrue((HERE / "graphs" / recipe.draws_with["graph"]).is_file(), name)
+            self.assertTrue(recipe.licence and recipe.source, name)
+            self.assertIn(recipe.trainer, trainers.pins()["trainers"], name)
+
+    def test_a_measured_time_names_the_card_it_was_measured_on(self):
+        for name, recipe in recipes.recipes().items():
+            for size, values in recipe.cards.items():
+                self.assertIsInstance(values.get("seconds", {}), dict, f"{name} {size}")
+
+
+class Trainer(Home):
+    def real(self, name: str):
+        place = self.base / "job"
+        here = place / "run" / "part1"
+        (here / "style_run").mkdir(parents=True)
+        for file, text in json.loads((HERE / "captured" / f"sd_scripts_{name}.json").read_text(encoding="utf-8")).items():
+            (here / "style_run" / file).write_text(text.replace("{here}", str(here).replace("\\", "\\\\")), encoding="utf-8")
+        for file in ("style-step00000005.safetensors", "style.safetensors", "style-step00000005-state/train_state.json"):
+            (here / file).parent.mkdir(exist_ok=True)
+            (here / file).write_text("{}")
+        return place, here
+
+    def test_reads_what_the_real_trainer_wrote_when_it_was_stopped(self):
+        place, here = self.real("stopped")
+        seen = sd_scripts.seen(None, place, 1)
+        self.assertEqual((seen.step, seen.ended, seen.resume_step, seen.error), (5, "stopped", 5, ""))
+        self.assertEqual(Path(seen.resume), here / "style-step00000005-state")
+        self.assertEqual([step for step, _ in seen.versions], [5])
+        self.assertAlmostEqual(seen.seconds_per_step, 5.389, 2)
+
+    def test_the_last_file_without_a_step_is_not_a_second_version(self):
+        seen = sd_scripts.seen(None, self.real("finished")[0], 1)
+        self.assertEqual((seen.ended, seen.step, seen.versions), ("finished", 8, ()))
+
+    def test_a_state_that_was_not_finished_is_not_gone_on_from(self):
+        place, here = self.real("stopped")
+        (here / "style-step00000005-state" / "train_state.json").replace(here / "gone.json")
+        self.assertEqual(sd_scripts.seen(None, place, 1).resume, "")
+
+    def test_a_stop_is_only_sent_when_the_trainer_listens(self):
+        place, here = self.real("stopped")
+        self.assertFalse(sd_scripts.ask_to_stop(None, place, 1))
+        status = here / "style_run" / "status.json"
+        status.write_text(status.read_text(encoding="utf-8").replace('"state": "stopped"', '"state": "running"'), encoding="utf-8")
+        self.assertTrue(sd_scripts.ask_to_stop(None, place, 1))
+        order, = (here / "style_run" / "commands").glob("*_stop.json")
+        self.assertEqual(json.loads(order.read_text())["command"], "stop")
+
+    def test_going_on_skips_what_was_trained(self):
+        recipe = asdict(recipes.recipes()["anima-style"])
+        plan = Plan(recipe=recipe, python="python", source=str(self.base / "sd" / "source"), files={"vae": "C:\\模型 a\\v.safetensors"}, title="t", total=100, save_every=50, settings=recipe["settings"], resolution=[1024, 1024], device="cpu")
+        first = sd_scripts.command(plan, self.base / "job", 1, "", 0)
+        again = sd_scripts.command(plan, self.base / "job", 2, "C:\\a b\\state", 50)
+        told = [tomllib.loads(Path(command.words[-1]).read_text(encoding="utf-8")) for command in (first, again)]
+        self.assertNotIn("resume", told[0])
+        self.assertEqual((told[1]["resume"], told[1]["skip_until_initial_step"], told[1]["vae"]), ("C:/a b/state", True, "C:/模型 a/v.safetensors"))
+        self.assertEqual(first.words[1], "anima_train_network.py")
+
+    def test_a_changed_download_never_gets_its_name(self):
+        target = self.base / "file.bin"
+        target.with_name("file.bin.part").write_bytes(b"other")
+        with self.assertRaises(Trouble) as raised:
+            fetching.fetch("https://example.invalid/", target, 5, "0" * 64, lambda have: None)
+        self.assertEqual(raised.exception.code, "training_download_changed")
+        self.assertFalse(target.exists())
+
+
+class Kept(Home):
+    def keep(self, job, **more):
+        return keeping.train_keep(self.call, job.id, version="v1", **more).result
+
+    def test_the_file_holds_the_same_weights_and_nothing_private(self):
+        job = self.finished()
+        told = self.keep(job)
+        file = self.base / "models" / "loras" / told["file"]
+        header, body = header_of(file)
+        self.assertEqual(body, self.body)
+        notes = header["__metadata__"]
+        self.assertEqual((notes["modelspec.trigger_phrase"], notes["ss_base_model_version"], notes["modelspec.title"]), ("@dots7", "anima", "Ink: dots?"))
+        written = json.dumps(header) + file.with_suffix(".json").read_text(encoding="utf-8")
+        for private in ("private", "1797973426", "plate 1", str(self.base.name), job.id):
+            self.assertNotIn(private, written)
+
+    def test_it_goes_where_this_comfyui_keeps_styles_even_before_that_folder_exists(self):
+        elsewhere = self.base.parent / "shared loras"
+        elsewhere.mkdir()
+        self.call = self.here({"loras": (elsewhere, self.base / "models" / "loras", self.base / "output" / "loras")})
+        (self.base / "comfy" / "models" / "loras").mkdir(parents=True)
+        self.keep(self.finished())
+        self.assertEqual(list(elsewhere.iterdir()) + list((self.base / "comfy" / "models" / "loras").iterdir()), [])
+        self.assertEqual(len(list((self.base / "models" / "loras" / "underlight").glob("*.safetensors"))), 1)
+
+    def test_keeping_again_replaces_and_another_style_of_that_name_stays(self):
+        job = self.finished()
+        self.assertEqual(self.keep(job)["file"], self.keep(job)["file"])
+        self.assertNotEqual(self.keep(self.finished())["file"], self.keep(job)["file"])
+
+    def test_nothing_is_kept_before_somebody_looked(self):
+        with self.assertRaises(Trouble) as raised:
+            keeping.train_keep(self.call, self.finished().id)
+        self.assertEqual(raised.exception.code, "training_not_compared")
+
+
+class Compared(unittest.TestCase):
+    def sheet(self, answers):
+        columns = ({"id": "without", "version": "", "strength": 0}, *({"id": v, "version": v, "strength": 1} for v in ("v1", "v2", "v3")))
+        return state.Comparison(columns, tuple({"id": row} for row in "abcdef"), {}, answers)
+
+    def test_a_style_that_was_not_learnt_is_called_so(self):
+        for answers, expected in (({row: ["v2", "v3"] for row in "abcde"} | {"f": []}, ("v2", 5, "learnt")), ({"a": ["v3"], "b": ["v3"], "c": ["v3"], "d": [], "e": [], "f": []}, ("v3", 3, "usable")), ({row: [] for row in "abcdef"}, ("v1", 0, "not_learnt"))):
+            self.assertEqual(comparing.verdict(self.sheet(answers)), expected)
+
+    def test_an_answer_for_a_picture_that_is_not_there_is_refused(self):
+        for given in ({"a": ["v9"]}, {"z": ["v1"]}, {"a": ["without"]}):
+            with self.assertRaises(Trouble):
+                comparing._answered(self.sheet({}), given)
+
+    def test_the_style_sits_between_the_model_and_all_that_used_it(self):
+        chosen = shelf.card("text_to_picture")
+        for name in ("anima", "moss"):
+            graph = chosen.graph(chosen.choice(name), {"prompt": "x", "seed": 1, "shape": "square"})
+            users = {n for n, node in graph.items() if ["model", 0] in node["inputs"].values()}
+            dressed = dressing.put_on(graph, dressing.from_drawer("a/b.safetensors", 0.8))
+            self.assertTrue(users, name)
+            self.assertEqual({n for n, node in dressed.items() if ["model", 0] in node["inputs"].values()}, {"style"}, name)
+            self.assertEqual({n for n, node in dressed.items() if ["style", 0] in node["inputs"].values()}, users, name)
+
+
+@unittest.skipUnless(os.name == "nt", "the keeper was only tried on Windows")
+class Trained(Home):
+    """The whole way of a run with the stand-in for the trainer, in processes of its own."""
+
+    def setUp(self):
+        super().setUp()
+        hold = mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE": "1", "UNDERLIGHT_PRACTICE_PACE": "0.01"})
+        hold.start()
+        self.addCleanup(hold.stop)
+        self.training = self.job(30)
+        self.place = state.folder(self.call, self.training.id)
+        self.addCleanup(self.leave)
+
+    def leave(self):
+        if state.load(self.place).run.state in running.ACTIVE:
+            running.train_run(self.call, self.training.id, do="pause")
+            self.until("paused", "done", "failed")
+
+    def until(self, *wanted, step=0):
+        end = time.monotonic() + 60
+        while time.monotonic() < end:
+            run = state.load(self.place).run
+            if run.state in wanted and run.step >= step:
+                return run
+            time.sleep(0.1)
+        self.fail(f"{run.state} at step {run.step}, wanted {wanted}: {(self.place / 'run' / 'keeper.txt').read_text(encoding='utf-8')[-500:]}")
+
+    def test_pause_saves_and_going_on_begins_there(self):
+        running.train_run(self.call, self.training.id)
+        self.until("training", step=20)
+        running.train_run(self.call, self.training.id, do="pause")
+        paused = self.until("paused")
+        self.assertGreater(paused.step, 0)
+        self.assertEqual(paused.step, paused.resume_step)
+        self.assertFalse(card.is_taken(self.place.parent))
+        running.train_run(self.call, self.training.id)
+        done = self.until("done")
+        self.assertEqual((done.step, done.part), (done.total, 2))
+        self.assertEqual([v.step for v in done.versions], list(range(done.save_every, done.total + 1, done.save_every)))
+        self.assertEqual(standing.train_status(self.call, self.training.id).next.do, "train_compare")
+
+    def test_a_keeper_that_vanished_is_told_as_cut_off(self):
+        run = state.Run(100, 50, 16, state="training", step=40, resume_step=0)
+        state.save(self.place, replace(self.training, run=run))
+        lost = state.load(self.place).run
+        self.assertEqual((lost.state, lost.why), ("paused", "cut_off"))
+        lock = Lock(self.place / "keeper.lock")
+        self.assertTrue(lock.take())
+        self.addCleanup(lock.leave)
+        self.assertEqual(state.load(self.place).run.state, "training")
+        lock.leave()
+
+
+if __name__ == "__main__":
+    unittest.main()

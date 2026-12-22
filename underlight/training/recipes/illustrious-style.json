@@ -36,7 +36,9 @@
   },
   "16": {
    "resolution": 1024,
-   "seconds": 2.2
+   "seconds": {
+    "RTX 5080": 2.2
+   }
   }
  },
  "settings": {

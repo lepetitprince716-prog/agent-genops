@@ -36,14 +36,18 @@
  "cards": {
   "8": {
    "resolution": 640,
-   "seconds": 1.6
+   "seconds": {
+    "RTX 5080": 1.6
+   }
   },
   "12": {
    "resolution": 1024
   },
   "16": {
    "resolution": 1024,
-   "seconds": 1.3
+   "seconds": {
+    "RTX 5080": 1.3
+   }
   }
  },
  "settings": {
