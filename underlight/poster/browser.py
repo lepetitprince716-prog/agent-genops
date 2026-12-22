@@ -5,9 +5,11 @@ import json
 import mimetypes
 import os
 import posixpath
+import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -54,6 +56,9 @@ _FLAGS = (
     "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     "--remote-debugging-pipe",
 )
+
+
+_PATIENCE = 5.0
 
 
 class BrowserNotFound(RuntimeError):
@@ -198,6 +203,16 @@ def _check_assets(assets: Mapping[str, Asset] | None) -> dict[str, Asset]:
     return files
 
 
+def _clear_away(process: subprocess.Popen | None, profile: str) -> None:
+    if process is not None:
+        process.wait()
+    for _ in range(50):
+        shutil.rmtree(profile, ignore_errors=True)
+        if not os.path.exists(profile):
+            return
+        time.sleep(0.1)
+
+
 @contextmanager
 def open_page(
     html: str,
@@ -221,68 +236,68 @@ def open_page(
     if work_dir is not None:
         Path(work_dir).mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(
-        prefix="poster-", dir=work_dir, ignore_cleanup_errors=True
-    ) as profile:
-        child_in, parent_out = os.pipe()
-        parent_in, child_out = os.pipe()
-        handles = inheritable(child_in, child_out)
-        startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles})
-        command = [
-            str(program),
-            *_FLAGS,
-            f"--remote-debugging-io-pipes={handles[0]},{handles[1]}",
-            f"--user-data-dir={profile}",
-            "about:blank",
-        ]
-        job = Job()
-        expired = threading.Event()
+    profile = tempfile.mkdtemp(prefix="poster-", dir=work_dir)
+    child_in, parent_out = os.pipe()
+    parent_in, child_out = os.pipe()
+    handles = inheritable(child_in, child_out)
+    startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles})
+    command = [
+        str(program),
+        *_FLAGS,
+        f"--remote-debugging-io-pipes={handles[0]},{handles[1]}",
+        f"--user-data-dir={profile}",
+        "about:blank",
+    ]
+    job = Job()
+    expired = threading.Event()
 
-        def expire() -> None:
-            expired.set()
-            job.kill()
+    def expire() -> None:
+        expired.set()
+        job.kill()
 
-        watchdog = threading.Timer(timeout, expire)
-        watchdog.daemon = True
-        process = None
-        try:
-            with open(parent_out, "wb") as to_browser, open(parent_in, "rb") as from_browser:
+    watchdog = threading.Timer(timeout, expire)
+    watchdog.daemon = True
+    process = None
+    try:
+        with open(parent_out, "wb") as to_browser, open(parent_in, "rb") as from_browser:
+            try:
+                process = subprocess.Popen(
+                    command,
+                    startupinfo=startup,
+                    close_fds=True,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    creationflags=CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW,
+                )
+            finally:
+                os.close(child_in)
+                os.close(child_out)
+            job.adopt(process)
+            watchdog.start()
+            try:
+                page = Page(to_browser, from_browser, files)
+                page.open(viewport)
+                yield page
+            except (EOFError, OSError) as error:
+                if expired.is_set():
+                    raise RenderTimeout(
+                        f"The page was not ready after {timeout:g} seconds, so the browser was closed."
+                    ) from error
+                if isinstance(error, EOFError):
+                    raise RenderError("The browser closed before the page was ready.") from error
+                raise
+            finally:
+                # Buffered bytes for a dead browser must not surface as a second error.
+                job.kill()
                 try:
-                    process = subprocess.Popen(
-                        command,
-                        startupinfo=startup,
-                        close_fds=True,
-                        stdin=subprocess.DEVNULL,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        creationflags=CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW,
-                    )
-                finally:
-                    os.close(child_in)
-                    os.close(child_out)
-                job.adopt(process)
-                watchdog.start()
-                try:
-                    page = Page(to_browser, from_browser, files)
-                    page.open(viewport)
-                    yield page
-                except (EOFError, OSError) as error:
-                    if expired.is_set():
-                        raise RenderTimeout(
-                            f"The page was not ready after {timeout:g} seconds, so the browser was closed."
-                        ) from error
-                    if isinstance(error, EOFError):
-                        raise RenderError("The browser closed before the page was ready.") from error
-                    raise
-                finally:
-                    # Buffered bytes for a dead browser must not surface as a second error.
-                    job.kill()
-                    try:
-                        to_browser.close()
-                    except OSError:
-                        pass
-        finally:
-            watchdog.cancel()
-            if process is not None:
-                process.wait(10)
-            job.close()
+                    to_browser.close()
+                except OSError:
+                    pass
+    finally:
+        watchdog.cancel()
+        job.close()
+        # A busy computer takes its time to clear a killed browser away. The finished page does not wait for that.
+        cleaner = threading.Thread(target=_clear_away, args=(process, profile), daemon=True)
+        cleaner.start()
+        cleaner.join(_PATIENCE)

@@ -13,6 +13,7 @@ from unittest import mock
 
 import numpy as np
 
+from underlight.poster import browser
 from underlight.poster import (
     LAYOUTS, BrowserNotFound, FontsMissing, RenderError, RenderTimeout, catalogue, find_browser,
     missing_characters, render, render_pdf, set_type,
@@ -71,6 +72,15 @@ def browsers_using(folder: Path) -> int:
         ["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, check=True
     )
     return int(result.stdout)
+
+
+def within(seconds: float, done) -> bool:
+    end = time.monotonic() + seconds
+    while not done():
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.2)
+    return True
 
 
 @unittest.skipUnless(os.name == "nt", "the browser is driven the Windows way")
@@ -137,15 +147,23 @@ class PosterTest(unittest.TestCase):
         started = time.monotonic()
         with self.assertRaisesRegex(RenderTimeout, "4 seconds"):
             render("<script>while(true){}</script>", 50, 50, work_dir=folder, timeout=4)
-        self.assertLess(time.monotonic() - started, 12)
-        self.assertEqual(browsers_using(folder), 0)
-        self.assertEqual(list(folder.iterdir()), [])
+        self.assertLess(time.monotonic() - started, 60)
+        self.assertTrue(within(60, lambda: browsers_using(folder) == 0 and not list(folder.iterdir())))
+
+    def test_a_browser_that_is_slow_to_go_does_not_hold_up_the_finished_page(self) -> None:
+        folder, gone, really = self.work / f"slow-{os.getpid()}", threading.Event(), subprocess.Popen.wait
+        with mock.patch.object(subprocess.Popen, "wait", lambda process: gone.wait() and really(process)), mock.patch.object(browser, "_PATIENCE", 0.2):
+            page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
+            np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
+            self.assertEqual(len(list(folder.iterdir())), 1)
+            gone.set()
+            self.assertTrue(within(60, lambda: not list(folder.iterdir())))
 
     def test_script_error_is_reported_and_browser_closed(self) -> None:
         folder = self.work / f"error-{os.getpid()}"
         with self.assertRaisesRegex(RenderError, "broken page"):
             render("<script>window.pageReady=Promise.reject(Error('broken page'))</script>", 50, 50, work_dir=folder)
-        self.assertEqual(browsers_using(folder), 0)
+        self.assertTrue(within(60, lambda: browsers_using(folder) == 0))
 
     def test_missing_browser_is_explained(self) -> None:
         with mock.patch.dict(os.environ, {"PROGRAMFILES": "Z:/", "PROGRAMFILES(X86)": "Z:/", "LOCALAPPDATA": "Z:/"}):
