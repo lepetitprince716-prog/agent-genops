@@ -129,7 +129,7 @@ def _failures(log: Path) -> dict[str, str]:
     found = {}
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
         if said := _FAILED.search(line):
-            found[Path(said["path"] or said["path2"]).name] = _COLOUR.sub("", said["said"] or said["said2"])[:200]
+            found[re.split(r"[\\/]", said["path"] or said["path2"])[-1]] = _COLOUR.sub("", said["said"] or said["said2"])[:200]
     return found
 
 

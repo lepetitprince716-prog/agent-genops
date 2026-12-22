@@ -27,13 +27,13 @@ class Tried:
 
 
 def small(graph: dict[str, Any]) -> dict[str, Any]:
-    """The same graph with a small paper and few steps: enough to see whether it still runs."""
+    """The same graph with a small paper, and few steps where nothing else depends on their number: enough to see whether it still runs."""
     graph = copy.deepcopy(graph)
     for node in graph.values():
         given = node["inputs"]
         if "width" in given and "height" in given and ("Latent" in node["class_type"] or "EmptyImage" == node["class_type"]):
             given.update(width=SMALL, height=SMALL)
-        if isinstance(given.get("steps"), int):
+        if node["class_type"] == "KSampler" and isinstance(given.get("steps"), int):
             given["steps"] = min(given["steps"], FEW)
     return graph
 

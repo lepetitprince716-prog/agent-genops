@@ -310,9 +310,9 @@ class Room(InAFolder):
         self.assertEqual(room.last_words(log, 1), "ModuleNotFoundError: No module named 'torch'")
 
     def test_a_trial_graph_is_small_and_the_card_s_own_graph_is_left_alone(self):
-        graph = {"paper": {"class_type": "EmptyLatentImage", "inputs": {"width": ["shape", 0], "height": ["shape", 1]}}, "draw": {"class_type": "KSampler", "inputs": {"steps": 30}}}
+        graph = {"paper": {"class_type": "EmptyLatentImage", "inputs": {"width": ["shape", 0], "height": ["shape", 1]}}, "draw": {"class_type": "KSampler", "inputs": {"steps": 30}}, "plan": {"class_type": "MOSSPinnedTCFGScheduler", "inputs": {"steps": 20, "guided_steps": 9}}}
         self.assertEqual((trying.small(graph)["paper"]["inputs"]["width"], trying.small(graph)["draw"]["inputs"]["steps"]), (512, 4))
-        self.assertEqual(graph["draw"]["inputs"]["steps"], 30)
+        self.assertEqual((graph["draw"]["inputs"]["steps"], trying.small(graph)["plan"]["inputs"]["steps"]), (30, 20))
 
     def test_the_card_is_used_only_while_nothing_is_drawn_and_enough_is_free(self):
         def comfy(waiting, free):
