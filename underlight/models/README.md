@@ -23,7 +23,7 @@ Other parts import `missing`, `suits`, `why`, `names_in_comfy` and `check_model_
    - `offer`: `yes`; `marked` when it needs a login, newer ComfyUI or special terms; `reserve` keeps it out of the lists people see.
    - `needs`: `memory_gb` is the least that works, below `easy_memory_gb` the person is told to close other programs.
 3. Add `models.for.<id>` to all five files in `texts/`, and `models.terms.<id>` if the licence is new.
-4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <id>`. The second asks every source for the size and hash without downloading.
+4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <file id>`. The second asks every source for the size and hash without downloading.
 
 ## Good to know
 
