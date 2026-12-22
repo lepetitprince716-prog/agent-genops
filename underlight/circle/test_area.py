@@ -66,7 +66,7 @@ class Edges(unittest.TestCase):
         inside = marked(256, 256, (90, 90, 170, 170)) > 0
         new = old + np.array([0.02, -0.01, 0.015], np.float32)
         new[100:160, 100:160] = (0.9, 0.1, 0.1)
-        shift = meeting.settled(old, new, inside)
+        shift = meeting.settled(old, new, area.soft(inside, 12))
         np.testing.assert_allclose((new + shift)[95, 95], 0.5, atol=0.002)
         np.testing.assert_allclose((new + shift)[130, 130], (0.88, 0.11, 0.085), atol=0.004)
 
@@ -77,14 +77,23 @@ class Edges(unittest.TestCase):
         inside = np.zeros((500, 700), bool)
         inside[100:400, 120:560] = True
         new[250:, 540:600] = 0.95
-        settled = new + meeting.settled(old, new, inside)
+        settled = new + meeting.settled(old, new, area.soft(inside, 12))
         self.assertLess(np.abs(settled - old)[102:240, 121:558].max(), 0.003)
+
+    def test_a_shade_that_begins_at_the_edge_of_the_mark_does_not_show_as_a_step(self):
+        old = np.full((400, 400, 3), 0.3, np.float32)
+        inside = marked(400, 400, (100, 100, 300, 300)) > 0
+        new = np.where(inside[..., None], old - 0.03, old)
+        share = area.soft(inside, 12)
+        result = old + (new + meeting.settled(old, new, share) - old) * share[..., None]
+        self.assertLess(np.abs(np.diff(result, axis=0)).max(), 0.002)
+        self.assertLess(np.abs(result - old).max(), 0.015)
 
     def test_a_change_that_crosses_the_edge_stains_nothing(self):
         old = np.full((300, 300, 3), 0.2, np.float32)
         new = old.copy()
         new[100:200, 60:240] = 0.9
-        self.assertLess(np.abs(meeting.settled(old, new, marked(300, 300, (80, 80, 220, 220)) > 0)).max(), 0.001)
+        self.assertLess(np.abs(meeting.settled(old, new, area.soft(marked(300, 300, (80, 80, 220, 220)) > 0, 12))).max(), 0.001)
 
 
 class Views(unittest.TestCase):

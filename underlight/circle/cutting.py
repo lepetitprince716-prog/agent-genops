@@ -98,13 +98,13 @@ class PutBack(io.ComfyNode):
     @classmethod
     def execute(cls, piece: torch.Tensor, cut: CutOut, edge: int, same_colours: bool) -> io.NodeOutput:
         rows, columns = cut.box.rows
-        area = cut.area[rows, columns]
-        share = torch.from_numpy(places.soft(area, edge))[..., None].to(cut.picture)
+        fading = places.soft(cut.area[rows, columns], edge)
+        share = torch.from_numpy(fading)[..., None].to(cut.picture)
         result = cut.picture.repeat(len(piece) if len(cut.picture) == 1 else 1, 1, 1, 1)
         for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
             old = result[index, rows, columns, :3]
             if same_colours:
-                drawn = drawn + torch.from_numpy(meeting.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), area)).to(drawn)
+                drawn = drawn + torch.from_numpy(meeting.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), fading)).to(drawn)
             result[index, rows, columns, :3] = torch.where(share > 0, old + (drawn.clamp(0, 1) - old) * share, old)
         return io.NodeOutput(result)
 
