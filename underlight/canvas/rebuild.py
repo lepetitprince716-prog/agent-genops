@@ -55,7 +55,7 @@ def rebuild(document: dict[str, Any], definitions: dict[str, Any], say: Say) -> 
         theirs = old.hosts[card]  # the editor writes no title when it is the name of the card's inside
         _keep(host, {"title": old.inside[theirs["type"]]["name"], **theirs}, then.hosts[card])
         now.inside[host["type"]]["name"] = host["title"]
-        now.inside[host["type"]]["groups"] = old.inside[old.hosts[card]["type"]].get("groups") or []
+        now.inside[host["type"]] |= {key: value for key in ("groups", "inputNode", "outputNode") if (value := old.inside[theirs["type"]].get(key))}
     added = [copy.deepcopy(each["node"]) for each in old.strangers]
     taken = {node["id"] for node in fresh["nodes"]} | {node["id"] for each in fresh["definitions"]["subgraphs"] for node in each["nodes"]}
     for node in added:

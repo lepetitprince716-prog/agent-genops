@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Any
 
 from . import inside
-from .cwc.canvas.envelope import box_facts, envelope
+from .cwc.canvas.envelope import box_facts, envelope, title_text, title_width
 from .cwc.canvas.model import Canvas, Node
 from .cwc.instantiate import instantiate
 from .cwc.nodedefs.registry import NodeDefs
@@ -19,6 +19,7 @@ from .recipe import Card, Recipe, RecipeError
 SPACE = uuid.UUID("6f2b1a52-3c1f-4e0e-9b52-1c6f1f0a7c11")
 IN, OUT = -10, -20
 INSIDE = 1000
+TITLE_LETTERS = 18
 Say = Callable[[str], str]
 
 
@@ -190,7 +191,7 @@ class _Folding:
                 slot["links"] = slot["links"] or None
         title = self.say(card.title) if card.title else card.id
         ordered = sorted(members.values(), key=lambda node: node["order"])
-        width, _ = inside.arrange(ordered, links, self._tall, lambda link: self._called(card, link, ins, members))
+        start, end = inside.arrange(ordered, links, self._tall, lambda link: self._called(card, link, ins, members))
         host = {
             "id": place, "type": graph, "pos": [0, 0], "size": list(self._size(card, ins, outs)), "flags": {}, "order": 0, "mode": 0, "title": title,
             "inputs": [{**_face(each), **({"widget": {"name": each["name"]}} if each.pop("widget", None) else {}), "link": None} for each in ins],
@@ -198,13 +199,13 @@ class _Folding:
             "properties": {"underlight": card.id}, "widgets_values": values,
         }
         for index, each in enumerate(ins):
-            each["pos"] = [-110, 40 + 20 * index]
+            each["pos"] = [start, 40 + 20 * index]
         for index, each in enumerate(outs):
-            each["pos"] = [width + 120, 40 + 20 * index]
+            each["pos"] = [end, 40 + 20 * index]
         self.subgraphs.append({
             "id": graph, "version": 1, "revision": 0, "config": {}, "name": title, "widgets": [], "groups": [], "extra": {},
             "state": {"lastGroupId": 0, "lastNodeId": max(node["id"] for node in ordered), "lastLinkId": self.last_link, "lastRerouteId": 0},
-            "inputNode": {"id": IN, "bounding": [-370, 20, 260, 40 + 20 * len(ins)]}, "outputNode": {"id": OUT, "bounding": [width + 120, 20, 140, 40 + 20 * len(outs)]},
+            "inputNode": {"id": IN, "bounding": [start - 260, 20, 260, 40 + 20 * len(ins)]}, "outputNode": {"id": OUT, "bounding": [end, 20, 140, 40 + 20 * len(outs)]},
             "inputs": ins, "outputs": outs, "nodes": ordered, "links": links,
         })
         return host
@@ -215,6 +216,7 @@ class _Folding:
         texts = {widget.name for widget, large in zip(nodedef.widgets, multiline_flags(nodedef, nodedef.widgets)) if large}
         if texts and texts <= fed:
             node["size"][1] = 60 + 20 * len(node["inputs"])  # its words come from outside, so it needs no room for them
+        node["size"][0] = max(node["size"][0], title_width(title_text(Node(node), nodedef), TITLE_LETTERS) + 60)
         return envelope(Node({**node, "pos": [0, 0]}), box_facts(Node(node), nodedef)).h - inside.TITLE
 
     def _called(self, card: Card, link: dict[str, Any], ins: list[dict[str, Any]], members: dict[int, dict[str, Any]]) -> str:

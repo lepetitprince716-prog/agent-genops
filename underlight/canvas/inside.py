@@ -3,15 +3,18 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from .cwc.canvas.textwidth import text_width
+
 COLUMN_GAP = 110
 ROW_GAP = 60
+NAME_LETTERS = 12
 TITLE = 30
 Node = dict[str, Any]
 Link = dict[str, Any]
 
 
 def arrange(nodes: list[Node], links: list[Link], tall: Callable[[Node], float], called: Callable[[Link], str]) -> tuple[float, float]:
-    """Place the inside of a card in columns, left to right, and return how wide and high it became.
+    """Place the inside of a card in columns, left to right. Returns where the wires come in and where they go out.
 
     A part stands as close as it can to the one that needs it. A wire that would have to pass a column is drawn as a name
     at both of its ends, because it would run across the parts in between.
@@ -24,15 +27,24 @@ def arrange(nodes: list[Node], links: list[Link], tall: Callable[[Node], float],
     rows = _rows(by_id, [link for link in inner if "hidden" not in link], column, last)
     heights = {number: tall(node) for number, node in by_id.items()}
     x = 0.0
-    for row in rows:
+    for level, row in enumerate(rows):
         width = max(by_id[number]["size"][0] for number in row)
         y = 0.0
         for number in row:
             by_id[number]["pos"] = [x, y]
             by_id[number]["size"][0] = width
             y += heights[number] + TITLE + ROW_GAP
-        x += width + COLUMN_GAP
-    return x - COLUMN_GAP, max(node["pos"][1] + heights[number] for number, node in by_id.items())
+        x += width + _gap(links, column, level, last)
+    return -_gap(links, column, -1, last), x
+
+
+def _gap(links: list[Link], column: dict[int, int], level: int, last: int) -> float:
+    """Room between a column and the next for the names that stand there instead of wires."""
+    leaving, arriving = (
+        max((text_width(link["label"], NAME_LETTERS) + 30 for link in links if "hidden" in link and at == column.get(link[side], away)), default=0)
+        for side, at, away in (("origin_id", level, -1), ("target_id", level + 1, last + 1))
+    )
+    return max(COLUMN_GAP, leaving + arriving + 20)
 
 
 def _columns(nodes: dict[int, Node], links: list[Link]) -> dict[int, int]:

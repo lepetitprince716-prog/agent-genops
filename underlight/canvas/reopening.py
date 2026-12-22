@@ -13,7 +13,10 @@ from .sheet import MARK
 def lay_again(call: Call, document: Annotated[dict[str, Any], "A sheet as ComfyUI's editor saved it."]) -> Answer:
     """Lay a saved sheet for this computer and in this language. An empty document means: leave it as it is."""
     card = ((document.get("extra") or {}).get(MARK) or {}).get("card", "")
-    return Answer({"document": rebuild(document, _known(call, document), lambda key: call.say(f"card.{card}.{key}"))})
+    laid = rebuild(document, _known(call, document), lambda key: call.say(f"card.{card}.{key}"))
+    if laid:
+        laid["extra"][MARK]["language"] = call.language
+    return Answer({"document": laid})
 
 
 def _known(call: Call, document: dict[str, Any]) -> dict[str, Any]:

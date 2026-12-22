@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from ..hub import Trouble, texts
+from ..hub import Trouble
 
 from . import RecipeError, rebuild, sheet
 from .compare import differences
@@ -16,7 +16,7 @@ from .recipe import split
 HERE = Path(__file__).resolve().parent
 KNOWN = json.loads((HERE / "captured" / "definitions.json").read_text(encoding="utf-8"))
 EDITED = json.loads((HERE / "captured" / "edited.json").read_text(encoding="utf-8"))["saved"]
-GRAPHS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (HERE.parent / "cards" / "text_to_picture" / "graphs").glob("*.json")}
+GRAPHS = {path.stem: json.loads(path.read_text(encoding="utf-8")) for path in (HERE / "captured" / "graphs").glob("*.json")}
 AWKWARD = 'miku \\(vocaloid\\), {red|blue} hair // http://x.y /* z */ \\\\ "a" | 初音\nend'
 
 
@@ -142,7 +142,7 @@ class SheetTest(unittest.TestCase):
 
 
 def chinese(key):
-    return texts.say("zh-Hant", f"card.text_to_picture.{key}")
+    return f"漢 {key}"
 
 
 class RebuildTest(unittest.TestCase):

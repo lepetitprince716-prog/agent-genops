@@ -12,7 +12,7 @@ const browser = await puppeteer.launch({
 
 const settings = look => ({
   'Comfy.TutorialCompleted': true, 'Comfy.VueNodes.Enabled': look.renderer !== 'old', 'Comfy.Minimap.Visible': false, 'Comfy.Graph.CanvasInfo': false,
-  'Comfy.Locale': look.language ?? 'en', 'Comfy.Workflow.ShowMissingModelsWarning': false, 'Comfy.Workflow.ShowMissingNodesWarning': false, ...plan.settings,
+  'Comfy.Locale': look.language ?? 'en', 'Comfy.Workflow.ShowMissingModelsWarning': false, 'Comfy.Workflow.ShowMissingNodesWarning': false, ...(look.skin ? { 'Underlight.Skin': look.skin } : {}),
 })
 
 async function editor(look) {
@@ -23,7 +23,7 @@ async function editor(look) {
     const url = new URL(request.url())
     const answer = body => request.respond({ status: 200, contentType: 'application/json', body })
     if (url.protocol.startsWith('http') && url.origin !== new URL(plan.url).origin) return request.abort()
-    if (request.method() !== 'GET' && url.pathname !== '/underlight/do/lay_again') return answer('{}')
+    if (request.method() !== 'GET' && !/^(\/api)?\/underlight\/do\/lay_again$/.test(url.pathname)) return answer('{}')
     if (definitions && /^(\/api)?\/object_info$/.test(url.pathname)) return answer(definitions)
     if (/^(\/api)?\/settings$/.test(url.pathname)) return answer(JSON.stringify(settings(look)))
     if (look.plain && url.pathname.includes('/extensions/underlight')) return request.respond({ status: 200, contentType: 'text/javascript', body: '' })
@@ -31,7 +31,7 @@ async function editor(look) {
   })
   page.on('pageerror', error => page.said?.push(`error: ${String(error).slice(0, 300)}`))
   page.on('console', message => ['error', 'warn'].includes(message.type()) && page.said?.push(message.text().slice(0, 300)))
-  await page.goto(look.skin ? `${plan.url}/?skin=${look.skin}` : plan.url, { waitUntil: 'load', timeout: 60000 })
+  await page.goto(plan.url, { waitUntil: 'load', timeout: 60000 })
   await page.waitForFunction(() => window.app?.graph && window.app?.extensionManager, { timeout: 60000 })
   await new Promise(done => setTimeout(done, 3000))
   await page.keyboard.press('Escape')
@@ -56,7 +56,7 @@ const open = async (document, job) => {
   }
   const { ds, canvas, graph } = app.canvas, frame = canvas.getBoundingClientRect()
   const boxes = graph._nodes.map(node => [node.pos[0], node.pos[1] - 40, node.pos[0] + node.size[0], node.pos[1] + node.size[1]])
-  for (const end of [graph.inputNode, graph.outputNode]) if (end) boxes.push([end.pos[0], end.pos[1], end.pos[0] + end.size[0], end.pos[1] + end.size[1]])
+  for (const [end, more] of [[graph.inputNode, 160], [graph.outputNode, 0]]) if (end) boxes.push([end.pos[0] - more, end.pos[1], end.pos[0] + end.size[0], end.pos[1] + end.size[1]])
   const [left, top] = [0, 1].map(side => Math.min(...boxes.map(box => box[side])))
   const [right, bottom] = [2, 3].map(side => Math.max(...boxes.map(box => box[side])))
   const free = { x: 80, y: 100, width: frame.width - 110, height: frame.height - 150 }

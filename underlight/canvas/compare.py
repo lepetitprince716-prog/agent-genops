@@ -22,6 +22,7 @@ if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
     __package__ = "underlight.canvas"
 
+from ..hub import texts  # noqa: E402
 from . import sheet  # noqa: E402
 from .cwc.prompt.model import unwrap_prompt_value, values_equal  # noqa: E402
 from .recipe import is_link, split  # noqa: E402
@@ -72,6 +73,7 @@ def main() -> int:
     ask.add_argument("--look", action="store_true")
     ask.add_argument("--plain", action="store_true", help="without the pack's own colours")
     ask.add_argument("--skin", default="", help="one of the pack's skins, by its id")
+    ask.add_argument("--card", default="", help="the card whose texts label the sheet")
     ask.add_argument("--language", default="en")
     given = ask.parse_args()
     given.out.mkdir(parents=True, exist_ok=True)
@@ -81,13 +83,18 @@ def main() -> int:
         with urllib.request.urlopen(f"{given.url}/object_info") as answer:
             definitions = json.load(answer)
     look = {"language": given.language, "plain": given.plain, "skin": given.skin}
+    words = texts.load(texts.nearest(given.language))
     cases, jobs = [], []
+
+    def say(key: str) -> str:
+        return words.get(f"card.{given.card}.{key}", key)
+
     for path in given.graphs:
         graph = json.loads(path.read_text(encoding="utf-8"))
         name = path.name.split(".")[0]
-        sheet(graph, definitions, str)
+        sheet(graph, definitions, say)
         began = time.perf_counter()
-        document = sheet(graph, definitions, str)
+        document = sheet(graph, definitions, say)
         cases.append((name, graph, document, (time.perf_counter() - began) * 1000))
         file = given.out / f"{name}.sheet.json"
         file.write_text(json.dumps(document, ensure_ascii=False, indent=1), encoding="utf-8")
