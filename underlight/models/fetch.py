@@ -49,8 +49,6 @@ class Stopped(Exception):
 
 
 _worked_last = ""
-
-
 _busy: dict[str, threading.Lock] = {}
 
 
@@ -77,7 +75,9 @@ def _fetch(file: dict[str, Any], target: Path, report: Report) -> None:
         if _there(file, target):
             return
         damaged = False
-        for source in sorted(file["sources"], key=lambda s: s["host"] != _worked_last):
+        sources = sorted(file["sources"], key=lambda s: s["host"] != _worked_last)
+        while sources:
+            source, begun = sources.pop(0), _size(part)
             try:
                 _from(source, file, part, report)
                 _worked_last = source["host"]
@@ -86,6 +86,9 @@ def _fetch(file: dict[str, Any], target: Path, report: Report) -> None:
                 damaged = True
                 log.warning("%s from %s had the wrong hash and was thrown away", file["name"], source["host"])
                 part.truncate(0)
+                if begun:
+                    # the wrong bytes may be what an earlier source left
+                    sources.insert(0, source)
             except (Useless, Broken) as reason:
                 log.warning("%s from %s: %s", file["name"], source["host"], reason)
         else:
@@ -182,6 +185,8 @@ def _stream(source: dict[str, Any], file: dict[str, Any], part: BinaryIO, whole:
         told = (answer.headers.get("Content-Range") or "").rsplit("/", 1)[-1] if answer.status == 206 else answer.headers.get("Content-Length")
         if told and told.isdigit() and int(told) != file["bytes"]:
             raise Useless(f"offers {told} bytes instead of {file['bytes']}")
+        if start and not (answer.headers.get("Content-Range") or "").startswith(f"bytes {start}-"):
+            raise Useless("goes on at another place than asked")
         if answer.headers.get_content_type() == "text/html":
             raise Useless("answers with a web page")
         part.seek(start)

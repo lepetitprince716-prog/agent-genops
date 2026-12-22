@@ -60,7 +60,7 @@ class BreakingServer:
             return self._short(to, 404, b"")
         if way == "login":
             return self._short(to, 200, b"<html>Sign in</html>", "text/html; charset=utf-8")
-        if way == "wrong_bytes":
+        if way in ("wrong_bytes", "wrong_then_breaks"):
             body = bytes(len(body))
         if way == "another_file":
             body = body[: len(body) // 2]
@@ -68,7 +68,8 @@ class BreakingServer:
             start, status = 0, 200
         to.send_response(status)
         if status == 206:
-            to.send_header("Content-Range", f"bytes {start}-{len(body) - 1}/{len(body)}")
+            told = 0 if way == "elsewhere" else start
+            to.send_header("Content-Range", f"bytes {told}-{len(body) - 1}/{len(body)}")
         to.send_header("Content-Type", "application/octet-stream")
         if way == "longer":
             body = body + b"more than was asked for"
@@ -82,7 +83,7 @@ class BreakingServer:
         if way in ("breaks", "no_resume") and self.broken.setdefault(way, 0) < 2:
             self.broken[way] += 1
             end = min(end, start + len(body) // 3)
-        if way == "always_breaks":
+        if way in ("always_breaks", "wrong_then_breaks"):
             end = start + 1000
         if way == "falls_silent":
             end = start + 1000

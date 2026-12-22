@@ -11,11 +11,11 @@ from .choosing import RUNS, fit, fit_said
 from .folders import free, home, index, missing
 from .ready import SPARE, begin, described, plan, told_size
 
-LIKES = ("drawing", "photograph", "material", "painterly", "watercolour", "ink", "pencil", "flat", "print", "storybook", "retro", "lettering")
+LIKES = ("drawing", "photograph", "material", "painted", "watercolour", "ink", "pencil", "flat", "print", "storybook", "retro", "lettering")
 _FOR = {
     "krea2-turbo": {"photograph", "material"},
     "anima-turbo": {"drawing", "flat", "ink", "pencil"},
-    "moss": {"painterly", "watercolour", "print", "storybook", "lettering", "retro"},
+    "moss": {"painted", "watercolour", "print", "storybook", "lettering", "retro"},
 }
 _INSTEAD = {"krea2-turbo": ("moss",), "moss": ("anima-turbo",), "anima-turbo": ()}
 MOST_STYLES = 3
@@ -31,34 +31,32 @@ def propose_setup(call: Call, likes: Annotated[list[str], f"What the pictures th
     planned = plan(call, wanted)
     known = index(call, {file["folder"] for name in wanted for file in files(name)})
     folder = planned.folder if planned.items else home(call, files(base)[0]["folder"])
-    needed = planned.download
     result = {
         "computer": summary(call),
-        "base": {**described(call, bundle(base), known), "why": reason, "fits": fit_said(call, base)},
+        "model": {**described(call, bundle(base), known), "why": reason, "fits": fit_said(call, base)},
         "styles": [{**described(call, style, known), "why": _liked(call, set(style["likes"]) & set(votes)) or call.say("models.why.goes_with")} for style in chosen],
-        "download": told_size(needed), "download_bytes": needed, "on_this_computer": told_size(planned.here), "on_this_computer_bytes": planned.here,
-        "folder": shown(folder), "free": told_size(free(folder)), "free_bytes": free(folder),
+        "bytes": planned.download, "bytes_on_this_computer": planned.here, "folder": shown(folder), "free": free(folder),
     }
-    return Answer(result, Next("start_setup", {"base": base, "styles": [style["id"] for style in chosen]}))
+    return Answer(result, Next("start_setup", {"model": base, "styles": [style["id"] for style in chosen]}))
 
 
 @operation(doors=("page",), writes=True)
 def start_setup(
     call: Call,
-    base: Annotated[str, "The base model from propose_setup."],
+    model: Annotated[str, "The base model from propose_setup."],
     styles: Annotated[list[str], "The styles the person kept."] = [],
 ) -> Answer:
-    """Get the base model and then the styles. The first picture can be drawn as soon as the base is in the task's `arrived`."""
-    allowed = [style["id"] for style in styles_on(base)]
+    """Get the base model and then the styles. The first picture can be drawn as soon as the model is in the task's `arrived`."""
+    allowed = [style["id"] for style in styles_on(model)]
     for style in styles:
         if style not in allowed:
-            raise Trouble("style_of_another_model", style=style, name=bundle(base).get("name", base), nearest=", ".join(allowed))
-    wanted = [base, *styles]
+            raise Trouble("style_of_another_model", style=style, name=bundle(model).get("name", model), nearest=", ".join(allowed))
+    wanted = [model, *styles]
     task = begin(call, wanted)
-    settings.change(call, "models", base=base, styles=styles, wanted=wanted)
+    settings.change(call, "models", base=model, styles=styles, wanted=wanted)
     if task is None:
-        return Answer({"ready": True, "base": base}, Next("list_cards", {}, call.say("models.next.draw")))
-    return Answer({"ready": False, "base": base, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait")))
+        return Answer({"here": True, "model": model}, Next("list_cards", {}, call.say("models.next.draw")))
+    return Answer({"here": False, "model": model, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait")))
 
 
 def _base(call: Call, votes: Counter[str]) -> tuple[str, str]:

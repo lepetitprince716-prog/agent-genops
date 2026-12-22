@@ -14,7 +14,7 @@ from ..machine import shown, summary
 from .model_list import bundle, catalogue, files
 from .choosing import RUNS, fit, fit_said
 from .fetch import Stopped, fetch, part_of, take_over
-from .folders import elsewhere, free, home, index, look_up, volume
+from .folders import elsewhere, free, home, index, look_up, missing, volume
 
 SPARE = 3 * 10**9
 _going: dict[tuple[str, ...], str] = {}
@@ -79,9 +79,9 @@ def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
     planned = plan(call, [model])
     if not planned.items:
         return None
-    _allow(model, planned)
+    _allow(call, model, planned)
     return {
-        "name": bundle(model).get("name", model), "download": told_size(planned.download), "here": told_size(planned.here),
+        "name": _name(call, model), "download": told_size(planned.download), "here": told_size(planned.here),
         "folder": shown(planned.folder), "free": told_size(free(planned.folder)),
     }
 
@@ -91,7 +91,9 @@ def get_ready(call: Call, model: Annotated[str, "Which model or style, by its id
     """Bring a model or a style onto this computer. The person is asked first and sees the size. A download that broke off goes on where it stopped."""
     if not model:
         return Answer(listed(call), Next("get_ready", {"model": "anima-turbo"}, call.say("models.next.choose")))
-    return Answer(*_begin(call, [model]))
+    # what the person agreed to at the first start goes on together
+    rest = unfinished(call) if call.door == "page" else []
+    return Answer(*_begin(call, [model, *(name for name in rest if name != model)] if model in rest else [model]))
 
 
 @operation(doors=("page", "shell"))
@@ -107,8 +109,13 @@ def listed(call: Call) -> dict[str, Any]:
         "computer": summary(call),
         "models": [{**described(call, entry, known), "jobs": entry["jobs"], "runs": fit(call, entry["id"]) in RUNS, "fits": fit_said(call, entry["id"])} for entry in offered],
         "styles": [{**described(call, entry, known), "works_on": entry["base"]} for entry in catalogue()["styles"].values()],
-        "unfinished": [name for name in settings.read(call).get("models", {}).get("wanted", []) if any(not look_up(known, file)[1] for file in files(name))],
+        "unfinished": unfinished(call),
     }
+
+
+def unfinished(call: Call) -> list[str]:
+    """What the person chose at the first start and has not arrived yet."""
+    return [name for name in settings.read(call).get("models", {}).get("wanted", []) if missing(call, name)]
 
 
 def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[str, Any]:
@@ -118,8 +125,8 @@ def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[
     login = next((file["login"] for file in absent if "login" in file), "")
     size = sum(file["bytes"] for file in wanted)
     return {
-        "id": entry["id"], "name": entry.get("name") or call.say(f"models.for.{entry['id']}"), "what_for": call.say(f"models.for.{entry['id']}"),
-        "ready": not absent, "size": told_size(size), "bytes": size, "bytes_missing": sum(file["bytes"] for file in absent),
+        "id": entry["id"], "name": _name(call, entry["id"]), "what_for": call.say(f"models.for.{entry['id']}"),
+        "here": not absent, "size": told_size(size), "bytes": sum(file["bytes"] for file in absent),
         "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": catalogue()["terms"][entry["terms"]]["url"],
         **({"login": login} if login else {}),
     }
@@ -135,9 +142,9 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
         if not planned.items:
             return None
         for name in wanted:
-            _allow(name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
-        _room(" + ".join(bundle(name).get("name", name) for name in wanted), planned)
-        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), model=wanted[0], models=wanted)
+            _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
+        _room(" + ".join(_name(call, name) for name in wanted), planned)
+        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(call, wanted[0]), models=wanted)
         _going[key] = task.id
         return task
 
@@ -145,21 +152,25 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
 def _begin(call: Call, wanted: list[str]) -> tuple[dict[str, Any], Next]:
     task = begin(call, wanted)
     if task is None:
-        return {"model": wanted[0], "ready": True}, Next("list_cards", {}, call.say("models.next.draw"))
-    return {"model": wanted[0], "ready": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
+        return {"model": wanted[0], "here": True}, Next("list_cards", {}, call.say("models.next.draw"))
+    return {"model": wanted[0], "here": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
 
 
 def _running(key: tuple[str, ...]) -> tasks.Task | None:
-    going = _going.get(key)
-    task = going and tasks.read(going)
-    return task if task and task.state == "running" else None
+    """The task that already brings all of these, alone or with others."""
+    going = (tasks.read(task) for models, task in _going.items() if set(key) <= set(models))
+    return next((task for task in going if task.state == "running"), None)
 
 
-def _allow(name: str, planned: Plan) -> None:
+def _name(call: Call, model: str) -> str:
+    return bundle(model).get("name") or call.say(f"models.for.{model}")
+
+
+def _allow(call: Call, name: str, planned: Plan) -> None:
     behind = next((item for item in planned.items if "login" in item.file and not item.lying), None)
     if behind:
         raise Trouble(
-            "login_needed", Repair("get_ready", {"model": name}), name=bundle(name).get("name", name),
+            "login_needed", Repair("get_ready", {"model": name}), name=_name(call, name),
             page=behind.file["login"], file=behind.file["name"], folder=shown(behind.target.parent),
         )
 
@@ -188,13 +199,13 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
         owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
-        name = bundle(owner).get("name") or call.say(f"models.for.{owner}")
+        name = _name(call, owner)
 
         def report(done: int, doing: str) -> None:
             speed = pace.at(past + done) if doing == "download" else 0
             if pace.due(doing, done == item.file["bytes"]):
                 seconds = round((total - past - done) / speed) if speed else None
-                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), model=owner, file=item.file["name"],
+                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), name=name, model=owner, file=item.file["name"],
                             speed=round(speed), seconds_left=seconds, arrived=list(arrived))
             else:
                 progress.ask()

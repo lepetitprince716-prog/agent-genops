@@ -44,6 +44,7 @@ class Bench(unittest.TestCase):
             mock.patch.object(folders, "model_folders", lambda: self.elsewhere),
             mock.patch.object(folders, "downloads_folder", lambda: self.downloads),
             mock.patch.object(choosing, "computer", lambda: self.computer),
+            mock.patch.object(fetch, "_worked_last", ""),
             mock.patch.object(fetch, "PAUSES", (0.01,)),
             mock.patch.object(fetch, "SILENCE", 0.3),
             mock.patch.object(ready, "SPARE", 0),
@@ -95,13 +96,21 @@ class Downloads(Bench):
         third = len(BODY) // 3
         self.assertEqual([line for line in self.server.log if "from" in line], ["breaks from 0", f"breaks from {third}", f"breaks from {2 * third}"])
 
+    def test_a_part_that_continues_wrongly_is_not_trusted(self):
+        self.listing("elsewhere", "good")
+        self.target.parent.mkdir(parents=True)
+        fetch.part_of(self.target).write_bytes(BODY[:1000])
+        self.assertEqual(self.get().state, "done")
+        self.assertHere()
+        self.assertEqual(self.server.log, ["elsewhere from 1000", "good from 1000"])
+
     def test_starts_over_when_the_source_cannot_resume(self):
         self.listing("no_resume")
         self.assertEqual(self.get().state, "done")
         self.assertHere()
 
     def test_second_source_takes_over(self):
-        for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer"):
+        for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer", "wrong_then_breaks", "elsewhere"):
             with self.subTest(bad):
                 self.listing(bad, "good")
                 self.target.parent.mkdir(parents=True, exist_ok=True)
@@ -208,7 +217,7 @@ class Asking(Bench):
         self.listing("good")
         self.target.parent.mkdir(parents=True)
         self.target.write_bytes(BODY)
-        self.assertTrue(self.do("get_ready", door="chat", model="small")["result"]["ready"])
+        self.assertTrue(self.do("get_ready", door="chat", model="small")["result"]["here"])
 
     def test_without_a_model_it_lists_them(self):
         operations_answer = self.do("get_ready", door="chat")
@@ -336,7 +345,7 @@ class FirstStart(Bench):
         return answer["result"]
 
     def test_follows_the_pictures_and_the_computer(self):
-        photo, paint = ["photograph", "photograph", "material"], ["painterly", "watercolour"]
+        photo, paint = ["photograph", "photograph", "material"], ["painted", "watercolour"]
         for likes, card, memory, base in (
             (["drawing", "ink"], 8, 16, "anima-turbo"), (["drawing", "ink"], 16, 32, "anima-turbo"),
             (photo, 8, 32, "krea2-turbo"), (photo, 12, 16, "moss"), (photo, 16, 47, "krea2-turbo"),
@@ -344,18 +353,25 @@ class FirstStart(Bench):
         ):
             with self.subTest(likes=likes, card=card, memory=memory):
                 found = self.proposed(likes, card, memory)
-                self.assertEqual(found["base"]["id"], base)
+                self.assertEqual(found["model"]["id"], base)
                 self.assertIn(len(found["styles"]), (2, 3))
-                self.assertTrue(found["base"]["why"] and all(style["why"] for style in found["styles"]))
+                self.assertTrue(found["model"]["why"] and all(style["why"] for style in found["styles"]))
                 self.assertFalse(any("login" in style for style in found["styles"]))
-                self.assertEqual(found["download_bytes"], found["base"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
+                self.assertEqual(found["bytes"], found["model"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
+
+    def test_the_page_goes_on_with_all_that_was_agreed(self):
+        with mock.patch.object(ready, "unfinished", lambda call: ["anima-turbo", "anima-spot-manga"]), mock.patch.object(ready, "begin", lambda call, wanted: asked.append(wanted)):
+            asked = []
+            for door, model in (("page", "anima-turbo"), ("page", "moss")):
+                self.do("get_ready", door=door, model=model)
+        self.assertEqual(asked, [["anima-turbo", "anima-spot-manga"], ["moss"]])
 
     def test_a_small_disk_gets_the_small_model(self):
         self.space = 10 * 10**9
-        self.assertEqual(self.proposed(["painterly"], 16, 64)["base"]["id"], "anima-turbo")
+        self.assertEqual(self.proposed(["painted"], 16, 64)["model"]["id"], "anima-turbo")
 
     def test_a_style_of_another_model_is_refused(self):
-        answer = self.do("start_setup", base="anima-turbo", styles=["moss-gouache"])
+        answer = self.do("start_setup", model="anima-turbo", styles=["moss-gouache"])
         self.assertEqual(answer["trouble"]["code"], "style_of_another_model")
 
     def test_base_arrives_first_in_one_task(self):
@@ -368,7 +384,7 @@ class FirstStart(Bench):
         lists.catalogue()["styles"]["moss-gouache"] = {**lists.catalogue()["bundles"].pop("moss-gouache"), "base": "f"}
         seen = []
         with mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None):
-            answer = self.do("start_setup", base="moss", styles=["moss-gouache"])
+            answer = self.do("start_setup", model="moss", styles=["moss-gouache"])
             self.assertEqual(self.do("list_models")["result"]["unfinished"], ["moss", "moss-gouache"])
             self.assertEqual(tasks.wait(answer["result"]["task"], 20).state, "done")
         files = [task["facts"]["file"] for task in seen if "file" in task["facts"]]
