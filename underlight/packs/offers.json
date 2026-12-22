@@ -1,0 +1,179 @@
+[
+ {
+  "id": "anima-ref-adapter",
+  "name": "Anima Reference Adapter",
+  "folder": "ComfyUI-Anima-Ref-Adapter",
+  "version": "f02d54d",
+  "registry": "",
+  "url": "https://codeload.github.com/ArcAnima/ComfyUI-Anima-Ref-Adapter/zip/f02d54dd34593b4d4ce27b38de2a996049aeac58",
+  "home": "https://github.com/ArcAnima/ComfyUI-Anima-Ref-Adapter",
+  "license": "Apache-2.0",
+  "bytes": 5526055,
+  "contents": "bcb9dcb4509ce84ad992b97e860fdd776a3be7e5b9596cf8727415ebd52dbc84",
+  "smallest_card": 8,
+  "tried_with": [],
+  "nodes": [],
+  "proof": "",
+  "cards": [],
+  "weights": [
+   {
+    "name": "anima_ref_adapter_v2_r64.safetensors",
+    "bytes": 184000000,
+    "from": "https://huggingface.co/ElectronGirl/anima-ref-adapter"
+   }
+  ],
+  "loads_last": false,
+  "needs": [],
+  "python": {}
+ },
+ {
+  "id": "nkd-vfx-tools",
+  "name": "NKD VFX Tools",
+  "folder": "ComfyUI-NKD-VFX-Tools",
+  "version": "1.18.2",
+  "registry": "comfyui-nkd-vfx-tools",
+  "url": "https://cdn.comfy.org/nekodificador/comfyui-nkd-vfx-tools/1.18.2/node.zip",
+  "home": "https://github.com/Nekodificador/ComfyUI-NKD-VFX-Tools",
+  "license": "GPL-3.0",
+  "bytes": 2574380,
+  "contents": "d975a16ebf543cfa2e419c1f8bcb7c06d3eabdd5c50251ffea430e42b5552f62",
+  "smallest_card": 8,
+  "tried_with": [],
+  "nodes": [],
+  "proof": "",
+  "cards": [],
+  "weights": [],
+  "loads_last": false,
+  "needs": [],
+  "python": {}
+ },
+ {
+  "id": "skintokens",
+  "name": "SkinTokens",
+  "folder": "ComfyUI-SkinTokens",
+  "version": "0.2.0",
+  "registry": "ComfyUI-SkinTokens",
+  "url": "https://cdn.comfy.org/aerox/ComfyUI-SkinTokens/0.2.0/node.zip",
+  "home": "https://github.com/Aero-Ex/ComfyUI-SkinTokens",
+  "license": "MIT",
+  "bytes": 18509405,
+  "contents": "f3a03e0093085c31c02fa68e135c7de72ea1738ec4b98bfc9f8454303cb9f588",
+  "smallest_card": 8,
+  "tried_with": [],
+  "nodes": [],
+  "proof": "",
+  "cards": [],
+  "weights": [
+   {
+    "name": "skintokens_int8_convrot.safetensors",
+    "bytes": 700000000,
+    "from": "https://huggingface.co/Aero-Ex/ComfyUI-SkinToken"
+   }
+  ],
+  "loads_last": false,
+  "needs": [],
+  "python": {}
+ },
+ {
+  "id": "gguf",
+  "name": "GGUF",
+  "folder": "ComfyUI-GGUF",
+  "version": "1.1.10",
+  "registry": "ComfyUI-GGUF",
+  "url": "https://cdn.comfy.org/city96/ComfyUI-GGUF/1.1.10/node.zip",
+  "home": "https://github.com/city96/ComfyUI-GGUF",
+  "license": "Apache-2.0",
+  "bytes": 36013,
+  "contents": "cb4657cf7202cad94a20347283bd9fbc8ef67127c11eb1c26daa87abc65580ca",
+  "smallest_card": 8,
+  "tried_with": [],
+  "nodes": [],
+  "proof": "",
+  "cards": [],
+  "weights": [],
+  "loads_last": false,
+  "needs": [
+   "gguf>=0.13.0",
+   "sentencepiece",
+   "protobuf"
+  ],
+  "python": {
+   "3.10": {
+    "wheels": [
+     {
+      "file": "gguf-0.19.0-py3-none-any.whl",
+      "range": ">=0.13.0"
+     },
+     {
+      "file": "protobuf-7.37.1-cp310-abi3-win_amd64.whl",
+      "range": ""
+     }
+    ],
+    "expects": {
+     "numpy": ">=1.17",
+     "pyyaml": ">=5.1",
+     "requests": ">=2.25",
+     "sentencepiece": "",
+     "tqdm": ">=4.27"
+    }
+   },
+   "3.11": {
+    "wheels": [
+     {
+      "file": "gguf-0.19.0-py3-none-any.whl",
+      "range": ">=0.13.0"
+     },
+     {
+      "file": "protobuf-7.37.1-cp310-abi3-win_amd64.whl",
+      "range": ""
+     }
+    ],
+    "expects": {
+     "numpy": ">=1.17",
+     "pyyaml": ">=5.1",
+     "requests": ">=2.25",
+     "sentencepiece": "",
+     "tqdm": ">=4.27"
+    }
+   },
+   "3.12": {
+    "wheels": [
+     {
+      "file": "gguf-0.19.0-py3-none-any.whl",
+      "range": ">=0.13.0"
+     },
+     {
+      "file": "protobuf-7.37.1-cp310-abi3-win_amd64.whl",
+      "range": ""
+     }
+    ],
+    "expects": {
+     "numpy": ">=1.17",
+     "pyyaml": ">=5.1",
+     "requests": ">=2.25",
+     "sentencepiece": "",
+     "tqdm": ">=4.27"
+    }
+   },
+   "3.13": {
+    "wheels": [
+     {
+      "file": "gguf-0.19.0-py3-none-any.whl",
+      "range": ">=0.13.0"
+     },
+     {
+      "file": "protobuf-7.37.1-cp310-abi3-win_amd64.whl",
+      "range": ""
+     }
+    ],
+    "expects": {
+     "numpy": ">=1.17",
+     "pyyaml": ">=5.1",
+     "requests": ">=2.25",
+     "sentencepiece": "",
+     "tqdm": ">=4.27"
+    }
+   }
+  }
+ }
+]

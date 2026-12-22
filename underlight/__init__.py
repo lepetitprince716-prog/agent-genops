@@ -1,14 +1,15 @@
 import sys
 
-from . import canvas, cards, connect, desk, doctor, models, setup, training
+from . import canvas, cards, connect, desk, doctor, models, packs, setup, training
 from .hub import table
 
 WEB_DIRECTORY = "./editor"
 
-if "server" in sys.modules:
+if "server" in sys.modules and not packs.on_trial():
     from .hub.http_door import open_door
 
     open_door(sys.modules["server"].PromptServer.instance)
+    packs.watch_start(sys.modules["server"].PromptServer.instance)
 
 
 async def comfy_entrypoint():

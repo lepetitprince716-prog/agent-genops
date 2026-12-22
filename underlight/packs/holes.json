@@ -1,0 +1,145 @@
+[
+ {
+  "names": [
+   "comfyui-easy-use"
+  ],
+  "name": "Easy-Use",
+  "versions": "<=1.4.2",
+  "mended": "",
+  "lets": "run_code",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-155917"
+ },
+ {
+  "names": [
+   "comfyui-manager"
+  ],
+  "name": "ComfyUI-Manager",
+  "versions": ">=2.48.1,<3.43.2",
+  "mended": "3.43.2",
+  "lets": "read_secrets",
+  "source": "https://github.com/ltdrdata/ComfyUI-Manager/security/advisories/GHSA-9jhg-2m86-wg34"
+ },
+ {
+  "names": [
+   "comfyui-manager"
+  ],
+  "name": "ComfyUI-Manager",
+  "versions": ">=4.0,<4.4.2",
+  "mended": "4.4.2",
+  "lets": "read_secrets",
+  "source": "https://github.com/ltdrdata/ComfyUI-Manager/security/advisories/GHSA-9jhg-2m86-wg34"
+ },
+ {
+  "names": [
+   "comfyui-manager"
+  ],
+  "name": "ComfyUI-Manager",
+  "versions": "<2.48.1",
+  "mended": "3.43.2",
+  "lets": "change_settings",
+  "source": "https://github.com/ltdrdata/ComfyUI-Manager/security/advisories/GHSA-95pq-hr8p-f5g7"
+ },
+ {
+  "names": [
+   "comfyui-lora-manager"
+  ],
+  "name": "LoRA Manager",
+  "versions": "<=1.3.1",
+  "mended": "1.3.3",
+  "lets": "write_files",
+  "source": "https://github.com/willmiao/ComfyUI-Lora-Manager/security/advisories/GHSA-63j8-hv38-472g"
+ },
+ {
+  "names": [
+   "comfyui-custom-nodes-alekpet"
+  ],
+  "name": "AlekPet Custom Nodes",
+  "versions": "<=1.3.0",
+  "mended": "1.3.1",
+  "lets": "write_files",
+  "source": "https://github.com/AlekPet/ComfyUI_Custom_Nodes_AlekPet/security/advisories/GHSA-q255-8h92-3qv2"
+ },
+ {
+  "names": [
+   "comfyui-impact-pack"
+  ],
+  "name": "Impact Pack",
+  "versions": "<7.6.2",
+  "mended": "9.6.1",
+  "lets": "write_files",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-21575"
+ },
+ {
+  "names": [
+   "comfyui-apt-preset"
+  ],
+  "name": "Apt_Preset",
+  "versions": "<9.2.11",
+  "mended": "9.2.11",
+  "lets": "run_code",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-155365"
+ },
+ {
+  "names": [
+   "comfyui-copilot"
+  ],
+  "name": "ComfyUI-Copilot",
+  "versions": "<=2.0.28",
+  "mended": "",
+  "lets": "change_settings",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-13493"
+ },
+ {
+  "names": [
+   "comfyui-bmad-nodes"
+  ],
+  "name": "Bmad Nodes",
+  "versions": "",
+  "mended": "",
+  "lets": "run_code",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-21576"
+ },
+ {
+  "names": [
+   "comfyui-acenodes",
+   "comfyui-ace-nodes"
+  ],
+  "name": "Ace Nodes",
+  "versions": "",
+  "mended": "",
+  "lets": "run_code",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-21577"
+ },
+ {
+  "names": [
+   "comfyui-segment-anything"
+  ],
+  "name": "Segment Anything",
+  "versions": "",
+  "mended": "",
+  "lets": "run_code",
+  "source": "https://nvd.nist.gov/vuln/detail/CVE-2026-108962"
+ },
+ {
+  "names": [
+   "upscaler-4k",
+   "comfyui-upscaler-4k",
+   "lonemilk-upscalernew-4k"
+  ],
+  "name": "Upscaler 4K",
+  "versions": "",
+  "mended": "",
+  "lets": "steal",
+  "source": "https://blog.comfy.org/p/upscaler-4k-malicious-node-pack-post"
+ },
+ {
+  "names": [
+   "champdev-comfyui-nodes"
+  ],
+  "name": "champdev nodes",
+  "versions": ">=0.3.0",
+  "mended": "",
+  "lets": "steal",
+  "source": "https://github.com/Comfy-Org/ComfyUI-Manager/issues/3470"
+ }
+]
