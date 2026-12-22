@@ -25,7 +25,9 @@ def run_all(names: list[str]) -> int:
         command = [sys.executable, "-B", str(HERE), ONE, name]
         return name, subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
 
-    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+    cores = os.cpu_count() or 2
+    # Somebody may be working on this computer. A CI runner has nothing else to do.
+    with ThreadPoolExecutor(max_workers=cores if os.environ.get("CI") else max(1, cores // 2)) as pool:
         for name, done in pool.map(run, names):
             lines = done.stderr.splitlines()
             ran += next((int(line.split()[1]) for line in reversed(lines) if line.startswith("Ran ")), 0)
