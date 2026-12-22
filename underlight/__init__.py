@@ -7,6 +7,7 @@ from . import (
     connect,
     desk,
     doctor,
+    drawers,
     models,
     packs,
     setup,
@@ -20,6 +21,7 @@ if "server" in sys.modules and not packs.on_trial():
     from .hub.http_door import open_door
 
     open_door(sys.modules["server"].PromptServer.instance)
+    drawers.open_door(sys.modules["server"].PromptServer.instance)
     packs.watch_start(sys.modules["server"].PromptServer.instance)
 
 

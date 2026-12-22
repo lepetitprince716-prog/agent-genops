@@ -7,6 +7,7 @@ from aiohttp import web
 
 from ..hub import Call, Trouble, places
 from ..hub.comfy import Comfy
+from ..hub.http_door import ours
 from . import faces
 from .files import WEIGHTS
 from .library import library
@@ -20,6 +21,7 @@ def open_door(server: Any) -> None:
         return Call("en", "page", start.places, Comfy(start.url))
 
     @server.routes.get("/underlight/drawers/face/{id}")
+    @ours
     async def face(request: web.Request) -> web.StreamResponse:
         width = request.query.get("width", "480")
         try:

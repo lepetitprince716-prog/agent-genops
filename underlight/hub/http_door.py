@@ -53,12 +53,12 @@ def open_door(server: Any) -> None:
         raise web.HTTPFound("/underlight/")
 
     @routes.get("/underlight/")
-    @_ours
+    @ours
     async def page(request: web.Request) -> web.StreamResponse:
         return _file(PAGE / "index.html")
 
     @routes.get("/underlight/page/{path:.+}")
-    @_ours
+    @ours
     async def part(request: web.Request) -> web.StreamResponse:
         path = (PAGE / request.match_info["path"]).resolve()
         if not path.is_relative_to(PAGE.resolve()) or not path.is_file():
@@ -66,7 +66,7 @@ def open_door(server: Any) -> None:
         return _file(path)
 
     @routes.get("/underlight/picture/{sheet}/{version}")
-    @_ours
+    @ours
     async def picture(request: web.Request) -> web.StreamResponse:
         ask, sheet, version = request.query.get, request.match_info["sheet"], request.match_info["version"]
         try:
@@ -79,7 +79,7 @@ def open_door(server: Any) -> None:
         return web.Response(body=body, content_type=kind, headers={"Cache-Control": "no-store" if sheet == "test" else "private, max-age=3600"})
 
     @routes.get("/underlight/preview/{sheet}")
-    @_ours
+    @ours
     async def preview(request: web.Request) -> web.StreamResponse:
         seen = jobs.preview(request.match_info["sheet"])
         if seen is None:
@@ -87,19 +87,19 @@ def open_door(server: Any) -> None:
         return web.Response(body=seen[1], content_type=seen[2], headers={"Cache-Control": "no-store"})
 
     @routes.get("/underlight/texts/{language}")
-    @_ours
+    @ours
     async def words(request: web.Request) -> web.StreamResponse:
         language = texts.nearest(request.match_info["language"])
         return web.json_response({"language": language, "texts": texts.load(language)})
 
     @routes.get("/underlight/operations")
-    @_ours
+    @ours
     async def list_operations(request: web.Request) -> web.StreamResponse:
         call = call_of(request)
         return web.json_response([{"name": op.name, "about": op.about, "schema": op.schema, "writes": op.writes} for op in operations.offered(call.door)])
 
     @routes.post("/underlight/do/{name}")
-    @_ours
+    @ours
     async def do(request: web.Request) -> web.StreamResponse:
         if request.headers.get("X-Underlight") != "1":
             raise web.HTTPForbidden(text="the header X-Underlight is missing")
@@ -110,7 +110,7 @@ def open_door(server: Any) -> None:
         return web.json_response(await off_the_loop(operations.run, request.match_info["name"], given, call_of(request)))
 
 
-def _ours(handler: Handler) -> Handler:
+def ours(handler: Handler) -> Handler:
     """Turn away other websites. One that points its own name at this computer gives itself away by the name; every other one by its origin."""
 
     @wraps(handler)

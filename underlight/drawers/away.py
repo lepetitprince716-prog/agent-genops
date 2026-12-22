@@ -21,17 +21,20 @@ _lock = threading.Lock()
 def put_away(call: Call, thing: Thing | Picture, anyway: bool = False) -> dict[str, Any]:
     """Move a file and everything that belongs to it into a folder beside its own, on the same drive, where ComfyUI does not look."""
     path, root, paths, what = _what(call, thing)
+    id = thing.id if isinstance(thing, Picture) else thing.file.id
+    once_more = {"id": id, "do": "put_away", **({"anyway": True} if anyway else {})}
     if not anyway and (names := used_by(call, thing)):
-        raise Trouble("still_in_use", Repair("use_thing", {"id": thing.id if isinstance(thing, Picture) else thing.file.id, "do": "put_away", "anyway": True}), name=path.name, sheets=", ".join(names[:3]))
-    _nobody_draws(call)
+        raise Trouble("still_in_use", Repair("use_thing", {**once_more, "anyway": True}), name=path.name, sheets=", ".join(names[:3]))
+    if call.comfy and (call.comfy.get("/queue") or {}).get("queue_running"):
+        raise Trouble("drawing_now", Repair("use_thing", once_more))
     if path.is_symlink():
-        raise Trouble("only_a_link", name=path.name)
+        raise Trouble("only_a_link", Repair("show_in_folder", {"id": id}), name=path.name)
     aside = root.parent / PUT_AWAY / root.name
     moves = _targets(paths, root, aside)
     note = {"id": f"a-{secrets.token_hex(4)}", "at": sheets.stamp(), "kind": what, "name": path.name, "bytes": sum(source.stat().st_size for source in paths), "moves": [[str(a), str(b)] for a, b in moves]}
     with _lock:
         _write(call, {**note, "state": "away"})
-        _move(moves, path.name)
+        _move(moves, path.name, once_more)
     return note
 
 
@@ -42,9 +45,9 @@ def bring_back(call: Call, id: str) -> dict[str, Any]:
         raise Trouble("nothing_put_away", given=id)
     moves = [(Path(away), Path(home)) for home, away in note["moves"] if Path(away).exists()]
     if taken := next((home for _, home in moves if home.exists()), None):
-        raise Trouble("place_is_taken", name=taken.name)
+        raise Trouble("place_is_taken", Repair("show_in_folder", {"id": id}), name=taken.name)
     with _lock:
-        _move(moves, note["name"])
+        _move(moves, note["name"], {"id": id, "do": "bring_back"})
         _write(call, {"id": id, "state": "back", "at": sheets.stamp()})
     return note
 
@@ -85,11 +88,6 @@ def _what(call: Call, thing: Thing | Picture) -> tuple[Path, Path, list[Path], K
     return thing.file.path, thing.file.root, list(together(thing.file)), thing.file.kind
 
 
-def _nobody_draws(call: Call) -> None:
-    if call.comfy and (call.comfy.get("/queue") or {}).get("queue_running"):
-        raise Trouble("drawing_now")
-
-
 def _targets(paths: list[Path], root: Path, aside: Path) -> list[tuple[Path, Path]]:
     """The same places below the folder aside, or in a numbered one beside it when something with that name lies there already."""
     for number in range(1, 1000):
@@ -100,7 +98,7 @@ def _targets(paths: list[Path], root: Path, aside: Path) -> list[tuple[Path, Pat
     return moves
 
 
-def _move(moves: list[tuple[Path, Path]], name: str) -> None:
+def _move(moves: list[tuple[Path, Path]], name: str, once_more: dict[str, Any]) -> None:
     done: list[tuple[Path, Path]] = []
     try:
         for source, target in moves:
@@ -110,7 +108,7 @@ def _move(moves: list[tuple[Path, Path]], name: str) -> None:
     except OSError as error:
         for source, target in reversed(done):
             os.rename(target, source)
-        raise Trouble("cannot_move", name=name, detail=error.strerror or type(error).__name__) from None
+        raise Trouble("cannot_move", Repair("use_thing", once_more), name=name, detail=error.strerror or type(error).__name__) from None
 
 
 def _journal(call: Call) -> Path:

@@ -6,7 +6,7 @@ from dataclasses import replace
 from typing import Annotated, Any, Literal
 
 from ..cards import drawing, shelf
-from ..hub import Answer, Call, Next, Trouble, jobs, operation, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from . import away, picture_file, sharing
 from .finding import may_tell
 from .gallery import Picture, gallery
@@ -86,7 +86,7 @@ def again(call: Call, picture: Picture, same: bool) -> Answer:
     try:
         graph, canvas = json.loads(texts["prompt"]), json.loads(texts.get("workflow", "null"))
     except (KeyError, ValueError):
-        raise Trouble("does_not_say_how") from None
+        raise Trouble("does_not_say_how", Repair("use_thing", {"id": picture.id, "do": "carry_on"})) from None
     seed = known.seed if known else None
     if not same:
         seed = secrets.randbelow(2**48)

@@ -27,7 +27,7 @@ class Wardrobe:
             thing = lib.find(call, "style", one["style"])
             without = self._without(given, one["style"], thing)
             if thing is None:
-                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(_like(call, lib, one["style"])))
+                raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"])))
             fit = hand.fit(lib, thing)
             if fit.state == "other":
                 raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or call.say("drawers.another_model"), model=hand.name)
@@ -114,7 +114,7 @@ def _before(call: Call, sheet: str) -> list[dict[str, Any]]:
     return list(paper.version().settings.get("styles", ())) if paper.now else []
 
 
-def _like(call: Call, lib: Library, name: str) -> list[str]:
+def like(call: Call, lib: Library, name: str) -> list[str]:
     things, _ = lib.look(call, "style")
     titles = {thing.title: thing for thing in things}
     return near(name.rsplit("\\", 1)[-1].rsplit(".", 1)[0], titles) if titles else []

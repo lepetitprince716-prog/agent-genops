@@ -10,6 +10,7 @@ from ..hub import Answer, Call, Trouble, operation, settings
 from . import away, faces, order, sharing
 from .acting import the
 from .files import same
+from .finding import may_tell_all
 from .gallery import Picture, gallery, sittings
 from .hand import Hand, of_sheet
 from .library import Thing, library
@@ -25,7 +26,7 @@ def open_drawer(
     call: Call,
     what: Annotated[Literal["style", "base", "picture"], "Which drawer."],
     sheet: Annotated[str, "The sheet in hand."] = "",
-    model: Annotated[str, "The kind of picture, when the person chose one that the sheet does not have yet; or the base model of a node."] = "",
+    model: Annotated[str, "The kind of picture, when the person chose one that the sheet does not have yet; or the base model of a node. A dash when nobody knows."] = "",
     worn: Annotated[list[str], "The styles in hand, by name, when they differ from the sheet's."] = [],
     words: Annotated[str, "What to look for."] = "",
     after: Annotated[int, "Skip this many."] = 0,
@@ -35,9 +36,9 @@ def open_drawer(
         page, total, unread = gallery(call).newest(words, after, PAGE)
         begins = set(sittings(page))
         items = [_picture(with_sheet(call, picture), n in begins) for n, picture in enumerate(page)]
-        return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0})
+        return Answer({"items": items, "total": total, "unread": unread, "hand": {}, "bytes": 0, "tell_ai": may_tell_all(call)})
     lib = library(call)
-    hand = of_sheet(call, sheet, model)
+    hand = Hand() if model == "-" else of_sheet(call, sheet, model)
     if worn:
         hand = Hand(**{**vars(hand), "styles": tuple({"name": name} for name in worn)})
     found, unread = (order.styles if what == "style" else order.bases)(call, lib, hand, words, 0.25)

@@ -80,4 +80,8 @@ def _picture(call: Call, picture: Picture) -> dict[str, Any]:
 
 def may_tell(call: Call, picture: Picture) -> bool:
     """What was made on the desk is known to the person's AI already. Words in other pictures leave this computer only when the person says so."""
-    return call.door != "chat" or bool(picture.memory and picture.memory.made_by == "desk") or bool(settings.read(call).get("drawers", {}).get("tell_ai"))
+    return call.door != "chat" or bool(picture.memory and picture.memory.made_by == "desk") or may_tell_all(call)
+
+
+def may_tell_all(call: Call) -> bool:
+    return bool(settings.read(call).get("drawers", {}).get("tell_ai"))

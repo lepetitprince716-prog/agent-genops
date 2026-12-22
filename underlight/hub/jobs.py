@@ -62,6 +62,14 @@ def explains(function: Callable[[Call, Failure], Trouble | None]) -> Callable[[C
     return function
 
 
+_signers: dict[str, Callable[[str, sheets.Version], Any]] = {}
+
+
+def signs(name: str, function: Callable[[str, sheets.Version], Any]) -> None:
+    """Have ComfyUI write something into every picture beside the graph. `function` gets the id of the sheet and the version."""
+    _signers[name] = function
+
+
 def explained(call: Call, failure: Failure) -> Trouble:
     for function in _explainers:
         try:
@@ -216,8 +224,8 @@ def lost_trouble(sheet: str, version: str) -> Trouble:
 
 def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
     extra: dict[str, Any] = {"preview_method": "auto"}
-    if canvas:
-        extra["extra_pnginfo"] = {"workflow": canvas}
+    if inside := {**({"workflow": canvas} if canvas else {}), **_signed(job)}:
+        extra["extra_pnginfo"] = inside
     # Our own id, known before ComfyUI has it: a quick job is over before the answer to this request arrives.
     with _changed:
         _running[job.prompt] = job
@@ -235,6 +243,13 @@ def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
         return
     _end(job, state="failed", trouble=trouble.told(job.call.language))
     raise trouble
+
+
+def _signed(job: Job) -> dict[str, Any]:
+    if not _signers:
+        return {}
+    version = sheets.read(job.call, job.sheet).version(job.version)
+    return {name: function(job.sheet, version) for name, function in _signers.items()}
 
 
 def _judge(job: Job) -> bool:

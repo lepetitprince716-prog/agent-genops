@@ -8,7 +8,7 @@ import socket
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Trouble
+from ..hub import Call, Repair, Trouble
 from .files import WEIGHTS
 from .gallery import SHARED, Picture
 from .library import library
@@ -25,7 +25,7 @@ _HIDDEN = (b"stealth_pnginfo", b"stealth_pngcomp", b"stealth_rgbinfo", b"stealth
 def share(call: Call, picture: Picture, with_words: bool = False) -> dict[str, Any]:
     """Write a new file that holds the picture and nothing else, or also the lines in `how`. The picture itself stays as it is."""
     how = told(call, picture.memory or Memory(), picture) if with_words else ""
-    body = clean(picture.path, how)
+    body = clean(picture.path, how, picture.id)
     folder = call.places.output / SHARED
     folder.mkdir(parents=True, exist_ok=True)
     while (path := folder / f"picture-{''.join(secrets.choice(_LETTERS) for _ in range(5))}.png").exists():
@@ -34,20 +34,20 @@ def share(call: Call, picture: Picture, with_words: bool = False) -> dict[str, A
     return {"file": str(path), "name": path.name, "how": how}
 
 
-def clean(source: Path, how: str = "") -> bytes:
+def clean(source: Path, how: str = "", id: str = "") -> bytes:
     """The pixels, written anew. Nothing of the old file is copied, not even what some programs hide in the last bit of the pixels."""
     from PIL import Image, ImageCms, ImageOps, PngImagePlugin
 
     try:
         with Image.open(source) as opened:
             if opened.width * opened.height > _LARGEST:
-                raise Trouble("cannot_copy", name=source.name)
+                raise Trouble("cannot_copy", Repair("show_in_folder", {"id": id}), name=source.name)
             profile = opened.info.get("icc_profile")
             image = ImageOps.exif_transpose(opened)
             clear = "A" in image.getbands() or "transparency" in image.info
             image = image.convert("RGBA" if clear else "RGB")
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
-        raise Trouble("cannot_copy", name=source.name) from None
+        raise Trouble("cannot_copy", Repair("show_in_folder", {"id": id}), name=source.name) from None
     if profile:
         try:
             image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode=image.mode)
