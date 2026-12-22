@@ -23,6 +23,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
 | `desk` | the page |
 | `models` | the model list, downloads, and which model suits a computer |
+| `packs` | node packs made by others: tried in a second ComfyUI, added and taken back as a set |
 | `machine` | reads the computer |
 | `doctor` | checks and repairs |
 | `setup`, `connect` | installing, starting, and telling the person's AI about the desk |

@@ -96,5 +96,10 @@
  "trouble.pack_not_here": "{pack}은(는) Underlight가 추가한 것이 아니어서 되돌릴 것이 없습니다.",
  "trouble.pack_not_here.list_packs": "다른 팩 보기",
  "trouble.fitting_room_taken": "지금 다른 팩을 시험하고 있습니다. 한 번에 하나씩만 됩니다.",
- "trouble.fitting_room_taken.wait": "끝날 때까지 기다리기"
+ "trouble.fitting_room_taken.wait": "끝날 때까지 기다리기",
+ "doctor.check.pack_holes": "노드 팩의 허점",
+ "trouble.pack_hole": "{pack}에 알려진 허점이 있습니다. 모르는 사람이 무엇을 할 수 있는지, 어느 버전에서 고쳐졌는지는 책상의 ‘노드 팩’에 적혀 있습니다.",
+ "trouble.pack_hole.list_packs": "무슨 뜻인지 보기",
+ "trouble.pack_harmful": "{pack}은(는) 해로운 것으로 알려져 있습니다. ComfyUI를 닫고 해당 폴더를 custom_nodes 밖으로 옮긴 다음 비밀번호를 바꾸세요.",
+ "trouble.pack_harmful.list_packs": "무슨 뜻인지 보기"
 }

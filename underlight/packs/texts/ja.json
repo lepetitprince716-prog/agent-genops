@@ -96,5 +96,10 @@
  "trouble.pack_not_here": "{pack} は Underlight が追加したものではないので、戻すものがありません。",
  "trouble.pack_not_here.list_packs": "ほかのパックを見る",
  "trouble.fitting_room_taken": "今は別のパックを試しています。一度に一つずつです。",
- "trouble.fitting_room_taken.wait": "終わるまで待つ"
+ "trouble.fitting_room_taken.wait": "終わるまで待つ",
+ "doctor.check.pack_holes": "ノードパックの弱点",
+ "trouble.pack_hole": "{pack} には既知の弱点があります。知らない人に何ができてしまうか、どのバージョンで直ったかは、デスクの「ノードパック」に書いてあります。",
+ "trouble.pack_hole.list_packs": "どういうことか読む",
+ "trouble.pack_harmful": "{pack} は有害だと分かっています。ComfyUI を閉じ、そのフォルダーを custom_nodes の外へ移し、パスワードを変更してください。",
+ "trouble.pack_harmful.list_packs": "どういうことか読む"
 }

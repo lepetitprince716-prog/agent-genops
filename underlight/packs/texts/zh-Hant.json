@@ -96,5 +96,10 @@
  "trouble.pack_not_here": "{pack} 不是 Underlight 加的，沒有可以復原的。",
  "trouble.pack_not_here.list_packs": "看看其他節點套件",
  "trouble.fitting_room_taken": "正在試用另一個節點套件，一次只能試一個。",
- "trouble.fitting_room_taken.wait": "等它完成"
+ "trouble.fitting_room_taken.wait": "等它完成",
+ "doctor.check.pack_holes": "節點套件的漏洞",
+ "trouble.pack_hole": "{pack} 有已知漏洞。桌面上的「節點套件」寫著它會讓陌生人做什麼、哪個版本已修正。",
+ "trouble.pack_hole.list_packs": "看看是怎麼回事",
+ "trouble.pack_harmful": "{pack} 已知為惡意套件。請關閉 ComfyUI，把它的資料夾移出 custom_nodes，並更改你的密碼。",
+ "trouble.pack_harmful.list_packs": "看看是怎麼回事"
 }

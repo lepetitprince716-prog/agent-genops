@@ -96,5 +96,10 @@
  "trouble.pack_not_here": "{pack} 不是 Underlight 加的，没有可以撤回的。",
  "trouble.pack_not_here.list_packs": "看看别的节点包",
  "trouble.fitting_room_taken": "正在试用另一个节点包，一次只能试一个。",
- "trouble.fitting_room_taken.wait": "等它完成"
+ "trouble.fitting_room_taken.wait": "等它完成",
+ "doctor.check.pack_holes": "节点包的漏洞",
+ "trouble.pack_hole": "{pack} 有已知漏洞。桌面上的“节点包”里写着它会让陌生人做什么、哪个版本修好了。",
+ "trouble.pack_hole.list_packs": "看看是怎么回事",
+ "trouble.pack_harmful": "{pack} 已知是恶意的。请关掉 ComfyUI，把它的文件夹移出 custom_nodes，并更改你的密码。",
+ "trouble.pack_harmful.list_packs": "看看是怎么回事"
 }

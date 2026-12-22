@@ -40,7 +40,7 @@ class Hole:
 
 def installed(call: Call) -> list[Theirs]:
     home = at_start.home(call.places.user)
-    return [_known(path) for folder in _folders(call) if not folder.is_relative_to(home) and folder.is_dir() for path in sorted(folder.iterdir()) if _is_pack(path)]
+    return [known(path) for folder in _folders(call) if not folder.is_relative_to(home) and folder.is_dir() for path in sorted(folder.iterdir()) if _is_pack(path)]
 
 
 def offer_for(pack: Theirs) -> Offer | None:
@@ -80,7 +80,7 @@ def _is_pack(path: Path) -> bool:
     return path.is_dir() and (path / "__init__.py").is_file() and path.resolve() != places.PACK.resolve()
 
 
-def _known(folder: Path) -> Theirs:
+def known(folder: Path) -> Theirs:
     text = _read(folder / "pyproject.toml").split("[tool", 1)[0]
     name, version = re.search(r'^name\s*=\s*"([^"]+)"', text, re.M), re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
     return Theirs(folder, plain(name[1] if name else re.sub(r"(-(main|master))?(@.*)?$", "", folder.name)), version[1] if version else "", _commit(folder))

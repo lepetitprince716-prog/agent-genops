@@ -96,5 +96,10 @@
  "trouble.pack_not_here": "{pack} was not added by Underlight, so there is nothing to take back.",
  "trouble.pack_not_here.list_packs": "See the other packs",
  "trouble.fitting_room_taken": "Another pack is being tried right now. One at a time.",
- "trouble.fitting_room_taken.wait": "Wait for it"
+ "trouble.fitting_room_taken.wait": "Wait for it",
+ "doctor.check.pack_holes": "Holes in node packs",
+ "trouble.pack_hole": "{pack} has a known hole. Node packs on the desk says what it lets strangers do and which version mends it.",
+ "trouble.pack_hole.list_packs": "Read what it means",
+ "trouble.pack_harmful": "{pack} is known to be harmful. Close ComfyUI, move its folder out of custom_nodes, and change your passwords.",
+ "trouble.pack_harmful.list_packs": "Read what it means"
 }

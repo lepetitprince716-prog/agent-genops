@@ -13,7 +13,7 @@ from unittest import mock
 from underlight.hub import places, requests
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.packs import archive, at_start, changes, drawing, fitting, packages, page, room, sets, settling, standing, storing, theirs, trying
+from underlight.packs import archive, at_start, changes, checking, drawing, fitting, packages, page, room, sets, settling, standing, storing, theirs, trying
 from underlight.packs.offers import Offer, offers, wheels
 from underlight.packs.uses import of_graph, of_workflow
 
@@ -331,13 +331,20 @@ class Room(InAFolder):
 class Drawn(InAFolder):
     """What the drawing half makes of the pictures. The rooms are played."""
 
+    def setUp(self):
+        super().setUp()
+        # Only this one name is put in and taken out again: numpy must not be loaded twice.
+        before = sys.modules.get("folder_paths")
+        sys.modules["folder_paths"] = mock.Mock(get_temp_directory=lambda: str(self.root))
+        self.addCleanup(lambda: sys.modules.pop("folder_paths") if before is None else sys.modules.update(folder_paths=before))
+
     def draw(self, tried, was=None, weights=(), use="card"):
         card, offer = Changes.card, an_offer(weights=list(weights), **({"proof": "anima-ref-adapter.json"} if use == "proof" else {}))
         answers = iter([tried, was])
         play = mock.MagicMock()
         play.return_value.__enter__.return_value.nodes.return_value = json.loads((HERE / "captured" / "object_info.json").read_text(encoding="utf-8"))
         with mock.patch.object(drawing, "opened", play), mock.patch.object(drawing, "all_uses", return_value=[card] if use == "card" else []), mock.patch.object(drawing, "_has_files", return_value=True), \
-                mock.patch.object(drawing.trying, "run", side_effect=lambda *given: next(answers)), mock.patch.dict(sys.modules, {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.root))}):
+                mock.patch.object(drawing.trying, "run", side_effect=lambda *given: next(answers)):
             return drawing.draw(self.call, self.home, {"packs": [{"id": offer.id}] if was else []}, {"packs": []}, offer, fitting.Fits([], True, True, [], {}), lambda name: None).drawn
 
     @staticmethod
@@ -379,6 +386,13 @@ class Theirs(InAFolder):
             found = {pack.id: pack for pack in theirs.installed(self.call)}
         self.assertEqual(set(found), {"comfyui-easy-use", "comfyui-gguf"})
         self.assertEqual(theirs.offer_for(found["comfyui-gguf"]).id, "gguf")
+
+    def test_the_doctor_hears_of_a_pack_with_a_hole(self):
+        for name, version in (("easy", "1.3.4"), ("fine", "9.9")):
+            (self.root / name).mkdir()
+            (self.root / name / "pyproject.toml").write_text(f'[project]\nname = "comfyui-{name}-use"\nversion = "{version}"\n')
+        found = list(checking.pack_holes(types.SimpleNamespace(packs={name: self.root / name for name in ("easy", "fine", "missing")})))
+        self.assertEqual([(wrong.about, wrong.weight, wrong.trouble.code) for wrong in found], [("easy", "watch", "pack_hole")])
 
     def test_a_hole_is_told_for_the_versions_that_have_it(self):
         self.assertEqual(theirs.hole_in("comfyui-easy-use", "1.3.4").lets, "run_code")
