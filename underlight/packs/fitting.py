@@ -6,7 +6,7 @@ import json
 import logging
 import sys
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -19,6 +19,7 @@ from .room import DoesNotStart, Room, opened
 from .uses import Use, all_uses, of_graph
 
 log = logging.getLogger("underlight")
+ROOM_FOR_TWO = 8 << 30
 Step = Callable[[str], None]
 """Called often with what is being done. It may raise to stop."""
 
@@ -56,10 +57,14 @@ class Fits:
 
 
 def fit(call: Call, home: Path, old: dict[str, Any], new: dict[str, Any], offer: Offer, step: Step, anyway: bool = False) -> Fits:
+    import psutil
+
     uses = all_uses(call)
     step("open")
-    with ThreadPoolExecutor(2, "underlight fitting") as pool:
+    with ThreadPoolExecutor(1) as pool:
         before = pool.submit(_reference, call, home, old, uses, step)
+        if psutil.virtual_memory().available < ROOM_FOR_TWO:
+            wait([before])
         try:
             after = _look(call, home, new, "new", uses, step, offer)
         except DoesNotStart as stopped:

@@ -25,7 +25,7 @@ A person's own older copy of a pack stays where it is and is left out while ours
 
 ```
 python check.py packs
-python packs/stories --comfyui <folder> --work <new folder>                  arrives, is refused, comes back
+python packs/stories --comfyui <folder> --work <new folder>                  arrives, is refused, comes back, steps in for an own copy
 python packs/stories --comfyui <a copy> --work <new folder> untouched        every file is compared
 ```
 

@@ -53,6 +53,13 @@ class Shelf:
         path.write_bytes(packed.getvalue())
         self._offer({"version": version, "registry": "", "url": path.as_uri(), "bytes": path.stat().st_size, "contents": contents_of(files)})
 
+    def lay_down(self, folder: Path, version: str) -> None:
+        """As if the person had unpacked an older version into `custom_nodes` themselves."""
+        for name, data in self._files.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data.replace(self._real["version"].encode(), version.encode()) if name == "pyproject.toml" else data)
+
     def _offer(self, changed: dict[str, object]) -> None:
         self.file.write_text(json.dumps([{**self._real, **changed}]), encoding="utf-8")
 

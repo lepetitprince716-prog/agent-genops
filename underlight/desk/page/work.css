@@ -42,7 +42,7 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 
 @media (min-width: 1001px) {
   .empty #side { display: contents }
-  .empty #top { grid-area: 1 / 1; align-self: start } .empty #tasks { grid-area: 1 / 1; align-self: start; margin-top: 130px }
+  .empty #top { grid-area: 1 / 1; align-self: start } .empty #tasks { grid-area: 1 / 1; align-self: start; margin-top: 130px } .empty:has(#top .more) #tasks { margin-top: 182px }
   .empty #work { grid-area: 1 / 2; place-self: center; width: min(620px, 76%); z-index: 1; gap: 18px; color: var(--ink); overflow: visible }
 }
 .empty #work > label { position: static; width: auto; height: auto; clip-path: none; font: 400 clamp(28px, 2.7vw, 42px)/1.25 Marker, var(--body); text-align: center; text-wrap: balance }

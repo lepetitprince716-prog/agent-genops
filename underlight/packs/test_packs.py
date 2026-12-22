@@ -328,6 +328,46 @@ class Room(InAFolder):
         return an_offer(smallest_card=card)
 
 
+class Drawn(InAFolder):
+    """What the drawing half makes of the pictures. The rooms are played."""
+
+    def draw(self, tried, was=None, weights=(), use="card"):
+        card, offer = Changes.card, an_offer(weights=list(weights), **({"proof": "anima-ref-adapter.json"} if use == "proof" else {}))
+        answers = iter([tried, was])
+        play = mock.MagicMock()
+        play.return_value.__enter__.return_value.nodes.return_value = json.loads((HERE / "captured" / "object_info.json").read_text(encoding="utf-8"))
+        with mock.patch.object(drawing, "opened", play), mock.patch.object(drawing, "all_uses", return_value=[card] if use == "card" else []), mock.patch.object(drawing, "_has_files", return_value=True), \
+                mock.patch.object(drawing.trying, "run", side_effect=lambda *given: next(answers)), mock.patch.dict(sys.modules, {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.root))}):
+            return drawing.draw(self.call, self.home, {"packs": [{"id": offer.id}] if was else []}, {"packs": []}, offer, fitting.Fits([], True, True, [], {}), lambda name: None).drawn
+
+    @staticmethod
+    def picture(shade):
+        from PIL import Image
+
+        raw = io.BytesIO()
+        Image.new("RGB", (8, 8), (shade, shade, shade)).save(raw, "PNG")
+        return trying.Tried(picture=raw.getvalue(), seconds=1.0)
+
+    def test_the_same_picture_and_another_one_are_told_apart(self):
+        self.assertTrue(self.draw(self.picture(100), self.picture(101))[0]["alike"])
+        self.assertFalse(self.draw(self.picture(100), self.picture(140))[0]["alike"])
+
+    def test_a_card_that_no_longer_draws_refuses_the_pack_unless_it_failed_before(self):
+        with self.assertRaises(Trouble) as caught:
+            self.draw(trying.Tried("KSampler: wrong size"), self.picture(1))
+        self.assertEqual(caught.exception.code, "pack_breaks_use")
+        self.assertEqual(self.draw(trying.Tried("KSampler: wrong size"), trying.Tried("KSampler: wrong size")), [])
+
+    def test_a_graphics_card_without_room_is_not_the_packs_fault(self):
+        self.assertEqual(self.draw(trying.Tried("KSampler: Allocation on device 0 would exceed allowed memory. (out of memory)"), self.picture(1)), [])
+
+    def test_the_packs_own_graph_waits_for_its_model_file(self):
+        self.assertEqual(self.draw(trying.Tried("offline"), weights=[{"name": "adapter.safetensors"}], use="proof"), [])
+        with self.assertRaises(Trouble) as caught:
+            self.draw(trying.Tried("no such block"), use="proof")
+        self.assertEqual(caught.exception.code, "pack_does_not_work")
+
+
 class Theirs(InAFolder):
     def test_a_pack_is_known_by_what_it_calls_itself(self):
         folder = self.root / "custom_nodes"

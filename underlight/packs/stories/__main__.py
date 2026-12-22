@@ -1,4 +1,4 @@
-"""Four stories about packs, each played on a real ComfyUI: `python underlight/packs/stories --comfyui <folder> [good broken killed untouched]`.
+"""Five stories about packs, each played on a real ComfyUI: `python underlight/packs/stories --comfyui <folder> [good broken killed own untouched]`.
 
 A copy of Underlight and all new folders go below --work, which has to be new. Only `untouched` uses the ComfyUI's own folders:
 it puts a copy of Underlight into its custom_nodes, so give it a copy of a ComfyUI. The graphics card is not used.
@@ -97,6 +97,23 @@ def killed(comfy: ComfyUI, shelf: Shelf) -> None:
     expect(news[0]["code"] == "came_back" and len(asked) == 1, "the desk says so and asks whether to try again")
 
 
+def own(comfy: ComfyUI, shelf: Shelf) -> None:
+    folder = comfy.packs / "ComfyUI-NKD-VFX-Tools"
+    shelf.lay_down(folder, "1.17.0")
+    before = _files(folder, comfy.user)
+    comfy.start()
+    expect(comfy.pack_nodes()[NODE] == folder.name and comfy.pack(PACK)["state"] == "newer", "the person installed 1.17.0 themselves, and 1.18.2 is offered")
+    expect(add(comfy)["ok"], "it is tried")
+    comfy.stop()
+    comfy.start()
+    expect(comfy.pack_nodes()[NODE].endswith("@1.18.2"), "after a restart 1.18.2 runs, and their own copy rests")
+    comfy.do("take_back_pack", pack=PACK)
+    comfy.stop()
+    comfy.start()
+    expect(comfy.pack_nodes()[NODE] == folder.name, "taken back, their own copy runs again")
+    expect(before == _files(folder, comfy.user), "not one file of it changed")
+
+
 def untouched(comfy: ComfyUI, shelf: Shelf) -> None:
     comfy.start()
     listed = comfy.do("list_packs")["result"]
@@ -136,7 +153,7 @@ def _files(engine: Path, user: Path) -> dict[str, str]:
     return {str(path.relative_to(engine)): hashlib.sha256(path.read_bytes()).hexdigest() for path in engine.rglob("*") if path.is_file() and not any(path.is_relative_to(one) for one in skipped)}
 
 
-STORIES: dict[str, Callable[[ComfyUI, Shelf], None]] = {"good": good, "broken": broken, "killed": killed, "untouched": untouched}
+STORIES: dict[str, Callable[[ComfyUI, Shelf], None]] = {"good": good, "broken": broken, "killed": killed, "own": own, "untouched": untouched}
 
 
 def main() -> None:
@@ -144,7 +161,7 @@ def main() -> None:
     words.add_argument("--comfyui", type=Path, required=True, help="a ComfyUI folder, portable or cloned")
     words.add_argument("--work", type=Path, required=True, help="a new folder")
     words.add_argument("--language", default="en", choices=("en", "zh-Hans", "zh-Hant", "ja", "ko"))
-    words.add_argument("stories", nargs="*", default=["good", "broken", "killed"], choices=list(STORIES))
+    words.add_argument("stories", nargs="*", default=["good", "broken", "killed", "own"], choices=list(STORIES))
     given = words.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     for name in given.stories:

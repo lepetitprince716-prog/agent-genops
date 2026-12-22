@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, requests, tasks
@@ -92,8 +93,23 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
     if drawing.card_has_room(call, chosen):
         fits = drawing.draw(call, home, old, new, chosen, fits, step)
     sets.begin_next(call, new)
-    say = [call.say("packs.fits", pack=chosen.name), *([] if fits.page_checked else [call.say("packs.page_not_checked")]), call.say("packs.after_restart" if _restart_too(call) else "packs.next_start", pack=chosen.name)]
-    return {"pack": chosen.id, "say": " ".join(say), **fits.told()}
+    return {"pack": chosen.id, "say": _together(call, *_outcome(call, chosen, fits)), **fits.told()}
+
+
+def _outcome(call: Call, chosen: Offer, fits: fitting.Fits) -> Iterator[str]:
+    to_mend, before = (sorted({card.name for card in fits.cards if card.verdict == verdict}) for verdict in ("needs_mending", "broken_before"))
+    yield call.say("packs.works", pack=chosen.name) if to_mend else call.say("packs.fits", pack=chosen.name)
+    if to_mend:
+        yield call.say("packs.to_mend", uses=", ".join(to_mend))
+    if before:
+        yield call.say("packs.broken_before", uses=", ".join(before))
+    if not fits.page_checked:
+        yield call.say("packs.page_not_checked")
+    yield call.say("packs.after_restart" if _restart_too(call) else "packs.next_start", pack=chosen.name)
+
+
+def _together(call: Call, *sentences: str) -> str:
+    return (" " if call.language in ("en", "ko") else "").join(sentences)
 
 
 def _taking(call: Call, pack: str) -> dict[str, Any]:
@@ -155,7 +171,9 @@ def _known(call: Call, pack: theirs.Theirs) -> dict[str, Any]:
     hole = theirs.hole_in(pack.id, pack.version)
     say = ""
     if hole:
-        say = call.say(f"packs.hole.{hole.lets}", pack=hole.name) + " " + (call.say("packs.mended_in", version=hole.mended) if hole.mended else call.say("packs.not_mended"))
+        say = call.say(f"packs.hole.{hole.lets}", pack=hole.name)
+        if hole.mended or hole.lets != "steal":
+            say = _together(call, say, call.say("packs.mended_in", version=hole.mended) if hole.mended else call.say("packs.not_mended"))
     offered = theirs.offer_for(pack)
     return {"folder": pack.folder.name, "version": pack.version or pack.commit, "say": say, "source": hole.source if hole else "", "offered": offered.id if offered else ""}
 

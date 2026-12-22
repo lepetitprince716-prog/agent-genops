@@ -15,11 +15,11 @@ LONGEST = 600
 SPARE = 2 << 30
 
 
-def drawable(offer: Offer, uses: list[Use]) -> list[Use]:
-    """One graph for each card that uses the pack, and the pack's own."""
+def drawable(call: Call, offer: Offer, uses: list[Use]) -> list[Use]:
+    """One graph for each card that uses the pack, and the pack's own once its model files are here. A trial downloads none."""
     mine = {use.name: use for use in uses if use.kind == "card" and use.types & set(offer.nodes)}
     proof = proof_of(offer)
-    own = [of_graph(offer.name, proof["graph"])] if proof and proof["on"] == "card" else []
+    own = [of_graph(offer.name, proof["graph"])] if proof and proof["on"] == "card" and all(_is_here(call, file["name"]) for file in offer.weights) else []
     return [*mine.values(), *own]
 
 
@@ -33,7 +33,7 @@ def card_has_room(call: Call, offer: Offer) -> bool:
 
 def draw(call: Call, home: Path, old: dict[str, Any], new: dict[str, Any], offer: Offer, fits: Fits, step: Step, on_card: bool = True) -> Fits:
     """Adds what the pictures showed. A graph whose model files are not here is left out."""
-    graphs = drawable(offer, all_uses(call))
+    graphs = drawable(call, offer, all_uses(call))
     if not graphs:
         return fits
     with opened(call, home, new, "new", on_card, lambda seconds: step("draw")) as room:
@@ -51,8 +51,12 @@ def draw(call: Call, home: Path, old: dict[str, Any], new: dict[str, Any], offer
             pass
     for name, tried in made.items():
         was = before.get(name)
+        if _too_small(tried) or (was and _too_small(was)):
+            continue
         if tried.said and not (was and was.said):
-            raise Trouble("pack_breaks_use", Repair("list_packs"), pack=offer.name, use=name, why=tried.said)
+            if name == offer.name:
+                raise Trouble("pack_does_not_work", Repair("list_packs"), pack=offer.name, said=tried.said)
+            raise Trouble("pack_breaks_use", Repair("list_packs"), pack=offer.name, use=name, why=f"{tried.said}. ")
         if not tried.said:
             fits.drawn.append(_told(call, offer, name, was, tried))
     return fits
@@ -72,6 +76,15 @@ def _told(call: Call, offer: Offer, name: str, was: trying.Tried | None, now: tr
             told[which] = f"/view?type=temp&subfolder=underlight&filename={file}"
     told["alike"] = trying.alike(was.picture, now.picture) if was and was.picture else None
     return told
+
+
+def _too_small(tried: trying.Tried) -> bool:
+    """The card had no room, which says nothing about the pack."""
+    return "out of memory" in tried.said.lower() or "OutOfMemory" in tried.said
+
+
+def _is_here(call: Call, name: str) -> bool:
+    return any((folder / name).exists() for folders in call.places.models.values() for folder in folders)
 
 
 def _has_files(room: Room, use: Use) -> bool:
