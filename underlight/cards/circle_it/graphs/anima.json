@@ -93,6 +93,102 @@
      "mark": "place",
      "UNDERLIGHT_CUT": "cut"
     },
+    "inside": {
+     "cut": {
+      "title": "part.cut",
+      "parts": [
+       "cut",
+       "developer",
+       "begin",
+       "place"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "picture": "picture",
+       "mark": "place",
+       "cut.IMAGE": "cut",
+       "cut.MASK": "place",
+       "UNDERLIGHT_CUT": "where",
+       "place.LATENT": "start"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "reader",
+       "understand",
+       "nothing"
+      ],
+      "names": {
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid"
+      },
+      "at": [
+       0,
+       380
+      ],
+      "size": [
+       344,
+       330
+      ]
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "filler",
+       "redraw",
+       "hold",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "image": "cut",
+       "place": "place",
+       "positive": "words",
+       "negative": "avoid",
+       "latent_image": "start",
+       "draw.LATENT": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "back"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       710
+      ],
+      "names": {
+       "LATENT": "undeveloped",
+       "samples": "undeveloped",
+       "cut": "where",
+       "back.IMAGE": "result"
+      }
+     }
+    },
     "show": [
      {
       "control": "prompt",

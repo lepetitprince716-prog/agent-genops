@@ -250,8 +250,8 @@ class InsideTest(unittest.TestCase):
         drawn = {(link["origin_id"], link["target_id"]) for link in self.inside["links"] if not link.get("hidden")}
         id = {node["properties"]["underlight"]: node["id"] for node in self.inside["nodes"]}
         self.assertEqual(drawn, {(-10, id["start"]), (-10, id["words"]), (id["start"], id["first"]), (id["first"], id["second"]), (id["second"], id["last"]), (id["last"], -20)})
-        arrows = {("words", "start"), ("start", "first"), ("first", "second"), ("second", "last")}
-        self.assertEqual({tuple(pair) for pair in self.inside["extra"]["underlight"]["arrows"]}, {(id[one], id[other]) for one, other in arrows})
+        arrows = {("words", "start", "words"), ("start", "first", "picture"), ("first", "second", "picture"), ("second", "last", "picture"), ("steps", "first", "numbers"), ("steps", "second", "numbers")}
+        self.assertEqual({tuple(arrow) for arrow in self.inside["extra"]["underlight"]["arrows"]}, {(id[one], id[other], kind) for one, other, kind in arrows})
 
     def test_inner_cards_stand_where_the_recipe_says_and_in_columns_without_one(self):
         places = GRAPHS["clip"]["_sheet"]["cards"]["move"]["inside"]

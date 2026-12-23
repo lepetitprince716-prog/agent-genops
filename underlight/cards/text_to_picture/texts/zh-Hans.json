@@ -35,6 +35,13 @@
  "card.text_to_picture.card.words": "你的话",
  "card.text_to_picture.card.draw": "画出来",
  "card.text_to_picture.card.result": "成品",
+ "card.text_to_picture.card.read": "读懂文字",
+ "card.text_to_picture.card.paint": "画",
+ "card.text_to_picture.card.pace": "步数和 CFG",
+ "card.text_to_picture.avoid": "不要",
+ "card.text_to_picture.undeveloped": "还没显影的图",
+ "card.text_to_picture.steps": "步数",
+ "card.text_to_picture.cfg": "CFG",
  "card.text_to_picture.part.understand": "理解文字",
  "card.text_to_picture.part.said": "你的话到这里"
 }

@@ -17,6 +17,7 @@ ROOM = (1590, 760)
 STEEP = 3
 NARROWEST = 225
 SEEN = {"IMAGE", "MASK", "LATENT", "CONDITIONING", "STRING", "VIDEO", "AUDIO", "MESH", "VOXEL"}
+WORDS = {"CONDITIONING", "STRING"}
 Node = dict[str, Any]
 Link = dict[str, Any]
 Source = tuple[int, int]
@@ -119,14 +120,15 @@ def spread(nodes: list[Node], links: list[Link], places: list[tuple[Any, Any]], 
     return start, end
 
 
-def arrows(nodes: list[Node], links: list[Link]) -> list[list[int]]:
-    """Pairs of neighbours, side by side or one above the other, where something to look at goes from one to the other.
+def arrows(nodes: list[Node], links: list[Link]) -> list[list[Any]]:
+    """Which neighbours, side by side or one above the other, something goes between, and what: `picture`, `words` or `numbers`.
     ComfyUI's own lines cannot tell all of them without crossing sheets, so whoever draws arrows reads them here."""
     boxes, found = {node["id"]: _box(node) for node in nodes}, []
+    kinds: dict[Source, set[str]] = {}
     for link in links:
-        pair = [link["origin_id"], link["target_id"]]
-        if pair in found or link["type"] not in SEEN or not set(pair) <= boxes.keys():
-            continue
+        if link["origin_id"] in boxes and link["target_id"] in boxes:
+            kinds.setdefault((link["origin_id"], link["target_id"]), set()).add("words" if link["type"] in WORDS else "picture" if link["type"] in SEEN else "numbers")
+    for pair, carried in kinds.items():
         one, other = (boxes[number] for number in pair)
         between = [max(one[0], other[0]), max(one[1], other[1]), min(one[2], other[2]), min(one[3], other[3])]
         apart = [side for side in (0, 1) if between[side] >= between[side + 2]]
@@ -134,7 +136,7 @@ def arrows(nodes: list[Node], links: list[Link]) -> list[list[int]]:
             continue
         between[apart[0]], between[apart[0] + 2] = between[apart[0] + 2], between[apart[0]]
         if not any(box[0] < between[2] and between[0] < box[2] and box[1] < between[3] and between[1] < box[3] for box in boxes.values()):
-            found.append(pair)
+            found.append([*pair, next(kind for kind in ("picture", "words", "numbers") if kind in carried)])
     return found
 
 

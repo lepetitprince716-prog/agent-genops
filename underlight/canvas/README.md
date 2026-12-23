@@ -55,7 +55,7 @@ Every `label`, `title` and `names` value is a key for `say`. A graph without `ca
 - Numbers that several cards use are parts of one inner card with `show`. Its outputs go to the others.
 - A field that is fed shows the number that will arrive. Constants and switches are followed (`arriving.py`); where something has to run first, the field says what the graph says.
 - Pictures, words and film are drawn to the next column. Everything else, and whatever would cross a sheet or another wire, is a name at both ends, so name the outputs in `names`.
-- `extra.underlight.arrows` of the inner graph lists every pair of neighbours with something to look at going between them, also where ComfyUI's own line is not drawn. Draw arrows from this list.
+- `extra.underlight.arrows` of the inner graph lists every pair of neighbours that something goes between, as `[from, to, kind]` with the kind `picture`, `words` or `numbers`, also where ComfyUI's own line is not drawn. Draw arrows from this list.
 - `at` and `size` count as everywhere in ComfyUI, from below the title. Our look shows 52 px above that place: leave 24 px between sheets that belong together and 56 where an arrow lies.
 - An inner card with a sampler shows the picture it is working on. The outermost one does not, its picture has a sheet of its own.
 

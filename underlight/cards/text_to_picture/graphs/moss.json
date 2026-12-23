@@ -50,6 +50,112 @@
      "images": "result",
      "words": "words"
     },
+    "inside": {
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "reader",
+       "understand",
+       "nothing"
+      ],
+      "names": {
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid"
+      },
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       330
+      ]
+     },
+     "pace": {
+      "title": "card.pace",
+      "parts": [
+       "model",
+       "shift",
+       "structure",
+       "fewer_calls",
+       "guide",
+       "steps"
+      ],
+      "at": [
+       0,
+       426
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "positive": "words",
+       "negative": "avoid",
+       "GUIDER": "part.guide",
+       "SIGMAS": "part.steps"
+      },
+      "show": [
+       {
+        "control": "in_steps",
+        "to": [
+         "steps.steps"
+        ],
+        "label": "steps"
+       },
+       {
+        "control": "guide_cfg",
+        "to": [
+         "guide.cfg"
+        ],
+        "label": "cfg"
+       }
+      ]
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "paper",
+       "noise",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "draw.output": "undeveloped",
+       "guider": "part.guide",
+       "sigmas": "part.steps"
+      }
+     },
+     "develop": {
+      "title": "part.develop",
+      "parts": [
+       "developer",
+       "develop"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       344,
+       710
+      ],
+      "names": {
+       "LATENT": "undeveloped",
+       "samples": "undeveloped",
+       "IMAGE": "result"
+      }
+     }
+    },
     "show": [
      {
       "control": "prompt",

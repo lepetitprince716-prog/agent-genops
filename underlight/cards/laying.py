@@ -39,10 +39,11 @@ class Laid:
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
     paced = choice.at(settings.get("pace", ""))
     graph = {"_sheet": _with_room(card.recipe(paced), prompt, taken.size if all(taken.size) else SIZES.get(settings.get("shape", ""), (0, 0))), **as_comfy_names(call, paced.model, card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values}))}
-    document = canvas.sheet(graph, _definitions(call, graph), lambda key: call.say(f"card.{card.id}.{key}"), shown)
+    definitions = _definitions(call, graph)
+    document = canvas.sheet(graph, definitions, lambda key: call.say(f"card.{card.id}.{key}"), shown)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
-    return Laid(_as_it_runs(graph, document), document)
+    return Laid(_as_it_runs(graph, document, definitions), document)
 
 
 def _with_room(recipe: dict[str, Any], prompt: str, size: tuple[int, int]) -> dict[str, Any]:
@@ -78,9 +79,9 @@ def _definitions(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
     return found
 
 
-def _as_it_runs(graph: dict[str, Any], document: dict[str, Any]) -> dict[str, Any]:
+def _as_it_runs(graph: dict[str, Any], document: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
     running = {name: id for id, name in document["extra"]["underlight"]["parts"].items()}
-    titles = {running[name]: node.get("title") for name, node in _parts(document) if name in running}
+    titles = {running[name]: node.get("title") or definitions[node["type"]].get("display_name") or node["type"] for name, node in _parts(document) if name in running}
 
     def value(given: Any) -> Any:
         """A whole number stays whole on its way through a browser: 1.0 comes back as 1."""

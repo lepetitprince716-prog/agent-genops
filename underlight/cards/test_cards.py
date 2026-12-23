@@ -193,6 +193,15 @@ class Canvas(Desk):
                 call = replace(self.call(door), language="zh-Hans")
                 drawing.make(call, "x", prompt=words, model=model, settings={"shape": shape, "seed": seed, **({"pace": pace or "careful"} if model == "moss" else {})})
                 ran[door] = self.started.call_args.args[1]
+                document = self.started.call_args.args[5]
+            # A node without a title of ours is called what ComfyUI calls it, and only its page knows that name in the reader's language.
+            cards = {each["id"] for each in document["definitions"]["subgraphs"]}
+            ours = {node["properties"]["underlight"] for level in [document, *document["definitions"]["subgraphs"]] for node in level["nodes"] if node.get("title") and node["type"] not in cards}
+            self.assertTrue(ours)
+            for graph in ran.values():
+                for id, node in graph.items():
+                    if document["extra"]["underlight"]["parts"][id] not in ours:
+                        self.assertTrue(node["_meta"].pop("title"), id)
             for door, graph in ran.items():
                 self.assertEqual(json.dumps(graph, ensure_ascii=False), json.dumps(ran["page"], ensure_ascii=False), f"{name} {door}")
 

@@ -35,6 +35,13 @@
  "card.text_to_picture.card.words": "당신의 말",
  "card.text_to_picture.card.draw": "그리기",
  "card.text_to_picture.card.result": "완성된 그림",
+ "card.text_to_picture.card.read": "글 읽기",
+ "card.text_to_picture.card.paint": "그림 그리기",
+ "card.text_to_picture.card.pace": "스텝 수와 CFG",
+ "card.text_to_picture.avoid": "넣지 않을 것",
+ "card.text_to_picture.undeveloped": "현상 전 그림",
+ "card.text_to_picture.steps": "스텝 수",
+ "card.text_to_picture.cfg": "CFG",
  "card.text_to_picture.part.understand": "글을 이해하기",
  "card.text_to_picture.part.said": "글이 들어오는 곳"
 }
