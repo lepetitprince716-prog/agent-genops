@@ -2,8 +2,9 @@
  * One value on a short pencil line: drag, wheel, arrow keys, or type the number. The quiet dot is where it was given; away from
  * there it is the person's and yellow, and a touch on the name, or a double click, gives it back.
  * `ends` are the words at both sides, or none. `turned(value)` follows the hand; `set(value, given)` puts it there from outside.
+ * `unit` stands behind the number, which has so many `digits`. With `letGo`, giving it back is told there, and `set(value, given, held)` says whose it is.
  */
-export function ruler({ name, back, ends, low, high, turned }) {
+export function ruler({ name, back, ends, low, high, turned, unit = '', digits = 2, letGo }) {
   const element = document.createElement('div')
   element.className = 'ruler'
   element.innerHTML = '<button type="button" class="name"></button><span class="line"><span class="track" role="slider" tabindex="0"><i class="dot"></i><i class="way"></i><i class="knob"></i></span><span class="end"></span><span class="end"></span></span><input inputmode="decimal" autocomplete="off">'
@@ -18,7 +19,9 @@ export function ruler({ name, back, ends, low, high, turned }) {
   track.style.setProperty('--from', share(low < 0 ? 0 : low))
   let now, start = low
 
-  function set(value, given = start) {
+  const written = () => now.toFixed(digits) + (unit && ` ${unit}`)
+
+  function set(value, given = start, held = false) {
     start = given
     track.style.setProperty('--dot', share(start))
     now = Math.round(Math.min(high, Math.max(low, value)) * 100) / 100 || 0
@@ -27,11 +30,11 @@ export function ruler({ name, back, ends, low, high, turned }) {
     track.style.setProperty('--long', Math.abs(share(now) - share(low < 0 ? 0 : low)))
     track.setAttribute('aria-valuenow', now)
     if (ends) track.setAttribute('aria-valuetext', `${now} (${ends[now < (low + high) / 2 ? 0 : 1]})`)
-    const mine = Math.abs(now - start) > 0.004
+    const mine = held || !letGo && Math.abs(now - start) > 0.004
     element.classList.toggle('yours', mine)
     title.disabled = !mine
     title.title = mine ? back : ''
-    if (document.activeElement !== number && element.getRootNode().activeElement !== number) number.value = now.toFixed(2)
+    if (document.activeElement !== number && element.getRootNode().activeElement !== number) number.value = written()
   }
 
   function turn(value) {
@@ -50,8 +53,9 @@ export function ruler({ name, back, ends, low, high, turned }) {
     turn(under(event))
   }
   track.onpointermove = event => { if (track.hasPointerCapture(event.pointerId)) turn(under(event)) }
-  title.onclick = () => turn(start)
-  track.ondblclick = () => turn(start)
+  const giveBack = () => letGo ? letGo() : turn(start)
+  title.onclick = giveBack
+  track.ondblclick = giveBack
   element.addEventListener('wheel', event => {
     event.preventDefault()
     turn(now - Math.sign(event.deltaY || event.deltaX) * (high - low) * 0.02)
@@ -65,8 +69,8 @@ export function ruler({ name, back, ends, low, high, turned }) {
     turn(to)
   }
   number.onfocus = () => number.select()
-  number.oninput = () => { const typed = Number(number.value.replace(',', '.')); if (number.value.trim() && Number.isFinite(typed)) turn(typed) }
-  number.onblur = () => { number.value = now.toFixed(2) }
+  number.oninput = () => { const typed = parseFloat(number.value.replace(',', '.')); if (Number.isFinite(typed)) turn(typed) }
+  number.onblur = () => { number.value = written() }
   number.onkeydown = event => { if (event.key === 'Enter') { event.preventDefault(); number.blur() } }
   return { element, set }
 }

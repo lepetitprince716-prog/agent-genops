@@ -8,6 +8,8 @@
  "models.for.ideogram46": "見せた絵と同じ画風で新しい絵を描きます。",
  "models.for.moss-edit": "どこを変えたいか伝えて、絵を直します。絵全体が描き直されます。",
  "models.for.circle-it": "絵の中の囲んだところだけを描き直します。",
+ "models.for.anima-stage": "舞台に置いたとおりに人や物を描きます。アニメ調のイラスト向け。",
+ "models.for.moss-stage": "舞台に置いたとおりに、絵の具から写真まで好きな描き方で。",
  "models.for.klein-4b": "メモリの少ないグラフィックボードでの絵の手直しに。",
  "models.for.anima-base": "線画に。",
  "models.for.anima-to-train": "Anima に自分の画風を覚えさせます。",

@@ -8,6 +8,8 @@
  "models.for.ideogram46": "보여 준 그림의 화풍으로 새 그림을 그려요.",
  "models.for.moss-edit": "바꾸고 싶은 점을 말하면 그림을 고쳐요. 그림 전체를 다시 그려요.",
  "models.for.circle-it": "그림에서 표시한 한 곳만 바꿔요.",
+ "models.for.anima-stage": "무대에 놓은 그대로 사람과 사물을 그립니다. 애니메이션풍 일러스트용.",
+ "models.for.moss-stage": "무대에 놓은 그대로, 물감부터 사진까지 어떤 방식으로든 그립니다.",
  "models.for.klein-4b": "메모리가 적은 그래픽카드에서 그림을 고칠 때 써요.",
  "models.for.anima-base": "선화용이에요.",
  "models.for.anima-to-train": "Anima에 나만의 화풍을 가르쳐요.",

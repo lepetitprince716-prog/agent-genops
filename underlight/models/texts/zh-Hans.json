@@ -8,6 +8,8 @@
  "models.for.ideogram46": "给它一张图，照那个画风画新的。",
  "models.for.moss-edit": "说一句哪里要变，就照着改图。整张图都会重画。",
  "models.for.circle-it": "圈出图里的一处，只改那里。",
+ "models.for.anima-stage": "照搭好的场景画人和东西，动漫插画。",
+ "models.for.moss-stage": "照搭好的场景画，什么画法都行，从颜料到照片。",
  "models.for.klein-4b": "小显卡上改图。",
  "models.for.anima-base": "画线稿。",
  "models.for.anima-to-train": "教 Anima 画你自己的画风。",

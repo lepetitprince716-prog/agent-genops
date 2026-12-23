@@ -1,4 +1,4 @@
-from . import drawing, on_the_canvas, trying, turning
+from . import drawing, holding, on_the_canvas, trying, turning
 from .drawing import not_here
 from .takes import Taken, kind, loadable, on_top
 

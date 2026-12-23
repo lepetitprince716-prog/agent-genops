@@ -5,8 +5,9 @@ import time
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, kind
+from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ..models import suits
 from . import scene
 from .scene import Stage
 
@@ -24,6 +25,8 @@ def _from_the_graph(found: dict[str, Any]) -> dict[str, Any] | None:
 @kind("stage", back=_from_the_graph)
 def _stage(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The stage of the sheet, with what was given laid over it."""
+    from .telling import in_prompt
+
     before = stage_of(paper)
     if before is None and not given:
         raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
@@ -31,7 +34,7 @@ def _stage(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     if before and call.door == "chat":
         _ask_first(before, stage, given, [], paper.id)
     under = _under(paper)
-    return Taken({name: stage.told()}, {name: json.dumps(stage.told(), ensure_ascii=False)}, under.id if under else "", stage.size)
+    return Taken({name: stage.told()}, {name: json.dumps(stage.told(), ensure_ascii=False)}, under.id if under else "", stage.size, in_prompt(stage))
 
 
 def stage_of(paper: sheets.Sheet, version: str = "") -> Stage | None:
@@ -74,26 +77,52 @@ def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stag
     """What the page needs to show a stage and let it be moved."""
     from .figure import body
 
-    stage = stage_of(sheets.read(call, sheet), version) if sheet else None
-    return Answer({"stage": (stage or scene.read(STARTS)).told(), "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD})
+    paper = sheets.read(call, sheet) if sheet else None
+    stage = stage_of(paper, version) if paper else None
+    card = shelf.card(CARD)
+    drew = holding.before(paper, card) if paper else None
+    choice = drew.choice if drew else suits(call, card.choices)
+    tested = card.settings({}, choice)["strength"]
+    return Answer({
+        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(),
+        "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
+        "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
+        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
+        "idea": drew.version.idea if drew else "",
+    })
 
 
 @operation(doors=("page",), writes=True)
 def keep_stage(call: Call, stage: Annotated[dict[str, Any], "The whole stage."], sheet: Annotated[str, "Which sheet. Empty starts one."] = "", title: Annotated[str, "What a new sheet is called."] = "") -> Answer:
-    """Write down what the person moved. As long as nothing was drawn from it, the stage on the sheet is changed where it lies."""
+    """Write down what the person moved. What an AI set stays a version of its own; the person's own is changed where it lies until something is drawn from it."""
     made = scene.read(stage, Stage())
-    paper = sheets.read(call, sheet) if sheet else sheets.new(call, title or "Stage")
+    paper = sheets.read(call, sheet) if sheet else sheets.new(call, title or call.say(f"card.{CARD}.card.stage"))
     top = paper.version() if paper.now else None
-    drawn_from = {version.source for version in paper.versions}
-    if top and _bare(top) and top.id not in drawn_from:
-        if top.settings["stage"] != made.told():
-            old = call.places.output / top.picture
-            sheets.change(call, paper.id, top.id, settings={"stage": made.told()}, **_picture(call, paper.id, made))
-            old.unlink(missing_ok=True)
-        return Answer({"sheet": paper.id, "version": top.id})
     if top and top.settings.get("stage") == made.told():
         return Answer({"sheet": paper.id, "version": top.id})
-    return Answer({"sheet": paper.id, "version": put_down(call, paper, made, "").id})
+    if top and _bare(top) and "stage" in top.touched and top.id not in {version.source for version in paper.versions}:
+        old = call.places.output / top.picture
+        sheets.change(call, paper.id, top.id, settings={"stage": made.told()}, **_picture(call, paper.id, made))
+        old.unlink(missing_ok=True)
+        return Answer({"sheet": paper.id, "version": top.id})
+    return Answer({"sheet": paper.id, "version": put_down(call, paper, made, "", ("stage",)).id})
+
+
+def _new(call: Call) -> Stage:
+    """One person at ease, called what the page calls them."""
+    name = f"{call.say('stage.shape.figure')} 1"
+    return scene.read({"things": [{**STARTS["things"][0], "name": name}], "camera": {**STARTS["camera"], "looks_at": name}})
+
+
+def _starts(paper: sheets.Sheet, stage: Stage) -> dict[str, Any]:
+    """For everything the person holds, what it was before they took it."""
+    stages = [scene.read(one.settings["stage"]) for one in paper.versions if one.settings.get("stage")]
+    found = {}
+    for name in stage.held:
+        free = next((one for one in reversed(stages) if name not in one.held), None)
+        if free is not None and scene.of(free, name) is not None:
+            found[name] = scene.of(free, name)
+    return found
 
 
 @operation(doors=("page",))
@@ -104,10 +133,10 @@ def stage_words(call: Call, stage: Annotated[dict[str, Any], "The whole stage."]
     return Answer({"words": in_prompt(scene.read(stage))})
 
 
-def put_down(call: Call, paper: sheets.Sheet, stage: Stage, idea: str) -> sheets.Version:
+def put_down(call: Call, paper: sheets.Sheet, stage: Stage, idea: str, touched: tuple[str, ...] = ()) -> sheets.Version:
     """A stage lies on the sheet like any other version: its picture is the grey one, and what is drawn from it comes after it."""
     top = paper.version() if paper.now else None
-    return sheets.add(call, paper.id, card="", choice="", idea=idea or (top.idea if top else ""), settings={"stage": stage.told()}, source=paper.now, state="done", **_picture(call, paper.id, stage))
+    return sheets.add(call, paper.id, card="", choice="", idea=idea or (top.idea if top else ""), settings={"stage": stage.told()}, touched=touched, source=paper.now, state="done", **_picture(call, paper.id, stage))
 
 
 def _picture(call: Call, sheet: str, stage: Stage) -> dict[str, Any]:

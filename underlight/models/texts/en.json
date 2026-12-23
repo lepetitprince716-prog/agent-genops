@@ -8,6 +8,8 @@
  "models.for.ideogram46": "A new picture in the style of one you show it.",
  "models.for.moss-edit": "Changing a picture by saying what should be different. It redraws the whole picture.",
  "models.for.circle-it": "Changing one place of a picture and leaving the rest alone.",
+ "models.for.anima-stage": "Drawing people and things the way they stand on a stage, in anime illustration.",
+ "models.for.moss-stage": "Drawing a stage in any manner, from paint to photograph.",
  "models.for.klein-4b": "Changing a picture on a small card.",
  "models.for.anima-base": "Line art.",
  "models.for.anima-to-train": "Teaching Anima a style of your own.",

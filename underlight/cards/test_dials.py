@@ -60,11 +60,12 @@ class Dials(unittest.TestCase):
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
             shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed")]
-            outside = [dial.id for dial in choice.dials][: 6 if choice.dial("width") else 5]
+            its_own = [control.id for control in card.own_controls() if control.kind == "number"]
+            outside = [*its_own, *(dial.id for dial in choice.dials)][: 6 if choice.dial("width") else 5]
             self.assertEqual(shown, outside, f"{card.id} {choice.id}")
             for its in card.recipe(choice)["cards"].values():
                 for item in its.get("show", ()):
-                    if item["control"] in outside:
+                    if item["control"] in outside and item["control"] not in its_own:
                         self.assertEqual(item["label"], f"dial.{item['control']}")
 
     def test_a_dial_without_an_effect_is_not_there(self):

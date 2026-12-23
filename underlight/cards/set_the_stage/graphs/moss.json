@@ -1,0 +1,431 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "stage": [
+    "stage.stage"
+   ],
+   "strength": [
+    "follow.strength"
+   ],
+   "steps": [
+    "draw.steps"
+   ],
+   "cfg": [
+    "draw.cfg"
+   ],
+   "seed": [
+    "draw.seed"
+   ]
+  },
+  "cards": {
+   "stage": {
+    "parts": [
+     "stage"
+    ],
+    "title": "card.stage",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     420
+    ],
+    "names": {
+     "stage.grey": "grey",
+     "stage.depth": "depth",
+     "stage.bodies": "bodies",
+     "stage.regions": "regions",
+     "stage.skeletons": "skeletons",
+     "stage.width": "width",
+     "stage.height": "height"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "words",
+     "model",
+     "keep",
+     "shift",
+     "structure",
+     "reader",
+     "developer",
+     "said",
+     "understand",
+     "nothing",
+     "follow",
+     "paper",
+     "draw",
+     "develop"
+    ],
+    "title": "card.draw",
+    "at": [
+     420,
+     0
+    ],
+    "size": [
+     440,
+     560
+    ],
+    "names": {
+     "STRING": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "images": "result",
+     "words": "words",
+     "image": "depth",
+     "width": "width",
+     "height": "height"
+    },
+    "inside": {
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "reader",
+       "understand",
+       "nothing"
+      ],
+      "names": {
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid"
+      },
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       330
+      ]
+     },
+     "follow": {
+      "title": "card.follow",
+      "parts": [
+       "developer",
+       "follow"
+      ],
+      "at": [
+       0,
+       426
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "follow.positive": "words",
+       "follow.negative": "avoid",
+       "color_map": "regions",
+       "depth_map": "depth",
+       "VAE": "part.developer"
+      },
+      "show": [
+       {
+        "control": "strength",
+        "label": "strength"
+       }
+      ]
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "keep",
+       "shift",
+       "structure",
+       "paper",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "draw.LATENT": "undeveloped",
+       "positive": "words",
+       "negative": "avoid",
+       "model": "follows"
+      }
+     },
+     "develop": {
+      "title": "part.develop",
+      "parts": [
+       "develop"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       344,
+       710
+      ],
+      "names": {
+       "LATENT": "undeveloped",
+       "samples": "undeveloped",
+       "IMAGE": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "strength",
+      "label": "strength"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     950,
+     0
+    ],
+    "names": {
+     "IMAGE": "result",
+     "images": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "stage": "part.stage",
+   "model": "part.model",
+   "keep": "part.keep",
+   "shift": "part.shift",
+   "structure": "part.structure",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "understand": "part.understand",
+   "nothing": "part.nothing",
+   "follow": "part.follow",
+   "paper": "part.paper",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "save": "part.save"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "stage": {
+  "class_type": "UnderlightStage",
+  "inputs": {
+   "stage": "{}"
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_image_base_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "keep": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "lora_name": "moss_image_color_depth_control.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 5.0,
+   "sampling": "flow",
+   "model": [
+    "keep",
+    0
+   ]
+  }
+ },
+ "structure": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "double_layers": "",
+   "single_layers": "22",
+   "start_percent": 0.0,
+   "end_percent": 1.0,
+   "model": [
+    "shift",
+    0
+   ]
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "understand": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "said",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "follow": {
+  "class_type": "MOSSImageControl",
+  "inputs": {
+   "positive": [
+    "understand",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "color_map": [
+    "stage",
+    3
+   ],
+   "depth_map": [
+    "stage",
+    1
+   ],
+   "strength": 0.8,
+   "start_percent": 0.0,
+   "end_percent": 0.5
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "stage",
+    5
+   ],
+   "height": [
+    "stage",
+    6
+   ],
+   "batch_size": 1
+  }
+ },
+ "draw": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "structure",
+    0
+   ],
+   "positive": [
+    "follow",
+    0
+   ],
+   "negative": [
+    "follow",
+    1
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ],
+   "seed": 0,
+   "steps": 20,
+   "cfg": 3.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "develop",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

@@ -10,12 +10,14 @@ from ..hub.pictures import path_of
 
 @dataclass(frozen=True)
 class Taken:
-    """What a card works on beside words. `kept` goes into the sheet, `values` into the graph by the names its recipe binds, `source` is the version it all came from, `size` the width and height of its picture."""
+    """What a card works on beside words. `kept` goes into the sheet, `values` into the graph by the names its recipe binds, `source` is the version it all came from, `size` the width and height of its picture.
+    `says` is added to a bare idea that no AI turned into a prompt, where the words have to agree with what is given."""
 
     kept: dict[str, Any] = field(default_factory=dict)
     values: dict[str, Any] = field(default_factory=dict)
     source: str = ""
     size: tuple[int, int] = (0, 0)
+    says: str = ""
 
 
 Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
@@ -64,7 +66,7 @@ def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: d
     for name, what in takes.items():
         if paper and what in _kinds:
             one = _kinds[what](call, paper, name, given.get(name))
-            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size)
+            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says)
     return all_of_it
 
 

@@ -251,6 +251,49 @@
    "family": "anima"
   },
   {
+   "id": "anima-stage",
+   "name": "Anima 3D Pose + Depth",
+   "jobs": [
+    "stage"
+   ],
+   "offer": "yes",
+   "terms": "anima",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-3dpose",
+    "anima-lllite-depth"
+   ],
+   "family": "anima"
+  },
+  {
+   "id": "moss-stage",
+   "name": "MOSS-Image Color + Depth",
+   "jobs": [
+    "stage"
+   ],
+   "offer": "yes",
+   "terms": "apache-2.0",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "moss-base-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small",
+    "moss-color-depth"
+   ],
+   "family": "moss"
+  },
+  {
    "id": "klein-4b",
    "name": "FLUX.2 klein 4B",
    "jobs": [
@@ -1026,6 +1069,63 @@
      "host": "modelscope",
      "repo": "Comfy-Org/Anima-LLLite",
      "path": "model_patches/anima-lllite-inpainting-v2.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "anima-lllite-depth",
+   "folder": "model_patches",
+   "name": "anima-lllite-depth-1.safetensors",
+   "bytes": 7864128,
+   "sha256": "81357e51cd59874b4fbdda1eb3117aa73eafe36cc7efb9cf80a152d6bc8d0602",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-depth-1.safetensors",
+     "revision": "5b79999eead3359a3b888af05ae868d5abed34a2"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-depth-1.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "anima-3dpose",
+   "folder": "model_patches",
+   "name": "anima_3dpose_6200.safetensors",
+   "bytes": 51133576,
+   "sha256": "97542346a658d23ca65368b568aa9aaf2486ccda8942612983aaffdc986cd495",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "toyxyz/Anima_ControlNet-LLLite",
+     "path": "anima_3dpose_6200.safetensors",
+     "revision": "37f3a4b6574f1dce3dfe3b5440285a39b11b3d8d"
+    }
+   ]
+  },
+  {
+   "id": "moss-color-depth",
+   "folder": "loras",
+   "name": "moss_image_color_depth_control.safetensors",
+   "bytes": 313063368,
+   "sha256": "e5c0c3efd05e4269207a39de6005798f14c90c6687c89c54eaffe4b76c43a763",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "loras/moss_image_color_depth_control.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "loras/moss_image_color_depth_control.safetensors",
      "revision": "master"
     }
    ]

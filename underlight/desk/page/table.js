@@ -10,6 +10,7 @@ import { letterButton, lettersOver } from './lettering/mount.js'
 import { coloursOver, drawingTools, moreFiles } from './colours/hook.js'
 import './colours/drop.js'
 import { saveButton, savingOver } from './saving/mount.js'
+import { staged, stageButton } from './stage/mount.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -24,6 +25,10 @@ view(() => {
   showNotes()
   table.hidden = desk.firstStart || !desk.opened
   if (table.hidden) return
+  if (staged()) {
+    stack.className = 'stack spread'
+    return fill(stack, ['staged'], () => h('div', { class: 'sheet on-top' }, staged()))
+  }
   const version = top()
   const name = version ? nameOf(desk.sheet.id, version.id) : ''
   const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
@@ -98,6 +103,7 @@ function foot(version, name) {
     desk.circle && h('button', { type: 'button', id: 'change-place', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
     desk.light && h('button', { type: 'button', id: 'hold-lamp', onclick: () => holdLamp(name + version.picture) }, say('desk.hold_lamp')),
     letterButton(version, name),
+    stageButton(version),
     ...drawingTools(version, name), ...moreFiles(version),
     saveButton(version, name))
 }

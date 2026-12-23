@@ -1,0 +1,85 @@
+{
+ "id": "set_the_stage",
+ "envelope": "draw",
+ "takes": {
+  "idea": "words",
+  "stage": "stage"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "strength",
+   "kind": "number",
+   "default": 0.8,
+   "low": 0,
+   "high": 1,
+   "step": 0.05
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "anima-stage",
+   "writing": "anima",
+   "reads": [
+    "en"
+   ],
+   "smallest_card": 8,
+   "lead": "safe, ",
+   "dials": [
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "sgm_uniform",
+      "beta",
+      "normal",
+      "kl_optimal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moss",
+   "graph": "moss.json",
+   "model": "moss-stage",
+   "writing": "moss",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "cfg",
+     "low": 1.5,
+     "high": 6,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 10,
+     "high": 30,
+     "step": 1
+    }
+   ]
+  }
+ ]
+}

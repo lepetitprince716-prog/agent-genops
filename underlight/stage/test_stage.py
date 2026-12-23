@@ -5,12 +5,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.cards import pretend
-from underlight.hub import Trouble, operations, sheets
+from underlight.cards import drawing, pretend
+from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.stage import desk, figure, pictures, scene, setting, telling
@@ -25,6 +26,7 @@ COUNTER = {
     "camera": {"behind": "shop girl", "distance": 1.5, "height": 0.9, "lens": 28},
     "lamp": {"comes_from": "left", "height": 22},
 }
+pretend.NODES.update(json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8")))
 
 
 def call(folder: Path, door: str = "chat") -> Call:
@@ -169,7 +171,10 @@ class DeskTest(unittest.TestCase):
         moved = {**made["stage"], "held": ["guest", "camera.lens"]}
         moved["camera"] = {**moved["camera"], "lens": 50}
         kept = desk.keep_stage(self.page, moved, made["sheet"]).result
-        self.assertEqual(kept["version"], made["version"])
+        self.assertEqual(kept["version"], "v2")
+        self.assertEqual(desk.keep_stage(self.page, {**moved, "size": [512, 512]}, made["sheet"]).result["version"], "v2")
+        opened = desk.open_stage(self.page, made["sheet"]).result
+        self.assertEqual((opened["starts"]["camera.lens"], opened["starts"]["guest"]["pose"]), (28, "reach_out"))
         with self.assertRaises(Trouble) as raised:
             desk.set_stage(self.chat, {"things": [{"name": "guest", "pose": "wave"}], "camera": {"lens": 24, "height": 1}}, made["sheet"])
         self.assertEqual((raised.exception.code, raised.exception.facts["names"]), ("stage_held", "guest, camera.lens"))
@@ -183,6 +188,28 @@ class DeskTest(unittest.TestCase):
         sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="anima", source="v1", state="done", settings={"stage": made["stage"]})
         self.assertEqual(desk.keep_stage(self.page, {**made["stage"], "size": [512, 512]}, made["sheet"]).result["version"], "v3")
         self.assertEqual(desk.see_stage(self.chat, made["sheet"]).result["stage"]["size"], [512, 512])
+
+    def test_the_card_draws_with_the_stage_and_says_in_words_what_it_shows(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        for model in ("anima", "moss"):
+            with self.subTest(model), mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(jobs, "start") as start:
+                drawing.draw(self.page, {"idea": "an old general store", "card": desk.CARD, "model": model, "sheet": made["sheet"], "settings": {"strength": 0.45}}, ("strength",))
+                graph = start.call_args.args[1]
+                node = {one["class_type"]: one["inputs"] for one in graph.values()}
+                self.assertEqual(scene.read(node["UnderlightStage"]["stage"]).told(), made["stage"])
+                self.assertEqual({one["inputs"]["strength"] for one in graph.values() if "strength" in one["inputs"]}, {0.45})
+                version = sheets.read(self.chat, made["sheet"]).version()
+                self.assertIn("an old general store, 1 girl and 1 boy, from behind", version.prompt)
+                self.assertEqual(version.settings["stage"], made["stage"])
+
+    def test_a_moved_camera_changes_the_words_of_a_person_but_not_those_of_an_ai(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        with mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(jobs, "start"):
+            for words, expected in (({}, "from above"), ({"prompt": "my own words", "written_by": "an AI"}, "my own words")):
+                drawing.draw(self.page, {"idea": "a shop", "card": desk.CARD, "model": "anima", "sheet": made["sheet"], **words})
+                desk.set_stage(self.chat, {"camera": {"height": 3.5 if not words else 1}}, made["sheet"])
+                drawing.draw(self.page, {"idea": "a shop", "card": desk.CARD, "sheet": made["sheet"], "settings": {}})
+                self.assertIn(expected, sheets.read(self.chat, made["sheet"]).version().prompt)
 
     def test_a_sheet_without_a_stage_offers_one(self) -> None:
         paper = sheets.new(self.chat, "x")

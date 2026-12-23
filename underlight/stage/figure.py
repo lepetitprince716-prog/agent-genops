@@ -23,6 +23,7 @@ SIZES = {name: 2 if name.split("_")[-1] in ("elbow", "knee", "hand", "foot") els
 _BEFORE = {"hips": "body", "waist": "hips", "chest": "waist", "neck": "chest", "head": "neck", "arm": "chest", "elbow": "arm", "hand": "elbow", "leg": "body", "knee": "leg", "foot": "knee"}
 _HANGS_ON = {"leg": "hips"}
 _HANGING = ("arm", "thumb", "leg", "sole")
+_TUBES = (("torso", ""), ("head", ""), ("nose", ""), *((name, side) for side in ("left", "right") for name in _HANGING))
 
 
 @lru_cache(maxsize=None)
@@ -66,7 +67,7 @@ class Figure:
     """The figure set into a pose. `places` and `frames` are the joints; `points`, `faces` the skin; `seat` which points it sits on."""
 
     def __init__(self, build: str, height: float, turns: Turns):
-        self.build = build
+        self.build, self.height = build, height
         rest, self.big = build_of(build, height)
         tall = rest["head"][1] + 12 * self.big
         self.scale = height / tall
@@ -94,9 +95,8 @@ class Figure:
 
     def _skin(self) -> None:
         parts = body()["builds"][self.build]
-        tubes = [("torso", ""), ("head", ""), ("nose", "")] + [(name, side) for side in ("left", "right") for name in ("arm", "thumb", "leg", "sole")]
         points, faces, seat, count = [], [], [], 0
-        for name, side in tubes:
+        for name, side in _TUBES:
             rings = parts[name]
             made = self._tube(rings, side, name == "sole")
             points.append(made)
@@ -129,6 +129,31 @@ class Figure:
             made.append(middle + reaches * scale @ frame.T)
         return np.concatenate([*made, made[0].mean(0, keepdims=True), made[-1].mean(0, keepdims=True)])
 
+    def weights(self) -> dict[str, list[tuple[float, list[int]]]]:
+        """For a program that bends skins itself: how much every point follows which joint. Asked of a figure that stands straight."""
+        parts, sides = body()["builds"][self.build], body()["sides"]
+        found: dict[str, list[tuple[float, list[int]]]] = {}
+        start = 0
+        for name, side in _TUBES:
+            rings = parts[name]
+            for n, (bone, *ring) in enumerate(rings):
+                joint, points = _of(side, bone), [*range(start + n * sides, start + (n + 1) * sides)]
+                points += [start + len(rings) * sides + end for end, last in enumerate((0, len(rings) - 1)) if n == last]
+                near = [_of(side, rings[other][0]) for other in (n - 1, n + 1) if 0 <= other < len(rings) and rings[other][0] != bone]
+                middle = self.places[joint] + np.array([0, ring[0] * self.scale, 0])
+                share = _share(np.linalg.norm(middle - self.places[max(joint, near[0], key=_depth)]) / (self.scale * 100)) if near and name != "sole" else 0
+                found.setdefault(joint, []).append((round(1 - share, 3), points))
+                if share:
+                    found.setdefault(near[0], []).append((round(share, 3), points))
+            start += len(rings) * sides + 2
+        return found
+
+
+def before(joint: str) -> str:
+    """The joint this one is turned from, or nothing for the whole body."""
+    side, _, limb = joint.rpartition("_")
+    return _of(side, _BEFORE[limb]) if limb in _BEFORE else ""
+
 
 def _of(side: str, limb: str) -> str:
     return f"{side}_{limb}" if limb in LIMBS else limb
@@ -145,9 +170,13 @@ def _depth(joint: str) -> int:
     return steps
 
 
+def _share(away: float) -> float:
+    return 0.5 * max(0.0, 1 - away / 0.09)
+
+
 def _between(frame: np.ndarray, other: np.ndarray, away: float) -> np.ndarray:
     """A ring near a joint looks half the way over to the next bone, so that the skin bends instead of breaking."""
-    share = 0.5 * max(0, 1 - away / 0.09)
+    share = _share(away)
     mixed = frame * (1 - share) + other * share
     up = mixed[:, 1] / np.linalg.norm(mixed[:, 1])
     across = mixed[:, 0] - up * (mixed[:, 0] @ up)
@@ -206,6 +235,10 @@ def turn_of(frame: np.ndarray, limb: str, side: str) -> list[float]:
     elif limb in ("elbow", "knee"):
         rest = np.arctan2(frame[0, 2], frame[0, 0])
         found = [np.arctan2(-frame[2, 1] if limb == "elbow" else frame[2, 1], frame[1, 1]), out * rest]
+    elif limb == "hand":
+        found = [-out * np.arctan2(frame[1, 0], frame[0, 0]), -np.arctan2(frame[2, 1], frame[2, 2])]
+    elif limb == "foot":
+        found = [np.arctan2(-frame[1, 2], frame[1, 1]), out * np.arctan2(-frame[2, 0], frame[0, 0])]
     else:
         found = [np.arcsin(np.clip(-frame[1, 2], -1, 1)), -np.arctan2(frame[1, 0], frame[1, 1]), np.arctan2(frame[0, 2], frame[2, 2])]
     return [round(float(np.degrees(value)), 1) for value in found]

@@ -52,6 +52,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     choice = _choice(call, chosen, given, before, chosen.like(paper.version(thing.source)) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id
     given = _words(given, before if same else None)
+    if thing.says and not given["written_by"] and before and given["prompt"] == before.version.prompt:
+        given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
     words = given["prompt"] or given["idea"]
     if not given["prompt"] and call.door == "chat" and choice.writing:
@@ -65,7 +67,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None:
         _ask_first(call, chosen, given, before if same else None, set_to, wearing.NAMES)
-    words = wearing.said(call, given["prompt"] or choice.lead + given["idea"], set_to, given["sheet"])
+    words = wearing.said(call, given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says))), set_to, given["sheet"])
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
