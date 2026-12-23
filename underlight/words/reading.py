@@ -15,6 +15,10 @@ _KANA, _HANGUL, _HAN = r"\u3040-\u30ff\uff66-\uff9f", r"\u1100-\u11ff\u3130-\u31
 FOREIGN = re.compile(f"[{_KANA}{_HANGUL}{_HAN}]")
 LETTERING = re.compile(r"\"([^\"\n]+)\"|“([^”\n]+)”|「([^」\n]+)」|『([^』\n]+)』|《([^》\n]+)》|‘([^’\n]+)’")
 _AFTER_ONE_SYLLABLE = r"(?=(?:이|가|을|를|은|는|에|에서|의|과|와|도|로|으로|만|이랑|랑|하고)?(?:$|[^\uac00-\ud7af]))"
+_LAUGHTER = re.compile(r"[ㅋㅎㅠㅜ]{2,}|(?<![a-z])w{2,}(?![a-z.])|[（(]笑[）)]|哈{3,}|[~～♪♡♥]+")
+_LETTERS = re.compile(f"[{_KANA}{_HANGUL}{_HAN}A-Za-z]")
+_NOTHING = 5
+"""So many letters without one known word in them are no sentence."""
 _TRADITIONAL = str.maketrans(*(HERE / "traditional.txt").read_text(encoding="utf-8").split())
 
 
@@ -25,6 +29,15 @@ def without_lettering(words: str) -> str:
 def is_foreign(words: str) -> bool:
     """Whether a model that reads only English would miss some of it. What stands in quotation marks is to be drawn, not understood."""
     return bool(FOREIGN.search(without_lettering(words)))
+
+
+def without_laughter(words: str) -> str:
+    kept = [(quoted.start(), quoted.end()) for quoted in LETTERING.finditer(words)]
+    return _LAUGHTER.sub(lambda its: its[0] if any(start <= its.start() < end for start, end in kept) else " ", words)
+
+
+def is_noise(words: str) -> bool:
+    return not known_words(words) and len(_LETTERS.findall(without_lettering(words))) >= _NOTHING
 
 
 def language(words: str) -> Language:
@@ -54,18 +67,26 @@ def known_words(words: str) -> list[tuple[str, str]]:
 
 def names(words: str) -> list[tuple[str, str]]:
     its = language(words)
-    text = _simplified(without_lettering(words), its)
+    text = simplified(without_lettering(words), its)
     return [(without_lettering(words)[at:at + len(name)], english) for at, name, english in _names_in(text, its)]
 
 
 def _known_in(words: str, its: Language) -> list[tuple[str, str]]:
-    text, english = _simplified(words, its), _known(its)[1]
+    text, english = simplified(words, its), _known(its)[1]
     people = {at: (name, its_english) for at, name, its_english in _names_in(text, its)}
     for at, (name, _) in people.items():
         text = text[:at] + " " * len(name) + text[at + len(name):]
     places = {match.start(): (match[0], english[match[0]]) for match in _known(its)[0].finditer(text)} | people
+    if its == "zh":
+        places |= _one_sign_before(text, places)
     found = {words[at:at + len(word)]: its_english for at, (word, its_english) in sorted(places.items())}
     return [*found.items()]
+
+
+def _one_sign_before(text: str, places: dict[int, tuple[str, str]]) -> dict[int, tuple[str, str]]:
+    """In `胖橘猫` and `木招牌` one sign says how the thing is. Alone it is a part of countless other words."""
+    taken = {at + number for at, (word, _) in places.items() for number in range(len(word))}
+    return {at - 1: (text[at - 1], _before()[text[at - 1]]) for at, (_, english) in places.items() if at and at - 1 not in taken and text[at - 1] in _before() and not re.match(r"\w+ing\b|in |on |at |under ", english)}
 
 
 def _names_in(text: str, its: Language) -> list[tuple[int, str, str]]:
@@ -74,7 +95,7 @@ def _names_in(text: str, its: Language) -> list[tuple[int, str, str]]:
     return [found for found in names_in(text, its) if not (word := pattern.match(text, found[0])) or len(word[0]) < len(found[1])]
 
 
-def _simplified(text: str, its: Language) -> str:
+def simplified(text: str, its: Language) -> str:
     return text.translate(_TRADITIONAL) if its == "zh" else text
 
 
@@ -87,6 +108,11 @@ def _known(its: Language) -> tuple[re.Pattern[str], dict[str, str]]:
     if its == "ja":  # one sign beside another is a part of a longer word or of a name
         return re.compile("|".join(rf"(?<![{_HAN}]){word}(?![{_HAN}])" if len(word) == 1 else re.escape(word) for word in longest)), english
     return re.compile("|".join(map(re.escape, longest))), english
+
+
+@lru_cache(maxsize=1)
+def _before() -> dict[str, str]:
+    return json.loads((HERE / "before.json").read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)

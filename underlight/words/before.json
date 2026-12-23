@@ -1,0 +1,5 @@
+{
+ "胖": "fat", "瘦": "thin", "高": "tall", "矮": "short", "大": "big", "小": "small", "老": "old", "旧": "old", "新": "new", "破": "ragged", "空": "empty", "湿": "wet", "脏": "dirty", "圆": "round", "方": "square", "长": "long", "短": "short", "厚": "thick", "薄": "thin",
+ "木": "wooden", "铁": "iron", "石": "stone", "铜": "bronze", "金": "golden", "银": "silver", "纸": "paper", "布": "cloth", "草": "straw", "冰": "ice", "雪": "snowy", "竹": "bamboo", "皮": "leather", "玉": "jade", "泥": "clay",
+ "红": "red", "橙": "orange", "黄": "yellow", "绿": "green", "青": "blue-green", "蓝": "blue", "紫": "purple", "粉": "pink", "黑": "black", "白": "white", "灰": "grey", "棕": "brown", "花": "patterned"
+}

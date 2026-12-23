@@ -6,7 +6,8 @@ import re
 from collections.abc import Callable
 from functools import lru_cache
 
-from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, known_words, language, lettering, names
+from .mending import articles, is_light, mended, redescribed, undescribed
+from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, names, without_laughter
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
@@ -22,6 +23,10 @@ _QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']"
 
 _YOUNG = re.compile(r"\b(a |the |)(?!(?:wo)?man|mother|father|parent|couple|sister|brother|her|his|it|friend)([a-z]+)'s baby\b", re.I)
 """A dragon's baby is drawn as a human one."""
+_OVER = re.compile(r"(\bhold(?:s|ing)? (?:an|the|his|her|its) umbrella) (?:to|for) ", re.I)
+
+
+_PEOPLE = {"girl", "boy", "woman", "man", "child", "baby", "mother", "father", "grandmother", "grandfather", "sister", "brother", "student", "teacher", "doctor", "nurse", "chef", "waiter", "officer", "firefighter", "worker", "princess", "prince", "king", "queen", "knight", "witch", "wizard", "samurai", "soldier", "robot", "youngest", "granddaughter", "grandson", "friend"}
 
 
 class NotUnderstood(Exception):
@@ -38,7 +43,8 @@ def _line(line: str, ask: Ask) -> str:
         return _pieces(line, ask)
     if len(line) <= _LONG:
         return _whole(line, ask)
-    return " ".join(f"{_whole(part, ask).rstrip('.')}." for part in _parts(line))
+    parts = _parts(line)
+    return " ".join(f"{_whole(part, ask).rstrip('.')}." for part in [part for part in parts if not is_noise(part)] or parts[:1])
 
 
 def _parts(line: str) -> list[str]:
@@ -67,24 +73,35 @@ def _pieces(line: str, ask: Ask) -> str:
 
 
 def _whole(words: str, ask: Ask) -> str:
-    words = words.strip()
+    words = without_laughter(words).strip()
+    if is_noise(words):
+        raise NotUnderstood(words)
     alone = known_words(words)
     people = {english for _, english in names(words)}
-    tries: list[tuple[int, str]] = []
+    tries: list[tuple[int, str, Known]] = []
     lost = alone
-    for way in (_as_it_is, _with_english_words_in_it, _clause_by_clause):
+    for way in _ways(words):
         if (answer := way(words, lost, ask)) is None or (english := _usable(words, answer)) is None:
             continue
+        english = redescribed(english, undescribed(english, alone))
         lost, strayed = _lost(alone, english, people), _strayed(alone, english)
-        if not lost and not strayed:
-            return english
-        tries.append((len(lost) + len(strayed), english))
+        if not strayed and all(is_light(its) for _, its in lost):
+            return mended(words, english, alone, lost)
+        tries.append((sum(1 if is_light(its) else 2 for _, its in lost) + 2 * len(strayed), english, lost))
         lost = lost or alone
     if (not tries or len(alone) == 1 and lost) and (only := _only_word(words)):
         return only
     if not tries:
         raise NotUnderstood(words)
-    return min(tries, key=lambda one: one[0])[1]
+    _, english, lost = min(tries, key=lambda one: one[0])
+    return mended(words, english, alone, lost)
+
+
+def _ways(words: str) -> tuple[Callable[[str, Known, Ask], str | None], ...]:
+    """Where several people each do something of their own, one long answer mixes up who does what."""
+    busy = [clause for clause in _CLAUSE.split(words) if any({*english.split()} & _PEOPLE for _, english in known_words(clause))]
+    whole = (_as_it_is, _with_english_words_in_it)
+    return (_clause_by_clause, *whole) if len(busy) > 1 else (*whole, _clause_by_clause)
 
 
 def _only_word(words: str) -> str:
@@ -143,7 +160,7 @@ def _shots(its: str) -> list[list[str]]:
 def _usable(words: str, answer: str) -> str | None:
     """The answer with the lettering as it was, or nothing when it is empty, endless, a copy of an example, or still foreign."""
     english = answer.lstrip().split("\n")[0].strip()
-    english = _YOUNG.sub(r"\1baby \2", _lettered(words, english.rstrip(_ENDS)))
+    english = articles(_OVER.sub(r"\1 over ", _YOUNG.sub(r"\1baby \2", _lettered(words, english.rstrip(_ENDS)))))
     plain = LETTERING.sub(" ", english)
     if not re.search("[A-Za-z]{2}", plain) or FOREIGN.search(plain):
         return None
@@ -178,12 +195,22 @@ def _counts(words: str, plain: str) -> bool:
     return all(number in said or said & {*_COUNTED.get(number, ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
 
 
-_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "large", "small", "old", "people"}
+_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who"}
+_ALIKE = {word: group[0] for group in map(str.split, (
+    "small little tiny mini", "large big huge giant enormous gigantic massive", "fat chubby plump overweight", "old elderly ancient aged antique", "stairs staircase steps stairway", "dusk evening sunset twilight sunsets",
+    "dawn daybreak sunrise morning", "fog mist misty foggy haze hazy", "sleeping asleep sleepy napping nap doze dozing snoring sleep slept", "wet soaked soaking drenched", "holding hold held carrying carries",
+    "gazing gaze looking look looks staring stare stares watching watch watches", "sofa couch", "bicycle bike", "gift present", "picture painting drawing", "coat jacket", "forest woods", "sea ocean", "beach shore seaside", "alone lonely single",
+    "shop store", "beautiful pretty", "happy cheerful joyful", "jumping leaping hopping", "lying lies lie laid", "sitting sits seated sit", "standing stands stood", "riding rides ride rode", "wearing wears dressed", "road street path", "kid child children", "photo photograph", "lamp light lights lantern", "stone rock", "exhausted tired weary",
+)) for word in group}
+_ALIKE |= {"raincoat": "slicker", "rainbow": "arch", "sunglasses": "shades", "sunflower": "helianthus", "sunflowers": "helianthus", "snowman": "frosty", "snowflakes": "flakes", "fireworks": "rockets", "firefighter": "rescuer", "fireplace": "hearth", "fireflies": "glowworms", "moonlight": "lunar", "starfish": "asteroid", "handbag": "purse"}
+"""They begin like another word."""
+_IS_ALSO = {"grandmother": "old woman", "grandma": "grandmother old woman", "grandfather": "old man", "grandpa": "grandfather old man", "mother": "woman", "father": "man", "lady": "woman", "guy": "man", "boy": "child", "girl": "child", "kitten": "cat small", "puppy": "dog small", "baby": "child"}
 
 
 def _lost(known: Known, english: str, people: set[str]) -> Known:
     """Known words of which nothing arrived, and names that are not whole. A bookstore is a bookshop, and who sits is sitting."""
-    said = {word[:4] for word in _parts_of(english)}
+    also = " ".join(_IS_ALSO[word] for word in re.findall("[a-z]+", english.lower()) if word in _IS_ALSO)
+    said = {word[:4] for word in _parts_of(f"{english} {also}")}
     return [(word, its) for word, its in known if (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said)]
 
 
@@ -197,7 +224,7 @@ def _strayed(known: Known, english: str) -> set[str]:
 
 
 def _parts_of(english: str) -> set[str]:
-    return {_stem(word) for word in {*re.findall(r"[a-z]{3,}", english.lower().replace("-", ""))} - _SMALL}
+    return {_stem(_ALIKE.get(word, word)) for word in {*re.findall(r"[a-z]{3,}", english.lower().replace("-", ""))} - _SMALL}
 
 
 def _stem(word: str) -> str:

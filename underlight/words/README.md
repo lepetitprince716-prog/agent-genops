@@ -6,6 +6,9 @@ Anima and its relatives read only English. Somebody who writes in Chinese, Japan
 |---|---|
 | `reading.py` | in which language somebody wrote, what is lettering, which words of it are known |
 | `known/<language>.json` | everyday words for pictures with their English |
+| `before.json` | signs that describe the known word right behind them, such as `胖` in `胖橘猫` |
+| `mending.py` | puts what an answer left out back: a describing word before its thing, a time or a deed at the end |
+| `unsure.py`, `telling.py` | the words of a sentence our lists do not know, for the page to name |
 | `names.py`, `names.json` | names of people and how they are read: surnames and signs of Chinese names, common Japanese and Korean names |
 | `shots.json` | the examples the encoder is shown, in the language of the sentence |
 | `english.py` | asks, looks at the answer, asks in another way, or gives up with `NotUnderstood` |
@@ -18,7 +21,9 @@ Anima and its relatives read only English. Somebody who writes in Chinese, Japan
 
 What an AI writes is never translated. A model that reads the sentence itself gets the sentence. A sentence that is mostly English keeps its English, and only the rest is put into it.
 
-An answer is used when it is not empty, endless, repeated or a copy of an example, has no foreign letters, and still has the numbers and the Latin names of the sentence. What stands in quotation marks is put back letter for letter. A name is read by `names.py` and has to come through whole. Of several answers the one that lost the fewest known words wins.
+An answer is used when it is not empty, endless, repeated or a copy of an example, has no foreign letters, and still has the numbers and the Latin names of the sentence. What stands in quotation marks is put back letter for letter. A name is read by `names.py` and has to come through whole. When only a describing word, a time or the weather is missing, it is put back without asking again. Of several answers the one that lost the fewest known words wins, and what it lost goes to its end. Where several people each do something, the sentence is asked for clause by clause, because one long answer mixes up who does what.
+
+Five letters or more without one known word are no sentence: nothing is asked, and the page says that it could not read it. The page names the words that are not in our lists under the English, because there the encoder guesses.
 
 ## Adding words
 

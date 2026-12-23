@@ -6,6 +6,7 @@ from underlight.words import BY, NODE, PLAIN, is_foreign, language
 from underlight.words.arriving import as_drawn
 from underlight.words.english import NotUnderstood, goes_on, in_english
 from underlight.words.reading import known_words, names
+from underlight.words.unsure import unsure
 
 HERE = Path(__file__).parent
 
@@ -98,7 +99,35 @@ class English(unittest.TestCase):
         said, asked = self.said("戴围巾的水獭", " An otter\n", " An otter wearing a scarf\n")
         self.assertEqual((said, len(asked)), ("An otter wearing a scarf", 2))
         self.assertIn("Idea: 戴 scarf 的水獭\n", asked[1])
-        self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter")
+        self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter, scarf")
+
+    def test_a_describing_word_that_was_lost_goes_to_its_thing_without_asking_again(self):
+        for words, answer, good in (
+            ("胖橘猫趴在窗台上", "An orange cat lies on a windowsill", "A fat orange cat lies on a windowsill"), ("面馆门口的木桌子", "A table in front of a noodle shop door", "A wooden table in front of a noodle shop door"),
+            ("雪の上の白いキツネ", "A fox in the snow", "A white fox in the snow"), ("파란 우산을 든 소녀", "A girl holding an umbrella", "A girl holding a blue umbrella"),
+        ):
+            said, asked = self.said(words, f" {answer}\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
+
+    def test_a_time_or_a_weather_that_was_lost_goes_to_the_end(self):
+        said, asked = self.said("清晨，穿雨衣的猫在小雨里", " A cat in a raincoat\n")
+        self.assertEqual((said, len(asked)), ("A cat in a raincoat, early morning, light rain", 1))
+
+    def test_people_who_each_do_something_are_put_into_english_one_after_the_other(self):
+        said, asked = self.said("爷爷在下棋，妈妈在唱歌", " Grandfather is playing Chinese chess\n", " Mother is singing\n")
+        self.assertEqual((said, len(asked)), ("Grandfather is playing Chinese chess, mother is singing", 2))
+
+    def test_letters_without_a_known_word_are_not_made_into_a_picture(self):
+        for words in ("啊呜咕噜叽里呱啦嘎嘣脆噗噗", "あぱぱぱ ふにゃふにゃ ぬぬぬ", "ㅁㄴㅇㄹ 뷁숑 ㅋㅋㅋㅋ"):
+            ask, asked = answers(" A cute little dog\n")
+            with self.assertRaises(NotUnderstood, msg=words):
+                in_english(words, ask)
+            self.assertEqual(asked, [])
+        self.assertEqual(self.said("고양이 ㅋㅋㅋㅋ", " A cat\n")[0], "A cat")
+
+    def test_what_our_lists_do_not_know_is_named(self):
+        for words, named in {"爷爷在吃螺旋藻": ["螺旋藻"], "おばあさんと鵺": [], "森の中の螺鈿細工": ["螺鈿細工"], "할머니와 곤드레밥": ["곤드레밥"], "一只胖橘猫趴在窗台上": [], "兩個太空人在月球上": []}.items():
+            self.assertEqual(unsure(words), named, words)
 
     def test_a_name_has_to_come_through_whole(self):
         self.assertEqual(self.said("陈默在喝茶", " Chen Mei is drinking tea\n", " Chen Mo is drinking tea\n")[0], "Chen Mo is drinking tea")
