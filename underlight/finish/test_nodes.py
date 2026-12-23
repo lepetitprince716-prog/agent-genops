@@ -60,6 +60,36 @@ class Bench(unittest.TestCase):
         for place in each:
             self.assertGreater((differs & (place[0].numpy() > 0.5)).sum(), 0.5 * (place > 0.5).sum())
 
+    def back(self, old, new, side, keep):
+        """A square place of a picture after `new` was put into it."""
+        height, width = old.shape[:2]
+        mark = torch.zeros(1, height, width)
+        mark[:, (height - side) // 2 : (height + side) // 2, (width - side) // 2 : (width + side) // 2] = 1
+        cut_out = type("CutOutPlace", (cutting.CutOutPlace,), {"hidden": SimpleNamespace(prompt=None, unique_id="it")})
+        _, _, cut = cut_out.execute(torch.from_numpy(old)[None], mark, 1.5, 1.0).args
+        rows, columns = cut.box.rows
+        result, _ = PutAllBack.execute([torch.from_numpy(new[rows, columns])[None]], [cut], [0], [keep]).args
+        middle = slice(height // 2 - side // 4, height // 2 + side // 4)
+        return tuple(one[middle, middle].mean(-1) for one in (result[0].numpy(), old, new))
+
+    def test_paper_stays_in_a_large_place_that_was_clear_already(self):
+        smooth = np.full((400, 400, 3), 0.6, np.float32)
+        paper = np.clip(smooth + CHANCE.normal(0, 4 / 255, (400, 400, 1)).astype(np.float32), 0, 1)
+        after, before, _ = self.back(paper, smooth, 240, True)
+        self.assertGreater(after.std(), 0.9 * before.std())
+        after, before, _ = self.back(paper, smooth, 240, False)
+        self.assertLess(after.std(), 0.1 * before.std())
+
+    def test_what_was_blurred_and_what_is_small_becomes_clear_all_the_same(self):
+        lines = np.zeros((400, 400, 3), np.float32)
+        lines[:, ::8] = lines[:, 1::8] = lines[:, 2::8] = lines[:, 3::8] = 0.8
+        blurred = cutting.sized(cutting.sized(torch.from_numpy(lines)[None], 100, 100), 400, 400)[0].numpy()
+        after, _, new = self.back(blurred, lines, 240, True)
+        np.testing.assert_allclose(after, new, atol=0.02)
+        jagged, calm = np.clip(0.5 + CHANCE.normal(0, 0.1, (400, 400, 1)), 0, 1).astype(np.float32).repeat(3, 2), np.full((400, 400, 3), 0.5, np.float32)
+        after, _, new = self.back(jagged, calm, 40, True)
+        np.testing.assert_allclose(after, new, atol=0.02)
+
     def test_an_enlarged_picture_keeps_its_transparency_and_its_sixteen_bits(self):
         values = np.zeros((40, 60, 4), np.uint16)
         values[..., :3], values[:, 30:, 3] = 21845, 65535

@@ -224,6 +224,12 @@ class Desk(unittest.TestCase):
         self.assertEqual((version.settings["places"], version.choice, version.idea), ([FACE], "clear", "1 face"))
         self.assertEqual(json.loads(self.sent("UnderlightFindParts")["places"]), [FACE])
 
+    def test_clear_leaves_what_is_finer_already_and_redraw_puts_back_all_it_drew(self):
+        self.finish(self.make(desk.CARD))
+        self.assertIs(self.sent("UnderlightPutAllBack")["keep_finer"], True)
+        self.make(desk.CARD, model="redraw")
+        self.assertIs(self.sent("UnderlightPutAllBack")["keep_finer"], False)
+
     def test_an_ai_reads_what_happens_when_it_names_no_way(self):
         card = shelf.card(desk.CARD)
         stands = suits(self.chat, card.choices).id

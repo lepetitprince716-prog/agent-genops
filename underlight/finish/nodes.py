@@ -90,18 +90,33 @@ class PutAllBack(io.ComfyNode):
                 io.Image.Input("pieces"),
                 cutting.Cut.Input("cuts"),
                 io.Int.Input("edge", default=12, min=0, max=256, tooltip="How many pixels the change takes to fade in. The fade lies inside the place."),
+                io.Boolean.Input("keep_finer", default=False, optional=True, tooltip="Where the picture is finer than the piece, it stays: paper, strokes and freckles in a place that was large and clear already."),
             ],
             outputs=[io.Image.Output("picture", display_name="picture"), cutting.Cut.Output("cut", display_name="cut")],
         )
 
     @classmethod
-    def execute(cls, pieces: list[torch.Tensor], cuts: list[cutting.CutOut], edge: list[int]) -> io.NodeOutput:
+    def execute(cls, pieces: list[torch.Tensor], cuts: list[cutting.CutOut], edge: list[int], keep_finer: list[bool] | None = None) -> io.NodeOutput:
         whole = replace(cuts[0], area=np.any([cut.area for cut in cuts], 0))
         picture = whole.picture
         for piece, cut in zip(pieces, cuts, strict=True):
+            if keep_finer and keep_finer[0]:
+                piece = _where_it_gains(piece, cut)
             picture = cutting.PutBack.execute(piece[:1], replace(cut, picture=picture), edge[0], True).args[0]
         told = {"text": "finish.done_one"} if len(cuts) == 1 else {"text": "finish.done", "count": len(cuts)}
         return io.NodeOutput(picture, whole, ui={"underlight_facts": [{"moved": told}]})
+
+
+def _where_it_gains(piece: torch.Tensor, cut: cutting.CutOut) -> torch.Tensor:
+    """The piece at its size in the picture, with the picture's own pixels where those are finer."""
+    from .keeping import finer
+
+    rows, columns = cut.box.rows
+    drawn = cutting.sized(piece[:1, ..., :3], cut.box.width, cut.box.height).float().cpu()
+    old = cut.picture[:1, rows, columns, :3].float().cpu()
+    size = max(int(np.ptp(np.flatnonzero(cut.area.any(axis)))) + 1 for axis in (0, 1))
+    stays = torch.from_numpy(finer(old[0].numpy(), drawn[0].numpy(), size).astype(np.float32))[None, ..., None]
+    return (drawn + (old - drawn) * stays).to(piece)
 
 
 class Detail(io.ComfyNode):

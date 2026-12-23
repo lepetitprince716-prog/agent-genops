@@ -1059,6 +1059,15 @@
       "max": 256
      }
     ]
+   },
+   "optional": {
+    "keep_finer": [
+     "BOOLEAN",
+     {
+      "tooltip": "Where the picture is finer than the piece, it stays: paper, strokes and freckles in a place that was large and clear already.",
+      "default": false
+     }
+    ]
    }
   },
   "input_order": {
@@ -1066,6 +1075,9 @@
     "pieces",
     "cuts",
     "edge"
+   ],
+   "optional": [
+    "keep_finer"
    ]
   },
   "is_input_list": true,

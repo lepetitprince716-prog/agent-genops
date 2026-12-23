@@ -194,7 +194,8 @@
     "cut",
     2
    ],
-   "edge": 12
+   "edge": 12,
+   "keep_finer": true
   }
  },
  "save": {

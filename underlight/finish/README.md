@@ -4,6 +4,7 @@
 |---|---|
 | `onnx_file.py` | runs a small ONNX network with torch. ComfyUI's Python has no ONNX runtime, and the detectors are published as ONNX only |
 | `parts.py` | finds faces, hands and eyes on the processor, tells a drawing from a photo, and grain from flat colour |
+| `keeping.py` | where a picture is finer than what the model made of it, so that it stays there |
 | `places.py` | what the desk keeps of a place, and the area it covers |
 | `nodes.py` | the nodes |
 | `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again |
@@ -25,7 +26,7 @@ LoadImage ─► Find faces and hands ─► each place ─► Cut out the marke
 
 | Card | Choice | Model | Tried |
 |---|---|---|---|
-| faces and hands | `clear` | SeedVR2 on the piece at one megapixel, seven tenths of it blended in | 18 faces, 48 to 301 pixels wide, 13 drawn and 5 photographed: 17 clearer with the same look, in one a nearly closed eye opened a little. In the photos the likeness by a face network was 0.95 on average and never below 0.90; different people reach 0.45 |
+| faces and hands | `clear` | SeedVR2 on the piece at one megapixel, seven tenths of it blended in | 18 faces, 48 to 301 pixels wide, 13 drawn and 5 photographed: 17 clearer with the same look, in one a nearly closed eye opened a little. In the photos the likeness by a face network was 0.95 on average and never below 0.90; different people reach 0.45. Then 22 pictures with 36 faces and 45 hands, old and new side by side, judged without knowing which was which: of the faces 29 were better, 3 the same, 4 worse; of the hands 23, 17 and 5 |
 | | `redraw` | Anima Inpainting | the same faces at 0.35 to 0.7: green eyes became teal, a closed eye opened, a straight mouth smiled. So it is for faces that are broken, with words for what must stay |
 | enlarge | `drawing` | Real-ESRGAN Anime | clean lines, flat colour stays flat; paper and grain are smoothed away |
 | | `photo` | SeedVR2 in tiles, six tenths blended in | skin, cloth, paint and paper stay. All of it is too hard: freckles become spots |
@@ -33,7 +34,7 @@ LoadImage ─► Find faces and hands ─► each place ─► Cut out the marke
 
 Not used, although it was the first plan: Nomos2 followed by SeedVR2 for drawings. It drew worm-like patterns into a watercolour and gave a cartoon figure new eyelashes. The round at half size first (`prepass`) makes skin and eyes harder still.
 
-Hands: `clear` never changed the number of fingers (18 hands). `redraw` at 0.45 made three of twenty better and two worse, and from 0.55 on fingers go missing. So hands are found and left out until somebody takes them.
+Hands: `clear` makes them clearer and mends none: a wrong hand stays wrong. The small ones gain most; of the hands above 45 pixels half look the same afterwards. `redraw` at 0.45 made three of twenty better and two worse, and from 0.55 on fingers go missing. So hands are found and left out until somebody takes them.
 
 ## The networks
 
@@ -48,6 +49,8 @@ A photo is searched by the network for photos alone, because the one for drawing
 
 ## What bites
 
+- In a drawing whose faces and hands are large and clear already, SeedVR2 smooths paper, strokes and freckles away: five of the nine that came out worse. `keep_finer` of `Put them all back` leaves the picture's own pixels wherever they hold more fine detail than the piece. It does nothing to a place under 70 pixels, where the fine detail is the edge of the pixels.
+- Three things it still does: broken teeth in a small open mouth, another expression on a drawn face under 40 pixels (a wink opened with each of five seeds), and a stray bit of finger where hands lie over each other (gone with each of four other seeds). A piece of half a megapixel gave better teeth and worse faces, strings and glasses, so it stays at one.
 - A picture is enlarged from the version before it was enlarged, never twice.
 - Words that were set on a picture do not grow with it. The picture under them is enlarged, the version keeps the poster as its `picture`, and when it is finished `set_letters_again` sets the same words on it. So there are two new versions: the large picture and the large poster. `jobs.follows` holds whoever waits between the two.
 - Faces and hands come before enlarging. A small wrong face becomes a large wrong face.
