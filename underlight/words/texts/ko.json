@@ -6,7 +6,7 @@
  "words.all_ages": "전체 이용가",
  "words.better": "내 AI가 쓰면 더 좋아요",
  "words.unread": "이 문장을 알아듣지 못해서 다른 그림이 나왔을 수 있어요",
- "words.guessed": "이 영어는 틀릴 수 있어요",
+ "words.guessed": "이 컴퓨터는 이 언어를 잘 몰라서 영어가 자주 틀려요",
  "words.letters": "이 모델은 “{letters}”의 글자를 자주 틀리게 써요",
  "words.draw_with": "{model}로 그리기",
  "words.fetch_and_draw": "{model}로 그리기, {size} 내려받기"

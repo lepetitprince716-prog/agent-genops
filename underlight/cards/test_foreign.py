@@ -114,6 +114,13 @@ class Foreign(Desk):
             self.assertEqual(self.choice(idea, *here), choice, (idea, here))
         self.assertEqual(self.choice('a sign, "NO ENTRY"', "anima-turbo", "moss-turbo", model="anima"), "anima", "who chose a model keeps it")
 
+    def test_a_model_that_reads_the_language_goes_first_when_it_is_here_whatever_the_letters(self):
+        for idea in ("Paco pinta la pared y su hermana le echa agua", "Вася чинит мопед", SENTENCE):
+            self.assertEqual(self.choice(idea, "anima-turbo", "moss-turbo"), "moss-turbo", idea)
+            self.assertEqual(self.choice(idea, "anima-turbo"), "anima", idea)
+        for idea in ("kirby inhaling waddle dee", "a cat on a roof"):
+            self.assertEqual(self.choice(idea, "anima-turbo", "moss-turbo"), "anima", idea)
+
     def test_an_ai_hears_that_the_letters_will_not_be_right(self):
         def told(letters, model):
             with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):

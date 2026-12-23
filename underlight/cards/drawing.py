@@ -8,7 +8,7 @@ from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, 
 from ..models import RUNS, bundle, called, fit, fit_told, missing, standing_in, suits, told_download
 from ..words import BY, unwritten
 from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
-from .foreign import here_first, reads, surely_reads
+from .foreign import here_first, reads, surely_reads, takes_it
 from .shelf import for_another
 
 
@@ -151,7 +151,7 @@ def chosen_for(call: Call, card: shelf.Card, given: dict[str, Any], before: hold
         return card.choice(before.model)
     if before and "model" in before.version.touched:
         return before.choice
-    likely = before.choice if before and reads(before.choice, words) else changed or _suiting(call, card, words)
+    likely = before.choice if before and takes_it(before.choice, words) else changed or _suiting(call, card, words)
     return likely if given["prompt"] else _for_signs(call, card, likely, words)
 
 
@@ -300,9 +300,9 @@ def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *in
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
     """The model that suits this computer, or one that is here and reads these words when that one does not. One that works without words is only for who asks for it."""
     best = suits(call, [choice for choice in card.choices if choice.writing] or card.choices)
-    if reads(best, words):
+    if takes_it(best, words):
         return best
-    return next((c for c in card.choices if bool(c.writing) == bool(best.writing) and reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
+    return next((c for c in card.choices if bool(c.writing) == bool(best.writing) and takes_it(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
 
 
 def _runs(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:

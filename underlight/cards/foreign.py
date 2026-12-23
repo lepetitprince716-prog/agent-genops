@@ -18,6 +18,11 @@ def surely_reads(choice: shelf.Choice, said: str) -> bool:
     return reads(choice, said) and not (choice.reads and words.perhaps_foreign(said))
 
 
+def takes_it(choice: shelf.Choice, said: str) -> bool:
+    """Whether it is a good first choice for this sentence. A model that reads the person's language itself goes before one that needs it put into English."""
+    return not choice.reads or not words.surely_foreign(said)
+
+
 def writes_them(call: Call, card: shelf.Card, prompt: str, idea: str = "") -> shelf.Choice | None:
     """A model of this card that writes the signs in these words and runs here. One whose files are here comes first."""
     able = [one for one in card.choices if one.model and one.writing and not words.unwritten(one.writing, prompt) and reads(one, idea or prompt) and fit(call, one.model) in RUNS]

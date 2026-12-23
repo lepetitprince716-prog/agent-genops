@@ -2,10 +2,10 @@ import json
 import unittest
 from pathlib import Path
 
-from underlight.words import BY, NODE, PLAIN, is_foreign, language
+from underlight.words import BY, NODE, PLAIN, is_foreign, language, surely_foreign
 from underlight.words.arriving import as_drawn, lines, unread
 from underlight.words.english import NotUnderstood, goes_on, in_english
-from underlight.words.reading import is_mostly_english, known_words, names, perhaps_foreign
+from underlight.words.reading import LETTERING, is_mostly_english, known_words, names, perhaps_foreign
 from underlight.words.unsure import unsure
 
 HERE = Path(__file__).parent
@@ -83,10 +83,35 @@ class Reading(unittest.TestCase):
         for words in ("王子和公主", "孙女", "朱红色的门", "韩国的街道", "高明的医生", "胡萝卜", "小红花", "小雨", "夏の海", "スイカ", "지우개", "서울"):
             self.assertEqual(names(words), [], words)
 
+    def test_a_name_somebody_is_called_by_is_read_too(self):
+        for words, people in {"ゆきちゃんが傘さしてて": ["Yuki"], "しょうたくんと犬": ["Shota"], "ケンくんが走る": ["Ken"], "隣のおばあちゃん": [], "赤ちゃん": [], "ワンちゃん": [], "我家老王在抽烟": ["Lao Wang"], "小美和小李": ["Xiaomei", "Xiaoli"], "小王子": [], "小美女": []}.items():
+            self.assertEqual([english for _, english in names(words)], people, words)
+
+    def test_what_is_said_to_be_missing_is_no_thing_to_draw(self):
+        for words, absent in {
+            "우산 없이 멍때리는 알바생": ("우산 없이", "no umbrella"), "안경 안 쓴 소년": ("안경 안 쓴", "no glasses"), "没打伞的女孩": ("没打伞", "not holding an umbrella"), "沒帶傘的外賣員": ("沒帶傘", "no umbrella"), "不下雨的沙漠": ("不下雨", "no rain"),
+            "傘なしで歩く少年": ("傘なし", "no umbrella"), "傘をささずに歩く少女": ("傘をささずに", "not holding an umbrella"), "帽子をかぶらない男": ("帽子をかぶらない", "no hat"),
+        }.items():
+            self.assertIn(absent, known_words(words), words)
+        for words in ("沉没的船", "不锈钢锅", "看不见的城市", "果てしない空"):
+            self.assertFalse([its for _, its in known_words(words) if its.startswith(("no ", "not "))], words)
+
+    def test_a_longer_word_goes_before_the_one_inside_it(self):
+        self.assertIn(("男朋友", "boyfriend"), known_words("后面她男朋友累成狗"))
+        self.assertIn(("后面", "behind"), known_words("小美在前面自拍，后面她男朋友累成狗"))
+        self.assertIn(("ガン見", "staring hard"), known_words("柴犬がガン見"))
+        self.assertIn(("JK", "girl in a school uniform"), known_words("寝落ちしたJK"))
+
+    def test_another_language_in_latin_letters_is_only_sure_with_small_words_of_its_own(self):
+        for words in ("Paco pinta la pared y su hermana le echa agua", "une fille avec un parapluie rouge", "ein Mann mit Hut und eine Katze", "рыжая лиса", "雨"):
+            self.assertTrue(surely_foreign(words), words)
+        for words in ("kirby inhaling waddle dee", "Hatsune Miku", "asuka langley soryu, plugsuit, entry plug", "a cat in the rain", "samurai jack, ukiyo-e"):
+            self.assertFalse(surely_foreign(words), words)
+
     def test_every_list_is_in_plain_english(self):
         for language_ in ("zh", "ja", "ko"):
             for word, english in json.loads((HERE / "known" / f"{language_}.json").read_text(encoding="utf-8")).items():
-                self.assertTrue(is_foreign(word) and not is_foreign(english) and english.strip() == english and english, word)
+                self.assertTrue((is_foreign(word) or word.isupper()) and not is_foreign(english) and english.strip() == english and english, word)
             for idea, english in json.loads((HERE / "shots.json").read_text(encoding="utf-8"))[language_]:
                 self.assertEqual((language(idea), is_foreign(english)), (language_, False), idea)
 
@@ -170,6 +195,23 @@ class English(unittest.TestCase):
         for words, named in {"爷爷在吃螺旋藻": ["螺旋藻"], "おばあさんと鵺": [], "森の中の螺鈿細工": ["螺鈿細工"], "할머니와 곤드레밥": ["곤드레밥"], "一只胖橘猫趴在窗台上": [], "兩個太空人在月球上": []}.items():
             self.assertEqual(unsure(words), named, words)
 
+    def test_a_thing_the_sentence_does_not_speak_of_is_asked_for_again_and_named(self):
+        said, asked = self.said("隣で柴犬が寝ている", " A Shiba Inu sleeps beside a gun\n", " A Shiba Inu sleeps beside somebody\n")
+        self.assertEqual((said, len(asked)), ("A Shiba Inu sleeps beside somebody", 2))
+        self.assertEqual(unsure("隣で柴犬が寝ている", "safe, A Shiba Inu sleeps beside a gun"), ["gun"])
+        self.assertEqual(unsure("我家老王在阳台", "My father on the balcony"), ["father"])
+        self.assertEqual(unsure("一只黑猫蹲在古井边", "A black cat crouches beside an old well"), [])
+
+    def test_what_is_missing_is_never_put_into_the_picture(self):
+        self.assertEqual(self.said("우산 없이 멍때리는 알바생", " A young part-time clerk stares into space\n")[0], "A young part-time clerk stares into space")
+        said, asked = self.said("没打伞的女孩", " A girl holding an umbrella\n", " A girl without an umbrella\n")
+        self.assertEqual((said, len(asked)), ("A girl without an umbrella", 2))
+
+    def test_a_name_in_a_language_with_latin_letters_has_to_come_through(self):
+        said, asked = self.said("mi abuela Lupita haciendo tortillas en la cocina", " Catalan\n", " a = b\n", " My grandmother making tortillas\n", " Grandmother Lupita making tortillas\n")
+        self.assertEqual((said, len(asked)), ("Grandmother Lupita making tortillas", 4))
+        self.assertEqual(self.said("el gato le tiró el café a don Ramón", " Catalan\n", " a = b\n", " The cat threw coffee at Don Ramon\n", " x\n")[0], "The cat threw coffee at Don Ramon")
+
     def test_a_name_has_to_come_through_whole(self):
         self.assertEqual(self.said("陈默在喝茶", " Chen Mei is drinking tea\n", " Chen Mo is drinking tea\n")[0], "Chen Mo is drinking tea")
 
@@ -185,26 +227,40 @@ class English(unittest.TestCase):
     def test_a_thing_out_of_the_examples_that_nobody_asked_for_is_not_wanted(self):
         self.assertEqual(self.said("소파 옆에 의자", " A chair on a penguin beside a sofa\n", " A chair beside a sofa\n")[0], "A chair beside a sofa")
 
-    def test_a_sentence_in_any_other_language_gets_a_list_of_words_from_the_encoder_first(self):
+    def test_a_sentence_in_a_language_without_examples_gets_a_list_of_words_from_the_encoder_first(self):
         for words, good in {"рыжая лиса спит в снегу": "A red fox sleeps in the snow", "แมวสีดำนอนบนหลังคา": "A black cat lies on the roof", "девушка с красным зонтом": "A girl with a red umbrella"}.items():
-            said, asked = self.said(words, " Russian\n", " a = b; c = d\n", f" {good}\n")
+            said, asked = self.said(words, " Bulgarian\n", " a = b; c = d\n", f" {good}\n")
             self.assertEqual((said, len(asked)), (good, 3), words)
-            self.assertTrue(asked[2].endswith(f"Russian: {words}\nWords: a = b; c = d\nEnglish:"), asked[2][-200:])
-        self.assertEqual(self.said("рыжая лиса", " Russian\n", " a = b\n", " \n", " A red fox\n")[0], "A red fox")
-        self.assertEqual(self.said("3 كلاب و ٤ قطط", " Arabic\n", " x = y\n", " Dogs and cats\n", " Three dogs and four cats\n")[0], "Three dogs and four cats")
+            self.assertTrue(asked[2].endswith(f"Bulgarian: {words}\nWords: a = b; c = d\nEnglish:"), asked[2][-200:])
+        self.assertEqual(self.said("рыжая лиса", " Bulgarian\n", " a = b\n", " \n", " A red fox\n")[0], "A red fox")
+        self.assertEqual(self.said("3 كلاب و ٤ قطط", " Persian\n", " x = y\n", " Dogs and cats\n", " Three dogs and four cats\n")[0], "Three dogs and four cats")
         with self.assertRaises(NotUnderstood):
             self.said("рыжая лиса", " \n")
 
+    def test_a_language_we_have_examples_in_is_asked_with_them(self):
+        said, asked = self.said("рыжая лиса", " Russian\n", " A red fox\n")
+        self.assertEqual((said, len(asked)), ("A red fox", 2))
+        self.assertIn('Idea: кот под дождём\nEnglish: A cat in the rain\n\nIdea: рыжая лиса\nEnglish:', asked[1])
+        self.assertEqual(self.said("рыжая лиса", " Russian\n", " A red fox with a watermelon\n", " a = b\n", " A red fox\n")[0], "A red fox")
+        self.assertEqual(self.said("лиса и арбуз", " Russian\n", " A fox with a watermelon\n", " арбуз = watermelon\n", " Fox\n")[0], "A fox with a watermelon")
+
+    def test_the_examples_say_the_same_in_every_language(self):
+        lists = json.loads((HERE / "others.json").read_text(encoding="utf-8"))
+        for its, ideas in lists["same_in"].items():
+            self.assertEqual(len(ideas), len(lists["in_english"]), its)
+            self.assertEqual([idea for idea in ideas if "5" in idea], ideas[4:5], its)
+            self.assertEqual([bool(LETTERING.search(idea)) for idea in ideas], [english.count("{}") == 1 for english in lists["in_english"]], its)
+
     def test_a_thing_out_of_the_examples_of_other_languages_is_not_wanted_either(self):
-        self.assertEqual(self.said("рыжая лиса", " Russian\n", " a = b\n", " A beekeeper\n", " A red fox\n")[0], "A red fox")
-        self.assertEqual(self.said("пасечник", " Russian\n", " пасечник = beekeeper\n", " A beekeeper\n", " A red fox\n")[0], "A beekeeper")
+        self.assertEqual(self.said("рыжая лиса", " Bulgarian\n", " a = b\n", " A beekeeper\n", " A red fox\n")[0], "A red fox")
+        self.assertEqual(self.said("пасечник", " Bulgarian\n", " пасечник = beekeeper\n", " A beekeeper\n", " A red fox\n")[0], "A beekeeper")
 
     def test_a_long_text_in_letters_goes_several_sentences_at_a_time(self):
-        said, asked = self.said("Рыжая лиса спит в снегу под старой елью. " * 8, " Russian\n", " a = b\n", " A red fox\n", " Russian\n", " a = b\n", " A red fox\n")
+        said, asked = self.said("Рыжая лиса спит в снегу под старой елью. " * 8, " Bulgarian\n", " a = b\n", " A red fox\n", " Bulgarian\n", " a = b\n", " A red fox\n")
         self.assertEqual((said, len(asked)), ("A red fox. A red fox.", 6))
 
     def test_latin_letters_are_only_put_into_english_when_they_are_none(self):
-        self.assertEqual(self.said("faro en la tormenta", " Spanish\n", " faro = lighthouse; tormenta = storm\n", " A lighthouse in the storm\n")[0], "A lighthouse in the storm")
+        self.assertEqual(self.said("faro en la tormenta", " Catalan\n", " faro = lighthouse; tormenta = storm\n", " A lighthouse in the storm\n")[0], "A lighthouse in the storm")
         said, asked = self.said("kirby inhaling waddle dee", " English\n", " A lighthouse in the storm\n")
         self.assertEqual((said, len(asked)), ("kirby inhaling waddle dee", 1))
         for name, its in {"Hatsune Miku": "Japanese", "smol chonky doggo": "English"}.items():

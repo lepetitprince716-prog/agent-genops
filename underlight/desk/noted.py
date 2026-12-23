@@ -21,7 +21,7 @@ def about_words(call: Call, sheet: Annotated[str, "Which sheet."], version: Anno
     if its.written_by == words.BY and words.unread(its.prompt, its.idea):
         said["unread"] = True
     elif its.written_by == words.BY:
-        said |= {"unsure": words.unsure(its.idea), "guessed": words.language(its.idea) == "other"}
+        said |= {"unsure": words.unsure(its.idea, its.prompt), "guessed": words.language(its.idea) == "other"}
     if choice and (letters := words.unwritten(choice.writing, its.prompt)):
         other = foreign.writes_them(call, card, its.prompt, its.idea)
         said |= {"letters": letters, "instead": {"model": other.id, "loads": other.model, "name": bundle(other.model)["name"], "bytes": sum(file["bytes"] for file in missing(call, other.model))} if other else None}

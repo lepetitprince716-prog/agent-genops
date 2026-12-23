@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from .reading import LETTERING
+from .reading import ABOUT_A_SIGN, LETTERING, WRITTEN_THERE
 
 WRITES: dict[str, set[str]] = {
     "moss": {"latin", "cyrillic", "simplified"},
@@ -11,15 +11,15 @@ WRITES: dict[str, set[str]] = {
     "anima": set(),
 }
 """By the paper on writing for a model: the scripts it writes right at least three times in four, counted on drawn signs. Of a model that is not named here nothing is claimed."""
-_TITLES = "《‘"
-"""What stands between these is mostly the name of a book or a word somebody stresses."""
+_TITLES = "《‘'"
+"""What stands between these is mostly the name of a book or a word somebody stresses, unless the words around it say that it is written there."""
 _LATIN = re.compile(r"[\x20-\u024f\u1e00-\u1eff]")
 _CYRILLIC = re.compile(r"[\u0400-\u052f]")
 _HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
 
 
 def signs(words: str) -> list[str]:
-    return [next(filter(None, found.groups())).strip() for found in LETTERING.finditer(words) if found[0][0] not in _TITLES]
+    return [next(filter(None, found.groups())).strip() for found in LETTERING.finditer(words) if found[0][0] not in _TITLES or WRITTEN_THERE.search(words[:found.start()]) or ABOUT_A_SIGN.match(words[found.end():])]
 
 
 def unwritten(writing: str, words: str) -> list[str]:

@@ -33,9 +33,9 @@ export const rating = prompt => prompt.includes('\n') ? '' : prompt.match(RATED)
 /** What is to be known about the words of a version: what this computer did not understand, and letters its model cannot write. Asked for once. */
 const known = new Map()
 const NOTHING = {}
-export function noted({ id, prompt = '', written_by }) {
+export function noted({ id, prompt = '' }) {
   const key = [desk.sheet.id, id, prompt].join()
-  if (written_by !== HERE && !prompt.match(QUOTED)) return NOTHING
+  if (!prompt) return NOTHING
   if (!known.has(key)) {
     known.set(key, NOTHING)
     ask('about_words', { sheet: desk.sheet.id, version: id }).then(({ result }) => { if (result && Object.keys(result).length) { known.set(key, result); show() } })
@@ -49,6 +49,6 @@ export function under(version, who, mine) {
   const { unread, unsure, guessed } = noted(version)
   const line = unread ? say('words.unread') : unsure ? say('words.unsure', { words: unsure.join(say('words.between')) }) : guessed && say('words.guessed')
   const said = [line && h('span', { class: 'quiet' }, line),
-    (isFirst(version) || unread) && act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } })].filter(Boolean)
+    (isFirst(version) || unread || guessed) && act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } })].filter(Boolean)
   return said.length > 0 && h('div', { class: 'beneath' }, ...said)
 }

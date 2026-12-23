@@ -6,7 +6,7 @@
  "words.all_ages": "全年齡",
  "words.better": "我的 AI 能寫得更好",
  "words.unread": "這句沒看懂，畫的可能不是你想的",
- "words.guessed": "這段英文可能有錯",
+ "words.guessed": "這台電腦不太懂這種語言，英文常常有錯",
  "words.letters": "這個模型常把「{letters}」寫錯",
  "words.draw_with": "用 {model} 畫",
  "words.fetch_and_draw": "用 {model} 畫，要下載 {size}"

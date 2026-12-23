@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+from .english import invented
 from .reading import known_words, language, simplified, without_laughter, without_lettering
 
 _AT_MOST = 3
@@ -12,19 +13,20 @@ _FILLS = {
         "|一?[个位名条只头匹张片块座栋间棵朵本把辆艘架颗粒根支枚件双对群些排串杯碗盏幅束滴道缕层股种家场份顶副身口]|[一二两三四五六七八九十几多半百千万0-9]+|[的地得了着过在里上下中内外旁边前后左右和与跟及又也都还就是有把被让给对向从到往为以而且但却只很太最更再这那哪其它他她我你们吗呢吧啊呀哦嘛么不没无要想用可能会起来去出进回见成做当于之所由像如叫似时候刚])"),
     "ja": re.compile("(?:様子|感じ|風景|場面|画像|写真風|一枚|自分|本当|今日|[一二三四五六七八九十百千0-9]+[人匹本枚個台羽頭軒冊杯つ]?|[中上下前後横隣間奥側内外時方的用風手絵])"),
     "ko": re.compile(
-        "(?:그리고|그런데|하지만|있는|있다|있어요?|있고|있습니다|없는|하는|하고|한다|해요|하며|되는|된|같은|처럼|싶어요?|그림|그려|주는|주세요|줘|준다|보이는|보이고|보여|보인다|나는|나오는|오는|가는|가득|위|아래|옆|안|밖|앞|뒤|속|사이|중|곳|것|모습|느낌|분위기|장면|스타일|자기|자신|그|이|저|한|두|세|네|다섯|여섯|몇|명|마리|개|권|대|송이|살|만|더|또|막|갓|좀|잘|다|있|시작해요?|시작하는)$"),
+        "(?:그리고|그런데|하지만|있는|있다|있어요?|있고|있습니다|없는|하는|하고|한다|해요|하며|되는|된|같은|처럼|싶어요?|그림|그려|주는|주세요|줘|준다|보이는|보이고|보여|보인다|나는|나오는|오는|가는|가득|위|아래|옆|안|밖|앞|뒤|속|사이|중|곳|것|모습|느낌|분위기|장면|스타일|자기|자신|그|이|저|한|두|세|네|다섯|여섯|몇|명|마리|개|권|대|송이|살|만|더|또|막|갓|좀|잘|다|있|있음|없음|시작해요?|시작하는)$"),
 }
 _ENDING = re.compile("(?:이라고|라고|에게서?|한테서?|에서는?|으로|까지|부터|이랑|처럼|보다|마다|조차|이나|에는|이|가|을|를|은|는|에|의|와|과|도|로|랑|만|서|고|며|요)$")
 
 
-def unsure(sentence: str) -> list[str]:
+def unsure(sentence: str, english: str = "") -> list[str]:
+    """In the words of the person, and in English what the sentence does not speak of."""
     if (its := language(sentence)) == "other":
         return []
     said = without_laughter(without_lettering(sentence))
     left = simplified(said, its)
     for word, _ in sorted(known_words(sentence), key=lambda one: len(one[0]), reverse=True):
         left = left.replace(simplified(word, its), "\0" * len(word))
-    return [*dict.fromkeys(_IN[its](left, said))][:_AT_MOST]
+    return [*dict.fromkeys([*_IN[its](left, said), *invented(sentence, english)])][:_AT_MOST]
 
 
 def _chinese(left: str, said: str) -> list[str]:

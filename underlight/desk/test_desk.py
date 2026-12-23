@@ -201,6 +201,8 @@ class Opening(Desk):
         self.assertEqual(about("рыжая лиса", "safe, a red fox"), {"guessed": True})
         self.assertEqual(about("爷爷在吃螺旋藻", "safe, grandfather eating algae"), {"unsure": ["螺旋藻"]})
         self.assertEqual(about("下雨的晚上", "safe, a rainy night"), {})
+        self.assertEqual(about("隣で柴犬が寝ている", "safe, A Shiba Inu sleeps beside a gun"), {"unsure": ["gun"]})
+        self.assertEqual(about("看板に営業中って書いてある店", "看板に営業中って書いてある店", by="", model="moss-turbo"), {"letters": ["営業中"]})
         self.assertEqual(about("a cat", "safe, a cat", by=""), {})
         sign = about("写着「早安」的牌子", 'safe, a sign with the words "早安"')
         self.assertEqual((sign["letters"], sign["instead"]), (["早安"], {"model": "moss-turbo", "loads": "moss-turbo", "name": "MOSS-Image Turbo", "bytes": 13_000_000_000}))

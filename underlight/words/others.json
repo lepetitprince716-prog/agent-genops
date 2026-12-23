@@ -21,5 +21,142 @@
   ["Hund, Strand, Sonnenuntergang", "German"],
   ["рыжая лиса", "Russian"],
   ["un vieux phare", "French"]
- ]
+ ],
+ "in_english": [
+  "A girl with red hair sits on a roof eating a watermelon, on a summer evening",
+  "Grandpa snores in an armchair while his grandson draws a moustache on him",
+  "A poster with the words {}, a white cat asleep on the moon",
+  "Three friends watch fireworks from a bridge: a woman in a coat, a man in glasses, and a little boy on his shoulders",
+  "Sofia has fallen asleep in a library, with 5 books on the table",
+  "An old woman feeds pigeons in front of a building, in the rain",
+  "A cat in the rain"
+ ],
+ "same_in": {
+  "Spanish": [
+   "una niña pelirroja sentada en el tejado comiendo sandía, tarde de verano",
+   "el abuelo ronca en el sillón y su nieto le pinta un bigote",
+   "un cartel que dice \"Buenas noches\", una gata blanca dormida en la luna",
+   "tres amigos ven los fuegos artificiales desde un puente: una mujer con abrigo, un tipo con gafas y un chavito en sus hombros",
+   "Sofia se quedó dormida en la biblioteca, con 5 libros en la mesa",
+   "una viejita les da de comer a las palomas frente a un edificio, está lloviendo",
+   "un gato bajo la lluvia"
+  ],
+  "Portuguese": [
+   "uma menina ruiva sentada no telhado comendo melancia, noite de verão",
+   "o avô ronca na poltrona e o neto desenha um bigode nele",
+   "um cartaz que diz \"Boa noite\", uma gata branca dormindo na lua",
+   "três amigos veem os fogos de artifício de uma ponte: uma mulher de casaco, um cara de óculos e um menininho nos ombros dele",
+   "Sofia dormiu na biblioteca, com 5 livros na mesa",
+   "uma velhinha dá comida aos pombos na frente de um prédio, chovendo",
+   "um gato na chuva"
+  ],
+  "French": [
+   "une fille rousse assise sur le toit mange une pastèque, un soir d'été",
+   "papi ronfle dans son fauteuil et son petit-fils lui dessine une moustache",
+   "une affiche avec écrit « Bonne nuit », une chatte blanche endormie sur la lune",
+   "trois amis regardent le feu d'artifice depuis un pont : une femme en manteau, un mec à lunettes et un petit garçon sur ses épaules",
+   "Sofia s'est endormie à la bibliothèque, 5 livres sur la table",
+   "une petite vieille donne à manger aux pigeons devant un immeuble, il pleut",
+   "un chat sous la pluie"
+  ],
+  "German": [
+   "ein rothaariges Mädchen sitzt auf dem Dach und isst Wassermelone, Sommerabend",
+   "Opa schnarcht im Sessel und sein Enkel malt ihm einen Schnurrbart",
+   "ein Plakat mit „Gute Nacht“, eine weiße Katze schläft auf dem Mond",
+   "drei Freunde schauen von einer Brücke das Feuerwerk an: eine Frau im Mantel, ein Typ mit Brille und ein kleiner Junge auf seinen Schultern",
+   "Sofia ist in der Bibliothek eingeschlafen, 5 Bücher auf dem Tisch",
+   "eine alte Frau füttert Tauben vor einem Haus, es regnet",
+   "eine Katze im Regen"
+  ],
+  "Italian": [
+   "una ragazza dai capelli rossi seduta sul tetto mangia l'anguria, sera d'estate",
+   "il nonno russa in poltrona e il nipotino gli disegna i baffi",
+   "un manifesto con scritto \"Buonanotte\", una gatta bianca addormentata sulla luna",
+   "tre amici guardano i fuochi d'artificio da un ponte: una donna col cappotto, un tizio con gli occhiali e un bambino sulle sue spalle",
+   "Sofia si è addormentata in biblioteca, con 5 libri sul tavolo",
+   "una vecchietta dà da mangiare ai piccioni davanti a un palazzo, piove",
+   "un gatto sotto la pioggia"
+  ],
+  "Russian": [
+   "девочка с рыжими волосами сидит на крыше и ест арбуз, летний вечер",
+   "дед храпит в кресле, а внук рисует ему усы",
+   "плакат с надписью «Спокойной ночи», на луне спит белая кошка",
+   "трое друзей смотрят салют с моста: женщина в пальто, мужик в очках и мальчишка у него на плечах",
+   "София заснула в библиотеке, на столе 5 книг",
+   "старушка кормит голубей перед домом, идёт дождь",
+   "кот под дождём"
+  ],
+  "Ukrainian": [
+   "руда дівчинка сидить на даху і їсть кавун, літній вечір",
+   "дід хропе в кріслі, а онук малює йому вуса",
+   "плакат з написом «На добраніч», на місяці спить біла кішка",
+   "троє друзів дивляться салют з мосту: жінка в пальті, чоловік в окулярах і хлопчик у нього на плечах",
+   "Софія заснула в бібліотеці, на столі 5 книжок",
+   "бабуся годує голубів перед будинком, іде дощ",
+   "кіт під дощем"
+  ],
+  "Polish": [
+   "ruda dziewczynka siedzi na dachu i je arbuza, letni wieczór",
+   "dziadek chrapie w fotelu, a wnuk rysuje mu wąsy",
+   "plakat z napisem „Dobranoc”, na księżycu śpi biała kotka",
+   "troje przyjaciół ogląda fajerwerki z mostu: kobieta w płaszczu, facet w okularach i chłopczyk na jego ramionach",
+   "Sofia zasnęła w bibliotece, na stole 5 książek",
+   "staruszka karmi gołębie przed blokiem, pada deszcz",
+   "kot w deszczu"
+  ],
+  "Turkish": [
+   "kızıl saçlı bir kız çatıda oturmuş karpuz yiyor, yaz akşamı",
+   "dede koltukta horluyor, torunu ona bıyık çiziyor",
+   "üzerinde \"İyi geceler\" yazan bir afiş, ayın üstünde uyuyan beyaz bir kedi",
+   "üç arkadaş köprüden havai fişekleri izliyor: paltolu bir kadın, gözlüklü bir adam ve onun omuzlarında küçük bir oğlan",
+   "Sofia kütüphanede uyuyakalmış, masada 5 kitap",
+   "yaşlı bir kadın binanın önünde güvercinleri besliyor, yağmur yağıyor",
+   "yağmurda bir kedi"
+  ],
+  "Arabic": [
+   "فتاة بشعر أحمر تجلس على السطح وتأكل البطيخ، مساء صيفي",
+   "الجد يشخر على الكرسي وحفيده يرسم له شاربا",
+   "ملصق مكتوب عليه «تصبح على خير»، قطة بيضاء نائمة على القمر",
+   "ثلاثة أصدقاء يشاهدون الألعاب النارية من الجسر: امرأة بمعطف ورجل بنظارة وولد صغير على كتفيه",
+   "صوفيا نامت في المكتبة، على الطاولة 5 كتب",
+   "عجوز تطعم الحمام أمام البناية، المطر ينزل",
+   "قطة تحت المطر"
+  ],
+  "Indonesian": [
+   "gadis berambut merah duduk di atap makan semangka, sore musim panas",
+   "kakek mendengkur di kursi, cucunya menggambar kumis di wajahnya",
+   "poster bertuliskan \"Selamat malam\", kucing putih tidur di bulan",
+   "tiga teman menonton kembang api dari jembatan: perempuan bermantel, laki-laki berkacamata, dan anak kecil di pundaknya",
+   "Sofia ketiduran di perpustakaan, ada 5 buku di meja",
+   "nenek tua memberi makan burung merpati di depan gedung, lagi hujan",
+   "kucing kehujanan"
+  ],
+  "Vietnamese": [
+   "cô bé tóc đỏ ngồi trên mái nhà ăn dưa hấu, buổi tối mùa hè",
+   "ông ngáy trên ghế bành, đứa cháu vẽ ria mép cho ông",
+   "tấm áp phích ghi \"Chúc ngủ ngon\", con mèo trắng ngủ trên mặt trăng",
+   "ba người bạn xem pháo hoa trên cầu: một chị mặc áo khoác, một anh đeo kính và cậu bé ngồi trên vai anh",
+   "Sofia ngủ gật trong thư viện, trên bàn có 5 quyển sách",
+   "bà cụ cho chim bồ câu ăn trước tòa nhà, trời mưa",
+   "con mèo dưới mưa"
+  ],
+  "Thai": [
+   "เด็กผู้หญิงผมแดงนั่งกินแตงโมบนหลังคา เย็นวันหนึ่งในฤดูร้อน",
+   "คุณตานอนกรนบนเก้าอี้ หลานชายวาดหนวดให้",
+   "โปสเตอร์เขียนว่า \"ราตรีสวัสดิ์\" แมวขาวนอนหลับบนดวงจันทร์",
+   "เพื่อนสามคนดูพลุจากสะพาน ผู้หญิงใส่เสื้อโค้ต ผู้ชายใส่แว่น และเด็กชายตัวเล็กขี่คอเขา",
+   "โซเฟียหลับในห้องสมุด มีหนังสือ 5 เล่มบนโต๊ะ",
+   "คุณยายให้อาหารนกพิราบหน้าตึก ฝนตก",
+   "แมวตากฝน"
+  ],
+  "Hindi": [
+   "लाल बालों वाली लड़की छत पर बैठकर तरबूज खा रही है, गर्मी की शाम",
+   "दादाजी कुर्सी पर खर्राटे ले रहे हैं और पोता उनकी मूंछ बना रहा है",
+   "पोस्टर पर लिखा है \"शुभ रात्रि\", चाँद पर सोती सफेद बिल्ली",
+   "तीन दोस्त पुल से आतिशबाजी देख रहे हैं: कोट पहने औरत, चश्मे वाला आदमी और उसके कंधों पर छोटा लड़का",
+   "सोफिया पुस्तकालय में सो गई, मेज पर 5 किताबें",
+   "बूढ़ी औरत इमारत के सामने कबूतरों को दाना डाल रही है, बारिश हो रही है",
+   "बारिश में बिल्ली"
+  ]
+ }
 }

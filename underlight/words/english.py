@@ -7,9 +7,9 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from .mending import articles, is_light, mended, redescribed, undescribed
-from .places import placed
+from .places import is_absent, placed
 from .others import from_another
-from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, names, perhaps_foreign, without_laughter
+from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, lost_names, names, perhaps_foreign, things, without_laughter
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
@@ -92,10 +92,10 @@ def _whole(words: str, ask: Ask) -> str:
         if (answer := way(words, lost, ask)) is None or (english := _usable(words, answer)) is None:
             continue
         english = placed(redescribed(english, undescribed(english, alone)), alone)
-        lost, strayed = _lost(alone, english, people), _strayed(alone, english)
-        if not strayed and all(is_light(its) for _, its in lost):
+        lost, strayed, guessed = _lost(alone, english, people), _strayed(alone, english), invented(words, english)
+        if not strayed and not guessed and all(is_light(its) for _, its in lost):
             return mended(words, english, alone, lost)
-        tries.append((sum(1 if is_light(its) else 2 for _, its in lost) + 2 * len(strayed), english, lost))
+        tries.append((sum(1 if is_light(its) else 2 for _, its in lost) + 2 * len(strayed) + len(guessed), english, lost))
         lost = lost or alone
     if (not tries or len(alone) == 1 and lost) and (only := _only_word(words)):
         return only
@@ -107,11 +107,16 @@ def _whole(words: str, ask: Ask) -> str:
 
 def _from_another(words: str, ask: Ask) -> str:
     said = LETTERING.sub(_in_marks, words.replace("\n", " "))
+    first = ""
     for answer in from_another(said, is_foreign(words), ask):
         if answer == said:
             return words
         if english := _usable(words, answer):
-            return english
+            if not lost_names(words, english):
+                return english
+            first = first or english
+    if first:
+        return first
     raise NotUnderstood(words)
 
 
@@ -191,7 +196,8 @@ def _usable(words: str, answer: str) -> str | None:
         return None
     if language(words) != "other" and any(english == shot[1].rstrip(_ENDS) for shot in _shots(language(words))):
         return None
-    missing = [name for name in re.findall(r"[A-Za-z][A-Za-z0-9'-]+", LETTERING.sub(" ", words)) if name.lower() not in plain.lower()] if is_foreign(words) else []
+    ours = {word for word, _ in known_words(words)}
+    missing = [name for name in re.findall(r"[A-Za-z][A-Za-z0-9'-]+", LETTERING.sub(" ", words)) if name not in ours and name.lower() not in plain.lower()] if is_foreign(words) else []
     if missing or not _counts(words, plain):
         return None
     return english
@@ -236,7 +242,7 @@ def _lost(known: Known, english: str, people: set[str]) -> Known:
     """Known words of which nothing arrived, and names that are not whole. A bookstore is a bookshop, and who sits is sitting."""
     also = " ".join(_IS_ALSO[word] for word in re.findall("[a-z]+", english.lower()) if word in _IS_ALSO)
     said = {word[:4] for word in _parts_of(f"{english} {also} {english.replace('-', ' ')}")}
-    return [(word, its) for word, its in known if not (its == "with the words" and '"' in english) and (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said or _day_missing(its, english))]
+    return [(word, its) for word, its in known if not is_absent(its) and not (its == "with the words" and '"' in english) and (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said or _day_missing(its, english))]
 
 
 def _day_missing(its: str, english: str) -> bool:
@@ -244,13 +250,29 @@ def _day_missing(its: str, english: str) -> bool:
 
 
 _DAY = re.compile(r"\b[A-Z][a-z]+day\b")
+_DENIED = re.compile(r"\b(?:no|not|never|without|lacking|nobody|none|empty|bare\w*|un\w+)\b|n't\b|less\b", re.I)
 _GUESTS = {"penguin", "astronaut", "cat", "fox", "shiba", "puppy", "shrine", "maiden", "torii", "tofu", "sword", "umbrella", "keyboard", "qipao", "hanbok", "yukata", "library", "bamboo"}
 
 
 def _strayed(known: Known, english: str) -> set[str]:
-    """Things out of the examples that nobody asked for. A penguin likes to come along."""
-    asked = {part[:4] for _, one in known for part in _parts_of(one)}
-    return {guest for guest in _parts_of(english) if guest in _GUESTS and guest[:4] not in asked}
+    """Things out of the examples that nobody asked for, and things that were said to be missing. A penguin likes to come along."""
+    asked = {part[:4] for _, one in known if not is_absent(one) for part in _parts_of(one)}
+    absent = set() if _DENIED.search(english) else {part[:4] for _, one in known if is_absent(one) for part in _parts_of(one.partition(" ")[2])}
+    return {part for part in _parts_of(english) if part[:4] not in asked and part in _GUESTS or part[:4] in absent - asked}
+
+
+def invented(words: str, english: str) -> list[str]:
+    """Things in the English that no word of the sentence stands for, in a language we have a list of. The encoder heard them wrong: it made a gun of `ガン見`."""
+    if language(words) == "other":
+        return []
+    asked = {part[:4] for _, its in known_words(words) for part in _parts_of(its)}
+    found = []
+    for word in re.findall("[a-z]+", LETTERING.sub(" ", english).lower()):
+        thing = next((one for one in (word, word.removesuffix("s")) if one in things()), "")
+        its = {part[:4] for part in _parts_of(f"{thing} {_IS_ALSO.get(thing, '')}")}
+        if its and not its & asked and thing not in found:
+            found.append(thing)
+    return found
 
 
 def _parts_of(english: str) -> set[str]:

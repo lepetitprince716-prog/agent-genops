@@ -6,7 +6,7 @@
  "words.all_ages": "All ages",
  "words.better": "My AI writes this better",
  "words.unread": "This computer could not make that out, so the picture may show something else",
- "words.guessed": "This English may be wrong",
+ "words.guessed": "This computer hardly knows this language, so the English is often wrong",
  "words.letters": "This model often gets “{letters}” wrong",
  "words.draw_with": "Draw it with {model}",
  "words.fetch_and_draw": "Draw it with {model}, {size} to download"
