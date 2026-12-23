@@ -1,0 +1,30 @@
+{
+ "id": "pose_first",
+ "envelope": "draw",
+ "place": 3,
+ "opens": "set_the_stage",
+ "begins": "person",
+ "first": {
+  "do": "set_stage",
+  "with": {
+   "idea": "...",
+   "stage": {
+    "size": [
+     832,
+     1216
+    ],
+    "things": [
+     {
+      "name": "her",
+      "shape": "figure",
+      "pose": "at_ease"
+     }
+    ],
+    "camera": {
+     "looks_at": "her",
+     "shows": "whole"
+    }
+   }
+  }
+ }
+}

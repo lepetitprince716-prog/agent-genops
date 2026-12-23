@@ -21,11 +21,13 @@ export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') 
 
 const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', ungraded: 'gradeOn', start: 'movesOn', poses: 'rowOn' }
 
+const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
+
 /** Some leave the picture where it is and lie beside it with what one chooses. */
 export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'keepsOn'].includes(tool)
 
-/** The card a tool belongs to. */
-export const cardOf = tool => desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
+/** The card a tool belongs to: the one that was taken, where several open the same tool. */
+export const cardOf = tool => desk.cards.find(card => card.id === desk.entry && tool === toolOf(card)) ?? desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
 
 export const held = () => desk.cards.find(card => card.id === desk.hand) ?? null
 
@@ -42,6 +44,7 @@ addEventListener('pointerdown', () => { byKeys = false }, true)
 /** `tool` names the field that holds which picture it lies on. The keyboard goes along: onto the tool, and back to the head of the picture. */
 export async function hold(tool, on) {
   desk[tool] = on
+  if (!on) desk.entry = ''
   show()
   await null
   const place = on ? document.querySelector('#stage .on-top > *')?.shadowRoot?.querySelector('[tabindex]') : byKeys && document.querySelector('.picture .act')
@@ -49,6 +52,7 @@ export async function hold(tool, on) {
 }
 
 export function putAway() {
+  desk.entry = ''
   for (const tool of [...Object.values(TOOLS), 'savingOn', 'keepsOn']) desk[tool] = ''
 }
 
@@ -58,7 +62,7 @@ export function take(id) {
   Object.assign(desk, { open: '', hand: '', turning: false, connecting: false, trouble: null })
   putAway()
   if (takes(card, 'file') && !card.own) return choosePicture()
-  if (takes(card, 'stage')) return setUp()
+  if (takes(card, 'stage')) return setUp('', '', null, card.begins ? card : null)
   if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
   lay(card)
@@ -81,13 +85,14 @@ function lie(id) {
 export const waitsForModel = card => ['lamps', 'places'].some(what => takes(card, what)) && Boolean(card.models.find(model => model.id === card.model)?.lacks)
 
 function lay(card) {
-  const tool = Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
+  const tool = toolOf(card)
   if (!tool || comesFirst(card) || waitsForModel(card)) return lie(card.id)
   desk.hand = ''
+  desk.entry = card.begins ? card.id : ''
   return hold(tool, nameOf(desk.sheet.id, top().id) + top().picture)
 }
 
-export const save = () => hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(desk.sheet.id, top().id) + top().picture)
+export const save = () => { desk.entry = ''; return hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(desk.sheet.id, top().id) + top().picture) }
 
 /** A card that waits for its picture, or for the step before it, goes on by itself when that is there. */
 let waited = ''

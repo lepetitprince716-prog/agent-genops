@@ -75,11 +75,14 @@ def _cards(call: Call) -> list[dict[str, Any]]:
     known = index(call, {file["folder"] for wanted in needed.values() for file in wanted})
     lacks = {model: sum(file["bytes"] for file in missing(call, model, known)) for model in needed}
     fetch = to_fetch(call, needed, known)
-    told = [*(_card(call, card, lacks, fetch) for card in shelf.cards().values()), _own(call)]
+    told = [*(_card(call, card, lacks, fetch) for card in shelf.lying()), _own(call)]
     return sorted(told, key=lambda card: (shelf.ENVELOPES.index(card["envelope"]), card["place"]))
 
 
-def _card(call: Call, card: shelf.Card, lacks: dict[str, int], fetch: dict[str, int]) -> dict[str, Any]:
+def _card(call: Call, card: shelf.Card | shelf.Entry, lacks: dict[str, int], fetch: dict[str, int]) -> dict[str, Any]:
+    if isinstance(card, shelf.Entry):
+        inside = _card(call, shelf.card(card.id), lacks, fetch) if card.opens in shelf.cards() else {"model": ""}
+        return {**inside, **shelf.told(call, card), "models": inside.get("models", []), "begins": card.begins, "place": card.place, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
     told = shelf.told(call, card)
     told["models"] = [{**model, "loads": choice.model, **({"fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": lacks.get(choice.model, 0), "fetch": fetch.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
     return {**told, **({"page": card.page} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}

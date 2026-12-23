@@ -4,6 +4,7 @@
 
 .bench { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto auto; gap: 12px; height: 100% }
 .stage { display: grid; place-items: center; overflow: hidden; container-type: size }
+.cut { position: relative }
 .view { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgb(20 36 42 / .3), 0 8px 20px rgb(20 36 42 / .18); outline-offset: 4px; transition: opacity .2s }
 .view img { display: block; max-width: 100cqw; max-height: calc(100cqh - 12px); user-select: none; -webkit-user-select: none }
 :host(.busy) .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .5) 50%, transparent 70%) 150% 0 / 250% 100%; animation: pass 1.6s linear infinite }
@@ -11,9 +12,45 @@
 .view.free { cursor: grab; touch-action: none }
 .view.free:active { cursor: grabbing }
 :host(.busy) .view { opacity: .72 }
+.window.round { border-radius: 50% }
 .window { position: absolute; box-shadow: 0 0 0 4000px rgb(16 28 33 / .66); pointer-events: none }
 
+.marks { --mark: linear-gradient(currentcolor 0 0); position: absolute; margin: -13px; padding: 13px; box-sizing: content-box; pointer-events: none; filter: drop-shadow(0 0 1px #FFFFFF) drop-shadow(0 0 1px #FFFFFF);
+  background: var(--mark) 12px 0 / 2px 9px, var(--mark) calc(100% - 12px) 0 / 2px 9px, var(--mark) 12px 100% / 2px 9px, var(--mark) calc(100% - 12px) 100% / 2px 9px,
+    var(--mark) 0 12px / 9px 2px, var(--mark) 0 calc(100% - 12px) / 9px 2px, var(--mark) 100% 12px / 9px 2px, var(--mark) 100% calc(100% - 12px) / 9px 2px; background-repeat: no-repeat }
+
+.printing .stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px }
+.printing .stage:has(.cut[hidden]) { grid-template-columns: minmax(0, 1fr) }
+.printing .view img { max-width: calc(40cqw - 40px); max-height: calc(100cqh - 32px) }
+.scene { position: relative; align-self: stretch; justify-self: stretch; overflow: hidden; border-radius: 3px; background: radial-gradient(circle at 34% 28%, #FBFDFB, #E3ECE8 60%, #C9D7D3) }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.print { position: absolute; overflow: hidden; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 36 42 / .45), 0 5px 14px rgb(20 36 42 / .3) }
+.print.round { border-radius: 50% }
+.print img { position: absolute; max-width: none }
+.hand { position: absolute; mix-blend-mode: multiply; object-fit: fill }
+
+.paper { display: grid; gap: 10px }
+.paper label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 5px; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums }
+.paper label:hover { background: #E4EFEB }
+.paper label:has(:checked) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
+.paper label:has(:focus-visible) { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+.paper label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.things { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px }
+.paper .things label { display: grid; grid-template-rows: 34px auto; justify-items: center; gap: 6px; padding: 8px 4px; font-size: 16px; white-space: normal; text-align: center; line-height: 1.25; text-wrap: balance; word-break: keep-all }
+.things i { display: block; align-self: end; background: currentcolor; opacity: .78; border-radius: 2px }
+.things .poster { width: 23px; height: 33px }
+.things .postcard { width: 28px; height: 19px }
+.things .page { width: 34px; height: 24px; background: linear-gradient(90deg, currentcolor 47%, transparent 47% 53%, currentcolor 53%) }
+.things .sticker { width: 26px; height: 26px; border-radius: 50% }
+.things .sheet { width: 21px; height: 29px; background: none; box-shadow: inset 0 0 0 2px currentcolor, inset 0 0 0 5px transparent; padding: 5px }
+.things .sheet::before { content: ''; display: block; height: 100%; background: currentcolor }
+.line, .sizes, .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.ways { margin-inline-start: auto }
+.own { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px }
+.own input { width: 4.2em; min-height: 40px; font: inherit; text-align: center; color: var(--you-ink, #3A2C00); background: var(--you, #FFD84A); border: 0; border-radius: 4px }
+
 .told { display: flex; align-items: center; gap: 12px; min-height: 40px }
+.told button { flex: none }
 .told p { font-variant-numeric: tabular-nums }
 
 .places { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
@@ -50,6 +87,12 @@ button:hover:not(:disabled) { background: #C9DDD7 }
 
 @container (max-width: 860px) { .places, .places:has(:nth-child(11)) { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
 @container (max-width: 480px) {
+  .printing .stage { gap: 12px }
+  .printing .view img { max-width: calc(40cqw - 26px) }
+  .paper { gap: 6px }
+  .ways { margin-inline: 0 auto }
+  .paper label { padding: 0 9px }
+  .paper .things label { font-size: 14px; padding: 5px 2px }
   .bench { gap: 8px }
   .places label { grid-template-rows: 30px auto; font-size: 14px; padding: 5px 2px }
   .shape { height: 30px }

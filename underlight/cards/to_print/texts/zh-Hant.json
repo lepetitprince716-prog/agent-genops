@@ -1,0 +1,8 @@
+{
+ "card.to_print.name": "拿去印",
+ "card.to_print.line": "看看印出來有多大，拿到印刷要的檔案。",
+ "card.to_print.example": "門邊的一張海報",
+ "card.to_print.doing": "正在準備印刷檔",
+ "card.to_print.next": "要多大？A3 是常見的海報，卡片裡有別的尺寸。",
+ "card.to_print.how": "For somebody who wants to hold the picture: a poster, a postcard, a book page, a sticker, a sheet from a copy shop. Nothing is drawn; save_as(place=...) writes the file and says how large it is, how sharp, and what to tell the printer.\nAsk only what it shall be, when they did not say. place is a size and, behind it, who prints it. Sizes: a2, a3, a4, a5, a6, b2, b5_iso, b5_jis, postcard, bookmark, shikishi, or written out: \"30x40cm\", \"18x24in\", \"100x148mm\", \"round 5cm\" for a sticker. A size alone is for a print shop: a PDF in printing inks with bleed and cutting marks. \"a3 photo\" is for a photo printer: a JPG of exactly that size. \"a4 sheet\" or \"8.5x11in sheet\" is for a copy shop or a printer at home: the whole picture on a sheet, printed at 100 %.\nThe paper turns to lie as the picture does. soft in the answer means too few pixels: say from how far away it looks clear (the page shows it), and only then offer make(card=\"enlarge\"), and save again."
+}

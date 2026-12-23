@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets, texts
 from ..hub.pictures import clip_of, path_of
 from ..models import DownloadStopped, fetch_file
-from .places import DRAWN, PAPERS, SHOWN, Place, places, wanted_dpi
+from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
 PROFILE = "coated_fogra39"
 ENLARGE = "enlarge"
@@ -81,14 +81,14 @@ def show_save(
 ) -> Answer:
     """What will be saved, before it is saved: the picture with the part that goes out, its size, and how sharp it is there. Without a place only what there is to choose from, at once."""
     known = settings.read(call).get("saving", {})
-    goes = places().get(place or known.get("place", "")) or places()["mine"]
+    goes = place_of(place or known.get("place", "")) or places()["mine"]
     paper = sheets.read(call, sheet)
     wanted = paper.version(version)
     if goes.id in DRAWN and not _own(call, wanted, goes.id):
         goes = places()["mine"]
     told: dict[str, Any] = {
         "colours": wanted.card == "flat_colours", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
-        "enlarge": ENLARGE if _can_enlarge() else "",
+        "enlarge": ENLARGE if _can_enlarge() else "", "things": things(), "way": goes.way, "round": bool(goes.target and goes.target.shape == "circle"),
     }
     if place and goes.id in DRAWN:
         lines = _own(call, wanted, "clear")
@@ -130,9 +130,10 @@ def can_be_shown(file: Path) -> None:
 
 
 def _known(place: str) -> Place:
-    if place not in places():
-        raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join(places()))
-    return places()[place]
+    goes = place_of(place)
+    if goes is None:
+        raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join([*places(), "30x40cm", "4x6in", "round 5cm", "a3 photo", "a4 sheet"]))
+    return goes
 
 
 def _own(call: Call, version: sheets.Version, name: str) -> Path | None:
@@ -233,7 +234,7 @@ def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: 
     picture = _on_white(_picture(call, paper, version, number, composition))
     height, width = picture.shape[:2]
     layout = whole(width, height, composition)
-    if goes.target is None:
+    if goes.target is None or goes.way == "sheet":
         return picture, layout
     wide, high = goes.target.size_for(*(round(side) for side in layout.size))
     at = settings.read(call).get("saving", {}).get("cuts", {}).get(_key(paper, version, number, goes))
@@ -391,6 +392,8 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
 
 def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
     wide, high = goes.target.size_for(*(round(side) for side in layout.size))
+    if goes.way == "sheet":
+        return _on_sheet(goes, picture, layout, wide, high)
     pixels = picture.shape[1] * layout.share()
     if goes.kind == "screen":
         return {"size": [int(wide), int(high)], "unit": "px", "set_anew": layout.set_anew, "soft": bool(pixels < wide * 0.8), "times": round(wide / pixels, 1)}
@@ -401,6 +404,17 @@ def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
     return {
         "size": [wide, high], "unit": "mm", "set_anew": layout.set_anew, "dots": round(dpi), "soft": bool(dpi < needed * 0.95), "times": round(needed / dpi, 1),
         "clear_m": math.ceil(_ONE_METRE / dpi * 10) / 10, "sharp_paper": fine[-1] if fine else "", "sharp_cm": [round(long, 1), round(long * ratio, 1)],
+    }
+
+
+def _on_sheet(goes: Place, picture: Any, layout: Any, wide: float, high: float) -> dict[str, Any]:
+    """The whole picture, as large as a copier can print it."""
+    each = min((wide - 2 * SHEET_EDGE) / layout.size[0], (high - 2 * SHEET_EDGE) / layout.size[1])
+    printed = [round(side * each, 1) for side in layout.size]
+    dpi, needed = picture.shape[1] * layout.share() / (printed[0] / 25.4), wanted_dpi(goes.target)
+    return {
+        "size": [wide, high], "unit": "mm", "set_anew": False, "dots": round(dpi), "soft": bool(dpi < needed * 0.95), "times": round(needed / dpi, 1), "clear_m": math.ceil(_ONE_METRE / dpi * 10) / 10,
+        "sharp_paper": "", "sharp_cm": [round(side / 10 * min(dpi / 220, 1), 1) for side in printed], "picture_mm": printed,
     }
 
 
@@ -446,7 +460,7 @@ def _seen(call: Call, picture: Any, layout: Any, goes: Place) -> dict[str, Any]:
     shown = replace(full, picture=layout.picture) if inside else layout
     share = 1100 / max(shown.size)
     small = _flat(call, picture, shown, (max(1, round(shown.size[0] * share)), max(1, round(shown.size[1] * share))))
-    printed = goes.kind == "paper" and (profile := _profile(call, 6)) is not None
+    printed = goes.kind == "paper" and goes.way == "press" and (profile := _profile(call, 6)) is not None
     if printed:
         small = _as_printed(small, profile)
     wide, high = full.size
@@ -490,11 +504,36 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         facts["soft"] = f"needs {told['times']} times as many pixels" + (f"; sharp up to {told['sharp_cm'][0]} x {told['sharp_cm'][1]} cm" if goes.kind == "paper" else "")
     if goes.kind == "screen":
         return ".jpg", _jpeg(_flat(call, picture, layout, (int(goes.target.width), int(goes.target.height))), 95), facts
+    if goes.way == "photo":
+        dots = _dots(picture, layout, told["size"][0])
+        return ".jpg", _jpeg(_flat(call, picture, layout, tuple(round(side / 25.4 * dots) for side in told["size"])), 95, dots), {**facts, "print": f"RGB, {dots} dots per inch, no bleed"}
+    if goes.way == "sheet":
+        return ".pdf", _sheet(call, picture, layout, told), {**facts, "print": f"RGB, the whole picture with {SHEET_EDGE} mm white around it. Print it at 100 %"}
     profile = _profile(call, min(call.patience, 40) - 5)
     if profile is None:
         raise Trouble("colours_unreachable", Repair("save_as", again), host="registry.color.org")
     body = _printed(call, picture, layout, goes, profile)
-    return ".pdf", body, {**facts, "print": f"CMYK {_listed()['registered_as']}, {goes.target.bleed_mm:g} mm bleed, cut marks"}
+    return ".pdf", body, {**facts, "print": f"CMYK {_listed()['registered_as']}, {goes.target.bleed_mm:g} mm bleed, cut marks" + (", the round cut as a line in the spot colour CutContour" if goes.target.shape == "circle" else "")}
+
+
+def _dots(picture: Any, layout: Any, wide: float) -> int:
+    """Those the picture has, within what a printer makes use of."""
+    return round(min(max(picture.shape[1] * layout.share() / (wide / 25.4), _SMOOTH_DPI), 600))
+
+
+def _sheet(call: Call, picture: Any, layout: Any, told: dict[str, Any]) -> bytes:
+    import numpy as np
+
+    from .files import srgb_profile
+    from .pdf import pdf_bytes
+
+    dots = _dots(picture, layout, told["picture_mm"][0])
+    page, inner = (tuple(round(side / 25.4 * dots) for side in sides) for sides in (told["size"], told["picture_mm"]))
+    paper = np.full((page[1], page[0], 3), 255, np.uint8)
+    left, top = (page[0] - inner[0]) // 2, (page[1] - inner[1]) // 2
+    paper[top:top + inner[1], left:left + inner[0]] = _flat(call, picture, layout, inner)
+    box = (0, 0, *page)
+    return pdf_bytes(paper, dots, box, box, srgb_profile(), 95)
 
 
 def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) -> bytes:
@@ -517,7 +556,7 @@ def _printed(call: Call, picture: Any, layout: Any, goes: Place, profile: Path) 
             x, y = one.x / fine - layout.frame[0], one.y / fine - layout.frame[1]
             shapes.append(Shape(one.cover, x * mm, y * mm, one.cover.shape[1] / fine * mm, one.cover.shape[0] / fine * mm, one.ink, rows.get(one.words, 100) * mm))
     with tempfile.TemporaryDirectory(dir=call.places.data) as folder:
-        return press_pdf(Path(folder) / "page.pdf", seen, trim, goes.target.bleed_mm, profile, shapes, edge=edge, registered_as=_listed()["registered_as"]).read_bytes()
+        return press_pdf(Path(folder) / "page.pdf", seen, trim, goes.target.bleed_mm, profile, shapes, edge=edge, registered_as=_listed()["registered_as"], round_cut=goes.target.shape == "circle").read_bytes()
 
 
 def _layered(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> bytes:
@@ -603,13 +642,13 @@ def _fetch(one: dict[str, Any], path: Path, progress: Any) -> dict[str, Any]:
     return {}
 
 
-def _jpeg(picture: Any, quality: int) -> bytes:
+def _jpeg(picture: Any, quality: int, dots: int = 0) -> bytes:
     from PIL import Image
 
     from .files import srgb_profile
 
     out = io.BytesIO()
-    Image.fromarray(picture).save(out, "JPEG", quality=quality, subsampling=0, optimize=True, icc_profile=srgb_profile())
+    Image.fromarray(picture).save(out, "JPEG", quality=quality, subsampling=0, optimize=True, icc_profile=srgb_profile(), **({"dpi": (dots, dots)} if dots else {}))
     return out.getvalue()
 
 

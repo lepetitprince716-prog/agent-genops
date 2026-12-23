@@ -34,8 +34,8 @@ class Shape:
     type_mm: float = 100
 
 
-def press_pdf(path: str | Path, ground: np.ndarray, trim_mm: tuple[float, float], bleed_mm: float, profile: str | Path, shapes: Sequence[Shape] = (), *, edge: int, registered_as: str = "") -> Path:
-    """`ground` is uint8 RGB with `edge` pixels on each side beyond the cut. It keeps its pixels: only their colour becomes ink."""
+def press_pdf(path: str | Path, ground: np.ndarray, trim_mm: tuple[float, float], bleed_mm: float, profile: str | Path, shapes: Sequence[Shape] = (), *, edge: int, registered_as: str = "", round_cut: bool = False) -> Path:
+    """`ground` is uint8 RGB with `edge` pixels on each side beyond the cut. It keeps its pixels: only their colour becomes ink. `round_cut` draws the circle a sticker is cut along, in the spot colour that cutters look for."""
     icc, icc_bytes = _cmyk_profile(profile)
     inks = np.asarray(_convert(Image.fromarray(ground), _srgb(), icc, "CMYK", "relative"))
     height, width = inks.shape[:2]
@@ -59,6 +59,8 @@ def press_pdf(path: str | Path, ground: np.ndarray, trim_mm: tuple[float, float]
         drawn += [f"q {_ink(shape, icc)}", placed(f"L{number}", shape.x, shape.y, shape.wide, shape.high), "Q"]
         masks.append(_mask(shape.cover))
     drawn.append(_marks(trim_w, trim_h, bleed_mm, border))
+    if round_cut:
+        drawn.append(_circle(border + trim_w / 2, border + trim_h / 2, trim_w / 2))
 
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R /OutputIntents [<< /Type /OutputIntent /S /GTS_PDFX /RegistryName (http://www.color.org) "
@@ -66,7 +68,7 @@ def press_pdf(path: str | Path, ground: np.ndarray, trim_mm: tuple[float, float]
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         (
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {page_w * POINT:.4f} {page_h * POINT:.4f}] /BleedBox {bleed_box} /TrimBox {rect(0)} "
-            f"/Resources << /ExtGState << /Over << /op true /OPM 1 >> >> /ColorSpace << /Inks [/ICCBased 6 0 R] >> /XObject << /Im 5 0 R {' '.join(f'/L{n} {7 + n} 0 R' for n in range(len(masks)))} >> >> /Contents 4 0 R >>"
+            f"/Resources << /ExtGState << /Over << /op true /OPM 1 >> >> /ColorSpace << /Inks [/ICCBased 6 0 R]{_CUT if round_cut else ''} >> /XObject << /Im 5 0 R {' '.join(f'/L{n} {7 + n} 0 R' for n in range(len(masks)))} >> >> /Contents 4 0 R >>"
         ).encode("ascii"),
         _packed("", "\n".join(drawn).encode("ascii")),
         _raster(f"/Width {width} /Height {height} /ColorSpace [/ICCBased 6 0 R] /BitsPerComponent 8", inks.reshape(height, -1), f"/Colors 4 /BitsPerComponent 8 /Columns {width}"),
@@ -101,6 +103,16 @@ def _marks(trim_w: float, trim_h: float, bleed: float, border: float) -> str:
     for y in (border, border + trim_h):
         lines += [(border - bleed - MARK_MM, y, border - bleed, y), (border + trim_w + bleed, y, border + trim_w + bleed + MARK_MM, y)]
     return "q 0.25 w 1 1 1 1 K " + " ".join(f"{a * POINT:.4f} {b * POINT:.4f} m {c * POINT:.4f} {d * POINT:.4f} l S" for a, b, c, d in lines) + " Q"
+
+
+_CUT = " /Cut [/Separation /CutContour /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 1 0 0] /N 1 >>]"
+
+
+def _circle(x: float, y: float, radius: float) -> str:
+    far = radius * 0.5522847
+    turns = [((radius, far), (far, radius), (0, radius)), ((-far, radius), (-radius, far), (-radius, 0)), ((-radius, -far), (-far, -radius), (0, -radius)), ((far, -radius), (radius, -far), (radius, 0))]
+    curves = " ".join(" ".join(f"{(x + a) * POINT:.4f} {(y + b) * POINT:.4f}" for a, b in turn) + " c" for turn in turns)
+    return f"q /Cut CS 1 SCN 0.25 w {(x + radius) * POINT:.4f} {y * POINT:.4f} m {curves} s Q"
 
 
 def _raster(entries: str, rows: np.ndarray, parms: str) -> bytes:

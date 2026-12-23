@@ -18,9 +18,10 @@ const WINDOW = [1.2, 1.2, 0.9]
  * from it, `away()` puts it away. `strength` is `{ value, given, held }`, how strictly the picture keeps to the stage, or nothing.
  * `models` is `{ all: [{ id, name }], now, held }`, `press(model)` what the one button says for it, `prompt` the words an AI wrote for the model.
  * `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on. `takePose(file)` answers the pose in a picture, or nothing.
+ * `begun` is `{ title, words, beside }` for a card that is about one person: they are in the hand from the beginning, and `beside` is a picture whose pose they may take.
  * `heard()` is called when the sentence changes.
  */
-export function stage({ given, words = '', prompt = '', strength = null, models = null, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null }) {
+export function stage({ given, words = '', prompt = '', strength = null, models = null, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null, begun = null }) {
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
     <link rel="stylesheet" href="${css('../knobs/knobs.css')}"><link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
@@ -36,15 +37,16 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
       <div class="say"><input id="words" autocomplete="off" maxlength="600"><button id="draw"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
+  $('.room').classList.toggle('one', Boolean(begun))
   let canvas = $('canvas')
   const set = $('.set'), hint = $('.hint'), knob = $('.turner'), dots = [...root.querySelectorAll('.joint')], written = $('#words'), forModel = $('#prompt')
-  $('h2').textContent = say('stage.title')
+  $('h2').textContent = begun?.title ?? say('stage.title')
   for (const [id, key] of [['#all-back', 'all_back'], ['#undo', 'undo'], ['#put-away', 'away']]) $(id).textContent = say(`stage.${key}`)
   $('.shelf').setAttribute('aria-label', say('stage.shelf'))
   set.setAttribute('aria-label', say('stage.set'))
   knob.setAttribute('aria-label', say('stage.turn'))
-  written.placeholder = say('stage.words')
-  written.setAttribute('aria-label', say('stage.words'))
+  written.placeholder = begun?.words ?? say('stage.words')
+  written.setAttribute('aria-label', written.placeholder)
   written.value = words
   forModel.setAttribute('aria-label', say('stage.prompt'))
   const showPrompt = text => { forModel.value = text; forModel.hidden = !text }
@@ -52,7 +54,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
   const setting = new Setting(given, () => later()), starts = given.starts ?? {}
-  let now = structuredClone(given.stage), picked = given.picked ?? '', standing = [], visible = [], within = '', seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
+  let now = structuredClone(given.stage), picked = begun ? given.stage.things.find(thing => thing.shape === 'figure')?.name ?? '' : given.picked ?? '', standing = [], visible = [], within = '', seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
   const past = []
 
   const named = name => now.things.find(thing => thing.name === name)
@@ -527,20 +529,22 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   }
 
   const lower = panel({
-    element: $('.panel'), how: $('.how'), given, setting, say, strength, models, more: more.map(({ say: words, act, told }) => ({ say: words, act: async () => { hint.textContent = told; hint.hidden = !told; await save(); if (!await act(now)) hint.hidden = true } })),
+    element: $('.panel'), how: $('.how'), given, setting, say, strength, models, beside: begun?.beside, picturesFirst: Boolean(begun), more: more.map(({ say: words, act, told }) => ({ say: words, act: async () => { hint.textContent = told; hint.hidden = !told; await save(); if (!await act(now)) hint.hidden = true } })),
     remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast, lightThrough, crane, changed: () => pressed(), showStrength,
     pose: (name, id) => { remember(); changeThing(name, { pose: id, joints: {} }); if (shoulder !== name) return; standing = setting.placed(now); lookPast(name); pick(name); past.pop() },
     mirror: name => { remember(); changeThing(name, { joints: mirrored(setting.turnsOf(named(name))) }) },
-    fromPicture: takePose && (async (name, file) => {
-      tell('stage.taking')
-      const found = await takePose(file)
-      tell('')
-      if (!found || !named(name)) return
-      remember()
-      changeThing(name, { pose: found.pose, joints: found.joints, turn: around(Math.round(looksFrom(now.camera) + found.turn)) })
-    }),
+    fromPicture: takePose && fromPicture,
     small: (thing, canvas, camera) => picture(thing, canvas, camera)
   })
+
+  async function fromPicture(name, file) {
+    tell('stage.taking')
+    const found = await takePose(file)
+    tell('')
+    if (!found || !named(name)) return
+    remember()
+    changeThing(name, { pose: found.pose, joints: found.joints, turn: around(Math.round(looksFrom(now.camera) + found.turn)) })
+  }
 
   /** One thing alone, small, on a slip of paper: for the shelf and the poses. */
   function picture(thing, target, { from = 25, height = 1.25 } = {}) {
@@ -567,7 +571,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     canvas = plain
     drawn = new Flat(canvas, setting)
   }
-  const pieces = shelf({ element: $('.shelf'), set, given, say, picture, put: (shape, event) => put(shape, event) })
+  const pieces = shelf({ element: $('.shelf'), pieces: begun && ['figure', 'two'], set, given, say, picture, put: (shape, event) => put(shape, event) })
 
   /** From the shelf: a touch puts it into the middle, a pull takes it along onto the stage. */
   function put(shape, event) {
@@ -617,11 +621,18 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   const looks = new ResizeObserver(() => { arrange(); later() })
   looks.observe(set)
   looks.observe($('.room'))
-  hint.textContent = say('stage.hint')
+  hint.textContent = say(begun ? 'stage.hint.pose' : 'stage.hint')
   hint.hidden = Boolean(now.held?.length)
   host.leave = () => { if (!gone) { gone = true; if (saving) save(); drawn?.away() } }
   host.said = () => ({ stage: now, words: written.value.trim(), model: lower.chosen().model })
   host.pressed = pressed
+  /** A picture let fall here is meant for whoever is in the hand, or for the only one there. */
+  host.poseFrom = file => {
+    const people = now.things.filter(thing => thing.shape === 'figure'), who = people.find(({ name }) => name === picked) ?? (people.length === 1 && people[0])
+    if (!who || !takePose || !/^image[/]/.test(file.type)) return false
+    fromPicture(who.name, file)
+    return true
+  }
   /** What somebody else set meanwhile, such as the person's AI, with the words it wrote for the model. */
   host.take = (answer, words = '') => { if (words) showPrompt(words); moved = hint.hidden = true; if (busy) return; past.push(now); $('#undo').disabled = false; now = structuredClone(answer.stage); Object.assign(starts, answer.starts); if (!named(picked)) picked = ''; later() }
   new MutationObserver((_, watch) => { if (!host.isConnected) { watch.disconnect(); host.leave() } }).observe(document.documentElement, { childList: true, subtree: true })

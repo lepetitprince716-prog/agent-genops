@@ -4,6 +4,8 @@
  "cards.next.make_without_words": "이 카드에는 프롬프트가 필요 없습니다. idea에는 본인이 한 말을, 나머지는 설정에 넣으세요.",
  "cards.next.wait": "그리는 중입니다.",
  "trouble.unknown_card": "{given}라는 카드가 없습니다. 가장 가까운 것: {nearest}.",
+ "trouble.card_draws_nothing": "{given}은(는) 그리는 카드가 아닙니다. {does}(으)로 합니다.",
+ "trouble.card_draws_nothing.list_cards": "사용법 읽기",
  "trouble.unknown_model": "여기서 쓸 수 있는 모델 중에 {given}은(는) 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_setting": "{card}에는 {given}라는 설정이 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.comfyui_lacks": "이 ComfyUI({version})는 오래되어 그림을 그리는 데 필요한 {node}가 아직 없습니다. 평소처럼 ComfyUI를 업데이트하세요. 포터블 버전이라면 update 폴더의 update_comfyui.bat을 실행하면 됩니다.",

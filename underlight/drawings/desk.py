@@ -11,6 +11,7 @@ from typing import Annotated, Any
 from urllib.parse import urlencode
 
 from ..cards import Taken, kind, loadable, on_top
+from ..change.desk import named
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 from . import chart
@@ -41,6 +42,15 @@ def _palette(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         sheet, _, version = said.strip().partition("/")
         found = _colours_of(path_of(call, sheet, version))
     return Taken({name: " ".join(found)}, {name: " ".join(found)})
+
+
+@kind("coloured", as_given=True)
+def _coloured(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A picture that gives its colours to the drawing: a sheet by its number, `abcd/v2` for one of its versions, or a file."""
+    if not given:
+        return Taken()
+    picture = named(call, str(given).strip().strip('"'))
+    return Taken({name: picture}, {name: picture}, choice="picture")
 
 
 @kind("areas")
@@ -213,7 +223,7 @@ def _keep(call: Call, paper: sheets.Sheet, under: sheets.Version, path: Path, ar
     pieces = (sheets.Piece(name), _piece(call, files.clear_beside(target)))
     settings = {
         "drawing": before.get("drawing", under.id), "areas": f"{kept.beside(path, kept.AREAS).relative_to(call.places.output.resolve()).as_posix()} [output]",
-        "colours": json.dumps(new), "shadow": laid.shaded,
+        "colours": json.dumps(new), "shadow": laid.shaded, **({"like": before["like"]} if before.get("like") else {}),
     }
     made = sheets.add(
         call, paper.id, card=CARD, choice="chart", idea=idea, settings=settings, touched=("colours",) if call.door == "page" else (),

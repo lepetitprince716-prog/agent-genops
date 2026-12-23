@@ -16,9 +16,11 @@ from .shelf import for_another
 def list_cards(call: Call, card: Annotated[str, "One card's id, to read all about it, also how each of its models wants to be written to."] = "") -> Answer:
     """Start here for pictures with Underlight or ComfyUI, on the person's own computer: list what can be done, or read one card. Pick the card that fits; read it before you write for it."""
     if card:
-        wanted = shelf.card(card)
+        wanted = shelf.entries().get(card) or shelf.card(card)
+        if isinstance(wanted, shelf.Entry):
+            return Answer(shelf.told(call, wanted), Next(wanted.first["do"], wanted.first["with"], call.say(f"card.{card}.next")))
         return Answer(shelf.told(call, wanted), Next("make", {"card": card}, call.say("cards.next.make" if any(choice.writing for choice in wanted.choices) else "cards.next.make_without_words")))
-    found = [{key: told[key] for key in ("id", "own", "envelope", "name", "line") if key in told} for told in (shelf.told(call, c) for c in shelf.cards().values())]
+    found = [{key: told[key] for key in ("id", "own", "envelope", "name", "line") if key in told} for told in (shelf.told(call, c) for c in shelf.lying())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
 
@@ -279,11 +281,11 @@ def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *in
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
-    """The model that suits this computer, or one that is here and reads these words when that one does not."""
-    best = suits(call, card.choices)
+    """The model that suits this computer, or one that is here and reads these words when that one does not. One that works without words is only for who asks for it."""
+    best = suits(call, [choice for choice in card.choices if choice.writing] or card.choices)
     if reads(best, words):
         return best
-    return next((c for c in card.choices if reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
+    return next((c for c in card.choices if bool(c.writing) == bool(best.writing) and reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
 
 
 def _runs(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:

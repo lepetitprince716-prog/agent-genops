@@ -31,6 +31,8 @@ h2 { font: 400 22px/32px Marker, var(--body, system-ui, sans-serif); white-space
 .busy .joint { opacity: .35 }
 .hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 6px; background: var(--ink, #1F2D33); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
 
+.one .hint { inset-block: 14px auto }
+
 .strengths { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 10px; background: rgb(23 36 42 / .86); pointer-events: none }
 .strengths img { display: block; width: 100%; height: auto; aspect-ratio: 304 / 208; border-radius: 2px; opacity: .7 }
 .strengths :first-child { opacity: 1 }
@@ -81,9 +83,10 @@ button.who:disabled { opacity: 1 }
 button.who { flex: none; font-weight: 600; font-size: 18px; padding: 0 10px; background: none; max-width: 9em; overflow: hidden; text-overflow: ellipsis }
 button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
 
-.poses { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
+.poses { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: minmax(77px, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin: -3px }
 .poses button { display: grid; justify-items: center; align-content: end; padding: 0 0 1px; min-height: 0; height: 76px; background: #DCEAE6; border-radius: 5px; overflow: hidden }
 .poses canvas { display: block; width: 100%; height: 57px; object-fit: contain }
+.poses img { display: block; width: 100%; height: 57px; object-fit: cover; object-position: 50% 20% }
 .poses svg { width: 30px; height: 30px; margin: 13px; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linejoin: round }
 .poses span { font-size: 13px; line-height: 17px; white-space: nowrap }
 .poses [aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink, #1F2D33) }
@@ -116,7 +119,7 @@ button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you,
 .beside .plan { grid-row: auto; justify-self: center }
 .beside :is(.thing, .scene) .rulers { grid-template-columns: minmax(0, 1fr) }
 .beside .row { flex-wrap: wrap }
-.beside .poses { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.beside .poses { grid-auto-flow: row; grid-template: none / repeat(4, minmax(0, 1fr)); overflow: visible }
 
 /* an AI or a question has the word: the picture stays, the hands' part waits */
 :host([aside]) :is(.panel, .how, .hint) { display: none }
@@ -134,9 +137,9 @@ button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you,
   .shelf { order: 1; flex: 1 0 100%; justify-content: space-between }
   .shelf canvas { height: 36px }
   h2 { margin-inline-end: auto }
-  .poses { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .poses { grid-auto-columns: minmax(66px, 1fr) }
   .poses button { height: 62px }
-  .poses canvas { height: 44px }
+  .poses :is(canvas, img) { height: 44px }
   .poses svg { margin: 7px }
   [data-shows=person] + .how, .scene .done { display: none }
   .how .ruler { flex: 1 0 100%; gap: 0 8px }

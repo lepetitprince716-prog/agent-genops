@@ -1,3 +1,5 @@
+import { paper } from './paper.js'
+
 const sheet = new URL('saving.css', import.meta.url).href
 const element = (tag, given = {}, ...inside) => {
   const made = Object.assign(document.createElement(tag), given)
@@ -11,14 +13,15 @@ const between = value => Math.min(1, Math.max(0, value))
  *
  * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does: at once with the places when no place is given, later with what one place does to the picture. `keep({ place, folder })` what `save_as` does; no answer means that
  * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away.
+ * With `printing` only what can be held in the hand is offered, with the print in its true size beside it.
  */
-export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say, language }) {
+export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say, language, printing = false }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
     <link rel="stylesheet" href="${sheet}">
     <form class="bench">
-      <div class="stage"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div></div>
+      <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i></div></div>
       <div class="told" role="status"><p></p><button type="button" id="enlarge" hidden></button></div>
       <div class="places" role="radiogroup"></div>
       <label class="folder"><span></span><input spellcheck="false" autocomplete="off"></label>
@@ -31,18 +34,19 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
   $('.view').setAttribute('aria-label', say('saving.move'))
   const image = $('img'), frame = $('.window'), view = $('.view')
   const number = value => value.toLocaleString(language, { maximumFractionDigits: 1, useGrouping: false })
-  let now = null, asked = 0
+  let now = null, asked = 0, prints = null
 
   async function turn(place, at) {
     const mine = ++asked
     host.classList.add('busy')
     kept()
     $('#keep').disabled = !place
-    if (place && !at) $('.told p').textContent = say('saving.looking', { place: say(`export.place.${place}`) })
+    if (place && !at) $('.told p').textContent = printing ? '' : say('saving.looking', { place: say(`export.place.${place}`) })
     const seen = await look({ place, at })
     if (mine !== asked) return
     if (seen?.only_places) {
       now = seen
+      if (printing) return print()
       lay()
       return turn(seen.place)
     }
@@ -56,13 +60,23 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     lay()
   }
 
+  function print() {
+    prints = paper({ things: now.things, say, language, turn })
+    $('.places').replaceWith(prints.choices)
+    $('.stage').append(prints.scene)
+    $('.bench').classList.add('printing')
+    prints.begin(now.place)
+  }
+
   function lay() {
-    if (!$('.places').children.length) $('.places').append(...now.places.map(tile))
-    choose(now.place)
+    if (!prints && !$('.places').children.length) $('.places').append(...now.places.map(tile))
+    if (!prints) choose(now.place)
     const source = now.picture || picture
     if (image.src !== source) image.src = source
     frame.hidden = !now.window
     if (now.window) put(now.window)
+    marks()
+    prints?.show(now)
     const free = now.room?.some(room => room > 0.01)
     view.classList.toggle('free', Boolean(free))
     view.tabIndex = free ? 0 : -1
@@ -70,6 +84,15 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     if (!now.only_places) $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
     $('#enlarge').hidden = !(now.soft && now.enlarge)
     kept()
+  }
+
+  /** Where a print shop cuts, shown as it draws it. */
+  function marks() {
+    const shown = Boolean(prints) && now.way === 'press' && !now.round
+    $('.marks').hidden = !shown
+    $('.cut').hidden = Boolean(prints) && now.way === 'sheet'
+    if (shown) Object.assign($('.marks').style, Object.fromEntries((now.window ?? [0, 0, 1, 1]).map((side, n) => [['left', 'top', 'width', 'height'][n], `${side * 100}%`])))
+    frame.classList.toggle('round', Boolean(now.round))
   }
 
   const put = ([left, top, wide, high]) => Object.assign(frame.style, { left: `${left * 100}%`, top: `${top * 100}%`, width: `${wide * 100}%`, height: `${high * 100}%` })
@@ -80,7 +103,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     if (!size) return [say(kind === 'layers' && now.colours ? 'saving.layers_colours' : `saving.${kind}`)]
     const sides = size.map(number).join(' × ')
     return [
-      `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
+      prints ? say(`saving.gets.${now.way}`, { size: prints.measured(now)[0], inches: prints.measured(now)[1] }) : `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
       soft && (unit === 'mm' ? say('saving.soft_paper', { far: number(now.clear_m) }) : say('saving.soft_screen')),
       soft && unit === 'mm' && lettered && say('saving.sharp_words'), !soft && say('saving.sharp'), anew && say('saving.set_anew'), printed && say('saving.printed')
     ].filter(Boolean)
@@ -108,7 +131,13 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     const move = event => {
       const gone = [(event.clientX - from[0]) / box.width, (event.clientY - from[1]) / box.height]
       at = begun.map((start, side) => now.room[side] > 0.01 ? between(start + (first ? 1 : -1) * gone[side] / now.room[side]) : start)
-      if (first) put([0, 1, 2, 3].map(n => n < 2 ? first[n] + (at[n] - begun[n]) * now.room[n] * first[n + 2] : first[n]))
+      if (first) {
+        const window = [0, 1, 2, 3].map(n => n < 2 ? first[n] + (at[n] - begun[n]) * now.room[n] * first[n + 2] : first[n])
+        put(window)
+        now = { ...now, window }
+        marks()
+        prints?.show(now)
+      }
       else image.style.translate = at.map((share, side) => `${(begun[side] - share) * now.room[side] * 100}%`).join(' ')
     }
     view.addEventListener('pointermove', move)

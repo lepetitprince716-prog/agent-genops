@@ -178,7 +178,7 @@ class Opening(Desk):
     def test_every_card_lies_in_its_envelope_in_order(self):
         page = self.do("open_page")
         self.assertEqual([card["id"] for card in page["cards"]], sorted((card["id"] for card in page["cards"]), key=lambda known: next((shelf.ENVELOPES.index(card["envelope"]), card["place"]) for card in page["cards"] if card["id"] == known)))
-        self.assertEqual({card["id"] for card in page["cards"]}, {*shelf.cards(), "own"})
+        self.assertEqual({card["id"] for card in page["cards"]}, {*shelf.cards(), *shelf.entries(), "own"})
         self.assertEqual(page["envelopes"], [envelope for envelope in shelf.ENVELOPES if envelope in {card["envelope"] for card in page["cards"]}])
         for card in page["cards"]:
             self.assertTrue({"name", "line", "takes", "models", "wishes", "pictures"} <= card.keys(), card["id"])
@@ -411,7 +411,7 @@ class Page(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_finds_the_card_somebody_means(self):
         """The rule in the browser and the one that `cards/test_wishes.py` measures the words with say the same."""
-        folders = [*(path.parent for path in sorted((places.PACK / "cards").glob("*/card.json"))), self.PAGE.parent / "own"]
+        folders = [*(path.parent for path in sorted((places.PACK / "cards").glob("*/wishes.json"))), self.PAGE.parent / "own"]
         cards = [{"id": folder.name, "wishes": json.loads((folder / "wishes.json").read_text(encoding="utf-8"))} for folder in folders]
         said = [one for folder in folders for words in json.loads((folder / "test_wishes.json").read_text(encoding="utf-8")).values() for one in words]
         said += ["a cup of tea at dusk, lamp on the table", "海边的灯塔，傍晚", "ＰＳＤ", "", "take\nit away"]

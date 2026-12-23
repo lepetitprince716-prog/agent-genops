@@ -1,0 +1,444 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "drawing": [
+    "picture.image"
+   ],
+   "like": [
+    "like.picture"
+   ],
+   "steps": [
+    "sigmas.steps"
+   ],
+   "seed": [
+    "noise.noise_seed"
+   ],
+   "shadow": [
+    "flats.shadow"
+   ],
+   "colours": [
+    "flats.colours"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": []
+   },
+   "like": {
+    "parts": [
+     "like"
+    ],
+    "title": "card.like",
+    "at": [
+     0,
+     490
+    ],
+    "size": [
+     330,
+     300
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "take",
+     "asked",
+     "reader",
+     "developer",
+     "model",
+     "understand",
+     "nothing",
+     "seen",
+     "see",
+     "also",
+     "unwanted",
+     "paper",
+     "guide",
+     "noise",
+     "sampler",
+     "sigmas",
+     "draw",
+     "develop"
+    ],
+    "title": "card.draw",
+    "at": [
+     420,
+     120
+    ],
+    "size": [
+     380,
+     240
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": [
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ]
+   },
+   "flats": {
+    "parts": [
+     "flats"
+    ],
+    "title": "card.flats",
+    "at": [
+     420,
+     470
+    ],
+    "size": [
+     380,
+     300
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": [
+     {
+      "control": "shadow",
+      "label": "shadow"
+     },
+     {
+      "control": "colours",
+      "label": "colours"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     40
+    ],
+    "names": {
+     "flats": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "take": "part.take",
+   "like": "part.like",
+   "asked": "part.asked",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "model": "part.model",
+   "understand": "part.understand",
+   "nothing": "part.nothing",
+   "seen": "part.seen",
+   "see": "part.look",
+   "also": "part.also",
+   "unwanted": "part.unwanted",
+   "paper": "part.paper",
+   "guide": "part.guide",
+   "noise": "part.noise",
+   "sampler": "part.sampler",
+   "sigmas": "part.pace",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "flats": "part.flats",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "take": {
+  "class_type": "UnderlightTakeDrawing",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "marks": "own",
+   "megapixels": 1.0
+  }
+ },
+ "like": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
+  }
+ },
+ "asked": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": "Image 1 is a black and white line drawing. Image 2 is a colour reference. Fill image 1 with flat cel colours taken from image 2, every area with its own colour, also the background. Where image 2 shows the same person or thing, hair, clothes and skin get the same colours as there. People keep natural skin. Keep all black lines of image 1 unchanged, and no shading."
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b_fp4_flux2.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "understand": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "text": [
+    "asked",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "understand",
+    0
+   ]
+  }
+ },
+ "seen": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "take",
+    1
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "see": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "understand",
+    0
+   ],
+   "latent": [
+    "seen",
+    0
+   ]
+  }
+ },
+ "also": {
+  "class_type": "UnderlightLookAtExample",
+  "inputs": {
+   "conditioning": [
+    "see",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "example": [
+    "like",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "nothing",
+    0
+   ],
+   "latent": [
+    "seen",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "take",
+    2
+   ],
+   "height": [
+    "take",
+    3
+   ],
+   "batch_size": 1
+  }
+ },
+ "guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "positive": [
+    "also",
+    0
+   ],
+   "negative": [
+    "unwanted",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sigmas": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": [
+    "take",
+    2
+   ],
+   "height": [
+    "take",
+    3
+   ]
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "sigmas": [
+    "sigmas",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "flats": {
+  "class_type": "UnderlightFlats",
+  "inputs": {
+   "drawing": [
+    "take",
+    0
+   ],
+   "shadow": false,
+   "palette": "",
+   "areas": "",
+   "colours": "{}",
+   "coloured": [
+    "develop",
+    0
+   ],
+   "like": [
+    "like",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveFlats",
+  "inputs": {
+   "flats": [
+    "flats",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

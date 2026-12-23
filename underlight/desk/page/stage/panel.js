@@ -8,7 +8,7 @@ const AROUND = ['front', 'front_right', 'right', 'back_right', 'back', 'back_lef
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
 
 /** What lies under the stage: the camera and the lamp while nothing is picked, else what is picked. `how` holds what the stage itself does not show, how it is drawn. */
-export function panel({ element, how, given, say, strength, models, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, pose, lookPast, lightThrough, crane, mirror, fromPicture, changed, showStrength, small }) {
+export function panel({ element, how, given, say, strength, models, beside, picturesFirst, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, pose, lookPast, lightThrough, crane, mirror, fromPicture, changed, showStrength, small }) {
   const h = (tag, { text, act, ...given } = {}, ...inside) => {
     const made = document.createElement(tag)
     if (tag === 'button') made.type = 'button'
@@ -69,11 +69,16 @@ export function panel({ element, how, given, say, strength, models, more, rememb
 
   // somebody
   const name = () => shown.picked.name
-  const tile = (id, words, act, inside, given) => h('button', { 'data-pose': id, title: say(`stage.pose.${id}`), act, ...given }, inside, h('span', { text: words }))
+  const tile = (id, words, act, inside, given) => h('button', { 'data-pose': id, title: words, act, ...given }, inside, h('span', { text: words }))
+  const byPicture = fromPicture ? [
+    tile('picture', say('stage.take_pose'), () => { file.name_ = name(); file.click() }, sign('M3.5 4.5h17v15h-17zM4 17l5-5.5 4 4 2.5-2.5 5 5M15.5 7.6a1.4 1.4 0 1 0 .01 0')),
+    beside && tile('here', beside.say, () => fromPicture(name(), beside.of), h('img', { src: beside.src, alt: '' }))
+  ] : []
   const poses = h('div', { class: 'poses', role: 'group', 'aria-label': say('stage.poses') },
+    ...picturesFirst ? byPicture : [],
     ...Object.keys(given.poses).map(id => tile(id, say(`stage.pose.${id}`), () => pose(name(), id), h('canvas', { width: 136, height: 124 }))),
     tile('mirror', say('stage.mirror'), () => mirror(name()), sign('M12 4v16M8.5 7.5 3.5 17h5zM15.5 7.5l5 9.5h-5z')),
-    fromPicture && tile('picture', say('stage.take_pose'), () => { file.name_ = name(); file.click() }, sign('M3.5 4.5h17v15h-17zM4 17l5-5.5 4 4 2.5-2.5 5 5M15.5 7.6a1.4 1.4 0 1 0 .01 0')))
+    ...picturesFirst ? [] : byPicture)
   const builds = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.build') }, ...['woman', 'man'].map(build => h('button', { 'data-build': build, text: say(`stage.build.${build}`), act: () => { remember(); changeThing(name(), { build }) } })))
   const height = measure('height', 0.8, 2.1, 'm', 2, (stage, thing) => thing?.height, value => changeThing(name(), { height: value }), mine)
   const file = h('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp', hidden: true })

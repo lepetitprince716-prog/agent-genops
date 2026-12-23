@@ -1,0 +1,9 @@
+{
+ "card.pose_first.name": "先摆姿势",
+ "card.pose_first.line": "先把一个人摆成想要的姿势，再照着画。",
+ "card.pose_first.example": "舞者，右腿高抬，从低处看",
+ "card.pose_first.doing": "正在摆姿势",
+ "card.pose_first.words": "是谁，在哪里？",
+ "card.pose_first.next": "先摆好一个人，看一眼，把关节改到和对方说的一样。",
+ "card.pose_first.how": "One person, posed joint by joint, then drawn. Set them up with do_more(what=\"set_stage\", with={{\"idea\": \"...\", \"stage\": {{...}}}}), look at the grey picture, correct single joints with the same call and the sheet until the body does what they said, then make(card=\"set_the_stage\", sheet=...). The person can bend the joints by hand on the page meanwhile.\nBegin with the nearest \"pose\" and change it with \"joints\", in degrees. left and right are the figure's own. left_arm, left_leg: [forward, out to the side, turned outward]; left_elbow, left_knee: [bend]; left_hand: [bend to the palm]; left_foot: [toes down]; hips, waist, chest, neck, head: [forward, to its left, turned to its left]; \"body\" tips the whole figure the same way. The other side has the same names with right_. \"left_foot_on\" and \"left_hand_on\" take a thing on the stage or a place [x, y, z] in metres and find the joints themselves. A leg at 90 is level, 150 beside the head.\nFrom a photograph or drawing: do_more(what=\"take_pose\", with={{\"picture\": a file or a sheet, \"person\": name, \"sheet\": ...}}).\nA dancer, right leg high, seen from below: {{\"size\": [832, 1216], \"things\": [{{\"name\": \"dancer\", \"shape\": \"figure\", \"pose\": \"high_kick\", \"turn\": -40, \"joints\": {{\"right_leg\": [20, 135, 40], \"right_knee\": [4], \"right_foot\": [55], \"left_arm\": [20, 95, 0]}}}}], \"camera\": {{\"looks_at\": \"dancer\", \"shows\": \"everything\", \"height\": 0.25}}}}\nA second person only when there is one in what they said."
+}

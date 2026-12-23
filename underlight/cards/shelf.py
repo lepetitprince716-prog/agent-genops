@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
-from ..hub import Answer, Call, Trouble, near, texts
+from ..hub import Answer, Call, Repair, Trouble, near, texts
 from ..models import as_comfy_names
 from ..hub.sheets import Sheet, Version
 from . import dials, timing, wearing
@@ -339,10 +339,47 @@ def ours() -> dict[str, Card]:
 cards.cache_clear = ours.cache_clear
 
 
+@dataclass(frozen=True)
+class Entry:
+    """A card that opens what another card or an operation does already, at a beginning of its own. Nothing is drawn under its name.
+
+    `opens` is that card or operation, `begins` what the page lays there first and `first` the step an AI begins with.
+    `takes` is only for an operation; a card says itself what it takes.
+    """
+
+    id: str
+    envelope: str
+    place: int
+    opens: str
+    begins: str
+    first: dict[str, Any]
+    folder: Path
+    takes: dict[str, str] = field(default_factory=dict)
+    wishes: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    pictures = Card.pictures
+
+
+@lru_cache(maxsize=None)
+def entries() -> dict[str, Entry]:
+    found = (Entry(**json.loads(path.read_text(encoding="utf-8")), folder=path.parent, wishes=_wishes(path.parent)) for path in HERE.glob("*/entry.json"))
+    return {entry.id: entry for entry in found}
+
+
+def lying() -> list[Card | Entry]:
+    """Everything in the envelopes, in order. What an add-on or the person brought comes after ours."""
+    known = [*ours().values(), *entries().values()]
+    return [*sorted(known, key=lambda one: (ENVELOPES.index(one.envelope), one.place, one.id)), *(card for id, card in cards().items() if id not in ours())]
+
+
 def card(wanted: str) -> Card:
-    if wanted not in cards():
-        raise Trouble("unknown_card", given=wanted, nearest=", ".join(near(wanted, cards())))
-    return cards()[wanted]
+    entry = entries().get(wanted)
+    known = cards().get(entry.opens if entry else wanted)
+    if known is None and entry:
+        raise Trouble("card_draws_nothing", Repair("list_cards", {"card": wanted}), given=wanted, does=entry.opens)
+    if known is None:
+        raise Trouble("unknown_card", given=wanted, nearest=", ".join(near(wanted, [*cards(), *entries()])))
+    return known
 
 
 def for_another(card: Card, choice: Choice, given: dict[str, Any]) -> dict[str, Any]:
@@ -363,8 +400,12 @@ def is_wall(version: Version) -> bool:
     return card is not None and card.gives == "drafts" and len(version.pieces) > 1
 
 
-def told(call: Call, card: Card) -> dict[str, Any]:
+def told(call: Call, card: Card | Entry) -> dict[str, Any]:
     """Everything about a card in the reader's language, with the dials and the writing card of each model."""
+    if isinstance(card, Entry):
+        its = {"envelope": card.envelope, "opens": card.opens, **{key: call.say(f"card.{card.id}.{key}") for key in ("name", "line", "example")}}
+        inside = told(call, cards()[card.opens]) if card.opens in cards() else {"takes": card.takes, "gives": "file", "settings": [], "models": []}
+        return {**inside, "id": card.id, **its, "how": "\n".join(filter(None, (_as_called(call, call.say(f"card.{card.id}.how")), inside.get("how"))))}
 
     def say(key: str) -> str:
         return call.say(f"card.{card.id}.{key}")
@@ -458,7 +499,10 @@ def from_json(data: dict[str, Any], folder: Path) -> Card:
         **c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(map(_dial, c.get("dials", ()))),
         **({"strength": _dial({"id": "strength", **c["strength"]})} if "strength" in c else {}),
     }) for c in data.pop("choices"))
-    words = folder / "wishes.json"
-    wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
-    return _kinds.get(data["gives"], Card)(**data, controls=controls, choices=choices, folder=folder, wishes=wishes)
+    return _kinds.get(data["gives"], Card)(**data, controls=controls, choices=choices, folder=folder, wishes=_wishes(folder))
+
+
+def _wishes(folder: Path) -> dict[str, tuple[str, ...]]:
+    words = folder / "wishes.json"
+    return {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}

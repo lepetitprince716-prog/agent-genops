@@ -2,9 +2,9 @@ const PIECES = ['figure', 'two', 'box', 'ball', 'cylinder', 'table', 'wall', 'st
 const SHOWN = { ball: 0, wall: 30, stairs: 35 }
 
 /** What can be put on the stage, as small grey shapes. A touch puts one into the middle; pulled, it goes along with the hand. */
-export function shelf({ element, set, given, say, picture, put }) {
+export function shelf({ element, pieces, set, given, say, picture, put }) {
   const buttons = {}
-  for (const piece of PIECES) {
+  for (const piece of pieces ?? PIECES) {
     const button = buttons[piece] = document.createElement('button'), small = document.createElement('canvas')
     Object.assign(button, { type: 'button', title: say(`stage.shape.${piece}`) })
     button.setAttribute('aria-label', say('stage.put', { what: say(`stage.shape.${piece}`) }))

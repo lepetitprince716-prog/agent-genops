@@ -4,6 +4,8 @@
  "cards.next.make_without_words": "这张卡不用写提示词：idea 填本人说的话，其余都在设置里。",
  "cards.next.wait": "正在画。",
  "trouble.unknown_card": "没有叫 {given} 的卡。最接近的：{nearest}。",
+ "trouble.card_draws_nothing": "{given} 自己不画图，用 {does} 来做。",
+ "trouble.card_draws_nothing.list_cards": "看看怎么用",
  "trouble.unknown_model": "这里没有叫 {given} 的模型。最接近的：{nearest}。",
  "trouble.unknown_setting": "{card} 没有叫 {given} 的设置。最接近的：{nearest}。",
  "trouble.comfyui_lacks": "这个 ComfyUI（{version}）太旧，还没有画图要用的 {node}。照平时的方式更新 ComfyUI；便携包里就是 update 文件夹中的 update_comfyui.bat。",

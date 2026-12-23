@@ -4,6 +4,8 @@
  "cards.next.make_without_words": "このカードにプロンプトは要りません。idea には本人の言葉を、ほかは設定に入れます。",
  "cards.next.wait": "描いています。",
  "trouble.unknown_card": "{given} というカードはありません。近いもの：{nearest}。",
+ "trouble.card_draws_nothing": "{given} は描くカードではありません。{does} を使います。",
+ "trouble.card_draws_nothing.list_cards": "使い方を読む",
  "trouble.unknown_model": "ここで使えるモデルに {given} はありません。近いもの：{nearest}。",
  "trouble.unknown_setting": "{card} に {given} という設定はありません。近いもの：{nearest}。",
  "trouble.comfyui_lacks": "この ComfyUI（{version}）は古く、絵を描くのに必要な {node} がまだありません。いつもの方法で ComfyUI を更新してください。ポータブル版なら update フォルダーの update_comfyui.bat です。",

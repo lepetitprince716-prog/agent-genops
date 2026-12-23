@@ -5,6 +5,7 @@
   "idea": "words",
   "drawing": "drawing",
   "palette": "palette",
+  "like": "coloured",
   "areas": "areas",
   "colours": "colours"
  },
@@ -38,6 +39,13 @@
     "en"
    ],
    "lead": "safe, flat color, ",
+   "smallest_card": 8
+  },
+  {
+   "id": "picture",
+   "graph": "picture.json",
+   "model": "klein-4b",
+   "writing": "",
    "smallest_card": 8
   },
   {

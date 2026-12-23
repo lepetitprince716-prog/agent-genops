@@ -1,7 +1,7 @@
 import { h } from '../dom.js'
 import { act, fetchFirst, lift, sendOrKeep } from '../actions.js'
 import { ask, say } from '../server.js'
-import { desk, show, top, view } from '../state.js'
+import { desk, nameOf, pictureAt, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
 import { size } from '../tasks.js'
 import { stage } from './stage.js'
@@ -17,11 +17,12 @@ export const staged = () => element
 export const stageOf = version => version?.settings.stage ?? null
 const isBare = version => Boolean(stageOf(version)) && !version.card
 
-/** `seen` is a stage that lies nowhere yet, such as the view of a 3D model. It gets a sheet of its own once something on it is moved, and leaving it leads back. */
-export async function setUp(from = '', version = '', seen = null) {
-  const given = seen ?? await act('open_stage', { sheet: from, version }), back = seen && desk.sheet?.id
+/** `seen` is a stage that lies nowhere yet, such as the view of a 3D model. It gets a sheet of its own once something on it is moved, and leaving it leads back. `entry` is a card that opens the stage at a beginning of its own. */
+export async function setUp(from = '', version = '', seen = null, entry = null) {
+  const given = seen ?? await act('open_stage', { sheet: from, version, ...entry && { begins: entry.begins } }), back = seen && desk.sheet?.id
   if (!given) return
   Object.assign(desk, { open: '', turning: false, connecting: false })
+  const beside = entry && top()?.picture && top().state === 'done' && !isBare(top()) ? { say: say('stage.take_pose.here'), of: nameOf(desk.sheet.id, top().id), src: pictureAt(nameOf(desk.sheet.id, top().id), top().picture, 160) } : null
   sheet = from
   writer = given.written_by
   written = JSON.stringify(given.stage)
@@ -34,12 +35,13 @@ export async function setUp(from = '', version = '', seen = null) {
   })
   const card = desk.cards.find(card => card.id === given.card), kindOf = model => card.models.find(one => one.id === (model || given.model))
   element = stage({
-    given, words: given.idea, prompt: given.prompt, say, keep, heard: show,
+    given, words: given.idea || entry && desk.next || '', begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: given.prompt, say, keep, heard: show,
     away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
     strength: { ...given.strength }, models: given.models.length > 1 && { all: given.models, now: given.model, held: given.model_held },
     press(model) { const lack = lacking(kindOf(model)); return { says: lack?.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw') } },
     more: desk.offers.has('open_in_blender') && given.blender ? [{ say: say('stage.blender'), told: say('stage.in_blender'), act: () => act('open_in_blender', { sheet }) }] : [],
     async takePose(file) {
+      if (typeof file === 'string') return posed(file)
       const form = new FormData()
       form.append('image', file, file.name)
       form.append('subfolder', 'underlight')
@@ -47,10 +49,7 @@ export async function setUp(from = '', version = '', seen = null) {
       const answer = await fetch('/upload/image', { method: 'POST', body: form })
       if (!answer.ok) return null
       const { subfolder, name } = await answer.json()
-      let found
-      do found = await act('take_pose', { picture: `${subfolder}/${name}` })
-      while (found && !found.ready && element)
-      return found
+      return posed(`${subfolder}/${name}`)
     },
     async draw({ stage: made, words, prompt, strength, model }) {
       await keep(made)
@@ -64,7 +63,9 @@ export async function setUp(from = '', version = '', seen = null) {
   })
   /** Until somebody has put something on it, an AI begins with an empty stage. */
   const standing = () => { const { stage: made } = element.said(); return own && !made.held?.length ? {} : made }
+  if (entry) desk.next = ''
   desk.speaks = {
+    bring: file => element?.poseFrom(file),
     said: () => Boolean(element?.said().words), does: say('stage.set_up'),
     async letter() { const { words: idea, model } = element.said(); return act('write_stage_letter', { idea, model, stage: standing() }) },
     async answered(answer) {
@@ -83,6 +84,13 @@ export async function setUp(from = '', version = '', seen = null) {
   }
   document.body.classList.add('staging')
   show()
+
+  async function posed(picture) {
+    let found
+    do found = await act('take_pose', { picture })
+    while (found && !found.ready && element)
+    return found
+  }
 }
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/
 

@@ -72,7 +72,7 @@ class Graphs(unittest.TestCase):
 
 
 class Shelf(unittest.TestCase):
-    OURS = [card for card in shelf.cards().values() if card.folder.parent == Path(shelf.__file__).parent]
+    OURS = [card for card in shelf.lying() if card.folder.parent == Path(shelf.__file__).parent]
 
     def test_every_card_has_a_name_and_a_sentence_in_every_language(self):
         for card in self.OURS:
@@ -85,14 +85,14 @@ class Shelf(unittest.TestCase):
                 if language != "en":
                     self.assertNotEqual(line, texts.load("en")[f"card.{card.id}.line"], f"{card.id} {language}")
 
-    NOT_DRAWN_YET = {"draw_beyond", "draft_wall", "between_two", "give_it_bones", "words_to_lines"}
+    NOT_DRAWN_YET = {"draw_beyond", "draft_wall", "between_two", "give_it_bones", "words_to_lines", "pose_first", "to_print"}
     """Cards that wait for a picture of their own. A name leaves this list with its picture."""
 
     def test_every_card_shows_what_it_made_and_of_what(self):
         own = self.OURS[0].folder.parents[1] / "desk" / "own"
         self.assertEqual({card.id for card in self.OURS if "to" not in card.pictures()}, self.NOT_DRAWN_YET)
         for folder in [*(card.folder for card in self.OURS if card.id not in self.NOT_DRAWN_YET), own]:
-            card = shelf.cards().get(folder.name)
+            card = next((card for card in self.OURS if card.id == folder.name), None)
             self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
             for path in folder.glob("*.webp"):
                 with Image.open(path) as image:

@@ -1,0 +1,8 @@
+{
+ "card.to_print.name": "印刷する",
+ "card.to_print.line": "紙にしたときの大きさを見て、印刷に合うファイルを受け取る。",
+ "card.to_print.example": "ドアの横のポスター",
+ "card.to_print.doing": "印刷の用意をしています",
+ "card.to_print.next": "大きさはどうしますか。A3 はよくあるポスターで、ほかはカードにあります。",
+ "card.to_print.how": "For somebody who wants to hold the picture: a poster, a postcard, a book page, a sticker, a sheet from a copy shop. Nothing is drawn; save_as(place=...) writes the file and says how large it is, how sharp, and what to tell the printer.\nAsk only what it shall be, when they did not say. place is a size and, behind it, who prints it. Sizes: a2, a3, a4, a5, a6, b2, b5_iso, b5_jis, postcard, bookmark, shikishi, or written out: \"30x40cm\", \"18x24in\", \"100x148mm\", \"round 5cm\" for a sticker. A size alone is for a print shop: a PDF in printing inks with bleed and cutting marks. \"a3 photo\" is for a photo printer: a JPG of exactly that size. \"a4 sheet\" or \"8.5x11in sheet\" is for a copy shop or a printer at home: the whole picture on a sheet, printed at 100 %.\nThe paper turns to lie as the picture does. soft in the answer means too few pixels: say from how far away it looks clear (the page shows it), and only then offer make(card=\"enlarge\"), and save again."
+}

@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+from .colour import oklab
 from .graph import compact, pairs, root
 from .opening import Line, opened, parted
 from .painting import paint
@@ -17,6 +18,8 @@ from .splitting import split
 WORK_SIDE = 1600
 _SPECK = 40
 _EYE = 14
+_NEAR = 0.09
+"""In OKLab: two tones of one colour, not two colours."""
 
 
 @dataclass(frozen=True)
@@ -68,10 +71,22 @@ class Areas:
                 fresh[int(number)] = of_hex(new)
         return replace(self, colours=fresh)
 
+    def nearing(self, colours: Sequence[str]) -> Areas:
+        """Every area that comes near one of these colours takes exactly that one. The rest, such as skin the other picture has none of, stays as it is."""
+        if not colours:
+            return self
+        wanted = np.stack([of_hex(name) for name in colours])
+        away = np.linalg.norm(_seen(self.colours)[:, None] - _seen(wanted)[None], axis=2)
+        return replace(self, colours=np.where((away.min(1) < _NEAR)[:, None], wanted[away.argmin(1)], self.colours).astype(np.uint8))
+
     def divided(self, cover: np.ndarray, lines: Sequence[Line]) -> Areas:
         """Divided along lines that close an open outline. New areas are numbered on and begin with the colour they had."""
         labels, came = parted(self.labels, _strong(cover), lines)
         return Areas(labels, np.concatenate([self.colours, self.colours[list(came.values())]])) if came else self
+
+
+def _seen(colours: np.ndarray) -> np.ndarray:
+    return oklab(colours[None].astype(np.float32) / 255)[0]
 
 
 def as_hex(colour: np.ndarray) -> str:

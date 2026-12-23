@@ -8,7 +8,7 @@ from pathlib import Path
 from underlight.hub import texts
 
 PACK = Path(__file__).resolve().parents[1]
-FOLDERS = [*(path.parent for path in sorted((PACK / "cards").glob("*/card.json"))), PACK / "desk" / "own"]
+FOLDERS = [*(path.parent for path in sorted((PACK / "cards").glob("*/wishes.json"))), PACK / "desk" / "own"]
 NEAR = 24
 
 

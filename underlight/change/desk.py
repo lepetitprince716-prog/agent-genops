@@ -46,11 +46,11 @@ def _example(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """A second picture that shows how or who: a sheet by its number, `abcd/v2` for one of its versions, or a file. Without one there is none."""
     if not given:
         return Taken()
-    picture = _named(call, str(given).strip().strip('"'))
+    picture = named(call, str(given).strip().strip('"'))
     return Taken({name: picture}, {name: picture}, says="Image 1 is the picture to change. Image 2 only shows what is meant, nothing else of it is taken over.")
 
 
-def _named(call: Call, given: str) -> str:
+def named(call: Call, given: str) -> str:
     """As ComfyUI names a file: inside its input folder, or with `[output]` behind it."""
     if given.endswith((" [input]", " [output]")):
         return given

@@ -14,6 +14,8 @@ from .scene import Stage
 
 CARD = "set_the_stage"
 STARTS = {"things": [{"name": "figure 1", "shape": "figure", "pose": "at_ease", "turn": 15}], "camera": {"looks_at": "figure 1", "shows": "whole", "from": 0, "height": 1.2}}
+BEGINS = {"person": {"size": [832, 1216], "camera": {"at": [0.9, 3.9], "height": 1.15, "lens": 50, "looks_at": [0, 0.92, 0]}}}
+"""What another card puts there first: here one person near by, with room for arms and legs."""
 
 
 def _from_the_graph(found: dict[str, Any]) -> dict[str, Any] | None:
@@ -74,10 +76,10 @@ def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: your last o
 
 
 @operation(doors=("page",))
-def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stage."] = "", version: Annotated[str, "Which version. Empty: the newest stage."] = "") -> Answer:
+def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stage."] = "", version: Annotated[str, "Which version. Empty: the newest stage."] = "", begins: Annotated[str, "How a new one begins: person. Empty: the usual way."] = "") -> Answer:
     """What the page needs to show a stage and let it be moved."""
     paper = sheets.read(call, sheet) if sheet else None
-    return Answer(opened(call, stage_of(paper, version) if paper else None, paper))
+    return Answer(opened(call, stage_of(paper, version) if paper else _new(call, begins), paper))
 
 
 def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -> dict[str, Any]:
@@ -122,10 +124,11 @@ def _named_by_sheet(call: Call, stage: dict[str, Any]) -> dict[str, Any]:
     return {**stage, "things": [{**one, "of": file_of(call, str(one["of"]))} if isinstance(one, dict) and one.get("of") else one for one in things]}
 
 
-def _new(call: Call) -> Stage:
+def _new(call: Call, begins: str = "") -> Stage:
     """One person at ease, called what the page calls them."""
     name = f"{call.say('stage.shape.figure')} 1"
-    return scene.read({"things": [{**STARTS["things"][0], "name": name}], "camera": {**STARTS["camera"], "looks_at": name}})
+    alone = scene.read({"things": [{**STARTS["things"][0], "name": name}], "camera": {**STARTS["camera"], "looks_at": name}})
+    return scene.read(BEGINS[begins], alone) if begins in BEGINS else alone
 
 
 def _starts(paper: sheets.Sheet, stage: Stage) -> dict[str, Any]:
