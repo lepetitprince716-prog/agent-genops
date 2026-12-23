@@ -164,6 +164,8 @@ hear(told => {
       else if (run) run.over.add(each.id)
     }
     if (top?.state === 'waiting' || top?.state === 'drawing') runOf(id, top.id) && tell(id)
+    // The picture is put on the sheet by whoever hears this after us.
+    else if (top?.state === 'done') setTimeout(tell)
   }
 })
 

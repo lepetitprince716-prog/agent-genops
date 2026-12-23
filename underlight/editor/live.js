@@ -285,19 +285,21 @@ function tell() {
   }
 }
 
-/** After a lost connection or a sleep nobody knows what was missed. */
+/** After a lost connection, a sleep or a long load nobody knows what was missed. The others hear the answer as if it were news. */
 export async function readAgain() {
   const mark = current()
   if (!mark?.sheet || !mark.version) return
   try {
-    await follow(await ask('read_sheet', { sheet: mark.sheet }))
+    const sheet = await ask('read_sheet', { sheet: mark.sheet })
+    await follow(sheet)
+    api.dispatchEvent(new CustomEvent('underlight', { detail: { kind: 'sheet', sheet, again: true } }))
   } catch (error) {
     if (!error.trouble) setTimeout(readAgain, 2000)
   }
 }
 
 hear(told => {
-  if (told.kind === 'sheet') return follow(told.sheet)
+  if (told.kind === 'sheet') return told.again || follow(told.sheet)
   if (told.kind !== 'turned' || told.sheet !== current()?.sheet) return
   news = told
   table.take(told)
@@ -331,7 +333,7 @@ standing((sheets, why) => {
   table.take({ sheet: '', version: '', turned: {}, turns: -1 })
   seen = onCanvas()
   table.take({ sheet: mark.sheet, version: mark.version, turned: laid.turned ?? {}, outside: laid.outside, turns: laid.turns ?? 0 })
-  if (why === 'tab') readAgain()
+  if (why === 'tab' || !mark.shown) readAgain()
 })
 const shape = ({ choice, recipe }) => [choice, Object.values(recipe.cards ?? {}).map(({ show }) => show)]
 

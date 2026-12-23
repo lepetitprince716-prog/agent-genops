@@ -34,8 +34,9 @@
 
 /* The number and its field are always whole. In a language with long words these two go on in a second line. */
 .ul-foot :is(.knob-five, .knob-give) { flex: 0 1 auto; min-width: 0; height: auto; max-height: 38px; white-space: normal !important; text-align: end; text-wrap: balance; word-break: keep-all; font-size: 14px; line-height: 18px; }
-.ul-foot .knob-five { flex-shrink: 99; min-width: min-content; }
+.ul-foot .knob-five { flex-shrink: 100000; min-width: min-content; }
 .ul-foot .knob-value { min-width: 64px; }
+.ul-foot .knob-five[hidden] + .knob-value { margin-inline-start: auto; }
 .ul-foot .knob-name { flex: 0 1 auto; min-width: 0; line-height: 19px; white-space: normal; text-wrap: balance; word-break: auto-phrase; }
 .ul-before .knob-pair { gap: 14px; }
 .ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
