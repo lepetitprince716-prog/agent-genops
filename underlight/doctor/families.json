@@ -33,5 +33,27 @@
   "smallest": 0.6,
   "largest": 4.3,
   "lora_loader": "LoraLoaderModelOnly"
+ },
+ "klein-4b": {
+  "name": "FLUX.2 klein 4B",
+  "files": "klein[-_ ]?(base[-_ ]?)?4b",
+  "text_encoders": ["qwen_3_4b"],
+  "encoder_file": "qwen_3_4b_fp4_flux2.safetensors",
+  "type": "flux2",
+  "vaes": ["flux2"],
+  "vae_file": "flux2-vae.safetensors",
+  "smallest": 0.25,
+  "largest": 4.3
+ },
+ "qwen21": {
+  "name": "Qwen-Image 2.1",
+  "files": "qwen[-_ ]?image[-_ ]?2\\.?1(?!.*vae)",
+  "text_encoders": ["qwen3vl_8b"],
+  "encoder_file": "qwen3vl_8b_w4a8.safetensors",
+  "type": "qwen_image",
+  "vaes": ["qwen_image_2\\.?1"],
+  "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
+  "smallest": 0.25,
+  "largest": 4.4
  }
 }
