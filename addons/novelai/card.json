@@ -1,0 +1,83 @@
+{
+ "id": "novelai",
+ "envelope": "draw",
+ "place": 90,
+ "takes": {"idea": "words"},
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "options": {
+    "wide": {"width": 1216, "height": 832},
+    "square": {"width": 1024, "height": 1024},
+    "tall": {"width": 832, "height": 1216}
+   }
+  },
+  {"id": "undesired", "kind": "words", "default": "lowres, bad hands, bad anatomy, artistic error, worst quality, very displeasing, jpeg artifacts"},
+  {"id": "seed", "kind": "seed"}
+ ],
+ "choices": [
+  {
+   "id": "v5_curated",
+   "graph": "nai-diffusion-5-curated",
+   "model": "",
+   "writing": "v5",
+   "pixels": [262144, 3145728],
+   "tested": {"width": 1216, "height": 832, "steps": 23, "cfg": 5, "sampler": "k_euler_ancestral", "scheduler": "karras"},
+   "offers": {
+    "sampler": ["k_euler_ancestral", "k_dpmpp_2m", "k_euler", "k_dpmpp_2s_ancestral", "k_dpmpp_2m_sde", "k_dpmpp_sde"],
+    "scheduler": ["karras", "exponential", "polyexponential"]
+   },
+   "dials": [
+    {"id": "steps", "low": 1, "high": 50, "step": 1},
+    {"id": "cfg", "low": 0, "high": 10, "step": 0.1},
+    {"id": "width", "low": 512, "high": 2048, "step": 64},
+    {"id": "height", "low": 512, "high": 2048, "step": 64},
+    {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
+    {"id": "scheduler", "tried": ["karras"]}
+   ]
+  },
+  {
+   "id": "v5",
+   "graph": "nai-diffusion-5-full",
+   "model": "",
+   "writing": "v5",
+   "pixels": [262144, 3145728],
+   "tested": {"width": 1216, "height": 832, "steps": 23, "cfg": 5, "sampler": "k_euler_ancestral", "scheduler": "karras"},
+   "offers": {
+    "sampler": ["k_euler_ancestral", "k_dpmpp_2m", "k_euler", "k_dpmpp_2s_ancestral", "k_dpmpp_2m_sde", "k_dpmpp_sde"],
+    "scheduler": ["karras", "exponential", "polyexponential"]
+   },
+   "dials": [
+    {"id": "steps", "low": 1, "high": 50, "step": 1},
+    {"id": "cfg", "low": 0, "high": 10, "step": 0.1},
+    {"id": "width", "low": 512, "high": 2048, "step": 64},
+    {"id": "height", "low": 512, "high": 2048, "step": 64},
+    {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
+    {"id": "scheduler", "tried": ["karras"]}
+   ]
+  },
+  {
+   "id": "v4_5",
+   "graph": "nai-diffusion-4-5-full",
+   "model": "",
+   "writing": "v4_5",
+   "reads": ["en"],
+   "pixels": [262144, 3145728],
+   "tested": {"width": 1216, "height": 832, "steps": 28, "cfg": 5, "sampler": "k_euler_ancestral", "scheduler": "karras"},
+   "offers": {
+    "sampler": ["k_euler_ancestral", "k_dpmpp_2m", "k_euler", "k_dpmpp_2s_ancestral", "k_dpmpp_2m_sde", "k_dpmpp_sde"],
+    "scheduler": ["karras", "exponential", "polyexponential"]
+   },
+   "dials": [
+    {"id": "steps", "low": 1, "high": 50, "step": 1},
+    {"id": "cfg", "low": 0, "high": 10, "step": 0.1},
+    {"id": "width", "low": 512, "high": 2048, "step": 64},
+    {"id": "height", "low": 512, "high": 2048, "step": 64},
+    {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
+    {"id": "scheduler", "tried": ["karras"]}
+   ]
+  }
+ ]
+}

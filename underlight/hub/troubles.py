@@ -17,14 +17,18 @@ class Trouble(Exception):
 
     def __init__(self, code: str, *repairs: Repair, **facts: Any) -> None:
         super().__init__(code, facts)
-        self.code, self.repairs, self.facts = code, repairs, facts
+        self.code, self.repairs, self.facts, self.said = code, repairs, facts, ""
 
     @classmethod
     def again(cls, told: dict[str, Any]) -> Trouble:
         """A trouble that was written down earlier, raised once more."""
-        return cls(told["code"], *(Repair(r["do"], r["with"]) for r in told["repairs"]), **told["facts"])
+        known = cls(told["code"], *(Repair(r["do"], r["with"]) for r in told["repairs"]), **told["facts"])
+        known.said = told.get("say", "")
+        return known
 
     def told(self, language: str) -> dict[str, Any]:
+        if self.said and not texts.has(f"trouble.{self.code}"):  # it happened to an add-on that is switched off now
+            return {"code": self.code, "facts": self.facts, "say": self.said, "repairs": []}
         return {
             "code": self.code,
             "facts": self.facts,

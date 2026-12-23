@@ -1,0 +1,12 @@
+{
+ "addons.title": "외부 유료 서비스",
+ "addons.about": "돈이 들고, 다른 사람의 컴퓨터에서 그리며, 쓴 글과 그림이 그곳으로 전송됩니다. 없어도 이 책상에서 하던 일은 그대로 할 수 있습니다.",
+ "addons.on": "켜기",
+ "addons.off": "끄기",
+ "addons.terms": "이용 약관",
+ "addons.off_now": "이 종이는 지금 꺼져 있는 서비스를 기다리고 있습니다.",
+ "trouble.unknown_addon": "{given}이라는 추가 기능은 없습니다. 있는 것은 {nearest}입니다.",
+ "trouble.addon_broken": "이 추가 기능이 시작되지 않습니다({detail}). 다른 것에는 영향이 없습니다.",
+ "trouble.addon_busy": "“{sheet}” 그림을 아직 저쪽에서 그리고 있습니다. 그림이 도착한 뒤에 꺼 주세요.",
+ "trouble.only_by_hand": "“{card}”은 한 번에 한 장만 그리며, 매번 본인이 책상에서 시작합니다."
+}

@@ -1,0 +1,12 @@
+{
+ "addons.title": "外面的付費服務",
+ "addons.about": "它們要花錢，在別人的電腦上畫，你寫的話和圖會傳過去。不用它們，桌子照樣什麼都能做。",
+ "addons.on": "打開",
+ "addons.off": "關掉",
+ "addons.terms": "它的條款",
+ "addons.off_now": "這張在等一個已經關掉的服務。",
+ "trouble.unknown_addon": "沒有叫 {given} 的擴充。有：{nearest}。",
+ "trouble.addon_broken": "這個擴充啟動不了（{detail}）。別的都不受影響。",
+ "trouble.addon_busy": "「{sheet}」還在那邊畫著。等圖回來了再關。",
+ "trouble.only_by_hand": "「{card}」一次只畫一張，每一張都由本人在桌面上開始。"
+}

@@ -54,6 +54,12 @@ def operation(
     return register
 
 
+def withdraw(module: str) -> None:
+    """Offer the operations of a module no longer, nor those of the modules inside it."""
+    for name in [name for name, op in _known.items() if f"{op.function.__module__}.".startswith(f"{module}.")]:
+        del _known[name]
+
+
 def offered(door: Door) -> list[Operation]:
     """What making a picture takes comes first."""
     known = [op for op in _known.values() if door in op.doors]

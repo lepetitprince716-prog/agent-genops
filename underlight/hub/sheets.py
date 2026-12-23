@@ -15,7 +15,8 @@ from . import events, places, texts, turned
 from .call import Call, Talk
 from .troubles import Trouble
 
-State = Literal["waiting", "drawing", "done", "failed", "stopped"]
+State = Literal["waiting", "drawing", "done", "failed", "stopped", "yours"]
+"""`yours`: everything is laid out and nothing happens until the person does something, today or next week."""
 Kind = Literal["picture", "clip", "model", "sound", "other"]
 _LETTERS = "bcdfghjkmnpqrstvwxz23456789"
 _KINDS: dict[Kind, tuple[str, ...]] = {

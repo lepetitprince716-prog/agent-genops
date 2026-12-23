@@ -1,6 +1,7 @@
 import sys
 
 from . import (
+    addons,
     canvas,
     cards,
     change,
@@ -33,6 +34,7 @@ if "server" in sys.modules and not packs.on_trial():
     drawers.open_door(sys.modules["server"].PromptServer.instance)
     light.open_door(sys.modules["server"].PromptServer.instance)
     poster.open_door(sys.modules["server"].PromptServer.instance)
+    addons.open_door(sys.modules["server"].PromptServer.instance)
     packs.watch_start(sys.modules["server"].PromptServer.instance)
 
 

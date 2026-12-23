@@ -64,5 +64,8 @@
  "hub.doing.colour_areas": "正在填顏色",
  "hub.doing.list_cards": "正在翻卡片",
  "hub.next.draw_turned": "照現在調好的樣子畫。",
- "hub.next.no_hand": "還沒有人動過。接著聊就好；對方正在調的時候再等。"
+ "hub.next.no_hand": "還沒有人動過。接著聊就好；對方正在調的時候再等。",
+ "hub.persons_turn": "都準備好了，放在桌面上。下一步由本人來做，你代替不了。",
+ "hub.next.persons_turn": "用一句話告訴對方在桌面上做什麼，然後在這裡等，或者先做別的。",
+ "trouble.lost_elsewhere": "「{sheet}」在別人的電腦上畫著的時候，ComfyUI 關掉了。你寫的都還在。那張畫完沒有，只有那邊知道。"
 }

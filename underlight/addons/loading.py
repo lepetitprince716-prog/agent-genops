@@ -1,0 +1,87 @@
+"""Switching an add-on on and off while ComfyUI runs."""
+from __future__ import annotations
+
+import importlib.util
+import logging
+import sys
+import threading
+from dataclasses import dataclass
+from typing import Any
+
+from ..cards import shelf
+from ..hub import Trouble, operations, texts
+from .finding import AddOn, found
+
+log = logging.getLogger("underlight")
+_lock = threading.RLock()
+
+
+@dataclass(frozen=True)
+class Loaded:
+    addon: AddOn
+    cards: dict[str, shelf.Card]
+
+
+_on: dict[str, Loaded] = {}
+
+
+def turn_on(addon: AddOn) -> None:
+    """Its code becomes a module inside this one, so `from ...hub import Answer` in it means the pack's own."""
+    with _lock:
+        if addon.id in _on:
+            return
+        name = _module(addon.id)
+        spec = importlib.util.spec_from_file_location(name, addon.folder / "__init__.py", submodule_search_locations=[str(addon.folder)])
+        module = sys.modules[name] = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(module)
+            _on[addon.id] = Loaded(addon, {card.id: card for card in module.cards()})
+        except Exception as error:
+            log.exception("the add-on %s does not load", addon.id)
+            turn_off(addon.id)
+            raise Trouble("addon_broken", detail=type(error).__name__) from None
+
+
+def turn_off(id: str) -> None:
+    with _lock:
+        name = _module(id)
+        operations.withdraw(name)
+        for module in [module for module in sys.modules if f"{module}.".startswith(f"{name}.")]:
+            del sys.modules[module]
+        vars(sys.modules[__package__]).pop(id, None)
+        _on.pop(id, None)
+
+
+def is_on(id: str) -> bool:
+    return id in _on
+
+
+def begin(wanted: list[Any]) -> None:
+    """At the start of ComfyUI: what the person left on. One that does not load any more is passed over."""
+    here = found()
+    for id in wanted:
+        if id in here:
+            try:
+                turn_on(here[id])
+            except Trouble:
+                continue
+
+
+def folder_of(id: str) -> AddOn | None:
+    return _on[id].addon if id in _on else None
+
+
+def _module(id: str) -> str:
+    return f"{__package__}.{id}"
+
+
+def _cards() -> dict[str, shelf.Card]:
+    return {id: card for loaded in [*_on.values()] for id, card in loaded.cards.items()}
+
+
+def _said(language: str) -> dict[str, str]:
+    return {key: text for loaded in [*_on.values()] for key, text in loaded.addon.words(language).items()}
+
+
+shelf.bring(_cards)
+texts.bring(_said)

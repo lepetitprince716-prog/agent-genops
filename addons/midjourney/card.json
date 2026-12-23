@@ -1,0 +1,47 @@
+{
+ "id": "midjourney",
+ "envelope": "draw",
+ "place": 91,
+ "takes": {"idea": "words"},
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "options": {"wide": {"ar": "3:2"}, "square": {"ar": "1:1"}, "tall": {"ar": "2:3"}}
+  },
+  {"id": "raw", "kind": "switch", "default": false}
+ ],
+ "choices": [
+  {
+   "id": "v9",
+   "graph": "--v 9",
+   "model": "",
+   "writing": "v9",
+   "reads": ["en"],
+   "tested": {"ar": "3:2", "stylize": 100, "chaos": 0, "weird": 0},
+   "offers": {"ar": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "1:2", "2:1", "9:21", "21:9"]},
+   "dials": [
+    {"id": "stylize", "low": 0, "high": 1000, "step": 10},
+    {"id": "chaos", "low": 0, "high": 100, "step": 1},
+    {"id": "weird", "low": 0, "high": 3000, "step": 10},
+    {"id": "ar", "tried": ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9"]}
+   ]
+  },
+  {
+   "id": "niji8",
+   "graph": "--niji 8",
+   "model": "",
+   "writing": "niji8",
+   "reads": ["en"],
+   "tested": {"ar": "3:2", "stylize": 100, "chaos": 0, "weird": 0},
+   "offers": {"ar": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "1:2", "2:1", "9:21", "21:9"]},
+   "dials": [
+    {"id": "stylize", "low": 0, "high": 1000, "step": 10},
+    {"id": "chaos", "low": 0, "high": 100, "step": 1},
+    {"id": "weird", "low": 0, "high": 3000, "step": 10},
+    {"id": "ar", "tried": ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9"]}
+   ]
+  }
+ ]
+}

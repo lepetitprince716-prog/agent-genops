@@ -84,12 +84,15 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in chosen.each(words))
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
+    wanted = {
+        "card": chosen.id, "choice": choice.id, "idea": given["idea"], "prompt": words, "written_by": given["written_by"] if given["prompt"] else "", "added": given["added"],
+        "settings": {**thing.kept, **set_to}, "touched": hold, "source": thing.source, "wrote": given.get("wrote", "") if given["prompt"] else "", "begun_with": before.turned if before else None,
+    }
+    if (answer := chosen.lay_out(call, paper, choice, wanted)) is not None:
+        return answer
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
     paper = paper or sheets.new(call, given["idea"] or call.say(f"card.{chosen.id}.name"))
-    version = sheets.add(
-        call, paper.id, card=chosen.id, choice=choice.id, idea=given["idea"], prompt=words, written_by=given["written_by"] if given["prompt"] else "", added=given["added"],
-        settings={**thing.kept, **set_to}, touched=hold, source=thing.source, wrote=given.get("wrote", "") if given["prompt"] else "", begun_with=before.turned if before else None,
-    )
+    version = sheets.add(call, paper.id, **wanted)
     several = chosen.several(words, set_to)
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
     jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
@@ -256,7 +259,7 @@ def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, gi
     """A model that does not know the script draws something else entirely, so nothing is drawn."""
     if _reads(choice, words):
         return
-    model = called(choice.model)
+    model = called(choice.model) if choice.model else {"text": f"card.{card.id}.model.{choice.id}"}
     if call.door == "chat":
         raise Trouble("words_not_read", model=model)
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()

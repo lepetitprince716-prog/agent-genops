@@ -1,0 +1,13 @@
+{
+ "looked_at": "2026-12-22",
+ "from": [
+  "https://docs.novelai.net/en/subscription (what costs nothing in the plan with free pictures)",
+  "https://docs.rs/novelai-bridge/latest/src/novelai_bridge/pricing/formula.rs.html (the arithmetic of the service's own page)",
+  "https://github.com/CyanAutumn/NovalAiAutoMatic/blob/master/doc/README.en.md (ten prices paid, which our test repeats)"
+ ],
+ "a_pixel": 2.951823174884865e-06,
+ "a_pixel_and_step": 5.753298233447344e-07,
+ "least": 2,
+ "times": {"nai-diffusion-5-": 1.5},
+ "free": {"tier": 3, "pixels": 1048576, "steps": 28, "from_an_allowance": "nai-diffusion-5-"}
+}

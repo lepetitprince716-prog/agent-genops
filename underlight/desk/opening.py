@@ -81,7 +81,7 @@ def _cards(call: Call) -> list[dict[str, Any]]:
 def _card(call: Call, card: shelf.Card, lacks: dict[str, int]) -> dict[str, Any]:
     told = shelf.told(call, card)
     told["models"] = [{**model, "loads": choice.model, "reads": choice.reads, "lacks": lacks.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
-    return {**told, "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
+    return {**told, **({"page": card.page, "begins": call.say(f"card.{card.id}.begins")} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
 
 
 def _own(call: Call) -> dict[str, Any]:

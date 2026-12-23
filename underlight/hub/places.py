@@ -100,16 +100,16 @@ def write(path: Path, text: str) -> None:
     draft = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.new")
     with _lock:
         if path.is_file():
-            _patiently(lambda: shutil.copy2(path, _before(path)))
+            patiently(lambda: shutil.copy2(path, _before(path)))
         draft.write_text(text, encoding="utf-8", newline="\n")
-        _patiently(lambda: os.replace(draft, path))
+        patiently(lambda: os.replace(draft, path))
 
 
 def read(path: Path) -> Any:
     """The JSON in a file that `write` wrote. A damaged one is set aside as `.damaged` and the one before it returns."""
     with _lock:
         try:
-            return json.loads(_patiently(lambda: path.read_text(encoding="utf-8")))
+            return json.loads(patiently(lambda: path.read_text(encoding="utf-8")))
         except ValueError:
             before = json.loads(_before(path).read_text(encoding="utf-8"))
             os.replace(path, path.with_name(path.name + ".damaged"))
@@ -121,7 +121,7 @@ def _before(path: Path) -> Path:
     return path.with_name(path.name + ".before")
 
 
-def _patiently(act: Any) -> Any:
+def patiently(act: Any) -> Any:
     """Windows refuses to replace or open a file while another program, often a virus scanner, holds it for a moment."""
     for left in range(20, -1, -1):
         try:

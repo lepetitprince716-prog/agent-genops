@@ -41,6 +41,8 @@ class Job:
     share: float = 0
     steps: dict[str, tuple[float, float]] = field(default_factory=dict)
     blocked: Failure | None = None
+    away: bool = False
+    """It is drawn on another computer, and ComfyUI knows nothing of it."""
 
 
 @dataclass(frozen=True)
@@ -149,6 +151,30 @@ def keep(
     places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": [*facts], "saves": [*saves]}, ensure_ascii=False))
 
 
+def elsewhere(call: Call, sheet: str, version: str, fetch: Callable[[], dict[str, Any]], expected: float = 0) -> None:
+    """Follow a picture that is drawn on another computer. `fetch` waits for it and returns its `pieces` and what else the version then holds.
+    When it raises a Trouble, the version is the person's again, with everything on it. It cannot be stopped: nobody knows how to take a sent wish back."""
+    job = Job(str(uuid.uuid4()), call, sheet, version, expected=expected, drawing=True, began=time.monotonic(), away=True)
+    with _changed:
+        _running[job.prompt] = job
+    _remember(call)
+    sheets.change(call, sheet, version, state="drawing", trouble=None)
+    events.tell("progress", sheet=sheet, version=version, share=0, expected=expected, passed=0)
+
+    def follow() -> None:
+        try:
+            made = fetch()
+            known = {**made, **standing(call, made["pieces"]), "state": "done", "seconds": round(time.monotonic() - job.began, 1)}
+        except Trouble as trouble:
+            known = {"state": "yours", "trouble": trouble.told(call.language)}
+        except Exception as error:
+            log.exception("a picture from elsewhere did not arrive")
+            known = {"state": "yours", "trouble": Trouble("our_fault", operation="make", detail=type(error).__name__).told(call.language)}
+        _end(job, **known)
+
+    threading.Thread(target=follow, name="underlight elsewhere", daemon=True).start()
+
+
 def _places(facts: Iterable[dict[str, Any]]) -> tuple[sheets.Piece, ...]:
     """Where the pictures will lie. A piece without a file is still being drawn."""
     return tuple(sheets.Piece("", facts=fact) for fact in facts)
@@ -181,8 +207,12 @@ def again(call: Call, sheet: str, version: str) -> None:
     _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves), kept["canvas"])
 
 
+def everywhere() -> list[Job]:
+    return list(_running.values())
+
+
 def on(sheet: str) -> list[Job]:
-    return [job for job in list(_running.values()) if job.sheet == sheet]
+    return [job for job in everywhere() if job.sheet == sheet]
 
 
 def of(sheet: str) -> Job | None:
@@ -201,6 +231,8 @@ def wait(sheet: str, seconds: float) -> Job | None:
 def stop(sheet: str, seconds: float = 10) -> bool:
     """Stop our jobs on a sheet, waiting or running. False when one is still busy after this long, for example loading a model."""
     until = time.monotonic() + seconds
+    if any(job.away for job in on(sheet)):
+        return False
     while going := on(sheet):
         for job in going:
             # Unlike /interrupt this takes a waiting job out of the queue too, and never hits a job that started in between.
@@ -287,7 +319,9 @@ def recover(call: Call) -> None:
     for sheet, version in lost:
         try:
             paper = sheets.read(call, sheet)
-            if (its := paper.version(version)).state in ("waiting", "drawing"):
+            if (its := paper.version(version)).state in ("waiting", "drawing") and not _kept(call, sheet, version).is_file():
+                sheets.change(call, sheet, version, state="yours", trouble=Trouble("lost_elsewhere", sheet=paper.title).told(call.language))
+            elif its.state in ("waiting", "drawing"):
                 sheets.change(call, sheet, version, state="failed", trouble=lost_trouble(paper, version).told(call.language), **_broken_off(call, its))
         except Trouble as trouble:
             log.warning("could not mark %s %s as lost: %s", sheet, version, trouble.code)
@@ -360,7 +394,7 @@ def _arrives(job: Job, place: int, files: list[str]) -> None:
         if job.prompt in _running and files:
             pieces = [*sheets.read(job.call, job.sheet).version(job.version).pieces]
             pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), job.facts[place])
-            sheets.change(job.call, job.sheet, job.version, **_standing(job.call, tuple(pieces)))
+            sheets.change(job.call, job.sheet, job.version, **standing(job.call, tuple(pieces)))
 
 
 def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
@@ -375,7 +409,7 @@ def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
         pieces = tuple(sheets.Piece(file, sheets.kind_of(file), fact) for file, fact in zip(found, facts) if file)
     else:
         pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(_files(outputs)))
-    return _standing(job.call, pieces) if pieces else {}
+    return standing(job.call, pieces) if pieces else {}
 
 
 def _files(outputs: dict[str, Any]) -> list[str]:
@@ -385,10 +419,10 @@ def _files(outputs: dict[str, Any]) -> list[str]:
 
 def _broken_off(call: Call, version: sheets.Version) -> dict[str, Any]:
     """What is there of several pictures when the drawing ends early. Each keeps its number, so the places of the others stay empty."""
-    return _standing(call, version.pieces if any(piece.file for piece in version.pieces) else ())
+    return standing(call, version.pieces if any(piece.file for piece in version.pieces) else ())
 
 
-def _standing(call: Call, pieces: tuple[sheets.Piece, ...]) -> dict[str, Any]:
+def standing(call: Call, pieces: tuple[sheets.Piece, ...]) -> dict[str, Any]:
     """The first picture that is there stands for all of them."""
     picture = next((piece.file for piece in pieces if piece.kind == "picture" and piece.file), "")
     width, height = _size(call.places.output / picture) if picture else (0, 0)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
@@ -45,6 +46,8 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         raise Trouble.again(version.trouble)
     if version.state in ("waiting", "drawing"):
         raise jobs.lost_trouble(paper, version.id)
+    if version.state == "yours":
+        return _persons_turn(call, paper, told)
     told |= {"settings": sheets.settings_of(version), **_turned(call, paper)}
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
@@ -189,6 +192,19 @@ def _turned(call: Call, paper: sheets.Sheet) -> dict[str, Any]:
     turned.tells(call.who, paper.id, turned.state(paper))
     now = sheets.turned_on(paper)
     return {"turned_and_not_drawn_yet": turned.line(now)} if now else {}
+
+
+def _persons_turn(call: Call, paper: sheets.Sheet, told: dict[str, Any]) -> Answer:
+    """Nothing goes on by itself here. Whoever waits is told as soon as the person did their part."""
+    before, until = paper.version(), time.monotonic() + call.patience
+    while time.monotonic() < until and (now := sheets.read(call, paper.id)).version() == before:
+        time.sleep(0.4)
+        if jobs.on(paper.id):
+            break
+    now = sheets.read(call, paper.id)
+    if now.version().state == "yours":
+        return Answer({**told, "whose_turn": call.say("hub.persons_turn")}, Next("wait", {"id": paper.id}, call.say("hub.next.persons_turn")))
+    return Answer({**told, "version": now.now, "state": now.version().state}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")) if jobs.on(paper.id) else _to_look(call, now))
 
 
 def _known(call: Call, version: sheets.Version, number: int) -> dict[str, Any]:

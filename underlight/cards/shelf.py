@@ -90,6 +90,9 @@ class Card:
         """What its folder shows of it: `to` is what it made, `from` what that was made of, where there is such a thing."""
         return [which for which in PICTURES if (self.folder / f"{which}.webp").is_file()]
 
+    page = ""
+    """The address of a module with a sheet of its own for the page. Only add-ons have one."""
+
     is_own = False
     """Whether the person made it. Such a card does a few things in its own way."""
 
@@ -125,6 +128,9 @@ class Card:
     def several(self, words: str, settings: Mapping[str, Any]) -> list[dict[str, Any]]:
         """For a card that makes many pictures in one go, what sets each of them apart. Its graph then has a part `drafts` that saves them in this order."""
         return []
+
+    def lay_out(self, call: Call, paper: Any, choice: Choice, wanted: dict[str, Any]) -> Answer | None:
+        """The answer of `make` for a card that is not drawn here: `wanted` is everything the next version holds. None for all others."""
 
     def choice(self, wanted: str) -> Choice:
         for choice in self.choices:

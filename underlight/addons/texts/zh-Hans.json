@@ -1,0 +1,12 @@
+{
+ "addons.title": "外面的付费服务",
+ "addons.about": "它们要花钱，在别人的电脑上画，你写的话和图会传过去。不用它们，桌子照样什么都能做。",
+ "addons.on": "打开",
+ "addons.off": "关掉",
+ "addons.terms": "它的条款",
+ "addons.off_now": "这张在等一个已经关掉的服务。",
+ "trouble.unknown_addon": "没有叫 {given} 的扩展。有：{nearest}。",
+ "trouble.addon_broken": "这个扩展启动不了（{detail}）。别的都不受影响。",
+ "trouble.addon_busy": "“{sheet}”还在那边画着。等图回来了再关。",
+ "trouble.only_by_hand": "“{card}”一次只画一张，每一张都由本人在桌面上开始。"
+}

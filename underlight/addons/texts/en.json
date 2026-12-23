@@ -1,0 +1,12 @@
+{
+ "addons.title": "Paid services outside",
+ "addons.about": "They cost money, they draw on somebody else's computer, and your words and pictures go there. The desk does everything else without them.",
+ "addons.on": "Switch on",
+ "addons.off": "Switch off",
+ "addons.terms": "Its terms",
+ "addons.off_now": "This sheet waits for something that is switched off.",
+ "trouble.unknown_addon": "There is no add-on called {given}. There is: {nearest}.",
+ "trouble.addon_broken": "This add-on does not start ({detail}). Nothing else is affected.",
+ "trouble.addon_busy": "“{sheet}” is still being drawn out there. Switch it off when the picture is here.",
+ "trouble.only_by_hand": "“{card}” draws one picture at a time, and the person starts each one on the desk."
+}
