@@ -201,7 +201,7 @@ $TheAside.Add_Click({
         if ($picked) { $script:Pointed = $picked; $script:Chosen = $picked }
         Show-Page
     } else {
-        $words = "Underlight Sketchiii could not be installed. $($script:Now.trouble.code): $($script:Now.trouble.say)`r`nunderlight.ps1 $($script:Asked)`r`nINSTALL.md: $(Join-Path $script:Beside 'INSTALL.md')"
+        $words = "Underlight Sketchiii could not be installed. $($script:Now.trouble.code): $($script:Now.trouble.say)`r`nunderlight.ps1 $($script:Asked)`r`nINSTALL.md: $(Join-Path $script:Pack 'INSTALL.md')"
         [Windows.Clipboard]::SetText($words)
         $TheAside.Content = Say 'setup.copied'
     }

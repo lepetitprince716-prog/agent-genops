@@ -254,6 +254,17 @@ class Unpacked(unittest.TestCase):
             if name.startswith("underlight/"):
                 self.assertLess(60 + len(pack + name.removeprefix("underlight/")), 250, name)
 
+    def test_the_pages_name_files_that_are_there(self):
+        repo = places.PACK.parent
+        named = {page: re.findall(r"underlight\\[\w\\.]+", (repo / page).read_text(encoding="utf-8")) for page in ("README.md", "README.zh-CN.md", "underlight/INSTALL.md") if (repo / page).is_file()}
+        for page, paths in named.items():
+            self.assertTrue(paths, page)
+            for path in paths:
+                self.assertTrue((repo / path.replace("\\", "/")).exists(), (page, path))
+        self.assertTrue((WINDOWS / "Install.bat").is_file())
+        self.assertIn("$(Join-Path $script:Pack 'INSTALL.md')", (WINDOWS / "window.ps1").read_text(encoding="utf-8"))
+        self.assertTrue((places.PACK / "INSTALL.md").is_file())
+
     def test_only_one_file_is_called_install_when_windows_hides_the_endings(self):
         self.assertEqual(["Install.bat"], [path.name for path in WINDOWS.iterdir() if path.stem.lower() == "install"])
 

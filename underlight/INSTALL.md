@@ -2,14 +2,24 @@
 
 Underlight is a drawing desk in the browser. ComfyUI does the drawing. You put both on the person's Windows computer, or only Underlight into a ComfyUI that is there already. No administrator rights are needed. Talk to the person in their language.
 
-All commands are for PowerShell or cmd. `INSTALLER` stands for the full path of:
+The commands are for PowerShell and cmd. In Git Bash put paths with a backslash into single quotes.
 
-- `underlight-sketchiii\setup\windows\underlight.ps1` in the unpacked zip
-- `underlight\setup\windows\underlight.ps1` in a copy of the repository
+## 1. Fetch it
+
+Skip this when the files are here already. Otherwise go to a folder of the person's where it may stay, such as Downloads, and run these two lines (6 MB). They work in every shell:
+
+```
+curl.exe -L -o underlight.zip https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip
+C:/Windows/System32/tar.exe -xf underlight.zip
+```
+
+If your commands may not reach the network or write outside your own folder, ask the person to allow it.
+
+From here on `INSTALLER` stands for the full path of `agent-genops-main\underlight\setup\windows\underlight.ps1` in that folder. In the smaller zip from the release page it is `underlight-sketchiii\setup\windows\underlight.ps1`.
 
 Every command ends with 0 when it worked. Otherwise the last lines say what is wrong and what helps; read them to the person.
 
-## 1. Look
+## 2. Look
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Check -Language en
@@ -17,12 +27,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Check -Language
 
 This changes nothing. The answer holds `card`, `trouble` (empty, or the reason why a new ComfyUI cannot run here, for example an old driver), `folder` (a good place for a new one), `free`, `fetch`, `disk`, and `comfyui` (every ComfyUI found that is new enough).
 
-## 2. Ask two things
+## 3. Ask two things
 
 1. Into which ComfyUI, if `comfyui` lists any, or into a new folder? Name the folder, 2.1 GB to download and 4.6 GB on the disk. Models come later, from 2 GB up, and the person is asked again before each.
 2. Open the desk right away?
 
-## 3. Put it there
+## 4. Put it there
 
 A ComfyUI of its own in a new folder. This takes 5 to 40 minutes, depending on the connection, so run it in the background:
 
@@ -42,7 +52,7 @@ This adds one folder, `custom_nodes\underlight-sketchiii`, and changes no other 
 
 `-Language` takes `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. `-NoShortcut` leaves the desktop alone.
 
-## 4. See that it worked
+## 5. See that it worked
 
 With `-Start` the last line is the address of the desk, and the page is open in the browser. Without it, ask for the address with the Python that runs that ComfyUI:
 
@@ -52,7 +62,9 @@ With `-Start` the last line is the address of the desk, and the page is open in 
 
 If it reports a trouble, run the same line with `check_computer` instead of `open_desk`.
 
-## 5. Connect yourself
+The desk asks which pictures the person likes, and offers a model with its size. They press the download there. You can also start it with `cli.py get_ready --model anima-turbo` (5.6 GB); they say yes on the desk.
+
+## 6. Connect yourself
 
 With the same Python and `cli.py`:
 
