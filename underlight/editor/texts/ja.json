@@ -6,5 +6,6 @@
  "editor.skin.picture": "紙の上の絵から",
  "editor.everywhere": "ComfyUI 全体を机と同じ見た目にする",
  "editor.everywhere.why": "オフのときは机の紙だけがこの見た目になり、あなたのテーマはそのままです。",
- "editor.letter_copied": "コピーしました。AI とのチャットに貼り付けて、返ってきた文をこの欄に入れてください。"
+ "editor.letter_copied": "コピーしました。AI とのチャットに貼り付けて、返ってきた文をこの欄に入れてください。",
+ "editor.blank": "絵はここに現れます"
 }

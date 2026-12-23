@@ -1,9 +1,16 @@
-:root[data-underlight] [data-testid=queue-button], :root[data-underlight] [data-testid=queue-mode-menu-trigger] {
-  background: var(--ul-you) !important; color: var(--ul-youink) !important; font-weight: 600;
-}
+/* ComfyUI's bars are there and say nothing: the tabs lie on the table, Run has the colour of its bar. */
+:root[data-underlight] .workflow-tabs-container { background: none; box-shadow: none; }
+:root[data-underlight] [data-testid=topbar-workflow-tabs] { border-bottom-color: rgb(from var(--ul-ink) r g b / .08); }
+:root[data-underlight] [data-testid=workflow-tab] > [role=tab][aria-selected=true] { background: var(--ul-barwell); color: var(--ul-ink); }
+:root[data-underlight] :is([data-testid=queue-button], [data-testid=queue-mode-menu-trigger]) { background: var(--ul-bar); color: var(--ul-soft); }
+:root[data-underlight] :is([data-testid=queue-button], [data-testid=queue-mode-menu-trigger]):hover { background: var(--ul-barwell); color: var(--ul-ink); }
+:root[data-underlight] [data-testid=queue-button] i { background-color: currentColor; }
+:root[data-underlight] [data-testid=queue-button] i[class*=triangle-alert] { background-color: var(--ul-wrong); }
+:root[data-underlight] [data-testid=actionbar-panel] button[data-variant=destructive] { background: var(--ul-bar); color: var(--ul-wrong); }
+:root[data-underlight] [data-testid=actionbar-panel] button[data-variant=destructive] i { background-color: currentColor; }
+:root[data-underlight] [data-testid=actionbar-panel] button[data-variant=secondary]:disabled { background: none; }
 
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }
 :root[data-underlight-sheet] .lg-node [data-widget-name=filename_prefix] { display: none; }
-:root[data-underlight-sheet] .lg-node[data-node-type=SaveImage] .lg-slot--output { visibility: hidden; }
 :root[data-underlight-sheet] [data-testid=node-badges] { display: none; }

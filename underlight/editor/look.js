@@ -5,6 +5,18 @@ const root = document.documentElement
 const sheetOfStyle = document.head.appendChild(document.createElement('style'))
 for (const file of ['paper', 'lamp', 'quiet', 'hand']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${file}.css`, import.meta.url) }))
 
+/** The grain of the paper is drawn once: a filter in a style sheet would be worked out anew at every zoom. */
+const GRAIN = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".05 .07" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .6  0 0 0 0 .58  .9 0 0 0 -.3"/></filter><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".6 .35" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .42  0 0 0 0 .42  .9 0 0 0 -.38"/></filter><g opacity=".5"><rect width="640" height="640" filter="url(#f)" opacity=".42"/><rect width="640" height="640" filter="url(#g)" opacity=".6"/></g></svg>`
+let grain
+async function drawGrain() {
+  const image = new Image(640, 640)
+  image.src = `data:image/svg+xml,${encodeURIComponent(GRAIN)}`
+  await image.decode()
+  const canvas = new OffscreenCanvas(640, 640)
+  canvas.getContext('2d').drawImage(image, 0, 0)
+  document.head.appendChild(document.createElement('style')).textContent = `:root[data-underlight] { --ul-grain: url(${URL.createObjectURL(await canvas.convertToBlob())}) }`
+}
+
 const OURS = { connections_width: 3, render_connections_border: false, linkMarkerShape: 0, links_render_mode: 2, show_info: false }
 let worn = null, before = null
 
@@ -26,6 +38,7 @@ export function wear(skin) {
   const vars = Object.entries({ ...themeVars(skin), ...skinVars(skin) }).map(([name, value]) => `--${name}: ${value} !important;`)
   sheetOfStyle.textContent = `:root[data-underlight] { color-scheme: ${skin.dark ? 'dark' : 'light'} !important; ${vars.join(' ')} }`
   root.dataset.underlight = skin.id
+  grain ??= drawGrain().catch(error => console.warn('Underlight', error))
   paintCanvas(skin)
 }
 

@@ -8,9 +8,15 @@ export const elementOf = node => document.querySelector(`[data-testid=transform-
 const MAKES = /^(Save|Preview)(Image|Video|Animated|WEBM|Audio)/
 const TAKES = /^Load(Image|Video|Audio)/
 
+/** A card of one part stands on the table under the name of that part. */
+function cardOf(node) {
+  const cards = markOf(node.graph)?.recipe?.cards ?? {}, name = node.properties?.underlight
+  return cards[name] ?? Object.values(cards).find(({ parts }) => parts?.length === 1 && parts[0] === name)
+}
+
 /** What a sheet is for. A card of the recipe may say it itself with "role". */
 function roleOf(node) {
-  const card = node.subgraph || !node.graph.isSubgraph ? markOf(node.graph)?.recipe?.cards?.[node.properties?.underlight] : null
+  const card = node.subgraph || !node.graph.isSubgraph ? cardOf(node) : null
   if (card?.role) return card.role
   if (card?.picture || MAKES.test(node.type)) return 'gives'
   if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'

@@ -6,5 +6,6 @@
  "editor.skin.picture": "取自纸上的画",
  "editor.everywhere": "把整个 ComfyUI 都换成桌面的样子",
  "editor.everywhere.why": "关掉时，只有桌上的画纸是这个样子，你自己的主题原样不动。",
- "editor.letter_copied": "已复制。粘贴到你和 AI 的对话里，再把回答放进文字框。"
+ "editor.letter_copied": "已复制。粘贴到你和 AI 的对话里，再把回答放进文字框。",
+ "editor.blank": "画会出现在这里"
 }

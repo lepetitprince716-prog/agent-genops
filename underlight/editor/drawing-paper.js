@@ -1,0 +1,95 @@
+import { app } from '/scripts/app.js'
+import { say } from './hub.js'
+import { follow } from './moment.js'
+import { own } from './own.js'
+import { ruled } from './pencil.js'
+import { sheets, standing } from './table.js'
+
+const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
+const EDGE = 24, OVER = 9, SAME = .02
+const papers = new WeakMap()
+
+/** How wide and high the next picture will be, as far as the sheets tell. */
+function shape(all) {
+  const field = name => all.flatMap(({ node }) => node.widgets ?? []).find(each => each.name === name)?.value
+  const wide = field('width'), high = field('height')
+  if (wide > 0 && high > 0) return [wide, high]
+  if (SHAPES[field('shape')]) return SHAPES[field('shape')]
+  const given = all.find(({ role, element }) => role === 'given' && element?.querySelector('.image-preview img')?.naturalWidth)?.element.querySelector('.image-preview img')
+  return given ? [given.naturalWidth, given.naturalHeight] : null
+}
+
+function rule(paper) {
+  const { clientWidth: width, clientHeight: height } = paper.element
+  if (!width || !height) return
+  const room = [width - 2 * EDGE, height - 2 * EDGE], [wide, high] = paper.shape ?? room, by = Math.min(room[0] / wide, room[1] / high)
+  const w = Math.round(wide * by), h = Math.round(high * by), x = (width - w) / 2, y = (height - h) / 2, key = [x, y, w, h].join()
+  if (paper.key === key) return
+  paper.key = key
+  const line = (seed, ax, ay, bx, by) => ruled([x + ax, y + ay], [x + bx, y + by], { seed })
+  paper.path.setAttribute('d', [
+    line(41, -OVER, 0, w + OVER - 2, 0), line(43, -OVER + 3, h, w + OVER, h), line(47, 0, -OVER + 2, 0, h + OVER), line(53, w, -OVER, w, h + OVER - 3),
+    line(5, w / 2, -10, w / 2, 14), line(6, w / 2, h - 14, w / 2, h + 10), line(7, -10, h / 2, 14, h / 2), line(8, w - 14, h / 2, w + 10, h / 2),
+  ].join(''))
+}
+
+const grown = new ResizeObserver(all => all.forEach(({ target }) => rule(papers.get(target))))
+
+function paperFor(node) {
+  if (papers.has(node)) return papers.get(node)
+  const element = Object.assign(document.createElement('div'), { className: 'ul-blank' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  element.dataset.underlightPicture = ''
+  const path = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), words = document.createElement('p')
+  element.append(svg, words)
+  const paper = { element, path, words, shape: null, key: '' }
+  papers.set(node, paper).set(element, paper)
+  grown.observe(element)
+  return paper
+}
+
+const has = node => !node.graph?.isSubgraph && Boolean(app.nodeOutputs?.[node.id]?.images?.length)
+
+/** A picture runs to the edge of its sheet when it has the shape of it. Another one is shown whole, on the paper. */
+function fit(element) {
+  const picture = element.querySelector('.image-preview [role=region] img')
+  if (!picture) return
+  const measure = () => {
+    const box = picture.parentElement
+    element.toggleAttribute('data-ul-fits', Math.abs(picture.naturalWidth / picture.naturalHeight * box.clientHeight / box.clientWidth - 1) <= SAME)
+  }
+  picture.complete && picture.naturalWidth ? measure() : picture.addEventListener('load', measure, { once: true })
+}
+
+function lay() {
+  const all = sheets(), wanted = shape(all)
+  for (const { node, element, role } of all) {
+    if (!element) continue
+    if (role === 'gives' || role === 'given') fit(element)
+    if (role !== 'gives') continue
+    const blank = !has(node) && !element.querySelector('[data-media-region]')
+    element.toggleAttribute('data-ul-blank', blank)
+    if (!blank) {
+      if (papers.has(node)) papers.get(node).element.remove()
+      continue
+    }
+    const paper = paperFor(node)
+    paper.shape = wanted
+    if (paper.words.textContent !== say('editor.blank')) paper.words.textContent = say('editor.blank')
+    own(node, 'blank', paper.element, { over: true })
+    rule(paper)
+  }
+}
+
+let due = 0
+const soon = () => { if (sheets().length) clearTimeout(due), due = setTimeout(lay, 80) }
+const changed = new MutationObserver(soon), pulled = new ResizeObserver(soon)
+
+standing(all => {
+  changed.disconnect()
+  pulled.disconnect()
+  lay()
+  for (const { element, role } of all) if (element && (role === 'gives' || role === 'given')) changed.observe(element, { childList: true, subtree: true }), pulled.observe(element)
+})
+follow(soon)
+document.addEventListener('input', soon, true)
+document.addEventListener('click', soon, true)

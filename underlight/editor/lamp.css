@@ -1,11 +1,17 @@
-:root[data-underlight] .lg-node[data-executing],
-:root[data-underlight][data-ul-phase=drawing] .lg-node[data-ul-lit] {
-  --ul-paper: var(--ul-lit); --node: var(--ul-lit); --node-header: var(--ul-lit);
-  --node-foreground: var(--ul-litink); --foreground: var(--ul-litink);
-  --muted-foreground: color-mix(in oklab, var(--ul-litink) 74%, var(--ul-lit));
-  --secondary: color-mix(in oklab, var(--ul-litink) 8%, var(--ul-lit)); --input: var(--secondary);
-  --component-node-background: var(--ul-lit); --component-node-widget-background: var(--secondary);
-  color: var(--ul-litink);
-  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--ul-lamp) 90%, transparent)) drop-shadow(0 0 64px color-mix(in oklab, var(--ul-lamp) 75%, transparent)) drop-shadow(0 0 150px color-mix(in oklab, var(--ul-lamp) 50%, transparent));
+/* The lamp is one element under all sheets, exactly below the lit one: a glow around it and a pool of light on the table. */
+.ul-lamp { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 3px; pointer-events: none; }
+.ul-lamp::before, .ul-lamp::after { content: ''; position: absolute; z-index: -1; opacity: var(--ul-strength, 1); }
+.ul-lamp::after { inset: 0; border-radius: inherit; box-shadow: var(--ul-halo); }
+.ul-lamp::before {
+  inset: -190px -420px;
+  background: radial-gradient(closest-side, var(--ul-glow) 0, color-mix(in srgb, var(--ul-glow) 68%, transparent) 32%, color-mix(in srgb, var(--ul-glow) 34%, transparent) 60%, color-mix(in srgb, var(--ul-glow) 10%, transparent) 84%, transparent);
 }
+:root[data-ul-lamp] body { --ul-pool: var(--ul-ground); }
+:root[data-underlight] .lg-node[data-ul-lit] { --ul-on: 1; }
+
+/* Where there is no lamp, a node of somebody else at work is lit by itself. */
+:root[data-underlight]:not([data-ul-lamp]) .lg-node[data-executing] { --ul-on: 1; }
+:root[data-underlight]:not([data-ul-lamp]) .lg-node[data-executing]::after { box-shadow: var(--ul-halo); }
 :root[data-underlight] [data-testid=node-state-outline-overlay].border-primary { display: none; }
+
+@media (prefers-reduced-motion: reduce) { :root[data-underlight] .lg-node { transition: none; } }
