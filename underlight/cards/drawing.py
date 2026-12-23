@@ -199,7 +199,7 @@ def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
     best = suits(call, card.choices)
     if _reads(best, words):
         return best
-    return next((c for c in card.choices if _reads(c, words) and not (c.model and missing(call, c.model))), best)
+    return next((c for c in card.choices if _reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
 
 
 def _reads(choice: shelf.Choice, words: str) -> bool:
@@ -215,7 +215,7 @@ def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, gi
     if call.door == "chat":
         raise Trouble("words_not_read", model=model)
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()
-    other = next((c for c in card.choices if not c.reads), None)
+    other = next((c for c in card.choices if c.model and not c.reads), None)
     raise Trouble("words_not_read" if other else "words_need_ai", *letter, *((Repair("make", for_another(card, other, given)),) if other else ()), model=model)
 
 
