@@ -47,7 +47,7 @@ export function solidOn(version) {
     wrong = setTimeout(() => { wrong = 0; lay() }, TOLD)
     lay()
   }
-  const measure = () => h('div', { class: 'measure' }, ...centimetres().map((side, place) => h('label', {}, h('span', {}, say(`solid.${SIDES[place]}`)), h('input', {
+  const measure = () => h('div', { class: 'lengths' }, ...centimetres().map((side, place) => h('label', {}, h('span', {}, say(`solid.${SIDES[place]}`)), h('input', {
     type: 'number', class: 'number', min: '0.1', step: '0.1', value: String(side), onfocus: event => event.target.select(), onchange: event => resize(event.target, place), onkeydown: event => { if (event.key === 'Enter') event.target.blur() }
   }))), h('span', {}, 'cm'))
 

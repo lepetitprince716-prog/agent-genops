@@ -55,6 +55,24 @@ export function inSize(solid, size) {
   return { ...solid, points: made, looks: turned }
 }
 
+/** On the way from one pose to another. A bone that a pose does not name stands as it was made. */
+export function between(one, two, share) {
+  const made = {}
+  for (const name of new Set([...Object.keys(one ?? {}), ...Object.keys(two ?? {})])) {
+    const a = one?.[name] ?? STRAIGHT, b = two?.[name] ?? STRAIGHT, x = [], y = []
+    for (let row = 0; row < 3; row++) { x.push(a[row * 3] + (b[row * 3] - a[row * 3]) * share); y.push(a[row * 3 + 1] + (b[row * 3 + 1] - a[row * 3 + 1]) * share) }
+    const long = Math.hypot(...x)
+    if (long < 0.05) { made[name] = b; continue }
+    const u = x.map(value => value / long), over = u.reduce((sum, value, row) => sum + value * y[row], 0), rest = y.map((value, row) => value - over * u[row]), wide = Math.hypot(...rest)
+    if (wide < 0.05) { made[name] = b; continue }
+    const v = rest.map(value => value / wide)
+    made[name] = [0, 1, 2].flatMap(row => [u[row], v[row], u[(row + 1) % 3] * v[(row + 2) % 3] - u[(row + 2) % 3] * v[(row + 1) % 3]])
+  }
+  return made
+}
+
+const STRAIGHT = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+
 /** The skin after its bones were turned, as `solid/form.py` does it. `turns` gives nine numbers for a bone, row by row, in the space of the thing. */
 export function posed(solid, turns) {
   const { bones, heldBy, held, points, looks } = solid, moves = []

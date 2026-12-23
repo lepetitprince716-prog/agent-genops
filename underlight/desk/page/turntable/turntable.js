@@ -1,12 +1,12 @@
 import { drawer } from '../stage/draw.js'
 import { clamp, radians, round } from '../stage/math.js'
 import { Setting } from '../stage/setting.js'
-import { fetchSolid, inSize, posed } from './glb.js'
+import { between, fetchSolid, inSize, posed } from './glb.js'
 
 /** Where one stands at first when no picture tells it, as `solid/drawing.py` draws the cover. Change both. */
 const LENS = 60, TURN = 30, UP = 10, ROOM = 1.08, LAMP = { height: 42, strength: 0.75 }, BESIDE_US = -48, GROUND = [0.78, 0.82, 0.8]
 const AROUND = Array.from({ length: 24 }, (_, n) => n * Math.PI / 12)
-const ONCE = 6500, SHARPEST = 2
+const ONCE = 6500, BENDS = 380, SHARPEST = 2
 
 /**
  * A solid thing to turn under the hand. Returns `{ element, camera(size), look({ turn, up, near }), lamp(), pose(turns), hand(which), left(), metres() }`; `size` is the shape of the picture that is to show the same.
@@ -23,7 +23,7 @@ export function turntable({ file, cover, about, shown = {}, from = null, ready =
   element.append(picture, canvas)
 
   const begins = { turn: shown.turn ?? TURN, up: shown.up ?? UP, near: 1 }, lit = { ...LAMP, comes_from: begins.turn + BESIDE_US }
-  let at = { ...from?.at ?? begins }, lamp = { ...from?.lamp ?? lit }, drags = from?.drags ?? 'turn', solid = null, whole = null, drawn = null, setting = null, due = 0, last = 0, drift = 0, presenting = 0, wanted = null
+  let at = { ...from?.at ?? begins }, lamp = { ...from?.lamp ?? lit }, drags = from?.drags ?? 'turn', solid = null, whole = null, drawn = null, setting = null, due = 0, last = 0, drift = 0, presenting = 0, wanted = null, stood = null, bending = null
   const skin = { size: [1, 1, 1] }
 
   element.dataset.hand = drags
@@ -56,20 +56,25 @@ export function turntable({ file, cover, about, shown = {}, from = null, ready =
       at.turn += drift * passed
       drift *= Math.exp(-passed / 260)
     }
+    if (bending) {
+      const share = Math.min((bending.passed += passed) / BENDS, 1)
+      stood = share < 1 ? between(bending.from, wanted, share * share * (3 - 2 * share)) : wanted
+      if (share === 1) bending = null
+      wear(share < 1 ? posed(solid, stood) : whole)
+    }
     const width = Math.round(element.clientWidth * Math.min(devicePixelRatio, SHARPEST)), height = Math.round(element.clientHeight * Math.min(devicePixelRatio, SHARPEST))
     if (!width || !drawn) return
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
     const stage = { size: [width, height], camera: camera([width, height]), lamp: shining(), things: [{ name: 'it', shape: 'solid', of: file, at: [0, 0], turn: 0, size: skin.size }] }
     drawn.draw(stage, setting.placed(stage), '', { painted: true, ground: shown.ground ?? GROUND })
     element.classList.add('open')
-    if (presenting || Math.abs(drift) > 0.002) later()
+    if (presenting || bending || Math.abs(drift) > 0.002) later()
     else last = 0
   }
   const later = () => { due ||= requestAnimationFrame(draw) }
 
   /** On the stage nothing is smaller than a metre, or light and shadow would not fit it. */
   function wear(next) {
-    whole = next
     const size = [0, 1, 2].map(axis => Math.max(next.high[axis] - next.low[axis], 1e-6)), times = Math.max(1, 1 / Math.max(...size))
     skin.size = size.map(side => side * times)
     const skinned = inSize(next, skin.size)
@@ -82,15 +87,19 @@ export function turntable({ file, cover, about, shown = {}, from = null, ready =
     if (!surface.getContext('webgl2')) return
     setting = new Setting({ body: {}, poses: {} })
     drawn = drawer(canvas, setting)
-    if (wanted) pose(wanted)
-    else wear(solid)
+    stood = solid.bones ? wanted : null
+    whole = stood ? posed(solid, stood) : solid
+    wear(whole)
     if (!still && !from) presenting = 1
     ready()
   }
 
   function pose(turns) {
     wanted = turns
-    if (drawn) wear(turns && solid.bones ? posed(solid, turns) : solid)
+    if (!drawn || !solid.bones) return
+    whole = turns ? posed(solid, turns) : solid
+    bending = { from: stood, passed: still ? BENDS : 0 }
+    later()
   }
 
   const halt = () => { presenting = drift = 0; element.classList.add('touched') }
