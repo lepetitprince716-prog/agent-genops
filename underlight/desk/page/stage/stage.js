@@ -29,7 +29,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
       <div class="view"><div class="set" tabindex="0" role="application"><canvas></canvas>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ring"/></svg><button type="button" class="turner" tabindex="-1" hidden></button>
         ${HANDLES.map(name => `<button type="button" class="joint" data-joint="${name}" tabindex="-1" hidden></button>`).join('')}
-        <p class="hint" role="status"></p></div></div>
+        <div class="strengths" aria-hidden="true" hidden></div><p class="hint" role="status"></p></div></div>
       <div class="panel"></div>
       <div class="how"></div>
       <textarea id="prompt" lang="en" rows="2" spellcheck="false" hidden></textarea>
@@ -473,9 +473,23 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     if (!gone) pressed()
   }
 
+  /** While the hand turns the strength, what it does: one stage, drawn at five of them. */
+  const STRENGTHS = [0, 25, 50, 75, 100], strengths = $('.strengths')
+  let looking = 0
+  function showStrength(value, model) {
+    if (model !== 'anima') return
+    if (!strengths.firstChild) strengths.append(...['stage', ...STRENGTHS].map(name => Object.assign(new Image(), { src: css(`strength/${name}.webp`), alt: '' })))
+    const near = Math.round(value * 4)
+    ;[...strengths.children].forEach((image, n) => image.classList.toggle('near', n === near + 1))
+    strengths.hidden = false
+    hint.hidden = true
+    clearTimeout(looking)
+    looking = setTimeout(() => { strengths.hidden = true }, 2500)
+  }
+
   const lower = panel({
     element: $('.panel'), how: $('.how'), given, setting, say, strength, models, more: more.map(({ say: words, act, told }) => ({ say: words, act: async () => { hint.textContent = told; hint.hidden = !told; await save(); if (!await act(now)) hint.hidden = true } })),
-    remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast, lightThrough, crane, changed: () => pressed(),
+    remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast, lightThrough, crane, changed: () => pressed(), showStrength,
     pose: (name, id) => { remember(); changeThing(name, { pose: id, joints: {} }); if (shoulder !== name) return; standing = setting.placed(now); lookPast(name); pick(name); past.pop() },
     mirror: name => { remember(); changeThing(name, { joints: mirrored(setting.turnsOf(named(name))) }) },
     fromPicture: takePose && (async (name, file) => {

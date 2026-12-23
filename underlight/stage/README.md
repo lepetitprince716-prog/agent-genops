@@ -49,6 +49,7 @@ Reading also takes wishes, and writes down what they come to: `on` without `at`,
 - What comes from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People may stand behind a counter.
 - What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
 - Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them.
+- While the control strength is turned, `strength/` shows one stage and what Anima drew from it at 0, 0.25, 0.5, 0.75 and 1, same words and seed. The other models have no such row yet.
 - Yellow is what differs from the AI's. What a person put up themselves has yellow only on its name.
 - `mount.js` tells the page through `desk.speaks` what the AI is asked while the stage is up. `standsNew` puts a stage that an AI has just set up onto the table by itself.
 

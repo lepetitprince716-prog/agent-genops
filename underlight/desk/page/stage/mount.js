@@ -20,6 +20,7 @@ const isBare = version => Boolean(stageOf(version)) && !version.card
 export async function setUp(from = '', version = '') {
   const given = await act('open_stage', { sheet: from, version })
   if (!given) return
+  Object.assign(desk, { open: '', turning: false, connecting: false })
   sheet = from
   writer = given.written_by
   written = JSON.stringify(given.stage)

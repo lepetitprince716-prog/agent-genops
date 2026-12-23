@@ -8,7 +8,7 @@ const AROUND = ['front', 'front_right', 'right', 'back_right', 'back', 'back_lef
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
 
 /** What lies under the stage: the camera and the lamp while nothing is picked, else what is picked. `how` holds what the stage itself does not show, how it is drawn. */
-export function panel({ element, how, given, say, strength, models, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, pose, lookPast, lightThrough, crane, mirror, fromPicture, changed, small }) {
+export function panel({ element, how, given, say, strength, models, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, pose, lookPast, lightThrough, crane, mirror, fromPicture, changed, showStrength, small }) {
   const h = (tag, { text, act, ...given } = {}, ...inside) => {
     const made = document.createElement(tag)
     if (tag === 'button') made.type = 'button'
@@ -59,7 +59,7 @@ export function panel({ element, how, given, say, strength, models, more, rememb
     measure('lamp_from', -180, 180, '°', 0, stage => Math.round(around(stage.lamp.comes_from - looksFrom(stage.camera))), turn => changeLamp({ comes_from: around(Math.round(turn + looksFrom(shown.stage.camera))) }), held(['lamp.comes_from'])),
     measure('lamp_height', 2, 89, '°', 0, stage => stage.lamp.height, height => changeLamp({ height: Math.round(height) }), held(['lamp.height']))
   ]
-  const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, strength.given, true) }, letGo: () => { strict = null; strictly.set(strength.given) } })
+  const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, strength.given, true); showStrength(value, model || models?.now) }, letGo: () => { strict = null; strictly.set(strength.given) } })
   strictly?.set(strength.value, strength.given, strength.held)
   const kinds = models && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => h('button', { 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); changed() } })))
   const choose = () => { chosen([...kinds.children], ({ model: id }) => id === (model || models.now)); kinds.classList.toggle('yours', Boolean(model)) }

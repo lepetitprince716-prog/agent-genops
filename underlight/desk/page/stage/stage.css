@@ -32,6 +32,11 @@ h2 { font: 400 22px/32px Marker, var(--body, system-ui, sans-serif); white-space
 .busy .joint { opacity: .35 }
 .hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 6px; background: var(--ink, #1F2D33); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
 
+.strengths { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 10px; background: rgb(23 36 42 / .86); pointer-events: none }
+.strengths img { display: block; width: 100%; height: auto; aspect-ratio: 304 / 208; border-radius: 2px; opacity: .7 }
+.strengths :first-child { opacity: 1 }
+.strengths .near { opacity: 1; outline: 4px solid var(--you, #FFD84A) }
+
 .panel { height: 206px }
 section { height: 100%; display: grid; align-content: space-between; gap: 4px 24px }
 .thing { align-content: start; gap: 22px }
