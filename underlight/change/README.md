@@ -5,7 +5,8 @@ The card `cards/change_by_words/` gives a picture and an instruction to a model 
 | File | Holds |
 |---|---|
 | `taking_over.py` | how much of the new picture counts, and the sentence about what moved |
-| `nodes.py` | `Take over what may change` |
+| `nodes.py` | `Take over what may change`, and the two that let a second picture be there or not |
+| `desk.py` | `what_moved`, and what may be given as a second picture |
 | `../keep/moved.py` | the comparison both rest on |
 | `../desk/page/moved/` | the line one pulls between before and after, and the three choices below it |
 
@@ -31,6 +32,10 @@ The pair from `circle` brings the picture to the size the model likes and keeps 
 ## What it says
 
 The sentence comes from `keep.moved` and never from a model that looks at pictures. Where `finish` has the files that find faces, it begins with the faces of the old picture: stayed, kept its lines in another light, changed in part, drawn anew. `what_moved` answers the same for any place an AI names.
+
+## A second picture
+
+`example` in the settings is a sheet, one of its versions, or a file: "in the colours of this one", "she wears the scarf from that one". The words call it image 2. The graph is the same with and without it, so one sheet shows both.
 
 ## Another model
 
