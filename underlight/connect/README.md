@@ -12,3 +12,7 @@ Tells an AI program about the desk: one entry in its settings, a dated copy of t
 - Undoing restores the dated copy only when nobody else changed the file since. Otherwise only our entry leaves.
 - A settings file with a mistake in it is never written. The person is told where the mistake is.
 - Tests and tries never use the real home folder: Windows tells it regardless of the environment, so hand a `Host` with other `folders` to `all_programs` and `one`.
+
+This part alone lets an AI program that is on the computer draw New picture with you.
+Along come the page and the chat with New picture.
+`python cli.py take connect --into <ComfyUI>`

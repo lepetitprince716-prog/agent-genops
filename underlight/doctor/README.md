@@ -85,3 +85,7 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 - Once a node left something that ComfyUI cannot write down, `/history` answers 500 until the next start.
 - A ComfyUI started without our window leaves no words and no exit code. Then only an error that Python itself raised is known. The exit codes 0 and 1 are also what closing it leaves.
 - `repair` says `fine` and `repaired` only when every check it depends on was in time.
+
+This part alone checks the computer and ComfyUI, and repairs what it can.
+Along come the page and the chat with New picture.
+`python cli.py take doctor --into <ComfyUI>`

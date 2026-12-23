@@ -13,6 +13,7 @@ import underlight.hub.table  # noqa: F401
 from PIL import Image, ImageDraw
 from PIL.PngImagePlugin import PngInfo
 from underlight.drawings import desk as colouring, test_drawings
+from underlight.cards.pretend import with_cards
 from underlight.export import desk, press
 from underlight.export.cut import cut, ground, whole
 from underlight.export.places import SHEET_EDGE, SHOWN, place_of, places, things
@@ -206,6 +207,7 @@ class Leaving(Table):
         sheets.change(self.call, sheet, sheets.read(self.call, sheet).now, state="failed")
         self.assertEqual(Path(self.saved(sheet, "web")[0]).suffix, ".jpg")
 
+    @with_cards("face_and_hands")
     def test_small_faces_come_before_a_larger_picture(self):
         sheet = self.drawn(drawing())
         with mock.patch.object(desk, "_small_faces", return_value=5):
@@ -221,6 +223,7 @@ class Leaving(Table):
         self.assertLess(np.ptp(pixels[:, :100].reshape(-1, 3), axis=0).max(), 12)
         self.assertLess(pixels[60, 400].max(), 60)
 
+    @with_cards("enlarge")
     def test_paper_is_told_how_sharp_it_will_be(self):
         small, large = self.drawn(drawing()), self.drawn(drawing(2480, 3508, (1700, 2600)))
         told = self.seen(small, "a4")

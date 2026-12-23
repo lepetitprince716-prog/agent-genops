@@ -3,6 +3,7 @@ from unittest import mock
 
 from underlight import words
 from underlight.cards import drawing, foreign, from_editor, shelf, turning
+from underlight.cards.pretend import with_cards
 from underlight.cards.test_cards import Desk
 from underlight.desk import drawing as _  # noqa: F401  the page draws with it
 from underlight.hub import jobs, operations, sheets
@@ -33,7 +34,7 @@ class Foreign(Desk):
 
     def test_every_card_with_a_model_that_reads_only_english_has_a_place_for_it(self):
         asked = [(card, choice) for card in shelf.ours().values() for choice in card.choices if choice.reads]
-        self.assertGreaterEqual({card.id for card, _ in asked}, {"text_to_picture", "draft_wall", "circle_it", "flat_colours", "set_the_stage"})
+        self.assertGreaterEqual({card.id for card, _ in asked}, {id for id in ("text_to_picture", "draft_wall", "circle_it", "flat_colours", "set_the_stage") if shelf.there(id)})
         for card, choice in asked:
             graph = card.graph(choice, {"prompt": SENTENCE, "seed": 1})
             _, its = self.node(foreign.in_english(graph, SENTENCE), words.NODE)
@@ -121,6 +122,13 @@ class Foreign(Desk):
         for idea in ("kirby inhaling waddle dee", "a cat on a roof"):
             self.assertEqual(self.choice(idea, "anima-turbo", "moss-turbo"), "anima", idea)
 
+    def test_without_the_card_that_sets_letters_the_picture_is_drawn_and_the_signs_are_told(self):
+        there = {id: card for id, card in shelf.cards().items() if id != "lettering"}
+        with mock.patch.object(shelf, "cards", lambda: there):
+            made = drawing.make(self.call("chat"), "x", prompt='a wooden sign with the words "꽃집", ferns', model="moss-turbo").result
+        self.assertEqual(made["letters_likely_wrong"], {"signs": ["꽃집"]})
+
+    @with_cards("lettering")
     def test_an_ai_hears_that_the_letters_will_not_be_right(self):
         def told(letters, model):
             with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):

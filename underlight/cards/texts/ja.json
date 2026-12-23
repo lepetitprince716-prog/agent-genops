@@ -62,5 +62,6 @@
  "cards.at_once.not": "押すまで待つ",
  "cards.rulers.usual": "いつもの項目に戻す",
  "trouble.person_holds.give_back": "おまかせなので AI にまかせる",
- "trouble.waits_for_no_picture": "この紙は外からの絵を待っていません。sheet を書かなければ、新しい紙に置かれます。"
+ "trouble.waits_for_no_picture": "この紙は外からの絵を待っていません。sheet を書かなければ、新しい紙に置かれます。",
+ "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。"
 }

@@ -47,3 +47,7 @@ openDrawers({
 - `sharing.py` writes the pixels anew. When you add something to the lines in `told`, add it to the test that looks at the bytes.
 - The first opening of a file takes about 7 ms on Windows while it is being checked, later ones less than 1 ms. So files are read several at once, and a second run says nothing about the first.
 - Editing `texts` needs a restart of ComfyUI.
+
+This part alone looks through styles, models and pictures, and draws New picture with them.
+Along come the page and the chat with New picture.
+`python cli.py take drawers --into <ComfyUI>`

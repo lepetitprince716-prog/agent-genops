@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw
 
 from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
+from underlight.cards.pretend import with_cards
 from underlight.desk import fonts, letter, noted, opening, waiting
 from underlight.hub import Trouble, jobs, operations, places, settings, sheets
 from underlight.hub.call import Call
@@ -70,6 +71,7 @@ class Drawing(Desk):
         self.do("draw", idea="a fox", sheet=sheet)
         self.assertEqual(self.top(sheet).prompt, "a fox under a paper lamp")
 
+    @with_cards("flat_colours")
     def test_a_drawing_is_coloured_like_another_picture_without_a_word(self):
         self.call.places.output.mkdir()
         laid = []
@@ -222,6 +224,7 @@ class Opening(Desk):
         for card in page["cards"]:
             self.assertTrue({"name", "line", "takes", "models", "wishes", "pictures"} <= card.keys(), card["id"])
 
+    @with_cards("light")
     def test_a_card_tells_what_is_still_to_download(self):
         def lacks():
             return {model["loads"]: model["lacks"] for card in self.do("open_page")["cards"] for model in card["models"]}
@@ -231,6 +234,7 @@ class Opening(Desk):
         with mock.patch.object(opening, "missing", side_effect=lambda call, model, known=None: [] if model == "moss" else files(model)[:1]):
             self.assertEqual((lacks()["moss"], lacks()["anima-turbo"]), (0, files("anima-turbo")[0]["bytes"]))
 
+    @with_cards("flat_colours", "circle_it")
     def test_files_that_a_card_never_loads_are_not_told_as_missing_there(self):
         only_these = lambda call, model, known=None: [file for file in files(model) if file["id"] in ("find-hands", "drawn-or-photo")]
         with mock.patch.object(opening, "missing", side_effect=only_these):
@@ -256,6 +260,7 @@ class Letters(Desk):
         for part in ("PROMPT:", "ADDED:", "BY:", "SHAPE:"):
             self.assertIn(part, text)
 
+    @with_cards("make_it_move")
     def test_a_letter_about_a_picture_says_that_the_picture_comes_along(self):
         said = lambda card: "comes along as a picture" in self.do("write_letter", idea="snow falls", card=card)["letter"]
         self.assertEqual((said("make_it_move"), said(CARD)), (True, False))
@@ -303,6 +308,7 @@ class Letters(Desk):
         self.assertNotEqual(after.settings["seed"], before["seed"])
         self.assertEqual(after.touched, ())
 
+    @with_cards("draft_wall")
     def test_somebody_without_an_idea_gets_a_wall_of_all_kinds(self):
         sheet = self.do("draw", idea="随便来一墙", card="draft_wall", anything=True)["sheet"]
         top = self.top(sheet)

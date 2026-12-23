@@ -11,3 +11,7 @@ What bites:
 - Colours under full transparency stay in the file. Programs show them as soon as somebody paints on the mask.
 - Photoshop refuses more than 30000 pixels on a side and more than 2 GB. Both are checked before anything is written.
 - Letters are pixels, not type. Whoever wants to change the words does it on the desk.
+
+This part alone reads and writes PSD files, as a library for Python.
+Nothing else comes along, and there is no page.
+`python cli.py take layers --into <ComfyUI>`

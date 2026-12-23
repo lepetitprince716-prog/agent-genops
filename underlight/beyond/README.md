@@ -30,3 +30,7 @@ A paper larger than the model likes is seen smaller, so that the whole picture i
 - Every ring more is one more edge in a flat sky. A ring as wide as it may be is better than two.
 - `Save, the rest untouched` reads the old file again and lays its own pixels on the larger sheet. It finds the file only when the picture comes straight from a loader.
 - The picture that is shown meanwhile is the whole paper. `ui` facts are not used for it: the page knows the sides from the settings.
+
+This part alone draws a picture on past its edges.
+Along come the page and the chat with New picture, and what it leans on: `circle`, `finish`, `keep`, `poster`.
+`python cli.py take beyond --into <ComfyUI>`

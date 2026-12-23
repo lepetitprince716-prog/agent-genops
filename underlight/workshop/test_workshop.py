@@ -11,6 +11,7 @@ from PIL.PngImagePlugin import PngInfo
 
 from underlight import models
 from underlight.cards import drawing, holding, laying, shelf, trying
+from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -486,6 +487,7 @@ class Changing(Bench):
         self.change(drop_step=2)
         self.assertEqual(shelf.card(self.card).steps, ())
 
+    @with_cards("circle_it")
     def test_what_came_with_the_desk_is_not_changed(self):
         for card, code in (("circle_it", "not_an_own_card"), ("nothing", "unknown_card")):
             with self.assertRaises(Trouble) as told:

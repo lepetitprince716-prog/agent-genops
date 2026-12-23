@@ -8,6 +8,7 @@ from unittest import mock
 
 import underlight.hub.table  # noqa: F401
 from PIL import Image
+from underlight.cards.pretend import with_cards
 from underlight.hub import operations, pictures, places, saving, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -89,6 +90,7 @@ class Looking(Table):
         self.assertTrue(left[0] > 200 > left[2] and right[2] > 200 > right[0], (left, right))
         self.assertEqual(self.do("look", sheet=sheet, beside="v1")["result"]["you_see"], "v2 on the left, v1 on the right")
 
+    @with_cards("circle_it")
     def test_what_was_found_out_about_a_picture_is_told_in_words(self):
         sheet = self.drawn(Image.new("RGB", (300, 400), "red"), Image.new("RGB", (300, 400), "blue"))
         facts = [{"reach": {"text": "circle.reach.inside"}}, {"reach": {"text": "circle.reach.beyond", "percent": 40}}]

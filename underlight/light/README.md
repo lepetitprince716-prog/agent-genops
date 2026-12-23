@@ -32,3 +32,7 @@ It adds light and shade; it does not take away light that is painted in. A noon 
 - Depth is a staircase at outlines. `_Outline` moves what changes there onto the drawn edge, hairs included; without it the rim has teeth.
 - Beyond an outline before the far distance, `lean` and `height` carry on what stands before it, so that half a pixel of hair is not lit as half a sky. The far distance itself is a flat sheet, `shade.FAR`.
 - Out of doors the lamp ends a little behind what is nearest. In a room it reaches the back wall.
+
+This part alone lights a picture anew with one or two lamps.
+Along come the page and the chat with New picture, and what it leans on: `circle`, `keep`.
+`python cli.py take light --into <ComfyUI>`

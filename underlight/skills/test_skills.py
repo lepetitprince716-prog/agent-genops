@@ -5,7 +5,7 @@ from pathlib import Path
 
 import underlight  # noqa: F401  registers the operations of every part
 from underlight.cards import shelf
-from underlight.hub import operations, toolbox
+from underlight.hub import operations, places, toolbox
 from underlight.models import catalogue
 
 HERE = Path(__file__).resolve().parent
@@ -64,6 +64,7 @@ class Names(unittest.TestCase):
                 for argument in re.findall(r"(\w+)=", given):
                     self.assertIn(argument, offered()[name].schema["properties"], f"{page.name}: {name}")
 
+    @unittest.skipIf((places.PACK / "piece.json").exists(), "the pages speak of the whole pack")
     def test_single_words_in_code_are_tools_arguments_or_ids(self):
         known = set(offered()) | {field for op in offered().values() for field in op.schema["properties"]} | {skill.name for skill in SKILLS}
         known |= {card.id for card in shelf.cards().values()} | set(catalogue()["bundles"]) | set(toolbox.JOBS) | NOT_OURS

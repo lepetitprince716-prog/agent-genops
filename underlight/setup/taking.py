@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import posixpath
 import re
 import shutil
 import tempfile
@@ -12,7 +13,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Trouble, operation, places
 from . import placing
-from .layers import BUILDERS, Pack
+from .layers import BUILDERS, pack
 
 _AROUND = ("desk", "doctor", "drawers", "editor", "setup", "skills")
 """What the page and the chat need, whatever they show."""
@@ -21,8 +22,9 @@ _FIRST = "text_to_picture"
 _SKILL_OF = {"lora-training": "training"}
 _ROOT = ("__init__.py", "nodes.py", "prestartup_script.py", "LICENSE")
 _DESK = ("cli.py", "PRIVACY.md")
+_WHOLE_LIES_AT = "https://github.com/lepetitprince716-prog/agent-genops/blob/main/"
 _TESTS = ("check.py", "ARCHITECTURE.md")
-_NOT_NEEDED = ("canvas/cwc/docs/", "canvas/cwc/showcase/", "canvas/cwc/tools/", "locales/")
+_NOT_NEEDED = ("canvas/cwc/docs/", "canvas/cwc/showcase/", "canvas/cwc/tools/")
 
 
 @dataclass(frozen=True)
@@ -35,28 +37,27 @@ class Piece:
 
     @classmethod
     def of(cls, asked: list[str], tests: bool = False) -> Piece:
-        pack = Pack()
-        if unknown := [name for name in asked if name not in pack.parts]:
-            raise Trouble("not_a_choice", argument="parts", given=", ".join(unknown)[:60], choices=", ".join(sorted(pack.parts - {"dev"})))
-        parts = pack.with_all(asked)
-        page = "hub" in parts
+        if unknown := [name for name in asked if name not in pack().parts]:
+            raise Trouble("not_a_choice", argument="parts", given=", ".join(unknown)[:60], choices=", ".join(sorted(pack().parts - {"dev"})))
+        parts = pack().with_all(asked)
+        page = tests or bool({"hub", "editor"} & parts)
         if page:
-            parts |= pack.with_all({*_AROUND, *pack.cards[_FIRST]["needs"]}, drawing=False)
-        cards = tuple(id for id, card in pack.cards.items() if card["part"] in asked or page and id == _FIRST)
+            parts |= pack().with_all({*_AROUND, *pack().cards[_FIRST]["needs"]}, drawing=False)
+        cards = tuple(id for id, card in pack().cards.items() if card["part"] in asked or page and id == _FIRST)
         return cls(tuple(asked), frozenset(parts), cards, page, tests)
 
     def files(self) -> Iterator[Path]:
         for name in (*_ROOT, *(_DESK if self.page else ()), *(_TESTS if self.tests else ())):
             if (places.PACK / name).is_file():
                 yield Path(name)
-        for part in sorted(self.parts):
+        for part in ("locales", *sorted(self.parts)):
             for path in sorted((places.PACK / part).rglob("*")):
                 if path.is_file() and self._takes(name := path.relative_to(places.PACK)):
                     yield name
 
     def _takes(self, name: Path) -> bool:
         said, parts = name.as_posix(), name.parts
-        if "__pycache__" in parts or said.startswith((*BUILDERS, *_NOT_NEEDED)):
+        if "__pycache__" in parts or said.startswith(BUILDERS) or not self.tests and said.startswith(_NOT_NEEDED):
             return False
         if not self.tests and (name.name.startswith("test_") or "tests" in parts or "samples" in parts):
             return False
@@ -84,7 +85,7 @@ class Piece:
         about = (places.PACK / "pyproject.toml").read_text(encoding="utf-8")
         made = {
             "pyproject.toml": about.replace(f'name = "{placing.FOLDER}"', f'name = "{placing.PIECE}"').replace('DisplayName = "Underlight Sketchiii"', f"DisplayName = \"Underlight Sketchiii: {', '.join(self.asked)}\""),
-            "README.md": "\n".join(_readme(part) for part in self.asked),
+            "README.md": "\n".join(_readme(part, {path.as_posix() for path in self.files()}) for part in self.asked),
             "piece.json": json.dumps({"asked": self.asked, "parts": sorted(self.parts)}, indent=1) + "\n",
         }
         for name, text in made.items():
@@ -92,11 +93,17 @@ class Piece:
         return size + sum(len(text.encode()) for text in made.values())
 
 
-def _readme(part: str) -> str:
-    """The words of a part, one folder further up than they were written for."""
+def _readme(part: str, there: set[str]) -> str:
+    """The words of a part, one folder further up than they were written for. What did not come along is read where the whole pack lies."""
     path = places.PACK / part / "README.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else f"# {part}\n"
-    return re.sub(r"\]\((?!https?:|#|/)(\.\./)?", lambda found: "](" if found[1] else f"]({part}/", text)
+
+    def here(link: re.Match[str]) -> str:
+        path = posixpath.normpath(f"{places.PACK.name}/{part}/{link[1]}")
+        inside = path.partition("/")[2]
+        return f"]({inside}" if inside in there else f"]({_WHOLE_LIES_AT}{path.replace(places.PACK.name, 'underlight', 1) if inside and path.startswith(places.PACK.name + '/') else path}"
+
+    return re.sub(r"\]\((?!https?:|#|/)([^)#]+)", here, text)
 
 
 @operation(doors=("chat", "shell"), offline=True, writes=True, asks=lambda call, parts, into, tests=False: {"parts": ", ".join(parts), "folder": into} if call.door == "chat" else None)

@@ -57,7 +57,6 @@
  "trouble.file_needed": "這張卡片還需要一個你自己的檔案（{name}）。它原本帶的 {file} 不在這台電腦上。",
  "trouble.file_needed.make": "選好檔案繼續畫",
  "workshop.sheet.card.after": "之後",
- "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。",
  "workshop.knob.title": "標題",
  "workshop.asks_for_a_place": "圈一下位置",
  "workshop.steps.waits": "第 {number} 步（共 {of} 步）要在這張圖上圈出位置。先看圖，呼叫 mark_place(sheet={sheet}, change=[...])，再呼叫 make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt})，後面的會自動接著來。也可以 do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}})。",

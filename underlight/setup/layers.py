@@ -6,12 +6,12 @@ import json
 import re
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any
 
 PACK = Path(__file__).resolve().parents[1]
-BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/first_look/", "cards/tour/", "editor/ruler/", "hub/walk.py")
+BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/each_alone.py", "setup/first_look/", "cards/tour/", "editor/ruler/", "hub/walk.py")
 """What only somebody who builds the pack needs."""
 
 
@@ -87,7 +87,7 @@ class Pack:
         found, open_ = set(), [part]
         while open_:
             now = open_.pop()
-            for one in {taken.part for taken in self.imports if taken.by == now and not taken.in_a_test and not _for_builders(taken.file)} - found:
+            for one in {taken.part for taken in self.imports if taken.by == now and not taken.in_a_test and not is_for_builders(taken.file)} - found:
                 found.add(one)
                 open_.append(one)
         return found
@@ -127,8 +127,14 @@ class Pack:
 
     @cached_property
     def _code(self) -> list[tuple[Path, str]]:
-        return [(file, file.read_text("utf-8")) for part in sorted(self.parts) for file in sorted((PACK / part).rglob("*.py")) if not _for_builders(file) and not file.name.startswith("test_") and "tests" not in file.parts]
+        return [(file, file.read_text("utf-8")) for part in sorted(self.parts) for file in sorted((PACK / part).rglob("*.py")) if not is_for_builders(file) and not file.name.startswith("test_") and "tests" not in file.parts]
 
 
-def _for_builders(file: Path) -> bool:
+@lru_cache(maxsize=1)
+def pack() -> Pack:
+    return Pack()
+
+
+@lru_cache(maxsize=None)
+def is_for_builders(file: Path) -> bool:
     return file.relative_to(PACK).as_posix().startswith(BUILDERS)

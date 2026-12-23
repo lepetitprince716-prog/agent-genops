@@ -24,3 +24,7 @@ What an AI reads before it helps somebody with pictures. Each folder is one skil
 - A sentence that forbids something names it, too.
 - Try a changed skill on a small AI as well. A large one does well without it.
 - In a chat, an AI answers in the language it saw last. The rule about the person's language stands next to the rule about the answer for this reason.
+
+This part alone is the pages an AI reads before it helps with pictures.
+Nothing else comes along, and there is no page.
+`python cli.py take skills --into <ComfyUI>`

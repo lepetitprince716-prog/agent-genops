@@ -68,3 +68,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
 - `#stage` has a size container, so `cqh` inside a tool means the room for the picture. `--high-enough` tells the lamp and the colours how high it may be.
 - Firefox has no `field-sizing`; `fit()` in `work.js` does it there.
+
+This part alone is the page with its table, its sheets and New picture.
+Along come the page and the chat.
+`python cli.py take desk --into <ComfyUI>`

@@ -62,5 +62,6 @@
  "cards.at_once.not": "Wait for the button",
  "cards.rulers.usual": "All rulers again",
  "trouble.person_holds.give_back": "They do not mind: it may be chosen for them again",
- "trouble.waits_for_no_picture": "This sheet waits for no picture from outside. Without a sheet it gets one of its own."
+ "trouble.waits_for_no_picture": "This sheet waits for no picture from outside. Without a sheet it gets one of its own.",
+ "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here."
 }

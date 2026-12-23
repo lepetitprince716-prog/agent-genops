@@ -5,6 +5,7 @@ from dataclasses import replace
 from unittest import mock
 
 import underlight.hub.table  # noqa: F401
+from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, operations, sheets, watcher
 from underlight.hub.comfy import Refused
 from underlight.hub.test_hub import Bench
@@ -184,6 +185,7 @@ class Jobs(Bench):
                          [("underlight/1.png", "picture", {"seed": 1}), ("underlight/2.png", "picture", {"seed": 2}), ("a.mp4", "clip", {}), ("3d/a.glb", "model", {})])
         self.assertEqual(version.picture, "underlight/1.png")
 
+    @with_cards("circle_it")
     def test_what_a_node_found_out_is_kept_with_its_picture(self):
         sheets.add(self.call, self.paper.id, card="c", choice="m")
         jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"seed": 1}, {"seed": 2}])

@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from underlight.cards import shelf
+from underlight.cards.pretend import with_cards
 from underlight.hub import texts
 from underlight.models import catalogue, check, exchange, files
 from underlight.models.model_list import LIST, link
@@ -65,7 +66,7 @@ class Mistakes(unittest.TestCase):
         old, facts = self.newer()
         done = exchange.exchanged("moss-turbo-int8", facts)
         name_it = [graph for graph in exchange.graphs() if old["name"] in graph.read_text("utf-8")]
-        self.assertGreater(len(name_it), 5)
+        self.assertGreater(len(name_it), 5 if shelf.there("set_the_stage") else 1)
         cards = {path for path in done.changed if path.name == "card.json"}
         self.assertEqual({*done.changed} - cards, {LIST, *name_it})
         self.assertEqual((done.kept, done.lacks), ([], []))
@@ -89,6 +90,7 @@ class Mistakes(unittest.TestCase):
             for was, choice in zip(before["choices"], now["choices"]):
                 self.assertEqual(choice.get("seconds"), {} if f"{before['id']} {was['id']}" in timed else was.get("seconds"))
 
+    @with_cards("words_to_clip")
     def test_what_the_newer_version_wants_is_what_it_draws_with_and_what_the_ruler_shows(self):
         done = exchange.exchanged("moss-turbo-int8", self.newer(steps=4, cfg=1.2, sampler="lcm", shift=3)[1])
         card = self.after(done, "text_to_picture")
@@ -103,6 +105,7 @@ class Mistakes(unittest.TestCase):
         self.assertEqual(json.loads(done.changed[exchange.CARDS / "words_to_clip/graphs/careful.json"])["lay"]["inputs"]["steps"], 20)
         self.assertEqual(card.tested(card.choice("anima")), shelf.card("text_to_picture").tested(card.choice("anima")))
 
+    @with_cards("draft_wall", "set_the_stage")
     def test_what_a_card_has_on_purpose_is_named_and_left_unless_asked_for(self):
         facts = self.newer(steps=4, scheduler="beta")[1]
         done, all_of_them = (exchange.exchanged("moss-turbo-int8", facts, everywhere) for everywhere in (False, True))

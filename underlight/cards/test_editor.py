@@ -39,7 +39,7 @@ class Editor(unittest.TestCase):
             words |= json.loads(file.read_text(encoding="utf-8"))
         said = {key for code in CODE.values() for key in re.findall(r"say\('([\w.]+)'", code)}
         self.assertTrue(said)
-        self.assertEqual(said - set(words), set())
+        self.assertEqual({key for key in said - set(words) if (places.PACK / key.partition(".")[0]).is_dir()}, set())
 
     def test_nothing_is_fetched_from_elsewhere(self):
         """ComfyUI loads every script in this folder for everybody, also without a net."""

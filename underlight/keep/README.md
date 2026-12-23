@@ -16,3 +16,7 @@ Pictures are float RGB from 0 to 1, all of one size. Everything runs on the proc
 Models shift a picture by a few pixels, and not everywhere alike. Compare or blend only after `align`, or lines come out double.
 
 `python underlight/check.py keep`
+
+This part alone keeps what was not to change in a picture, as a library for Python.
+Nothing else comes along, and there is no page.
+`python cli.py take keep --into <ComfyUI>`

@@ -90,3 +90,7 @@ Parts stand in columns from left to right, each as close as it can to the one th
 - The view of a 3D preview is not in the file. The editor starts it at its own default.
 
 The compiler itself is in `cwc/`, with its own `README.md`.
+
+This part alone lays a graph as a sheet for ComfyUI's editor, which is how New picture gets there.
+Along come the page and the chat with New picture.
+`python cli.py take canvas --into <ComfyUI>`

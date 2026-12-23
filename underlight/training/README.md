@@ -104,3 +104,7 @@ For a real training on the card, with ComfyUI running:
 It fetches what is missing, describes the pictures truthfully, trains, draws the comparison, prints the time of every step, and says what to look at.
 
 Tests: `python underlight/check.py training`.
+
+This part alone teaches a model a style or a character from your own pictures.
+Along come the page and the chat with New picture, and what it leans on: `circle`, `poster`.
+`python cli.py take training --into <ComfyUI>`

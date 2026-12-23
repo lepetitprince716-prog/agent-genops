@@ -22,3 +22,7 @@ Puts Underlight on a computer, starts it, and takes it out again.
 - `UNDERLIGHT_START_WITH="--lowvram"` adds words to ComfyUI's start line from the next start on.
 
 `python underlight/check.py setup` tests all of it without a download.
+
+This part alone puts the desk on a computer and starts it.
+Along come the page and the chat with New picture.
+`python cli.py take setup --into <ComfyUI>`

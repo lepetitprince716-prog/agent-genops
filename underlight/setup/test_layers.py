@@ -5,7 +5,7 @@ is taken alone brings its tests along.
 """
 import unittest
 
-from underlight.setup.layers import Pack
+from underlight.setup.layers import Pack, is_for_builders
 
 
 class Layers(unittest.TestCase):
@@ -33,7 +33,7 @@ class Layers(unittest.TestCase):
         always = {"desk", *self.pack.below("desk")}
         missing = [
             f"{taken}: this test needs {taken.part}, which does not come along when somebody takes {taken.by} alone. Test it where {taken.part} is"
-            for taken in self.pack.imports if taken.in_a_test and taken.part not in {*self.pack.below(taken.by), *always}
+            for taken in self.pack.imports if taken.in_a_test and not is_for_builders(taken.file) and taken.part not in {*self.pack.below(taken.by), *always}
         ]
         self.assertEqual(missing, [], "\n" + "\n".join(missing))
 

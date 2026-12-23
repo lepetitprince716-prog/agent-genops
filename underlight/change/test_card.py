@@ -8,6 +8,7 @@ from PIL import Image
 
 from underlight import finish
 from underlight.cards import drawing, on_the_canvas, shelf
+from underlight.cards.pretend import with_cards
 from underlight.change import desk
 from underlight.circle import bringing
 from underlight.finish import test_finish
@@ -140,6 +141,7 @@ class Changing(unittest.TestCase):
 
 
 class Larger(unittest.TestCase):
+    @with_cards("enlarge")
     def test_an_ai_hears_that_it_is_larger_and_not_that_nothing_happened(self):
         at_work = test_finish.Desk()
         at_work.setUp()

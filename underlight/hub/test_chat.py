@@ -257,7 +257,8 @@ class Chat(unittest.TestCase):
     def test_what_a_single_step_takes_stands_in_the_list(self):
         """The first call of an AI is made from the list alone."""
         about = next(op.about for op in toolbox.tools() if op.name == "do_more")
-        for name in ("try_values", "pick_one", "give_back", "bring_picture"):
+        self.assertEqual("bring_picture" in about, "bring_picture" in {op.name for op in operations.offered("chat")})
+        for name in ("try_values", "pick_one", "give_back", *(["bring_picture"] if "bring_picture" in about else [])):
             taken = re.search(rf"{name}\(([^)]*)\)", about)[1].split(", ")
             its = {op.name: op for op in operations.offered("chat")}[name].schema
             self.assertTrue({*its["required"]} <= {*taken} <= its["properties"].keys(), name)
@@ -270,6 +271,7 @@ class Chat(unittest.TestCase):
         self.say(id=window["id"], result={"action": "decline"})
         self.assertIn("person_said: no", self.reply(1)["result"]["content"][0]["text"])
 
+    @unittest.skipUnless((PACK / "training").is_dir(), "not in this piece: training")
     def test_the_next_step_is_told_the_way_the_chat_calls_it_and_with_what_it_takes(self):
         self.begin(CLAUDE_CODE)
         answers = {
@@ -287,6 +289,7 @@ class Chat(unittest.TestCase):
         self.assertEqual(said["stop"], "FOR THE PERSON, on the desk: Take it out.")
         self.assertIn("HOW repair: ", said["repair"])
 
+    @unittest.skipUnless((PACK / "training").is_dir(), "not in this piece: training")
     def test_how_a_training_stands_is_one_call_that_changes_nothing(self):
         self.begin(CLAUDE_CODE)
         self.assertFalse(next(tool for tool in toolbox.tools() if tool.name == "read_more").writes)

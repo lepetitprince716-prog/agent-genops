@@ -85,3 +85,7 @@ place.append(laid, laid.words)
 - Colours alone do not tell whether a mark cuts through a thing. Of thirteen whole marks three were called cut, and of fifty-two cut ones a third were missed, so nothing warns by itself. The button that takes away says that all of it has to be circled.
 - An edit model likes to change the neighbour too: the trousers with the jumper. `reach` tells them apart by what a colour was and what it became. It cannot tell apart two things of one colour that touch each other and both changed; the words have to say what stays.
 - `Put back what changed` tells how far it went as `ui={"underlight_facts": [...]}`. The hub keeps such facts with the picture, and `look` says them.
+
+This part alone changes one marked place in a picture and leaves the rest as it was.
+Along come the page and the chat with New picture, and what it leans on: `finish`, `keep`, `poster`.
+`python cli.py take circle --into <ComfyUI>`

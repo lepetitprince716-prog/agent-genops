@@ -14,6 +14,7 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
 from underlight.cards.drawing import list_cards
+from underlight.cards.pretend import with_cards
 from underlight.circle import bringing
 from underlight.finish import desk, places
 from underlight.finish.broken import Damaged
@@ -287,6 +288,7 @@ class Desk(unittest.TestCase):
         desk.set_letters_again(self.chat, self.sheet, version.id)
         return follows, sheets.read(self.page).version()
 
+    @with_cards("lettering")
     def test_a_poster_grows_without_its_letters_and_the_same_are_set_on_it_anew(self):
         worn = self.lettered()
         for door, given in ((self.chat, {}), (self.page, {"settings": {"picture": worn.id, "scale": 2}})):
@@ -302,6 +304,7 @@ class Desk(unittest.TestCase):
                 self.assertEqual(json.loads(self.sent("UnderlightLetters")["poster"]), worn.settings["poster"])
         self.assertEqual(before_letters(sheets.read(self.page), made).id, large.id, "the words can still be changed, on the large picture")
 
+    @with_cards("lettering")
     def test_a_poster_that_is_large_grows_from_the_first_picture_and_three_stay_three(self):
         worn = self.lettered("wall", "tower", "open")
         _, made = self.drawn(self.make(desk.ENLARGE), (2400, 1600))
@@ -312,6 +315,7 @@ class Desk(unittest.TestCase):
         self.assertEqual([one["look"] for one in again.settings["poster"]["shown"]], ["wall", "tower", "open"])
         self.assertEqual(worn.settings["poster"], again.settings["poster"])
 
+    @with_cards("lettering")
     def test_faces_of_a_poster_are_made_clear_under_its_letters_and_the_same_are_set_on_it_anew(self):
         worn = self.lettered()
         for door, given in ((self.chat, {}), (self.page, {"settings": {"picture": worn.id, "places": [FACE]}})):

@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image
 
-from ..ink import line_drawing
 from ..keep import Fit, align, settle
+from ..trace import line_drawing
 
 GRID = 16
 FARTHEST = 0.03

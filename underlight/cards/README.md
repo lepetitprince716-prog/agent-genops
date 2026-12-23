@@ -115,3 +115,7 @@ A new version keeps the values of the one before it as long as the model is the 
 - Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, go through as they are.
 - With plain words Anima likes to undress people. `safe, ` in front helps, and turns "my cat" back into a cat.
 - `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower, and the desk says so.
+
+This part alone draws a new picture from words, and a wall of 32 small ones to choose from.
+Along come the page and the chat with New picture.
+`python cli.py take cards --into <ComfyUI>`

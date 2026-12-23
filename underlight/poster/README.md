@@ -31,3 +31,7 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 - No font lies in the pack. They are 0.1 to 18 MB each and come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. An AI is told their size with its answer and gets them with `get_fonts`, which asks the person first. `propose` uses the voices that are there, and `here` when there are none for the script.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.
+
+This part alone puts words on a picture, with letters that stay sharp.
+Along come the page and the chat with New picture, and what it leans on: `circle`.
+`python cli.py take poster --into <ComfyUI>`

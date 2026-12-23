@@ -59,3 +59,7 @@ A photo is searched by the network for photos alone, because the one for drawing
 - Faces and hands come before enlarging. A small wrong face becomes a large wrong face. `small_faces` tells other parts how many there are, so that saving for paper proposes them first.
 - ComfyUI's own Lanczos goes through eight bits; `Bring to size` does not.
 - A chat program and a terminal load the pack without ComfyUI. A part whose steps they should know has to stand in `underlight/__init__.py`, not only in `nodes.py`.
+
+This part alone enlarges a picture and makes faces and hands right.
+Along come the page and the chat with New picture, and what it leans on: `circle`, `keep`, `poster`.
+`python cli.py take finish --into <ComfyUI>`

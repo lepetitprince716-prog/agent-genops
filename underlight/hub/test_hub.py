@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
+from underlight.cards.pretend import with_cards
 from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
 from underlight.hub.call import Answer, Call, Next, Talk
 from underlight.hub.client import Desk, plain
@@ -58,7 +59,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
     def test_the_terminal_answers_without_any_other_package(self):
         done = subprocess.run([sys.executable, "-B", "-c", self.BARE, str(places.PACK / "cli.py"), "help"], capture_output=True, timeout=120, env={**os.environ, "PYTHONUTF8": "1"})
         self.assertEqual((done.returncode, done.stderr), (0, b""))
-        for name in ("open_desk", "add_to_comfyui", "check_computer", "find_layers"):
+        for name in ("open_desk", "add_to_comfyui", "check_computer", *(["find_layers"] if (places.PACK / "drawings").is_dir() else [])):
             self.assertIn(name, done.stdout.decode("utf-8"))
 
 
@@ -188,6 +189,13 @@ class Operations(Bench):
         with self.assertLogs("underlight", "ERROR"):
             self.assertEqual(operations.run("broken", {}, self.call)["trouble"]["code"], "our_fault")
 
+    def test_what_is_not_in_a_piece_is_not_offered_and_a_program_with_few_parts_drops_nothing(self):
+        trouble = Trouble("comfy_not_running", Repair("open_desk"), Repair("check_computer"))
+        with mock.patch.dict(operations._known, {"open_desk": operations._known["fetch"]}, clear=True):
+            self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk"])
+            with mock.patch.object(operations, "_loaded", []):
+                self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk", "check_computer"])
+
     def test_a_closed_comfyui_offers_to_open_it(self):
         self.during(mock.patch.dict(operations._known, open_desk=operations._known["fetch"]))
         trouble = operations.run("fetch", {"size": 1}, Call("ja", "chat", self.call.places, None))["trouble"]
@@ -237,6 +245,7 @@ class Guests(Bench):
         self.during(mock.patch.object(guests, "QUIET", 0.3))
         self.claude = replace(self.call, ai="Claude")
 
+    @with_cards("light")
     def test_an_ai_is_at_work_until_it_is_quiet(self):
         paper = sheets.new(self.call, "a fox")
         sheets.add(self.call, paper.id, card="light", choice="lamp")

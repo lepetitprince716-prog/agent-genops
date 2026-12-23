@@ -11,22 +11,33 @@ _WITH_OPERATIONS = (
 )
 
 
-def _another() -> str:
-    """Why this folder leaves the desk to another one of ours: the whole pack beside a piece of it, or whichever came first."""
+def _whole_beside() -> str:
+    """The folder of the whole pack beside this piece of it. Its nodes may be newer, so the piece brings none."""
     if (HERE / "piece.json").is_file():
         for beside in HERE.parent.glob("*/pyproject.toml"):
             if beside.parent != HERE and not beside.parent.name.endswith(".disabled") and 'name = "underlight-sketchiii"' in beside.read_text(encoding="utf-8", errors="replace"):
-                return f"{beside.parent.name} holds the whole pack"
+                return beside.parent.name
+    return ""
+
+
+def _opened_already() -> str:
     if any(getattr(route, "path", "") == "/underlight/" for route in sys.modules["server"].PromptServer.instance.routes):
         return "another Underlight has opened the desk already"
     return ""
 
 
-stands_aside = _another() if "server" in sys.modules else ""
-if stands_aside:
+whole = _whole_beside() if "server" in sys.modules else ""
+stands_aside = whole or (_opened_already() if "server" in sys.modules else "")
+if whole:
+    logging.getLogger("underlight").warning("Underlight in %s stays asleep: %s holds the whole pack", HERE.name, whole)
+elif stands_aside:
     logging.getLogger("underlight").warning("Underlight in %s only adds nodes that are missing: %s", HERE.name, stands_aside)
 else:
     parts = [import_module(f".{name}", __name__) for name in _WITH_OPERATIONS if (HERE / name).is_dir()]
+    if parts:
+        from .hub import operations
+
+        operations.all_loaded()
     if (HERE / "editor").is_dir():
         WEB_DIRECTORY = "./editor"
     if parts and "server" in sys.modules and not os.environ.get("UNDERLIGHT_TRY"):

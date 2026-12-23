@@ -21,3 +21,7 @@ The areas meet in the middle of a line, so no white shows beside it. Gaps are cl
 - A guide divides an area where two materials meet at a crisp edge. Shadows and soft gradients do not.
 
 `python underlight/check.py flats`
+
+This part alone finds the areas in a line drawing, as a library for Python.
+Nothing else comes along, and there is no page.
+`python cli.py take flats --into <ComfyUI>`

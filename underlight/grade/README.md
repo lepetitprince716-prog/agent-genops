@@ -39,3 +39,7 @@ A `.cube` holds what the whole picture does. What was circled does not go into i
 - In a file with sound, nothing may be written before the picture stream is made. `clip.py` holds early sound back until then.
 - A table of 65 steps differs from the rule by less than one step of 255 for 999 of 1000 colours, and by up to nine for the strongest ones.
 - A browser keeps few WebGL drawings at a time. `Graded.close()` gives one back.
+
+This part alone grades pictures and clips, and wears a look from a cube file.
+Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `export`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+`python cli.py take grade --into <ComfyUI>`

@@ -57,7 +57,6 @@
  "trouble.file_needed": "このカードには、あなたのファイルがもう一つ必要です（{name}）。もとの {file} はこのパソコンにありません。",
  "trouble.file_needed.make": "ファイルを選んで続ける",
  "workshop.sheet.card.after": "そのあと",
- "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。",
  "workshop.knob.title": "タイトル",
  "workshop.asks_for_a_place": "場所を囲む",
  "workshop.steps.waits": "{of} 手順のうち {number} つ目では、この絵で場所を囲みます。絵を見て mark_place(sheet={sheet}, change=[...])、続けて make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt}) を呼びます。続きは自動で進みます。飛ばすなら do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}})。",

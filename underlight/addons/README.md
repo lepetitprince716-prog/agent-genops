@@ -19,3 +19,7 @@ How to write one stands in [addons/README.md](../../addons/README.md).
 - A sheet outlives its add-on. A trouble that is written down keeps its words for that day (`hub/troubles.py`), and the page says that the sheet waits for something that is switched off.
 - `switch_addon` refuses while a picture is on its way: whoever takes it in would be gone.
 - `OutsideCard` has no graph and `_file` raises `only_by_hand`. This is what keeps five at once, drawing on letting go, the editor and steps of a person's own card from starting a picture. Do not give it one.
+
+This part alone switches add-ons on and off in the page; it brings none itself.
+Along come the page and the chat with New picture, and what it leans on: `circle`.
+`python cli.py take addons --into <ComfyUI>`

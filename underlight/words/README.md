@@ -42,3 +42,7 @@ The encoder is small and invents what it does not know: without the list, bubble
 - A guest from the examples, such as the penguin, is caught by `_GUESTS`, in `english.py` and in `others.py`. A new example that brings another thing along needs it there.
 - Another language in Latin letters is only certain once the encoder has said so. Before that, `surely_foreign` wants two small words that English does not have; `kirby inhaling waddle dee` stays with the model that knows Kirby.
 - On an RTX 5080 a sentence costs about a second, on a processor alone 5 to 30 seconds. One that is asked for again costs that much more.
+
+This part alone turns words in another language into English for models that read only that.
+Along come the page and the chat with New picture.
+`python cli.py take words --into <ComfyUI>`

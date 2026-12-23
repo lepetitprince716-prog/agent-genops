@@ -91,3 +91,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 - The legs are turned from the whole body and not from the hips, so that hips can tilt while the feet stay.
 - Words such as "left" for the lamp are meant as one sees the picture, a number is a turn on the stage.
 - A stage nobody drew from yet is changed where it lies when the person moves something. Once something was drawn from it, it stays, and the next change is a new version.
+
+This part alone sets shapes, people, a camera and a lamp, and draws the picture from them.
+Along come the page and the chat with New picture.
+`python cli.py take stage --into <ComfyUI>`

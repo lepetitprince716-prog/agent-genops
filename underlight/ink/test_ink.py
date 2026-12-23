@@ -14,8 +14,7 @@ from underlight.flats.areas import find_areas
 from underlight.hub import Trouble
 from underlight.ink import weighing
 from underlight.ink.hands import HANDS, WAYS, opened
-from underlight.ink.lines import LARGER, line_drawing
-from underlight.trace import REACH, THINNEST, ink, strokes, weigh
+from underlight.trace import LARGER, REACH, THINNEST, ink, line_drawing, strokes, weigh
 
 PACK = Path(__file__).resolve().parents[1]
 

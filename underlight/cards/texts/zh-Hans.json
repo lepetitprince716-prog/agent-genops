@@ -62,5 +62,6 @@
  "cards.at_once.not": "等我按",
  "cards.rulers.usual": "摆回常用的几项",
  "trouble.person_holds.give_back": "随便都行，交给 AI",
- "trouble.waits_for_no_picture": "这张纸没有在等外面的图。不写 sheet，它就会有自己的一张纸。"
+ "trouble.waits_for_no_picture": "这张纸没有在等外面的图。不写 sheet，它就会有自己的一张纸。",
+ "trouble.no_sheet_for_it": "「{card}」照常能画，只是没法在 ComfyUI 的编辑器里摊开。请在这里调。"
 }

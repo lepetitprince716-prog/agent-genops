@@ -57,7 +57,6 @@
  "trouble.file_needed": "This card needs a file of your own here ({name}). The one it came with, {file}, is not on this computer.",
  "trouble.file_needed.make": "Go on with a file",
  "workshop.sheet.card.after": "Afterwards",
- "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here.",
  "workshop.knob.title": "Title",
  "workshop.asks_for_a_place": "mark the place",
  "workshop.steps.waits": "Step {number} of {of} needs the place marked on this picture. Look at it, call mark_place(sheet={sheet}, change=[...]), then make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt}). The steps after it follow by themselves. Or do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}}).",

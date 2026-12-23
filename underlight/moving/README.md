@@ -44,3 +44,7 @@ A Wan of two layers and one LoRA key, saved under the names of the real files, l
 - ComfyUI looks for a stop once a step, and a step of a clip can take a minute. `guard.stops_between_blocks` looks in every layer.
 - ComfyUI fills free memory on purpose. `guard.watch_memory` therefore ends a job only when the memory and the page file are both used up.
 - A clip on a sheet has two pieces: the picture that stands for it, from its middle, and the film.
+
+This part alone makes clips from words, from a picture, and between several pictures.
+Along come the page and the chat with New picture.
+`python cli.py take moving --into <ComfyUI>`

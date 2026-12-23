@@ -5,7 +5,7 @@ The card `words_to_lines` lets a model draw a line drawing and leaves only its i
 | File | What it does |
 |---|---|
 | `hands.py` | the five hands, pencil, pen, brush, even, one, and the words each puts in front of the person's: tags for Anima, sentences for MOSS-Image and Krea 2 |
-| `lines.py` | takes paper, wash and specks away, and draws the lines twice as large. `even` and `one` open large black shapes into outlines |
+| `trace/drawn_by_model.py` | takes paper, wash and specks away, and draws the lines twice as large. `even` and `one` open large black shapes into outlines |
 | `node.py` | both as nodes: `UnderlightHand` before the words are read, `UnderlightInk` after the picture is developed |
 | `weighing.py` | `open_strokes`, what the page needs to turn the weight under the hand |
 
@@ -26,3 +26,7 @@ The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2
 - The same words, hand and seed with another weight run only the ink: the model does not draw again.
 
 `python underlight/check.py ink`
+
+This part alone draws a line drawing from words, with only the ink left.
+Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `drawings`, `finish`, `flats`, `keep`, `layers`, `moving`, `poster`, `trace`.
+`python cli.py take ink --into <ComfyUI>`

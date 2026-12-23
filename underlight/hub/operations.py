@@ -56,11 +56,16 @@ def operation(
 
 
 cards = Handed("cards")
+_loaded: list[bool] = []
+
+
+def all_loaded() -> None:
+    _loaded.append(True)
 
 
 def here(do: str, given: dict[str, Any]) -> bool:
-    """Whether this ComfyUI has the operation, and the card it names. A piece of the pack lacks some."""
-    return do in _known and (not cards or not given.get("card") or cards.there(given["card"]))
+    """Whether this ComfyUI has the operation, and the card it names. A piece of the pack lacks some. A program that loads only a few parts cannot tell."""
+    return not _loaded or do in _known and (not cards or not given.get("card") or cards.there(given["card"]))
 
 
 def withdraw(module: str) -> list[str]:

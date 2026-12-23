@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
@@ -113,7 +113,12 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
     }, held)
 
 
-@operation(writes=True, offline=True)
+def _with_the_card(function: Callable[..., Answer]) -> Callable[..., Answer]:
+    """A piece of the pack may have this code without the card, and then there is no wall to rate."""
+    return operation(writes=True, offline=True)(function) if Path(__file__).with_name("card.json").is_file() else function
+
+
+@_with_the_card
 def rate_wall(
     call: Call,
     rating: Annotated[dict[str, Any], 'What the person said, and only that: {"best": 7, "kept": [2, 7], "want": [{"number": 7, "part": "light"}], "said": [{"number": 7, "at": [0.75, 0.2], "words": "this sky darker"}]}. It is added to what stands there. The best one is kept too. A part is moment, subject, view, light or manner. `at` is a place as shares of width and height, or missing; the same words again with a place get that place.'] = {},

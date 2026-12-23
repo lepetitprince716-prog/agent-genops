@@ -30,3 +30,7 @@ The words say what happens now. `casting.told` adds a line for each picture: who
 - In a chat a name only calls this card with its large and small letters as they were given: Rose is somebody, a rose is a flower.
 - The colours say something only about strong ones, and nothing where the whole picture lies in one light. They cannot tell a face.
 - An outline is found by reckoning on an even ground. Elsewhere BiRefNet draws it when it lies here already; otherwise the figure stays a small print. Nobody downloads a model for that.
+
+This part alone draws somebody from a picture again in another place, and keeps who comes back often.
+Along come the page and the chat with New picture, and what it leans on: `change`, `circle`, `finish`, `flats`, `keep`, `poster`.
+`python cli.py take cast --into <ComfyUI>`

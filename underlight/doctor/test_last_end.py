@@ -297,6 +297,7 @@ class MissingModule(Ending):
         diary.write(note)
         return next(told for code, told in self.codes().items() if code.endswith("pack_misses_module"))
 
+    @unittest.skipUnless((places.PACK / "packs").is_dir(), "not in this piece: packs")
     def test_a_pack_of_our_list_is_brought_whole_first(self):
         told = self.fails("ComfyUI-See-through")
         self.assertEqual([(way["do"], way["with"]) for way in told["repairs"]], [("add_pack", {"pack": "see-through"}), ("repair", {"id": "offered_pack_misses_module:ComfyUI-See-through"})])

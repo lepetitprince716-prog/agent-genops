@@ -66,10 +66,10 @@ class Placing(InAFolder):
         before = everything(root)
         placing.put_in(placing.comfyui_in(str(root)), source)
         after = everything(root)
-        added = {name: after.pop(name) for name in list(after) if name.startswith("ComfyUI/custom_nodes/underlight-sketchiii/")}
+        added = {name: after.pop(name) for name in list(after) if name.startswith(f"ComfyUI/custom_nodes/{placing.FOLDER}/")}
         self.assertEqual(before, after)
         self.assertEqual({name.rsplit("/", 1)[1] for name in added}, {"pyproject.toml", "mark.txt"})
-        self.assertEqual(["underlight-sketchiii"], os.listdir(code / "custom_nodes"))
+        self.assertEqual([placing.FOLDER], os.listdir(code / "custom_nodes"))
 
     def test_finds_comfyui_from_the_folder_around_it_and_from_inside(self):
         root = self.home / "portable"
@@ -111,7 +111,7 @@ class Placing(InAFolder):
         self.assertEqual("new", (there / "mark.txt").read_text())
         self.assertEqual("kept", (there / ".state" / "start.json").read_text())
         self.assertEqual("old", (before / "mark.txt").read_text())
-        self.assertRegex(before.name, r"^underlight-sketchiii\.\d{4}-\d\d-\d\d\.disabled$")
+        self.assertRegex(before.name, rf"^{placing.FOLDER}\.\d{{4}}-\d\d-\d\d\.disabled$")
 
     @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
     def test_a_comfyui_that_runs_since_before_is_closed_first_and_its_own_address_is_told(self):
@@ -467,6 +467,7 @@ class Unpacked(unittest.TestCase):
             if name.startswith("underlight/"):
                 self.assertLess(60 + len(pack + name.removeprefix("underlight/")), 250, name)
 
+    @unittest.skipUnless(placing.FOLDER == placing.WHOLE, "only in the whole pack")
     def test_the_pages_name_files_that_are_there(self):
         repo = places.PACK.parent
         named = {page: re.findall(r"underlight\\[\w\\.]+", (repo / page).read_text(encoding="utf-8")) for page in ("README.md", "README.zh-CN.md", "underlight/INSTALL.md") if (repo / page).is_file()}

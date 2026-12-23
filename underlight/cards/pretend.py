@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import unittest
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from unittest import mock
+
+from . import shelf
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 
@@ -18,3 +22,9 @@ def comfy(graphics_card: str = "a card nobody measured") -> mock.Mock:
     running.get.side_effect = get
     running.post.return_value = {"prompt_id": "p"}
     return running
+
+
+def with_cards(*ids: str) -> Callable[[Any], Any]:
+    """For a test that also draws with cards of another part, which a piece of the pack may not have."""
+    gone = [id for id in ids if not shelf.there(id)]
+    return unittest.skipIf(gone, f"not in this piece: {', '.join(gone)}")

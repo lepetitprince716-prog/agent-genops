@@ -57,3 +57,7 @@ The last one needs ComfyUI started with `UNDERLIGHT_DEV=1`.
 - ComfyUI returns an unchanged graph from its cache without running it. `draw_again` therefore changes a value that nodes ignore.
 - Windows refuses to replace a file that somebody is reading. `places.write` waits and tries again.
 - The chat door owns its input and output. A program that is started without a `stdin` of its own would share them, so both point elsewhere while the door is open.
+
+This part alone is the ground everything stands on; what one sees is the desk with New picture.
+Along come the page and the chat with New picture.
+`python cli.py take hub --into <ComfyUI>`

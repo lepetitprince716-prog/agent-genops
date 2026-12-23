@@ -35,7 +35,9 @@ def letters_told(call: Call, card: shelf.Card, choice: shelf.Choice, prompt: str
     if not (signs := words.unwritten(choice.writing, prompt)):
         return {}
     other = writes_them(call, card, prompt)
-    return {"letters_likely_wrong": {"signs": signs, "written_right_by": {"model": other.id} if other else {"card": next(one.id for one in shelf.cards().values() if "poster" in one.takes.values())}}}
+    typed = next((one.id for one in shelf.cards().values() if "poster" in one.takes.values()), "")
+    right = {"model": other.id} if other else {"card": typed} if typed else {}
+    return {"letters_likely_wrong": {"signs": signs, **({"written_right_by": right} if right else {})}}
 
 
 def in_english(graph: dict[str, Any], sentence: str) -> dict[str, Any]:

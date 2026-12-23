@@ -77,12 +77,24 @@ class Taking(unittest.TestCase):
             for card in piece.cards:
                 self.assertLessEqual(pack.cards[card]["needs"], piece.parts, f"{part}: {card}")
 
+    def test_the_end_of_a_readme_says_what_comes_along(self):
+        desk = Piece.of(["desk"]).parts
+        for path in sorted(places.PACK.glob("*/README.md")):
+            part = path.parent.name
+            if part in Pack().parts:
+                with self.subTest(part):
+                    piece, (has, along, command) = Piece.of([part]), path.read_text("utf-8").rstrip().split("\n")[-3:]
+                    self.assertTrue(has.startswith("This part alone "))
+                    self.assertEqual({*re.findall(r"`(\w+)`", along)}, {*piece.parts} - {part} - (desk if piece.page else set()))
+                    self.assertEqual("no page" in along, not piece.page)
+                    self.assertEqual(command, f"`python cli.py take {part} --into <ComfyUI>`")
+
     def test_the_links_of_a_readme_lead_somewhere(self):
-        self.take("circle", "poster", "cards", tests=True)
-        text = (self.piece / "README.md").read_text("utf-8")
-        inside = [link for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", text) if link.split("/")[0] in {"circle", "poster", "cards"}]
-        self.assertTrue(inside)
-        self.assertEqual([link for link in inside if not (self.piece / link).exists()], [])
+        self.take("hub", "addons", tests=True)
+        links = re.findall(r"\]\((?!#)([^)#]+)", (self.piece / "README.md").read_text("utf-8"))
+        self.assertIn("ARCHITECTURE.md", links)
+        self.assertEqual([link for link in links if not link.startswith("https://") and not (self.piece / link).exists()], [])
+        self.assertTrue([link for link in links if link.endswith("blob/main/addons/README.md")])
 
 
 class Lacking(unittest.TestCase):

@@ -7,6 +7,7 @@
 | `is_drawn(picture)` | whether its edges are drawn lines, as on paper or in a coloured drawing, or a photo's. A painting without lines counts as a photo, and is traced best as one |
 | `lift(scan)` | only the last step of `from_paper`, for a sheet that lies straight already |
 | `ink(cover)` | lines as black marks with nothing behind them |
+| `line_drawing(picture, hand)` | the ink of a line drawing that a model made, twice as large, without paper, wash and specks |
 | `weigh(cover, weight)` | the same lines thinner or thicker, from half to double; 0.5 leaves them as they are |
 
 Pictures are float RGB from 0 to 1. Nothing here needs a model or a graphics card; `net.py` can add a line network when its weights are there.
@@ -19,3 +20,7 @@ Pictures are float RGB from 0 to 1. Nothing here needs a model or a graphics car
 - Finding the sheet takes 1 to 3 s and lifting 1 to 4 s for 8 to 10 megapixels.
 
 `python underlight/check.py trace`
+
+This part alone finds the lines of a picture, as a library for Python.
+`keep` comes along; there is no page.
+`python cli.py take trace --into <ComfyUI>`

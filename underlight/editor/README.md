@@ -184,3 +184,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - ComfyUI rolls a new seed right after a run. Then the sheet no longer says what made its picture, so a sheet opens with that switched off. Run without a change rolls one beforehand.
 - When the person switches back to the old nodes, a sheet still works and keeps its colours, wires and words. The peg holes, the lettering, the yellow marks and the glow need the new ones.
 - `node_title_color` and the wire colours live in the canvas, not in CSS. `look.js` writes down what was there and puts it back.
+
+This part alone opens New picture as a sheet in ComfyUI's editor and takes back what is drawn there.
+Along come the page and the chat with New picture.
+`python cli.py take editor --into <ComfyUI>`

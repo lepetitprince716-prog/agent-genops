@@ -4,7 +4,7 @@ from importlib import import_module
 from comfy_api.latest import ComfyExtension
 from nodes import NODE_CLASS_MAPPINGS
 
-from . import HERE, stands_aside
+from . import HERE, stands_aside, whole
 
 _WITH_NODES = (
     "apart", "beyond", "cards", "cast", "change", "circle", "drawers", "drawings", "finish", "grade", "ink", "light", "moss", "moving", "poster", "solid", "stage", "training", "words",
@@ -22,5 +22,7 @@ class Nodes(ComfyExtension):
                     import_module(f".{name}", __package__).ready()
 
     async def get_node_list(self) -> list:
+        if whole:
+            return []
         parts = [import_module(f".{name}", __package__) for name in _WITH_NODES if (HERE / name).is_dir()]
         return [node for part in parts for node in part.nodes() if node.define_schema().node_id not in NODE_CLASS_MAPPINGS]

@@ -9,6 +9,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing
+from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -90,7 +91,7 @@ class Shelf(unittest.TestCase):
 
     def test_every_card_shows_what_it_made_and_of_what(self):
         own = self.OURS[0].folder.parents[1] / "desk" / "own"
-        self.assertEqual({card.id for card in self.OURS if "to" not in card.pictures()}, self.NOT_DRAWN_YET)
+        self.assertEqual({card.id for card in self.OURS if "to" not in card.pictures()}, {id for id in self.NOT_DRAWN_YET if shelf.there(id)})
         for folder in [*(card.folder for card in self.OURS if card.id not in self.NOT_DRAWN_YET), own]:
             card = next((card for card in self.OURS if card.id == folder.name), None)
             self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
@@ -141,6 +142,7 @@ class Desk(unittest.TestCase):
 
 
 class Listing(Desk):
+    @with_cards("light", "lettering")
     def test_only_a_card_that_has_words_for_a_model_asks_for_them(self):
         said = {card: drawing.list_cards(self.call("chat"), card).next.say for card in ("text_to_picture", "light", "lettering")}
         self.assertIn("Write the words", said["text_to_picture"])
@@ -247,6 +249,7 @@ class Older(Desk):
         self.assertEqual((caught.exception.code, caught.exception.facts), ("comfyui_lacks", {"node": "ConditioningZeroOut", "version": "0.45.0"}))
         self.assertEqual(sheets.recent(call), [])
 
+    @with_cards("give_it_bones")
     def test_a_step_that_needs_a_pack_says_which_and_how_large_before_it_is_fetched(self):
         call = self.call("page")
         known = call.running().get.side_effect

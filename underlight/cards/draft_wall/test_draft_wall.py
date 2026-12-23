@@ -4,6 +4,7 @@ from unittest import mock
 from PIL import Image
 
 from underlight.cards import drawing, knobs, shelf, trying, turning
+from underlight.cards.pretend import with_cards
 from underlight.cards.draft_wall import rating
 from underlight.cards.draft_wall.lines import drafts, lines, read, seen_otherwise
 from underlight.cards.test_cards import Desk
@@ -216,6 +217,7 @@ class Wall(Desk):
             trying.try_values(self.chat, "steps", sheet=sheet)
         self.assertEqual(caught.exception.code, "one_of_them_first")
 
+    @with_cards("circle_it")
     def test_a_tool_for_one_picture_waits_until_one_is_picked(self):
         sheet = self.wall()
         with self.assertRaises(Trouble) as caught:
