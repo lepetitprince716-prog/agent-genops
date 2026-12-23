@@ -1,0 +1,104 @@
+"""A drawing as a file: read with all its bits, and kept twice, on white paper and with nothing behind the marks."""
+from __future__ import annotations
+
+import io
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageCms
+
+from ..circle import pixels
+from .api import from_paper, trace
+
+CLEAR = ".clear.png"
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """`marks` is straight-alpha RGBA from 0 to 1. `deep` says that the file had 16 bits per colour."""
+
+    marks: np.ndarray
+    deep: bool = False
+    dots: tuple[float, float] | None = None
+
+    @property
+    def on_white(self) -> np.ndarray:
+        cover = self.marks[..., 3:]
+        return self.marks[..., :3] * cover + 1 - cover
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.marks.shape[1], self.marks.shape[0]
+
+
+def clear_beside(path: Path) -> Path:
+    return path.with_name(path.stem + CLEAR)
+
+
+def picture(path: Path) -> Drawing:
+    """Any picture file, in sRGB."""
+    if path.suffix.lower() == ".psd":
+        from ..layers import flatten, read_psd
+
+        document = read_psd(path)
+        return Drawing(flatten(document), dots=(document.dpi, document.dpi))
+    found = pixels.read(path)
+    colours = _in_srgb(found)
+    clear = found.values.shape[2] in (2, 4)
+    alpha = found.values[..., -1:].astype(np.float32) / found.most if clear else np.ones(colours.shape[:2] + (1,), np.float32)
+    return Drawing(np.concatenate([colours, alpha], 2), found.most > 255, found.dots)
+
+
+def drawing(path: Path) -> Drawing | None:
+    """The person's own marks as they are, or None when the file is no drawing on paper. What was taken off its paper before is not taken off again."""
+    if (beside := clear_beside(path)).is_file():
+        return picture(beside)
+    found = picture(path)
+    if (found.marks[..., 3] < 0.02).mean() > 0.1:
+        return found
+    rgb = found.on_white
+    if (rgb.min(2) > 0.999).mean() > 0.3:
+        return Drawing(_off_white(rgb), found.deep, found.dots)
+    taken = from_paper(rgb)
+    return Drawing(taken.marks, found.deep, found.dots) if taken else None
+
+
+def inked(path: Path, kind: str, detail: float, weight: float) -> Drawing:
+    """Clean ink drawn after the picture."""
+    from .api import ink
+
+    found = picture(path)
+    return Drawing(ink(trace(found.on_white, kind, detail, weight)), found.deep, found.dots)
+
+
+def keep(path: Path, drawn: Drawing, texts: dict[str, str] | None = None) -> None:
+    """On white paper at `path`, and see-through beside it."""
+    write(path, drawn.on_white, drawn, texts)
+    write(clear_beside(path), drawn.marks, drawn)
+
+
+def write(path: Path, colours: np.ndarray, like: Drawing, texts: dict[str, str] | None = None) -> None:
+    kind = np.uint16 if like.deep else np.uint8
+    values = np.rint(np.clip(colours, 0, 1).astype(np.float64) * np.iinfo(kind).max).astype(kind)
+    pixels.write(path, pixels.Pixels(values, dots=like.dots, texts=texts or {}))
+
+
+def _off_white(rgb: np.ndarray) -> np.ndarray:
+    """Marks that give exactly these colours again when they are laid on white."""
+    cover = 1 - rgb.min(2, keepdims=True)
+    colour = np.where(cover > 0, (rgb - 1 + cover) / np.maximum(cover, 1e-6), 0)
+    return np.concatenate([colour.clip(0, 1), cover], 2).astype(np.float32)
+
+
+def _in_srgb(found: pixels.Pixels) -> np.ndarray:
+    if not found.profile or found.values.dtype != np.uint8 or found.values.shape[2] < 3:
+        return found.shares()
+    try:
+        own = ImageCms.ImageCmsProfile(io.BytesIO(found.profile))
+        if "sRGB" in ImageCms.getProfileDescription(own):
+            return found.shares()
+        image = ImageCms.profileToProfile(Image.fromarray(found.values[..., :3]), own, ImageCms.createProfile("sRGB"), outputMode="RGB")
+    except (ImageCms.PyCMSError, OSError):
+        return found.shares()
+    return np.asarray(image, np.float32) / 255
