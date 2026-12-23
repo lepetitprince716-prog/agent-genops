@@ -160,6 +160,7 @@ export function lay({ anew = false } = {}) {
   }
   const ends = [...laid.values()], right = Math.max(...ends.map(box => box[0] + box[2])), bottom = Math.max(...ends.map(box => box[1] + box[3]))
   Object.assign(its, { put: boxes(graph), shape: wanted() })
+  watchPictures()
   look([Math.min(...ends.map(box => box[0])), 0, right, bottom], room, scale)
   return true
 }
@@ -248,6 +249,21 @@ export function trim() {
   }
 }
 
+/** ComfyUI gives a sheet with a picture more height a while after a control came onto it, and then nobody lays it again. */
+const AGAIN = 6, WITHIN = 3000
+let tries = [], pictures = new Map()
+const grown = new ResizeObserver(all => {
+  const now = performance.now()
+  if (!all.some(({ target }) => target.isConnected && target.offsetHeight > pictures.get(target) + 2)) return
+  tries = tries.filter(at => now - at < WITHIN)
+  if (tries.push(now) <= AGAIN) layAgain()
+})
+function watchPictures() {
+  grown.disconnect()
+  pictures = new Map(sheets().filter(({ element }) => element?.dataset.ulLaid === 'picture').map(({ node, element }) => [element, node.size[1] + TITLE]))
+  for (const element of pictures.keys()) grown.observe(element)
+}
+
 let due = 0
 /** Something on a sheet has another size now, or the window has: lay them again with the next frame. */
 export function layAgain() {
@@ -262,6 +278,7 @@ export function layAgain() {
 }
 
 export function letGo() {
+  grown.disconnect()
   page.querySelectorAll('.lg-node[data-ul-laid]').forEach(element => {
     delete element.dataset.ulLaid
     element.style.removeProperty('--ul-more')

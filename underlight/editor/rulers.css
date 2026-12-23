@@ -24,3 +24,10 @@
 
 /* A digit in ComfyUI's letters is a little wider than the `ch` the fields are measured in. */
 :is(.lg-node, .ul-tried) :is(.knob-value, .knob-number) input { box-sizing: content-box; padding-inline-end: .08em !important; }
+.lg-node .knob-number:not(.knob-seed) input { text-overflow: clip; }
+
+/* On a sheet 560 wide the shapes with their numbers, the lists, and what stands at the foot are a row each, or the shapes lie on each other. */
+@container (min-width: 500px) {
+  .ul-foot :is(.knob-sizes, .knob-lists) { grid-column: 1 / -1; }
+  .ul-foot .knob-shapes { gap: 8px; }
+}
