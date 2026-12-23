@@ -10,7 +10,9 @@
 | `moment.js` | what is happening on the sheet in front: at rest, drawing, done, broken |
 | `own.js` | a control of ours on a sheet or in its head |
 | `settle.js` | hides a sheet until its sizes are right and keeps the file unmarked |
-| `place.js`, `pane.js` | the view when a sheet opens; whether the window is a narrow one beside a chat |
+| `plan.js` | how large each sheet is and where it lies, from what each needs and the room there is. Only numbers |
+| `place.js` | measures the sheets, lays them by the plan, and keeps the file's own places out of it |
+| `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
 | `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
 | `look.js`, `palette.js`, `skins.js` | the look: dark room, lit table |
 | `paper.css`, `quiet.css`, `hand.css` | the sheets, ComfyUI's own bars, what one writes and presses |
@@ -90,6 +92,19 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 | `node-state-outline-overlay`, `data-error` | the red frame and the selection leave out the upper edge of the paper |
 | `--node`, `--node-foreground`, `--foreground`, `--muted-foreground`, `--secondary`, `--input` | ComfyUI's colours on our paper |
 | `queue-button`, `queue-mode-menu-trigger`, `actionbar-panel`, `topbar-workflow-tabs` | louder bars |
+| `--node-width`, `--node-height`, `[data-part=widget-row]`, `[data-media-region] .image-preview` | sheets higher than they need to be, a picture with empty edges |
+| `graph.onConfigure`, `graph.onSerialize` | the places for this window get into the file |
+| `[data-testid=graph-canvas-gutter]`, `[data-testid=zoom-controls-button]` | room is left for bars as they stand today |
+| `extensionManager.focusMode` | ComfyUI's bars stay beside a chat |
+
+## Sizes and places
+
+The outermost sheets are laid for the window each time it changes, at 100 %, and at 80 % at the least. `plan.js` decides: a sheet that shows a picture has the shape of the picture plus what else stands on it, a sheet with words is as high as its contents, and the field one writes in gives way before the picture does. Beside a chat (960 px wide or less) the sheets lie under each other or in two columns, whichever leaves the picture larger.
+
+- **What a sheet needs is asked of the page,** by making it as low as it can be for a moment (`measure`). So nothing has to be told here when a sheet gets other controls: `own` watches its elements, and `layAgain()` from `place.js` lays the sheets again with the next frame. A field that takes all the height left carries `data-ul-grows` (`own` with `grow` writes it). It needs at least what its parts cannot shrink below, and a `textarea` or `p` in it wants to show all its lines.
+- **The file never learns of the window.** `onSerialize` writes the places back that were in the file. When the person drags, pulls or adds a sheet, what they see becomes the file's places, marked with `extra.underlight.places.wide`. What they arrange beside a chat is kept in `places.pane` and does not move the wide places. Undo takes both back.
+- **The view stays theirs.** Somebody who has zoomed or moved the table keeps that until they open another sheet or the window changes between wide and narrow.
+- **Inside a sheet** nothing is laid. The level is shown whole, at full size at most.
 
 ## The ruler
 
@@ -105,7 +120,9 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 ## What bites
 
 - The page of ComfyUI 0.46 has no `data-part` names, so sheets stay plain there and work the same. When the look needs something new of the page, add it to `PARTS` in `plain.js`.
-- A control with `own` on a sheet that shows a picture makes ComfyUI give the sheet 232 px more until its height is fixed. One in the head does not.
+- A control with `own` on a sheet that shows a picture makes ComfyUI give the sheet 232 px more. `trim` in `place.js` takes them off again, on the outermost level only.
+- ComfyUI makes a sheet that waits for its picture 106 px high while it loads. The places are therefore read from the file in `onConfigure`, not from the nodes.
+- ComfyUI builds no element for a sheet far outside the view, and one without an element cannot be measured. `fit` comes first for that.
 - `standing` waits for each `act`, so a slow one keeps the sheet hidden, at most three seconds.
 - ComfyUI shows a dot in the tab of every file that was never saved. That one does not mean "changed".
 - ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.

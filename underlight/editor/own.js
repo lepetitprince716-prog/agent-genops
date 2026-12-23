@@ -1,7 +1,10 @@
+import { layAgain } from './place.js'
 import { elementOf, sheets, standing } from './table.js'
 
 document.head.appendChild(document.createElement('style')).textContent =
   '.lg-node > .ul-head { position: absolute; z-index: 30; right: 12px; top: 1px; height: 28px; display: flex; align-items: center; gap: 14px; pointer-events: auto; } .lg-node > .ul-over { position: absolute; z-index: 1; inset: 28px 0 0; pointer-events: none; } .lg-node[data-collapsed] > :is(.ul-head, .ul-over) { display: none; }'
+
+const watched = new ResizeObserver(layAgain)
 
 /** Put an element of ours on a sheet, below what is there already, or with `head` into its head. With `grow` it takes the height that is left.
  *  With `over` it lies over the whole sheet below the head, takes no room and lets clicks through.
@@ -16,10 +19,13 @@ export function own(node, name, element, { head = false, grow = false, over = fa
   const high = () => element.offsetHeight
   const widget = node.addDOMWidget(name, 'underlight', element, { serialize: false, hideOnZoom: false, ...(grow ? {} : { getMinHeight: high, getMaxHeight: high }) })
   widget.serialize = false
+  if (grow) element.dataset.ulGrows = ''
+  else watched.observe(element)
   return () => away(node, widget)
 }
 
 function away(node, widget) {
+  watched.unobserve(widget.element)
   if (node.widgets?.includes(widget)) node.removeWidget(widget)
 }
 

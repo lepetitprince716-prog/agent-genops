@@ -1,0 +1,91 @@
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).parent
+WIDE, SMALL, LOW = (1590, 792), (1350, 732), (1276, 600)
+PANE = (728, 860)
+TRY = """
+import { plan } from './plan.js'
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([sheets, [wide, high], beside]) => {
+  const { scale, boxes } = plan(sheets.map(({ least, wants, ...rest }) => ({ ...rest, least: () => least, wants: () => wants })), { wide, high }, beside)
+  return [scale, Object.fromEntries(boxes)]
+})))
+"""
+
+
+def picture(id, kind, column, ratio=1.46, wide=760):
+    return {"id": id, "kind": kind, "column": column, "wide": wide, "ratio": ratio, "chrome": 90, "inset": 16}
+
+
+def words(id, column, least=330, wants=420, open=False):
+    return {"id": id, "kind": "writes", "column": column, "wide": 440, "least": least, "wants": wants, "open": open}
+
+
+CARD = [words("words", 1), picture("result", "gives", 2)]
+CIRCLE = [picture("old", "given", 1, wide=330), picture("mark", "given", 1, wide=330), words("words", 2), picture("result", "gives", 3)]
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Plan(unittest.TestCase):
+    def plans(self, *cases):
+        """Each case is sheets, room and whether it is the window beside a chat. Every plan is whole, in the room and without overlaps."""
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "plan.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(TRY, encoding="utf-8")
+            done = subprocess.run(["node", "try.js", json.dumps(cases)], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        plans = json.loads(done.stdout)
+        for (sheets, room, *_), (scale, boxes) in zip(cases, plans, strict=True):
+            self.assertEqual(set(boxes), {sheet["id"] for sheet in sheets})
+            for name, (left, top, wide, high) in boxes.items():
+                self.assertGreaterEqual(min(left, top), 0, name)
+                self.assertLessEqual((left + wide) * scale, room[0] + 1, name)
+                self.assertLessEqual((top + high) * scale, room[1] + 1, name)
+                for other, (x, y, w, h) in boxes.items():
+                    self.assertTrue(other == name or left + wide <= x or x + w <= left or top + high <= y or y + h <= top, f"{name} and {other} in {room}")
+        return plans
+
+    def assertShape(self, box, ratio):
+        self.assertAlmostEqual((box[2] - 16) / (box[3] - 90), ratio, delta=0.02)
+
+    def test_a_card_is_whole_at_full_size_in_every_window(self):
+        cases = [(ratio, room) for ratio in (1.46, 1, 0.68) for room in (WIDE, SMALL, LOW)]
+        for (ratio, _), (scale, boxes) in zip(cases, self.plans(*(([words("words", 1), picture("result", "gives", 2, ratio)], room, False) for ratio, room in cases))):
+            self.assertEqual(scale, 1)
+            self.assertShape(boxes["result"], ratio)
+            self.assertEqual(boxes["words"][2:], [560, 420])
+
+    def test_beside_a_chat_too(self):
+        cases = [(ratio, room) for ratio in (1.46, 1, 0.68) for room in ((528, 860), (628, 860), (728, 860), (928, 640))]
+        for (ratio, _), (scale, boxes) in zip(cases, self.plans(*(([words("words", 1), picture("result", "gives", 2, ratio)], room, True) for ratio, room in cases))):
+            self.assertGreaterEqual(scale, 0.9)
+            self.assertShape(boxes["result"], ratio)
+            self.assertGreaterEqual(boxes["words"][3], 330)
+
+    def test_the_picture_lies_where_it_is_larger(self):
+        (_, tall), (_, flat) = self.plans(*(([words("words", 1), picture("result", "gives", 2, ratio)], PANE, True) for ratio in (0.68, 1.9)))
+        self.assertGreater(tall["result"][0], tall["words"][2])
+        self.assertGreater(flat["result"][1], flat["words"][3])
+
+    def test_what_goes_in_is_there_in_every_window(self):
+        today = [{**sheet, "chrome": 210} if sheet["kind"] == "given" else sheet for sheet in CIRCLE]
+        for scale, _ in self.plans(*((sheets, *where) for sheets in (CIRCLE, today, today[1:]) for where in ((WIDE, False), (SMALL, False), (PANE, True), ((528, 860), True)))):
+            self.assertGreaterEqual(scale, 0.8)
+
+    def test_the_words_give_way_before_the_picture(self):
+        (_, long), (_, short) = self.plans(([words("words", 1, 330, 2000), CARD[1]], WIDE, False), (CARD, WIDE, False))
+        self.assertEqual(long["words"][3], WIDE[1])
+        self.assertEqual(long["result"], short["result"])
+
+    def test_an_empty_slip_is_as_high_as_the_picture(self):
+        ((_, boxes),) = self.plans(([words("words", 1, open=True), picture("result", "gives", 2, 1)], WIDE, False))
+        self.assertEqual(boxes["words"][3], boxes["result"][3])
+
+
+if __name__ == "__main__":
+    unittest.main()

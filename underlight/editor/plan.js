@@ -1,0 +1,163 @@
+/** Where the sheets lie, from what each needs and the room there is. Only numbers: no page, no ComfyUI.
+ *  A sheet is `{ id, kind, column, wide }` and, a picture (`gives`, `given`): `ratio`, `chrome` (height that is not picture), `inset` (width that is not),
+ *  anything else: `least(wide)`, `wants(wide)`, and `open` when its field may take all the height there is.
+ *  Boxes are `[left, top, wide, high]` with the head, from 0. */
+export const HEAD = 52
+
+const GUTTER = 56, STACK = 24, CLOSE = 20, WRITES = 560
+const SCALES = [1, 0.95, 0.9, 0.85, 0.8]
+const SMALLEST = { gives: 260, given: 110 }, NARROWEST = 210, GIVEN_IN_PANE = 200
+/** How strict: a picture as large as one wants to see it, still to be recognised, or whatever comes of it and over the edge if need be. */
+const GOOD = 1, SMALL = 0.45, ANY = 0
+
+const isPicture = ({ kind }) => kind === 'gives' || kind === 'given'
+const tall = (sheet, wide) => sheet.chrome + (wide - sheet.inset) / sheet.ratio
+const wideFor = (sheet, high) => (high - sheet.chrome) * sheet.ratio + sheet.inset
+const sum = numbers => numbers.reduce((all, each) => all + each, 0)
+
+/** One picture in a box of this size at most, or null when it would be too small to see anything. */
+function picture(sheet, wide, high, strict) {
+  const its = Math.min(wide, wideFor(sheet, high))
+  if (Math.min(its - sheet.inset, tall(sheet, its) - sheet.chrome) < SMALLEST[sheet.kind] * strict) return null
+  const width = Math.max(its, NARROWEST)
+  return [width, Math.max(Math.min(tall(sheet, width), high), sheet.chrome + 40)]
+}
+
+/** Share what is left among the sheets with words, none more than it wants. */
+function fill(sheets, wide, left) {
+  const high = new Map(sheets.map(sheet => [sheet, sheet.least(wide)]))
+  let rest = left - sum(high.values())
+  for (let hungry = sheets; rest > 1 && hungry.length;) {
+    const share = rest / hungry.length
+    for (const sheet of hungry) {
+      const more = Math.min(share, sheet.wants(wide) - high.get(sheet))
+      high.set(sheet, high.get(sheet) + more)
+      rest -= more
+    }
+    hungry = hungry.filter(sheet => sheet.wants(wide) - high.get(sheet) > 1)
+  }
+  return high
+}
+
+function column(sheets, wide, room, gap, strict) {
+  const words = sheets.filter(sheet => !isPicture(sheet)), pictures = sheets.filter(isPicture)
+  const free = room - gap * (sheets.length - 1) - sum(words.map(sheet => sheet.least(wide)))
+  if (free < 0 && strict) return null
+  const sizes = new Map()
+  let left = Math.max(free, strict ? 0 : sum(pictures.map(sheet => sheet.chrome + SMALLEST[sheet.kind]))), waiting = pictures.length
+  for (const sheet of [...pictures].sort((one, other) => tall(one, wide) - tall(other, wide))) {
+    const size = picture(sheet, wide, left / waiting--, strict)
+    if (!size) return null
+    sizes.set(sheet, size)
+    left -= size[1]
+  }
+  const high = fill(words, wide, left + sum(words.map(sheet => sheet.least(wide))))
+  for (const sheet of words) sizes.set(sheet, [wide, high.get(sheet)])
+  return sizes
+}
+
+function row(sheets, wide, high, writes, strict) {
+  const columns = [...new Set(sheets.map(sheet => sheet.column))].sort((one, other) => one - other).map(at => sheets.filter(sheet => sheet.column === at))
+  const flexible = columns.filter(each => each.some(({ kind }) => kind === 'gives'))
+  const fixed = each => Math.max(...each.map(sheet => (sheet.kind === 'writes' ? Math.max(sheet.wide, writes) : sheet.wide)))
+  const rest = wide - GUTTER * (columns.length - 1) - sum(columns.filter(each => !flexible.includes(each)).map(fixed))
+  const share = Math.max(rest / Math.max(flexible.length, 1), strict ? 0 : 400)
+  if (rest < 0 && strict) return null
+  const boxes = new Map()
+  let left = 0
+  for (const each of columns) {
+    const sizes = column(each, flexible.includes(each) ? share : fixed(each), high, STACK, strict)
+    if (!sizes) return null
+    let top = 0
+    for (const sheet of each) {
+      const [itsWide, itsHigh] = sizes.get(sheet)
+      boxes.set(sheet, [left, top, itsWide, itsHigh])
+      top += itsHigh + STACK
+    }
+    left += Math.max(...[...sizes.values()].map(([itsWide]) => itsWide)) + GUTTER
+  }
+  for (const sheet of sheets) {
+    const alone = columns.find(each => each.includes(sheet)).length === 1, beside = [...boxes].filter(([other]) => other.kind === 'gives').map(([, box]) => box[3])
+    if (sheet.open && alone && beside.length) boxes.get(sheet)[3] = Math.max(boxes.get(sheet)[3], ...beside)
+  }
+  return boxes
+}
+
+function givenRow(sheets, wide, high, strict) {
+  const share = (wide - CLOSE * (sheets.length - 1)) / sheets.length
+  if (share < NARROWEST) return null
+  return sheets.map(sheet => picture(sheet, share, Math.min(high, sheet.chrome + GIVEN_IN_PANE * Math.max(strict, SMALL)), ANY))
+}
+
+const stacked = sheets => CLOSE * Math.max(sheets.length - 1, 0)
+
+/** Beside a chat, all under each other: what goes in, what one turns, the picture. */
+function under({ gives, given, words }, wide, high, strict) {
+  const boxes = new Map()
+  let top = 0
+  if (given.length) {
+    const sizes = givenRow(given, wide, high, strict)
+    if (!sizes) return null
+    given.forEach((sheet, index) => boxes.set(sheet, [sizes.slice(0, index).reduce((at, [its]) => at + its + CLOSE, 0), 0, ...sizes[index]]))
+    top = Math.max(...sizes.map(([, its]) => its)) + CLOSE
+  }
+  const need = sum(words.map(sheet => sheet.least(wide))) + stacked(words) + (words.length ? CLOSE : 0)
+  if (top + need > high && strict) return null
+  const pictures = gives.length ? column(gives, wide, Math.max(high - top - need, 0), CLOSE, strict) : new Map()
+  if (!pictures) return null
+  const taken = [...pictures.values()], edge = Math.max(0, ...taken.map(([its]) => its))
+  // Both have the same edges, unless the picture is too narrow to write that way.
+  const same = !given.length && edge >= 440 ? edge : wide
+  const heights = fill(words, same, high - top - sum(taken.map(([, its]) => its + CLOSE)) - stacked(words))
+  for (const sheet of words) {
+    boxes.set(sheet, [(wide - same) / 2, top, same, heights.get(sheet)])
+    top += heights.get(sheet) + CLOSE
+  }
+  for (const [sheet, [its, itsHigh]] of pictures) {
+    boxes.set(sheet, [(wide - its) / 2, top, its, itsHigh])
+    top += itsHigh + CLOSE
+  }
+  return boxes
+}
+
+/** Beside a chat in two columns: what one turns, and the picture at its right. What goes in lies under either, where there is more room. */
+function besides({ gives, given, words }, wide, high, left, strict) {
+  const right = wide - left - CLOSE, pictures = column(gives, right, high, CLOSE, strict)
+  if (!pictures) return null
+  const boxes = new Map(), sides = [{ at: 0, wide: left, top: 0, used: sum(words.map(sheet => sheet.least(left))) + stacked(words) }, { at: left + CLOSE, wide: right, top: 0, used: sum([...pictures.values()].map(([, its]) => its)) + stacked(gives) }]
+  if (sides[0].used > high && strict) return null
+  const below = [[], []]
+  for (const sheet of given) {
+    const index = sides[0].used <= sides[1].used ? 0 : 1, side = sides[index]
+    const size = picture(sheet, side.wide, high - side.used - CLOSE, strict)
+    if (!size) return null
+    below[index].push([sheet, size])
+    side.used += CLOSE + size[1]
+  }
+  const heights = fill(words, left, high - sum(below[0].map(([, [, its]]) => its + CLOSE)) - stacked(words))
+  const lay = (side, sheet, [its, itsHigh]) => {
+    boxes.set(sheet, [side.at, side.top, its, itsHigh])
+    side.top += itsHigh + CLOSE
+  }
+  for (const sheet of words) lay(sides[0], sheet, [left, heights.get(sheet)])
+  for (const [sheet, size] of pictures) lay(sides[1], sheet, size)
+  below.forEach((some, index) => some.forEach(([sheet, size]) => lay(sides[index], sheet, size)))
+  if (words.length === 1 && words[0].open && !below[0].length) boxes.get(words[0])[3] = Math.max(boxes.get(words[0])[3], ...[...pictures.values()].map(([, its]) => its))
+  return boxes
+}
+
+const seen = (boxes, scale) => Math.max(0, ...[...boxes].filter(([{ kind }]) => kind === 'gives').map(([sheet, [, , wide, high]]) => (wide - sheet.inset) * (high - sheet.chrome) * scale * scale))
+
+function narrow(sheets, wide, high, strict) {
+  const by = { gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)) }
+  const ways = [under(by, wide, high, strict), ...(wide >= 600 && by.gives.length && by.words.length ? [340, 380, 420].map(left => besides(by, wide, high, left, strict)) : [])]
+  return ways.filter(Boolean).sort((one, other) => seen(other, 1) - seen(one, 1))[0]
+}
+
+/** `{ scale, boxes: Map(id -> box) }`: at full size when it fits, and never smaller than 80 %. */
+export function plan(sheets, { wide, high }, beside) {
+  const at = (scale, strict) => (beside ? narrow(sheets, wide / scale, high / scale, strict) : row(sheets, wide / scale, high / scale, WRITES, strict) ?? row(sheets, wide / scale, high / scale, 0, strict))
+  const least = SCALES.at(-1), scale = SCALES.find(each => at(each, GOOD)) ?? least
+  const boxes = at(scale, GOOD) ?? at(least, SMALL) ?? at(least, ANY) ?? row(sheets, wide / least, high / least, 0, ANY)
+  return { scale, boxes: new Map([...boxes].map(([{ id }, box]) => [id, box.map(Math.round)])) }
+}

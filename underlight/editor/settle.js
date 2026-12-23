@@ -1,13 +1,13 @@
 import { app } from '/scripts/app.js'
-import { fit } from './place.js'
+import { expect, fit, lay, layAgain, letGo, lookAgain, lookedElsewhere, remember, trim } from './place.js'
 import { build, front, label, markOf, note, noted, sheets, tell } from './table.js'
 
 const page = document.documentElement
 const NODES_FILL_IN = 1500, SHOWN_AFTER = 3000, REST = 3, SLOTS_MEASURED = 12
 document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-settling] :is([data-testid=transform-pane], #graph-canvas) { visibility: hidden !important; }'
 
-const loading = new WeakSet(), fresh = new WeakSet(), seen = new WeakSet()
-let turn = 0, busy = 0, shown = false, cover = 0, opened = null
+const loading = new WeakSet(), seen = new WeakSet()
+let turn = 0, busy = 0, shown = false, cover = 0, opened = null, held = null
 
 /** A page in the background draws no frames, and ComfyUI waits for us while it loads. */
 const frame = () => new Promise(done => {
@@ -51,17 +51,27 @@ function keepSeed(graph) {
   for (const its of nodes.flatMap(node => node.widgets ?? [])) if (its.name === 'control_after_generate') its.value = 'fixed'
 }
 
+/** On the outermost level the sheets are laid for this window, inside one they are shown as they lie. */
+function settle(first) {
+  if (app.canvas.graph === front()) return lay({ anew: first })
+  if (first || !lookedElsewhere()) fit()
+}
+
 async function arrive(why, first) {
   const mine = ++turn
   shown = true
   busy++
   if (why !== 'window') hide()
   try {
-    if (!await still(mine)) return false
+    // ComfyUI does not build a sheet that lies outside the view.
     if (first) fit()
+    if (!await still(mine)) return false
+    settle(first)
     await tell(why)
     if (!await still(mine)) return false
-    if (first) fit()
+    settle(first)
+    if (!await still(mine)) return false
+    trim()
     label()
     return true
   } finally {
@@ -81,6 +91,7 @@ async function leave() {
   show()
   if (!shown) return
   shown = false
+  letGo()
   await tell('left')
 }
 
@@ -89,17 +100,22 @@ app.registerExtension({
   beforeConfigureGraph(document, missing, { graph = front() } = {}) {
     if (!document?.extra?.underlight) return
     loading.add(graph)
-    if (!document.extra.ds) fresh.add(graph)
-    if (graph === front()) hide()
+    if (graph === front()) {
+      const same = markOf(graph)?.sheet && markOf(graph).sheet === document.extra.underlight.sheet
+      held = same && app.canvas.graph === graph && lookedElsewhere() ? { scale: app.canvas.ds.scale, offset: [...app.canvas.ds.offset] } : null
+      hide()
+    }
+    expect(graph)
   },
   async afterConfigureGraph(missing, { graph = front() } = {}) {
     const inFront = graph === front()
     if (!markOf(graph)) return inFront ? leave() : undefined
     build(true)
     try {
+      remember(graph)
       keepSeed(graph)
       await filledIn(graph)
-      if (inFront) await arrive('open', fresh.has(graph))
+      if (inFront) await arrive('open', true) && lookAgain(held)
     } finally {
       build(false)
       loading.delete(graph)
@@ -117,7 +133,7 @@ app.registerExtension({
     if (!markOf(graph)) return leave()
     if (opened !== graph) return comeBack('tab')
     opened = null
-    if (fresh.delete(graph)) fit()
+    lookAgain(held)
   },
   setup() {
     app.canvas.canvas.addEventListener('litegraph:set-graph', ({ detail: { newGraph, oldGraph } }) => {
@@ -131,10 +147,12 @@ app.registerExtension({
     })
     let due
     const again = () => {
+      if (shown) layAgain()
       clearTimeout(due)
       due = setTimeout(() => (busy ? again() : shown && comeBack('window')), 150)
     }
     addEventListener('resize', again)
+    document.addEventListener('load', ({ target }) => target.closest?.('.lg-node[data-ul-laid=picture]') && layAgain(), true)
     document.addEventListener('visibilitychange', () => document.hidden || again())
   },
 })
