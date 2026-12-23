@@ -34,13 +34,13 @@ export const askAgain = () => { asked = ''; show() }
 
 /** The picture that lay on top before this one. After a visit from outside nobody remembers, and the one below in the stack is taken. */
 const last = new Map()
-let lies = {}
+let seen = {}
 const canCompare = version => version?.state === 'done' && version.picture && version.pieces?.length < 2 && version.card === desk.card.id
 view(() => {
   const version = top()
-  if (!canCompare(version) || lies.sheet === desk.sheet.id && lies.version === version.id) return
-  if (lies.sheet === desk.sheet.id) last.set(desk.sheet.id, lies.version)
-  lies = { sheet: desk.sheet.id, version: version.id }
+  if (!canCompare(version) || seen.sheet === desk.sheet.id && seen.version === version.id) return
+  if (seen.sheet === desk.sheet.id) last.set(desk.sheet.id, seen.version)
+  seen = { sheet: desk.sheet.id, version: version.id }
 })
 function versionBefore() {
   const version = top(), versions = desk.sheet?.versions ?? []
@@ -173,13 +173,17 @@ export const strip = version => hang(door, version)
 const ROOM = 190, body = document.body, table = $('table'), work = $('work')
 /** The picture before lies whole below the sheet with the words where that leaves room, else as a strip under the new one. Settled when the sheet opens, with the window, and with the number of rulers. */
 let settled = {}
-view(() => {
-  const strip = desk.turning && !body.classList.contains('paired') && document.querySelector('.picture > .under')
+function lies(whole) {
+  body.classList.toggle('paired', whole)
+  compared.classList.toggle('knob-whole', whole)
+  const strip = !whole && desk.turning && document.querySelector('.picture > .under')
   if (strip && compared.parentElement !== strip) strip.append(compared)
-  compared.classList.toggle('knob-whole', body.classList.contains('paired'))
-  if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top())) return void body.classList.remove('paired')
+}
+view(() => {
+  if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top())) return lies(false)
   const key = [innerWidth, innerHeight, rulers.querySelectorAll('.knob').length, Boolean(top()?.picture)].join()
-  if (key === settled.key) return void body.classList.toggle('paired', settled.is)
+  lies(key === settled.key ? settled.is : body.classList.contains('paired'))
+  if (key === settled.key) return
   setTimeout(() => {
     const [room, sheet, picture] = [table, work, document.querySelector('.picture') ?? work].map(place => place.getBoundingClientRect())
     // in a narrow pane there is room below the picture, elsewhere below the words

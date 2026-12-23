@@ -21,7 +21,7 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 export function panel(door) {
   const { say } = door
   const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizes = el('div', 'knob-sizes', shapes, sideRow), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
-  const element = el('div', 'knobs', el('div', 'knob-sheet', rulers, extra, sizes, lists, others, foot))
+  const element = el('div', 'knob-panel', el('div', 'knob-sheet', rulers, extra, sizes, lists, others, foot))
   const made = new Map()
   let known = '', now = {}, knobs = []
 
@@ -175,6 +175,8 @@ export function panel(door) {
     now = door.values()
     const told = door.knobs()
     if (told) knobs = told.knobs
+    const key = door.key?.()
+    if (key && key.parentElement !== foot) foot.append(key)
     if (!knobs.length) return
     const lang = document.documentElement.lang, out = outside(), numbers = out.filter(knob => knob.kind === 'number')
     const wanted = numbers.map(knob => ({ knob, its: rulerOf(knob) })), order = JSON.stringify(numbers.map(knob => [keyOf(knob), made.get(keyOf(knob)).told]))
@@ -201,8 +203,6 @@ export function panel(door) {
     const mine = knobs.filter(isHeld).map(keyOf)
     fill(others, [lang, mine, Boolean(door.undo?.())], othersRow)
     fill(when, [lang, door.knobs()?.takes], whenRow)
-    const key = door.key?.()
-    if (key && key.parentElement !== foot) foot.append(key)
     foot.hidden = !key && !when.childElementCount
     if (wanted.some(({ its }) => its.busy())) return
     // a row that comes or goes would move the ruler away from under the hand

@@ -2,7 +2,7 @@
   --knob-paper: var(--ul-paper); --knob-text: var(--ul-text); --knob-quiet: var(--ul-quiet); --knob-mark: var(--ul-mark); --knob-tick: var(--ul-tick);
   --knob-yellow: var(--ul-yellow); --knob-youink: var(--ul-youink); --knob-key: var(--ul-key);
 }
-:root:not([data-ul-knobs]) .ul-foot > .knobs, :root[data-ul-knobs] .ul-foot > .ul-row { display: none; }
+:root:not([data-ul-knobs]) .ul-foot > .knob-panel, :root[data-ul-knobs] .ul-foot > .ul-row { display: none; }
 
 .lg-node [data-widget-type=underlight]:has(.ul-before) { order: 9; margin: 0 !important; }
 /* Beside a chat the rulers follow the words at once. */

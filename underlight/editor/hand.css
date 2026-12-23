@@ -46,8 +46,8 @@
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }
-.ul-hand button:where(:not(.knobs *)), .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-.ul-hand :focus-visible:where(:not(.knobs *)), .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
+.ul-hand button:where(:not(.knob-panel *)), .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ul-hand :focus-visible:where(:not(.knob-panel *)), .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
 .ul-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
 .lg-node .ul-hand textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font-family: inherit; resize: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; overflow-wrap: break-word; box-shadow: none; }
 
