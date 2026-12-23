@@ -261,7 +261,7 @@ class Page(unittest.TestCase):
         given = {name for path in self.PAGE.glob("*.js") for name in re.findall(r"^export (?:async )?(?:function|const) (\w+)", scripts[path], re.M)}
         for path, script in scripts.items():
             called = set(re.findall(r"(?<![\w.'-])(?<!function )(\w+)\(", script)) & given
-            named = set(re.findall(r"(?<![\w.'-])(\w+)\b(?!\()", script)) | {name for pair in re.findall(r"function (\w+)|^\s+(?:async )?(\w+)\([^()]*\) \{", script, re.M) for name in pair}
+            named = set(re.findall(r"(?<![\w.'-])(\w+)\b(?!\()", script)) | {name for pair in re.findall(r"function (\w+)|^\s+(?:static )?(?:async )?(\w+)\([^()]*\) \{", script, re.M) for name in pair}
             self.assertEqual(called - named, set(), path.name)
 
 
