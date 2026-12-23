@@ -43,6 +43,7 @@
  "trouble.dial_not_here.make": "Draw it with that one",
  "trouble.strength_of_which": "This picture wears {count} styles. Say which one is meant.",
  "trouble.too_many_values": "{most} at once is the most that can be seen side by side.",
+ "trouble.too_many_rulers": "{most} values at once are the most that can be turned beside each other. These are {count}.",
  "trouble.one_value_only": "{setting} needs two different values to compare. These come out the same.",
  "trouble.nothing_to_pick": "There are no pictures side by side on {sheet} yet.",
  "trouble.nothing_to_pick.try_values": "Draw five to choose from",

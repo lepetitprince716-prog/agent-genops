@@ -9,6 +9,8 @@ from . import drawing, holding, shelf, timing, wearing
 
 AT_ONCE = 5
 """Seconds a picture may take for letting go of a ruler to be enough."""
+OUTSIDE = 5
+"""So many rulers and lists can be seen and turned at once. A size counts as one, each worn style as one, the seed not at all."""
 _LAST = "Empty: the last one."
 _QUIET = 0.4
 _GIVES_WAY = 60
@@ -20,13 +22,13 @@ def turn_values(
     call: Call,
     settings: Annotated[dict[str, Any], "Settings and dials by name."] = {},
     why: Annotated[str, "What this does to the picture, in a few words in the person's language. It stands beside the value."] = "",
-    rulers: Annotated[list[str], 'The settings the person wants to turn now, two or three. Exactly these lie on the sheet. ["usual"] brings back those of the card.'] = [],
+    rulers: Annotated[list[str], 'The settings the person wants to turn now, two or three, five at most. Exactly these lie on the sheet. ["usual"] brings back those of the card.'] = [],
     prompt: Annotated[str, "Other words for the model."] = "",
     asked_for: Annotated[list[str], "Names of settings the person asked for. They hold those from now on."] = [],
     sheet: Annotated[str, _LAST] = "",
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
-    """Turn values on a sheet without drawing: the person sees them move at once and can go on turning by hand. make with the sheet draws it as it then is. Also lays out the rulers that the talk is about."""
+    """For a person who wants to turn values themselves: set them where you would begin and lay out their rulers, undrawn. The person sees them move at once and goes on by hand; make with the sheet draws it as it then is. In any other case let make draw what you set, so that no picture is older than its numbers."""
     given = {**settings, **({"prompt": prompt} if prompt else {})}
     words = {name: given.pop(name) for name in turned.WORDS if given.get(name)}
     model = str(given.pop("model", ""))
@@ -39,6 +41,8 @@ def turn_values(
         new = {**wanted, **words, **({"model": model} if model else {})}
         _ask_first(call, card, before, new, asked, {"settings": settings, "why": why, "rulers": rulers, "prompt": prompt, "asked_for": asked_for, "sheet": paper.id})
         outside = _outside(card, choice, rulers) if rulers else "same"
+        if isinstance(outside, tuple) and (lies := _count(outside, {**before.settings, **new})) > OUTSIDE:
+            raise Trouble("too_many_rulers", count=lies, most=OUTSIDE)
         start = _start(card, before)
 
         def turn(now: turned.Turned) -> turned.Turned:
@@ -217,6 +221,12 @@ def _outside(card: shelf.Card, choice: shelf.Choice, rulers: list[str]) -> tuple
     names = holding.names(card, choice, rulers)
     card.settings({name: None for name in names if name != "model"}, choice)
     return names
+
+
+def _count(outside: tuple[str, ...], settings: dict[str, Any]) -> int:
+    """A size is one thing to turn, and each worn style is one. The seed always lies there."""
+    styles = sum("strength" in style for style in settings.get("styles") or ()) if "styles" in outside else 0
+    return styles + len({"size" if name in shelf.SIZE else name for name in outside} - {"styles", "seed"})
 
 
 def _brought(card: shelf.Card, choice: shelf.Choice, asked: dict[str, Any], came: dict[str, Any]) -> dict[str, Any]:

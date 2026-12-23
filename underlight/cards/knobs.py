@@ -8,9 +8,6 @@ from ..hub import Answer, Call, operation, sheets, texts
 from . import drawing, holding, shelf, timing, trying, turning, wearing
 from .dials import SIZE, Dial
 
-OUTSIDE = 5
-"""So many rulers and lists can be seen and turned at once. A size counts as one, each worn style as one, the seed not at all."""
-
 
 @operation(doors=("page",))
 def knobs_of(
@@ -39,7 +36,7 @@ def _in_order(call: Call, card: shelf.Card, choice: shelf.Choice, settings: Mapp
     own = [_control(call, card, choice, control) for control in controls if control.kind in ("number", "choice")]
     dials = [_dial(call, card, choice, dial, tested[dial.id], known) for dial in choice.dials if dial.id not in SIZE]
     inside = {dial.id for dial in choice.dials if dial.inside}
-    first = [knob for knob in [*styles, *sizes, *own, *dials] if knob["id"] not in inside][:OUTSIDE]
+    first = [knob for knob in [*styles, *sizes, *own, *dials] if knob["id"] not in inside][: turning.OUTSIDE]
     rest = [_control(call, card, choice, control) for control in controls if control.kind == "switch"]
     rest += [_models(call, card, choice)] if len(card.choices) > 1 else []
     seed = [{"id": "seed", "kind": "seed", "name": shelf.dial_name(call, card, "seed")}] if any(control.kind == "seed" for control in controls) else []

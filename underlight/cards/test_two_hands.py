@@ -233,6 +233,15 @@ class Rulers(TwoHands):
         self.assertEqual(shown(), usual)
         self.assertEqual(self.refused(lambda: self.by_ai(sheet, rulers=["glow"])).code, "unknown_setting")
 
+    def test_six_rulers_are_refused_and_nothing_is_turned(self):
+        sheet = self.first(model="anima")
+        six = ["cfg", "steps", "shift", "size", "sampler", "scheduler"]
+        trouble = self.refused(lambda: self.by_ai(sheet, settings={"cfg": 1.5}, rulers=six))
+        self.assertEqual((trouble.code, trouble.facts), ("too_many_rulers", {"count": 6, "most": 5}))
+        self.assertEqual((self.pending(sheet), sheets.read(self.page, sheet).outside), ({}, None))
+        self.by_ai(sheet, rulers=[*six[:5], "seed"])
+        self.assertEqual(sheets.read(self.page, sheet).outside, ("cfg", "steps", "shift", "width", "height", "sampler", "seed"))
+
     def test_the_job_is_the_same_whatever_lies_outside(self):
         sheet = self.first()
         ground = lambda outside: turning.shelf.card("text_to_picture") and on_the_canvas.laying.lay(self.page, card, choice, "a boat", card.settings({"seed": 1}, choice), outside=outside).graph

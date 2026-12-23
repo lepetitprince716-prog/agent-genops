@@ -43,6 +43,7 @@
  "trouble.dial_not_here.make": "换它来画",
  "trouble.strength_of_which": "这张图用了 {count} 个 LoRA，说一下是哪一个。",
  "trouble.too_many_values": "一次最多并排看 {most} 张。",
+ "trouble.too_many_rulers": "参数一次最多摆出 {most} 个，这里有 {count} 个。",
  "trouble.one_value_only": "{setting}要有两个不同的值才能比，这几个画出来是一样的。",
  "trouble.nothing_to_pick": "{sheet}上还没有并排的图可挑。",
  "trouble.nothing_to_pick.try_values": "画五张来挑",

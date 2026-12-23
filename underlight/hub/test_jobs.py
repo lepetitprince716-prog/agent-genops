@@ -217,6 +217,27 @@ class Jobs(Bench):
         self.assertEqual(self.there(), [("underlight/a.png", 2), ("underlight/b.png", 3), ("underlight/c.png", 4)])
         self.assertEqual(sheets.settings_of(sheets.read(self.call, self.paper.id).version("v2")), "cfg 3, seed 1. Picture 1: cfg 2; 2: cfg 3; 3: cfg 4. The person holds cfg")
 
+    def test_while_several_are_drawn_a_page_hears_which_one_and_how_far_it_is(self):
+        version = sheets.add(self.call, self.paper.id, card="c", choice="m")
+        graph = {"model": {"class_type": "Model", "inputs": {}}}
+        for number in (1, 2, 3, 4, 5):
+            graph |= {f"draw_{number}": {"class_type": "KSampler", "inputs": {"model": ["model", 0]}}, f"save_{number}": {"class_type": "SaveImage", "inputs": {"images": [f"draw_{number}", 0]}}}
+        jobs.start(self.call, graph, self.paper.id, version.id, facts=[{"cfg": number} for number in range(5)], saves=[f"save_{number}" for number in (1, 2, 3, 4, 5)])
+        self.prompt = jobs.of(self.paper.id).prompt
+        self.tell("execution_start")
+        told = []
+        self.during(mock.patch.object(jobs.events, "tell", side_effect=lambda kind, **facts: told.append((kind, facts))))
+        done = {"model": {"value": 5, "max": 5, "state": "finished"}}
+        self.tell("progress_state", nodes={"model": {"value": 2, "max": 5, "state": "running"}})
+        self.assertNotIn("place", told[-1][1])
+        self.tell("progress_state", nodes={**done, "draw_4": {"value": 4, "max": 8, "state": "running"}})
+        self.assertEqual({name: told[-1][1][name] for name in ("place", "of_place", "share")}, {"place": 4, "of_place": 0.5, "share": 0.1})
+        jobs.see(self.prompt, b"x", "image/jpeg")
+        self.assertEqual((told[-1][0], told[-1][1]["place"]), ("preview", 4))
+        self.tell("executed", node="save_4", output=saved("d.png")["save"])
+        self.tell("progress_state", nodes={**done, "draw_4": {"value": 8, "max": 8, "state": "finished"}, "draw_1": {"value": 2, "max": 8, "state": "running"}})
+        self.assertEqual({name: told[-1][1][name] for name in ("place", "of_place", "share")}, {"place": 1, "of_place": 0.25, "share": 0.25})
+
     def test_what_arrived_before_a_stop_stays(self):
         self.several()
         self.tell("executed", node="save_1", output=saved("a.png")["save"])

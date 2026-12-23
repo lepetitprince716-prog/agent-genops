@@ -45,6 +45,10 @@ class Job:
     blocked: Failure | None = None
     away: bool = False
     """It is drawn on another computer, and ComfyUI knows nothing of it."""
+    works_on: dict[str, int] = field(default_factory=dict)
+    """For each node that works on only one of several pictures, the number of that picture from 1."""
+    place: int = 0
+    there: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -143,7 +147,7 @@ def start(
     keep(call, graph, sheet, version, expected, canvas, facts, saves)
     if saves:
         sheets.change(call, sheet, version, pieces=_places(facts))
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts, saves), canvas)
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts, saves, works_on=_works_on(graph, saves)), canvas)
 
 
 def keep(
@@ -206,7 +210,7 @@ def again(call: Call, sheet: str, version: str) -> None:
     linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
     # ComfyUI skips a node whose inputs did not change, and would name the file that is gone. It ignores inputs it does not know.
     fresh = {name: node if name in linked else {**node, "inputs": {**node["inputs"], "underlight_again": uuid.uuid4().hex}} for name, node in graph.items()}
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves), kept["canvas"])
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves, works_on=_works_on(fresh, saves)), kept["canvas"])
 
 
 def everywhere() -> list[Job]:
@@ -263,9 +267,11 @@ def hear(message: dict[str, Any]) -> None:
         _draws(job)
     elif kind == "progress_state":
         steps = {**job.steps, **{name: (node["value"], node["max"]) for name, node in data["nodes"].items() if node.get("max", 0) > 1 or name in job.weights}}
-        share = _share(job, steps)
-        job = _set(job, steps=steps, share=max(job.share, share))
-        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0, **_doing(job, data["nodes"]))
+        now = next((job.works_on[own] for name, node in data["nodes"].items() if node.get("state") == "running" and (own := node.get("display_node_id", name)) in job.works_on), job.place)
+        share, own = _share_of_several(job, steps, now) if job.works_on else (_share(job, steps), 0)
+        job = _set(job, steps=steps, share=max(job.share, share), place=now)
+        place = {"place": now, "of_place": round(own, 3)} if now else {}
+        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0, **place, **_doing(job, data["nodes"]))
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
     elif kind == "executed" and job.saves.count(str(data.get("node"))) == 1:
@@ -288,6 +294,28 @@ def _share(job: Job, steps: dict[str, tuple[float, float]]) -> float:
     return sum(value for value, _ in each.values()) / (sum(whole for _, whole in each.values()) + coming or 1)
 
 
+def _works_on(graph: dict[str, Any], saves: tuple[str, ...]) -> dict[str, int]:
+    """Which of several pictures a node works on. One that they share is not named, and neither is anything where one node saves them all."""
+    if len({*saves}) < 2:
+        return {}
+    feeds: dict[str, set[int]] = {}
+    for number, save in enumerate(saves, 1):
+        waiting = [save]
+        while waiting:
+            name = waiting.pop()
+            if number not in feeds.setdefault(name, set()):
+                feeds[name].add(number)
+                waiting += [value[0] for value in graph.get(name, {}).get("inputs", {}).values() if isinstance(value, list) and value and value[0] in graph]
+    return {name: next(iter(numbers)) for name, numbers in feeds.items() if len(numbers) == 1}
+
+
+def _share_of_several(job: Job, steps: dict[str, tuple[float, float]], now: int) -> tuple[float, float]:
+    """How far all of them are, and how far the one is that is being drawn. ComfyUI tells the steps of one picture only when it begins it."""
+    own = [step for name, step in steps.items() if job.works_on.get(name) == now]
+    share = 1.0 if now in job.there else sum(value for value, _ in own) / (sum(whole for _, whole in own) or 1)
+    return (len(job.there - {now}) + share) / len(job.saves), share
+
+
 def _doing(job: Job, nodes: dict[str, Any]) -> dict[str, Any]:
     """The part that is at work now, by the key of its name. A quick one is over before it could be read."""
     now = next((name for name, node in reversed(nodes.items()) if node.get("state") == "running" and name in job.weights), "")
@@ -307,7 +335,7 @@ def see(prompt: str, picture: bytes, kind: str) -> None:
     if job := _running.get(prompt):
         number = _previews.get(job.sheet, (0,))[0] + 1
         _previews[job.sheet] = (number, picture, kind)
-        events.tell("preview", sheet=job.sheet, version=job.version, number=number)
+        events.tell("preview", sheet=job.sheet, version=job.version, number=number, **({"place": job.place} if job.place else {}))
 
 
 def reconcile() -> bool:
@@ -418,6 +446,7 @@ def _arrives(job: Job, place: int, files: list[str]) -> None:
         if job.prompt in _running and files:
             pieces = [*sheets.read(job.call, job.sheet).version(job.version).pieces]
             pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), job.facts[place])
+            _set(job, there=_running[job.prompt].there | {place + 1})
             sheets.change(job.call, job.sheet, job.version, **standing(job.call, tuple(pieces)))
 
 

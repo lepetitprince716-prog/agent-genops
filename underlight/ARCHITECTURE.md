@@ -158,7 +158,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1: ComfyUI takes them in an order of its own.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1, because ComfyUI takes them in an order of its own, and `progress` says with `of_place` how far that one is.
 
 `at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once it has been quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
 

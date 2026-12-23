@@ -43,6 +43,7 @@
  "trouble.dial_not_here.make": "そちらで描く",
  "trouble.strength_of_which": "この絵には LoRA が {count} 個使われています。どれのことか教えてください。",
  "trouble.too_many_values": "並べて見られるのは一度に {most} 枚までです。",
+ "trouble.too_many_rulers": "並べておける値は一度に {most} 個までです。いま {count} 個あります。",
  "trouble.one_value_only": "{setting}を比べるには、違う値が二つ必要です。これらは同じ絵になります。",
  "trouble.nothing_to_pick": "{sheet} には、並べて選べる絵がまだありません。",
  "trouble.nothing_to_pick.try_values": "五枚描いて選ぶ",
