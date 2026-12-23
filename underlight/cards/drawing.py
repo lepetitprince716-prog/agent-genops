@@ -45,7 +45,7 @@ def make(
     _readable(call, prompt or idea, chosen, choice, {"idea": idea, "card": chosen.id, "settings": settings, "sheet": sheet})
     if choice.model and (absent := missing(call, choice.model)):
         _runs(call, prompt or idea, chosen, choice, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "settings": settings, "sheet": sheet, "written_by": written_by})
-        raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
+        raise not_here(choice, absent)
     set_to |= wearing.fitted(call, choice, set_to, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "model": choice.id, "settings": settings, "sheet": sheet, "written_by": written_by})
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)
@@ -59,6 +59,10 @@ def make(
     )
     jobs.start(call, laid.graph, paper.id, version.id, timing.expected(call, chosen.id, choice.at(pace), pace), laid.of(paper.id, version.id))
     return Answer({"sheet": paper.id, "version": version.id}, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
+
+
+def not_here(choice: shelf.Choice, absent: list[dict[str, Any]]) -> Trouble:
+    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:

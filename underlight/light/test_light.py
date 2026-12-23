@@ -7,14 +7,17 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.hub import Trouble
+from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
-from underlight.light import lamps, shade, store
+from underlight.hub.texts import LANGUAGES
+from underlight.light import desk, lamps, shade, store
 from underlight.light.forms import Forms, forms
 from underlight.light.lamps import Lamp
 from underlight.poster import BrowserNotFound, find_browser
@@ -112,6 +115,22 @@ class LampsTest(unittest.TestCase):
         call = Call("en", "page", Places(Path(), Path(), Path(), Path(), Path(), {}), None)
         self.assertEqual(lamps.in_words(call, (Lamp(x=0.05, y=0.9, front=0.2, warm=0.8),)), "from the left, low, warm, soft")
         self.assertIn("from behind on the right", lamps.in_words(call, (Lamp(), Lamp(x=0.95, front=-0.6))))
+
+
+class MissingModelTest(unittest.TestCase):
+    def test_a_missing_depth_model_is_told_in_every_language_with_its_repair(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            places = Places(*[Path(folder)] * 5, {})
+            Image.new("RGB", (64, 64)).save(Path(folder) / "one.png")
+            for language in LANGUAGES:
+                call = Call(language, "page", places, mock.Mock())
+                paper = sheets.new(call, "one")
+                sheets.add(call, paper.id, card="", choice="", picture="one.png", state="done", width=64, height=64)
+                with mock.patch.object(desk, "missing", return_value=[{"name": "depth.safetensors", "bytes": 1_300_000_000}]):
+                    answer = operations.run("take_lamp", {"sheet": paper.id}, call)
+                self.assertEqual(answer["trouble"]["code"], "model_missing", answer)
+                self.assertIn("depth.safetensors", answer["trouble"]["say"])
+                self.assertEqual(answer["trouble"]["repairs"][0]["do"], "get_ready")
 
 
 ON_THE_CARD = """<!doctype html><meta charset=utf-8><body><script type=module>

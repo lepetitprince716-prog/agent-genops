@@ -1,4 +1,5 @@
 from . import drawing, on_the_canvas
+from .drawing import not_here
 from .takes import Taken, kind, loadable, on_top
 
 
@@ -19,4 +20,4 @@ def ready() -> None:
     from_editor.listen(Call("en", "page", start.places, Comfy(start.url)))
 
 
-__all__ = ["Taken", "drawing", "kind", "loadable", "nodes", "on_the_canvas", "on_top", "ready"]
+__all__ = ["Taken", "drawing", "kind", "loadable", "nodes", "not_here", "on_the_canvas", "on_top", "ready"]

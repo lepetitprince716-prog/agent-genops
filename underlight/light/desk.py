@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, kind, loadable, on_top, shelf
+from ..cards import Taken, kind, loadable, not_here, on_top, shelf
 from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import as_comfy_names, missing
@@ -123,7 +123,7 @@ def _feel(call: Call, sheet: str, version: sheets.Version) -> str:
     card = shelf.card(CARD)
     choice = card.choices[0]
     if absent := missing(call, choice.model):
-        raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent))
+        raise not_here(choice, absent)
     graph = as_comfy_names(call, choice.model, card.graph(choice, {"picture": loadable(call, sheet, version.id)}))
     prompt = str(uuid.uuid4())
     call.running().post("/prompt", {"prompt": {name: graph[name] for name in _FEEL}, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
