@@ -21,14 +21,16 @@ class Taken:
 Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
 _kinds: dict[str, Kind] = {}
 _back: dict[str, Callable[[dict[str, Any]], Any]] = {}
+_words: dict[str, Callable[[Call, Any], str]] = {}
 _as_given: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any] | None = None) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
     `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
+    `words`: says that value in the person's language, for a version that comes from the editor of a card without a prompt.
     """
 
     def register(function: Kind) -> Kind:
@@ -37,6 +39,8 @@ def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any
             _as_given.add(name)
         if back:
             _back[name] = back
+        if words:
+            _words[name] = words
         return function
 
     return register
@@ -49,6 +53,10 @@ def needs_sheet(takes: dict[str, str]) -> bool:
 def read_back(takes: dict[str, str], found: dict[str, Any]) -> dict[str, Any]:
     made = {name: _back[what](found) for name, what in takes.items() if what in _back}
     return {**{name: found[name] for name, what in takes.items() if what in _as_given and name in found}, **{name: value for name, value in made.items() if value is not None}}
+
+
+def in_words(call: Call, takes: dict[str, str], settings: dict[str, Any]) -> str:
+    return " ".join(_words[what](call, settings[name]) for name, what in takes.items() if what in _words and settings.get(name))
 
 
 def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: dict[str, Any]) -> Taken:

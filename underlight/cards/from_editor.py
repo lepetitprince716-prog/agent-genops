@@ -62,15 +62,16 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     """Write down what the editor sent as a version of the sheet it came from, or of a new one if that sheet is not here."""
     card = shelf.card(mark["card"])
     prompt, settings = read_back(card, graph, mark)
+    said = prompt or takes.in_words(call, card.takes, settings)
     before = _before(call, mark)
-    if before and before.prompt == prompt:
+    if before and before.prompt == prompt and (prompt or not said):
         words = {"idea": before.idea, "prompt": prompt, "written_by": before.written_by, "added": before.added}
     else:
-        words = {"idea": prompt, "prompt": prompt}
+        words = {"idea": said, "prompt": prompt}
     was = {**(before.settings if before else mark.get("settings", {})), "model": before.choice if before else mark["choice"]}
     changed = [name for name, value in {**settings, "model": mark["choice"]}.items() if name != "seed" and was.get(name, value) != value]
     touched = tuple(dict.fromkeys([*(before.touched if before else ()), *changed]))
-    paper = mark["sheet"] if before else sheets.new(call, prompt).id
+    paper = mark["sheet"] if before else sheets.new(call, said).id
     version = sheets.add(call, paper, card=card.id, choice=mark["choice"], settings=settings, touched=touched, source=_source(card, before), **words)
     return version, paper
 

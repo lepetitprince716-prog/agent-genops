@@ -85,7 +85,7 @@ class PlaceLamps(io.ComfyNode):
                 *_sliders("", lamps.Lamp()), *_sliders(lamps.SECOND, lamps.OFF),
                 io.Boolean.Input("background", default=False, tooltip="Also light what lies far away, such as the sky."),
             ],
-            outputs=[io.Image.Output("result", display_name="picture"), LightType.Output("light", display_name="light")],
+            outputs=[io.Image.Output("result", display_name="lit picture"), LightType.Output("light", display_name="light")],
         )
 
     @classmethod

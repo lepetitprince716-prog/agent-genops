@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight import cards
+from underlight.cards import from_editor, shelf
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
@@ -124,6 +126,20 @@ class LampsTest(unittest.TestCase):
         call = Call("en", "page", Places(Path(), Path(), Path(), Path(), Path(), {}), None)
         self.assertEqual(lamps.in_words(call, (Lamp(x=0.05, y=0.9, front=0.2, warm=0.8),)), "from the left, low, warm, soft")
         self.assertIn("from behind on the right", lamps.in_words(call, (Lamp(), Lamp(x=0.95, front=-0.6))))
+
+
+class EditorTest(unittest.TestCase):
+    def test_lamps_moved_in_the_editor_come_back_with_their_words(self) -> None:
+        card = shelf.card("light")
+        graph = card.graph(card.choices[0], {})
+        graph["light"]["inputs"] |= lamps.to_node((Lamp(x=0.9, front=-0.5, warm=-0.8),))
+        recipe = json.loads((Path(cards.__file__).parent / "light" / "graphs" / "light.json").read_text("utf-8"))["_sheet"]
+        with tempfile.TemporaryDirectory() as folder:
+            call = Call("en", "page", Places(*[Path(folder)] * 5, {}), mock.Mock())
+            mark = {"card": "light", "choice": "lamp", "sheet": "zzzz", "version": "v1", "parts": {name: name for name in graph}, "recipe": recipe, "settings": {}}
+            version, _ = from_editor.keep(call, graph, mark)
+        self.assertEqual(version.settings["lamps"], lamps.told((Lamp(x=0.9, front=-0.5, warm=-0.8),)))
+        self.assertEqual((version.idea, version.prompt), ("from behind on the right, high, cold, soft", ""))
 
 
 class MissingModelTest(unittest.TestCase):

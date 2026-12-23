@@ -32,7 +32,11 @@ def _from_the_graph(found: dict[str, Any]) -> list[dict[str, float]] | None:
         return None
 
 
-@kind("lamps", back=_from_the_graph)
+def _said(call: Call, kept: list[dict[str, float]]) -> str:
+    return lamps.in_words(call, lamps.read(kept))
+
+
+@kind("lamps", back=_from_the_graph, words=_said)
 def _lamps(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     if not given:
         raise Trouble("lamps_missing", Repair("list_cards", {"card": CARD}))

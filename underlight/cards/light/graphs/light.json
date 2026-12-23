@@ -82,8 +82,9 @@
      620
     ],
     "names": {
-     "IMAGE": "result",
+     "IMAGE": "picture",
      "picture": "picture",
+     "lit picture": "result",
      "UNDERLIGHT_LIGHT": "light"
     },
     "show": [
