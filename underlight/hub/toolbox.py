@@ -14,7 +14,7 @@ from .call import Door
 from .operations import Operation
 
 _ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
-JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",))}
+JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",))}
 """Work in several steps: the part whose operations are its steps, and what is read first to say how it stands."""
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
 _WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")

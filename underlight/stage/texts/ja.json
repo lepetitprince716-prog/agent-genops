@@ -1,5 +1,8 @@
 {
  "stage.next.draw": "思ったとおりに並んだら、描きます。",
+ "stage.next.read": "舞台の書き方を読んでから、作ります。",
+ "stage.next.again": "ポーズを読み取り中です。少し待ってもう一度どうぞ。",
+ "trouble.nobody_in_picture": "この絵から人の体を読み取れませんでした。肩と脚が見えるものが向いています。",
  "trouble.stage_missing": "この紙には、まだ舞台がありません。",
  "trouble.stage_missing.set_stage": "舞台を作る",
  "trouble.stage_not_read": "{where} が読めません：{given}。場所は [0.5, -1.2] のようにメートルの並びで、ほかは数字か名前で書きます。",
@@ -7,6 +10,10 @@
  "trouble.stage_unknown_word": "{where} に {given} はありません。近いもの：{nearest}。",
  "trouble.stage_no_such_thing": "舞台に {given} という名前のものはありません。近いもの：{nearest}。",
  "trouble.stage_too_full": "{count} 個は多すぎます。置けるのは {most} 個までです。",
+ "trouble.no_blender": "このパソコンには Blender がありません。無料で、入れれば舞台をそこで開けます。",
+ "trouble.no_blender_file": "{sheet} はまだ Blender で開いていません。",
+ "trouble.no_blender_file.open_in_blender": "Blender で開く",
+ "trouble.blender_failed": "Blender が途中で止まりました：{detail}",
  "trouble.stage_held": "これはご自分で置いたものです：{names}。変えますか。",
  "trouble.stage_held.set_stage": "変える"
 }

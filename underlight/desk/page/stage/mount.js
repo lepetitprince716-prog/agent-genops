@@ -26,6 +26,20 @@ export async function setUp(from = '', version = '') {
   element = stage({
     given, words: given.idea, say, keep, away: put_away,
     strength: { ...given.strength }, models: given.models.length > 1 && { all: given.models, now: given.model, held: given.model_held },
+    more: desk.offers.has('open_in_blender') && given.blender ? [{ say: say('stage.blender'), told: say('stage.in_blender'), act: () => act('open_in_blender', { sheet }) }] : [],
+    async takePose(file) {
+      const form = new FormData()
+      form.append('image', file, file.name)
+      form.append('subfolder', 'underlight')
+      form.append('type', 'input')
+      const answer = await fetch('/upload/image', { method: 'POST', body: form })
+      if (!answer.ok) return null
+      const { subfolder, name } = await answer.json()
+      let found
+      do found = await act('take_pose', { picture: `${subfolder}/${name}` })
+      while (found && !found.ready && element)
+      return found
+    },
     async draw({ stage: made, words, strength, model }) {
       await keep(made)
       await sendOrKeep('draw', { idea: words, card: given.card, sheet, model, settings: strength === null ? {} : { strength } })
@@ -47,7 +61,7 @@ let asked = ''
 view(async () => {
   if (!element || desk.sheet?.id !== sheet) return
   const newest = desk.sheet.versions.findLast(version => version.settings.stage), now = newest && JSON.stringify(newest.settings.stage)
-  if (!now || now === written || now === asked || newest.touched.includes('stage')) return
+  if (!now || now === written || now === asked || newest.touched.includes('stage') && !newest.touched.includes('blender')) return
   asked = now
   const { ok, result } = await ask('open_stage', { sheet, version: newest.id })
   if (ok && element) { written = JSON.stringify(result.stage); element.take(result) }

@@ -1,6 +1,10 @@
 {
  "stage.open": "Back to the stage",
  "stage.begin": "Set the stage first",
+ "stage.blender": "Open in Blender",
+ "stage.in_blender": "It opens in Blender now. Save there, and the change is here",
+ "stage.take_pose": "Pose from a picture",
+ "stage.taking": "Reading the pose. The first time takes longer",
  "stage.title": "Stage",
  "stage.undo": "Undo",
  "stage.away": "Close",

@@ -143,8 +143,11 @@ export function reach(figure, limb, to, towards) {
   if (long(hint) < 0.01) hint = beside(turn(before, hand ? [side === 'right' ? -0.5 : 0.5, -0.6, -0.6] : [0, 0, 1]))
   const along = (upper ** 2 + far ** 2 - lower ** 2) / (2 * far)
   const bent = add(times(way, along), times(unit(hint), Math.sqrt(Math.max(upper ** 2 - along ** 2, 0))))
-  const up = times(unit(bent), -1), rest = less(times(way, far), bent)
-  const front = times(unit(less(rest, times(up, dot(rest, up)))), hand ? 1 : -1)
+  const up = times(unit(bent), -1), rest = less(times(way, far), bent), flat = v => less(v, times(up, dot(v, up)))
+  let front = times(flat(rest), hand ? 1 : -1)
+  // stretched out, the bend says nothing about which way the limb is turned
+  if (long(front) < 0.02 * (long(rest) || 1)) front = Math.abs(dot(column(before, 2), up)) < 0.95 ? flat(column(before, 2)) : flat(column(before, 1))
+  front = unit(front)
   const bend = degrees(Math.acos(clamp(-dot(unit(rest), up), -1, 1)))
   const kept = turnOf(join(back(figure.frames[`${side}_${first}`]), figure.frames[`${side}_${middle}`]), middle, side)
   return { [`${side}_${first}`]: turnOf(join(back(before), columns(cross(up, front), up, front)), first, side), [`${side}_${middle}`]: [round(bend, 1), kept[1]] }

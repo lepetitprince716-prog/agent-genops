@@ -2,9 +2,9 @@ from . import desk
 
 
 def nodes() -> list:
-    from .nodes import SetTheStage
+    from .nodes import SetTheStage, TakePose
 
-    return [SetTheStage]
+    return [SetTheStage, TakePose]
 
 
 __all__ = ["desk", "nodes"]

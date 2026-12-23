@@ -60,12 +60,14 @@ def read(source: Path) -> Stage:
 
 def show(source: Path, changed: Callable[[Stage], None]) -> None:
     """Opens Blender on the person's screen. Whenever they save there, the stage is read and handed on."""
-    key = str(source)
-    if (known := _open.get(key)) and known.poll() is None:
-        return
     apart = {"creationflags": subprocess.DETACHED_PROCESS} if sys.platform == "win32" else {"start_new_session": True}
-    _open[key] = running = subprocess.Popen([str(_blender()), "--disable-autoexec", str(source)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **apart)
+    _open[str(source)] = running = subprocess.Popen([str(_blender()), "--disable-autoexec", str(source)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **apart)
     threading.Thread(target=watch, args=(source, changed, lambda: running.poll() is None), name="underlight blender", daemon=True).start()
+
+
+def is_open(source: Path) -> bool:
+    known = _open.get(str(source))
+    return known is not None and known.poll() is None
 
 
 def watch(source: Path, changed: Callable[[Stage], None], going_on: Callable[[], bool], every: float = 0.7) -> None:
@@ -174,12 +176,21 @@ def _back(one: dict[str, Any], thing: Thing | None, there: setting.Placed | None
     frames = {name: np.array(value).reshape(3, 3) for name, value in one["frames"].items() if name in figure.JOINTS}
     joints = {}
     for name in figure.JOINTS:
-        if name not in frames or np.abs(frames[name] - there.figure.frames[name]).max() < 2e-3 and (not figure.before(name) or np.abs(frames[figure.before(name)] - there.figure.frames[figure.before(name)]).max() < 2e-3):
+        now, was = (_own_turn(those, name) for those in (frames, there.figure.frames))
+        if now is None or np.abs(now - was).max() < 2e-3:
             continue
         side, _, limb = name.rpartition("_")
-        joints[name] = figure.turn_of(frames[figure.before(name)].T @ frames[name] if figure.before(name) else frames[name], limb, side)[: figure.SIZES[name]]
+        joints[name] = figure.turn_of(now, limb, side)[: figure.SIZES[name]]
     height = thing.height if abs(scale[1] - 1) < 1e-3 else round(min(max(thing.height * float(scale[1]), 0.6), 2.4), 2)
     return replace(thing, height=height, joints={**thing.joints, **joints})
+
+
+def _own_turn(frames: dict[str, np.ndarray], name: str) -> np.ndarray | None:
+    """How a joint is turned from the one before it."""
+    before = figure.before(name)
+    if name not in frames or before and before not in frames:
+        return None
+    return frames[before].T @ frames[name] if before else frames[name]
 
 
 def _standing(stage: Stage, thing: Thing, height: float, there: setting.Placed | None) -> Thing:

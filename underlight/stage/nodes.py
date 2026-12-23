@@ -4,7 +4,8 @@ import numpy as np
 import torch
 from comfy_api.latest import io
 
-from . import pictures, scene
+from ..hub import places
+from . import photo, pictures, scene
 
 
 class SetTheStage(io.ComfyNode):
@@ -32,6 +33,26 @@ class SetTheStage(io.ComfyNode):
         set_up = scene.read(stage or "{}")
         made = [_tensor(draw(set_up)) for draw in (pictures.grey, pictures.depth, pictures.bodies, pictures.regions, pictures.skeletons)]
         return io.NodeOutput(*made, *set_up.size)
+
+
+class TakePose(io.ComfyNode):
+    """The end of the small graph that `take_pose` runs. The page waits for the file it writes."""
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightTakePose",
+            display_name="Take the pose",
+            category="Underlight",
+            description="Turns the places of a body found in a picture into the pose of a jointed figure. With depth it knows better what is nearer.",
+            inputs=[io.Custom("POSE_KEYPOINT").Input("keypoints"), io.String.Input("name", default=""), io.Custom("DA3_GEOMETRY").Input("depth", optional=True)],
+            is_output_node=True,
+        )
+
+    @classmethod
+    def execute(cls, keypoints, name: str, depth=None) -> io.NodeOutput:
+        photo.keep(places.inside().data, name, photo.largest(keypoints[0], depth["depth"][0].float().cpu().numpy() if depth else None))
+        return io.NodeOutput()
 
 
 def _tensor(picture: np.ndarray) -> torch.Tensor:

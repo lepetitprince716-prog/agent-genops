@@ -15,9 +15,10 @@ const SLOW = 1200
  *
  * `given` is what `open_stage` answered. `keep(stage)` writes down what was moved, `draw({ stage, words, strength })` draws from it, `away()`
  * puts it away. `strength` is `{ value, given, held }`, how strictly the picture keeps to the stage, or nothing.
- * `models` is `{ all: [{ id, name }], now, held }`. `more` are further buttons, `{ say, act }`.
+ * `models` is `{ all: [{ id, name }], now, held }`. `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on.
+ * `takePose(file)` answers the pose in a picture, or nothing.
  */
-export function stage({ given, words = '', strength = null, models = null, say, keep, draw, away, more = [] }) {
+export function stage({ given, words = '', strength = null, models = null, say, keep, draw, away, more = [], takePose = null }) {
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
     <link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
@@ -64,6 +65,8 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   const changeLamp = values => change({ lamp: { ...now.lamp, ...values } }, ...Object.keys(values).map(name => `lamp.${name}`))
   const save = () => { clearTimeout(saving); saving = 0; return keep(now) }
   const remember = () => { past.push(structuredClone(now)); if (past.length > 60) past.shift(); $('#undo').disabled = false }
+
+  const tell = key => { hint.hidden = !key; hint.textContent = key ? say(key) : '' }
 
   function undo() {
     const before = past.pop()
@@ -380,9 +383,17 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   }
 
   const lower = panel({
-    element: $('.panel'), given, setting, say, strength, models, more: more.map(({ say: words, act }) => ({ say: words, act: async () => { await save(); await act(now) } })),
+    element: $('.panel'), given, setting, say, strength, models, more: more.map(({ say: words, act, told }) => ({ say: words, act: async () => { hint.textContent = told; hint.hidden = !told; await save(); if (!await act(now)) hint.hidden = true } })),
     remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast,
     mirror: name => { remember(); changeThing(name, { joints: mirrored(setting.turnsOf(named(name))) }) },
+    fromPicture: takePose && (async (name, file) => {
+      tell('stage.taking')
+      const found = await takePose(file)
+      tell('')
+      if (!found || !named(name)) return
+      remember()
+      changeThing(name, { pose: found.pose, joints: found.joints, turn: around(Math.round(looksFrom(now.camera) + found.turn)) })
+    }),
     small: (thing, canvas, camera) => picture(thing, canvas, camera)
   })
 

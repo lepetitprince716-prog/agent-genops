@@ -1,6 +1,10 @@
 {
  "stage.open": "回到場景",
  "stage.begin": "先搭個場景",
+ "stage.blender": "在 Blender 裡打開",
+ "stage.in_blender": "正在 Blender 裡打開。在那邊存一下，改動就回到這裡",
+ "stage.take_pose": "照圖擺",
+ "stage.taking": "正在讀姿勢，第一次要久一點",
  "stage.title": "場景",
  "stage.undo": "復原",
  "stage.away": "收起",

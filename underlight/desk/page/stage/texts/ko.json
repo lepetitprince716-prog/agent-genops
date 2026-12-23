@@ -1,6 +1,10 @@
 {
  "stage.open": "무대로 돌아가기",
  "stage.begin": "먼저 무대 꾸미기",
+ "stage.blender": "Blender에서 열기",
+ "stage.in_blender": "Blender에서 열고 있습니다. 거기서 저장하면 바뀐 것이 여기로 옵니다",
+ "stage.take_pose": "그림에서 자세",
+ "stage.taking": "자세를 읽는 중입니다. 처음에는 조금 더 걸립니다",
  "stage.title": "무대",
  "stage.undo": "되돌리기",
  "stage.away": "닫기",

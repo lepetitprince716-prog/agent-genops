@@ -14,7 +14,7 @@ from underlight.cards import drawing, pretend
 from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
-from underlight.stage import desk, figure, pictures, scene, setting, telling
+from underlight.stage import desk, figure, photo, pictures, posing, scene, setting, telling
 
 COUNTER = {
     "size": [608, 416],
@@ -153,6 +153,26 @@ class PicturesTest(unittest.TestCase):
         self.assertGreater(left.any(-1).mean(), 0.9)
 
 
+class PhotoTest(unittest.TestCase):
+    def test_a_pose_is_found_again_in_its_own_picture(self) -> None:
+        for name, around, most in (("at_ease", 0, 0.24), ("reach_up", -60, 0.2), ("run", 35, 0.2), ("sit", -60, 0.3), ("talk", 160, 0.24)):
+            with self.subTest(name):
+                camera = {"from": around, "shows": "everything", "height": 1.2, "lens": 50}
+                stage = scene.read({"size": [400, 400], "things": [{"name": "x", "shape": "figure", "pose": name}], "camera": camera})
+                found = pictures.drawn(stage)
+                ((places, there),) = pictures.keypoints(stage, found)
+                pose = photo.pose(places, there.astype(float), np.where(found.seen.near > 0, 1 / np.maximum(found.seen.near, 1e-6), 50))
+                again = scene.read({"things": [{"name": "x", "shape": "figure", "pose": "sit" if pose.sits else "stand", "joints": pose.joints, "turn": pose.turn + around}]})
+                one, two = (setting.placed(those)["x"] for those in (stage, again))
+                off = [np.linalg.norm((one.joint(joint) - one.joint("hips")) - (two.joint(joint) - two.joint("hips"))) for joint in ("head", *(f"{side}_{limb}" for side in ("left", "right") for limb in ("elbow", "hand", "knee", "foot")))]
+                self.assertLess(np.mean(off), most)
+                self.assertEqual(pose.sits, name == "sit")
+
+    def test_without_shoulders_there_is_no_pose(self) -> None:
+        with self.assertRaises(photo.NobodySeen):
+            photo.pose(np.zeros((18, 2)), np.zeros(18))
+
+
 class DeskTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -211,10 +231,20 @@ class DeskTest(unittest.TestCase):
                 drawing.draw(self.page, {"idea": "a shop", "card": desk.CARD, "sheet": made["sheet"], "settings": {}})
                 self.assertIn(expected, sheets.read(self.chat, made["sheet"]).version().prompt)
 
+    def test_a_pose_from_a_picture_goes_onto_the_stage(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        joints = scene.read({"things": [{"shape": "figure", "pose": "wave"}]}).things[0].turns
+        with mock.patch.object(posing, "taken", side_effect=[None, {"joints": joints, "turn": 20, "sits": False, "sure": 1}]):
+            waiting = desk.take_pose(self.chat, "somebody.jpg", "guest", made["sheet"])
+            self.assertEqual((waiting.result, waiting.next.do, waiting.next.given["person"]), ({"ready": False}, "take_pose", "guest"))
+            after = desk.take_pose(self.chat, "somebody.jpg", "guest", made["sheet"]).result["stage"]["things"][2]
+        self.assertEqual((after["pose"], after["joints"]["right_arm"], after["at"]), ("stand", joints["right_arm"], [0.15, -0.75]))
+
     def test_a_sheet_without_a_stage_offers_one(self) -> None:
         paper = sheets.new(self.chat, "x")
+        self.assertEqual(desk.see_stage(self.chat, paper.id).result, {"stage": "none yet"})
         with self.assertRaises(Trouble) as raised:
-            desk.see_stage(self.chat, paper.id)
+            drawing.draw(self.page, {"idea": "x", "card": desk.CARD, "sheet": paper.id})
         repair = raised.exception.repairs[0]
         self.assertTrue(operations.run(repair.do, repair.given, self.chat)["ok"])
 

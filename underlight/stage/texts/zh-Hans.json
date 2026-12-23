@@ -1,5 +1,8 @@
 {
  "stage.next.draw": "摆对了就画出来。",
+ "stage.next.read": "先看看场景怎么写，再摆一个。",
+ "stage.next.again": "姿势还在读，稍等再问一次。",
+ "trouble.nobody_in_picture": "这张图里没认出完整的人。肩膀和腿都看得见的图最好。",
  "trouble.stage_missing": "这张纸上还没有摆场景。",
  "trouble.stage_missing.set_stage": "摆一个",
  "trouble.stage_not_read": "{where} 读不懂：{given}。位置写成米数的列表，例如 [0.5, -1.2]，其余写数字或名字。",
@@ -7,6 +10,10 @@
  "trouble.stage_unknown_word": "{where} 里没有 {given}。最接近的：{nearest}。",
  "trouble.stage_no_such_thing": "场景里没有叫 {given} 的东西。最接近的：{nearest}。",
  "trouble.stage_too_full": "{count} 件太多了，场景里最多放 {most} 件。",
+ "trouble.no_blender": "这台电脑上没有 Blender。它是免费的，装好之后场景就能在里面打开。",
+ "trouble.no_blender_file": "{sheet} 还没有在 Blender 里打开过。",
+ "trouble.no_blender_file.open_in_blender": "在 Blender 里打开",
+ "trouble.blender_failed": "Blender 没做完就停了：{detail}",
  "trouble.stage_held": "这是你亲手摆的：{names}。要改吗？",
  "trouble.stage_held.set_stage": "改"
 }

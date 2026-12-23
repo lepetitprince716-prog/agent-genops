@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..models import suits
-from . import scene
+from . import posing, scene
 from .scene import Stage
 
 CARD = "set_the_stage"
@@ -67,7 +67,7 @@ def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last on
     paper = sheets.read(call, sheet)
     under = _under(paper)
     if under is None:
-        raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
+        return Answer({"stage": "none yet"}, Next("list_cards", {"card": CARD}, call.say("stage.next.read")))
     grey = next((one for one in reversed(paper.versions) if _bare(one) and one.settings["stage"] == under.settings["stage"]), under)
     return _shown(call, paper.id, grey.id, stage_of(paper, under.id))
 
@@ -75,6 +75,7 @@ def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last on
 @operation(doors=("page",))
 def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stage."] = "", version: Annotated[str, "Which version. Empty: the newest stage."] = "") -> Answer:
     """What the page needs to show a stage and let it be moved."""
+    from . import blender
     from .figure import body
 
     paper = sheets.read(call, sheet) if sheet else None
@@ -84,7 +85,7 @@ def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stag
     choice = drew.choice if drew else suits(call, card.choices)
     tested = card.settings({}, choice)["strength"]
     return Answer({
-        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(),
+        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blender.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
         "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
@@ -100,7 +101,7 @@ def keep_stage(call: Call, stage: Annotated[dict[str, Any], "The whole stage."],
     top = paper.version() if paper.now else None
     if top and top.settings.get("stage") == made.told():
         return Answer({"sheet": paper.id, "version": top.id})
-    if top and _bare(top) and "stage" in top.touched and top.id not in {version.source for version in paper.versions}:
+    if top and _bare(top) and top.touched == ("stage",) and top.id not in {version.source for version in paper.versions}:
         old = call.places.output / top.picture
         sheets.change(call, paper.id, top.id, settings={"stage": made.told()}, **_picture(call, paper.id, made))
         old.unlink(missing_ok=True)
@@ -131,6 +132,72 @@ def stage_words(call: Call, stage: Annotated[dict[str, Any], "The whole stage."]
     from .telling import in_prompt
 
     return Answer({"words": in_prompt(scene.read(stage))})
+
+
+@operation(writes=True)
+def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
+    """Open the stage of a sheet in the person's own Blender, people with bones, camera and lamp included. Whenever they save there, it comes back as a new version by itself. Only when they want Blender."""
+    from . import blender
+
+    paper = sheets.read(call, sheet)
+    stage = stage_of(paper)
+    if stage is None:
+        raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
+    file = _blend(call, paper.id)
+    if not blender.is_open(file):
+        file.parent.mkdir(parents=True, exist_ok=True)
+        blender.write(stage, file)
+        blender.show(file, lambda changed: _came_back(call, paper.id, changed))
+    return Answer({"sheet": paper.id, "file": str(file)})
+
+
+@operation(writes=True)
+def bring_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
+    """Read the stage back from the Blender file of a sheet, when ComfyUI was closed while the person worked on it. Otherwise it comes by itself."""
+    from . import blender
+
+    paper = sheets.read(call, sheet)
+    file = _blend(call, paper.id)
+    if not file.is_file():
+        raise Trouble("no_blender_file", Repair("open_in_blender", {"sheet": paper.id}), sheet=paper.title)
+    version = _came_back(call, paper.id, blender.read(file)) or paper.version()
+    return _shown(call, paper.id, version.id, stage_of(sheets.read(call, paper.id)))
+
+
+@operation(writes=True)
+def take_pose(
+    call: Call,
+    picture: Annotated[str, "A photograph or drawing of somebody: a file on this computer, or a sheet such as k7dq or k7dq/v2."],
+    person: Annotated[str, "Who on the stage takes this pose, by name."] = "",
+    sheet: Annotated[str, "Whose stage. Empty: the last one."] = "",
+) -> Answer:
+    """Give somebody on the stage the pose of a person in a picture. What points straight at the viewer is guessed, so look at the result."""
+    paper = sheets.read(call, sheet) if call.door != "page" else None
+    stage = stage_of(paper) if paper else None
+    if paper and stage is None:
+        raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
+    who = stage.thing(person) if stage and person else next((one for one in stage.things if one.person), None) if stage else None
+    found = posing.taken(call, picture)
+    if found is None:
+        again = {"picture": picture, **({"person": person} if person else {}), **({"sheet": paper.id} if paper else {})}
+        return Answer({"ready": False}, Next("take_pose", again, call.say("stage.next.again")))
+    pose = {"pose": "sit" if found["sits"] else "stand", "joints": found["joints"]}
+    if who is None:
+        return Answer({"ready": True, **pose, "turn": found["turn"], "seen": found["sure"]})
+    from .aiming import looks_from
+
+    changed = {"things": [{"name": who.name, **pose, "turn": round(looks_from(stage.camera) + found["turn"], 1)}]}
+    return set_stage(call, changed, paper.id, [who.name] if who.name in stage.held else [])
+
+
+def _blend(call: Call, sheet: str) -> Path:
+    return call.places.data / "blender" / f"{sheet}.blend"
+
+
+def _came_back(call: Call, sheet: str, changed: Stage) -> sheets.Version | None:
+    paper = sheets.read(call, sheet)
+    now = stage_of(paper)
+    return None if now and now.told() == changed.told() else put_down(call, paper, changed, "", ("stage", "blender"))
 
 
 def put_down(call: Call, paper: sheets.Sheet, stage: Stage, idea: str, touched: tuple[str, ...] = ()) -> sheets.Version:
@@ -178,4 +245,4 @@ def _bare(version: sheets.Version) -> bool:
     return version.card == "" and "stage" in version.settings
 
 
-__all__ = ["CARD", "STARTS", "keep_stage", "open_stage", "put_down", "see_stage", "set_stage", "stage_of", "stage_words"]
+__all__ = ["CARD", "STARTS", "bring_from_blender", "keep_stage", "open_in_blender", "open_stage", "put_down", "see_stage", "set_stage", "take_pose", "stage_of", "stage_words"]

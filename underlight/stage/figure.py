@@ -214,12 +214,21 @@ def reach(figure: Figure, limb: str, to: np.ndarray) -> Turns:
     hint = hint / np.linalg.norm(hint)
     along = (upper**2 + far**2 - lower**2) / (2 * far)
     bent = way * along + hint * np.sqrt(max(upper**2 - along**2, 0))
-    up = -bent / np.linalg.norm(bent)
-    rest = way * far - bent
-    front = rest - up * (rest @ up)
-    front = front / (np.linalg.norm(front) or 1) * (1 if end == "hand" else -1)
+    return turned_along(figure, side, end, bent, way * far - bent)
+
+
+def turned_along(figure: Figure, side: str, end: str, upper: np.ndarray, lower: np.ndarray) -> Turns:
+    """The turns of an arm (`end` is hand) or a leg whose two bones lie along these ways, measured from the figure's own chest or body."""
+    first, middle = ("arm", "elbow") if end == "hand" else ("leg", "knee")
+    up = -upper / (np.linalg.norm(upper) or 1)
+    front = lower - up * (lower @ up)
     before = figure.frames["chest" if end == "hand" else "body"]
-    bend = np.degrees(np.arccos(np.clip(rest @ -up / (np.linalg.norm(rest) or 1), -1, 1)))
+    if np.linalg.norm(front) < 0.02 * (np.linalg.norm(lower) or 1):  # stretched out, the bend says nothing about which way the limb is turned
+        front = before[:, 2] - up * (before[:, 2] @ up) if abs(before[:, 2] @ up) < 0.95 else before[:, 1] - up * (before[:, 1] @ up)
+    else:
+        front = front * (1 if end == "hand" else -1)
+    front = front / (np.linalg.norm(front) or 1)
+    bend = np.degrees(np.arccos(np.clip(lower @ -up / (np.linalg.norm(lower) or 1), -1, 1)))
     kept = turn_of(figure.frames[f"{side}_{first}"].T @ figure.frames[f"{side}_{middle}"], middle, side)
     return {f"{side}_{first}": turn_of(before.T @ np.stack([np.cross(up, front), up, front], 1), first, side), f"{side}_{middle}": [round(float(bend), 1), kept[1]]}
 

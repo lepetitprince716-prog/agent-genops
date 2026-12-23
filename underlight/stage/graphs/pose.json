@@ -1,0 +1,10 @@
+{
+ "picture": {"class_type": "LoadImage", "inputs": {"image": ""}},
+ "finder": {"class_type": "UNETLoader", "inputs": {"unet_name": "rt_detr_v4-x-hgnet_fp16.safetensors", "weight_dtype": "default"}},
+ "somebody": {"class_type": "RTDETR_detect", "inputs": {"model": ["finder", 0], "image": ["picture", 0], "threshold": 0.5, "class_name": "person", "max_detections": 4}},
+ "reader": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sdpose_wholebody_fp16.safetensors"}},
+ "places": {"class_type": "SDPoseKeypointExtractor", "inputs": {"model": ["reader", 0], "vae": ["reader", 2], "image": ["picture", 0], "batch_size": 16, "bboxes": ["somebody", 0]}},
+ "depth_model": {"class_type": "LoadDA3Model", "inputs": {"model_name": "depth_anything_3_mono_large.safetensors", "weight_dtype": "default"}},
+ "depth": {"class_type": "DA3Inference", "inputs": {"da3_model": ["depth_model", 0], "image": ["picture", 0], "resolution": 756, "resize_method": "upper_bound_resize", "mode": "mono"}},
+ "pose": {"class_type": "UnderlightTakePose", "inputs": {"keypoints": ["places", 0], "depth": ["depth", 0], "name": ""}}
+}

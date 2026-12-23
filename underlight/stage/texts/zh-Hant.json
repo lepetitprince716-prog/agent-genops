@@ -1,5 +1,8 @@
 {
  "stage.next.draw": "擺對了就畫出來。",
+ "stage.next.read": "先看看場景怎麼寫，再擺一個。",
+ "stage.next.again": "姿勢還在讀，稍等再問一次。",
+ "trouble.nobody_in_picture": "這張圖裡沒認出完整的人。肩膀和腿都看得見的圖最好。",
  "trouble.stage_missing": "這張紙上還沒有擺場景。",
  "trouble.stage_missing.set_stage": "擺一個",
  "trouble.stage_not_read": "{where} 讀不懂：{given}。位置寫成公尺數的清單，例如 [0.5, -1.2]，其餘寫數字或名字。",
@@ -7,6 +10,10 @@
  "trouble.stage_unknown_word": "{where} 裡沒有 {given}。最接近的：{nearest}。",
  "trouble.stage_no_such_thing": "場景裡沒有叫 {given} 的東西。最接近的：{nearest}。",
  "trouble.stage_too_full": "{count} 件太多了，場景裡最多放 {most} 件。",
+ "trouble.no_blender": "這台電腦上沒有 Blender。它是免費的，裝好之後場景就能在裡面打開。",
+ "trouble.no_blender_file": "{sheet} 還沒有在 Blender 裡打開過。",
+ "trouble.no_blender_file.open_in_blender": "在 Blender 裡打開",
+ "trouble.blender_failed": "Blender 沒做完就停了：{detail}",
  "trouble.stage_held": "這是你親手擺的：{names}。要改嗎？",
  "trouble.stage_held.set_stage": "改"
 }

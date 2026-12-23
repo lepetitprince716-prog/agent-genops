@@ -1,6 +1,10 @@
 {
  "stage.open": "回到场景",
  "stage.begin": "先搭个场景",
+ "stage.blender": "在 Blender 里打开",
+ "stage.in_blender": "正在 Blender 里打开。在那边存一下，改动就回到这里",
+ "stage.take_pose": "照图摆",
+ "stage.taking": "正在读姿势，第一次要久一点",
  "stage.title": "场景",
  "stage.undo": "撤销",
  "stage.away": "收起",

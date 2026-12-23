@@ -5,7 +5,7 @@ const SIZES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
 
 /** What lies under the stage: the camera and the lamp while nothing is picked, else what is picked. */
-export function panel({ element, given, say, strength, models, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast, mirror, small }) {
+export function panel({ element, given, say, strength, models, more, remember, changeThing, changeCamera, changeLamp, change, takeAway, giveBack, pick, lookPast, mirror, fromPicture, small }) {
   const h = (tag, { text, act, ...given } = {}, ...inside) => {
     const made = document.createElement(tag)
     if (tag === 'button') made.type = 'button'
@@ -53,7 +53,7 @@ export function panel({ element, given, say, strength, models, more, remember, c
   const kinds = models && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => h('button', { 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose() } })))
   const choose = () => { chosen([...kinds.children], ({ model: id }) => id === (model || models.now)); kinds.classList.toggle('yours', Boolean(model)) }
   const shapes = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.size') }, h('span', { text: say('stage.size') }), ...Object.entries(SIZES).map(([name, size]) => h('button', { class: `paper ${name}`, 'data-size': size.join(' '), 'aria-label': say(`stage.size.${name}`), title: `${size[0]} × ${size[1]}`, act: () => { remember(); change({ size }, 'size') } }, h('i'))), h('output'))
-  const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element), strictly?.element), h('div', { class: 'row' }, shapes, kinds, ...more.map(({ say: words, act }) => h('button', { text: words, act }))))
+  const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element), strictly?.element, more.length && h('div', { class: 'row more' }, ...more.map(({ say: words, act }) => h('button', { text: words, act })))), h('div', { class: 'row' }, shapes, kinds))
 
   // somebody
   const name = () => shown.picked.name
@@ -63,9 +63,11 @@ export function panel({ element, given, say, strength, models, more, remember, c
   }))
   const builds = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.build') }, ...['woman', 'man'].map(build => h('button', { 'data-build': build, text: say(`stage.build.${build}`), act: () => { remember(); changeThing(name(), { build }) } })))
   const height = measure('height', 0.8, 2.1, 'm', 2, (stage, thing) => thing?.height, value => changeThing(name(), { height: value }), mine)
+  const file = h('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp', hidden: true })
+  file.onchange = () => { const [chosen] = file.files; if (chosen) fromPicture(file.name_, chosen); file.value = '' }
   const label = () => h('button', { class: 'who', act: () => giveBack([name()]) })
   const [who, what] = [label(), label()]
-  const person = h('section', { class: 'person' }, h('div', { class: 'row' }, who, builds, h('button', { text: say('stage.mirror'), act: () => mirror(name()) }), h('button', { text: say('stage.look_past'), act: () => lookPast(name()) }), h('button', { text: say('stage.take_away'), act: () => takeAway() }), h('button', { class: 'done', text: say('stage.camera_again'), act: () => pick('') })), poses, h('div', { class: 'rulers one' }, height.element))
+  const person = h('section', { class: 'person' }, h('div', { class: 'row' }, who, builds, h('button', { text: say('stage.look_past'), act: () => lookPast(name()) }), h('button', { text: say('stage.take_away'), act: () => takeAway() }), h('button', { class: 'done', text: say('stage.camera_again'), act: () => pick('') })), poses, h('div', { class: 'row' }, h('div', { class: 'rulers one' }, height.element), h('button', { text: say('stage.mirror'), act: () => mirror(name()) }), fromPicture && h('button', { text: say('stage.take_pose'), act: () => { file.name_ = name(); file.click() } }), fromPicture && file))
 
   // a thing
   const size = n => value => { const next = [...shown.picked.size]; next[n] = value; if (shown.picked.shape === 'ball') next.fill(value); if (shown.picked.shape === 'cylinder' && n === 0) next[2] = value; changeThing(name(), { size: next }) }

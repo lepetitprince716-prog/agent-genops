@@ -1,6 +1,10 @@
 {
  "stage.open": "舞台に戻る",
  "stage.begin": "先に舞台を作る",
+ "stage.blender": "Blender で開く",
+ "stage.in_blender": "Blender で開いています。そちらで保存すると、ここに反映されます",
+ "stage.take_pose": "絵からポーズ",
+ "stage.taking": "ポーズを読み取っています。初回は少しかかります",
  "stage.title": "舞台",
  "stage.undo": "元に戻す",
  "stage.away": "閉じる",
