@@ -240,7 +240,10 @@ view(() => {
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
-  if (next.place.parentElement !== say_) say_.prepend(next.place)
+  // with a card in the hand the sentence is the first thing under its name
+  const onTop = kind === 'hand' && shows.next
+  if (onTop !== (next.place.parentElement !== say_)) onTop ? before.before(next.place) : say_.prepend(next.place)
+  if (onTop) say_.hidden = true
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && begun && tune(), button()])
   const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
   anewPlace.hidden = !anew

@@ -62,6 +62,23 @@ async function rules({ card, words, touched = Boolean(words) }) {
     if (one.getRootNode().activeElement !== one && one.scrollTop) told.push('slip: does not show its beginning')
   }
 
+  // the sentence comes first under the title, unless the picture lies on the same sheet
+  const slip = fields.find(one => one.closest('.slip') && sheetOf(one) === sheet), name = all('h2').find(one => seen(one) && sheetOf(one) === sheet)
+  if (slip && name && !plain && !sheet.matches('.with-tool')) {
+    const above = all('p, label, button, img').filter(one => seen(one) && sheetOf(one) === sheet && !one.contains(slip) && box(one).top > box(name).bottom && box(one).bottom < box(slip).top)
+    if (above.length) told.push(`slip: ${above.length} things lie between it and the title, "${text(above[0]).slice(0, 24)}"`)
+  }
+  for (const one of chosen) {
+    const mark = one.querySelector('svg.ring-line')
+    if (!mark || !text(one)) continue
+    const range = document.createRange()
+    range.selectNodeContents(mark.parentElement)
+    range.setStartAfter(mark)
+    const wide = range.getBoundingClientRect().width
+    if (box(mark).width > wide + 60) told.push(`mark: the ring of "${text(one).slice(0, 24)}" is ${round(box(mark).width)} wide, its words ${round(wide)}`)
+  }
+  for (const one of all('input, p, span, a').filter(seen)) if (/^([A-Z]:\\|\/(home|Users)\/)/.test(one.value ?? text(one))) told.push(`path: ${nameOf(one)} shows where the computer keeps its files`)
+
   // the one button, bottom right
   if (key && sheet) {
     key.scrollIntoView({ block: 'nearest' })

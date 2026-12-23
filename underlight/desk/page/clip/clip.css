@@ -36,8 +36,6 @@
 .moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
 .moves .may > .quiet { margin-inline-end: 6px }
 .moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline-start: auto }
-.moves .goes-round input { width: 18px; height: 18px; accent-color: var(--ink) }
-.moves .goes-round.yours span { background: var(--yours); color: var(--you-ink); padding: 1px 8px; border-radius: 3px }
 .moves .detail { display: flex; flex-wrap: wrap; gap: 0 12px }
 .moves .detail span { white-space: nowrap }
 

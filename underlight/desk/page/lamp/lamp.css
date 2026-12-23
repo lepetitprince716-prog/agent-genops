@@ -56,7 +56,6 @@ button:disabled { opacity: .5; cursor: default }
 .ruler input:hover { background: #E4EFEB }
 
 .far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }
-.far input { width: 20px; height: 20px; accent-color: var(--ink, #1F2D33) }
 
 .asked { grid-template-rows: auto 1fr auto; padding-top: 4px }
 #answer { font: inherit; color: inherit; width: 100%; padding: 10px 14px; border: 0; border-radius: 4px; background: #E4EFEB; resize: none }

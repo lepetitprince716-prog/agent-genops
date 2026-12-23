@@ -263,7 +263,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   $('.lamps').onchange = event => hold(Number(event.target.value))
   $('#second').onclick = () => { if (lamps.length === 1) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
   $('#off').onclick = () => { lamps.splice(held, 1); given = given.toSpliced(held, 1); hold(0); changed() }
-  $('#background').onchange = changed
+  $('#background').onchange = () => { $('.far').classList.add('yours'); changed() }
 
   const turnToAi = (step, words) => {
     $('.hand').classList.toggle('asking', Boolean(step))

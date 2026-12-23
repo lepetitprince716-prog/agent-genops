@@ -33,7 +33,7 @@
 .paper .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center; font-variant-numeric: tabular-nums }
 .yours .opt:has(:checked) > span:last-child { background: var(--yours); color: var(--you-ink); box-shadow: -4px 0 0 var(--yours), 4px 0 0 var(--yours); border-radius: 2px }
 .things { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px }
-.paper .things .opt { display: grid; grid-template-rows: 34px auto; justify-items: center; gap: 6px; height: auto; padding: 8px 4px; font-size: 16px; white-space: normal; text-align: center; line-height: 1.25; text-wrap: balance; word-break: keep-all }
+.paper .things .opt { display: grid; justify-self: center; grid-template-rows: 34px auto; justify-items: center; gap: 6px; height: auto; padding: 8px 14px; font-size: 16px; white-space: normal; text-align: center; line-height: 1.25; text-wrap: balance; word-break: keep-all }
 .things i { display: block; align-self: end; background: currentcolor; opacity: .78; border-radius: 2px }
 .things .poster { width: 23px; height: 33px }
 .things .postcard { width: 28px; height: 19px }

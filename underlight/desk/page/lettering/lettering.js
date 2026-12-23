@@ -192,7 +192,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
       letters.setAttribute('role', 'button')
       letters.setAttribute('aria-label', one.blocks[number].words)
       letters.setAttribute('aria-pressed', number === chosen)
-      if (number === chosen) letters.append(...marks(letters, frame))
+      if (number === chosen) letters.append(mark(letters, frame))
       letters.onpointerdown = event => grab(event, number, frame)
       letters.onfocus = () => { if (number !== chosen) hold(number) }
       letters.onkeydown = event => {
@@ -207,15 +207,14 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     })
   }
 
-  /** A stroke of the yellow marker behind the line that is held. */
-  function marks(letters, frame) {
-    const zoom = frame.clientWidth / one.canvas[0] || 1, box = frame.getBoundingClientRect()
-    return [...letters.children].map(line => {
-      const { left, top, width, height } = line.getBoundingClientRect()
-      const mark = element('i', { className: 'mark' })
-      Object.assign(mark.style, { left: `${(left - box.left) / zoom - 8}px`, top: `${(top - box.top) / zoom - 2}px`, width: `${width / zoom + 16}px`, height: `${height / zoom + 4}px` })
-      return mark
-    })
+  /** A yellow line round the block that is held. The letters stay in their own colour on the picture. */
+  function mark(letters, frame) {
+    const zoom = frame.clientWidth / one.canvas[0] || 1, box = frame.getBoundingClientRect(), lines = [...letters.children].map(line => line.getBoundingClientRect())
+    const left = Math.min(...lines.map(line => line.left)), top = Math.min(...lines.map(line => line.top)), right = Math.max(...lines.map(line => line.right)), bottom = Math.max(...lines.map(line => line.bottom))
+    const made = element('i', { className: 'mark' })
+    Object.assign(made.style, { left: `${(left - box.left) / zoom - 8}px`, top: `${(top - box.top) / zoom - 2}px`, width: `${(right - left) / zoom + 16}px`, height: `${(bottom - top) / zoom + 4}px` })
+    made.style.setProperty('--zoom', zoom)
+    return made
   }
 
   function move(number, x, y) {

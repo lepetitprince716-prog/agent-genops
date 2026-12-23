@@ -83,7 +83,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     const free = now.room?.some(room => room > 0.01)
     view.classList.toggle('free', Boolean(free))
     view.tabIndex = free ? 0 : -1
-    if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = now.folder
+    if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = last(now.folder)
     if (!now.only_places) $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
     $('#enlarge').hidden = !(now.soft && now.enlarge)
     kept()
@@ -166,7 +166,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   $('form').onsubmit = async event => {
     event.preventDefault()
     if (!now) return
-    const folder = $('.folder input').value.trim()
+    const said = $('.folder input').value.trim(), folder = said === last(now.folder) ? now.folder : said
     $('#keep').disabled = true
     host.classList.add('busy')
     const done = await keep({ place: now.place, folder: folder === now.folder ? '' : folder })
@@ -176,6 +176,10 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     now.folder = folder
     kept(done.file)
   }
+  // the whole path only for whoever touches it: a picture of the page is nobody's address
+  const field = $('.folder input'), last = path => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
+  field.onfocus = () => { if (now && field.value === last(now.folder)) field.value = now.folder }
+  field.onblur = () => { if (now && field.value.trim() === now.folder) field.value = last(now.folder) }
   image.src = picture
   turn('')
   return host

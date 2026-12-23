@@ -29,7 +29,7 @@ export function beside({ chosen, mine, lay, chose, go, done, ground = false, say
   $('.drops').setAttribute('aria-label', say('colours.chart'))
   $('.ground span').textContent = say('colours.like.ground')
   painted.checked = ground
-  painted.onchange = () => may()
+  painted.onchange = () => { painted.parentElement.classList.add('yours'); may() }
   offer()
   place.onclick = () => file.click()
   file.onchange = () => { bring(file.files[0]); file.value = '' }

@@ -79,7 +79,6 @@ button:disabled { opacity: .5; cursor: default }
 .mine button:not([aria-pressed=true]) .pen { display: none }
 .mine img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 3px }
 .ground { display: flex; align-items: center; gap: 8px; cursor: pointer }
-.ground input { accent-color: var(--ink, #1F2D33) }
 
 @container (max-width: 480px) {
   .like { grid-template-columns: minmax(0, 1fr) }
