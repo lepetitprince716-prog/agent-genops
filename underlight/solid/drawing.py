@@ -43,24 +43,57 @@ def around(of: str, side: int = 512) -> np.ndarray:
 
 def first_sight(points: np.ndarray, side: int = 640) -> np.ndarray:
     """A cloud of places as something like clay, in a moment: the nearest place counts, and the slope between neighbours is the light."""
+    x, y, z = _seen_from_the_front(points).T
+    fine = min(side, max(56, int(np.sqrt(len(points)) * 0.36)))
+    across, under = (((x * 0.74 + 0.5) * fine).astype(int).clip(0, fine - 1), ((0.5 - y * 0.74) * fine).astype(int).clip(0, fine - 1))
+    near = np.full(fine * fine, -np.inf)
+    np.maximum.at(near, under * fine + across, z)
+    near = near.reshape(fine, fine)
+    there = np.isfinite(near)
+    there |= sum(np.roll(there, by, axis).astype(int) for by, axis in _BESIDE) >= 3
+    deep, share = np.where(np.isfinite(near), near, 0), np.isfinite(near).astype(float)
+    for _ in range(2):
+        deep, share = (one + sum(np.roll(one, by, axis) for by, axis in _BESIDE) for one in (deep, share))
+    return _as_clay(deep / np.maximum(share, 1e-9) * fine * 0.74, there, side)
+
+
+_BESIDE = ((1, 0), (-1, 0), (1, 1), (-1, 1))
+
+
+def _seen_from_the_front(points: np.ndarray) -> np.ndarray:
     turn, down = np.radians(-30), np.radians(14)
     low, high = points.min(0), points.max(0)
-    points = (points - (low + high) / 2) / max(float((high - low).max()), 1e-9)
-    x, z = points[:, 0] * np.cos(turn) + points[:, 2] * np.sin(turn), points[:, 2] * np.cos(turn) - points[:, 0] * np.sin(turn)
-    y, z = points[:, 1] * np.cos(down) - z * np.sin(down), z * np.cos(down) + points[:, 1] * np.sin(down)
-    coarse = min(side, max(48, int(np.sqrt(len(points)) * 0.7)))
-    across, under = (((x * 0.74 + 0.5) * coarse).astype(int).clip(0, coarse - 1), ((0.5 - y * 0.74) * coarse).astype(int).clip(0, coarse - 1))
-    near = np.full(coarse * coarse, -np.inf)
-    np.maximum.at(near, under * coarse + across, z)
-    near = near.reshape(coarse, coarse)
-    for _ in range(2):
-        beside = np.max([np.roll(near, by, axis) for by, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1))], 0)
-        near = np.where(np.isfinite(near), near, np.where(np.isfinite(beside) & (np.sum([np.isfinite(np.roll(near, by, axis)) for by, axis in ((1, 0), (-1, 0), (1, 1), (-1, 1))], 0) >= 3), beside, -np.inf))
-    there = np.isfinite(near)
-    deep = np.where(there, near, 0) * coarse * 0.74
-    right, up = np.gradient(deep, axis=1), -np.gradient(deep, axis=0)
-    light = np.clip((right * 0.55 - up * 0.5 * -1 + 0.72) / np.sqrt(right**2 + up**2 + 1), 0, 1)
-    out = np.where(there, 70 + 165 * light, 38).astype(np.uint8)
+    x, y, z = ((points - (low + high) / 2) / max(float((high - low).max()), 1e-9)).T
+    x, z = x * np.cos(turn) + z * np.sin(turn), z * np.cos(turn) - x * np.sin(turn)
+    return np.stack([x, y * np.cos(down) - z * np.sin(down), z * np.cos(down) + y * np.sin(down)], 1)
+
+
+def _as_clay(deep: np.ndarray, there: np.ndarray, side: int) -> np.ndarray:
     from PIL import Image
 
-    return np.asarray(Image.fromarray(out).resize((side, side), Image.BICUBIC).convert("RGB"))
+    down, right = np.gradient(deep)
+    light = np.clip((right * 0.55 + down * 0.5 + 0.72) / np.sqrt(right**2 + down**2 + 1), 0, 1)
+    return np.asarray(Image.fromarray(np.where(there, 70 + 165 * light, 38).astype(np.uint8)).resize((side, side), Image.BICUBIC).convert("RGB"))
+
+
+def first_blocks(cells: np.ndarray, side: int = 640) -> np.ndarray:
+    """The rough form, cube by cube."""
+    from ..stage.drawing import seen
+
+    filled = {tuple(cell) for cell in cells.tolist()}
+    points, looks = [], []
+    for axis in range(3):
+        for way in (-1, 1):
+            look = np.zeros(3)
+            look[axis] = way
+            open_ = cells[[tuple(cell) not in filled for cell in (cells + look.astype(int)).tolist()]]
+            one, two = np.roll(np.abs(look), 1) / 2, np.roll(np.abs(look), 2) / 2
+            corners = open_[:, None] + look / 2 + np.array([-one - two, one - two, one + two, two - one])
+            points.append(corners.reshape(-1, 3))
+            looks.append(np.repeat(look[None], len(corners) * 4, 0))
+    points, looks = _seen_from_the_front(np.concatenate(points)), np.concatenate(looks)
+    quads = np.arange(len(points)).reshape(-1, 4)
+    faces = np.concatenate([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]])
+    whose = seen(points * (1, 1, -1), looks, faces, np.arange(len(faces)), side, side, side * 0.74, flat=True).whose
+    light = 0.28 + 0.66 * np.clip(looks[faces[np.maximum(whose, 0), 0]] @ (-0.35, 0.8, 0.5), 0, 1)
+    return np.repeat(np.where(whose >= 0, light * 255, 38).astype(np.uint8)[..., None], 3, -1)

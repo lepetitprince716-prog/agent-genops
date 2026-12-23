@@ -172,6 +172,20 @@ class Forms(unittest.TestCase):
         np.testing.assert_allclose(form.posed(bent, turn).points, form.posed(before, turn).points * (0.5 / before.size.max()), atol=1e-6)
 
 
+class OnTheWay(unittest.TestCase):
+    def test_what_is_there_so_far_can_be_made_out(self) -> None:
+        cells = np.stack(np.meshgrid(*[np.arange(12)] * 3), -1).reshape(-1, 3)
+        steps = cells[cells[:, 1] < 12 - cells[:, 0]]
+        for name, seen in (("blocks", drawing.first_blocks(steps, 200)), ("form", drawing.first_sight(np.random.default_rng(0).normal(size=(200_000, 3)) * (0.3, 1, 0.3), 200))):
+            with self.subTest(name):
+                there = seen[..., 0] > 50
+                self.assertTrue(0.08 < there.mean() < 0.7)
+                self.assertFalse(there[0].any() or there[-1].any())
+        there = drawing.first_blocks(steps, 200)[..., 0] > 50
+        high = [np.flatnonzero(column).min() for column in there.T if column.any()]
+        self.assertLess(high[len(high) // 4], high[-len(high) // 8], "the stairs go down to the right")
+
+
 class Bones(unittest.TestCase):
     def test_a_figure_takes_the_poses_of_the_stage(self) -> None:
         her = person()

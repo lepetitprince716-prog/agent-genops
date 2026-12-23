@@ -1,4 +1,4 @@
-import { act as ask_, sendOrKeep } from '../actions.js'
+import { act as ask_, drawWith } from '../actions.js'
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
 import { act } from '../sign.js'
@@ -26,7 +26,7 @@ export function solidOn(version) {
   const head = [
     act('save', say('desk.save'), { 'aria-expanded': 'false', onclick: event => { saved = saved === null ? '' : null; event.currentTarget.setAttribute('aria-expanded', String(saved !== null)); lay() } }),
     act('pen', say('solid.draw_from_here'), { onclick: () => from(table.element.clientWidth < table.element.clientHeight * .9 ? SIZES.tall : SIZES.wide) }),
-    bones && !piece.facts.bones && act('bones', bones.name, { onclick: () => sendOrKeep('draw', { idea: '', card: bones.id, sheet: which.sheet, settings: { solid: which.version } }) })
+    bones && !piece.facts.bones && act('bones', bones.name, { onclick: () => drawWith(bones, { settings: { solid: which.version } }) })
   ]
 
   const centimetres = () => (piece.facts.centimetres ?? []).map(side => Number(side.toFixed(1)))

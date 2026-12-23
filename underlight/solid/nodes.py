@@ -12,7 +12,7 @@ from PIL import Image
 from ..hub import places
 from . import drawing, form, glb
 
-_MOST_PLACES = 400_000
+_MOST_PLACES = 1_500_000
 
 
 class OnTheWay(io.ComfyNode):
@@ -30,7 +30,7 @@ class OnTheWay(io.ComfyNode):
 
     @classmethod
     def execute(cls, thing) -> io.NodeOutput:
-        picture = _cut_out(thing) if isinstance(thing, torch.Tensor) else drawing.first_sight(_places(thing))
+        picture = _cut_out(thing) if isinstance(thing, torch.Tensor) else _form_so_far(thing)
         ProgressBar(1).update_absolute(1, 1, ("JPEG", Image.fromarray(picture), 768))
         return io.NodeOutput(thing)
 
@@ -39,17 +39,12 @@ def _cut_out(pictures: torch.Tensor) -> np.ndarray:
     return (pictures[0, ..., :3].clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)
 
 
-def _places(thing) -> np.ndarray:
+def _form_so_far(thing) -> np.ndarray:
     if isinstance(thing, Types.VOXEL):
-        cells = torch.nonzero(thing.data[0] > 0).float().cpu().numpy()[:, -3:]
-        rng = np.random.default_rng(0)
-        faces = np.eye(3)[rng.integers(0, 3, 60 * len(cells))] * rng.choice((-0.5, 0.5), 60 * len(cells))[:, None]
-        within = np.where(faces != 0, faces, rng.uniform(-0.5, 0.5, faces.shape))
-        cells = np.repeat(cells, 60, 0) + within
-        return np.stack([cells[:, 0], cells[:, 2], -cells[:, 1]], 1)
+        cells = torch.nonzero(thing.data[0] > 0)[:, -3:].cpu().numpy()
+        return drawing.first_blocks(np.stack([cells[:, 0], cells[:, 2], -cells[:, 1]], 1)) if len(cells) else np.full((64, 64, 3), 38, np.uint8)
     points = get_mesh_batch_item(thing, 0)[0]
-    step = max(1, len(points) // _MOST_PLACES)
-    return points[::step].cpu().numpy().astype(np.float64)
+    return drawing.first_sight(points[:: max(1, len(points) // _MOST_PLACES)].cpu().numpy().astype(np.float64))
 
 
 class KeepSolid(io.ComfyNode):
