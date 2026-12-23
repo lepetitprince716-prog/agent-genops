@@ -1,25 +1,29 @@
 import { act } from '../actions.js'
 import { desk, nameOf, show } from '../state.js'
+import { difference } from './difference.js'
 
 /** What the person thinks of a wall. A touch counts at once and is written down behind it. */
 const EMPTY = { best: 0, kept: [], passed: [], want: [], said: [] }
+/** By the name of the version: the rating as this page shows it, and the changes nobody has written down yet. */
 const unsaved = new Map()
 
 /** The sheet is a new one after every news of it, so the version is looked up by its name. */
-export const ratingOf = version => ({ ...EMPTY, ...desk.sheet.versions.find(({ id }) => id === version.id)?.rating, ...unsaved.get(nameOf(desk.sheet.id, version.id)) })
+export const ratingOf = version => ({ ...EMPTY, ...desk.sheet.versions.find(({ id }) => id === version.id)?.rating, ...unsaved.get(nameOf(desk.sheet.id, version.id))?.shown })
 
+/** `given` lists come whole. Only what differs is sent, so what an AI or another page wrote meanwhile stays. */
 export async function rate(version, given) {
-  const sheet = desk.sheet.id, name = nameOf(sheet, version.id), busy = unsaved.has(name)
-  unsaved.set(name, { ...unsaved.get(name), ...given })
+  const sheet = desk.sheet.id, name = nameOf(sheet, version.id), before = ratingOf(version), shown = { ...before, ...given }
+  const change = difference(before, shown), its = unsaved.get(name)
+  if (its) { Object.assign(its, { shown }).changes.push(change) } else unsaved.set(name, { shown, changes: [change] })
   show()
-  if (busy) return
-  for (let sent; sent !== unsaved.get(name);) {
-    sent = unsaved.get(name)
-    const kept = await act('rate_wall', { sheet, version: version.id, rating: sent })
-    if (!kept) break
+  if (its) return
+  const { changes } = unsaved.get(name)
+  while (changes.length) {
+    const written = await act('rate_wall', { sheet, version: version.id, ...changes.shift() })
+    if (!written) break
     for (const paper of [desk.sheet, desk.heard[sheet]]) {
       const its = paper?.id === sheet && paper.versions.find(other => other.id === version.id)
-      if (its) its.rating = kept.rating
+      if (its) its.rating = written.rating
     }
   }
   unsaved.delete(name)

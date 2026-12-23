@@ -11,6 +11,8 @@ from ..models import suits
 
 _LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
 _ASKED = "PROMPT: the finished words for the model"
+_FEW = 8
+"""More lines than this are an answer, even when it ends with a question."""
 _PICTURE = "\nWhat it begins with comes along as a picture. If you see none in this chat, ask me for it before you write.\n"
 _LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+)[\s*_]*[:：][\s*_]*(.*)$")
 
@@ -66,7 +68,15 @@ def _read(answer: str, card: shelf.Card) -> dict[str, Any]:
     read = parsed(answer, card)
     if not read["prompt"]:
         raise Trouble("answer_empty")
+    if _asks(answer):
+        raise Trouble("answer_asks")
     return read
+
+
+def _asks(answer: str) -> bool:
+    """The letter lets an AI ask back. A question without a label, and little beside it, is no picture."""
+    said = [line.strip("* ") for line in answer.splitlines() if line.strip()]
+    return len(said) <= _FEW and said[-1].endswith(("?", "？")) and not any((label := _LABEL.match(line)) and label[1].lower() == "prompt" for line in said)
 
 
 def parsed(answer: str, card: shelf.Card) -> dict[str, Any]:

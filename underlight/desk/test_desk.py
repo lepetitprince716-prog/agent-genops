@@ -247,6 +247,11 @@ class Letters(Desk):
     def test_an_answer_without_words_is_a_trouble(self):
         self.assertEqual(operations.run("take_answer", {"answer": "ADDED: rain", "idea": "a fox"}, self.call)["trouble"]["code"], "answer_empty")
 
+    def test_an_ai_that_asks_back_has_not_answered_yet(self):
+        for asked, code in (("女孩是同一个人吗？请先告诉我是不是？", "answer_asks"), ("Before I write:\n1. How old is she?\n2. Day or night?", "answer_asks"), ("PROMPT: a sign that asks: why?", ""), ("a sign that says “why?”", "")):
+            answer = operations.run("read_answer", {"answer": asked}, self.call)
+            self.assertEqual(answer.get("trouble", {}).get("code", ""), code, asked)
+
     def test_the_letter_itself_is_no_answer(self):
         written = self.do("write_letter", idea="a fox")["letter"]
         for name in ("take_answer", "read_answer"):

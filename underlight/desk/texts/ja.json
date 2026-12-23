@@ -57,6 +57,7 @@
  "desk.ai.others": "ほかの AI アプリは、この数行を MCP の設定にコピーします。",
  "desk.ai.copy": "コピー",
  "desk.ai.copied": "コピーしました",
+ "trouble.answer_asks": "AI から質問が返ってきています。先に答えてから、書いてもらった文を貼り付けてください。",
  "trouble.answer_empty": "この答えには絵のための言葉がありません。AI の答えを全部貼り付けてください。",
  "trouble.answer_is_the_letter": "これは AI に渡す文です。先に AI に送り、返ってきた答えを貼り付けてください。",
  "desk.first.english": "読めるのは英語です。日本語で書けば、このパソコンが英語にします。",

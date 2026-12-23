@@ -77,7 +77,9 @@ function develop(version) {
     const frame = frames[at], film = frame.firstElementChild, has = Boolean(piece.file)
     frame.hidden = !has && !going
     frame.disabled = !has
-    frame.setAttribute('aria-label', `${word('number', { number: at + 1 })}. ${piece.facts.prompt ?? ''}`)
+    const said = wall.rating.said.filter(({ number }) => number === at + 1)
+    frame.setAttribute('aria-label', [word('number', { number: at + 1 }), ...said.map(({ words }) => words), piece.facts.prompt].filter(Boolean).join('. '))
+    frame.classList.toggle('written-on', said.length > 0)
     frame.setAttribute('aria-pressed', String(mine.includes(at + 1)))
     frame.classList.toggle('gone', isGone(wall.rating, at + 1) && !mine.includes(at + 1))
     if (has && film.dataset.file !== piece.file) {

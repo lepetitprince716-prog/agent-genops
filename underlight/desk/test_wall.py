@@ -5,8 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROUNDS = Path(__file__).parent / "page" / "wall" / "rounds.js"
+WALL = Path(__file__).parent / "page" / "wall"
 BEGIN = """
+import { difference } from './difference.js'
 import { broughtBack, chosen, group, isLater, touches } from './rounds.js'
 const none = { best: 0, kept: [], passed: [], want: [], said: [] }
 const wall = (count, more = {}) => ({ drafts: Array.from({ length: count }, (_, at) => ({ number: at + 1, prompt: String(at), ...more.each?.(at) })), rating: none, coming: more.coming ?? 0 })
@@ -29,7 +30,8 @@ class Rounds(unittest.TestCase):
     @staticmethod
     def told(what):
         with tempfile.TemporaryDirectory() as folder:
-            shutil.copy(ROUNDS, folder)
+            for name in ("rounds.js", "difference.js"):
+                shutil.copy(WALL / name, folder)
             Path(folder, "package.json").write_text('{"type": "module"}')
             Path(folder, "scene.js").write_text(f"{BEGIN}\nconsole.log(JSON.stringify({what}))", encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
@@ -68,3 +70,17 @@ class Rounds(unittest.TestCase):
 
     def test_while_drafts_arrive_a_group_waits_until_four_are_there(self):
         self.assertEqual(self.told("[group(wall(3, { coming: 29 })), group(wall(4, { coming: 28 })), group(wall(6, { coming: 26 })).length, group(wall(3)), touches(wall(4, { coming: 28 }))]"), [None, [1, 2, 3, 4], 4, [1, 2, 3], 11])
+
+    def test_only_what_a_touch_changes_is_written_down(self):
+        before = {"best": 0, "kept": [3, 1], "passed": [[2, 4]], "want": [], "said": [{"number": 1, "words": "darker"}]}
+        for change, given, away in (
+            ({}, {}, {}),
+            ({"kept": [3, 1, 7], "passed": [[2, 4], [5, 6]]}, {"kept": [7], "passed": [[5, 6]]}, {}),
+            ({"kept": [1, 3], "passed": [[2, 4], [1]], "best": 3}, {"best": 3, "kept": [3], "passed": [[1]]}, {}),
+            ({"kept": [3, 1, 2], "passed": [[4]]}, {"kept": [2], "passed": [[4]]}, {"passed": [[2, 4]]}),
+            ({"kept": [3]}, {}, {"kept": [1]}),
+            ({"kept": [], "passed": []}, {}, {"kept": [3, 1], "passed": [[2, 4]]}),
+            ({"said": [{"number": 1, "words": "darker", "at": [0.2, 0.2]}]}, {"said": [{"number": 1, "words": "darker", "at": [0.2, 0.2]}]}, {}),
+            ({"said": []}, {}, {"said": [{"number": 1, "words": "darker"}]}),
+        ):
+            self.assertEqual(self.told(f"difference({json.dumps(before)}, {json.dumps({**before, **change})})"), {"rating": given, "take_back": away}, change)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+import re
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
@@ -10,7 +11,7 @@ from ...hub.table import goes_on, tells
 from .. import beginning, drawing, holding, shelf
 from ..dials import SIZE, as_number
 from . import rating
-from .lines import MOST, Line, bracketed, drafts, lines, read, seen_otherwise
+from .lines import MOST, drafts, lines, read, seen_otherwise
 
 CARD = "draft_wall"
 LIKE, RATED = "like", "rated"
@@ -41,7 +42,7 @@ class Wall(shelf.Card):
         paper = sheets.read(call, given["sheet"]) if given["sheet"] else None
         before = holding.before(paper, self)
         wall, like = _wall_on(paper), given["settings"].get(LIKE)
-        rated = bool(wall and wall.rating) and not written and given["idea"] in ("", wall.idea)
+        rated = bool(wall and wall.rating) and not written
         if before and not written and not given["idea"] and not like and not rated:
             return None  # the same words once more
         if rated and not like:
@@ -53,9 +54,10 @@ class Wall(shelf.Card):
         asked_for = {**(before.settings if before else {}), **given["settings"]}
         count = self.settings({name: asked_for[name] for name in ("count",) if name in asked_for}, choice)["count"]
         liked = _liked(call, paper, given)["begins"]["numbers"] if like else []
-        asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
+        asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by", *(["idea"] if like or rated else []))}
+        wish = given["idea"].strip() if like or rated else ""
         return Answer(
-            {"drawn": False, **({"why": call.say("card.draft_wall.too_few", count=len(written), wanted=count)} if written else {}), "writing": _advice(count, wall if liked or rated else None, liked) + "\n\n" + choice.advice},
+            {"drawn": False, **({"why": call.say("card.draft_wall.too_few", count=len(written), wanted=count)} if written else {}), "writing": _advice(count, wall if liked or rated else None, liked, wish if wall and wish != wall.idea.strip() else "") + "\n\n" + choice.advice},
             Next("make", {**asked, "card": self.id, "model": choice.id, "prompt": "...\n...\n..."}, call.say("card.draft_wall.next.write", count=count)),
         )
 
@@ -64,7 +66,7 @@ class Wall(shelf.Card):
         if liked := settings.pop(LIKE, None):
             its = _liked(call, paper, {**given, "settings": {LIKE: liked}})
             wrote = given["prompt"] and self.plain(given["prompt"]) != its["whole"]
-            return {**given, "settings": {**settings, beginning.NAME: its["begins"]}, **({} if wrote else {name: its[name] for name in ("idea", "prompt", "written_by", "added")})}
+            return {**given, "settings": {**settings, beginning.NAME: its["begins"]}, "idea": its["idea"], **({} if wrote else {name: its[name] for name in ("prompt", "written_by", "added")})}
         before = holding.before(paper, self)
         if before and given["prompt"] and self.plain(given["prompt"]) != before.version.prompt:
             settings.setdefault(beginning.NAME, None)
@@ -115,24 +117,25 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
 @operation(writes=True, offline=True)
 def rate_wall(
     call: Call,
-    rating: Annotated[dict[str, Any], 'What the person said, and only that: {"best": 7, "kept": [2, 7], "want": [{"number": 7, "part": "light"}], "said": [{"number": 7, "at": [0.75, 0.2], "words": "this sky darker"}]}. The best one is a kept one, 0 takes it back. A part is moment, subject, view, light or manner. `at` is a place as shares of width and height, or missing.'],
+    rating: Annotated[dict[str, Any], 'What the person said, and only that: {"best": 7, "kept": [2, 7], "want": [{"number": 7, "part": "light"}], "said": [{"number": 7, "at": [0.75, 0.2], "words": "this sky darker"}]}. It is added to what stands there. The best one is kept too. A part is moment, subject, view, light or manner. `at` is a place as shares of width and height, or missing; the same words again with a place get that place.'] = {},
+    take_back: Annotated[dict[str, Any], 'What holds no longer, in the same form: {"kept": [7]} with all that is wanted of it, {"want": [{"number": 7, "part": "light"}]}, {"said": [{"number": 2, "words": "no boat"}]} with the words as they stand, or without words for all about that number.'] = {},
     sheet: Annotated[str, "Empty: the one last worked on."] = "",
     version: Annotated[str, "Empty: its newest wall."] = "",
 ) -> Answer:
-    """Write down what the person thinks of the small drafts of a wall: the best one, those to keep, what the next wall shall have of them, and what they said about one, in their own words. What is not named stays. Never your own opinion."""
+    """Write down what the person thinks of the small drafts of a wall: the best one, those to keep, what the next wall shall have of them, and what they said about one, in their own words. Everything else stays as it is. Never your own opinion."""
     paper = sheets.read(call, sheet)
     wall = _wall_on(paper, version)
     if wall is None:
         raise Trouble("no_wall_yet", Repair("make", {"card": CARD}), sheet=paper.title)
-    now = _rated(call, paper, wall, rating)
+    now = _rated(call, paper, wall, rating, take_back)
     if call.door == "page":
         return Answer({"rating": now.rating})
     return Answer({"sheet": paper.id, "version": wall.id, **_tells_rating(call, now)}, _then(call, paper, now, 0))
 
 
-def _rated(call: Call, paper: sheets.Sheet, wall: sheets.Version, given: Mapping[str, Any]) -> sheets.Version:
+def _rated(call: Call, paper: sheets.Sheet, wall: sheets.Version, given: Mapping[str, Any], away: Mapping[str, Any]) -> sheets.Version:
     def written(its: sheets.Sheet) -> sheets.Sheet:
-        now = rating.changed(its.version(wall.id), given, paper.id, adds=call.door != "page")
+        now = rating.changed(its.version(wall.id), given, away, strict=call.door != "page")
         return replace(its, versions=tuple(replace(version, rating=now) if version.id == wall.id else version for version in its.versions))
 
     return sheets.update(call, paper.id, written).version(wall.id)
@@ -140,7 +143,7 @@ def _rated(call: Call, paper: sheets.Sheet, wall: sheets.Version, given: Mapping
 
 @tells
 def _tells_rating(call: Call, version: sheets.Version) -> dict[str, Any]:
-    return {"rating": " ".join(rating.sentences(rating.of(version), version))} if version.rating else {}
+    return {"rating": "\n".join(rating.sentences(rating.of(version), version))} if version.rating else {}
 
 
 @goes_on
@@ -198,9 +201,12 @@ def _pictures(wall: sheets.Version) -> list[sheets.Piece]:
     return [piece for piece in wall.pieces if piece.kind == "picture"]
 
 
-def _advice(count: int, wall: sheets.Version | None = None, liked: Iterable[int] = ()) -> str:
+def _advice(count: int, wall: sheets.Version | None = None, liked: Sequence[int] = (), wish: str = "") -> str:
     text = Path(__file__).with_name("request_between.md" if liked else "request.md").read_text(encoding="utf-8")
-    facts = {number: wall.pieces[number - 1].facts for number in liked}
-    shown = [f"- {number}: {bracketed(Line(its['prompt'], tuple(its.get('parts', ()))))}" for number, its in facts.items()]
-    said = rating.sentences(rating.of(wall), wall) if wall else []
-    return text.replace("{count}", str(count)).replace("{liked}", "\n".join(shown)).replace("{rated}", " ".join(["What the person thinks of the last wall:", *said]) if said else "").replace("\n\n\n\n", "\n\n").strip()
+    told = rating.by_draft(rating.of(wall), wall, liked) if wall else ""
+    turns = ", ".join(f"line {line} over {number}" for line, number in enumerate((*liked, liked[0]), 1)) + " again, and so on" if len(liked) > 1 else f"every line over {liked[0]}" if liked else ""
+    said = f"They say now: “{wish}”\nThat comes on top of everything else here and holds for every line. Only when it is another idea altogether, leave this wall alone and make one with that idea and without `sheet`." if wish else ""
+    rated = f"What the person thinks of the last wall:\n\n{told}" if told and not liked else ""
+    for name, words in (("count", str(count)), ("drafts", told), ("rated", rated), ("turns", turns), ("wish", said)):
+        text = text.replace(f"{{{name}}}", words)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()

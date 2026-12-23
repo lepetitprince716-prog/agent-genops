@@ -2,12 +2,13 @@ import { h } from '../dom.js'
 import { say } from '../server.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
-import { desk, isWall, top, view } from '../state.js'
-import { bringBack, canStepBack, decide, draftAt, go, modeOf, stepBack, wallNow, word } from './place.js'
+import { isWall, top, view } from '../state.js'
+import { bringBack, canStepBack, decide, draftAt, go, isForSheet, leadsBack, modeOf, stepBack, wallNow, word } from './place.js'
 import { chosen, group, isGone, isLater, touches } from './rounds.js'
 import { partsOf } from './marks.js'
 
-const GAP = 14, LARGEST = 576, MARKED = 150
+const GAP = 14, LARGEST = 576, MARKED = 150, PATIENCE = 700
+const after = ms => new Promise(done => setTimeout(done, ms))
 let shown = null
 
 /** Four drafts as large as the place allows. One touch chooses and the next four lie there. */
@@ -85,11 +86,11 @@ function tell(version) {
   shown.pass.hidden = later || !lies
   shown.enough.hidden = !later
   version.pieces.forEach((piece, at) => {
-    const chip = shown.strip.children[at], number = at + 1, gone = isGone(rating, number)
+    const chip = shown.strip.children[at], number = at + 1, lost = isGone(rating, number), kept = rating.kept.includes(number)
     if (piece.file && !chip.childElementCount) chip.append(h('img', { src: draftAt(version, number, 160), alt: '', draggable: 'false' }))
-    chip.className = [gone ? 'gone' : rating.kept.includes(number) && 'kept', shown.lying?.includes(number) && 'now'].filter(Boolean).join(' ')
-    chip.disabled = !gone
-    chip.setAttribute('aria-label', gone ? word('bring_back', { number }) : word('number', { number }))
+    chip.className = [kept ? 'kept' : lost && 'gone', shown.lying?.includes(number) && 'now', rating.said.some(one => one.number === number) && 'written-on'].filter(Boolean).join(' ')
+    chip.disabled = !lost
+    chip.setAttribute('aria-label', lost ? word('bring_back', { number }) : word('number', { number }))
   })
 }
 
@@ -105,8 +106,8 @@ async function choose(number) {
     its.classList.add('mine')
     place.classList.add('marked')
     drawPens()
-    const after = group({ ...wall, rating: { ...wall.rating, ...given } }) ?? []
-    await Promise.all([new Promise(done => setTimeout(done, MARKED)), ...after.map(one => film(version, one).ready)])
+    const next = group({ ...wall, rating: { ...wall.rating, ...given } }) ?? []
+    await Promise.all([after(MARKED), Promise.race([after(PATIENCE), Promise.all(next.map(one => film(version, one).ready))])])
   }
   mine.busy = false
   place.classList.remove('marked')
@@ -129,12 +130,10 @@ function walk(event) {
 }
 
 addEventListener('keydown', event => {
-  if (!shown?.sheet.isConnected || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input, textarea, select')) return
+  if (!isForSheet(event, shown?.sheet) || event.target.closest('input, textarea, select')) return
   if (/^[1-4]$/.test(event.key) && shown.lying?.[event.key - 1]) choose(shown.lying[event.key - 1])
   else if (event.key === '0' && !shown.pass.hidden) choose(0)
-  else if (event.key === 'Backspace') goBack()
-  else if (event.key === 'Escape' && !desk.menu && !desk.connecting) go(top(), '')
-  else return
+  else if (!leadsBack(event, goBack)) return
   event.preventDefault()
   event.stopPropagation()
 }, true)

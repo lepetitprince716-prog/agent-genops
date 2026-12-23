@@ -1,4 +1,4 @@
-import { desk, nameOf, pictureAt, show } from '../state.js'
+import { desk, nameOf, pictureAt, show, top } from '../state.js'
 import { say } from '../server.js'
 import { rate, ratingOf } from './rating.js'
 import { broughtBack } from './rounds.js'
@@ -28,7 +28,12 @@ export function go(version, mode) {
   keep({ wall: nameOfWall(version), mode, steps: isHere(version) ? at.steps : [] })
   Object.assign(desk, { open: '', turning: false, connecting: false, letterOut: false })
   show()
+  goOnWith(mode)
 }
+
+const FIRST = { four: '.quartet .pick', end: '.ended h2', '': '.wall .head .act:last-child' }
+/** What had the focus is gone with the sheet before, so a keyboard and a screen reader go on from what lies there now. */
+const goOnWith = mode => setTimeout(() => document.activeElement === document.body && document.querySelector(FIRST[mode])?.focus({ preventScroll: true }))
 
 /** Changes what is decided so that it can be taken back. */
 export function decide(version, given) {
@@ -43,8 +48,19 @@ export const canStepBack = version => isHere(version) && at.steps.length > 0
 export function stepBack(version) {
   const { mode, rating } = at.steps.at(-1), wanted = (rating.want ?? ratingOf(version).want).map(({ number }) => number)
   keep({ mode, steps: at.steps.slice(0, -1) })
+  goOnWith(mode)
   return rate(version, { ...rating, kept: [...new Set([...rating.kept, ...wanted])] })
 }
+
+/** The keys that lead back from the four and from what stayed. Says whether it was one of them. */
+export function leadsBack(event, back = () => canStepBack(top()) && stepBack(top())) {
+  if (event.key === 'Backspace') back()
+  else if (event.key === 'Escape' && !desk.menu && !desk.connecting) go(top(), '')
+  else return false
+  return true
+}
+
+export const isForSheet = (event, sheet) => sheet?.isConnected && !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey && !document.querySelector('dialog[open]')
 
 export function startOver(version) {
   go(version, 'four')

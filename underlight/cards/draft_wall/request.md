@@ -4,6 +4,8 @@ The person has an idea and no picture yet. They will look at many small pictures
 
 {rated}
 
+{wish}
+
 Choose these five for each picture before you write it. Two pictures may share one of them, never two:
 - the moment: long before, just before, in the middle, just after, hours later, or a trace of it with nobody there;
 - who or what fills the picture: someone else in it, a thing, the place itself;

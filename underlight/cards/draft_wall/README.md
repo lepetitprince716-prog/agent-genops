@@ -9,9 +9,9 @@
 | `wall.py` | what the card asks an AI for, a new wall between drafts somebody liked, and `large` |
 | `request.md`, `request_between.md` | what an AI is asked to write |
 
-The words of a wall are one version's prompt with one picture on each line. An AI writes the lines, each with five short words in front: moment, subject, view, light, manner. They are taken off before the model reads the line and stand on the page in the person's language. Without an AI the person's sentence is drawn with as many seeds, and every second draft gets another view from `views.json`.
+The words of a wall are one version's prompt with one picture on each line. An AI writes the lines, each with five short words in front: moment, subject, view, light, manner. They are taken off before the model reads the line (`lines.py` also knows the other ways AIs write them, and what a chat says around its lines) and stand on the page in the person's language. Without an AI the person's sentence is drawn with as many seeds, and every second draft gets another view from `views.json`.
 
-`rate_wall` keeps `{best, kept, passed, want, said}` on the wall's version. Only what is given changes, and a rating that cannot be is refused. `settings.like: "rated"` begins the next wall from the best one and at most two more that were kept; up to three numbers do the same by hand. `request_between.md` gives an AI everything the person kept, wanted and said.
+`rate_wall` keeps `{best, kept, passed, want, said}` on the wall's version. `rating` adds, `take_back` takes out, everything else stays, so an AI that hears of one more draft loses none of the others and two pages do not undo each other. The page sends only what a touch changed (`desk/page/wall/difference.js`). A rating that cannot be is refused. `settings.like: "rated"` begins the next wall from the best one and at most two more that were kept; up to three numbers do the same by hand. `request_between.md` gives an AI everything the person kept, wanted and said, draft by draft with its words, because a chat without tools sees no pictures. Whatever the person says with the next wall comes on top of that.
 
 On the page `wall/rounds.js` decides which four drafts lie side by side and when it is over. It knows neither the page nor the server, `desk/test_wall.py` plays whole walls with it.
 
@@ -23,6 +23,6 @@ On the page `wall/rounds.js` decides which four drafts lie side by side and when
 - Anima draws a draft in 6 steps. In 4 the colours are harsh and small things break, at every size from 416 x 608 to 640 x 928.
 - The pictures arrive while the node still runs, through `jobs.arrived`. ComfyUI's own message comes once, at the end.
 - An AI that is only asked for "sixteen prompts" writes one scene in sixteen ways. `request.md` asks for a choice of moment, subject, view, light and manner before each line. Change it only with several models at hand and look at the walls.
-- `desk/page/wall/` shares its page with every other part, class names too. Look for a name in the other style sheets before using it: `.words`, `.likes`, `.above`, `.below`, `.lying` and `.strip` were taken, and took the text off the large one or moved it.
+- `desk/page/wall/` shares its page with every other part, class names too. Look for a name in the other style sheets before using it: `.words`, `.likes`, `.above`, `.below`, `.lying`, `.strip` and `.noted` were taken, and took the text off the large one or moved it.
 - Every news from the server replaces the sheet, so a version kept in a function is soon an old one. `ratingOf` looks it up again by its id.
 - Each model has shapes of its own, and the size in its graph is its `tall`. Otherwise no shape is ringed on the page, and a draft drawn large is cut at its edges.

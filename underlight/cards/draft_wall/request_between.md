@@ -1,14 +1,16 @@
 # A wall between drafts
 
-The person saw a wall of drafts. The next one goes on from these, with the five things that were chosen for each in brackets:
+The person saw a wall of drafts. Here is what they kept or spoke of: the number of each, the five things that were chosen for it in brackets, its words, and what the person thinks of it.
 
-{liked}
+{drafts}
 
-{rated}
+{wish}
 
-Write {count} new pictures that lie near these and between them. What the person wants kept of a draft stands in every line, and what they said about one is heeded in every line. Where they said nothing, look for what they may have liked: what is the same in all of these, and what is special in each. Keep some of that in every line and let the rest differ: another moment of the same scene, the light of one with the place of the other, the manner of one with the figure of the other, nearer, farther. None is one of the old ones again, and none goes back to what they passed over.
+Write {count} new pictures that lie near those they like and between them. Each is drawn over one draft, so its shapes and colours stay near that one: {turns}. Words that contradict everything in it give a muddle.
 
-Each new picture is drawn over one of these drafts, in turn, so shapes and colours stay near them. Words that contradict everything in a draft give a muddle.
+What they want again of a draft and what they said about it belong to that draft. A line drawn over it has all of that. What they want of the others goes in too where one picture can hold both, so that some lines have everything they asked for together and the others a part of it. One line has one manner and one light: where they want two, some lines have the one and some the other. Only what is plainly meant for the whole wall holds for every line. What they said about one they do not keep tells you what to stay clear of.
+
+Where they said nothing, look for what they may have liked: what is the same in all they kept, and what is special in each. Let the rest differ: another moment of the same scene, the light of one with the place of the other, the figure of one in the view of the other, nearer, farther. None is one of the old ones again, and none goes back to what they passed over.
 
 Give it as {count} lines in `prompt`, one picture on each line. Each line begins with its moment, who or what fills it, from where one looks, the light and how it is made, in square brackets with slashes between them, two to eight letters or one to three words each, in the language the person writes in. After the bracket stand the words for the model:
 

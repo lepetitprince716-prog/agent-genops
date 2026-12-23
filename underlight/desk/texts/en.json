@@ -57,6 +57,7 @@
  "desk.ai.others": "For any other AI program, copy these lines into its MCP settings.",
  "desk.ai.copy": "Copy",
  "desk.ai.copied": "Copied",
+ "trouble.answer_asks": "Your AI is asking you something. Answer it there first, then paste the lines it writes.",
  "trouble.answer_empty": "There are no words for the picture in this answer. Paste the whole answer of your AI.",
  "trouble.answer_is_the_letter": "This is the letter to your AI. Send it there first, then paste what it answers.",
  "desk.first.english": "It reads English. Write in your own language: this computer puts it into English.",

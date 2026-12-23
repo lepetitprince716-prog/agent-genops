@@ -57,6 +57,7 @@
  "desk.ai.others": "其他 AI 程序：把这几行复制进它的 MCP 设置。",
  "desk.ai.copy": "复制",
  "desk.ai.copied": "复制好了",
+ "trouble.answer_asks": "你的 AI 在反问你。先在那边回答它，再把它写好的贴回来。",
  "trouble.answer_empty": "这段回答里没有给画面的话。把 AI 的整段回答都贴进来。",
  "trouble.answer_is_the_letter": "这是写给 AI 的那段话。先发给它，再把它的回答贴回来。",
  "desk.first.english": "它读的是英文。你用中文写就好，这台电脑会替你译成英文。",

@@ -10,7 +10,7 @@ export const partsOf = (version, number) => version.pieces[number - 1].facts.par
 /** What one says of a draft: which of its five words comes again, and sentences, each with its place on the picture. `film` is the element the picture lies in. */
 export function marks(version, number, film) {
   const five = h('div', { class: 'contents' }), lines = h('div', { class: 'contents' }), pins = h('div', { class: 'contents' })
-  const slip = h('input', { type: 'text', class: 'one-line', maxlength: '300', enterkeyhint: 'done', autocomplete: 'off', 'aria-label': word('write'), placeholder: word('write'), onblur: written, onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); written() } } })
+  const slip = h('input', { type: 'text', class: 'one-line', maxlength: '300', enterkeyhint: 'done', autocomplete: 'off', 'aria-label': word('write'), placeholder: word('write'), onblur: leave, onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); written() } } })
   /** The sentence a touch on the picture gives its place, or the place the next sentence gets. */
   let pointing = '', spot = null
   const now = () => saidOf(version, number)
@@ -25,6 +25,13 @@ export function marks(version, number, film) {
     draw()
   }
 
+  /** A place nobody says anything about is let go. */
+  function leave() {
+    written()
+    if (document.hasFocus()) spot = null
+    draw()
+  }
+
   film.append(pins)
   film.addEventListener('click', event => {
     written()
@@ -36,6 +43,7 @@ export function marks(version, number, film) {
   })
 
   function draw() {
+    slip.placeholder = spot ? word('write.here') : word('write')
     const said = now(), { want } = ratingOf(version), parts = partsOf(version, number), placed = said.filter(one => one.at)
     fill(five, [spoken(), want], () => parts.some(Boolean) ? h('div', { class: 'five-words', role: 'group', 'aria-label': word('five.again') }, h('span', { class: 'quiet' }, word('five.again')),
       h('div', {}, ...parts.map((part, place) => part && h('button', { type: 'button', 'aria-label': `${word(`five.${PARTS[place]}`)} ${part}`, 'aria-pressed': String(want.some(one => one.number === number && one.part === PARTS[place])), onclick: () => wantPart(version, number, PARTS[place]) }, part)))) : [])
