@@ -137,9 +137,15 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     largest = max(faces, key=lambda place: place.box[2] - place.box[0], default=None)
     return Answer({
         "version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": small,
-        "look_at": [(largest.box[0] + largest.box[2]) / 2, (largest.box[1] + largest.box[3]) / 2] if largest else [0.5, 0.4],
+        "look_at": _eye(largest.box) if largest else [0.5, 0.4],
         "ways": _ways(call, ENLARGE, taken.choice, taken.size),
     })
+
+
+def _eye(face: tuple[float, float, float, float]) -> list[float]:
+    """About where one eye lies: lashes and iris show best whether a picture became sharper."""
+    left, top, right, bottom = face
+    return [left + 0.28 * (right - left), top + 0.4 * (bottom - top)]
 
 
 def _faces(call: Call, paper: sheets.Sheet, version: str) -> list[Place]:
