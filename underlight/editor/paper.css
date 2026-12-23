@@ -91,17 +91,20 @@
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) { color: var(--ul-wrongink); }
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) i { background-color: currentColor; }
 
-:root[data-underlight]:not([data-underlight-sheet]) .lg-node { --node-title-font-size: 19px; }
-:root[data-ul-inside] .lg-node { --node-title-font-size: 21px; }
-
 /* The head: the title where the paper has its margin, the arrow that folds a sheet in the margin itself. */
-:root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font-family: var(--pen); font-weight: 600; line-height: 28px; }
+:root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font: var(--type-title); }
+:root[data-underlight]:not([data-underlight-sheet]) :is([data-part=node-title], [data-part=node-title] *),
+:root[data-underlight][data-ul-inside]:not([data-ul-parts]) :is([data-part=node-title], [data-part=node-title] *) { font: var(--type-name); font-family: var(--file); }
+@media (max-width: 560px) { :root[data-underlight] :is([data-part=node-title], [data-part=node-title] *) { font: var(--type-name); } }
 :root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-lead], [data-part=node-header-row], .lg-node-header) { overflow: visible; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-title] { padding-left: 20px; }
 :root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-row], .ul-head) { translate: 0 -2px; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { position: absolute; left: -2px; top: 3px; opacity: 0; }
 :root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button], :root[data-underlight] [data-part=node-collapse-button]:focus-visible { opacity: .7; }
-:root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }
+:root[data-underlight] .lg-node { font-family: var(--file); }
+:root[data-underlight] .comfy-multiline-input { font-family: var(--file); }
+:root[data-underlight] .lg-node textarea { font: var(--type-word); font-family: var(--file); }
+:root[data-underlight-sheet] .lg-node textarea { font: var(--type-book); }
 :root[data-underlight] .lg-node :is(textarea, input):disabled { opacity: 1; color: var(--ul-quiet); }
 :root[data-underlight] .lg-node:not([data-collapsed]) div:has(> [data-testid=node-progress-fill]) { height: 4px; --tw-translate-y: 0; }
 :root[data-underlight] [data-testid=node-progress-fill] { background: var(--ul-run); }
@@ -141,4 +144,4 @@
 }
 .ul-blank { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center; }
 .ul-blank svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--ul-ticklit, currentColor) calc(var(--ul-tip, 0) * 100%), var(--ul-drawline, currentColor)); }
-.ul-blank p { margin: 0; text-wrap: balance; word-break: auto-phrase; text-align: center; font: 400 18px/32px var(--font-inter), sans-serif; color: var(--ul-text, currentColor); }
+.ul-blank p { margin: 0; text-wrap: balance; word-break: auto-phrase; text-align: center; font: var(--type-word); color: var(--ul-text, currentColor); }

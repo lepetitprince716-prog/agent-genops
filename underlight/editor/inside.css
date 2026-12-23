@@ -5,10 +5,11 @@
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] { align-self: flex-start; height: 44px; margin: 0 2px; border: 0; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--ul-open) 45%, var(--ul-ground)); color: var(--ul-ink); }
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] li:not([data-breadcrumb-item]) { display: none; }
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item]:has([data-active]) { background: var(--ul-open); }
-:root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button { height: 100%; padding-inline: 18px; background: none; color: inherit; font: 600 21px/28px var(--pen); }
+:root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button { height: 100%; padding-inline: 18px; background: none; color: inherit; font: var(--type-name); }
+:root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button[lang] { font: var(--type-line); }
 
 /* The deepest level is ComfyUI's own, only large enough to be read. */
-:root[data-ul-inside]:not([data-ul-parts]) .lg-node { --text-xs: 13px; --text-2xs: 13px; }
+:root[data-ul-inside]:not([data-ul-parts]) .lg-node { --text-xs: 14px; --text-2xs: 14px; }
 
 /* What ComfyUI says about a part with names of slots, the arrows and the values on the part say already. All of it is back while somebody pulls a line. */
 :root[data-ul-parts]:not([data-ul-pulling]) [data-subgraph-io-panel] { visibility: hidden; pointer-events: none; }
@@ -21,11 +22,13 @@
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-body] { padding-top: 12px; }
 :root[data-ul-parts] .lg-node[data-ul-role]:not(:has([data-testid=node-widget])) [data-part=node-body] { padding: 0 !important; }
 .lg-node [data-widget-type=underlight]:has(.ul-fed) { order: -1; }
-.ul-fed { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 32px; font-size: 15px; }
+.ul-fed { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 32px; font: var(--type-word); }
 .ul-fed label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; min-width: 0; }
 .ul-fed .ul-wide { grid-column: 1 / -1; }
-.ul-fed span { flex: 1 1 auto; min-width: 3em; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lg-node .ul-fed :is(input:not([type=checkbox]), select, output) { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; field-sizing: content; appearance: none; margin: 0 -6px 0 0; padding: 1px 6px; border: 0; border-radius: 2px; background: none; color: var(--node-foreground); font: inherit; text-align: right; }
+.ul-fed span { flex: 1 1 auto; min-width: min-content; color: var(--muted-foreground); }
+.lg-node .ul-fed :is(input:not([type=checkbox]), select, output) { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; field-sizing: content; appearance: none; margin: 0 -6px 0 0; padding: 1px 6px; border: 0; border-radius: 2px; background: none; color: var(--node-foreground); font: inherit; font-family: var(--file); font-variant-numeric: tabular-nums; text-align: right; }
+/* A number is never shortened. */
+.lg-node .ul-fed input[type=number] { flex: none; text-overflow: clip; }
 .lg-node .ul-fed :is(input, select):hover { background: var(--ul-field); }
 .lg-node .ul-fed .ul-mine { background: var(--ul-yellow); color: var(--ul-youink); }
 .ul-fed option { background: var(--ul-bar); color: var(--ul-ink); }
@@ -44,7 +47,7 @@
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea] > div:first-child { padding-inline: 0; }
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea] > div:first-child label { color: var(--muted-foreground); }
 :root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea-actions] { position: absolute; right: 0; background: var(--ul-paper); }
-:root[data-ul-parts] .lg-node[data-ul-role] textarea { padding: 4px 0 16px; mask-image: linear-gradient(#000 calc(100% - 18px), #0000); font-size: 15px; line-height: 23px; color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
+:root[data-ul-parts] .lg-node[data-ul-role] textarea { --whole: calc(4px + round(down, 100% - 4px, 1lh)); padding: 4px 0 0; mask-image: linear-gradient(#000 calc(var(--whole) - 22px), #0006 var(--whole), #0000 0); color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
 
 .ul-blank.ul-inlaid { display: block; }
 .ul-blank img { position: absolute; border-radius: 0 0 3px 3px; }

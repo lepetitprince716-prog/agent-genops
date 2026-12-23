@@ -3,17 +3,3 @@ underlight/desk/page/lettering/lettering.css
 underlight/desk/page/training/room.css
 
 underlight/desk/page/training/school.css
-
-underlight/editor/drawing.css
-
-underlight/editor/hand.css
-
-underlight/editor/inside.css
-
-underlight/editor/pane.js
-
-underlight/editor/paper.css
-
-underlight/editor/rulers.css
-
-underlight/editor/words.js

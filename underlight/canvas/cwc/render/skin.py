@@ -32,6 +32,7 @@ from ..canvas.textwidth import text_width
 from ..nodedefs.derive import widget_layout
 from ..nodedefs.types import NodeDef, WidgetKind
 from ..prompt.slots import DefLookup
+from ..render.letters import FONT, HEAVY, style
 from ..render.markup import attr, num, pair, text
 from ..render.notes import DiagramNotes, read_notes
 from ..render.svg import Rendering, link_shapes
@@ -86,13 +87,14 @@ PALETTES: dict[Theme, Palette] = {
     ),
 }
 
-FONT = "-apple-system, 'Helvetica Neue', Arial, sans-serif"
-HEADER_SIZE = 28
-PANEL_TITLE_SIZE = 22
+# Sizes of underlight/fonts/roles.css: title, name, ruler and small
+HEADER_SIZE = 24
+PANEL_TITLE_SIZE = 20
 TERMINAL_SIZE = 20
-MODULE_TITLE_SIZE = 15
-META_SIZE = 13  # panel meta lines and notes
-SUBTITLE_SIZE = 11
+MODULE_TITLE_SIZE = 17
+META_SIZE = 14  # panel meta lines and notes
+SUBTITLE_SIZE = 14
+SUBTITLE_DROP = 17  # its line of writing below the middle of the module
 BOLD = 1.08  # the width table is measured at regular weight; bold runs wider
 
 MARGIN = 40
@@ -115,8 +117,8 @@ DASH = "6 4"
 
 NOTE_GAP = 16
 NOTE_WRAP = 160
-NOTE_LINE = 17
-NOTE_BASELINE = 12.5  # first baseline below the top of a note's text block
+NOTE_LINE = 20
+NOTE_BASELINE = 14.5  # first baseline below the top of a note's text block
 NOTE_BELOW_GAP = 8  # a note under its module starts this far below it
 NOTE_CLEARANCE = 4  # free room a note's text keeps from links and boxes
 BRACKET_GAP = 12
@@ -154,7 +156,7 @@ def render_diagram(canvas: Canvas, defs: DefLookup, theme: Theme = Theme.LIGHT) 
         baseline = content.y - HEADER_GAP
         header.append(
             f'<text id="title" x="{num(content.x)}" y="{num(baseline)}" font-size="{HEADER_SIZE}" '
-            f'font-weight="700" fill="{palette.panel_title}">{text(notes.title)}</text>'
+            f'font-weight="{HEAVY}" fill="{palette.panel_title}">{text(notes.title)}</text>'
         )
         extent.append(Rect(content.x, baseline - HEADER_SIZE, _width(notes.title, HEADER_SIZE, bold=True), HEADER_SIZE))
     box = (bounding(extent) if extent else Rect(0, 0, 0, 0)).inflate(MARGIN, MARGIN, MARGIN, MARGIN)
@@ -184,7 +186,7 @@ def render_diagram(canvas: Canvas, defs: DefLookup, theme: Theme = Theme.LIGHT) 
         f'width="{num(box.w)}" height="{num(box.h)}" font-family="{attr(FONT)}">'
     )
     return Rendering(
-        svg="\n".join([head, *body, "</svg>"]) + "\n",
+        svg="\n".join([head, *filter(None, [style()]), *body, "</svg>"]) + "\n",
         view_box=(box.x, box.y, box.w, box.h),
         groups=len(groups),
         nodes=len(nodes),
@@ -232,7 +234,7 @@ def _panel(index: int, group: Group, depth: int, notes: DiagramNotes, palette: P
         f'<g class="panel" id="group-{index}">',
         _rect(rect, f'rx="{PANEL_RADIUS}" fill="{fill}"'),
         f'<text class="panel-title" x="{num(rect.x + PANEL_PAD)}" y="{num(baseline)}" font-size="{PANEL_TITLE_SIZE}" '
-        f'font-weight="700" fill="{palette.panel_title}">{text(title)}</text>',
+        f'font-weight="{HEAVY}" fill="{palette.panel_title}">{text(title)}</text>',
     ]
     meta = notes.groups.get(group.title)
     if meta is not None:
@@ -300,14 +302,14 @@ def _module(node: Node, rect: Rect, defs: DefLookup, palette: Palette) -> str:
         f"<title>{text(f'{node.type} (id {node.key})')}</title>",
         _rect(rect, f'rx="{MODULE_RADIUS}" fill="{palette.module}" stroke="{stroke}" stroke-width="{MODULE_STROKE}"{dash}'),
     ]
-    title_y = cy - 2 if subtitle else cy + MODULE_TITLE_SIZE * 0.35
+    title_y = cy - 3 if subtitle else cy + MODULE_TITLE_SIZE * 0.35
     parts.append(
-        f'<text class="title" x="{num(cx)}" y="{num(title_y)}" font-size="{MODULE_TITLE_SIZE}" font-weight="700" '
+        f'<text class="title" x="{num(cx)}" y="{num(title_y)}" font-size="{MODULE_TITLE_SIZE}" font-weight="{HEAVY}" '
         f'text-anchor="middle" fill="{stroke}">{text(title)}</text>'
     )
     if subtitle:
         parts.append(
-            f'<text class="subtitle" x="{num(cx)}" y="{num(cy + 13)}" font-size="{SUBTITLE_SIZE}" '
+            f'<text class="subtitle" x="{num(cx)}" y="{num(cy + SUBTITLE_DROP)}" font-size="{SUBTITLE_SIZE}" '
             f'text-anchor="middle" fill="{palette.accent if bypass else palette.primary_soft}">{text(subtitle)}</text>'
         )
     parts.append("</g>")
@@ -322,7 +324,7 @@ def _terminal(node: Node, rect: Rect, defs: DefLookup, palette: Palette) -> str:
         f"<title>{text(f'{node.type} (id {node.key})')}</title>"
         + _rect(rect, f'rx="{MODULE_RADIUS}" fill="{palette.terminal}"')
         + f'<text class="title" x="{num(cx)}" y="{num(cy + TERMINAL_SIZE * 0.35)}" font-size="{TERMINAL_SIZE}" '
-        f'font-weight="700" text-anchor="middle" fill="{palette.terminal_text}">{text(title)}</text>'
+        f'font-weight="{HEAVY}" text-anchor="middle" fill="{palette.terminal_text}">{text(title)}</text>'
         "</g>"
     )
 

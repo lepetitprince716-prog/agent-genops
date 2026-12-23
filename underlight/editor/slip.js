@@ -6,6 +6,7 @@ import { look, said, takePrompt, writing } from './said.js'
 /** One sentence under the slip one writes on, with what can be done about it. */
 export const note = h('div', { className: 'ul-note', role: 'status', hidden: true })
 const above = h('div', { className: 'underlight-slip', role: 'status' })
+above.dataset.letters = ''
 const answerField = h('textarea', { rows: 2, spellcheck: false, className: 'ul-answer' })
 let told = '', first = null
 

@@ -8,17 +8,20 @@ const watched = new ResizeObserver(layAgain)
 
 /** Put an element of ours on a sheet, below what is there already, or with `head` into its head. With `grow` it takes the height that is left.
  *  With `over` it lies over the whole sheet below the head, takes no room and lets clicks through.
+ *  `label` is what ComfyUI calls it to a person.
  *  It takes no part in the job or the file, and stays through a visit inside and in another tab. The same name again exchanges the element.
  *  Returns a function that takes it away. */
-export function own(node, name, element, { head = false, grow = false, over = false } = {}) {
+export function own(node, name, element, { head = false, grow = false, over = false, label } = {}) {
   if (head || over) return intoStrip(node, name, element, head ? 'ul-head' : 'ul-over')
   const there = node.widgets?.find(each => each.name === name)
   if (there && there.type !== 'underlight') throw new Error(`${name} is a control of ComfyUI's own on ${node.title}`)
   if (there?.element === element) return () => away(node, there)
   if (there) away(node, there)
+  element.dataset.letters = ''
   const high = () => element.offsetHeight
   const widget = node.addDOMWidget(name, 'underlight', element, { serialize: false, hideOnZoom: false, ...(grow ? {} : { getMinHeight: high, getMaxHeight: high }) })
   widget.serialize = false
+  if (label) widget.label = label
   if (grow) element.dataset.ulGrows = ''
   else watched.observe(element)
   return () => away(node, widget)
@@ -55,6 +58,7 @@ function intoStrip(node, name, element, place) {
 /** A press on a word of ours is no press on the sheet, or ComfyUI would select it and lay its tools over the head. */
 function stripOf(place) {
   const strip = Object.assign(document.createElement('div'), { className: place })
+  strip.dataset.letters = ''
   for (const event of ['pointerdown', 'mousedown', 'pointerup', 'click', 'dblclick']) strip.addEventListener(event, told => told.stopPropagation())
   return strip
 }

@@ -11,6 +11,7 @@ import { isInner, standing } from './table.js'
 
 const DRAWS = ['waiting', 'drawing'], MOST = 5, TRIES = 60, SIDES = ['width', 'height']
 const layer = h('div', { className: 'ul-tried', tabIndex: -1 })
+layer.dataset.letters = ''
 let hung = null, lies = '', going = {}
 
 /** The pictures of a version that show several values of one setting. A wall of drafts has none: each of those has words of its own. */

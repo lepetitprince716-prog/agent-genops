@@ -104,6 +104,8 @@ function tighten(strip, anew = false) {
   if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
 }
 
+document.fonts.addEventListener('loadingdone', () => document.querySelectorAll('.lg-node > .ul-head').forEach(strip => tighten(strip, true)))
+
 /** The notes of our file while its outermost sheets are in front. */
 const outside = () => app.canvas?.graph && app.canvas.graph === front() ? markOf(front()) : null
 

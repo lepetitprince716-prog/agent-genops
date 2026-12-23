@@ -1,6 +1,6 @@
 .lg-node :is(.ul-foot, .ul-before), .lg-node > .knob-pair {
   --knob-paper: var(--ul-paper); --knob-text: var(--ul-text); --knob-quiet: var(--ul-quiet); --knob-mark: var(--ul-mark); --knob-tick: var(--ul-tick);
-  --knob-yellow: var(--ul-yellow); --knob-youink: var(--ul-youink); --knob-key: var(--ul-key); --knob-letters: var(--ul-letters);
+  --knob-yellow: var(--ul-yellow); --knob-youink: var(--ul-youink); --knob-key: var(--ul-key);
 }
 :root:not([data-ul-knobs]) .ul-foot > .knob-panel, :root[data-ul-knobs] .ul-foot > .ul-row { display: none; }
 
@@ -12,15 +12,15 @@
   & [data-widget-type=underlight]:has(.ul-words) { min-height: 54px !important; }
 }
 /* A print of its own under the rulers, which hangs on the sheet of the picture and lies in the same light. */
-.lg-node > .knob-pair { position: absolute !important; z-index: 1; border-radius: 3px; overflow: hidden; background: var(--ul-grain, none), var(--ul-paper); background-blend-mode: soft-light, normal; box-shadow: 0 10px 26px var(--ul-shadow); font: 400 16px/24px var(--ul-letters); }
+.lg-node > .knob-pair { position: absolute !important; z-index: 1; border-radius: 3px; overflow: hidden; background: var(--ul-grain, none), var(--ul-paper); background-blend-mode: soft-light, normal; box-shadow: 0 10px 26px var(--ul-shadow); font: var(--type-word); }
 :root[data-ul-phase=drawing] .knob-pair { pointer-events: none; }
 .lg-node > .knob-pair.knob-bare { visibility: hidden; }
 
 /* The strip of five lies over the table in the light of the lamp, and nothing of the sheets shows beside it. */
 .ul-tried {
-  position: fixed; z-index: 890; display: flex; justify-content: center; outline: none; background: var(--ul-ground); font: 400 16px/24px var(--ul-letters);
+  position: fixed; z-index: 890; display: flex; justify-content: center; outline: none; background: var(--ul-ground); font: var(--type-word);
   --knob-paper: var(--ul-lit); --knob-text: var(--ul-litink); --knob-quiet: var(--ul-litsoft); --knob-mark: var(--ul-graphite); --knob-tick: var(--ul-ticklit);
-  --knob-yellow: var(--ul-you); --knob-youink: var(--ul-youink); --knob-key: var(--ul-litink); --knob-run: var(--ul-run); --knob-letters: var(--ul-letters);
+  --knob-yellow: var(--ul-you); --knob-youink: var(--ul-youink); --knob-key: var(--ul-litink); --knob-run: var(--ul-run);
 }
 .ul-tried > .knob-five-up { width: 100%; max-width: 1180px; box-sizing: border-box; padding: 20px 22px 18px; border-radius: 3px; background: var(--ul-grain, none), var(--ul-lit); background-blend-mode: soft-light, normal; box-shadow: var(--ul-halo); }
 
@@ -31,20 +31,22 @@
   .ul-foot :is(.knob-sizes, .knob-lists) { grid-column: 1 / -1; }
   .ul-foot .knob-shapes { gap: 8px; }
 }
+/* The words beside the button are whole in every language: where they need more than half a sheet they take the gap as well. */
+@container (min-width: 500px) { .ul-foot .knob-foot { justify-self: end; width: max-content; min-width: 100%; max-width: calc(100% + 40px); } }
+/* On a phone the table opens at 80 %. */
+@media (max-width: 560px) { .ul-foot .knob-said { font: var(--type-word); font-family: var(--values); } }
 
-/* The number and its field are always whole. In a language with long words these two go on in a second line. */
-.ul-foot :is(.knob-five, .knob-give) { flex: 0 1 auto; min-width: 0; height: auto; max-height: 38px; white-space: normal !important; text-align: end; text-wrap: balance; word-break: keep-all; font-size: 14px; line-height: 18px; }
-.ul-foot .knob-five { flex-shrink: 100000; min-width: min-content; }
-.ul-foot .knob-value { min-width: 64px; }
 .ul-foot .knob-five[hidden] + .knob-value { margin-inline-start: auto; }
-.ul-foot .knob-name { flex: none; min-width: 0; line-height: 19px; white-space: normal; text-wrap: balance; word-break: auto-phrase; }
+.ul-foot :is(.knob-sheet, .knob-rulers) { column-gap: 40px; }
 .ul-before .knob-pair { gap: 14px; }
+.ul-before .knob-pair .knob-pair-back { font-family: var(--values); }
 .ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
 /* What the first picture was made with, where later ones have the picture before. */
-.ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-variant-numeric: tabular-nums; }
+.ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-family: var(--values); font-variant-numeric: tabular-nums; }
 
-.ul-foot .ul-writes { font-size: 15px; }
-.ul-foot .ul-writes > span { color: var(--ul-quiet); }
-.lg-node .ul-foot .ul-writes textarea { field-sizing: content; min-height: 32px !important; max-height: 82px; padding: 4px 10px; border-radius: 2px; line-height: 24px; background: color-mix(in srgb, var(--ul-mark) 11%, var(--ul-paper)); }
-.lg-node .ul-foot .ul-mine textarea { background: var(--ul-yellow); color: var(--ul-youink); }
+.ul-foot .ul-writes { display: flex; flex-wrap: wrap; align-items: end; gap: 0 12px; }
+.ul-foot .ul-writes > span { flex: none; padding: 4px 0; color: var(--ul-quiet); white-space: nowrap; }
+.ul-foot .ul-writes textarea { flex: 1 1 120px; }
+.lg-node .ul-foot .ul-writes textarea { field-sizing: content; min-height: 32px !important; max-height: 80px; padding: 4px 0; font: var(--type-book); background: linear-gradient(currentColor 0 0) 0 100% / 100% var(--space-rule) no-repeat; }
+.lg-node .ul-foot .ul-mine textarea { background-color: var(--ul-yellow); color: var(--ul-youink); }
 :is(.lg-node, .ul-tried) :is(.knob-seed, .knob-range .knob-number) input { field-sizing: content; width: auto !important; min-width: 2ch; max-width: 9ch; }

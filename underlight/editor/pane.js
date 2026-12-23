@@ -1,4 +1,5 @@
 import { app } from '/scripts/app.js'
+import { languageOf } from '/underlight/fonts/speaks.js'
 import { say } from './hub.js'
 import { follow } from './moment.js'
 import { front, hostOf, markOf, sheets, standing } from './table.js'
@@ -8,9 +9,10 @@ const page = document.documentElement
 document.head.appendChild(document.createElement('style')).textContent = `
 :root[data-ul-folded] [data-testid=canvas-menu], :root[data-ul-folded] .pointer-events-auto:has(> [data-testid=zoom-controls-button]) { display: none !important; }
 .ul-strip { position: fixed; z-index: 900; left: 16px; right: 60px; top: 6px; height: 30px; display: flex; justify-content: space-between; pointer-events: none; }
-.ul-strip button { pointer-events: auto; height: 30px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--ul-sheet, #333); color: var(--ul-ink, #eee); font: 500 14px/30px var(--font-inter), sans-serif; cursor: pointer; }
+.ul-strip button { pointer-events: auto; height: 30px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--ul-sheet, #333); color: var(--ul-ink, #eee); font: var(--type-word); cursor: pointer; }
 .ul-strip button:focus-visible { outline: 2px solid var(--ul-you, #ffd84d); outline-offset: 2px; }
 .ul-strip button:first-child { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ul-strip .ul-said { font: var(--type-line); }
 .ul-strip button:last-child { margin-left: auto; }
 .ul-strip button:disabled { opacity: .7; cursor: default; }
 .ul-strip button[hidden] { display: none; }`
@@ -36,6 +38,7 @@ export function fold() {
 
 /** With the bars away nothing of ComfyUI's leads out of a sheet or starts it. */
 const strip = Object.assign(document.createElement('div'), { className: 'ul-strip' })
+strip.dataset.letters = ''
 const back = document.createElement('button'), draw = document.createElement('button')
 strip.append(back, draw)
 back.addEventListener('click', () => app.canvas.setGraph(above()))
@@ -51,7 +54,12 @@ function tellStrip() {
   if (!folded) return strip.remove()
   const { graph } = app.canvas, inside = graph !== front()
   back.hidden = !inside
-  if (inside) back.textContent = `← ${above().name ?? nameOfFile()}`
+  if (inside) {
+    const part = above().name
+    back.textContent = `← ${part ?? nameOfFile()}`
+    back.lang = languageOf(back.textContent)
+    back.classList.toggle('ul-said', part === undefined)
+  }
   draw.hidden = !inside && sheets().some(({ node }) => node.widgets?.some(({ name, type }) => type === 'underlight' && name === 'go'))
   draw.disabled = phase === 'drawing'
   draw.textContent = say(draw.disabled ? 'desk.drawing' : 'desk.draw')

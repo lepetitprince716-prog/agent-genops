@@ -34,7 +34,7 @@
 .ul-developing .run svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ul-developing .run path { fill: none; stroke: var(--ul-run); stroke-width: 8; stroke-linecap: round; }
 .ul-developing .run path + path { fill: var(--ul-run); stroke: none; }
-.ul-left { font: 500 16px/28px var(--font-inter), sans-serif; color: var(--ul-text); white-space: nowrap; }
+.ul-left { font: var(--type-word); font-family: var(--values); font-variant-numeric: tabular-nums; color: var(--ul-text); white-space: nowrap; }
 .ul-left:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

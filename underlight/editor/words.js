@@ -1,3 +1,5 @@
+import { reading } from '/underlight/fonts/speaks.js'
+import { sizeOf } from '/underlight/fonts/type.js'
 import { say } from './hub.js'
 import { h, sign } from './signs.js'
 import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said.js'
@@ -7,15 +9,17 @@ import { note } from './slip.js'
 import { standing } from './table.js'
 import { changedWords } from './yellow.js'
 
-const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]], BESIDE = [[24, 36, 1], [20, 30, 2], [16, 26, 6]], OPEN = 260
+/** The largest step at which the words have room, with how many lines they may take. */
+const FRESH = ['hint-wide', 'hint-low', 'hint-narrow', 'sentence-wide'], WRITTEN = { 'sentence-wide': 3, 'sentence-low': 4, line: 6 }, LINES = 6, OPEN = 260
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
+const read = reading(slipField)
 const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
 const under = h('div', { className: 'ul-under', ariaHidden: true })
 const old = h('p', { lang: 'en' })
 const use = h('button', { type: 'button', className: 'ul-act', onclick: useOlder })
 const its = {
-  slip: h('div', { className: 'ul-slip' }, slipField),
+  slip: h('div', { className: 'ul-slip' }, slipField, read.element),
   prompt: h('div', { className: 'ul-prompt' }, under, prompt),
   old: h('div', { className: 'ul-old' }, old, use),
 }
@@ -39,17 +43,23 @@ export function shield(element) {
 }
 shield(words)
 
+/** Broken between words the same sentence may take a line more. */
+const tall = () => Math.max(slipField.scrollHeight, read.element.scrollHeight)
+const both = style => { for (const one of [slipField, read.element]) Object.assign(one.style, style) }
+
 /** A blank slip is as large as the sheet lets it be, a written one as high as its words. */
 function fit(fresh) {
-  slipField.style.height = fresh ? '100%' : '0'
+  both({ height: fresh ? '100%' : '0' })
   const room = fresh ? slipField.clientHeight : 0
-  for (const [size, line, lines] of fresh ? FRESH : 'ulPane' in document.documentElement.dataset ? BESIDE : WRITTEN) {
-    Object.assign(slipField.style, { fontSize: `${size}px`, lineHeight: `${line}px` })
-    const high = fresh ? room : lines * line
-    if (slipField.scrollHeight <= high + 1) break
+  let most
+  for (const role of fresh ? FRESH : Object.keys(WRITTEN)) {
+    const [size, line] = sizeOf(role)
+    both({ fontSize: `${size}px`, lineHeight: `${line}px` })
+    most = LINES * line
+    if (tall() <= (fresh ? room : WRITTEN[role] * line) + 1) break
   }
-  if (!fresh) slipField.style.height = `${Math.min(slipField.scrollHeight, 6 * 26)}px`
-  its.slip.classList.toggle('ul-more', slipField.scrollHeight > slipField.clientHeight + 2)
+  if (!fresh) both({ height: `${Math.min(tall(), most)}px` })
+  its.slip.classList.toggle('ul-more', tall() > slipField.clientHeight + 2)
 }
 
 function fill(field, text) {
@@ -74,6 +84,7 @@ function show(now) {
   fill(slipField, idea)
   slipField.placeholder = say('editor.write_here')
   slipField.ariaLabel = say('editor.idea')
+  read.show()
   its.slip.classList.toggle('ul-fresh', fresh)
   its.prompt.hidden = !open
   its.old.hidden = !older
@@ -96,7 +107,7 @@ function show(now) {
     its.prompt.style.setProperty('--ul-whole', `${prompt.scrollHeight}px`)
     its.prompt.style.setProperty('--ul-open', `${Math.min(prompt.scrollHeight, OPEN)}px`)
   }
-  const high = note.offsetHeight + (fresh ? 0 : slipField.scrollHeight + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight + 38 : 0))
+  const high = note.offsetHeight + (fresh ? 0 : tall() + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight + 38 : 0))
   if (high === needed || (its.prompt.classList.contains('ul-long') && document.activeElement === prompt)) return
   needed = high
   layAgain()
@@ -104,6 +115,7 @@ function show(now) {
 
 heed(heard)
 new ResizeObserver(() => show(said())).observe(words)
+document.fonts.addEventListener('loadingdone', () => show(said()))
 
 /** The field of ComfyUI's own is covered only on a sheet where ours stands. Without this rule it is back. */
 const cover = document.head.appendChild(document.createElement('style'))
@@ -112,7 +124,7 @@ standing((sheets, why) => {
   cover.textContent = ''
   const now = said()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
-  own(now.node, 'words_by_hand', words, { grow: true })
+  own(now.node, 'words_by_hand', words, { grow: true, label: say('editor.idea') })
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   cover.textContent = `${node} [data-widget-name="${CSS.escape(now.box.name)}"] { display: none; }`
   look(true)

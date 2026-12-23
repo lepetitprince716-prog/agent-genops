@@ -28,6 +28,7 @@ from ..canvas.model import Canvas, Node, NodeMode, id_order
 from ..canvas.reroutes import LinkPath, Reroutes, SegmentKey, link_paths
 from ..nodedefs.types import Behavior, NodeDef
 from ..prompt.slots import DefLookup
+from ..render.letters import FONT
 from ..render.markup import attr as _attr
 from ..render.markup import num as _n
 from ..render.markup import pair as _p
@@ -51,14 +52,13 @@ LINK_STROKE = "#99aaaa"
 SLOT_FILL = "#99cc99"
 BYPASS_OPACITY = 0.4
 GROUP_OPACITY = 0.2
-TITLE_SIZE = 14
+TITLE_SIZE = 14  # as ComfyUI draws them: this picture shows whether its letters fit its boxes
 WIDGET_SIZE = 12
 NOTE_TEXT_SIZE = 12
 NOTE_LINE_HEIGHT = 18
 SLOT_RADIUS = 3.5
 REROUTE_RADIUS = 4
 DASH = "6 4"
-FONT = "sans-serif"
 _MAX_VALUE_CHARS = 30
 
 _COLOR = re.compile(r"^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$")
@@ -123,7 +123,7 @@ def render(canvas: Canvas, defs: DefLookup, *, show_values: bool = False) -> Ren
     view = (box.x, box.y, box.w, box.h)
     head = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{_n(box.x)} {_n(box.y)} {_n(box.w)} {_n(box.h)}" '
-        f'width="{_n(box.w)}" height="{_n(box.h)}" font-family="{FONT}">'
+        f'width="{_n(box.w)}" height="{_n(box.h)}" font-family="{_attr(FONT)}">'
     )
     svg = "\n".join([head, *body, "</svg>"]) + "\n"
     return Rendering(

@@ -1,3 +1,4 @@
+import { languageOf } from '/underlight/fonts/speaks.js'
 import { app } from '/scripts/app.js'
 import { api } from '/scripts/api.js'
 import { held } from './choices.js'
@@ -103,6 +104,9 @@ function lie() {
   const { left, top, right, bottom } = roomFor()
   Object.assign(ground.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` })
   if (ground.nextSibling !== canvas) canvas.before(ground)
+  // The first tab is the file, which carries what the person wrote.
+  const file = document.querySelector('[data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button')
+  if (file) file.lang = languageOf(file.textContent)
 }
 
 standing((all, why) => {

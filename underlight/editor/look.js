@@ -1,4 +1,5 @@
 import { app } from '/scripts/app.js'
+import { faceOf } from '/underlight/fonts/type.js'
 import { canvasColors, skinVars, themeVars, wireColors } from './palette.js'
 
 const root = document.documentElement
@@ -55,7 +56,7 @@ function takeOff() {
 
 function paintCanvas(skin) {
   const canvas = app.canvas
-  const wires = wireColors(skin), graph = { ...canvasColors(skin), linkStyle: 'solid' }
+  const wires = wireColors(skin), face = faceOf('file') || window.LiteGraph.NODE_FONT, graph = { ...canvasColors(skin), linkStyle: 'solid', NODE_FONT: face, GROUP_FONT: face }
   const ours = { ...OURS, clear_background_color: 'transparent', background_image: '', _pattern: undefined, node_title_color: skin.ink, default_link_color: skin.soft }
   before ??= [
     new Kept(window.LiteGraph, graph), new Kept(canvas, ours),
@@ -67,6 +68,10 @@ function paintCanvas(skin) {
   Object.assign(canvas.constructor.link_type_colors, wires)
   canvas.setDirty(true, true)
 }
+
+/** A canvas asks for a typeface only when it draws with it, and is not drawn again when it has come. */
+document.fonts.addEventListener('loadingdone', () => worn && app.canvas?.setDirty(true, true))
+for (const link of document.querySelectorAll('link[href*="/underlight/fonts/"]')) link.addEventListener('load', () => worn && paintCanvas(worn))
 
 /** ComfyUI paints its own palette over ours when the person picks one, or when it finishes loading. */
 new MutationObserver(() => {

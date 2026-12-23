@@ -21,7 +21,7 @@ writes ``docs/images/<name>-<palette>.png``:
   over height) is widened to it with the frontend's empty grid, so none shows taller than that.
 
 What the script changes in the page, and nothing else: the frontend's own menus, tabs and toasts
-are hidden; canvas text is drawn in the system sans-serif, because the frontend's bundled Inter
+are hidden; all text is drawn in the typeface of the desk, because the frontend's bundled Inter
 renders slanted in headless Chrome; the minimap, canvas info and link midpoint markers are off;
 the missing-model highlight is cleared (the server has no model files). The server is never
 changed: the harness answers settings writes in the page. The pictures are then reduced to 256
@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT.parent))
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 from cwc.cli import main as cwc_main  # noqa: E402
+from cwc.render.letters import FONT, faces  # noqa: E402
 from harness import open_session  # noqa: E402
 from PIL import Image  # noqa: E402
 from playwright.sync_api import TimeoutError as PlaywrightTimeout  # noqa: E402
@@ -89,18 +90,17 @@ SETTINGS = {
 HIDE_CHROME = """
 #graph-canvas-container > div.pointer-events-none { display: none !important; }
 .z-toast, .p-toast, .p-dialog-mask { display: none !important; }
-* { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif !important; font-style: normal !important; }
-textarea.comfy-multiline-input { font-family: Menlo, Consolas, monospace !important; }
-"""
+* { font-family: %s !important; font-style: normal !important; }
+""" % FONT
 
 LOAD = r"""
-async ([wf, place]) => {
+async ([wf, place, sans]) => {
   // Load the canvas. Without ``place``, return the content bounds and the group boxes. With
   // ``place`` = [cx, cy, scale], draw the canvas at that scale with canvas point (cx, cy) in the
   // middle of the viewport.
   const frames = (n) => new Promise((r) => { const s = () => (n-- <= 0 ? r() : requestAnimationFrame(s)); s(); });
   const LG = window.LiteGraph;
-  const sans = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  await Promise.all([400, 600].map((weight) => document.fonts.load(`${weight} 14px ${sans}`, 'Aa 09')));
   LG.NODE_FONT = sans;
   LG.GROUP_FONT = sans;
   await window.app.loadGraphData(wf, true, false, null, {});
@@ -192,12 +192,12 @@ def finish(png: bytes) -> bytes:
 
 
 def shoot(url: str, shot: Shot, workflow: dict, palette: str) -> tuple[bytes, dict]:
-    measured = run_in_page(url, palette, (1600, 900), lambda s: s.page.evaluate(LOAD, [workflow, None]))
+    measured = run_in_page(url, palette, (1600, 900), lambda s: s.page.evaluate(LOAD, [workflow, None, FONT]))
     place, viewport = plan(shot, measured)
 
     def capture(s):
-        s.page.add_style_tag(content=HIDE_CHROME)
-        s.page.evaluate(LOAD, [workflow, list(place)])
+        s.page.add_style_tag(content=HIDE_CHROME + faces())
+        s.page.evaluate(LOAD, [workflow, list(place), FONT])
         s.page.wait_for_timeout(500)
         return s.page.screenshot(type="png", animations="disabled", caret="hide"), s.versions()
 
