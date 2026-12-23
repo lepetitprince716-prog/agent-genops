@@ -68,5 +68,6 @@ A picture that is finished but wrong is no trouble of that kind. Most often the 
 | The tools are missing, or it is the first picture | [first-day.md](first-day.md) |
 | Looking at a picture, comparing two, or you cannot see | [looking.md](looking.md) |
 | The same trouble twice, or ComfyUI does not start | [trouble.md](trouble.md) |
+| The same steps come again, or they bring a workflow they found | [own-cards.md](own-cards.md) |
 | The person works with node graphs, or wants a job no card does | [own-graphs.md](own-graphs.md) |
 | The graphics card is in another computer than you | [other-computer.md](other-computer.md) |

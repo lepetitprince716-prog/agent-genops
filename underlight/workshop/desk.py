@@ -28,13 +28,15 @@ def list_own_cards(call: Call) -> Answer:
 @operation()
 def read_workflow(
     call: Call,
-    file: Annotated[str, "Full path of a workflow (.json), or of a picture or clip that carries one. Empty: the one read last."] = "",
+    file: Annotated[str, "Full path of a workflow (.json), or of a picture or clip that carries one."] = "",
     workflow: Annotated[str, "Its number, w-..., to read it once more."] = "",
     open_now: Annotated[bool, "Read the one that is open in ComfyUI's editor at this moment."] = False,
 ) -> Answer:
     """Read a ComfyUI workflow somebody found: what it takes and gives, which models and packs it needs and which of them are here, and every setting. Nothing runs and nothing is installed."""
     if open_now:
         workflow = _from_the_editor(call)
+    if not file and not workflow:  # the last one would be another one than they mean
+        raise Trouble("argument_missing", operation="read_workflow", argument="file")
     found = work.read(call, carried.open_file(_found(call, file))) if file else work.again(call, workflow)
     if found.card:
         return Answer({"workflow": found.id, "card": giving.told(call, found.card)}, Next("make_card", {"workflow": found.id, "name": found.card["cards"][found.card["card"]]["card"]["own"]["name"]}, call.say("workshop.next.take")))
