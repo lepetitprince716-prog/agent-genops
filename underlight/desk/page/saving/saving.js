@@ -23,7 +23,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   root.innerHTML = `
     ${hand}<link rel="stylesheet" href="${sheet}">
     <form class="bench">
-      <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i><p class="says" hidden></p></div></div>
+      <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i></div><p class="says" hidden></p></div>
       <div class="told" role="status"><p></p></div>
       <div class="places" role="radiogroup"></div>
       <label class="folder"><span></span><input spellcheck="false" autocomplete="off"></label>

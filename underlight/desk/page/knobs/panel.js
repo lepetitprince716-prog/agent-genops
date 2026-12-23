@@ -120,7 +120,7 @@ export function panel(door) {
   function seedOf(knob) {
     const one = field({ knob: { ...SEED, name: knob.name }, name: 'knob-number knob-seed', typed: seed => turn({ seed }) })
     one.write(now.seed?.value ?? 0)
-    one.input.style.width = `${Math.min(9, Math.max(4, one.input.value.length))}ch`
+    one.input.style.width = `${Math.max(4, one.input.value.length)}ch`
     return el('label', 'knob-choice', el('span', 'knob-quiet', knob.name), one.element)
   }
 

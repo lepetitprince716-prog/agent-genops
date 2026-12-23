@@ -39,6 +39,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
     ${look}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <form class="beside">
       <label class="slip"><textarea id="words" rows="1" maxlength="400"></textarea></label>
+      <slot name="given"></slot>
       <p class="know" role="status"></p>
       <div class="several" role="group" hidden></div>
       <div class="turns" hidden></div>

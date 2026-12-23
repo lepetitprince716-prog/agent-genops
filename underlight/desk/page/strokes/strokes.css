@@ -9,6 +9,7 @@
 @media (max-width: 560px) {
   .samples { gap: 2px }
   .samples .opt { padding: 5px 5px 3px; gap: 2px; font: var(--type-small) }
+  .samples .opt span { padding: 2px 9px; margin-inline: -9px; white-space: nowrap }
 }
 /* a low window has no room for the pictures and large words at once: the whole sentence comes first */
 @media (min-width: 1101px) and (max-height: 1000px) { .rest .words:has(.samples) .slip.first { --slip-by: 12px; &, & :is(textarea, .read) { font: var(--type-sentence) } } }

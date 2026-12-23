@@ -7,6 +7,7 @@ import { canTry, giveBack, own, set, stylesWith, takeBack, tried, valueOf } from
 import { writings } from './controls.js'
 import { drawers, wornBase } from './wearing.js'
 import { widest } from './table.js'
+import { canGive, give } from './given.js'
 import { panel } from './knobs/panel.js'
 import { pair } from './knobs/pair.js'
 import { hang } from './knobs/hang.js'
@@ -165,7 +166,7 @@ export const door = {
   },
   openStyles: () => drawers('style'),
   wearsStyles: () => !desk.card.page,
-  others: () => desk.offers.has('open_training') && !desk.card.page ? [{ name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }] : [],
+  others: () => desk.card.page ? [] : [desk.offers.has('open_training') && { name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }, canGive(desk.card) && { name: say('desk.give'), act: () => give(desk.card, model()) }].filter(Boolean),
   extra: () => [...writings(), ...wornBase()]
 }
 

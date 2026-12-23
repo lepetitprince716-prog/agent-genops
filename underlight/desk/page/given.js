@@ -16,9 +16,11 @@ export async function give(card, model = '') {
   return true
 }
 
+export const canGive = card => Boolean(desk.offers.has('give_card') && card?.models.length && !card.own)
+
 /** A card that came with the pack as a workflow for any ComfyUI. One of the person's own has its own line for it, and a card that opens a tool draws with no nodes. */
 export function giveAct(card, model = () => '') {
-  if (!desk.offers.has('give_card') || !card?.models.length || card.own) return null
+  if (!canGive(card)) return null
   const there = () => h('span', { class: 'quiet given', role: 'status' }, say('desk.give.done'))
   const gives = act('save', say('desk.give'), { class: 'given', onclick: async () => { if (await give(card, model())) gives.replaceWith(there()) } })
   return desk.given?.card === card.id ? there() : gives

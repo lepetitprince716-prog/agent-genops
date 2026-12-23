@@ -69,7 +69,8 @@ new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines()
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), signPlace = h('div', { class: 'contents' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, hands, body, signPlace, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
+const givePlace = h('div', { class: 'giving' })
+$('notes').after(head, idea.place, givePlace, before, hands, body, signPlace, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
 const begin = () => { const { go, off } = press(); if (!off) go?.() }
 form.onsubmit = event => { event.preventDefault(); begin() }
 
@@ -199,6 +200,7 @@ view(() => {
   if (desk.writing && kind === 'rest') { desk.writing = false; idea.text.focus({ preventScroll: true }) }
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape)), fetches = Boolean(lack?.bytes && ['rest', 'hand'].includes(kind))
+  fill(givePlace, [spoken(), kind, card, tool, desk.kind, desk.given?.card], () => [given(kind, card, tool)].filter(Boolean))
   fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card], () => tops(kind, card, tool, version, begun, fetches))
   // an own picture that stands upright has its cards beside it: there the one that fits comes first
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
@@ -212,6 +214,8 @@ view(() => {
   before.hidden = kind !== 'hand' && kind !== 'tool' && !theirs
   if (theirs || kind === 'hand' && drawsAgain(card)) castOf()
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : [])
+
+  underSlip(givePlace)
 
   const since = turnedSince(begun === version ? begun : null), stand = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? '')
   // under a cursor no word changes by itself
@@ -258,7 +262,7 @@ view(() => {
   if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   // with a card in the hand the sentence is the first thing under its name
   const onTop = kind === 'hand' && shows.next
-  if (onTop !== (next.place.parentElement !== say_)) onTop ? before.before(next.place) : say_.prepend(next.place)
+  if (onTop !== (next.place.parentElement !== say_)) onTop ? givePlace.before(next.place) : say_.prepend(next.place)
   if (onTop) say_.hidden = true
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version)], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && (begun || isTraced(version)) && tune(), button()])
   const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
@@ -293,6 +297,18 @@ const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'c
 head.append(headRest)
 say_.append(sayRest)
 
+/** The same line as in the title, for a sheet too narrow to hold it there: it stands under the person's sentence. */
+const given = (kind, card, tool) => kind === 'hand' ? giveAct(card, () => kindOf(card)?.id ?? '') : kind === 'tool' && liesBeside(tool) ? giveAct(cardOf(tool)) : null
+
+/** A tool that brings a slip of its own takes the line in under it. */
+function underSlip(line) {
+  const own = before.querySelector('.slip'), drawn = [...before.children].find(one => one.shadowRoot?.querySelector('slot[name=given]'))
+  line.slot = drawn ? 'given' : ''
+  if (own) own.nextElementSibling === line || own.after(line)
+  else if (drawn) line.parentElement === drawn || drawn.append(line)
+  else if (line.nextElementSibling !== before) before.before(line)
+}
+
 const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: takeBack })
 
 const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name
@@ -300,15 +316,15 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
-  if (kind === 'hand') return [...heading(card.name, away, say, giveAct(card, () => kindOf(card)?.id ?? '')).children]
-  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, giveAct(cardOf(tool))).children] : []
+  if (kind === 'hand') return [...heading(card.name, away, say, given(kind, card, tool)).children]
+  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, given(kind, card, tool)).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
     kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
       !desk.card.page && hasNodes(top()) && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
-      !desk.card.page && giveAct(desk.card, model),
+      !desk.card.page && desk.given?.card === desk.card.id && giveAct(desk.card, model),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
   ]
 }

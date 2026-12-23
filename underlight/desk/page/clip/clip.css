@@ -75,6 +75,7 @@
   .under-words { flex-wrap: wrap }
   .picture:has(.row-of) { width: calc(100vw - 2 * var(--side-gap) - 28px - 400px); max-width: none }
   .circling:has(.row-of) #table { grid-template-columns: 400px minmax(0, 1fr) }
+  .circling:has(.row-of) .stage { container-type: size }
 }
 @media (max-width: 560px) {
   .tall:not(.dials) #table:has(.film-line) { display: flex; flex: none }

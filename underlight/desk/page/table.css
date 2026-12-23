@@ -149,11 +149,15 @@
   .circling .before > :only-child { flex: 1 0 auto; display: flex; flex-direction: column }
   .circling .before > :only-child > :not(.key) { flex: none }
   .circling .before .foot { display: contents }
-  .circling .before .key { position: sticky; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 8px var(--leaf) }
-  .with-tool { padding: 8px 10px 10px; width: 100cqw }
+  .circling .before .key { position: sticky; bottom: 0; align-self: end; margin-top: auto; box-shadow: 0 0 0 100vmax var(--leaf); clip-path: inset(-8px -100vmax -40px) }
+  .with-tool { padding: 8px var(--space-sheet) 14px; width: 100cqw }
   .tall #table { --wide: min(52.4vw, max(204px, (100dvh - 460px) * var(--ratio))); grid-template-columns: var(--wide) minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: var(--wide) }
+  /* what went wrong is read across the whole width, not in the strip of an upright picture */
+  .tall #table:has(.told-so) { display: flex }
+  .tall .picture:has(.told-so) { width: 100%; & .view { aspect-ratio: auto } }
+  .told-so { height: auto; padding: 24px var(--space-sheet) }
   .tall .head { container: none; height: auto; min-height: var(--head); padding: 5px var(--space-sheet) }
   .tall .head h2 { display: none }
   .tall .head .acts { margin: 0; flex-wrap: wrap; gap: 0 12px }

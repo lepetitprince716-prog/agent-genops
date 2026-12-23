@@ -41,10 +41,11 @@
 .key { flex-direction: column }
 .key small { font: var(--type-small) }
 .key small:empty { display: none }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px }
+.foot > .act { flex: 0 1 auto; min-width: 0 }
 /* yellow is what the person chose, never what lay there before them */
 .opt.yours:is([aria-pressed=true], :has(:checked)) > span { background: var(--yours); color: var(--you-ink); box-shadow: -4px 0 0 var(--yours), 4px 0 0 var(--yours); border-radius: 2px }
-@media (max-width: 560px) { :is(.bench, .room) { --space-reach: 8px } .foot > .act { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: start } }
+@media (max-width: 560px) { .foot > .act { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: start } }
 .foot > .key:last-child { margin-inline: auto calc(-1 * var(--space-reach)) }
 :is(.words, .before, .moves, .choosing, .bench, .room, .hand, .ask, .beside) > .slip { margin-inline: calc(-1 * var(--space-reach)) }
 /* one little box for yes and no: an outline, and a tick when it is set. Yellow once the person set it */

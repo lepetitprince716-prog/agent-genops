@@ -11,7 +11,7 @@ export function slim({ name, back, ends, low, high, turned, rested, unit = '', d
   let now = low, start = low
   const giveBack = () => letGo ? letGo() : turn(start)
   const line = scale({ knob, slim: true, moved: turn, rested: () => rested?.(now), back: giveBack })
-  const number = field({ knob, typed(value) { turn(sided && now < 0 ? -value : value); rested?.(now) }, nudge: line.nudge, name: 'number', says: value => (sided ? Math.abs(value) : value).toFixed(digits) + (unit && ` ${unit}`) })
+  const number = field({ knob, typed(value) { turn(sided && now < 0 ? -value : value); rested?.(now) }, nudge: line.nudge, name: 'number', says: value => (sided ? Math.abs(value) : value).toFixed(digits) + (unit && (unit === '°' ? unit : ` ${unit}`)) })
   number.input.style.width = ''
   const title = Object.assign(document.createElement('button'), { type: 'button', className: 'name', textContent: name, onclick: giveBack }), row = document.createElement('span')
   row.className = 'line'
@@ -29,7 +29,7 @@ export function slim({ name, back, ends, low, high, turned, rested, unit = '', d
     title.disabled = !mine
     title.title = mine ? back : ''
     line.show(now)
-    if (sided) line.element.ariaValueText = `${Math.abs(now)} ${unit}`
+    if (sided) line.element.ariaValueText = `${Math.abs(now)}${unit === '°' ? '' : ' '}${unit}`
     if (ends) line.element.ariaValueText = `${now} (${ends[now < (low + high) / 2 ? 0 : 1]})`
     number.write(now)
   }

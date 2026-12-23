@@ -7,6 +7,7 @@
 .said textarea { width: auto; min-width: 2em; max-width: 100%; max-height: 5lh }
 .said .read { max-height: 5lh }
 body:not(.rest) .words > .top > .said { margin-inline-start: calc(-1 * var(--space-reach)) }
+.tall:not(.dials) .words > .top > .said { flex: 1 0 calc(100% + 2 * var(--space-reach)); margin-inline-end: calc(-1 * var(--space-reach)); & textarea { width: 100% } }
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
 .told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px }
 .told .quiet { font: var(--type-small) }
@@ -42,8 +43,11 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 @keyframes caret { 60% { opacity: 0 } }
 .slip.empty:not(:focus-within)::after { animation: none }
 
-.words .several .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
-.words .several { margin-inline: -14px }
+.giving { display: none }
+@media (min-width: 1101px) { .words > .top .given { display: none } .words .giving:not(:empty) { display: flex } }
+@media (min-width: 561px) { .tall .words > .top .given { display: none } .tall .words .giving:not(:empty) { display: flex } }
+.words .several .opt { height: 40px; min-width: 0; padding: 4px var(--space-reach); justify-content: center }
+.words .several { margin-inline: calc(-1 * var(--space-reach)) }
 
 /* what one turns: `knobs/` brings the look, the sheet its colours */
 .sheet { --knob-paper: var(--leaf); --knob-text: var(--here); --knob-quiet: var(--quiet); --knob-mark: var(--mark); --knob-tick: var(--tick); --knob-yellow: var(--yours); --knob-youink: var(--you-ink); --knob-key: var(--key-ink) }
@@ -79,7 +83,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 #notes, #tasks { display: grid; gap: 12px }
 :is(#notes, #tasks):empty { display: none }
 .note, .task { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px }
-.note p { flex: 1 1 11em; text-wrap: pretty }
+.note p { flex: 1 1 11em; min-width: 0; overflow-wrap: anywhere; text-wrap: pretty }
 .files { order: 1; flex: 1 0 100%; font: var(--type-small); overflow-wrap: anywhere }
 .files summary { cursor: pointer; width: max-content }
 .note p a { text-underline-offset: 4px }
@@ -110,6 +114,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 .rest .words { flex: 1 0 auto; min-height: 250px; padding: 28px var(--space-table) 32px; gap: 14px }
 .rest .top { min-height: 36px; padding-top: 4px }
 .rest .words .slip.first { --slip-by: 20px; margin-inline: calc(-1 * var(--space-reach)); &, & :is(textarea, .read) { font: var(--type-hint) } }
+.shapes { text-transform: capitalize }
 .rest .shapes { margin-inline-start: calc(-1 * var(--space-reach)) }
 .rest .words .foot .key { margin-inline-end: calc(-1 * var(--space-reach)) }
 
@@ -195,7 +200,7 @@ body:not(.rest) .words .say:has(> .slip) { margin-inline: calc(-1 * var(--space-
 }
 .act b { font: var(--type-scale); padding: 0 7px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--tick); font-variant-numeric: tabular-nums }
 .act b.mine { background: var(--yours); color: var(--you-ink); box-shadow: none }
-.tall .words > .top .acts { flex: 0 1 auto; margin: 0 }
+.tall:not(.taken, .circling) .words > .top .acts { flex: 0 1 auto; margin: 0 }
 .tall .hold .act { justify-content: flex-start }
 .hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
 .hold .act b { white-space: nowrap }

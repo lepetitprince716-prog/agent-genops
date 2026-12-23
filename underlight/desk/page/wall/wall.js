@@ -122,13 +122,15 @@ function lay(at) {
   shown.hold = taken ? act('circle', '', { onclick: () => { (isKept() ? unkeep : keep)(top(), at + 1); let_go() } }) : null
   sayHold(isKept())
   loupe.replaceChildren(film, h('div', { class: 'about' },
-    taken ? shown.marks.five : parts.length > 0 && h('p', {}, parts.join(/^(zh|ja)/.test(spoken()) ? '，' : ', ')),
+    taken ? shown.marks.five : parts.length > 0 && h('p', { class: 'said-of' }, ...parts.map(part => h('span', {}, part))),
     h('p', { class: 'prompted', lang: 'en' }, h('b', {}, `${at + 1}`), piece.facts.prompt ?? ''),
     taken && shown.marks.wrote,
     taken && h('div', { class: 'choices' }, h('button', { type: 'button', class: 'key', onclick: () => large(top(), at + 1) }, word('large')), shown.hold),
     taken && h('p', { class: 'quiet' }, word('large.how'))))
   loupe.hidden = false
   seat(at)
+  // its words are broken into lines, and its letters come, a moment later
+  document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => shown?.at === at && film.isConnected && seat(at))))
 }
 
 /** It lies where the frame is not, so it never covers what the hand is moving over. Its words stand under it, or beside it where the sheet is low. Once it is taken it may cover the frame. */
@@ -138,11 +140,17 @@ function seat(at) {
   loupe.style.setProperty('--from', `${room.scrollTop}px`)
   loupe.style.setProperty('--high', `${high}px`)
   loupe.style.setProperty('--lines', Math.max(1, Math.floor((high - 330) / sizeOf('word')[1])))
-  if (narrow && taken) return void (loupe.className = 'loupe taken over-all')
   const beside = Math.max(before, after) - 2 * EDGE, free = narrow || taken ? wide - 2 * EDGE : beside, tall = (narrow ? high / 2 : high) - 2 * EDGE
+  const about = loupe.lastElementChild, page = about.querySelector('.prompted'), fades = () => page.classList.toggle('longer', page.scrollHeight > page.clientHeight + 2)
+  if (narrow && taken) { loupe.className = 'loupe taken over-all'; return fades() }
   const lie = (sideways, across) => {
     loupe.className = `loupe ${narrow ? upper ? 'to-bottom' : 'to-top' : before < after ? 'right' : 'left'} ${sideways ? 'sideways' : ''} ${taken ? 'taken' : ''}`
     loupe.style.setProperty('--across', `${Math.floor(across)}px`)
+    page.style.removeProperty('--fits')
+    // the page of the book gives way until all below it is seen, and ends between two lines
+    const over = Math.max(about.scrollHeight - about.clientHeight, 0), line = sizeOf('word')[1]
+    if (over) page.style.setProperty('--fits', Math.max(2, Math.floor((page.clientHeight - over) / line)))
+    fades()
   }
   // the words take what they need, the picture what is left
   const most = Math.min(narrow ? free : beside, tall * ratio, LARGEST)

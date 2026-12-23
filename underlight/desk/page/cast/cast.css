@@ -3,12 +3,13 @@
 .others { display: flex; max-width: 100%; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 8px 2px 2px; scrollbar-width: thin }
 .figure { flex: none; display: grid; justify-items: center; gap: 4px }
 .figure .body { position: relative; display: grid; place-items: end center; max-height: 156px; min-width: 64px; padding: 0; border-radius: 3px; cursor: pointer; transition: translate .2s ease-out }
-.body > input { position: absolute; left: 0; bottom: 0; z-index: 1; background-color: var(--leaf) }
+.comes { grid-template-columns: 20px auto; column-gap: 8px; & .body { display: contents } & .body > :not(input) { grid-column: 1 / 3; grid-row: 1; justify-self: start } & .body > input { grid-area: 2 / 1; align-self: center } & .name { grid-area: 2 / 2; text-align: start } }
+.stays .body > input { position: absolute; left: 0; bottom: 0; z-index: 1; background-color: var(--leaf) }
 .stays img { opacity: .55 }
 .figure img { display: block; max-height: 150px; max-width: 106px; border-radius: 2px }
 .figure.cut img { filter: drop-shadow(0 2px 2px rgb(23 36 42 / .35)) }
 .figure:not(.cut) img { padding: 4px 4px 12px; background: #FFFFFF; box-shadow: 0 1px 5px rgb(0 0 0 / .4) }
-.figure .nobody { width: 64px; height: 110px }
+.figure .nobody { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 3px; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)); & svg { width: 26px; height: 26px } }
 .figure .name { field-sizing: content; min-width: 118px; max-width: 190px; height: 32px; box-sizing: border-box; padding: 2px 4px; border: 0; background: none; color: inherit; font: var(--type-line); text-align: center; text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
 .figure input.name.empty { border-bottom: 1.5px dashed currentColor }
 .figure input.name::placeholder { color: inherit; opacity: .72 }
@@ -17,7 +18,7 @@
 .stays img { max-height: 88px; max-width: 88px }
 .stays .name { width: 76px }
 @media (hover: hover) { .stays .body:hover { translate: 0 -6px } }
-.more { flex: none; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 84px; max-width: 128px; min-height: 96px; margin-bottom: 36px; padding: 4px; cursor: pointer }
+.more { flex: none; display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 84px; max-width: 128px; min-height: 32px; padding: 4px; cursor: pointer }
 .more svg { width: 26px; height: 26px }
 .left { flex-basis: 100%; min-height: 32px }
 .left p { margin: 4px 2px }

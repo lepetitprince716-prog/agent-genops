@@ -4,7 +4,7 @@
 
 .bench { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; gap: 12px; height: 100% }
 .stage { display: grid; place-items: center; overflow: hidden; container-type: size }
-.cut { position: relative }
+.cut { position: relative; grid-area: 1 / 1 }
 .view { position: relative; overflow: hidden; box-shadow: 0 1px 2px rgb(20 36 42 / .3), 0 8px 20px rgb(20 36 42 / .18); outline-offset: 4px; transition: opacity .2s }
 .view img { display: block; max-width: 100cqw; max-height: calc(100cqh - 12px); user-select: none; -webkit-user-select: none }
 :host(.busy) .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .5) 50%, transparent 70%) 150% 0 / 250% 100%; animation: pass 1.6s linear infinite }
@@ -19,11 +19,12 @@
   background: var(--mark) 12px 0 / 2px 9px, var(--mark) calc(100% - 12px) 0 / 2px 9px, var(--mark) 12px 100% / 2px 9px, var(--mark) calc(100% - 12px) 100% / 2px 9px,
     var(--mark) 0 12px / 9px 2px, var(--mark) 0 calc(100% - 12px) / 9px 2px, var(--mark) 100% 12px / 9px 2px, var(--mark) 100% calc(100% - 12px) / 9px 2px; background-repeat: no-repeat }
 
-.printing .stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px }
-.printing .stage:has(.cut[hidden]) { grid-template-columns: minmax(0, 1fr) }
+.printing .stage { grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 3fr); gap: 0 24px }
+.printing .stage:has(.cut[hidden]) { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0 }
 .printing .view img { max-width: calc(40cqw - 40px); max-height: calc(100cqh - 112px) }
-.says { position: absolute; inset: calc(100% + 18px) -12px auto; text-align: center; text-wrap: balance; color: var(--quiet) }
-.scene { position: relative; align-self: stretch; justify-self: stretch; overflow: hidden; border-radius: 3px; background: radial-gradient(circle at 34% 28%, #FBFDFB, #E3ECE8 60%, #C9D7D3) }
+.says { grid-area: 2 / 1; padding: 6px 0; text-align: center; text-wrap: balance; color: var(--quiet) }
+.cut[hidden] ~ .says { display: none }
+.scene { grid-area: 1 / 2 / 3; position: relative; align-self: stretch; justify-self: stretch; overflow: hidden; border-radius: 3px; background: radial-gradient(circle at 34% 28%, #FBFDFB, #E3ECE8 60%, #C9D7D3) }
 .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .print { position: absolute; overflow: hidden; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 36 42 / .45), 0 5px 14px rgb(20 36 42 / .3) }
 .print.round { border-radius: 50% }
@@ -43,7 +44,7 @@
 .things .sheet { width: 21px; height: 29px; background: none; box-shadow: inset 0 0 0 2px currentcolor, inset 0 0 0 5px transparent; padding: 5px }
 .things .sheet::before { content: ''; display: block; height: 100%; background: currentcolor }
 .line, .sizes, .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
-.ways { margin-inline-start: auto }
+.ways { margin-inline-end: auto }
 .own { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px }
 .own input { width: 4.2em; min-height: 40px; font: var(--type-number); text-align: center; color: var(--you-ink, #3A2C00); background: var(--yours, #FFD84A); border: 0; border-radius: 4px }
 
@@ -67,7 +68,7 @@
 
 .folder { display: flex; align-items: center; gap: 10px }
 .folder span { white-space: nowrap }
-.folder input { flex: 1; min-height: 40px; font: var(--type-word); font-family: var(--file); color: var(--ink, #1F2D33); background: #EEF5F2; border: 0; border-radius: 4px; padding: 0 10px; text-overflow: ellipsis }
+.folder input { flex: 1; min-height: 32px; font: var(--type-word); font-family: var(--file); color: inherit; background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--space-rule) no-repeat; border: 0; padding: 0; text-overflow: ellipsis }
 
 .kept { margin-inline: auto 0; overflow-wrap: anywhere }
 :where(button:not(.act, .key)) { font: inherit; min-height: 40px; border: 0; border-radius: 5px; padding: 0 16px; background: #DCEAE6; color: var(--ink, #1F2D33); cursor: pointer; white-space: nowrap }
@@ -77,17 +78,18 @@
 
 @container (max-width: 860px) { .places, .places:has(:nth-child(11)) { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
 @container (max-width: 480px) {
-  .printing .stage { gap: 12px }
-  .printing .view img { max-width: calc(40cqw - 26px) }
+  .printing .stage { gap: 0 12px }
+  .printing .stage:has(.says:not([hidden])) .scene { grid-area: 1 / 2 }
+  .printing .view img { max-width: calc(40cqw - 32px); max-height: calc(100cqh - 68px) }
+  .says { grid-column: 1 / 3; padding: 8px 0 0; font: var(--type-small) }
   .paper { gap: 6px }
-  .ways { margin-inline: 0 auto }
   .paper .opt { padding: 4px 9px }
-  .paper .things .opt { padding: 5px 2px }
+  .things { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0; margin-inline: -5px }
+  .paper .things .opt { padding: 5px; font: var(--type-small); white-space: nowrap }
   .bench { gap: 8px }
   .told { flex-wrap: wrap }
   .told p { flex: 1 0 100% }
-  .places .opt { grid-template-rows: 30px auto; padding: 5px 2px }
-  .places .opt > .pen { inset: 0 -5px; width: calc(100% + 10px) }
+  .places .opt { grid-template-rows: 30px auto; padding: 5px 4px }
   .shape { height: 30px }
   .shape i { height: 28px }
   .shape i.lying { width: 38px }

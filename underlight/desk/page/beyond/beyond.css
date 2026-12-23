@@ -31,6 +31,7 @@
 .measure span:empty { display: none }
 .holds .measure span { padding: 0 8px; border-radius: 2px; background: var(--you); color: var(--you-ink) }
 
+@media (min-width: 1101px) { .circling:has(.papered) #table { grid-template-columns: 400px minmax(0, 1fr) } .circling:has(.papered) .stage { container-type: size } }
 @media (max-width: 560px) {
   #table:has(.papered) > .stage { flex: 1 1 0; height: auto }
   #table:has(.papered) > .words { flex: 0 1 auto }
