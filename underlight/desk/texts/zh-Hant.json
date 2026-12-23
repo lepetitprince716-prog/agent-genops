@@ -60,6 +60,7 @@
  "desk.reading.ai": "正在找電腦上的 AI 程式",
  "desk.ai.connect": "連接",
  "desk.ai.connected": "已連接",
+ "desk.ai.finish": "把連接補完",
  "desk.ai.disconnect": "中斷連接",
  "desk.ai.others": "其他 AI 程式：把這幾行複製進它的 MCP 設定。",
  "desk.ai.copy": "複製",

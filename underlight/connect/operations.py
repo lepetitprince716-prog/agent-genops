@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import subprocess
 from pathlib import Path
 from typing import Annotated, Any
@@ -40,9 +41,12 @@ def connect_ai(call: Call, program: Annotated[str, "The id from list_ai, for exa
     """Tell one AI program about the desk: adds one entry to its settings and keeps a dated copy of the file as it was."""
     found = one(program)
     kept = settings_file.connect(found)
-    skills.give(found)
+    try:
+        skills.give(found)
+    except OSError as error:
+        logging.getLogger("underlight").warning("the skills could not be copied to %s: %s", found.skills, error)
     keeping.see_through_restart(found, True)
-    return Answer({"program": found.name, "file": str(found.file), "copy_of_before": str(kept or ""), "then": _then(call, found)})
+    return Answer({"program": found.name, "file": str(found.file), "copy_of_before": str(kept or ""), **_half(call, found), "then": _then(call, found)})
 
 
 @operation(doors=DOORS, offline=True, writes=True, asks=_what_disconnecting_changes)
@@ -58,19 +62,28 @@ def disconnect_every(host: Host | None = None) -> None:
     for program in all_programs(host):
         entry = settings_file.entry_in(program)
         if entry and str(places.PACK / "cli.py") in entry.get("args", []):
-            _leave(program)
+            _leave(program, host)
 
 
-def _leave(program: AiProgram) -> Path | None:
+def _leave(program: AiProgram, host: Host | None = None) -> Path | None:
     kept = settings_file.disconnect(program)
-    skills.take_back(program)
+    # Codex and Gemini CLI can read the same folder.
+    if not any(other.skills == program.skills and other.id != program.id and settings_file.connected(other) for other in all_programs(host)):
+        skills.take_back(program)
     keeping.see_through_restart(program, False)
     return kept
 
 
 def _told(call: Call, program: AiProgram, connected: bool) -> dict[str, Any]:
     told = {"id": program.id, "name": program.name, "connected": connected, "file": str(program.file), "writes": _entry(program)}
-    return {**told, **({"then": _then(call, program)} if connected else {"question": call.say("ask.connect_ai", **_what_connecting_writes(call, program.id))})}
+    return {**told, **({**_half(call, program), "then": _then(call, program)} if connected else {"question": call.say("ask.connect_ai", **_what_connecting_writes(call, program.id))})}
+
+
+def _half(call: Call, program: AiProgram) -> dict[str, Any]:
+    """What is missing while the tools are there and the skill is not. `finish`: connecting once more brings it."""
+    if skills.there(program):
+        return {}
+    return {"half": call.say("connect.half" if program.skills else "connect.half.no_folder", name=program.name), "finish": bool(program.skills)}
 
 
 def _then(call: Call, program: AiProgram) -> str:

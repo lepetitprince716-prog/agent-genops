@@ -96,7 +96,8 @@ function ai({ programs, lines }) {
       asked === program.id && h('div', { class: 'asks' },
         h('p', {}, program.question.split('\n')[0]), h('pre', { tabindex: '0' }, program.writes),
         h('button', { type: 'button', onclick: () => { asked = ''; doing('connect_ai', { program: program.id }) } }, say('desk.yes')), h('button', { type: 'button', onclick: () => wonder('') }, say('desk.no'))),
-      program.connected && h('p', { class: 'state' }, say('desk.ai.connected')),
+      program.connected && h('p', { class: 'state' }, program.half ?? say('desk.ai.connected')),
+      program.finish && h('button', { type: 'button', onclick: () => doing('connect_ai', { program: program.id }) }, say('desk.ai.finish')),
       program.then && h('p', {}, program.then)))),
     h('div', { class: 'lines' }, h('p', {}, say('desk.ai.others')), h('pre', { tabindex: '0' }, lines), h('button', { type: 'button', onclick: event => copy(lines, event.target) }, say('desk.ai.copy')))
   ]

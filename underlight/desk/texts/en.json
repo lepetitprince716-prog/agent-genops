@@ -60,6 +60,7 @@
  "desk.reading.ai": "Looking for AI programs",
  "desk.ai.connect": "Connect",
  "desk.ai.connected": "Connected",
+ "desk.ai.finish": "Finish connecting",
  "desk.ai.disconnect": "Disconnect",
  "desk.ai.others": "For any other AI program, copy these lines into its MCP settings.",
  "desk.ai.copy": "Copy",

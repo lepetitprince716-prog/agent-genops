@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "{name}에게 이 책상을 알려 줄까요? {file}에 아래 내용을 더하고, 원래 파일은 날짜를 붙인 사본으로 옆에 남겨 둡니다.\n{entry}",
  "ask.disconnect_ai": "{name}에서 이 책상을 뺄까요? {file}에서 저희가 더한 부분만 빠집니다.",
+ "connect.half": "절반만 연결되었습니다. {name}에 책상의 도구는 있지만 언제 쓸지 알려 주는 스킬이 아직 없습니다.",
+ "connect.half.no_folder": "절반만 연결되었습니다. {name}에 책상의 도구는 있지만 언제 쓸지 알려 주는 스킬을 넣을 폴더가 없습니다. 부탁할 때 Underlight라고 말해 주세요.",
  "connect.then.claude_desktop": "Claude를 완전히 종료하세요. 시계 옆 Claude 아이콘을 마우스 오른쪽 버튼으로 눌러 '종료'를 고른 뒤 다시 여세요. '설정'의 '개발자'에 underlight가 실행 중으로 나옵니다.",
  "connect.then.claude_code": "Claude Code에서 새 세션을 열고 /mcp를 입력하면 underlight가 보입니다.",
  "connect.then.codex": "Codex를 닫았다가 다시 열고 /mcp를 입력하면 underlight가 보입니다.",

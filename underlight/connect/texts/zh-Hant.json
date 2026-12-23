@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "要讓 {name} 認識這張畫桌嗎？會在 {file} 加入下面這一段，原本的檔案會在旁邊留一份標上日期的副本：\n{entry}",
  "ask.disconnect_ai": "要把畫桌從 {name} 移出來嗎？{file} 裡只會拿掉我們加的那一段。",
+ "connect.half": "只連上了一半：{name} 有了畫桌的工具，還缺告訴它什麼時候該用的技能。",
+ "connect.half.no_folder": "只連上了一半：{name} 有了畫桌的工具，但它沒有放技能的資料夾，不知道什麼時候該用。提要求時請說出 Underlight 這個詞。",
  "connect.then.claude_desktop": "請完全結束 Claude：在時鐘旁的 Claude 圖示按右鍵，選「結束」，再重新開啟。「設定」的「開發人員」裡會看到 underlight 正在執行。",
  "connect.then.claude_code": "開一個新的 Claude Code 工作階段，輸入 /mcp，就會看到 underlight。",
  "connect.then.codex": "關閉 Codex 再重新開啟，輸入 /mcp，就會看到 underlight。",

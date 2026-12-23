@@ -4,13 +4,15 @@ import sys
 import tempfile
 import time
 import unittest
+from dataclasses import replace
 from importlib.util import find_spec
 from pathlib import Path
 from unittest import mock
 
-from underlight.connect import disconnect_every, jsonc, keeping, programs, settings_file, skills, toml
+from underlight.connect import disconnect_every, jsonc, keeping, operations, programs, settings_file, skills, toml
 from underlight.connect.programs import AiProgram
 from underlight.hub import Trouble, places
+from underlight.hub.call import Call
 from underlight.machine.host import Folders, Host
 
 SAMPLES = Path(__file__).with_name("samples")
@@ -245,6 +247,35 @@ class Skills(Bench):
         skills.take_back(program, ours)
         self.assertFalse((program.skills / "draw").exists())
         self.assertEqual(sorted(p.read_text() for p in (program.skills / ".before-underlight").rglob("SKILL.md")), ["new", "old"])
+
+    def test_a_connection_without_the_skill_is_told_as_half_done_and_finished_by_connecting_again(self):
+        call = Call("en", "page", places.guessed(), mock.Mock())
+        for name in EveryProgram.NAMES:
+            with self.subTest(name), mock.patch.object(operations, "one", self.program), mock.patch.object(operations, "all_programs", lambda: [self.program(name)]), mock.patch.object(operations.keeping, "see_through_restart"):
+                self.host = Home(self.host.folders.home / name)
+                program, _ = self.placed(name)
+                told = lambda: operations.list_ai(call).result["programs"][0]
+                with mock.patch.object(operations.skills, "give", side_effect=PermissionError("locked")):
+                    self.assertIn("half", operations.connect_ai(call, name).result)
+                self.assertEqual((told()["connected"], "half" in told(), told()["finish"]), (True, True, bool(program.skills)))
+                again = operations.connect_ai(call, name).result
+                self.assertEqual("half" in told(), not program.skills)
+                self.assertEqual(again.get("half"), told().get("half"))
+                if program.skills:
+                    operations.connect_ai(call, name)
+                    self.assertFalse((program.skills / ".before-underlight").exists())
+
+    def test_a_folder_that_two_programs_share_keeps_the_skill_until_the_last_one_leaves(self):
+        both = [self.placed(name)[0] for name in ("codex", "gemini_cli")]
+        both[1] = replace(both[1], skills=both[0].skills)
+        with mock.patch.object(operations, "all_programs", lambda host=None: both), mock.patch.object(operations.keeping, "see_through_restart"):
+            for program in both:
+                settings_file.connect(program)
+                skills.give(program)
+            operations._leave(both[0])
+            self.assertTrue(skills.there(both[1]))
+            operations._leave(both[1])
+            self.assertFalse(skills.there(both[1]))
 
 
 if __name__ == "__main__":

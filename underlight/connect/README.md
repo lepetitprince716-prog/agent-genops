@@ -4,7 +4,7 @@ Tells an AI program about the desk: one entry in its settings, a dated copy of t
 
 - `programs.json` holds what differs between programs: format, section, extra fields. Where a program and its settings lie is in `../machine/clients.json`. A new program needs a line in both, a sample in `samples/`, and a sentence `connect.then.<id>` in every language.
 - `jsonc.py` and `toml.py` change one entry in the text and leave comments, order and spacing alone.
-- `skills.py` copies the folders of `../skills/` that hold a `SKILL.md` into the program's skills folder and takes the same ones back.
+- `skills.py` copies the folders of `../skills/` that hold a `SKILL.md` into the program's skills folder and takes the same ones back. A connection without them is told as half done: a program that loads its tools late finds the desk only through the description of a skill.
 
 ## What bites
 

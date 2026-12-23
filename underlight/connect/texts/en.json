@@ -1,6 +1,8 @@
 {
  "ask.connect_ai": "Tell {name} about the desk? This is added to {file}, and a dated copy of the file stays beside it:\n{entry}",
  "ask.disconnect_ai": "Take the desk out of {name} again? Only our own entry leaves {file}.",
+ "connect.half": "Half connected: {name} has the tools of the desk, but not the skill that tells it when to use them.",
+ "connect.half.no_folder": "Half connected: {name} has the tools of the desk, but no folder for skills, which would tell it when to use them. Say the word Underlight when you ask for something.",
  "connect.then.claude_desktop": "Close Claude completely: right-click its icon beside the clock and choose Quit. Open it again. Settings, Developer now lists underlight as running.",
  "connect.then.claude_code": "Start a new Claude Code session. The command /mcp lists underlight.",
  "connect.then.codex": "Close Codex and open it again. The command /mcp lists underlight.",
