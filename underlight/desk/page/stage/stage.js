@@ -7,7 +7,7 @@ import { Places, walked } from './places.js'
 import { Seeing } from './seeing.js'
 import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
-import { heading, look, penned } from '../tool/tool.js'
+import { heading, look, penned, written as asWritten } from '../tool/tool.js'
 
 const css = name => new URL(name, import.meta.url).href
 const HANDLES = ['head', 'chest', 'hips', ...['left', 'right'].flatMap(side => ['elbow', 'hand', 'knee', 'foot'].map(limb => `${side}_${limb}`))]
@@ -54,6 +54,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   knob.setAttribute('aria-label', say('stage.turn'))
   written.placeholder = begun?.words ?? say('stage.words')
   written.setAttribute('aria-label', written.placeholder)
+  asWritten(written)
   written.value = words
   forModel.setAttribute('aria-label', say('stage.prompt'))
   const showPrompt = text => { forModel.value = text; forModel.hidden = !text }

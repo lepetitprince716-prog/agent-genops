@@ -1,6 +1,6 @@
 .grades { display: grid; gap: 14px }
 .looks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -6px; padding: 6px }
-.look { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 4px; padding: 5px; min-height: 0; font-size: 14px; line-height: 18px; text-align: center; color: var(--quiet); text-wrap: balance }
+.look { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 4px; padding: 5px; min-height: 0; font: var(--type-small); text-align: center; color: var(--quiet); text-wrap: balance }
 .look:hover, .look[aria-pressed=true] { color: var(--here) }
 .look > :is(canvas, img, i) { display: block; width: 100%; aspect-ratio: var(--shape, 1.5); object-fit: cover; border-radius: 2px }
 .look > span { position: relative; justify-self: center; align-self: start; padding: 2px 8px 3px; margin-inline: -8px }
@@ -14,17 +14,17 @@
 .by-hand { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 36px; align-items: center }
 .numbers-of { display: grid; gap: 2px }
 .numbers-of { display: grid; grid-template-columns: max-content max-content minmax(80px, 1fr) max-content 3.2em; column-gap: 10px }
-.grades .ruler { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 34px; font-size: 16px }
+.grades .ruler { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 34px }
 .grades .ruler .name { justify-self: start; margin-inline-end: 8px; white-space: nowrap; border-radius: 3px; padding: 1px 0 }
 .grades .ruler .name:disabled { color: inherit; opacity: 1; cursor: default }
 .grades .ruler.yours .name { text-decoration: underline 1.5px; text-underline-offset: 4px }
-.grades .ruler input { width: 100%; height: 28px; border: 0; border-radius: 3px; padding: 0 4px; background: none; font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; color: inherit; text-align: end }
+.grades .ruler input { width: 100%; height: 28px; border: 0; border-radius: 3px; padding: 0 4px; background: none; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; text-align: end }
 .grades .ruler input:hover { background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
 .grades .ruler.yours input { background: var(--you); color: var(--you-ink) }
 .grades .ruler .line { display: contents }
 .grades .ruler .line > :first-child { grid-area: 1 / 3 }
 .grades .ruler .number { grid-area: 1 / 5 }
-.grades .ruler .end { grid-area: 1 / 2; justify-self: end; font-size: 14px; line-height: 18px; color: var(--quiet); white-space: nowrap }
+.grades .ruler .end { grid-area: 1 / 2; justify-self: end; font: var(--type-small); color: var(--quiet); white-space: nowrap }
 .grades .ruler .end + .end { grid-area: 1 / 4; justify-self: start }
 
 .three { display: grid; gap: 10px }
@@ -36,7 +36,7 @@
 .disc i { position: absolute; left: calc(50% - 9px + var(--x, 0) * (50% - 10px)); top: calc(50% - 9px + var(--y, 0) * (50% - 10px)); width: 18px; height: 18px; border-radius: 50%; border: 3px solid #17242A; background: #FFFFFF; cursor: grab }
 .disc i::before { content: ''; position: absolute; inset: -14px }
 .disc.pulled i { background: var(--you) }
-.tone-name { font-size: 15px; line-height: 22px; padding: 1px 8px }
+.tone-name { padding: 1px 8px }
 .tone-name:not(:disabled) { text-decoration: underline 1.5px; text-underline-offset: 4px }
 .tone-name:disabled { color: inherit; opacity: 1; cursor: default }
 
@@ -56,7 +56,7 @@
 
 .tall.circling .by-hand { grid-template-columns: minmax(0, 1fr) }
 .tall.circling .looks { grid: auto-flow / repeat(5, minmax(0, 1fr)); overflow: visible; gap: 0 2px }
-.tall.circling .look { padding: 5px 4px; font-size: 13px; line-height: 17px }
+.tall.circling .look { padding: 5px 4px; font: var(--type-small) }
 @media (min-width: 561px) and (max-width: 1100px) {
   .tall.circling .picture:has(.grading) { width: min(100vw - 2 * var(--side-gap) - var(--gap) - 356px, (var(--h) - var(--head)) * var(--ratio)) }
 }

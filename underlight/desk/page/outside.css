@@ -1,15 +1,12 @@
 .waits .view { color: var(--draw-ink) }
 .waits .frame { inset: 26px }
-.waits .act { min-height: 36px; font-size: 16px }
+.waits .act { min-height: 36px }
 .beyond { display: grid; gap: 10px }
-.beyond .line { font-size: 15px; line-height: 23px }
-.beyond .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; line-height: 24px }
+.beyond .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px }
 .beyond .row > :first-child:not(.act) { flex: 0 1 auto; text-wrap: pretty }
 .beyond .bad { color: color-mix(in srgb, #A8281A calc(var(--marker) * 100%), var(--wrong)) }
-.beyond .act { font-weight: 500 }
 .beyond a { text-underline-offset: 4px }
-.beyond label { font-weight: 500 }
-.beyond .secret { width: 100%; min-height: 48px; border: 0; border-radius: 2px; padding: 10px 14px; background: var(--slip-empty); color: var(--slip-empty-ink); font-size: 17px }
+.beyond .secret { width: 100%; min-height: 48px; border: 0; border-radius: 2px; padding: 10px 14px; background: var(--slip-empty); color: var(--slip-empty-ink); font: var(--type-word) }
 .beyond .secret:not(:placeholder-shown) { background: var(--yours); color: var(--you-ink) }
 .say:not(:has(> :not([hidden]):is(.slip, .contents > .hold))) .key { margin-inline-start: auto }
 .words:has(> .beyond:not([hidden])):has(> .say:not([hidden])) { padding-bottom: 0 }

@@ -2,7 +2,7 @@ import { Marked } from './marked.js'
 import { named } from '../names.js'
 import { slim } from '../knobs/slim.js'
 import { h } from '../dom.js'
-import { choice, look, penned } from '../tool/tool.js'
+import { choice, look, penned, written as asWritten } from '../tool/tool.js'
 import { wrongHand } from './hand.js'
 
 const css = new URL('apart.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
@@ -53,6 +53,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
   stage.setAttribute('aria-label', say('slip.stage'))
   written.placeholder = say('slip.words')
   written.setAttribute('aria-label', say('slip.words'))
+  asWritten(written)
   written.value = begun.had?.words ?? words
 
   let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, denoise = begun.had?.denoise ?? null, offered = [], way = begun.had?.way ?? null

@@ -3,7 +3,7 @@
 .over .old { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0); pointer-events: none }
 .grip { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * 100%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; border-radius: 0 }
 .grip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 20.5px; width: 3px; background: #FFFFFF; box-shadow: 0 0 5px rgb(0 0 0 / .55) }
-.grip span { position: absolute; bottom: 14px; right: 22px; display: flex; align-items: center; gap: 5px; padding: 4px 12px 5px 7px; border-radius: 3px; background: #FFFFFF; color: #17242A; font-size: 15px; line-height: 23px; white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc((100% + 8px) * (1 - min(var(--at) * 6, 1))) 0 }
+.grip span { position: absolute; bottom: 14px; right: 22px; display: flex; align-items: center; gap: 5px; padding: 4px 12px 5px 7px; border-radius: 3px; background: #FFFFFF; color: #17242A; font: var(--type-small); white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc((100% + 8px) * (1 - min(var(--at) * 6, 1))) 0 }
 @media (hover: hover) { .grip:hover span { background: var(--you); color: var(--you-ink) } }
 .grip svg { width: 20px; height: 20px; flex: none }
 .over { touch-action: pan-y; cursor: ew-resize }
@@ -17,7 +17,7 @@
 @keyframes run { from { left: 100% } }
 
 .with-words { --under: 88px; width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
-.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--under); padding: 8px 18px 10px; font-size: 16px; line-height: 25px }
+.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--under); padding: 8px var(--space-sheet) 10px }
 .what-moved p { text-wrap: pretty }
 @media (min-width: 561px) { .what-moved:not(:has(.may)) { flex-wrap: nowrap } }
 .what-moved > .act { flex: none }
@@ -27,7 +27,7 @@
 .opened :is(.what-moved, .grip) { display: none }
 @media (min-width: 761px) { .with-words { --under: 58px } }
 .tall .with-words { --under: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
-.tall .what-moved { padding-inline: 14px; align-content: center }
+.tall .what-moved { align-content: center }
 @media (min-width: 1101px) {
   .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
 }
@@ -38,12 +38,10 @@
   .tall #table:has(.with-words) :is(.stage, .words) { grid-column: 1; width: 100% }
   .tall .stage:has(.with-words) { display: flex; justify-content: center }
   #table:has(.with-words) #beside { display: none }
-  .what-moved { padding-inline: 12px }
   .may { gap: 0 }
   .may .opt { padding-inline: 6px }
 }
 .before .may { margin-inline-start: 0 }
-.before .line.quiet { font-size: 15px; line-height: 24px }
 .taken .what-moved .may { display: none }
 .taken .with-words { --under: 58px }
 .taken :is(.what-moved:not(:has(.may)), .glass) { display: none }

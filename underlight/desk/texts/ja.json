@@ -21,7 +21,7 @@
  "desk.copy.picture": "絵もコピーして渡す",
  "desk.copy.picture.done": "コピーしました。続けて貼り付けてください",
  "desk.copy.by_hand": "この文を AI とのチャットにコピーしてください。",
- "desk.wrote": "{who} がモデルに書いた英文",
+ "desk.wrote": "{who} からモデルへ",
  "desk.new_sheet": "新しい紙",
  "desk.full_size": "元の大きさで開く",
  "desk.drawing": "描いています",

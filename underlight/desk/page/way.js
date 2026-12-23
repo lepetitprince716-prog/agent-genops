@@ -61,6 +61,6 @@ export function trail() {
   return h('div', { class: 'steps', 'data-pen': 'way', 'data-facts': JSON.stringify(rows.map(({ from, off }) => [from, off])) }, ...rows.map(({ version, from, off }) => {
     const words = did(version, rows[from]?.version), now = version.id === desk.sheet.now, moves = filmOf(version)
     return h('button', { type: 'button', class: `step ${off ? 'off' : ''}`, title: words, 'aria-current': now ? 'true' : null, onclick: () => putOnTop(version.id) },
-      h('span', { class: 'thumb' }, h('img', { src: pictureAt(nameOf(desk.sheet.id, version.id), version.picture, 160), alt: '', loading: 'lazy' }), moves && icon('play')), h('span', {}, words))
+      h('span', { class: 'thumb' }, h('img', { src: pictureAt(nameOf(desk.sheet.id, version.id), version.picture, 160), alt: '', loading: 'lazy' }), moves && icon('play')), h('span', { class: version.idea?.includes(words) && 'theirs' }, words))
   }))
 }

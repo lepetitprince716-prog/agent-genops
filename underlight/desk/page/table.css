@@ -2,7 +2,7 @@
 #table { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); position: relative }
 .stage { flex: 1; min-height: 0; display: flex; justify-content: center; container-type: size }
 .picture { align-self: flex-start; width: min(100cqw, (100cqh - var(--head)) * var(--ratio)) }
-.head { height: var(--head); padding: 5px 18px 0; display: flex; align-items: center; gap: 24px; white-space: nowrap }
+.head { height: var(--head); padding: 5px var(--space-sheet) 0; display: flex; align-items: center; gap: 24px; white-space: nowrap }
 /* a picture with nothing over it needs no head */
 .picture:has(> .parts):not(:has(.head)) { --head: 0px }
 .head .acts { margin: 0; gap: 26px }
@@ -15,14 +15,13 @@
 .run.unsure { clip-path: none; animation: along 2.4s ease-in-out infinite }
 @keyframes along { 0% { clip-path: inset(1px 100% 1px 0) } 50% { clip-path: inset(1px 0 1px 0) } 100% { clip-path: inset(1px 0 1px 100%) } }
 .run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
-.told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; font-size: 18px; line-height: 28px; background: var(--lit); --on: 1; text-wrap: balance }
+.told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; background: var(--lit); --on: 1; text-wrap: balance }
 .told-so .key.low { color: inherit }
 
 /* nothing drawn yet */
 .blank { --sheet: var(--draw-far); --text: var(--draw-ink); --soft: var(--draw-ink) }
 .blank .paper { background-image: radial-gradient(ellipse 90% 130% at var(--nx, 0) var(--ny, 0), var(--draw-near), transparent) }
 .frame { position: absolute; inset: 34px; display: grid; justify-items: center; align-content: center; text-align: center; text-wrap: balance }
-.frame p:first-of-type { font-size: 18px; line-height: 30px }
 .frame p:nth-of-type(2) { margin: 4px 0 14px }
 
 /* a narrow sheet keeps its three words and lets go of the title, then of the signs */
@@ -34,8 +33,8 @@
 @container head (max-width: 200px) { body .head .acts { display: none } body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: block } }
 
 /* a tool on the picture brings its own controls along: `--tool` is their height */
-.with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
-.with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 36px)) }
+.with-tool { padding: 14px var(--space-sheet) 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 40px) }
+.with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 40px)) }
 .with-tool.coloured { min-width: min(100cqw, 736px) }
 .sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
@@ -57,13 +56,13 @@
 .tooled:not(.connect) .words:has(:is(#notes, #tasks) > *) { display: flex }
 .tooled:not(.connect) .words > :not(:where(.paper, #notes, #tasks)) { display: none }
 
-.dropping { position: fixed; inset: auto 0 40px; margin: auto; width: max-content; max-width: calc(100vw - 32px); z-index: 5; padding: 14px 26px; border-radius: 2px; background: var(--you); color: var(--you-ink); font-size: 18px; font-weight: 500; text-align: center; pointer-events: none; box-shadow: 0 14px 40px rgb(0 0 0 / .5) }
+.dropping { position: fixed; inset: auto 0 40px; margin: auto; width: max-content; max-width: calc(100vw - 32px); z-index: 5; padding: 14px 26px; border-radius: 2px; background: var(--you); color: var(--you-ink); font: var(--type-word); text-align: center; pointer-events: none; box-shadow: 0 14px 40px rgb(0 0 0 / .5) }
 
 /* the first start */
 #first { flex: 1; min-height: 0; overflow: auto; margin-bottom: var(--gap); padding: clamp(20px, 3vw, 44px); display: grid; align-content: safe center; justify-items: center; gap: clamp(16px, 2.4vh, 30px) }
 .first #table, .first #bags { display: none }
 .first .menu .doors { display: none }
-#first h2 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.3; text-align: center; white-space: normal; text-wrap: balance }
+#first h2 { text-align: center; white-space: normal; text-wrap: balance }
 .likes { display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 40px); width: 100% }
 .likes label { flex: 0 1 min(420px, 50vh); position: relative; padding: 10px 10px 0; border-radius: 3px; cursor: pointer; background: var(--lit); box-shadow: 0 1px 2px rgb(0 20 24 / .35), 0 14px 26px -6px rgb(0 12 16 / .4); transition: transform .2s }
 .likes label:nth-child(1) { transform: rotate(-1.2deg) }
@@ -71,15 +70,15 @@
 .likes label:nth-child(3) { transform: rotate(1.4deg) }
 .likes label:hover { transform: translateY(-6px) }
 .likes img { width: 100%; height: auto; border-radius: 2px }
-.likes span { display: block; padding: 8px 4px 10px; font-size: 17px }
+.likes span { display: block; padding: 8px 4px 10px }
 .likes input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
 .likes label:has(:checked) { background: var(--you); color: var(--you-ink) }
 .likes label:has(:checked) span::after { content: ''; float: inline-end; width: 9px; height: 17px; border: solid var(--you-ink); border-width: 0 3px 3px 0; transform: rotate(42deg) translate(-3px, 1px) }
 .likes label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px }
-.proposal { min-height: 132px; width: min(100%, 1180px); display: flex; justify-content: center; align-items: flex-start; gap: 20px 48px; font-size: 17px; line-height: 27px }
+.proposal { min-height: 132px; width: min(100%, 1180px); display: flex; justify-content: center; align-items: flex-start; gap: 20px 48px }
 .proposal .base { flex: 1 1 0; max-width: 460px }
-.proposal h3 { font: 600 20px/30px var(--body) }
-.proposal .terms, .go p:not([role]) { color: var(--quiet); font-size: 15px; line-height: 24px }
+.proposal h3 { font: var(--type-name) }
+.proposal .terms, .go p:not([role]) { color: var(--quiet); font: var(--type-small) }
 .proposal > p { margin-inline: auto }
 .along { border: 0; padding: 0; flex: 0 1 330px }
 .along legend { padding: 0; font-weight: 600 }
@@ -93,10 +92,9 @@
   #table, .tall #table { display: grid; grid-template-columns: minmax(330px, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 28px; --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap)) }
   .stage, .tall .stage { grid-area: 1 / 2 / 3 / 3; container-type: normal; display: block }
   .picture, .tall .picture { width: calc((var(--h) - var(--head)) * var(--ratio)); max-width: calc(100vw - 2 * var(--side-gap) - 28px - 330px) }
-  .head { padding: 6px 22px 0 }
+  .head { padding-top: 6px }
   .head .acts { gap: 30px }
   .tall:not(.opened) #table { grid-template-columns: minmax(330px, 620px) auto; justify-content: center }
-  .tall .head { padding-inline: 18px }
   .opened #table { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; --h: calc(100dvh - var(--high) - var(--bags-now, var(--bags)) - var(--gap) - var(--spread) - 24px) }
   .opened .stage { grid-area: 1 / 2 }
   .opened .head { display: flex }
@@ -131,7 +129,7 @@
   .held #table, .tooled #table { flex: 1 }
   .stage { flex: none; container-type: inline-size }
   .picture { width: 100cqw }
-  .head { padding: 4px 12px 0; gap: 8px }
+  .head { padding: 4px var(--space-sheet) 0; gap: 8px }
   .head .acts { gap: 18px }
   .rest.opened .words { display: none }
   .opened .stage, .tooled .stage, .dials .stage, .connect .stage, .taken:not(.rest) .stage, .circling .stage { flex: 1 1 0; min-height: 120px; container-type: size }
@@ -140,7 +138,7 @@
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: 204px; }
-  .tall .head { height: auto; min-height: var(--head); padding: 5px 10px }
+  .tall .head { height: auto; min-height: var(--head); padding: 5px var(--space-sheet) }
   .tall .head h2 { display: none }
   .tall .head .acts { margin: 0; flex-wrap: wrap; gap: 0 12px }
   .tall .head .act { gap: 0 }
@@ -180,7 +178,6 @@
   }
 }
 
-.five .knob-five-title { font-family: var(--pen); font-weight: 600 }
 
 /* while one turns: the picture, the sheet with the rulers whole beside or below it, the envelopes with their names only */
 .under { display: none }
@@ -188,13 +185,13 @@
 .paired .under { display: none }
 .held-over { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1 }
 .dials { --below: 44px }
-.dials .words { padding-block: 12px 14px }
+.dials .words { padding-block: 16px }
+.dials .rows { --knob-gap: 6px }
 .paired { --below: 0px }
 .slim #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
 .slim .bag { grid-area: auto; display: block; height: 46px }
 .slim :is(.peek, .names), .slim .bag::before { display: none }
 .slim .front { height: 46px; margin: 0; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
-.slim .front b { font-size: 18px; line-height: 27px }
 @media (min-width: 681px) and (max-width: 1100px) {
   .dials #table { --h: calc(100dvh - var(--high) - var(--bags-now, 46px) - var(--gap)) }
   .dials .picture { width: min(100cqw, (100cqh - var(--head) - var(--below)) * var(--ratio)) }
@@ -202,7 +199,6 @@
   .tall.dials .picture { width: min(100vw - 2 * var(--side-gap) - var(--gap) - 308px, (var(--h) - var(--head) - var(--below)) * var(--ratio)) }
   .tall.dials .words { align-self: start }
   .paired #beside { grid-area: 2 / 2 }
-  .tall.dials .rows { --knob-gap: clamp(8px, 1.6dvh - 6px, 12px) }
   .flat.dials .stage { grid-area: 1 / 1 }
   .flat.dials .words { grid-area: 1 / 2 / 3 / 3 }
   .flat.paired #beside { grid-area: 2 / 1; height: 100% }

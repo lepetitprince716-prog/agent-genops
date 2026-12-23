@@ -13,7 +13,7 @@ import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, w
 import { toolOn } from './hand.js'
 import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
-import { choice, heading } from './tool/tool.js'
+import { choice, heading, written } from './tool/tool.js'
 import { named } from './names.js'
 import { chooseWay, chosenWay, isTraced, linesRulers, turnedFor, wayFor } from './tracing.js'
 import { choicesOf, elsewhere, pick, pickedFor } from './moved/moved.js'
@@ -31,6 +31,7 @@ import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
 import { from as whose, HERE, isUnread, notedKey, rating, under } from './english.js'
 import { letters } from './unwritten.js'
+import { languageOf, reading } from '/underlight/fonts/speaks.js'
 
 const form = $('work')
 
@@ -39,12 +40,13 @@ function slip(id, field, go, change) {
   const text = h('textarea', { id, name: field, rows: 1, oninput: event => { desk[field] = event.target.value; change?.(); show() }, onkeydown: event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); go() }
   } })
-  const place = h('div', { onclick: () => text.focus() }, text)
+  const read = reading(text), place = h('div', { onclick: () => text.focus() }, text, read.element)
   return { place, text, show(words, about, kind) {
     if (text.value !== words) text.value = words
     if (text.placeholder !== about) text.placeholder = about
     text.setAttribute('aria-label', about.split('\n')[0])
     place.className = `${kind} ${words ? '' : 'empty'}`
+    read.show()
     fit(text)
   } }
 }
@@ -289,7 +291,7 @@ function tops(kind, card, tool, version, begun, fetches) {
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
-    begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),
+    begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
     kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
       !desk.card.page && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
@@ -336,6 +338,7 @@ function forAi() {
 function connect() {
   const answer = h('textarea', { id: 'answer', rows: 1, placeholder: say('desk.answer'), 'aria-label': say('desk.answer'), oninput: () => { go.hidden = !answer.value.trim(); place.classList.toggle('empty', !answer.value) } })
   const place = h('div', { class: 'slip empty', onclick: () => answer.focus() }, answer)
+  written(answer)
   const go = h('button', { type: 'button', class: 'key', hidden: true, onclick: () => answered(answer.value) }, desk.speaks?.does ?? (desk.card.page ? say(`card.${desk.card.id}.begins`) : say('desk.draw')))
   return [
     desk.offers.has('list_ai') && h('div', {}, h('h2', {}, say('desk.title.hands')), h('p', { class: 'quiet' }, say('desk.hands')), h('div', { class: 'programs' }, ...others().map(program => act('plug', program.name, { class: program.connected ? 'ai' : '', onclick: () => openDrawer('ai', program.connected ? '' : program.id) })), act('more', say('desk.ai.any'), { onclick: () => openDrawer('ai') }))),

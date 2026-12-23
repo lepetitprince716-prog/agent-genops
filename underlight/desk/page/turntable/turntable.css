@@ -11,10 +11,10 @@
 .turntable.open img { opacity: 0; transition: opacity 0s .3s }
 .turntable .flaw { position: absolute; inset: auto auto 12px 12px; padding: 4px 12px; border-radius: 3px; background: var(--leaf); color: var(--here); pointer-events: none }
 .turntable .flaw:empty { display: none }
-.solid .below { height: var(--strip); padding: 0 18px; display: flex; align-items: center; gap: 8px 14px; color: var(--here); container-type: inline-size }
+.solid .below { height: var(--strip); padding: 0 var(--space-sheet); display: flex; align-items: center; gap: 8px 14px; color: var(--here); container-type: inline-size }
 .below .lengths { display: flex; align-items: center; gap: 12px; white-space: nowrap; font-variant-numeric: tabular-nums }
 .below .lengths label { display: flex; align-items: center; gap: 3px }
-.below .number { width: 3.5em; border: 0; border-radius: 3px; background: none; padding: 2px 4px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield; box-shadow: 0 2px 0 var(--tick) }
+.below .number { width: 3.5em; border: 0; border-radius: 3px; background: none; padding: 2px 4px; text-align: center; font: var(--type-number); font-variant-numeric: tabular-nums; appearance: textfield; box-shadow: 0 2px 0 var(--tick) }
 .below .number::-webkit-inner-spin-button { display: none }
 .below .opt { flex: none; height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
 .below .hands { display: flex; gap: 2px; margin-inline-start: auto }
@@ -26,9 +26,9 @@
 .saver .saves { display: flex; align-items: stretch; gap: 10px; padding: 12px 14px; min-height: 76px }
 .saver .saves > p { flex: 1; align-self: center; padding-inline: 4px }
 .saver .saves > .key { align-self: center }
-.saver .way { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 14px; border-radius: 4px; background: color-mix(in srgb, var(--here) 9%, transparent); line-height: 20px; text-align: start }
+.saver .way { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 14px; border-radius: 4px; background: color-mix(in srgb, var(--here) 9%, transparent); text-align: start }
 .saver .way:hover { background: color-mix(in srgb, var(--here) 17%, transparent) }
-.saver .way b { font-weight: 600; font-size: 17px }
+.saver .way b { font-weight: 600 }
 @container (max-width: 480px) {
   .below .opt { padding-inline: 5px }
   .below .poses { margin-inline: -5px }

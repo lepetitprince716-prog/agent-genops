@@ -26,7 +26,7 @@
 .pull:is([data-way='-1,0'], [data-way='1,0'])::before { width: 11px; height: 46px }
 .pull:is([data-way='-1,-1'], [data-way='1,1']) { cursor: nwse-resize }
 .pull:is([data-way='1,-1'], [data-way='-1,1']) { cursor: nesw-resize }
-.measure { position: absolute; left: 50%; top: calc(100% + var(--bottom) + 16px); translate: -50% 0; display: flex; gap: 10px; white-space: nowrap; font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums; pointer-events: none }
+.measure { position: absolute; left: 50%; top: calc(100% + var(--bottom) + 16px); translate: -50% 0; display: flex; gap: 10px; white-space: nowrap; font: var(--type-number); font-family: var(--values); pointer-events: none }
 .measure b { font-weight: 600 }
 .measure span:empty { display: none }
 .holds .measure span { padding: 0 8px; border-radius: 2px; background: var(--you); color: var(--you-ink) }

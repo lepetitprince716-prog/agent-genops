@@ -7,17 +7,17 @@
 .figure.cut img { filter: drop-shadow(0 2px 2px rgb(23 36 42 / .35)) }
 .figure:not(.cut) img { padding: 4px 4px 12px; background: #FFFFFF; box-shadow: 0 1px 5px rgb(0 0 0 / .4) }
 .figure .nobody { width: 64px; height: 110px }
-.figure .name { field-sizing: content; min-width: 118px; max-width: 190px; height: 32px; box-sizing: border-box; padding: 2px 4px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 26px; text-align: center; text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.figure .name { field-sizing: content; min-width: 118px; max-width: 190px; height: 32px; box-sizing: border-box; padding: 2px 4px; border: 0; background: none; color: inherit; font: var(--type-line); text-align: center; text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
 .figure input.name.empty { border-bottom: 1.5px dashed currentColor }
-.figure input.name::placeholder { color: inherit; opacity: .72; font-size: 14px }
+.figure input.name::placeholder { color: inherit; opacity: .72 }
 .figure input.name:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 2px }
 .stays .body { max-height: 96px; min-width: 52px }
 .stays img { max-height: 88px; max-width: 88px }
-.stays .name { width: 76px; font-size: 15px }
+.stays .name { width: 76px }
 @media (hover: hover) { .stays .body:hover { translate: 0 -6px } }
-.more { flex: none; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 84px; max-width: 128px; min-height: 96px; margin-bottom: 36px; padding: 4px; font-size: 15px; line-height: 20px; cursor: pointer }
+.more { flex: none; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 84px; max-width: 128px; min-height: 96px; margin-bottom: 36px; padding: 4px; cursor: pointer }
 .more svg { width: 26px; height: 26px }
-.left { flex-basis: 100%; min-height: 32px; font-size: 15px; line-height: 24px }
+.left { flex-basis: 100%; min-height: 32px }
 .left p { margin: 4px 2px }
 .still p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px }
 .lost { display: inline-flex; align-items: center; gap: 6px }

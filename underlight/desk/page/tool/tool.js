@@ -1,6 +1,7 @@
 import { h } from '../dom.js'
 import { act } from '../sign.js'
 import { penned } from '../pens.js'
+import { languageOf, reading } from '/underlight/fonts/speaks.js'
 
 const css = new URL('tool.css', import.meta.url).href
 
@@ -13,6 +14,22 @@ export const choice = (words, { chosen = false, yours = false, ...given }, ...be
 /** A tool with a root of its own takes the look in with this link, and its rings with `penned`. */
 export const look = `<link rel="stylesheet" href="/underlight/fonts/roles.css"><link rel="stylesheet" href="${css}">`
 export { penned }
+
+const heard = (field, show) => {
+  const value = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')
+  Object.defineProperty(field, 'value', { configurable: true, get: () => value.get.call(field), set: words => { value.set.call(field, words); show() } })
+  field.addEventListener('input', show)
+  show()
+  return field
+}
+/** A field in which a person writes: in the hand of the language they write, and broken between words while nobody writes. Call it once its hint stands and it lies in its slip. */
+export function written(field) {
+  const read = reading(field)
+  field.after(read.element)
+  return heard(field, read.show)
+}
+/** The same for fields that share a slip, without the breaking. */
+export const inTheirHand = field => heard(field, () => { field.lang = languageOf(field.value || field.placeholder) })
 
 /** On a sheet that holds the picture too, `others` take the height they need and the picture the rest. The page works with `--tool`. */
 export function fits(host, ...others) {

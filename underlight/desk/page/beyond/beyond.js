@@ -5,7 +5,7 @@ import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
 import { begun } from '../begun.js'
-import { choice } from '../tool/tool.js'
+import { choice, written as asWritten } from '../tool/tool.js'
 import { button, takes } from '../finish/beside.js'
 import { isAny, moved, none, pulled, ratios, shaped, shapeOf, SIDES, sizeWith } from './papers.js'
 
@@ -40,6 +40,7 @@ export function beyondOver(version, name, width, card, away) {
   const text = h('textarea', { rows: 1, maxlength: 600, placeholder: say('beyond.what'), 'aria-label': say('beyond.what'), oninput: event => { words = event.target.value; keep(); slip.classList.toggle('empty', !words) },
     onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (ready()) start() } } })
   const slip = h('div', { class: 'slip empty', onclick: () => text.focus() }, text)
+  asWritten(text)
 
   const shapes = () => known ? ratios(known.shapes) : []
   /** Nothing is pulled yet: one step back on every side is what the button does, and it shows as a line around the picture. */

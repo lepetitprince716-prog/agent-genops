@@ -5,7 +5,7 @@ import { act as send, copyLetter, sendOrKeep } from '../actions.js'
 import { button, ruler, styled } from '../finish/beside.js'
 import { drawPens } from '../pens.js'
 import { inTwo } from '../names.js'
-import { choice } from '../tool/tool.js'
+import { choice, written } from '../tool/tool.js'
 import { act } from '../sign.js'
 import { toolOn } from '../hand.js'
 import { begun } from '../begun.js'
@@ -31,6 +31,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() }
   } })
   const slip = h('div', { class: 'slip', onclick: () => words.focus() }, words), rest = h('div', { class: 'moves' }), begins = button(card.name, begin), first = begins.querySelector('small')
+  written(words)
   words.value = its.words
   place.append(slip, h('div', { class: 'under-words' }, h('p', { class: 'hint quiet' }, hint), act('plug', say('clip.my_ai'), { onclick: () => words.value.trim() ? copyLetter() : words.focus() })), rest)
 

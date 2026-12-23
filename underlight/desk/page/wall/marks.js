@@ -1,6 +1,7 @@
 import { h, fill } from '../dom.js'
 import { spoken } from '../server.js'
 import { act } from '../sign.js'
+import { inTheirHand } from '../tool/tool.js'
 import { ratingOf, saidOf, say, wantPart } from './rating.js'
 import { word } from './place.js'
 
@@ -11,6 +12,7 @@ export const partsOf = (version, number) => version.pieces[number - 1].facts.par
 export function marks(version, number, film) {
   const five = h('div', { class: 'contents' }), lines = h('div', { class: 'contents' }), pins = h('div', { class: 'contents' })
   const slip = h('input', { type: 'text', class: 'one-line', maxlength: '300', enterkeyhint: 'done', autocomplete: 'off', 'aria-label': word('write'), placeholder: word('write'), onblur: leave, onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); written() } } })
+  inTheirHand(slip)
   /** The sentence a touch on the picture gives its place, or the place the next sentence gets. */
   let pointing = '', spot = null
   const now = () => saidOf(version, number)

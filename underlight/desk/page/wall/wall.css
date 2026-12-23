@@ -8,7 +8,7 @@
 
 /* one frame of the contact sheet. The light table shines through where nothing has come yet */
 .draft { position: relative; display: grid; grid-template-rows: auto 20px; border-radius: 2px; text-align: center; cursor: pointer; touch-action: manipulation }
-.draft b { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--quiet); font-variant-numeric: tabular-nums }
+.draft b { font: var(--type-scale); color: var(--quiet); font-variant-numeric: tabular-nums }
 .film { display: block; aspect-ratio: var(--shape); border-radius: 2px; background: color-mix(in srgb, var(--tick) 24%, transparent); overflow: hidden; transition: filter .16s, box-shadow .16s }
 .film img { width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: blur(9px) brightness(1.25); transition: opacity .45s, filter .6s }
 .film img.there { opacity: 1; filter: none }
@@ -16,11 +16,10 @@
 .draft:disabled b { opacity: .6 }
 .wall .paper { transition: background-color .2s }
 .wall.looking { --leaf: #22333A; --quiet: rgb(255 255 255 / .75); color: #E6F0EE }
-.looking .draft b { color: rgb(255 255 255 / .6) }
+.looking .draft b { color: inherit }
 .looking .draft:not(.on) .film { filter: brightness(.45) saturate(.8) }
 .looking .draft:has(.ring):not(.on) .film { filter: brightness(.8) }
 .draft.on .film { box-shadow: 0 0 0 3px #FFFFFF, 0 0 26px 6px rgb(255 255 255 / .55) }
-.looking .draft.on b { color: #FFFFFF; font-weight: 700 }
 .draft:focus-visible { outline: none }
 .draft:focus-visible .film { outline: 3px solid var(--focus); outline-offset: 3px }
 .draft .ring { position: absolute; inset: -5px -5px 17px; pointer-events: none }
@@ -31,13 +30,14 @@
 .loupe.taken { pointer-events: auto }
 @keyframes up { from { opacity: 0; scale: .96 } }
 .loupe .whole-one { width: var(--across); border-radius: 2px 2px 0 0 }
-.loupe .about { display: grid; gap: 10px; align-content: start; padding: 10px 14px 12px; width: 0; min-width: 100% }
-.loupe .prompted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 14px; line-height: 20px; text-wrap: pretty; text-align: start }
+.loupe .about { display: grid; gap: 10px; align-content: start; padding: 12px var(--space-sheet) 14px; width: 0; min-width: 100% }
+.loupe .prompted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font: var(--type-book); text-wrap: pretty; text-align: start }
+.loupe .prompted b { font: var(--type-number); margin-inline-end: 10px }
 .loupe.taken .prompted { -webkit-line-clamp: 3 }
 .loupe .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px }
-.loupe .key { min-height: 42px; padding: 0 18px; font-size: 16px; background: #17242A; color: #F1FBF7 }
+.loupe .key { min-height: 44px; padding: 0 18px; font: var(--type-word); background: #17242A; color: #F1FBF7 }
 .loupe .choices .act { min-height: 40px }
-.loupe p.quiet { font-size: 13px; line-height: 18px }
+.loupe p.quiet { font: var(--type-small) }
 .loupe.right { right: 14px }
 .loupe.left { left: 14px }
 .loupe:is(.to-top, .to-bottom) { left: 0; right: 0; margin: auto; translate: none; top: calc(var(--from, 0px) + 6px) }
@@ -67,19 +67,19 @@
 .whole-one img { width: 100%; height: 100%; object-fit: cover }
 .taken .whole-one, .ended .whole-one { cursor: crosshair }
 .pin { position: absolute; width: 34px; height: 34px; margin: -17px; border: 3px solid var(--you); border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(0 0 0 / .45), inset 0 0 0 1.5px rgb(0 0 0 / .45); pointer-events: none; animation: up .16s ease-out }
-.pin b { position: absolute; left: 24px; top: -12px; min-width: 20px; border-radius: 10px; background: var(--you); color: var(--you-ink); font-size: 14px; line-height: 20px; text-align: center; font-style: normal }
+.pin b { position: absolute; left: 24px; top: -12px; min-width: 20px; border-radius: 10px; background: var(--you); color: var(--you-ink); font: var(--type-scale); text-align: center }
 .five-words { display: grid; gap: 4px }
 .five-words > div { display: flex; flex-wrap: wrap; gap: 6px 14px }
-.five-words button { padding: 1px 5px; margin: 0 -5px; min-height: 30px; border-radius: 2px; font-size: 16px; text-align: start; text-decoration: underline 1.5px color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 5px }
+.five-words button { padding: 1px 5px; margin: 0 -5px; min-height: 30px; border-radius: 2px; font: var(--type-line); text-align: start; text-decoration: underline 1.5px color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 5px }
 .five-words button:hover { text-decoration-color: currentColor }
 .five-words [aria-pressed=true] { background: var(--you); color: var(--you-ink); text-decoration: none }
 .writes-on { display: grid; gap: 8px }
-.one-line { width: 100%; min-width: 0; min-height: 42px; padding: 6px 12px; border: 0; border-radius: 2px; font-size: 16px; background: var(--slip-empty); color: var(--slip-empty-ink); box-shadow: 0 1px 2px rgb(20 40 44 / .3) }
+.one-line { width: 100%; min-width: 0; min-height: 44px; padding: 6px var(--space-reach); border: 0; border-radius: 2px; font: var(--type-line); background: var(--slip-empty); color: var(--slip-empty-ink); box-shadow: 0 1px 2px rgb(20 40 44 / .3) }
 .one-line:focus-visible { outline-offset: 0 }
 .one-line::placeholder { color: inherit; opacity: 1 }
 .one-line:not(:placeholder-shown) { background: var(--you); color: var(--you-ink) }
 .wrote { display: flex; align-items: start; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 2px; background: var(--you); color: var(--you-ink); box-shadow: 0 1px 2px rgb(20 40 44 / .3) }
-.wrote > button:first-child { flex: 1; min-width: 0; min-height: 30px; font-size: 16px; overflow-wrap: anywhere }
+.wrote > button:first-child { flex: 1; min-width: 0; min-height: 30px; font: var(--type-line); overflow-wrap: anywhere }
 .wrote b { margin-inline-end: 8px }
 .wrote .act { min-height: 30px; padding: 0 4px }
 
@@ -95,17 +95,17 @@
 .fours .head h2, .ended .head h2 { overflow: hidden; text-overflow: ellipsis }
 .fours .head .left { flex: none; min-height: 0 }
 .quartet > .quiet { grid-column: 1 / -1; text-align: center }
-.quartet { display: grid; grid-template-columns: repeat(var(--columns), var(--wide)); gap: 14px; place-content: center; margin: 12px 18px 0; user-select: none }
+.quartet { display: grid; grid-template-columns: repeat(var(--columns), var(--wide)); gap: 14px; place-content: center; margin: 12px var(--space-sheet) 0; user-select: none }
 .pick { position: relative; aspect-ratio: var(--shape); border-radius: 2px; background: color-mix(in srgb, var(--tick) 24%, transparent); touch-action: manipulation; transition: opacity .1s }
 .pick img { width: 100%; height: 100%; object-fit: cover; border-radius: 2px }
 .marked .pick:not(.mine) { opacity: .3 }
 .pick .ring { position: absolute; inset: -5px; pointer-events: none }
 .pick .ring-line path { stroke: var(--you); stroke-width: 7; filter: none }
 .pick:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px }
-.decides { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding: 8px 22px 10px }
+.decides { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; padding: 8px var(--space-sheet) 10px }
 .decides > div { display: flex; justify-content: end }
 .decides > span { white-space: nowrap }
-.decides .act { min-height: 44px; font-size: 16px; justify-self: start }
+.decides .act { min-height: 44px; justify-self: start }
 .whole-wall { flex: none; display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px }
 .whole-wall button { position: relative; aspect-ratio: var(--shape); border-radius: 2px; background: color-mix(in srgb, var(--tick-off) 24%, transparent); padding: 0 }
 .whole-wall button:disabled { opacity: 1 }
@@ -120,7 +120,7 @@
 .draft.gone.on .film { opacity: 1 }
 
 .ended { flex: 0 1 auto; min-height: 0; margin-inline: auto; display: grid; grid-template-rows: var(--head) minmax(0, 1fr); max-width: 100%; --tall: calc(100cqh - var(--head) - 34px) }
-.stayed { display: grid; grid-template-columns: auto minmax(0, 360px); gap: 24px; padding: 14px 18px 20px; min-height: 0 }
+.stayed { display: grid; grid-template-columns: auto minmax(0, 360px); gap: 24px; padding: 14px var(--space-sheet) 20px; min-height: 0 }
 .stayed .whole-one { width: min(576px, 55cqw, var(--tall) * var(--shape)); border-radius: 2px }
 .beside-it { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 2px 4px }
 .beside-it .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px }
@@ -148,7 +148,7 @@
   .quartet { margin: 8px 8px 0; gap: 8px }
   .fours { grid-template-rows: minmax(var(--head), auto) minmax(0, 1fr) auto }
   .fours .head { height: auto }
-  .fours .head h2 { white-space: normal; line-height: 1.2 }
+  .fours .head h2 { white-space: normal }
   .fours .head .left { display: none }
   .ended .head h2 { position: absolute; clip-path: inset(50%) }
   .ended .head .acts { flex: 1; justify-content: space-between; margin: 0 }
@@ -161,4 +161,4 @@
 .many { margin-inline-start: 10px }
 .wall-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }
 .wall-note p { flex: 1 1 22em; text-wrap: balance }
-.wall-note .key { margin-inline: -6px; min-height: 42px; font-size: 16px }
+.wall-note .key { margin-inline: -6px; min-height: 44px; font: var(--type-word) }

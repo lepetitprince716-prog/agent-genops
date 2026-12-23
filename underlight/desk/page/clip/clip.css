@@ -7,16 +7,16 @@
 @media (max-width: 860px) { .picture:has(.film-line) .head h2 { display: none } .picture:has(.film-line) .head .acts { margin-inline-start: auto } }
 .plays-here:has(+ .film-line) { cursor: pointer; border-radius: 0 }
 .plays-here video { display: block; width: 100%; height: 100%; object-fit: cover }
-.film-line { height: var(--line, 54px); display: flex; align-items: center; gap: 12px; padding: 0 8px 0 12px }
+.film-line { height: var(--line, 54px); display: flex; align-items: center; gap: 12px; padding: 0 var(--space-sheet) }
 .film-line button { flex: none; width: 34px; height: 40px; display: grid; place-items: center; border-radius: 3px }
 .film-line button:hover { background: color-mix(in srgb, var(--here) 10%, transparent) }
 .film-line .start-film svg { width: 26px; height: 26px }
 .by-one { flex: none; display: flex; align-items: center }
 .by-one svg { width: 22px; height: 22px }
 .by-one .on svg { rotate: 180deg }
-.by-one .at { min-width: 4.3em; text-align: center; font-variant-numeric: tabular-nums }
+.by-one .at { min-width: 4.3em; font: var(--type-number); font-family: var(--values); text-align: center; font-variant-numeric: tabular-nums }
 .reel { position: relative; flex: 1; min-width: 0; height: 46px; margin-inline: 8px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none }
-.reel b { position: absolute; top: 15px; width: 1.6px; margin-left: -.8px; height: 5px; background: var(--tick); font: 500 13px/16px var(--body); text-indent: -.5ch; color: var(--quiet) }
+.reel b { position: absolute; top: 15px; width: 1.6px; margin-left: -.8px; height: 5px; background: var(--tick); font: var(--type-scale); text-indent: -.5ch; color: var(--quiet) }
 .reel b.whole { height: 11px; top: 9px; padding-top: 16px; background: linear-gradient(var(--tick), var(--tick)) 0 0 / 100% 11px no-repeat; white-space: nowrap }
 .reel .drawn { position: absolute; inset: 16px 0 auto; height: 8px; color: var(--mark); clip-path: inset(-6px calc((1 - var(--at, 0)) * 100%) -6px -6px) }
 .reel i { position: absolute; left: calc(var(--at, 0) * 100%); top: 4px; width: 5px; height: 26px; margin-left: -2.5px; border-radius: 3px; background: var(--mark) }
@@ -27,7 +27,7 @@
 .moves { display: grid; gap: 12px ; grid-template-columns: minmax(0, 1fr) }
 .under-words { display: flex; align-items: center; justify-content: space-between; gap: 2px 24px }
 .under-words .act { flex: none }
-.moves .hint { font-size: 15px; line-height: 22px; text-wrap: pretty }
+.moves .hint { font: var(--type-small); text-wrap: pretty }
 .moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; align-items: end }
 .moves .knob { max-width: none }
 .ways-of { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px }
@@ -62,7 +62,7 @@
 .tray { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding: 3px 3px 8px; margin: -3px }
 .tray button { flex: none; border-radius: 3px }
 .tray img { height: 84px; width: auto; max-width: 140px; object-fit: cover; border-radius: 3px }
-.tray .bring { height: 84px; width: 104px; padding: 6px; text-align: center; font-size: 14px; line-height: 19px; background: var(--slip-empty); color: var(--slip-empty-ink); display: grid; place-items: center }
+.tray .bring { height: 84px; width: 104px; padding: 6px; text-align: center; font: var(--type-small); background: var(--slip-empty); color: var(--slip-empty-ink); display: grid; place-items: center }
 
 .kept-as { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 2px 28px }
 .kept-as label { display: flex; align-items: baseline; gap: 0 12px; padding: 2px 0; cursor: pointer }
@@ -83,8 +83,8 @@
   :is(.held, .circling):has(.moves) #table, :is(.held, .circling):has(.moves) .stage { flex: none }
   .circling:has(.moves) .stage { container-type: inline-size }
   .circling:has(.moves) .picture { width: 100cqw }
-  .film-line { padding: 0 2px 0 4px; gap: 2px }
-  .by-one .at { min-width: 3.7em; font-size: 15px }
+  .film-line { padding: 0 8px; gap: 2px }
+  .by-one .at { min-width: 3.7em; font: var(--type-scale) }
   .under-words { flex-wrap: wrap }
   .moves .rulers { grid-template-columns: 1fr }
   .moves .may { flex-wrap: wrap }

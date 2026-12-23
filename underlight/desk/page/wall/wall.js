@@ -10,6 +10,7 @@ import { group, isGone } from './rounds.js'
 import { large } from './large.js'
 import { marks, partsOf } from './marks.js'
 import { fourOf } from './four.js'
+import { sizeOf } from '/underlight/fonts/type.js'
 import { endOf, nextWall, nextWallSays } from './end.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('wall.css', import.meta.url).href }))
@@ -122,7 +123,7 @@ function lay(at) {
   sayHold(isKept())
   loupe.replaceChildren(film, h('div', { class: 'about' },
     taken ? shown.marks.five : parts.length > 0 && h('p', {}, parts.join(/^(zh|ja)/.test(spoken()) ? '，' : ', ')),
-    h('p', { class: 'prompted', lang: 'en' }, h('b', {}, `${at + 1} `), piece.facts.prompt ?? ''),
+    h('p', { class: 'prompted', lang: 'en' }, h('b', {}, `${at + 1}`), piece.facts.prompt ?? ''),
     taken && shown.marks.wrote,
     taken && h('div', { class: 'choices' }, h('button', { type: 'button', class: 'key', onclick: () => large(top(), at + 1) }, word('large')), shown.hold),
     taken && h('p', { class: 'quiet' }, word('large.how'))))
@@ -136,7 +137,7 @@ function seat(at) {
   const before = frame.offsetLeft, after = wide - before - frame.offsetWidth, upper = frame.offsetTop - room.scrollTop + frame.offsetHeight / 2 < high / 2
   loupe.style.setProperty('--from', `${room.scrollTop}px`)
   loupe.style.setProperty('--high', `${high}px`)
-  loupe.style.setProperty('--lines', high > 540 ? 7 : high > 420 ? 3 : 1)
+  loupe.style.setProperty('--lines', Math.max(1, Math.floor((high - 330) / sizeOf('word')[1])))
   if (narrow && taken) return void (loupe.className = 'loupe taken over-all')
   const beside = Math.max(before, after) - 2 * EDGE, free = narrow || taken ? wide - 2 * EDGE : beside, tall = (narrow ? high / 2 : high) - 2 * EDGE
   const lie = (sideways, across) => {

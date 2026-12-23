@@ -4,14 +4,14 @@ dialog[open] { animation: slide .2s ease-out }
 dialog::backdrop { background: rgb(6 12 14 / .55) }
 .lit dialog::backdrop { background: rgb(24 50 56 / .35) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
-.inside { padding: 26px 30px 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
+.inside { padding: 26px var(--space-table) 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
 .inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .2 }
 .inside .head { height: auto; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px }
-.inside h2 { font-size: 26px; line-height: 36px }
-.inside h3 { font: 600 17px/26px var(--body) }
-.inside button { min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--key-off); color: var(--key-off-ink); font-weight: 500 }
+.inside h2 { font: var(--type-title) }
+.inside h3 { font: var(--type-word); font-weight: 600 }
+.inside button { min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--key-off); color: var(--key-off-ink) }
 .inside button:hover:not(:disabled) { filter: brightness(1.12) }
-.inside .head button { background: none; color: var(--text); font-weight: 400; padding: 0 6px }
+.inside .head button { background: none; color: var(--text); padding: 0 6px }
 .inside .head button:hover { text-decoration: underline 2px; text-underline-offset: 6px }
 .inside ul { display: grid; gap: 26px }
 .inside li { display: grid; gap: 4px; justify-items: start }
@@ -24,5 +24,5 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 .state { color: var(--soft) }
 .wrong { display: grid; gap: 10px; justify-items: start; color: var(--wrong) }
 .lines { display: grid; gap: 12px; justify-items: start }
-.lines pre, .asks pre { background: var(--slip-empty); color: var(--slip-empty-ink); border-radius: 2px; padding: 12px 14px; margin: 0; width: 100%; max-height: 40dvh; overflow: auto; font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
-@media (max-width: 560px) { .inside { padding: 18px 16px 40px } }
+.lines pre, .asks pre { background: var(--slip-empty); color: var(--slip-empty-ink); border-radius: 2px; padding: 12px 14px; margin: 0; width: 100%; max-height: 40dvh; overflow: auto; font: var(--type-small); font-family: var(--values); white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 560px) { .inside { padding: 18px var(--space-sheet) 40px } }

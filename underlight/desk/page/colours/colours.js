@@ -2,7 +2,7 @@ import { slim as ruler } from '../knobs/slim.js'
 import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
 import { beside } from './beside.js'
-import { choice, fits, heading, look, penned } from '../tool/tool.js'
+import { choice, fits, heading, look, penned, written } from '../tool/tool.js'
 
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
@@ -62,6 +62,7 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
     much.set(strength, 1)
     $('.ask').append(much.element)
   }
+  written(idea_)
   idea_.value = begun.had?.idea ?? idea
 
   let areas = null, now = '', order = [], only = false, filling = null, gone = false

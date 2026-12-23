@@ -1,25 +1,27 @@
 /* the hand every tool has: its name and the way out in one line, the ring round what is chosen, a slip for words, one button at the end. The page has it once, a tool with a root of its own takes it in as it takes in `knobs/` */
 .top { display: flex; align-items: center; gap: 10px }
 .top .acts { flex: none }
-.top h2 { font-size: var(--title, 22px); line-height: 32px; font-family: var(--pen); font-weight: 600; white-space: nowrap }
-:where(.act, .opt, .key) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
-.act { padding: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; white-space: nowrap; text-decoration: none; border-radius: 3px }
+.top h2 { font: var(--type-title); white-space: nowrap }
+:where(.act, .opt, .key) { font: var(--type-word); color: inherit; background: none; border: 0; cursor: pointer }
+.act { padding: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; white-space: nowrap; text-decoration: none; border-radius: 3px }
 .act svg { width: 18px; height: 18px; flex: none }
 .act:is(button, a):hover:not(:disabled) span, .act[aria-expanded=true] span { text-decoration: underline 2px; text-underline-offset: 6px }
 .acts { display: flex; align-items: center; gap: 20px; margin-left: auto }
 .key {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 116px; min-height: 52px; padding: 0 18px; border-radius: 4px; font-size: 18px; font-weight: 500; white-space: nowrap; transition: filter .15s;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 116px; min-height: 52px; padding: 0 18px; border-radius: 4px; font: var(--type-name); white-space: nowrap; transition: filter .15s;
   background: color-mix(in srgb, var(--key-ink) calc(var(--on) * 100%), var(--key-off)); color: color-mix(in srgb, var(--key) calc(var(--on) * 100%), var(--key-off-ink))
 }
 .key:hover:not(:disabled) { filter: brightness(1.14) }
-.key.low { background: none; color: var(--here); font-size: 16px; font-weight: 400; padding: 0 6px; min-width: 0 }
+.key.low { background: none; color: var(--here); font: var(--type-word); padding: 0 6px; min-width: 0 }
 
 .slip {
-  flex: 1; position: relative; display: flex; min-width: 0; padding: 12px 16px 14px; border-radius: 2px; font-family: var(--hand); font-size: 20px; line-height: 30px; color: var(--you-ink); background: var(--yours); transition: background-color .2s;
+  flex: 1; position: relative; display: flex; min-width: 0; padding: var(--slip-by, 10px) var(--space-reach); border-radius: 2px; font: var(--type-sentence); color: var(--you-ink); background: var(--yours); transition: background-color .2s;
   box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); cursor: text
 }
 .slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
-.slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; font: inherit; resize: none; padding: 0 0 0 5px; margin-left: -1px; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
+.slip :is(textarea, .read) { font: var(--type-sentence) }
+.slip > .read.hint { color: color-mix(in srgb, currentColor 86%, transparent) }
+.slip textarea { position: relative; display: block; width: 100%; border: 0; background: none; color: inherit; resize: none; padding: 0; margin: 0; max-height: min(40dvh, 5lh); align-self: stretch; field-sizing: content; scrollbar-width: thin }
 .slip textarea:focus-visible { outline: none }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }
 
@@ -35,8 +37,8 @@
 .several, .shapes { display: flex; flex-wrap: wrap; gap: 4px }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */
 .slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink) }
-.key { flex-direction: column; line-height: 24px }
-.key small { font-size: 14px; font-weight: 400; line-height: 18px }
+.key { flex-direction: column }
+.key small { font: var(--type-small) }
 .key small:empty { display: none }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 /* yellow is what the person chose, never what lay there before them */

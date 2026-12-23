@@ -1,4 +1,4 @@
-:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1F2D33)); font: 16px/1.4 var(--body, system-ui, sans-serif) }
+:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1F2D33)); font: var(--type-word) }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
@@ -33,7 +33,7 @@
 .paper .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center; font-variant-numeric: tabular-nums }
 .yours .opt:has(:checked) > span:last-child { background: var(--yours); color: var(--you-ink); box-shadow: -4px 0 0 var(--yours), 4px 0 0 var(--yours); border-radius: 2px }
 .things { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px }
-.paper .things .opt { display: grid; justify-self: center; grid-template-rows: 34px auto; justify-items: center; gap: 6px; height: auto; padding: 8px 14px; font-size: 16px; white-space: normal; text-align: center; line-height: 1.25; text-wrap: balance; word-break: keep-all }
+.paper .things .opt { display: grid; justify-self: center; grid-template-rows: 34px auto; justify-items: center; gap: 6px; height: auto; padding: 8px 14px; white-space: normal; text-align: center; text-wrap: balance; word-break: keep-all }
 .things i { display: block; align-self: end; background: currentcolor; opacity: .78; border-radius: 2px }
 .things .poster { width: 23px; height: 33px }
 .things .postcard { width: 28px; height: 19px }
@@ -44,7 +44,7 @@
 .line, .sizes, .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
 .ways { margin-inline-start: auto }
 .own { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px }
-.own input { width: 4.2em; min-height: 40px; font: inherit; text-align: center; color: var(--you-ink, #3A2C00); background: var(--yours, #FFD84A); border: 0; border-radius: 4px }
+.own input { width: 4.2em; min-height: 40px; font: var(--type-number); text-align: center; color: var(--you-ink, #3A2C00); background: var(--yours, #FFD84A); border: 0; border-radius: 4px }
 
 .told { display: flex; align-items: center; gap: 12px; min-height: 40px }
 .told button { flex: none }
@@ -52,7 +52,7 @@
 
 .places { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
 .places:has(:nth-child(11)) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
-.places .opt { display: grid; grid-template-rows: 40px auto; gap: 6px; justify-items: center; align-content: start; text-align: center; height: auto; min-width: 0; white-space: normal; padding: 8px 4px; font-size: 15px; line-height: 1.25; text-wrap: balance; word-break: keep-all }
+.places .opt { display: grid; grid-template-columns: 100%; justify-content: center; grid-template-rows: 40px auto; gap: 6px; justify-items: center; align-content: start; text-align: center; height: auto; min-width: 0; white-space: normal; padding: 8px 4px; font: var(--type-small); text-wrap: balance; word-break: keep-all }
 .shape { display: grid; place-items: center; height: 40px; width: 100% }
 .shape i { display: block; height: 38px; aspect-ratio: 5 / 7; border-radius: 2px; background: currentcolor; opacity: .78 }
 .shape i.lying { height: auto; width: 46px }
@@ -66,7 +66,7 @@
 
 .folder { display: flex; align-items: center; gap: 10px }
 .folder span { white-space: nowrap }
-.folder input { flex: 1; min-height: 40px; font: inherit; color: var(--ink, #1F2D33); background: #EEF5F2; border: 0; border-radius: 4px; padding: 0 10px; text-overflow: ellipsis }
+.folder input { flex: 1; min-height: 40px; font: var(--type-word); font-family: var(--file); color: var(--ink, #1F2D33); background: #EEF5F2; border: 0; border-radius: 4px; padding: 0 10px; text-overflow: ellipsis }
 
 .kept { margin-inline: auto 0; overflow-wrap: anywhere }
 :where(button:not(.act, .key)) { font: inherit; min-height: 40px; border: 0; border-radius: 5px; padding: 0 16px; background: #DCEAE6; color: var(--ink, #1F2D33); cursor: pointer; white-space: nowrap }
@@ -81,9 +81,9 @@
   .paper { gap: 6px }
   .ways { margin-inline: 0 auto }
   .paper .opt { padding: 4px 9px }
-  .paper .things .opt { font-size: 14px; padding: 5px 2px }
+  .paper .things .opt { padding: 5px 2px }
   .bench { gap: 8px }
-  .places .opt { grid-template-rows: 30px auto; font-size: 14px; padding: 5px 2px }
+  .places .opt { grid-template-rows: 30px auto; padding: 5px 2px }
   .shape { height: 30px }
   .shape i { height: 28px }
   .shape i.lying { width: 38px }

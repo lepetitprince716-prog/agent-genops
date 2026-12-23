@@ -1,4 +1,4 @@
-:host { display: block; color-scheme: light; container-type: inline-size; color: var(--ink, #1F2D33); font: 16px/1.4 var(--body, system-ui, sans-serif) }
+:host { display: block; color-scheme: light; container-type: inline-size; color: var(--ink, #1F2D33); font: var(--type-word) }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
@@ -47,12 +47,12 @@ button:disabled { opacity: .5; cursor: default }
 .line { display: grid; grid-template-columns: 1fr auto; padding-inline: 10px }
 .ruler .name, .ruler input { height: 32px; min-height: 0 }
 .line .knob-scale { grid-column: 1 / 3; margin-block: 6px }
-.end { color: var(--ink-soft, #4B5E65); font-size: 14px; line-height: 16px; margin-top: -3px; white-space: nowrap }
+.end { color: var(--ink-soft, #4B5E65); font: var(--type-small); margin-top: -4px; white-space: nowrap }
 .end + .end { text-align: end }
 .name { justify-self: start; min-height: 32px; padding: 0 8px; background: none; font-weight: 600; white-space: nowrap }
 .name:disabled { opacity: 1 }
 .yours .name, .yours .name:hover:not(:disabled) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-.ruler input { width: 100%; min-height: 32px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
+.ruler input { width: 100%; min-height: 32px; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
 .ruler input:hover { background: #E4EFEB }
 
 .far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }

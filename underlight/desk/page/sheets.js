@@ -8,7 +8,7 @@ import { icon } from './icons.js'
 function laid(name, file, title, { number, ...given }) {
   const blank = () => h('i', {}, icon('image'))
   return h('button', { type: 'button', class: 'laid', 'aria-label': title, ...given, onclick: () => { desk.open = ''; show(); given.onclick() } },
-    file ? h('img', { src: pictureAt(name, file, 320) + (number ? `&number=${number}` : ''), alt: '', loading: 'lazy', onerror: event => event.target.replaceWith(blank()) }) : blank(), h('span', {}, title))
+    file ? h('img', { src: pictureAt(name, file, 320) + (number ? `&number=${number}` : ''), alt: '', loading: 'lazy', onerror: event => event.target.replaceWith(blank()) }) : blank(), h('span', { class: 'theirs' }, title))
 }
 
 /** The drawer of one's own pictures: how the one on the table came about, then all the others. */

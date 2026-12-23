@@ -1,5 +1,6 @@
 import { h } from '../dom.js'
 import { icon } from '../icons.js'
+import { written } from '../tool/tool.js'
 import { say } from '../server.js'
 import { show } from '../state.js'
 import { act as send } from '../actions.js'
@@ -17,7 +18,7 @@ export function nameSlip(of) {
     oninput: event => { of.called = event.target.value.replace(/\n/g, ' '); slip.classList.toggle('empty', !of.called) },
     onkeydown: event => { if (event.key === 'Enter') event.preventDefault() }
   }))
-  slip.firstChild.value = of.called ?? ''
+  written(slip.firstChild).value = of.called ?? ''
   return slip
 }
 
