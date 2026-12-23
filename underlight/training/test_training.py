@@ -417,6 +417,28 @@ class Trained(Home):
         self.assertFalse(card.is_taken(self.place.parent))
         self.assertEqual(self.until("done").part, 2)
 
+    def test_whoever_gets_the_card_from_a_trainer_that_cannot_save_hears_what_is_done_again(self):
+        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_PACE="0.05")
+        running.train_run(self.call, self.training.id)
+        self.until("training", step=state.load(self.place).run.save_every + 15)
+        running.make_room(self.call)
+        aside = self.until("waiting")
+        self.assertEqual((aside.why, aside.step, aside.step % aside.save_every), ("drawing", aside.resume_step, 0))
+        self.assertGreater(aside.lost, 0)
+        for who, why in (("", "drawing"), ("Blender", "game")):
+            said = running.sentence(self.call, replace(aside, why=why, who=who))
+            self.assertIn(f"step {aside.resume_step}, and {aside.lost} steps are done again", said)
+            self.assertNotIn("Saved", said)
+
+    def test_being_content_before_anything_was_kept_stops_nothing(self):
+        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.05"
+        running.train_run(self.call, self.training.id)
+        self.until("training", step=3)
+        with self.assertRaises(Trouble) as raised:
+            running.train_run(self.call, self.training.id, do="finish")
+        self.assertEqual((raised.exception.code, state.load(self.place).run.state), ("training_nothing_learnt_yet", "training"))
+        self.assertEqual(trying.train_try(self.call, self.training.id).result["state"], "training", "a try beside it tells how it stands")
+
     def tried(self, **more):
         end = time.monotonic() + 120
         while (told := trying.train_try(self.call, self.training.id, **more)).next.do == "train_try" and time.monotonic() < end:
@@ -440,7 +462,11 @@ class Trained(Home):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
         with self.assertRaises(Trouble) as raised:
             self.tried()
-        self.assertEqual((raised.exception.code, raised.exception.repairs[0].given), ("training_out_of_memory", {"training": self.training.id}))
+        self.assertEqual((raised.exception.code, [repair.do for repair in raised.exception.repairs]), ("training_out_of_memory_anyway", ["train_ways", "train_try"]))
+        self.assertTrue(all(repair.given == {"training": self.training.id} for repair in raised.exception.repairs))
+        first = running.ways.train_ways(self.call, self.training.id).result["ways"]
+        self.assertEqual([way["failed"] for way in first], sorted(way["failed"] for way in first), "whoever has just failed comes last")
+        self.assertTrue(first[-1]["failed"])
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
         self.assertEqual(self.tried().result["eased"], [])
 
@@ -483,7 +509,9 @@ class Trained(Home):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
         running.train_run(self.call, self.training.id)
         failed = self.until("failed", "done")
-        self.assertEqual((failed.trouble["code"], failed.trouble["repairs"][0]["do"]), ("training_out_of_memory", "train_ways"))
+        self.assertEqual((failed.trouble["code"], [repair["do"] for repair in failed.trouble["repairs"]]), ("training_out_of_memory_anyway", ["train_ways", "train_run"]))
+        self.assertIn("20 parts of the model wait in main memory, and it learns at 512 pixels", failed.trouble["say"])
+        self.assertIn("512", Trouble.again(failed.trouble).told("ja")["say"])
         self.assertIn("out of memory", failed.trouble["details"])
         self.assertEqual([list(change)[0] for change in failed.eased], ["blocks_out", "blocks_out", "resolution", "resolution", "resolution"])
 

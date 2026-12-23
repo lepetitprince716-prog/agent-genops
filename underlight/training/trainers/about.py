@@ -5,7 +5,7 @@ import json
 import re
 from dataclasses import MISSING, dataclass, field, fields, replace
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Literal
 
 HERE = Path(__file__).parent
@@ -18,7 +18,7 @@ class Unfit(ValueError):
 
 @dataclass(frozen=True)
 class House:
-    """A roof under which people have this trainer. `inside` leads from the folder they know to the programs, `called` is how the folder is named where that is not the name."""
+    """A roof under which people have this trainer. `marks`: files that are all there. `inside` leads from the folder they know to the programs. `pythons`: folders that may hold its Python, seen from either. `version`: `file:dotted.key` or `file~pattern`. `called` is how the folder is named where that is not the name."""
 
     name: str
     marks: list[str]
@@ -31,7 +31,7 @@ class House:
 
 @dataclass(frozen=True)
 class Base:
-    """`files`: the role of a file to where its path is written, or to nothing when it is only a placeholder. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer. `cannot`: it trains this base, only not from here: it wants another `form` than the files people have, or gives its layers `names` that ComfyUI passes over."""
+    """`program`: a .py file inside the folder. `files`: the role of a file to where its path is written, or to nothing when it is only a placeholder. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer. `cannot`: it trains this base, only not from here: it wants another `form` than the files people have, or gives its layers `names` that ComfyUI passes over."""
 
     program: str
     files: dict[str, str] = field(default_factory=dict)
@@ -45,7 +45,9 @@ class Base:
 
 @dataclass(frozen=True)
 class Reports:
-    """Names of files are seen from the folder of the start. `states_whole`: what lies in a kept state once it is complete."""
+    """`bar`: what stands before the progress bar of tqdm, or for one that draws none its own words with the number left open: `iteration {step} of`. `loss`: a pattern with one group.
+
+    Names of files are seen from the folder of the start and hold `{step}`, or `{epoch}` where it counts looks. `versions` are finished files on the way, `last` the one at the end, `states` what it goes on from, `ended` what it writes when it is done. `states_whole`: what lies in a kept state once it is complete."""
 
     bar: str = ""
     loss: str = ""
@@ -59,7 +61,9 @@ class Reports:
 
 @dataclass(frozen=True)
 class GoesOn:
-    """`hands`: whether a trainer that counts from zero is handed the steps that are left, or the whole length, because its schedule needs it; then we end it."""
+    """`with` (`key` in here): where the path of the kept state is written. After a pause the trainer counts from `zero`, from `there` where it stood, or goes on `by_itself` from what lies in its folder.
+
+    `hands`: whether a trainer that counts from zero is handed the steps that are left, or the whole length, because its schedule needs it; then we end it."""
 
     key: str = ""
     counts_from: Literal["zero", "there", "by_itself"] = "there"
@@ -68,6 +72,8 @@ class GoesOn:
 
 @dataclass(frozen=True)
 class Stops:
+    """`touch`: a file below {here} or {run} that asks it to save and end, after the `step` or the `epoch` it is in. A trainer that cannot be asked has no `stops`."""
+
     touch: str
     waits: Literal["step", "epoch"] = "step"
 
@@ -91,7 +97,9 @@ class Tried:
 
 @dataclass(frozen=True)
 class About:
-    """`apart`: why we do not start it, although it is known. Then it says nothing about how. `installs`: what `pip install` is told inside its folder on an empty Linux computer, one start of pip after the other. `also`: for a word of ours, the names it has in old settings files, the one that wins first."""
+    """`writes`: files we hand over, by name, as nested values; {} when it takes only flags. `runs`: what is started, `{python}` first, the last one trains. `words`: ours to where its own stands: `file:dotted.key` or `--flag`, or `{"to": ..., "as": {ours: its}}` where values are called differently. `knows`: where the words stand that it takes, by file or `--`. `needs`: words it must know. `folder`: `each` start has its own, or `one` for all.
+
+    `apart`: why we do not start it, although it is known. Then it says nothing about how. `installs`: what `pip install` is told inside its folder on an empty Linux computer, one start of pip after the other. `also`: for a word of ours, the names it has in old settings files, the one that wins first."""
 
     name: str
     home: str
@@ -132,6 +140,12 @@ class About:
 
 _OTHERWISE = {"with": "key"}
 _PLAIN = {"str": str, "int": int, "float": (int, float), "bool": bool, "list": list, "dict": dict}
+
+
+def fields_of(kind: type) -> dict[str, str]:
+    """What may stand in this part of an about.json, each with its kind."""
+    named = {ours: theirs for theirs, ours in _OTHERWISE.items()} if kind is GoesOn else {}
+    return {named.get(part.name, part.name): str(part.type) for part in fields(kind) if part.name != "place"}
 
 
 def _made(kind: type, given: Any, where: str) -> Any:
@@ -191,7 +205,8 @@ def parse(told: Any, place: str = "") -> About:
 
 
 def is_inside(path: str) -> bool:
-    return not Path(path).is_absolute() and ".." not in Path(path).parts and not re.search(r"[{:]", path)
+    """Read the way Windows reads it, which knows more ways out."""
+    return not PureWindowsPath(path).anchor and ".." not in PureWindowsPath(path).parts and not re.search(r"[{:]", path)
 
 
 def _placed(about: About, place: str) -> About:

@@ -164,8 +164,12 @@ class Page(Home):
             with self.assertRaises(Trouble) as raised:
                 change()
             self.assertEqual(raised.exception.repairs[0].do, "train_again")
-        made = state.read(self.page, on_the_page.train_again(self.chat, job.id).result["training"])
+        again = on_the_page.train_again(self.chat, job.id)
+        made = state.read(self.page, again.result["training"])
         self.assertEqual((made.name, made.stage, made.run), ("Ink: dots? 2", "check", None))
+        self.assertEqual(again.result["pictures"], len(job.pictures))
+        third = on_the_page.train_again(self.chat, made.id).result
+        self.assertEqual(third["name"], "Ink: dots? 3", "numbers do not pile up")
         self.assertEqual([p.words for p in made.pictures], [p.words for p in job.pictures])
         self.assertTrue(all((state.folder(self.page, made.id) / "pictures" / p.file).is_file() for p in made.pictures))
         self.assertEqual(state.read(self.page, job.id).run.state, "done")
@@ -199,7 +203,9 @@ class Page(Home):
         told = tuning.train_recipe(self.chat, job.id, folder=str(mine)).result
         self.assertEqual((told["folder"], told["chosen"]), (str(mine), True))
         way = ways.chosen(self.chat, state.read(self.chat, job.id))
-        self.assertEqual((way.copy.folder, way.tested, way.bytes), (mine, "whole", 0))
+        self.assertEqual((way.copy.folder, way.tested, way.seconds, way.bytes), (mine, "read", 0, 0), "nobody trained with this version")
+        (mine / "README.md").write_text("Version 0.13.1")
+        self.assertEqual(ways.chosen(self.chat, state.read(self.chat, job.id)).tested, "whole")
         self.assertIn(str(mine), [way["folder"] for way in ways.train_ways(self.chat, job.id).result["ways"]], "it is remembered")
         mine.rename(self.base / "gone")
         with self.assertRaises(Trouble) as raised:
@@ -208,6 +214,19 @@ class Page(Home):
         self.assertFalse(tuning.train_recipe(self.chat, job.id, trainer="auto").result["chosen"])
         with self.assertRaises(Trouble):
             tuning.train_recipe(self.chat, job.id, trainer="nobody")
+
+    def test_a_value_the_trainer_has_no_name_for_is_told_wherever_it_is_set(self):
+        job = self.job()
+        self.assertEqual(tuning.train_recipe(self.chat, job.id, trainer="sd-scripts").result["goes_without"], "")
+        told = tuning.train_recipe(self.chat, job.id, {"optimizer": "came", "average": 0.99}).result
+        for part in ("sd-scripts 0.13.1", "optimizer = came", "average = 0.99"):
+            self.assertIn(part, told["goes_without"])
+        rows = {row["name"]: row["why"] for row in told["rows"]}
+        self.assertIn("optimizer = came", rows["optimizer"])
+        self.assertNotIn("sd-scripts", rows["rank"])
+        self.assertIn(told["goes_without"], [way["goes_without"] for way in ways.train_ways(self.chat, job.id).result["ways"]])
+        with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE": "1"}), mock.patch.object(running, "launch"), mock.patch.object(running, "until", lambda place, ready, seconds: state.load(place)):
+            self.assertIn("optimizer = came", running.train_run(self.chat, job.id).result["say"])
 
     def test_the_sentence_over_the_rulers_counts_what_the_trainer_will_do(self):
         job = self.job(47)
@@ -245,15 +264,42 @@ class Page(Home):
                 "bases": {"anima": {"program": "src/teach.py", "files": {"dit": "--dit"}}}, "knows": {"--": [{"argparse": ["{program}"]}]}, "writes": {}, "runs": [{"does": "train", "words": ["{python}", "{program}", "--steps", "{steps}"]}],
                 "words": {"rank": "--rank"}, "reports": {"last": "style.safetensors"}}
         self.assertLessEqual(set(told), set(example["example"]) | {"folder", "stops", "goes_on", "needs"})
-        self.assertEqual(connecting._asks(self.chat, told, str(mine)), {"name": "Other", "programs": "src/teach.py", "folder": str(mine)})
+        self.assertEqual(connecting._asks(self.chat, told, str(mine)), {"name": "Other", "programs": "src/teach.py", "folder": str(mine), "python": {"text": "training.connect.no_python"}})
         self.assertEqual(connecting.train_connect(self.chat, told, str(mine)).result["bases"], ["anima"])
         said = ways.train_ways(self.chat, self.job().id).result
         self.assertTrue([one for one in said["cannot"] if "Other" in one["why"]], "it has no Python yet")
         known = next(iter(about.everyone()))
-        for more, code in (({"name": known}, "known"), ({"runs": [{"does": "train", "words": ["{python}", "-c", "x"]}]}, "unfit"), ({"runs": [{"does": "train", "words": ["{python}", "../x.py"]}]}, "unfit"), ({"fetch": {"url": "x"}}, "unfit"), ({"x": 1}, "unfit")):
+        for more, code in (({"name": known}, "known"), ({"runs": [{"does": "train", "words": ["{python}", "-c", "x"]}]}, "unfit"), ({"runs": [{"does": "train", "words": ["{python}", "../x.py"]}]}, "unfit"), ({"fetch": {"url": "x"}}, "unfit"), ({"x": 1}, "unfit"),
+                           ({"bases": {}}, "unfit"), ({"bases": {"sdxl": {"program": "src/teach.py"}}}, "unfit"), ({"bases": {"anima": {"program": "src/teach.py", "files": {"model": "--dit"}}}}, "unfit"),
+                           ({"words": {"colour": "--rank"}}, "unfit"), ({"words": {"optimizer": {"to": "--opt", "as": {"adam": "Adam"}}}}, "unfit"), ({"houses": [{"name": "Other", "marks": ["src/teach.py"], "pythons": ["../elsewhere"]}]}, "unfit")):
             with self.assertRaises(Trouble) as raised:
                 connecting.train_connect(self.chat, {**told, **more}, str(mine))
             self.assertEqual(raised.exception.code, f"training_connection_{code}")
+
+    def test_a_python_outside_the_folder_is_named_in_the_question_or_refused(self):
+        mine, outside = self.base / "other", self.base / "elsewhere" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        mine.mkdir()
+        (mine / "teach.py").write_text("")
+        told = {**json.loads((HERE / "trainers" / "example.json").read_text(encoding="utf-8")), "name": "Other", "houses": [{"name": "Other", "marks": ["teach.py"], "pythons": ["../elsewhere", "venv"]}]}
+        told["bases"] = {"anima": {**told["bases"]["anima"], "program": "teach.py"}}
+        with self.assertRaises(Trouble) as raised:
+            connecting._asks(self.chat, told, str(mine))
+        self.assertIn("../elsewhere", raised.exception.facts["detail"])
+        outside.parent.mkdir(parents=True)
+        outside.write_text("")
+        asked = connecting._asks(self.chat, told, str(mine))
+        self.assertIn(str(outside), self.chat.say("ask.train_connect", **asked))
+        told["houses"][0]["pythons"].append("../../third")
+        with self.assertRaises(Trouble):
+            connecting._asks(self.chat, told, str(mine))
+
+    def test_the_example_says_all_an_ai_would_have_to_guess(self):
+        told = connecting.train_connect(self.chat).result
+        self.assertEqual(connecting.unfit(about.parse(told["example"])), "")
+        self.assertEqual(told["bases"]["anima"], ["dit", "folder", "text_encoder", "vae"])
+        self.assertEqual(set(about.fields_of(about.GoesOn)), {"with", "counts_from", "hands"})
+        for word in ("zero", "there", "by_itself", "touch", "{step}", "--flag"):
+            self.assertIn(word, json.dumps(told["parts"]), word)
 
     def test_every_setting_has_its_reason(self):
         from underlight.training.recipes import recipes

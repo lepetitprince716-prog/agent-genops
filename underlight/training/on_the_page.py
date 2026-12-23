@@ -5,6 +5,7 @@ import re
 import shutil
 from dataclasses import replace
 from functools import lru_cache
+from itertools import count
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -113,8 +114,7 @@ def train_again(
     recipe = choose(old.aim, base or old.recipe["base"], memory.total)
     if not base and old.recipe["id"] == recipe.id:
         recipe = Recipe(**old.recipe)
-    count = 2 + sum(job.name.startswith(f"{old.name} ") for job in state.recent(call))
-    job = state.new(call, f"{old.name} {count}", old.aim, recipe.told(), recipe.trigger(old.trigger.lstrip("@")))
+    job = state.new(call, _next_name(old.name, {job.name for job in state.recent(call)}), old.aim, recipe.told(), recipe.trigger(old.trigger.lstrip("@")))
     here, there = state.folder(call, old.id), state.folder(call, job.id)
     for picture in old.pictures:
         link(here / "pictures" / picture.file, there / "pictures" / picture.file)
@@ -126,8 +126,15 @@ def train_again(
     if same_form and _wants_better_words(old):
         pictures = tuple(replace(p, words="", written_by="") if p.written_by == "describer" else p for p in pictures)
         may_be_seen = may_be_seen or None
-    state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=may_be_seen, shared=old.shared, shared_means=old.shared_means))
+    job = state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=may_be_seen, shared=old.shared, shared_means=old.shared_means))
     return Answer({"training": job.id, "name": job.name, "pictures": len(job.pictures)}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
+
+
+def _next_name(name: str, taken: set[str]) -> str:
+    """A number of ours is counted on. One that belongs to the name stays."""
+    while (first := name.rpartition(" "))[2].isdigit() and first[0] in taken:
+        name = first[0]
+    return next(new for number in count(2) if (new := f"{name} {number}") not in taken)
 
 
 def _wants_better_words(old: state.Training) -> bool:
@@ -224,7 +231,7 @@ def _tried(call: Call, job: state.Training) -> dict[str, Any] | None:
     """The try before the training. `ended`: it is over and `train_try` has to be asked once more for what it found."""
     if job.run or job.stage != "train":
         return None
-    there = state.folder(call, job.id) / running.TRY
+    there = state.folder(call, job.id) / state.TRY
     if (there / "job.json").is_file() and (run := state.load(there).run).state != "paused":
         if run.state not in running.ACTIVE:
             return {"state": "ended"}
@@ -239,7 +246,7 @@ def _tried(call: Call, job: state.Training) -> dict[str, Any] | None:
 def stop_trying(call: Call, training: Annotated[str, "Which training."]) -> Answer:
     """End the try. Nothing of it was to be kept."""
     job = state.read(call, training)
-    there = state.folder(call, job.id) / running.TRY
+    there = state.folder(call, job.id) / state.TRY
     if (there / "job.json").is_file() and state.load(there).run.state in running.ACTIVE:
         running.order(there, "pause")
         running.until(there, lambda run: run.state not in running.ACTIVE, 40)

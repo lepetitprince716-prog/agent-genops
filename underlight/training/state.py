@@ -5,6 +5,7 @@ import secrets
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
+from functools import reduce
 from pathlib import Path
 from typing import Any, Literal
 
@@ -14,6 +15,7 @@ from .files import alone, is_held, read_json, write_json
 _LETTERS = "bcdfghjkmnpqrstvwxz23456789"
 Aim = Literal["style", "character"]
 RunState = Literal["starting", "training", "paused", "waiting", "done", "failed"]
+TRY = Path("run/try")
 Stage = Literal["check", "describe", "train", "compare", "keep", "kept"]
 
 
@@ -262,6 +264,13 @@ def _of(data: dict[str, Any]) -> Training:
     sheets = {name: sheet and Comparison(**{**sheet, "columns": tuple(sheet["columns"]), "rows": tuple(sheet["rows"])})
               for name in ("comparison", "strengths") for sheet in [data.pop(name)]}
     return Training(**{**data, "refused": tuple(data["refused"])}, pictures=pictures, run=run, **sheets)
+
+
+def given_up(eased: tuple[dict[str, Any], ...]) -> dict[str, Any] | None:
+    """What was changed because the memory did not do, as one text that whoever shows it says in their language."""
+    last = {name: value for change in eased for name, value in change.items() if name != "gather"}
+    parts = [{"text": f"training.eased.{name}", "value": value} for name, value in last.items()]
+    return reduce(lambda first, then: {"text": "training.eased.both", "first": first, "then": then}, parts) if parts else None
 
 
 def _now() -> str:

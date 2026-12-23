@@ -96,8 +96,8 @@ def stand_in(abouts: dict[str, About]) -> Copy:
 
 
 def at(abouts: dict[str, About], folder: Path) -> list[Copy]:
-    """The trainers in this folder. Somebody may name the folder of the programs instead of the house around it."""
-    for place in (folder, *folder.parents[:2]):
+    """The trainers in this folder. Somebody may name the folder of the programs, and the house around it is the one they know."""
+    for place in (*folder.parents[:2], folder):
         found = [copy for told in abouts.values() if (copy := copy_in(told, place)) and (place == folder or copy.source == folder)]
         if found:
             return found

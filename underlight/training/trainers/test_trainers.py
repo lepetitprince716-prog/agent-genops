@@ -12,7 +12,7 @@ from unittest import mock
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.hub.troubles import Trouble
-from underlight.training import measured, recipes, running, trainers, values, ways
+from underlight.training import connecting, measured, recipes, running, trainers, values, ways
 from underlight.training.layers import pairs
 from underlight.training.practice.trainer import read_toml
 from underlight.training.trainers import Plan, about, copies, finding, handing, hearing, knowing
@@ -193,6 +193,7 @@ class Asked(Place):
         self.copy()
         self.text("sd/train_network.py", "")
         (self.base / "sd").rename(self.base / "k" / "sd-scripts")
+        self.text("k/sd-scripts/networks/lora.py", "")
         self.text("k/kohya_gui.py", "")
         self.text("k/pyproject.toml", '[build]\nversion = "9"\n[project]\nname = "x"\nversion = "25.2.1"\n')
         for folder in ("k", "k/sd-scripts"):
@@ -377,6 +378,10 @@ class Heard(Place):
             (here / "log.txt").write_bytes(log[: log.index(b"/30 [00:") - 20])
             self.assertEqual(self.seen(total=60, save_every=15).ended, "")
 
+    def test_a_trainer_that_draws_no_bar_is_heard_by_its_own_words(self):
+        said = "iteration 11 of 960, loss 0.2\niteration 12 of 960, loss 0.1\n"
+        self.assertEqual((hearing._bar(said, "iteration {step} of"), hearing._bar("[7/960]", "[{step}/"), hearing._bar("ready", "iteration {step} of")), ((12, 0), (7, 0), (0, 0)))
+
     def test_a_file_that_is_still_being_written_is_no_version_yet(self):
         here = self.real("stopped")
         whole = (here / "style-step00000005.safetensors").read_bytes()
@@ -396,6 +401,8 @@ class Heard(Place):
         for kind in [*hearing._KINDS, "training_failed"]:
             repair = keeper._REPAIRS.get(kind, "train_run")
             self.assertTrue(texts.has(f"trouble.{kind}") and texts.has(f"trouble.{kind}.{repair}"), kind)
+        for kind in ({*hearing._KINDS, "training_failed"} - set(keeper._REPAIRS)) | {"training_card_held", "training_out_of_memory_anyway"}:
+            self.assertTrue(texts.has(f"trouble.{kind}.train_run") and texts.has(f"trouble.{kind}.train_try"), kind)
 
     def test_trouble_comes_back_in_kinds(self):
         for said, kind in (
@@ -446,14 +453,8 @@ class Described(unittest.TestCase):
         for name, told in every.items():
             self.assertTrue(told.licence and told.home.startswith("https://"), name)
             for base, how in told.bases.items():
-                self.assertIn(base, recipes.bases(), name)
-                self.assertLessEqual(set(how.files), set(recipes.bases()[base]["files"]) | {ways.FOLDER}, name)
-            for word in {**told.words, **{word: 1 for base in told.bases.values() for word in base.words}}:
-                self.assertIn(word, values.WORDS, name)
-            for word, rule in told.words.items():
-                named = rule.get("as") if isinstance(rule, dict) else None
-                if values.WORDS[word].kind == "choice" and isinstance(named, dict):
-                    self.assertLessEqual(set(named), set(values.WORDS[word].choices) | {"*"}, f"{name} {word}")
+                self.assertTrue(how.program or told.apart, f"{name} {base}")
+            self.assertEqual(connecting.unfit(told), "", name)
 
     def test_a_trainer_that_wants_another_form_of_the_base_says_so_and_is_not_offered(self):
         every = about.everyone()
@@ -483,6 +484,10 @@ class Described(unittest.TestCase):
             about.parse(self.told(apart="holds_queue"))
         with self.assertRaisesRegex(about.Unfit, "missing: words"):
             about.parse({name: value for name, value in self.told().items() if name != "words"})
+
+    def test_a_place_that_leads_out_of_the_folder_is_seen_on_every_system(self):
+        for path, inside in (("src/a.py", True), ("../a.py", False), ("..\\a.py", False), ("/x/a.py", False), ("\\x\\a.py", False), ("C:/a.py", False), ("{here}/a.py", False)):
+            self.assertEqual(about.is_inside(path), inside, path)
 
     def test_nobody_outside_its_folder_knows_a_trainer_by_name(self):
         names = [name for name in about.everyone()] + ["sd_scripts", "moss_thin", "kohya", "musubi", "OneTrainer", "ai-toolkit"]

@@ -22,7 +22,9 @@ def train_try(
 ) -> Answer:
     """Let it learn for 25 steps, to tell the minutes and the memory of the whole training before it begins. Nothing is kept. It takes a few minutes; call it again to hear how it went. Nobody has to: a training fits itself to the card anyway."""
     job = state.read(call, training)
-    place, there = state.folder(call, job.id), state.folder(call, job.id) / running.TRY
+    place, there = state.folder(call, job.id), state.folder(call, job.id) / state.TRY
+    if job.run and job.run.state in running.ACTIVE:
+        return running.standing(call, job)
     if job.run and (job.run.state != "failed" or job.run.versions):
         raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
     running.described(job)
@@ -64,7 +66,7 @@ def _found(there: Path, run: state.Run) -> dict[str, Any]:
 
 
 def told(call: Call, job: state.Training) -> Answer:
-    found, who = job.tried, ways.first(call, job)
+    found, who = job.tried, ways.first(call, job).about
     now = ways.values_of(job, who.name)
     steps, _ = Recipe(**job.recipe).steps(job.a_look, now)
     minutes, gb = max(1, round(steps * found["seconds"] / 60)), round(found["mib"] / 1024, 1)

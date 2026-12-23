@@ -30,7 +30,8 @@ def train_recipe(
         raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
     if trainer or folder:
         job = _changed(call, job, hands=_hands(call, job, trainer, folder))
-    who, recipe = ways.first(call, job), Recipe(**job.recipe)
+    way, recipe = ways.first(call, job), Recipe(**job.recipe)
+    who = way.about
     size = ways.card_size(job) or recipe.smallest_card
     shipped = recipe.shipped(size, who.name)
     old = old_settings.read(choosing.file_at(like), about.everyone(state.home(call)), job.a_look, job.repeats, shipped.get("batch", 1)) if like else None
@@ -40,13 +41,17 @@ def train_recipe(
         change = {**off, **old.taken, **change}
     if change:
         job = _changed(call, job, values=with_changes(shipped, job.values, {_ours(name, who): value for name, value in change.items()}))
+        # Where nobody chose, other values may bring another trainer to the front.
+        way = ways.first(call, job)
+        who, shipped = way.about, recipe.shipped(size, way.about.name)
     now = ways.values_of(job, who.name, size)
     steps, apart = recipe.steps(job.a_look, now)
     came = {"like": _came(old, off, [name for name in now if name not in {*change, *old.refused, *job.values}])} if old else {}
     return Answer({
         **came,
         "training": job.id, "trainer": who.name, "folder": (job.hands or {}).get("folder", ""), "chosen": job.hands is not None,
-        "rows": [_row(call, name, now[name], shipped.get(name), who, may_change) for name in WORDS if name in now], "steps": steps, "save_every": apart, "sum": _sum(call, job, recipe, who, now), "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
+        "goes_without": ways.goes_without(call, job, way),
+        "rows": [_row(call, name, now[name], shipped.get(name), who, may_change, ways.goes_without(call, job, way, name) if name in way.left_out else "") for name in WORDS if name in now], "steps": steps, "save_every": apart, "sum": _sum(call, job, recipe, who, now), "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
         "more": {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now},
     })
 
@@ -61,7 +66,7 @@ def _came(old: old_settings.Read, off: dict[str, Any], recipes: list[str]) -> di
 def _changed(call: Call, job: state.Training, **known: Any) -> state.Training:
     """What was tried or went wrong before counts for the old values only."""
     place = state.folder(call, job.id)
-    (place / running.TRY / "failed.json").unlink(missing_ok=True)
+    (place / state.TRY / "failed.json").unlink(missing_ok=True)
     return state.change(place, lambda now: replace(now, run=None, tried=None, **known))
 
 
@@ -98,10 +103,10 @@ def _sum(call: Call, job: state.Training, recipe: Recipe, trainer: About, now: d
 _KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "max_train_epochs": "looks", "train_batch_size": "batch", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
 
 
-def _row(call: Call, name: str, value: Any, shipped: Any, trainer: About, may_change: bool) -> dict[str, Any]:
+def _row(call: Call, name: str, value: Any, shipped: Any, trainer: About, may_change: bool, without: str) -> dict[str, Any]:
     allowed = {} if not may_change else _allowed(WORDS[name])
     called = _name_of(name, trainer)
-    return {"name": name, "is": called or name, "called": called, "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
+    return {"name": name, "is": called or name, "called": called, "value": value, "shipped": shipped, "why": f"{without} {call.say(f'training.why.{name}')}".strip(), "ruler": WORDS[name].ruler, **allowed}
 
 
 def _allowed(word: Word) -> dict[str, Any]:

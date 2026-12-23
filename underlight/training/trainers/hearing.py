@@ -61,9 +61,10 @@ def hear(plan: Plan, place: Path, part: int) -> Seen:
 
 
 def _bar(said: str, name: str) -> tuple[int, float]:
-    found = [*re.finditer(re.escape(name) + _DONE, said)] if name else []
-    if not found:
-        return 0, 0
+    own = r"\{step\}" in (shape := re.escape(name))
+    found = [*re.finditer(shape.replace(r"\{step\}", r"\s*(\d+)") if own else shape + _DONE, said)] if name else []
+    if not found or own:
+        return int(found[-1][1]) if found else 0, 0
     step, _, pace, unit = found[-1].groups()
     return int(step), (float(pace) if unit == "s/it" else 1 / float(pace)) if pace and float(pace) else 0
 

@@ -10,6 +10,7 @@ from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from ..machine import computer
 from ..models import catalogue
 from . import card, measured, state, trainers, values
+from .files import read_json
 from .recipes import Recipe
 from .recipes import bases
 from .recipes import look as one_look
@@ -63,23 +64,37 @@ def train_ways(
         copies.look_everywhere(call, about.everyone(state.home(call)))
     elif look:
         name_folder(call, look)
-    able, unable = [], []
-    for way in everyone(call, job):
+    able, unable, failed = [], [], _just_failed(job, state.folder(call, job.id))
+    for way in sorted(everyone(call, job), key=lambda way: way.name == failed):
         if way.cannot:
             unable.append({"name": way.name, "why": way.cannot.told(call.language)["say"]})
         else:
-            able.append(told(call, job, way))
+            able.append(told(call, job, way, way.name == failed))
     return Answer({"training": job.id, "ways": able, "cannot": unable}, Next("train_run", {"training": job.id}, call.say("training.next.ways")) if able else None)
 
 
-def told(call: Call, job: state.Training, way: Way) -> dict[str, Any]:
+def _just_failed(job: state.Training, place: Path) -> str:
+    """The trainer a training or a try has just ended with. It stays possible, and the others come first."""
+    ended = asdict(job.run) if job.run else (read_json(place / state.TRY / "failed.json") or {}).get("run")
+    return ended["trouble"]["facts"].get("name", "") if ended and ended["state"] == "failed" and ended["trouble"] else ""
+
+
+def goes_without(call: Call, job: state.Training, way: Way, *words: str) -> str:
+    """Which of the values this trainer has no name for, in one line. Empty when it takes them all."""
+    now = values_of(job, way.about.name)
+    what = ", ".join(f"{word} = {now.get(word)}" for word in words or way.left_out)
+    return call.say("training.way.without", name=way.name, what=what) if what else ""
+
+
+def told(call: Call, job: state.Training, way: Way, failed: bool = False) -> dict[str, Any]:
     recipe = Recipe(**job.recipe)
     steps = job.run.total if job.run else recipe.steps(job.a_look, values_of(job, way.about.name, card_size(job) or recipe.smallest_card))[0]
     return {
         "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
         "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=f"{way.bytes / 1e9:.1f}"),
         "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds else None, "gb": round(way.mib / 1024, 1) or None,
-        "tested": way.tested, "tested_says": call.say(f"training.way.tested.{way.tested}"), "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out},
+        "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else f"training.way.tested.{way.tested}"), "failed": failed,
+        "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out}, "goes_without": goes_without(call, job, way),
     }
 
 
@@ -123,20 +138,20 @@ def everyone(call: Call, job: state.Training, folder: str = "") -> list[Way]:
 
 def chosen(call: Call, job: state.Training) -> Way:
     """The one the person or their AI took, or the best."""
-    hands = job.hands or {}
-    ways = everyone(call, job, hands.get("folder", ""))
-    if hands:
-        ways = [way for way in ways if way.about.name == hands["trainer"] and way.folder == hands.get("folder", "")]
-    if not ways:
-        raise Trouble("training_trainer_gone", Repair("train_ways", {"training": job.id}), name=hands["trainer"], folder=hands.get("folder", ""))
-    if ways[0].cannot:
-        raise ways[0].cannot
-    return ways[0]
+    way = first(call, job)
+    if way.cannot:
+        raise way.cannot
+    return way
 
 
-def first(call: Call, job: state.Training) -> about.About:
-    """The trainer whose words are shown, also when none can do it yet."""
-    return known(call, job.hands["trainer"]) if job.hands else everyone(call, job)[0].about
+def first(call: Call, job: state.Training) -> Way:
+    """The same, also when it cannot do it now: its words are shown all the same."""
+    hands = job.hands
+    if not hands:
+        return everyone(call, job)[0]
+    folder = hands.get("folder", "")
+    gone = Trouble("training_trainer_gone", Repair("train_ways", {"training": job.id}), name=hands["trainer"], folder=folder)
+    return next((way for way in everyone(call, job, folder) if way.about.name == hands["trainer"] and way.folder == folder), None) or Way(known(call, hands["trainer"]), None, cannot=gone)
 
 
 def known(call: Call, trainer: str) -> about.About:
@@ -160,17 +175,15 @@ def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy |
     version = copy.version if copy else told.fetch["version"]
     same = {"base": base, "card": card_name(), "gb": size, **measured.shape(told_values)}
     own = measured.closest(measured.lines(state.home(call)), trainer=told.name, version=version, house=copy.house if copy else told.name, **same)
-    ours = None if own else measured.closest((asdict(one) for one in told.tried), base=base, card=same["card"], resolution=same["resolution"])
-    line = own or ours or {}
-    tried = "here" if own else "whole" if any(one.whole and one.base == base for one in told.tried) else "short" if any(one.base == base for one in told.tried) else "read"
-    left_out, cannot = (), None
-    if copy:
-        handed = handing.hand(plan(call, job, copy, state.Run(1, 1, size), strict=False), look_only=True)
-        left_out = handed.left_out
-        if handed.lacks:
-            cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1])
+    ran = [asdict(one) for one in told.tried if (one.base, one.version, one.house) == (base, version, copy.house if copy else told.name)]
+    line = own or measured.closest(ran, card=same["card"], resolution=same["resolution"]) or {}
+    tried = "here" if own else "whole" if any(one["whole"] for one in ran) else "short" if ran else "read"
+    # Of one that has to be fetched first only its about.json is there to be asked.
+    asked = copy or copies.Copy(told, told.name, Path("-"), Path("-"), None, version, ours=True)
+    handed = handing.hand(plan(call, job, asked, state.Run(1, 1, size), strict=False), look_only=True)
+    cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1]) if handed.lacks else None
     size_of_it = 0 if copy else trainers.download_bytes(call, trainers.wanted(told.name))
-    return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, left_out, cannot)
+    return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, handed.left_out, cannot)
 
 
 def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, name: str) -> Trouble | None:

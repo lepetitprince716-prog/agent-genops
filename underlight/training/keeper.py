@@ -36,7 +36,7 @@ _TO_SAVE_ASIDE = 30
 _SPILLED = 1536
 _HELD = 4000
 _REPAIRS = {
-    "training_out_of_memory": "train_ways", "training_not_a_number": "train_again", "training_word_unknown": "train_ways", "training_base_unreadable": "train_ways",
+    "training_not_a_number": "train_again", "training_word_unknown": "train_ways", "training_base_unreadable": "train_ways",
     "training_python_broken": "train_ways", "training_no_pictures_found": "train_check",
 }
 
@@ -64,17 +64,21 @@ class Keeper:
         self.ends_it = bool(self.about.goes_on and self.about.goes_on.counts_from == "zero" and self.about.goes_on.hands == "whole")
         self.card = card.lock(data)
         self._answered = 0.0
+        self.tries = place.parts[-2:] == state.TRY.parts
 
     def stay(self) -> None:
         while True:
             self._have_the_card()
             why, who = self._one_part()
             self.card.leave()
-            if why in ("done", "failed", "person"):
+            if why in ("done", "failed"):
                 return
             if why == "eased":
                 continue
-            state.change_run(self.place, state="waiting", why=why, who=who)
+            run = state.load(self.place).run
+            state.change_run(self.place, state="paused" if why == "person" else "waiting", why=why, who=who, step=run.resume_step, lost=max(0, run.step - run.resume_step))
+            if why == "person":
+                return
             if not self._until_quiet(why, who):
                 state.change_run(self.place, state="paused", why="person")
                 return
@@ -117,16 +121,17 @@ class Keeper:
             state.change_run(self.place, state="done", why="", who="", step=self.plan.total)
             self._remember(run)
             return "done", ""
-        if why == "person":
-            state.change_run(self.place, state="paused", why="person", step=run.resume_step, lost=max(0, run.step - run.resume_step) if self._killed else 0)
         if why in ("person", "drawing", "game"):
             return why, who
-        trouble = self._trouble(final, log, spilled=why == "spilled")
+        trouble, again = self._trouble(final, log, spilled=why == "spilled"), self._once_more()
         if trouble.code == "training_out_of_memory" and not run.versions and not run.resume:
             if guest[1] > _HELD:
-                trouble = Trouble("training_card_held", Repair("train_run", {"training": state.load(self.place).id}), who=guest[0], taken=round(guest[1] / 1024, 1))
+                trouble = Trouble("training_card_held", again, who=guest[0], taken=round(guest[1] / 1024, 1))
             elif self._ease(run):
                 return "eased", ""
+            elif given_up := state.given_up(run.eased):
+                # With other programs closed the same training may fit all the same.
+                trouble = Trouble("training_out_of_memory_anyway", Repair("train_ways", again.given), again, **trouble.facts, eased=given_up)
         state.change_run(self.place, state="failed", trouble=trouble.told("en"))
         return "failed", ""
 
@@ -159,7 +164,6 @@ class Keeper:
                             why = "spilled"
                         elif who := watch.newcomer():
                             why = "game"
-                self._killed = False
                 if why:
                     self._let_go(tied, part, why)
                 process.wait()
@@ -178,7 +182,6 @@ class Keeper:
                 return
             except subprocess.TimeoutExpired:
                 pass
-        self._killed = True
         tied.end()
 
     def _put_there(self) -> float:
@@ -208,7 +211,7 @@ class Keeper:
         if run.seconds_per_step and not run.rehearsal:
             measured.remember(self.data / "training", {
                 "trainer": self.plan.trainer, "version": self.plan.version, "house": self.plan.house, "base": self.plan.base, "card": run.card, "gb": run.card_gb, **measured.shape(self.plan.values),
-                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": self.place.parent.name == "training", "date": f"{datetime.now():%Y-%m-%d}",
+                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": not self.tries, "date": f"{datetime.now():%Y-%m-%d}",
             })
 
     def _note(self, seen: Seen) -> None:
@@ -262,13 +265,14 @@ class Keeper:
                 quiet_since = time.monotonic()
         return True
 
+    def _once_more(self) -> Repair:
+        return Repair("train_try" if self.tries else "train_run", {"training": state.load(self.place).id})
+
     def _trouble(self, seen: Seen, log: Path, spilled: bool) -> Trouble:
         kind, line, last = hearing.wrong(f"{hearing.tail(log)}\n{seen.error}")
         kind = "training_out_of_memory" if spilled else kind
-        given = {"training": state.load(self.place).id}
-        # With other programs closed the same training may fit.
-        ways_out = [Repair(_REPAIRS.get(kind, "train_run"), given), *([Repair("train_run", given)] if kind == "training_out_of_memory" else [])]
-        return Trouble(kind, *ways_out, name=f"{self.plan.house} {self.plan.version}".strip(), detail=line, last=last, log=str(log))
+        again = self._once_more()
+        return Trouble(kind, Repair(_REPAIRS[kind], again.given) if kind in _REPAIRS else again, name=f"{self.plan.house} {self.plan.version}".strip(), detail=line, last=last, log=str(log))
 
 
 def _apart() -> dict[str, Any]:

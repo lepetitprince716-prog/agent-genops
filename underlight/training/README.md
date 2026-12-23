@@ -33,16 +33,16 @@ A question an AI has for the person is shown here as well as on the desk, and ca
 
 Nobody has to choose: `train_run` takes the first way.
 
-- `train_ways` tells who can do this training on this computer, best first, with minutes where somebody measured them, and who cannot and why. `look` names a folder with a trainer the person has already.
+- `train_ways` tells who can do this training on this computer, best first, with minutes where somebody measured them, and who cannot and why. What a trainer has no name for stands in `goes_without`, also in the answers of `train_recipe` and `train_run`. `look` names a folder with a trainer the person has already.
 - `train_try` lets it learn for 25 steps in `run/try/` and keeps nothing: seconds, memory, what was given up for it, and whether the file has as many pairs of layers as it should and none of them empty. The training begins with what the try found out.
 - `train_recipe` shows every setting with its reason beside the value of the recipe, in our words, and changes them, or takes another trainer. It is open until something was learnt.
-- `train_connect` connects a trainer that is not known here with one `about.json`, data only. Called with nothing it answers with an example. The person is asked and sees which program runs, from which folder. It is kept in `training/connections/`.
+- `train_connect` connects a trainer that is not known here with one `about.json`, data only. Called with nothing it answers with `trainers/example.json`, the names of the bases and their files, and what each part means, taken from `about.py`. The person is asked and sees which program runs, from which folder and with which Python; another Python outside that folder is refused. It is kept in `training/connections/`.
 
 ## Where things are
 
 One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
 
-One start of a trainer may be several programs, one after the other: some prepare the pictures first. When the memory of the card is full before the first version is kept, the keeper takes the next step of the recipe's `ladder` that this copy knows, begins again, and `run.eased` holds what was given up. Windows does not let a card run full, it puts the rest into main memory and everything becomes ten times slower; more than 1.5 GB there, beside the blocks that were put there on purpose, counts as full. A card that somebody else already held is not eased, it is told who. What else goes wrong comes back in kinds (`hearing.py`), each with a way out and the last lines of the log. A trainer that cannot save when it is asked goes on from its last kept state, and the answer says how many steps are done again.
+One start of a trainer may be several programs, one after the other: some prepare the pictures first. When the memory of the card is full before the first version is kept, the keeper takes the next step of the recipe's `ladder` that this copy knows, begins again, and `run.eased` holds what was given up. Windows does not let a card run full, it puts the rest into main memory and everything becomes ten times slower; more than 1.5 GB there, beside the blocks that were put there on purpose, counts as full. A card that somebody else already held is not eased, it is told who. What else goes wrong comes back in kinds (`hearing.py`), each with a way out and the last lines of the log. A trainer that cannot save when it is asked goes on from its last kept state, whoever got the card, and the answer says how many steps are done again (`run.lost`).
 
 Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes stand under `fetch` in the `about.json` of each, what all of them share in `trainers/pins.json`, the Python packages in a `wheels.json` beside the list that `fetch.packages` names. A trainer the person has already is used where it lies: it runs with its own Python, and nothing is installed into it or written into its folder.
 
@@ -70,9 +70,9 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 
 - **The copy is asked, not the calendar.** `knowing.py` reads out of the source text which words a copy takes, without running it. What it does not know is left out and told; what stands in `needs` and is missing refuses the copy.
 - `handing.py` turns our values into its files and commands, `hearing.py` its log and files into `Seen`. `seen` counts in steps of the whole training, also for a trainer that begins at zero after a pause.
-- `houses` are the roofs under which people have it. The one with the most `marks` counts, so a package around a trainer names what the bare trainer lacks. `called` is how its folder is named where that is not the name of the house.
+- `houses` are the roofs under which people have it. The one with the most `marks` counts, so a package around a trainer names what the bare trainer lacks; whoever names the folder of the programs gets the house around it. `called` is how its folder is named where that is not the name of the house.
 - `cannot` on a base says that the trainer knows it, only not with the files people have (`form`), or that ComfyUI passes over what comes out (`names`).
-- `tried` holds only what ran on a real card, with its name. Nothing else counts as tried, and `ways.py` says so.
+- `tried` holds only what ran on a real card, with its name, version and house. Another version, or the same under another roof, counts as not tried.
 - `captured/` holds what a real run wrote, with every path made neutral.
 - `program` of a base is the file by which its copy is known to have that base. A trainer with one program for all bases names the file that describes the base.
 - `apart` stands in for all of the above where a trainer is known and not started from here, with its reason: drawing comes first, and one that trains inside ComfyUI holds its queue until it is done.

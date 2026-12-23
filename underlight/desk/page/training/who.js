@@ -50,8 +50,8 @@ export function strips(place, data) {
   })
 }
 
-/** What nobody chose lies first. What the person took stays where it was tapped. */
-const inOrder = (ways, who) => who?.yours ? ways : [...ways].sort((one, other) => isTaken(other, who) - isTaken(one, who))
+/** What nobody chose lies first, unless it has just failed. What the person took stays where it was tapped. */
+const inOrder = (ways, who) => who?.yours || ways.some(way => way.failed) ? ways : [...ways].sort((one, other) => isTaken(other, who) - isTaken(one, who))
 
 function strip(data, way) {
   const taken = isTaken(way, data.before?.who), yours = taken && data.before.who.yours, failed = data.run?.state === 'failed' || data.tried?.state === 'failed', lacks = Object.entries(way.leaves_out)
@@ -59,7 +59,7 @@ function strip(data, way) {
     h('button', { type: 'button', 'aria-pressed': String(taken), disabled: school.busy === 'train_recipe', onclick: () => yours && !failed || take(data, way) },
       h('span', { class: 'word' }, way.name),
       h('span', {}, way.where),
-      h('span', {}, way.minutes ? say('training.page.way.minutes', way) : way.tested_says),
+      h('span', {}, way.minutes && !way.failed ? say('training.page.way.minutes', way) : way.tested_says),
       way.folder && h('span', { class: 'folder' }, way.folder)),
     taken && lacks.length > 0 && h('div', { class: 'lacks' }, h('p', {}, say('training.page.way.lacks')), h('ul', {}, ...lacks.map(([word, why]) => h('li', {}, h('code', {}, word), ' ', why)))))
 }

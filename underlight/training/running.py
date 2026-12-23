@@ -18,7 +18,6 @@ from .recipes import Recipe, bases
 
 ACTIVE = ("starting", "training", "waiting")
 ROOM = 4_000_000_000
-TRY = Path("run/try")
 
 
 @operation(writes=True, offline=True)
@@ -34,12 +33,12 @@ def train_run(
         return _start(call, job, place)
     if job.run is None:
         raise Trouble("training_not_started", Repair("train_run", {"training": job.id}), name=job.name)
+    if do == "finish" and not job.run.versions:
+        raise Trouble("training_nothing_learnt_yet", Repair("train_run", {"training": job.id}), name=job.name, step=job.run.save_every)
     if job.run.state in ACTIVE:
         order(place, "pause")
         job = until(place, lambda run: run.state not in ACTIVE, 40)
     if do == "finish" and job.run.state not in ACTIVE:
-        if not job.run.versions:
-            raise Trouble("training_nothing_learnt_yet", Repair("train_run", {"training": job.id}), name=job.name, step=job.run.save_every)
         job = state.change_run(place, state="done")
     return standing(call, job)
 
@@ -70,16 +69,13 @@ def sentence(call: Call, run: state.Run) -> str:
 
 
 def eased(call: Call, run: state.Run) -> str:
-    told: dict[str, Any] = {}
-    for change in run.eased:
-        told |= change
-    what = [call.say(f"training.eased.{name}", value=value) for name, value in told.items() if name != "gather"]
-    return call.say("training.eased", what=call.say("training.eased.and").join(what)) if what else ""
+    what = state.given_up(run.eased)
+    return call.say("training.eased", what=what) if what else ""
 
 
 def _stands(call: Call, run: state.Run) -> str:
     if run.state == "waiting":
-        return call.say(f"training.run.waiting.{run.why}", who=call.say("training.someone") if run.who in ("", "?") else run.who)
+        return call.say(f"training.run.waiting.{run.why}{'.lost' if run.lost else ''}", who=call.say("training.someone") if run.who in ("", "?") else run.who, saved=run.resume_step, lost=run.lost)
     if run.state == "paused":
         return call.say(f"training.run.paused.{'lost' if run.lost else run.why or 'person'}", step=run.step, saved=run.resume_step, lost=run.lost)
     if run.state == "training":
@@ -107,7 +103,8 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     launch(call, place)
     job = until(place, lambda run: run.state != "paused", 15)
     _follow(call, job)
-    return standing(call, job)
+    told, without = standing(call, job), ways.goes_without(call, job, way)
+    return replace(told, result={**told.result, "say": f"{told.result['say']} {without}".strip()})
 
 
 def described(job: state.Training) -> None:
@@ -239,8 +236,8 @@ def make_room(call: Call) -> None:
     """The person draws: a training on the card saves and lets go first."""
     for job in state.recent(call)[:3]:
         place = state.folder(call, job.id)
-        if (place / TRY / "job.json").is_file() and state.load(place / TRY).run.state in ("starting", "training"):
-            place, job = place / TRY, state.load(place / TRY)
+        if (place / state.TRY / "job.json").is_file() and state.load(place / state.TRY).run.state in ("starting", "training"):
+            place, job = place / state.TRY, state.load(place / state.TRY)
         if job.run and job.run.state in ("starting", "training"):
             order(place, "aside")
             if until(place, lambda run: run.state not in ("starting", "training"), 35).run.state in ("starting", "training"):
