@@ -10,7 +10,7 @@ from . import drawing, holding, shelf, timing, wearing
 AT_ONCE = 5
 """Seconds a picture may take for letting go of a ruler to be enough."""
 _LAST = "Empty: the last one."
-_QUIET = 0.25
+_QUIET = 0.4
 _GIVES_WAY = 60
 Laid = TypeVar("Laid")
 

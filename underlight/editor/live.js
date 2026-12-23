@@ -177,8 +177,9 @@ async function arrive(sheet, top) {
   const mark = current(), { id } = top
   if (mark?.sheet !== sheet) return
   if (mark.version === id) return shows(top)
-  const laid = await ask('lay_sheet', { sheet, version: id })
-  if (current() !== mark) return
+  // a picture that was given up meanwhile is no version any more, and the news of what lies there now is on its way
+  const laid = await ask('lay_sheet', { sheet, version: id }).catch(error => { if (!error.trouble) throw error })
+  if (!laid || current() !== mark) return
   // a quick picture is finished while its sheet is still being asked for
   if (mark.version === id) return shows(top)
   if (!isResting()) return soon(() => arrive(sheet, top))
