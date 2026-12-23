@@ -126,8 +126,10 @@ button.who, button.who:disabled, button.who:hover:not(:disabled) { flex: none; f
 }
 @container (max-width: 640px) {
   .panel { height: auto }
-  .scene { grid-template-columns: 1fr; grid-template-rows: auto auto auto }
-  .plan { grid-row: auto; justify-self: center }
+  .scene { grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto; column-gap: 18px }
+  .scene > :not(.plan, .rulers) { grid-column: 1 / 3 }
+  .scene .rulers { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .plan { grid-row: auto; align-self: center }
   .plan svg { width: 104px; height: 104px }
   .rulers { gap: 0 18px }
   .row, .how { flex-wrap: wrap }

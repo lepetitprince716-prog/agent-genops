@@ -58,6 +58,13 @@ function fit(text) {
   text.style.height = `${text.scrollHeight}px`
 }
 
+/** The page of the book ends between two lines, however low its sheet is. */
+function wholeLines() {
+  prompt.style.removeProperty('--fits')
+  prompt.style.setProperty('--fits', Math.max(2, Math.floor((prompt.clientHeight + 1) / parseFloat(getComputedStyle(prompt).lineHeight))))
+}
+new ResizeObserver(() => { if (prompt.classList.contains('longer')) wholeLines() }).observe(form)
+
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), signPlace = h('div', { class: 'contents' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
@@ -226,6 +233,7 @@ view(() => {
     fit(prompt)
     const longer = prompt.scrollHeight > prompt.clientHeight + 2
     prompt.classList.toggle('longer', longer && !desk.reads)
+    if (longer) wholeLines()
     all.hidden = !longer && !desk.reads
   }
   const its = ['rest', 'made', 'dials'].includes(kind) && outside(), about = its && its.about()

@@ -158,7 +158,7 @@
   .wall:not(.developing) .head:has(.acts .act) > .quiet:first-child { display: none }
 }
 
-.many { margin-inline-start: 10px }
+.many:not(#spread) { margin-inline-start: 10px }
 .wall-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }
 .wall-note p { flex: 1 1 22em; text-wrap: balance }
 .wall-note .key { margin-inline: -6px; min-height: 44px; font: var(--type-word) }

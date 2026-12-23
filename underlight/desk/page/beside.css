@@ -27,7 +27,7 @@
 .step { display: flex; align-items: center; gap: 11px; min-height: var(--thumb); color: var(--quiet); border-radius: 3px; min-width: 0 }
 .step[aria-current] { z-index: 1 }
 .step.off { margin-left: 40px }
-.step > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; overflow-wrap: anywhere }
+.step > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; text-wrap: balance; overflow-wrap: anywhere }
 .step:hover > span:last-child { text-decoration: underline; text-underline-offset: 4px }
 .thumb { position: static; flex: none; width: var(--thumb); height: var(--thumb); display: grid; grid-template: 100% / 100% }
 .thumb > * { grid-area: 1 / 1 }

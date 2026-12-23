@@ -84,7 +84,10 @@
   .paper .opt { padding: 4px 9px }
   .paper .things .opt { padding: 5px 2px }
   .bench { gap: 8px }
+  .told { flex-wrap: wrap }
+  .told p { flex: 1 0 100% }
   .places .opt { grid-template-rows: 30px auto; padding: 5px 2px }
+  .places .opt > .pen { inset: 0 -5px; width: calc(100% + 10px) }
   .shape { height: 30px }
   .shape i { height: 28px }
   .shape i.lying { width: 38px }

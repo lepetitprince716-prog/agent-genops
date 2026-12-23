@@ -29,7 +29,8 @@
 @container head (max-width: 356px) { body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
 @container head (max-width: 430px) { :is(:lang(en), :lang(ja), :lang(ko)) body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
 @container head (max-width: 312px) { .head .act svg { display: none } }
-@container head (max-width: 340px) { :lang(en) .head .act svg { display: none } }
+@container head (max-width: 380px) { :is(:lang(en), :lang(ko)) .head .act svg { display: none } }
+@container head (max-width: 276px) { body .head .acts:has(> :nth-child(3)) { flex-wrap: wrap; justify-content: center; gap: 0 16px; & .act { min-height: 24px } } }
 @container head (max-width: 200px) { body .head .acts { display: none } body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: block } }
 
 /* a tool on the picture brings its own controls along: `--tool` is their height */

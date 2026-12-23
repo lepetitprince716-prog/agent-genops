@@ -35,7 +35,7 @@
 .ways-of .several:first-child .opt[aria-pressed=true] { margin-inline: 14px 0 }
 .moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
 .moves .may > .quiet { margin-inline-end: 6px }
-.moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline-start: auto }
+.moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline: auto 14px }
 .moves .detail { display: flex; flex-wrap: wrap; gap: 0 12px }
 .moves .detail span { white-space: nowrap }
 

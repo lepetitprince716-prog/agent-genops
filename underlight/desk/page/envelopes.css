@@ -84,7 +84,7 @@
 .laid:hover { translate: 0 -3px }
 .laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: #E3EEEB; color: #17262A }
 .laid i svg { width: 26px; height: 26px }
-.laid span { display: block; font: var(--type-small); padding-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.laid span { display: block; font: var(--type-small); padding-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; text-wrap: balance }
 
 .laid > .theirs { font-family: var(--hand) }
 
