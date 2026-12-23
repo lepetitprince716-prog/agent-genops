@@ -152,7 +152,9 @@ class Downloads(Bench):
             self.assertEqual((left.state, left.trouble["repairs"][0]["do"], left.trouble["repairs"][0]["with"]), ("failed", "get_ready", {"model": "small"}))
             self.assertEqual(left.done, fetch.part_of(self.target).stat().st_size)
             self.listing("good")
-            self.get()
+            with mock.patch.object(ready._Pace, "at", autospec=True, return_value=0.0) as pace:
+                self.get()
+            self.assertEqual(pace.call_args_list[0].args[1], left.done, "what was here already is not taken for speed")
         with mock.patch.object(tasks, "_tasks", {}):
             self.assertEqual(ready.broken_off(self.call), [])
 

@@ -255,7 +255,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
             else:
                 progress.ask()
 
-        report(0, "download" if not item.lying else "check")
+        report(0 if item.lying else item.arrived, "check" if item.lying else "download")
         if aside := _bring(call, owner, called(owner), item, report):
             damaged.append(kept.said(call, aside, item.target.name))
         past += item.file["bytes"]
