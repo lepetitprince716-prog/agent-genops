@@ -57,7 +57,7 @@
 .list .act { min-height: 0; flex-direction: row-reverse; gap: 4px; overflow: hidden; text-overflow: ellipsis }
 .pick { position: relative; display: inline-flex; align-items: center; min-width: 0 }
 .pick select { appearance: none; border: 0; background: none; padding: 0 26px 0 0; margin: 0; text-align: end; text-align-last: end; cursor: pointer; min-height: 30px; max-width: 100%; text-overflow: ellipsis; min-width: 0 }
-.yours .pick select { padding-right: 28px }
+.yours .pick select { padding: 0 28px 0 9px; background-color: var(--yours) }
 .pick svg { position: absolute; right: 2px; width: 18px; height: 18px; pointer-events: none }
 option { background: var(--lit); color: var(--ink) }
 .size { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums }
@@ -84,6 +84,9 @@ option { background: var(--lit); color: var(--ink) }
 .taken .line { font-size: 17px; line-height: 27px }
 .reach { font-size: 14px; color: var(--quiet); margin-inline-start: auto }
 .dial .reach { margin-inline-end: 12px }
+.list:has(.reach) { flex-wrap: wrap; row-gap: 0 }
+.list .reach { order: 1; flex-basis: 100%; text-align: end }
+.list:has(.reach) .size { margin-inline-start: auto }
 .give-back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
 .give-back svg { width: 16px; height: 16px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px }

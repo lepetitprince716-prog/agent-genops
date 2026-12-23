@@ -15,7 +15,7 @@
 .side-by-side { display: grid; grid-template-columns: repeat(3, 1fr); align-content: safe center; gap: 8px; padding: 8px; height: 100%; overflow: auto; background: var(--lit) }
 .side-by-side figure { position: relative; display: grid; gap: 2px }
 .side-by-side :is(img, .to-come) { height: auto; aspect-ratio: var(--ratio); border-radius: 2px; background: #DCE6E4 }
-.side-by-side figcaption { display: flex; justify-content: space-between; gap: 8px; line-height: 28px }
+.side-by-side figcaption { display: flex; gap: 14px; line-height: 28px }
 .side-by-side figcaption button { font-weight: 500; text-decoration: underline; text-underline-offset: 4px }
 .side-by-side .growing { display: none }
 

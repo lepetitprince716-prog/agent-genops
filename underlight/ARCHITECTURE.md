@@ -53,6 +53,7 @@ def save_as(call: Call, sheet: Annotated[str, "Which sheet."] = "", kind: Litera
 
 The docstring and the annotations are what an AI reads, so they say when to use the operation and what each value means. The answer carries at most one next step.
 
+- An argument that takes a list takes one value too, and `setting` for `settings` or the other way round: an AI remembers them as the same.
 - `doors=("page",)` keeps an operation away from the chat and the terminal.
 - `offline=True`: it works while ComfyUI is closed. Otherwise the hub answers `comfy_not_running`.
 - `asks=function`: called with the same arguments, returns the facts for the text `ask.<operation>` when only the person may allow this. The page shows the question, a chat program that has a question window shows it there, and the terminal asks y/n when a person is typing. A yes runs the operation. What came of it is kept in `answers.json`, because a yes may close ComfyUI: `wait` of the chat and the terminal goes on until ComfyUI is back (`setup/coming_back.py`). On the page the person's own click is the yes. No operation offered to the chat or the terminal takes a yes as an argument.
@@ -76,11 +77,11 @@ Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `
 
 ## Sheets
 
-A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it, `touched` lists what the person set by hand. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
+A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it, `touched` lists what the person holds, set by hand or named in a chat. `given_back` holds values the next version starts with instead of its own. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
 
 An empty sheet id means the last one. For the page and the terminal that is the newest on the desk. A conversation has its own, which its own process remembers (`Call.talk`), until the person changes another on the page or in the editor (`sheets.in_hand`).
 
-A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
+A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. When the drawing of several ends early, each that arrived keeps its number, the places of the others stay empty, and the first that is there is the cover. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
 
 ## Drawing
 
@@ -100,7 +101,7 @@ cards/<id>/from.webp      what it was given, and to.webp what it made of it
 
 A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 
-A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and seconds by the name of the graphics card that was measured. A computer with another card is told no time until its own first picture. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "steps": ["draw.steps"]}`. A choice also lists its `dials`, the real parameters of its graph that can be turned: size, steps, CFG, sampler. Who may turn them and what is kept with a version stands in `cards/README.md`, with every key.
+A choice is one model's way to do the card's work: a graph, a bundle of `models/models.json`, the writing card for its prompt, and seconds by the name of the graphics card that was measured. A computer with another card is told no time until its own first picture. The model files are named in `models.json` only. `_sheet.bind` says where each value goes: `{"prompt": ["pos.text"], "steps": ["draw.steps"]}`. A choice also lists its `dials`, the real parameters of its graph that can be turned: size, steps, CFG, sampler. A model starts from its own tested values; only the size and what the person holds go from one to another. Who may turn a dial and what is kept with a version stands in `cards/README.md`, with every key.
 
 `/?underlight=<sheet>` opens a sheet in ComfyUI's editor. The page, a chat and the editor send the same graph for the same sheet, byte for byte but for the seed. A run from the editor becomes the next version of its sheet.
 

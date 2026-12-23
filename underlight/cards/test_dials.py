@@ -273,7 +273,7 @@ class Turning(GoingOn):
 
     def test_what_the_person_turned_goes_along_to_another_model_in_the_editor(self):
         sheet = self.first(model="anima")
-        laid = on_the_canvas.lay_sheet(self.page, sheet, model="moss", settings={"steps": 12}).result
+        laid = on_the_canvas.lay_sheet(self.page, sheet, model="moss", settings={"steps": 12, "seed": 7}).result
         self.assertEqual(set(laid["touched"]), {"steps", "model"})
         version = self.run_in_the_editor(sheet, model="moss", settings={"steps": 12})
         self.assertEqual((version.settings["steps"], set(version.touched)), (12, {"steps", "model"}))

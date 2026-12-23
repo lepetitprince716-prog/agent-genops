@@ -19,15 +19,19 @@ const drawn = new WeakMap()
 export function fill(place, key, make) {
   const wanted = JSON.stringify(key)
   if (drawn.get(place) === wanted) return false
-  drawn.set(place, wanted)
   const before = document.activeElement
+  if (place.contains(before) && before.type === 'number' && before.value !== before.defaultValue) {
+    // somebody is typing a number here
+    before.addEventListener('blur', () => setTimeout(() => fill(place, key, make)), { once: true })
+    return false
+  }
+  drawn.set(place, wanted)
   const focused = place.contains(before) ? sameAs(before) : null
   place.replaceChildren(...[make()].flat(2).filter(Boolean))
   const after = focused && [...place.querySelectorAll('button, input, a, select, textarea')].find(element => sameAs(element) === focused)
   if (after) {
-    if (before.type === 'number' && before.value !== before.defaultValue) after.value = before.value
     after.focus({ preventScroll: true })
-    if (after.type === 'number' && after.value === after.defaultValue) after.select()
+    if (after.type === 'number') after.select()
   }
   return true
 }

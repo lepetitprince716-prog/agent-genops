@@ -79,7 +79,7 @@ def _as_drawn(before: holding.Before | None, drawn: sheets.Version, wanted: shee
 def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, wanted: sheets.Version, free: dict[str, Any]) -> list[str]:
     """What stands in yellow: the person's own words, and what they set by hand."""
     words = ["prompt"] if wanted.prompt.endswith(drawn.idea) or wanted.prompt != drawn.prompt else []
-    changed = [name for name, value in wanted.settings.items() if name in free and free[name] != value]
+    changed = [name for name, value in wanted.settings.items() if name in free and name != "seed" and free[name] != value]
     held = holding.names(card, choice, [*drawn.touched, *changed, *(["model"] if wanted.choice != drawn.choice else [])])
     return list(dict.fromkeys([*words, *(name for name in held if name in wanted.settings or name == "model")]))
 

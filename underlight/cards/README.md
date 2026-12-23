@@ -64,15 +64,17 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 - The tested value is the one that stands in the graph. It is written nowhere else. Where a value goes says `_sheet.bind`.
 - `tried` are the values somebody has looked at. Any other word ComfyUI knows for this input works too.
 - What a graph does not follow has no dial. A model made for CFG 1 has no `cfg`; a sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
-- A size is brought to the nearest this model draws well, and the answer says so (`brought_to`).
+- A number is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
 
 A control whose `options` hold values, such as `shape` or `pace`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it. What is kept with a version are always the values.
 
-Who turns a dial: the AI for each picture, until the person does. From then on the person holds it (`touched`), and an AI that sends another value gets the trouble `person_holds` instead of a picture, unless it names the setting in `asked_for`. `give_back` lets go of it.
+Who turns a dial: the AI for each picture, until the person does. From then on the person holds it (`touched`), and an AI that sends another value gets the trouble `person_holds` instead of a picture, unless it names the setting in `asked_for`. `give_back` lets go of it, on every card the sheet went through: what was drawn stays as it is and may be turned again, and the answer names the tested value beside it. The page and the editor also take back what was turned and never drawn. There, back to the tested value is a wish of its own: the dot on the ruler.
 
-A new version keeps the values of the one before it as long as the model is the same. With another model the size goes along, and what the person holds if that model has it. The seed stays while anything else changes; when nothing does, it is another try with a new one.
+A new version keeps the values of the one before it as long as the model is the same. With another model, from every door, the size goes along, and what the person holds if that model has it; everything else starts from its tested value. The seed stays while anything else changes; when nothing does, it is another try with a new one.
 
-`try_values` draws up to five values of one setting as one job and one version. What is the same in all of them is in the graph once. Each piece of the version carries its value in `facts`, and arrives when it is ready.
+`try_values` draws up to five values of one setting as one job and one version. What is the same in all of them is in the graph once. Each piece of the version carries its value in `facts`, arrives when it is ready, and keeps its number when the drawing ends early.
+
+`pick_one` goes on with one of them. The person holds its value, and what they set while the pictures lay there stays theirs: the picked picture was drawn without it, so it waits in `given_back` for the next one. A picked seed is not held, or another try would draw the same picture again. The page tries five from what it shows, drawn or not (`try_five`), and `once_more` is the picture on top with another seed, whatever was turned since.
 
 ## What bites
 

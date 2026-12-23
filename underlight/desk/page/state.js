@@ -52,7 +52,7 @@ export function followTop() {
     const now = held(version, desk.card), { model = '', ...touched } = joined({ ...desk.touched, model: desk.model || undefined }, desk.known.held, now.held)
     return void Object.assign(desk, { known: now, touched, model })
   }
-  Object.assign(desk, { letGo: null, brought: {} })
+  if (desk.known.on !== version?.id) Object.assign(desk, { letGo: null, brought: {} })
   if (!version && desk.waiting && !desk.waiting.given.sheet) {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
@@ -67,7 +67,7 @@ export function followTop() {
   desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name))
 }
 
-const held = (version, card) => ({ sheet: desk.sheet?.id, held: { ...spelled(version, card), ...version?.touched.includes('model') && { model: version.choice } } })
+const held = (version, card) => ({ sheet: desk.sheet?.id, on: version?.id, held: { ...spelled(version, card), ...version?.touched.includes('model') && { model: version.choice } } })
 
 export function rest(sheet) {
   const drawn = sheet.versions.filter(version => version.picture)

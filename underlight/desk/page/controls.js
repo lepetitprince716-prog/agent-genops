@@ -40,8 +40,8 @@ function reach(ids) {
 function number(dial) {
   return h('input', { type: 'number', class: 'number', id: `dial-${dial.id}`, name: dial.id, 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id) ?? ''), onchange: event => {
     const value = event.target.valueAsNumber
-    if (Number.isNaN(value)) event.target.value = valueOf(dial.id) ?? ''
-    else event.target.value = typed(dial, value)
+    if (Number.isNaN(value)) event.target.value = event.target.defaultValue
+    else event.target.defaultValue = event.target.value = typed(dial, value)
   } })
 }
 

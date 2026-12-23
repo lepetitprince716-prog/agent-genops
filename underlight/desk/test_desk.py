@@ -257,6 +257,55 @@ class Page(unittest.TestCase):
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
 
+    def played(self, code):
+        """What a scene with the page's own scripts says at its end."""
+        with tempfile.TemporaryDirectory() as folder:
+            for script in self.PAGE.glob("*.js"):
+                shutil.copy(script, folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(code)
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.stderr, "")
+        return json.loads(done.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_letting_go_keeps_what_was_drawn_and_takes_back_what_was_only_turned(self):
+        code = """
+            globalThis.document = { documentElement: { lang: 'en' } }
+            const asked = []
+            globalThis.fetch = async (path, { body }) => { asked.push([path.split('/').pop().split('?')[0], JSON.parse(body)]); return { json: async () => ({ ok: true, result: {} }) } }
+            const { desk, followTop } = await import('./state.js'), { giveBack, takeBack, typed, valueOf, isTurned, canTry } = await import('./dials.js')
+            const cfg = { id: 'cfg', low: 1, high: 8, step: 0.1, tested: 5 }
+            desk.cards = [desk.card = { id: 'c', settings: [], takes: { idea: 'words' }, model: 'm', models: [{ id: 'm', dials: [cfg] }] }]
+            desk.sheet = { id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'm', idea: 'a fox', state: 'done', settings: { cfg: 4 }, touched: ['cfg'], given_back: {} }] }
+            followTop()
+            const now = () => [valueOf('cfg'), 'cfg' in desk.touched, isTurned()], seen = [now()]
+            typed(cfg, 54)
+            seen.push([...now(), desk.brought.cfg, canTry()])
+            await giveBack(['cfg'])
+            seen.push(now())
+            takeBack()
+            seen.push(now())
+            console.log(JSON.stringify([seen, asked.filter(([name]) => name === 'give_back')]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [[[4, True, False], [8, True, True, True, True], [4, False, False], [8, True, True]], [["give_back", {"sheet": "a", "settings": ["cfg"]}]]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_nothing_is_laid_anew_under_a_number_that_is_being_typed(self):
+        code = """
+            const heard = {}, field = { type: 'number', value: '77', defaultValue: '720', addEventListener: (name, act) => { heard[name] = act } }
+            globalThis.document = { activeElement: field }
+            const { fill } = await import('./dom.js')
+            let laid = 0
+            const place = { contains: one => one === field, replaceChildren: () => { laid++ }, querySelectorAll: () => [] }
+            const seen = [fill(place, 1, () => []), laid]
+            document.activeElement = null
+            heard.blur()
+            setTimeout(() => console.log(JSON.stringify([...seen, laid])), 20)
+        """
+        self.assertEqual(self.played(code), [False, 0, 1])
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_what_is_named_in_the_chat_is_held_on_the_page_beside_words_not_sent_yet(self):
         code = """
@@ -276,14 +325,7 @@ class Page(unittest.TestCase):
             seen.push([desk.words, desk.touched, desk.model])
             console.log(JSON.stringify([...seen, desk.unsent]))
         """
-        with tempfile.TemporaryDirectory() as folder:
-            for script in self.PAGE.glob("*.js"):
-                shutil.copy(script, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
-            Path(folder, "try.js").write_text(code)
-            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
-        self.assertEqual(done.stderr, "")
-        self.assertEqual(json.loads(done.stdout), [["a fox at night", {"steps": 20, "cfg": 4}, "m"], ["a fox at night", {"steps": 20}, ""], ["a fox", {"cfg": 5}, ""], True])
+        self.assertEqual(self.played(code), [["a fox at night", {"steps": 20, "cfg": 4}, "m"], ["a fox at night", {"steps": 20}, ""], ["a fox", {"cfg": 5}, ""], True])
 
     def test_every_word_the_page_asks_for_exists(self):
         import re
