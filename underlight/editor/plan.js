@@ -201,7 +201,8 @@ export function widen([left, top, wide, high], { ratio, chrome }, room) {
 
 const seen = (boxes, scale) => Math.max(0, ...[...boxes].filter(([{ kind }]) => kind === 'gives').map(([sheet, [, , wide, high]]) => (wide - sheet.inset) * (high - sheet.chrome) * scale * scale))
 
-const sorted = sheets => ({ gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)) })
+/** What one writes comes before places that may stay empty. */
+const sorted = sheets => ({ gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)).sort((one, other) => (other.kind === 'writes') - (one.kind === 'writes')) })
 
 function narrow(sheets, wide, high, strict) {
   const by = sorted(sheets)
@@ -230,6 +231,12 @@ function shelve(sheets, columns, wide, high) {
     else low = middle
   }
   return new Map(fill(up).map(([index, top, its], each) => [sheets[each].id, [index * (Math.min(wide, WRITES) + CLOSE), top, Math.min(wide, WRITES), its].map(Math.round)]))
+}
+
+/** Each after all it gets something from, and otherwise as they came. `pairs` say what goes from which to which. */
+export function inOrder(ids, pairs) {
+  const left = [...ids], ready = id => !pairs.some(([from, to]) => to === id && from !== id && left.includes(from))
+  return ids.map(() => left.splice(Math.max(left.findIndex(ready), 0), 1)[0])
 }
 
 /** Beside a chat, inside a sheet: its parts in their order, down and then in the next column. Null when one cannot see them all at 80 %. */

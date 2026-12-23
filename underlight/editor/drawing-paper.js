@@ -2,10 +2,11 @@ import { say } from './hub.js'
 import { follow, MOVES, moment } from './moment.js'
 import { own } from './own.js'
 import { ruled } from './pencil.js'
-import { finished, givenTo } from './inside.js'
+import { finished, givenTo, lyingAt } from './inside.js'
 import { steps } from './developing.js'
 import { layAgain } from './place.js'
-import { front, isInner, paints, sheetAt, sheets, standing } from './table.js'
+import { inOrder } from './plan.js'
+import { front, isInner, named, paints, sheetAt, sheets, standing } from './table.js'
 
 const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const EDGE = 24, OVER = 9, SAME = .02
@@ -125,13 +126,23 @@ function fit(element) {
 /** Whether a picture grows here, may still come, or grew here a moment ago. Beside a finished picture empty paper would look like one that is missing. */
 const waits = node => paints(node) && (moment().phase !== 'done' || [...steps().keys()].some(at => sheetAt(at)?.node === node))
 
+/** What goes into the parts inside, each picture on the first part it comes to. On a later one it would look like what that part made, and a field of words takes all the room there is. */
+function goingIn(all) {
+  const byId = new Map(all.map(({ node }) => [String(node.id), node])), written = new Set(all.filter(({ element }) => element?.querySelector('[data-part=widget-textarea]')).map(({ node }) => node)), links = [...all[0]?.node.graph.links.values() ?? []], first = new Map()
+  for (const id of inOrder([...byId.keys()], links.map(link => [String(link.origin_id), String(link.target_id)]))) {
+    const node = byId.get(id), address = node.subgraph && !written.has(node) ? givenTo(node) : ''
+    if (address && ![...first.values()].includes(address)) first.set(node, address)
+  }
+  return first
+}
+
 function lay() {
-  const all = sheets(), wanted = shape(isInner(all[0]?.node.graph) ? outside() : all)
+  const all = sheets(), inner = isInner(all[0]?.node.graph), wanted = shape(inner ? outside() : all), into = inner ? goingIn(all) : new Map()
   lieBehind(all.filter(({ element, role }) => element && role === 'given'))
   for (const { node, element, role } of all) {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
-    const address = !isInner(node.graph) ? '' : role === 'gives' ? finished() : node.subgraph ? givenTo(node) : ''
+    const address = !inner ? lyingAt(named(node)) : role === 'gives' ? finished() : into.get(node) ?? ''
     if (role !== 'gives' && !address && !waits(node)) {
       if (paints(node) && papers.get(node)?.element.isConnected) papers.get(node).element.remove(), element.removeAttribute('data-ul-blank'), layAgain()
       continue

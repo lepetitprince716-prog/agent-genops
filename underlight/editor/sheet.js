@@ -137,6 +137,10 @@ function addChoices(mark) {
     added.serialize = false
     return added
   }
+  for (const [id, options] of Object.entries(laid.called ?? {})) {
+    const its = widget(id)?.widget
+    if (its) its.options = { ...its.options, getOptionLabel: word => options[word] ?? word }
+  }
   const names = options => Object.fromEntries(Object.entries(options).map(([id, { name }]) => [id, name]))
   if (laid.kinds.length > 1) choose('underlight_kind', say(`card.${mark.card}.kind`), mark.choice, Object.fromEntries(laid.kinds.map(kind => [kind.id, kind.name])), model => lay({ model }))
   for (const { id, name, options } of laid.presets) {

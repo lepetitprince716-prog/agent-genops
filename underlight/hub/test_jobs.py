@@ -234,6 +234,7 @@ class Jobs(Bench):
         self.assertNotIn("place", told[-1][1])
         self.tell("progress_state", nodes={**done, "draw_4": {"value": 4, "max": 8, "state": "running"}})
         self.assertEqual({name: told[-1][1][name] for name in ("place", "of_place", "share")}, {"place": 4, "of_place": 0.5, "share": 0.1})
+        self.assertEqual(told[-1][1]["at"], "draw_4")
         jobs.see(self.prompt, b"x", "image/jpeg")
         self.assertEqual((told[-1][0], told[-1][1]["place"]), ("preview", 4))
         self.tell("executed", node="save_4", output=saved("d.png")["save"])

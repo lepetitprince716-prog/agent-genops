@@ -367,6 +367,12 @@ class Canvas(Desk):
         taken = takes.take(self.page, {"idea": "words", "picture": "picture"}, sheets.read(self.page, sheet), {"picture": "v1"})
         self.assertEqual((taken.values["picture"], taken.stands_for), ("a.png [output]", ["picture"]))
 
+    def test_the_editor_is_told_what_the_words_of_a_choice_are_called(self):
+        card = shelf.card("change_by_words")
+        called = on_the_canvas._called(self.page, card, card.choice("klein"))["may_change"]
+        self.assertEqual(set(called), {"what changed", "light and colour", "everything"})
+        self.assertEqual(called["everything"], self.page.say("card.change_by_words.may_change.all"))
+
     def test_a_clip_lies_on_its_sheet_as_the_clip_and_not_as_its_first_picture(self):
         sheet, _, _ = self.draw(model="anima")
         folder = self.root / "output" / "underlight"

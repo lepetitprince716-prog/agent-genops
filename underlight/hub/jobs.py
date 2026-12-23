@@ -280,7 +280,8 @@ def hear(message: dict[str, Any]) -> None:
         share, own = _share_of_several(job, steps, now) if job.works_on else (_share(job, steps), 0)
         job = _set(job, steps=steps, share=max(job.share, share), place=now)
         place = {"place": now, "of_place": round(own, 3)} if now else {}
-        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0, **place, **_doing(job, data["nodes"]))
+        at = {"at": name} if (name := next((name for name, node in data["nodes"].items() if node.get("state") == "running"), "")) else {}
+        events.tell("progress", sheet=job.sheet, version=job.version, **at, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0, **place, **_doing(job, data["nodes"]))
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
     elif kind == "executed" and job.saves.count(str(data.get("node"))) == 1:

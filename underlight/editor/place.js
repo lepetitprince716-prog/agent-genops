@@ -1,12 +1,12 @@
 import { app } from '/scripts/app.js'
 import { fold } from './pane.js'
 import { boxes, keptOf, takeNote } from './places.js'
-import { HEAD, hang, loosen, plan, shelves, widen } from './plan.js'
+import { HEAD, hang, inOrder, loosen, plan, shelves, widen } from './plan.js'
 import { elementOf, front, markOf, paints, sheets } from './table.js'
 
 const TITLE = 30, EDGE = 17, TABLE = { left: 73, top: 103, right: 17, bottom: 65 }
 const FIELD = { least: 96, wants: 165, blank: 150 }, STOCK = '[data-part=widget-textarea] textarea'
-const PICTURE = '[data-media-region] .image-preview, [data-media-region] .video-preview', SHOWN = '[data-media-region] :is(img, video)'
+const PICTURE = '[data-media-region] .image-preview, [data-media-region] .video-preview', SHOWN = '[data-media-region] :is(img, video), .ul-inlaid > img:not([hidden])'
 const PANELS = '[data-subgraph-io-panel]', PREVIEW = 200, MARGIN = 26, USUAL = 1.46
 /** Where the parts of a sheet lie, ComfyUI's two panels are away: what they say stands on the parts. */
 const withPanels = () => !('ulParts' in document.documentElement.dataset)
@@ -191,9 +191,10 @@ export function layInside(first) {
   // A panel is drawn somewhat above or below the place ComfyUI keeps for it.
   const panel = (id, element, node) => ({ id, least: () => element.offsetHeight + HEAD - TITLE, off: node.pos[1] - (element.getBoundingClientRect().top - at.top) / ds.scale + ds.offset[1] })
   const [entry, exit] = panels ? [panel('in', panels[0], graph.inputNode), panel('out', panels[1], graph.outputNode)] : []
-  const parts = [...all].sort((one, other) => box(String(one.node.id))[0] - box(String(other.node.id))[0] || box(String(one.node.id))[1] - box(String(other.node.id))[1]).map(({ node, element }) => {
-    const preview = element.querySelector('[data-media-region]') ? PREVIEW : 0
-    return { id: String(node.id), least: wide => (pictureOn(element, wide) || preview) + needs(element, wide).least }
+  const elements = new Map(all.map(({ node, element }) => [String(node.id), element])), inFile = [...elements.keys()].sort((one, other) => box(one)[0] - box(other)[0] || box(one)[1] - box(other)[1])
+  const parts = inOrder(inFile, [...graph.links.values()].map(link => [String(link.origin_id), String(link.target_id)])).map(id => {
+    const element = elements.get(id), preview = element.querySelector('[data-media-region]') ? PREVIEW : 0
+    return { id, least: wide => (pictureOn(element, wide) || preview) + needs(element, wide).least }
   })
   const laid = shelves([entry, ...parts, exit].filter(Boolean), { wide: room.right - room.left, high: room.bottom - room.top })
   if (!laid) return fit()

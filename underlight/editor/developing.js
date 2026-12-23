@@ -143,7 +143,7 @@ const givesOf = all => all.find(({ role, element }) => role === 'gives' && eleme
 /** Outside a picture grows on the sheet that gives it, inside on the sheet that is drawing it. ComfyUI's own nodes show theirs themselves. */
 function placeFor(at) {
   if (!isInner(app.canvas.graph)) return givesOf(sheets())
-  const sheet = at && sheetAt(at)
+  const sheet = at ? sheetAt(at) : undefined
   return sheet?.node.subgraph && sheet.element ? sheet : undefined
 }
 

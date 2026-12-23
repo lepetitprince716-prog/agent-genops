@@ -31,7 +31,7 @@
 /* Where half a sheet is too narrow, the shapes with their numbers and the lists are a row each, or the shapes lie on each other. */
 @container (min-width: 500px) and (max-width: 559px) {
   .ul-foot :is(.knob-sizes, .knob-lists) { grid-column: 1 / -1; }
-  .ul-foot .knob-shapes { gap: 8px; }
+  .ul-foot .knob-shapes { gap: 16px; }
 }
 /* The words beside the button are whole in every language: where they need more than half a sheet they take the gap as well. */
 .ul-foot .knob-foot { flex-wrap: wrap; }

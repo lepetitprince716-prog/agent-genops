@@ -16,6 +16,9 @@ export function hostOf(graph) {
 const MAKES = /^(Save|Preview)(Image|Video|Animated|WEBM|Audio)/
 const TAKES = /^Load(Image|Video|Audio)/
 
+/** The picture a sheet of ours is given by name, `folder/a.png [output]`. ComfyUI shows only that name. */
+export const named = node => (node.type === 'UnderlightExample' && node.widgets?.find(({ name }) => name === 'picture')?.value?.trim()) || ''
+
 /** A card of one part stands on the table under the name of that part. */
 function cardOf(node) {
   const cards = markOf(node.graph)?.recipe?.cards ?? {}, name = node.properties?.underlight
@@ -29,7 +32,7 @@ function roleOf(node) {
   if (card?.picture || MAKES.test(node.type)) return 'gives'
   if (isLast(node)) return 'gives'
   if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'
-  if (TAKES.test(node.type)) return 'given'
+  if (TAKES.test(node.type) || named(node)) return 'given'
   return card?.show?.length ? 'numbers' : 'step'
 }
 

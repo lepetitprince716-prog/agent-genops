@@ -149,6 +149,7 @@ hear(told => {
     if (!run) return
     run.expected = told.expected
     run.share = Math.max(run.share, told.share)
+    run.at = told.at ?? run.at
     run.since ??= Date.now() - told.passed * 1000
     tell(told.sheet)
   } else if (told.kind === 'preview') {

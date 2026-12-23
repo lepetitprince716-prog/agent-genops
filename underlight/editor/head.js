@@ -8,7 +8,7 @@ import { held, shapes } from './choices.js'
 import { heed, said } from './said.js'
 import * as live from './live.js'
 import { facts, isBroken, widget } from './sheet.js'
-import { elementOf, front, markOf, sheets, standing } from './table.js'
+import { elementOf, front, markOf, named, sheets, standing } from './table.js'
 
 const OWN = 'underlight.own', CIRCLE = 'circle_it'
 const act = (name, onclick) => h('button', { type: 'button', className: 'ul-act', onclick }, sign(name), h('span'))
@@ -143,8 +143,8 @@ function lookOver(now, mark) {
 /** The words in the heads of the pictures, on every card, whether one writes on it or not. */
 function showPictures(mark, canOpen) {
   for (const { node, role } of sheets()) {
-    if (role === 'given' ? !fileOf(node) : role !== 'gives' || !canOpen) continue
-    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
+    if (role === 'given' ? !fileOf(node) && !named(node) : role !== 'gives' || !canOpen) continue
+    if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] :is([data-testid=node-widget]:not([data-widget-type=underlight]), [data-testid=advanced-inputs-button]) { display: none; }`
     if (given.has(node)) speak(given.get(node), say('editor.swap'))
   }
   save.hidden = circle.hidden = moment().phase === 'drawing' || isBroken(facts()) || !mark.shown || !mark.sheet

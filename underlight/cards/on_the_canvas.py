@@ -61,8 +61,14 @@ def lay_sheet(
         "dials": [dial.id for dial in choice.dials],
         "stands_for": thing.stands_for,
         "own": {control.id: {option: values[control.id] for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind in ("choice", "number", "switch")},
+        "called": _called(call, card, choice),
         "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
     })
+
+
+def _called(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str, dict[str, str]]:
+    """The names of the options of a choice, by the word that stands for each in the graph."""
+    return {control.id: {str(values[control.id]): call.say(f"card.{card.id}.{control.id}.{option}") for option, values in control.options.items() if control.id in values} for control in card.own_controls(choice) if control.kind == "choice"}
 
 
 def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:

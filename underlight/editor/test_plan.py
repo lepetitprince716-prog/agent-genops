@@ -82,6 +82,18 @@ class Plan(unittest.TestCase):
         self.assertEqual([(box[0], box[2]) for box in boxes.values()], [(file[name][0], file[name][2]) for name in boxes])
         self.assertEqual((boxes["words"][1], boxes["steps"][1], boxes["last"][1]), (260 + 48, 420 + 48, 0))
 
+    def test_beside_a_chat_a_part_comes_after_all_it_gets_something_from(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "plan.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text("""import { inOrder } from './plan.js'
+const flow = [['read', 'start'], ['start', 'move'], ['steps', 'move'], ['move', 'last'], ['outside', 'read']]
+console.log(JSON.stringify([inOrder(['start', 'read', 'move', 'steps', 'last'], flow), inOrder(['b', 'a'], []), inOrder(['a', 'b'], [['a', 'b'], ['b', 'a']])]))""", encoding="utf-8")
+            flow, free, circle = json.loads(subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
+        self.assertEqual(flow, ["read", "start", "steps", "move", "last"])
+        self.assertEqual(free, ["b", "a"])
+        self.assertEqual(sorted(circle), ["a", "b"])
+
     def test_two_that_go_in_lie_on_one_line_and_are_equally_high_under_the_new_picture(self):
         ((_, boxes),) = self.plans((CIRCLE, (948, 1130), True))
         self.assertEqual(boxes["old"][1], boxes["mark"][1])
@@ -137,6 +149,11 @@ console.log(JSON.stringify([out({ under: 30, next: 20 }, 100), out({ under: 30, 
         self.assertEqual((scale, boxes["result"][:3]), (1, [0, 0, 948]))
         self.assertEqual((boxes["words"][0], boxes["words"][2]), (0, 948))
         self.assertGreater(boxes["words"][1], boxes["result"][3])
+
+    def test_beside_a_chat_what_one_writes_comes_before_places_that_may_stay_empty(self):
+        empty = {**words("empty", 1, 160, 160), "kind": "words"}
+        for _, boxes in self.plans(([empty, words("words", 2), picture("result", "gives", 3)], (948, 1130), True), ([empty, words("words", 2), picture("result", "gives", 3)], PANE, True)):
+            self.assertLess(boxes["words"][1], boxes["empty"][1])
 
     def test_what_goes_in_is_there_in_every_window(self):
         today = [{**sheet, "chrome": 210} if sheet["kind"] == "given" else sheet for sheet in CIRCLE]

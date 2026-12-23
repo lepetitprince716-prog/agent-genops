@@ -9,7 +9,7 @@ import { own } from './own.js'
 import { roomFor } from './place.js'
 import { turn } from './said.js'
 import { h, sign } from './signs.js'
-import { hostOf, isInner, markOf, sheets, standing } from './table.js'
+import { hostOf, isInner, markOf, named, sheets, standing } from './table.js'
 
 const page = document.documentElement, OUTSIDE = -10, LONG = 11
 /** What a sheet inside shows of its own: the way further in, and the values that reach it, to be turned where they work. */
@@ -38,11 +38,16 @@ export function givenTo(node) {
       input = above
       continue
     }
-    const file = graph.getNodeById(from.origin_id)?.widgets?.find(each => each.name === 'image')?.value
-    const [, path, type = 'input'] = String(file ?? '').match(/^(.*?)(?: \[(\w+)\])?$/) ?? [], [filename, ...folders] = path.split('/').reverse()
-    return filename ? addressOf({ filename, subfolder: folders.reverse().join('/'), type }) : ''
+    const gives = graph.getNodeById(from.origin_id)
+    return lyingAt(gives?.widgets?.find(each => each.name === 'image')?.value ?? (gives && named(gives)))
   }
   return ''
+}
+
+/** The address of a file as ComfyUI's loaders write it. */
+export function lyingAt(file) {
+  const [, path, type = 'input'] = String(file ?? '').match(/^(.*?)(?: \[(\w+)\])?$/) ?? [], [filename, ...folders] = path.split('/').reverse()
+  return filename ? addressOf({ filename, subfolder: folders.reverse().join('/'), type }) : ''
 }
 
 const addressOf = shown => api.apiURL(`/view?${new URLSearchParams(shown)}`)

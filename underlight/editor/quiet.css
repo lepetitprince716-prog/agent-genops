@@ -10,10 +10,14 @@
 :root[data-underlight] [data-testid=actionbar-panel] button[data-variant=destructive] i { background-color: currentColor; }
 :root[data-underlight] [data-testid=actionbar-panel] button[data-variant=secondary]:disabled { background: none; }
 :root[data-underlight] [data-testid=queue-progress-overlay] { background: var(--ul-bar); }
-:root[data-underlight] [data-testid=queue-progress-overlay]:not(:hover) { max-height: 42px; }
+:root[data-underlight] [data-testid=queue-progress-overlay]:not(:hover):not(:has([aria-haspopup=menu])) { max-height: 42px; }
 
-/* The pencil line on the picture and the button say what happens. ComfyUI's own line and slip would come down over the table and push the sheets away. */
-:root[data-underlight-sheet][data-ul-phase=drawing] [data-testid=queue-progress-overlay], :root[data-underlight-sheet] [data-testid=queue-notification-banner] { display: none; }
+/* The pencil line on the picture and the button say what happens. ComfyUI's own line and slip would come down over the words in the head of the picture.
+   Its list of jobs, the one with a menu, opens in full whenever somebody asks for it. */
+:root[data-underlight-sheet] [data-testid=queue-progress-overlay]:not(:has([aria-haspopup=menu])), :root[data-underlight-sheet] [data-testid=queue-notification-banner] { display: none; }
+
+/* Inside, the part that lacks something says so at its foot and opens the same list. ComfyUI's note would lie on the picture. */
+:root[data-underlight-sheet][data-ul-inside]:has(.lg-node[data-error] [data-part=node-footer]) [data-testid=error-overlay] { display: none; }
 
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }
