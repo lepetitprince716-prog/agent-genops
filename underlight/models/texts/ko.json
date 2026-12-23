@@ -12,7 +12,7 @@
  "models.for.anima-stage": "무대에 놓은 그대로 사람과 사물을 그립니다. 애니메이션풍 일러스트용.",
  "models.for.moss-turbo-stage": "무대에 놓은 그대로, 물감부터 사진까지 어떤 방식으로든 빠르게 그립니다.",
  "models.for.moss-stage": "무대에 놓은 그대로 어떤 방식으로든 그리지만 조금 더 걸려요. Civitai가 아니라 Hugging Face나 ModelScope에서 받아요.",
- "models.for.klein-4b": "메모리가 적은 그래픽카드에서 그림을 고칠 때 써요.",
+ "models.for.klein-4b": "그림의 배경, 계절, 시간을 바꿔요. 사람은 그대로 남아요.",
  "models.for.anima-base": "선화용이에요.",
  "models.for.anima-to-train": "Anima에 나만의 화풍을 가르쳐요.",
  "models.for.illustrious-to-train": "Illustrious에 나만의 화풍을 가르쳐요.",

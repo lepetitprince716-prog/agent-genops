@@ -12,7 +12,7 @@
  "models.for.anima-stage": "舞台に置いたとおりに人や物を描きます。アニメ調のイラスト向け。",
  "models.for.moss-turbo-stage": "舞台に置いたとおりに、絵の具から写真まで好きな描き方で、手早く。",
  "models.for.moss-stage": "舞台に置いたとおりに、好きな描き方で。少し時間がかかります。Civitai ではなく Hugging Face か ModelScope から届きます。",
- "models.for.klein-4b": "メモリの少ないグラフィックボードでの絵の手直しに。",
+ "models.for.klein-4b": "絵の背景や季節、時間を変えます。人はそのまま残ります。",
  "models.for.anima-base": "線画に。",
  "models.for.anima-to-train": "Anima に自分の画風を覚えさせます。",
  "models.for.illustrious-to-train": "Illustrious に自分の画風を覚えさせます。",

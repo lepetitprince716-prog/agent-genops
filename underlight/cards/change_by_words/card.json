@@ -31,6 +31,21 @@
  ],
  "choices": [
   {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "klein_change",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 2,
+     "high": 8,
+     "step": 1
+    }
+   ]
+  },
+  {
    "id": "moss",
    "graph": "moss.json",
    "model": "moss-edit",
@@ -47,21 +62,6 @@
      "id": "steps",
      "low": 12,
      "high": 40,
-     "step": 1
-    }
-   ]
-  },
-  {
-   "id": "klein",
-   "graph": "klein.json",
-   "model": "klein-4b",
-   "writing": "klein_change",
-   "smallest_card": 8,
-   "dials": [
-    {
-     "id": "steps",
-     "low": 2,
-     "high": 8,
      "step": 1
     }
    ]

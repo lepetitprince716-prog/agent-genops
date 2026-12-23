@@ -329,7 +329,7 @@ class Asking(Bench):
     def test_without_a_model_it_lists_them(self):
         operations_answer = self.do("get_ready", door="chat")
         self.assertIn("moss", [m["id"] for m in operations_answer["result"]["models"]])
-        self.assertNotIn("klein-4b", [m["id"] for m in operations_answer["result"]["models"]])
+        self.assertNotIn("minimax-h3", [m["id"] for m in operations_answer["result"]["models"]])
 
     def test_unknown_name(self):
         self.assertEqual(self.do("get_ready", door="chat", model="mos")["trouble"]["facts"]["nearest"].split(", ")[0], "moss")

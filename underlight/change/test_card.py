@@ -54,7 +54,8 @@ class Changing(unittest.TestCase):
         for choice in CARD.choices:
             bundle = catalogue()["bundles"][choice.model]["files"]
             loaded = {value for node in CARD.graph(choice, {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith(".safetensors")}
-            self.assertEqual(loaded, {catalogue()["files"][file]["name"] for file in bundle}, choice.id)
+            drawn_with = {its["name"] for file in bundle if (its := catalogue()["files"][file])["folder"] != "detection"}
+            self.assertEqual(loaded, drawn_with, choice.id)
 
     def test_every_model_gets_the_picture_the_words_and_how_much_may_change(self):
         for choice in CARD.choices:

@@ -12,7 +12,7 @@
  "models.for.anima-stage": "Drawing people and things the way they stand on a stage, in anime illustration.",
  "models.for.moss-turbo-stage": "Drawing a stage in any manner, from paint to photograph, quickly.",
  "models.for.moss-stage": "Drawing a stage in any manner, more slowly. It comes from Hugging Face or ModelScope instead of Civitai.",
- "models.for.klein-4b": "Changing a picture on a small card.",
+ "models.for.klein-4b": "Another background, season or hour for a picture. The people stay.",
  "models.for.anima-base": "Line art.",
  "models.for.anima-to-train": "Teaching Anima a style of your own.",
  "models.for.illustrious-to-train": "Teaching Illustrious a style of your own.",

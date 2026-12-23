@@ -12,7 +12,7 @@
  "models.for.anima-stage": "照搭好的场景画人和东西，动漫插画。",
  "models.for.moss-turbo-stage": "照搭好的场景画，又快，什么画法都行，从颜料到照片。",
  "models.for.moss-stage": "照搭好的场景画，什么画法都行，慢一些。从 Hugging Face 或 ModelScope 下载，不经过 Civitai。",
- "models.for.klein-4b": "小显卡上改图。",
+ "models.for.klein-4b": "给图换背景、季节或时间，人留着。",
  "models.for.anima-base": "画线稿。",
  "models.for.anima-to-train": "教 Anima 画你自己的画风。",
  "models.for.illustrious-to-train": "教 Illustrious 画你自己的画风。",

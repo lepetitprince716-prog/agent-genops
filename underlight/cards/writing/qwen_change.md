@@ -1,10 +1,11 @@
 # Writing an instruction for the whole picture, Qwen-Image 2.1
 
-This model sees the picture and draws all of it anew from one instruction. It does not see the picture through your words, so say what changes and what stays.
+This model sees the picture and draws all of it anew from one instruction. Tried with twenty wishes on ten pictures, one seed each; all twenty came out as asked, and what was not named stayed.
 
-Form: English, one to four sentences. First what changes and into what, then "Keep ..." with everything that must not.
+Form: plain sentences. First what changes and into what, then what stays. A few words are enough: "make it winter", and the same in Chinese, Japanese and Korean, gave the same picture as a full instruction (twelve short wishes, all right).
 
-- One change at a time. Another place, or another season, or another hour.
-- Name who and what stays by its look: the face, the hair, the clothes, the pose, the place in the picture, the framing.
-- For another hour or season name what the light does and where it comes from.
-- Name the manner of the picture and that it stays, or name the new one.
+- For another hour or season name the light when it matters where it comes from.
+- When the background goes far away, the figure becomes a little smaller. Say that its size in the picture stays.
+- Do not put a general sentence about keeping everything in front of a short wish: one wish was then ignored.
+
+Its terms allow research and trying out only. When the person sells their pictures, take another model.

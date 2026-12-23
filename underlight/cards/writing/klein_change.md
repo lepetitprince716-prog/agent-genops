@@ -1,10 +1,16 @@
 # Writing an instruction for the whole picture, FLUX.2 klein
 
-This model sees the picture and draws all of it anew from one instruction. It does not see the picture through your words, so say what changes and what stays.
+This model sees the picture and draws all of it anew from one instruction, in four steps. What the instruction does not touch comes back nearly where it was. Tried with twenty wishes on ten pictures, drawings and photographs, one seed each; sixteen came out as asked.
 
-Form: English, one to four sentences. First what changes and into what, then "Keep ..." with everything that must not.
+Form: English, one to four sentences. First what changes and into what, then "Keep ..." with what must stay.
 
-- One change at a time. Another place, or another season, or another hour.
-- Name who and what stays by its look: the face, the hair, the clothes, the pose, the place in the picture, the framing.
-- For another hour or season name what the light does and where it comes from.
-- Name the manner of the picture and that it stays, or name the new one.
+- Another place: say what lies behind, and that who is in it keeps face, hair, clothes, pose and size in the picture.
+- Another hour, season or weather: name the light, its colour and where it comes from, and that framing and things stay. Rooms, windows, streets and benches then stay where they are.
+- Another medium: name the technique and what one sees of it. The composition stays.
+- One change at a time.
+
+What went wrong, and what to say about it:
+- A colour spreads to a neighbour: the coat beside the jumper turned red too, although it was told to keep the girl. Name the neighbour with its colour, "her coat stays yellow".
+- Something named under "Keep" came a second time: a closed umbrella in the hand, and an open one above. Leave small things that lie in the hand unnamed, they stay anyway.
+- A lamp that should be switched off stayed lit. Say what it looks like instead, "the lampshade is dark".
+The three remedies are untested.

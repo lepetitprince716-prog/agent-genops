@@ -13,7 +13,8 @@ from .. import keep
 
 May = Literal["what changed", "light and colour", "everything"]
 MAY = get_args(May)
-_ALL_OF_IT = 0.75
+_ALL_OF_IT = 0.95
+_ANEW = 0.75
 _MUCH = 0.3
 _A_LITTLE = 0.0002
 _EDGE = 0.012
@@ -128,7 +129,7 @@ def _said(moved: keep.Moved) -> dict[str, Any]:
     redrawn, recoloured = float((moved.redrawn > 0.5).mean()), float((moved.recoloured > 0.5).mean())
     if not moved.changed:
         return {"text": "change.nothing"}
-    if redrawn > _ALL_OF_IT:
+    if redrawn > _ANEW:
         return {"text": "change.all_of_it"}
     if recoloured > 0.5:
         return {"text": "change.here_and_shade", "where": _where(moved.places)} if moved.places else {"text": "change.shade_of_all"}

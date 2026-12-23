@@ -207,7 +207,9 @@
    "files": [
     "qwen21-turbo-int8",
     "qwen3vl-8b-w4a8",
-    "qwen21-vae"
+    "qwen21-vae",
+    "find-faces",
+    "find-photo-faces"
    ],
    "family": "qwen21"
   },
@@ -344,10 +346,9 @@
    "id": "klein-4b",
    "name": "FLUX.2 klein 4B",
    "jobs": [
-    "draw",
     "change"
    ],
-   "offer": "reserve",
+   "offer": "yes",
    "terms": "apache-2.0",
    "needs": {
     "card_gb": 8,
@@ -357,7 +358,9 @@
    "files": [
     "klein4b-fp8",
     "qwen3-4b-fp4-flux2",
-    "flux2-vae"
+    "flux2-vae",
+    "find-faces",
+    "find-photo-faces"
    ],
    "family": "flux2"
   },
