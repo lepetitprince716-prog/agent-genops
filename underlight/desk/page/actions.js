@@ -157,10 +157,12 @@ export function drawNew() {
 /** A card with a picture in the hand. What it works on is the picture on top. */
 export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet?.id ?? '', settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
 
+const notHere = trouble => ['model_missing', 'model_half_here'].includes(trouble?.code)
+
 /** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
 export async function sendOrKeep(name, given, told = false) {
   const drawn = await send(name, given)
-  if (drawn || desk.trouble?.code !== 'model_missing') return drawn
+  if (drawn || !notHere(desk.trouble)) return drawn
   const first = told && desk.trouble.repairs.find(repair => repair.do === 'get_ready')
   if (first) return fetchFirst(first.with.model, given, name)
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
@@ -306,7 +308,7 @@ export async function repair(trouble, repair, openDrawer) {
   }
   const done = await act(repair.do, repair.with)
   if (!done) return
-  if (trouble.code === 'model_missing' && ['draw', 'take_answer'].includes(trouble.tried)) await keepForLater(trouble.tried, trouble.given)
+  if (notHere(trouble) && ['draw', 'take_answer'].includes(trouble.tried)) await keepForLater(trouble.tried, trouble.given)
 }
 
 /** `answer`: `yes`, or `choice` from 1, or `words`. */

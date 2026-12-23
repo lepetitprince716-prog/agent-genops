@@ -13,7 +13,7 @@ from typing import Any
 
 from ..hub import Next, Repair, Trouble, operations, places
 from ..machine import shown
-from ..models import called, catalogue, only_the_newest, told_size
+from ..models import called, catalogue, only_the_newest, told_part, told_size
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
@@ -39,7 +39,7 @@ def fault_of(around: Around, path: Path) -> Wrong | None:
         return _wrong("model_is_no_model" if ours else "other_is_no_model", path, ours)
     whole = max(whole, ours["bytes"] if ours else 0)
     if size < whole:
-        return _wrong("model_cut_short" if ours else "other_cut_short", path, ours, have=_gb(size), whole=_gb(whole))
+        return _wrong("model_cut_short", path, ours, model=called(bundle_with(path.name)), **told_part(size, whole)) if ours else _wrong("other_cut_short", path, ours, **told_part(size, whole))
     if ours and around.kind_of(path) != ours["folder"]:
         elsewhere = [other for other in around.files if other.name == path.name and around.kind_of(other) == ours["folder"]]
         if not elsewhere:
@@ -157,7 +157,7 @@ def bundle_with(name: str) -> str | None:
     return next((bundle for bundle in listed if any(f["name"] == name for f in _files(bundle))), None)
 
 
-def _wrong(code: str, path: Path, ours: dict[str, Any] | None, **facts: str) -> Wrong:
+def _wrong(code: str, path: Path, ours: dict[str, Any] | None, **facts: str | dict[str, str]) -> Wrong:
     return mendable(code, "stops" if ours else "spoils", path.name, file=path.name, **facts)
 
 
@@ -177,10 +177,6 @@ def _hash(path: Path) -> str:
         while piece := file.read(1 << 22):
             known.update(piece)
     return known.hexdigest()
-
-
-def _gb(size: int) -> str:
-    return f"{size / 1e9:.2f} GB" if size >= 10_000_000 else f"{size / 1e6:.1f} MB"
 
 
 def _next(answer: dict[str, Any]) -> Next | None:

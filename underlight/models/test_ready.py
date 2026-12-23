@@ -18,7 +18,7 @@ from underlight.hub.places import Places
 from underlight.machine import Computer
 from underlight.models import model_list as lists
 from underlight.models import fetch as fetching
-from underlight.models import as_comfy_names, check_model_files, choosing, first_start, folders, missing, names_in_comfy, ready, suits, why
+from underlight.models import as_comfy_names, check_model_files, choosing, first_start, folders, half_there, missing, names_in_comfy, ready, suits, told_part, why
 from underlight.models.breaking_server import BreakingServer
 
 BODY = random.Random(7).randbytes(3_000_000)
@@ -222,6 +222,28 @@ class Downloads(Bench):
         self.assertHere()
         self.assertEqual(self.freed, ["/free"])
         self.assertEqual((self.target.parent / "small.safetensors.damaged").stat().st_size, 1000)
+
+    def test_a_file_that_broke_off_is_told_from_one_that_never_came(self):
+        self.listing("good")
+        self.assertIsNone(half_there(self.call, "small"))
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(BODY[:1_410_000])
+        self.assertEqual(half_there(self.call, "small"), (1_410_000, 3_000_000))
+        header = json.dumps({"a": {"dtype": "U8", "shape": [4], "data_offsets": [0, 4]}}).encode()
+        self.target.write_bytes(len(header).to_bytes(8, "little") + header + b"abcd")
+        self.assertIsNone(half_there(self.call, "small"), "a whole file of another version under the same name")
+        self.target.write_bytes(BODY)
+        self.assertIsNone(half_there(self.call, "small"))
+
+    def test_the_two_sizes_of_a_broken_download_can_be_told_apart(self):
+        for came, whole, told in (
+            (13_931_621, 29_641_748, ("14 MB", "30 MB")),
+            (29_640_000, 29_641_748, ("29.640 MB", "29.642 MB")),
+            (870_000_000, 8_320_000_000, ("0.9 GB", "8.3 GB")),
+            (8_310_000_000, 8_320_000_000, ("8.31 GB", "8.32 GB")),
+            (400, 9_000, ("0 KB", "9 KB")),
+        ):
+            self.assertEqual(tuple(told_part(came, whole).values()), told)
 
     def test_only_the_newest_damaged_file_stays_and_is_named(self):
         self.listing("good")

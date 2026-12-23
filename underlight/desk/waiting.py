@@ -43,7 +43,7 @@ def _wait_for_model(call: Call) -> None:
         while idea := kept(call):
             answer = operations.run(idea["do"], idea["given"], call)
             if not answer["ok"]:
-                if answer["trouble"]["code"] == "model_missing":
+                if answer["trouble"]["code"] in ("model_missing", "model_half_here"):
                     time.sleep(_LOOK_AGAIN)
                     continue
                 events.tell("trouble", trouble=answer["trouble"])

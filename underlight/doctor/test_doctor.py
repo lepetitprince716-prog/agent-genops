@@ -64,6 +64,12 @@ class Looking(Stage):
         for seen, line in zip(page, chat):
             self.assertIn(seen["say"], line)
 
+    def test_a_file_that_is_cut_short_is_told_by_the_name_of_its_model(self):
+        with broken("model_cut_short", self.bench):
+            (wrong,) = [one for one in self.do("check_computer")["result"]["wrong"] if one["code"] == "model_cut_short"]
+        self.assertNotIn(".safetensors", wrong["say"])
+        self.assertRegex(wrong["say"], r"arrived whole|did not arrive whole: \S+ (GB|MB|KB) of \S+ (GB|MB|KB)\.$")
+
     def test_a_broken_check_is_never_called_fine(self):
         def fails(around):
             raise RuntimeError("a mistake of ours")

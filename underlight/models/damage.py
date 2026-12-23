@@ -9,8 +9,8 @@ from typing import Any, Literal
 
 from ..hub import Call, nearest
 from ..machine import shown
-from .model_list import catalogue
-from .folders import index
+from .model_list import catalogue, files
+from .folders import index, look_up
 
 Damage = Literal["cut_short", "wrong_size", "unreadable", "wrong_hash"]
 
@@ -31,6 +31,17 @@ def check_model_files(call: Call, hashes: bool = False) -> list[dict[str, Any]]:
         {"file": path.name, "place": shown(path.parent), "path": path, "damage": what, "bytes": size, "expected": file and file["bytes"], "model": file and _of(file["id"])}
         for (path, (file, size)), what in zip(lying.items(), damage) if what
     ]
+
+
+def half_there(call: Call, bundle: str) -> tuple[int, int] | None:
+    """The bytes that came and the bytes that belong to it, when all this model lacks are the ends of files."""
+    wanted = files(bundle)
+    known = index(call, (file["folder"] for file in wanted))
+    cut = [(path, file["bytes"]) for file in wanted for path, whole in [look_up(known, file)] if not whole]
+    came = [path.stat().st_size if path else 0 for path, _ in cut]
+    if not cut or any(not size or size >= whole or _header_is_sound(path, size) for (path, whole), size in zip(cut, came)):
+        return None
+    return sum(came), sum(whole for _, whole in cut)
 
 
 def _of(file: str) -> str:

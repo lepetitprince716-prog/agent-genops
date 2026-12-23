@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
-from ..models import RUNS, bundle, called, fit, fit_told, missing, standing_in, suits, told_download
+from ..models import RUNS, bundle, called, fit, fit_told, half_there, missing, standing_in, suits, told_download, told_part
 from ..words import BY, unwritten
 from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
 from .foreign import here_first, reads, surely_reads, takes_it
@@ -294,7 +294,9 @@ def _with_less_to_load(call: Call, card: shelf.Card, choice: shelf.Choice, given
 
 
 def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:
-    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), *instead, model=called(choice.model), files=", ".join(file["name"] for file in absent), size=told_download(call, sum(file["bytes"] for file in absent)))
+    half = half_there(call, choice.model)
+    return Trouble("model_half_here" if half else "model_missing", Repair("get_ready", {"model": choice.model}), *instead, model=called(choice.model), files=", ".join(file["name"] for file in absent),
+                   size=told_download(call, sum(file["bytes"] for file in absent)), **(told_part(*half) if half else {}))
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:

@@ -83,6 +83,14 @@ def told_size(size: float) -> str:
     return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB" if size >= 1e6 or not size else f"{max(size / 1e6, 0.1):.1f} MB"
 
 
+def told_part(came: int, whole: int) -> dict[str, str]:
+    """Both sizes in one unit, with as many digits as it takes to tell them apart."""
+    unit, name, digits = (1e9, "GB", 1) if whole >= 1e9 else (1e6, "MB", 0) if whole >= 1e6 else (1e3, "KB", 0)
+    while came != whole and f"{came / unit:.{digits}f}" == f"{whole / unit:.{digits}f}":
+        digits += 1
+    return {"have": f"{came / unit:.{digits}f} {name}", "whole": f"{whole / unit:.{digits}f} {name}"}
+
+
 def size_to_fetch(call: Call, model: str) -> str:
     """How much of a model has to be downloaded, in words. Nothing when every file lies on this computer, wherever that is."""
     left = to_fetch(call, [model], index(call, {file["folder"] for file in files(model)}))[model] if model else 0

@@ -202,6 +202,14 @@ class Making(Desk):
             self.assertEqual((caught.exception.code, [repair.do for repair in caught.exception.repairs]), (code, repairs), size)
         self.assertEqual(sheets.recent(self.call("page")), [])
 
+    def test_a_model_that_came_in_part_is_not_called_missing(self):
+        absent = [{"name": "big", "bytes": 26_000_000_000}]
+        with mock.patch.object(drawing, "missing", return_value=absent), mock.patch.object(drawing, "half_there", return_value=(12_000_000_000, 26_000_000_000)), mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)), self.assertRaises(Trouble) as caught:
+            drawing.make(self.call("page"), "a cat", model="krea2")
+        told = caught.exception.told("en")
+        self.assertEqual((told["code"], told["repairs"][0]["do"], told["repairs"][0]["with"]), ("model_half_here", "get_ready", {"model": "krea2-turbo"}))
+        self.assertIn("12.0 GB of 26.0 GB", told["say"])
+
     def test_who_has_only_one_of_the_two_moss_models_is_never_stuck(self):
         call = self.call("page")
 

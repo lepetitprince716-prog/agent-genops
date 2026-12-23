@@ -156,6 +156,10 @@ class Waiting(Desk):
     def test_an_idea_is_drawn_once_when_its_model_arrives(self):
         self.assertIn("a dog on a beach", self.waits("draw").prompt)
 
+    def test_a_model_that_came_in_part_is_waited_for_as_well(self):
+        with mock.patch("underlight.cards.drawing.half_there", return_value=(1, 2)):
+            self.assertIn("a dog on a beach", self.waits("draw").prompt)
+
     def test_an_answer_waits_with_its_words(self):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
 
