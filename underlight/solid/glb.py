@@ -100,9 +100,21 @@ def told(solid: Solid, name: str) -> bytes:
     }
     data.extend(b"\0" * (-len(data) % 4))
     document["buffers"] = [{"byteLength": len(data)}]
+    return _whole(document, bytes(data))
+
+
+def named(raw: bytes, name: str) -> bytes:
+    """One of our own files under another name, everything else in its own bits."""
+    document, data = _parts(raw)
+    document["nodes"][0]["name"] = document["meshes"][0]["name"] = document["scenes"][0]["name"] = name
+    document["materials"][0]["name"] = f"{name} skin"
+    return _whole(document, data)
+
+
+def _whole(document: dict[str, Any], data: bytes) -> bytes:
     words = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode()
     words += b" " * (-len(words) % 4)
-    return struct.pack("<4sII", b"glTF", 2, 28 + len(words) + len(data)) + struct.pack("<I4s", len(words), b"JSON") + words + struct.pack("<I4s", len(data), b"BIN\0") + bytes(data)
+    return struct.pack("<4sII", b"glTF", 2, 28 + len(words) + len(data)) + struct.pack("<I4s", len(words), b"JSON") + words + struct.pack("<I4s", len(data), b"BIN\0") + data
 
 
 def _packed(picture: np.ndarray) -> bytes:

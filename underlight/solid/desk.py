@@ -114,13 +114,14 @@ def save_solid(
 ) -> Answer:
     """Save a 3D model as one file where the person finds it."""
     from .form import facts, stl
+    from .glb import named
 
     paper, wanted, piece = on(call, sheet, version)
     chosen = folder or settings.read(call).get("saving", {}).get("folder", "")
     target = Path(chosen).expanduser() if chosen else saving.pictures_folder()
     if not target.is_absolute():
         raise Trouble("folder_unclear", given=folder)
-    body = path_of(piece.file).read_bytes() if kind == "glb" else stl(kept(piece.file))
+    body = named(path_of(piece.file).read_bytes(), _name(paper)) if kind == "glb" else stl(kept(piece.file))
     try:
         target.mkdir(parents=not chosen, exist_ok=True)
         saved = saving.write_new(target, _name(paper), f".{kind}", body)
@@ -157,12 +158,16 @@ def draw_from_here(
 def open_solid_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "", version: Annotated[str, "Which version. Empty: its newest 3D model."] = "") -> Answer:
     """Open a 3D model in the person's own Blender. Whenever they save there, it comes back to its sheet by itself. Only when they want Blender."""
     from ..stage import blending
+    from .glb import named
 
     paper, wanted, piece = on(call, sheet, version)
     file = _blend(call, paper.id)
     if not blending.is_open(file):
         file.parent.mkdir(parents=True, exist_ok=True)
-        into_blender(path_of(piece.file), file)
+        given = file.with_suffix(".glb")
+        given.write_bytes(named(path_of(piece.file).read_bytes(), _name(paper)))
+        into_blender(given, file)
+        given.unlink(missing_ok=True)
         blending.show(file, lambda saved: _came_back(call, paper.id, wanted.id, saved))
     return Answer({"sheet": paper.id, "version": wanted.id, "file": str(file)})
 

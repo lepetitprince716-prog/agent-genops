@@ -62,7 +62,7 @@ class KeepSolid(io.ComfyNode):
             description="Stands it on its foot, gives it its size and keeps it as one GLB file with a picture of it.",
             inputs=[
                 io.MultiType.Input("model_3d", types=[io.Mesh, io.File3DGLB, io.File3DAny], tooltip="A mesh or a GLB file."),
-                io.Float.Input("longest_side", default=20.0, min=0.5, max=2000.0, step=0.5, tooltip="How long its longest side is, in centimetres."),
+                io.Float.Input("longest_side", default=20.0, min=0.0, max=2000.0, step=0.5, tooltip="How long its longest side is, in centimetres. 0 keeps the size it has."),
                 io.String.Input("name", default="thing", tooltip="What it is called in Blender or a game engine."),
                 io.String.Input("filename_prefix", default="underlight/solid"),
             ],

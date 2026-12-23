@@ -10,11 +10,11 @@ import numpy as np
 from .glb import Solid, blended, turned
 
 
-def standing(solid: Solid, centimetres: float) -> Solid:
-    """Foot on zero, middle above it, the longest side as long as wanted."""
+def standing(solid: Solid, centimetres: float = 0) -> Solid:
+    """Foot on zero, middle above it, the longest side as long as wanted, or as it is."""
     low, high = solid.points.min(0), solid.points.max(0)
     foot = np.array([(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2])
-    return _moved(solid, -foot, centimetres / 100 / max(float((high - low).max()), 1e-9))
+    return _moved(solid, -foot, centimetres / 100 / max(float((high - low).max()), 1e-9) if centimetres else 1.0)
 
 
 def sized(solid: Solid, centimetres: float) -> Solid:

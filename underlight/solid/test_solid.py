@@ -78,6 +78,12 @@ class Files(unittest.TestCase):
         self.assertEqual([(bone.name, bone.before) for bone in back.bones], [("low", -1), ("high", 0)])
         self.assertLess(np.abs(back.skins["colour"].astype(int) - bent.skins["colour"]).mean(), 4)
 
+    def test_another_name_changes_nothing_else(self) -> None:
+        raw = (self.folder / "jug.glb").read_bytes()
+        other = glb.named(raw, "水壶")
+        self.assertIn("水壶 skin".encode(), other)
+        self.assertEqual(glb.named(other, "jug"), raw)
+
     def test_only_a_model_below_the_output_folder_is_opened(self) -> None:
         for wanted in ("../jug.glb", "nothing.glb", str(self.folder.parent / "jug.glb"), "jug.png"):
             with self.subTest(wanted), self.assertRaises(Trouble) as said:
