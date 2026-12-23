@@ -20,6 +20,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
 | `light` | one or two lamps over a picture: only light and shade change |
+| `stage` | grey shapes, people in poses, a camera and a lamp, set up before a picture is drawn; also in Blender |
 | `workshop` | cards a person made: of a workflow they found, or of what they just did |
 | `drawings` | takes a drawing off its paper, lines from a picture, flat colours under lines |
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |

@@ -1,7 +1,9 @@
 import { ruler } from '../lamp/ruler.js'
 import { plan } from './plan.js'
+import { looksFrom } from './setting.js'
 
 const SIZES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
+const AROUND = ['front', 'front_right', 'right', 'back_right', 'back', 'back_left', 'left', 'front_left']
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
 
 /** What lies under the stage: the camera and the lamp while nothing is picked, else what is picked. */
@@ -24,9 +26,9 @@ export function panel({ element, given, say, strength, models, more, remember, c
     turning = setTimeout(() => { turning = 0 }, 700)
   }
 
-  const measure = (key, low, high, unit, digits, read, write, names, ends) => {
+  const measure = (key, low, high, unit, digits, read, write, names) => {
     const one = ruler({
-      name: say(`stage.${key}`), back: say('stage.give_back'), ends: ends && [say(`stage.${key}.low`), say(`stage.${key}.high`)], low, high, unit, digits,
+      name: say(`stage.${key}`, { where: '' }), back: say('stage.give_back'), low, high, unit, digits,
       turned: value => { once(); write(value) }, letGo: () => giveBack(names())
     })
     return { element: one.element, show: state => { const value = read(state.stage, state.picked); if (value !== undefined) one.set(value, before(state, names()[0], read) ?? value, names().some(name => (state.stage.held ?? []).includes(name))) } }
@@ -91,6 +93,8 @@ export function panel({ element, given, say, strength, models, more, remember, c
     if (!picked) {
       map.show(state)
       camera.forEach(one => one.show(state))
+      const from = ((stage.lamp.comes_from - looksFrom(stage.camera)) % 360 + 360) % 360, name = say('stage.lamp_from', { where: say(`stage.from.${AROUND[Math.round(from / 45) % 8]}`) })
+      camera[2].element.firstElementChild.textContent = name
       chosen([...shapes.querySelectorAll('button')], ({ size }) => size === stage.size.join(' '))
       shapes.querySelector('output').textContent = stage.size.join(' × ')
       shapes.classList.toggle('yours', held.includes('size'))

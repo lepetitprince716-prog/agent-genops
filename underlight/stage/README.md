@@ -12,6 +12,9 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `shapes.py` | everything that is no figure |
 | `drawing.py`, `pictures.py` | the stage without a graphics card: grey, depth, bodies, one colour each, skeletons |
 | `telling.py` | what one sees, in words, and what is probably not meant |
+| `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
+| `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
+| `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `draw.js` WebGL and a plain way without |
 | `desk.py`, `nodes.py` | the operations and the node |
 
 ## The words
@@ -41,6 +44,9 @@ Reading also takes wishes, and writes down what they come to: `on` without `at`,
 
 ## What bites
 
+- `draw.js` lights the stage by the same rule as `pictures.py`, so that the page shows what the model is given. Change both.
+- What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. Files are opened with their scripts switched off.
+- The hands' part gives the stage element no class named like one of its parts: a class `joint` on the whole stage once made it 32 px wide while a joint was held.
 - The page draws the same figures and shapes with the same numbers (`desk/page/stage/figure.js`, `shapes.js`, `setting.js`). Change both; `test_page.py` compares them in a browser.
 - The legs are turned from the whole body and not from the hips, so that hips can tilt while the feet stay.
 - Words such as "left" for the lamp are meant as one sees the picture, a number is a turn on the stage.
