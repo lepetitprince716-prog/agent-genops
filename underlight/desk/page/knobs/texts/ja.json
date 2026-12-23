@@ -1,0 +1,8 @@
+{
+ "knobs.last": "さっき {value}",
+ "knobs.tested": "おすすめ {value}",
+ "knobs.reach": "{low} から {high} まで",
+ "knobs.colon": "：",
+ "knobs.try_five": "五通り試す",
+ "knobs.try_five.long": "五通り試す {time}"
+}

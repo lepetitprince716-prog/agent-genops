@@ -1,0 +1,216 @@
+import { drawn, ruled, sign } from './pencil.js'
+import { kept, plain, same, snapped, standing, ticks, within, worded } from './places.js'
+
+export const el = (tag, name, ...inside) => {
+  const element = document.createElement(tag)
+  if (name) element.className = name
+  element.append(...inside.filter(part => part || part === 0))
+  return element
+}
+export const button = (name, act, ...inside) => {
+  const element = el('button', name, ...inside)
+  element.type = 'button'
+  element.addEventListener('click', act)
+  return element
+}
+
+const RESTS = 300, SAYS = 2600, BASE = 30
+const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -1e9, End: 1e9 }
+
+/** The scale alone: a pencil line with its marks, the grip, the dot, and the hand on them. `places` says where a value lies; without it the range fills the whole width.
+ *  `moved(value, loose)` comes at every move, `rested()` once when the hand is off, `back()` for a double click. */
+export function scale({ knob, places, moved, rested, back }) {
+  const marks = el('div', 'knob-marks'), was = el('div', 'knob-was'), done = el('div', 'knob-done'), grip = el('div', 'knob-grip'), dot = el('div', 'knob-dot')
+  const element = el('div', 'knob-scale', marks, was, done, grip, dot)
+  Object.assign(element, { tabIndex: 0, role: 'slider', ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name, ariaValueMin: String(knob.low), ariaValueMax: String(knob.high) })
+  let its = { value: knob.low }, wide = 0, held = false, waits = 0
+  const x = value => places ? places.x(value) - places.from : (value - knob.low) / (knob.high - knob.low) * wide
+  const at = given => places ? places.value(given + places.from) : knob.low + given / wide * (knob.high - knob.low)
+  const isInside = value => typeof value === 'number' && value >= knob.low - 1e-6 && value <= knob.high + 1e-6
+
+  function draw() {
+    wide = element.offsetWidth
+    if (!wide) return
+    const seed = 5 + Math.round(wide) + knob.name.length
+    marks.replaceChildren(drawn(ticks(knob, wide).map(({ value, tall }) => `<path d="M${within(x(value), 1, wide - 1).toFixed(1)} ${BASE - (tall ? 17 : 9)}V${BASE}" stroke="var(--knob-${tall ? 'mark' : 'tick'})" stroke-width="${tall ? 2 : 1.5}"/>`).join('')
+      + `<path d="${ruled(1, wide - 1, BASE, { width: 2, seed })}" fill="var(--knob-tick)"/>`))
+    done.replaceChildren(drawn(`<path d="${ruled(1, wide - 1, BASE, { width: 5.2, seed })}" fill="var(--knob-mark)"/>`))
+    grip.replaceChildren(drawn(`<path d="${ruled(1, 38, 0, { width: 5.4, shake: .4, seed: 9, upright: true })}" fill="var(--knob-mark)"/>`))
+    dot.replaceChildren(drawn(`<circle r="5" fill="var(--knob-paper)" stroke="var(--knob-mark)" stroke-width="2.4"/>`))
+    lie()
+  }
+  function lie(loose) {
+    const mark = within(loose ?? x(its.value), 0, wide)
+    grip.style.transform = `translateX(${mark.toFixed(2)}px)`
+    done.style.clipPath = `inset(-10px ${(wide - mark).toFixed(2)}px -10px -4px)`
+    was.hidden = !isInside(its.was) || same(its.was, its.value)
+    if (!was.hidden) was.style.transform = `translateX(${x(its.was).toFixed(2)}px)`
+    dot.hidden = !isInside(knob.tested)
+    if (!dot.hidden) dot.style.transform = `translate(${within(x(knob.tested), 2, wide - 2).toFixed(2)}px, ${BASE}px)`
+    element.ariaValueNow = String(its.value)
+    element.ariaValueText = worded(knob, its.value)
+  }
+  const settle = () => { element.classList.add('settles'); setTimeout(() => element.classList.remove('settles'), 140) }
+  const set = value => { if (!same(value, its.value)) { its.value = value; moved(value) } }
+  const end = () => { clearTimeout(waits); waits = 0; rested() }
+
+  function follow(event, moves) {
+    pulled ||= moves
+    // the table of ComfyUI is scaled
+    const box = element.getBoundingClientRect(), loose = within((event.clientX - box.left) / box.width * wide, 0, wide)
+    set(snapped(knob, at(loose)))
+    lie(loose)
+  }
+  let from, pulled = false
+  element.addEventListener('pointerdown', event => {
+    if (event.button) return
+    event.stopPropagation()
+    held = true
+    pulled = false
+    from = its.value
+    clearTimeout(waits)
+    element.setPointerCapture(event.pointerId)
+    element.focus({ preventScroll: true, focusVisible: false })
+    follow(event)
+  })
+  element.addEventListener('pointermove', event => { if (held) event.stopPropagation(), follow(event, true) })
+  const drop = () => {
+    if (!held) return
+    held = false
+    settle()
+    lie()
+    // a press may be the first of a double click, which means the dot
+    if (pulled && !same(from, its.value)) end()
+    else if (waits || !same(from, its.value)) waits = setTimeout(end, RESTS)
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) element.addEventListener(event, drop)
+  element.addEventListener('dblclick', event => { event.stopPropagation(); if (isInside(knob.tested)) { settle(); set(knob.tested); lie(); end() } })
+  const nudge = steps => {
+    settle()
+    set(snapped(knob, its.value + steps * knob.step))
+    lie()
+    clearTimeout(waits)
+    waits = setTimeout(end, RESTS)
+  }
+  element.addEventListener('wheel', event => {
+    if (document.activeElement !== element || event.ctrlKey) return
+    event.preventDefault()
+    event.stopPropagation()
+    nudge(event.deltaY < 0 ? 1 : -1)
+  }, { passive: false })
+  element.addEventListener('keydown', event => {
+    if (!(event.key in KEYS) || event.ctrlKey || event.metaKey || event.altKey) return
+    event.preventDefault()
+    event.stopPropagation()
+    nudge(KEYS[event.key])
+  })
+  element.addEventListener('blur', () => { if (waits) end() })
+  new ResizeObserver(() => { if (element.offsetWidth !== wide) draw() }).observe(element)
+
+  return {
+    element, nudge, draw,
+    busy: () => held || waits > 0,
+    was(value) { its.was = value; if (wide && !held) lie() },
+    /** News for a value under the hand waits. */
+    show(value, before) {
+      if (held || waits) return false
+      if (!same(value, its.value)) settle()
+      its = { value, was: before }
+      if (wide) lie()
+      return true
+    }
+  }
+}
+
+/** A number that can be written over. A typed one is kept as it was typed; only the range holds it. */
+export function field({ knob, typed, nudge, beyond, name = 'knob-value' }) {
+  const input = Object.assign(el('input'), { inputMode: 'decimal', autocomplete: 'off', spellcheck: false, ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name })
+  const element = el('label', name, input)
+  let shown = ''
+  const write = value => { shown = worded(knob, value); if (document.activeElement !== input) input.value = shown }
+  input.addEventListener('focus', () => input.select())
+  input.addEventListener('pointerup', event => { if (input.selectionStart === input.selectionEnd && document.activeElement === input && !input.dataset.in) event.preventDefault(), input.select(); input.dataset.in = 1 })
+  input.addEventListener('keydown', event => {
+    event.stopPropagation()
+    if (event.key === 'Enter') event.preventDefault(), take(), input.blur()
+    if (event.key === 'Escape') input.value = shown, input.blur()
+    if (nudge && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) event.preventDefault(), nudge(event.key === 'ArrowUp' ? 1 : -1), input.value = shown, input.select()
+  })
+  function take() {
+    const wanted = Number(input.value.trim().replace(',', '.').replace(/[^\d.eE+-]/g, ''))
+    if (input.value === shown || !input.value.trim() || !Number.isFinite(wanted)) return void (input.value = shown)
+    const value = knob.whole || Number.isInteger(knob.step) ? Math.round(kept(knob, wanted)) : kept(knob, wanted)
+    if (value < wanted - 1e-6 || value > wanted + 1e-6) beyond?.()
+    write(value)
+    input.value = shown
+    typed(value)
+  }
+  input.addEventListener('blur', () => { delete input.dataset.in; take() })
+  const longest = Math.max(...[knob.low, knob.high].map(value => worded(knob, value).length))
+  input.style.width = `${(longest - (String(worded(knob, knob.high)).includes('.') ? .55 : 0)).toFixed(2)}ch`
+  return { element, input, write, isIn: () => document.activeElement === input }
+}
+
+/**
+ * One value that can be turned. `knob` as `knobs_of` tells it, `say(key, facts)` the words.
+ * `turned(value, { still })` at every move and once more with `still: false`, then `letGo()`: one step back undoes a whole turn.
+ * `five()`, if it can be tried at five places. `back()` lays the picture of `before` on top; without it touching that number turns to it.
+ */
+export function ruler({ knob, say, turned, letGo, five, back, choose }) {
+  let its = { value: knob.tested ?? knob.low }, told = '', beyond = 0
+  const line = scale({
+    knob,
+    moved(value) { its = { ...its, value, held: true, by: '', why: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
+    rested() { turned(its.value, { still: false }); letGo(); label() }
+  })
+  const go = value => { its = { ...its, value, held: true, by: '', why: '' }; line.show(value, last()); write(); label(); turned(value, { still: false }); letGo() }
+  const number = field({ knob, typed: go, nudge: line.nudge, beyond() { beyond = Date.now() + SAYS; label(); setTimeout(label, SAYS + 20) } })
+  const title = knob.title && (choose ? button('knob-title', choose, el('span', '', knob.title), sign('more')) : el('span', 'knob-title', knob.title))
+  const why = el('span', 'knob-why'), try_ = five && button('knob-five', five), said = el('div', 'knob-said')
+  const element = el('div', 'knob', el('div', 'knob-top', el('span', 'knob-name', knob.name), title, why, try_, number.element), line.element, said)
+  element.setAttribute('role', 'group')
+  element.ariaLabel = line.element.ariaLabel
+
+  const last = () => same(its.value, its.drawn) || its.drawn === undefined ? its.before : its.drawn
+
+  function write() {
+    element.classList.toggle('held', Boolean(its.held))
+    number.write(its.value)
+    why.textContent = why.title = [its.by, its.why].filter(Boolean).join(say('knobs.colon'))
+    why.hidden = !its.why
+    if (try_) try_.hidden = Boolean(its.why) || its.five === false, try_.textContent = its.five ? say('knobs.try_five.long', { time: its.five }) : say('knobs.try_five')
+  }
+
+  /** Under the line stands what one can go back to, at its number. The ends and plain numbers fill what is free. */
+  function label() {
+    const room = said.offsetWidth, was = last(), is = beyond > Date.now()
+    const state = JSON.stringify([room, was, same(its.value, was), is, knob.tested])
+    if (!room || state === told) return
+    told = state
+    if (is) return void said.replaceChildren(el('span', 'knob-reach', say('knobs.reach', { low: plain(knob.low), high: plain(knob.high) })))
+    const x = value => (value - knob.low) / (knob.high - knob.low) * room, words = []
+    const add = (value, text, act) => words.push({ value, firm: Boolean(act), element: act ? button('knob-word', act, text) : el('span', '', text) })
+    const isThere = value => typeof value === 'number' && value >= knob.low - 1e-6 && value <= knob.high + 1e-6
+    if (isThere(was) && !same(was, its.value)) add(was, say('knobs.last', { value: worded(knob, was) }), () => same(its.value, its.drawn) && back ? back(knob, was) : go(was))
+    if (isThere(knob.tested) && !(words.length && same(was, knob.tested))) add(knob.tested, say('knobs.tested', { value: worded(knob, knob.tested) }), () => same(knob.tested, its.value) || go(knob.tested))
+    const ends = knob.ends?.some(Boolean) ? knob.ends : null
+    for (const [value, end] of [[knob.low, 0], [knob.high, 1]]) add(value, ends?.[end] || plain(value))
+    if (!ends) for (const { value, tall } of ticks(knob, room)) if (tall && !same(value, knob.low) && !same(value, knob.high)) add(value, plain(value))
+    said.replaceChildren(...words.map(word => word.element))
+    standing(words.map(({ value, firm, element }) => ({ at: x(value), wide: element.offsetWidth, firm })), room).forEach((left, place) => left === null ? words[place].element.remove() : words[place].element.style.left = `${left.toFixed(1)}px`)
+  }
+  new ResizeObserver(label).observe(said)
+  write()
+
+  return {
+    element, busy: () => line.busy() || number.isIn(),
+    /** `value` now, `drawn` in the picture on top, `before` in the one under it, `held` by the person, `by` whom and `why`; `five`: `false` for not now, or how long it takes. */
+    set(given) {
+      if (line.busy()) { its = { ...its, drawn: given.drawn, before: given.before, five: given.five }; return }
+      its = { ...given }
+      line.show(its.value, last())
+      write()
+      label()
+    }
+  }
+}
