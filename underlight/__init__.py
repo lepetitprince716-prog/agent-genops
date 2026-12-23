@@ -13,6 +13,7 @@ from . import (
     export,
     light,
     models,
+    moving,
     packs,
     poster,
     setup,

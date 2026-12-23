@@ -74,11 +74,12 @@ def look(
     files = [str(pictures.path_of(call, paper.id, v.id, number if v is first else 0)) for v in wanted]
     given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
     count = sum(piece.kind == "picture" and bool(piece.file) for piece in first.pieces)
+    clip = pictures.clip_of(call, first)
     before = next((v for v in paper.versions if v.id == first.source and v is not first), None)
     told = {
         "sheet": paper.id,
-        "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
+        "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
+        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))

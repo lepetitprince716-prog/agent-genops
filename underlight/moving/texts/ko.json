@@ -1,0 +1,15 @@
+{
+ "moving.next.go_on": "이 장면이 맨 위 그림이 됐어요. 다른 그림처럼 고치거나 여기서부터 이어서 움직일 수 있어요.",
+ "trouble.no_clip_here": "'{sheet}'에는 아직 영상이 없어요.",
+ "trouble.no_clip_here.make": "움직이게 하기",
+ "trouble.poses_missing": "그림이 두 장 이상, 순서대로 필요해요.",
+ "trouble.poses_missing.list_cards": "주는 방법 보기",
+ "trouble.wrong_poses": "2~{most}장을 놓을 수 있는데 지금은 {given}장이에요.",
+ "trouble.wrong_poses.list_cards": "주는 방법 보기",
+ "trouble.clip_only_begins": "작은 영상 모델은 시작만 알아요. 반복하려면 큰 모델이 필요해요.",
+ "trouble.clip_only_begins.make": "큰 모델로 그리기",
+ "trouble.clip_memory_full": "컴퓨터 메모리가 거의 다 차서 멈춰 버리기 전에 그리기를 중단했어요. 더 짧고 작게 하면 덜 써요. 다른 프로그램을 닫아도 도움이 돼요.",
+ "trouble.clip_memory_full.make": "2초, 480p로 그리기",
+ "trouble.clip_card_full": "이 영상은 이 그래픽카드 메모리에 다 들어가지 않아요.",
+ "trouble.clip_card_full.make": "2초, 480p로 그리기"
+}

@@ -1,0 +1,15 @@
+{
+ "moving.next.go_on": "這一格已經是桌上最新的一張，可以像別的圖一樣改，也可以從這裡接著動。",
+ "trouble.no_clip_here": "「{sheet}」上還沒有短片。",
+ "trouble.no_clip_here.make": "讓它動",
+ "trouble.poses_missing": "至少要兩張圖，按先後排好。",
+ "trouble.poses_missing.list_cards": "看看怎麼給",
+ "trouble.wrong_poses": "一排可以放 2 到 {most} 張，現在是 {given} 張。",
+ "trouble.wrong_poses.list_cards": "看看怎麼給",
+ "trouble.clip_only_begins": "小的那個短片模型只認得開頭。首尾相接要用大的。",
+ "trouble.clip_only_begins.make": "換大的來畫",
+ "trouble.clip_memory_full": "電腦的記憶體快用完了，趕在當機之前先停了下來。短一點、小一點的用得少，關掉別的程式也有用。",
+ "trouble.clip_memory_full.make": "先畫 2 秒，480p",
+ "trouble.clip_card_full": "這一段放不進這張顯卡的顯示記憶體。",
+ "trouble.clip_card_full.make": "先畫 2 秒，480p"
+}

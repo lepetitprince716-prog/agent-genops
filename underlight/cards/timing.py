@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from functools import lru_cache
 from math import prod
 from statistics import median
@@ -15,16 +15,28 @@ if TYPE_CHECKING:
     from .shelf import Card, Choice
 
 _SEEN = 40
+_weights: dict[str, Callable[[dict[str, Any]], float]] = {}
 _BESIDE = 0.12
 """The share of a picture's time that reads the words and turns the result into pixels, whatever the steps."""
 _LARGE = 12_000_000
+
+
+def weighs(*cards: str) -> Callable[[Callable[[dict[str, Any]], float]], Callable[[dict[str, Any]], float]]:
+    """Offer a function that says how much a card's own settings make of the work, 1 for the ones its seconds were measured with. A clip gets longer with every second of it."""
+
+    def register(function: Callable[[dict[str, Any]], float]) -> Callable[[dict[str, Any]], float]:
+        _weights.update(dict.fromkeys(cards, function))
+        return function
+
+    return register
 
 
 def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
     """How much there is to do for one picture with each of these settings, beside one with the tested values: more steps and more pixels take longer in proportion."""
     tested = card.tested(choice)
     turned = [name for name in ("steps", "width", "height") if name in tested]
-    return _BESIDE + (1 - _BESIDE) * sum(prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
+    own = _weights.get(card.id, lambda settings: 1)
+    return _BESIDE + (1 - _BESIDE) * sum(own(settings) * prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
 
 
 def more(settings: dict[str, Any], size: tuple[int, int]) -> float:

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets, texts
-from ..hub.pictures import path_of
+from ..hub.pictures import clip_of, path_of
 from ..models import DownloadStopped, fetch_file
 from .places import DRAWN, PAPERS, SHOWN, Place, places, wanted_dpi
 
@@ -26,6 +26,8 @@ _LOSS = 12
 _LANGUAGES = {"hans": "zh-Hans", "hant": "zh-Hant", "ja": "ja", "ko": "ko"}
 _ONE_METRE = 0.0254 * 60 * 180 / math.pi
 """Dots per inch that a good eye just tells apart from a metre away: one minute of arc."""
+CLIPS = ("mine", "mp4", "gif", "webp")
+"""What a clip is saved as. The first keeps its words and settings inside."""
 _saved: list[Path] = []
 
 
@@ -34,15 +36,16 @@ def save_as(
     call: Call,
     sheet: Annotated[str, "Empty: the last one."] = "",
     version: Annotated[str, "Empty: the one on top."] = "",
-    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, a3, b2. layers is a PSD."] = "mine",
+    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, a3, b2. layers: a PSD. A clip: gif, webp."] = "mine",
     folder: Annotated[str, "Only when the person names one: its full path. It is remembered. Otherwise their Pictures folder."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
     """Save one file where the person finds it, cut and prepared for where it goes. Never replaces a file."""
-    goes = _known(place)
     paper = sheets.read(call, sheet)
     wanted = paper.version(version)
-    source = path_of(call, paper.id, wanted.id, number)
+    clip = None if number else clip_of(call, wanted)
+    goes = _known("mine" if clip and place in CLIPS else place)
+    source = clip or path_of(call, paper.id, wanted.id, number)
     chosen = folder or settings.read(call).get("saving", {}).get("folder", "")
     target = Path(chosen).expanduser() if chosen else saving.pictures_folder()
     if not target.is_absolute():
@@ -50,7 +53,9 @@ def save_as(
     again = {"sheet": paper.id, "version": wanted.id, "place": place, "number": number}
     try:
         target.mkdir(parents=not chosen, exist_ok=True)
-        if goes.kind == "mine":
+        if clip:
+            (ending, body), told = _film(clip, place), {}
+        elif goes.kind == "mine":
             ending, body, told = ".png", source.read_bytes() if source.suffix.lower() == ".png" else _png(source), {}
         else:
             ending, body, told = _made(call, paper, wanted, number, goes, again)
@@ -58,7 +63,7 @@ def save_as(
     except OSError as error:
         elsewhere = saving.pictures_folder() if target != saving.pictures_folder() else call.places.output / "saved"
         raise Trouble("cannot_save", Repair("save_as", {**again, "folder": str(elsewhere)}), folder=str(target), detail=error.strerror or type(error).__name__) from None
-    settings.change(call, "saving", place=place, **({"folder": str(target)} if folder else {}))
+    settings.change(call, "saving", **{"clip" if clip else "place": place}, **({"folder": str(target)} if folder else {}))
     _saved.append(saved)
     bigger = {"card": ENLARGE, "sheet": paper.id} if told.get("soft") and _can_enlarge() else None
     following = Next("make", bigger, call.say("export.next.bigger")) if bigger else Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person"))
@@ -110,6 +115,13 @@ def show_saved(call: Call, file: Annotated[str, "A file that was saved just now.
     else:
         subprocess.Popen(["open", "-R", str(path)] if sys.platform == "darwin" else ["xdg-open", str(path.parent)], start_new_session=True)
     return Answer({"file": str(path)})
+
+
+def _film(clip: Path, place: str) -> tuple[str, bytes]:
+    from ..moving import film
+
+    made = {"mine": lambda: clip.read_bytes(), "gif": lambda: film.as_gif(clip), "webp": lambda: film.as_webp(clip)}.get(place, lambda: film.without_words(clip))
+    return f".{place}" if place in ("gif", "webp") else ".mp4", made()
 
 
 def _known(place: str) -> Place:

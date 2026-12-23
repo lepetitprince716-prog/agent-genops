@@ -5,6 +5,7 @@ import math
 import mimetypes
 import re
 import secrets
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -26,6 +27,15 @@ _WORDS = (
 _test_word = ""
 
 
+_strip: Callable[[Path], tuple[list[Image], list[str]]] | None = None
+
+
+def films(strip: Callable[[Path], tuple[list[Image], list[str]]]) -> None:
+    """Offer a function that takes moments out of a clip, each with its second, for an AI that cannot watch one."""
+    global _strip
+    _strip = strip
+
+
 def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
     """The picture that stands for a version, or the picture with this number when a card made several."""
     paper = sheets.read(call, sheet)
@@ -41,6 +51,12 @@ def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
             raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=paper.title)
         raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=paper.title)
     return path
+
+
+def clip_of(call: Call, version: sheets.Version) -> Path | None:
+    """The film a version holds, if it is still there."""
+    path = next((call.places.output / piece.file for piece in version.pieces if piece.kind == "clip" and piece.file), None)
+    return path if path and path.is_file() else None
 
 
 def of_card(here: places.Places, card: str, which: str, language: str) -> Path | None:
@@ -72,6 +88,8 @@ def for_ai(call: Call, sheet: str, version: str, beside: str = "", part: str = "
     """
     if sheet == "test":
         return _small(_test_picture()), "image/jpeg"
+    if not number and not beside and not part and _strip and (clip := clip_of(call, sheets.read(call, sheet).version(version))):
+        return _small(_wall(*_strip(clip))), "image/jpeg"
     if not number and not beside and not part and len(there := _there(call, sheet, version)) > 1:
         return _small(_wall([_opened(path_of(call, sheet, version, n)) for n in there], _numbered(call, sheet, version, there))), "image/jpeg"
     images = [_cut(_opened(path_of(call, sheet, version, _whole("number", number))), part)]

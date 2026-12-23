@@ -1,4 +1,84 @@
 {
+ "BasicScheduler": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL",
+     {}
+    ],
+    "scheduler": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "simple",
+       "sgm_uniform",
+       "karras",
+       "exponential",
+       "ddim_uniform",
+       "beta",
+       "normal",
+       "linear_quadratic",
+       "kl_optimal"
+      ]
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 20,
+      "min": 1,
+      "max": 10000
+     }
+    ],
+    "denoise": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "scheduler",
+    "steps",
+    "denoise"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "SIGMAS"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "BasicScheduler",
+  "display_name": null,
+  "description": "",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/schedulers",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
  "CFGGuider": {
   "input": {
    "required": {
@@ -68,7 +148,8 @@
      [
       "qwen3.5_9b_w4a8_gptq.safetensors",
       "qwen3vl_4b_int8_convrot.safetensors",
-      "qwen_3_06b_base.safetensors"
+      "qwen_3_06b_base.safetensors",
+      "umt5_xxl_fp8_e4m3fn_scaled.safetensors"
      ]
     ],
     "type": [
@@ -408,6 +489,84 @@
    "The empty latent image batch."
   ]
  },
+ "ImageScale": {
+  "input": {
+   "required": {
+    "image": [
+     "IMAGE"
+    ],
+    "upscale_method": [
+     [
+      "nearest-exact",
+      "bilinear",
+      "area",
+      "bicubic",
+      "lanczos"
+     ]
+    ],
+    "width": [
+     "INT",
+     {
+      "default": 512,
+      "min": 0,
+      "max": 16384,
+      "step": 1
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "default": 512,
+      "min": 0,
+      "max": 16384,
+      "step": 1
+     }
+    ],
+    "crop": [
+     [
+      "disabled",
+      "center"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image",
+    "upscale_method",
+    "width",
+    "height",
+    "crop"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "name": "ImageScale",
+  "display_name": "Upscale Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image/upscaling",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "resize",
+   "resize image",
+   "scale image",
+   "image resize",
+   "zoom",
+   "zoom in",
+   "change size"
+  ],
+  "essentials_category": "Image Tools"
+ },
  "KSampler": {
   "input": {
    "required": {
@@ -563,6 +722,148 @@
   "output_tooltips": [
    "The denoised latent."
   ]
+ },
+ "KSamplerSelect": {
+  "input": {
+   "required": {
+    "sampler_name": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "euler",
+       "euler_cfg_pp",
+       "euler_ancestral",
+       "euler_ancestral_cfg_pp",
+       "heun",
+       "heunpp2",
+       "exp_heun_2_x0",
+       "exp_heun_2_x0_sde",
+       "dpm_2",
+       "dpm_2_ancestral",
+       "lms",
+       "ab3",
+       "dpm_fast",
+       "dpm_adaptive",
+       "dpmpp_2s_ancestral",
+       "dpmpp_2s_ancestral_cfg_pp",
+       "dpmpp_sde",
+       "dpmpp_sde_gpu",
+       "dpmpp_2m",
+       "dpmpp_2m_cfg_pp",
+       "dpmpp_2m_sde",
+       "dpmpp_2m_sde_gpu",
+       "dpmpp_2m_sde_heun",
+       "dpmpp_2m_sde_heun_gpu",
+       "dpmpp_3m_sde",
+       "dpmpp_3m_sde_gpu",
+       "ddpm",
+       "lcm",
+       "ipndm",
+       "ipndm_v",
+       "deis",
+       "cfgpp_ud10_ab",
+       "res_multistep",
+       "res_multistep_cfg_pp",
+       "res_multistep_ancestral",
+       "res_multistep_ancestral_cfg_pp",
+       "gradient_estimation",
+       "gradient_estimation_cfg_pp",
+       "er_sde",
+       "seeds_2",
+       "seeds_3",
+       "sa_solver",
+       "sa_solver_pece",
+       "ddim",
+       "uni_pc",
+       "uni_pc_bh2"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "sampler_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SAMPLER"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "SAMPLER"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "KSamplerSelect",
+  "display_name": null,
+  "description": "",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/samplers",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "LoadImage": {
+  "input": {
+   "required": {
+    "image": [
+     [
+      "example.png"
+     ],
+     {
+      "image_upload": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "IMAGE",
+   "MASK"
+  ],
+  "name": "LoadImage",
+  "display_name": "Load Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "load image",
+   "open image",
+   "import image",
+   "image input",
+   "upload image",
+   "read image",
+   "image loader"
+  ],
+  "essentials_category": "Basics"
  },
  "MOSSImageAccelerate": {
   "input": {
@@ -928,6 +1229,96 @@
   "output_node": false,
   "has_intermediate_output": false
  },
+ "ModelSamplingSD3": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL"
+    ],
+    "shift": [
+     "FLOAT",
+     {
+      "default": 3.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "shift"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL"
+  ],
+  "name": "ModelSamplingSD3",
+  "display_name": "ModelSamplingSD3",
+  "description": "",
+  "python_module": "comfy_extras.nodes_model_advanced",
+  "category": "model/patch/stable diffusion",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": []
+ },
+ "PreviewImage": {
+  "input": {
+   "required": {
+    "images": [
+     "IMAGE"
+    ]
+   },
+   "hidden": {
+    "prompt": "PROMPT",
+    "extra_pnginfo": "EXTRA_PNGINFO"
+   }
+  },
+  "input_order": {
+   "required": [
+    "images"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "images"
+  ],
+  "name": "PreviewImage",
+  "display_name": "Preview Image",
+  "description": "Preview the images without saving them to the ComfyUI output directory.",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": true,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "preview",
+   "preview image",
+   "show image",
+   "view image",
+   "display image",
+   "image viewer"
+  ],
+  "essentials_category": "Basics"
+ },
  "PrimitiveStringMultiline": {
   "input": {
    "required": {
@@ -1217,6 +1608,63 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
+ "SplitSigmasDenoise": {
+  "input": {
+   "required": {
+    "sigmas": [
+     "SIGMAS",
+     {}
+    ],
+    "denoise": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "sigmas",
+    "denoise"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS",
+   "SIGMAS"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "high_sigmas",
+   "low_sigmas"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "SplitSigmasDenoise",
+  "display_name": null,
+  "description": "",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/sigmas",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
  "UNETLoader": {
   "input": {
    "required": {
@@ -1224,7 +1672,10 @@
      [
       "anima-turbo-v1.2b.safetensors",
       "krea2_turbo_int8_convrot.safetensors",
-      "moss_image_base_int8_convrot.safetensors"
+      "moss_image_base_int8_convrot.safetensors",
+      "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "wan2.2_ti2v_5B_fp16.safetensors"
      ]
     ],
     "weight_dtype": [
@@ -1263,111 +1714,14 @@
   "output_node": false,
   "has_intermediate_output": false
  },
- "UnderlightShape": {
+ "UnderlightDevelopFilm": {
   "input": {
    "required": {
-    "shape": [
-     "COMBO",
+    "shots": [
+     "UNDERLIGHT_SHOTS",
      {
-      "default": "wide",
-      "multiselect": false,
-      "options": [
-       "wide",
-       "square",
-       "tall"
-      ]
+      "display_name": "film"
      }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "shape"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "INT",
-   "INT"
-  ],
-  "output_is_list": [
-   false,
-   false
-  ],
-  "output_name": [
-   "width",
-   "height"
-  ],
-  "output_tooltips": [
-   null,
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightShape",
-  "display_name": "Shape of the picture",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "UnderlightWords": {
-  "input": {
-   "required": {
-    "words": [
-     "STRING",
-     {
-      "forceInput": true,
-      "multiline": false
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "words"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "STRING"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "words"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightWords",
-  "display_name": "Words",
-  "description": "",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "VAEDecode": {
-  "input": {
-   "required": {
-    "samples": [
-     "LATENT",
-     {}
     ],
     "vae": [
      "VAE",
@@ -1377,7 +1731,7 @@
   },
   "input_order": {
    "required": [
-    "samples",
+    "shots",
     "vae"
    ]
   },
@@ -1389,208 +1743,17 @@
    false
   ],
   "output_name": [
-   "IMAGE"
-  ],
-  "name": "VAEDecode",
-  "display_name": "VAE Decode",
-  "python_module": "nodes",
-  "category": "model/latent",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "output_tooltips": [
-   "The decoded image."
-  ]
- },
- "VAELoader": {
-  "input": {
-   "required": {
-    "vae_name": [
-     [
-      "flux2-vae_small.safetensors",
-      "qwen_image_vae.safetensors"
-     ]
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "vae_name"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "VAE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "VAE"
-  ],
-  "name": "VAELoader",
-  "display_name": "Load VAE",
-  "python_module": "nodes",
-  "category": "model/loaders",
-  "output_node": false,
-  "has_intermediate_output": false
- },
- "UnderlightMossSteps": {
-  "input": {
-   "required": {
-    "steps": [
-     "INT",
-     {
-      "default": 15,
-      "min": 10,
-      "max": 30,
-      "step": 1
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "steps"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "SIGMAS",
-   "SAMPLER",
-   "STRING"
-  ],
-  "output_is_list": [
-   false,
-   false,
-   false
-  ],
-  "output_name": [
-   "sigmas",
-   "sampler",
-   "pattern"
-  ],
-  "output_tooltips": [
-   null,
-   null,
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightMossSteps",
-  "display_name": "MOSS steps",
-  "description": "",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "UnderlightStrokes": {
-  "input": {
-   "required": {
-    "words": [
-     "STRING",
-     {
-      "default": "",
-      "multiline": true
-     }
-    ],
-    "width": [
-     "INT",
-     {
-      "default": 1216,
-      "min": 64,
-      "max": 4096,
-      "step": 16
-     }
-    ],
-    "height": [
-     "INT",
-     {
-      "default": 832,
-      "min": 64,
-      "max": 4096,
-      "step": 16
-     }
-    ],
-    "steps": [
-     "INT",
-     {
-      "default": 24,
-      "min": 1,
-      "max": 200
-     }
-    ],
-    "cfg": [
-     "FLOAT",
-     {
-      "default": 5.0,
-      "min": 0.0,
-      "max": 20.0,
-      "step": 0.1
-     }
-    ],
-    "sampler_name": [
-     "COMBO",
-     {
-      "default": "lines",
-      "multiselect": false,
-      "options": [
-       "lines",
-       "crossed",
-       "waves",
-       "rings",
-       "rays",
-       "dots"
-      ]
-     }
-    ],
-    "seed": [
-     "INT",
-     {
-      "default": 0,
-      "min": 0,
-      "max": 18446744073709551615,
-      "control_after_generate": true
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "words",
-    "width",
-    "height",
-    "steps",
-    "cfg",
-    "sampler_name",
-    "seed"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "IMAGE"
+   "pictures"
   ],
   "output_tooltips": [
    null
   ],
   "output_matchtypes": null,
-  "name": "UnderlightStrokes",
-  "display_name": "Strokes instead of a model",
-  "description": "",
+  "name": "UnderlightDevelopFilm",
+  "display_name": "Develop the film",
+  "description": "Film becomes pictures. Where two parts meet, and where a loop closes, the picture both have is there once.",
   "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
+  "category": "Underlight/moving",
   "output_node": false,
   "deprecated": false,
   "experimental": false,
@@ -1742,220 +1905,67 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
- "LoadImage": {
+ "UnderlightFillDetail": {
   "input": {
    "required": {
-    "image": [
-     [
-      "example.png"
-     ],
-     {
-      "image_upload": true
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "image"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE",
-   "MASK"
-  ],
-  "output_is_list": [
-   false,
-   false
-  ],
-  "output_name": [
-   "IMAGE",
-   "MASK"
-  ],
-  "name": "LoadImage",
-  "display_name": "Load Image",
-  "description": "",
-  "python_module": "nodes",
-  "category": "image",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "load image",
-   "open image",
-   "import image",
-   "image input",
-   "upload image",
-   "read image",
-   "image loader"
-  ],
-  "essentials_category": "Basics"
- },
- "ImageScale": {
-  "input": {
-   "required": {
-    "image": [
-     "IMAGE"
-    ],
-    "upscale_method": [
-     [
-      "nearest-exact",
-      "bilinear",
-      "area",
-      "bicubic",
-      "lanczos"
-     ]
-    ],
-    "width": [
-     "INT",
-     {
-      "default": 512,
-      "min": 0,
-      "max": 16384,
-      "step": 1
-     }
-    ],
-    "height": [
-     "INT",
-     {
-      "default": 512,
-      "min": 0,
-      "max": 16384,
-      "step": 1
-     }
-    ],
-    "crop": [
-     [
-      "disabled",
-      "center"
-     ]
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "image",
-    "upscale_method",
-    "width",
-    "height",
-    "crop"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "IMAGE"
-  ],
-  "name": "ImageScale",
-  "display_name": "Upscale Image",
-  "description": "",
-  "python_module": "nodes",
-  "category": "image/upscaling",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "resize",
-   "resize image",
-   "scale image",
-   "image resize",
-   "zoom",
-   "zoom in",
-   "change size"
-  ],
-  "essentials_category": "Image Tools"
- },
- "VAEEncode": {
-  "input": {
-   "required": {
-    "pixels": [
-     "IMAGE"
-    ],
-    "vae": [
-     "VAE"
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "pixels",
-    "vae"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "LATENT"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "LATENT"
-  ],
-  "name": "VAEEncode",
-  "display_name": "VAE Encode",
-  "description": "",
-  "python_module": "nodes",
-  "category": "model/latent",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "encode",
-   "encode image",
-   "image to latent"
-  ]
- },
- "SplitSigmasDenoise": {
-  "input": {
-   "required": {
-    "sigmas": [
-     "SIGMAS",
+    "model": [
+     "MODEL",
      {}
     ],
-    "denoise": [
+    "shots": [
+     "UNDERLIGHT_SHOTS",
+     {
+      "display_name": "film"
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "tooltip": "Of the whole way, also what is done of it already. 0: as before.",
+      "default": 0,
+      "min": 0,
+      "max": 100
+     }
+    ],
+    "cfg": [
      "FLOAT",
      {
-      "default": 1.0,
+      "tooltip": "0: as before.",
+      "default": 0.0,
       "min": 0.0,
-      "max": 1.0,
-      "step": 0.01
+      "max": 20.0,
+      "step": 0.1
      }
     ]
    }
   },
   "input_order": {
    "required": [
-    "sigmas",
-    "denoise"
+    "model",
+    "shots",
+    "steps",
+    "cfg"
    ]
   },
   "is_input_list": false,
   "output": [
-   "SIGMAS",
-   "SIGMAS"
+   "UNDERLIGHT_SHOTS"
   ],
   "output_is_list": [
-   false,
    false
   ],
   "output_name": [
-   "high_sigmas",
-   "low_sigmas"
+   "film"
   ],
   "output_tooltips": [
-   null,
    null
   ],
   "output_matchtypes": null,
-  "name": "SplitSigmasDenoise",
-  "display_name": null,
-  "description": "",
-  "python_module": "comfy_extras.nodes_custom_sampler",
-  "category": "model/sampling/sigmas",
+  "name": "UnderlightFillDetail",
+  "display_name": "Fill in detail",
+  "description": "The rest of the way, with the low noise model. Seed and sampler stay what they were, and so do steps and CFG unless you set others: a few-step LoRA here wants 4 steps and a CFG of 1.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
   "output_node": false,
   "deprecated": false,
   "experimental": false,
@@ -1966,60 +1976,137 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
- "PreviewImage": {
+ "UnderlightKeyPoses": {
   "input": {
    "required": {
-    "images": [
-     "IMAGE"
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "poses": [
+     "STRING",
+     {
+      "tooltip": "Names of pictures in ComfyUI's input folder, in their order, each with the seconds until the next one.",
+      "default": "[{\"picture\": \"one.png\", \"seconds\": 2}, {\"picture\": \"two.png\"}]",
+      "multiline": true
+     }
+    ],
+    "size": [
+     "COMBO",
+     {
+      "default": "576p",
+      "multiselect": false,
+      "options": [
+       "480p",
+       "576p",
+       "720p"
+      ]
+     }
+    ],
+    "loop": [
+     "BOOLEAN",
+     {
+      "tooltip": "From the last picture back to the first.",
+      "default": false
+     }
     ]
-   },
-   "hidden": {
-    "prompt": "PROMPT",
-    "extra_pnginfo": "EXTRA_PNGINFO"
    }
   },
   "input_order": {
    "required": [
-    "images"
-   ],
-   "hidden": [
-    "prompt",
-    "extra_pnginfo"
+    "positive",
+    "negative",
+    "vae",
+    "poses",
+    "size",
+    "loop"
    ]
   },
   "is_input_list": false,
   "output": [
-   "IMAGE"
+   "UNDERLIGHT_SHOTS",
+   "FLOAT"
   ],
   "output_is_list": [
+   false,
    false
   ],
   "output_name": [
-   "images"
+   "film",
+   "frames a second"
   ],
-  "name": "PreviewImage",
-  "display_name": "Preview Image",
-  "description": "Preview the images without saving them to the ComfyUI output directory.",
-  "python_module": "nodes",
-  "category": "image",
-  "output_node": true,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "preview",
-   "preview image",
-   "show image",
-   "view image",
-   "display image",
-   "image viewer"
+  "output_tooltips": [
+   null,
+   null
   ],
-  "essentials_category": "Basics"
+  "output_matchtypes": null,
+  "name": "UnderlightKeyPoses",
+  "display_name": "Pictures in a row",
+  "description": "From one picture to the next, with so many seconds between them. All parts are made with the models loaded once.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  },
- "KSamplerSelect": {
+ "UnderlightLayMovement": {
   "input": {
    "required": {
-    "sampler_name": [
+    "model": [
+     "MODEL",
+     {}
+    ],
+    "shots": [
+     "UNDERLIGHT_SHOTS",
+     {
+      "display_name": "film"
+     }
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 9007199254740991,
+      "control_after_generate": true
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "tooltip": "Of the whole way. This part stops where the other model takes over.",
+      "default": 20,
+      "min": 2,
+      "max": 100
+     }
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 3.5,
+      "min": 1.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ],
+    "sampler": [
      "COMBO",
      {
+      "default": "euler",
       "multiselect": false,
       "options": [
        "euler",
@@ -2070,53 +2157,11 @@
        "uni_pc_bh2"
       ]
      }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "sampler_name"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "SAMPLER"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "SAMPLER"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "KSamplerSelect",
-  "display_name": null,
-  "description": "",
-  "python_module": "comfy_extras.nodes_custom_sampler",
-  "category": "model/sampling/samplers",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "BasicScheduler": {
-  "input": {
-   "required": {
-    "model": [
-     "MODEL",
-     {}
     ],
     "scheduler": [
      "COMBO",
      {
+      "default": "simple",
       "multiselect": false,
       "options": [
        "simple",
@@ -2131,20 +2176,13 @@
       ]
      }
     ],
-    "steps": [
-     "INT",
-     {
-      "default": 20,
-      "min": 1,
-      "max": 10000
-     }
-    ],
-    "denoise": [
+    "hand_over": [
      "FLOAT",
      {
-      "default": 1.0,
+      "tooltip": "How much noise is left when the other model takes over. Wan was trained for 0.9.",
+      "default": 0.9,
       "min": 0.0,
-      "max": 1.0,
+      "max": 0.99,
       "step": 0.01
      }
     ]
@@ -2153,30 +2191,34 @@
   "input_order": {
    "required": [
     "model",
-    "scheduler",
+    "shots",
+    "seed",
     "steps",
-    "denoise"
+    "cfg",
+    "sampler",
+    "scheduler",
+    "hand_over"
    ]
   },
   "is_input_list": false,
   "output": [
-   "SIGMAS"
+   "UNDERLIGHT_SHOTS"
   ],
   "output_is_list": [
    false
   ],
   "output_name": [
-   "SIGMAS"
+   "film"
   ],
   "output_tooltips": [
    null
   ],
   "output_matchtypes": null,
-  "name": "BasicScheduler",
-  "display_name": null,
-  "description": "",
-  "python_module": "comfy_extras.nodes_custom_sampler",
-  "category": "model/sampling/schedulers",
+  "name": "UnderlightLayMovement",
+  "display_name": "Lay down the movement",
+  "description": "The first part of the steps, with the high noise model. What moves, and where to, is decided here. A model that comes alone, such as Wan 5B, draws the whole way when it hands over at 0.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
   "output_node": false,
   "deprecated": false,
   "experimental": false,
@@ -2185,6 +2227,672 @@
   "price_badge": null,
   "search_aliases": null,
   "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightMossSteps": {
+  "input": {
+   "required": {
+    "steps": [
+     "INT",
+     {
+      "default": 15,
+      "min": 10,
+      "max": 30,
+      "step": 1
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "steps"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS",
+   "SAMPLER",
+   "STRING"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "sigmas",
+   "sampler",
+   "pattern"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMossSteps",
+  "display_name": "MOSS steps",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightMovingPair": {
+  "input": {
+   "required": {
+    "first": [
+     "COMBO",
+     {
+      "display_name": "high noise model",
+      "multiselect": false,
+      "options": [
+       "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+       "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+       "wan2.2_ti2v_5B_fp16.safetensors"
+      ]
+     }
+    ],
+    "second": [
+     "COMBO",
+     {
+      "display_name": "low noise model",
+      "multiselect": false,
+      "options": [
+       "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+       "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+       "wan2.2_ti2v_5B_fp16.safetensors"
+      ]
+     }
+    ],
+    "quick_first": [
+     "COMBO",
+     {
+      "display_name": "few-step LoRA, high noise",
+      "default": "none",
+      "multiselect": false,
+      "options": [
+       "none",
+       "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+       "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+      ]
+     }
+    ],
+    "quick_second": [
+     "COMBO",
+     {
+      "display_name": "few-step LoRA, low noise",
+      "default": "none",
+      "multiselect": false,
+      "options": [
+       "none",
+       "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+       "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+      ]
+     }
+    ],
+    "shift": [
+     "FLOAT",
+     {
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "first",
+    "second",
+    "quick_first",
+    "quick_second",
+    "shift"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL",
+   "MODEL"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "high noise model",
+   "low noise model"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMovingPair",
+  "display_name": "Two models that belong together",
+  "description": "Loads the high noise and the low noise model of one family, each with its own few-step LoRA if you want one. It refuses a pair that does not belong together.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightMovingStart": {
+  "input": {
+   "required": {
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "seconds": [
+     "FLOAT",
+     {
+      "default": 3.0,
+      "min": 1.0,
+      "max": 5.0,
+      "step": 0.5
+     }
+    ],
+    "size": [
+     "COMBO",
+     {
+      "default": "576p",
+      "multiselect": false,
+      "options": [
+       "480p",
+       "576p",
+       "720p"
+      ]
+     }
+    ],
+    "loop": [
+     "BOOLEAN",
+     {
+      "tooltip": "The clip ends where it began, so that it can go round for ever.",
+      "default": false
+     }
+    ]
+   },
+   "optional": {
+    "ends_with": [
+     "IMAGE",
+     {
+      "tooltip": "The last picture of the clip."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "positive",
+    "negative",
+    "vae",
+    "picture",
+    "seconds",
+    "size",
+    "loop"
+   ],
+   "optional": [
+    "ends_with"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "UNDERLIGHT_SHOTS",
+   "FLOAT"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "film",
+   "frames a second"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMovingStart",
+  "display_name": "Where the clip begins",
+  "description": "Lays blank film behind a picture. The film takes the shape of the picture and is given to the model the way its own VAE needs it, Wan 14B and Wan 5B alike.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightSaveClip": {
+  "input": {
+   "required": {
+    "frames": [
+     "IMAGE",
+     {
+      "display_name": "pictures"
+     }
+    ],
+    "rate": [
+     "FLOAT",
+     {
+      "display_name": "frames a second",
+      "default": 16.0,
+      "min": 1.0,
+      "max": 120.0,
+      "step": 1.0
+     }
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/clip",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "frames",
+    "rate",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VIDEO"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "video"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightSaveClip",
+  "display_name": "Save the clip",
+  "description": "Writes an MP4 that plays everywhere, almost without loss, and the picture that stands for it.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightShape": {
+  "input": {
+   "required": {
+    "shape": [
+     "COMBO",
+     {
+      "default": "wide",
+      "multiselect": false,
+      "options": [
+       "wide",
+       "square",
+       "tall"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "shape"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "INT",
+   "INT"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "width",
+   "height"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightShape",
+  "display_name": "Shape of the picture",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightStrokes": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "default": "",
+      "multiline": true
+     }
+    ],
+    "width": [
+     "INT",
+     {
+      "default": 1216,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "default": 832,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 24,
+      "min": 1,
+      "max": 200
+     }
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ],
+    "sampler_name": [
+     "COMBO",
+     {
+      "default": "lines",
+      "multiselect": false,
+      "options": [
+       "lines",
+       "crossed",
+       "waves",
+       "rings",
+       "rays",
+       "dots"
+      ]
+     }
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 18446744073709551615,
+      "control_after_generate": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words",
+    "width",
+    "height",
+    "steps",
+    "cfg",
+    "sampler_name",
+    "seed"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightStrokes",
+  "display_name": "Strokes instead of a model",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightWords": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "forceInput": true,
+      "multiline": false
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "STRING"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "words"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightWords",
+  "display_name": "Words",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "VAEDecode": {
+  "input": {
+   "required": {
+    "samples": [
+     "LATENT",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "samples",
+    "vae"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "name": "VAEDecode",
+  "display_name": "VAE Decode",
+  "python_module": "nodes",
+  "category": "model/latent",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "output_tooltips": [
+   "The decoded image."
+  ]
+ },
+ "VAEEncode": {
+  "input": {
+   "required": {
+    "pixels": [
+     "IMAGE"
+    ],
+    "vae": [
+     "VAE"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "pixels",
+    "vae"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "LATENT"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "LATENT"
+  ],
+  "name": "VAEEncode",
+  "display_name": "VAE Encode",
+  "description": "",
+  "python_module": "nodes",
+  "category": "model/latent",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "encode",
+   "encode image",
+   "image to latent"
+  ]
+ },
+ "VAELoader": {
+  "input": {
+   "required": {
+    "vae_name": [
+     [
+      "flux2-vae_small.safetensors",
+      "qwen_image_vae.safetensors",
+      "wan2.2_vae.safetensors",
+      "wan_2.1_vae.safetensors"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "vae_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VAE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "VAE"
+  ],
+  "name": "VAELoader",
+  "display_name": "Load VAE",
+  "python_module": "nodes",
+  "category": "model/loaders",
+  "output_node": false,
   "has_intermediate_output": false
  }
 }

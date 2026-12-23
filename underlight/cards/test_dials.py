@@ -18,6 +18,7 @@ GOES_TO = {
     "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightRedraw": {"denoise": "denoise"},
     "UnderlightDrafts": {"cfg": "cfg"}, "KSamplerSelect": {"sampler_name": "sampler"}, "BasicScheduler": {"steps": "steps", "scheduler": "scheduler"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
+    "UnderlightLayMovement": {"steps": "steps", "cfg": "cfg", "sampler": "sampler", "scheduler": "scheduler"},
 }
 
 
@@ -60,8 +61,9 @@ class Dials(unittest.TestCase):
 
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
-            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed")]
-            its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice")]
+            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", *card.takes)]
+            laid = {item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ())}
+            its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
             outside = [*its_own, *(dial.id for dial in choice.dials)][: 6 if choice.dial("width") else 5]
             self.assertEqual(shown, outside, f"{card.id} {choice.id}")
             for its in card.recipe(choice)["cards"].values():
@@ -72,7 +74,7 @@ class Dials(unittest.TestCase):
     def test_a_dial_without_an_effect_is_not_there(self):
         """At a CFG of 1 the second pass is left out, so no other number would do anything."""
         for card, choice in every():
-            fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts") and isinstance(node["inputs"]["cfg"], (int, float))]
+            fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
             self.assertEqual(choice.dial("cfg") is None, fixed == [1.0], f"{card.id} {choice.id}")
 
     def test_every_dial_is_called_by_its_name_in_every_language(self):

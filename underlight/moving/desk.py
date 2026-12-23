@@ -1,0 +1,132 @@
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict
+from pathlib import Path
+from typing import Annotated, Any
+
+from ..cards import Taken, kind, loadable, on_top, timing
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, pictures, sheets
+from . import film, measures
+
+MOVE, BETWEEN = "make_it_move", "between_two"
+_SMALLER = {"size": "480p", "seconds": 2}
+
+
+@kind("start")
+def _start(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """The picture that begins to move. Another try starts from the same picture, never from what the last clip made of it."""
+    version = paper.version(str(given)) if given else on_top(paper)
+    while version.card == MOVE and version.source:
+        version = paper.version(version.source)
+    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
+
+
+def _from_the_graph(found: dict[str, Any]) -> list[dict[str, Any]] | None:
+    try:
+        return [{"file": pose.picture, "seconds": pose.seconds} for pose in measures.poses(found["poses"])]
+    except (KeyError, measures.NotPoses):
+        return None
+
+
+@kind("poses", back=_from_the_graph)
+def _poses(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    if not given:
+        raise Trouble("poses_missing", Repair("list_cards", {"card": BETWEEN}))
+    asked = [{"version": one} if isinstance(one, str) else one if isinstance(one, dict) else {} for one in (given if isinstance(given, list) else [given])]
+    found = [_picture(call, paper, one) for one in asked]
+    try:
+        row = measures.poses([{"picture": file, "seconds": one.get("seconds")} for one, (file, _, _) in zip(asked, found)])
+    except measures.NotPoses:
+        raise Trouble("wrong_poses", Repair("list_cards", {"card": BETWEEN}), given=len(asked), most=measures.MOST_POSES) from None
+    kept = [{**known, "seconds": pose.seconds} for pose, (_, _, known) in zip(row, found)]
+    return Taken({name: kept}, {name: json.dumps([asdict(pose) for pose in row], ensure_ascii=False)}, paper.now, found[0][1])
+
+
+def _picture(call: Call, paper: sheets.Sheet, given: dict[str, Any]) -> tuple[str, tuple[int, int], dict[str, Any]]:
+    """The name ComfyUI loads it by, its size, and how the sheet remembers it: a version of this sheet or another, or a file."""
+    if file := str(given.get("file") or ""):
+        folder = call.places.output if file.endswith(" [output]") else call.places.input
+        path = (folder / file.removesuffix(" [output]").removesuffix(" [input]")).resolve()
+        if not path.is_file() or not path.is_relative_to(folder.resolve()):
+            raise Trouble("no_such_picture", Repair("bring_picture"), given=file)
+        return file, _size(path), {"file": file}
+    its = sheets.read(call, str(given["sheet"])) if given.get("sheet") else paper
+    version = its.version(str(given.get("version") or ""))
+    return loadable(call, its.id, version.id), (version.width, version.height), {**({"sheet": its.id} if its.id != paper.id else {}), "version": version.id}
+
+
+def _size(path: Path) -> tuple[int, int]:
+    from PIL import Image
+
+    with Image.open(path) as image:
+        return image.size
+
+
+@timing.weighs(MOVE, BETWEEN)
+def _weighs(settings: dict[str, Any]) -> float:
+    """How much film there is: time grows a little faster than its pixels, and every part of a row is a clip of its own."""
+    seconds = sum(float(pose.get("seconds") or 2) for pose in settings["poses"][:-1]) if settings.get("poses") else float(settings.get("seconds") or 3)
+    return (measures.SIZES[settings.get("size") or "576p"] / measures.SIZES["576p"]) ** 1.2 * (seconds * 4 + 1) / 13
+
+
+@operation(writes=True, offline=True)
+def keep_frame(
+    call: Call,
+    at: Annotated[str, 'The second, for example 1.5, or "last", to let the story go on from there.'] = "last",
+    sheet: Annotated[str, "Empty: the last one."] = "",
+    version: Annotated[str, "Empty: the one on top."] = "",
+    frame: Annotated[int, "Counted from 0, instead of a second."] = -1,
+) -> Answer:
+    """Take one picture out of a clip and lay it on top of its sheet, to change it, draw on it, or let it move on."""
+    paper = sheets.read(call, sheet)
+    wanted = paper.version(version)
+    clip = pictures.clip_of(call, wanted)
+    if clip is None:
+        raise Trouble("no_clip_here", Repair("make", {"card": MOVE, "sheet": paper.id}), sheet=paper.title)
+    its = film.facts(clip)
+    number = frame if frame >= 0 else its.frames - 1 if at.strip().lower() == "last" else _frame(at, its)
+    name = f"underlight/kept-{paper.id}-{wanted.id}-{min(number, its.frames - 1)}-{time.time_ns() // 1_000_000}.png"
+    image = film.picture(clip, number)
+    (call.places.output / name).parent.mkdir(parents=True, exist_ok=True)
+    image.save(call.places.output / name)
+    kept = sheets.add(call, paper.id, card="", choice="", state="done", picture=name, pieces=(sheets.Piece(name),), width=image.width, height=image.height, source=wanted.id)
+    return Answer({"sheet": paper.id, "version": kept.id, "second": round(min(number, its.frames - 1) / its.rate, 2)}, Next("make", {"card": MOVE, "sheet": paper.id}, call.say("moving.next.go_on")))
+
+
+def _frame(at: str, its: film.Facts) -> int:
+    try:
+        return max(0, round(float(at.replace(",", ".")) * its.rate))
+    except ValueError:
+        raise Trouble("wrong_argument", argument="at", wanted="number", given=at[:80]) from None
+
+
+@jobs.explains
+def _explain(call: Call, failure: jobs.Failure) -> Trouble | None:
+    ours = {node.get("class_type") for node in failure.graph.values()} & {"UnderlightMovingStart", "UnderlightKeyPoses"}
+    if not ours:
+        return None
+    if "only knows where a clip begins" in failure.message:
+        return Trouble("clip_only_begins", Repair("make", {**_again(failure), "model": "draft"}))
+    if "MemoryRanOut" in failure.kind or "not enough memory" in failure.message:
+        return Trouble("clip_memory_full", *_smaller(failure))
+    if "OutOfMemory" in failure.kind or "out of memory" in failure.message.lower() or "Allocation on device" in failure.message:
+        return Trouble("clip_card_full", *_smaller(failure))
+    return None
+
+
+def _again(failure: jobs.Failure) -> dict[str, Any]:
+    sheet = jobs.sheet_of(failure)
+    return {"sheet": sheet, "card": MOVE} if sheet else {"card": MOVE}
+
+
+def _smaller(failure: jobs.Failure) -> list[Repair]:
+    """Two seconds at 480p, if it was not that already."""
+    begin = next((node["inputs"] for node in failure.graph.values() if node.get("class_type") == "UnderlightMovingStart"), {})
+    if not begin or begin.get("size") == _SMALLER["size"] and begin.get("seconds", 9) <= _SMALLER["seconds"]:
+        return []
+    return [Repair("make", {**_again(failure), "settings": _SMALLER})]
+
+
+pictures.films(film.strip)

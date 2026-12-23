@@ -1,0 +1,15 @@
+{
+ "moving.next.go_on": "このコマが一番上の絵になりました。ほかの絵と同じように直すことも、ここから続けて動かすこともできます。",
+ "trouble.no_clip_here": "「{sheet}」にはまだ動画がありません。",
+ "trouble.no_clip_here.make": "動かす",
+ "trouble.poses_missing": "絵が二枚以上、順番に必要です。",
+ "trouble.poses_missing.list_cards": "渡し方を読む",
+ "trouble.wrong_poses": "並べられるのは 2～{most} 枚です。いまは {given} 枚あります。",
+ "trouble.wrong_poses.list_cards": "渡し方を読む",
+ "trouble.clip_only_begins": "小さい動画モデルが分かるのは始まりだけです。ループには大きいモデルが必要です。",
+ "trouble.clip_only_begins.make": "大きいモデルで描く",
+ "trouble.clip_memory_full": "パソコンのメモリがほとんど残っていなかったので、固まる前に止めました。短く小さくすると少なくて済みます。ほかのソフトを閉じるのも効きます。",
+ "trouble.clip_memory_full.make": "2 秒、480p で描く",
+ "trouble.clip_card_full": "この長さと大きさは、このグラフィックボードのメモリに入りません。",
+ "trouble.clip_card_full.make": "2 秒、480p で描く"
+}

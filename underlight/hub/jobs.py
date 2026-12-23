@@ -122,6 +122,11 @@ def explained(call: Call, failure: Failure) -> Trouble:
     return Trouble("drawing_failed", Repair("check_computer"), node=failure.node, detail=failure.message[:400])
 
 
+def sheet_of(failure: Failure) -> str:
+    """The sheet whose drawing failed, for a repair that draws it differently. Known only while the failure is being explained."""
+    return next((job.sheet for job in list(_running.values()) if job.graph is failure.graph), "")
+
+
 def start(
     call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = (), saves: Iterable[str] = (),
 ) -> None:

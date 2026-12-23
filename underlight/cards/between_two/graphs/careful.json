@@ -1,0 +1,399 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "poses": [
+    "begin.poses"
+   ],
+   "size": [
+    "begin.size"
+   ],
+   "loop": [
+    "begin.loop"
+   ],
+   "steps": [
+    "lay.steps"
+   ],
+   "cfg": [
+    "lay.cfg"
+   ],
+   "sampler": [
+    "lay.sampler"
+   ],
+   "scheduler": [
+    "lay.scheduler"
+   ],
+   "seed": [
+    "lay.seed"
+   ]
+  },
+  "cards": {
+   "move": {
+    "parts": [
+     "words",
+     "said",
+     "models",
+     "reader",
+     "developer",
+     "wanted",
+     "unwanted",
+     "begin",
+     "lay",
+     "fill",
+     "develop"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     420,
+     560
+    ],
+    "names": {
+     "STRING": "words",
+     "words": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "picture": "picture",
+     "frames": "result",
+     "rate": "rate",
+     "shots": "film",
+     "film": "film",
+     "UNDERLIGHT_SHOTS": "film"
+    },
+    "inside": {
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "reader",
+       "wanted",
+       "unwanted"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       300,
+       320
+      ],
+      "names": {
+       "wanted.CONDITIONING": "words",
+       "unwanted.CONDITIONING": "avoid"
+      }
+     },
+     "begin": {
+      "title": "card.begin",
+      "parts": [
+       "begin",
+       "developer"
+      ],
+      "at": [
+       0,
+       420
+      ],
+      "size": [
+       300,
+       290
+      ],
+      "names": {
+       "positive": "words",
+       "negative": "avoid",
+       "developer.VAE": "developer",
+       "vae": "developer",
+       "UNDERLIGHT_SHOTS": "blank",
+       "FLOAT": "rate",
+       "picture": "picture"
+      }
+     },
+     "models": {
+      "title": "card.models",
+      "parts": [
+       "models"
+      ],
+      "at": [
+       356,
+       420
+      ],
+      "size": [
+       744,
+       290
+      ],
+      "names": {
+       "models.first_model": "model_first",
+       "models.second_model": "model_second"
+      }
+     },
+     "lay": {
+      "title": "card.lay",
+      "parts": [
+       "lay"
+      ],
+      "at": [
+       356,
+       0
+      ],
+      "size": [
+       344,
+       320
+      ],
+      "names": {
+       "lay.shots": "laid",
+       "model": "model_first"
+      }
+     },
+     "fill": {
+      "title": "card.fill",
+      "parts": [
+       "fill"
+      ],
+      "at": [
+       756,
+       0
+      ],
+      "size": [
+       344,
+       320
+      ],
+      "names": {
+       "fill.shots": "film",
+       "model": "model_second"
+      }
+     },
+     "develop": {
+      "title": "card.develop",
+      "parts": [
+       "develop"
+      ],
+      "at": [
+       1156,
+       0
+      ],
+      "size": [
+       420,
+       710
+      ],
+      "names": {
+       "shots": "film",
+       "vae": "developer",
+       "IMAGE": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "poses",
+      "label": "poses"
+     },
+     {
+      "control": "size",
+      "label": "size"
+     },
+     {
+      "control": "loop",
+      "label": "loop"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     510,
+     0
+    ],
+    "names": {
+     "frames": "result",
+     "rate": "rate"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "said": "part.said",
+   "models": "part.models",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "wanted": "part.wanted",
+   "unwanted": "part.unwanted",
+   "begin": "part.begin",
+   "lay": "part.lay",
+   "fill": "part.fill",
+   "develop": "part.develop",
+   "save": "part.save"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "models": {
+  "class_type": "UnderlightMovingPair",
+  "inputs": {
+   "first": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+   "second": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+   "quick_first": "none",
+   "quick_second": "none",
+   "shift": 5
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "wanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "said",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "still picture, frozen, no motion, slow motion, overexposed, blurred details, subtitles, text, watermark, worst quality, deformed hands, extra fingers, extra limbs",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "begin": {
+  "class_type": "UnderlightKeyPoses",
+  "inputs": {
+   "poses": "[]",
+   "positive": [
+    "wanted",
+    0
+   ],
+   "negative": [
+    "unwanted",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "size": "576p",
+   "loop": false
+  }
+ },
+ "lay": {
+  "class_type": "UnderlightLayMovement",
+  "inputs": {
+   "model": [
+    "models",
+    0
+   ],
+   "shots": [
+    "begin",
+    0
+   ],
+   "seed": 0,
+   "steps": 20,
+   "cfg": 3.5,
+   "sampler": "euler",
+   "scheduler": "simple",
+   "hand_over": 0.9
+  }
+ },
+ "fill": {
+  "class_type": "UnderlightFillDetail",
+  "inputs": {
+   "model": [
+    "models",
+    1
+   ],
+   "shots": [
+    "lay",
+    0
+   ],
+   "steps": 0,
+   "cfg": 0
+  }
+ },
+ "develop": {
+  "class_type": "UnderlightDevelopFilm",
+  "inputs": {
+   "shots": [
+    "fill",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveClip",
+  "inputs": {
+   "frames": [
+    "develop",
+    0
+   ],
+   "rate": [
+    "begin",
+    1
+   ],
+   "filename_prefix": "underlight/clip"
+  }
+ }
+}
