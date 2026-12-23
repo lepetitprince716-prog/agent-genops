@@ -1,7 +1,7 @@
 import { app } from '/scripts/app.js'
 import { say } from './hub.js'
 import { follow } from './moment.js'
-import { front, markOf, sheets, standing } from './table.js'
+import { front, hostOf, markOf, sheets, standing } from './table.js'
 
 const PANE = 1100, OPENED = 'Underlight.Bars'
 const page = document.documentElement
@@ -43,10 +43,7 @@ draw.addEventListener('click', () => app.queuePrompt(0))
 let phase = 'rest'
 
 /** The level one came from. */
-function above() {
-  const root = front(), { graph } = app.canvas
-  return [root, ...root.subgraphs.values()].find(({ nodes }) => nodes.some(({ subgraph }) => subgraph === graph)) ?? root
-}
+const above = () => hostOf(app.canvas.graph)?.graph ?? front()
 
 const nameOfFile = () => (app.extensionManager.workflow?.activeWorkflow?.filename ?? '').replace(` ${markOf(front()).sheet}`, '')
 

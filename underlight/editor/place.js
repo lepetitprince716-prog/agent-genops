@@ -1,13 +1,15 @@
 import { app } from '/scripts/app.js'
 import { fold } from './pane.js'
 import { boxes, keptOf, takeNote } from './places.js'
-import { HEAD, plan, shelves } from './plan.js'
-import { elementOf, front, markOf, sheets } from './table.js'
+import { HEAD, hang, plan, shelves } from './plan.js'
+import { elementOf, front, markOf, paints, sheets } from './table.js'
 
 const TITLE = 30, EDGE = 17, TABLE = { left: 73, top: 103, right: 17, bottom: 65 }
 const FIELD = { least: 96, wants: 165, blank: 150 }, STOCK = '[data-part=widget-textarea] textarea'
 const PICTURE = '[data-media-region] .image-preview, [data-media-region] .video-preview', SHOWN = '[data-media-region] :is(img, video)'
-const PANELS = '[data-subgraph-io-panel]', PREVIEW = 200
+const PANELS = '[data-subgraph-io-panel]', PREVIEW = 200, MARGIN = 26, USUAL = 1.46
+/** Where the parts of a sheet lie, ComfyUI's two panels are away: what they say stands on the parts. */
+const withPanels = () => !('ulParts' in document.documentElement.dataset)
 const page = document.documentElement
 document.head.appendChild(document.createElement('style')).textContent = `
 .lg-node[data-ul-laid=picture] { min-height: 0; height: calc(var(--node-height) - var(--ul-more, 0px)); }
@@ -38,6 +40,13 @@ function table(beside) {
   return { left: free.left + EDGE - 8, top: top + EDGE - 4, right: free.right - EDGE + 8, bottom: (bar?.top > innerHeight / 2 ? bar.top - 4 : free.bottom) - EDGE }
 }
 
+/** The part of the window where sheets may lie. Inside, the opened sheet fills it and its parts keep a margin. */
+export const roomFor = () => { const { left, top, right, bottom } = table(fold()); return { left: left - 6, top: top - 8, right: right + 6, bottom: bottom + 8 } }
+function tableInside(beside) {
+  const { left, top, right, bottom } = table(beside), edge = beside ? 10 : MARGIN
+  return { left: left + edge, top: top + edge, right: right - edge, bottom: bottom - edge }
+}
+
 function look(box, room, scale) {
   const { ds, canvas, graph } = app.canvas, at = canvas.getBoundingClientRect(), [left, top, right, bottom] = box
   const middle = (from, to, low, high) => Math.max(from, (from + to - (high - low) * scale) / 2) / scale - low
@@ -64,9 +73,9 @@ export function lookAgain(held) {
 
 /** Everything of this level in view as it lies, at most at full size. */
 export function fit() {
-  const { graph } = app.canvas, all = [...graph.nodes, graph.inputNode, graph.outputNode].filter(Boolean).map(({ pos, size }) => [pos[0], pos[1] - HEAD, pos[0] + size[0], pos[1] + size[1]])
+  const { graph } = app.canvas, all = [...graph.nodes, ...(withPanels() ? [graph.inputNode, graph.outputNode] : [])].filter(Boolean).map(({ pos, size }) => [pos[0], pos[1] - HEAD, pos[0] + size[0], pos[1] + size[1]])
   if (!graph.nodes.length) return
-  const box = [0, 1, 2, 3].map(side => Math[side < 2 ? 'min' : 'max'](...all.map(each => each[side]))), room = table(fold())
+  const box = [0, 1, 2, 3].map(side => Math[side < 2 ? 'min' : 'max'](...all.map(each => each[side]))), room = (graph === front() ? table : tableInside)(fold())
   look(box, room, Math.min((room.right - room.left) / (box[2] - box[0]), (room.bottom - room.top) / (box[3] - box[1]), 1))
 }
 
@@ -85,8 +94,8 @@ function measure(element, wide, act) {
 }
 
 const FIELDS = `${STOCK}, [data-ul-grows] :is(textarea, p)`
-const needs = (element, width) => measure(element, width, () => {
-    const more = [...element.querySelectorAll(FIELDS)].filter(field => field.checkVisibility()).map(field => Math.max(field.scrollHeight, field.matches(STOCK) ? FIELD.wants : 0) - field.clientHeight)
+const needs = (element, width, field = FIELD.wants) => measure(element, width, () => {
+    const more = [...element.querySelectorAll(FIELDS)].filter(field => field.checkVisibility()).map(each => Math.max(each.scrollHeight, each.matches(STOCK) ? field : 0) - each.clientHeight)
     const own = [...element.querySelectorAll('[data-ul-grows]')].map(field => Math.max(field.scrollHeight, field.querySelector('.ul-fresh') ? FIELD.blank : 0) - field.clientHeight)
     const least = element.offsetHeight + HEAD - TITLE + own.reduce((all, each) => all + each, 0)
     return { least, wants: least + more.reduce((all, each) => all + Math.max(each, 0), 0) }
@@ -101,7 +110,10 @@ function words({ node, element, role }, column, wide) {
 /** The shape of the next picture, as far as the sheets tell. */
 function wanted() {
   const [wide, high] = ['width', 'height'].map(name => front().nodes.flatMap(({ widgets }) => widgets ?? []).find(each => each.name === name)?.value)
-  return wide > 0 && high > 0 ? wide / high : 0
+  if (wide > 0 && high > 0) return wide / high
+  // Nothing is said about it, so it will have the shape of the picture that goes in.
+  const given = app.canvas.graph === front() && sheets().find(({ role, element }) => role === 'given' && element?.querySelector(SHOWN)?.naturalWidth)?.element.querySelector(SHOWN)
+  return given ? given.naturalWidth / given.naturalHeight : 0
 }
 
 function picture({ element, node, role }, column, [, , wide, high]) {
@@ -153,36 +165,59 @@ export function layInside(first) {
   takeNote(graph)
   const other = beside !== its.beside
   if (!first && !other && lookedElsewhere()) return
-  const theirs = beside ? its.own.pane : its.file, all = sheets(), panels = [...document.querySelectorAll(PANELS)]
+  const theirs = beside ? its.own.pane : (its.own.wide || withPanels()) && its.file, all = sheets(), panels = withPanels() ? [...document.querySelectorAll(PANELS)] : null
   its.beside = beside
-  if (!beside || theirs) {
+  if (theirs) {
     if (other && (its.put || theirs !== its.file)) lieAt(graph, theirs)
     its.put = beside ? boxes(graph) : null
     return fit()
   }
-  if (all.some(({ element, node }) => !element || node.flags?.collapsed) || panels.length !== 2) return fit()
-  const { ds, canvas } = app.canvas, at = canvas.getBoundingClientRect(), room = table(true), box = id => its.file.get(id)
+  if (all.some(({ element, node }) => !element || node.flags?.collapsed) || (panels && panels.length !== 2)) return fit()
+  if (!beside) return hangUp(graph, its, all)
+  const { ds, canvas } = app.canvas, at = canvas.getBoundingClientRect(), room = tableInside(true), box = id => its.file.get(id)
   // A panel is drawn somewhat above or below the place ComfyUI keeps for it.
   const panel = (id, element, node) => ({ id, least: () => element.offsetHeight + HEAD - TITLE, off: node.pos[1] - (element.getBoundingClientRect().top - at.top) / ds.scale + ds.offset[1] })
-  const [entry, exit] = [panel('in', panels[0], graph.inputNode), panel('out', panels[1], graph.outputNode)]
+  const [entry, exit] = panels ? [panel('in', panels[0], graph.inputNode), panel('out', panels[1], graph.outputNode)] : []
   const parts = [...all].sort((one, other) => box(String(one.node.id))[0] - box(String(other.node.id))[0] || box(String(one.node.id))[1] - box(String(other.node.id))[1]).map(({ node, element }) => {
     const preview = element.querySelector('[data-media-region]') ? PREVIEW : 0
-    return { id: String(node.id), least: wide => preview + needs(element, wide).least }
+    return { id: String(node.id), least: wide => (pictureOn(element, wide) || preview) + needs(element, wide).least }
   })
-  const laid = shelves([entry, ...parts, exit], { wide: room.right - room.left, high: room.bottom - room.top })
+  const laid = shelves([entry, ...parts, exit].filter(Boolean), { wide: room.right - room.left, high: room.bottom - room.top })
   if (!laid) return fit()
   for (const { node, element } of all) {
     const [left, top, wide, high] = laid.boxes.get(String(node.id))
     put(node, [left, top + HEAD, wide, high - HEAD])
     element.dataset.ulLaid = 'words'
   }
-  for (const { id, off } of [entry, exit]) {
+  for (const { id, off } of panels ? [entry, exit] : []) {
     const [left, top] = laid.boxes.get(id)
     graph[id === 'in' ? 'inputNode' : 'outputNode'].pos = [left, Math.round(top + HEAD - TITLE + off)]
   }
   its.put = boxes(graph)
   const ends = [...laid.boxes.values()]
   look([0, 0, Math.max(...ends.map(([left, , wide]) => left + wide)), Math.max(...ends.map(([, top, , high]) => top + high))], room, laid.scale)
+}
+
+/** How much of a part is picture: one that is there, or the paper one will come to. */
+function pictureOn(element, wide) {
+  const paper = element.querySelector('.ul-blank'), { naturalWidth: its = 0, naturalHeight: high = 0 } = paper?.querySelector('img:not([hidden])') ?? {}
+  return paper ? wide / (its && high ? its / high : wanted() || USUAL) : 0
+}
+
+function hangUp(graph, its, all) {
+  const outer = ([left, top, wide, high]) => [left, top - HEAD, wide, high + HEAD], file = new Map(all.map(({ node }) => [String(node.id), outer(its.file.get(String(node.id)))]))
+  const laid = hang(file, new Map(all.map(({ node, element, role }) => {
+    const id = String(node.id), [, , wide, high] = file.get(id), { least, wants } = needs(element, wide, 0), all = Math.max(least, Math.min(wants, high)) + pictureOn(element, wide)
+    // A picture that went in is there to be recognised, and leaves the room to the others.
+    return [id, role === 'gives' || paints(node) ? all : Math.max(Math.min(all, high), least)]
+  })))
+  for (const { node, element } of all) {
+    const [left, top, wide, high] = laid.get(String(node.id))
+    put(node, [left, top + HEAD, wide, high - HEAD])
+    element.dataset.ulLaid = 'words'
+  }
+  its.put = boxes(graph)
+  fit()
 }
 
 function lieAt(graph, places) {

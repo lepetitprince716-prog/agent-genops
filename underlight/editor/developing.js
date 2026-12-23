@@ -44,9 +44,9 @@ function roomOn({ node, element, box: own }) {
   const from = own.offsetParent.getBoundingClientRect(), zoom = from.width / own.offsetParent.offsetWidth || 1
   const inside = ({ left, top, right, bottom }) => [left - from.left, top - from.top, right - from.left, bottom - from.top].map(at => at / zoom)
   if (!node.subgraph) return inside((picturesOf(element)[0]?.parentElement ?? element.querySelector('.ul-blank') ?? own.offsetParent).getBoundingClientRect())
-  const rows = [...element.querySelectorAll('.lg-slot, [data-testid=node-widget]')].filter(row => row.checkVisibility()), foot = element.querySelector('[data-testid=subgraph-enter-button]')
+  const rows = [...element.querySelectorAll('.lg-slot, [data-testid=node-widget]')].filter(row => row.checkVisibility() && row.offsetHeight), foot = element.querySelector('[data-testid=subgraph-enter-button]')
   const top = Math.max(0, ...rows.map(row => inside(row.getBoundingClientRect())[3])) + 12
-  return [0, top, own.offsetParent.offsetWidth, (foot?.checkVisibility() ? inside(foot.getBoundingClientRect())[1] : own.offsetParent.offsetHeight) - 12]
+  return [0, top, own.offsetParent.offsetWidth, foot?.checkVisibility() ? inside(foot.getBoundingClientRect())[1] - 12 : own.offsetParent.offsetHeight]
 }
 
 function lay(its, shape) {
@@ -57,7 +57,7 @@ function lay(its, shape) {
   const fills = !its.shape || alike(its.shape, wide / high), across = fills ? wide : Math.min(wide, high * its.shape), down = fills ? high : across / its.shape
   const put = ({ style }, x, y, w, h) => Object.assign(style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
   put(its.box, left, top, wide, high)
-  its.box.toggleAttribute('data-covers', Boolean(picturesOf(its.element).length))
+  its.box.toggleAttribute('data-covers', Boolean(picturesOf(its.element).length) || isInner(its.node.graph))
   put(its.view, (wide - across) / 2, (high - down) / 2, across, down)
   if (its.across !== across) {
     its.across = across
@@ -214,8 +214,10 @@ async function take(graph, run, { preview, at, share }) {
 async function end(run, phase) {
   run.drawing = false
   const place = !isInner(app.canvas.graph) && givesOf(sheets()), its = place && papers.get(place.node)
-  for (const { element } of sheets()) element?.removeAttribute('data-ul-developing')
-  if (its) delete its.box.dataset.runs
+  for (const { element, node } of sheets()) {
+    element?.removeAttribute('data-ul-developing')
+    if (papers.has(node)) delete papers.get(node).box.dataset.runs
+  }
   if (phase === 'done' && place) {
     const fresh = () => place.element.querySelector('video') || picturesOf(place.element).some(image => addressOf(image) !== run.was && image.complete && image.naturalWidth)
     for (const until = performance.now() + (its?.box.dataset.shown === undefined ? 400 : ARRIVES); !fresh() && performance.now() < until && !run.drawing;) await new Promise(done => setTimeout(done, 40))

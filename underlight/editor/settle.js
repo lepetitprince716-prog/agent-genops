@@ -2,6 +2,7 @@ import { app } from '/scripts/app.js'
 import { api } from '/scripts/api.js'
 import { fit, lay, layAgain, layInside, letGo, lookAgain, lookedElsewhere, trim } from './place.js'
 import { expect, remember } from './places.js'
+import { takeAll } from './own.js'
 import { build, front, label, markOf, note, noted, sheets, tell } from './table.js'
 
 const page = document.documentElement
@@ -129,6 +130,8 @@ app.registerExtension({
       loading.delete(graph)
       opened = graph
       if (inFront) show()
+      // Somebody was quicker than the file and is inside a sheet by now.
+      if (inFront && markOf(graph) && app.canvas.graph !== graph && front() === graph) comeBack('level', true)
     }
   },
   onGraphLoadError() {
@@ -157,6 +160,15 @@ app.registerExtension({
       comeBack('level', !view).then(() => view && app.canvas.graph === newGraph && lookAgain(view))
     })
     api.addEventListener('graphChanged', () => setTimeout(dot))
+    // Our controls are made for the new nodes. Where somebody goes back to the old ones, the sheet is ComfyUI's until they return.
+    app.ui.settings.addEventListener?.('Comfy.VueNodes.Enabled.change', () => setTimeout(async () => {
+      const root = front()
+      if (!markOf(root)) return
+      if (app.extensionManager.setting.get('Comfy.VueNodes.Enabled')) return comeBack('tab', true)
+      await leave()
+      takeAll([root, ...root.subgraphs.values()].flatMap(({ nodes }) => nodes))
+      app.canvas.setDirty(true, true)
+    }))
     let due
     const again = () => {
       if (shown) layAgain()

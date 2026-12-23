@@ -11,7 +11,7 @@ function wanted(all) {
   const { phase, at, preview } = moment(), by = role => all.find(sheet => sheet.role === role)
   if (phase !== 'drawing') last = ''
   else if (at) last = at
-  return (phase === 'drawing' && ((preview && by('gives')) || sheetAt(last))) || by(phase === 'done' ? 'gives' : 'writes') || all[0]
+  return (phase === 'drawing' && ((preview && !page.hasAttribute('data-ul-inside') && by('gives')) || sheetAt(last))) || by(phase === 'done' ? 'gives' : 'writes') || all[0]
 }
 
 function light() {

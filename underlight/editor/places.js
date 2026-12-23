@@ -61,9 +61,9 @@ function writeDown(root, data) {
     if (!its) continue
     if (put) restore(its, file)
     if (slots) restoreSlots(its, file, slots)
-    const said = { ...(own.wide && graph === root ? { wide: true } : {}), ...(own.pane ? { pane: Object.fromEntries(own.pane) } : {}) }
+    const said = { ...(own.wide ? { wide: true } : {}), ...(own.pane ? { pane: Object.fromEntries(own.pane) } : {}) }
     if (graph === root) Object.assign(places, said)
-    else if (own.pane) inside[graph.id] = said
+    else if (own.pane || own.wide) inside[graph.id] = said
   }
   if (Object.keys(inside).length) places.inside = inside
   const mark = { ...data.extra.underlight }

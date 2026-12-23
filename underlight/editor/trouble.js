@@ -7,7 +7,7 @@ import { heed, look, said } from './said.js'
 import { current, facts } from './sheet.js'
 import { standing } from './table.js'
 
-const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/'
+const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/', SEE = 'see'
 
 /** What is wrong, in one line above the button, with a quiet second one and what can be done about it. */
 export const line = h('div', { className: 'ul-short', role: 'status', hidden: true })
@@ -27,7 +27,8 @@ export function lack() {
   return { word: again ?? (missing.bytes ? say('desk.first.fetch', { size: missing.size }) : say('editor.lacks.take')), get }
 }
 
-/** A file from elsewhere names its models itself, and nobody here knows where to fetch them. ComfyUI's notice knows, so it stays. */
+/** A file from elsewhere names its models itself, and nobody here knows where to fetch them. ComfyUI's list of what is wrong knows, so our line leads there. */
+const toTheList = () => document.querySelector('[data-testid=error-overlay-see-errors]')
 const named = () => [...new Set((store('missingModel')?.missingModelCandidates ?? []).filter(({ isMissing }) => isMissing !== false).map(({ name }) => String(name).split(/[\\/]/).pop()))]
 const stranger = () => Boolean(current() && !current().card)
 
@@ -112,6 +113,7 @@ function whyRefused() {
 
 /** Do what a trouble offers, here where it can be done here, else on the page. */
 async function repair({ do: name, with: given }) {
+  if (name === SEE) return toTheList()?.click()
   if (busy) return
   busy = true
   show()
@@ -151,7 +153,7 @@ function hush() {
     for (const host of hosts) if (candidates.filter(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0] === host).every(told)) rules += calm(`[data-node-id="${CSS.escape(host)}"][data-error=missing]`)
     if (broken) rules += calm('[data-error=error]')
     const others = ['missingMedia', 'missingNodesError'].some(name => hasMore(store(name))) || (!broken && hasMore(store('executionError')))
-    if ((candidates.length || broken) && candidates.every(told) && !others && !stranger()) rules += `${ROOT} [data-testid=error-overlay] { display: none; }`
+    if ((candidates.length || broken) && candidates.every(told) && !others && (!stranger() || line.querySelector('.ul-ways'))) rules += `${ROOT} [data-testid=error-overlay] { display: none; }`
   }
   if (quiet.textContent !== rules) quiet.textContent = rules
 }
@@ -173,7 +175,7 @@ function words() {
   if (missing?.files.length) {
     if (refused) return { first: refused.say }
     const count = missing.files.length, { folder, free } = missing
-    if (stranger()) return { first: say('editor.lacks', { count }), then: missing.files.join(', ') }
+    if (stranger()) return { first: say('editor.lacks', { count }), then: missing.files.join(', '), repairs: toTheList() ? [{ do: SEE, say: toTheList().textContent.trim() }] : [] }
     return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder, free }) } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder }) }
   }
   if (refused) return { first: refused.say, repairs: refused.repairs }
@@ -193,6 +195,7 @@ function show() {
   line.ariaBusy = busy
   line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', {}, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [])
   layAgain()
+  hush()
 }
 
 let left = () => {}, waiting = 0
@@ -213,7 +216,7 @@ standing(async (sheets, why) => {
     answered = ''
     await Promise.race([Promise.all([find(), current()?.version && whyBroken()]), new Promise(done => setTimeout(done, SOON))])
     left()
-    const ends = ['missingModel', 'executionError', 'missingMedia', 'missingNodesError'].map(name => store(name)?.$subscribe(() => setTimeout(() => stranger() ? (find(), hush()) : hush())))
+    const ends = ['missingModel', 'executionError', 'missingMedia', 'missingNodesError'].map(name => store(name)?.$subscribe(() => setTimeout(() => stranger() ? (find(), show()) : hush(), stranger() ? 200 : 0)))
     left = () => ends.forEach(end => end?.())
   }
   show()

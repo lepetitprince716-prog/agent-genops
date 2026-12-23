@@ -7,6 +7,12 @@ export const front = () => app.canvas?.graph?.rootGraph ?? app.canvas?.graph
 export const isInner = graph => graph?.isRootGraph === false
 export const elementOf = node => document.querySelector(`[data-testid=transform-pane] .lg-node[data-node-id="${node.id}"]`)
 
+/** The node that stands for this inner graph, one level up. */
+export function hostOf(graph) {
+  const root = graph?.rootGraph ?? graph
+  return root && [root, ...root.subgraphs.values()].flatMap(({ nodes }) => nodes).find(({ subgraph }) => subgraph === graph)
+}
+
 const MAKES = /^(Save|Preview)(Image|Video|Animated|WEBM|Audio)/
 const TAKES = /^Load(Image|Video|Audio)/
 
@@ -21,10 +27,19 @@ function roleOf(node) {
   const card = node.subgraph || !isInner(node.graph) ? cardOf(node) : null
   if (card?.role) return card.role
   if (card?.picture || MAKES.test(node.type)) return 'gives'
+  if (isLast(node)) return 'gives'
   if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'
   if (TAKES.test(node.type)) return 'given'
   return card?.show?.length ? 'numbers' : 'step'
 }
+
+/** Inside, the sheet the picture leaves by. */
+function isLast({ id, graph, subgraph }) {
+  return Boolean(subgraph && isInner(graph)) && graph.outputs.some(({ type, linkIds }) => /IMAGE|VIDEO/.test(type) && linkIds.some(link => graph.links.get(link)?.origin_id == id))
+}
+
+/** Inside, whether this sheet is one a picture grows on. */
+export const paints = ({ graph, subgraph }) => Boolean(subgraph && isInner(graph)) && subgraph.nodes.some(({ type }) => /^(KSampler|SamplerCustom)/.test(type))
 
 /** The sheets of the level in front: `[{ node, element, role }]`, or none when the file is not ours. */
 export function sheets() {
@@ -75,6 +90,7 @@ export function label() {
   const inner = isInner(app.canvas.graph) && markOf(front())
   if (inner) page.dataset.ulInside = app.canvas.graph.name
   else delete page.dataset.ulInside
+  page.toggleAttribute('data-ul-parts', Boolean(inner && app.canvas.graph.nodes.some(node => node.subgraph)))
 }
 
 const tab = () => app.extensionManager?.workflow?.activeWorkflow

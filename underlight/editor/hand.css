@@ -24,20 +24,26 @@
 .lg-node[data-ul-measured] .ul-hand .ul-fresh textarea { height: 200px !important; }
 .lg-node[data-ul-measured] .ul-hand .ul-prompt textarea { height: min(78px, var(--ul-whole, 78px)) !important; }
 
-/* ComfyUI's own rows on the sheet one writes on: two beside each other where there is room, the name at the left, the number at the right. */
+/* On the sheet one writes on the rows lie two beside each other where there is room. */
 .lg-node:has(.ul-words) [data-testid=node-widgets] { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); grid-template-rows: minmax(120px, 1fr); align-content: start; gap: 2px 32px; margin: 0 24px; }
 .lg-node:has(.ul-words) [data-widget-type=underlight] { grid-column: 1 / -1; margin-inline: 0 !important; }
-.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) { --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0; }
-.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) :is(span, div, input, button, label) { font-size: 15px; }
-.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > [data-part=widget-label] { order: -2; flex: 1 0 auto; max-width: 62%; margin-right: auto; padding-inline: 0; }
 .lg-node:has(.ul-words) [data-widget-name=underlight_kind] { grid-column: 1 / -1; }
 .lg-node:has(.ul-words) [data-widget-type=underlight]:has(.ul-why):not(:has(.ul-why p)) { grid-column: span 1 / -1; }
-.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > [data-testid=value-control] { order: -1; }
-.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > div { margin-left: 0; }
-.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) { background: none; }
-.lg-node:has(.ul-words) [data-part=widget-stepper] { opacity: .55; }
-.lg-node:has(.ul-words) [data-part=widget-stepper]:is(:hover, :focus-visible) { opacity: 1; }
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; font-weight: 500; }
+
+/* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
+:root[data-underlight-sheet] .lg-node[data-ul-stack] [data-testid=node-widget]:not([data-widget-type=underlight]) {
+  --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0;
+  & :is(span, div, input, button, label) { font-size: 15px; }
+  & :is([data-part=widget-number], [data-part=widget-field], [data-part=widget-textarea]) { background: none; }
+  & :is([data-part=widget-number], [data-part=widget-field]) > [data-part=widget-label] { order: -2; flex: 1 1 0; min-width: 3em; max-width: none; padding-inline: 0; }
+  & :is([data-part=widget-number], [data-part=widget-field]) > [data-testid=value-control] { order: -1; }
+  & :is([data-part=widget-number], [data-part=widget-field]) > div { margin-left: 0; }
+  & [data-part=widget-number] > div { flex: none; }
+  & [data-part=widget-number] > div[style*=clip-path] { inset: auto 0 0; height: 3px; border-radius: 2px; background: var(--ul-mark); }
+  & [data-part=widget-stepper] { opacity: .55; }
+  & [data-part=widget-stepper]:is(:hover, :focus-visible) { opacity: 1; }
+}
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }

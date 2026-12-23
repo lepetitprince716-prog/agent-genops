@@ -9,8 +9,9 @@ HERE = Path(__file__).parent
 WIDE, SMALL, LOW = (1590, 792), (1350, 732), (1276, 600)
 PANE = (728, 860)
 TRY = """
-import { plan } from './plan.js'
-console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([sheets, [wide, high], beside]) => {
+import { hang, plan } from './plan.js'
+if (process.argv[3]) console.log(JSON.stringify(Object.fromEntries(hang(new Map(Object.entries(JSON.parse(process.argv[2]))), new Map(Object.entries(JSON.parse(process.argv[3])))))))
+else console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([sheets, [wide, high], beside]) => {
   const { scale, boxes } = plan(sheets.map(({ least, wants, ...rest }) => ({ ...rest, least: wide => (Array.isArray(least) ? least[wide < least[0] ? 1 : 2] : least), wants: () => wants })), { wide, high }, beside)
   return [scale, Object.fromEntries(boxes)]
 })))
@@ -54,6 +55,32 @@ class Plan(unittest.TestCase):
         ((_, boxes),) = self.plans(([words("words", 1, least=[760, 540, 500]), picture("result", "gives", 2)], (948, 1100), True))
         self.assertLess(boxes["words"][2], 760)
         self.assertGreaterEqual(boxes["words"][3], 540)
+
+    def test_what_goes_in_lies_above_the_words_where_the_new_picture_gets_much_larger_by_it(self):
+        short = [*CIRCLE[:2], words("words", 2, least=290, wants=290), CIRCLE[3]]
+        tall = [picture("old", "given", 1, 0.68, 320), words("words", 2, least=290, wants=700), picture("result", "gives", 3, 0.68)]
+        (_, boxes), (_, beside) = self.plans((short, WIDE, False), (tall, WIDE, False))
+        self.assertGreater(boxes["result"][2], 900)
+        self.assertGreater(boxes["words"][1], boxes["old"][1] + boxes["old"][3])
+        self.assertLess(boxes["words"][1] + 60, boxes["result"][3])
+        self.assertEqual(beside["words"][1], 0)
+
+    def test_what_is_written_reaches_down_to_every_picture_that_goes_in(self):
+        low = [*CIRCLE[:2], words("words", 2, least=280, wants=280), CIRCLE[3]]
+        for scale, boxes in self.plans((low, WIDE, False), (low, SMALL, False)):
+            self.assertGreaterEqual(boxes["words"][1] + boxes["words"][3] - boxes["mark"][1], 60)
+
+    def test_the_parts_inside_are_as_high_as_what_is_on_them_and_those_below_move_up(self):
+        file = {"start": [0, 0, 225, 330], "words": [0, 380, 225, 370], "one": [280, 0, 340, 330], "two": [680, 0, 340, 330], "steps": [280, 380, 740, 370], "last": [1080, 0, 450, 750]}
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "plan.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(TRY, encoding="utf-8")
+            needs = {"start": 260, "words": 370, "one": 420, "two": 300, "steps": 230, "last": 380}
+            boxes = json.loads(subprocess.run(["node", "try.js", json.dumps(file), json.dumps(needs)], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
+        self.assertEqual({name: box[3] for name, box in boxes.items()}, needs)
+        self.assertEqual([(box[0], box[2]) for box in boxes.values()], [(file[name][0], file[name][2]) for name in boxes])
+        self.assertEqual((boxes["words"][1], boxes["steps"][1], boxes["last"][1]), (260 + 48, 420 + 48, 0))
 
     def assertShape(self, box, ratio):
         self.assertAlmostEqual((box[2] - 16) / (box[3] - 90), ratio, delta=0.02)

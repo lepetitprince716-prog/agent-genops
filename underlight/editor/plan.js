@@ -4,7 +4,7 @@
  *  Boxes are `[left, top, wide, high]` with the head, from 0. */
 export const HEAD = 52
 
-const GUTTER = 56, STACK = 24, CLOSE = 20, WRITES = 560
+const GUTTER = 56, BELOW = 48, REACH = 100, STACK = 24, CLOSE = 20, WRITES = 560
 const SCALES = [1, 0.95, 0.9, 0.85, 0.8]
 /** Narrower than this nobody writes under a picture. */
 const NARROW = 440
@@ -80,8 +80,25 @@ function row(sheets, wide, high, writes, strict) {
   }
   for (const sheet of sheets) {
     const alone = columns.find(each => each.includes(sheet)).length === 1, beside = [...boxes].filter(([other]) => other.kind === 'gives').map(([, box]) => box[3])
+    // The arrow from the lowest sheet before it comes in straight.
+    const before = columns[columns.findIndex(each => each.includes(sheet)) - 1]
+    if (!isPicture(sheet) && alone && before) boxes.get(sheet)[3] = Math.max(boxes.get(sheet)[3], ...before.map(each => boxes.get(each)[1] + Math.min(REACH, boxes.get(each)[3] / 2)))
     if (sheet.open && alone && beside.length) boxes.get(sheet)[3] = Math.max(boxes.get(sheet)[3], ...beside)
   }
+  return boxes
+}
+
+/** What goes in above what one writes, and the picture at their right with all the room that is left. */
+const OVER = 40, MEET = 60
+function above({ gives, given, words: [writes, ...more] }, wide, high) {
+  if (gives.length !== 1 || !given.length || !writes || more.length) return null
+  const rest = wide - WRITES - GUTTER, right = rest > 0 && picture(gives[0], rest, high, GOOD), least = writes.least(WRITES), share = (WRITES - CLOSE * (given.length - 1)) / given.length
+  if (!right || share < NARROWEST) return null
+  const room = high - OVER - Math.max(least, Math.min(writes.wants(WRITES), high * .6)), sizes = given.map(sheet => picture(sheet, share, room, SMALL))
+  if (sizes.includes(null)) return null
+  const under = Math.max(...sizes.map(([, its]) => its)) + OVER, boxes = new Map([[gives[0], [WRITES + GUTTER, 0, ...right]], [writes, [0, under, WRITES, Math.min(high - under, Math.max(least, writes.wants(WRITES)))]]])
+  if (right[1] < under + MEET) return null
+  sizes.reduce((left, size, index) => (boxes.set(given[index], [left, under - OVER - size[1], ...size]), left + size[0] + CLOSE), 0)
   return boxes
 }
 
@@ -154,8 +171,10 @@ function besides({ gives, given, words }, wide, high, left, strict) {
 
 const seen = (boxes, scale) => Math.max(0, ...[...boxes].filter(([{ kind }]) => kind === 'gives').map(([sheet, [, , wide, high]]) => (wide - sheet.inset) * (high - sheet.chrome) * scale * scale))
 
+const sorted = sheets => ({ gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)) })
+
 function narrow(sheets, wide, high, strict) {
-  const by = { gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)) }
+  const by = sorted(sheets)
   const one = under(by, wide, high, strict), two = wide >= 600 && by.gives.length && by.words.length ? [340, 380, 420].map(left => besides(by, wide, high, left, strict)).filter(Boolean) : []
   return [...(one ? [[one, GAIN]] : []), ...two.map(each => [each, 1])].sort(([a, by], [b, its]) => seen(b, 1) * its - seen(a, 1) * by)[0]?.[0]
 }
@@ -194,9 +213,26 @@ export function shelves(sheets, { wide, high }) {
   return null
 }
 
+/** Inside a sheet in a wide window: the parts stand where the file has them, each as high as what is on it, and the ones below move up.
+ *  `boxes` with the head, `needs` the height by number. */
+export function hang(boxes, needs) {
+  const laid = new Map(), beside = (one, other) => one[0] < other[0] + other[2] && other[0] < one[0] + one[2]
+  for (const [id, box] of [...boxes].sort(([, one], [, other]) => one[1] - other[1])) {
+    const above = [...laid].filter(([other]) => beside(box, boxes.get(other)) && boxes.get(other)[1] + boxes.get(other)[3] <= box[1] + 1)
+    const top = above.length ? Math.max(...above.map(([other, its]) => its[1] + its[3] + Math.min(box[1] - boxes.get(other)[1] - boxes.get(other)[3], BELOW))) : box[1]
+    laid.set(id, [box[0], top, box[2], needs.get(id)].map(Math.round))
+  }
+  return laid
+}
+
 /** `{ scale, boxes: Map(id -> box) }`: at full size when it fits, and never smaller than 80 %. */
 export function plan(sheets, { wide, high }, beside) {
-  const at = (scale, strict) => (beside ? narrow(sheets, wide / scale, high / scale, strict) : row(sheets, wide / scale, high / scale, WRITES, strict) ?? row(sheets, wide / scale, high / scale, 0, strict))
+  const inRow = (scale, strict) => row(sheets, wide / scale, high / scale, WRITES, strict) ?? row(sheets, wide / scale, high / scale, 0, strict)
+  const at = (scale, strict) => {
+    if (beside) return narrow(sheets, wide / scale, high / scale, strict)
+    const one = inRow(scale, strict), two = above(sorted(sheets), wide / scale, high / scale)
+    return two && (!one || seen(two, 1) > seen(one, 1) * GAIN) ? two : one
+  }
   const least = SCALES.at(-1), scale = SCALES.find(each => at(each, GOOD)) ?? least
   const boxes = at(scale, GOOD) ?? at(least, SMALL) ?? at(least, ANY) ?? row(sheets, wide / least, high / least, 0, ANY)
   return { scale, boxes: new Map([...boxes].map(([{ id }, box]) => [id, box.map(Math.round)])) }

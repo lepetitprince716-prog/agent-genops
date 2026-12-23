@@ -24,6 +24,14 @@ export function own(node, name, element, { head = false, grow = false, over = fa
   return () => away(node, widget)
 }
 
+/** Nothing of ours stays on these nodes, for a page that draws them the old way. */
+export function takeAll(nodes) {
+  for (const node of nodes) {
+    for (const widget of (node.widgets ?? []).filter(({ type }) => type === 'underlight')) away(node, widget)
+    for (const strip of Object.values(strips.get(node) ?? {})) strip.remove()
+  }
+}
+
 function away(node, widget) {
   watched.unobserve(widget.element)
   if (node.widgets?.includes(widget)) node.removeWidget(widget)

@@ -2,10 +2,13 @@ import { say } from './hub.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { ruled } from './pencil.js'
-import { sheets, standing } from './table.js'
+import { finished, givenTo } from './inside.js'
+import { layAgain } from './place.js'
+import { front, isInner, paints, sheets, standing } from './table.js'
 
 const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const EDGE = 24, OVER = 9, SAME = .02
+const outside = () => front().nodes.map(node => ({ node }))
 const papers = new WeakMap()
 
 /** How wide and high the next picture will be, as far as the sheets tell. */
@@ -29,6 +32,7 @@ function rule(paper) {
   const width = paper.element.clientWidth
   if (!width) return
   const top = taken(paper.element), height = paper.element.clientHeight - top
+  if (!paper.picture.hidden) return lieWhole(paper, width, top, height)
   if (height < 4 * EDGE) return paper.element.style.setProperty('visibility', 'hidden')
   paper.element.style.visibility = ''
   paper.element.style.paddingTop = `${top}px`
@@ -36,11 +40,19 @@ function rule(paper) {
   const w = Math.round(wide * by), h = Math.round(high * by), x = (width - w) / 2, y = top + (height - h) / 2, key = [x, y, w, h].join()
   if (paper.key === key) return
   paper.key = key
+  paper.words.style.maxWidth = `${w - 2 * EDGE}px`
   const line = (seed, ax, ay, bx, by) => ruled([x + ax, y + ay], [x + bx, y + by], { seed })
   paper.path.setAttribute('d', [
     line(41, -OVER, 0, w + OVER - 2, 0), line(43, -OVER + 3, h, w + OVER, h), line(47, 0, -OVER + 2, 0, h + OVER), line(53, w, -OVER, w, h + OVER - 3),
     line(5, w / 2, -10, w / 2, 14), line(6, w / 2, h - 14, w / 2, h + 10), line(7, -10, h / 2, 14, h / 2), line(8, w - 14, h / 2, w + 10, h / 2),
   ].join(''))
+}
+
+/** Inside, a sheet shows the picture it was given or gave: from edge to edge, below what is written on it. */
+function lieWhole({ element, picture }, width, top, height) {
+  const gap = top ? EDGE / 2 : 0, by = Math.min(width / picture.naturalWidth, Math.max(height - gap, 0) / picture.naturalHeight) || 0, w = picture.naturalWidth * by, h = picture.naturalHeight * by
+  element.style.visibility = h < 60 ? 'hidden' : ''
+  Object.assign(picture.style, { left: `${(width - w) / 2}px`, top: `${top + gap}px`, width: `${w}px`, height: `${h}px` })
 }
 
 const grown = new ResizeObserver(all => all.forEach(({ target }) => rule(papers.get(target))))
@@ -50,8 +62,10 @@ function paperFor(node) {
   const element = Object.assign(document.createElement('div'), { className: 'ul-blank' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   element.dataset.underlightPicture = ''
   const path = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), words = document.createElement('p')
-  element.append(svg, words)
-  const paper = { element, path, words, shape: null, key: '' }
+  const picture = Object.assign(new Image(), { alt: '', draggable: false, hidden: true })
+  picture.addEventListener('load', () => (rule(paper), layAgain()))
+  element.append(svg, words, picture)
+  const paper = { element, path, words, picture, shape: null, key: '' }
   papers.set(node, paper).set(element, paper)
   grown.observe(element)
   return paper
@@ -78,12 +92,23 @@ function fit(element) {
 }
 
 function lay() {
-  const all = sheets(), wanted = shape(all)
+  const all = sheets(), wanted = shape(isInner(all[0]?.node.graph) ? outside() : all)
   for (const { node, element, role } of all) {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
-    if (role !== 'gives') continue
-    const blank = !shows(element)
+    const address = isInner(node.graph) && node.subgraph ? (role === 'gives' ? finished() : givenTo(node)) : ''
+    if (role !== 'gives' && !address && !paints(node)) continue
+    if (address) {
+      const paper = paperFor(node)
+      element.removeAttribute('data-ul-blank')
+      paper.element.classList.add('ul-inlaid')
+      paper.picture.hidden = false
+      if (paper.picture.getAttribute('src') !== address) paper.picture.src = address
+      own(node, 'blank', paper.element, { over: true })
+      rule(paper)
+      continue
+    }
+    const blank = paints(node) || !shows(element)
     element.toggleAttribute('data-ul-blank', blank)
     if (!blank) {
       if (papers.has(node)) papers.get(node).element.remove()
@@ -91,8 +116,10 @@ function lay() {
     }
     const paper = paperFor(node)
     paper.shape = wanted
+    paper.picture.hidden = true
+    paper.element.classList.remove('ul-inlaid')
     // a picture that is only being fetched says nothing
-    const words = moment().phase === 'done' ? '' : say('editor.blank')
+    const words = role !== 'gives' || moment().phase === 'done' ? '' : say('editor.blank')
     if (paper.words.textContent !== words) paper.words.textContent = words
     own(node, 'blank', paper.element, { over: true })
     rule(paper)

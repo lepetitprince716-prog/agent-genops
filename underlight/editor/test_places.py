@@ -76,6 +76,18 @@ const FILE = [[1, 0, 0, 440, 480], [2, 496, 0, 955, 760]], WAS = FILE.map(box =>
   assert.deepEqual(places(data), [[0, 52, 560, 300], [700, 90, 900, 704]], 'what the person moved is lost')
   assert.equal(data.extra.underlight.places.wide, true)
 }
+{
+  const { graph, inner } = build(FILE)
+  remember(graph)
+  lay(inner, false, [0, 0, 300, 140])
+  assert.deepEqual(graph.write().definitions.subgraphs[0].nodes[0].size, [300, 200], 'what we laid inside got into the file')
+  inner.nodes[0].pos = [40, 10]
+  const data = graph.write()
+  assert.deepEqual(data.definitions.subgraphs[0].nodes[0].pos, [40, 10])
+  const again = build(FILE, data.extra.underlight.places)
+  remember(again.graph)
+  assert.equal(keptOf(again.inner).own.wide, true, 'a part the person moved would be laid anew')
+}
 """
 
 

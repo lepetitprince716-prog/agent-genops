@@ -59,7 +59,7 @@ export function skinFromPicture(img, { dark = false } = {}) {
     glow: hex(dark ? 0.29 : 0.81, base * 0.7, second.h), ground: hex(dark ? 0.215 : 0.75, base * 0.8, broad.h), rim: hex(dark ? 0.16 : 0.65, Math.min(0.07, broad.C), broad.h),
     lamp, lit, litInk, litSoft: readable(0.46, 0.03, deep.h, [lit], -0.02), sheet, well, ink, soft: on(dark ? 0.86 : 0.47, 0.02, broad.h),
     pencil: dark ? hex(0.87, 0.02, broad.h) : litInk, graphite: hex(0.37, 0.03, deep.h), tickOff: hex(dark ? 0.6 : 0.66, 0.03, broad.h), tickLit: hex(0.66, 0.03, broad.h),
-    drawNear, drawFar, drawInk, drawLine: hex(dark ? 0.8 : 0.59, 0.03, broad.h), keyOff: dark ? hex(0.86, 0.02, broad.h) : litInk, keyOffInk: dark ? litInk : lit,
+    open: dark ? hex(0.445, base * 0.7, broad.h) : hex(0.865, 0.016, broad.h), drawNear, drawFar, drawInk, drawLine: hex(dark ? 0.8 : 0.59, 0.03, broad.h), keyOff: dark ? hex(0.86, 0.02, broad.h) : litInk, keyOffInk: dark ? litInk : lit,
     you, youOff: dark ? hex(Math.max(0.7, own.L - 0.04), Math.max(0.12, own.C), own.h) : you, youInk: contrast('#241505', you) > READABLE ? '#241505' : '#ffffff',
     picture, words: on(dark ? 0.78 : 0.5, 0.1, words), model: on(dark ? 0.76 : 0.5, 0.03, broad.h), time: on(dark ? 0.78 : 0.5, 0.13, broad.h + 0.5), wrong: dark ? '#ff9a8b' : '#b32a1d', wrongInk: dark ? '#2a0a06' : '#ffffff',
     arrow: picture, arrowLit: dark ? hex(0.9, 0.06, wire) : picture, run: hex(0.55, 0.16, wire), bar: sheet, barWell: well,

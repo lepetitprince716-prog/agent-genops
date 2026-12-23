@@ -34,8 +34,8 @@ async function measure() {
   if (key === asked) return
   asked = key
   const told = await ask('how_long', { card: mark.card, model: mark.choice, sheet: mark.sheet }).catch(() => ({}))
-  quick = Boolean(told.quick)
-  atOnce = Boolean(told.at_once)
+  quick = Boolean(told?.quick)
+  atOnce = Boolean(told?.at_once)
   offer()
 }
 

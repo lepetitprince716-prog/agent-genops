@@ -16,6 +16,7 @@
 | `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
 | `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
 | `arrows.js`, `ways.js`, `drawing.css` | one arrow between two sheets instead of ComfyUI's lines, and dots only where one points or pulls |
+| `inside.js`, `inside.css` | an opened sheet: its ground and tabs, the way further in, the values that reach each part, the pictures that go in and come out |
 | `developing.js`, `stages.js`, `drawing.css` | the picture that comes up on its sheet, the pencil line over it, the seconds, and the picture before |
 | `look.js`, `palette.js`, `skins.js` | the look: dark room, lit table |
 | `paper.css`, `quiet.css`, `hand.css` | the sheets, ComfyUI's own bars, what one writes and presses |
@@ -79,7 +80,8 @@ For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phas
 - **Idea and prompt.** `idea` is the person's sentence, `prompt` the text the model gets. As long as nobody wrote a prompt, the sentence stands in it, between what the model wants around it (`lead`). When the sentence changes after a prompt was written, the prompt goes to `older`, struck out and not sent. `wrote` is the prompt before words in it were changed by hand. All of it is in `extra.underlight`, so undo and a saved file have it.
 - **ComfyUI's text field is covered, never changed.** Without our script it is back. A value is given with `turn`, as a hand would.
 - **The yellow stroke** is a second layer with the same letters. Both layers take their font from one rule in `hand.css`; when they do not agree on the height, the stroke is left out.
-- **ComfyUI's red** is hidden only where the line in `trouble.js` says the same. A trouble it does not know of keeps its frame and its notice.
+- **The values.** ComfyUI's own rows, two beside each other where there is room, only while `data-ul-values` is on `<html>` (the word in the head switches it). On a sheet that takes or gives a picture its rows for files and formats come out only when somebody asked for the values; the word in its head opens ComfyUI's own file picker.
+- **ComfyUI's red** is hidden only where the line in `trouble.js` says the same. A file without a card of ours names the missing model and leads to ComfyUI's own list, which knows where it comes from. A trouble it does not know of keeps its frame and its notice.
 - **Change a spot** opens `/underlight/?card=circle_it#<sheet>` after it has put this version on top.
 
 ### Colours on a sheet
@@ -126,6 +128,9 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 | `[data-testid=graph-canvas-gutter]`, `[data-testid=zoom-controls-button]` | room is left for bars as they stand today |
 | stores `missingModel` (`missingModelCandidates`, `refreshMissingModels`), `missingMedia`, `missingNodesError`, `executionError`, reached through `__vue_app__` | ComfyUI's red frames and notices stay on beside our line |
 | `app.lastNodeErrors` | a job that ComfyUI refused has no line of ours, only ComfyUI's notice |
+| `[data-subgraph-io-panel]`, `[data-part=socket-row]`, `[data-testid=subgraph-breadcrumb]`, `[data-breadcrumb-item]` | ComfyUI's panels, names and path stand beside ours inside a sheet |
+| `[data-part=dropdown-upload] input` | the row for the file stays on a given picture instead of our word |
+| `queue-notification-banner`, `queue-progress-overlay` | ComfyUI's notes come down below its bar while it draws |
 | `subgraph-enter-button`, `app.canvas.openSubgraph` | ComfyUI's own way in stands beside ours |
 | `data-widget-name`, `data-widget-type` | ComfyUI's text field and rows stand below ours |
 | `extensionManager.focusMode` | ComfyUI's bars stay beside a chat |
@@ -137,7 +142,11 @@ The outermost sheets are laid for the window each time it changes, at 100 %, and
 - **What a sheet needs is asked of the page,** by making it as low as it can be for a moment (`measure`). So nothing has to be told here when a sheet gets other controls: `own` watches its elements, and `layAgain()` from `place.js` lays the sheets again with the next frame. A field that takes all the height left carries `data-ul-grows` (`own` with `grow` writes it). It needs at least what its parts cannot shrink below, and a `textarea` or `p` in it wants to show all its lines.
 - **The file never learns of the window.** `onSerialize` writes the places back that were in the file, at every level, and also where the slots of the inner panels were, which ComfyUI measures anew at every visit. When the person drags, pulls or adds a sheet, what they see becomes the file's places, marked with `extra.underlight.places.wide`. What they arrange beside a chat is kept in `places.pane` and does not move the wide places. Undo takes both back.
 - **The view stays theirs.** Somebody who has zoomed or moved the table keeps that until they open another sheet or the window changes between wide and narrow.
-- **Inside a sheet** the parts lie as the file has them in a wide window, shown whole, at full size at most. Beside a chat they lie one after the other in columns. Where even that does not fit at 80 %, the level is shown smaller. What a person moves there is kept in `places.inside`.
+- **Inside a sheet** the parts keep the columns and widths of the file in a wide window, each as high as what is on it, and those below move up (`hang`). Beside a chat they lie one after the other in columns. Where even that does not fit at 80 %, the level is shown smaller. What a person moves there is kept in `places.inside`. The deepest level, ComfyUI's own nodes, lies as the file has it.
+
+### Inside
+
+`data-ul-parts` on `<html>` marks a level whose nodes are sheets of ours. There ComfyUI's two panels and the names of the dots are away until somebody pulls a line, because the arrows and the values on the parts say the same. A value on a part is the control outside, found through every level (`sourceOf`), and turning it turns that one. A value that another part works out is shown and cannot be turned. The part the picture leaves by has the role `gives` and shows it, a part that takes a picture from outside shows that one, and a part with a sampler has paper for the picture that grows on it.
 
 ### Arrows
 
@@ -151,7 +160,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 
 - The person's settings are never written. New nodes are switched on in the memory of this browser tab while a sheet of ours is open, and go back with it.
 - Another tab of theirs looks as they left it. "Dress all of ComfyUI like the desk" in ComfyUI's settings is their choice.
-- Yellow means "you changed this". Nothing else is yellow but Run.
+- Yellow means "you changed this": the slip, a circled place, and the number of a value, never its whole row. Nothing else is yellow.
 - `python check.py cards editor` tests this folder.
 
 ## What bites

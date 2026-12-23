@@ -89,6 +89,7 @@
 :root[data-underlight] .lg-node[data-error] [data-part=node-footer] { margin-inline: 0; width: 100%; clip-path: inset(20px 0 0); }
 :root[data-underlight] .lg-node:not([data-collapsed]) :is([data-corner=NE], [data-corner=NW]) { top: calc(var(--ul-head) * -1 - 4px); }
 :root[data-underlight] [data-testid=subgraph-enter-button] { background: none; }
+:root[data-underlight-sheet] .lg-node[data-error]:has(.ul-head [data-ul-name=enter]) [data-part=node-footer] > button:not([data-testid=subgraph-enter-button]) { flex: 1 0 100%; }
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) { color: var(--ul-wrongink); }
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) i { background-color: currentColor; }
 
@@ -131,4 +132,4 @@
 }
 .ul-blank { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center; }
 .ul-blank svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--ul-ticklit, currentColor) calc(var(--ul-tip, 0) * 100%), var(--ul-drawline, currentColor)); }
-.ul-blank p { margin: 0; padding: 0 48px; text-align: center; font: 400 18px/32px var(--font-inter), sans-serif; color: var(--ul-text, currentColor); }
+.ul-blank p { margin: 0; text-wrap: balance; word-break: auto-phrase; text-align: center; font: 400 18px/32px var(--font-inter), sans-serif; color: var(--ul-text, currentColor); }
