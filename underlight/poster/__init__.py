@@ -16,7 +16,7 @@ if sys.platform == "win32":
 # These bring numpy and Pillow, which the start of a chat does without.
 _LATER = {
     "render": "pages", "render_pdf": "pages", "flat_figure": "scene", "read_scene": "scene", "Letters": "setting", "canvas_of": "setting", "laid": "setting",
-    "lay_over": "setting", "letters": "setting", "propose": "setting", "propose_for": "setting", "reword": "setting",
+    "lay_over": "setting", "letters": "setting", "letters_of": "setting", "propose": "setting", "propose_for": "setting", "reword": "setting",
 }
 __all__ = [
     "CARD", "BrowserNotFound", "Face", "Job", "RenderError", "RenderTimeout", "SYSTEM_FLAGS", "before_letters", "compositions", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "scene", "script_of", "speaking", "voices", *_LATER,

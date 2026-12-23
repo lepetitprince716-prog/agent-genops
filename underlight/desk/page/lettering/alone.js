@@ -31,11 +31,11 @@ async function again(words) {
   return { words, compositions: made ? [{ ...made, blocks: made.blocks.filter(block => block.rows.length) }] : [] }
 }
 
-async function set() {
-  const { composition } = asked
+async function set(composition) {
   await Promise.all([...new Set(composition.blocks.flatMap(block => stackOf(block.voice, composition.script)))].map(load))
   show(document.getElementById('place'), composition)
   if (asked.mask) for (const holder of document.querySelectorAll('[data-behind]')) holder.style.cssText += `;-webkit-mask: url("mask.png") ${composition.at[0]}px ${composition.at[1]}px / 1000px ${composition.tall}px no-repeat`
 }
 
-window.pageReady = asked.composition ? set() : propose()
+if (asked.compositions) window.set = number => set(asked.compositions[number])
+else window.pageReady = propose()

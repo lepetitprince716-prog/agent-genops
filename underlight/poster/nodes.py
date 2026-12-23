@@ -15,7 +15,7 @@ from ..hub import places
 from . import compositions
 from .faces import voices
 from .scene import flat_figure
-from .setting import Letters, canvas_of, laid, letters, propose
+from .setting import Letters, canvas_of, laid, letters_of, propose
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
 _AUTO = "auto"
@@ -58,7 +58,7 @@ class SetLetters(io.ComfyNode):
         fonts = places.inside().data / "fonts"
         shown = _wanted(colours, words, "" if look == _AUTO else look, "" if voice == _AUTO else voice, poster, fonts)
         figure = flat_figure(colours) if any(block.get("behind") for one in shown for block in one["blocks"]) else None
-        posters = tuple((one, tuple(letters(one, fonts, colours.shape[1] / 1000, figure=figure))) for one in shown)
+        posters = tuple((one, tuple(found)) for one, found in zip(shown, letters_of(shown, fonts, colours.shape[1] / 1000, figure=figure)))
         plain = np.rint(np.clip(colours, 0, 1) * 255).astype(np.uint8)
         made = [torch.from_numpy(laid(plain, one, found).astype(np.float32) / 255)[None] for one, found in posters]
         return io.NodeOutput(made, Set(posters, plain, _file(cls.hidden)))

@@ -79,20 +79,29 @@ def _spoken(answer: dict[str, Any]) -> dict[str, Any]:
     return answer
 
 
-def letters(
-    composition: Composition, fonts: Path, scale: float, *, figure: np.ndarray | None = None, timeout: float = 90, work_dir: Path | None = None,
-) -> list[Letters]:
+def letters(composition: Composition, fonts: Path, scale: float, **options: Any) -> list[Letters]:
     """The letters of a composition at `scale` pixels for each of its units, drawn anew from the outlines at any size."""
-    size = tuple(math.ceil(side) for side in composition["canvas"])
+    return letters_of([composition], fonts, scale, **options)[0]
+
+
+def letters_of(
+    compositions: Sequence[Composition], fonts: Path, scale: float, *, figure: np.ndarray | None = None, timeout: float = 90, work_dir: Path | None = None,
+) -> list[list[Letters]]:
+    """`letters` of several compositions, out of one browser."""
+    sizes = [tuple(math.ceil(side) for side in one["canvas"]) for one in compositions]
     assets: dict[str, Asset] = {}
-    if figure is not None and any(block.get("behind") for block in composition["blocks"]):
+    if figure is not None and any(block.get("behind") for one in compositions for block in one["blocks"]):
         mask = np.zeros((*figure.shape, 4), np.uint8)
         mask[..., 3] = np.rint((1 - figure) * 255)
         assets["mask.png"] = _png(mask)
-    with _asked({"composition": composition, "mask": bool(assets)}, size, fonts, assets, timeout, work_dir) as page:
-        page.evaluate(READY)
+    with _asked({"compositions": [*compositions], "mask": bool(assets)}, tuple(map(max, *sizes, (1, 1))), fonts, assets, timeout, work_dir) as page:
         page.call("Emulation.setDefaultBackgroundColorOverride", color={"r": 0, "g": 0, "b": 0, "a": 0})
-        return [found for number, block in enumerate(composition["blocks"]) if block["rows"] and (found := _cut(page, number, block, size, scale))]
+        found = []
+        for place, (one, size) in enumerate(zip(compositions, sizes)):
+            page.evaluate(f"window.pageReady = set({place})")
+            page.evaluate(READY)
+            found.append([cut for number, block in enumerate(one["blocks"]) if block["rows"] and (cut := _cut(page, number, block, size, scale))])
+        return found
 
 
 def laid(picture: np.ndarray, composition: Composition, found: Sequence[Letters]) -> np.ndarray:

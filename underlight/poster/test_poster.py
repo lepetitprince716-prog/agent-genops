@@ -8,12 +8,14 @@ import tempfile
 import threading
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from itertools import product
 from pathlib import Path
 from unittest import mock
 
 import numpy as np
 
-from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
+from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, letters_of, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
 
 def _is_here() -> bool:
     try:
@@ -224,6 +226,9 @@ class LetteringTest(unittest.TestCase):
     def set(self, picture: np.ndarray, composition, **options):
         return letters(composition, self.fonts, picture.shape[1] / 1000, work_dir=self.work, **options)
 
+    def set_all(self, picture: np.ndarray, compositions, **options):
+        return zip(compositions, letters_of(compositions, self.fonts, picture.shape[1] / 1000, work_dir=self.work, **options))
+
     def test_three_proposals_say_everything_and_leave_the_figure_alone(self) -> None:
         for height, width in ((720, 480), (480, 720)):
             picture, (left, top, right, bottom) = poster_picture(height, width)
@@ -231,10 +236,9 @@ class LetteringTest(unittest.TestCase):
             self.assertEqual(len(found), 3)
             self.assertEqual(len({(one["look"], one["voice"]) for one in found}), 3)
             whole = np.rint(picture * 255).astype(np.uint8)
-            for one in found:
+            for one, cut in self.set_all(picture, found):
                 with self.subTest(look=one["look"], voice=one["voice"], shape=(height, width)):
                     self.assertEqual({block["role"] for block in one["blocks"]}, {"title", "line", "when", "where"})
-                    cut = self.set(picture, one)
                     self.assertEqual([piece.words for piece in cut if piece.role == "title"], ["Night Concert"])
                     result, bare = laid(whole, one, cut), laid(whole, one, [])
                     self.assertGreater((result != bare).any(-1).mean(), 0.01)
@@ -310,16 +314,22 @@ class LetteringTest(unittest.TestCase):
         night, snow = np.array((0.04, 0.09, 0.3), np.float32), np.array((0.9, 0.94, 0.97), np.float32)
         half = np.broadcast_to(night, (600, 400, 3)).copy()
         half[:, 200:] = snow
-        for name, picture in (("night", np.broadcast_to(night, (600, 400, 3)).copy()), ("snow", np.broadcast_to(snow, (600, 400, 3)).copy()), ("half", half)):
-            for language, words in said.items():
-                for one in self.propose(picture, words, language=language):
-                    whole = laid(np.rint(picture * 255).astype(np.uint8), one, []) / 255
-                    for piece in self.set(picture, one):
-                        rows, columns = np.nonzero(piece.cover > 128)
-                        ink, ground = (light(np.array([int(piece.ink[at:at + 2], 16) / 255 for at in (1, 3, 5)])), light(whole[rows + piece.y, columns + piece.x]))
-                        contrast = (np.maximum(ink, ground) + 0.05) / (np.minimum(ink, ground) + 0.05)
-                        with self.subTest(name, language=language, look=one["look"], role=piece.role):
-                            self.assertGreaterEqual(float(np.quantile(contrast, 0.1)), 4.4 if piece.role == "title" else 6.9)
+        pictures = {"night": np.broadcast_to(night, (600, 400, 3)).copy(), "snow": np.broadcast_to(snow, (600, 400, 3)).copy(), "half": half}
+
+        def lettered(name: str, language: str):
+            return [*self.set_all(pictures[name], self.propose(pictures[name], said[language], language=language))]
+
+        with ThreadPoolExecutor(4) as several:
+            jobs = {(name, language): several.submit(lettered, name, language) for name, language in product(pictures, said)}
+        for (name, language), job in jobs.items():
+            for one, cut in job.result():
+                whole = laid(np.rint(pictures[name] * 255).astype(np.uint8), one, []) / 255
+                for piece in cut:
+                    rows, columns = np.nonzero(piece.cover > 128)
+                    ink, ground = (light(np.array([int(piece.ink[at:at + 2], 16) / 255 for at in (1, 3, 5)])), light(whole[rows + piece.y, columns + piece.x]))
+                    contrast = (np.maximum(ink, ground) + 0.05) / (np.minimum(ink, ground) + 0.05)
+                    with self.subTest(name, language=language, look=one["look"], role=piece.role):
+                        self.assertGreaterEqual(float(np.quantile(contrast, 0.1)), 4.4 if piece.role == "title" else 6.9)
 
 
 class LeftoverTest(unittest.TestCase):
