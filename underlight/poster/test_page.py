@@ -154,7 +154,8 @@ class Slips(unittest.TestCase):
           $('#keep').click()
           await until(() => $('.kept').textContent)
           $('#reveal').click()
-          return {{ asked, told, free, begun, moved, stuck: $('.view').classList.contains('free'), offered, enlarged, kept, said: $('.kept').textContent, shown, tall: $('.last').getBoundingClientRect().bottom }}
+          await until(() => $('.last').getBoundingClientRect().bottom <= 801)
+          return {{ asked, told, free, begun, moved, stuck: $('.view').classList.contains('free'), offered, enlarged, kept, said: $('.kept').textContent, shown }}
         """)
         self.assertEqual([place for place, _ in found["asked"]], ["", "mine", "square", "square", "a4"])
         self.assertEqual(found["asked"][3][1], [0.5, 1])
@@ -166,7 +167,6 @@ class Slips(unittest.TestCase):
         self.assertTrue(found["offered"])
         self.assertEqual((found["enlarged"], found["kept"], found["shown"]), (["enlarge"], [{"place": "a4", "folder": "D:/Prints"}], ["C:\\Pictures\\a b.pdf"]))
         self.assertIn("a b.pdf", found["said"])
-        self.assertLessEqual(found["tall"], 801)
 
 
 if __name__ == "__main__":
