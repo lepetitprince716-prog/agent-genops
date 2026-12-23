@@ -169,7 +169,7 @@ def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy |
         left_out = handed.left_out
         if handed.lacks:
             cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1])
-    size_of_it = 0 if copy else trainers.download_bytes(call, told.fetch)
+    size_of_it = 0 if copy else trainers.download_bytes(call, trainers.wanted(told.name))
     return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, left_out, cannot)
 
 
@@ -183,8 +183,8 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
         return Trouble("training_trainer_other_system", again, name=name, systems=", ".join(system.capitalize() for system in told.systems))
     if base not in told.bases:
         return Trouble("training_trainer_lacks_base", again, name=name, base=base)
-    if told.apart:
-        return Trouble(f"training_trainer_{told.apart}", again, name=name)
+    if why := told.why_not(base):
+        return Trouble(why, again, name=name, base=base)
     if copy is None:
         return None if told.fetch else Trouble("training_trainer_not_here", again, name=name, home=told.home)
     if not copy.can(base):

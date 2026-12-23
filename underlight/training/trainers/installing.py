@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -13,7 +14,7 @@ from urllib.parse import unquote
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ...models import told_size
 from ..files import write, write_json
-from . import HERE, about, branches, download_bytes, environment, home, is_installed, lender, link, pins, python_of, trainers_to_fetch, wanted, wheels
+from . import about, borrow, branches, download_bytes, environment, home, is_installed, lent, pins, python_for, python_of, site, trainers_to_fetch, wanted, wheels
 from .fetching import Fetching
 
 _LONGEST_INSIDE = 145
@@ -82,7 +83,7 @@ def _place_for(call: Call, folder: str, pin: dict[str, Any]) -> Path:
     if os.name == "nt" and "source" in pin and len(str(root)) + _LONGEST_INSIDE > _LONGEST_PATH:
         raise Trouble("training_path_too_long", length=len(str(root)), most=_LONGEST_PATH - _LONGEST_INSIDE)
     above = next(parent for parent in (root, *root.parents) if parent.exists())
-    if shutil.disk_usage(above).free < (needs := _disk_bytes(pin) + pin.get("packages_bytes", 0) + int(2e9)):
+    if shutil.disk_usage(above).free < (needs := _disk_bytes(pin) + download_bytes(call, pin) + int(2e9)):
         raise Trouble("training_disk_full", needs=_gigabytes(needs))
     root.mkdir(parents=True, exist_ok=True)
     if folder:
@@ -106,20 +107,25 @@ def _install(call: Call, root: Path, name: str, pin: dict[str, Any], progress: t
 
 
 def _make_python(call: Call, root: Path, folder: Path, pin: dict[str, Any], fetching: Fetching) -> None:
-    python, arriving = pins()["python"], root / _ARRIVING
+    python, arriving = python_for(pin), root / _ARRIVING
     uv = _uv(root, fetching)
     release, file = (unquote(part) for part in python["url"].split("/")[-2:])
     fetching.file(python, arriving / "python" / release / file)
-    lent = lender(call, pin)
-    for file, wheel in {} if lent else wheels().items():
+    have = lent(call, pin)
+    missing = {file: wheel for file, wheel in wheels(pin).items() if file not in have}
+    for file, wheel in missing.items():
         fetching.file(wheel, arriving / "wheels" / file)
+    for one in pin.get("beside", ()):
+        fetching.source(one, arriving / f"{one['name']}.zip", folder / "beside" / one["name"], one["inside"])
     fetching.all_here()
     if not python_of(folder).exists():
         _run(folder, [str(uv), "venv", "--no-project", "--python", python["version"], "--managed-python", str(folder / "env")], fetching.progress.ask)
-    if lent:
-        shutil.copytree(_packages(lent), _packages(folder), copy_function=lambda here, there: link(Path(here), Path(there)), dirs_exist_ok=True)
-    else:
-        _unpack(uv, folder, arriving / "wheels", HERE / pin["packages"], fetching.progress.ask)
+    for file, packages in have.items():
+        fetching.progress.ask()
+        borrow(packages, site(folder), file)
+    if missing:
+        _unpack(uv, folder, arriving / "wheels", _listed(Path(pin["packages"]), missing, arriving), fetching.progress.ask)
+    _lead_to(folder, pin)
     _run(folder, [str(python_of(folder)), "-c", "import torch, safetensors, transformers"], fetching.progress.ask)
     shutil.rmtree(arriving, ignore_errors=True)
 
@@ -136,8 +142,26 @@ def _unpack(uv: Path, folder: Path, there: Path, packages: Path, tick: Any) -> N
             time.sleep(3)
 
 
-def _packages(folder: Path) -> Path:
-    return folder / "env" / "Lib" / "site-packages"
+def _listed(packages: Path, missing: dict[str, Any], arriving: Path) -> Path:
+    """The list again with only what has to be unpacked."""
+    names = {_same(file.split("-")[0]) for file in missing}
+    blocks = re.findall(r"(?ms)^[\w.-]+==.*?(?=^[\w.-]+==|\Z)", packages.read_text(encoding="utf-8"))
+    write(arriving / "packages.txt", "".join(block for block in blocks if _same(block.split("==")[0]) in names))
+    return arriving / "packages.txt"
+
+
+def _same(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _lead_to(folder: Path, pin: dict[str, Any]) -> None:
+    """Python finds the trainer's own package, and those nobody made a wheel of, where they were unpacked."""
+    ways = [folder / "source" / one for one in pin.get("paths", ())]
+    for one in pin.get("beside", ()):
+        ways.append((folder / "beside" / one["name"] / one["inside"]).parent)
+        write(site(folder) / f"{one['name'].replace('-', '_')}-{one['version']}.dist-info" / "METADATA", f"Metadata-Version: 2.1\nName: {one['name']}\nVersion: {one['version']}\n")
+    if ways:
+        write(site(folder) / "trainer.pth", "".join(f"{os.path.relpath(way, site(folder))}\n" for way in ways))
 
 
 def _uv(root: Path, fetching: Fetching) -> Path:
@@ -180,6 +204,12 @@ def _to_bin(path: Path) -> None:
         raise Trouble("training_no_bin", folder=str(path))
     import ctypes
     from ctypes import wintypes
+
+    # The bin takes no path that is longer. Only copies of licences inside a package ever are.
+    for folder, _, files in os.walk(f"\\\\?\\{path}"):
+        for name in files:
+            if ".dist-info" in folder and len(folder) + len(name) - 3 > _LONGEST_PATH:
+                os.remove(os.path.join(folder, name))
 
     class Move(ctypes.Structure):
         _fields_ = [("window", wintypes.HWND), ("what", wintypes.UINT), ("source", wintypes.LPCWSTR), ("target", wintypes.LPCWSTR), ("flags", ctypes.c_uint16),

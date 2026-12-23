@@ -251,7 +251,6 @@
    "digest": "e134c926ca78e16d087b2dd05306e668a1fd453b5814eee1b0fa02393c885769"
   },
   "packages": "python-3.12.txt",
-  "packages_bytes": 2015540722,
   "disk_bytes": 3390388042,
   "files": [
    {

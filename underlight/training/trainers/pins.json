@@ -6,10 +6,18 @@
   "inside": "uv-0.12.5.data/scripts/uv.exe"
  },
  "python": {
-  "version": "3.12.11",
-  "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20251007/cpython-3.12.11%2B20251007-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
-  "bytes": 21741677,
-  "sha256": "d2877f74b01871c82d140a9eefe57b18185c7a84128727cbedcae45dc5c9e54f"
+  "3.12": {
+   "version": "3.12.11",
+   "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20251007/cpython-3.12.11%2B20251007-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+   "bytes": 21741677,
+   "sha256": "d2877f74b01871c82d140a9eefe57b18185c7a84128727cbedcae45dc5c9e54f"
+  },
+  "3.13": {
+   "version": "3.13.15",
+   "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260814/cpython-3.13.15%2B20260814-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+   "bytes": 21936392,
+   "sha256": "07c977bbe4abad07e3bbc314608633e6c74eab482a7bae81f4361cda970b45e6"
+  }
  },
  "describer": {
   "version": "3",

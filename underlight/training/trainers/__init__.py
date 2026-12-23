@@ -1,6 +1,7 @@
 """A plan is what a person wants; a trainer is a pair of hands. Everything one trainer needs stands in its own folder."""
 from __future__ import annotations
 
+import csv
 import importlib
 import json
 import os
@@ -145,7 +146,7 @@ def python_of(folder: Path) -> Path:
 
 def fetched() -> dict[str, dict[str, Any]]:
     """What can be fetched, by name, each with its files, sizes and hashes."""
-    return {**{name: told.fetch for name, told in about.everyone().items() if told.fetch}, "describer": pins()["describer"], **pins().get("parts", {})}
+    return {**{name: _placed(told) for name, told in about.everyone().items() if told.fetch}, "describer": pins()["describer"], **pins().get("parts", {})}
 
 
 def trainers_to_fetch() -> dict[str, dict[str, Any]]:
@@ -170,21 +171,58 @@ def branches(pin: dict[str, Any]) -> dict[str, str]:
     return {f"{one[1]}/refs/main": one[2] for one in found if one}
 
 
+def _placed(told: about.About) -> dict[str, Any]:
+    """A list of packages lies in the folder of its trainer, or beside this file when several run with it."""
+    own = Path(told.place) / str(told.fetch.get("packages"))
+    return {**told.fetch, "packages": str(own if own.is_file() else HERE / own.name)}
+
+
+def wheels(pin: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return _wheels(Path(pin["packages"]).with_name("wheels.json"))
+
+
 @lru_cache(maxsize=None)
-def wheels() -> dict[str, dict[str, Any]]:
-    return json.loads((HERE / "wheels.json").read_text(encoding="utf-8"))
+def _wheels(file: Path) -> dict[str, dict[str, Any]]:
+    return json.loads(file.read_text(encoding="utf-8"))
 
 
-def lender(call: Call, pin: dict[str, Any]) -> Path | None:
-    """The folder of a trainer that is here already and runs with the same packages."""
-    return next((home(call) / name for name, other in trainers_to_fetch().items() if other is not pin and other["packages"] == pin.get("packages") and is_installed(call, name)), None)
+def site(folder: Path) -> Path:
+    return folder / "env" / "Lib" / "site-packages"
+
+
+def python_for(pin: dict[str, Any]) -> dict[str, Any]:
+    return pins()["python"][pin.get("python", "3.12")]
+
+
+def lent(call: Call, pin: dict[str, Any]) -> dict[str, Path]:
+    """Wheels another trainer brought already, each with where it lies unpacked. Only between two that run with the same Python."""
+    found: dict[str, Path] = {}
+    for name, other in trainers_to_fetch().items():
+        if python_for(other) == python_for(pin) and is_installed(call, name):
+            for file in (wheels(other).keys() & wheels(pin).keys()) - found.keys():
+                if _record(site(home(call) / name), file).is_file():
+                    found[file] = site(home(call) / name)
+    return found
+
+
+def _record(packages: Path, wheel: str) -> Path:
+    return packages / f"{'-'.join(wheel.split('-')[:2])}.dist-info" / "RECORD"
+
+
+def borrow(there: Path, here: Path, wheel: str) -> None:
+    """The files of one package, linked where the disk can. Programs beside them name their own Python and stay behind."""
+    for name, *_ in csv.reader(_record(there, wheel).read_text(encoding="utf-8").splitlines()):
+        if not name.startswith("..") and (there / name).is_file() and not (here / name).exists():
+            link(there / name, here / name)
 
 
 def download_bytes(call: Call, pin: dict[str, Any]) -> int:
     own = sum(file["bytes"] for file in pin["files"])
     if "source" not in pin:
         return own
-    return own + pin["source"]["bytes"] + pins()["uv"]["bytes"] + pins()["python"]["bytes"] + (0 if lender(call, pin) else pin["packages_bytes"])
+    have = lent(call, pin)
+    packages = sum(wheel["bytes"] for file, wheel in wheels(pin).items() if file not in have)
+    return own + pin["source"]["bytes"] + sum(one["bytes"] for one in pin.get("beside", ())) + pins()["uv"]["bytes"] + python_for(pin)["bytes"] + packages
 
 
 def needed(call: Call, name: str) -> Path:

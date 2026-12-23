@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import MISSING, dataclass, field, fields
+from dataclasses import MISSING, dataclass, field, fields, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -31,7 +31,7 @@ class House:
 
 @dataclass(frozen=True)
 class Base:
-    """`files`: the role of a file to where its path is written, or to nothing when it is only a placeholder. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer."""
+    """`files`: the role of a file to where its path is written, or to nothing when it is only a placeholder. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer. `cannot`: it trains this base, only not from here: it wants another `form` than the files people have, or gives its layers `names` that ComfyUI passes over."""
 
     program: str
     files: dict[str, str] = field(default_factory=dict)
@@ -40,6 +40,7 @@ class Base:
     words: dict[str, Any] = field(default_factory=dict)
     knows: dict[str, Any] = field(default_factory=dict)
     pairs: dict[str, int] = field(default_factory=dict)
+    cannot: Literal["", "form", "names"] = ""
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,10 @@ class About:
     tried: list[Tried] = field(default_factory=list)
     apart: Literal["", "holds_queue"] = ""
     place: str = ""
+
+    def why_not(self, base: str) -> str:
+        """The reason we do not start it for a base it knows, as the name of a trouble, or nothing."""
+        return f"training_trainer_{self.apart}" if self.apart else f"training_base_{self.bases[base].cannot}" if self.bases[base].cannot else ""
 
     @property
     def settings(self) -> str:
@@ -209,7 +214,8 @@ def everyone(trainings: Path | None = None) -> dict[str, About]:
     found = {(about := read(file.parent)).name: about for file in sorted(HERE.glob("*/about.json"))}
     for file in sorted((trainings / CONNECTIONS).glob("*/about.json")) if trainings else ():
         try:
-            about = read(file.parent)
+            # Its author may be anybody: it says what to start, never what to fetch.
+            about = replace(read(file.parent), fetch=None)
         except (OSError, ValueError):
             continue
         found.setdefault(about.name, about)

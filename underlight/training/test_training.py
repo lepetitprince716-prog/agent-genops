@@ -5,6 +5,7 @@ import os
 import struct
 import zipfile
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -170,6 +171,9 @@ class Paced(unittest.TestCase):
         self.assertAlmostEqual(pace.at(101, 280), 1.5)
 
 
+LISTED = "torch==2.0 \\\n    --hash=sha256:a\n"
+
+
 class Fetched(Home):
     """A trainer of two small files, its program text as a zip and one wheel, from servers that misbehave."""
 
@@ -182,13 +186,15 @@ class Fetched(Home):
         with zipfile.ZipFile(packed, "w") as box:
             box.writestr("sd-88ff/train.py", "print()")
         self.packed = packed.getvalue()
-        self.pin = {"packages": "python-3.12.txt", "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)], "packages_bytes": 7000,
+        self.pin = {"packages": str(self.base / "packages.txt"), "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)],
                     "source": {"url": self.serve(self.packed), "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
         self.trainers = {"small": self.pin}
-        self.pins = {"describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": self.file("20251007/p%2B1.tar.gz", b"python" * 10, version="3.12")}
-        self.wheel = self.file("torch.whl", bytes(7000))
+        self.pins = {"describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": {version: self.file("20251007/p%2B1.tar.gz", b"python" * 10, version=version) for version in ("3.12", "3.13")}}
+        self.wheel = self.file("torch-2.0-py3-none-any.whl", bytes(7000))
+        self.wheels = {self.pin["packages"]: {self.wheel["to"]: self.wheel}}
+        (self.base / "packages.txt").write_text(LISTED, encoding="utf-8")
         self.ran = []
-        for patch in (mock.patch.object(trainers, "pins", lambda: self.pins), mock.patch.object(installing, "pins", lambda: self.pins), mock.patch.object(trainers, "fetched", lambda: self.trainers | {"describer": {}}), mock.patch.object(installing, "wheels", lambda: {"torch.whl": self.wheel}), mock.patch.object(installing, "_run", self.run_)):
+        for patch in (mock.patch.object(trainers, "pins", lambda: self.pins), mock.patch.object(installing, "pins", lambda: self.pins), mock.patch.object(trainers, "fetched", lambda: self.trainers | {"describer": {}}), *(mock.patch.object(part, "wheels", lambda pin: self.wheels[pin["packages"]]) for part in (trainers, installing)), mock.patch.object(installing, "_run", self.run_)):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -209,9 +215,13 @@ class Fetched(Home):
     def run_(self, folder, words, tick):
         self.ran.append(words)
         if "install" in words:
-            self.assertEqual([path.name for path in Path(words[words.index("--find-links") + 1]).iterdir()], ["torch.whl"])
-            (folder / "env" / "Lib" / "site-packages").mkdir(parents=True)
-            (folder / "env" / "Lib" / "site-packages" / "torch.py").write_text("")
+            for wheel in Path(words[words.index("--find-links") + 1]).iterdir():
+                name, version = wheel.name.split("-")[:2]
+                there = trainers.site(folder)
+                (there / f"{name}-{version}.dist-info").mkdir(parents=True, exist_ok=True)
+                (there / f"{name}.py").write_text(name)
+                (there / f"{name}-{version}.dist-info" / "RECORD").write_text(f"{name}.py,,\n{name}-{version}.dist-info/RECORD,,\n../../Scripts/{name}.exe,,\n")
+            self.asked = Path(words[-1]).read_text(encoding="utf-8")
 
     def get(self, name="small") -> tasks.Task:
         return tasks.wait(installing.get_trainer(self.call, name).result["task"], 60)
@@ -228,23 +238,49 @@ class Fetched(Home):
         self.assertTrue({"--offline", "--no-index", "--require-hashes"} <= set(install))
         self.assertFalse((trainers.home(self.call) / "arriving").exists())
 
-    def test_the_second_trainer_borrows_the_packages(self):
+    def test_the_second_trainer_borrows_what_both_need_and_fetches_the_rest(self):
         self.get()
-        self.trainers["other"] = {**self.pin}
+        own = self.file("tiny_tool-1.0-py3-none-any.whl", bytes(300))
+        self.wheels[str(self.base / "both")] = {self.wheel["to"]: self.wheel, own["to"]: own}
+        (self.base / "both").write_text(LISTED + "tiny.tool==1.0 \\\n    --hash=sha256:b\n", encoding="utf-8")
+        other = self.trainers["other"] = {**self.pin, "packages": str(self.base / "both")}
+        elsewhere = {**other, "python": "3.13"}
+        self.assertEqual(trainers.download_bytes(self.call, elsewhere) - trainers.download_bytes(self.call, other), self.wheel["bytes"], "another Python cannot use them")
         self.wheel["url"] = "https://example.invalid/"
-        self.assertLess(trainers.download_bytes(self.call, self.trainers["other"]), trainers.download_bytes(self.call, self.pin | {"packages": "x"}))
         self.assertEqual(self.get("other").state, "done")
-        self.assertTrue((trainers.home(self.call) / "other" / "env" / "Lib" / "site-packages" / "torch.py").is_file())
+        self.assertEqual(self.asked, "tiny.tool==1.0 \\\n    --hash=sha256:b\n")
+        there = trainers.site(trainers.home(self.call) / "other")
+        self.assertEqual({path.name for path in there.iterdir()}, {"torch.py", "torch-2.0.dist-info", "tiny_tool.py", "tiny_tool-1.0.dist-info"})
+        self.assertFalse((there.parents[1] / "Scripts" / "torch.exe").exists())
+
+    def test_packages_that_nobody_made_a_wheel_of_are_led_to(self):
+        packed = io.BytesIO()
+        with tarfile.open(fileobj=packed, mode="w:gz") as box:
+            for name in ("lib-1/src/lib/__init__.py", "lib-1/src/library.py", "lib-1/tests/big.py"):
+                entry = tarfile.TarInfo(name)
+                entry.size = 4
+                box.addfile(entry, io.BytesIO(b"a=1\n"))
+        content, total = hashlib.sha256(b"a=1\n").digest(), hashlib.sha256()
+        for name in ("src/lib/__init__.py", "src/library.py", "tests/big.py"):
+            total.update(name.encode() + b"\0" + content)
+        self.pin |= {"paths": ["src"], "beside": [{"name": "my-lib", "version": "1.2.dev0", "inside": "src/lib", "url": self.serve(packed.getvalue()), "bytes": len(packed.getvalue()), "digest": total.hexdigest()}]}
+        self.assertEqual(self.get().state, "done")
+        folder = trainers.home(self.call) / "small"
+        self.assertEqual([path.relative_to(folder).as_posix() for path in (folder / "beside").rglob("*.py")], ["beside/my-lib/src/lib/__init__.py"])
+        ways = [(trainers.site(folder) / line).resolve() for line in (trainers.site(folder) / "trainer.pth").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(ways, [(folder / "source" / "src").resolve(), (folder / "beside" / "my-lib" / "src").resolve()])
+        import importlib.metadata
+        self.assertEqual([one.version for one in importlib.metadata.distributions(path=[str(trainers.site(folder))]) if one.metadata.get("Name") == "my-lib"], ["1.2.dev0"])
 
     def test_what_did_not_arrive_is_named_with_its_address_and_a_folder(self):
         for way, code in (("always_breaks", "training_download_failed"), ("last_byte", "training_download_changed")):
             self.wheel["url"] = self.serve(bytes(7000), way)
             task = self.get()
             self.assertEqual((task.trouble["code"], task.trouble["repairs"][0]["do"]), (code, "get_trainer"))
-            for part in ("torch.whl", self.wheel["url"], str(trainers.home(self.call) / "arriving" / "wheels")):
+            for part in (self.wheel["to"], self.wheel["url"], str(trainers.home(self.call) / "arriving" / "wheels")):
                 self.assertIn(part, task.trouble["say"])
         folder = trainers.home(self.call) / "arriving" / "wheels"
-        (folder / "torch (1).whl").write_bytes(bytes(7000))
+        (folder / "torch-2.0-py3-none-any (1).whl").write_bytes(bytes(7000))
         with mock.patch.object(installing, "_run"):
             self.assertEqual(self.get().state, "done", "the file from the browser is taken")
 

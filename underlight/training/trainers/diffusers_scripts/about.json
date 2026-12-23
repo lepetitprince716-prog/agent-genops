@@ -1,0 +1,23 @@
+{
+ "name": "diffusers scripts",
+ "home": "https://github.com/huggingface/diffusers",
+ "licence": "Apache-2.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "diffusers scripts",
+   "marks": ["src/diffusers/__init__.py", "examples/dreambooth/train_dreambooth_lora_sdxl.py"],
+   "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
+   "version": ["src/diffusers/__init__.py~__version__ = \"([^\"]+)\""],
+   "called": ["diffusers"]
+  }
+ ],
+ "bases": {
+  "illustrious": {"program": "examples/dreambooth/train_dreambooth_lora_sdxl.py", "cannot": "form"},
+  "krea2": {"program": "examples/dreambooth/train_dreambooth_lora_krea2.py", "cannot": "form"}
+ },
+ "writes": {},
+ "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
+ "words": {},
+ "reports": {}
+}

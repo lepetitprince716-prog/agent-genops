@@ -141,6 +141,14 @@ def _says(file: Path) -> Iterator[Known]:
             yield Known(node.value)
 
 
+def _named(file: Path) -> Iterator[Known]:
+    """Calls that describe one setting each: `Field(name="rank", default_value=16)`."""
+    for call in _calls(_tree(file) or ast.Module([], [])):
+        given = {one.arg: one.value for one in call.keywords if one.arg}
+        if "default_value" in given and isinstance(name := _plain(given.get("name")), str):
+            yield Known(name, default=_plain(given["default_value"]))
+
+
 def _schema(file: Path) -> Iterator[Known]:
     def inside(node: Any) -> Iterator[Known]:
         if isinstance(node, dict):
@@ -156,7 +164,7 @@ def _schema(file: Path) -> Iterator[Known]:
         return
 
 
-READERS = {"argparse": _argparse, "fields": _fields, "defaults": _defaults, "asks": _asks, "says": _says, "schema": _schema}
+READERS = {"argparse": _argparse, "fields": _fields, "defaults": _defaults, "asks": _asks, "named": _named, "says": _says, "schema": _schema}
 
 
 def _follow(root: Path, program: str) -> Iterator[Known]:

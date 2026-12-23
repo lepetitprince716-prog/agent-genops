@@ -61,13 +61,13 @@ def _trainer(call: Call, job: state.Training, wanted: str) -> about.About:
     wanted = wanted or (job.hands or {}).get("trainer", "")
     if wanted and wanted not in known:
         raise Trouble("training_unknown_trainer", given=wanted, known=", ".join(known))
-    able = [way.about for way in ways.everyone(call, job) if base in way.about.bases and "linux" in way.about.systems and not way.about.apart]
+    able = [way.about for way in ways.everyone(call, job) if base in way.about.bases and "linux" in way.about.systems and not way.about.why_not(base)]
     if found := next((told for told in able if wanted in ("", told.name)), None):
         return found
     again = Repair("train_ways", {"training": job.id})
-    if wanted and known[wanted].apart:
-        raise Trouble(f"training_trainer_{known[wanted].apart}", again, name=wanted)
     if wanted and base in known[wanted].bases:
+        if why := known[wanted].why_not(base):
+            raise Trouble(why, again, name=wanted, base=base)
         raise Trouble("training_trainer_other_system", again, name=wanted, systems=", ".join(known[wanted].systems))
     raise Trouble("training_trainer_lacks_base", again, name=wanted or "-", base=base)
 

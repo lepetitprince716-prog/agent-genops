@@ -431,6 +431,12 @@ class Described(unittest.TestCase):
                 if values.WORDS[word].kind == "choice" and isinstance(named, dict):
                     self.assertLessEqual(set(named), set(values.WORDS[word].choices) | {"*"}, f"{name} {word}")
 
+    def test_a_trainer_that_wants_another_form_of_the_base_says_so_and_is_not_offered(self):
+        every = about.everyone()
+        for name, base, why in (("DiffSynth-Studio", "anima", "training_base_names"), ("DiffSynth-Studio", "moss", "training_base_form"), ("diffusers scripts", "illustrious", "training_base_form")):
+            self.assertEqual(ways._cannot(mock.Mock(recipe={"base": base}, id="x"), every[name], None, name).code, why)
+        self.assertTrue(all(not told.fetch and not told.tried for name, told in every.items() if any(base.cannot for base in told.bases.values())))
+
     def test_what_nobody_understands_is_refused_with_its_place(self):
         for more, says in (({"colour": 1}, "colour"), ({"runs": [{"does": "train", "words": ["rm", "-r"]}]}, "runs 1"), ({"writes": {"../a.toml": {}}}, "writes"), ({"folder": "both"}, "folder"), ({"systems": "windows"}, "systems"),
                            ({"houses": [{"name": "x"}]}, "houses 1"), ({"place": "C:/"}, "place"), ({"stops": {"touch": "C:/x"}}, "stops")):

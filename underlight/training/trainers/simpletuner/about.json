@@ -1,0 +1,106 @@
+{
+ "name": "SimpleTuner",
+ "home": "https://github.com/bghira/SimpleTuner",
+ "licence": "AGPL-3.0",
+ "systems": ["linux"],
+ "houses": [
+  {
+   "name": "SimpleTuner",
+   "marks": ["simpletuner/train.py", "simpletuner/helpers/training/trainer.py"],
+   "pythons": [".venv", "venv", "../.venv", "../venv", "../st-venv"],
+   "version": ["simpletuner/__init__.py~__version__ = \"([\\d.]+)\""],
+   "environment": {"PYTHONPATH": "{source}", "CONFIG_BACKEND": "json", "CONFIG_PATH": "{here}/config.json"}
+  }
+ ],
+ "bases": {
+  "illustrious": {"program": "simpletuner/train.py", "files": {"checkpoint": "pretrained_model_name_or_path"}, "keys": {"model_family": "sdxl", "offset_noise": true}},
+  "anima": {"program": "simpletuner/train.py", "cannot": "form"},
+  "moss": {"program": "simpletuner/train.py", "cannot": "form"},
+  "krea2": {"program": "simpletuner/train.py", "cannot": "form"}
+ },
+ "knows": {"config.json": [{"named": ["simpletuner/simpletuner_sdk/server/services/field_registry/sections/*.py"]}]},
+ "writes": {
+  "pictures.json": [
+   {
+    "id": "pictures",
+    "type": "local",
+    "instance_data_dir": "{pictures}",
+    "caption_strategy": "textfile",
+    "resolution": "{resolution}",
+    "resolution_type": "pixel_area",
+    "cache_dir_vae": "{run}/prepared/pictures",
+    "repeats": 0
+   },
+   {"id": "words", "type": "local", "dataset_type": "text_embeds", "default": true, "cache_dir": "{run}/prepared/words"}
+  ],
+  "config.json": {
+   "model_type": "lora",
+   "lora_type": "standard",
+   "lora_format": "comfyui",
+   "data_backend_config": "{here}/pictures.json",
+   "output_dir": "{here}/style",
+   "tracker_run_name": "{name}",
+   "report_to": "none",
+   "push_to_hub": false,
+   "max_train_steps": "{steps}",
+   "num_train_epochs": 0,
+   "checkpoint_step_interval": "{save_every}",
+   "checkpoints_total_limit": 100,
+   "resume_from_checkpoint": "latest",
+   "resolution": "{resolution}",
+   "resolution_type": "pixel_area",
+   "train_batch_size": "{batch}",
+   "gradient_accumulation_steps": "{gather}",
+   "validation_disable": true,
+   "disable_benchmark": true
+  }
+ },
+ "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
+ "words": {
+  "rank": "lora_rank",
+  "alpha": "lora_alpha",
+  "learning_rate": "learning_rate",
+  "seed": "seed",
+  "checkpointing": "gradient_checkpointing",
+  "optimizer": {
+   "to": "optimizer",
+   "as": {
+    "adamw": "torch-adamw",
+    "adamw8bit": "bnb-adamw8bit",
+    "lion": "bnb-lion",
+    "lion8bit": "bnb-lion8bit",
+    "adafactor": "torch-adafactor",
+    "prodigy": "prodigy",
+    "adamw_schedulefree": "adamw_schedulefree",
+    "muon": "muon"
+   }
+  },
+  "scheduler": {
+   "to": "lr_scheduler",
+   "as": {
+    "constant": "constant",
+    "constant_with_warmup": "constant_with_warmup",
+    "linear": "linear",
+    "cosine": "cosine",
+    "cosine_with_restarts": "cosine_with_restarts",
+    "polynomial": "polynomial"
+   }
+  },
+  "warmup": {"to": "lr_warmup_steps", "unless": [0]},
+  "min_snr": {"to": "snr_gamma", "unless": [0]},
+  "leave_out_words": "caption_dropout_probability",
+  "noise_offset": "noise_offset",
+  "precision": {"to": "mixed_precision", "as": {"bf16": "bf16", "fp16": "fp16", "full": "no"}}
+ },
+ "needs": ["config.json:max_train_steps", "config.json:output_dir", "config.json:data_backend_config"],
+ "reports": {
+  "bar": "Steps:",
+  "loss": "step_loss=([0-9.]+)",
+  "versions": "style/checkpoint-{step}/pytorch_lora_weights.safetensors",
+  "last": "style/pytorch_lora_weights.safetensors",
+  "states": "style/checkpoint-{step}",
+  "states_whole": "pytorch_lora_weights.safetensors"
+ },
+ "folder": "one",
+ "goes_on": {"counts_from": "there"}
+}

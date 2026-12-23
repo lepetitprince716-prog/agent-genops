@@ -1,0 +1,24 @@
+{
+ "name": "DiffSynth-Studio",
+ "home": "https://github.com/modelscope/DiffSynth-Studio",
+ "licence": "Apache-2.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "DiffSynth-Studio",
+   "marks": ["diffsynth/version.py", "examples/anima/model_training/train.py"],
+   "pythons": [".venv", "venv", "env", "../.venv", "../venv"],
+   "version": ["diffsynth/version.py~__version__ = [\"']([^\"']+)[\"']"]
+  }
+ ],
+ "bases": {
+  "anima": {"program": "examples/anima/model_training/train.py", "cannot": "names"},
+  "moss": {"program": "examples/moss_image/model_training/train.py", "cannot": "form"},
+  "krea2": {"program": "examples/krea2/model_training/train.py", "cannot": "form"},
+  "illustrious": {"program": "examples/stable_diffusion_xl/model_training/train.py", "cannot": "form"}
+ },
+ "writes": {},
+ "runs": [{"does": "train", "words": ["{python}", "{program}"]}],
+ "words": {},
+ "reports": {}
+}

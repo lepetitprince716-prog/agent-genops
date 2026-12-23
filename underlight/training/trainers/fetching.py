@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import tarfile
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -29,10 +30,12 @@ class Fetching:
         self.past = self.here = self.past + pin["bytes"]
         self.progress.at(self.past)
 
-    def source(self, pin: dict[str, Any], packed: Path, target: Path) -> None:
-        """Program text as a zip. The host may pack it differently one day, so its contents are pinned and not the zip."""
+    def source(self, pin: dict[str, Any], packed: Path, target: Path, inside: str = "") -> None:
+        """Program text, packed. The host may pack it differently one day, so its contents are pinned and not the archive. `inside`: only this part of it is laid down."""
         self.file(pin, packed, lambda path: _digest(path) == pin["digest"])
         for name, content in _files(packed).items():
+            if name != inside and not name.startswith(inside and f"{inside}/"):
+                continue
             path = target / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
@@ -49,6 +52,9 @@ def places(pin: dict[str, Any]) -> list[str]:
 
 
 def _files(packed: Path) -> dict[str, bytes]:
+    if not zipfile.is_zipfile(packed):
+        with tarfile.open(packed) as opened:
+            return {entry.name.split("/", 1)[1]: opened.extractfile(entry).read() for entry in opened if entry.isfile() and "/" in entry.name}
     with zipfile.ZipFile(packed) as opened:
         return {entry.filename.split("/", 1)[1]: opened.read(entry) for entry in opened.infolist() if not entry.is_dir()}
 

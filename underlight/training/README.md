@@ -40,11 +40,13 @@ One training is one folder, `user/underlight/training/<id>`, and `job.json` in i
 
 One start of a trainer may be several programs, one after the other: some prepare the pictures first. When the memory of the card is full before the first version is kept, the keeper takes the next step of the recipe's `ladder` that this copy knows, begins again, and `run.eased` holds what was given up. Windows does not let a card run full, it puts the rest into main memory and everything becomes ten times slower; more than 1.5 GB there, beside the blocks that were put there on purpose, counts as full. A card that somebody else already held is not eased, it is told who. What else goes wrong comes back in kinds (`hearing.py`), each with a way out and the last lines of the log. A trainer that cannot save when it is asked goes on from its last kept state, and the answer says how many steps are done again.
 
-Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes stand under `fetch` in the `about.json` of each, what all of them share in `trainers/pins.json`, the Python packages in `trainers/wheels.json`. A trainer the person has already is used where it lies: it runs with its own Python, and nothing is installed into it or written into its folder.
+Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes stand under `fetch` in the `about.json` of each, what all of them share in `trainers/pins.json`, the Python packages in a `wheels.json` beside the list that `fetch.packages` names. A trainer the person has already is used where it lies: it runs with its own Python, and nothing is installed into it or written into its folder.
 
-`get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. A second trainer takes the packages both share from the first.
+`get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. What another trainer with the same Python brought already is linked and not fetched again. `beside` holds packages of plain Python that nobody made a wheel of: they are laid down as they are, and Python is led to them.
 
-After a change to `trainers/python-3.12.txt` run `python underlight/training/trainers/renew.py`. It writes `wheels.json` anew.
+After a change to a list of packages run `python underlight/training/trainers/renew.py [folder of the trainer]`. It looks up size and hash of each and writes `wheels.json` anew; without a folder it takes `trainers/python-3.12.txt`. The list of a trainer is what lay in the Python it really trained with, not what its authors allow.
+
+`train_ways(look="everywhere")` looks for trainers somebody has (`trainers/finding.py`): at the top of each disk and one level below, in folders that sound like training, where Stability Matrix and Pinokio keep things, and behind the Python programs of that moment. A start file (`.bat`, `.cmd`, `.ps1`, `.sh`) in or beside the folder tells where a Python lies that is somewhere else. It takes five seconds at most, opens no other folder, and what it finds is remembered.
 
 ## Out and back
 
@@ -64,6 +66,8 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 
 - **The copy is asked, not the calendar.** `knowing.py` reads out of the source text which words a copy takes, without running it. What it does not know is left out and told; what stands in `needs` and is missing refuses the copy.
 - `handing.py` turns our values into its files and commands, `hearing.py` its log and files into `Seen`. `seen` counts in steps of the whole training, also for a trainer that begins at zero after a pause.
+- `houses` are the roofs under which people have it. The one with the most `marks` counts, so a package around a trainer names what the bare trainer lacks. `called` is how its folder is named where that is not the name of the house.
+- `cannot` on a base says that the trainer knows it, only not with the files people have (`form`), or that ComfyUI passes over what comes out (`names`).
 - `tried` holds only what ran on a real card, with its name. Nothing else counts as tried, and `ways.py` says so.
 - `captured/` holds what a real run wrote, with every path made neutral.
 - `program` of a base is the file by which its copy is known to have that base. A trainer with one program for all bases names the file that describes the base.

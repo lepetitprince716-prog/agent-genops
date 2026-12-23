@@ -148,7 +148,9 @@ class Out(Home):
 
     def test_every_trainer_for_linux_is_taken_out_without_a_path_of_this_computer(self):
         for told in about.everyone().values():
-            for base in told.bases if "linux" in told.systems and not told.apart else ():
+            for base in told.bases if "linux" in told.systems else ():
+                if told.why_not(base):
+                    continue
                 recipe = next((recipe for recipe in recipes.recipes().values() if recipe.base == base), None)
                 if recipe is None:
                     continue

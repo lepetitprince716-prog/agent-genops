@@ -85,11 +85,13 @@ def _numbered(here: Path, pattern: str, look: float) -> list[tuple[int, Path]]:
     if not pattern:
         return []
     unit = "epoch" if "{epoch}" in pattern else "step"
-    folder, _, name = pattern.rpartition("/")
+    parts = pattern.split("/")
+    place = next((number for number, part in enumerate(parts) if f"{{{unit}}}" in part), len(parts) - 1)
+    folder, name, inside = "/".join(parts[:place]), parts[place], "/".join(parts[place + 1:])
     before, _, after = name.partition(f"{{{unit}}}")
     shape = re.compile(re.escape(before) + r"[A-Za-z]*0*(\d+)" + re.escape(after).replace(r"\*", ".*"))
     try:
-        found = [(int(hit[1]), path) for path in (here / folder).iterdir() if (hit := shape.fullmatch(path.name))]
+        found = [(int(hit[1]), path / inside) for path in (here / folder).iterdir() if (hit := shape.fullmatch(path.name))]
     except OSError:
         return []
     return sorted((round(number * look) if unit == "epoch" else number, path) for number, path in found)
