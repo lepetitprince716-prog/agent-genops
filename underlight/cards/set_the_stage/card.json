@@ -1,6 +1,7 @@
 {
  "id": "set_the_stage",
- "envelope": "solid", "place": 3,
+ "envelope": "solid",
+ "place": 3,
  "takes": {
   "idea": "words",
   "stage": "stage"
@@ -56,6 +57,30 @@
       "beta",
       "normal",
       "kl_optimal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moss-turbo",
+   "graph": "moss_fast.json",
+   "model": "moss-turbo-stage",
+   "writing": "moss",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 6,
+     "high": 20,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m"
      ]
     }
    ]

@@ -60,6 +60,12 @@ def chosen_base(call: Call) -> str:
     return settings.read(call).get("models", {}).get("base", "")
 
 
+def standing_in(call: Call, model: str) -> str:
+    """The model the person took because this one could not be fetched from here, until this one arrives."""
+    other = settings.read(call).get("models", {}).get("standing_in", {}).get(model, "")
+    return other if other and missing(call, model) and not missing(call, other) else ""
+
+
 def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     known = [choice for choice in choices if choice.model]
     if not known:
@@ -67,7 +73,9 @@ def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     card = computer().card_gb
     fits = {c.model: fit(call, c.model) for c in known if card is None or card >= c.smallest_card}
     able = [c for c in known if fits.get(c.model) in RUNS] or [min(known, key=lambda c: _bytes(c.model))]
-    if chosen := next((c for c in able if c.model == chosen_base(call)), None):
+    base = chosen_base(call)
+    base = standing_in(call, base) or base if base else ""
+    if chosen := next((c for c in able if c.model == base), None):
         return chosen, "chosen"
     seen = index(call, {file["folder"] for c in able for file in files(c.model)})
     here = [c for c in able if not missing(call, c.model, seen)]

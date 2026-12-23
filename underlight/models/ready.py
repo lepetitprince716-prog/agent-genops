@@ -105,6 +105,26 @@ def get_ready(call: Call, model: Annotated[str, "Which model or style, by its id
     return Answer(*_begin(call, [model, *(name for name in rest if name != model)] if model in rest else [model]))
 
 
+def _facts_instead(call: Call, model: str) -> dict[str, Any] | None:
+    return _facts(call, _instead(model))
+
+
+@operation(writes=True, asks=_facts_instead)
+def get_instead(call: Call, model: Annotated[str, "The model that could not be fetched."]) -> Answer:
+    """Bring the model that does the same work as one that cannot be fetched from here, from another source. It stands in for it until that one arrives."""
+    other = _instead(model)
+    known = settings.read(call).get("models", {})
+    wanted = [other if name == model else name for name in known.get("wanted", [])]
+    settings.change(call, "models", standing_in={**known.get("standing_in", {}), model: other}, wanted=wanted)
+    return Answer(*_begin(call, [other, *(name for name in unfinished(call) if name != other)] if other in wanted else [other]))
+
+
+def _instead(model: str) -> str:
+    if other := bundle(model).get("instead"):
+        return other
+    raise Trouble("nothing_instead", Repair("get_ready", {"model": model}), name=called(model))
+
+
 @operation(doors=("page",))
 def what_is_missing(call: Call, model: Annotated[str, "Which model, by its id."]) -> Answer:
     """The files of a model that are not on this computer: how much there is to download, where it goes and what is free there."""
@@ -150,7 +170,7 @@ def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[
     return {
         "id": entry["id"], "name": _name(call, entry["id"]), "what_for": call.say(f"models.for.{entry['id']}"),
         "ready": not absent, "size": told_size(size), "bytes": size, "bytes_missing": sum(file["bytes"] for file in absent),
-        "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": catalogue()["terms"][entry["terms"]]["url"],
+        "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": entry.get("page") or catalogue()["terms"][entry["terms"]]["url"],
         **({"login": login} if login else {}),
         **({"kept_damaged": damaged} if damaged else {}),
     }
@@ -185,7 +205,8 @@ def broken_off(call: Call) -> list[tasks.Task]:
     total = sum(needed.values())
     done = total - sum(file["bytes"] for file in absent.values()) + came
     first = next(name for name in begun if missing(call, name))
-    trouble = Trouble("download_stopped", Repair("get_ready", {"model": first}), name=called(first), done=told_size(done), total=told_size(total))
+    other = (Repair("get_instead", {"model": first}),) if bundle(first).get("instead") else ()
+    trouble = Trouble("download_stopped", Repair("get_ready", {"model": first}), *other, name=called(first), done=told_size(done), total=told_size(total))
     return [tasks.Task("broken-off", "download", {"models": begun}, "failed", done, total, trouble=trouble.told(call.language))]
 
 
@@ -270,6 +291,7 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
     """Returns where the damaged file lies that was there before."""
     aside = None
     again = Repair("get_ready", {"model": owner})
+    other = (Repair("get_instead", {"model": owner}),) if bundle(owner).get("instead") else ()
     try:
         if item.damaged:
             aside = _set_aside(call, name, item.target, again)
@@ -279,8 +301,8 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
         return aside
     except Stopped as stopped:
         if stopped.damaged:
-            raise Trouble("download_damaged", again, name=name) from None
-        raise Trouble("download_stopped", again, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"])) from None
+            raise Trouble("download_damaged", again, *other, name=name) from None
+        raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"])) from None
     except OSError as error:
         if error.errno == errno.ENOSPC:
             raise _full(name, item.file, item.file["bytes"] - item.arrived + SPARE, item.target.parent) from None

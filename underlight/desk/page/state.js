@@ -56,7 +56,7 @@ export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${n
 /** A version from before the dials has words for what are numbers now. */
 function spelled(version, card) {
   const values = Object.entries({ ...version?.settings, ...version?.given_back }).filter(([name]) => version.touched.includes(name))
-  return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name)?.stands_for?.[value] ?? { [name]: value }))
+  return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name && (setting.only_for ?? [version.choice]).includes(version.choice))?.stands_for?.[value] ?? { [name]: value }))
 }
 
 /** What this page's own hand has just set and nobody confirmed yet: `[name, value]`. */

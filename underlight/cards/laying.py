@@ -46,7 +46,7 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
     """`outside` names the values that lie on the sheet to be turned, in this order, instead of those the card brings."""
     graph = card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))
     size = taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))
-    graph = {"_sheet": _with_room(beginning.laid_out(_laid_out(card, choice, outside), graph), prompt, size), **graph}
+    graph = {"_sheet": _with_room(beginning.laid_out(_laid_out(card, choice, outside, settings), graph), prompt, size), **graph}
     definitions = card.described(graph, _definitions(call, graph))
     try:
         document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
@@ -59,8 +59,10 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
     return Laid(_as_it_runs(graph, document, definitions), document)
 
 
-def _laid_out(card: Card, choice: Choice, outside: tuple[str, ...] | None) -> dict[str, Any]:
+def _laid_out(card: Card, choice: Choice, outside: tuple[str, ...] | None, settings: dict[str, Any]) -> dict[str, Any]:
     recipe = card.recipe(choice)
+    if idle := {control.id for control in card.own_controls(choice) if not control.acts(settings)}:
+        recipe = {**recipe, "cards": {name: {**its, "show": [shown for shown in its["show"] if shown["control"] not in idle]} if its.get("show") else its for name, its in recipe["cards"].items()}}
     if outside is None:
         return recipe
     turned = {dial.id for dial in choice.dials} | {control.id for control in card.own_controls() if control.kind in ("number", "seed")}

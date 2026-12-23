@@ -103,9 +103,9 @@ def read_back(card: shelf.Card, graph: dict[str, Any], mark: dict[str, Any]) -> 
         value = graph.get(running.get(part, ""), {}).get("inputs", {}).get(field)
         if name not in found and choice.dial(name) and value is not None and not isinstance(value, list):
             found[name] = value
-    known = {control.id for control in card.controls} | {dial.id for dial in choice.dials}
+    known = {control.id for control in card.controls if control.is_for(choice)} | {dial.id for dial in choice.dials}
     read = {name: value for name, value in found.items() if name in known}
-    for control in card.own_controls():
+    for control in card.own_controls(choice):
         if control.kind == "choice":
             fits = [option for option, values in control.options.items() if values and all(found.get(name) == value for name, value in values.items())]
             read.update({control.id: fits[0]} if fits else {})
@@ -114,7 +114,7 @@ def read_back(card: shelf.Card, graph: dict[str, Any], mark: dict[str, Any]) -> 
         numbers = count(1)
         settings["styles"] = [{**style, "strength": _strength(graph, running.get(f"style_{next(numbers)}", ""), style)} if "strength" in style else style for style in settings["styles"]]
     settings |= takes.read_back(card.takes, found)
-    return str(found.get("prompt", "")), settings
+    return str(found.get("prompt", "")), card.said(settings)
 
 
 def _strength(graph: dict[str, Any], node: str, style: dict[str, Any]) -> Any:

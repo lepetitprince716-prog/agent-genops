@@ -10,22 +10,25 @@ const SIZE = ['width', 'height']
 
 /** The values of the card that draws from words: what changes the picture most comes first, as rulers. */
 export function controls() {
-  const card = desk.card, outside = desk.sheet?.outside, lies = ({ id }) => !outside || outside.includes(id), turned = dials().filter(dial => !SIZE.includes(dial.id) && lies(dial))
+  const card = desk.card, outside = desk.sheet?.outside, lies = ({ id, inside }) => outside ? outside.includes(id) : !inside, turned = dials().filter(dial => !SIZE.includes(dial.id) && lies(dial))
   const seed = card.settings.some(setting => setting.kind === 'seed') && valueOf('seed') !== undefined && { id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
+  const words = said(), below = dial => words.filter(({ above }) => above && dial.id in above)
   return [
-    ...turned.filter(dial => !dial.tried).map(ruler),
+    ...turned.filter(dial => !dial.tried).flatMap(dial => [ruler(dial), ...below(dial).map(saying)]),
     dials().some(dial => dial.id === 'width' && lies(dial)) && row(say('cards.dial.size'), SIZE, size(), reach(SIZE)),
     ...turned.filter(dial => dial.tried).map(dial => row(dial.name, [dial.id], pick(dial.name, Object.fromEntries([...new Set([...dial.tried, valueOf(dial.id), ...dial.all])].map(name => [name, name])), valueOf(dial.id), value => set({ [dial.id]: value }), dial.id), five(dial))),
     !outside && card.models.length > 1 && row(say('cards.dial.model'), ['model'], pick(say('cards.dial.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), chosen => set({}, chosen), 'model')),
     ...outside || card.page ? [] : wears(),
     ...(outside ? [] : switches()).map(({ id, name }) => row(name, [id], h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
-    ...(outside ? [] : said()).map(setting => row(setting.name, [setting.id], setting.kind === 'words'
-      ? h('input', { type: 'text', class: 'says', id: `dial-${setting.id}`, 'aria-label': setting.name, value: String(valueOf(setting.id) ?? ''), onchange: event => set({ [setting.id]: event.target.value }) })
-      : pick(setting.name, setting.options, valueOf(setting.id), value => set({ [setting.id]: value }), setting.id))),
+    ...(outside ? [] : words.filter(({ above }) => !above)).map(saying),
     seed && lies(seed) && row(seed.name, ['seed'], h('span', { class: 'size' }, number(seed)), five(seed)),
     outside && h('button', { type: 'button', class: 'act', onclick: () => layOut() }, icon('more'), h('span', {}, say('cards.rulers.usual')))
   ]
 }
+
+const saying = setting => row(setting.name, [setting.id], setting.kind === 'words'
+  ? h('input', { type: 'text', class: 'says', id: `dial-${setting.id}`, 'aria-label': setting.name, value: String(valueOf(setting.id) ?? ''), onchange: event => set({ [setting.id]: event.target.value }) })
+  : pick(setting.name, setting.options, valueOf(setting.id), value => set({ [setting.id]: value }), setting.id))
 
 const holds = ids => ids.filter(id => id in desk.touched || id === 'model' && desk.model)
 

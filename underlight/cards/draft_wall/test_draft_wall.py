@@ -88,12 +88,12 @@ class Wall(Desk):
         self.assertEqual((self.top(made["sheet"]).prompt.splitlines(), self.top(made["sheet"]).written_by), (["safe, a gull", "safe, a boat", "safe, a pier"], "Somebody"))
 
     def test_one_draft_is_drawn_large_from_its_own_picture(self):
-        for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss", "SamplerCustomAdvanced")):
+        for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss-turbo", "SamplerCustomAdvanced"), ("moss", "SamplerCustomAdvanced")):
             sheet = self.wall(model=model)
             trying.pick_one(self.page, 3, sheet)
             top = self.top(sheet)
             self.assertEqual((top.card, top.choice, top.prompt, top.source, top.written_by), ("text_to_picture", model, "a pier", "v1", "An AI"))
-            self.assertEqual((top.settings["width"], top.settings["height"], top.settings["seed"]), (832, 1216, 12))
+            self.assertEqual((top.settings["width"], top.settings["height"], top.settings["seed"]), (976, 1408, 12) if model == "moss-turbo" else (832, 1216, 12))
             self.assertEqual([node["image"] for node in self.ran("LoadImage")], ["2.png [output]"])
             (sampler,) = self.ran(sampled)
             start = self.started.call_args.args[1][sampler["latent_image"][0]]

@@ -1,6 +1,7 @@
 {
  "id": "text_to_picture",
- "envelope": "draw", "place": 1,
+ "envelope": "draw",
+ "place": 1,
  "takes": {
   "idea": "words"
  },
@@ -9,6 +10,11 @@
   {
    "id": "shape",
    "kind": "choice",
+   "only_for": [
+    "anima",
+    "moss",
+    "krea2"
+   ],
    "options": {
     "wide": {
      "width": 1216,
@@ -33,19 +39,46 @@
    }
   },
   {
-   "id": "pace",
+   "id": "shape",
    "kind": "choice",
    "only_for": [
-    "moss"
+    "moss-turbo"
    ],
    "options": {
-    "careful": {
-     "steps": 15
+    "wide": {
+     "width": 1440,
+     "height": 960
     },
-    "quick": {
-     "steps": 10
+    "square": {
+     "width": 1152,
+     "height": 1152
+    },
+    "tall": {
+     "width": 960,
+     "height": 1440
+    },
+    "16:9": {
+     "width": 1536,
+     "height": 864
+    },
+    "9:16": {
+     "width": 864,
+     "height": 1536
     }
    }
+  },
+  {
+   "id": "negative",
+   "kind": "words",
+   "default": "",
+   "only_for": [
+    "anima",
+    "moss-turbo"
+   ],
+   "above": [
+    "cfg",
+    1
+   ]
   },
   {
    "id": "seed",
@@ -84,6 +117,12 @@
      "step": 16
     },
     {
+     "id": "cfg",
+     "low": 1,
+     "high": 2,
+     "step": 0.05
+    },
+    {
      "id": "steps",
      "low": 4,
      "high": 16,
@@ -106,6 +145,62 @@
       "beta",
       "normal"
      ]
+    },
+    {
+     "id": "shift",
+     "low": 1,
+     "high": 5,
+     "step": 0.5,
+     "inside": true
+    }
+   ]
+  },
+  {
+   "id": "moss-turbo",
+   "graph": "moss_fast.json",
+   "model": "moss-turbo",
+   "writing": "moss",
+   "seconds": {
+    "RTX 5080": 2.9
+   },
+   "smallest_card": 8,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1,
+     "high": 2.5,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 6,
+     "high": 20,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m"
+     ]
     }
    ]
   },
@@ -115,7 +210,7 @@
    "model": "moss",
    "writing": "moss",
    "seconds": {
-    "RTX 5080": 4.1
+    "RTX 5080": 5.2
    },
    "smallest_card": 8,
    "pixels": [
@@ -147,7 +242,17 @@
      "high": 30,
      "step": 1
     }
-   ]
+   ],
+   "once": {
+    "pace": {
+     "careful": {
+      "steps": 15
+     },
+     "quick": {
+      "steps": 10
+     }
+    }
+   }
   },
   {
    "id": "krea2",

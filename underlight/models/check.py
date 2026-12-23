@@ -42,6 +42,8 @@ def errors(data: dict[str, Any]) -> list[str]:
     for entry in data["bundles"]:
         if not entry["files"] or entry["offer"] not in OFFERS:
             found.append(f"{entry['id']}: needs files, and an offer out of {sorted(OFFERS)}")
+        if entry.get("instead", entry["id"]) not in {b["id"] for b in data["bundles"]}:
+            found.append(f"{entry['id']}: unknown model {entry['instead']} to take instead")
         if entry["needs"]["easy_memory_gb"] < entry["needs"]["memory_gb"]:
             found.append(f"{entry['id']}: easy memory is below the least memory")
     for style in data["styles"]:

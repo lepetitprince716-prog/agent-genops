@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22",
+ "checked": "2026-12-23",
  "terms": [
   {
    "id": "apache-2.0",
@@ -36,6 +36,10 @@
   {
    "id": "ideogram46",
    "url": "https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL"
+  },
+  {
+   "id": "moss-turbo",
+   "url": "https://civitai.com/models/3079834"
   },
   {
    "id": "moss-edit",
@@ -88,8 +92,29 @@
    "family": "anima"
   },
   {
+   "id": "moss-turbo",
+   "name": "MOSS-Image Turbo",
+   "jobs": [
+    "draw"
+   ],
+   "offer": "yes",
+   "terms": "moss-turbo",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "moss-turbo-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small"
+   ],
+   "family": "moss",
+   "instead": "moss"
+  },
+  {
    "id": "moss",
-   "name": "MOSS-Image",
+   "name": "MOSS-Image Base",
    "jobs": [
     "draw"
    ],
@@ -273,8 +298,30 @@
    "family": "anima"
   },
   {
+   "id": "moss-turbo-stage",
+   "name": "MOSS-Image Turbo Color + Depth",
+   "jobs": [
+    "stage"
+   ],
+   "offer": "yes",
+   "terms": "moss-turbo",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "moss-turbo-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small",
+    "moss-color-depth"
+   ],
+   "family": "moss",
+   "instead": "moss-stage"
+  },
+  {
    "id": "moss-stage",
-   "name": "MOSS-Image Color + Depth",
+   "name": "MOSS-Image Base Color + Depth",
    "jobs": [
     "stage"
    ],
@@ -853,6 +900,186 @@
    ]
   },
   {
+   "id": "moss-last-light",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "pencil"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3086006",
+   "words": "",
+   "strength": 0.85,
+   "files": [
+    "moss-last-light"
+   ]
+  },
+  {
+   "id": "moss-jewel-gouache",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "drawing"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3065518",
+   "words": "@jewelgouache",
+   "strength": 0.95,
+   "files": [
+    "moss-jewel-gouache"
+   ]
+  },
+  {
+   "id": "moss-icebrush",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "ink"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3061816",
+   "words": "@icebrush",
+   "strength": 1.0,
+   "files": [
+    "moss-icebrush"
+   ]
+  },
+  {
+   "id": "moss-slateamber",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "watercolour"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3067164",
+   "words": "@slateamber",
+   "strength": 0.95,
+   "files": [
+    "moss-slateamber"
+   ]
+  },
+  {
+   "id": "moss-knifeoil",
+   "base": "moss",
+   "likes": [
+    "painterly"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3067166",
+   "words": "@knifeoil",
+   "strength": 0.95,
+   "files": [
+    "moss-knifeoil"
+   ]
+  },
+  {
+   "id": "moss-silvermist",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "drawing"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3068230",
+   "words": "@silvermist",
+   "strength": 0.95,
+   "files": [
+    "moss-silvermist"
+   ]
+  },
+  {
+   "id": "moss-silk-gongbi",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "ink"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3066613",
+   "words": "@silkgongbi",
+   "strength": 0.95,
+   "files": [
+    "moss-silk-gongbi"
+   ]
+  },
+  {
+   "id": "moss-spot-manga",
+   "base": "moss",
+   "likes": [
+    "ink",
+    "drawing"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3064588",
+   "words": "@spotmanga, spot color",
+   "strength": 1.0,
+   "files": [
+    "moss-spot-manga"
+   ]
+  },
+  {
+   "id": "moss-cyblue",
+   "base": "moss",
+   "likes": [
+    "print",
+    "ink"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3061745",
+   "words": "@cyblue",
+   "strength": 1.0,
+   "files": [
+    "moss-cyblue"
+   ]
+  },
+  {
+   "id": "moss-noirsepia",
+   "base": "moss",
+   "likes": [
+    "painterly",
+    "drawing"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3067700",
+   "words": "@noirsepia",
+   "strength": 0.95,
+   "files": [
+    "moss-noirsepia"
+   ]
+  },
+  {
+   "id": "moss-retro-cel",
+   "base": "moss",
+   "likes": [
+    "retro",
+    "flat",
+    "drawing"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3038971",
+   "words": "retrocel90",
+   "strength": 0.8,
+   "files": [
+    "moss-retro-cel"
+   ]
+  },
+  {
+   "id": "moss-ccd-flash",
+   "base": "moss",
+   "likes": [
+    "photograph",
+    "retro"
+   ],
+   "terms": "civitai-credit",
+   "page": "https://civitai.com/models/3065522",
+   "words": "@ccd2004flash",
+   "strength": 0.95,
+   "files": [
+    "moss-ccd-flash"
+   ]
+  },
+  {
    "id": "moss-impressionism",
    "base": "moss",
    "likes": [
@@ -1194,6 +1421,20 @@
      "repo": "Comfy-Org/MOSS-Image",
      "path": "loras/moss_image_color_depth_control.safetensors",
      "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "moss-turbo-int8",
+   "folder": "diffusion_models",
+   "name": "moss_base_turbo_v1.1_int8_convrot.safetensors",
+   "bytes": 5432548534,
+   "sha256": "84e75e3e48b930f4889417d90b465a8e8f8476ed50a998f825be18bccd043f11",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3516060,
+     "file": 3432994
     }
    ]
   },
@@ -2437,6 +2678,176 @@
      "repo": "Comfy-Org/MiniMax-H3",
      "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
      "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "moss-last-light",
+   "folder": "loras",
+   "name": "black_paper_pastel_moss_v1.safetensors",
+   "bytes": 148725504,
+   "sha256": "3919a16cf7871f4b5fa7ac904eb6e388b1263006e943a03dc6f688f98cb3877e",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3520765,
+     "file": 3438874
+    }
+   ]
+  },
+  {
+   "id": "moss-jewel-gouache",
+   "folder": "loras",
+   "name": "jewel_gouache_editorial_moss_v1.safetensors",
+   "bytes": 148697712,
+   "sha256": "f274d8f1725883cff86f0a26851a2ef121333a6f3685a122295608ebf88faa53",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3490235,
+     "file": 3399466
+    }
+   ]
+  },
+  {
+   "id": "moss-icebrush",
+   "folder": "loras",
+   "name": "icebrush_moss_v1_s2000.safetensors",
+   "bytes": 148697672,
+   "sha256": "7f9f3c6c637409ea4acc98d75af6de1886d33b6162c54e500ec70b2885fdfa07",
+   "login": "https://civitai.com/models/3061816?modelVersionId=3485642",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3485642,
+     "file": 3393543
+    }
+   ]
+  },
+  {
+   "id": "moss-slateamber",
+   "folder": "loras",
+   "name": "slateamber_moss_v1.safetensors",
+   "bytes": 148697696,
+   "sha256": "1c6a8ff7a2265087bdd9dfa12f2032ceb7bd9b3d5cf50493ca06cb80d22e2958",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3493309,
+     "file": 3403492
+    }
+   ]
+  },
+  {
+   "id": "moss-knifeoil",
+   "folder": "loras",
+   "name": "knifeoil_impasto_moss_v1.safetensors",
+   "bytes": 148697720,
+   "sha256": "4a9f081ef3e96406280cfdc21c880fabd701eb9012bc1135ed917d2fc9f474a5",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3493319,
+     "file": 3403512
+    }
+   ]
+  },
+  {
+   "id": "moss-silvermist",
+   "folder": "loras",
+   "name": "silvermist_moss_v1.safetensors",
+   "bytes": 148697696,
+   "sha256": "ef01dd43145ad326c9508c9695720cf8b9851e91b4d0913456530e3f83d710b4",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3494795,
+     "file": 3405462
+    }
+   ]
+  },
+  {
+   "id": "moss-silk-gongbi",
+   "folder": "loras",
+   "name": "silk_gongbi_moss_v1.safetensors",
+   "bytes": 148697712,
+   "sha256": "b0bc7408bbc14bdfbd873d243412f4b19e066fba13fec6c5e29383332b3e29e0",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3493302,
+     "file": 3403495
+    }
+   ]
+  },
+  {
+   "id": "moss-spot-manga",
+   "folder": "loras",
+   "name": "spotmanga_ink_moss_v1.safetensors",
+   "bytes": 148697680,
+   "sha256": "8d32276e5499cc5fd62b8c16e13bbc2372da30b945d5e6a1a63305f2c7d5bbb9",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3488902,
+     "file": 3397684
+    }
+   ]
+  },
+  {
+   "id": "moss-cyblue",
+   "folder": "loras",
+   "name": "cyblue_moss_v1_s2000.safetensors",
+   "bytes": 148697664,
+   "sha256": "f127da82603601b28e67798f5decd16989bc4b928fbe6b710c2e17eb8b354464",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3487548,
+     "file": 3395956
+    }
+   ]
+  },
+  {
+   "id": "moss-noirsepia",
+   "folder": "loras",
+   "name": "noirsepia_moss_v1.safetensors",
+   "bytes": 148697688,
+   "sha256": "451144445bf7ee17fe2b22158b03e6988905e7e90934bb52f5fc431f43b971a1",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3494044,
+     "file": 3404471
+    }
+   ]
+  },
+  {
+   "id": "moss-retro-cel",
+   "folder": "loras",
+   "name": "moss_retrocel90_v1.safetensors",
+   "bytes": 148697672,
+   "sha256": "f88bebcd1004e3c2b915c555a7d3e8f5ac875014fbb74c0b28be6be15f6699c4",
+   "login": "https://civitai.com/models/3038971?modelVersionId=3453680",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3453680,
+     "file": 3354219
+    }
+   ]
+  },
+  {
+   "id": "moss-ccd-flash",
+   "folder": "loras",
+   "name": "ccd2004_flash_moss_v1.safetensors",
+   "bytes": 148697712,
+   "sha256": "d28b2b878ef104bab89d479dae7eb80b9b8317533e46b8e634beecc4d2a14b78",
+   "sources": [
+    {
+     "host": "civitai",
+     "version": 3490240,
+     "file": 3399472
     }
    ]
   },

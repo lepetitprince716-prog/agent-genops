@@ -44,16 +44,16 @@ class Turning(TwoHands):
         sheet = self.first()
         begun, seed = self.started.call_count, self.top(sheet).settings["seed"]
         self.by_ai(sheet, settings={"cfg": 2}, why="less gloss")
-        self.by_hand(sheet, steps=20)
+        self.by_hand(sheet, steps=24)
         self.assertEqual(self.started.call_count, begun)
         self.make(sheet=sheet)
-        self.assertEqual({name: self.top(sheet).settings[name] for name in ("cfg", "steps", "seed")}, {"cfg": 2, "steps": 20, "seed": seed})
+        self.assertEqual({name: self.top(sheet).settings[name] for name in ("cfg", "steps", "seed")}, {"cfg": 2, "steps": 24, "seed": seed})
         self.assertEqual(self.top(sheet).touched, ("steps",))
 
     def test_an_ai_says_why_and_cannot_turn_what_the_person_holds(self):
         sheet = self.first()
-        told = self.by_ai(sheet, settings={"cfg": 2, "steps": 20}, why="less gloss")
-        self.assertEqual(told["turned_and_not_drawn_yet"], "cfg 3 to 2, by Claude (less gloss); steps 15 to 20, by Claude (less gloss)")
+        told = self.by_ai(sheet, settings={"cfg": 2, "steps": 24}, why="less gloss")
+        self.assertEqual(told["turned_and_not_drawn_yet"], "cfg 3 to 2, by Claude (less gloss); steps 20 to 24, by Claude (less gloss)")
         self.by_hand(sheet, cfg=5)
         trouble = self.refused(lambda: self.by_ai(sheet, settings={"cfg": 2}, why="less gloss"))
         self.assertEqual((trouble.code, trouble.facts["held"], trouble.repairs[0].do), ("person_holds", "CFG 5", "turn_values"))
@@ -166,8 +166,8 @@ class Joining(TwoHands):
             self.by_hand(sheet, cfg=5)
             self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v2", {"cfg": (3, 5, "person")}))
             happens.append(lambda: sheets.take_out(self.page, sheet, "v2", {}))
-            self.by_ai(sheet, settings={"steps": 20})
-        self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (15, 20, "Claude")}))
+            self.by_ai(sheet, settings={"steps": 24})
+        self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (20, 24, "Claude")}))
 
     def test_a_value_the_person_asked_the_ai_for_does_not_come_back_as_turned(self):
         sheet = self.first()
@@ -177,16 +177,16 @@ class Joining(TwoHands):
 
     def test_a_run_from_the_editor_takes_only_what_it_shows(self):
         sheet = self.first()
-        self.by_ai(sheet, settings={"steps": 20}, why="finer")
+        self.by_ai(sheet, settings={"steps": 24}, why="finer")
         laid = on_the_canvas.lay_sheet(self.page, sheet).result
-        self.assertEqual((laid["turned"]["steps"]["to"], laid["document"]["extra"]["underlight"]["settings"]["steps"]), (20, 15))
+        self.assertEqual((laid["turned"]["steps"]["to"], laid["document"]["extra"]["underlight"]["settings"]["steps"]), (24, 20))
         mark = laid["document"]["extra"]["underlight"]
         choice = shelf.card(mark["card"]).choice(mark["choice"])
         names = {name: id for id, name in mark["parts"].items()}
-        graph = {names[name]: node for name, node in shelf.card(mark["card"]).graph(choice, {"prompt": "a lighthouse", **mark["settings"], "steps": 20}).items() if name in names}
+        graph = {names[name]: node for name, node in shelf.card(mark["card"]).graph(choice, {"prompt": "a lighthouse", **mark["settings"], "steps": 24}).items() if name in names}
         self.by_hand(sheet, cfg=5)
         version, _ = from_editor.keep(self.page, graph, mark)
-        self.assertEqual((version.settings["steps"], version.settings["cfg"]), (20, 3))
+        self.assertEqual((version.settings["steps"], version.settings["cfg"]), (24, 3))
         self.assertNotIn("steps", version.touched)
         self.assertEqual(self.pending(sheet), {"cfg": (3, 5, "person")})
 
@@ -217,7 +217,7 @@ class Joining(TwoHands):
         last = tell.call_args.kwargs["turned"]
         self.assertIn(last["cfg"]["to"], (4, 4.2))
         self.assertEqual(self.pending(sheet), {name: (its["was"], its["to"], its["by"]) for name, its in last.items()})
-        self.assertEqual(self.pending(sheet)["steps"], (15, 16, "Claude"))
+        self.assertEqual(self.pending(sheet)["steps"], (20, 16, "Claude"))
 
 
 class Rulers(TwoHands):

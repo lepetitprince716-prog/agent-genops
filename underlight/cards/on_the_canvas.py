@@ -12,6 +12,8 @@ from . import drawing, holding, laying, shelf, takes
 
 _REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_calls"}
 """Parts of the cards that turned a word into numbers before the numbers themselves could be turned."""
+_SINCE = {"shift", "nothing"}
+"""Parts that came, or became another node, so that more can be turned. What they do by themselves is what was done without them."""
 
 
 @operation(doors=("page",))
@@ -112,12 +114,12 @@ def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict
 def _only_older(ran: dict[str, Any], mark: dict[str, Any], laid: laying.Laid) -> bool:
     """Drawn before the card had its dials, and never rebuilt by hand. Our own document says the same and can be turned."""
     now = laid.document["extra"]["underlight"]
-    if mark.get("recipe", {}).get("bind", {}).keys() <= now["recipe"]["bind"].keys():
+    if mark.get("recipe", {}).get("bind", {}).keys() == now["recipe"]["bind"].keys():
         return False
     then, today = ({name: graph[id] for id, name in its["parts"].items() if id in graph} for graph, its in ((ran, mark), (laid.graph, now)))
-    if len(ran) != len(then) or not today.keys() - _REMADE <= then.keys() or then.keys() - today.keys() - _REMADE:
+    if len(ran) != len(then) or not today.keys() - _REMADE - _SINCE <= then.keys() or then.keys() - today.keys() - _REMADE:
         return False
-    alike = [(then[name]["inputs"], node["inputs"]) for name, node in today.items() if name not in _REMADE]
+    alike = [(then[name]["inputs"], node["inputs"]) for name, node in today.items() if name not in _REMADE and (name not in _SINCE or name in then and then[name]["class_type"] == node["class_type"])]
     return all(before.get(port) == value for before, after in alike for port, value in after.items() if not isinstance(value, list) and not isinstance(before.get(port), list))
 
 

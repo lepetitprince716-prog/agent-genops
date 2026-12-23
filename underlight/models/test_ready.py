@@ -225,6 +225,42 @@ class Downloads(Bench):
         self.assertTrue(self.do("use_thing", id=away[0]["id"], do="bring_back")["ok"])
 
 
+class Instead(Bench):
+    """One source is not open everywhere, so a model from there names another that does the same work."""
+
+    def setUp(self):
+        super().setUp()
+        self.file("fast", "always_breaks")
+
+    def file(self, id, way):
+        known = getattr(self, "known", {})
+        self.known = {**known, id: {"id": id, "folder": "vae", "name": f"{id}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": [{"host": way, "url": self.server.link(way)}]}}
+        known = {"plain": {**self.known[id], "id": "plain", "name": "plain.safetensors", "sources": [{"host": "good", "url": self.server.link("good")}]}, **self.known}
+        self.use([*known.values()], [self.bundle("fast", "fast", instead="plain"), self.bundle("plain", "plain")])
+
+    def chosen(self):
+        return suits(self.call, [SimpleNamespace(model=model, smallest_card=8) for model in ("fast", "plain")]).model
+
+    def test_the_other_one_stands_in_until_the_first_arrives(self):
+        for start in ({"do": "start_setup", "base": "fast"}, {"do": "get_ready", "model": "fast"}):
+            answer = self.do(start.pop("do"), **start)
+            stuck = tasks.wait(answer["result"]["task"], 30)
+            self.assertEqual((stuck.state, stuck.trouble["code"]), ("failed", "download_stopped"))
+            self.assertEqual([(way["do"], way["with"]) for way in stuck.trouble["repairs"]], [("get_ready", {"model": "fast"}), ("get_instead", {"model": "fast"})])
+        self.assertEqual(ready.unfinished(self.call), ["fast"])
+        came = self.do("get_instead", model="fast")
+        self.assertEqual(tasks.wait(came["result"]["task"], 30).state, "done")
+        self.assertEqual((self.chosen(), choosing.standing_in(self.call, "fast"), ready.unfinished(self.call)), ("plain", "plain", []))
+        self.file("fast", "good")
+        self.get("fast")
+        self.assertEqual((self.chosen(), choosing.standing_in(self.call, "fast")), ("fast", ""))
+
+    def test_the_person_is_asked_about_the_one_that_comes(self):
+        question = self.do("get_instead", door="chat", model="fast")["result"]["question"]
+        self.assertTrue("plain" in question and "3 MB" in question, question)
+        self.assertEqual(self.do("get_instead", model="plain")["trouble"]["code"], "nothing_instead")
+
+
 class Asking(Bench):
     def test_the_person_reads_name_size_space_and_folder(self):
         self.listing("good")
@@ -404,8 +440,8 @@ class FirstStart(Bench):
         photo, paint = ["photograph", "photograph", "material"], ["painterly", "watercolour"]
         for likes, card, memory, base in (
             (["drawing", "ink"], 8, 16, "anima-turbo"), (["drawing", "ink"], 16, 32, "anima-turbo"),
-            (photo, 8, 32, "krea2-turbo"), (photo, 12, 16, "moss"), (photo, 16, 47, "krea2-turbo"),
-            (paint, 12, 32, "moss"), (paint, 8, 16, "anima-turbo"), ([], 8, 16, "anima-turbo"), (["not a word we know"], 8, 16, "anima-turbo"),
+            (photo, 8, 32, "krea2-turbo"), (photo, 12, 16, "moss-turbo"), (photo, 16, 47, "krea2-turbo"),
+            (paint, 12, 32, "moss-turbo"), (paint, 8, 16, "anima-turbo"), ([], 8, 16, "anima-turbo"), (["not a word we know"], 8, 16, "anima-turbo"),
         ):
             with self.subTest(likes=likes, card=card, memory=memory):
                 found = self.proposed(likes, card, memory)
@@ -421,6 +457,15 @@ class FirstStart(Bench):
             for door, model in (("page", "anima-turbo"), ("page", "moss")):
                 self.do("get_ready", door=door, model=model)
         self.assertEqual(asked, [["anima-turbo", "anima-spot-manga"], ["moss"]])
+
+    def test_who_has_the_plain_moss_already_is_not_made_to_load_the_fast_one(self):
+        for file in lists.files("moss"):
+            (self.models / file["folder"]).mkdir(parents=True, exist_ok=True)
+            with (self.models / file["folder"] / file["name"]).open("wb") as whole:
+                whole.truncate(file["bytes"])
+        found = self.proposed(["painterly"], 16, 64)
+        self.assertEqual((found["base"]["id"], found["base"]["bytes_to_download"]), ("moss", 0))
+        self.assertIn("paintings", found["base"]["why"])
 
     def test_a_small_disk_gets_the_small_model(self):
         self.space = 10 * 10**9

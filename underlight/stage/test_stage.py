@@ -224,7 +224,7 @@ class DeskTest(unittest.TestCase):
 
     def test_the_card_draws_with_the_stage_and_says_in_words_what_it_shows(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
-        for model in ("anima", "moss"):
+        for model in ("anima", "moss-turbo", "moss"):
             with self.subTest(model), mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(jobs, "start") as start:
                 drawing.draw(self.page, {"idea": "an old general store", "card": desk.CARD, "model": model, "sheet": made["sheet"], "settings": {"strength": 0.45}}, ("strength",))
                 graph = start.call_args.args[1]

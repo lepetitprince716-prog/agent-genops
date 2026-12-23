@@ -347,7 +347,7 @@
  "steps": {
   "class_type": "UnderlightMossSteps",
   "inputs": {
-   "steps": 15
+   "steps": 20
   }
  },
  "draw": {

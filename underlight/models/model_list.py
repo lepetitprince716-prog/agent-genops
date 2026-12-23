@@ -50,5 +50,5 @@ def link(source: dict[str, Any]) -> str:
     if host == "modelscope":
         return f"https://modelscope.cn/models/{source['repo']}/resolve/{source['revision']}/{quote(source['path'])}"
     if host == "civitai":
-        return f"https://civitai.com/api/download/models/{source['version']}"
+        return f"https://civitai.com/api/download/models/{source['version']}" + (f"?fileId={source['file']}" if "file" in source else "")
     return source["url"]

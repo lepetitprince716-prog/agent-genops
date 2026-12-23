@@ -1,9 +1,9 @@
 def nodes() -> list:
     from .accel import node
-    from .steps import Steps
+    from .steps import FastSteps, Steps
 
     return [
-        Steps,
+        Steps, FastSteps,
         node.MOSSImageAccelerate, node.MOSSRestartedAB2Sampler, node.MOSSPinnedTCFGScheduler, node.MOSSTailDenseScheduler,
         node.MOSSRowW8A16CLIPLoader, node.MOSSSlimCLIPLoader, node.MOSSQuantLoRADelivery,
     ]

@@ -8,16 +8,19 @@ from unittest import mock
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf, timing
-from underlight.hub import jobs, places, sheets, texts
+from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, timing
+from underlight.hub import jobs, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.machine import Computer
-from underlight.models import catalogue
+from underlight.models import catalogue, choosing
 
 CAPTURED = Path(__file__).parent / "captured"
 CARD = shelf.card("text_to_picture")
-TURNED = {"anima": {"width", "height", "steps", "sampler", "scheduler"}, "krea2": {"width", "height", "steps"}, "moss": {"width", "height", "cfg", "steps"}, "moss-quick": {"width", "height", "steps"}}
+TURNED = {
+    "anima": {"width", "height", "cfg", "steps", "sampler", "scheduler", "shift"}, "moss-turbo": {"width", "height", "cfg", "steps", "sampler"},
+    "moss": {"width", "height", "cfg", "steps"}, "krea2": {"width", "height", "steps"},
+}
 MODEL_FILES = ("unet_name", "clip_name", "vae_name")
 
 
@@ -29,7 +32,7 @@ class Graphs(unittest.TestCase):
         for name, step in self.every():
             graph = CARD.graph(step, {"prompt": "a red kite", "seed": 7, "shape": "tall"})
             said = [value for node in graph.values() for value in node["inputs"].values() if not isinstance(value, list)]
-            for value in ("a red kite", 7, 832, 1216):
+            for value in ("a red kite", 7, *CARD.settings({"shape": "tall", "seed": 7}, step).values()):
                 self.assertIn(value, said, name)
 
     def test_the_sheet_one_writes_on_is_the_one_that_draws(self):
@@ -46,11 +49,27 @@ class Graphs(unittest.TestCase):
             self.assertEqual(loaded, files, name)
 
     def test_a_card_has_five_controls_at_most_with_the_words_and_the_kind(self):
-        self.assertLessEqual(len(CARD.controls) + 2, 5)
+        for name, step in self.every():
+            self.assertLessEqual(len([control for control in CARD.controls if control.is_for(step)]) + 2, 5, name)
 
-    def test_pace_belongs_only_to_the_models_that_have_two(self):
-        self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("moss"))["steps"], 10)
-        self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("anima")), CARD.settings({}, CARD.choice("anima")))
+    def test_a_word_of_earlier_days_still_means_its_values_where_it_had_any(self):
+        self.assertEqual([CARD.settings({"pace": pace}, CARD.choice("moss"))["steps"] for pace in ("quick", "careful")], [10, 15])
+        for model in ("anima", "moss-turbo"):
+            self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice(model)), CARD.settings({}, CARD.choice(model)))
+
+    def test_what_should_not_be_there_is_asked_for_only_where_it_is_read(self):
+        for name in ("anima", "moss-turbo"):
+            step = CARD.choice(name)
+            for cfg, shown in ((1, False), (1.5, True)):
+                settings = CARD.settings({"cfg": cfg, "negative": "hats"}, step)
+                self.assertEqual(CARD.graph(step, settings)["nothing"]["inputs"]["text"], "hats")
+                show = laying._laid_out(CARD, step, None, settings)["cards"]["draw"]["show"]
+                self.assertEqual("negative" in [each["control"] for each in show], shown, f"{name} {cfg}")
+            self.assertNotIn("negative", CARD.settings({"negative": ""}, step))
+        for name in ("moss", "krea2"):
+            with self.assertRaises(Trouble) as caught:
+                CARD.settings({"negative": "hats"}, CARD.choice(name))
+            self.assertEqual(caught.exception.code, "dial_not_here")
 
 
 class Shelf(unittest.TestCase):
@@ -152,17 +171,17 @@ class Making(Desk):
             drawing.make(self.call("page"), "雨夜的橘猫", model="anima", settings={"shape": "tall"})
         answer = drawing.make(self.call("page"), **caught.exception.repairs[1].given)
         version = sheets.read(self.call("page"), answer.result["sheet"]).version()
-        self.assertEqual((version.choice, version.prompt, CARD.standing(version.settings, CARD.choice("moss"))["shape"]), ("moss", "雨夜的橘猫", "tall"))
+        self.assertEqual((version.choice, version.prompt, CARD.standing(version.settings, CARD.choice("moss-turbo"))["shape"]), ("moss-turbo", "雨夜的橘猫", "tall"))
 
     def test_foreign_letters_to_be_drawn_on_a_sign_are_no_foreign_words(self):
         drawing.make(self.call("chat"), "x", prompt='a bookshop, the sign reads "夜航书店"', model="anima")
         self.started.assert_called_once()
 
     def test_a_drawing_and_a_photograph_run_different_graphs(self):
-        for model in ("anima", "moss", "krea2"):
+        for model in ("anima", "moss-turbo", "moss", "krea2"):
             drawing.make(self.call("page"), "a cat", model=model)
         loaded = {next(n["inputs"]["unet_name"] for n in c.args[1].values() if "unet_name" in n["inputs"]) for c in self.started.call_args_list}
-        self.assertEqual(len(loaded), 3)
+        self.assertEqual(len(loaded), 4)
 
     def test_a_model_kept_in_a_subfolder_is_loaded_from_there(self):
         name = "anima-turbo-v1.2b.safetensors"
@@ -172,7 +191,10 @@ class Making(Desk):
 
     def test_a_chinese_idea_goes_to_a_model_that_is_here_and_reads_it(self):
         made = drawing.make(self.call("page"), "雨夜的橘猫").result
-        self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss")
+        self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss-turbo")
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"name": "big", "bytes": 1}] if model == "moss-turbo" else []):
+            made = drawing.make(self.call("page"), "雨夜的橘猫").result
+        self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss", "nobody loads the fast one who has the other")
         with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big", "bytes": 1}]), self.assertRaises(Trouble) as caught:
             drawing.make(self.call("page"), "雨夜的橘猫")
         self.assertEqual(caught.exception.code, "words_not_read")
@@ -184,6 +206,26 @@ class Making(Desk):
                 drawing.make(self.call("page"), "a cat", model="krea2")
             self.assertEqual((caught.exception.code, [repair.do for repair in caught.exception.repairs]), (code, repairs), size)
         self.assertEqual(sheets.recent(self.call("page")), [])
+
+    def test_who_has_only_one_of_the_two_moss_models_is_never_stuck(self):
+        call = self.call("page")
+
+        def with_only(here):
+            only = lambda call, model, known=None: [] if model == here else [{"name": model, "bytes": 1}]
+            return mock.patch.object(drawing, "missing", side_effect=only), mock.patch.object(choosing, "missing", side_effect=only)
+
+        for patch in with_only("moss"):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.assertEqual(sheets.read(call, drawing.make(call, "a cat", model="moss").result["sheet"]).version().choice, "moss")
+        with self.assertRaises(Trouble) as caught:
+            drawing.make(call, "a cat", model="moss-turbo", settings={"sampler": "er_sde", "cfg": 1.5, "negative": "hats"})
+        self.assertEqual([repair.do for repair in caught.exception.repairs], ["get_ready", "make"])
+        made = drawing.make(call, **caught.exception.repairs[1].given).result
+        self.assertEqual(sheets.read(call, made["sheet"]).version().choice, "moss")
+        settings.change(call, "models", standing_in={"moss-turbo": "moss"})
+        made = drawing.make(call, "a cat", model="moss-turbo", settings={"sampler": "er_sde"}).result
+        self.assertEqual((sheets.read(call, made["sheet"]).version().choice, made["drawn_with"]), ("moss", "moss, because moss-turbo is not on this computer"))
 
     def test_whole_numbers_stay_whole(self):
         number = shelf.Control("seed", "number", low=0, high=16777215, step=1)
@@ -221,7 +263,7 @@ class Canvas(Desk):
         return json.loads(json.dumps(graph)), json.loads(json.dumps(document))["extra"]["underlight"]
 
     def test_the_document_says_the_same_as_the_graph_that_runs(self):
-        for model in ("anima", "moss", "krea2"):
+        for model in ("anima", "moss-turbo", "moss", "krea2"):
             sheet, graph, document = self.draw(model=model, settings={"shape": "tall", "seed": 7})
             again = on_the_canvas.lay_sheet(self.page, sheet).result
             self.assertEqual(again["document"], document)
@@ -229,12 +271,12 @@ class Canvas(Desk):
             self.assertEqual(set(mark["parts"]), set(graph))
             self.assertEqual(from_editor.read_back(CARD, graph, mark), (graph_words(graph, mark), {**mark["settings"]}))
             values = {name: value for node in document["nodes"] for name, value in zip([i["name"] for i in node["inputs"] if "widget" in i], node.get("widgets_values", []))}
-            self.assertEqual((values["width"], values["height"], values["seed"]), (832, 1216, 7))
+            self.assertEqual((values["width"], values["height"], values["seed"]), (960, 1440, 7) if model == "moss-turbo" else (832, 1216, 7))
 
     def test_the_same_sheet_is_the_same_bytes_from_the_editor_the_page_and_the_chat(self):
         sent = json.loads((CAPTURED / "sent_by_the_editor.json").read_text(encoding="utf-8"))
         for name, graph in sent.items():
-            model = name.partition("-")[0]
+            model = name
             words = next(node for node in graph.values() if node["class_type"] == "PrimitiveStringMultiline")["inputs"]["value"]
             mark = self.lay(model)
             settings = from_editor.read_back(CARD, graph, mark)[1]
@@ -303,7 +345,7 @@ class Canvas(Desk):
         graph[ids["draw"]]["inputs"]["seed"] = 99
         version, paper = from_editor.keep(self.page, graph, mark)
         self.assertEqual((paper, version.id, version.source, version.written_by), (sheet, "v2", "v1", "Someone"))
-        self.assertEqual((version.settings, version.touched), ({"width": 1024, "height": 1024, "steps": 8, "sampler": "euler", "scheduler": "simple", "seed": 99}, ("model", "width", "height")))
+        self.assertEqual((version.settings, version.touched), ({"width": 1024, "height": 1024, "cfg": 1, "steps": 8, "sampler": "euler", "scheduler": "simple", "shift": 3, "seed": 99}, ("model", "width", "height")))
         graph[ids["words"]]["inputs"]["value"] = "a dog"
         version, _ = from_editor.keep(self.page, graph, mark)
         self.assertEqual((version.idea, version.prompt, version.written_by), ("a dog", "a dog", ""))
@@ -361,7 +403,7 @@ class Times(Desk):
         return next(m for m in shelf.told(self.call("page"), CARD)["models"] if m["id"] == name)
 
     def test_a_time_is_told_only_for_a_card_that_was_measured(self):
-        self.assertEqual(self.model("moss")["seconds"], 4.1)
+        self.assertEqual(self.model("moss")["seconds"], CARD.choice("moss").seconds["RTX 5080"])
         for other in ("RTX 5080 Laptop GPU", "RTX 4060 Ti", "cpu"):
             self.comfy = pretend.comfy(other)
             self.assertNotIn("seconds", self.model("moss"), other)
@@ -378,9 +420,17 @@ class Times(Desk):
     def test_more_steps_and_more_pixels_take_longer_and_five_take_less_than_five_times_one(self):
         call, moss = self.call("page"), CARD.choice("moss")
         one = timing.expected(call, CARD, moss, {})
-        self.assertEqual((one, timing.expected(call, CARD, moss, {"steps": 10})), (4.1, 2.9))
+        self.assertAlmostEqual(timing.expected(call, CARD, moss, {"steps": 10}) / one, 0.56, delta=0.01)
         self.assertGreater(timing.expected(call, CARD, moss, {"width": 1536, "height": 1088}), 1.4 * one)
         self.assertTrue(4 * one < timing.expected(call, CARD, moss, *[{}] * 5) < 5 * one)
+
+    def test_reading_every_step_twice_is_told_before(self):
+        for model in ("anima", "moss-turbo"):
+            choice = CARD.choice(model)
+            one, twice, more = (timing.expected(self.call("page"), CARD, choice, {"cfg": cfg}) for cfg in (1, 1.1, 2))
+            self.assertEqual(one, choice.seconds["RTX 5080"])
+            self.assertGreater(twice, 1.7 * one, model)
+            self.assertEqual(twice, more, model)
 
 
 if __name__ == "__main__":

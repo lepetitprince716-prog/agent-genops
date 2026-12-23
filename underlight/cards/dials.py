@@ -14,13 +14,15 @@ SIZE = ("width", "height")
 @dataclass(frozen=True)
 class Dial:
     """`low`, `high` and `step` are what this model was seen to draw well with. `tried` are the values of a choice that are worth
-    seeing side by side; any other that ComfyUI knows is taken too. The tested value stands in the graph and nowhere else."""
+    seeing side by side; any other that ComfyUI knows is taken too. The tested value stands in the graph and nowhere else.
+    One that is `inside` lies outside only when somebody asks for it by name."""
 
     id: str
     low: float = 0
     high: float = 0
     step: float = 0
     tried: tuple[str, ...] = ()
+    inside: bool = False
 
     @property
     def is_number(self) -> bool:

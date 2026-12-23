@@ -32,11 +32,12 @@ def weighs(*cards: str) -> Callable[[Callable[[dict[str, Any]], float]], Callabl
 
 
 def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
-    """How much there is to do for one picture with each of these settings, beside one with the tested values: more steps and more pixels take longer in proportion."""
+    """How much there is to do for one picture with each of these settings, beside one with the tested values: more steps and more pixels take longer in proportion, and a model made for CFG 1 reads every step twice above it."""
     tested = card.tested(choice)
     turned = [name for name in ("steps", "width", "height") if name in tested]
     own = _weights.get(card.id, lambda settings: 1)
-    return _BESIDE + (1 - _BESIDE) * sum(own(settings) * prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
+    twice = tested.get("cfg") == 1
+    return _BESIDE + (1 - _BESIDE) * sum(own(settings) * (2 if twice and settings.get("cfg", 1) > 1 else 1) * prod(settings.get(name, tested[name]) / tested[name] for name in turned) for settings in each)
 
 
 def more(settings: dict[str, Any], size: tuple[int, int]) -> float:

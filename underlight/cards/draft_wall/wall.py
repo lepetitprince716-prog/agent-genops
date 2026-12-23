@@ -19,7 +19,6 @@ BETWEEN = 0.8
 """How far a new wall goes from the drafts the person liked."""
 SAME, OTHERWISE = 0.6, 0.8
 """How far a draft goes when it is drawn large, as it is and with other words."""
-LARGE = 1_011_712
 
 
 @shelf.kind("drafts")
@@ -75,7 +74,7 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
     before = holding.before(paper, its)
     shape = small.standing(wall.settings, small.choice(wall.choice)).get("shape")
     settings = {
-        **{name: wall.settings[name] for name in ("styles", "base") if name in wall.settings}, **({"shape": shape} if shape else _grown(wall.settings)), "seed": draft.facts["seed"],
+        **{name: wall.settings[name] for name in ("styles", "base") if name in wall.settings}, **({"shape": shape} if shape else _grown(wall.settings, its.tested(choice))), "seed": draft.facts["seed"],
         beginning.NAME: beginning.of(call, paper, wall, [number], denoise or (OTHERWISE if prompt else SAME)),
     }
     held = [*(before.held if before else ()), *(name for name in wall.touched if name not in ("count", *SIZE))]
@@ -93,8 +92,9 @@ def _then(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int)
     return Next("pick_one", {"sheet": paper.id, "number": number or "the one they choose"}, call.say("card.draft_wall.next.pick", sheet=paper.id))
 
 
-def _grown(settings: Mapping[str, Any]) -> dict[str, float]:
-    scale = (LARGE / (settings["width"] * settings["height"])) ** 0.5
+def _grown(settings: Mapping[str, Any], tested: Mapping[str, Any]) -> dict[str, float]:
+    """In its own proportion, with as many pixels as the model begins with."""
+    scale = (tested["width"] * tested["height"] / (settings["width"] * settings["height"])) ** 0.5
     return {side: settings[side] * scale for side in SIZE}
 
 

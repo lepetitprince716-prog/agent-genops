@@ -12,10 +12,11 @@ from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.troubles import Trouble
 
 EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.json").read_text(encoding="utf-8"))
-WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise")
+FAST = json.loads((Path(__file__).parent / "captured" / "before_the_fast_model.json").read_text(encoding="utf-8"))
+WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise", "shift")
 GOES_TO = {
     "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"}, "Flux2Scheduler": {"steps": "steps"},
-    "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightRedraw": {"denoise": "denoise"},
+    "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightMossFastSteps": {"steps": "steps"}, "ModelSamplingAuraFlow": {"shift": "shift"}, "UnderlightRedraw": {"denoise": "denoise"},
     "UnderlightDrafts": {"cfg": "cfg"}, "KSamplerSelect": {"sampler_name": "sampler"}, "BasicScheduler": {"steps": "steps", "scheduler": "scheduler"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
     "UnderlightLayMovement": {"steps": "steps", "cfg": "cfg", "sampler": "sampler", "scheduler": "scheduler"},
@@ -57,14 +58,14 @@ class Dials(unittest.TestCase):
         for path in Path(shelf.HERE).glob("*/card.json"):
             for choice in json.loads(path.read_text(encoding="utf-8"))["choices"]:
                 for dial in choice.get("dials", ()):
-                    self.assertLessEqual(dial.keys(), {"id", "low", "high", "step", "tried"})
+                    self.assertLessEqual(dial.keys(), {"id", "low", "high", "step", "tried", "inside"})
 
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
-            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", *card.takes)]
+            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", *card.takes)]
             laid = {item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ())}
             its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
-            outside = [*its_own, *(dial.id for dial in choice.dials)][: 6 if choice.dial("width") else 5]
+            outside = [*its_own, *(dial.id for dial in choice.dials if not dial.inside)][: 6 if choice.dial("width") else 5]
             self.assertEqual(shown, outside, f"{card.id} {choice.id}")
             for its in card.recipe(choice)["cards"].values():
                 for item in its.get("show", ()):
@@ -72,10 +73,11 @@ class Dials(unittest.TestCase):
                         self.assertEqual(item["label"], f"dial.{item['control']}")
 
     def test_a_dial_without_an_effect_is_not_there(self):
-        """At a CFG of 1 the second pass is left out, so no other number would do anything."""
+        """At a CFG of 1 the second pass is left out, so either it can be turned higher or it is not there."""
         for card, choice in every():
             fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
-            self.assertEqual(choice.dial("cfg") is None, fixed == [1.0], f"{card.id} {choice.id}")
+            dial = choice.dial("cfg")
+            self.assertTrue(dial.high > 1 if dial else fixed == [1.0], f"{card.id} {choice.id}")
 
     def test_every_dial_is_called_by_its_name_in_every_language(self):
         for language in texts.LANGUAGES if hasattr(texts, "LANGUAGES") else ("en", "zh-Hans", "zh-Hant", "ja", "ko"):
@@ -94,14 +96,14 @@ class Dials(unittest.TestCase):
     def test_no_preset_is_claimed_for_a_number_of_ones_own(self):
         card = shelf.card("text_to_picture")
         choice = card.choice("moss")
-        self.assertEqual(card.standing(card.settings({}, choice), choice), {"shape": "wide", "pace": "careful"})
+        self.assertEqual(card.standing(card.settings({}, choice), choice), {"shape": "wide"})
         self.assertEqual(card.standing(card.settings({"width": 1200, "steps": 12}, choice), choice), {})
         self.assertEqual(card.settings({"shape": "tall", "width": 1024}, choice)["width"], 1024)
 
     def test_wide_and_tall_screens_are_exactly_that(self):
-        shape = next(control for control in shelf.card("text_to_picture").controls if control.id == "shape")
-        self.assertEqual(shape.options["16:9"]["width"] * 9, shape.options["16:9"]["height"] * 16)
-        self.assertEqual(shape.options["9:16"]["width"] * 16, shape.options["9:16"]["height"] * 9)
+        for shape in (control for control in shelf.card("text_to_picture").controls if control.id == "shape"):
+            self.assertEqual(shape.options["16:9"]["width"] * 9, shape.options["16:9"]["height"] * 16)
+            self.assertEqual(shape.options["9:16"]["width"] * 16, shape.options["9:16"]["height"] * 9)
 
     def test_a_size_a_model_cannot_do_comes_to_the_nearest_in_the_same_proportion(self):
         card = shelf.card("text_to_picture")
@@ -117,7 +119,7 @@ class Dials(unittest.TestCase):
     def test_what_is_no_number_and_no_name_is_said(self):
         card = shelf.card("text_to_picture")
         choice = card.choice("anima")
-        for given, code in (({"steps": "many"}, "wrong_argument"), ({"steps": True}, "wrong_argument"), ({"sampler": "eulr"}, "not_a_choice"), ({"width": None}, ""), ({"cfg": 4}, "dial_not_here"), ({"glow": 1}, "unknown_setting"), ({"seed": "x"}, "wrong_argument")):
+        for given, code in (({"steps": "many"}, "wrong_argument"), ({"steps": True}, "wrong_argument"), ({"sampler": "eulr"}, "not_a_choice"), ({"width": None}, ""), ({"cfg": 4}, ""), ({"glow": 1}, "unknown_setting"), ({"seed": "x"}, "wrong_argument")):
             if not code:
                 card.settings(given, choice)
                 continue
@@ -190,7 +192,7 @@ class Turning(GoingOn):
     def test_the_seed_stays_while_something_else_changes(self):
         sheet = self.first()
         seed = self.top(sheet).settings["seed"]
-        for change in ({"settings": {"steps": 20}}, {"idea": "x", "prompt": "a boat"}):
+        for change in ({"settings": {"steps": 24}}, {"idea": "x", "prompt": "a boat"}):
             self.make(sheet=sheet, **change)
             self.assertEqual(self.top(sheet).settings["seed"], seed, change)
         self.make(sheet=sheet)
@@ -222,11 +224,11 @@ class Turning(GoingOn):
         self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).touched), (20, ()))
 
     def test_a_dial_of_another_model_is_said_with_a_way_there(self):
-        sheet = self.first(model="anima")
-        trouble = self.refused(lambda: self.make(sheet=sheet, settings={"cfg": 4}, asked_for=["cfg"]))
-        self.assertEqual((trouble.code, trouble.facts["setting"], trouble.repairs[0].given["model"]), ("dial_not_here", "CFG", "moss"))
+        sheet = self.first(model="krea2")
+        trouble = self.refused(lambda: self.make(sheet=sheet, settings={"cfg": 1.5}, asked_for=["cfg"]))
+        self.assertEqual((trouble.code, trouble.facts["setting"], trouble.repairs[0].given["model"]), ("dial_not_here", "CFG", "anima"))
         told = self.make(**trouble.repairs[0].given)
-        self.assertIn("MOSS-Image", told["writing"])
+        self.assertIn("Anima", told["writing"])
 
     def test_what_a_model_cannot_do_is_said(self):
         sheet = self.first()
@@ -267,7 +269,7 @@ class Turning(GoingOn):
         return from_editor.keep(self.page, graph, mark)[0]
 
     def test_another_model_in_the_editor_starts_from_its_own_values(self):
-        for one, other, tested in (("anima", "moss", 15), ("moss", "anima", 8)):
+        for one, other, tested in (("anima", "moss", 20), ("moss", "anima", 8)):
             sheet = self.first(model=one)
             laid = on_the_canvas.lay_sheet(self.page, sheet, model=other).result
             self.assertEqual((laid["free"]["steps"], laid["touched"], laid["as_drawn"]), (tested, ["model"], False))
@@ -280,6 +282,32 @@ class Turning(GoingOn):
         self.assertEqual(set(laid["touched"]), {"steps", "model"})
         version = self.run_in_the_editor(sheet, model="moss", settings={"steps": 12})
         self.assertEqual((version.settings["steps"], set(version.touched)), (12, {"steps", "model"}))
+
+    def test_a_shape_nobody_set_goes_along_as_that_shape_and_a_size_that_is_held_stays(self):
+        for given, wanted in (({}, (960, 1440)), ({"asked_for": ["shape"]}, (832, 1216))):
+            sheet = self.first(model="anima", settings={"shape": "tall"}, **given)
+            self.make(sheet=sheet, model="moss-turbo", prompt="a lighthouse")
+            top = self.top(sheet)
+            self.assertEqual((top.settings["width"], top.settings["height"]), wanted)
+        self.make(sheet=self.first(settings={"width": 1200, "height": 832}), model="moss-turbo", prompt="a lighthouse")
+        self.assertEqual(sheets.read(self.page).version().settings["width"], 1200)
+
+    def test_what_should_not_be_there_says_when_it_does_nothing(self):
+        for model in ("anima", "moss-turbo"):
+            sheet = self.first(model=model)
+            told = self.make(sheet=sheet, settings={"negative": "boats"})
+            self.assertEqual(told["without_effect"], {"negative": "needs cfg above 1"})
+            told = self.make(sheet=sheet, settings={"cfg": 1.5})
+            self.assertNotIn("without_effect", told)
+            seed = self.top(sheet).settings["seed"]
+            self.assertEqual(self.top(sheet).settings["negative"], "boats")
+            self.make(sheet=sheet, settings={"negative": ""})
+            self.assertEqual(("negative" in self.top(sheet).settings, self.top(sheet).settings["seed"]), (False, seed))
+
+    def test_words_written_for_one_moss_go_on_with_the_other(self):
+        sheet = self.first()
+        self.make(sheet=sheet, model="moss-turbo")
+        self.assertEqual((self.top(sheet).choice, self.top(sheet).prompt), ("moss-turbo", "a lighthouse"))
 
     def test_a_seed_that_is_held_goes_along_to_another_model(self):
         sheet = self.first(settings={"seed": 5}, asked_for=["seed"])
@@ -339,7 +367,7 @@ class Turning(GoingOn):
         self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).touched), (2, ()))
 
     def test_the_time_is_told_before(self):
-        self.assertEqual(turning.how_long(self.page, "text_to_picture", "moss", {"steps": 10}).result["seconds"], 2.9)
+        self.assertEqual(turning.how_long(self.page, "text_to_picture", "moss", {"steps": 20}).result["seconds"], CHOICE.seconds["RTX 5080"])
         self.assertGreater(turning.how_long(self.page, "text_to_picture", "moss", {}, pictures=5).result["seconds"], 15)
 
 
@@ -357,7 +385,7 @@ class Several(GoingOn):
         sheet, told, started = self.five("sampler", model="anima")
         graph, facts, saves = started.args[1], started.args[6], started.args[7]
         kinds = [node["class_type"] for node in graph.values()]
-        self.assertEqual({kind: kinds.count(kind) for kind in kinds if kinds.count(kind) != 1}, {"KSampler": 5, "VAEDecode": 5, "SaveImage": 5})
+        self.assertEqual({kind: kinds.count(kind) for kind in kinds if kinds.count(kind) != 1}, {"CLIPTextEncode": 2, "KSampler": 5, "VAEDecode": 5, "SaveImage": 5})
         self.assertEqual([fact["sampler"] for fact in facts], [*told["values"].values()])
         self.assertEqual(told["values"]["1"], "euler")
         for save, fact in zip(saves, facts):
@@ -552,6 +580,45 @@ class Earlier(Desk):
             page, sheet, its = self.lay(name)
             version, _ = from_editor.keep(page, its["graph"], its["document"]["extra"]["underlight"])
             self.assertEqual((version.settings["steps"], "shape" in version.settings, version.settings["width"] > 0), (steps, False, True), name)
+
+
+class BeforeTheFastModel(Earlier):
+    """A sheet with dials from before CFG and shift could be turned on Anima, and MOSS drew with the plain base."""
+
+    def lay(self, name):
+        with mock.patch.dict(EARLIER, FAST):
+            return super().lay(name)
+
+    def test_it_opens_with_its_values_on_the_dials(self):
+        for name, wanted in {"anima": (1216, 832, 10, 7), "moss": (1216, 832, 15, 9)}.items():
+            page, sheet, its = self.lay(name)
+            self.drawn(sheet, its)
+            mark = on_the_canvas.lay_sheet(page, sheet).result["document"]["extra"]["underlight"]
+            self.assertEqual(tuple(mark["settings"][each] for each in ("width", "height", "steps", "seed")), wanted, name)
+            self.assertIn("cfg", mark["recipe"]["bind"], name)
+
+    def test_it_goes_on_with_its_values_and_can_be_turned(self):
+        page, sheet, _ = self.lay("moss")
+        drawing.make(self.call("chat"), sheet=sheet)
+        top = sheets.read(page, sheet).version()
+        self.assertEqual((top.choice, top.settings["steps"], top.settings["width"]), ("moss", 15, 1216))
+        self.assertIn("moss_image_base_int8_convrot.safetensors", [node["inputs"].get("unet_name") for node in self.started.call_args.args[1].values()])
+        page, sheet, _ = self.lay("anima")
+        drawing.make(self.call("chat"), sheet=sheet, settings={"cfg": 1.4, "negative": "snow"})
+        top = sheets.read(page, sheet).version()
+        self.assertEqual({name: top.settings[name] for name in ("cfg", "shift", "steps", "negative", "seed")}, {"cfg": 1.4, "shift": 3, "steps": 10, "negative": "snow", "seed": 7})
+
+    def test_one_that_was_rebuilt_by_hand_opens_as_it_was_built(self):
+        page, sheet, its = self.lay("anima")
+        next(node for node in its["graph"].values() if node["class_type"] == "KSampler")["inputs"]["denoise"] = 0.9
+        self.drawn(sheet, its)
+        self.assertNotIn("cfg", on_the_canvas.lay_sheet(page, sheet).result["document"]["extra"]["underlight"]["recipe"]["bind"])
+
+    def test_a_run_of_its_old_document_is_read_in_the_names_of_today(self):
+        for name, steps in {"moss": 15, "anima": 10}.items():
+            page, sheet, its = self.lay(name)
+            version, _ = from_editor.keep(page, its["graph"], its["document"]["extra"]["underlight"])
+            self.assertEqual((version.choice, version.settings["steps"]), (name, steps))
 
 
 if __name__ == "__main__":

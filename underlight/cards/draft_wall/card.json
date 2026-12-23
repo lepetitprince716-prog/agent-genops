@@ -102,6 +102,47 @@
    ]
   },
   {
+   "id": "moss-turbo",
+   "graph": "moss_fast.json",
+   "model": "moss-turbo",
+   "writing": "moss",
+   "seconds": {},
+   "smallest_card": 8,
+   "pixels": [
+    240000,
+    900000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 384,
+     "high": 1024,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 6,
+     "high": 12,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m"
+     ]
+    }
+   ]
+  },
+  {
    "id": "moss",
    "graph": "moss.json",
    "model": "moss",

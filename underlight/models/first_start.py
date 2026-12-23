@@ -15,9 +15,9 @@ LIKES = ("drawing", "photograph", "material", "painterly", "watercolour", "ink",
 _FOR = {
     "krea2-turbo": {"photograph", "material"},
     "anima-turbo": {"drawing", "flat", "ink", "pencil"},
-    "moss": {"painterly", "watercolour", "print", "storybook", "lettering", "retro"},
+    "moss-turbo": {"painterly", "watercolour", "print", "storybook", "lettering", "retro"},
 }
-_INSTEAD = {"krea2-turbo": ("moss",), "moss": ("anima-turbo",), "anima-turbo": ()}
+_INSTEAD = {"krea2-turbo": ("moss-turbo",), "moss-turbo": ("anima-turbo",), "anima-turbo": ()}
 MOST_STYLES = 3
 
 
@@ -66,13 +66,19 @@ def _base(call: Call, votes: Counter[str]) -> tuple[str, str]:
     first = max(score, key=lambda model: score[model])
     mixed = score[first] * 2 <= sum(score.values())
     if mixed:
-        first = "moss"
-    options = [first, *_INSTEAD[first]]
+        first = "moss-turbo"
+    options = [_here_already(call, model) for model in (first, *_INSTEAD[first])]
     able = [model for model in options if fit(call, model) in RUNS and _has_room(call, model)] or ["anima-turbo"]
     base = next((model for model in able if fit(call, model) == "good"), able[0])
-    if base != first:
+    if base != options[0]:
         return base, call.say("models.why.less_room" if fit(call, first) == "good" else "models.why.smaller", name=bundle(base)["name"])
     return base, call.say("models.why.all_round") if mixed else _liked(call, _FOR[first] & set(votes))
+
+
+def _here_already(call: Call, model: str) -> str:
+    """Somebody who has the model that does the same is not made to load this one."""
+    other = bundle(model).get("instead", "")
+    return other if other and missing(call, model) and not missing(call, other) else model
 
 
 def _styles(call: Call, base: str, votes: Counter[str]) -> list[dict[str, Any]]:

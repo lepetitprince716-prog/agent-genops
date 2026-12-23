@@ -4829,5 +4829,53 @@
    "encode image",
    "image to latent"
   ]
+ },
+ "UnderlightMossFastSteps": {
+  "input": {
+   "required": {
+    "steps": [
+     "INT",
+     {
+      "default": 10,
+      "min": 1,
+      "max": 50,
+      "step": 1
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "steps"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "sigmas"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMossFastSteps",
+  "display_name": "MOSS steps, fast model",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

@@ -11,6 +11,9 @@
    "height": [
     "paper.height"
    ],
+   "cfg": [
+    "draw.cfg"
+   ],
    "steps": [
     "draw.steps"
    ],
@@ -19,6 +22,12 @@
    ],
    "scheduler": [
     "draw.scheduler"
+   ],
+   "shift": [
+    "shift.shift"
+   ],
+   "negative": [
+    "nothing.text"
    ],
    "seed": [
     "draw.seed"
@@ -29,6 +38,7 @@
     "parts": [
      "words",
      "model",
+     "shift",
      "reader",
      "developer",
      "said",
@@ -81,6 +91,7 @@
       "title": "card.paint",
       "parts": [
        "model",
+       "shift",
        "paper",
        "draw"
       ],
@@ -133,6 +144,14 @@
       "label": "dial.height"
      },
      {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "negative",
+      "label": "negative"
+     },
+     {
       "control": "steps",
       "label": "dial.steps"
      },
@@ -177,7 +196,8 @@
    "paper": "part.paper",
    "draw": "part.draw",
    "develop": "part.develop",
-   "save": "part.save"
+   "save": "part.save",
+   "shift": "part.shift"
   }
  },
  "words": {
@@ -191,6 +211,17 @@
   "inputs": {
    "unet_name": "anima-turbo-v1.2b.safetensors",
    "weight_dtype": "default"
+  }
+ },
+ "shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 3.0,
+   "sampling": "flow",
+   "model": [
+    "model",
+    0
+   ]
   }
  },
  "reader": {
@@ -230,10 +261,11 @@
   }
  },
  "nothing": {
-  "class_type": "ConditioningZeroOut",
+  "class_type": "CLIPTextEncode",
   "inputs": {
-   "conditioning": [
-    "understand",
+   "text": "",
+   "clip": [
+    "reader",
     0
    ]
   }
@@ -250,7 +282,7 @@
   "class_type": "KSampler",
   "inputs": {
    "model": [
-    "model",
+    "shift",
     0
    ],
    "positive": [

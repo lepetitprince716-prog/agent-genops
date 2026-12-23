@@ -4,11 +4,11 @@ from dataclasses import dataclass
 
 from comfy_api.latest import io
 
-from .accel import ab2
+from .accel import ab2, plan
 
 FEWEST, MOST = 10, 30
 _GUIDED = 0.65
-_CUTOFF, _SHIFT = 0.701, 5.0
+_CUTOFF, _SHIFT, _TAIL = 0.701, 5.0, 1.4
 _SHORT = "1, 0.99, 0.98, 0.968, 0.948, 0.918, 0.86, 0.75318, 0.482168, 0.224939, 0"
 
 
@@ -56,3 +56,23 @@ class Steps(io.ComfyNode):
             sigmas = ab2.make_pinned_tcfg_sigmas_tensor(steps=steps, guided_steps=its.guided, cutoff_sigma=its.cutoff, shift=_SHIFT)
         first, late, tail = (cap if cap >= 0 else None for cap in its.caps)
         return io.NodeOutput(sigmas, ab2.make_restarted_ab2_sampler(cfg_cutoff_sigma=its.cutoff, ratio_cap=first, late_ratio_cap=late, tail_ratio_cap=tail), its.pattern)
+
+
+class FastSteps(io.ComfyNode):
+    """The noise levels the fast model was made with, closer together towards the end. ComfyUI's `simple` steps give another picture."""
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightMossFastSteps",
+            display_name="MOSS steps, fast model",
+            category="Underlight",
+            inputs=[io.Int.Input("steps", default=10, min=1, max=50, step=1)],
+            outputs=[io.Sigmas.Output("sigmas", display_name="sigmas")],
+        )
+
+    @classmethod
+    def execute(cls, steps: int) -> io.NodeOutput:
+        import torch
+
+        return io.NodeOutput(torch.FloatTensor(plan.tail_dense_sigmas(steps, _SHIFT, _TAIL)))

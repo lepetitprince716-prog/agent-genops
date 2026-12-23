@@ -30,7 +30,8 @@ ControlKind = Literal["choice", "number", "switch", "seed", "words", "style"]
 class Control:
     """One setting a person may change. Its name and options have texts under `card.<card>.<control>`.
 
-    A choice whose options name dials is a preset: a word for values, never a setting of its own. `only_for` names the models it is for.
+    A choice whose options name dials is a preset: a word for values, never a setting of its own. `only_for` names the models it is for;
+    two presets of one name are the same word for two models. `above` names a dial and the value above which this setting does anything.
     """
 
     id: str
@@ -41,6 +42,14 @@ class Control:
     high: float = 1
     step: float = 0.05
     only_for: tuple[str, ...] = ()
+    above: tuple[str, float] | tuple[()] = ()
+
+    def is_for(self, choice: Choice) -> bool:
+        return choice.id in (self.only_for or [choice.id])
+
+    def acts(self, settings: Mapping[str, Any]) -> bool:
+        """Whether it does anything with these settings."""
+        return not self.above or settings.get(self.above[0], 0) > self.above[1]
 
 
 @dataclass(frozen=True)
@@ -50,7 +59,7 @@ class Choice:
     `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
     turned into words for the model. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
-    most this model draws well.
+    most this model draws well. `once` are words that stood for values on sheets of earlier days, by setting.
     """
 
     id: str
@@ -63,6 +72,7 @@ class Choice:
     lead: str = ""
     dials: tuple[Dial, ...] = ()
     pixels: tuple[int, ...] = ()
+    once: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
 
     def dial(self, name: str) -> Dial | None:
         return next((dial for dial in self.dials if dial.id == name), None)
@@ -170,16 +180,16 @@ class Card:
         return {name: dials.whole(value) if isinstance(value := graph[node]["inputs"][port], float) else value for name, (node, _, port) in places.items()}
 
     def presets(self, choice: Choice) -> list[Control]:
-        return [control for control in self.controls if self._is_preset(control) and choice.id in (control.only_for or [choice.id])]
+        return [control for control in self.controls if self._is_preset(control) and control.is_for(choice)]
 
     def _is_preset(self, control: Control) -> bool:
         """The cards of a desk may still hold choices that are settings of their own."""
         turned = {dial.id for choice in self.choices for dial in choice.dials}
         return control.kind == "choice" and any(control.options.values()) and all(turned >= {*values} for values in control.options.values())
 
-    def own_controls(self) -> list[Control]:
-        """What is a setting in its own right: everything but the presets."""
-        return [control for control in self.controls if not self._is_preset(control)]
+    def own_controls(self, choice: Choice | None = None) -> list[Control]:
+        """What is a setting in its own right, of one model or of any: everything but the presets."""
+        return [control for control in self.controls if not self._is_preset(control) and (choice is None or control.is_for(choice))]
 
     def own_dial(self, name: str) -> Dial | None:
         """A number of the card itself, the same for every model, turned like any other."""
@@ -191,12 +201,15 @@ class Card:
         if choice.dial("width") and (pair := re.fullmatch(r"\s*(\d+)\s*[x×*]\s*(\d+)\s*", str(said.get("size", "")))):
             del said["size"]
             words = dict(zip(SIZE, map(int, pair.groups())))
-        meant = {control.id for control in self.presets(choice)}
-        for control in self.controls:
-            if self._is_preset(control) and control.id in said:
-                value = _fitting(control, said.pop(control.id))
-                words |= control.options[value] if control.id in meant else {}
+        meant = {control.id: control for control in self.presets(choice)} | {name: Control(name, "choice", options=options) for name, options in choice.once.items()}
+        for name in [name for name in self._words() if name in said]:
+            value = said.pop(name)
+            words |= meant[name].options[_fitting(meant[name], value)] if name in meant else {}
         return {**words, **said}
+
+    def _words(self) -> list[str]:
+        """The settings that are only names for values, today or once."""
+        return [*dict.fromkeys([*(control.id for control in self.controls if self._is_preset(control)), *(name for choice in self.choices for name in choice.once)])]
 
     def real_names(self, name: str, choice: Choice) -> list[str]:
         """The settings behind a word for them. Width and height are one thing to a person."""
@@ -204,10 +217,10 @@ class Card:
             return [*SIZE]
         if name == "strength" and not self.own_dial(name):
             return ["styles"]
-        preset = next((control for control in self.controls if control.id == name and self._is_preset(control)), None)
-        if preset is None:
+        if name not in self._words():
             return [name]
-        return [*dict.fromkeys(value for values in preset.options.values() for value in values)] if choice.id in (preset.only_for or [choice.id]) else []
+        options = next((control.options for control in self.presets(choice) if control.id == name), choice.once.get(name, {}))
+        return [*dict.fromkeys(value for values in options.values() for value in values)]
 
     def standing(self, settings: Mapping[str, Any], choice: Choice) -> dict[str, str]:
         """The presets whose values are the ones that are set. A number of somebody's own is no preset."""
@@ -221,7 +234,7 @@ class Card:
         it into ComfyUI's own field and has its picture.
         """
         given = self.spelled_out(given, choice)
-        controls = {control.id: control for control in self.own_controls()}
+        controls = {control.id: control for control in self.own_controls(choice)}
         for name in given:
             if not (name in controls or choice.dial(name) or name in self.takes or name in wearing.NAMES):
                 self._not_here(name, choice)
@@ -235,14 +248,19 @@ class Card:
         turned |= {dial.id: value for dial in choice.dials if dial.is_number and dial.id not in SIZE for value in stands(dial.id).values()}
         size = stands(*SIZE) or dials.fitted_size(*(values[name] for name in SIZE), {name: choice.dial(name) for name in SIZE}, choice.pixels) if choice.dial("width") else {}
         own = {name: _fitting(control, control.default if given.get(name) is None else given[name]) for name, control in controls.items()}
-        return {**size, **turned, **own, **wearing.worn(given)}
+        return self.said({**size, **turned, **own, **wearing.worn(given)})
+
+    def said(self, settings: dict[str, Any]) -> dict[str, Any]:
+        """Without what is only asked for now and then and was left empty."""
+        empty = {control.id for control in self.controls if control.above and not settings.get(control.id)}
+        return {name: value for name, value in settings.items() if name not in empty}
 
     def has(self, name: str, choice: Choice) -> bool:
         """Whether this is a setting of the card today. A sheet may remember one that was taken away since."""
-        return bool(choice.dial(name)) or name in self.takes or name in ("seed", *wearing.NAMES) or name in {control.id for control in self.controls}
+        return bool(choice.dial(name)) or name in self.takes or name in ("seed", *wearing.NAMES) or name in {control.id for control in self.controls if control.is_for(choice)}
 
     def _not_here(self, name: str, choice: Choice) -> None:
-        other = next((other for other in self.choices if other.dial(name)), None)
+        other = next((other for other in self.choices if other.dial(name) or any(control.id == name for control in self.own_controls(other))), None)
         if other:
             raise Trouble("dial_not_here", model=choice.id, setting=name, other=other.id)
         known = [control.id for control in self.controls] + [dial.id for dial in choice.dials]
@@ -334,7 +352,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
     def setting(control: Control) -> dict[str, Any]:
         options = {"options": {option: say(f"{control.id}.{option}") for option in control.options}} if control.options else {}
         stands_for = {"stands_for": control.options} if card._is_preset(control) else {"default": control.default}
-        only = {"only_for": list(control.only_for)} if control.only_for else {}
+        only = {**({"only_for": list(control.only_for)} if control.only_for else {}), **({"above": dict([control.above])} if control.above else {})}
         reach = {"low": control.low, "high": control.high, "step": control.step} if control.kind == "number" else {}
         return {"id": control.id, "name": say(control.id), "kind": control.kind, **stands_for, **reach, **options, **only}
 
@@ -363,7 +381,7 @@ def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:
     if call.door == "page":
         known = card.known(call, choice)
         return {"dials": [
-            {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
+            {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"inside": True} if dial.inside else {}), **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
             for dial in choice.dials
         ]}
     return {"dials": {dial.id: f"{dial.low:g} to {dial.high:g}, tested {tested[dial.id]}" if dial.is_number else f"tested {tested[dial.id]}, also {', '.join(value for value in dial.tried if value != tested[dial.id])}" for dial in choice.dials}}
@@ -391,7 +409,7 @@ def _read(path: Path) -> Card:
 
 def from_json(data: dict[str, Any], folder: Path) -> Card:
     data = dict(data)
-    controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ()))}) for c in data.pop("controls"))
+    controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ())), "above": tuple(c.get("above", ()))}) for c in data.pop("controls"))
     choices = tuple(Choice(**{**c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(Dial(**{**dial, "tried": tuple(dial.get("tried", ()))}) for dial in c.get("dials", ()))}) for c in data.pop("choices"))
     words = folder / "wishes.json"
     wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}

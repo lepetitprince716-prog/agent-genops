@@ -27,7 +27,8 @@ class TheList(unittest.TestCase):
             self.assertNotIn(gone, names)
 
     def test_first_card_finds_its_files(self):
-        self.assertEqual([f["name"] for f in files("moss")], ["moss_image_base_int8_convrot.safetensors", "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"])
+        for model, painter in (("moss-turbo", "moss_base_turbo_v1.1_int8_convrot.safetensors"), ("moss", "moss_image_base_int8_convrot.safetensors")):
+            self.assertEqual([f["name"] for f in files(model)], [painter, "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"])
         self.assertIn("krea2-turbo", catalogue()["bundles"])
 
 
@@ -47,6 +48,7 @@ class Mistakes(unittest.TestCase):
         self.refused(lambda d: d["files"][0]["sources"].append({"host": "github", "url": "http://example.org/a"}), "https")
         self.refused(lambda d: d["bundles"][0]["files"].append("nothing"), "unknown file")
         self.refused(lambda d: d["bundles"][0].update(terms="trust me"), "unknown terms")
+        self.refused(lambda d: d["bundles"][0].update(instead="nobody"), "to take instead")
         self.refused(lambda d: d["bundles"].pop(0) and d["styles"][0].update(base="nobody"), "no model of the family")
         for size in (0, -1, 1.5):
             self.refused(lambda d: d["files"][0].update(bytes=size), "whole number")
@@ -59,6 +61,8 @@ class Mistakes(unittest.TestCase):
 class Links(unittest.TestCase):
     def test_are_built_from_the_source(self):
         self.assertEqual(link({"host": "huggingface", "repo": "a/b", "path": "d/e f.bin", "revision": "abc"}), "https://huggingface.co/a/b/resolve/abc/d/e%20f.bin")
+        self.assertEqual(link({"host": "civitai", "version": 7}), "https://civitai.com/api/download/models/7")
+        self.assertEqual(link({"host": "civitai", "version": 7, "file": 9}), "https://civitai.com/api/download/models/7?fileId=9")
         self.assertEqual(link({"host": "modelscope", "repo": "a/b", "path": "d.bin", "revision": "master"}), "https://modelscope.cn/models/a/b/resolve/master/d.bin")
 
 

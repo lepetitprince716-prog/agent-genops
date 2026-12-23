@@ -162,7 +162,7 @@ class Opening(Desk):
 
     def test_the_page_knows_which_model_reads_only_english(self):
         card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)
-        self.assertEqual({model["loads"]: list(model["reads"]) for model in card["models"]}, {"anima-turbo": ["en"], "moss": [], "krea2-turbo": []})
+        self.assertEqual({model["loads"]: list(model["reads"]) for model in card["models"]}, {"anima-turbo": ["en"], "moss-turbo": [], "moss": [], "krea2-turbo": []})
 
     def test_every_card_lies_in_its_envelope_in_order(self):
         page = self.do("open_page")
