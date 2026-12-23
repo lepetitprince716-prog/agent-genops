@@ -73,32 +73,96 @@ try {
     $wanted = @{ file = 'got.bin'; url = 'https://example.org/got.bin'; bytes = $bytes.Length; sha256 = (Get-Hash $given) }
     Assert-Equal 'True' (Test-Whole $given $wanted) 'the right file is known by its hash'
 
-    # Each answer sends one more third of the file and then hangs up.
+    # Every way to misbehave is a path of its own.
     $door = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0
     $door.Start()
-    $port = $door.LocalEndpoint.Port
-    $server = [PowerShell]::Create()
-    [void]$server.AddScript({
-        param($door, $bytes, $ranges)
-        while ($true) {
-            $client = $door.AcceptTcpClient(); $stream = $client.GetStream(); $reader = New-Object IO.StreamReader $stream
-            $from = 0
-            while ($line = $reader.ReadLine()) { if ($line -match 'Range: bytes=(\d+)-') { $from = [int]$Matches[1] } }
-            $ranges.Add($from)
-            $head = "HTTP/1.1 $(if ($from) { '206 Partial Content' } else { '200 OK' })`r`nContent-Length: $($bytes.Length - $from)`r`nConnection: close`r`n`r`n"
-            $raw = [Text.Encoding]::ASCII.GetBytes($head); $stream.Write($raw, 0, $raw.Length)
-            $stream.Write($bytes, $from, [math]::Min(1000000, $bytes.Length - $from)); $stream.Flush(); $client.Close()
-        }
-    }).AddArgument($door).AddArgument($bytes)
-    $ranges = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList))
-    [void]$server.AddArgument($ranges); [void]$server.BeginInvoke()
-    $met = Get-TroubleOf { $script:Got = Get-Wanted $wanted "http://127.0.0.1:$port/got.bin" $Home1 }
-    Assert-Equal 'none' $met 'a connection that breaks off twice'
-    Assert-Equal $wanted.sha256 (Get-Hash (Join-Path $Home1 'got.bin')) 'the file is whole'
-    Assert-Equal '0 1000000 2000000' ($ranges -join ' ') 'each try goes on where the last one ended'
-    $other = @{ file = 'other.bin'; url = 'https://example.org/other.bin'; bytes = $bytes.Length; sha256 = 'f' * 64 }
-    Assert-Equal 'download_damaged' (Get-TroubleOf { Get-Wanted $other "http://127.0.0.1:$port/other.bin" $Home1 }) 'a file that is not the pinned one'
-    Assert-Equal 'False' (Test-Path (Join-Path $Home1 'other.bin')) 'is not kept'
+    $here = "http://127.0.0.1:$($door.LocalEndpoint.Port)"
+    $asked = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList))
+    $servers = foreach ($n in 1..8) {
+        $server = [PowerShell]::Create()
+        [void]$server.AddScript({
+            param($door, $bytes, $asked)
+            while ($true) {
+                $client = $door.AcceptTcpClient(); $stream = $client.GetStream(); $reader = New-Object IO.StreamReader $stream
+                try {
+                    $from = 0; $way = ''; $lines = ''
+                    while ($line = $reader.ReadLine()) { $lines += "$line|"; if ($line -match '^GET /(\w+)') { $way = $Matches[1] }; if ($line -match 'Range: bytes=(\d+)-') { $from = [int]$Matches[1] } }
+                    [void]$asked.Add("$way $from")
+                    if ($way -eq 'headers') { [void]$asked.Add($lines) }
+                    $body = $bytes
+                    if ($way -eq 'last_byte') { $body = [byte[]]$bytes.Clone(); $body[-1] = $body[-1] -bxor 1 }
+                    if ($way -eq 'whole') { $from = 0 }
+                    $head = "HTTP/1.1 200 OK`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n"
+                    if ($from) { $head = "HTTP/1.1 206 Partial Content`r`nContent-Range: bytes $from-$($body.Length - 1)/$($body.Length)`r`nContent-Length: $($body.Length - $from)`r`nConnection: close`r`n`r`n" }
+                    if ($way -eq 'gone') { $head = "HTTP/1.1 404 Not Found`r`nContent-Length: 0`r`nConnection: close`r`n`r`n"; $body = New-Object byte[] 0; $from = 0 }
+                    if ($way -eq 'page') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('<script>location.reload()</script>'); $from = 0 }
+                    $raw = [Text.Encoding]::ASCII.GetBytes($head); $stream.Write($raw, 0, $raw.Length)
+                    if ($way -eq 'silent') { [Threading.Thread]::Sleep(20000) }
+                    elseif ($way -eq 'hushes') { $stream.Write($body, $from, 1000); [Threading.Thread]::Sleep(20000) }
+                    elseif ($way -eq 'crawls') { for ($at = $from; $at -lt $body.Length; $at += 2000) { $stream.Write($body, $at, [math]::Min(2000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
+                    elseif ($way -eq 'thirds') { $stream.Write($body, $from, [math]::Min(1000000, $body.Length - $from)) }
+                    else { $stream.Write($body, $from, $body.Length - $from) }
+                    $stream.Flush()
+                } catch { } finally { $client.Close() }
+            }
+        }).AddArgument($door).AddArgument($bytes).AddArgument($asked)
+        [void]$server.BeginInvoke(); $server
+    }
+    function Get-From([string[]]$Ways, $Wanted = $wanted) {
+        $script:KnownPlaces = @{}; $asked.Clear(); $script:Notes = @()
+        $got = Join-Path $Home1 $Wanted.file
+        if (Test-Path $got) { [IO.File]::Delete($got) }
+        Get-TroubleOf { Get-Wanted $Wanted ($Ways | ForEach-Object { "$(if ($_ -eq 'good') { $here.Replace('127.0.0.1', 'localhost') } else { $here })/$_/got.bin" }) $Home1 }
+    }
+    function Set-Note([string]$Text) { $script:Notes += $Text }
+    $got = Join-Path $Home1 'got.bin'
+    $Near.pauses = @(0); $Near.listen = 60; $Near.hush = 60; $Near.trial = 3; $Near.worth = 0.1; $Near.decent = 1000000; $Near.enough = 1000000
+
+    Assert-Equal 'none' (Get-From 'thirds') 'a connection that breaks off twice'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'the file is whole'
+    Assert-Equal 'thirds 0, thirds 1000000, thirds 2000000' ($asked -join ', ') 'each try goes on where the last one ended'
+
+    $Near.listen = 0.5
+    Assert-Equal 'none' (Get-From 'crawls', 'good') 'a slow place'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'its bytes and those of the next one fit together'
+    Assert-Equal 'True' ([int]("$(@($asked) -like 'good*')" -replace '\D') -gt 0) 'only the rest came from the other'
+    Assert-Equal 1 $script:Notes.Count 'and one line says so'
+    Assert-Equal 'none' (Get-From 'silent', 'crawls', 'good') 'a place that says nothing'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'the file is whole again'
+    $Near.listen = 60; $Near.hush = 1
+    Assert-Equal 'none' (Get-From 'hushes', 'good') 'a place that falls silent in the middle'
+    Assert-Equal 'hushes 0, good 1000' ($asked -join ', ') 'is left while its line is still open'
+    $Near.hush = 60
+
+    Assert-Equal 'none' (Get-From 'page', 'gone', 'good') 'a page and a dead end'
+    Assert-Equal 'page 0, gone 0, good 0' ($asked -join ', ') 'are asked once each'
+    Assert-Equal 'none' (Get-From 'last_byte', 'good') 'one wrong byte at the end'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'is not kept'
+    [IO.File]::WriteAllBytes("$got.part", (New-Object byte[] 1000))
+    Assert-Equal 'none' (Get-From 'last_byte', 'good') 'wrong bytes from an earlier time and from a place'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'are not kept either'
+    [IO.File]::WriteAllBytes("$got.part", $bytes[0..999999])
+    Assert-Equal 'none' (Get-From 'whole') 'a place that sends the whole again'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'gives the right file'
+
+    Assert-Equal 'download_damaged' (Get-From 'last_byte', 'last_byte') 'a file that is not the pinned one'
+    Assert-Equal 'False False' "$(Test-Path $got) $(Test-Path "$got.part")" 'is not kept'
+    $Near.crawl_for = 1; $Near.crawl = 1000000
+    Assert-Equal 'download_failed' (Get-From 'crawls', 'gone') 'a place that only crawls is an end, not a wait for ever'
+    Assert-Equal 'True' ((Get-Item "$got.part").Length -gt 0) 'and what arrived is kept'
+    $script:State.trouble = $null
+    try { Stop-With 'download_failed' @{ file = 'got.bin'; folder = 'C:\there'; address = 'https://example.org/got.bin' } } catch { }
+    foreach ($part in 'got.bin', 'C:\there', 'https://example.org/got.bin') { Assert-Equal 'True' ($script:State.trouble.say.Contains($part)) "the sentence names $part" }
+    $script:State.trouble = $null
+    [IO.File]::Delete("$got.part")
+    [void](Get-From 'headers')
+    Assert-Equal 'User-Agent: Mozilla/5.0 (file downloader), Connection: Close' (("$($asked[1])".Split('|') -notmatch '^(GET /headers/got.bin HTTP/1.1|Host: .*|)$') -join ', ') 'nobody is told who asks'
+
+    Assert-Equal 'https://b, https://c' ((Get-Places ([pscustomobject]@{ own = ''; url = 'https://b'; also = @('https://c') })) -join ', ') 'an empty place of our own is skipped'
+    Assert-Equal 'https://a, https://b' ((Get-Places ([pscustomobject]@{ own = 'https://a'; url = 'https://b'; also = @() })) -join ', ') 'and comes first once it is there'
+    $Beside = Join-Path $Home1 'beside'; [void][IO.Directory]::CreateDirectory($Beside)
+    [IO.File]::WriteAllBytes("$Beside\wrong.bin", (New-Object byte[] $bytes.Length)); [IO.File]::WriteAllBytes("$Beside\got [1] (1).bin", $bytes)
+    Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name'
 
 } finally { if ($door) { $door.Stop() }; [IO.Directory]::Delete($Home1, $true) }
 exit $Failed

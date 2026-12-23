@@ -1,6 +1,7 @@
 {
  "decent": 2000000,
  "listen": 5,
+ "hush": 10,
  "trial": 8,
  "enough": 8000000,
  "worth": 10,

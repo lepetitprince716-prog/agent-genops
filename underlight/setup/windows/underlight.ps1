@@ -69,17 +69,11 @@ function Install-New([string]$Folder) {
         $comfy = Join-Path $root $Engine.folder
         if (-not (Test-Path -LiteralPath $comfy)) {
             Start-Step 'fetch'
-            $archive = ''
-            foreach ($given in $From, (Join-Path $Beside $Engine.archive.file), (Join-Path ([Environment]::GetFolderPath('UserProfile')) "Downloads\$($Engine.archive.file)")) {
-                if (-not $archive -and $given -and $given -notmatch '^https?:' -and (Test-Path -LiteralPath $given)) {
-                    if (Test-Whole $given $Engine.archive -Tell) { $archive = [IO.Path]::GetFullPath($given) }
-                }
-            }
+            $archive = Find-Loaded $Engine.archive $From
             $fetched = -not $archive
             if ($fetched) {
-                $url = $Engine.archive.url
-                if ($From -match '^https?:') { $url = $From }
-                $archive = Get-Wanted $Engine.archive $url (Join-Path $root '_setup')
+                $first = ''; if ($From -match '^https?:') { $first = $From }
+                $archive = Get-Wanted $Engine.archive (Get-Places $Engine.archive $first) (Join-Path $root '_setup')
             }
             Start-Step 'unpack'
             Expand-Engine $archive $root $Engine

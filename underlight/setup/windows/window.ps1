@@ -113,7 +113,7 @@ function Show-Page {
                 $TheBar.Width = [math]::Max(8, $TheTrack.ActualWidth * [double]$script:Now.share)
                 if ($script:Now.left -ge 60) { $TheText.Text = Say 'setup.minutes' @{ n = [math]::Ceiling($script:Now.left / 60) } } elseif ($script:Now.left -ge 0) { $TheText.Text = Say 'setup.soon' }
                 $TheText.Text = "$($script:Now.amount)  $($TheText.Text)".Trim()
-                $TheMore.Text = Say 'setup.pause'
+                $TheMore.Text = "$($script:Now.note)`n$(Say 'setup.pause')".Trim()
             }
             else { Show-Alive }
             if ($step -eq 'start') {

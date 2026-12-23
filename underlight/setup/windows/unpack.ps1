@@ -41,7 +41,7 @@ function Expand-Archive7z([string]$Archive, [string]$Root, [string]$draft, $Engi
     $ended = 1
     if ("$(& $tar --version 2>$null)" -match 'liblzma') { $ended = Invoke-Watched $tar "-xf `"$Archive`"" $draft $Engine.unpacked_bytes }
     if ($ended) {
-        $seven = Get-Wanted $Engine.unpacker $Engine.unpacker.url (Join-Path $Root '_setup')
+        $seven = Get-Wanted $Engine.unpacker (Get-Places $Engine.unpacker) (Join-Path $Root '_setup')
         Start-Step 'unpack'
         $ended = Invoke-Watched $seven "x -y -bso0 -bsp0 -o. `"$Archive`"" $draft $Engine.unpacked_bytes
     }

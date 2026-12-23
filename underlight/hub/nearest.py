@@ -208,6 +208,9 @@ class _Line:
     def finished(self) -> bool:
         return self.size is not None and self.start + self.got >= self.size
 
+    def quiet(self) -> float:
+        return time.monotonic() - self._came[-1][0]
+
     def forget(self) -> None:
         with self._turn:
             self._came = deque([(time.monotonic(), self.got)])
@@ -415,7 +418,7 @@ class _Load:
     def _compare(self) -> None:
         """While the line is slow, all others are heard for a moment, and the rest comes from the one that would be done first."""
         now, line = time.monotonic(), self.line
-        if self.size is None or now < self.watch and not self.rivals:
+        if self.size is None or not self.rivals and now < self.watch and line.quiet() < NUMBERS["hush"]:
             return
         if not self.rivals:
             speed = line.speed()

@@ -11,12 +11,21 @@
  "archive": {
   "file": "ComfyUI_windows_portable_nvidia.7z",
   "url": "https://github.com/Comfy-Org/ComfyUI/releases/download/v0.49.0/ComfyUI_windows_portable_nvidia.7z",
+  "own": "",
+  "also": [
+   "https://gh-proxy.org/https://github.com/Comfy-Org/ComfyUI/releases/download/v0.49.0/ComfyUI_windows_portable_nvidia.7z",
+   "https://gh-proxy.com/https://github.com/Comfy-Org/ComfyUI/releases/download/v0.49.0/ComfyUI_windows_portable_nvidia.7z"
+  ],
   "bytes": 2061674932,
   "sha256": "e9b0c0ca2cb171082f814489e106e377aaa20034aa3a9acb3ffd32667e95405d"
  },
  "unpacker": {
   "file": "7zr.exe",
   "url": "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+  "also": [
+   "https://gh-proxy.org/https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
+   "https://gh-proxy.com/https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe"
+  ],
   "bytes": 600064,
   "sha256": "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc"
  }

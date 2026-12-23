@@ -32,7 +32,7 @@ class Places(unittest.TestCase):
         self.servers: dict[str, BreakingServer] = {}
         self.moves: list[str] = []
         self.seen: list[int] = []
-        for patch in (mock.patch.dict(nearest._known, clear=True), mock.patch.dict(nearest._small, clear=True), mock.patch.dict(nearest.NUMBERS, listen=30, trial=3, decent=1_000_000, worth=0.1, silence=6, pauses=[0.01], again=30)):
+        for patch in (mock.patch.dict(nearest._known, clear=True), mock.patch.dict(nearest._small, clear=True), mock.patch.dict(nearest.NUMBERS, listen=30, hush=30, trial=3, decent=1_000_000, worth=0.1, silence=6, pauses=[0.01], again=30)):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -65,10 +65,17 @@ class Places(unittest.TestCase):
 
     @SOON
     def test_a_place_that_says_nothing_is_not_waited_for(self):
-        began = time.monotonic()
-        self.fetch("silent", "good")
+        with mock.patch.object(nearest._Load, "_lost") as lost:
+            self.fetch("silent", "good")
         self.assertRight()
-        self.assertLess(time.monotonic() - began, nearest.NUMBERS["silence"], "no waiting until the silence counts as an end")
+        lost.assert_not_called()
+
+    def test_a_place_that_falls_silent_in_the_middle_is_left_while_its_line_is_open(self):
+        with mock.patch.dict(nearest.NUMBERS, hush=0.4), mock.patch.object(nearest._Load, "_lost") as lost:
+            self.fetch("falls_silent", "good")
+        self.assertRight()
+        lost.assert_not_called()
+        self.assertEqual(self.log("good"), ["good from 1000"])
 
     @SOON
     def test_the_fastest_of_the_others_is_taken(self):
