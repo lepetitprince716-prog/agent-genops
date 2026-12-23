@@ -62,6 +62,13 @@ class Turning(TwoHands):
         self.assertEqual(self.pending(sheet)["cfg"][1], 2)
         self.assertIn("cfg", sheets.held_by(self.top(sheet)))
 
+    def test_a_size_is_taken_the_way_it_is_told(self):
+        sheet = self.first()
+        told = self.by_ai(sheet, settings={"size": "1024x1024"})
+        self.assertRegex(told["turned_and_not_drawn_yet"], r"^size \d+x\d+ to 1024x1024, by Claude$")
+        self.make(sheet=sheet, settings={"size": "832 x 1216"})
+        self.assertEqual([self.top(sheet).settings[name] for name in ("width", "height")], [832, 1216])
+
     def test_make_does_not_turn_it_back_either(self):
         sheet = self.first()
         self.by_hand(sheet, cfg=5)

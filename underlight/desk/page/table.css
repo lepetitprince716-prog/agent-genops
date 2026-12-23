@@ -138,7 +138,7 @@
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
   .dials #table { display: flex; flex: 1 0 auto }
   .dials .stage { flex: 1 1 0; min-height: 120px; container-type: size; display: flex }
-  .dials .picture { width: min(100cqw, 100cqh * var(--ratio)) }
+  body.dials .picture { width: min(100cqw, 100cqh * var(--ratio)) }
   .dials .head { display: none }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: 204px; --peg: 58px }

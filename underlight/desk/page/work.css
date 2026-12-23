@@ -92,6 +92,7 @@ option { background: var(--lit); color: var(--ink) }
 .list .reach { order: 1; flex-basis: 100%; text-align: end }
 .list:has(.reach) .size { margin-inline-start: auto }
 .give-back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
+.dial .give-back { margin-inline-end: auto }
 .give-back svg { width: 16px; height: 16px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px }
 
@@ -139,7 +140,6 @@ option { background: var(--lit); color: var(--ink) }
 .dials .words { --lines: 3 }
 .dials .top.wraps { flex-wrap: wrap; gap: 6px 16px }
 .tall .rows { grid-template-columns: minmax(0, 1fr) }
-.dials .top.wraps { flex-wrap: wrap; row-gap: 4px }
 .dials .top .acts { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 0 20px }
 .tall.dials .top .acts { margin: 0; justify-content: flex-start }
 .tall.dials .say { flex: none; margin-top: auto; flex-direction: row; flex-wrap: wrap }
@@ -207,7 +207,7 @@ option { background: var(--lit); color: var(--ink) }
   .ways { gap: 14px }
   .ways h2 { white-space: normal; line-height: 26px }
   .ways .key { white-space: normal; line-height: 22px }
-  .five { display: none }
+  .top:has(.act b) { flex-wrap: wrap }
 }
 /* what was turned since: its place is always there, so that no ruler moves away from under the hand */
 .since { display: flex; gap: 0 10px; font-size: 14px; line-height: 20px; height: 20px; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -183,6 +184,9 @@ class Card:
     def spelled_out(self, given: Mapping[str, Any], choice: Choice) -> dict[str, Any]:
         """Settings with their values instead of the words for them. A number given beside a word is what counts."""
         said, words = dict(given), {}
+        if choice.dial("width") and (pair := re.fullmatch(r"\s*(\d+)\s*[x×*]\s*(\d+)\s*", str(said.get("size", "")))):
+            del said["size"]
+            words = dict(zip(SIZE, map(int, pair.groups())))
         meant = {control.id for control in self.presets(choice)}
         for control in self.controls:
             if self._is_preset(control) and control.id in said:
