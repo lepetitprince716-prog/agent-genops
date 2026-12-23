@@ -139,7 +139,8 @@ def _forms(call: Call, sheet: str, version: sheets.Version, seconds: float) -> s
     while not store.path_of(data, key).is_file():
         with _one_at_a_time:
             prompt = _asked.get(key) or _asked.setdefault(key, _feel(call, sheet, version))
-        if failed := _failed(call, prompt):
+        failed = _failed(call, prompt)
+        if failed and not store.path_of(data, key).is_file():
             _asked.pop(key, None)
             raise failed
         if time.monotonic() > until:
@@ -157,15 +158,17 @@ def _feel(call: Call, sheet: str, version: sheets.Version) -> str:
         raise not_here(choice, absent)
     graph = as_comfy_names(call, choice.model, card.graph(choice, {"picture": loadable(call, sheet, version.id)}))
     prompt = str(uuid.uuid4())
+    graph["forms"]["inputs"]["asked"] = prompt  # ComfyUI would answer a graph it knows from memory, and the forms that were cleared away would stay away
     call.running().post("/prompt", {"prompt": {name: graph[name] for name in _FEEL}, "prompt_id": prompt, "client_id": jobs.CLIENT}, timeout=40)
     return prompt
 
 
 def _failed(call: Call, prompt: str) -> Trouble | None:
+    """Why there are no forms although the work is over. While it goes on, nothing."""
     entry = call.running().get(f"/history/{prompt}").get(prompt)
     if entry is None:
         return None
     said = dict((entry.get("status") or {}).get("messages") or [])
     if error := said.get("execution_error"):
         return jobs.explained(call, jobs.Failure(error.get("exception_type", ""), str(error.get("exception_message", "")).strip(), error.get("node_type", ""), "".join(error.get("traceback") or [])))
-    return Trouble("forms_gone", Repair("take_lamp", {})) if "execution_interrupted" in said else None
+    return Trouble("forms_gone", Repair("take_lamp", {}))

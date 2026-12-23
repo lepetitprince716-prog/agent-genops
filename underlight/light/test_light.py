@@ -214,6 +214,23 @@ class MissingModelTest(unittest.TestCase):
                 self.assertEqual(answer["trouble"]["repairs"][0]["do"], "get_ready")
 
 
+class FeelingTest(unittest.TestCase):
+    def test_forms_that_were_cleared_away_are_felt_anew_and_work_that_leaves_none_says_so(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            comfy = mock.Mock()
+            comfy.get.side_effect = lambda path, *_: {path.rpartition("/")[2]: {"status": {"messages": [["execution_success", {}]]}}}
+            call = Call("en", "page", Places(*[Path(folder)] * 5, {}), mock.Mock(return_value=comfy))
+            Image.new("RGB", (64, 64)).save(Path(folder) / "one.png")
+            paper = sheets.new(call, "one")
+            sheets.add(call, paper.id, card="", choice="", picture="one.png", state="done", width=64, height=64)
+            with mock.patch.object(desk, "missing", return_value=[]), mock.patch.object(desk, "as_comfy_names", side_effect=lambda _call, _model, graph: graph), \
+                    mock.patch.object(Call, "running", return_value=comfy), mock.patch.object(desk, "loadable", return_value="one.png"):
+                answers = [operations.run("take_lamp", {"sheet": paper.id, "wait": True}, call) for _ in range(2)]
+            self.assertEqual([answer["trouble"]["code"] for answer in answers], ["forms_gone"] * 2, answers)
+            first, second = (asked.args[1]["prompt"] for asked in comfy.post.call_args_list)
+            self.assertNotEqual(first, second, "ComfyUI answers a graph it knows from memory and writes nothing")
+
+
 ON_THE_CARD = """<!doctype html><meta charset=utf-8><body><script type=module>
 %s
 const { width, height, picture, forms, lamps } = %s

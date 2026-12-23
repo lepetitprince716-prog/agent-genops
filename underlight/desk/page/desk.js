@@ -5,7 +5,7 @@ import { flip, lay, lift } from './actions.js'
 import './top.js'
 import './first.js'
 import './table.js'
-import { take } from './taking.js'
+import { take, toolOn } from './taking.js'
 import './envelopes.js'
 import './work.js'
 import './tasks.js'
@@ -76,7 +76,7 @@ hear('sheet', ({ sheet }) => {
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.unsent && !desk.sending) lay(sheet)
+  else if (begun && !desk.unsent && !desk.sending && !toolOn()) lay(sheet)
   else if (!known || newest?.state === 'done') show()
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
