@@ -1,23 +1,10 @@
 {
  "id": "anima-style",
- "version": 1,
+ "version": 2,
  "aim": "style",
  "base": "anima",
  "state": "trial",
  "source": "Settings of one passed run with 47 pictures and 1,316 steps on a 16 GB card, trained with an earlier version of the same trainer.",
- "licence": "Derived from Anima: CircleStone Labs Non-Commercial License 1.2, https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md",
- "trainer": "sd-scripts",
- "program": "anima_train_network.py",
- "bundle": "anima-to-train",
- "files": {
-  "pretrained_model_name_or_path": "anima-base",
-  "qwen3": "qwen3-06b",
-  "vae": "qwen-image-vae"
- },
- "draws_with": {
-  "card": "text_to_picture",
-  "choice": "anima"
- },
  "words": {
   "guide": "tags-style",
   "form": "tags",
@@ -27,52 +14,57 @@
   "fewest": 30,
   "enough": 55
  },
- "looks": 24,
- "save_after_looks": 4,
- "together": 1,
- "gather": 1,
  "most_steps": 4000,
  "strength": 1.0,
+ "values": {
+  "looks": 24,
+  "save_after_looks": 4,
+  "resolution": 1024,
+  "batch": 1,
+  "rank": 32,
+  "alpha": 32,
+  "learning_rate": 5e-05,
+  "gather": 1,
+  "network": "lora",
+  "optimizer": "adamw8bit",
+  "scheduler": "constant",
+  "timesteps": "sigmoid",
+  "timestep_scale": 1.3,
+  "seed": 42,
+  "precision": "bf16",
+  "checkpointing": true
+ },
  "cards": {
   "8": {
-   "resolution": 640,
-   "seconds": {
-    "RTX 5080": 1.6
-   }
+   "resolution": 640
   },
   "12": {
-   "resolution": 1024,
    "shows": 768
   },
   "16": {
-   "resolution": 1024,
-   "seconds": {
-    "RTX 5080": 1.3
-   },
    "shows": 768
   }
  },
- "settings": {
-  "network_module": "networks.lora_anima",
-  "network_dim": 32,
-  "network_alpha": 32,
-  "network_train_unet_only": true,
-  "optimizer_type": "AdamW8bit",
-  "learning_rate": 5e-05,
-  "lr_scheduler": "constant",
-  "timestep_sampling": "sigmoid",
-  "sigmoid_scale": 1.3,
-  "mixed_precision": "bf16",
-  "save_precision": "bf16",
-  "gradient_checkpointing": true,
-  "qwen_image_vae_2d": true,
-  "seed": 42
- },
- "data": {
-  "bucket_reso_steps": 64,
-  "min_bucket_reso": 256,
-  "max_bucket_reso": 2048
- },
+ "ladder": [
+  {
+   "batch": 1
+  },
+  {
+   "blocks_out": 10
+  },
+  {
+   "blocks_out": 20
+  },
+  {
+   "resolution": 768
+  },
+  {
+   "resolution": 640
+  },
+  {
+   "resolution": 512
+  }
+ ],
  "shows": {
   "idea": "face",
   "sample_steps": 24,

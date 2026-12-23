@@ -1,0 +1,250 @@
+{
+ "name": "sd-scripts",
+ "home": "https://github.com/kohya-ss/sd-scripts",
+ "licence": "Apache-2.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "kohya_ss",
+   "marks": ["kohya_gui.py", "sd-scripts/train_network.py"],
+   "inside": "sd-scripts",
+   "pythons": [".venv", "venv"],
+   "version": [".release", "pyproject.toml:project.version"],
+   "environment": {"USE_LIBUV": "0", "XFORMERS_FORCE_DISABLE_TRITON": "1"}
+  },
+  {
+   "name": "SD-Trainer",
+   "marks": ["gui.py", "mikazuki", "scripts/dev/train_network.py"],
+   "inside": "scripts/dev",
+   "pythons": ["python", "venv", ".venv"],
+   "version": ["version.json:version"]
+  },
+  {
+   "name": "sd-scripts",
+   "marks": ["train_network.py", "library/train_util.py", "networks/lora.py"],
+   "pythons": ["venv", ".venv", "env", "../venv", "../.venv", "../env"],
+   "version": ["README.md~Version (\\d+\\.\\d+\\.\\d+)", "README.md~v(\\d+\\.\\d+\\.\\d+)"]
+  }
+ ],
+ "bases": {
+  "anima": {
+   "program": "anima_train_network.py",
+   "files": {"dit": "pretrained_model_name_or_path", "text_encoder": "qwen3", "vae": "vae"},
+   "networks": ["lora", "loha", "lokr"],
+   "keys": {"network_module": "networks.lora_anima", "qwen_image_vae_2d": true},
+   "words": {"conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null},
+   "pairs": {"lora": 280}
+  },
+  "illustrious": {
+   "program": "sdxl_train_network.py",
+   "files": {"checkpoint": "pretrained_model_name_or_path"},
+   "networks": ["lora", "loha", "lokr", "oft"],
+   "keys": {"network_module": "networks.lora", "max_token_length": 225, "no_half_vae": true, "sdpa": true},
+   "words": {"leave_out_words": null, "blocks_out": null}
+  }
+ },
+ "knows": {"settings.toml": [{"follows": "{program}"}], "data.toml": [{"fields": ["library/config_util.py"]}]},
+ "writes": {
+  "data.toml": {
+   "general": {"caption_extension": ".txt"},
+   "datasets": [
+    {
+     "resolution": "{resolution}",
+     "batch_size": "{batch}",
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [{"image_dir": "{pictures}", "num_repeats": 1}]
+    }
+   ]
+  },
+  "settings.toml": {
+   "network_train_unet_only": true,
+   "dataset_config": "{here}/data.toml",
+   "tokenizer_cache_dir": "{source}/../tokenizers",
+   "output_dir": "{here}",
+   "output_name": "{name}",
+   "save_model_as": "safetensors",
+   "max_train_steps": "{steps}",
+   "save_every_n_steps": "{save_every}",
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": "{gather}",
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "{title}",
+   "run_control": true,
+   "console_log_simple": true
+  }
+ },
+ "runs": [{"does": "train", "words": ["{python}", "{program}", "--config_file", "{here}/settings.toml"]}],
+ "words": {
+  "rank": "network_dim",
+  "alpha": "network_alpha",
+  "learning_rate": "learning_rate",
+  "seed": "seed",
+  "checkpointing": "gradient_checkpointing",
+  "conv_rank": {"to": "network_args[]", "as": "conv_dim={value}", "unless": [0]},
+  "conv_alpha": {"to": "network_args[]", "as": "conv_alpha={value}", "unless": [0]},
+  "network": {
+   "as": {
+    "lora": {},
+    "loha": {"settings.toml:network_module": "networks.loha"},
+    "lokr": {"settings.toml:network_module": "networks.lokr"},
+    "oft": {"settings.toml:network_module": "networks.oft"}
+   }
+  },
+  "optimizer": {
+   "to": "optimizer_type",
+   "as": {
+    "adamw": "AdamW",
+    "adamw8bit": "AdamW8bit",
+    "lion": "Lion",
+    "lion8bit": "Lion8bit",
+    "adafactor": "AdaFactor",
+    "prodigy": "Prodigy",
+    "adamw_schedulefree": "AdamWScheduleFree"
+   }
+  },
+  "optimizer_args": "optimizer_args",
+  "scheduler": {
+   "to": "lr_scheduler",
+   "as": {
+    "constant": "constant",
+    "constant_with_warmup": "constant_with_warmup",
+    "linear": "linear",
+    "cosine": "cosine",
+    "cosine_with_restarts": "cosine_with_restarts",
+    "polynomial": "polynomial"
+   }
+  },
+  "warmup": {"to": "lr_warmup_steps", "unless": [0]},
+  "timesteps": {
+   "to": "timestep_sampling",
+   "as": {
+    "uniform": "uniform",
+    "sigmoid": "sigmoid",
+    "shift": "shift",
+    "sigma": "sigma",
+    "flux_shift": "flux_shift",
+    "truncated_logit_normal": "truncated_logit_normal"
+   }
+  },
+  "shift": "discrete_flow_shift",
+  "timestep_scale": "sigmoid_scale",
+  "weighting": {"to": "weighting_scheme", "unless": ["none"]},
+  "min_snr": {"to": "min_snr_gamma", "unless": [0]},
+  "noise_offset": {"to": "noise_offset", "unless": [0]},
+  "leave_out_words": {"to": "data.toml:datasets.*.subsets.*.caption_dropout_rate", "unless": [0]},
+  "precision": {
+   "as": {
+    "bf16": {"settings.toml:mixed_precision": "bf16", "settings.toml:save_precision": "bf16"},
+    "fp16": {"settings.toml:mixed_precision": "fp16", "settings.toml:save_precision": "fp16"},
+    "full": {"settings.toml:mixed_precision": "no", "settings.toml:save_precision": "fp16"}
+   }
+  },
+  "blocks_out": {"to": "blocks_to_swap", "unless": [0]}
+ },
+ "needs": ["settings.toml:max_train_steps", "settings.toml:dataset_config", "settings.toml:network_module", "settings.toml:output_dir"],
+ "reports": {
+  "bar": "steps:",
+  "loss": "avr_loss=([0-9.]+)",
+  "versions": "style-step{step}.safetensors",
+  "last": "style.safetensors",
+  "states": "style-step{step}-state",
+  "states_whole": "random_states_*",
+  "samples": "sample/style_{step}_*.png",
+  "ended": "model saved."
+ },
+ "goes_on": {"with": "resume", "counts_from": "zero", "hands": "whole"},
+ "fetch": {
+  "version": "0.13.1",
+  "source": {
+   "url": "https://github.com/kohya-ss/sd-scripts/archive/88ff6b5391e89822d0463df8769591273d0d28b1.zip",
+   "bytes": 6875284,
+   "digest": "e134c926ca78e16d087b2dd05306e668a1fd453b5814eee1b0fa02393c885769"
+  },
+  "packages": "python-3.12.txt",
+  "packages_bytes": 2015540722,
+  "disk_bytes": 3390388042,
+  "files": [
+   {
+    "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/merges.txt",
+    "to": "tokenizers/openai_clip-vit-large-patch14/merges.txt",
+    "bytes": 524619,
+    "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14/resolve/master/merges.txt"]
+   },
+   {
+    "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/special_tokens_map.json",
+    "to": "tokenizers/openai_clip-vit-large-patch14/special_tokens_map.json",
+    "bytes": 389,
+    "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14/resolve/master/special_tokens_map.json"]
+   },
+   {
+    "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/tokenizer.json",
+    "to": "tokenizers/openai_clip-vit-large-patch14/tokenizer.json",
+    "bytes": 2224003,
+    "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14/resolve/master/tokenizer.json"]
+   },
+   {
+    "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/tokenizer_config.json",
+    "to": "tokenizers/openai_clip-vit-large-patch14/tokenizer_config.json",
+    "bytes": 905,
+    "sha256": "deef455e52fa5e8151e339add0582e4235f066009601360999d3a9cda83b1129",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14/resolve/master/tokenizer_config.json"]
+   },
+   {
+    "url": "https://huggingface.co/openai/clip-vit-large-patch14/resolve/32bd64288804d66eefd0ccbe215aa642df71cc41/vocab.json",
+    "to": "tokenizers/openai_clip-vit-large-patch14/vocab.json",
+    "bytes": 961143,
+    "sha256": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/clip-vit-large-patch14/resolve/master/vocab.json"]
+   },
+   {
+    "url": "https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/743c27bd53dfe508a0ade0f50698f99b39d03bec/merges.txt",
+    "to": "tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/merges.txt",
+    "bytes": 524619,
+    "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/master/merges.txt"]
+   },
+   {
+    "url": "https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/743c27bd53dfe508a0ade0f50698f99b39d03bec/special_tokens_map.json",
+    "to": "tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/special_tokens_map.json",
+    "bytes": 389,
+    "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/master/special_tokens_map.json"]
+   },
+   {
+    "url": "https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/743c27bd53dfe508a0ade0f50698f99b39d03bec/tokenizer.json",
+    "to": "tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/tokenizer.json",
+    "bytes": 2224041,
+    "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/master/tokenizer.json"]
+   },
+   {
+    "url": "https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/743c27bd53dfe508a0ade0f50698f99b39d03bec/tokenizer_config.json",
+    "to": "tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/tokenizer_config.json",
+    "bytes": 904,
+    "sha256": "e19f34ef773563fb695f96cfcae1e4c7b112ab6ad532f6962061df5242d924f0",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/master/tokenizer_config.json"]
+   },
+   {
+    "url": "https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/743c27bd53dfe508a0ade0f50698f99b39d03bec/vocab.json",
+    "to": "tokenizers/laion_CLIP-ViT-bigG-14-laion2B-39B-b160k/vocab.json",
+    "bytes": 862328,
+    "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+    "also": ["https://modelscope.cn/models/AI-ModelScope/CLIP-ViT-bigG-14-laion2B-39B-b160k/resolve/master/vocab.json"]
+   }
+  ]
+ },
+ "tried": [
+  {"version": "0.13.1", "house": "sd-scripts", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 960, "seconds": 1.42, "mib": 5635, "whole": true, "date": "2026-12-23"},
+  {"version": "0.11.1", "house": "sd-scripts", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 30, "seconds": 1.61, "mib": 6770, "whole": false, "date": "2026-12-23"},
+  {"version": "25.2.1", "house": "kohya_ss", "base": "illustrious", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 30, "seconds": 2.07, "mib": 8800, "whole": false, "date": "2026-12-23"}
+ ]
+}

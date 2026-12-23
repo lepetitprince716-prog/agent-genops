@@ -4,16 +4,22 @@ import sys
 from pathlib import Path
 
 
+def words(given: dict) -> list[str]:
+    """A setting that is true is a word alone, one that is false is said with its own word for no."""
+    return [word for name, value in given.items() for word in ([f"--{name}" if value else f"--no-{name}"] if isinstance(value, bool) else [f"--{name}", str(value)])]
+
+
 def main() -> None:
     order = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     stop = Path(order["stop"])
     saved = stop.with_name("stop.saved")
+    stop.unlink(missing_ok=True)
     if saved.exists():
         saved.replace(stop.with_name("stop.before"))
     from moss_core import cache, checkpoint, engine
 
-    cache.main(order["prepare"])
-    args = engine.parse_args(order["train"])
+    cache.main(words(order["prepare"]))
+    args = engine.parse_args(words(order["train"]))
 
     class WhenAsked(int):
         def __rmod__(self, step: int) -> int:

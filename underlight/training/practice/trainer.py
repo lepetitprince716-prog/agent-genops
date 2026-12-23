@@ -85,6 +85,7 @@ class Run:
         print(f"\nsaving state at step {step}", flush=True)
         path.mkdir()
         (path / "train_state.json").write_text(json.dumps({"current_epoch": 1, "current_step": step}), encoding="utf-8")
+        (path / "random_states_0.pkl").write_bytes(b"")
         if self.status["last_state"]:
             old = Path(self.status["last_state"]["path"])
             (old / "train_state.json").replace(old / "removed.json")
@@ -102,23 +103,25 @@ class Run:
         return False
 
     def train(self) -> None:
-        pictures = [p for p in Path(read_toml(Path(self.s["dataset_config"]))["image_dir"]).iterdir() if p.suffix != ".txt"]
+        data = read_toml(Path(self.s["dataset_config"]))
+        pictures = [p for p in Path(data["image_dir"]).iterdir() if p.suffix != ".txt"]
         assert pictures and all(p.with_suffix(".txt").stat().st_size for p in pictures), "a picture has no description"
         print(f"run control is enabled. run directory: {self.folder}", flush=True)
         self.event("run_start", 0, run_dir=str(self.folder), manifest="manifest.json")
         self.tell()
         time.sleep(1)
-        first = 0
+        length = self.total
         if self.s.get("resume"):
-            first = json.loads((Path(self.s["resume"]) / "train_state.json").read_text(encoding="utf-8"))["current_step"]
-            assert self.s["skip_until_initial_step"], "would start over"
-            print(f"skipping {first} steps / {first}ステップをスキップします", flush=True)
+            # Like the real one: begins the look it was in again, counts from zero, and trains the looks that are left.
+            assert "skip_until_initial_step" not in self.s, "would skip too much"
+            look = max(1, len(pictures) // (data["batch_size"] * self.s["gradient_accumulation_steps"]))
+            length -= json.loads((Path(self.s["resume"]) / "train_state.json").read_text(encoding="utf-8"))["current_step"] // look * look
         if self.s.get("sample_at_first"):
             self.sample(0)
         began, told = time.time(), 0.0
-        for step in range(first + 1, self.total + 1):
+        for step in range(1, length + 1):
             time.sleep(PACE)
-            pace = (time.time() - began) / (step - first)
+            pace = (time.time() - began) / step
             loss = 0.03 + 0.05 / step
             print(f"\rsteps: {100 * step // self.total:3d}%|  | {step}/{self.total} [{int(time.time() - began):02d}s<, {pace:5.2f}s/it, avr_loss={loss:.4f}]", end="", flush=True)
             self.status.update(state="running", progress={**self.status["progress"], "global_step": step, "epoch": 1}, loss={"current": loss, "average": loss})
@@ -137,9 +140,9 @@ class Run:
                     self.event("run_end", step, state="stopped", error=None)
                     self.tell(state="stopped")
                     return
-        self.save(self.total, f"{self.name}.safetensors")
+        self.save(length, f"{self.name}.safetensors")
         print("model saved.", flush=True)
-        self.event("run_end", self.total, state="finished", error=None)
+        self.event("run_end", length, state="finished", error=None)
         self.tell(state="finished")
 
 

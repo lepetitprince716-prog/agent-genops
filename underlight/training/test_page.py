@@ -13,11 +13,10 @@ from PIL import Image
 from underlight.hub import requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.training import card, checking, choosing, comparison_sheet, describing, keeping, on_the_page, running, standing, state
+from underlight.training import card, checking, choosing, comparison_sheet, describing, keeping, measured, on_the_page, running, standing, state, ways
 from underlight.training.practice import painting
-from underlight.training.recipes import Recipe
 from underlight.training.test_training import Home, drawing
-from underlight.training.trainers import sd_scripts
+from underlight.training.trainers import about
 
 HERE = Path(__file__).parent
 SHEETS = HERE.parent / "desk" / "page" / "training"
@@ -70,7 +69,7 @@ class Page(Home):
         def fail(progress):
             raise Trouble("training_download_failed", file="sd-scripts.zip", address="https://example.org/x.zip", folder="D:/there")
 
-        for kind, facts in (("training_trainer", {"name": job.recipe["trainer"]}), ("download", {"models": ["other", job.recipe["bundle"]]})):
+        for kind, facts in (("training_trainer", {"name": next(name for name, told in about.everyone().items() if job.recipe["base"] in told.bases)}), ("download", {"models": ["other", job.recipe["bundle"]]})):
             tasks.wait(tasks.start(self.page, kind, fail, **facts).id, 10)
             told = self.shown(job)["trouble"]
             self.assertIn("https://example.org/x.zip", told["say"])
@@ -187,7 +186,7 @@ class Page(Home):
         rows = {row["name"]: row for row in told["rows"]}
         self.assertEqual((rows["looks"]["value"], rows["looks"]["shipped"], rows["resolution"]["value"], told["steps"]), (10, 24, 704, 100))
         on_the_page.train_recipe(self.page, job.id, {"looks": 24})
-        for wrong in ({"looks": 4000}, {"optimizer_type": "SGD"}, {"learning_rate": "fast"}, {"learning_rate": float("nan")}):
+        for wrong in ({"looks": 4000}, {"optimizer": "SGD"}, {"learning_rate": "fast"}, {"learning_rate": float("nan")}):
             with self.assertRaises(Trouble):
                 on_the_page.train_recipe(self.page, job.id, wrong)
         self.assertEqual({r["name"]: r["value"] for r in on_the_page.train_recipe(self.page, job.id).result["rows"]}["looks"], 24)
@@ -202,14 +201,27 @@ class Page(Home):
 
     def test_the_time_comes_from_this_computer_once_it_has_trained(self):
         job = self.job()
-        recipe = Recipe(**job.recipe)
-        with mock.patch.object(running, "card_name", lambda: "GeForce RTX 5080"):
-            self.assertEqual(running.seconds_per_step(self.page, recipe, 16), (recipe.cards["16"]["seconds"]["RTX 5080"], False))
-            state.save(state.folder(self.call, job.id), replace(job, run=state.Run(100, 50, 16, state="done", step=100, seconds_per_step=2.5, card="GeForce RTX 5080")))
-            self.assertEqual(running.seconds_per_step(self.page, recipe, 16), (2.5, True))
-        with mock.patch.object(running, "card_name", lambda: "Another card"):
-            self.assertEqual(running.seconds_per_step(self.page, recipe, 16), (0, False))
+        with mock.patch.object(ways, "card_name", lambda: "RTX 5080"):
+            first = ways.chosen(self.page, job)
+            self.assertEqual((first.copy, first.tested), (None, "whole"))
+            self.assertGreater(first.seconds, 0)
+            self.assertIn("RTX 5080", on_the_page._before(self.page, job)["say"])
+            with mock.patch.object(ways.copies, "installed", lambda call, told: ways.copies.Copy(told, told.name, self.base, self.base, self.base / "python", "1") if told is first.about else None), mock.patch.object(ways.copies.Copy, "can", lambda copy, base: base in copy.about.bases):
+                measured.remember(state.home(self.call), {"trainer": first.about.name, "version": "1", "house": first.about.name, "base": "anima", "card": "RTX 5080", "gb": 16, **measured.shape(ways.values_of(job, first.about.name)), "steps": 100, "seconds": 2.5, "mib": 5000, "whole": True, "date": "2026-01-01"})
+                now = ways.chosen(self.page, job)
+                self.assertEqual((now.seconds, now.tested, now.about), (2.5, "here", first.about))
+        with mock.patch.object(ways, "card_name", lambda: "Another card"):
+            self.assertEqual(ways.chosen(self.page, job).seconds, 0)
 
+    def test_who_can_and_who_cannot_is_told_with_reasons(self):
+        job = self.job()
+        told = ways.train_ways(self.chat, job.id).result
+        self.assertEqual([(way["here"], way["tested"]) for way in told["ways"]], [(False, "whole")])
+        self.assertGreater(told["ways"][0]["bytes"], 1e9)
+        self.assertTrue(told["cannot"] and all("anima" in one["why"] for one in told["cannot"]))
+        with self.assertRaises(Trouble) as raised:
+            ways.train_ways(self.chat, job.id, look=str(self.base))
+        self.assertEqual(raised.exception.code, "training_no_trainer_there")
 
     def test_a_rehearsal_says_so_everywhere_and_leaves_nothing_in_the_styles_folder(self):
         job = self.finished()
@@ -221,38 +233,13 @@ class Page(Home):
         self.assertFalse(list(self.base.rglob("loras/**/*.safetensors")))
         said = [kept.result, standing.train_status(self.chat, job.id).result, self.shown(job), running.standing(self.chat, state.read(self.chat, job.id)).result]
         self.assertEqual({told["rehearsal"] for told in said}, {self.call.say("training.rehearsal")})
-        self.assertFalse(running.seconds_per_step(self.page, Recipe(**job.recipe), 16)[1])
         state.save(state.folder(self.call, job.id), replace(job, run=replace(run, state="paused"), comparison=None))
         with self.assertRaises(Trouble) as raised:
             running.train_run(self.page, job.id)
         self.assertEqual(raised.exception.code, "training_was_rehearsal")
         with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE": "1"}):
-            self.assertEqual(running.card_name(), "")
+            self.assertEqual(ways.card_name(), "")
             self.assertIn("rehearsal", self.shown(self.job()))
-
-
-class Tried(Home):
-    def test_the_trainer_is_asked_for_pictures_on_the_way_and_they_are_found(self):
-        place = self.base / "job"
-        recipe = self.job().recipe
-        shows = running._shows(Recipe(**recipe), "style", 16, "@dots7")
-        self.assertEqual(running._shows(Recipe(**recipe), "style", 8, "@dots7"), [])
-        plan = running.trainers.Plan(recipe=recipe, python="python", source=str(self.base), files={}, title="t", total=100, save_every=50, settings=recipe["settings"], resolution=1024, shows=shows, device="cpu")
-        for part, resume, first in ((1, "", True), (2, "C:/state", False)):
-            command = sd_scripts.command(plan, place, part, resume, 50 if resume else 0)
-            told = dict(line.split(" = ", 1) for line in Path(command.words[-1]).read_text(encoding="utf-8").splitlines() if line)
-            self.assertEqual((json.loads(told["sample_every_n_steps"]), json.loads(told["sample_at_first"])), (50, first))
-            self.assertIn("@dots7", json.loads(Path(json.loads(told["sample_prompts"])).read_text(encoding="utf-8"))[0]["prompt"])
-        here = place / "run" / "part1"
-        (here / "style_run").mkdir(parents=True)
-        for file, text in json.loads((HERE / "captured" / "sd_scripts_stopped.json").read_text(encoding="utf-8")).items():
-            (here / "style_run" / file).write_text(text.replace("{here}", json.dumps(str(here))[1:-1]).replace("\\\\", json.dumps(os.sep)[1:-1]) if os.name != "nt" else text.replace("{here}", json.dumps(str(here), ensure_ascii=False)[1:-1]), encoding="utf-8")
-        (here / "sample").mkdir()
-        for name in ("style_000050_00_20260101000000_7.png", "style_000000_00_20260101000000_7.png", "other.png"):
-            (here / "sample" / name).write_bytes(b"")
-        seen = sd_scripts.seen(None, place, 1)
-        self.assertEqual([step for step, _ in seen.samples], [0, 50])
-        self.assertGreater(seen.loss, 0)
 
 
 class Judged(unittest.TestCase):

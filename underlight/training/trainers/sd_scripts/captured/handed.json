@@ -1,0 +1,1222 @@
+[
+ {
+  "recipe": "anima-character",
+  "card": 8,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 640,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "anima-character",
+  "card": 8,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 640,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "anima-character",
+  "card": 12,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 320,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, solo, close-up, looking at viewer, smile, simple background",
+    "width": 768,
+    "height": 768,
+    "seed": 4201,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-character",
+  "card": 12,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 320,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, solo, close-up, looking at viewer, smile, simple background",
+    "width": 768,
+    "height": 768,
+    "seed": 4201,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-character",
+  "card": 16,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 320,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, solo, close-up, looking at viewer, smile, simple background",
+    "width": 768,
+    "height": 768,
+    "seed": 4201,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-character",
+  "card": 16,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 1600,
+   "save_every_n_steps": 320,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 320,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, solo, close-up, looking at viewer, smile, simple background",
+    "width": 768,
+    "height": 768,
+    "seed": 4201,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-style",
+  "card": 8,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 640,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "anima-style",
+  "card": 8,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 640,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "anima-style",
+  "card": 12,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 160,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, 1girl, close-up, short black hair, brown eyes, green sweater, looking to the side, window, morning",
+    "width": 768,
+    "height": 768,
+    "seed": 4101,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-style",
+  "card": 12,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 160,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, 1girl, close-up, short black hair, brown eyes, green sweater, looking to the side, window, morning",
+    "width": 768,
+    "height": 768,
+    "seed": 4101,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-style",
+  "card": 16,
+  "system": "nt",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 160,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, 1girl, close-up, short black hair, brown eyes, green sweater, looking to the side, window, morning",
+    "width": 768,
+    "height": 768,
+    "seed": 4101,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "anima-style",
+  "card": 16,
+  "system": "posix",
+  "words": [
+   "anima_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 1,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/anima-base",
+   "qwen3": "/models/qwen3-06b",
+   "vae": "/models/qwen-image-vae",
+   "network_module": "networks.lora_anima",
+   "network_dim": 32,
+   "network_alpha": 32,
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 5e-05,
+   "lr_scheduler": "constant",
+   "timestep_sampling": "sigmoid",
+   "sigmoid_scale": 1.3,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "qwen_image_vae_2d": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 960,
+   "save_every_n_steps": 160,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 1,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true,
+   "sample_prompts": "{place}/run/part1/shows.json",
+   "sample_every_n_steps": 160,
+   "sample_at_first": true
+  },
+  "shows": [
+   {
+    "prompt": "@dots7, safe, 1girl, close-up, short black hair, brown eyes, green sweater, looking to the side, window, morning",
+    "width": 768,
+    "height": 768,
+    "seed": 4101,
+    "sample_steps": 24,
+    "scale": 4,
+    "negative_prompt": "low quality, blurry"
+   }
+  ]
+ },
+ {
+  "recipe": "illustrious-style",
+  "card": 12,
+  "system": "nt",
+  "words": [
+   "sdxl_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 2,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/illustrious-v2",
+   "network_module": "networks.lora",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_args": [
+    "conv_dim=16",
+    "conv_alpha=8",
+    "loraplus_unet_lr_ratio=4"
+   ],
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "min_snr_gamma": 5,
+   "noise_offset": 0.0357,
+   "max_token_length": 225,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "no_half_vae": true,
+   "sdpa": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 840,
+   "save_every_n_steps": 140,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 2,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "illustrious-style",
+  "card": 12,
+  "system": "posix",
+  "words": [
+   "sdxl_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 2,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/illustrious-v2",
+   "network_module": "networks.lora",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_args": [
+    "conv_dim=16",
+    "conv_alpha=8",
+    "loraplus_unet_lr_ratio=4"
+   ],
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "min_snr_gamma": 5,
+   "noise_offset": 0.0357,
+   "max_token_length": 225,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "no_half_vae": true,
+   "sdpa": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 840,
+   "save_every_n_steps": 140,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 2,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "illustrious-style",
+  "card": 16,
+  "system": "nt",
+  "words": [
+   "sdxl_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 2,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/illustrious-v2",
+   "network_module": "networks.lora",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_args": [
+    "conv_dim=16",
+    "conv_alpha=8",
+    "loraplus_unet_lr_ratio=4"
+   ],
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "min_snr_gamma": 5,
+   "noise_offset": 0.0357,
+   "max_token_length": 225,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "no_half_vae": true,
+   "sdpa": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 0,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 840,
+   "save_every_n_steps": 140,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 2,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ },
+ {
+  "recipe": "illustrious-style",
+  "card": 16,
+  "system": "posix",
+  "words": [
+   "sdxl_train_network.py",
+   "--config_file",
+   "{place}/run/part1/settings.toml"
+  ],
+  "data": {
+   "general": {
+    "caption_extension": ".txt"
+   },
+   "datasets": [
+    {
+     "resolution": 1024,
+     "batch_size": 2,
+     "enable_bucket": true,
+     "bucket_reso_steps": 64,
+     "min_bucket_reso": 256,
+     "max_bucket_reso": 2048,
+     "subsets": [
+      {
+       "image_dir": "{place}/run/pictures",
+       "num_repeats": 1
+      }
+     ]
+    }
+   ]
+  },
+  "settings": {
+   "pretrained_model_name_or_path": "/models/illustrious-v2",
+   "network_module": "networks.lora",
+   "network_dim": 32,
+   "network_alpha": 16,
+   "network_args": [
+    "conv_dim=16",
+    "conv_alpha=8",
+    "loraplus_unet_lr_ratio=4"
+   ],
+   "network_train_unet_only": true,
+   "optimizer_type": "AdamW8bit",
+   "learning_rate": 8e-05,
+   "lr_scheduler": "cosine",
+   "min_snr_gamma": 5,
+   "noise_offset": 0.0357,
+   "max_token_length": 225,
+   "mixed_precision": "bf16",
+   "save_precision": "bf16",
+   "gradient_checkpointing": true,
+   "no_half_vae": true,
+   "sdpa": true,
+   "seed": 42,
+   "max_data_loader_n_workers": 2,
+   "persistent_data_loader_workers": true,
+   "dataset_config": "{place}/run/part1/data.toml",
+   "tokenizer_cache_dir": "{trainer}/tokenizers",
+   "output_dir": "{place}/run/part1",
+   "output_name": "style",
+   "save_model_as": "safetensors",
+   "max_train_steps": 840,
+   "save_every_n_steps": 140,
+   "save_state": true,
+   "save_last_n_steps_state": 1,
+   "gradient_accumulation_steps": 2,
+   "cache_latents": true,
+   "cache_text_encoder_outputs": true,
+   "no_metadata": true,
+   "metadata_title": "@dots7",
+   "run_control": true,
+   "console_log_simple": true
+  },
+  "shows": null
+ }
+]

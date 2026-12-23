@@ -11,9 +11,8 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, tasks
-from ..machine import computer
-from ..models import catalogue, missing
-from . import card, state, trainers, words
+from ..models import missing
+from . import card, state, ways, words
 from .files import link, write, write_json
 from .recipes import Recipe
 
@@ -87,11 +86,11 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
         order(place, "go")
         return standing(call, _until(place, lambda run: run.state != "waiting", 20))
     recipe = Recipe(**job.recipe)
-    folder = _ready(call, recipe, place)
+    way = _ready(call, job, place)
     if job.run is None:
-        job = _prepare(job, recipe, place)
+        job = _prepare(job, recipe, way.about.name, place)
     # Written anew at every start: the models or the trainer may lie somewhere else by now.
-    write_json(place / "run" / "plan.json", asdict(plan_for(call, recipe, folder, job.trigger or job.id, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))))
+    write_json(place / "run" / "plan.json", asdict(ways.plan(call, job, way.copy, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))))
     state.change_run(place, state="paused", trouble=None)
     _launch(call, place)
     job = _until(place, lambda run: run.state != "paused", 15)
@@ -99,19 +98,26 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     return standing(call, job)
 
 
-def _ready(call: Call, recipe: Recipe, place: Path) -> Path:
+def _ready(call: Call, job: state.Training, place: Path) -> ways.Way:
     """Everything that can be known to be wrong before the card is touched."""
-    folder = trainers.PRACTICE if card.practising() else trainers.needed(call, recipe.trainer)
-    if recipe.bundle and not card.practising() and (absent := missing(call, recipe.bundle)):
-        raise Trouble("training_model_missing", Repair("get_ready", {"model": recipe.bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
+    way = ways.chosen(call, job)
+    if way.copy is None:
+        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": way.about.name}), name=way.name, size=f"{way.bytes / 1e9:.1f}")
+    if (bundle := bundle_of(job, way)) and (absent := missing(call, bundle)):
+        raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
     if card.is_taken(call.places.data):
         raise Trouble("training_card_taken")
     if shutil.disk_usage(place).free < ROOM:
         raise Trouble("training_disk_full", needs=str(round(ROOM / 1e9)))
-    return folder
+    return way
 
 
-def _prepare(job: state.Training, recipe: Recipe, place: Path) -> state.Training:
+def bundle_of(job: state.Training, way: ways.Way) -> str:
+    """The models this trainer starts from. Some bring their own, and a rehearsal needs none."""
+    return job.recipe["bundle"] if way.about.bases[job.recipe["base"]].files and not card.practising() else ""
+
+
+def _prepare(job: state.Training, recipe: Recipe, trainer: str, place: Path) -> state.Training:
     memory = card.memory()
     size = recipe.card(memory.total) if memory else 0
     if not size:
@@ -121,23 +127,8 @@ def _prepare(job: state.Training, recipe: Recipe, place: Path) -> state.Training
         if not file.exists():
             link(place / "pictures" / picture.file, file)
         write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
-    steps, apart = recipe.steps(len(job.kept_pictures))
-    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=card_name(), rehearsal=card.practising(), state="paused", why="new")))
-
-
-def card_name() -> str:
-    """Empty in a rehearsal: no card is at work there."""
-    return "" if card.practising() else computer().card.removeprefix("NVIDIA ").removeprefix("GeForce ")
-
-
-def seconds_per_step(call: Call, recipe: Recipe, card_gb: int) -> tuple[float, bool]:
-    """How long one step takes, and whether this computer measured it itself. Another card's time is not told: 0."""
-    here = card_name()
-    for job in state.recent(call):
-        if job.run and job.run.seconds_per_step and not job.run.rehearsal and (job.recipe["id"], job.run.card_gb, job.run.card) == (recipe.id, card_gb, here):
-            return job.run.seconds_per_step, True
-    known = recipe.cards[str(card_gb)].get("seconds", {})
-    return next((seconds for name, seconds in known.items() if here.endswith(name)), 0), False
+    steps, apart = recipe.steps(len(job.kept_pictures), ways.values_of(job, trainer, size))
+    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=ways.card_name(), rehearsal=card.practising(), state="paused", why="new")))
 
 
 def _shows(recipe: Recipe, aim: str, card_gb: int, trigger: str) -> list[dict[str, Any]]:
@@ -152,23 +143,6 @@ def _shows(recipe: Recipe, aim: str, card_gb: int, trigger: str) -> list[dict[st
 def ideas(aim: str) -> list[dict[str, Any]]:
     """What is drawn to see whether something was learnt. None of it is in the person's pictures."""
     return json.loads(Path(__file__).with_name("ideas.json").read_text(encoding="utf-8"))[aim]
-
-
-def plan_for(call: Call, recipe: Recipe, folder: Path, title: str, run: state.Run, shows: list[dict[str, Any]] | None = None, device: Literal["cuda", "cpu"] = "cuda") -> trainers.Plan:
-    practice, chosen = folder == trainers.PRACTICE, recipe.cards[str(run.card_gb)]
-    files = {key: _model_path(call, catalogue()["files"][file]["name"], practice) for key, file in recipe.files.items()} or {"model": str(folder / "model")}
-    return trainers.Plan(
-        recipe=recipe.told(), python=sys.executable if practice else str(trainers.python_of(folder)), source=str(folder if practice else folder / "source"), files=files, title=title,
-        total=run.total, save_every=run.save_every, settings={**recipe.settings, **chosen.get("settings", {})}, resolution=chosen["resolution"], shows=shows or [], device=device, practice=practice,
-    )
-
-
-def _model_path(call: Call, name: str, practice: bool) -> str:
-    folders = {folder for found in call.places.models.values() for folder in found if folder.is_dir()}
-    found = next((path for folder in sorted(folders) for path in folder.rglob(name)), None)
-    if found is None and not practice:
-        raise Trouble("training_model_missing", Repair("get_ready"), files=name, size="?")
-    return str(found or name)
 
 
 def order(place: Path, do: str, who: str = "") -> None:

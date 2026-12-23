@@ -1,19 +1,10 @@
 {
  "id": "moss-style",
- "version": 1,
+ "version": 2,
  "aim": "style",
  "base": "moss",
  "state": "trial",
  "source": "Settings of one passed run with 69 pictures and 1,400 steps on a 16 GB card.",
- "licence": "Derived from MOSS-Image: Apache-2.0, https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base",
- "trainer": "moss-thin-core",
- "program": "moss_core.engine",
- "bundle": "",
- "files": {},
- "draws_with": {
-  "card": "text_to_picture",
-  "choice": "moss"
- },
  "words": {
   "guide": "prose-style",
   "form": "prose",
@@ -23,27 +14,34 @@
   "fewest": 30,
   "enough": 55
  },
- "looks": 24,
- "save_after_looks": 4,
- "together": 1,
- "gather": 1,
  "most_steps": 4000,
  "strength": 1.0,
+ "values": {
+  "looks": 24,
+  "save_after_looks": 4,
+  "resolution": 1024,
+  "batch": 1,
+  "rank": 32,
+  "alpha": 32,
+  "learning_rate": 0.0001,
+  "gather": 1,
+  "network": "lora",
+  "seed": 42,
+  "precision": "bf16"
+ },
  "cards": {
-  "16": {
-   "resolution": 1024,
-   "seconds": {
-    "RTX 5080": 1.3
+  "16": {}
+ },
+ "ladder": [
+  {
+   "resolution": 768
+  }
+ ],
+ "own": {
+  "moss-thin-core": {
+   "keys": {
+    "moss.json:train.preset": "lora_r32_fast"
    }
   }
- },
- "settings": {
-  "preset": "lora_r32_fast",
-  "hw": "swap16",
-  "seed": 42
- },
- "data": {
-  "resolutions": "768,1024",
-  "latent_dtype": "fp32"
  }
 }

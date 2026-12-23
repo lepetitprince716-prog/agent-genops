@@ -1,6 +1,6 @@
 import sys
 
-from . import checking, choosing, comparing, describing, keeping, on_the_page, running, standing
+from . import checking, choosing, comparing, describing, keeping, on_the_page, running, standing, ways
 from .trainers import installing
 
 

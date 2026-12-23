@@ -1,0 +1,199 @@
+"""What we know of a trainer: one about.json, read once, with nothing in it that nobody understands."""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import MISSING, dataclass, field, fields
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal
+
+HERE = Path(__file__).parent
+CONNECTIONS = "connections"
+
+
+class Unfit(ValueError):
+    """An about.json that says something we do not understand. The text names the place."""
+
+
+@dataclass(frozen=True)
+class House:
+    """A roof under which people have this trainer. `inside` leads from the folder they know to the programs."""
+
+    name: str
+    marks: list[str]
+    inside: str = ""
+    pythons: list[str] = field(default_factory=list)
+    version: list[str] = field(default_factory=list)
+    environment: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Base:
+    """`files`: the role of a file to where its path is written. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer."""
+
+    program: str
+    files: dict[str, str] = field(default_factory=dict)
+    networks: list[str] = field(default_factory=lambda: ["lora"])
+    keys: dict[str, Any] = field(default_factory=dict)
+    words: dict[str, Any] = field(default_factory=dict)
+    knows: dict[str, Any] = field(default_factory=dict)
+    pairs: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Reports:
+    """Names of files are seen from the folder of the start. `states_whole`: what lies in a kept state once it is complete."""
+
+    bar: str = ""
+    loss: str = ""
+    versions: str = ""
+    last: str = ""
+    states: str = ""
+    states_whole: str = ""
+    samples: str = ""
+    ended: str = ""
+
+
+@dataclass(frozen=True)
+class GoesOn:
+    """`hands`: whether a trainer that counts from zero is handed the steps that are left, or the whole length, because its schedule needs it; then we end it."""
+
+    key: str = ""
+    counts_from: Literal["zero", "there", "by_itself"] = "there"
+    hands: Literal["left", "whole"] = "left"
+
+
+@dataclass(frozen=True)
+class Stops:
+    touch: str
+    waits: Literal["step", "epoch"] = "step"
+
+
+@dataclass(frozen=True)
+class Tried:
+    """One run on a real card. `card` is its name without the maker's, `gb` its size."""
+
+    version: str
+    house: str
+    base: str
+    card: str
+    gb: int
+    resolution: int
+    steps: int
+    seconds: float
+    mib: int
+    whole: bool
+    date: str
+
+
+@dataclass(frozen=True)
+class About:
+    name: str
+    home: str
+    licence: str
+    systems: list[str]
+    houses: list[House]
+    bases: dict[str, Base]
+    writes: dict[str, Any]
+    runs: list[dict[str, Any]]
+    words: dict[str, Any]
+    reports: Reports
+    knows: dict[str, Any] = field(default_factory=dict)
+    needs: list[str] = field(default_factory=list)
+    folder: Literal["each", "one"] = "each"
+    stops: Stops | None = None
+    goes_on: GoesOn | None = None
+    fetch: dict[str, Any] | None = None
+    tried: list[Tried] = field(default_factory=list)
+    place: str = ""
+
+    @property
+    def settings(self) -> str:
+        """The file a bare name belongs to: the last one that is written."""
+        return next(reversed(self.writes), "")
+
+    @property
+    def ours(self) -> bool:
+        return Path(self.place).parent == HERE
+
+
+_OTHERWISE = {"with": "key"}
+_PLAIN = {"str": str, "int": int, "float": (int, float), "bool": bool, "list": list, "dict": dict}
+
+
+def _made(kind: type, given: Any, where: str) -> Any:
+    if not isinstance(given, dict):
+        raise Unfit(f"{where}: an object is needed")
+    known = {part.name: part for part in fields(kind)}
+    given = {_OTHERWISE.get(name, name) if kind is GoesOn else name: value for name, value in given.items()}
+    if strange := set(given) - set(known) | ({"place"} & set(given)):
+        raise Unfit(f"{where}: not known: {', '.join(sorted(strange))}")
+    if lacking := [name for name, part in known.items() if name not in given and part.default is MISSING and part.default_factory is MISSING]:
+        raise Unfit(f"{where}: missing: {', '.join(lacking)}")
+    for name, value in given.items():
+        wanted = str(known[name].type)
+        if value is None and "None" in wanted:
+            continue
+        if wanted.startswith("Literal"):
+            if value not in (choices := re.findall(r"['\"]([^'\"]*)['\"]", wanted)):
+                raise Unfit(f"{where}.{name}: one of {', '.join(choices)}")
+        elif (plain := _PLAIN.get(re.match(r"\w+", wanted)[0])) and (not isinstance(value, plain) or isinstance(value, bool) and plain is not bool):
+            raise Unfit(f"{where}.{name}: {wanted} is needed")
+    return kind(**given)
+
+
+def parse(told: Any, place: str = "") -> About:
+    if not isinstance(told, dict):
+        raise Unfit("an object is needed")
+    told = {**told}
+    for name, kind in (("reports", Reports), ("stops", Stops), ("goes_on", GoesOn)):
+        if told.get(name) is not None:
+            told[name] = _made(kind, told[name], name)
+    for name, kind in (("houses", House), ("tried", Tried)):
+        if isinstance(told.get(name), list):
+            told[name] = [_made(kind, one, f"{name} {number}") for number, one in enumerate(told[name], 1)]
+    if isinstance(told.get("bases"), dict):
+        told["bases"] = {name: _made(Base, base, f"bases.{name}") for name, base in told["bases"].items()}
+    about = _made(About, told, "about")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,60}", about.name):
+        raise Unfit("name: letters, digits, dot, line")
+    if strange := [file for file in about.writes if not re.fullmatch(r"[\w-]+\.(toml|json|yaml|csv|jsonl)", file)]:
+        raise Unfit(f"writes: a plain name with toml, json, yaml, csv or jsonl is needed: {', '.join(strange)}")
+    for number, run in enumerate(about.runs, 1):
+        if not isinstance(run, dict) or set(run) != {"does", "words"} or run["does"] not in ("prepare", "train") or not isinstance(run["words"], list) or not all(isinstance(word, str) for word in run["words"]):
+            raise Unfit(f'runs {number}: {{"does": "prepare" or "train", "words": [...]}} is needed')
+        if run["words"][:1] != ["{python}"]:
+            raise Unfit(f"runs {number}: the trainer's own Python comes first, written {{python}}")
+    if not about.runs or about.runs[-1]["does"] != "train":
+        raise Unfit("runs: the last one trains")
+    if about.stops and not re.match(r"\{(here|run)\}/[^.]*[\w.-]+$", about.stops.touch):
+        raise Unfit("stops.touch: a file below {here} or {run}")
+    return _placed(about, place)
+
+
+def _placed(about: About, place: str) -> About:
+    object.__setattr__(about, "place", place)
+    return about
+
+
+@lru_cache(maxsize=64)
+def _read(file: Path, changed: int) -> About:
+    return parse(json.loads(file.read_text(encoding="utf-8")), str(file.parent))
+
+
+def read(folder: Path | str) -> About:
+    file = Path(folder) / "about.json"
+    return _read(file, file.stat().st_mtime_ns)
+
+
+def everyone(trainings: Path | None = None) -> dict[str, About]:
+    """Ours, then those that were connected on this computer. `trainings` is the folder of all trainings."""
+    found = {(about := read(file.parent)).name: about for file in sorted(HERE.glob("*/about.json"))}
+    for file in sorted((trainings / CONNECTIONS).glob("*/about.json")) if trainings else ():
+        try:
+            about = read(file.parent)
+        except (OSError, ValueError):
+            continue
+        found.setdefault(about.name, about)
+    return found

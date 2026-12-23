@@ -1,0 +1,193 @@
+"""Who can do a training on this computer, best first."""
+from __future__ import annotations
+
+import os
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+from ..hub import Answer, Call, Next, Repair, Trouble, operation
+from ..machine import computer
+from ..models import catalogue
+from . import card, measured, state, trainers, values
+from .recipes import Recipe
+from .recipes import look as one_look
+from .trainers import about, copies, handing
+
+_SYSTEM = "windows" if os.name == "nt" else "linux"
+Tested = Literal["here", "whole", "short", "read"]
+
+
+@dataclass(frozen=True)
+class Way:
+    """One trainer that could do it. `copy` is None when it has to be fetched first, which takes `bytes`. `cannot` says why it is out."""
+
+    about: about.About
+    copy: copies.Copy | None
+    bytes: int = 0
+    seconds: float = 0
+    mib: int = 0
+    tested: Tested = "read"
+    left_out: tuple[str, ...] = ()
+    cannot: Trouble | None = None
+
+    @property
+    def name(self) -> str:
+        return self.copy.name if self.copy else f"{self.about.name} {self.about.fetch['version']}" if self.about.fetch else self.about.name
+
+    @property
+    def folder(self) -> str:
+        return "" if self.copy is None or self.copy.ours or self.copy.practice else str(self.copy.folder)
+
+    @property
+    def place(self) -> tuple[int, int]:
+        """Measured here; tried and here; tried and to be fetched; here and only read; the rest. Of two that are equal, the one that needs less."""
+        here = self.copy is not None
+        rank = 0 if self.tested == "here" and here else 3 if self.tested == "read" and here else 4 if self.tested == "read" else 1 if here else 2
+        return rank, self.mib or 1 << 20
+
+
+@operation(offline=True)
+def train_ways(
+    call: Call,
+    training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
+    look: Annotated[str, "A folder with a trainer in it that the person has already. It is remembered."] = "",
+) -> Answer:
+    """Who can do this training on this computer, best first, with the minutes where somebody measured them, and who cannot and why. Without a choice the first one is taken, so nobody has to ask this."""
+    job = state.read(call, training)
+    if look:
+        name_folder(call, look)
+    able, unable = [], []
+    for way in everyone(call, job):
+        if way.cannot:
+            unable.append({"name": way.name, "why": way.cannot.told(call.language)["say"]})
+        else:
+            able.append(told(call, job, way))
+    return Answer({"training": job.id, "ways": able, "cannot": unable}, Next("train_run", {"training": job.id}, call.say("training.next.ways")) if able else None)
+
+
+def told(call: Call, job: state.Training, way: Way) -> dict[str, Any]:
+    recipe = Recipe(**job.recipe)
+    steps = job.run.total if job.run else recipe.steps(max(1, len(job.kept_pictures)), values_of(job, way.about.name, card_size(job) or recipe.smallest_card))[0]
+    return {
+        "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
+        "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=f"{way.bytes / 1e9:.1f}"),
+        "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds else None, "gb": round(way.mib / 1024, 1) or None,
+        "tested": way.tested, "tested_says": call.say(f"training.way.tested.{way.tested}"), "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out},
+    }
+
+
+def name_folder(call: Call, folder: str) -> list[copies.Copy]:
+    """The trainers in a folder the person names, remembered from then on."""
+    there = Path(folder)
+    if not there.is_absolute() or not there.is_dir():
+        raise Trouble("training_no_folder", given=folder)
+    found = copies.at(about.everyone(state.home(call)), there)
+    if not found:
+        raise Trouble("training_no_trainer_there", Repair("train_ways"), given=folder)
+    copies.remember(call, found[0].folder)
+    return found
+
+
+def card_name() -> str:
+    """Empty in a rehearsal: no card is at work there."""
+    return "" if card.practising() else computer().card.removeprefix("NVIDIA ").removeprefix("GeForce ")
+
+
+def card_size(job: state.Training) -> int:
+    memory = card.memory()
+    return job.run.card_gb if job.run else Recipe(**job.recipe).card(memory.total) if memory else 0
+
+
+def values_of(job: state.Training, trainer: str, size: int = 0) -> dict[str, Any]:
+    return values.together(Recipe(**job.recipe).shipped(size or card_size(job), trainer), job.values, *(job.run.eased if job.run else ()))
+
+
+def everyone(call: Call, job: state.Training, folder: str = "") -> list[Way]:
+    """Every way, those that can do it first."""
+    base, abouts = job.recipe["base"], about.everyone(state.home(call))
+    found = [copies.stand_in(abouts)] if card.practising() else []
+    found += [copy for copy in copies.known(call, abouts, folder) if not (card.practising() and copy.about is found[0].about and copy.ours)]
+    ways = [_way(call, job, copy.about, copy) for copy in found]
+    have = {copy.about.name for copy in found if copy.can(base)}
+    ways += [_way(call, job, told, None) for told in abouts.values() if told.name not in have and (told.fetch or all(way.about is not told for way in ways))]
+    return sorted(ways, key=lambda way: (way.cannot is not None, way.place))
+
+
+def chosen(call: Call, job: state.Training) -> Way:
+    """The one the person or their AI took, or the best."""
+    hands = job.hands or {}
+    ways = everyone(call, job, hands.get("folder", ""))
+    if hands:
+        ways = [way for way in ways if way.about.name == hands["trainer"] and way.folder == hands.get("folder", "")]
+    if not ways:
+        raise Trouble("training_trainer_gone", Repair("train_ways", {"training": job.id}), name=hands["trainer"], folder=hands.get("folder", ""))
+    if ways[0].cannot:
+        raise ways[0].cannot
+    return ways[0]
+
+
+def first(call: Call, job: state.Training) -> about.About:
+    """The trainer whose words are shown, also when none can do it yet."""
+    if job.hands:
+        return about.everyone(state.home(call))[job.hands["trainer"]]
+    ways = everyone(call, job)
+    return ways[0].about
+
+
+def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy | None) -> Way:
+    base, name = job.recipe["base"], copy.name if copy else told.name
+    if cannot := _cannot(job, told, copy, name):
+        return Way(told, copy, cannot=cannot)
+    told_values, size = values_of(job, told.name), card_size(job)
+    version = copy.version if copy else told.fetch["version"]
+    known = {"base": base, "card": card_name(), "gb": size, **measured.shape(told_values)}
+    own = measured.closest(measured.lines(state.home(call)), trainer=told.name, version=version, house=copy.house if copy else told.name, **known)
+    ours = None if own else measured.closest((asdict(one) for one in told.tried), base=base, card=known["card"], resolution=known["resolution"])
+    line = own or ours or {}
+    tried = "here" if own else "whole" if any(one.whole and one.base == base for one in told.tried) else "short" if any(one.base == base for one in told.tried) else "read"
+    left_out, cannot = (), None
+    if copy:
+        handed = handing.hand(plan(call, job, copy, state.Run(1, 1, size), strict=False))
+        left_out = handed.left_out
+        if handed.lacks:
+            cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1])
+    size_of_it = 0 if copy else trainers.download_bytes(call, told.fetch)
+    return Way(told, copy, size_of_it, line.get("seconds", 0), line.get("mib", 0), tried, left_out, cannot)
+
+
+def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, name: str) -> Trouble | None:
+    base, again = job.recipe["base"], Repair("train_ways", {"training": job.id})
+    if copy and copy.practice:
+        return None if base in told.bases else Trouble("training_trainer_lacks_base", again, name=name, base=base)
+    if _SYSTEM not in told.systems:
+        return Trouble("training_trainer_other_system", again, name=name, systems=", ".join(system.capitalize() for system in told.systems))
+    if base not in told.bases:
+        return Trouble("training_trainer_lacks_base", again, name=name, base=base)
+    if copy is None:
+        return None if told.fetch else Trouble("training_trainer_not_here", again, name=name, home=told.home)
+    if not copy.can(base):
+        return Trouble("training_copy_too_old", again, name=name, base=base)
+    if copy.python is None:
+        return Trouble("training_copy_without_python", again, name=name, folder=str(copy.folder))
+    return None
+
+
+def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, shows: list[dict[str, Any]] | None = None, strict: bool = True) -> trainers.Plan:
+    """What the keeper is handed. `strict`: every file of the base has to be there."""
+    recipe, told = Recipe(**job.recipe), copy.about
+    now = values.together(recipe.shipped(run.card_gb, told.name), job.values, *run.eased)
+    files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in recipe.files.items() if role in told.bases[recipe.base].files}
+    return trainers.Plan(
+        about=told.place, trainer=told.name, version=copy.version, house=copy.house, base=recipe.base, python=str(copy.python or ""), source=str(copy.source), files=files, title=job.trigger or job.id,
+        values=now, total=run.total, save_every=run.save_every, look=one_look(max(1, len(job.kept_pictures)), now), pictures=str(state.folder(call, job.id) / "run" / "pictures"),
+        keys=recipe.keys(told.name), environment=copy.environment, shows=shows or [], ladder=recipe.ladder, ours=copy.ours, practice=copy.practice,
+    )
+
+
+def _model_path(call: Call, name: str, strict: bool) -> str:
+    folders = {folder for found in call.places.models.values() for folder in found if folder.is_dir()}
+    found = next((path for folder in sorted(folders) for path in folder.rglob(name)), None) if strict else None
+    if found is None and strict:
+        raise Trouble("training_model_missing", Repair("get_ready"), files=name, size="?")
+    return str(found or name)

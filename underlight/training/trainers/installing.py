@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..files import write_json
-from . import HERE, download_bytes, environment, home, is_installed, lender, link, pins, python_of, wanted, wheels
+from . import HERE, about, download_bytes, environment, home, is_installed, lender, link, pins, python_of, trainers_to_fetch, wanted, wheels
 from .fetching import Fetching
 
 _LONGEST_INSIDE = 145
@@ -26,13 +26,13 @@ def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
     pin = wanted(name)
-    return {"name": name, "download": _gigabytes(download_bytes(call, pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin["licence"]}
+    return {"name": name, "download": _gigabytes(download_bytes(call, pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin.get("licence") or about.everyone()[name].licence}
 
 
 @operation(writes=True, asks=_asks)
 def get_trainer(
     call: Call,
-    name: Annotated[str, "sd-scripts, moss-thin-core or describer, as named by the answer that sent you here."],
+    name: Annotated[str, "As named by train_ways, or by the answer that sent you here."],
     folder: Annotated[str, "Where trainers live. Leave empty for the usual place. A short path on a roomy disk is best."] = "",
 ) -> Answer:
     """Fetch a trainer into a Python folder of its own, apart from ComfyUI. The person is asked first and sees the size."""
@@ -47,7 +47,7 @@ def get_trainer(
 
 
 @operation(doors=("page", "shell"), writes=True, asks=lambda call, name: {"name": name, "folder": str(home(call) / name)})
-def remove_trainer(call: Call, name: Annotated[str, "sd-scripts, moss-thin-core or describer."]) -> Answer:
+def remove_trainer(call: Call, name: Annotated[str, "As named by train_ways."]) -> Answer:
     """Put a trainer into the recycle bin. Trainings and finished styles stay."""
     wanted(name)
     folder = home(call) / name
@@ -55,7 +55,7 @@ def remove_trainer(call: Call, name: Annotated[str, "sd-scripts, moss-thin-core 
         raise Trouble("training_trainer_busy", name=name)
     if folder.is_dir():
         _to_bin(folder)
-    if not any(is_installed(call, other) for other in pins()["trainers"]):
+    if not any(is_installed(call, other) for other in trainers_to_fetch()):
         for shared in ("cache", "python", "uv", _ARRIVING):
             if (home(call) / shared).is_dir():
                 _to_bin(home(call) / shared)

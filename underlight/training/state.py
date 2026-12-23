@@ -53,7 +53,10 @@ class Sample:
 
 @dataclass(frozen=True)
 class Run:
-    """`part` counts the trainer's starts: every pause ends one part and going on begins the next."""
+    """`part` counts the trainer's starts: every pause ends one part and going on begins the next.
+
+    `eased` is what was given up, in our words, because the memory of the card did not do. `mib` is the most it held on the card.
+    """
 
     total: int
     save_every: int
@@ -72,6 +75,8 @@ class Run:
     why: str = ""
     who: str = ""
     trouble: dict[str, Any] | None = None
+    eased: tuple[dict[str, Any], ...] = ()
+    mib: int = 0
 
 
 @dataclass(frozen=True)
@@ -103,6 +108,7 @@ class Comparison:
 class Training:
     """`may_be_seen`: whether an AI outside this computer may look at the pictures, None until the person was asked.
 
+    `values` are the person's own, in our words, over those of the recipe. `hands`: the trainer they took and the folder it lies in, None for the best one.
     `shared` is what all pictures have in common, `shared_means` the same in the person's language: it stays out of the descriptions and so becomes the style.
     """
 
@@ -122,6 +128,8 @@ class Training:
     strengths: Comparison | None = None
     chosen: str = ""
     kept: dict[str, Any] | None = None
+    values: dict[str, Any] = field(default_factory=dict)
+    hands: dict[str, str] | None = None
     made_at: str = ""
     changed_at: str = ""
 
@@ -225,7 +233,7 @@ def _of(data: dict[str, Any]) -> Training:
     pictures = tuple(Picture(**{**p, "changes": tuple(p["changes"])}) for p in data.pop("pictures"))
     run = data.pop("run")
     if run:
-        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"]), "samples": tuple(Sample(**s) for s in run.get("samples", ()))})
+        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"]), "samples": tuple(Sample(**s) for s in run.get("samples", ())), "eased": tuple(run.get("eased", ()))})
     sheets = {name: sheet and Comparison(**{**sheet, "columns": tuple(sheet["columns"]), "rows": tuple(sheet["rows"])})
               for name in ("comparison", "strengths") for sheet in [data.pop(name)]}
     return Training(**{**data, "refused": tuple(data["refused"])}, pictures=pictures, run=run, **sheets)

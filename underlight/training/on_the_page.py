@@ -10,9 +10,11 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..models import missing
-from . import card, checking, choosing, comparing, describing, running, state, trainers, words
+from . import card, checking, choosing, comparing, describing, running, state, trainers, ways, words
 from .files import link
 from .recipes import Recipe, choose, recipes
+from .trainers import about
+from .values import WORDS, Word, with_changes
 
 
 @operation(doors=("page",), offline=True)
@@ -144,51 +146,37 @@ def train_recipe(
     job = state.read(call, training)
     if change and job.run:
         raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
+    recipe, trainer = Recipe(**job.recipe), ways.first(call, job)
+    size = ways.card_size(job) or recipe.smallest_card
+    shipped = recipe.shipped(size, trainer.name)
     if change:
-        job = state.change(state.folder(call, job.id), lambda now: replace(now, recipe=_changed(now.recipe, change)))
-    shipped = recipes().get(job.recipe["id"])
-    size = job.run.card_gb if job.run else _card_size(Recipe(**job.recipe))
-    rows = []
-    usually = dict(_settings(shipped.told(), size)) if shipped else {}
-    for name, value in _settings(job.recipe, size):
-        least, most = _MAY_CHANGE.get(name, (None, None))
-        rows.append({"name": name, "is": _KNOWN_AS.get(name, name), "value": value, "shipped": usually.get(name), "why": call.say(f"training.why.{name}"), **({"least": least, "most": most} if least is not None and not job.run else {})})
-    steps, apart = Recipe(**job.recipe).steps(max(1, len(job.kept_pictures)))
-    return Answer({"training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{job.recipe['id']}"), "can_change": job.run is None})
+        mine = with_changes(shipped, job.values, {_KNOWN_AS.get(name, name): value for name, value in change.items()})
+        job = state.change(state.folder(call, job.id), lambda now: replace(now, values=mine))
+    now = ways.values_of(job, trainer.name, size)
+    rows = [_row(call, name, now[name], shipped.get(name), trainer, job.run is None) for name in WORDS if name in now]
+    steps, apart = recipe.steps(max(1, len(job.kept_pictures)), now)
+    more = {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now}
+    return Answer({"training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": job.run is None, **({} if call.door == "page" else {"more": more})})
 
 
-# the four that are ours, under the names other trainers use
-_KNOWN_AS = {"looks": "epochs", "save_after_looks": "save_every_n_epochs", "together": "batch_size", "gather": "gradient_accumulation_steps"}
-_MAY_CHANGE = {"looks": (4, 200), "save_after_looks": (1, 50), "resolution": (512, 1280), "network_dim": (4, 128), "network_alpha": (1, 128), "learning_rate": (0.000001, 0.001)}
+# Words other trainers use for some of ours.
+_KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
 
 
-def _settings(recipe: dict[str, Any], size: int) -> list[tuple[str, Any]]:
-    own = recipe["cards"].get(str(size)) or next(iter(recipe["cards"].values()))
-    top = [(name, recipe[name]) for name in ("looks", "save_after_looks", "together", "gather")]
-    return [*top, ("resolution", own["resolution"]), *recipe["settings"].items(), *recipe["data"].items()]
+def _row(call: Call, name: str, value: Any, shipped: Any, trainer: about.About, open_: bool) -> dict[str, Any]:
+    allowed = {} if not open_ else _allowed(WORDS[name])
+    return {"name": name, "is": _name_of(name, trainer), "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
 
 
-def _changed(recipe: dict[str, Any], change: dict[str, Any]) -> dict[str, Any]:
-    for name, value in change.items():
-        least, most = _MAY_CHANGE.get(name, (None, None))
-        if least is None or name.startswith("network_") and name not in recipe["settings"]:
-            raise Trouble("training_no_such_setting", given=name, known=", ".join(_MAY_CHANGE))
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not least <= value <= most:
-            raise Trouble("training_setting_range", name=name, least=f"{least:g}", most=f"{most:g}", given=str(value)[:20])
-        value = value if name == "learning_rate" else round(value)
-        if name == "resolution":
-            value = round(value / 64) * 64
-            recipe = {**recipe, "cards": {size: {**own, "resolution": value} for size, own in recipe["cards"].items()}}
-        elif name in ("looks", "save_after_looks"):
-            recipe = {**recipe, name: value}
-        else:
-            recipe = {**recipe, "settings": {**recipe["settings"], name: value}}
-    return recipe
+def _allowed(word: Word) -> dict[str, Any]:
+    return {"least": word.least, "most": word.most} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
 
 
-def _card_size(recipe: Recipe) -> int:
-    memory = card.memory()
-    return recipe.card(memory.total) if memory else 0
+def _name_of(name: str, trainer: about.About) -> str:
+    """As this trainer calls it, because that is what people look up."""
+    rule = trainer.words.get(name)
+    target = rule if isinstance(rule, str) else rule.get("to") if isinstance(rule, dict) else None
+    return name if not isinstance(target, str) or target.endswith("[]") else target.split(":")[-1].split(".")[-1].lstrip("-")
 
 
 def _cannot(call: Call) -> dict[str, Any] | None:
@@ -215,7 +203,7 @@ def _went_wrong(job: state.Training) -> dict[str, Any] | None:
 
 def _fetches_for(job: state.Training, task: tasks.Task) -> bool:
     if task.kind == "training_trainer":
-        return task.facts["name"] in (job.recipe["trainer"], "describer")
+        return task.facts["name"] == "describer" or job.recipe["base"] in getattr(about.everyone().get(task.facts["name"]), "bases", {})
     return task.kind == "download" and job.recipe["bundle"] in task.facts.get("models", ())
 
 
@@ -246,27 +234,29 @@ def _run(call: Call, job: state.Training) -> dict[str, Any] | None:
     return {
         "state": run.state, "why": run.why, "step": run.step, "total": run.total, "save_every": run.save_every, "say": running.sentence(call, run), "seconds_left": round(left),
         "samples": [{"step": s.step, "file": Path(s.file).name} for s in run.samples], "versions": [{"id": v.id, "step": v.step} for v in run.versions],
-        "seconds_per_step": run.seconds_per_step, "loss": run.loss, "resolution": job.recipe["cards"][str(run.card_gb)]["resolution"], "card": run.card, "trouble": run.trouble if run.state == "failed" else None,
+        "seconds_per_step": run.seconds_per_step, "loss": run.loss, "resolution": ways.values_of(job, "").get("resolution"), "card": run.card, "trouble": run.trouble if run.state == "failed" else None,
     }
 
 
 def _before(call: Call, job: state.Training) -> dict[str, Any]:
     """What it takes, said before anything starts, and what has to be fetched first."""
     recipe, needs = Recipe(**job.recipe), []
-    size = job.run.card_gb if job.run else _card_size(recipe)
+    size = ways.card_size(job)
     if not size:
         return {"needs": [], "say": "", "trouble": Trouble("training_card_too_small", base=recipe.base, needs=recipe.smallest_card, has=round(memory.total / 1024) if (memory := card.memory()) else 0).told(call.language)}
-    steps, _ = recipe.steps(len(job.kept_pictures))
+    try:
+        way = ways.chosen(call, job)
+    except Trouble as trouble:
+        return {"needs": [], "say": "", "trouble": trouble.told(call.language)}
+    steps, _ = recipe.steps(len(job.kept_pictures), ways.values_of(job, way.about.name, size))
     if card.practising():
         return {"needs": [], "trouble": None, "say": call.say("training.page.before.rehearsal", minutes=max(1, round(steps * float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) / 60)))}
-    if not trainers.is_installed(call, recipe.trainer):
-        needs.append({"do": "get_trainer", "with": {"name": recipe.trainer}, "bytes": trainers.download_bytes(call, trainers.wanted(recipe.trainer))})
-    if recipe.bundle and (absent := missing(call, recipe.bundle)):
-        needs.append({"do": "get_ready", "with": {"model": recipe.bundle}, "bytes": sum(file["bytes"] for file in absent)})
-    seconds, own = running.seconds_per_step(call, recipe, size)
-    minutes = max(1, round(steps * seconds / 60))
-    how = "own" if own else "like" if seconds else "unknown"
-    return {"needs": needs, "trouble": None, "say": call.say(f"training.page.before.{how}", minutes=minutes, card=running.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
+    if way.copy is None:
+        needs.append({"do": "get_trainer", "with": {"name": way.about.name}, "bytes": way.bytes})
+    if (bundle := running.bundle_of(job, way)) and (absent := missing(call, bundle)):
+        needs.append({"do": "get_ready", "with": {"model": bundle}, "bytes": sum(file["bytes"] for file in absent)})
+    how = "unknown" if not way.seconds else "own" if way.tested == "here" else "like"
+    return {"needs": needs, "trouble": None, "say": call.say(f"training.page.before.{how}", minutes=max(1, round(steps * way.seconds / 60)), card=ways.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
 
 
 def _comparison(call: Call, job: state.Training, place: Path, which: str) -> dict[str, Any] | None:

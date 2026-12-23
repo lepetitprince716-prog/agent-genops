@@ -23,13 +23,13 @@ Descriptions are the text the model learns with, so they stand in English in eve
 
 A question an AI has for the person is shown here as well as on the desk, and can be answered in either place.
 
-`on_the_page.py` holds what only the page needs. `train_recipe` shows every setting with its reason beside the value that was tried, and lets six of them be changed before the first step.
+`on_the_page.py` holds what only the page needs. `train_recipe` shows every setting with its reason beside the value that was tried, in our words, and lets each of them be changed before the first step.
 
 ## Where things are
 
 One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
 
-Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes are in `trainers/pins.json`, the Python packages in `trainers/wheels.json`.
+Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes stand under `fetch` in the `about.json` of each, what all of them share in `trainers/pins.json`, the Python packages in `trainers/wheels.json`. A trainer the person has already is used where it lies: it runs with its own Python, and nothing is installed into it or written into its folder.
 
 `get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. A second trainer takes the packages both share from the first.
 
@@ -37,20 +37,25 @@ After a change to `trainers/python-3.12.txt` run `python underlight/training/tra
 
 ## A new recipe
 
-Add a file to `recipes/`. It names the base, the trainer, the models, how descriptions are written, the settings for each card size, and what the comparison draws with. `state` stays `trial` until a person has looked at a comparison and said yes; `source` says where the numbers come from. A measured time carries the name of the card it was measured on.
+Add a file to `recipes/`. It names the base, how descriptions are written, and `values` in our words (`words_of_training.json`). `cards` holds what a size of card changes, `ladder` what is given up one after the other when the memory of the card does not do, `own` what one trainer needs besides. Files, terms and what the comparison draws with stand once per base in `bases.json`. `state` stays `trial` until a person has looked at a comparison and said yes; `source` says where the numbers come from.
 
 ## A new trainer
 
-Add a module to `trainers/` with `command`, `seen` and `ask_to_stop`, and an entry in `pins.json`. The rest of this folder knows no trainer and no model by name.
+Add a folder to `trainers/` with an `about.json`: what the trainer is called and where, how its folder is recognised, which bases it can do with which program, where the words stand that it takes, which files it is handed, what ours are called there, and what its output looks like. `about.py` says what each part means and refuses what it does not know. What data cannot say goes into `connect.py` beside it: any of `prepare(plan, files)`, `runs(plan, runs)`, `seen(plan, place, part)`, `ask_to_stop(plan, place, part)`. The rest of this folder knows no trainer by name, and a test looks.
+
+- **The copy is asked, not the calendar.** `knowing.py` reads out of the source text which words a copy takes, without running it. What it does not know is left out and told; what stands in `needs` and is missing refuses the copy.
+- `handing.py` turns our values into its files and commands, `hearing.py` its log and files into `Seen`. `seen` counts in steps of the whole training, also for a trainer that begins at zero after a pause.
+- `tried` holds only what ran on a real card, with its name. Nothing else counts as tried, and `ways.py` says so.
+- `captured/` holds what a real run wrote, with every path made neutral.
 
 ## Good to know
 
 - An exit code of 0 does not mean that the trainer finished. `seen` reads what it wrote.
-- Going on needs `skip_until_initial_step` beside `resume`; without it the whole length is trained again.
+- After a pause sd-scripts counts from zero, with or without `skip_until_initial_step`, and the step in its state is the one of that start alone. It is handed the whole length, so that the pace of learning goes on where it was, and the keeper ends it when the steps are done.
 - A stop sent before the first step is thrown away by the trainer. The keeper waits, then ends it.
 - Pictures on the way come from the trainer itself, for recipes with `shows` and cards with a size for them. Where nobody has tried whether they fit into the card, there is none, and the page waits for the comparison.
-- The time before a training is this computer's own once it has trained the same recipe on the same card. Before that it is told only if somebody measured that card.
-- The trainers are pinned for Windows. The keeper was only tried there.
+- The time before a training is this computer's own once it has trained the same recipe on the same card. Before that it is told only if somebody measured that card. `measured.json` beside the trainings holds what this computer measured.
+- The trainers that are fetched are pinned for Windows. A real card was only tried there; the keeper is tested on Linux too.
 
 ## Rehearsing
 

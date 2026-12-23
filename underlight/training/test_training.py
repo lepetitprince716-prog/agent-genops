@@ -24,7 +24,7 @@ from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
 from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, words
 from underlight.training.files import Lock
-from underlight.training.trainers import Plan, fetching, installing, sd_scripts
+from underlight.training.trainers import about, fetching, installing
 
 HERE = Path(__file__).parent
 
@@ -158,75 +158,15 @@ class Recipes(unittest.TestCase):
             else:
                 self.assertTrue((HERE / "graphs" / recipe.draws_with["graph"]).is_file(), name)
             self.assertTrue(recipe.licence and recipe.source, name)
-            self.assertIn(recipe.trainer, trainers.pins()["trainers"], name)
-
-    def test_a_measured_time_names_the_card_it_was_measured_on(self):
-        for name, recipe in recipes.recipes().items():
-            for size, values in recipe.cards.items():
-                self.assertIsInstance(values.get("seconds", {}), dict, f"{name} {size}")
+            self.assertTrue([told for told in about.everyone().values() if told.fetch and recipe.base in told.bases], name)
 
 
-class Trainer(Home):
-    def real(self, name: str):
-        place = self.base / "job"
-        here = place / "run" / "part1"
-        (here / "style_run").mkdir(parents=True)
-        for file, text in json.loads((HERE / "captured" / f"sd_scripts_{name}.json").read_text(encoding="utf-8")).items():
-            # Captured on Windows; elsewhere the trainer writes this system's own separator.
-            text = text.replace("\\\\", json.dumps(os.sep)[1:-1]).replace("{here}", json.dumps(str(here), ensure_ascii=False)[1:-1])
-            (here / "style_run" / file).write_text(text, encoding="utf-8")
-        for file in ("style-step00000005.safetensors", "style.safetensors", "style-step00000005-state/train_state.json"):
-            (here / file).parent.mkdir(exist_ok=True)
-            (here / file).write_text("{}")
-        return place, here
-
-    def test_reads_what_the_real_trainer_wrote_when_it_was_stopped(self):
-        place, here = self.real("stopped")
-        seen = sd_scripts.seen(None, place, 1)
-        self.assertEqual((seen.step, seen.ended, seen.resume_step, seen.error), (5, "stopped", 5, ""))
-        self.assertEqual(Path(seen.resume), here / "style-step00000005-state")
-        self.assertEqual([step for step, _ in seen.versions], [5])
-        self.assertAlmostEqual(seen.seconds_per_step, 5.389, 2)
-
+class Paced(unittest.TestCase):
     def test_a_trainer_that_does_not_tell_its_speed_is_timed_from_outside(self):
-        place, here = self.real("stopped")
-        status = here / "style_run" / "status.json"
-        said = json.loads(status.read_text(encoding="utf-8"))
-        status.write_text(json.dumps({**said, "speed": {**said["speed"], "sec_per_step": None}}), encoding="utf-8")
-        self.assertEqual(sd_scripts.seen(None, place, 1).seconds_per_step, 0)
         pace = keeper.Pace()
         self.assertEqual([pace.at(step, now) for step, now in ((0, 100), (1, 130), (9, 141))], [0, 0, 0])
         self.assertAlmostEqual(pace.at(31, 172), 1.4)
         self.assertAlmostEqual(pace.at(101, 280), 1.5)
-
-    def test_the_last_file_without_a_step_is_not_a_second_version(self):
-        seen = sd_scripts.seen(None, self.real("finished")[0], 1)
-        self.assertEqual((seen.ended, seen.step, seen.versions), ("finished", 8, ()))
-
-    def test_a_state_that_was_not_finished_is_not_gone_on_from(self):
-        place, here = self.real("stopped")
-        (here / "style-step00000005-state" / "train_state.json").replace(here / "gone.json")
-        self.assertEqual(sd_scripts.seen(None, place, 1).resume, "")
-
-    def test_a_stop_is_only_sent_when_the_trainer_listens(self):
-        place, here = self.real("stopped")
-        self.assertFalse(sd_scripts.ask_to_stop(None, place, 1))
-        status = here / "style_run" / "status.json"
-        status.write_text(status.read_text(encoding="utf-8").replace('"state": "stopped"', '"state": "running"'), encoding="utf-8")
-        self.assertTrue(sd_scripts.ask_to_stop(None, place, 1))
-        order, = (here / "style_run" / "commands").glob("*_stop.json")
-        self.assertEqual(json.loads(order.read_text())["command"], "stop")
-
-    def test_going_on_skips_what_was_trained(self):
-        recipe = asdict(recipes.recipes()["anima-style"])
-        plan = Plan(recipe=recipe, python="python", source=str(self.base / "sd" / "source"), files={"vae": "C:\\模型 a\\v.safetensors"}, title="t", total=100, save_every=50, settings=recipe["settings"], resolution=[1024, 1024], device="cpu")
-        first = sd_scripts.command(plan, self.base / "job", 1, "", 0)
-        again = sd_scripts.command(plan, self.base / "job", 2, "C:\\a b\\state", 50)
-        told = [dict((name, json.loads(value)) for name, value in (line.split(" = ", 1) for line in Path(command.words[-1]).read_text(encoding="utf-8").splitlines() if line)) for command in (first, again)]
-        self.assertNotIn("resume", told[0])
-        self.assertEqual((told[1]["resume"], told[1]["skip_until_initial_step"], told[1]["vae"]), ("C:/a b/state", True, "C:/模型 a/v.safetensors"))
-        self.assertEqual(first.words[1], "anima_train_network.py")
-
 
 
 class Fetched(Home):
@@ -243,10 +183,11 @@ class Fetched(Home):
         self.packed = packed.getvalue()
         self.pin = {"packages": "python-3.12.txt", "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)], "packages_bytes": 7000,
                     "source": {"url": self.serve(self.packed), "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
-        self.pins = {"trainers": {"small": self.pin}, "describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": self.file("20251007/p%2B1.tar.gz", b"python" * 10, version="3.12")}
+        self.trainers = {"small": self.pin}
+        self.pins = {"describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": self.file("20251007/p%2B1.tar.gz", b"python" * 10, version="3.12")}
         self.wheel = self.file("torch.whl", bytes(7000))
         self.ran = []
-        for patch in (mock.patch.object(trainers, "pins", lambda: self.pins), mock.patch.object(installing, "pins", lambda: self.pins), mock.patch.object(installing, "wheels", lambda: {"torch.whl": self.wheel}), mock.patch.object(installing, "_run", self.run_)):
+        for patch in (mock.patch.object(trainers, "pins", lambda: self.pins), mock.patch.object(installing, "pins", lambda: self.pins), mock.patch.object(trainers, "fetched", lambda: self.trainers | {"describer": {}}), mock.patch.object(installing, "wheels", lambda: {"torch.whl": self.wheel}), mock.patch.object(installing, "_run", self.run_)):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -288,9 +229,9 @@ class Fetched(Home):
 
     def test_the_second_trainer_borrows_the_packages(self):
         self.get()
-        self.pins["trainers"]["other"] = {**self.pin}
+        self.trainers["other"] = {**self.pin}
         self.wheel["url"] = "https://example.invalid/"
-        self.assertLess(trainers.download_bytes(self.call, self.pins["trainers"]["other"]), trainers.download_bytes(self.call, self.pin | {"packages": "x"}))
+        self.assertLess(trainers.download_bytes(self.call, self.trainers["other"]), trainers.download_bytes(self.call, self.pin | {"packages": "x"}))
         self.assertEqual(self.get("other").state, "done")
         self.assertTrue((trainers.home(self.call) / "other" / "env" / "Lib" / "site-packages" / "torch.py").is_file())
 
@@ -387,7 +328,6 @@ class Standing(Home):
                 self.assertNotIn("zzzz", caught.exception.told(language)["say"])
 
 
-@unittest.skipUnless(os.name == "nt", "the keeper was only tried on Windows")
 class Trained(Home):
     """The whole way of a run with the stand-in for the trainer, in processes of its own."""
 
@@ -425,7 +365,9 @@ class Trained(Home):
         running.train_run(self.call, self.training.id)
         done = self.until("done")
         self.assertEqual((done.step, done.part), (done.total, 2))
-        self.assertEqual([v.step for v in done.versions], list(range(done.save_every, done.total + 1, done.save_every)))
+        self.assertEqual([v.id for v in done.versions], [f"v{place}" for place in range(1, 7)])
+        self.assertEqual(done.versions[-1].step, done.total)
+        self.assertEqual(sorted(v.step for v in done.versions), [v.step for v in done.versions])
         self.assertEqual(standing.train_status(self.call, self.training.id).next.do, "train_compare")
 
     def test_a_drawing_gets_the_card_and_the_training_goes_on_by_itself(self):

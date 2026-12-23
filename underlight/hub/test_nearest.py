@@ -399,7 +399,8 @@ class Lists(unittest.TestCase):
         if not page.is_file():
             self.skipTest("only in the repository")
         addresses = [each for place in nearest._KNOWN["places"] for each in (place["for"], *place["also"])]
-        engine, pins = (json.loads((root / name).read_text(encoding="utf-8")) for name in ("setup/engine.json", "training/trainers/pins.json"))
+        engine = json.loads((root / "setup/engine.json").read_text(encoding="utf-8"))
+        pins = [json.loads(path.read_text(encoding="utf-8")) for path in (root / "training/trainers/pins.json", *(root / "training/trainers").glob("*/about.json"))]
         addresses += [address for part in (engine["archive"], engine["unpacker"]) for address in (part["url"], *part["also"])]
         addresses += [link(source) for file in catalogue()["files"].values() for source in file["sources"]]
         addresses += [offer["url"] for offer in json.loads((root / "packs/offers.json").read_text(encoding="utf-8"))]

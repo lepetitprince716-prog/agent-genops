@@ -169,8 +169,8 @@ github.com, huggingface.co, modelscope.cn and civitai.com hand a file over from 
 own, and the desk follows them. The places are written in
 [`nearest.json`](underlight/hub/nearest.json) and beside each file in
 [`engine.json`](underlight/setup/engine.json), [`models.json`](underlight/models/models.json),
-[`offers.json`](underlight/packs/offers.json), [`faces.json`](underlight/poster/faces.json) and
-[`pins.json`](underlight/training/trainers/pins.json).
+[`offers.json`](underlight/packs/offers.json), [`faces.json`](underlight/poster/faces.json),
+[`pins.json`](underlight/training/trainers/pins.json) and the `about.json` of each trainer beside it.
 
 What ComfyUI and node packs of your own ask for is up to them. What you write to an AI, and every picture
 it looks at, goes to the company behind that AI.
@@ -270,7 +270,7 @@ github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到�
 这些地方写在 [`nearest.json`](underlight/hub/nearest.json) 里，各个文件自己的地址写在
 [`engine.json`](underlight/setup/engine.json)、[`models.json`](underlight/models/models.json)、
 [`offers.json`](underlight/packs/offers.json)、[`faces.json`](underlight/poster/faces.json) 和
-[`pins.json`](underlight/training/trainers/pins.json) 里。
+[`pins.json`](underlight/training/trainers/pins.json) 以及旁边每个训练器的 `about.json` 里。
 
 ComfyUI 和你自己装的节点包会要什么，由它们决定。你写给 AI 的话和它看过的图片，会到提供这个 AI 的公司那里。
 

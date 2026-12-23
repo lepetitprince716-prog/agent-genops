@@ -1,14 +1,17 @@
+"""A plan is what a person wants; a trainer is a pair of hands. Everything one trainer needs stands in its own folder."""
 from __future__ import annotations
 
+import importlib
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from types import ModuleType
+from typing import Any, Literal
 
 from ...hub import Call, Repair, Trouble, settings
-from ..files import link, read_json
+from ..files import link, read_json, write, write_json
 
 HERE = Path(__file__).parent
 PRACTICE = HERE.parent / "practice"
@@ -16,20 +19,37 @@ PRACTICE = HERE.parent / "practice"
 
 @dataclass(frozen=True)
 class Plan:
-    """All a trainer has to know, written to `run/plan.json` so that it can be started again without anybody asking."""
+    """All a trainer has to know, written to `run/plan.json` so that it can be started again without anybody asking.
 
-    recipe: dict[str, Any]
+    `values` are in our words, `keys` in the trainer's own. `files` are the base's by role. `look` is how many steps one look at all pictures takes.
+    The last five belong to one start and are set by `commands`.
+    """
+
+    about: str
+    trainer: str
+    version: str
+    house: str
+    base: str
     python: str
     source: str
     files: dict[str, str]
     title: str
+    values: dict[str, Any]
     total: int
     save_every: int
-    settings: dict[str, Any]
-    resolution: int
+    look: float
+    pictures: str
+    keys: dict[str, Any] = field(default_factory=dict)
+    environment: dict[str, str] = field(default_factory=dict)
     shows: list[dict[str, Any]] = field(default_factory=list)
-    device: Literal["cuda", "cpu"] = "cuda"
+    ladder: list[dict[str, Any]] = field(default_factory=list)
+    ours: bool = False
     practice: bool = False
+    here: str = ""
+    run: str = ""
+    part: int = 0
+    resume: str = ""
+    begins: int = 0
 
 
 @dataclass(frozen=True)
@@ -37,13 +57,14 @@ class Command:
     words: list[str]
     folder: str
     environment: dict[str, str] = field(default_factory=dict)
+    does: Literal["prepare", "train"] = "train"
 
 
 @dataclass(frozen=True)
 class Seen:
-    """What the trainer's own files say. `ended` is its word for having come to an end, and is not taken for proof."""
+    """What the trainer's own files say, in steps of the whole training. `ended` is its word for having come to an end, and is not taken for proof."""
 
-    phase: Literal["starting", "training"] = "starting"
+    phase: Literal["starting", "preparing", "training"] = "starting"
     step: int = 0
     seconds_per_step: float = 0
     loss: float = 0
@@ -55,21 +76,56 @@ class Seen:
     error: str = ""
 
 
-class Trainer(Protocol):
-    """`place` is the training's folder, `part` counts its starts. Every part writes into its own folder `run/part<n>`."""
-
-    def command(self, plan: Plan, place: Path, part: int, resume: str, step: int) -> Command: ...
-
-    def seen(self, plan: Plan, place: Path, part: int) -> Seen: ...
-
-    def ask_to_stop(self, plan: Plan, place: Path, part: int) -> bool:
-        """Ask it to save and end. False when it has nothing to save yet, so that it may simply be ended."""
+from . import about, handing, hearing  # noqa: E402  they build what stands above
 
 
-def adapter(name: str) -> Trainer:
-    from . import moss_thin_core, sd_scripts
+def connect(told: about.About) -> ModuleType | None:
+    """The part of one of our trainers that data cannot say: any of prepare(plan, files), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part)."""
+    if told.ours and (Path(told.place) / "connect.py").is_file():
+        return importlib.import_module(f"{__name__}.{Path(told.place).name}.connect")
+    return None
 
-    return {"sd-scripts": sd_scripts, "moss-thin-core": moss_thin_core}[name]
+
+def begin(plan: Plan, place: Path, part: int, resume: str = "", begins: int = 0) -> Plan:
+    folder = place / "run" / ("all" if about.read(plan.about).folder == "one" else f"part{part}")
+    return replace(plan, here=str(folder), run=str(place / "run"), part=part, resume=resume, begins=begins)
+
+
+def commands(plan: Plan, place: Path, part: int, resume: str = "", begins: int = 0) -> list[Command]:
+    """Writes the settings of this start and says what to run, one after the other."""
+    plan = begin(plan, place, part, resume, begins)
+    here = Path(plan.here)
+    here.mkdir(parents=True, exist_ok=True)
+    handed = handing.hand(plan)
+    write_json(place / "run" / f"part{part}" / "start.json", {"begins": begins, "resume": resume})
+    for name, value in handed.files.items():
+        write(here / name, handing.written(name, value))
+    told = about.read(plan.about)
+    if told.stops:
+        _stop_file(told, plan).unlink(missing_ok=True)
+    environment = {**({"HF_HOME": f"{plan.run}/hf"} if plan.ours else {}), **handing.filled(plan, plan.environment)}
+    return [Command(run["words"], plan.source, environment, run["does"]) for run in handed.runs]
+
+
+def seen(plan: Plan, place: Path, part: int) -> Seen:
+    hands = connect(about.read(plan.about))
+    return hands.seen(plan, place, part) if hasattr(hands, "seen") else hearing.hear(plan, place, part)
+
+
+def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:
+    """Ask it to save and end. False when it cannot, or has nothing to save yet, so that it may simply be ended."""
+    told = about.read(plan.about)
+    hands = connect(told)
+    if hasattr(hands, "ask_to_stop"):
+        return hands.ask_to_stop(plan, place, part)
+    if told.stops is None or hearing.hear(plan, place, part).phase != "training":
+        return False
+    write(_stop_file(told, begin(plan, place, part)), "")
+    return True
+
+
+def _stop_file(told: about.About, plan: Plan) -> Path:
+    return Path(handing.filled(plan, told.stops.touch))
 
 
 @lru_cache(maxsize=None)
@@ -86,13 +142,22 @@ def python_of(folder: Path) -> Path:
     return folder / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+def fetched() -> dict[str, dict[str, Any]]:
+    """What can be fetched, by name, each with its files, sizes and hashes."""
+    return {**{name: told.fetch for name, told in about.everyone().items() if told.fetch}, "describer": pins()["describer"]}
+
+
+def trainers_to_fetch() -> dict[str, dict[str, Any]]:
+    return {name: pin for name, pin in fetched().items() if "source" in pin}
+
+
 def is_installed(call: Call, name: str) -> bool:
     note = read_json(home(call) / name / "installed.json")
-    return bool(note) and note["version"] == wanted(name)["version"]
+    return bool(note) and name in fetched() and note["version"] == wanted(name)["version"]
 
 
 def wanted(name: str) -> dict[str, Any]:
-    known = {**pins()["trainers"], "describer": pins()["describer"]}
+    known = fetched()
     if name not in known:
         raise Trouble("training_unknown_trainer", given=name, known=", ".join(known))
     return known[name]
@@ -105,7 +170,7 @@ def wheels() -> dict[str, dict[str, Any]]:
 
 def lender(call: Call, pin: dict[str, Any]) -> Path | None:
     """The folder of a trainer that is here already and runs with the same packages."""
-    return next((home(call) / name for name, other in pins()["trainers"].items() if other is not pin and other["packages"] == pin.get("packages") and is_installed(call, name)), None)
+    return next((home(call) / name for name, other in trainers_to_fetch().items() if other is not pin and other["packages"] == pin.get("packages") and is_installed(call, name)), None)
 
 
 def download_bytes(call: Call, pin: dict[str, Any]) -> int:
@@ -124,7 +189,7 @@ def needed(call: Call, name: str) -> Path:
 
 def describer(call: Call) -> tuple[Path, Path]:
     """A Python that can run the describer, and the describer's files."""
-    trainer = next((name for name in pins()["trainers"] if is_installed(call, name)), "sd-scripts")
+    trainer = next((name for name in trainers_to_fetch() if is_installed(call, name)), next(iter(trainers_to_fetch())))
     return python_of(needed(call, trainer)), needed(call, "describer")
 
 

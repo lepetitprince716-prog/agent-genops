@@ -7,6 +7,7 @@ import subprocess
 import sys
 import time
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -20,9 +21,9 @@ if __name__ == "__main__":
 
 from ..hub import Repair, Trouble
 from ..hub.comfy import Comfy, Refused
-from . import card, state
+from . import card, measured, state, trainers
 from .files import Lock, read_json
-from .trainers import Plan, Seen, adapter, environment
+from .trainers import Plan, Seen, about
 
 _TICK = 1.0
 _QUIET_FOR = 5 if card.practising() else 120
@@ -47,7 +48,9 @@ class Keeper:
     def __init__(self, place: Path, url: str) -> None:
         self.place, self.comfy = place, Comfy(url) if url else None
         self.plan = Plan(**read_json(place / "run" / "plan.json"))
-        self.trainer = adapter(self.plan.recipe["trainer"])
+        told = about.read(self.plan.about)
+        # A trainer that is handed the whole length and counts from zero does not know when it is done.
+        self.ends_it = bool(told.goes_on and told.goes_on.counts_from == "zero" and told.goes_on.hands == "whole")
         self.card = card.lock(place.parents[1])
         python = Path(self.plan.python)
         self.ours = python.parents[min(3, len(python.parents) - 1)]
@@ -84,21 +87,23 @@ class Keeper:
 
     def _one_part(self) -> tuple[str, str]:
         before = state.load(self.place).run
-        last = self.trainer.seen(self.plan, self.place, before.part) if before.part else Seen()
+        last = trainers.seen(self.plan, self.place, before.part) if before.part else Seen()
         resume, step = (last.resume, last.resume_step) if last.resume else (before.resume, before.resume_step)
         part = before.part + 1
         state.change_run(self.place, part=part, resume=resume, resume_step=step, step=step)
-        command = self.trainer.command(self.plan, self.place, part, resume, step)
+        command, = trainers.commands(self.plan, self.place, part, resume, step)
         folder = self.place / "run" / f"part{part}"
         with open(folder / "log.txt", "wb") as log:
-            process = subprocess.Popen(command.words, cwd=command.folder, env=environment(**command.environment), stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=_with_us())
+            process = subprocess.Popen(command.words, cwd=command.folder, env=trainers.environment(**command.environment), stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=_with_us())
             with _Tied(process):
                 watch, pace, looked, why, who = card.Watch(self.ours), Pace(), 0.0, "", ""
                 while process.poll() is None and not why:
                     time.sleep(_TICK)
-                    seen = self.trainer.seen(self.plan, self.place, part)
+                    seen = trainers.seen(self.plan, self.place, part)
                     self._note(replace(seen, seconds_per_step=seen.seconds_per_step or pace.at(seen.step, time.monotonic())))
-                    if (order := self._order()) in ("pause", "aside"):
+                    if self.ends_it and step and seen.step >= self.plan.total:
+                        why = "enough"
+                    elif (order := self._order()) in ("pause", "aside"):
                         why = "person" if order == "pause" else "drawing"
                     elif self._drawing():
                         why = "drawing"
@@ -109,22 +114,30 @@ class Keeper:
                 if why:
                     self._let_go(process, part)
                 process.wait()
-        final = self.trainer.seen(self.plan, self.place, part)
+        final = trainers.seen(self.plan, self.place, part)
         self._note(final)
         run = state.load(self.place).run
-        if final.ended == "finished" and final.step >= self.plan.total and run.versions and run.versions[-1].step >= self.plan.total:
+        if (why == "enough" or final.ended == "finished") and final.step >= self.plan.total and run.versions and run.versions[-1].step >= self.plan.total:
             state.change_run(self.place, state="done", why="", who="", step=self.plan.total)
+            self._remember(run)
             return "done", ""
         if why == "person":
             state.change_run(self.place, state="paused", why="person", step=run.resume_step)
-        if why:
+        if why and why != "enough":
             return why, who
         trouble = self._reason(final, folder / "log.txt")
         state.change_run(self.place, state="failed", trouble=trouble.told("en"))
         return "failed", ""
 
+    def _remember(self, run: state.Run) -> None:
+        if run.seconds_per_step and not run.rehearsal:
+            measured.remember(self.place.parents[0], {
+                "trainer": self.plan.trainer, "version": self.plan.version, "house": self.plan.house, "base": self.plan.base, "card": run.card, "gb": run.card_gb, **measured.shape(self.plan.values),
+                "steps": run.step, "seconds": run.seconds_per_step, "mib": run.mib, "whole": True, "date": f"{datetime.now():%Y-%m-%d}",
+            })
+
     def _let_go(self, process: subprocess.Popen, part: int) -> None:
-        if self.trainer.ask_to_stop(self.plan, self.place, part):
+        if trainers.ask_to_stop(self.plan, self.place, part):
             try:
                 process.wait(_TO_SAVE)
                 return
@@ -134,14 +147,16 @@ class Keeper:
 
     def _note(self, seen: Seen) -> None:
         now = state.load(self.place).run
-        known = {version.step: version for version in now.versions}
+        known = {version.id: version for version in now.versions}
         for step, path in seen.versions:
-            # Pausing saves one more in between, which nobody needs to compare.
-            if step % self.plan.save_every == 0:
-                known[step] = state.Version(f"v{step // self.plan.save_every}", step, self._inside(path))
+            # Pausing saves one more in between. Of two that stand for the same place, the one nearer to it is compared.
+            place = int(step / self.plan.save_every + 0.5)
+            there = known.get(f"v{place}")
+            if place and (there is None or abs(step - place * self.plan.save_every) <= abs(there.step - place * self.plan.save_every)):
+                known[f"v{place}"] = state.Version(f"v{place}", step, self._inside(path))
         samples = {sample.step: sample.file for sample in now.samples} | {step: self._inside(path) for step, path in seen.samples}
         fresh = {
-            "versions": tuple(known[step] for step in sorted(known)),
+            "versions": tuple(sorted(known.values(), key=lambda version: version.step)),
             "state": "training" if seen.phase == "training" else now.state,
             "step": max(seen.step, now.resume_step),
             "seconds_per_step": round(seen.seconds_per_step, 3) or now.seconds_per_step,

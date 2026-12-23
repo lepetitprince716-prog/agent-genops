@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ..hub import Trouble
+from . import values
 from .state import Aim
 
 HERE = Path(__file__).with_name("recipes")
@@ -15,10 +16,18 @@ HERE = Path(__file__).with_name("recipes")
 _CARD_GB = 0.92 * 1024
 
 
+@lru_cache(maxsize=None)
+def bases() -> dict[str, dict[str, Any]]:
+    """What is known of each base, whoever trains it: its files by role, the bundle that brings them, its terms, and what draws with it."""
+    return json.loads(Path(__file__).with_name("bases.json").read_text(encoding="utf-8"))
+
+
 @dataclass(frozen=True)
 class Recipe:
-    """One file of `recipes/`. `settings` and `data` go to the trainer in its own words, so nothing here knows a model by name.
+    """One file of `recipes/`, with what `bases.json` says of its base. `values` are in our words, so nothing here knows a trainer.
 
+    `cards` holds what a card of that size changes. `ladder` is what is given up, one thing after the other, when the memory of the card does not do.
+    `own` is what one trainer needs besides: `values` in our words and `keys` in its own.
     `shows` is how the trainer draws a test picture on the way, for the card sizes that name its `shows` side in pixels.
     """
 
@@ -29,22 +38,17 @@ class Recipe:
     state: Literal["trial", "proven"]
     source: str
     licence: str
-    trainer: str
-    program: str
     bundle: str
     files: dict[str, str]
     draws_with: dict[str, str]
     words: dict[str, str]
     pictures: dict[str, int]
-    looks: int
-    save_after_looks: int
-    together: int
-    gather: int
     most_steps: int
     strength: float
+    values: dict[str, Any]
     cards: dict[str, dict[str, Any]]
-    settings: dict[str, Any]
-    data: dict[str, Any]
+    ladder: list[dict[str, Any]] = field(default_factory=list)
+    own: dict[str, dict[str, Any]] = field(default_factory=dict)
     shows: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -55,11 +59,19 @@ class Recipe:
         """The largest card size of the recipe that this card reaches, 0 when it is too small."""
         return max((int(size) for size in self.cards if megabytes >= int(size) * _CARD_GB), default=0)
 
-    def steps(self, pictures: int) -> tuple[int, int]:
+    def shipped(self, size: int, trainer: str = "") -> dict[str, Any]:
+        """The values as they come, for this size of card and this trainer."""
+        for_card = self.cards.get(str(size)) or self.cards[str(self.smallest_card)]
+        return {**self.values, **{name: value for name, value in for_card.items() if name in values.WORDS}, **self.own.get(trainer, {}).get("values", {})}
+
+    def keys(self, trainer: str) -> dict[str, Any]:
+        return self.own.get(trainer, {}).get("keys", {})
+
+    def steps(self, pictures: int, told: dict[str, Any] | None = None) -> tuple[int, int]:
         """How many steps for this many pictures, and after how many to keep a version."""
-        each = pictures / (self.together * self.gather)
-        parts = max(1, round(self.looks / self.save_after_looks))
-        apart = max(1, math.ceil(min(self.looks * each, self.most_steps) / parts))
+        told = told or self.values
+        parts = max(1, round(told["looks"] / told["save_after_looks"]))
+        apart = max(1, math.ceil(min(told["looks"] * look(pictures, told), self.most_steps) / parts))
         return apart * parts, apart
 
     def trigger(self, word: str) -> str:
@@ -69,10 +81,16 @@ class Recipe:
         return asdict(self)
 
 
+def look(pictures: int, told: dict[str, Any]) -> float:
+    """How many steps it takes to look at every picture once."""
+    return pictures / (told.get("batch", 1) * told.get("gather", 1))
+
+
 @lru_cache(maxsize=None)
 def recipes() -> dict[str, Recipe]:
-    found = [Recipe(**json.loads(path.read_text(encoding="utf-8"))) for path in sorted(HERE.glob("*.json"))]
-    return {recipe.id: recipe for recipe in found}
+    told = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(HERE.glob("*.json"))]
+    known = {"licence", "bundle", "files", "draws_with"}
+    return {one["id"]: Recipe(**{**{name: value for name, value in bases()[one["base"]].items() if name in known}, **one}) for one in told}
 
 
 def choose(aim: Aim, base: str, megabytes: float) -> Recipe:
