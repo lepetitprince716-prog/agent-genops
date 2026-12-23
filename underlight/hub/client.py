@@ -14,6 +14,7 @@ from .toolbox import spelled
 from .troubles import Repair, Trouble
 
 LONGEST = 45
+_SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
 
 
@@ -26,7 +27,12 @@ class Desk:
         self._talk = Talk()
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
-        answer = self._done(name, given, patience)
+        try:
+            answer = self._done(name, given, patience)
+        except Trouble as trouble:
+            # Only a busy ComfyUI comes here. What was waited for is asked for again under its own number.
+            again = Trouble(trouble.code, Repair("wait", given)) if name == "wait" else trouble
+            answer = {"ok": False, "trouble": again.told(self.language)}
         if self.door == "chat" and answer["ok"] and isinstance(sheet := answer["result"].get("sheet"), str):
             self._talk = Talk(sheet, time.monotonic())
         return answer
@@ -40,14 +46,25 @@ class Desk:
 
     def settle(self, request: str, yes: bool) -> dict[str, Any]:
         """Pass on what the person answered in a window or at the keyboard. Nothing an AI can call leads here."""
-        return self._do("page", "answer_request", {"id": request, "yes": yes}, LONGEST)
+        until = time.monotonic() + LONGEST
+        while True:
+            try:
+                return self._do("page", "answer_request", {"id": request, "yes": yes}, LONGEST)
+            except Trouble as busy:
+                if time.monotonic() > until:
+                    return {"ok": False, "trouble": busy.told(self.language)}
+                time.sleep(1)
 
     def running(self) -> Comfy | None:
+        """The ComfyUI that takes our calls. Raises `comfy_is_busy` for one that has its hands full, and nobody waits for that in silence."""
         from ..setup import starting
 
         last = places.last_start()
         comfy = Comfy(last.url) if last else None
-        return comfy if comfy and comfy.has_underlight() and not starting.broken_down(last) else None
+        state = comfy.state(_SOON) if comfy else "closed"
+        if state == "busy" and not starting.broken_down(last):
+            raise Trouble("comfy_is_busy", Repair("check_computer"))
+        return comfy if state == "open" else None
 
     def picture(self, path: str) -> tuple[bytes, str]:
         comfy = self.running()
@@ -68,6 +85,8 @@ class Desk:
                 f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90,
                 headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), "X-Underlight-Who": self.who, **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {})},
             )
+        except TimeoutError:
+            trouble = Trouble("comfy_is_busy", Repair("check_computer"))
         except (OSError, http.client.HTTPException, ValueError):
             trouble = Trouble("comfy_went_away", Repair("open_desk"))
         except Refused as refused:

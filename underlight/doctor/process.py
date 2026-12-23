@@ -57,7 +57,8 @@ def work_of(pid: int) -> float | None:
             moved = one.io_counters()
             done += moved.read_bytes + moved.write_bytes
         except (psutil.Error, AttributeError, OSError):
-            continue
+            if one is first and not done:
+                return None
     return done
 
 

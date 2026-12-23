@@ -18,11 +18,15 @@ RUNNER = Path(__file__).with_name("run_comfyui.py")
 _NOTE = places.PACK / ".state" / "starting.json"
 _MAIN = "main.py"
 _MUCH = 4_000_000
+# Seconds of calculating in about five that a process at rest may still show. One byte read or written counts as a whole second.
+_AT_REST = 0.1
 _COLOUR = re.compile(r"\x1b\[[\d;]*m")
 _OPENED, _LEFT = re.compile(rb"\A\[Underlight\] process (\d+)"), re.compile(r"^\[Underlight\] ended (-?\d+)\s*\Z", re.M)
 _BROKE = re.compile(r"^Fatal Python error: .*", re.M)
 _SPEAKS = re.compile(r"^(?:\[(?:DEBUG|DETAIL|INFO|WARNING|ERROR|CRITICAL)\]|got prompt|Prompt executed)", re.M)
-_OWN_THREAD = re.compile(r'main\.py", line \d+ in (?:prompt_worker|start_all|run)\b')
+_FRAME = re.compile(r'^  File "([^"]+)", line \d+ in (\w+)', re.M)
+_OWN_THREADS = {"prompt_worker", "start_all", "run"}
+_OF_A_CRY = re.compile(r"\s*$|Fatal Python error: |Stack \(most recent call first\):|Current thread's C stack trace|Extension modules: |Python runtime state: |\s+(?:File |Binary file |<|\.\.\.)")
 _ADDRESS = re.compile(r"To see the GUI go to: (https?://[^\s/]+)")
 
 
@@ -110,15 +114,27 @@ def last_cry(text: str) -> str:
     return "" if _SPEAKS.search(cry) else cry
 
 
+def is_its_own(cry: str, last: places.LastStart) -> bool:
+    """Whether ComfyUI itself cried. The programs it starts write into the same window, but none of them runs ComfyUI's main thread or the one that draws.
+
+    A copy of the process that Linux makes has the same frames; `at_work` gives its cry another heading.
+    """
+    if "\nStack (most recent call first):" not in cry:
+        return False
+    program = os.path.normcase(os.path.realpath(last.places.comfy / _MAIN))
+    return any(name in _OWN_THREADS and os.path.normcase(os.path.realpath(Path(last.folder, file))) == program for file, name in _FRAME.findall(cry))
+
+
 def broken_down(last: places.LastStart) -> Started | None:
     """A ComfyUI that broke down and whose process stays, often with all of the graphics card's memory.
 
-    One that is only slow must never be taken for it. So three things have to come together: a last cry with nothing said after it,
-    no answer, and the frames of ComfyUI's own thread in that cry. A program started by ComfyUI cries into the same window, and only
-    a cry without any frames is believed when the process has stopped doing anything.
+    One that still works, however slowly, must never be taken for it. So everything has to come together: ComfyUI's own last cry,
+    not one word after it, no answer, and a process that calculates, reads and writes nothing meanwhile.
     """
     seen = window(log_file(last.places))
     if seen is None or seen.left is not None or not (cry := last_cry(seen.text)):
+        return None
+    if not is_its_own(cry, last) or not all(_OF_A_CRY.match(line) for line in cry.splitlines()):
         return None
     try:
         import psutil
@@ -128,7 +144,7 @@ def broken_down(last: places.LastStart) -> Started | None:
         process = psutil.Process(seen.process)
         began = process.create_time()
         # A number that was given to another program since belongs to one that began after the last word.
-        if began > seen.at or not _is_comfyui(process):
+        if began > seen.at or not _is_comfyui(process, where_windows_keeps_silent=True):
             return None
     except psutil.Error:
         return None
@@ -141,8 +157,11 @@ def broken_down(last: places.LastStart) -> Started | None:
         if Comfy(url).answers():
             return None
         time.sleep(0.4)
-    still = 'File "' not in cry and before is not None and work_of(seen.process) == before
-    return Started(url, seen.process, began) if still or _OWN_THREAD.search(cry) else None
+    after = work_of(seen.process)
+    if before is None or after is None or after - before > _AT_REST:
+        return None
+    again = window(log_file(last.places))
+    return Started(url, seen.process, began) if again and again.text == seen.text else None
 
 
 def end_broken(last: places.LastStart) -> None:
@@ -174,8 +193,15 @@ def end_broken(last: places.LastStart) -> None:
         psutil.Process(around.pid).kill()
 
 
-def _is_comfyui(process) -> bool:
-    return any(word.replace("\\", "/").endswith(_MAIN) for word in process.cmdline())
+def _is_comfyui(process, where_windows_keeps_silent: bool = False) -> bool:
+    import psutil
+
+    try:
+        return any(word.replace("\\", "/").endswith(_MAIN) for word in process.cmdline())
+    except psutil.AccessDenied:
+        return where_windows_keeps_silent
+    except psutil.Error:
+        return False
 
 
 def first_time(call: Call) -> places.LastStart:

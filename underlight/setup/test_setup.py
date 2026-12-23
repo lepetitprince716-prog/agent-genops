@@ -262,6 +262,8 @@ ENGINE = """
 import socket, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 port, wait = int(sys.argv[1]), float(sys.argv[2])
+def compute():
+    while True: sum(range(10000))
 class Slow(BaseHTTPRequestHandler):
     def do_GET(self):
         time.sleep(wait)
@@ -270,17 +272,19 @@ class Slow(BaseHTTPRequestHandler):
 print("To see the GUI go to: http://127.0.0.1:%d" % port)
 print(sys.stdin.read(), flush=True)
 door = HTTPServer(("127.0.0.1", port), Slow)
-door.serve_forever() if wait else time.sleep(600)
+door.serve_forever() if wait > 0 else time.sleep(600) if wait == 0 else compute()
 """
-CRY = 'Fatal Python error: Aborted\n\nStack (most recent call first):\n  File "C:\\ComfyUI\\main.py", line 464 in prompt_worker_loop\n  File "asyncio\\runners.py", line 196 in run\n  File "C:\\ComfyUI\\main.py", line 363 in prompt_worker\n  File "threading.py", line 1015 in _bootstrap\n\nExtension modules: numpy.random (total: 1)\n'
+# Python writes the path of the file it runs; HOME stands for the folder of this ComfyUI.
+CRY = 'Fatal Python error: Aborted\n\nStack (most recent call first):\n  File "HOME", line 464 in prompt_worker_loop\n  File "asyncio\\runners.py", line 196 in run\n  File "HOME", line 363 in prompt_worker\n  File "threading.py", line 1015 in _bootstrap\n\nExtension modules: numpy.random (total: 1)\n'
 
 
 @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
 class BrokenDown(InAFolder):
     def engine(self, says: str, wait: float = 0) -> places.LastStart:
-        """A program called main.py in our window: it takes calls and answers after `wait` seconds, or never."""
+        """A program called main.py in our window: it takes calls and answers after `wait` seconds. 0: never, below 0: never, and it calculates."""
         import psutil
 
+        says = says.replace("HOME", str(self.home / "main.py"))
         (self.home / "main.py").write_text(ENGINE, encoding="utf-8")
         here = places.Places(self.home, self.home, self.home / "user", self.home, self.home, {})
         port, log = starting.free_port("127.0.0.1", 18700), starting.log_file(here)
@@ -338,9 +342,16 @@ class BrokenDown(InAFolder):
     def test_one_that_only_does_not_answer_is_left_alone(self):
         self.stays(self.engine("loading a large model"))
 
-    def test_the_desk_waits_for_one_that_is_only_busy(self):
+    def test_whoever_asks_a_busy_one_hears_so_at_once_through_every_door(self):
         self.engine("loading a large model")
-        self.assertIsNotNone(Desk("chat").running())
+        for door in ("chat", "shell"):
+            for name, given in (("check_computer", {}), ("open_desk", {}), ("list_cards", {}), ("wait", {"id": "s"}), ("wait", {"id": "r-1"})):
+                with self.subTest(door=door, name=name):
+                    began = time.monotonic()
+                    answer = Desk(door).do(name, given)
+                    self.assertLess(time.monotonic() - began, 3)
+                    self.assertEqual("comfy_is_busy", answer["trouble"]["code"])
+                    self.assertEqual((name, given) if name == "wait" else ("check_computer", {}), (answer["trouble"]["repairs"][0]["do"], answer["trouble"]["repairs"][0]["with"]))
 
     def test_the_desk_does_not_wait_for_one_that_broke_down(self):
         self.engine(CRY)
@@ -350,7 +361,28 @@ class BrokenDown(InAFolder):
         self.stays(self.engine(CRY, wait=1.2))
 
     def test_the_cry_of_a_program_that_comfyui_started_is_not_its_own(self):
-        self.stays(self.engine(CRY.replace("ComfyUI\\main.py", "tools\\worker.py").replace("prompt_worker", "main")))
+        for cry in (
+            CRY.replace("HOME", "C:\\tools\\worker.py").replace("prompt_worker", "main"),
+            CRY.replace("HOME", "C:\\tools\\main.py"),
+            "Fatal Python error: Aborted\n",
+            "Fatal Python error: Aborted\n\nStack (most recent call first):\n  <no Python frame>\n",
+            CRY.replace("Stack (", "Current thread 0x00007f3a (").replace("Fatal", "a copy of ComfyUI's program broke down\nFatal"),
+        ):
+            with self.subTest(cry):
+                self.stays(self.engine(cry))
+
+    def test_one_that_still_works_has_not_broken_down_whatever_stands_in_its_window(self):
+        self.stays(self.engine(CRY, wait=-1))
+
+    def test_a_bar_that_goes_on_is_a_sign_of_life(self):
+        self.stays(self.engine(CRY + " 20%|##        | 4/20 [00:09<00:36,  2.29s/it]\n"))
+
+    def test_windows_may_keep_the_start_line_of_a_dying_program_to_itself(self):
+        import psutil
+
+        last = self.engine(CRY)
+        with mock.patch.object(psutil.Process, "cmdline", side_effect=psutil.AccessDenied):
+            self.assertEqual(self.pid, starting.broken_down(last).pid)
 
     def test_one_that_goes_on_speaking_has_not_broken_down(self):
         self.stays(self.engine(CRY + "\x1b[32m[INFO]\x1b[0m got prompt\n"))

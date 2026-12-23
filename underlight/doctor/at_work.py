@@ -6,6 +6,7 @@ open: what was handed to the system survives the process.
 from __future__ import annotations
 
 import atexit
+import faulthandler
 import json
 import os
 import sys
@@ -22,6 +23,9 @@ _now: dict[tuple[str, str], dict[str, str]] = {}
 
 def begin() -> None:
     _watch_nodes()
+    if hasattr(os, "register_at_fork"):
+        # A copy of ComfyUI has ComfyUI's own frames. With all threads its cry gets another heading, and nobody takes it for ComfyUI's.
+        os.register_at_fork(after_in_child=lambda: _quietly(lambda: faulthandler.enable(2, all_threads=True)))
     before = sys.excepthook
 
     def ended(kind: type[BaseException], error: BaseException, trace: Any) -> None:

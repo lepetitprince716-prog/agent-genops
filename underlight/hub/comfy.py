@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Literal
 
 _direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -33,17 +33,21 @@ class Comfy:
         with _direct.open(self.url + path, timeout=timeout) as answer:
             return answer.read()
 
-    def has_underlight(self) -> bool:
-        """Whether our desk is behind this address. One that is too busy to answer still counts; a closed one or another program does not."""
+    def state(self, patience: float) -> Literal["open", "busy", "closed"]:
+        """Whether our desk is behind this address. `busy`: it takes the call and does not answer in time. Another program counts as closed."""
         try:
-            self.get("/underlight/operations", timeout=5)
-            return True
+            self.get("/underlight/operations", timeout=patience)
+            return "open"
         except TimeoutError:
-            return True
+            return "busy"
         except urllib.error.URLError as error:
-            return isinstance(error.reason, TimeoutError)
+            return "busy" if isinstance(error.reason, TimeoutError) else "closed"
         except (OSError, ValueError, Refused):
-            return False
+            return "closed"
+
+    def has_underlight(self) -> bool:
+        """Also while it is too busy to answer."""
+        return self.state(5) != "closed"
 
     def answers(self) -> bool:
         try:
