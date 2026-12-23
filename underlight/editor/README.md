@@ -7,6 +7,7 @@
 | `underlight.js` | the way in: settings, tabs, Run |
 | `sheet.js` | opens a sheet, adds kind and pace to its card, marks changes, follows the sheet |
 | `look.js`, `look.css`, `palette.js`, `skins.js` | the look: dark room, lit table |
+| `plain.js`, `plain.css` | whether this page of ComfyUI can carry the look. If not, a sheet appears in ComfyUI's own |
 | `from_picture.js`, `oklab.js` | a skin from the picture on the sheet |
 | `slip.js`, `yellow.js` | a note with ways out, and yellow for what the person changed |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
@@ -25,6 +26,7 @@
 
 ## What bites
 
+- The page of ComfyUI 0.46 has no `data-part` names, so sheets stay plain there and work the same. When the look needs something new of the page, add it to `PARTS` in `plain.js`.
 - ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.
 - ComfyUI restores the tabs of last time after `setup`. A sheet opened before `workflow.tabsRestored` lands under them.
 - ComfyUI rolls a new seed right after a run. Then the sheet no longer says what made its picture, so a sheet opens with that switched off. Run without a change rolls one beforehand.

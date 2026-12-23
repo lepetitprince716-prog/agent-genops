@@ -1,0 +1,2 @@
+/* The note has colours of its own where the look is not worn. */
+:root:not([data-underlight]) .underlight-slip { --ul-lit: #EDF8F4; --ul-litink: #17262B; --ul-shadow: rgb(0 0 0 / .4); }

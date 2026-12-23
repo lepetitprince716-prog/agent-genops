@@ -2,6 +2,7 @@ import { app } from '/scripts/app.js'
 import { hear, loadWords, say } from './hub.js'
 import { wear } from './look.js'
 import { skinFromPicture } from './from_picture.js'
+import { canWear } from './plain.js'
 import { SKINS } from './skins.js'
 import * as sheet from './sheet.js'
 
@@ -41,9 +42,9 @@ async function skin() {
 let turn = 0
 async function dress() {
   const mine = ++turn, ours = Boolean(sheet.current())
-  const wanted = ours || settings().get(EVERYWHERE) ? await skin() : null
-  if (mine !== turn) return
-  document.documentElement.toggleAttribute('data-underlight-sheet', ours)
+  const wanted = (ours || settings().get(EVERYWHERE)) && await canWear(ours, dress) ? await skin() : null
+  if (mine !== turn || ours !== Boolean(sheet.current())) return
+  document.documentElement.toggleAttribute('data-underlight-sheet', ours && Boolean(wanted))
   wear(wanted)
   if (ours) await sheet.dress()
   else sheet.refresh()
