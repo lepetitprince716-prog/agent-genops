@@ -35,6 +35,9 @@ class _Candidate:
     found_by: list[str] = field(default_factory=list)
 
 
+PORTABLE = "ComfyUI_windows_portable"  # as ComfyUI's own archive calls it; our start file lies beside it
+
+
 def is_code(folder: Path) -> bool:
     return is_file(folder / "main.py") and is_file(folder / "folder_paths.py") and is_dir(folder / "comfy")
 
@@ -234,7 +237,7 @@ class _Search:
                         where = Path(target)
                         if not where.is_absolute() or target.startswith("\\\\") or not allowed(where):
                             continue
-                        for place in (where, where.parent) if where.suffix else (where,):
+                        for place in (where, where.parent, where.parent / PORTABLE) if where.suffix else (where,):
                             self.consider(place, "shortcut")
                 elif depth < 2 and is_dir(path):
                     pending.append((path, depth + 1))

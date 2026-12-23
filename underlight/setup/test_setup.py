@@ -72,6 +72,8 @@ class Placing(InAFolder):
         code = comfyui(root)
         for given in (root, code, code / "custom_nodes"):
             self.assertEqual(placing.comfyui_in(str(given)).nodes, code / "custom_nodes", given)
+        new = comfyui(self.home / "chosen" / "ComfyUI_windows_portable")
+        self.assertEqual(placing.comfyui_in(str(self.home / "chosen")).nodes, new / "custom_nodes")
         for wrong in (self.home, self.home / "nowhere"):
             with self.assertRaises(Trouble) as caught:
                 placing.comfyui_in(str(wrong))

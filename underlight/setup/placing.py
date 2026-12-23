@@ -32,6 +32,8 @@ def comfyui_in(folder: str) -> ComfyUI:
     given = Path(os.path.expanduser(folder.strip().strip('"')))
     if not given.is_absolute() or not given.is_dir():
         raise Trouble("not_a_comfyui", Repair("list_comfyui"), folder=folder)
+    if comfyui_at(given / "ComfyUI_windows_portable"):  # the folder that was chosen for a new one
+        given /= "ComfyUI_windows_portable"
     # The person may point at a folder inside, or at the one around it.
     for place in (given, *given.parents[:2]):
         if (found := comfyui_at(place)) and given.is_relative_to(found[0] if place != given else given):

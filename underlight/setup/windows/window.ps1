@@ -47,8 +47,12 @@ function Add-Row([string]$Value, [string]$Head, [string]$Under, [string]$Path = 
     [void]$TheRows.Children.Add($row)
 }
 
+function Test-HasUs([string]$Folder) {
+    @('custom_nodes', 'ComfyUI\custom_nodes' | Where-Object { Test-Path -LiteralPath (Join-Path $Folder "$_\underlight-sketchiii") }).Count -gt 0
+}
+
 function Get-Chosen {
-    if ($script:Chosen -eq $script:Pointed) { return @{ folder = $script:Pointed; has_underlight = $false } }
+    if ($script:Chosen -eq $script:Pointed) { return @{ folder = $script:Pointed; has_underlight = (Test-HasUs $script:Pointed) } }
     $Seen.comfyui | Where-Object { $_.folder -eq $script:Chosen } | Select-Object -First 1
 }
 
@@ -59,7 +63,11 @@ function Show-Choices {
     foreach ($one in $Seen.comfyui | Where-Object { $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into.has') (Say 'setup.into.again') $one.folder }
     Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched
     foreach ($one in $Seen.comfyui | Where-Object { -not $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into') (Say 'setup.into.what') $one.folder }
-    if ($script:Pointed) { Add-Row $script:Pointed (Say 'setup.into') (Say 'setup.into.what') $script:Pointed $true }
+    if ($script:Pointed) {
+        $head = 'setup.into'; $under = 'setup.into.what'
+        if (Test-HasUs $script:Pointed) { $head = 'setup.into.has'; $under = 'setup.into.again' }
+        Add-Row $script:Pointed (Say $head) (Say $under) $script:Pointed $true
+    }
 }
 
 function Set-Button($Button, [string]$Words) {
@@ -195,7 +203,11 @@ $TheSecond.Add_Click({
 $TheAside.Add_Click({
     if ($script:Page -eq 'where') {
         $picked = Select-Folder (Say 'setup.point') ''
-        if ($picked) { $script:Pointed = $picked; $script:Chosen = $picked }
+        if ($picked) {
+            $inside = Join-Path $picked 'ComfyUI_windows_portable'
+            if (Test-Path -LiteralPath $inside) { $picked = $inside }
+            $script:Pointed = $picked; $script:Chosen = $picked
+        }
         Show-Page
     } else {
         $words = "Underlight Sketchiii could not be installed. $($script:Now.trouble.code): $($script:Now.trouble.say)`r`nunderlight.ps1 $($script:Asked)`r`nINSTALL.md: $(Join-Path $script:Pack 'INSTALL.md')"
@@ -216,9 +228,9 @@ $Clock.Add_Tick({
         elseif ($script:Page -eq 'look') {
             $script:Seen = $script:Now.done; $script:Folder = $Seen.folder
             $script:Page = 'where'
-            # Who opens this again has it somewhere, unless a download waits to go on.
-            $has = $Seen.comfyui | Where-Object { $_.has_underlight } | Select-Object -First 1
-            if ($has -and -not $Seen.here) { $script:Chosen = $has.folder }
+            # Who opens this again is here for the one they have, unless a download waits to go on. Of several nobody can say which.
+            $has = @($Seen.comfyui | Where-Object { $_.has_underlight })
+            if ($has.Count -eq 1 -and -not $Seen.here) { $script:Chosen = $has[0].folder }
             if ($Seen.trouble -and -not $Seen.comfyui) { $script:Now.trouble = $Seen.trouble; $script:Page = 'trouble'; $script:Seen = $null }
         }
         elseif ($script:Now.done.address) { $Window.Close(); return }

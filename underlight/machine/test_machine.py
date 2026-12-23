@@ -409,6 +409,16 @@ class Installs(Case):
         self.assertEqual(targets(path.read_bytes()), [str(launcher)])
         self.assertEqual(self.one_install().found_by, ("shortcut",))
 
+    def test_our_own_shortcut_leads_to_the_comfyui_beside_its_target(self):
+        chosen = self.host.drive / "a" / "b" / "c" / "d" / "e" / "做图 desk"
+        comfy_code(chosen / "ComfyUI_windows_portable" / "ComfyUI")
+        embedded(chosen / "ComfyUI_windows_portable" / "python_embeded")
+        start = write(chosen / "Underlight.bat")
+        path = self.host.folders.desktops[0] / "Underlight Sketchiii.lnk"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(lnk(str(start)))
+        self.assertEqual(self.one_install().folder, self.shown(chosen / "ComfyUI_windows_portable"))
+
     def test_running_portable_with_relative_script(self):
         package = self.host.drive / "a" / "b" / "c" / "d" / "p"
         comfy_code(package / "ComfyUI")
