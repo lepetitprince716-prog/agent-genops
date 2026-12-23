@@ -75,7 +75,7 @@ For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phas
 
 ## What one writes and presses
 
-- **One button.** `next()` in `go.js` is the whole of it: what it says and what it does come from the same place, in this order: stop, get what is missing, the way out of a note, draw. A new state is a line there.
+- **One button.** `next()` in `go.js` is the whole of it: what it says and what it does come from the same place, in this order: stop, get what is missing, the way out of a note, draw. A new state is a line there. A card without words has it on the sheet with its values.
 - **One name for one thing.** The button and the heads say the page's own words (`desk.draw`, `card.circle_it.name`). When the page renames one, `test_hand.py` says so.
 - **Idea and prompt.** `idea` is the person's sentence, `prompt` the text the model gets. As long as nobody wrote a prompt, the sentence stands in it, between what the model wants around it (`lead`). When the sentence changes after a prompt was written, the prompt goes to `older`, struck out and not sent. `wrote` is the prompt before words in it were changed by hand. All of it is in `extra.underlight`, so undo and a saved file have it.
 - **ComfyUI's text field is covered, never changed.** Without our script it is back. A value is given with `turn`, as a hand would.

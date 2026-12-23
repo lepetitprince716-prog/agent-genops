@@ -32,7 +32,7 @@
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; font-weight: 500; }
 
 /* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
-:root[data-underlight-sheet] .lg-node[data-ul-stack] [data-testid=node-widget]:not([data-widget-type=underlight]) {
+:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role]) [data-testid=node-widget]:not([data-widget-type=underlight]) {
   --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0;
   & :is(span, div, input, button, label) { font-size: 15px; }
   & :is([data-part=widget-number], [data-part=widget-field], [data-part=widget-textarea]) { background: none; }

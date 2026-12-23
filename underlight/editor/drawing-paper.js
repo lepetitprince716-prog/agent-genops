@@ -96,7 +96,7 @@ function lay() {
   for (const { node, element, role } of all) {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
-    const address = isInner(node.graph) && node.subgraph ? (role === 'gives' ? finished() : givenTo(node)) : ''
+    const address = !isInner(node.graph) ? '' : role === 'gives' ? finished() : node.subgraph ? givenTo(node) : ''
     if (role !== 'gives' && !address && !paints(node)) continue
     if (address) {
       const paper = paperFor(node)

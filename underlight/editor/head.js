@@ -83,12 +83,17 @@ function tighten(strip) {
   if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
 }
 
+/** The notes of our file while its outermost sheets are in front. */
+const outside = () => app.canvas?.graph && app.canvas.graph === front() ? markOf(front()) : null
+
 const cover = document.head.appendChild(document.createElement('style'))
 
 function show() {
-  const now = said()
+  const now = said(), mark = outside()
   cover.textContent = ''
-  if (!now || !document.documentElement.dataset.underlight) return
+  if (!mark || !document.documentElement.dataset.underlight) return
+  showPictures(mark, Boolean(now))
+  if (!now) return
   document.documentElement.toggleAttribute('data-ul-values', isOpen())
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
@@ -99,30 +104,36 @@ function show() {
   speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
   speak(enter, say('editor.inside'))
   if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
-  for (const { node, role } of sheets()) {
-    if (!['given', 'gives'].includes(role) || everything() || (role === 'given' && !fileOf(node))) continue
-    cover.textContent += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
-    if (given.has(node)) speak(given.get(node), say('editor.swap'))
-  }
   if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
   if (now.node.widgets.some(({ name, disabled }) => name === 'underlight_give_back' && disabled)) cover.textContent += ` ${node} [data-widget-name=underlight_give_back] { display: none; }`
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
   quiet.hidden = !more || isOpen() || !now.mark.shown
   if (!quiet.hidden) tellValues()
-  const done = moment().phase !== 'drawing' && Boolean(now.mark.shown && now.mark.sheet)
-  save.hidden = circle.hidden = !done
-  speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('desk.save'))
+  if (enter.parentElement) tighten(enter.parentElement)
+}
+
+/** The words in the heads of the pictures, on every card, whether one writes on it or not. */
+function showPictures(mark, canOpen) {
+  for (const { node, role } of sheets()) {
+    if (role === 'given' ? !fileOf(node) : role !== 'gives' || !canOpen) continue
+    if (!canOpen || !everything()) cover.textContent += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
+    if (given.has(node)) speak(given.get(node), say('editor.swap'))
+  }
+  save.hidden = circle.hidden = moment().phase === 'drawing' || !mark.shown || !mark.sheet
+  speak(save, saved?.version === mark.version ? say('editor.saved') : say('desk.save'))
   speak(circle, say(`card.${CIRCLE}.name`))
-  for (const strip of new Set([enter, circle, ...sheets().map(({ node }) => given.get(node))].map(button => button?.parentElement))) if (strip) tighten(strip)
+  for (const button of [circle, ...sheets().map(({ node }) => given.get(node))]) if (button?.parentElement) tighten(button.parentElement)
 }
 
 standing((all, why) => {
-  const now = said()
-  if (why === 'left' || !now || !document.documentElement.dataset.underlight) return show()
-  own(now.node, 'values', values, { head: true })
-  own(now.node, 'enter', enter, { head: true })
+  const now = said(), mark = outside()
+  if (why === 'left' || !mark || !document.documentElement.dataset.underlight) return show()
+  if (now) {
+    own(now.node, 'values', values, { head: true })
+    own(now.node, 'enter', enter, { head: true })
+  }
   // A picture with a marked place belongs to its mark, so there another one begins on the page.
-  for (const { node, role } of now.mark.settings?.mark ? [] : sheets()) if (role === 'given' && fileOf(node)) own(node, 'swap', swapOn(node), { head: true })
+  for (const { node, role } of mark.settings?.mark ? [] : sheets()) if (role === 'given' && fileOf(node)) own(node, 'swap', swapOn(node), { head: true })
   const gives = sheets().find(({ role }) => role === 'gives')
   if (gives) {
     own(gives.node, 'save', save, { head: true })

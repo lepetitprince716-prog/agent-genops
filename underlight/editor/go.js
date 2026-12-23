@@ -8,7 +8,7 @@ import { own } from './own.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
 import { anotherSeed, facts, unchanged } from './sheet.js'
-import { standing } from './table.js'
+import { front, markOf, sheets, standing } from './table.js'
 import { wayOut } from './slip.js'
 import { lack, line } from './trouble.js'
 import { shield, slipField } from './words.js'
@@ -19,11 +19,15 @@ const key = h('button', { type: 'button', className: 'ul-key', onclick: press })
 const row = h('div', { className: 'ul-row' }, shapes, key), foot = h('div', { className: 'ul-hand ul-foot' }, quiet, line, row)
 shield(foot)
 
+/** A card that needs no words, such as one for light, has its button on the sheet with its values. */
+const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : sheets().find(({ node, role }) => role === 'numbers' && node.subgraph)
+
 /** The one next thing: what the button says and what it does. */
 function next() {
   const now = said()
-  if (!now) return null
+  if (!now && !wordless()) return null
   if (moment().phase === 'drawing' || starting) return { word: say('desk.stop'), act: stop }
+  if (!now) return { word: say('desk.draw'), draws: true, act: draw }
   const lacks = lack()
   if (lacks) return lacks.going ? { word: say('desk.stop'), going: true, share: lacks.share, act: lacks.stop } : { word: lacks.word, act: lacks.get }
   if (!now.prompt.trim()) return { word: say('desk.draw'), act: () => slipField.focus() }
@@ -57,7 +61,7 @@ api.addEventListener('execution_start', ({ detail }) => { running = detail?.prom
 
 /** The desk knows a run from the editor a moment after ComfyUI does, so it is asked until the drawing ends. Work of others in the queue is never touched. */
 async function stop() {
-  const sheet = said()?.mark.sheet, mine = run
+  const sheet = markOf(front())?.sheet, mine = run
   stopping = true
   show()
   try {
@@ -98,8 +102,9 @@ document.addEventListener('keydown', event => {
 }, true)
 
 standing((sheets, why) => {
-  const now = said()
+  const now = said() ?? wordless()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
+  if (!said()) quiet.hidden = line.hidden = true
   own(now.node, 'go', foot)
   look(true)
 })

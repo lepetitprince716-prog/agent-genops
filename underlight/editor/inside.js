@@ -82,8 +82,8 @@ function partsOf(node) {
   return known.get(node)
 }
 
-/** Inside all parts, outside those on which nobody writes. */
-const inFront = () => !app.canvas?.graph || (isInner(app.canvas.graph) && !('ulParts' in page.dataset)) ? [] : sheets().filter(({ node, role }) => node.subgraph && role !== 'writes').map(({ node }) => node)
+/** Inside all parts, outside those that open and on which nobody writes. */
+const inFront = () => !app.canvas?.graph || (isInner(app.canvas.graph) && !('ulParts' in page.dataset)) ? [] : sheets().filter(({ node, role }) => 'ulParts' in page.dataset || (node.subgraph && role !== 'writes')).map(({ node }) => node)
 function show() {
   for (const { source, own, field, element } of inFront().flatMap(node => known.get(node)?.rows ?? [])) {
     const { value } = source?.widget ?? own, place = element.lastChild
@@ -111,7 +111,7 @@ standing((all, why) => {
     if (why === 'level') known.delete(node)
     const { enter, list } = partsOf(node)
     enter.title = enter.ariaLabel = say('editor.inside')
-    own(node, 'enter', enter, { head: true })
+    if (node.subgraph) own(node, 'enter', enter, { head: true })
     if (list) own(node, 'fed', list)
   }
   show()

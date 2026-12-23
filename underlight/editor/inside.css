@@ -12,14 +12,14 @@
 
 /* What ComfyUI says about a part with names of slots, the arrows and the values on the part say already. All of it is back while somebody pulls a line. */
 :root[data-ul-parts]:not([data-ul-pulling]) [data-subgraph-io-panel] { visibility: hidden; pointer-events: none; }
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=slot-dot] { pointer-events: auto; }
-:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-stack] [data-part=slot-label] { visibility: hidden; }
-:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-stack]:has(.ul-fed) [data-part=socket-row] { display: none; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=slot-dot] { pointer-events: auto; }
+:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-role] [data-part=slot-label] { visibility: hidden; }
+:root[data-ul-parts]:not([data-ul-pulling]) .lg-node[data-ul-role]:has(.ul-fed) [data-part=socket-row] { display: none; }
 :root[data-underlight-sheet] .lg-node[data-ul-stack]:has(.ul-bare) [data-testid=subgraph-enter-button] { display: none; }
 
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=node-body] { padding-top: 12px; }
-:root[data-ul-parts] .lg-node[data-ul-stack]:not(:has([data-testid=node-widget])) [data-part=node-body] { padding: 0 !important; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-body] { padding-top: 12px; }
+:root[data-ul-parts] .lg-node[data-ul-role]:not(:has([data-testid=node-widget])) [data-part=node-body] { padding: 0 !important; }
 .lg-node [data-widget-type=underlight]:has(.ul-fed) { order: -1; }
 .ul-fed { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 32px; font-size: 15px; }
 .ul-fed label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; min-width: 0; }
@@ -34,16 +34,16 @@
 .ul-fed input:checked { background: linear-gradient(var(--ul-mark) 0 0) 50% / 9px 9px no-repeat; }
 .ul-bare svg { width: 20px; height: 20px; }
 
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=node-header-row] { padding-right: 36px; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=node-header-row] { padding-right: 36px; }
 
 /* Rows and texts of ComfyUI's stand on the margins of the part. */
-:root[data-underlight-sheet] .lg-node[data-ul-stack]:not(:has(.ul-words)) [data-part=widget-row]:not([data-widget-type=underlight]) { margin: 0 24px 0 12px; }
-:root[data-ul-parts] .lg-node[data-ul-stack]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
-:root[data-ul-parts] .lg-node[data-ul-stack]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) > div:has(textarea) { height: 100%; }
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=widget-textarea] > div:first-child { padding-inline: 0; }
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=widget-textarea] > div:first-child label { color: var(--muted-foreground); }
-:root[data-ul-parts] .lg-node[data-ul-stack] [data-part=widget-textarea-actions] { position: absolute; right: 0; background: var(--ul-paper); }
-:root[data-ul-parts] .lg-node[data-ul-stack] textarea { padding: 4px 0 16px; mask-image: linear-gradient(#000 calc(100% - 18px), #0000); font-size: 15px; line-height: 23px; color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
+:root[data-underlight-sheet] .lg-node:is([data-ul-stack], :root[data-ul-parts] [data-ul-role]):not(:has(.ul-words)) [data-part=widget-row]:not([data-widget-type=underlight]) { margin: 0 24px 0 12px; }
+:root[data-ul-parts] .lg-node[data-ul-role]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) { flex: 1 1 auto !important; height: auto !important; min-height: 0 !important; }
+:root[data-ul-parts] .lg-node[data-ul-role]:not([data-ul-measured]) [data-part=widget-row]:has(textarea) > div:has(textarea) { height: 100%; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea] > div:first-child { padding-inline: 0; }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea] > div:first-child label { color: var(--muted-foreground); }
+:root[data-ul-parts] .lg-node[data-ul-role] [data-part=widget-textarea-actions] { position: absolute; right: 0; background: var(--ul-paper); }
+:root[data-ul-parts] .lg-node[data-ul-role] textarea { padding: 4px 0 16px; mask-image: linear-gradient(#000 calc(100% - 18px), #0000); font-size: 15px; line-height: 23px; color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
 
 .ul-blank.ul-inlaid { display: block; }
 .ul-blank img { position: absolute; border-radius: 0 0 3px 3px; opacity: calc(1 - (1 - var(--ul-on)) * var(--ul-veil)); }
