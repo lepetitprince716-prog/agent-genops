@@ -1,0 +1,114 @@
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 651, in __call__
+    out = self.inner_model(x, sigma, model_options=model_options, seed=seed)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1219, in __call__
+    return self.outer_predict_noise(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1226, in outer_predict_noise
+    ).execute(x, timestep, model_options, seed)
+      ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 114, in execute
+    return self.original(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 1229, in predict_noise
+    return sampling_function(self.inner_model, x, timestep, self.conds.get("negative", None), self.conds.get("positive", None), self.cfg, model_options=model_options, seed=seed)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 629, in sampling_function
+    out = model_options["sampler_calc_cond_batch_function"](args)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy_extras\nodes_slg.py", line 151, in calc_cond_batch_function
+    _, uncond_out = comfy.samplers.calc_cond_batch(model, [None, uncond], x, sigma, slg_model_options)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 214, in calc_cond_batch
+    return _calc_cond_batch_outer(model, conds, x_in, timestep, model_options)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 222, in _calc_cond_batch_outer
+    return executor.execute(model, conds, x_in, timestep, model_options)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 114, in execute
+    return self.original(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\samplers.py", line 335, in _calc_cond_batch
+    output = model.apply_model(input_x, timestep_, **c).chunk(batch_chunks)
+             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_base.py", line 219, in apply_model
+    return comfy.patcher_extension.WrapperExecutor.new_class_executor(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ...<2 lines>...
+        comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.APPLY_MODEL, transformer_options)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).execute(x, t, c_concat, c_crossattn, control, transformer_options, **kwargs)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 114, in execute
+    return self.original(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_base.py", line 263, in _apply_model
+    model_output = self.diffusion_model(xc, t, context=context, control=control, transformer_options=transformer_options, **extra_conds)
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\moss_image\model.py", line 215, in forward
+    return comfy.patcher_extension.WrapperExecutor.new_class_executor(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ...<2 lines>...
+        comfy.patcher_extension.get_all_wrappers(comfy.patcher_extension.WrappersMP.DIFFUSION_MODEL, transformer_options)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).execute(x, timestep, context, transformer_options, **kwargs)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\patcher_extension.py", line 114, in execute
+    return self.original(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\moss_image\model.py", line 278, in _forward
+    x = block(x, mod, pe, transformer_options, ref, None if ref_kv is None else ref_kv[:, i], mask=mask)
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\moss_image\model.py", line 156, in forward
+    return residual(x, comfy.ops.linear_input_act(self.proj["ffn_down"], y, "situ"), mod, 5, ref)
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\moss_image\model.py", line 48, in residual
+    return gated_residual(x, y, mod[i])
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\ldm\moss_image\model.py", line 35, in gated_residual
+    return x.addcmul_(y, gate)
+           ~~~~~~~~~~^^^^^^^^^
+torch.AcceleratorError: CUDA error: out of memory
+Search for `cudaErrorMemoryAllocation' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\ComfyUI_windows_portable\ComfyUI\execution.py", line 576, in execute
+    comfy.model_prefetch.cleanup_prefetch_queues()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_prefetch.py", line 272, in cleanup_prefetch_queues
+    raise first_error
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_prefetch.py", line 244, in cleanup_prefetch_queues
+    cleanup_malloc_graph()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\ComfyUI_windows_portable\ComfyUI\comfy\model_prefetch.py", line 134, in cleanup_malloc_graph
+    graph.abort()
+    ~~~~~~~~~~~^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfy_aimdo\malloc_graph.py", line 31, in abort
+    self._call(control.lib.malloc_graph_abort)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ComfyUI_windows_portable\python_embeded\Lib\site-packages\comfy_aimdo\malloc_graph.py", line 16, in _call
+    raise RuntimeError("aimdo memory compile error")
+RuntimeError: aimdo memory compile error
+
+[32m[INFO][0m [32mPrompt executed in 427.26 seconds[0m
+Fatal Python error: Aborted
+
+Stack (most recent call first):
+  File "C:\ComfyUI_windows_portable\ComfyUI\main.py", line 464 in prompt_worker_loop
+  File "asyncio\events.py", line 89 in _run
+  File "asyncio\base_events.py", line 2060 in _run_once
+  File "asyncio\base_events.py", line 683 in run_forever
+  File "asyncio\base_events.py", line 712 in run_until_complete
+  File "asyncio\runners.py", line 119 in run
+  File "asyncio\runners.py", line 196 in run
+  File "C:\ComfyUI_windows_portable\ComfyUI\main.py", line 363 in prompt_worker
+  File "threading.py", line 995 in run
+  File "threading.py", line 1044 in _bootstrap_inner
+  File "threading.py", line 1015 in _bootstrap
+
+Extension modules: yaml._yaml, sqlalchemy.util._collections_cy, sqlalchemy.util._immutabledict_cy, sqlalchemy.sql._util_cy, sqlalchemy.sql._cache_key_cy, sqlalchemy.engine._processors_cy, sqlalchemy.engine._util_cy, sqlalchemy.engine._row_cy, sqlalchemy.engine._result_cy, markupsafe._speedups, PIL._imaging, numpy._core._multiarray_umath, numpy.linalg._umath_linalg, torch._C, torch._C._dynamo.autog

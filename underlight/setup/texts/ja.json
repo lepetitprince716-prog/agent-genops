@@ -97,5 +97,6 @@
  "setup.start.first": "数分かかることがあります。終わると、ブラウザーに机が開きます。",
  "setup.start.still": "{n} 分たちましたが、続いています。ComfyUI は初回だけ多くのファイルを読みます。次からは速くなります。",
  "setup.stopped": "うまくいきませんでした",
- "setup.start.done": "閉じる"
+ "setup.start.done": "閉じる",
+ "trouble.comfy_does_not_leave": "止まった ComfyUI を Windows が閉じられません。パソコンを再起動すると、グラフィックボードが空きます。"
 }

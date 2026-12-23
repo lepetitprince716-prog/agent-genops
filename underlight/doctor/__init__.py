@@ -1,8 +1,18 @@
+import os
+import sys
+
 from . import starting
 from . import model_files
 from . import computer, folders, last_run, packs
+from . import last_end
 from . import explaining, operations
 from .checks import Wrong, check
 from .mending import Done, mends
 
-__all__ = ["check", "Wrong", "mends", "Done", "explaining", "operations", "starting", "computer", "folders", "last_run", "model_files", "packs"]
+__all__ = ["check", "Wrong", "mends", "Done", "explaining", "operations", "starting", "computer", "folders", "last_end", "last_run", "model_files", "packs"]
+
+if "server" in sys.modules and not os.environ.get("UNDERLIGHT_TRY"):
+    from . import at_work
+
+    at_work.begin()
+    last_end.tell_the_sheets()

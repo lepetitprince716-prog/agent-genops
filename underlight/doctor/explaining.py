@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import re
 import shutil
-import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -12,9 +11,11 @@ from ..hub import Call, Repair, Trouble, jobs, near
 from ..models import called, told_size
 from . import known_messages, model_files, silent
 from .around import Around
+from .at_work import home_of
 
 Said = Callable[[Around, jobs.Failure, "re.Match[str]"], "Trouble | None"]
 _rules: list[tuple[re.Pattern[str], Said]] = []
+_CARD_FULL = r"OutOfMemoryError|Allocation on device|(?:CUDA|HIP) out of memory|CUDA error: out of memory|out of memory on your GPU"
 
 
 def says(pattern: str) -> Callable[[Said], Said]:
@@ -73,11 +74,32 @@ def input_unreadable(around: Around, failure: jobs.Failure, found: re.Match) -> 
     return Trouble("input_picture_unreadable", said=failure.message.splitlines()[0][:200])
 
 
-@says(r"OutOfMemoryError|Allocation on device|(?:CUDA|HIP) out of memory|CUDA error: out of memory|out of memory on your GPU")
+@says(_CARD_FULL)
 def card_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
-    step = "loading" if "Loader" in failure.node else "decoding" if "Decode" in failure.node else "drawing"
-    code = f"card_full_{step}"
+    code = f"card_full_{card_step(failure.node)}"
     return Trouble(code, Repair("repair", {"id": code}))
+
+
+def card_step(node: str) -> str:
+    return "loading" if "Loader" in node else "decoding" if "Decode" in node else "drawing"
+
+
+def speaks_of_a_full_card(text: str) -> bool:
+    return bool(re.search(_CARD_FULL, text, re.I))
+
+
+@says(r"\S")
+def after_a_full_card(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble | None:
+    """ComfyUI passes on only the last exception. The full card that it came from stands in its window."""
+    first = failure.message.strip().splitlines()[0]
+    end = around.window.rfind(first) if first else -1
+    if end < 0:
+        return None
+    memory_graph = "aimdo memory compile error" in failure.message
+    marks = ("Prompt executed in",) if memory_graph else ("Prompt executed in", "!!! Exception during processing !!!")
+    earlier = around.window[max(0, *(around.window.rfind(mark, 0, end) for mark in marks)):end]
+    chained = memory_graph or "another exception occurred" in earlier or "direct cause of the following exception" in earlier
+    return card_full(around, failure, found) if chained and speaks_of_a_full_card(earlier) else None
 
 
 @says(r"DefaultCPUAllocator|not enough memory|WinError 1455|paging file is too small|MemoryError|std::bad_alloc|bad allocation")
@@ -162,16 +184,10 @@ def _pack_of_others(around: Around, failure: jobs.Failure) -> Trouble | None:
     if not packs:
         return None
     said = f"{failure.message.splitlines()[0] if failure.message else failure.kind}"[:200]
-    home = _home_of(failure.node)
+    home = home_of(failure.node)
     if packs[-1] == home:
         return Trouble("pack_failed", Repair("check_computer"), pack=home, node=failure.node, said=said)
     return Trouble("pack_in_the_way", Repair("repair", {"id": f"pack_in_the_way:{packs[-1]}"}), pack=packs[-1], node=failure.node, said=said)
-
-
-def _home_of(node: str) -> str:
-    known = getattr(sys.modules.get("nodes"), "NODE_CLASS_MAPPINGS", {}).get(node)
-    module = getattr(known, "RELATIVE_PYTHON_MODULE", "") or ""
-    return module.partition(".")[2] if module.startswith("custom_nodes.") else ""
 
 
 def _file_of(around: Around, failure: jobs.Failure) -> Path | None:

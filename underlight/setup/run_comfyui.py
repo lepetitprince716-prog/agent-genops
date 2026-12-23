@@ -1,6 +1,7 @@
 """The window ComfyUI runs in: `python run_comfyui.py <log> <title> <sentence> <python> [arguments]`.
 
 It shows what ComfyUI says, keeps it in a file, and starts ComfyUI again when it finds a note "again" beside that file.
+The file begins with the number of ComfyUI's process and ends with the code it left. Without the code it still runs, or the whole window was closed.
 """
 import codecs
 import os
@@ -31,11 +32,14 @@ def run(log, command):
     read = codecs.getincrementaldecoder("utf-8")("replace").decode
     said = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}
     with open(log, "wb") as kept, subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=said) as comfy:
+        kept.write(b"[Underlight] process %d\n" % comfy.pid)
+        kept.flush()
         while piece := comfy.stdout.read1(65536):
             kept.write(piece)
             kept.flush()
             sys.stdout.write(read(piece))
             sys.stdout.flush()
+        kept.write(b"\n[Underlight] ended %d\n" % comfy.wait())
     return comfy.returncode
 
 

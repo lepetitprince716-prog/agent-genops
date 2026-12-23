@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from dataclasses import replace
 from importlib.util import find_spec
@@ -248,9 +250,117 @@ class Runner(InAFolder):
             "if not seen.exists():\n    seen.touch(); pathlib.Path(sys.argv[1] + '.again').touch()\nelse:\n    print('second'); sys.exit(3)\n", encoding="utf-8")
         done = subprocess.run([sys.executable, str(SETUP / "run_comfyui.py"), str(log), "title", "sentence", sys.executable, str(child), str(log)], capture_output=True, timeout=60)
         self.assertEqual(3, done.returncode)
-        self.assertEqual("画图\r\nsecond\r\n".replace("\r\n", os.linesep), log.read_bytes().decode("utf-8"))
+        kept = log.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertRegex(kept, r"\A\[Underlight\] process \d+\n画图\nsecond\n\n\[Underlight\] ended 3\n\Z")
+        self.assertEqual((starting.window(log).left, starting.window(Path(f"{log}.before")).left), (3, 0))
         self.assertEqual(2, done.stdout.count(b"sentence"))
         self.assertFalse(Path(str(log) + ".again").exists())
+
+
+ENGINE = """
+import socket, sys, time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+port, wait = int(sys.argv[1]), float(sys.argv[2])
+class Slow(BaseHTTPRequestHandler):
+    def do_GET(self):
+        time.sleep(wait)
+        self.send_response(200); self.end_headers(); self.wfile.write(b"{}")
+    def log_message(self, *_): pass
+print("To see the GUI go to: http://127.0.0.1:%d" % port)
+print(sys.stdin.read(), flush=True)
+door = HTTPServer(("127.0.0.1", port), Slow)
+door.serve_forever() if wait else time.sleep(600)
+"""
+CRY = 'Fatal Python error: Aborted\n\nStack (most recent call first):\n  File "C:\\ComfyUI\\main.py", line 464 in prompt_worker_loop\n  File "asyncio\\runners.py", line 196 in run\n  File "C:\\ComfyUI\\main.py", line 363 in prompt_worker\n  File "threading.py", line 1015 in _bootstrap\n\nExtension modules: numpy.random (total: 1)\n'
+
+
+@unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
+class BrokenDown(InAFolder):
+    def engine(self, says: str, wait: float = 0) -> places.LastStart:
+        """A program called main.py in our window: it takes calls and answers after `wait` seconds, or never."""
+        import psutil
+
+        (self.home / "main.py").write_text(ENGINE, encoding="utf-8")
+        here = places.Places(self.home, self.home, self.home / "user", self.home, self.home, {})
+        port, log = starting.free_port("127.0.0.1", 18700), starting.log_file(here)
+        window = subprocess.Popen([sys.executable, str(SETUP / "run_comfyui.py"), str(log), "t", "s", sys.executable, str(self.home / "main.py"), str(port), str(wait)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+        whole = psutil.Process(window.pid)
+        window.stdin.write(says.encode("utf-8"))
+        window.stdin.close()
+        said = says.replace("\x1b[32m", "").replace("\x1b[0m", "").strip()
+        self.addCleanup(lambda: (self.end(whole), window.wait(20)))
+        until = time.monotonic() + 30
+        while not (seen := starting.window(log)) or said not in seen.text.replace("\r", ""):
+            self.assertLess(time.monotonic(), until)
+            time.sleep(0.05)
+
+        self.addCleanup(lambda: psutil.pid_exists(self.pid) and self.end(psutil.Process(self.pid)))
+        self.window, self.pid = window, seen.process
+        last = places.LastStart(f"http://127.0.0.1:{port}", self.pid, sys.executable, (), str(self.home), here)
+        note = self.home / "starting.json"
+        note.write_text(json.dumps({"url": last.url, "pid": window.pid, "began": whole.create_time()}))
+        for what in (mock.patch.object(starting, "_NOTE", note), mock.patch.object(places, "last_start", lambda: last)):
+            what.start()
+            self.addCleanup(what.stop)
+        return last
+
+    def end(self, process) -> None:
+        import psutil
+
+        with contextlib.suppress(psutil.NoSuchProcess):
+            several = [*process.children(recursive=True), process]
+            for one in several:
+                with contextlib.suppress(psutil.NoSuchProcess):
+                    one.kill()
+            psutil.wait_procs(several, 20)
+
+    def stays(self, last: places.LastStart) -> None:
+        import psutil
+
+        self.assertIsNone(starting.broken_down(last))
+        starting.end_broken(last)
+        self.assertTrue(psutil.pid_exists(self.pid))
+        self.assertEqual(self.window.pid, starting.begin(None).pid)
+
+    def test_one_that_broke_down_and_stays_is_told_and_ended_with_its_window(self):
+        import psutil
+
+        last = self.engine(CRY)
+        with self.assertRaises(Trouble) as told:
+            starting.begin(None)
+        self.assertEqual("comfy_broke_and_stays", told.exception.code)
+        starting.end_broken(last)
+        self.assertFalse(psutil.pid_exists(self.pid))
+        self.assertIsNone(starting.ours())
+        self.assertIsNone(starting.broken_down(last))
+
+    def test_one_that_only_does_not_answer_is_left_alone(self):
+        self.stays(self.engine("loading a large model"))
+
+    def test_one_that_answers_slowly_is_left_alone_whatever_stands_in_its_window(self):
+        self.stays(self.engine(CRY, wait=1.2))
+
+    def test_the_cry_of_a_program_that_comfyui_started_is_not_its_own(self):
+        self.stays(self.engine(CRY.replace("ComfyUI\\main.py", "tools\\worker.py").replace("prompt_worker", "main")))
+
+    def test_one_that_goes_on_speaking_has_not_broken_down(self):
+        self.stays(self.engine(CRY + "\x1b[32m[INFO]\x1b[0m got prompt\n"))
+
+    def test_a_number_that_another_program_has_now_is_never_ended(self):
+        last = self.engine(CRY)
+        log = starting.log_file(last.places)
+        other = Path(f"{log}.other")
+        other.write_bytes(log.read_bytes().replace(b"process %d" % self.pid, b"process %d" % os.getpid()))
+        with mock.patch.object(starting, "log_file", return_value=other):
+            self.assertIsNone(starting.broken_down(last))
+
+    def test_when_windows_does_not_let_go_it_is_said(self):
+        import psutil
+
+        last = self.engine(CRY)
+        with mock.patch.object(psutil.Process, "kill", side_effect=psutil.AccessDenied), self.assertRaises(Trouble) as told:
+            starting.end_broken(last)
+        self.assertEqual("comfy_does_not_leave", told.exception.code)
 
 
 class Words(unittest.TestCase):

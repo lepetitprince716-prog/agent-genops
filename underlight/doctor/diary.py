@@ -10,7 +10,7 @@ import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Callable, Literal, TypeVar
+from typing import Any, Callable, Literal, TypeVar
 
 _SAID = (
     re.compile(r"Cannot import (?P<path>.+?) module for custom nodes: (?P<said>.*)"),
@@ -20,12 +20,14 @@ _SAID = (
 T = TypeVar("T")
 _writing = threading.Lock()
 NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
+AT_WORK = NOTE.with_name("at_work.json")
 
 
 @dataclass
 class Start:
     """`loading` is the pack ComfyUI is busy with. `good` lists the packs of the last start that ended well.
-    `failed` holds what ComfyUI said about each pack it could not load."""
+    `failed` holds what ComfyUI said about each pack it could not load. `broke` is the error that ended ComfyUI once it was up, and the
+    node behind it where that is certain. `before` is the run before this one, in the form of `run`."""
 
     pid: int = 0
     began: float = 0
@@ -35,6 +37,17 @@ class Start:
     folders: list[str] = field(default_factory=list)
     good: list[str] = field(default_factory=list)
     failed: dict[str, str] = field(default_factory=dict)
+    broke: dict[str, str] = field(default_factory=dict)
+    before: dict[str, Any] = field(default_factory=dict)
+
+
+def run(start: Start) -> dict[str, Any]:
+    """What is known of a ComfyUI that was up: when it began, the error that ended it, and the nodes that were at work at the last moment."""
+    try:
+        seen = json.loads(AT_WORK.read_bytes().split(b"\n")[0])
+    except (OSError, ValueError):
+        seen = {}
+    return {"began": start.began, "broke": start.broke, "at_work": seen["nodes"] if seen.get("pid") == start.pid else []}
 
 
 def read() -> Start | None:
@@ -61,6 +74,8 @@ def begin() -> None:
 
     before = read()
     start = Start(pid=os.getpid(), began=time.time(), since=time.time(), folders=folder_paths.get_folder_paths("custom_nodes"), good=before.good if before else [])
+    if before:
+        start.before = run(before) if before.state == "up" else before.before
     write(start)
     threading.Thread(target=_follow, args=(start,), name="underlight start diary", daemon=True).start()
     atexit.register(_ended, start)

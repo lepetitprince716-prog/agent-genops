@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -11,10 +12,18 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from ..hub import Call, Repair, Trouble, places
+from ..hub.comfy import Comfy
 
 RUNNER = Path(__file__).with_name("run_comfyui.py")
 _NOTE = places.PACK / ".state" / "starting.json"
 _MAIN = "main.py"
+_MUCH = 4_000_000
+_COLOUR = re.compile(r"\x1b\[[\d;]*m")
+_OPENED, _LEFT = re.compile(rb"\A\[Underlight\] process (\d+)"), re.compile(r"^\[Underlight\] ended (-?\d+)\s*\Z", re.M)
+_BROKE = re.compile(r"^Fatal Python error: .*", re.M)
+_SPEAKS = re.compile(r"^(?:\[(?:DEBUG|DETAIL|INFO|WARNING|ERROR|CRITICAL)\]|got prompt|Prompt executed)", re.M)
+_OWN_THREAD = re.compile(r'main\.py", line \d+ in (?:prompt_worker|start_all|run)\b')
+_ADDRESS = re.compile(r"To see the GUI go to: (https?://[^\s/]+)")
 
 
 @dataclass(frozen=True)
@@ -26,11 +35,23 @@ class Started:
     began: float
 
 
+@dataclass(frozen=True)
+class Window:
+    """What our window kept of one ComfyUI. `left` is the code it ended with, None while it runs and when the window was closed. `at`: when the last word came."""
+
+    process: int
+    text: str
+    left: int | None
+    at: float
+
+
 def begin(call: Call) -> Started:
     """Starts ComfyUI, or returns the one that is on its way already."""
-    if (known := ours()) or (known := _busy(places.last_start())):
-        return known
     last = places.last_start()
+    if last and broken_down(last):
+        raise Trouble("comfy_broke_and_stays", Repair("repair", {"id": "comfy_broke_and_stays"}))
+    if (known := ours()) or (known := _busy(last)):
+        return known
     if last is None or not Path(last.python).is_file():
         # also after the whole folder was moved
         last = first_time(call)
@@ -67,6 +88,94 @@ def start_again() -> None:
 
 def log_file(here: places.Places) -> Path:
     return here.data / "comfyui.log"
+
+
+def window(log: Path) -> Window | None:
+    try:
+        with log.open("rb") as file:
+            opened, whole = _OPENED.match(file.read(60)), file.seek(0, os.SEEK_END)
+            file.seek(max(whole - _MUCH, 0))
+            text = _COLOUR.sub("", file.read().decode("utf-8", "replace").replace("\r\n", "\n"))
+            at = os.fstat(file.fileno()).st_mtime
+    except OSError:
+        return None
+    left = _LEFT.search(text)
+    return Window(int(opened[1]), text, int(left[1]) if left else None, at) if opened else None
+
+
+def last_cry(text: str) -> str:
+    """What Python wrote when ComfyUI broke down. Empty when ComfyUI went on speaking: then another program that writes into the same window broke down."""
+    found = [*_BROKE.finditer(text)]
+    cry = text[found[-1].start():] if found else ""
+    return "" if _SPEAKS.search(cry) else cry
+
+
+def broken_down(last: places.LastStart) -> Started | None:
+    """A ComfyUI that broke down and whose process stays, often with all of the graphics card's memory.
+
+    One that is only slow must never be taken for it. So three things have to come together: a last cry with nothing said after it,
+    no answer, and the frames of ComfyUI's own thread in that cry. A program started by ComfyUI cries into the same window, and only
+    a cry without any frames is believed when the process has stopped doing anything.
+    """
+    seen = window(log_file(last.places))
+    if seen is None or seen.left is not None or not (cry := last_cry(seen.text)):
+        return None
+    try:
+        import psutil
+    except ImportError:
+        return None
+    try:
+        process = psutil.Process(seen.process)
+        began = process.create_time()
+        # A number that was given to another program since belongs to one that began after the last word.
+        if began > seen.at or not _is_comfyui(process):
+            return None
+    except psutil.Error:
+        return None
+    from ..doctor.process import work_of
+
+    named = _ADDRESS.search(seen.text)
+    url = named[1].replace("0.0.0.0", "127.0.0.1").replace("[::]", "[::1]") if named else last.url
+    before = work_of(seen.process)
+    for _ in range(2):
+        if Comfy(url).answers():
+            return None
+        time.sleep(0.4)
+    still = 'File "' not in cry and before is not None and work_of(seen.process) == before
+    return Started(url, seen.process, began) if still or _OWN_THREAD.search(cry) else None
+
+
+def end_broken(last: places.LastStart) -> None:
+    """Ends the process of a ComfyUI that broke down, and the window around it. Looks once more first: the person may press much later."""
+    seen = broken_down(last)
+    if seen is None:
+        return
+    import psutil
+
+    try:
+        process = psutil.Process(seen.pid)
+        if process.create_time() != seen.began:
+            return
+        # The Python of a venv is two processes, and the second one is ComfyUI.
+        several = [process, *(child for child in process.children(recursive=True) if _is_comfyui(child))]
+        for one in several:
+            one.kill()
+        stay = psutil.wait_procs(several, 15)[1]
+    except psutil.NoSuchProcess:
+        stay = []
+    except psutil.AccessDenied:
+        stay = [process]
+    if stay:
+        raise Trouble("comfy_does_not_leave")
+    until = time.monotonic() + 5
+    while (around := ours()) and time.monotonic() < until:
+        time.sleep(0.1)
+    if around:
+        psutil.Process(around.pid).kill()
+
+
+def _is_comfyui(process) -> bool:
+    return any(word.replace("\\", "/").endswith(_MAIN) for word in process.cmdline())
 
 
 def first_time(call: Call) -> places.LastStart:
@@ -106,7 +215,7 @@ def _busy(last: places.LastStart | None) -> Started | None:
         return None
     try:
         process = psutil.Process(last.pid)
-        if any(word.replace("\\", "/").endswith(_MAIN) for word in process.cmdline()):
+        if _is_comfyui(process):
             return Started(last.url, last.pid, process.create_time())
     except psutil.Error:
         pass

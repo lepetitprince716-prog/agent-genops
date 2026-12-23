@@ -1,0 +1,172 @@
+"""ComfyUI ended itself while it was up, or broke down and its process stays."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import time
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ..hub import Call, Next, Repair, Trouble, places, settings, sheets
+from ..hub.comfy import Comfy
+from ..setup import starting as window
+from . import diary
+from .around import Around
+from .checks import Wrong, check
+from .explaining import card_step, speaks_of_a_full_card
+from .last_run import last_run
+from .mending import Done, mends
+from .packs import out_of_use
+from .process import process_began
+
+# What taskkill, the task manager, Ctrl+C, a closed window and our own buttons leave behind.
+_BY_HAND = {0, 1, 15, 130, 137, 143, 0xC000013A, 0xFFFFFFFF, -1, -2, -9, -15}
+_CRY = re.compile(r"^(?:Fatal Python error|Windows fatal exception): .*", re.M)
+
+
+@dataclass(frozen=True)
+class End:
+    """`sure`: what this node handed over ended ComfyUI. Otherwise it was only at work then. `node` and `pack` stay empty where nobody can know them."""
+
+    said: Any = ""
+    node: str = ""
+    pack: str = ""
+    sure: bool = False
+    card: bool = False
+    cry: str = ""
+
+    def trouble(self, around: Around) -> Trouble:
+        if self.card:
+            return Trouble("card_full_ended", *(() if around.running else (Repair("open_desk"),)))
+        if not self.pack:
+            report = Repair("check_computer", {"report": True})
+            return Trouble("comfy_ended_at", report, node=self.node, said=self.said) if self.node else Trouble("comfy_ended", report, said=self.said)
+        code = "answer_ended_comfy" if self.sure else "comfy_ended_in_pack"
+        return Trouble(code, out_of_use(around, code, self.pack), pack=self.pack, node=self.node, said=self.said)
+
+
+@check("last_end")
+def last_end(around: Around) -> Iterator[Wrong]:
+    if around.last is None or around.start is None:
+        return
+    if not around.running:
+        if window.broken_down(around.last):
+            yield Wrong(Trouble("comfy_broke_and_stays", Repair("repair", {"id": "comfy_broke_and_stays"})), "shut")
+        elif around.start.state == "up" and (began := process_began(around.start.pid)) and abs(began - around.start.began) < 300:
+            yield Wrong(Trouble("comfy_is_silent", Repair("open_desk")), "watch")
+    end = ended(around)
+    if end is None or _is_over(around, end):
+        return
+    yield Wrong(end.trouble(around), "stops", end.pack)
+
+
+@mends("comfy_broke_and_stays")
+def end_and_start(around: Around, wrong: Wrong) -> Done:
+    window.end_broken(around.last)
+    window.begin(around.call)
+    return Done("comfy_started_afresh", next=Next("open_desk", {}, around.call.say("doctor.next.open")), later="start")
+
+
+def ended(around: Around) -> End | None:
+    """How ComfyUI ended itself: this one while it is closed, the one before while it runs. None when it was closed, or when nothing says that it was not."""
+    return around.once("ended", lambda: _ended(around))
+
+
+def _ended(around: Around) -> End | None:
+    start = around.start
+    closed = start.state == "up" and not around.running
+    run = diary.run(start) if closed else start.before
+    if not run:
+        return None
+    if broke := run["broke"]:
+        pack = broke.get("pack", "")
+        return None if _put_aside(around, pack) else End(broke["said"], broke.get("node", ""), _here(around, pack), sure=bool(pack))
+    seen = _window_of(around, run["began"], time.time() if closed else start.began)
+    if seen is None:
+        return None
+    by_itself = seen.left is not None and seen.left not in _BY_HAND
+    cry = window.last_cry(seen.text)
+    if by_itself and not cry and (found := [*_CRY.finditer(seen.text)]):
+        cry = seen.text[found[-1].start():]
+    if not cry and not by_itself:
+        return None
+    if cry and speaks_of_a_full_card("".join(seen.text.split("Prompt executed in")[-2:])):
+        return End(cry.splitlines()[0][:200], _only(run["at_work"]).get("node", ""), card=True, cry=cry)
+    at = _only(run["at_work"])
+    if at and _put_aside(around, at["pack"]):
+        return None
+    # A pack is named beside the node that was at work, never alone: its code may only have been passing by.
+    pack = at and _here(around, at["pack"]) or at and next(filter(None, (_here(around, name) for name in re.findall(r'File "[^"]*[\\/]custom_nodes[\\/]([^"\\/]+)', cry))), "")
+    return End(cry.splitlines()[0][:200] if cry else {"text": "doctor.left_with", "code": str(seen.left)}, at.get("node", ""), pack or "", cry=cry)
+
+
+def _window_of(around: Around, began: float, until: float) -> window.Window | None:
+    """Our window's words about this run. Somebody may have started ComfyUI without our window since, or before."""
+    log = window.log_file(around.last.places)
+    for path in (log, Path(f"{log}.before")):
+        if (seen := window.window(path)) and began <= seen.at <= until + 1:
+            return seen
+    return None
+
+
+def _only(nodes: list[dict[str, str]]) -> dict[str, str]:
+    return nodes[0] if len(nodes) == 1 else {}
+
+
+def _here(around: Around, pack: str) -> str:
+    return next((name for name in around.packs if name in (pack, f"{pack}.py")), "") if pack else ""
+
+
+def _put_aside(around: Around, pack: str) -> bool:
+    """Our own pack is not among `around.packs`, but it is here."""
+    return bool(pack) and not {pack, f"{pack}.py"} & diary.packs(around.pack_folders).keys()
+
+
+def _is_over(around: Around, end: End) -> bool:
+    run = last_run(around)
+    if end.card and run and run.trouble and run.trouble.code.startswith("card_full_"):
+        return True
+    return not end.pack and around.running and run is not None and run.at > around.start.began and not (run.failure or run.trouble)
+
+
+def tell_the_sheets() -> None:
+    """The start of ComfyUI marks what was being drawn as lost, and drawing it again would end the same way. Where the reason is known, the sheet gets it."""
+    here = places.inside()
+    lost = _being_drawn(here)
+    if lost:
+        threading.Thread(target=_tell, args=(here, lost), name="underlight after a broken run", daemon=True).start()
+
+
+def _being_drawn(here: places.Places) -> list[tuple[str, str]]:
+    try:
+        noted = json.loads((here.data / "drawing.json").read_text(encoding="utf-8"))
+        call = Call("en", "page", here, None)
+        return [(sheet, version) for sheet, version in noted if sheets.read(call, sheet).version(version).state == "drawing"]
+    except (OSError, ValueError, Trouble):
+        return []
+
+
+def _tell(here: places.Places, lost: list[tuple[str, str]], patience: float = 120) -> None:
+    until = time.monotonic() + patience
+    while (note := diary.read()) is None or note.pid != os.getpid() or note.state != "up":
+        if time.monotonic() > until:
+            return
+        time.sleep(0.5)
+    call = Call("en", "page", here, Comfy(places.last_start().url))
+    around = Around(call)
+    end = ended(around)
+    if end is None or not (end.card or end.pack):
+        return
+    code = f"card_full_{card_step(end.node)}"
+    trouble = Trouble(code, Repair("repair", {"id": code})) if end.card else end.trouble(around)
+    while lost and time.monotonic() < until:
+        for sheet, version in [*lost]:
+            told = sheets.read(call, sheet).version(version).trouble
+            if told and told["code"] == "drawing_lost":
+                sheets.change(call, sheet, version, trouble=trouble.told(settings.language(call)))
+                lost.remove((sheet, version))
+        time.sleep(0.5)

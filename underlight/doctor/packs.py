@@ -6,6 +6,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
+from ..hub import Repair, Trouble
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
@@ -24,7 +25,7 @@ def packs(around: Around) -> Iterator[Wrong]:
         elif name in failed:
             missing = _MISSING.search(failed[name])
             if missing:
-                yield _wrong("pack_misses_module", name, module=missing[1])
+                yield _without_module(around, name, missing[1])
             else:
                 yield _wrong("pack_not_loading", name, said=failed[name])
         own = _own_name(path)
@@ -34,7 +35,7 @@ def packs(around: Around) -> Iterator[Wrong]:
         names.setdefault(own, name)
 
 
-@mends("pack_misses_module", "pack_not_loading", "pack_twice", "pack_in_the_way", asks=True)
+@mends("answer_ended_comfy", "comfy_ended_in_pack", "pack_misses_module", "offered_pack_misses_module", "pack_not_loading", "pack_twice", "pack_in_the_way", asks=True)
 def put_aside(around: Around, wrong: Wrong) -> Done:
     with aside.changing(around.call, wrong.id) as hand:
         hand.off(around.packs[wrong.about], ".disabled")
@@ -48,6 +49,31 @@ def lift(around: Around, wrong: Wrong) -> Done:
         outer = hand.off(path, ".disabled")
         hand.move(outer / wrong.trouble.facts["inner"], path)
     return Done("pack_lifted", {"pack": wrong.about}, later="restart" if around.running else "")
+
+
+def out_of_use(around: Around, code: str, pack: str) -> Repair:
+    """How a pack is put out of use. One that came through our list is taken back there, because its folder belongs to a set."""
+    path = around.packs[pack]
+    if _in_a_set(around, path):
+        return Repair("take_back_pack", {"pack": path.parent.parent.name})
+    return Repair("repair", {"id": f"{code}:{pack}"})
+
+
+def _in_a_set(around: Around, path: Path) -> bool:
+    return path.is_relative_to(around.call.places.data / "packs")
+
+
+def _without_module(around: Around, name: str, module: str) -> Wrong:
+    from ..packs import theirs
+
+    path = around.packs[name]
+    offer = None if _in_a_set(around, path) else theirs.offer_for(theirs.known(path))
+    if offer:
+        code = "offered_pack_misses_module"
+        return Wrong(Trouble(code, Repair("add_pack", {"pack": offer.id}), Repair("repair", {"id": f"{code}:{name}"}), pack=name, module=module), "spoils", name)
+    listed = (path / "requirements.txt").is_file()
+    needs = {"text": "doctor.its_requirements", "pack": name} if listed else module
+    return _wrong("pack_misses_module", name, module=module, needs=needs, python=around.last.python if around.last else "python")
 
 
 def _wrong(code: str, pack: str, **facts: str) -> Wrong:

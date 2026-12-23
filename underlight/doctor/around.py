@@ -11,6 +11,7 @@ from typing import Any
 
 from .. import machine
 from ..hub import Call, places
+from ..setup import starting
 from . import diary
 
 
@@ -68,6 +69,18 @@ class Around:
     @property
     def start(self) -> diary.Start | None:
         return self.once("start", diary.read)
+
+    @property
+    def window(self) -> str:
+        """What this ComfyUI wrote into its window, as far as anybody kept it."""
+        return self.once("window", self._window)
+
+    def _window(self) -> str:
+        kept = starting.window(starting.log_file(self.call.places))
+        whole = kept.text if kept and (self.start is None or kept.at >= self.start.began) else ""
+        # ComfyUI itself remembers its last 300 pieces.
+        pieces = list(getattr(sys.modules.get("app.logger"), "logs", None) or ())
+        return f"{whole}\n{''.join(piece['m'] for piece in pieces)}"
 
     @property
     def pack_folders(self) -> list[str]:

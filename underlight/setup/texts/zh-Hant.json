@@ -97,5 +97,6 @@
  "setup.start.first": "可能需要幾分鐘，好了畫桌會在瀏覽器裡開啟。",
  "setup.start.still": "已經 {n} 分鐘，還在繼續。ComfyUI 第一次要讀很多檔案，之後會快得多。",
  "setup.stopped": "沒有成功",
- "setup.start.done": "關閉"
+ "setup.start.done": "關閉",
+ "trouble.comfy_does_not_leave": "Windows 關不掉當掉的 ComfyUI。請重新開機，顯示卡就會空出來。"
 }

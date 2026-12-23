@@ -39,6 +39,16 @@ In `explaining.py`. The pattern is searched in ComfyUI's own words. Take them fr
 
 Messages without a rule here are looked up in `known_messages.json`. It is copied from the toolbox's `comfyui/skills/comfyui/data/errors.json` by `python underlight/doctor/copy_known.py`. To add one, name its id and a sentence in `known_messages.py`, write the sentence in the five languages, and run the script.
 
+A new exception can hide the one it came from, and ComfyUI passes on only the last. `around.window` holds what ComfyUI wrote; `after_a_full_card` looks there for the first one.
+
+## How ComfyUI ended
+
+`last_end.py` tells how a ComfyUI that was up ended by itself. It needs one of three proofs: the error that `at_work.py` caught on its way out, Python's last cry in our window, or an exit code that no closing hand leaves behind. Without a proof nothing is said. A pack is named only beside the one node that was at work, and never when the card was full.
+
+`at_work.py` runs inside ComfyUI and writes down the node before it begins, in `.state/at_work.json`. `diary.py` keeps the run before this one under `before`, so the reason is still told after ComfyUI has been started again, once.
+
+A ComfyUI that broke down can stay as a process and keep the card. `setup/starting.py` recognises it with `broken_down` and ends it with `end_broken`. Slow is not broken: without a last cry it is never ended.
+
 ## Add a silent fault
 
 A rule in `silent.py` reads a graph and gives the graph without the fault. Which text encoder, VAE and sizes belong to a model stands in `families.json`.
@@ -54,7 +64,7 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 
 ## What bites
 
-- ComfyUI writes no log file. `prestartup_script.py` starts a diary that follows which pack is being loaded; that is how a pack that ends the process is known by name. A pack that comes earlier in the alphabet and ends the process in its own prestartup script leaves no trace there. The doctor then only knows which packs are new since the last good start, and finds the culprit by trying.
+- ComfyUI writes no log file, only our own window keeps one. `prestartup_script.py` starts a diary that follows which pack is being loaded; that is how a pack that ends the process is known by name. A pack that comes earlier in the alphabet and ends the process in its own prestartup script leaves no trace there. The doctor then only knows which packs are new since the last good start, and finds the culprit by trying.
 - A pack that raises an error does not stop the start, ComfyUI catches it. Only `sys.exit`, a crash or waiting for ever does.
 - Trying the start uses `--quick-test-for-ci`: ComfyUI loads every pack and ends before it opens its port. Our own pack is left out, so that the note of the last real start stays.
 - `sys.modules` gets a pack's path with every `.` written as `_x_`.
@@ -63,4 +73,7 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 - A model put aside as `.damaged` keeps its space on the drive until the person throws it away.
 - A question and its answer live in ComfyUI's process. While it is closed nobody can be asked; such a repair offers to open the desk.
 - A slow computer is not a broken one. `try_start` calls a start hanging only when it wrote, calculated and read nothing for 15 seconds, and a pack is put aside only after a start with that pack alone stopped or hung. Without `psutil` only the output is seen.
+- "Windows fatal exception" is often survived. Only "Fatal Python error" with nothing said after it, or an exit code, is an end.
+- A program that ComfyUI starts writes into the same window, its crash too. The frames of `main.py` tell them apart.
+- A ComfyUI started without our window leaves no words and no exit code. Then only an error that Python itself raised is known. The exit codes 0 and 1 are also what closing it leaves.
 - `repair` says `fine` and `repaired` only when every check it depends on was in time.

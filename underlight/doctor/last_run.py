@@ -100,7 +100,7 @@ def _draw(around: Around, run: Run, graph: Graph) -> Done:
 
 def _is_over(around: Around, told: Trouble) -> bool:
     """A sheet keeps its trouble for good. What another check looks at itself, or what has been put right since, is not told again."""
-    if told.code == "pack_in_the_way":
+    if told.code in ("pack_in_the_way", "answer_ended_comfy", "comfy_ended_in_pack"):
         return told.facts["pack"] not in around.packs
     if told.code == "input_picture_gone":
         return (around.call.places.input / told.facts["file"]).exists()

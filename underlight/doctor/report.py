@@ -6,8 +6,10 @@ from typing import Any
 
 from .. import machine
 from ..hub import Call
+from ..hub.texts import worded
 from .around import Around
 from .checks import Looked
+from .last_end import ended
 from .last_run import last_run
 
 _SECRET = re.compile(
@@ -42,6 +44,8 @@ def write(call: Call, around: Around, looked: Looked) -> str:
     if run and run.failure:
         words = run.failure
         lines += ["", f"ComfyUI's own words, at {words.node or 'the start'}:", f"{words.kind}: {words.message[:600]}", *_steps(words.trace)]
+    if end := ended(around) if around.start else None:
+        lines += ["", f"How ComfyUI ended the last time, at {end.node or 'a node that is not known'}:", worded("en", end.said), *_steps(end.cry)]
     return without_private("\n".join(lines)) + "\n"
 
 
@@ -63,8 +67,10 @@ def _last_name(found: re.Match[str]) -> str:
 
 
 def _steps(trace: str) -> list[str]:
-    found = re.findall(r'File "([^"]+)", line (\d+), in (\S+)', trace)
-    return [f"  {path}:{line} {name}" for path, line, name in found[-4:]]
+    found = re.findall(r'File "([^"]+)", line (\d+),? in (\S+)', trace)
+    # Python writes a traceback with the last step at the end, and the cry of a crash with the last step first.
+    last = found[:4] if "most recent call first" in trace else found[-4:]
+    return [f"  {path}:{line} {name}" for path, line, name in last]
 
 
 def _flags(words: list[str]) -> str:

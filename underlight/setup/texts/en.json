@@ -97,5 +97,6 @@
  "setup.start.first": "This can take a few minutes. The desk then opens in your browser.",
  "setup.start.still": "{n} min so far, and still going. ComfyUI reads many files the first time; later it is quicker.",
  "setup.stopped": "This did not work",
- "setup.start.done": "Close"
+ "setup.start.done": "Close",
+ "trouble.comfy_does_not_leave": "Windows cannot close the ComfyUI that broke down. Restart the computer, that frees the graphics card."
 }
