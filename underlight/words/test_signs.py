@@ -14,6 +14,6 @@ class Signs(unittest.TestCase):
 
     def test_which_model_writes_which_letters(self):
         for writing, words, left in (
-            ("anima", "「小心恐龙」", ["小心恐龙"]), ("anima", 'a sign, "OPEN"', ["OPEN"]), ("anima", "小心恐龙", []), ("krea2", 'a sign, "OPEN"', []), ("krea2", "「小心恐龙」 \"CAFÉ\"", ["小心恐龙"]), ("moss", "「小心恐龙」", []), ("moss", "「营业中！」 \"Crêperie Zoé 24\"", []), ("moss", "「請勿餵鴨」", ["請勿餵鴨"]), ("moss", "「本日休業」と「猫バス停」", ["本日休業", "猫バス停"]), ("moss", '"꽃집" 간판', ["꽃집"]), ("krea2", '"24"', []), ("anima", '"24"', ["24"]), ("klein_change", "「小心恐龙」", []),
+            ("anima", "「小心恐龙」", ["小心恐龙"]), ("anima", 'a sign, "OPEN"', ["OPEN"]), ("anima", "小心恐龙", []), ("krea2", 'a sign, "OPEN"', []), ("krea2", "「小心恐龙」 \"CAFÉ\"", ["小心恐龙"]), ("moss", "「小心恐龙」", []), ("moss", "「营业中！」 \"Crêperie Zoé 24\"", []), ("moss", "вывеска «Тёплый хлеб»", []), ("krea2", "вывеска «Тёплый хлеб»", ["Тёплый хлеб"]), ("moss", "«Φρέσκο ψάρι»", ["Φρέσκο ψάρι"]), ("moss", "「請勿餵鴨」", ["請勿餵鴨"]), ("moss", "「本日休業」と「猫バス停」", ["本日休業", "猫バス停"]), ("moss", '"꽃집" 간판', ["꽃집"]), ("krea2", '"24"', []), ("anima", '"24"', ["24"]), ("klein_change", "「小心恐龙」", []),
         ):
             self.assertEqual(unwritten(writing, words), left, (writing, words))

@@ -6,7 +6,7 @@ import re
 from .reading import LETTERING
 
 WRITES: dict[str, set[str]] = {
-    "moss": {"latin", "simplified"},
+    "moss": {"latin", "cyrillic", "simplified"},
     "krea2": {"latin"},
     "anima": set(),
 }
@@ -14,6 +14,7 @@ WRITES: dict[str, set[str]] = {
 _TITLES = "《‘"
 """What stands between these is mostly the name of a book or a word somebody stresses."""
 _LATIN = re.compile(r"[\x20-\u024f\u1e00-\u1eff]")
+_CYRILLIC = re.compile(r"[\u0400-\u052f]")
 _HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
 
 
@@ -34,6 +35,8 @@ def _scripts(sign: str) -> set[str]:
 def _script(letter: str) -> str:
     if _LATIN.match(letter):
         return "latin"
+    if _CYRILLIC.match(letter):
+        return "cyrillic"
     return "simplified" if _HAN.match(letter) and _in_simplified(letter) else "other"
 
 
