@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, operation, tasks
-from . import running, state
+from . import running, state, words
 from .checking import copying
 from .describing import describing
 
@@ -28,7 +29,8 @@ def train_status(
     if job.stage == "train" and job.run and job.run.why != "new":
         if wait and job.run.state in running.ACTIVE:
             job = running.wait(call, job, _LONGEST)
-        return running.standing(call, job)
+        told = running.standing(call, job)
+        return told if wait or call.door == "page" else replace(told, result={**told.result, "guide": words.guide("watching")})
     kept = job.kept_pictures
     told: dict[str, Any] = {
         "training": job.id, "name": job.name, "aim": job.aim, "base": call.say(f"training.base.{job.recipe['base']}"), "stage": job.stage,

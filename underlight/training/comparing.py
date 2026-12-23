@@ -189,7 +189,7 @@ def _asked(call: Call, job: state.Training, place: Path, which: str, sheet: stat
         "training": job.id, "rows": [{"row": row["id"], "idea": label(call, row), **({"answer": sheet.answers[row["id"]]} if row["id"] in sheet.answers else {})} for row in sheet.rows],
         "columns": [{"column": column["id"], "is": head(call, job, column, which)} for column in sheet.columns],
         "question": call.say(f"training.page.compare.question.{job.aim}"), "notes": notes(call, place, sheet) if which == "comparison" else [],
-        "pictures": [shown(job.id, place, lay(call, job, place, which, sheet))], **state.page(call, job.id),
+        "pictures": [shown(job.id, place, lay(call, job, place, which, sheet))], **state.page(call, job.id), "guide": words.guide("watching"),
     }
     given = {"training": job.id, **({"strength_of": sheet.columns[0]["version"]} if which == "strengths" else {}), "looks_like": {row["id"]: ["..."] for row in sheet.rows if row["id"] not in sheet.answers}}
     return Answer(result, Next("train_compare", given, call.say("training.next.ask_rows")))

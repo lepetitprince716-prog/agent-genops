@@ -56,8 +56,8 @@
 .inside > footer > p { margin-inline-end: auto; color: var(--lit-soft); max-width: 46em; line-height: 1.5 }
 .inside .main { background: var(--ink); color: #FFFFFF; font-size: 18px; font-weight: 500; min-height: 54px; padding: 10px 26px; min-width: 140px; border-radius: 4px; flex: none }
 .inside .main:hover:not(:disabled) { background: #34484F }
-.inside button:where(:not(.main, .quiet, .edge)) { background: #DCEAE6; color: var(--ink) }
-.inside button:where(:not(.main, .quiet, .edge)):hover:not(:disabled) { background: #C9DDD7 }
+.inside button:where(:not(.main, .quiet, .edge, [class^=knob])) { background: #DCEAE6; color: var(--ink) }
+.inside button:where(:not(.main, .quiet, .edge, [class^=knob])):hover:not(:disabled) { background: #C9DDD7 }
 .inside :focus-visible { outline-color: var(--pencil) }
 .large { font-size: 20px; line-height: 1.5 }
 .huge { font-size: 28px; line-height: 1.4; font-weight: 600; text-wrap: balance }
@@ -156,17 +156,42 @@ fieldset { border: 0; padding: 0; display: grid; gap: 14px }
 .marks span { flex: 1; text-align: end; font-size: 14px; color: var(--lit-soft); padding: 8px 0 0; border-inline-end: 1.5px solid #9DB3B0; padding-inline-end: 8px }
 .marks .saved { color: var(--ink); border-color: var(--pencil) }
 .tells { margin-top: 14px; min-height: 30px }
-.more-of-it { display: flex; gap: 26px }
+.more-of-it { display: flex; flex-wrap: wrap; gap: 0 26px }
+.who-trains { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 14px }
+.who-trains + .ways + .tells { margin-top: 0 }
+.ways { display: grid; gap: 10px; padding: 8px 0 22px }
+.way { background: #FFFFFF; border-radius: 2px; box-shadow: 0 1px 3px rgb(30 60 62 / .35) }
+.way.taken { background: var(--you); color: var(--you-ink) }
+.inside .way > button { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: baseline; align-content: center; justify-items: start; text-align: start; width: 100%; min-height: 56px; padding: 10px 20px; background: none; color: inherit; border-radius: 2px }
+.inside .way > button:hover:not(:disabled) { background: none; box-shadow: 0 0 0 2px #A5BBB8 }
+.inside .way.taken > button:hover:not(:disabled) { box-shadow: none }
+.way .word { padding: 0 }
+.way .folder { grid-column: 1 / -1; font-size: 14px }
+.lacks { padding: 0 20px 14px; font-size: 15px; line-height: 1.5 }
+code { margin-inline-end: 6px }
+code, pre, .folder { font-family: Consolas, 'Cascadia Mono', monospace }
+.mine.way { padding: 12px 20px 16px }
+.asks { display: flex; gap: 12px; padding-top: 8px }
+.asks input { flex: 1; border: 0; border-radius: 3px; padding: 6px 12px; min-height: 40px; background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 1px #B4C8C4 }
+.mine.way > p[role] { padding-top: 10px }
+.unable ul { display: grid; gap: 4px; padding: 4px 0; color: var(--lit-soft) }
+.wrote { white-space: pre-wrap; font-size: 14px; line-height: 1.5; max-height: 40dvh; overflow-y: auto; background: #FFFFFF; border-radius: 2px; padding: 12px 16px; margin-top: 8px }
 .numbers { font-variant-numeric: tabular-nums; color: var(--lit-soft) }
-.recipe { padding-top: 14px; display: grid; gap: 8px; justify-items: start }
+.recipe { padding-top: 14px; display: grid; gap: 14px; --knob-paper: var(--lit); --knob-text: var(--ink); --knob-quiet: var(--lit-soft); --knob-mark: var(--ink); --knob-tick: #8CA3A1; --knob-yellow: var(--you); --knob-youink: var(--you-ink) }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px 36px }
+.values:empty { display: none }
+.knob button[class^=knob], .knob button[class^=knob]:hover:not(:disabled) { background: none; border-radius: 0; padding: 0; min-height: 0 }
+.all { display: grid; gap: 8px; justify-items: start }
+.all select { color: var(--ink) }
 table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5 }
 th, td { text-align: start; vertical-align: top; padding: 9px 18px 9px 0; font-weight: 400 }
 thead th { color: var(--lit-soft) }
 tbody th { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 14px; white-space: nowrap }
-td:nth-child(2), td:nth-child(3) { white-space: pre-line; overflow-wrap: anywhere; min-width: 7em; font-variant-numeric: tabular-nums }
-td input { width: 6.5em; border: 0; border-radius: 3px; background: #FFFFFF; padding: 4px 8px; box-shadow: 0 0 0 1px #B4C8C4; margin: -4px 0 }
+td:nth-child(2), td:nth-child(3) { white-space: pre-line; overflow-wrap: break-word; min-width: 7em; font-variant-numeric: tabular-nums }
+td :is(input, select, textarea) { width: 6.5em; border: 0; border-radius: 3px; background: #FFFFFF; padding: 4px 8px; box-shadow: 0 0 0 1px #B4C8C4; margin: -4px 0 }
+tbody td select { width: auto }
 .yours td:nth-child(3) button { min-height: 0; padding: 2px 10px; margin: -2px 0 }
-.yours td:nth-child(2) input { background: var(--you); box-shadow: none }
+.yours td:nth-child(2) :is(input, select, textarea) { background: var(--you); box-shadow: none }
 
 .wide { padding-top: 4px; display: flex; flex-direction: column }
 .rows { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 18px }
@@ -248,7 +273,7 @@ span.blank { flex: 1; width: 100% }
   .proof img { height: 21dvh }
   th, td { padding-inline-end: 12px }
   td:nth-child(2), td:nth-child(3) { min-width: 4.5em }
-  td input { width: 5.5em }
+  td :is(input, select, textarea) { width: 5.5em }
 }
 
 @media (max-width: 559px) {
@@ -284,6 +309,9 @@ span.blank { flex: 1; width: 100% }
   .learning img { max-height: none; min-height: 0 }
   .learning .paper { min-width: 0; width: 100%; padding: 14px }
   .learning .ticks { inset: 8px }
+  .inside .way > button { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 14px }
+  .way .word { grid-column: 1 / -1 }
+  .mine.way, .lacks { padding-inline: 14px }
   .four { min-width: 0; gap: 3px; width: 100% }
   .marks span { font-size: 12px; padding-inline-end: 3px; line-height: 1.3 }
   .rows { justify-content: flex-start }

@@ -1,24 +1,52 @@
 /** Where things lie on a ruler and in the strip of five. Only numbers, so that it can be tested without a page. */
 const NEAR = 1e-6
 export const within = (value, low, high) => Math.min(high, Math.max(low, value))
-export const same = (one, other) => one === other || typeof one === 'number' && typeof other === 'number' && Math.abs(one - other) < NEAR
+export const same = (one, other) => one === other || typeof one === 'number' && typeof other === 'number' && Math.abs(one - other) < NEAR * Math.min(1, Math.max(Math.abs(one), Math.abs(other)) || 1)
 
-const clean = value => Number(value.toFixed(6))
+const isTiny = value => value !== 0 && Math.abs(value) < .001
+const clean = value => Number(isTiny(value) ? value.toPrecision(3) : value.toFixed(6))
 const places = value => (String(clean(value)).split('.')[1] ?? '').length
 
 /** As many digits as the steps have, more when somebody typed more. */
-export const worded = ({ step = 1 }, value) => typeof value === 'number' ? value.toFixed(Math.max(places(step), places(value))) : String(value ?? '')
-export const plain = value => typeof value === 'number' ? String(clean(value)) : String(value ?? '')
+export const worded = ({ step = 1 }, value) => typeof value !== 'number' ? String(value ?? '') : isTiny(value) ? value.toExponential() : value.toFixed(Math.max(places(step), places(value)))
+export const plain = value => typeof value !== 'number' ? String(value ?? '') : isTiny(value) ? value.toExponential() : String(clean(value))
 
 export const kept = ({ low, high }, value) => clean(within(value, low, high))
-export const snapped = ({ low, high, step }, value) => clean(within(low + Math.round((within(value, low, high) - low) / step) * step, low, high))
+/** Two digits are as fine as a hand can put a value on a scale that grows. */
+const fine = value => 10 ** (Math.floor(Math.log10(value) + NEAR) - 1)
+export const snapped = ({ low, high, step, grows }, value) => {
+  const its = within(value, low, high), by = grows ? Math.max(step ?? 0, fine(its)) : step, from = grows ? 0 : low
+  return clean(within(from + Math.round((its - from) / by) * by, low, high))
+}
+export const nudged = (knob, value, steps) => snapped(knob, value + steps * (knob.grows ? Math.max(knob.step ?? 0, fine(value)) : knob.step))
+
+/** Where a value lies, 0 to 1. With `grows` the same way always means the same factor, for ranges such as 1 to 200. */
+export const share = ({ low, high, grows }, value) => grows ? Math.log(value / low) / Math.log(high / low) : (value - low) / (high - low)
+export const valueAt = ({ low, high, grows }, share) => grows ? low * (high / low) ** share : low + share * (high - low)
 
 /** `[{ value, tall }]`: a mark only where a value can lie, the tall ones at round numbers. `closest` is the least room between two marks. */
-export function ticks({ low, high, step }, wide, closest = 14) {
+export function ticks({ low, high, step, grows }, wide, closest = 14) {
+  if (grows) return growing({ low, high, step }, wide, closest)
+  // sizes of pictures go by doublings and not by tens
+  if (step >= 32 && Number.isInteger(Math.log2(step))) return Array.from({ length: Math.floor((high - low) / step) + 1 }, (_, place) => low + place * step).map(value => ({ value, tall: value % (4 * step) === 0 }))
   const range = high - low, power = 10 ** Math.floor(Math.log10(range / 5) + NEAR), tall = [1, 2, 5, 10].map(by => by * power).find(by => by >= step - NEAR && range / by <= 5 + NEAR) ?? range
   const small = [10, 5, 4, 2].map(parts => tall / parts).find(by => Math.abs(by / step - Math.round(by / step)) < NEAR && by / range * wide >= closest) ?? tall
   const first = Math.ceil(low / small - NEAR), last = Math.floor(high / small + NEAR)
   return Array.from({ length: last - first + 1 }, (_, place) => clean((first + place) * small)).map(value => ({ value, tall: same(value / tall, Math.round(value / tall)) }))
+}
+
+/** Doublings where the range is made of them, else round numbers with the ones between as far as there is room. */
+function growing({ low, high, step = 0 }, wide, closest) {
+  const doublings = Math.log2(high / low), x = value => share({ low, high, grows: true }, value) * wide
+  if (same(doublings, Math.round(doublings))) return Array.from({ length: Math.round(doublings) + 1 }, (_, place) => ({ value: low * 2 ** place, tall: true }))
+  const decades = Math.log10(high / low), round = decades > 2.5 ? [1] : [1, 2, 5], found = []
+  for (let power = Math.floor(Math.log10(low) + NEAR); power <= Math.log10(high) + NEAR; power++) for (let by = 1; by < 10; by++) {
+    const value = clean(by * 10 ** power)
+    if (value >= low - NEAR * low && value <= high * (1 + NEAR) && (!step || same(value / step, Math.round(value / step)))) found.push({ value, tall: round.includes(by) })
+  }
+  const stand = found.filter(mark => mark.tall)
+  for (const mark of found) if (!mark.tall && stand.every(other => Math.abs(x(other.value) - x(mark.value)) >= closest / 2)) stand.push(mark)
+  return stand.sort((one, other) => one.value - other.value)
 }
 
 /** Words that stand at their numbers. `words` are `[{ at, wide }]` from 0 to `room`; what is `firm` always stands and moves aside, the others only where they find room.

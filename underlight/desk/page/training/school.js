@@ -7,6 +7,7 @@ import * as words from './words.js'
 import * as train from './train.js'
 import * as compare from './compare.js'
 import * as keep from './keep.js'
+import { open as see } from './who.js'
 
 const SHEETS = { choose, look, words, train, compare, keep }
 const asked = new URLSearchParams(location.search).get('language')
@@ -71,7 +72,7 @@ view(() => {
     if (!trouble || school.away === JSON.stringify(trouble)) return questions
     const { say: said, repairs } = told(trouble)
     return [...questions, h('div', { class: 'note', role: 'alert' }, h('p', {}, said), h('div', { class: 'choices' },
-      ...repairs.map((repair, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => mend(repair) }, repair.say)),
+      ...repairs.map((repair, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => school.mend(repair) }, repair.say)),
       h('button', { type: 'button', onclick: () => { school.away = JSON.stringify(trouble); school.trouble = null; show() } }, say('desk.close'))))]
   })
 })
@@ -79,11 +80,12 @@ view(() => {
 const LEADS = { train_pictures: 'choose', train_check: 'look', train_words: 'words', train_run: 'train', train_status: 'train' }
 
 /** Some repairs are a step of this page, the others are done on the spot. */
-async function mend(repair) {
+school.mend = async repair => {
   school.trouble = null
   school.away = JSON.stringify(school.data.trouble)
   if (repair.do === 'check_computer') return void (location.href = '/underlight/')
   if (repair.do === 'train_again') return again()
+  if (repair.do === 'train_ways') { Object.assign(school, { here: 'train', open: '' }); return void see(school.data) }
   if (repair.do in LEADS && repair.do !== 'train_run') { school.here = LEADS[repair.do]; return show() }
   await act(repair.do, repair.with)
 }

@@ -2,7 +2,8 @@ import { fill, h } from '../dom.js'
 import { say, sentences, size, spoken, told } from '../server.js'
 import { act, kept, pictureAt, school, show } from './state.js'
 import { main, paper, quiet, sheet } from './parts.js'
-import { recipe } from './recipe.js'
+import * as recipe from './recipe.js'
+import * as who from './who.js'
 
 const GOING = ['starting', 'training', 'waiting']
 const TOLD = ['hub.nearer', 'hub.again', 'training.putting_together']
@@ -12,21 +13,27 @@ export const edge = data => ({ fact: data.run ? say(`training.page.run.${data.ru
 const sampleAt = (data, sample) => `/underlight/training/${data.id}/sample/${sample.step}`
 
 export function draw(place, data) {
-  const { run, before, busy } = data
+  const { run, before, busy } = data, alone = !run && Boolean(school.open)
   const fetching = busy && ['training_trainer', 'download'].includes(busy.kind) ? busy : null
-  fill(place, [spoken(), data.id, run?.state, run?.why, run?.samples.length, run?.versions.length, before, fetching?.kind, school.busy, school.recipe, school.numbers, data.stage], () => {
+  fill(place, [spoken(), data.id, run?.state, run?.why, run?.samples.length, run?.versions.length, before?.needs, before?.trouble, Boolean(before), data.tried?.state, fetching?.kind, school.busy, school.open, school.numbers, school.wrote, data.stage], () => {
     const going = GOING.includes(run?.state)
     return sheet('train', {
       foot: foot(data, going, fetching)
     },
-    h('div', { class: 'learning' }, ...pictures(data, going)),
-    h('div', { class: 'ruler' }, h('div', { class: 'grown' }), run && h('div', { class: 'marks' }, ...marks(run))),
-    h('p', { class: 'large tells', role: 'status' }),
+    !alone && h('div', { class: 'learning' }, ...pictures(data, going)),
+    h('div', { class: 'ruler', hidden: alone && !fetching }, h('div', { class: 'grown' }), run && h('div', { class: 'marks' }, ...marks(run))),
+    h('div', { class: 'who-trains' }),
+    h('div', { class: 'ways' }),
+    h('p', { class: `${before && !run ? '' : 'large '}tells`, role: 'status' }),
     h('div', { class: 'more-of-it' },
-      run && quiet(say('training.page.numbers'), () => { school.numbers = !school.numbers; show() }), quiet(say('training.page.recipe'), () => recipe.open(data))),
+      run && quiet(say('training.page.numbers'), () => { school.numbers = !school.numbers; show() }), wrong(data)?.details && quiet(say('training.page.wrote'), () => { school.wrote = !school.wrote; show() }), quiet(say(school.open === 'recipe' ? 'training.page.recipe.close' : run ? 'training.page.recipe.look' : 'training.page.recipe'), () => recipe.open(data))),
     school.numbers && run && h('p', { class: 'numbers' }),
-    school.recipe && recipe.table(data))
+    school.wrote && wrong(data)?.details && h('pre', { class: 'wrote' }, wrong(data).details),
+    h('div', { class: 'recipe' }))
   })
+  who.line(place.querySelector('.who-trains'), data)
+  who.strips(place.querySelector('.ways'), data)
+  recipe.draw(place.querySelector('.recipe'), data)
   const share = run ? run.step / run.total : fetching ? fetching.done / fetching.total : 0
   place.querySelector('.ruler').style.setProperty('--share', share)
   place.querySelector('.ruler').classList.toggle('fetching', Boolean(fetching))
@@ -36,12 +43,17 @@ export function draw(place, data) {
   if (numbers) numbers.textContent = say(data.rehearsal ? 'training.page.numbers.rehearsal' : 'training.page.numbers.line', { step: run.step, total: run.total, seconds: run.seconds_per_step.toFixed(2), loss: run.loss.toFixed(4), side: run.resolution, card: run.card })
 }
 
-function saying({ run, before, stage }, fetching) {
+/** What ended the learning, or the try before it. */
+const wrong = ({ run, tried }) => { const trouble = run ? run.state === 'failed' && run.trouble : tried?.trouble; return trouble ? told(trouble) : null }
+
+function saying(data, fetching) {
+  const { run, before, tried, stage } = data
   if (fetching) return sentences(TOLD.includes(fetching.said?.text) && say(fetching.said.text, fetching.said), say('training.page.fetching', { done: size(fetching.done), total: size(fetching.total) }))
   if (school.busy === 'train_run' && run && GOING.includes(run.state)) return say('training.page.saving')
-  if (run?.state === 'failed') return told(run.trouble).say
+  if (wrong(data)) return wrong(data).say
   if (run) return run.say
   if (before?.trouble) return told(before.trouble).say
+  if (tried) return tried.say
   if (before?.needs.length) return say('training.page.needs', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) })
   return before?.say ?? (stage === 'describe' ? say('training.page.words_first') : '')
 }
@@ -69,16 +81,20 @@ function foot(data, going, fetching) {
   if (fetching) return [h('p'), quiet(say('training.page.stop_fetching'), () => act('stop', { id: fetching.task }))]
   if (going) return [h('p', {}, say('training.page.leave')), main(say('training.page.pause'), () => act('train_run', { training: id, do: 'pause' }), school.busy === 'train_run')]
   if (run?.state === 'done') return [h('p'), main(say('training.page.see'), () => { school.here = 'compare'; show() })]
+  const mended = wrong(data)?.repairs.filter(repair => repair.do !== 'train_run') ?? []
   if (run) return [
     h('p'),
+    ...mended.map(repair => quiet(repair.say, () => school.mend(repair))),
     run.versions.length > 0 && quiet(say('training.page.enough'), async () => { if (await act('train_run', { training: id, do: 'finish' })) { school.here = 'compare'; show() } }),
     main(say('training.page.go_on'), () => act('train_run', { training: id }), school.busy === 'train_run')
   ]
   if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
-  return [h('p', {}, say('training.page.stop_any_time')), main(say('training.page.train'), () => act('train_run', { training: id }), Boolean(school.busy) || !before || Boolean(before.trouble))]
+  if (before?.trouble) return [h('p'), ...told(before.trouble).repairs.map(repair => main(repair.say, () => school.mend(repair)))]
+  if (data.tried?.state === 'running') return [h('p', {}, say('training.page.try.why')), main(say('training.page.stop_fetching'), () => act('stop', { id: data.tried.task }), Boolean(school.busy))]
+  return [h('p', {}, say('training.page.stop_any_time')), before && quiet(say('training.page.try'), () => act('train_try', { training: id })), main(say('training.page.train'), () => act('train_run', { training: id }), Boolean(school.busy) || !before)]
 }
 
-/** One click for all that is missing: when the first has arrived, the next begins. */
+/** One click for all that is missing: when the first has arrived, the next begins, and then the learning. */
 async function fetchAll(needs) {
   const { id } = school.data
   for (const need of needs) {
@@ -86,4 +102,5 @@ async function fetchAll(needs) {
     while (school.data.busy) await new Promise(done => setTimeout(done, 1000))
     if (school.data.id !== id || school.data.before?.needs.some(other => other.do === need.do)) return
   }
+  await act('train_run', { training: id })
 }

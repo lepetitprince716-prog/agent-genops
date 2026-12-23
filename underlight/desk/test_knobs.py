@@ -37,6 +37,19 @@ class Places(unittest.TestCase):
         knob = json.dumps(LORA)
         self.assertEqual(self.told(f"[p.kept({knob}, .63), p.snapped({knob}, .63), p.kept({knob}, 7), p.worded({knob}, .63), p.worded({knob}, .6), p.worded({json.dumps(STEPS)}, 12)]"), [0.63, 0.65, 1.2, "0.63", "0.60", "12"])
 
+    def test_a_scale_that_grows_gives_every_factor_the_same_room(self):
+        rate, looks, rank = {"low": 1e-6, "high": 1e-3, "grows": True}, {"low": 1, "high": 200, "step": 1, "grows": True}, {"low": 1, "high": 128, "step": 1, "grows": True}
+        for knob in (rate, looks, rank):
+            marks = self.told(f"p.ticks({json.dumps(knob)}, 400)")
+            self.assertTrue(4 <= sum(mark["tall"] for mark in marks) <= 9, knob)
+            self.assertEqual([mark["value"] for mark in marks], sorted({mark["value"] for mark in marks}))
+            for mark in marks:
+                self.assertAlmostEqual(self.told(f"p.valueAt({json.dumps(knob)}, p.share({json.dumps(knob)}, {mark['value']}))") / mark["value"], 1, 5)
+                break
+        its = json.dumps(rate)
+        self.assertEqual(self.told(f"[p.snapped({its}, 3.4567e-5), p.nudged({its}, 5e-5, 1), p.worded({its}, 5e-5), p.kept({its}, 1.25e-5), p.same(5e-5, 5.1e-5)]"), [3.5e-5, 5.1e-5, "5e-5", 1.25e-5, False])
+        self.assertEqual(self.told(f"[p.nudged({json.dumps(looks)}, 24, 1), p.nudged({json.dumps(looks)}, 1, -1), p.snapped({json.dumps(looks)}, 1.3)]"), [25, 1, 1])
+
     def test_words_that_would_lie_on_each_other_move_apart_and_plain_numbers_make_room(self):
         left = self.told("p.standing([{at: 200, wide: 70, firm: true}, {at: 210, wide: 70, firm: true}, {at: 0, wide: 10}, {at: 268, wide: 20}, {at: 110, wide: 20}], 268)")
         self.assertGreaterEqual(left[1] - left[0], 80)

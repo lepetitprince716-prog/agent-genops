@@ -156,7 +156,7 @@ def train_recipe(
     rows = [_row(call, name, now[name], shipped.get(name), trainer, job.run is None) for name in WORDS if name in now]
     steps, apart = recipe.steps(max(1, len(job.kept_pictures)), now)
     more = {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now}
-    return Answer({"training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": job.run is None, **({} if call.door == "page" else {"more": more})})
+    return Answer({"training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": job.run is None, "more": more})
 
 
 # Words other trainers use for some of ours.
@@ -169,7 +169,7 @@ def _row(call: Call, name: str, value: Any, shipped: Any, trainer: about.About, 
 
 
 def _allowed(word: Word) -> dict[str, Any]:
-    return {"least": word.least, "most": word.most} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
+    return {"least": word.least, "most": word.most, "step": word.step if word.kind == "whole" else 0} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
 
 
 def _name_of(name: str, trainer: about.About) -> str:
@@ -232,7 +232,7 @@ def _run(call: Call, job: state.Training) -> dict[str, Any] | None:
         return None
     left = (run.total - run.step) * run.seconds_per_step if run.state == "training" else 0
     return {
-        "state": run.state, "why": run.why, "step": run.step, "total": run.total, "save_every": run.save_every, "say": running.sentence(call, run), "seconds_left": round(left),
+        "state": run.state, "why": run.why, "step": run.step, "total": run.total, "save_every": run.save_every, "say": _snug(running.sentence(call, run)), "seconds_left": round(left),
         "samples": [{"step": s.step, "file": Path(s.file).name} for s in run.samples], "versions": [{"id": v.id, "step": v.step} for v in run.versions],
         "seconds_per_step": run.seconds_per_step, "loss": run.loss, "resolution": ways.values_of(job, "").get("resolution"), "card": run.card, "trouble": run.trouble if run.state == "failed" else None,
     }
@@ -249,14 +249,16 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
     except Trouble as trouble:
         return {"needs": [], "say": "", "trouble": trouble.told(call.language)}
     steps, _ = recipe.steps(len(job.kept_pictures), ways.values_of(job, way.about.name, size))
+    pace = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) if card.practising() else way.seconds
+    who = {"trainer": way.about.name, "name": way.name, "folder": way.folder, "minutes": max(1, round(steps * pace / 60)) if pace else None}
     if card.practising():
-        return {"needs": [], "trouble": None, "say": call.say("training.page.before.rehearsal", minutes=max(1, round(steps * float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) / 60)))}
+        return {"needs": [], "trouble": None, "who": who, "say": call.say("training.page.before.rehearsal")}
     if way.copy is None:
         needs.append({"do": "get_trainer", "with": {"name": way.about.name}, "bytes": way.bytes})
     if (bundle := running.bundle_of(job, way)) and (absent := missing(call, bundle)):
         needs.append({"do": "get_ready", "with": {"model": bundle}, "bytes": sum(file["bytes"] for file in absent)})
     how = "unknown" if not way.seconds else "own" if way.tested == "here" else "like"
-    return {"needs": needs, "trouble": None, "say": call.say(f"training.page.before.{how}", minutes=max(1, round(steps * way.seconds / 60)), card=ways.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
+    return {"needs": needs, "trouble": None, "who": who, "say": call.say(f"training.page.before.{how}", card=ways.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
 
 
 def _comparison(call: Call, job: state.Training, place: Path, which: str) -> dict[str, Any] | None:
@@ -280,7 +282,7 @@ def _comparison(call: Call, job: state.Training, place: Path, which: str) -> dic
 
 def _snug(text: str) -> str:
     """Chinese and Japanese set no space between "第 3 版" and the word after it, only where an id like "v3" would stand."""
-    return re.sub(r"(?<=[\u4e00-\u9fff]) (?=[\u3040-\u30ff\u4e00-\u9fff])", "", text)
+    return re.sub(r"(?<=[\u4e00-\u9fff。]) (?=[\u3040-\u30ff\u4e00-\u9fff])", "", text)
 
 
 _noted: dict[tuple, list[str]] = {}

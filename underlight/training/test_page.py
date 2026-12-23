@@ -61,7 +61,7 @@ class Page(Home):
             if script not in seen:
                 seen.add(script)
                 needed += [(script.parent / name).resolve() for name in re.findall(r"^import .*?'(\.[^']+)'", script.read_text(encoding="utf-8"), re.M)]
-        self.assertEqual({script.name for script in seen if script.parent.name != SHEETS.name}, {"dom.js", "server.js"})
+        self.assertEqual({script.name for script in seen if script.parent.name != SHEETS.name}, {"dom.js", "server.js", "ruler.js", "places.js", "pencil.js"})
 
     def test_a_download_that_failed_is_told_on_the_training_that_waits_for_it(self):
         job = self.dropped(drawing(1), drawing(2))

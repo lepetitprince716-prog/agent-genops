@@ -1,5 +1,5 @@
 import { drawn, ruled, sign } from './pencil.js'
-import { kept, plain, same, snapped, standing, ticks, within, worded } from './places.js'
+import { kept, nudged, plain, same, share, snapped, standing, ticks, valueAt, within, worded } from './places.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('knobs.css', import.meta.url).href }))
 
@@ -31,8 +31,8 @@ export function scale({ knob, places, moved, rested, back, slim = false, zero = 
   // ComfyUI zooms its table with every wheel, except over what is marked so and has the focus
   element.dataset.captureWheel = 'true'
   let its = { value: knob.low }, wide = 0, held = false, waits = 0
-  const x = value => places ? places.x(value) - places.from : (value - knob.low) / (knob.high - knob.low) * wide
-  const at = given => places ? places.value(given + places.from) : knob.low + given / wide * (knob.high - knob.low)
+  const x = value => places ? places.x(value) - places.from : share(knob, value) * wide
+  const at = given => places ? places.value(given + places.from) : valueAt(knob, given / wide)
   const isInside = value => typeof value === 'number' && value >= knob.low - 1e-6 && value <= knob.high + 1e-6
 
   function draw() {
@@ -95,7 +95,7 @@ export function scale({ knob, places, moved, rested, back, slim = false, zero = 
   element.addEventListener('dblclick', event => { event.stopPropagation(); if (back) back(); else if (isInside(knob.tested)) { settle(); set(knob.tested); lie(); end() } })
   const nudge = steps => {
     settle()
-    set(snapped(knob, its.value + steps * knob.step))
+    set(nudged(knob, its.value, steps))
     lie()
     clearTimeout(waits)
     waits = setTimeout(end, RESTS)
@@ -156,7 +156,7 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
   }
   // the key or the press that ends the typing goes on to the next place first
   input.addEventListener('blur', () => { delete input.dataset.in; setTimeout(take) })
-  const longest = Math.max(...[knob.low, knob.high].map(value => says(value).length))
+  const longest = Math.max(...[knob.low, knob.high, ...knob.grows ? [knob.low * 1.5] : []].map(value => says(value).length))
   input.style.width = `${(longest - (String(worded(knob, knob.high)).includes('.') ? .55 : 0)).toFixed(2)}ch`
   return { element, input, write, isIn }
 }
@@ -198,7 +198,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
     if (!room || state === told) return
     told = state
     if (is) return void said.replaceChildren(el('span', 'knob-reach', say('knobs.reach', { low: plain(knob.low), high: plain(knob.high) })))
-    const x = value => (value - knob.low) / (knob.high - knob.low) * room, words = []
+    const x = value => share(knob, value) * room, words = []
     const add = (value, text, act) => words.push({ value, firm: Boolean(act), element: act ? button('knob-word', act, text) : el('span', '', text) })
     const isThere = value => typeof value === 'number' && value >= knob.low - 1e-6 && value <= knob.high + 1e-6
     if (isThere(was) && !same(was, its.value)) add(was, say('knobs.last', { value: worded(knob, was) }), () => same(its.value, its.drawn) && back ? back(knob, was) : go(was))
