@@ -6,6 +6,8 @@ Reads a picture, proposes three posters, and draws the letters. A model never dr
 |---|---|
 | `scene.py` | what is in the picture: the figure, calm places, its own colours, its mood |
 | `../desk/page/lettering/` | the typesetter. `words.js` reads what a person wrote, `compose.js` finds the places, `ground.js` judges them, `draw.js` lays out the letters. The page and the chat use the same files |
+| `desk.py`, `nodes.py`, `door.py`, `getting.py` | the card `lettering`: what a chat asks for, the nodes that set and save the letters, the fonts and how they come |
+| `../desk/page/lettering/lettering.js`, `mount.js` | the slip on the page: write, take one of three, change and drag a line |
 | `setting.py` | runs the typesetter in the installed Edge or Chrome without a window, and cuts the letters out |
 | `faces.json` | the voices and the font files behind them, with size, SHA-256 and sources. `make_fonts.py` writes it |
 

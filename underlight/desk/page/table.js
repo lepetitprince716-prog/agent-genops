@@ -5,6 +5,7 @@ import { again, changePlace, flip, holdLamp, keepLight, laySlip, progressOf, red
 import { openDrawer } from './drawer.js'
 import { slip } from './slip/slip.js'
 import { lamp } from './lamp/lamp.js'
+import { letterButton, lettersOver } from './lettering/mount.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
 const measured = {}
@@ -25,11 +26,13 @@ view(() => {
   stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
   const slipped = Boolean(name) && desk.slipOn === name + version.picture
   const lamped = Boolean(name) && desk.lampOn === name + version.picture
+  const lettered = Boolean(name) && desk.lettersOn === name + version.picture
   stack.classList.toggle('slipped', slipped)
   stack.classList.toggle('lamped', lamped)
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, Boolean(desk.circle), desk.light], () => [
+  stack.classList.toggle('lettered', lettered)
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, lettered, Boolean(desk.circle), desk.light, desk.lettering], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
-    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : [picture(version, name), foot(version, name)])),
+    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : lettered ? [lettersOver(version, name, widest())] : [picture(version, name), foot(version, name)])),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
   ])
   if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
@@ -73,9 +76,10 @@ function foot(version, name) {
   if (!version) return null
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
   if (version.state !== 'done' || isGone(version, name)) return null
-  return h('footer', {}, version.card !== desk.light && h('button', { type: 'button', onclick: again }, say('desk.again')),
+  return h('footer', {}, ![desk.light, desk.lettering].includes(version.card) && h('button', { type: 'button', onclick: again }, say('desk.again')),
     desk.circle && h('button', { type: 'button', id: 'change-place', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
     desk.light && h('button', { type: 'button', id: 'hold-lamp', onclick: () => holdLamp(name + version.picture) }, say('desk.hold_lamp')),
+    letterButton(version, name),
     h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
 }
 

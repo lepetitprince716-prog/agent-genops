@@ -5,7 +5,7 @@ const px = value => `${Math.round(value * 1000) / 1000}px`
 /** Lays the letters of a composition into `place`, a box as large as its canvas in CSS pixels. The page, the print and the picture all come through here. */
 export function show(place, composition) {
   const { script } = composition
-  place.style.cssText += `;position:relative; width:${px(composition.canvas[0])}; height:${px(composition.canvas[1])}; font-feature-settings:${FEATURES}; font-synthesis:none; font-kerning:normal; line-height:1`
+  Object.assign(place.style, { position: 'relative', width: px(composition.canvas[0]), height: px(composition.canvas[1]), fontFeatureSettings: FEATURES, fontSynthesis: 'none', fontKerning: 'normal', lineHeight: 1 })
   place.replaceChildren(...composition.blocks.map((block, number) => {
     const holder = document.createElement('div')
     holder.className = 'letters'

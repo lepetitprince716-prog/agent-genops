@@ -26,6 +26,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
         "cards": [_card(call, card) for card in shelf.cards().values() if set(card.takes.values()) == {"words"}],
         "circle": next((card.id for card in shelf.cards().values() if "mark" in card.takes.values()), ""),
         "light": next((card.id for card in shelf.cards().values() if "lamps" in card.takes.values()), ""),
+        "lettering": next((card.id for card in shelf.cards().values() if "poster" in card.takes.values()), ""),
         "models": sorted({choice.model for card in shelf.cards().values() for choice in card.choices} - {""}),
         "sheets": [resting(paper) for paper in known],
         "sheet": on_table and on_table.told(),

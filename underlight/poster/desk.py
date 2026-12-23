@@ -100,6 +100,27 @@ def _shares(path: Any) -> Any:
     return pixels.read(path).shares()
 
 
+def _around_the_figure(picture: Any) -> str:
+    """A small mask for letters that stand behind the figure, as an address the page can use at once."""
+    import base64
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    from .scene import flat_figure
+
+    if (figure := flat_figure(picture)) is None:
+        return ""
+    around = np.zeros((*figure.shape, 4), np.uint8)
+    around[..., 3] = np.rint((1 - figure) * 255)
+    small = Image.fromarray(around)
+    small.thumbnail((1000, 1000))
+    out = io.BytesIO()
+    small.save(out, "PNG")
+    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
 @operation(doors=("page",))
 def take_letters(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version. Empty takes the one on top."] = "") -> Answer:
     """What the page needs to set words on a picture: the picture without words, what is in it, the typefaces, and the words it wore before."""
@@ -108,9 +129,9 @@ def take_letters(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
     paper = sheets.read(call, sheet)
     worn = paper.version(version) if version else on_top(paper)
     bare = before_letters(paper, worn)
-    where = getting.folder(call)
+    where, picture = getting.folder(call), _shares(path_of(call, paper.id, bare.id))
     return Answer({
-        "version": bare.id, "file": bare.picture, "scene": read_scene(_shares(path_of(call, paper.id, bare.id))),
+        "version": bare.id, "file": bare.picture, "scene": read_scene(picture), "cutout": _around_the_figure(picture),
         "poster": worn.settings.get("poster") if worn.card == CARD else None, "voices": voices(),
         "faces": [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "bytes": face.bytes, "ready": face.ready(where), "url": f"/underlight/font/{face.id}"} for face in faces()],
     })

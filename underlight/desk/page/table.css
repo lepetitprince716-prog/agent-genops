@@ -17,11 +17,13 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 20'%3E%3Crect y='3' width='66' height='14' rx='7'/%3E%3Ccircle cx='130' cy='10' r='9.5'/%3E%3Crect x='194' y='3' width='66' height='14' rx='7'/%3E%3C/svg%3E") 50% 14px / 260px 20px no-repeat, linear-gradient(#000 0 0);
   mask-composite: exclude
 }
-.on-top { position: relative; display: grid; grid-template-rows: auto var(--foot); padding: var(--head) var(--side) 0; animation: settle .22s ease-out }
+.on-top { position: relative; display: grid; grid-template-rows: auto minmax(var(--foot), auto); padding: var(--head) var(--side) 0; animation: settle .22s ease-out }
 .slipped { --foot: 124px }
 .slipped .on-top { display: block; padding-bottom: 14px }
 .lamped { --foot: 206px; --room-y: 50px }
 .lamped .on-top { display: block; padding-bottom: 12px }
+.lettered { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
+.lettered .on-top { display: block; height: 100%; padding-bottom: 14px }
 .under-1 { transform: rotate(-2.1deg); cursor: pointer }
 .under-2 { transform: rotate(-4.2deg); cursor: pointer }
 @keyframes settle { from { transform: translateY(-14px) rotate(1.2deg) } }
@@ -37,7 +39,8 @@
 .said-so { display: grid; align-content: safe center; justify-items: center; gap: 20px; text-align: center; padding: 8% 10%; font-size: 19px; overflow: auto }
 .said-so p { max-width: 34em }
 
-.sheet footer { display: flex; align-items: center; gap: 10px }
+.sheet footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 8px }
+.sheet footer :is(button, .button) { white-space: nowrap; padding-inline: clamp(10px, 2cqw, 18px) }
 .sheet footer p { margin-inline-end: auto; font-variant-numeric: tabular-nums }
 .sheet footer a { margin-inline-start: auto }
 .sheet button, .sheet .button, .note button { background: #DCEAE6; color: var(--ink) }
@@ -89,6 +92,7 @@
   #table { container-type: inline-size; padding: 34px 0; border-radius: 18px }
   #notes { position: fixed; inset: auto 0 0; padding: 0 14px 14px }
   .stack { --room-x: 64px; --wide: min(100cqw - 2 * var(--side) - var(--room-x), 62dvh * var(--shape)) }
+  .lettered { height: calc(100dvh - 92px) }
 }
 @media (max-width: 1000px) { #first { margin-top: 0 }  .said-so { overflow: visible } }
 @media (max-width: 760px) {

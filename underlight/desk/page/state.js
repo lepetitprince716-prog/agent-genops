@@ -2,7 +2,7 @@
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false
 }
 
 const views = []

@@ -46,7 +46,7 @@ async function send(name, given) {
   desk.sending = false
   if (drawn) {
     desk.unsent = desk.letterOut = false
-    desk.slipOn = desk.lampOn = ''
+    desk.slipOn = desk.lampOn = desk.lettersOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
     $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -61,7 +61,7 @@ export async function draw() {
 }
 
 /** While a model is on its way, an idea for it needs no second question. */
-async function sendOrKeep(name, given) {
+export async function sendOrKeep(name, given) {
   if (await send(name, given) || desk.trouble?.code !== 'model_missing') return
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
 }

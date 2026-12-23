@@ -10,12 +10,12 @@ import { Ground } from './ground.js'
 const W = 1000
 const FACTS = ['line', 'when', 'where', 'by']
 const LOOKS = { open: ['book', 'loud', 'cut', 'tin', 'round', 'quiet', 'tale'], wall: ['loud', 'cut', 'round', 'tale', 'tin'], tower: ['tin', 'book', 'loud', 'tale', 'quiet', 'cut'], apart: ['quiet', 'book', 'tin', 'cut', 'round'], sheet: ['loud', 'book', 'round', 'cut', 'tale', 'tin', 'quiet'], behind: ['loud', 'round', 'tale', 'cut'] }
-export const looks = Object.keys(LOOKS)
+const looks = Object.keys(LOOKS)
 
 const range = (count, make) => Array.from({ length: count }, (_, n) => make(n))
 const cross = lists => Object.entries(lists).reduce((all, [key, values]) => all.flatMap(item => values.map(value => ({ ...item, [key]: value }))), [{}])
 
-export function compose({ scene, words, voices, language = '', look = '', voice = '', count = 3, there = () => 0 }) {
+export function compose({ scene, words, voices, language = '', look = '', voice = '', count = 3 }) {
   if (!words.title) return []
   const script = scriptOf(Object.values(words).join(''), language)
   const speaks = name => stackOf(name, script).some(face => face.voice === name && (script === 'latin' || face.scripts.includes(script)))
@@ -25,7 +25,7 @@ export function compose({ scene, words, voices, language = '', look = '', voice 
   for (const name of look ? [look] : looks) {
     if (name === 'behind' && !scene.grid.cutout) continue
     const fit = LOOKS[name].filter(one => wanted.includes(one))
-    const ranked = (fit.length ? fit : wanted).map((one, place) => ({ one, cost: unlike(voices[one].mood, scene.mood) + place * 0.12 + there(one, script) })).sort((a, b) => a.cost - b.cost)
+    const ranked = (fit.length ? fit : wanted).map((one, place) => ({ one, cost: unlike(voices[one].mood, scene.mood) + place * 0.12 })).sort((a, b) => a.cost - b.cost)
     for (const { one, cost } of ranked.slice(0, look ? 6 : 4)) {
       for (const best of made(name, { ...page, voice: one, weight: voices[one].weight })) found.push({ ...best, cost: best.cost + cost * 1.6 })
     }
