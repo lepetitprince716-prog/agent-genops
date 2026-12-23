@@ -50,6 +50,16 @@ def propose(
         return page.evaluate(READY)["compositions"]
 
 
+def propose_for(
+    tries: Sequence[Mapping[str, Any]], words: Mapping[str, str], fonts: Path, *, voice: str = "", language: str = "", timeout: float = 60, work_dir: Path | None = None,
+) -> tuple[int, dict[str, Any]] | None:
+    """The best poster among several parts of a picture, each `{scene, like, high}` as `ranked` in `compose.js` takes them with a `cost` of its own, and the number of its part."""
+    asked = {"tries": list(tries), "words": words, "voices": voices(), "voice": voice, "language": language}
+    with _asked(asked, (1000, 1000), fonts, {}, timeout, work_dir) as page:
+        found = page.evaluate(READY)["best"]
+    return (found["part"], found["composition"]) if found else None
+
+
 def letters(
     composition: Composition, fonts: Path, scale: float, *, figure: np.ndarray | None = None, timeout: float = 90, work_dir: Path | None = None,
 ) -> list[Letters]:

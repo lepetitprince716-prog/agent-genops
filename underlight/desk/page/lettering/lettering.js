@@ -1,11 +1,13 @@
 import { ruler } from '../lamp/ruler.js'
-import { compose, retold } from './compose.js'
+import { compose, retold, reworded } from './compose.js'
 import { show } from './draw.js'
 import { css, learn, load, needed, stackOf, weightOf } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
 
 const sheet = new URL('lettering.css', import.meta.url).href
 const FIELDS = ['title', 'line', 'when', 'where']
+/** Lengths are thousandths of the width. A size is told as people know it: in points on a sheet of A4. */
+const POINTS = 0.595
 const element = (tag, given = {}, ...inside) => {
   const made = Object.assign(document.createElement(tag), given)
   made.append(...inside)
@@ -35,16 +37,22 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   const $ = id => root.querySelector(id)
   for (const id of ['away', 'back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
 
-  let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], from = 0, one = null, chosen = -1, gone = false, turn = 0
-  const fetching = new Map(), touched = new Set()
+  let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], from = 0, one = null, base = null, before = null, byHand = false, voiceByHand = false, chosen = -1, gone = false, turn = 0
+  const fetching = new Map()
 
   const fields = Object.fromEntries(FIELDS.map(role => {
     const field = element('textarea', { rows: 1, maxLength: 300, placeholder: say(`lettering.${role}`), className: role })
     field.setAttribute('aria-label', say(`lettering.${role}`))
-    field.oninput = () => { words[role] = field.value.trim(); arrange() }
+    written_in(field, () => { words[role] = field.value.trim(); before = null; arrange() })
     $('.slip').append(field)
     return [role, field]
   }))
+
+  /** Letters that are still being composed on the keyboard are not words yet. */
+  function written_in(field, then) {
+    field.oninput = event => { if (!event.isComposing) then() }
+    field.addEventListener('compositionend', then)
+  }
 
   const tell = (text, share) => {
     $('.told').textContent = text
@@ -78,6 +86,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     if (!words.title) { found = []; tell(say('lettering.first')); return lay() }
     if (!await speaks(words, all()) || mine !== turn || gone) return
     found = compose({ scene, words, voices, language, count: 9 })
+    if (before) found = [before, ...found.filter(({ look, voice }) => look !== before.look || voice !== before.voice)]
     from = 0
     tell(found.length ? '' : say('lettering.too_long'))
     lay()
@@ -124,13 +133,13 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     if (frames.length < 3 || !wall.clientWidth) return wall.classList.remove('led')
     const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratios = frames.map(frame => Number(frame.style.getPropertyValue('--ratio'))), beside = Math.max(...ratios.slice(1))
     const row = Math.min((wide - 40) / 3 / Math.max(...ratios), high), led = Math.min(high, (wide - 20 + 10 * beside) / (ratios[0] + beside / 2))
-    wall.classList.toggle('led', wide > 480 && led > row * 1.3)
+    wall.classList.toggle('led', led > row * 1.3)
     wall.style.setProperty('--led', `${led}px`)
   }
 
   function pick(composition) {
     one = structuredClone(composition)
-    touched.clear()
+    if (composition !== before) byHand = voiceByHand = false
     chosen = one.blocks.findIndex(block => block.role === 'title')
     lay()
     hold(chosen)
@@ -153,6 +162,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
         if (!way) return
         event.preventDefault()
         move(number, ...way.map(step => step * (event.shiftKey ? 5 : 1)))
+        placed()
         stand()
         $('.poster').querySelector(`[data-number="${number}"]`).focus()
       }
@@ -202,6 +212,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     stage.onpointerup = stage.onpointercancel = () => {
       stage.onpointermove = stage.onpointerup = stage.onpointercancel = null
       stage.classList.remove('moving')
+      if (moved) placed()
       if (!moved) { const typed = $('.hand textarea'); typed?.focus({ preventScroll: true }); typed?.select() }
     }
   }
@@ -214,63 +225,93 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     for (const row of block.rows) { row.size *= share; row.x = middle + (row.x - middle) * share; row.y = first.y + (row.y - first.y) * share }
   }
 
+  /** From now on the lines stay where they are put. */
+  function placed() {
+    byHand = true
+    settled()
+  }
+
+  /** What new words are set from. A line without words keeps the place it had. */
+  function settled() {
+    const old = base
+    base = structuredClone(one)
+    base.blocks = base.blocks.map(block => block.rows.length ? block : old?.blocks.find(other => other.role === block.role) ?? block)
+  }
+
+  const titleOf = () => one.blocks.find(block => block.role === 'title')?.words ?? words.title
+
   function hold(number, focus = false) {
     chosen = number
-    const block = one.blocks[number]
-    const hand = $('.hand')
-    const typed = element('textarea', { value: block.words, rows: Math.min(4, block.words.split('\n').length), maxLength: 300 })
-    typed.setAttribute('aria-label', say(`lettering.${block.role}`))
-    typed.oninput = async () => {
-      const now = one
-      words[block.role] = typed.value.trim()
-      if (!await speaks(words, [now.voice]) || one !== now) return
-      one.script = scriptOf(Object.values(words).join(''), language)
-      one.blocks[number] = retold(one, one.blocks[number].rows.length ? one.blocks[number] : { ...one.blocks[number], rows: held }, typed.value)
-      if (one.blocks[number].rows.length) held = one.blocks[number].rows
+    settled()
+    const { role, words: said } = one.blocks[number]
+    const at = () => one.blocks.findIndex(block => block.role === role)
+    const typed = element('textarea', { value: said, rows: Math.min(4, said.split('\n').length), maxLength: 300 })
+    typed.setAttribute('aria-label', say(`lettering.${role}`))
+    let latest = 0
+    written_in(typed, async () => {
+      const mine = ++latest
+      words[role] = typed.value.trim()
+      if (!await speaks(words, one ? [one.voice] : []) || mine !== latest || !one || at() !== chosen) return
+      one = reworded({ scene, voices, language }, base, { number: base.blocks.findIndex(block => block.role === role), words: typed.value, byHand })
+      chosen = at()
       typed.rows = Math.min(4, typed.value.split('\n').length)
+      if (one.blocks[chosen].rows.length) sized()
+      sampled()
       stand()
-    }
-    let held = block.rows
-    const scale = ruler({ name: say('lettering.size'), back: say('lettering.back_to_ours'), low: 1.5, high: 45, turned: value => { if (one.blocks[number].rows.length) { resized(one.blocks[number], value * 10); held = one.blocks[number].rows; stand() } } })
-    scale.set(biggest(block) / 10, biggest(block) / 10)
-    const inks = element('div', { className: touched.has(`ink ${number}`) ? 'inks yours' : 'inks' }), known = [...new Set([block.ink, scene.inks.light, scene.inks.dark, ...scene.inks.own.map(own => own.ink)])].slice(0, 7)
+    })
+    const scale = ruler({ name: say('lettering.size'), back: say('lettering.back_to_ours'), low: 9, high: 270, digits: 0, turned: value => { if (one.blocks[at()].rows.length) { resized(one.blocks[at()], value / POINTS); placed(); stand() } } })
+    const sized = () => { const points = biggest(one.blocks[at()]) * POINTS; scale.set(points, points) }
+    sized()
+    const block = one.blocks[number]
+    const inks = element('div', { className: block.inkByHand ? 'inks yours' : 'inks' }), known = [...new Set([block.ink, scene.inks.light, scene.inks.dark, ...scene.inks.own.map(own => own.ink)])].slice(0, 7)
     inks.setAttribute('role', 'group')
     inks.setAttribute('aria-label', say('lettering.ink'))
     inks.append(...known.map(ink => {
-      const drop = element('button', { type: 'button', onclick: () => { one.blocks[number].ink = ink; touched.add(`ink ${number}`); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
+      const drop = element('button', { type: 'button', onclick: () => { Object.assign(one.blocks[at()], { ink, inkByHand: true }); settled(); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
       drop.style.setProperty('--ink-here', ink)
       drop.setAttribute('aria-label', `${say('lettering.ink')} ${ink}`)
       drop.setAttribute('aria-pressed', ink === block.ink)
       return drop
     }))
-    const type = element('div', { className: touched.has('voice') ? 'type yours' : 'type' })
+    const type = element('div', { className: 'type' })
     type.setAttribute('role', 'group')
     type.setAttribute('aria-label', say('lettering.voice'))
-    const sample = [...words.title.replace(/\s/g, '')].slice(0, isTall(words.title) ? 2 : 4).join('')
-    const spoken = all().filter(name => stackOf(name, one.script).some(face => face.voice === name && face.scripts.includes(one.script)))
-    type.append(...spoken.map(name => {
-      const stack = stackOf(name, one.script)
-      const button = element('button', { type: 'button', textContent: sample, onclick: () => voice(name) })
-      Object.assign(button.style, { fontFamily: css(stack), fontWeight: weightOf(stack) })
-      button.setAttribute('aria-label', say(`lettering.voice.${name}`))
-      button.setAttribute('aria-pressed', name === one.voice)
-      return button
-    }))
-    const way = element('button', { type: 'button', className: 'turn', textContent: say(block.way === 'across' ? 'lettering.down' : 'lettering.across'), onclick: () => turned(number) })
-    hand.replaceChildren(typed, type, inks, scale.element, ...(isTall(block.words) || block.way !== 'across' ? [way] : []))
+    const way = element('button', { type: 'button', className: 'turn', onclick: () => turned(at()) })
+    let shown = ''
+    /** Every typeface is shown with the title's own letters, and only those that have them. */
+    function sampled() {
+      const title = titleOf(), sample = [...title.replace(/\s/g, '')].slice(0, isTall(title) ? 2 : 4).join(''), now = one.blocks[at()]
+      way.textContent = say(now.way === 'across' ? 'lettering.down' : 'lettering.across')
+      way.hidden = !isTall(now.words) && now.way === 'across'
+      const wanted = [sample, one.script, one.voice].join()
+      if (wanted === shown) return
+      shown = wanted
+      type.classList.toggle('yours', voiceByHand)
+      for (const face of needed(words, all(), language)) load(face).catch(() => {})
+      const spoken = all().filter(name => stackOf(name, one.script).some(face => face.voice === name && face.scripts.includes(one.script)))
+      type.replaceChildren(...spoken.map(name => {
+        const stack = stackOf(name, one.script)
+        const button = element('button', { type: 'button', textContent: sample, onclick: () => voice(name) })
+        Object.assign(button.style, { fontFamily: css(stack), fontWeight: weightOf(stack) })
+        button.setAttribute('aria-label', say(`lettering.voice.${name}`))
+        button.setAttribute('aria-pressed', name === one.voice)
+        return button
+      }))
+    }
+    sampled()
+    $('.hand').replaceChildren(typed, type, inks, scale.element, way)
     stand()
     if (focus) typed.focus({ preventScroll: true })
   }
 
   /** What our choice was stays grey. Yellow is only what the person took themselves. */
   async function voice(name) {
-    const now = one
+    const now = one, { role, words: said } = one.blocks[chosen]
     await Promise.all(needed(words, [name], language).map(load))
     if (one !== now) return
-    for (const [number, block] of one.blocks.entries()) if (block.voice !== 'plain') one.blocks[number] = { ...retold(one, { ...block, voice: name }, block.words) }
-    one.voice = name
-    touched.add('voice')
-    hold(chosen)
+    one = reworded({ scene, voices, language }, one, { number: chosen, words: said, voice: name, byHand })
+    voiceByHand = true
+    hold(one.blocks.findIndex(block => block.role === role))
   }
 
   function turned(number) {
@@ -279,6 +320,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     const size = biggest(block), down = block.way === 'across'
     const placed = down ? { x: Math.min(wide - size, Math.max(size, first.x + size / 2)), y: Math.max(size * 0.3, first.y - size) } : { x: Math.min(wide * 0.9, first.x - size / 2), y: Math.min(high * 0.95, first.y + size) }
     one.blocks[number] = retold(one, { ...block, way: down ? 'down' : 'across', apart: undefined, rows: [{ ...first, ...placed, text: block.words }] }, block.words)
+    byHand = true
     hold(number)
     aside(number)
   }
@@ -296,11 +338,12 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     const best = ways.reduce((best, x) => covered(x) < covered(best) - 1 ? x : best)
     if (!best) return
     move(number, best, 0)
+    placed()
     stand()
   }
 
   $('#away').onclick = () => { gone = true; away() }
-  $('#back').onclick = () => { one = null; for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
+  $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
   $('#more').onclick = () => { from = from + 3 < found.length ? from + 3 : 0; lay() }
   root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('#away').click() })
   $('form').onsubmit = event => {

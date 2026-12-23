@@ -1,5 +1,5 @@
 {
- "lettering.open": "写上字",
+ "lettering.open": "加标题",
  "lettering.choose": "挑一张海报",
  "lettering.title": "标题",
  "lettering.line": "再说一句",
@@ -11,7 +11,7 @@
  "lettering.too_long": "标题太长，在这张图上放不大。少几个字就行。",
  "lettering.take": "选第 {number} 张",
  "lettering.more": "再来三张",
- "lettering.back": "回到三张",
+ "lettering.back": "换个排法",
  "lettering.done": "写好了",
  "lettering.away": "收起来",
  "lettering.size": "字号",

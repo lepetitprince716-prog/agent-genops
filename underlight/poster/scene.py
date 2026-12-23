@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 Box = tuple[float, float, float, float]
 
@@ -21,11 +21,12 @@ _LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 CELLS = 84
 
 
-def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = ()) -> dict[str, Any]:
+def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = (), figure: np.ndarray | None = None) -> dict[str, Any]:
     """Everything the lettering is chosen by. Lengths are in thousandths of the picture's width.
 
     `figure` says for every cell how much it belongs to what the picture is about. `clear` are boxes an AI or a person
-    named, as shares of the picture; nothing is ever set on them. `cutout` is there when letters can stand behind the figure.
+    named, as shares of the picture; nothing is ever set on them. A part of a picture is given its share of the whole picture's
+    `figure`, because a cut figure no longer stands out. `cutout` is there when letters can stand behind the figure.
     """
     height, width = picture.shape[:2]
     tall = 1000 * height / width
@@ -33,7 +34,7 @@ def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = ()) -> dict[str,
     grid = _grid(picture)
     inside = picture[top:bottom, left:right]
     rows, columns = (np.linspace(0, side, count + 1).astype(int) for side, count in ((height, grid["rows"]), (width, grid["columns"])))
-    figure = _cell_means(_figure(inside, picture.shape[:2], (left, top)), rows, columns)
+    figure = _cell_means(_figure(inside, picture.shape[:2], (left, top)) if figure is None else figure, rows, columns)
     share = 1000 / width
     cut = flat_figure(picture)
     return {
@@ -67,11 +68,25 @@ def _closed(cover: np.ndarray) -> np.ndarray:
     height, width = cover.shape
     scale = min(1, 512 / max(height, width))
     small = Image.fromarray(np.rint(cover * 255).astype(np.uint8)).resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.BOX)
-    room = Image.new("L", (small.width + 2, small.height + 2))
-    room.paste(small.point(lambda value: 255 if value > 90 else 0), (1, 1))
-    ImageDraw.floodfill(room, (0, 0), 128)
-    inside = np.asarray(room)[1:-1, 1:-1] == 0
+    inside = ~_reached(np.asarray(small) <= 90) & (np.asarray(small) <= 90)
     return np.asarray(Image.fromarray(inside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).resize((width, height), Image.Resampling.BILINEAR), np.float32) / 255
+
+
+def _reached(ground: np.ndarray) -> np.ndarray:
+    """The ground that hangs together with the border, spread along whole runs at a time."""
+    def spread(reached: np.ndarray, ground: np.ndarray) -> np.ndarray:
+        begins = np.ones(ground.shape, bool)
+        begins[:, 1:] = ground[:, 1:] != ground[:, :-1]
+        run = np.cumsum(begins.ravel()) - 1
+        return (np.bincount(run, reached.ravel()) > 0)[run].reshape(ground.shape) & ground
+
+    reached = ground.copy()
+    reached[1:-1, 1:-1] = False
+    while True:
+        further = spread(spread(reached, ground).T, ground.T).T
+        if (further == reached).all():
+            return reached
+        reached = further
 
 
 def _linear(srgb: np.ndarray) -> np.ndarray:

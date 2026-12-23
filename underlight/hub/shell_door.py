@@ -13,6 +13,8 @@ def main(words: list[str]) -> int:
         stream.reconfigure(encoding="utf-8", errors="replace")
     if words[:1] == ["mcp"]:
         return serve()
+    if words[:1] == ["help"] and len(words) > 1:
+        words = [words[1], "--help"]
     wants_help = "-h" in words or "--help" in words
     if not words or words[0] in ("-h", "--help", "help"):
         for op in operations.offered("shell"):

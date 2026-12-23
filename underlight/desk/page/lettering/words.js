@@ -82,12 +82,13 @@ export function broken(parts, count, width) {
   if (count >= n) return parts.map(part => part.trim())
   const line = (from, to) => parts.slice(from, to).join('').trim()
   const rough = (width(line(0, n)) / count) ** 3 * 0.5
+  const lonely = said => isTall(said) && [...said].length === 1 && count < [...line(0, n)].length ? rough * 3 : 0
   const best = Array.from({ length: count + 1 }, () => Array(n + 1).fill([Infinity, 0]))
   best[0][0] = [0, 0]
   for (let row = 1; row <= count; row++)
     for (let end = row; end <= n; end++)
       for (let start = row - 1; start < end; start++) {
-        const cost = best[row - 1][start][0] + width(line(start, end)) ** 3 + (end === n || /[，。、！？：；,.!?…]\s*$/.test(parts[end - 1]) ? 0 : rough)
+        const cost = best[row - 1][start][0] + width(line(start, end)) ** 3 + lonely(line(start, end)) + (end === n || /[，。、！？：；,.!?…]\s*$/.test(parts[end - 1]) ? 0 : rough)
         if (cost < best[row][end][0]) best[row][end] = [cost, start]
       }
   const lines = []

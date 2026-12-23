@@ -10,11 +10,13 @@
  "saving.web": "同一張圖，檔案裡不帶你寫的話、設定和名字。",
  "saving.layers": "圖和每行字各在一層，可以用 Photoshop、Clip Studio 和 Krita 開啟。",
  "saving.bleed": "，含出血和裁切線。",
- "saving.soft_paper": "印這麼大，近看會糊。清楚到 {size} cm。",
+ "saving.soft_paper": "離 {far} 公尺看很清楚，湊近會糊。",
  "saving.soft_screen": "圖的像素比這少，看起來會有點糊。",
  "saving.sharp": "這個大小很清楚。",
  "saving.set_anew": "字依這個形狀重新排過。",
  "saving.printed": "顏色已經是印出來的樣子。",
  "saving.kept": "存好了：{name}",
- "saving.stop": "。"
+ "saving.stop": "。",
+ "saving.looking": "正在看{place}會是什麼樣子",
+ "saving.sharp_words": "字多近都清楚。"
 }

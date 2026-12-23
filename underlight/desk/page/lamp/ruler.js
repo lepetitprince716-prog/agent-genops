@@ -15,6 +15,7 @@ export function ruler({ name, back, ends, low, high, turned, unit = '', digits =
   track.setAttribute('aria-valuemin', low)
   track.setAttribute('aria-valuemax', high)
   number.setAttribute('aria-label', name)
+  const fine = 10 ** digits, rounded = value => Math.round(value * fine) / fine
   const share = value => (value - low) / (high - low)
   track.style.setProperty('--from', share(low < 0 ? 0 : low))
   let now, start = low
@@ -22,15 +23,15 @@ export function ruler({ name, back, ends, low, high, turned, unit = '', digits =
   const written = () => now.toFixed(digits) + (unit && ` ${unit}`)
 
   function set(value, given = start, held = false) {
-    start = given
+    start = rounded(given)
     track.style.setProperty('--dot', share(start))
-    now = Math.round(Math.min(high, Math.max(low, value)) * 100) / 100 || 0
+    now = rounded(Math.min(high, Math.max(low, value))) || 0
     track.style.setProperty('--at', share(now))
     track.style.setProperty('--begin', Math.min(share(now), share(low < 0 ? 0 : low)))
     track.style.setProperty('--long', Math.abs(share(now) - share(low < 0 ? 0 : low)))
     track.setAttribute('aria-valuenow', now)
     if (ends) track.setAttribute('aria-valuetext', `${now} (${ends[now < (low + high) / 2 ? 0 : 1]})`)
-    const mine = held || !letGo && Math.abs(now - start) > 0.004
+    const mine = held || !letGo && now !== start
     element.classList.toggle('yours', mine)
     title.disabled = !mine
     title.title = mine ? back : ''

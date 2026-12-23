@@ -1,5 +1,5 @@
 {
- "lettering.open": "글자 넣기",
+ "lettering.open": "제목 넣기",
  "lettering.choose": "포스터 고르기",
  "lettering.title": "제목",
  "lettering.line": "한 줄 더",
@@ -11,7 +11,7 @@
  "lettering.too_long": "제목이 길어서 이 그림에 크게 들어가지 않습니다. 조금 줄이면 들어갑니다.",
  "lettering.take": "{number}번 포스터 고르기",
  "lettering.more": "다른 세 장",
- "lettering.back": "세 장으로 돌아가기",
+ "lettering.back": "다른 배치",
  "lettering.done": "다 됐어요",
  "lettering.away": "그만두기",
  "lettering.size": "크기",

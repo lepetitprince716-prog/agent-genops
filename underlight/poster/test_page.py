@@ -80,6 +80,45 @@ class Slips(unittest.TestCase):
         self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
         self.assertLessEqual(found["tall"], 801)
 
+    def test_a_title_typed_over_in_another_script_is_set_anew_and_lies_on_nothing(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-{script}", "voice": voice, "scripts": [script], "weight": 0, "url": "font.ttf", "ready": True, "bytes": 1} for voice in ("plain", "tin", "loud") for script in ("latin", "hans")]
+        line = lambda role, words, way, size, x, y: {"role": role, "words": words, "voice": "tin", "way": way, "align": "left", "loud": False, "ink": "#ffffff", "rows": [{"text": words, "size": size, "x": x, "y": y}]}
+        shown = {"look": "tower", "voice": "tin", "script": "latin", "canvas": [1000, 1500], "at": [0, 0], "tall": 1500, "paper": "", "blocks": [line("title", "Night", "up", 240, 300, 1400), line("when", "Friday", "across", 60, 420, 1390)]}
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": {"words": "title: Night\nwhen: Friday", "shown": [shown]}, "picture": DOT}
+        letters = block_font("NightFriday周五音乐夜")
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          let kept = null
+          const host = lettering({{ language: 'zh-Hans', say: key => key, size: String, away: () => {{}}, take: async () => ({json.dumps(taken)}), fetchFonts: async () => true, keep: poster => {{ kept = poster }} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id)
+          const field = await until(() => $('.hand textarea')), title = () => $('.stage [data-number="0"]').textContent
+          const type = (words, isComposing) => {{ field.value = words; field.dispatchEvent(new InputEvent('input', {{ bubbles: true, isComposing }})) }}
+          const samples = [$('.type').textContent], sizes = [$('.ruler').className]
+          type('zhouwu', true); await new Promise(next => setTimeout(next, 200))
+          const meanwhile = title()
+          type('周五音乐夜')
+          await until(() => title() !== meanwhile)
+          samples.push($('.type').textContent)
+          const frame = $('.poster .frame').getBoundingClientRect()
+          const boxes = [...root.querySelectorAll('.stage .letters')].flatMap((one, n) => [...one.children].filter(row => row.tagName === 'SPAN').map(row => {{ const box = row.getBoundingClientRect(); return [n, box.left - frame.left, box.top - frame.top, box.right - frame.left, box.bottom - frame.top] }}))
+          const same = field.isConnected
+          $('#done').click()
+          return {{ meanwhile, samples, sizes, boxes, same, kept, wide: document.documentElement.scrollWidth, frame: [frame.width, frame.height] }}
+        """, **{"lettering/font.ttf": letters, "font.ttf": letters})
+        self.assertEqual((found["meanwhile"], found["sizes"]), ("Night", ["ruler"]))
+        self.assertEqual(found["samples"], ["Nigh" * 2, "周五" * 2])
+        self.assertTrue(found["same"], "the field a person types in was replaced")
+        self.assertEqual(found["wide"], 700)
+        title = found["kept"]["shown"][0]["blocks"][0]
+        self.assertEqual((title["words"], title["way"], found["kept"]["shown"][0]["script"]), ("周五音乐夜", "down", "hans"))
+        for one, left, top, right, bottom in found["boxes"]:
+            self.assertTrue(left > -1 and top > -1 and right < found["frame"][0] + 1 and bottom < found["frame"][1] + 1)
+            for other, *box in found["boxes"]:
+                if other != one:
+                    self.assertFalse(min(right, box[2]) - max(left, box[0]) > 1 and min(bottom, box[3]) - max(top, box[1]) > 1, "lines lie on each other")
+
     def test_the_place_is_chosen_the_frame_moved_and_the_file_saved(self):
         places = [{"id": name, "kind": kind, "wide": wide, "high": high} for name, kind, wide, high in (("mine", "mine", 0, 0), ("square", "screen", 1080, 1080), ("a4", "paper", 210, 297))]
         found = self.seen(f"""
@@ -88,20 +127,22 @@ class Slips(unittest.TestCase):
           const all = {{ places: {json.dumps(places)}, folder: 'C:/Pictures', enlarge: 'enlarge' }}
           const look = async ({{ place, at = [0.5, 0.5] }}) => {{
             asked.push([place, at])
-            if (!place) return {{ ...all, place: 'mine', kind: 'mine', picture: '', window: null }}
-            if (place === 'a4') return {{ ...all, place, kind: 'paper', picture: `{DOT}`, size: [210, 297], unit: 'mm', soft: true, sharp_cm: [9.6, 13.6], printed: true, at, room: [0, 0], window: [0, 0.03, 1, 0.94] }}
+            if (!place) return {{ ...all, place: 'mine', kind: 'mine', picture: '', window: null, only_places: true }}
+            if (place === 'mine') return {{ ...all, place, kind: 'mine', picture: '', window: null }}
+            if (place === 'a4') return {{ ...all, place, kind: 'paper', picture: `{DOT}`, size: [210, 297], unit: 'mm', soft: true, clear_m: 1.3, lettered: true, printed: true, at, room: [0, 0], window: [0, 0.03, 1, 0.94] }}
             return {{ ...all, place, kind: 'screen', picture: `{DOT}`, size: [1080, 1080], unit: 'px', soft: false, at, room: [0, 0.5], window: [0, at[1] / 3, 1, 2 / 3] }}
           }}
           const host = saving({{ picture: `{DOT}`, ratio: 2 / 3, say: (key, facts) => key + JSON.stringify(facts ?? ''), language: 'en', look, keep: async given => {{ kept.push(given); return {{ file: 'C:\\\\Pictures\\\\a b.pdf' }} }}, reveal: file => shown.push(file), enlarge: card => enlarged.push(card), away: () => {{}} }})
           document.getElementById('place').append(host)
           const root = host.shadowRoot, $ = id => root.querySelector(id)
           await until(() => $('.places label')); await until(() => $('img').complete && $('.view').clientHeight > 100)
+          await until(() => !host.classList.contains('busy'))
           const told = [$('.told p').textContent], choose = async place => {{ $(`[value="${{place}}"]`).click(); await until(() => !host.classList.contains('busy')); told.push($('.told p').textContent) }}
           await choose('square')
           const free = $('.view').classList.contains('free'), window = () => $('.window').style.top
           const begun = window()
           drag($('.view'), [100, 100], [0, 4000])
-          await until(() => asked.length === 3 && !host.classList.contains('busy'))
+          await until(() => asked.length === 4 && !host.classList.contains('busy'))
           const moved = window()
           await choose('a4')
           const offered = !$('#enlarge').hidden
@@ -112,12 +153,13 @@ class Slips(unittest.TestCase):
           $('#reveal').click()
           return {{ asked, told, free, begun, moved, stuck: $('.view').classList.contains('free'), offered, enlarged, kept, said: $('.kept').textContent, shown, tall: $('.last').getBoundingClientRect().bottom }}
         """)
-        self.assertEqual([place for place, _ in found["asked"]], ["", "square", "square", "a4"])
-        self.assertEqual(found["asked"][2][1], [0.5, 1])
+        self.assertEqual([place for place, _ in found["asked"]], ["", "mine", "square", "square", "a4"])
+        self.assertEqual(found["asked"][3][1], [0.5, 1])
         self.assertTrue(found["free"] and not found["stuck"])
         self.assertLess(float(found["begun"].rstrip("%")), float(found["moved"].rstrip("%")))
         self.assertIn("saving.sharp", found["told"][1])
-        self.assertIn("9.6 × 13.6", found["told"][2])
+        self.assertIn("1.3", found["told"][2])
+        self.assertIn("saving.sharp_words", found["told"][2])
         self.assertTrue(found["offered"])
         self.assertEqual((found["enlarged"], found["kept"], found["shown"]), (["enlarge"], [{"place": "a4", "folder": "D:/Prints"}], ["C:\\Pictures\\a b.pdf"]))
         self.assertIn("a b.pdf", found["said"])

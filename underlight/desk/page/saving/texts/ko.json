@@ -10,11 +10,13 @@
  "saving.web": "같은 그림이에요. 쓴 말, 설정, 이름은 파일에 들어가지 않아요.",
  "saving.layers": "그림과 글줄이 각각 다른 레이어에 있어요. Photoshop, Clip Studio, Krita에서 열 수 있어요.",
  "saving.bleed": ", 도련과 재단선 포함.",
- "saving.soft_paper": "이 크기로 찍으면 가까이서 흐려 보여요. {size} cm까지는 또렷해요.",
+ "saving.soft_paper": "{far} m 떨어지면 또렷하고, 가까이서는 흐려요.",
  "saving.soft_screen": "그림의 픽셀이 이보다 적어서 조금 흐려 보여요.",
  "saving.sharp": "이 크기에서 또렷해요.",
  "saving.set_anew": "글자를 이 모양에 맞춰 다시 짰어요.",
  "saving.printed": "색은 인쇄했을 때의 모습이에요.",
  "saving.kept": "저장했어요: {name}",
- "saving.stop": "."
+ "saving.stop": ".",
+ "saving.looking": "「{place}」에 맞춰 보는 중",
+ "saving.sharp_words": "글자는 가까이서도 또렷해요."
 }

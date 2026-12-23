@@ -80,9 +80,8 @@ button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset
 
 @container (max-width: 520px) {
   .slip { grid-template-columns: 1fr }
-  .wall:has(.card) { justify-content: safe start; overflow-x: auto; scroll-snap-type: x mandatory }
-  .wall .card { scroll-snap-align: center }
-  .wall .card .frame { width: min(80cqw, (100cqh - 24px) * var(--ratio)) }
+  .type { flex-wrap: wrap }
+  .type button { flex: 1 0 30%; font-size: 23px; min-height: 44px }
   #done { flex: 1 }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none } }

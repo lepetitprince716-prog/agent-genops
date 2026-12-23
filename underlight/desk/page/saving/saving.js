@@ -9,7 +9,7 @@ const between = value => Math.min(1, Math.max(0, value))
 /**
  * Where a finished picture goes. Returns an element to put where the picture was.
  *
- * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does, `keep({ place, folder })` what `save_as` does; no answer means that
+ * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does: at once with the places when no place is given, later with what one place does to the picture. `keep({ place, folder })` what `save_as` does; no answer means that
  * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away.
  */
 export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say, language }) {
@@ -36,10 +36,22 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
   async function turn(place, at) {
     const mine = ++asked
     host.classList.add('busy')
+    kept()
+    $('#keep').disabled = !place
+    if (place && !at) $('.told p').textContent = say('saving.looking', { place: say(`export.place.${place}`) })
     const seen = await look({ place, at })
     if (mine !== asked) return
+    if (seen?.only_places) {
+      now = seen
+      lay()
+      return turn(seen.place)
+    }
     host.classList.remove('busy')
-    if (!seen) return now && choose(now.place)
+    $('#keep').disabled = !now
+    if (!seen) {
+      if (now) choose(now.place)
+      return void ($('.told p').textContent = '')
+    }
     now = seen
     lay()
   }
@@ -55,7 +67,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
     view.classList.toggle('free', Boolean(free))
     view.tabIndex = free ? 0 : -1
     if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = now.folder
-    $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
+    if (!now.only_places) $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
     $('#enlarge').hidden = !(now.soft && now.enlarge)
     kept()
   }
@@ -64,13 +76,13 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
   const choose = place => { const wanted = $(`[value="${place}"]`); if (wanted) wanted.checked = true }
 
   function sentences() {
-    const { kind, size, unit, soft, set_anew: anew, printed } = now
+    const { kind, size, unit, soft, set_anew: anew, printed, lettered } = now
     if (!size) return [say(`saving.${kind}`)]
     const sides = size.map(number).join(' × ')
     return [
       `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,
-      soft && (unit === 'mm' ? say('saving.soft_paper', { size: now.sharp_cm.map(number).join(' × ') }) : say('saving.soft_screen')),
-      !soft && say('saving.sharp'), anew && say('saving.set_anew'), printed && say('saving.printed')
+      soft && (unit === 'mm' ? say('saving.soft_paper', { far: number(now.clear_m) }) : say('saving.soft_screen')),
+      soft && unit === 'mm' && lettered && say('saving.sharp_words'), !soft && say('saving.sharp'), anew && say('saving.set_anew'), printed && say('saving.printed')
     ].filter(Boolean)
   }
 

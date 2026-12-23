@@ -39,6 +39,10 @@ export const needed = (words, voices, language) => {
 const FEATURES = '"palt", "kern"'
 const ruler = document.createElement('div')
 ruler.style.cssText = `position:absolute; visibility:hidden; white-space:pre; font-size:1000px; line-height:1; width:max-content; contain:layout style; font-feature-settings:${FEATURES}`
+// letters this large would make the page around them scroll
+const drawer = document.createElement('div')
+drawer.style.cssText = 'position:fixed; left:0; top:0; width:0; height:0; overflow:hidden; visibility:hidden'
+drawer.append(ruler)
 const pen = document.createElement('canvas').getContext('2d')
 const sizes = new Map()
 
@@ -89,7 +93,7 @@ export function measure(text, stack, way = 'across', loud = false) {
   const name = css(stack)
   const key = `${name}|${way}|${loud}|${text}`
   if (sizes.has(key)) return sizes.get(key)
-  if (!ruler.isConnected) document.body.append(ruler)
+  if (!drawer.isConnected) document.body.append(drawer)
   ruler.style.fontFamily = name
   ruler.style.fontWeight = weightOf(stack)
   ruler.style.writingMode = way === 'down' ? 'vertical-rl' : 'horizontal-tb'

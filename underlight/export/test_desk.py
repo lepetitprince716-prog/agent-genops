@@ -119,6 +119,26 @@ class Leaving(Table):
         pixels = np.asarray(Image.open(file).convert("RGB")).astype(int)
         self.assertFalse(((pixels[..., 0] > 130) & (pixels[..., 1] < 60)).any())
 
+    def test_the_bare_edge_of_a_print_goes_on_all_sides_or_stays_on_all(self):
+        image = Image.new("RGB", (600, 900), "#f4efe0")
+        image.paste(drawing(480, 740, at=(300, 560)), (60, 80))
+        sheet = self.drawn(image)
+        edge = lambda file: [np.abs(np.asarray(Image.open(file).convert("RGB")).astype(int)[at] - [244, 239, 224]).max() < 30 for at in ((8, slice(None)), (-8, slice(None)), (slice(None), 8), (slice(None), -8))]
+        for place, bare in (("phone", False), ("square", False), ("web", True)):
+            self.assertEqual(edge(self.saved(sheet, place)[0]), [bare] * 4, place)
+        told = self.seen(sheet, "a4")
+        self.assertAlmostEqual(told["window"][1], (1 - told["window"][3]) / 2, delta=0.005)
+
+    def test_what_is_there_to_choose_is_told_before_the_picture_is_read(self):
+        sheet = self.drawn(drawing())
+        self.saved(sheet, "phone")
+        with mock.patch.object(desk, "_laid_out", side_effect=AssertionError):
+            self.assertEqual(self.seen(sheet, "")["place"], "phone")
+
+    def test_a_file_is_named_in_the_language_of_its_poster(self):
+        sheet, _ = self.lettered({**poster(blocks=((60, 700, 940, 900),)), "script": "hans"})
+        self.assertEqual(self.saved(sheet, "square")[0].name, "Words 0 方图.jpg")
+
     def test_what_was_used_last_comes_first(self):
         sheet = self.drawn(drawing())
         self.assertEqual(self.seen(sheet, "")["place"], "mine")
@@ -133,10 +153,10 @@ class Leaving(Table):
         wide = poster(blocks=((60, 40, 940, 200), (60, 1300, 500, 1400)))
         sheet, _ = self.lettered(wide)
         anew = {**poster(tall=1000, blocks=((60, 60, 400, 200),)), "voice": "book"}
-        with mock.patch.object(desk, "_set_anew", return_value=anew) as asked:
+        with mock.patch.object(desk, "_set_anew", side_effect=lambda call, picture, composition, windows, *_, **__: (next(iter(windows)), anew)) as asked:
             file, told = self.saved(sheet, "square")
         self.assertEqual(told["words"], "set again for this shape")
-        left, top, right, bottom = asked.call_args.args[3]
+        left, top, right, bottom = next(iter(asked.call_args.args[3]))
         self.assertAlmostEqual((right - left) * 600, (bottom - top) * 900, delta=1)
         pixels = np.asarray(Image.open(file).convert("RGB")).astype(int)
         self.assertLess(pixels[70:210, 70:425].max(), 60)
@@ -258,6 +278,16 @@ class Cutting(unittest.TestCase):
         seen, _, edge = ground(np.zeros((100, 100, 3), np.uint8), layout, bleed=30)
         self.assertEqual(seen.shape[0], seen.shape[1])
         self.assertEqual(tuple(seen[-1, edge + 50]), (255, 0, 0))
+
+    def test_the_picture_ends_where_the_words_below_it_begin(self):
+        composition = poster(tall=1000, paper="#ff0000", canvas=[1000, 2000])
+        whole_picture = np.zeros((300, 300, 3), np.uint8)
+        whole_picture[200:] = 255
+        words = poster(tall=1500, blocks=((60, 60, 940, 200), (60, 1300, 940, 1450)))
+        layout = cut(whole(300, 300, {**words, "tall": 1000, "canvas": [1000, 1000]}), 0.5, np.ones((10, 10)), ink=[(20, 60, 980, 200)], set_anew=lambda windows, uncut: ((0, 0, 1, 2 / 3), {**composition, "tall": 667}))
+        seen, _, _ = ground(whole_picture, layout)
+        self.assertEqual(tuple(seen[190, 150]), (0, 0, 0))
+        self.assertEqual(tuple(seen[210, 150]), (255, 0, 0))
 
     def test_every_place_is_known(self):
         self.assertEqual(list(places())[: len(SHOWN)], list(SHOWN))

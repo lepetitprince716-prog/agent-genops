@@ -1,5 +1,5 @@
 {
- "lettering.open": "放上文字",
+ "lettering.open": "加標題",
  "lettering.choose": "挑一張海報",
  "lettering.title": "標題",
  "lettering.line": "再補一句",
@@ -11,7 +11,7 @@
  "lettering.too_long": "標題太長，在這張圖上放不大。少幾個字就可以。",
  "lettering.take": "選第 {number} 張",
  "lettering.more": "再來三張",
- "lettering.back": "回到三張",
+ "lettering.back": "換個排法",
  "lettering.done": "寫好了",
  "lettering.away": "收起來",
  "lettering.size": "字級",

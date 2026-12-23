@@ -1,4 +1,4 @@
-import { compose } from './compose.js'
+import { compose, ranked } from './compose.js'
 import { show } from './draw.js'
 import { css, learn, load, needed, stackOf } from './type.js'
 import { read } from './words.js'
@@ -12,7 +12,9 @@ async function propose() {
   const voices = asked.voice ? [asked.voice] : Object.keys(asked.voices).filter(name => asked.voices[name].mood)
   const faces = needed(words, voices, asked.language)
   await Promise.all(faces.map(load))
-  return { words, compositions: compose({ ...asked, words }) }
+  if (!asked.tries) return { words, compositions: compose({ ...asked, words }) }
+  const found = asked.tries.flatMap((one, part) => ranked({ ...asked, ...one, words, bare: !one.high, count: 1 }).map(({ cost, ...composition }) => ({ part, cost: cost + one.cost, composition })))
+  return { best: found.sort((a, b) => a.cost - b.cost)[0] ?? null }
 }
 
 async function set() {

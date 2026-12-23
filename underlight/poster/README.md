@@ -21,6 +21,10 @@ Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it 
 
 Add a function to `BUILDERS` in `compose.js`. It returns many options, each with its own cost for size and place; `ground.js` adds what the picture says: the figure, unrest, contrast. Say in `LOOKS` which voices suit it.
 
+## New words on a poster that is there
+
+`reworded` in `compose.js` keeps every line where it is while that is good. If a line would lie on another, on the figure or over the edge, or if the script changes, the same look is made anew. Lines the person has put somewhere themselves only get smaller.
+
 ## What bites
 
 - No font lies in the pack. They are 0.1 to 18 MB each and are fetched when somebody first writes in a script. Until then `propose` uses the voices that are there, and without any it raises.

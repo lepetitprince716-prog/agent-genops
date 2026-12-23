@@ -1,5 +1,5 @@
 {
- "lettering.open": "文字を入れる",
+ "lettering.open": "題名を入れる",
  "lettering.choose": "ポスターを選ぶ",
  "lettering.title": "タイトル",
  "lettering.line": "ひとこと",
@@ -11,7 +11,7 @@
  "lettering.too_long": "タイトルが長くて、この絵では大きく入りません。少し短くすると収まります。",
  "lettering.take": "{number} 枚目を選ぶ",
  "lettering.more": "別の三枚",
- "lettering.back": "三枚に戻る",
+ "lettering.back": "別のレイアウト",
  "lettering.done": "できた",
  "lettering.away": "やめる",
  "lettering.size": "大きさ",

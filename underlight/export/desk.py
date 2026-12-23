@@ -3,13 +3,15 @@ from __future__ import annotations
 import base64
 import io
 import json
+import math
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets, texts
 from ..hub.pictures import path_of
 from ..models import DownloadStopped, fetch_file
 from .places import PAPERS, SHOWN, Place, places, wanted_dpi
@@ -18,6 +20,12 @@ PROFILE = "coated_fogra39"
 ENLARGE = "enlarge"
 _BLEED_ALSO = 1.02
 _SMOOTH_DPI = 200
+_ROUGH_EDGE = 7
+_LOSS = 8
+"""What a part of the picture costs that leaves out all it is about, in the coin of `compose.js`."""
+_LANGUAGES = {"hans": "zh-Hans", "hant": "zh-Hant", "ja": "ja", "ko": "ko"}
+_ONE_METRE = 0.0254 * 60 * 180 / math.pi
+"""Dots per inch that a good eye just tells apart from a metre away: one minute of arc."""
 _saved: list[Path] = []
 
 
@@ -62,11 +70,11 @@ def show_save(
     call: Call,
     sheet: Annotated[str, "Which sheet."],
     version: Annotated[str, "Which version."] = "",
-    place: Annotated[str, "Where it goes. Empty takes the place used last."] = "",
+    place: Annotated[str, "Where it goes. Empty tells the places and which was used last."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
     at: Annotated[list[float], "Where the person put the frame: along and down, each from 0 to 1."] = [],  # noqa: B006
 ) -> Answer:
-    """What will be saved, before it is saved: the picture with the part that goes out, its size, and how sharp it is there."""
+    """What will be saved, before it is saved: the picture with the part that goes out, its size, and how sharp it is there. Without a place only what there is to choose from, at once."""
     known = settings.read(call).get("saving", {})
     goes = places().get(place or known.get("place", "")) or places()["mine"]
     paper = sheets.read(call, sheet)
@@ -75,12 +83,12 @@ def show_save(
         "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in SHOWN], "folder": known.get("folder") or str(saving.pictures_folder()),
         "enlarge": ENLARGE if _can_enlarge() else "",
     }
-    if goes.target is None:
-        return Answer({**told, "picture": "", "window": None})
+    if not place or goes.target is None:
+        return Answer({**told, "picture": "", "window": None, "only_places": not place})
     if at:
         _keep_place(call, _key(paper, wanted, number, goes), at)
     picture, layout = _laid_out(call, paper, wanted, number, goes)
-    return Answer({**told, **_sharp(goes, picture, layout), **_seen(call, picture, layout, goes)})
+    return Answer({**told, **_sharp(goes, picture, layout), "lettered": layout.composition is not None, **_seen(call, picture, layout, goes)})
 
 
 @operation(doors=("page",), writes=True)
@@ -123,11 +131,9 @@ def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
         return saving.name_from(title or version.idea or paper.title)
     if goes.kind == "web":
         return saving.name_from(title or call.say("export.layer.picture"))
-    return saving.name_from(f"{title} {_label(call, goes)}")
-
-
-def _label(call: Call, goes: Place) -> str:
-    return call.say(f"export.place.{goes.id}") if goes.id in SHOWN else goes.target.en
+    # The place is named in the language of the title, because an AI's own door may speak another one.
+    language = _LANGUAGES.get(composition["script"], call.language) if composition else call.language
+    return saving.name_from(f"{title} {texts.say(language, f'export.place.{goes.id}') if goes.id in SHOWN else goes.target.en}")
 
 
 def _composition(version: sheets.Version, number: int) -> dict[str, Any] | None:
@@ -203,15 +209,29 @@ def _laid_out(call: Call, paper: sheets.Sheet, version: sheets.Version, number: 
         return picture, layout
     wide, high = goes.target.size_for(*(round(side) for side in layout.size))
     at = settings.read(call).get("saving", {}).get("cuts", {}).get(_key(paper, version, number, goes))
-    weight, paper_ink = _about(picture)
+    about = _about(picture)
     ink = _ink(call, composition, picture) if composition else []
-    return picture, cut(layout, wide / high, weight, ink=ink, at=tuple(at) if at else None, set_anew=lambda window: _set_anew(call, picture, composition, window), spare_paper=paper_ink)
+    return picture, cut(
+        layout, wide / high, about.weight, ink=ink, at=tuple(at) if at else None, spare_paper=about.paper, printed=about.printed,
+        set_anew=lambda windows, uncut: _set_anew(call, picture, composition, windows, uncut, wide / high, chosen=bool(at)),
+    )
 
 
-_abouts: dict[int, Any] = {}
+@dataclass(frozen=True)
+class _About:
+    """What a picture is about. `weight` says where, `figure` is that part alone, `printed` the part inside the bare edge of a print, in shares."""
+
+    picture: Any
+    weight: Any
+    figure: Any
+    paper: str
+    printed: tuple[float, float, float, float]
 
 
-def _about(picture: Any) -> tuple[Any, str]:
+_abouts: dict[int, _About] = {}
+
+
+def _about(picture: Any) -> _About:
     import numpy as np
 
     from ..poster import scene
@@ -219,14 +239,18 @@ def _about(picture: Any) -> tuple[Any, str]:
     known = _abouts.get(id(picture))
     if known is None:
         read = scene.read_scene(_small(picture).astype(np.float32) / 255)
-        grid = read["grid"]
+        grid, (left, top, right, bottom) = read["grid"], read["frame"]
         figure, rough = (np.array(grid[name]).reshape(grid["rows"], grid["columns"]) for name in ("figure", "rough"))
         # Smoke stands out as well, but what the picture is about has hard edges and seldom lies along the border.
-        down, along = (np.sin(np.pi * (np.arange(count) + 0.5) / count) for count in figure.shape)
-        known = picture, figure ** 2 * (0.1 + rough / max(float(rough.max()), 1e-6)) * down[:, None] * along + 1e-5, read["inks"]["paper"]
+        down, along = (np.minimum(2 * np.sin(np.pi * (np.arange(count) + 0.5) / count), 1) for count in figure.shape)
+        weight = figure ** 2 * (0.1 + rough / max(float(rough.max()), 1e-6)) * down[:, None] * along + 1e-5
+        # The edge of a print is rough, so a cut inside it stays a little away from it.
+        rough_edge = [_ROUGH_EDGE * (side not in (0, end)) for side, end in ((left, 0), (top, 0), (right, 1000), (bottom, read["tall"]))]
+        printed = ((left + rough_edge[0]) / 1000, (top + rough_edge[1]) / read["tall"], (right - rough_edge[2]) / 1000, (bottom - rough_edge[3]) / read["tall"])
+        known = _About(picture, weight, figure, read["inks"]["paper"], printed)
         _abouts.clear()
         _abouts[id(picture)] = known
-    return known[1:]
+    return known
 
 
 def _small(picture: Any, side: int = 1200) -> Any:
@@ -286,10 +310,17 @@ def _part(picture: Any, part: tuple[float, float, float, float]) -> Any:
     return picture[round(top * height):round(bottom * height), round(left * width):round(right * width)]
 
 
-def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], window: tuple[float, float, float, float]) -> dict[str, Any] | None:
-    left, top, right, bottom = window
+_Box = tuple[float, float, float, float]
+
+
+def _set_anew(call: Call, picture: Any, composition: Mapping[str, Any], windows: Mapping[_Box, float], uncut: _Box, aspect: float, chosen: bool = False) -> tuple[_Box, dict[str, Any]] | None:
+    """The words on the best of the parts that may go out, or below the uncut picture where the shape leaves room for that. `chosen` says that the person picked the part."""
     asked = json.dumps([[block["role"], block["words"]] for block in composition["blocks"]], ensure_ascii=False)
-    return _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], (left, top, right, bottom))
+    parts = [(window, 0.0, _LOSS * lost) for window, lost in windows.items()]
+    tall = 1000 * (uncut[3] - uncut[1]) * picture.shape[0] / ((uncut[2] - uncut[0]) * picture.shape[1])
+    if not chosen and 0.16 * tall < 1000 / aspect - tall < 1.05 * tall:
+        parts.append((uncut, 1000 / aspect, 0.0))
+    return _anew(call.places.data / "fonts", _Kept(picture), asked, composition["look"], composition["voice"], composition["script"], tuple(parts))
 
 
 class _Kept:
@@ -306,22 +337,25 @@ class _Kept:
 
 
 @lru_cache(maxsize=16)
-def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, window: tuple[float, float, float, float]) -> dict[str, Any] | None:
+def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script: str, parts: tuple[tuple[_Box, float, float], ...]) -> tuple[_Box, dict[str, Any]] | None:
     import numpy as np
+    from PIL import Image
 
     from ..poster.compositions import read
-    from ..poster.setting import propose
+    from ..poster.scene import read_scene
+    from ..poster.setting import propose_for
 
-    words: dict[str, str] = {}
+    words: dict[str, str] = {role: "" for role in ("title", "line", "when", "where", "by")}
     for role, said in json.loads(asked):
-        words[role] = f"{words[role]}\n{said}" if role in words else said
-    part = _part(_small(picture.array, 1600), window).astype(np.float32) / 255
-    language = {"hans": "zh-Hans", "hant": "zh-Hant", "latin": "en"}.get(script, script)
-    for wanted in dict.fromkeys((look if look not in ("apart", "sheet") else "", "")):
-        for found in read(propose(part, words, fonts, look=wanted, voice=voice, language=language)):
-            if not found["paper"]:
-                return found
-    return None
+        words[role] = f"{words[role]}\n{said}" if words[role] else said
+    figure, small, tries = Image.fromarray(_about(picture.array).figure.astype(np.float32)), _small(picture.array, 1600), []
+    for part, high, cost in parts:
+        seen = _part(small, part).astype(np.float32) / 255
+        box = [share * figure.size[n % 2] for n, share in enumerate(part)]
+        own = np.asarray(figure.resize((seen.shape[1], seen.shape[0]), Image.Resampling.BILINEAR, box=box))
+        tries.append({"scene": read_scene(seen, figure=own), "high": high, "like": look, "cost": cost})
+    found = propose_for(tries, words, fonts, voice=voice, language=_LANGUAGES.get(script, "en"))
+    return (parts[found[0]][0], read([found[1]])[0]) if found else None
 
 
 def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
@@ -335,7 +369,7 @@ def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
     long = pixels / 220 * 2.54
     return {
         "size": [wide, high], "unit": "mm", "set_anew": layout.set_anew, "dots": round(dpi), "soft": bool(dpi < needed * 0.95), "times": round(needed / dpi, 1),
-        "sharp_paper": fine[-1] if fine else "", "sharp_cm": [round(long, 1), round(long * ratio, 1)],
+        "clear_m": math.ceil(_ONE_METRE / dpi * 10) / 10, "sharp_paper": fine[-1] if fine else "", "sharp_cm": [round(long, 1), round(long * ratio, 1)],
     }
 
 

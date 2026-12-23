@@ -1,5 +1,5 @@
 {
- "lettering.open": "Letter it",
+ "lettering.open": "Add a title",
  "lettering.choose": "Pick one of the posters",
  "lettering.title": "Title",
  "lettering.line": "One more line",
@@ -11,7 +11,7 @@
  "lettering.too_long": "This title is too long to be large on this picture. A few words less and it fits.",
  "lettering.take": "Take poster {number}",
  "lettering.more": "Three others",
- "lettering.back": "Back to the three",
+ "lettering.back": "Another layout",
  "lettering.done": "Done",
  "lettering.away": "Close",
  "lettering.size": "Size",

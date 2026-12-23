@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import atexit
 import base64
 import json
 import mimetypes
@@ -60,8 +61,9 @@ _FLAGS = (
 )
 
 
-_PATIENCE = 5.0
 _FORGOTTEN = 3600.0
+_AT_EXIT = 5.0
+_cleaners: set[threading.Thread] = set()
 
 
 class BrowserNotFound(RuntimeError):
@@ -206,6 +208,13 @@ def _check_assets(assets: Mapping[str, Asset] | None) -> dict[str, Asset]:
     return files
 
 
+@atexit.register
+def _finish_clearing() -> None:
+    end = time.monotonic() + _AT_EXIT
+    for cleaner in list(_cleaners):
+        cleaner.join(max(0, end - time.monotonic()))
+
+
 def _clear_away(process: subprocess.Popen | None, profile: str) -> None:
     if process is not None:
         process.wait()
@@ -312,7 +321,8 @@ def open_page(
     finally:
         watchdog.cancel()
         job.close()
-        # A busy computer takes its time to clear a killed browser away. The finished page does not wait for that.
+        # Windows takes seconds to clear a killed browser away. The finished page does not wait for that, only the end of the program does.
         cleaner = threading.Thread(target=_clear_away, args=(process, profile), daemon=True)
+        _cleaners.difference_update({one for one in _cleaners if not one.is_alive()})
+        _cleaners.add(cleaner)
         cleaner.start()
-        cleaner.join(_PATIENCE)

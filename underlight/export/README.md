@@ -18,8 +18,9 @@ Add it to `sizes.json` with the page where the size is written down. `save_as` t
 ## What bites
 
 - A copy for others is drawn anew and never copied. The file name counts too: it is made of the title on the poster and the place, not of the person's idea.
-- Words are never cut. The frame is moved so that they stay inside. If that would lose what the picture is about, they are set again on the part that goes out; if they fit nowhere, the poster gets more paper.
-- On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail, and the answer still says `soft`.
+- Words are never cut. The frame is moved so that they stay inside. If that would lose what the picture is about, they are set again: on one of several parts that may go out, or on coloured paper below the uncut picture where the shape is tall enough. If they fit nowhere, the poster gets more paper.
+- A print often has a bare edge. It stays on all four sides or goes from all four, because on two it looks like a mistake.
+- On paper the picture keeps its pixels from 200 dots per inch upwards. Below that it is made finer softly, because a press shows single pixels as squares. This adds no detail, and the answer still says `soft`. The page says from how far away it looks sharp.
 - Letters go into the PDF as one-bit shapes at twice the resolution the browser drew them in. Small near-black type is printed with black ink alone and over the picture.
 - The printing profile (8.7 MB) is fetched when somebody first prints. `profiles.json` says which others exist and what their owners allow.
 - `mine` writes the bytes of the picture as they are. Anything that changes them loses the workflow inside.

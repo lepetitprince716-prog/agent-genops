@@ -9,7 +9,7 @@
  "trouble.unknown_mark": "找不到名為 {given} 的圈選。",
  "trouble.unknown_mark.mark_place": "重新圈一次",
  "trouble.wrong_box": "{argument} 需要四個 0 到 1 的數字：左、上、右、下。這一個不符合：{given}。",
- "circle.next.look": "先看看這張圖，再標出要改的地方。",
+ "circle.next.look": "先看看這張圖。再選一張卡片，看它要變成什麼；只改一處的話，就把那裡標出來。",
  "trouble.no_such_picture": "{given} 這裡沒有圖片。",
  "trouble.no_such_picture.bring_picture": "換一張圖",
  "trouble.not_a_picture": "{given} 打不開，它可能不是圖片。PNG、JPEG、WebP 和 TIFF 都可以。",

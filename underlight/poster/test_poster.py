@@ -144,7 +144,7 @@ class PosterTest(unittest.TestCase):
                 gone.wait()
             return really(process, timeout)
 
-        with mock.patch.object(subprocess.Popen, "wait", wait), mock.patch.object(browser, "_PATIENCE", 0.2):
+        with mock.patch.object(subprocess.Popen, "wait", wait):
             page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
             np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
             self.assertEqual(len(list(folder.iterdir())), 1)
