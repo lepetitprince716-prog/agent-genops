@@ -17,6 +17,7 @@
 .told p { font-variant-numeric: tabular-nums }
 
 .places { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px }
+.places:has(:nth-child(11)) { grid-template-columns: repeat(6, minmax(0, 1fr)) }
 .places label { position: relative; display: grid; grid-template-rows: 40px auto; gap: 6px; justify-items: center; align-content: start; text-align: center; padding: 8px 4px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1.25; text-wrap: balance; word-break: keep-all }
 .places label:hover { background: #E4EFEB }
 .places label:has(:checked) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
@@ -31,6 +32,9 @@
 .places :checked + .shape .mine::after { background: var(--paper, #FBFDFB) }
 .shape .layers { height: 28px; translate: -4px 4px; opacity: 1; background: #7C9794; box-shadow: 4px -4px 0 0 #A9BDBA, 8px -8px 0 0 var(--ink, #1F2D33) }
 
+.shape .clear { background: repeating-conic-gradient(currentcolor 0 25%, transparent 0 50%) 0 0 / 9px 9px; box-shadow: inset 0 0 0 1px currentcolor }
+.shape .strokes { mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 32'%3E%3Cpath d='M5 27C14 2 30 34 41 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M1 23h8v8H1zM37 1h8v8h-8z'/%3E%3C/svg%3E") center / contain no-repeat; border-radius: 0 }
+
 .folder { display: flex; align-items: center; gap: 10px }
 .folder span { white-space: nowrap }
 .folder input { flex: 1; min-height: 40px; font: inherit; color: inherit; background: #EEF5F2; border: 0; border-radius: 4px; padding: 0 10px; text-overflow: ellipsis }
@@ -44,7 +48,7 @@ button:hover:not(:disabled) { background: #C9DDD7 }
 #keep:disabled { opacity: .6; cursor: progress }
 :is(button, .folder input, .view):focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 
-@container (max-width: 860px) { .places { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
+@container (max-width: 860px) { .places, .places:has(:nth-child(11)) { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
 @container (max-width: 480px) {
   .bench { gap: 8px }
   .places label { grid-template-rows: 30px auto; font-size: 14px; padding: 5px 2px }

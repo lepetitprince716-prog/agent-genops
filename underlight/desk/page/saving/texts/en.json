@@ -18,5 +18,8 @@
  "saving.kept": "Saved: {name}",
  "saving.stop": ".",
  "saving.looking": "Trying it on: {place}",
- "saving.sharp_words": "The words stay sharp."
+ "saving.sharp_words": "The words stay sharp.",
+ "saving.clear": "Only the lines, with nothing behind them.",
+ "saving.strokes": "The lines as strokes that Illustrator and Inkscape can edit.",
+ "saving.layers_colours": "Colours and lines lie on layers of their own, for Photoshop, Clip Studio and Krita."
 }

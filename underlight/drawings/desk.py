@@ -91,6 +91,7 @@ def bring_drawing(
 def colour_areas(
     call: Call,
     colours: Annotated[dict[str, str], 'New colours, such as {"3": "#c23a2e", "#ffffff": "#f4e9d8"}. A number is one area; a colour stands for every area that has it now. Leave it out to get the areas with their numbers.'] = {},
+    close: Annotated[list[list[list[float]]], "Where an outline is open and a thing shares its number with the paper: lines across the opening, as points [across, down] from 0 to 1, such as [[[0.46, 0.74], [0.75, 0.86]]]. You get the map with new numbers."] = [],  # noqa: B006
     idea: Annotated[str, "What the person said, in their own words."] = "",
     sheet: Annotated[str, "Which sheet. Empty takes the one last worked on."] = "",
     version: Annotated[str, "Which of its versions. Empty takes the one on top."] = "",
@@ -99,6 +100,8 @@ def colour_areas(
     paper = sheets.read(call, sheet)
     under = paper.version(version) if version else on_top(paper)
     path = _found(call, paper, under)
+    for line in close:
+        _closed(path, line)
     if not colours:
         return _map(call, paper, under, path)
     from . import kept
@@ -109,18 +112,19 @@ def colour_areas(
         areas = areas.changed(new)
     except KeyError as unknown:
         raise Trouble("unknown_area", Repair("colour_areas", {"sheet": paper.id, "version": under.id}), given=unknown.args[0], count=len(areas.colours) - 1) from None
-    made = _keep(call, paper, under, path, areas, shade, new, idea or under.idea)
+    made = _keep(call, paper, under, path, areas, shade, new, idea)
     return Answer({"sheet": paper.id, "version": made.id}, Next("look", {"sheet": paper.id}, call.say("drawings.next.look")))
 
 
 @operation(doors=("page",))
-def open_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
-    """What the page needs to change colours under the hand: the areas, the lines, the shadows, and the colour of every area."""
+def open_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."], close: Annotated[list[list[float]], "A line across the opening of an outline, as points from 0 to 1."] = []) -> Answer:  # noqa: B006
+    """What the page needs to change colours under the hand: the areas, the lines, the shadows, and the colour of every area. `divided` says whether the line made two of one."""
     from . import kept
 
     paper = sheets.read(call, sheet)
     under = paper.version(version)
     path = _found(call, paper, under)
+    divided = bool(close) and _closed(path, close)
     areas, shade = kept.read(path)
     folder = path.parent.relative_to(call.places.output.resolve()).as_posix()
 
@@ -129,7 +133,7 @@ def open_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
         return f"/view?{urlencode({'filename': file.name, 'subfolder': folder, 'type': 'output', 'at': file.stat().st_mtime_ns})}"
 
     return Answer({
-        "version": under.id, "areas": address(kept.AREAS), "lines": address(kept.LINES),
+        "version": under.id, "divided": divided, "areas": address(kept.AREAS), "lines": address(kept.LINES),
         "shade": address(kept.SHADE) if shade and under.settings.get("shadow") else "",
         "colours": ["#%02x%02x%02x" % tuple(colour) for colour in areas.colours[1:].tolist()],
     })
@@ -165,6 +169,28 @@ def _found(call: Call, paper: sheets.Sheet, version: sheets.Version) -> Path:
             raise Trouble("not_a_drawing", Repair("make", {"card": "picture_to_lines", "idea": version.idea or paper.title, "sheet": paper.id, "settings": {"picture": version.id}}))
         kept.write(path, find_areas(drawing.marks), None, drawing.marks)
     return path
+
+
+def layers_file(call: Call, version: sheets.Version) -> Path | None:
+    """The PSD of a coloured drawing, written now when it is not there yet. None for any other picture."""
+    from . import files, kept
+    from .laid import Laid
+
+    path = call.places.output / version.picture
+    if version.card != CARD or not kept.there(path) or not files.clear_beside(path).is_file():
+        return None
+    if path.with_suffix(".psd").is_file():
+        return path.with_suffix(".psd")
+    return Laid(files.drawing(path), *kept.read(path), bool(version.settings.get("shadow"))).save_layers(path)
+
+
+def _closed(path: Path, line: list[list[float]]) -> bool:
+    from . import kept
+
+    fits = len(line) > 1 and all(len(point) == 2 and all(isinstance(side, (int, float)) and 0 <= side <= 1 for side in point) for point in line)
+    if not fits:
+        raise Trouble("wrong_line", Repair("colour_areas"), given=str(line)[:80])
+    return kept.divide(path, line)
 
 
 def _keep(call: Call, paper: sheets.Sheet, under: sheets.Version, path: Path, areas: Any, shade: Any, new: dict[str, str], idea: str) -> sheets.Version:

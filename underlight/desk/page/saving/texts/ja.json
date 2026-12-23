@@ -18,5 +18,8 @@
  "saving.kept": "保存しました：{name}",
  "saving.stop": "。",
  "saving.looking": "「{place}」に合わせています",
- "saving.sharp_words": "文字は近くでもくっきりです。"
+ "saving.sharp_words": "文字は近くでもくっきりです。",
+ "saving.clear": "線だけで、後ろには何もありません。",
+ "saving.strokes": "線を Illustrator や Inkscape で直せるストロークにします。",
+ "saving.layers_colours": "色と線が別々のレイヤーになります。Photoshop、Clip Studio、Krita で開けます。"
 }

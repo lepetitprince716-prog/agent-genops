@@ -18,10 +18,14 @@
  "colours.open": "색칠하기",
  "colours.change": "색 바꾸기",
  "colours.lines": "선화로 만들기",
- "colours.lines.drawn": "그린 그림",
+ "colours.lines.drawn": "그림",
  "colours.lines.photo": "사진",
- "colours.clear": "투명 배경",
  "colours.bring": "그림이나 사진 가져오기",
  "colours.drop": "여기에 놓으세요. 종이에 그린 그림은 종이에서 떼어 냅니다.",
- "colours.bringing": "책상에 올리는 중"
+ "colours.bringing": "책상에 올리는 중",
+ "colours.close": "틈 막기",
+ "colours.close_how": "선이 끊긴 곳에 한 줄 그으세요",
+ "colours.leaks": "선에 틈이 있어 색이 밖으로 흘렀어요",
+ "colours.still": "아직 열려 있어요. 다른 틈도 찾아보세요",
+ "colours.lines.which": "원본은"
 }

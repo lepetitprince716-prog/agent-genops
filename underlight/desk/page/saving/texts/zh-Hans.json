@@ -18,5 +18,8 @@
  "saving.kept": "存好了：{name}",
  "saving.stop": "。",
  "saving.looking": "正在看{place}会是什么样",
- "saving.sharp_words": "字多近都清楚。"
+ "saving.sharp_words": "字多近都清楚。",
+ "saving.clear": "只有线，后面什么都没有。",
+ "saving.strokes": "线条变成笔画，可以在 Illustrator 和 Inkscape 里改。",
+ "saving.layers_colours": "颜色和线各在一层，可以用 Photoshop、Clip Studio 和 Krita 打开。"
 }

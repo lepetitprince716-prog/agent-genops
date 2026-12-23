@@ -16,5 +16,7 @@
  "export.fetching": "印刷機的色彩表",
  "trouble.colours_unreachable": "印刷機的色彩表沒能從 {host} 取得。少了它，就無法知道顏色印在紙上會是什麼樣子。",
  "trouble.colours_unreachable.save_as": "再試一次",
- "trouble.saved_file_gone": "{name} 已經不在原本的位置了。再存一次就好。"
+ "trouble.saved_file_gone": "{name} 已經不在原本的位置了。再存一次就好。",
+ "export.place.clear": "透明底",
+ "export.place.strokes": "向量（SVG）"
 }

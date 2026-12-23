@@ -16,5 +16,7 @@
  "export.fetching": "印刷機の色の表",
  "trouble.colours_unreachable": "印刷機の色の表を {host} から取得できませんでした。これがないと、紙の上で色がどう出るかわかりません。",
  "trouble.colours_unreachable.save_as": "もう一度試す",
- "trouble.saved_file_gone": "{name} は保存した場所にもうありません。もう一度保存してください。"
+ "trouble.saved_file_gone": "{name} は保存した場所にもうありません。もう一度保存してください。",
+ "export.place.clear": "背景なし",
+ "export.place.strokes": "ベクター（SVG）"
 }

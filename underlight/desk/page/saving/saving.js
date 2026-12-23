@@ -77,7 +77,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, say,
 
   function sentences() {
     const { kind, size, unit, soft, set_anew: anew, printed, lettered } = now
-    if (!size) return [say(`saving.${kind}`)]
+    if (!size) return [say(kind === 'layers' && now.colours ? 'saving.layers_colours' : `saving.${kind}`)]
     const sides = size.map(number).join(' × ')
     return [
       `${sides} ${unit}${unit === 'mm' ? say('saving.bleed') : say('saving.stop')}`,

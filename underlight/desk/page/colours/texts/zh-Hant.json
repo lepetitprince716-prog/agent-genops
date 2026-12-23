@@ -18,10 +18,14 @@
  "colours.open": "上色",
  "colours.change": "改顏色",
  "colours.lines": "變成線稿",
- "colours.lines.drawn": "這是畫",
- "colours.lines.photo": "這是照片",
- "colours.clear": "透明底",
+ "colours.lines.drawn": "畫",
+ "colours.lines.photo": "照片",
  "colours.bring": "拿一張畫或圖片進來",
  "colours.drop": "在這裡放開。紙上的畫會從紙上取下來。",
- "colours.bringing": "正在放到桌上"
+ "colours.bringing": "正在放到桌上",
+ "colours.close": "補缺口",
+ "colours.close_how": "在線斷開的地方畫一筆",
+ "colours.leaks": "線上有缺口，顏色流到外面去了",
+ "colours.still": "還有別的缺口，再補一筆",
+ "colours.lines.which": "原圖是"
 }

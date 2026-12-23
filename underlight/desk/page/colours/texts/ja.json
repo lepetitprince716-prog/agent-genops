@@ -18,10 +18,14 @@
  "colours.open": "色をつける",
  "colours.change": "色を変える",
  "colours.lines": "線画にする",
- "colours.lines.drawn": "描いた絵",
+ "colours.lines.drawn": "絵",
  "colours.lines.photo": "写真",
- "colours.clear": "背景なし",
  "colours.bring": "絵や写真を持ってくる",
  "colours.drop": "ここで離してください。紙の絵は紙から取り出します。",
- "colours.bringing": "机に置いています"
+ "colours.bringing": "机に置いています",
+ "colours.close": "すき間をふさぐ",
+ "colours.close_how": "線が切れている所に一本引く",
+ "colours.leaks": "線にすき間があり、色が外へ流れました",
+ "colours.still": "まだ開いています。ほかのすき間も探してください",
+ "colours.lines.which": "元の画像は"
 }

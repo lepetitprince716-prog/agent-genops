@@ -194,6 +194,18 @@ class Lift(unittest.TestCase):
         self.assertLess(out[2], 0.2)
 
 
+class Landscape(unittest.TestCase):
+    def test_dark_trees_before_an_evening_sky_get_an_outline(self):
+        rng = np.random.default_rng(2)
+        across = np.arange(900)
+        top = 250 + (np.abs(across % 60 - 30) * 1.6).astype(int) - (across % 180 // 60) * 14
+        picture = np.full((600, 900, 3), (0.62, 0.6, 0.68), np.float32)
+        wood = np.arange(600)[:, None] >= top
+        picture[wood] = np.array([0.1, 0.14, 0.12], np.float32) + rng.normal(0, 0.02, (int(wood.sum()), 1)).astype(np.float32)
+        found = ndi.binary_dilation(trace(picture, "photo") > 0.5, np.ones((13, 1)))
+        self.assertGreater(found[top, across][20:-20].mean(), 0.8)
+
+
 class Interface(unittest.TestCase):
     def test_ink_is_one_colour_with_coverage_as_alpha(self):
         cover = np.linspace(0, 1, 64, dtype=np.float32).reshape(8, 8)

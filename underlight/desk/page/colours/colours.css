@@ -2,17 +2,20 @@
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
-.stage { position: relative; aspect-ratio: var(--shape, 1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #FFFFFF; border-radius: 2px }
+/* A tall drawing stays whole beside its colours. */
+.stage { position: relative; width: min(100%, max(100dvh - 424px, 300px) * var(--shape, 1)); margin-inline: auto; aspect-ratio: var(--shape, 1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #FFFFFF; border-radius: 2px }
 .stage.picking { cursor: crosshair }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 2px; opacity: 0; transition: opacity .2s }
 .stage.open canvas { opacity: 1 }
 .told { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border-radius: 6px; background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00); font-weight: 600; text-align: center; text-wrap: balance; pointer-events: none }
 
 .hand { display: grid; gap: 8px; padding-top: 10px }
-.chart { display: flex; gap: 8px; overflow-x: auto; padding: 5px 5px 8px; margin: -5px -5px -4px; scrollbar-width: thin }
+.chart { display: flex; flex-wrap: wrap; gap: 8px }
 .chart button { flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; background: var(--colour); box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
 .chart button:hover:not(:disabled) { background: var(--colour); transform: scale(1.08) }
 .chart [aria-checked=true] { box-shadow: 0 0 0 2px var(--paper, #FBFDFB), 0 0 0 5px var(--ink, #1F2D33) }
+.chart #more { background: #DCEAE6; box-shadow: none; font-size: 24px; line-height: 1 }
+.chart #more:hover { background: #C9DDD7 }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px }
 
 button, .mix { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
@@ -23,6 +26,7 @@ button[aria-pressed=true] { background: var(--ink, #1F2D33); color: #FFFFFF }
 .mix::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: var(--colour); box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
 .mix input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .mix:has(:focus-visible) { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+#undo { font-size: 22px; line-height: 1 }
 .end { display: flex; gap: 8px; margin-inline-start: auto }
 #keep, #go { background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600; padding: 0 20px }
 #keep:hover:not(:disabled), #go:hover:not(:disabled) { background: #34484F }
@@ -50,6 +54,8 @@ textarea { flex: 1; font: inherit; color: var(--you-ink, #3A2C00); background: v
 
 @container (max-width: 480px) {
   button, .mix { padding: 0 11px }
+  .chart { gap: 7px }
+  .chart button { width: 32px; height: 32px }
   .ask { grid-template-columns: 1fr }
   .ruler { grid-row: 3 }
   .end { width: 100% }

@@ -16,5 +16,7 @@
  "export.fetching": "Colours of the printing press",
  "trouble.colours_unreachable": "The table with the colours of the printing press did not arrive from {host}. Without it nobody can tell how the colours come out on paper.",
  "trouble.colours_unreachable.save_as": "Try again",
- "trouble.saved_file_gone": "{name} is not where it was saved any more. Save it once more."
+ "trouble.saved_file_gone": "{name} is not where it was saved any more. Save it once more.",
+ "export.place.clear": "See-through",
+ "export.place.strokes": "Strokes (SVG)"
 }

@@ -4,16 +4,18 @@ import { coloursOf } from './palette.js'
 
 const css = new URL('colours.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
-const SHOWN = 24
+const SHOWN = 16
+/** What was coloured and not kept, by drawing, so that putting the colours away loses nothing. */
+const drafts = new Map()
 
 /**
  * The colours under a drawing, to be changed by hand. Returns an element to put where the picture was.
  *
  * `open()` answers `{ areas, lines, shade, colours }`: addresses of the areas, the lines and the shadows, and the colour of each area.
  * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength, palette })` when a model is to
- * colour the drawing, with `palette` when only the colours of another picture may be used, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time.
+ * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time; without it nobody is asked. `name` tells one drawing from another.
  */
-export function colours({ shape, open, keep, words, away, say, idea = '', strength = 1 }) {
+export function colours({ name, shape, open, close, keep, words, away, say, idea = '', strength = null }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -24,7 +26,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
         <div class="chart" role="radiogroup"></div>
         <div class="tools">
           <label class="mix"><input type="color" id="mix"><span></span></label>
-          <button type="button" id="more"></button><button type="button" id="pick" aria-pressed="false"></button><button type="button" id="from" aria-pressed="false"></button><input type="file" id="picture" accept="image/*" hidden><button type="button" id="undo" disabled></button>
+          <button type="button" id="pick" aria-pressed="false"></button><button type="button" id="from" aria-pressed="false"></button><input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="close" aria-pressed="false"></button><button type="button" id="undo" disabled>↶</button>
           <span class="end"><button type="button" id="away"></button><button type="button" id="keep" disabled></button></span>
         </div>
         <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200"></textarea><button id="go" disabled></button></div></form>
@@ -34,15 +36,22 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   const stage = $('.stage'), chart = $('.chart'), told = $('.told'), mix = $('#mix'), idea_ = $('#idea')
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('colours.stage'))
+  Object.assign($('#undo'), { title: say('colours.undo'), ariaLabel: say('colours.undo') })
   chart.setAttribute('aria-label', say('colours.chart'))
-  for (const [id, key] of [['.mix span', 'mix'], ['#more', 'more'], ['#pick', 'pick'], ['#from', 'from'], ['#undo', 'undo'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
+  for (const [id, key] of [['.mix span', 'mix'], ['#pick', 'pick'], ['#from', 'from'], ['#close', 'close'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
   let strict = strength
-  const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })
-  much.set(strength, 1)
-  $('.ask').append(much.element)
+  if (strength !== null) {
+    const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })
+    much.set(strength, 1)
+    $('.ask').append(much.element)
+  }
   idea_.value = idea
 
   let areas = null, now = '', order = [], only = false, filling = null, gone = false
+
+  const more = document.createElement('button')
+  Object.assign(more, { type: 'button', id: 'more', textContent: '+', title: say('colours.more'), ariaLabel: say('colours.more') })
+  more.onclick = () => { now = other(now); lay(); mix.focus(); mix.showPicker?.() }
 
   function lay() {
     if (!order.includes(now)) order.unshift(now)
@@ -56,7 +65,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
       one.style.setProperty('--colour', colour)
       one.onclick = () => take(colour)
       return one
-    }))
+    }), more)
     mix.value = now
     $('.mix').style.setProperty('--colour', now)
     $('#undo').disabled = !areas.canUndo
@@ -69,9 +78,38 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     lay()
   }
 
+  const does = id => $(id).getAttribute('aria-pressed') === 'true'
+
   function picking(on) {
     $('#pick').setAttribute('aria-pressed', on)
-    stage.classList.toggle('picking', on)
+    if (on) closing(false)
+    stage.classList.toggle('picking', on || does('#close'))
+  }
+
+  function closing(on) {
+    if (on === does('#close')) return
+    $('#close').setAttribute('aria-pressed', on)
+    if (on) { picking(false); areas.hover(0) }
+    stage.classList.toggle('picking', on || does('#pick'))
+    tell(on ? 'colours.close_how' : '')
+  }
+
+  /** One stroke over the opening. Where a figure is open twice, the next stroke is asked for at once. */
+  async function shut() {
+    const line = areas.line
+    if (line.length > 1) {
+      $('.tools').inert = true
+      tell('colours.looking')
+      const answer = await close(line)
+      if (gone) return
+      $('.tools').inert = false
+      if (answer) await areas.divide(answer)
+      if (answer?.divided) closing(false)
+      else tell(answer ? 'colours.still' : 'colours.close_how')
+    }
+    areas.line = null
+    areas.draw()
+    lay()
   }
 
   const at = event => {
@@ -82,11 +120,12 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   function touch(event) {
     const number = areas.at(...at(event))
     if (!number) return
-    if ($('#pick').getAttribute('aria-pressed') === 'true' || event.altKey) return take(areas.colour(number))
+    if (does('#pick') || event.altKey) return take(areas.colour(number))
     if (areas.colour(number) === now) return
     areas.paint([number], now, filling)
+    if (filling === null) tell(areas.leaks(...at(event)) ? 'colours.leaks' : '')
     filling ??= areas.steps
-    tell('')
+    areas.hover(number, now)
     lay()
   }
 
@@ -95,21 +134,29 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     event.preventDefault()
     stage.focus({ preventScroll: true })
     stage.setPointerCapture(event.pointerId)
+    if (does('#close')) { areas.line ??= [at(event)]; return }
     filling = null
     touch(event)
   }
   stage.onpointermove = event => {
     if (!areas) return
+    if (does('#close')) {
+      if (!areas.line || !stage.hasPointerCapture(event.pointerId)) return
+      areas.line.push(at(event).map(side => Math.min(1, Math.max(0, side))))
+      return areas.draw()
+    }
     if (stage.hasPointerCapture(event.pointerId) && !stage.classList.contains('picking')) return touch(event)
-    areas.hover(areas.at(...at(event)))
+    const under = areas.at(...at(event))
+    areas.hover(does('#pick') ? 0 : under, now)
   }
+  stage.onlostpointercapture = () => { if (does('#close') && areas.line && !$('.tools').inert) shut() }
   stage.onpointerleave = () => areas?.hover(0)
   stage.onkeydown = event => {
     const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
     if (!areas || !way && event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     event.stopPropagation()
-    if (way) return areas.hover(Math.min(areas.count, Math.max(1, areas.under + way)))
+    if (way) return areas.hover(Math.min(areas.count, Math.max(1, areas.under + way)), now)
     if (areas.under) { areas.paint([areas.under], now); lay() }
   }
   chart.onkeydown = event => {
@@ -122,9 +169,15 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     chart.querySelector('[tabindex="0"]').focus()
   }
   root.addEventListener('keydown', event => {
-    if (event.key === 'Escape') away()
+    if (event.key === 'Escape') does('#close') ? closing(false) : leave()
     if (event.key === 'z' && (event.ctrlKey || event.metaKey) && root.activeElement !== idea_) { event.preventDefault(); $('#undo').click() }
   })
+
+  function leave() {
+    if (areas?.changed) drafts.set(name, areas.now)
+    else drafts.delete(name)
+    away()
+  }
 
   let mixing = null
   mix.oninput = () => {
@@ -136,8 +189,8 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     lay()
   }
   mix.onchange = () => { mixing = null }
-  $('#more').onclick = () => { now = other(now); lay(); mix.focus(); mix.showPicker?.() }
-  $('#pick').onclick = () => picking($('#pick').getAttribute('aria-pressed') !== 'true')
+  $('#pick').onclick = () => picking(!does('#pick'))
+  $('#close').onclick = () => closing(!does('#close'))
   const keepTo = colours => {
     only = Boolean(colours)
     $('#from').setAttribute('aria-pressed', only)
@@ -156,9 +209,10 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     lay()
   }
   $('#undo').onclick = () => { areas.undo(); lay() }
-  $('#away').onclick = () => away()
+  $('#away').onclick = leave
   $('#keep').onclick = () => {
     $('#keep').disabled = true
+    drafts.delete(name)
     Promise.resolve(keep(areas.told())).finally(() => { if (!gone) lay() })
   }
   const grow = () => { idea_.style.height = 'auto'; idea_.style.height = `${idea_.scrollHeight}px`; $('#go').disabled = !idea_.value.trim() }
@@ -184,9 +238,11 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     if (!answer) return away()
     try { areas = await Areas.open($('canvas'), answer) } catch (error) { console.info('the colours could not be opened:', error); if (!gone) away(); return }
     if (gone) return
-    const used = areas.chart()
-    order = [...new Set([...used.slice(0, SHOWN), ...(used.length < 2 ? FIRST : [])])]
-    now = used.length < 2 ? FIRST[0] : used[0]
+    const draft = drafts.get(name)
+    if (draft?.length === areas.now.length) { areas.now.set(draft); areas.draw() }
+    const used = areas.chart().slice(0, SHOWN)
+    order = [...new Set([...used, ...FIRST])].slice(0, Math.max(used.length, SHOWN - 3))
+    now = order.find(colour => colour !== '#ffffff')
     stage.classList.add('open')
     $('.tools').inert = false
     tell('colours.first')

@@ -109,6 +109,51 @@ class OnTheDesk(unittest.TestCase):
         self.assertEqual([layer.name for layer in read_psd(self.path(coloured).with_suffix(".psd")).layers], ["Flats", "Lines"])
         self.assertIn(self.path(coloured).with_suffix(".psd").name, [Path(piece.file).name for piece in coloured.pieces])
 
+    def open_house(self, gap: int) -> sheets.Sheet:
+        """The right wall of the house is missing `gap` pixels in the middle."""
+        image = house()
+        image.paste((238, 232, 220), (310, 220 - gap // 2, 330, 220 + gap // 2))
+        return self.bring(image)
+
+    def at(self, sheet: str, x: int, y: int) -> int:
+        version = sheets.read(self.call, sheet).version()
+        return int(kept.read(self.path(version))[0].labels[y, x])
+
+    def test_an_open_outline_is_closed_by_itself_or_by_a_line(self) -> None:
+        paper = self.open_house(14)
+        desk.colour_areas(self.call, sheet=paper.id)
+        self.assertNotEqual(self.at(paper.id, 270, 200), self.at(paper.id, 370, 200))
+        paper = self.open_house(120)
+        desk.colour_areas(self.call, sheet=paper.id)
+        self.assertEqual(self.at(paper.id, 270, 200), self.at(paper.id, 370, 200))
+        page = desk.open_colours(self.call, paper.id, "v2", close=[[0.8, 0.41], [0.8, 0.45]]).result
+        self.assertFalse(page["divided"])
+        page = desk.open_colours(self.call, paper.id, "v2", close=[[0.8, 0.42], [0.79, 0.68]]).result
+        self.assertTrue(page["divided"])
+        body = self.at(paper.id, 270, 200)
+        self.assertNotEqual(body, self.at(paper.id, 370, 200))
+        desk.colour_areas(self.call, {str(body): "#c23a2e"}, sheet=paper.id)
+        picture = np.asarray(Image.open(self.path(sheets.read(self.call, paper.id).version())).convert("RGB"))
+        self.assertEqual((picture[200, 270].tolist(), picture[200, 370].tolist()), ([0xC2, 0x3A, 0x2E], [255, 255, 255]))
+        with self.assertRaises(Trouble) as told:
+            desk.colour_areas(self.call, close=[[[0.5, 7]]], sheet=paper.id)
+        self.assertEqual(told.exception.code, "wrong_line")
+
+    def test_the_layers_are_there_however_soon_they_are_saved(self) -> None:
+        from underlight.export.desk import save_as
+
+        paper = self.bring(house())
+        with mock.patch.object(desk, "_layers"):
+            desk.colour_areas(self.call, {"1": "#c23a2e"}, sheet=paper.id, idea="a red sky")
+            desk.colour_areas(self.call, {"#c23a2e": "#204060"}, sheet=paper.id)
+        saved = Path(save_as(self.call, paper.id, place="layers", folder=str(self.root)).result["file"])
+        self.assertEqual([layer.name for layer in read_psd(saved).layers], ["Flats", "Lines"])
+        self.assertNotIn("red", saved.name)
+        clear = Path(save_as(self.call, paper.id, place="clear", folder=str(self.root)).result["file"])
+        self.assertEqual(Image.open(clear).mode, "RGBA")
+        with self.assertRaises(Trouble):
+            save_as(self.call, paper.id, place="strokes", folder=str(self.root))
+
     def test_what_cannot_be_coloured_is_said(self) -> None:
         paper = self.bring(house())
         for given, code in (({"77": "#ffffff"}, "unknown_area"), ({"1": "blue"}, "wrong_chart")):

@@ -10,5 +10,7 @@
  "trouble.unknown_area.colour_areas": "看編號",
  "trouble.wrong_chart.colour_areas": "看編號",
  "trouble.no_such_picture.bring_drawing": "換一個檔案",
- "trouble.wrong_chart": "顏色要寫成 {{\"3\": \"#c23a2e\"}}：色塊編號或它現在的顏色，再寫新顏色。這一處不對：{given}。"
+ "trouble.wrong_chart": "顏色要寫成 {{\"3\": \"#c23a2e\"}}：色塊編號或它現在的顏色，再寫新顏色。這一處不對：{given}。",
+ "trouble.wrong_line": "補缺口的線要寫成 0 到 1 之間的點，例如 [[0.46, 0.74], [0.75, 0.86]]。這一處不對：{given}。",
+ "trouble.wrong_line.colour_areas": "看編號"
 }

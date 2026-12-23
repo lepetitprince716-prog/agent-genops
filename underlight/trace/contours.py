@@ -60,18 +60,19 @@ def follow(value: np.ndarray, dy: np.ndarray, dx: np.ndarray, sigma: float) -> n
 
 def find_contours(rgb: np.ndarray, detail: float) -> np.ndarray:
     """Flow-guided difference of Gaussians on a smoothed working copy."""
-    small = resize(rgb, working_shape(rgb.shape, 900))
-    light = small @ LUMA
+    small = resize(rgb, working_shape(rgb.shape, 1100))
+    # Lifted shadows, so that a wood against an evening sky has an outline too.
+    light = (small @ LUMA).clip(0, 1) ** 0.6
     for _ in range(2):
-        light = calm_surface(light, 4, 0.004)
-    dy, dx = flow(light, 3.0)
+        light = calm_surface(light, 3, 0.003)
+    dy, dx = flow(light, 2.2)
     edge = np.zeros_like(light)
-    for size in (0.8, 1.7):
+    for size in (0.8, 1.7, 3.4):
         wide = ndi.gaussian_filter(light, 1.8 * size)
         edge = np.maximum(edge, (wide - ndi.gaussian_filter(light, size)) / (wide + 0.15))
-    edge = follow(edge, dy, dx, 5.0)
-    level = 0.013 * 5 ** (0.5 - detail)
-    return draw_crests(edge, dy, dx, 0.4 * level, level, 0.045, rgb.shape[:2])
+    edge = follow(edge, dy, dx, 3.5)
+    level = 0.016 * 5 ** (0.5 - detail)
+    return draw_crests(edge, dy, dx, 0.4 * level, level, 0.02, rgb.shape[:2])
 
 
 def crisp(line: np.ndarray, low: float, high: float) -> np.ndarray:

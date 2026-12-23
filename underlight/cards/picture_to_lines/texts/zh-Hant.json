@@ -5,7 +5,7 @@
  "card.picture_to_lines.kind": "這張圖是",
  "card.picture_to_lines.model.drawn": "畫出來的",
  "card.picture_to_lines.model.photo": "拍出來的照片",
- "card.picture_to_lines.how": "No words are needed: idea is what the person said. It runs on the processor. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how many of the faint lines come along. weight 0 to 1: how thick and dark.",
+ "card.picture_to_lines.how": "No words are needed: idea is what the person said. It runs on the processor. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how many of the faint lines come along. weight 0 to 1: how thick and dark. save_as gives the same lines with place \"clear\" (see-through PNG) and \"strokes\" (SVG).",
  "card.picture_to_lines.detail": "細節",
  "card.picture_to_lines.weight": "線條粗細",
  "card.picture_to_lines.picture": "原圖",

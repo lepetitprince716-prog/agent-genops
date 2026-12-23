@@ -24,6 +24,8 @@ async function open() {
   }
   const page = answer.result
   desk.offers = await offered()
+  // the names of the cards came in the language that was asked in
+  const other = page.language !== (spoken() || navigator.language)
   await speak(page.language)
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
@@ -36,6 +38,7 @@ async function open() {
   document.body.classList.remove('opening')
   show()
   takeCard()
+  if (other) learnCards()
 }
 
 /** `?card=circle_it#<sheet>` takes that card for the picture on top. It then leaves the address, so that the same address works once more. */

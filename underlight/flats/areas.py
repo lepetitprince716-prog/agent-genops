@@ -1,7 +1,7 @@
 """A drawing's areas and the colour of each: what a person touches, an AI numbers, and the PSD holds."""
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -9,6 +9,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 from .graph import compact, pairs, root
+from .opening import Line, opened, parted
 from .painting import paint
 from .regions import regions
 from .splitting import split
@@ -67,6 +68,11 @@ class Areas:
                 fresh[int(number)] = of_hex(new)
         return replace(self, colours=fresh)
 
+    def divided(self, cover: np.ndarray, lines: Sequence[Line]) -> Areas:
+        """Divided along lines that close an open outline. New areas are numbered on and begin with the colour they had."""
+        labels, came = parted(self.labels, _strong(cover), lines)
+        return Areas(labels, np.concatenate([self.colours, self.colours[list(came.values())]])) if came else self
+
 
 def as_hex(colour: np.ndarray) -> str:
     return "#%02x%02x%02x" % tuple(int(value) for value in colour)
@@ -88,6 +94,8 @@ def find_areas(marks: np.ndarray, guide: np.ndarray | None = None, palette: np.n
     unit = max(float(np.sqrt(shape[0] * shape[1])) / 1024, 0.5)
     labels = regions(cover, gap)
     if guide is None:
+        if gap is None:
+            labels = opened(labels, cover, unit)
         return Areas(_without_specks(labels, cover, 4 * _SPECK * unit**2, None), np.full((labels.max() + 1, 3), 255, np.uint8)).tidy()
     guide = np.stack([_sized(guide[..., channel], shape) for channel in range(3)], -1)
     flat = paint(split(labels, guide, cover), guide, palette, lines=cover)

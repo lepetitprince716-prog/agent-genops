@@ -65,7 +65,7 @@ def _ends(skeleton: np.ndarray, reach: int) -> tuple[np.ndarray, np.ndarray]:
     return tips[firm] - 1.0, heading[firm] / length[firm, None]
 
 
-def _draw(target: np.ndarray, starts: np.ndarray, stops: np.ndarray) -> None:
+def draw_between(target: np.ndarray, starts: np.ndarray, stops: np.ndarray) -> None:
     if not len(starts):
         return
     steps = int(np.ceil(np.abs(stops - starts).max())) + 1
@@ -105,7 +105,7 @@ def bridges(ink: np.ndarray, gap: float, size: float) -> np.ndarray:
             if free[one[index]] and free[two[index]]:
                 free[one[index]] = free[two[index]] = False
                 chosen.append(index)
-        _draw(drawn, tips[one[chosen]], tips[two[chosen]])
+        draw_between(drawn, tips[one[chosen]], tips[two[chosen]])
 
     _cast(drawn, ink, tips[free], heading[free], radius[free], gap)
     return drawn
@@ -139,4 +139,4 @@ def _cast(
     rows = np.flatnonzero(np.isfinite(cost.min(1)))
     best = best[rows]
     end = np.stack([y[rows, best, first[rows, best]], x[rows, best, first[rows, best]]], 1)
-    _draw(drawn, tips[rows], end.astype(float))
+    draw_between(drawn, tips[rows], end.astype(float))

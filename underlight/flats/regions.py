@@ -21,7 +21,7 @@ def regions(
     if gap < 0 or smallest < 0:
         raise ValueError("gap and smallest must not be negative")
 
-    ink = _ink(lines, size)
+    ink = ink_of(lines, size)
     if not ink.any():
         return np.ones(lines.shape, np.int32)
     wall = ink | bridges(ink, gap, size)
@@ -36,7 +36,7 @@ def regions(
     return _absorb(labels, lines, room > 0, smallest)
 
 
-def _ink(lines: np.ndarray, size: float) -> np.ndarray:
+def ink_of(lines: np.ndarray, size: float) -> np.ndarray:
     span = 2 * int(round(6 * size)) + 5
     ground = ndimage.uniform_filter(ndimage.minimum_filter(lines, 3), span)
     ground = np.minimum(ground, 0.35)

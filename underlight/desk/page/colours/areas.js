@@ -27,19 +27,71 @@ export class Areas {
   constructor(canvas, codes, ink, dark, colours) {
     this.width = canvas.width = codes.width
     this.height = canvas.height = codes.height
-    this.numbers = numbers(codes)
     this.ink = ink
     this.dark = dark
     this.first = Uint32Array.from([0, ...colours.map(number)])
+    this.lay(codes)
     this.now = this.first.slice()
     this.done = []
     this.under = 0
+    this.hand = 0
+    this.line = null
     this.context = canvas.getContext('2d')
     this.flats = new OffscreenCanvas(this.width, this.height)
     this.pixels = new ImageData(this.width, this.height)
-    this.shares = new Uint32Array(this.now.length)
-    for (const one of this.numbers) this.shares[one]++
     this.draw()
+  }
+
+  lay(codes) {
+    this.numbers = numbers(codes)
+    this.shares = new Uint32Array(this.first.length)
+    for (const one of this.numbers) this.shares[one]++
+  }
+
+  /** The same drawing after an opening was closed. A new area begins with the colour its larger half has now. */
+  async divide({ areas, colours }) {
+    const before = this.numbers, codes = await picture(areas)
+    const [first, now] = [new Uint32Array(colours.length + 1), new Uint32Array(colours.length + 1)]
+    first.set([0, ...colours.map(number)])
+    now.set(this.now)
+    this.first = first
+    this.lay(codes)
+    for (let place = 0; place < before.length; place++) if (this.numbers[place] >= this.now.length) now[this.numbers[place]] = this.now[before[place]]
+    this.now = now
+    this.draw()
+  }
+
+  /** Whether an area takes in the paper although lines stand around this point: its outline is open somewhere. */
+  leaks(x, y) {
+    const { numbers, width, height } = this, one = this.at(x, y)
+    if (this.shares[one] < numbers.length * 0.2) return false
+    this.cover ??= this.coverOfInk()
+    const rays = 24
+    let shut = 0
+    for (let ray = 0; ray < rays; ray++) {
+      const across = Math.cos(ray / rays * 2 * Math.PI), down = Math.sin(ray / rays * 2 * Math.PI)
+      for (let step = 1; ; step++) {
+        const column = Math.round(x * width + across * step), row = Math.round(y * height + down * step)
+        if (column < 0 || row < 0 || column >= width || row >= height) break
+        const place = row * width + column
+        if (this.cover[place * 4 + 3] > 90 || numbers[place] !== one) { shut++; break }
+      }
+    }
+    return shut >= rays * 0.75 && this.touchesRim(one)
+  }
+
+  touchesRim(one) {
+    const { numbers, width, height } = this
+    let rim = 0
+    for (let column = 0; column < width; column++) rim += (numbers[column] === one) + (numbers[numbers.length - 1 - column] === one)
+    for (let row = 0; row < height; row++) rim += (numbers[row * width] === one) + (numbers[row * width + width - 1] === one)
+    return rim > (width + height) * 0.2
+  }
+
+  coverOfInk() {
+    const context = new OffscreenCanvas(this.width, this.height).getContext('2d')
+    context.drawImage(this.ink, 0, 0)
+    return context.getImageData(0, 0, this.width, this.height).data
   }
 
   get count() { return this.now.length - 1 }
@@ -96,9 +148,11 @@ export class Areas {
     return said
   }
 
-  hover(one) {
-    if (one === this.under) return
-    this.under = one
+  /** What a touch would do shows before it: the area under the pointer takes some of the colour in the hand. */
+  hover(one, colour = '') {
+    const hand = colour && number(colour)
+    if (one === this.under && hand === this.hand) return
+    Object.assign(this, { under: one, hand })
     this.draw()
   }
 
@@ -107,10 +161,10 @@ export class Areas {
   }
 
   paintNow() {
-    const { numbers, now, context, under, width, height } = this
+    const { numbers, now, context, under, hand, width, height } = this
     const out = new Uint32Array(this.pixels.data.buffer)
     const packed = now.map((value, one) => {
-      const [red, green, blue] = [value >> 16, value >> 8 & 255, value & 255].map(part => one && one === under ? Math.round(part + ((part > 150 ? 60 : 255) - part) * 0.22) : part)
+      const [red, green, blue] = [16, 8, 0].map(bits => { const part = value >> bits & 255; return one && one === under ? Math.round(part + ((hand >> bits & 255) - part) * 0.4) : part })
       return (255 << 24 | blue << 16 | green << 8 | red) >>> 0
     })
     for (let place = 0; place < numbers.length; place++) out[place] = packed[numbers[place]]
@@ -126,5 +180,11 @@ export class Areas {
       context.globalCompositeOperation = 'source-over'
     }
     context.drawImage(this.ink, 0, 0)
+    if (this.line?.length > 1) {
+      context.beginPath()
+      for (const [x, y] of this.line) context.lineTo(x * width, y * height)
+      Object.assign(context, { lineCap: 'round', lineJoin: 'round', strokeStyle: '#2F6FD6', lineWidth: Math.max(width, height) / 220 })
+      context.stroke()
+    }
   }
 }

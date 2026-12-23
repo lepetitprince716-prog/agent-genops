@@ -14,7 +14,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets, texts
 from ..hub.pictures import path_of
 from ..models import DownloadStopped, fetch_file
-from .places import PAPERS, SHOWN, Place, places, wanted_dpi
+from .places import DRAWN, PAPERS, SHOWN, Place, places, wanted_dpi
 
 PROFILE = "coated_fogra39"
 ENLARGE = "enlarge"
@@ -79,8 +79,10 @@ def show_save(
     goes = places().get(place or known.get("place", "")) or places()["mine"]
     paper = sheets.read(call, sheet)
     wanted = paper.version(version)
-    told: dict[str, Any] = {
-        "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in SHOWN], "folder": known.get("folder") or str(saving.pictures_folder()),
+    if goes.id in DRAWN and not _own(call, wanted, goes.id):
+        goes = places()["mine"]
+    told: dict[str, Any] = {"colours": wanted.card == "flat_colours",
+        "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
         "enlarge": ENLARGE if _can_enlarge() else "",
     }
     if not place or goes.target is None:
@@ -110,6 +112,11 @@ def _known(place: str) -> Place:
     if place not in places():
         raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join(places()))
     return places()[place]
+
+
+def _own(call: Call, version: sheets.Version, name: str) -> Path | None:
+    files = (call.places.output / piece.file for piece in version.pieces if piece.file.endswith(DRAWN[name]))
+    return next((file for file in files if file.is_file()), None)
 
 
 def _shape(place: Place) -> dict[str, Any]:
@@ -441,8 +448,15 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
             return ".png", _clean_png(picture), {}
         return ".jpg", _jpeg(_on_white(picture), 95), {}
     if goes.kind == "layers":
-        own = next((call.places.output / piece.file for piece in version.pieces if piece.file.lower().endswith(".psd")), None)
+        from ..drawings.desk import layers_file
+
+        own = layers_file(call, version) or next((call.places.output / piece.file for piece in version.pieces if piece.file.lower().endswith(".psd")), None)
         return ".psd", own.read_bytes() if own and own.is_file() else _layered(call, paper, version, number), {}
+    if goes.id in DRAWN:
+        own = _own(call, version, goes.id)
+        if own is None:
+            raise Trouble("not_a_choice", argument="place", given=goes.id, choices=", ".join(name for name in places() if name not in DRAWN))
+        return own.suffix, own.read_bytes(), {}
     picture, layout = _laid_out(call, paper, version, number, goes)
     told = _sharp(goes, picture, layout)
     facts = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 from PIL import Image
@@ -52,7 +53,7 @@ class Laid:
         blends = {"Flats": "normal", "Shadow": "multiply", "Light": "screen"}
         stack = [Layer(name, np.concatenate([pixels, solid], 2), blend=blends[name], visible=name == "Flats" or self.shaded) for name, pixels in (layers or self.layers()).items()]
         target = path.with_suffix(".psd")
-        draft = target.with_name(target.name + ".new")
+        draft = target.with_name(f"{target.name}.{uuid4().hex}.new")
         write_psd(draft, self.drawing.size, [*stack, Layer("Lines", self.drawing.marks)], dpi=(self.drawing.dots or (300,))[0], icc=self.drawing.profile or None)
         draft.replace(target)
         return target
