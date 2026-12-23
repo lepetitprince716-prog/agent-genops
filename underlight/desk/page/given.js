@@ -13,10 +13,13 @@ export async function give(card, model = '') {
   setTimeout(() => URL.revokeObjectURL(address), 60000)
   desk.given = { card: card.id, file }
   show()
+  return true
 }
 
 /** A card that came with the pack as a workflow for any ComfyUI. One of the person's own has its own line for it, and a card that opens a tool draws with no nodes. */
-export function giveAct(card, model) {
-  if (!desk.offers.has('give_card') || card.own || !card.models.length) return null
-  return desk.given?.card === card.id ? h('span', { class: 'quiet', role: 'status' }, say('desk.give.done')) : act('save', say('desk.give'), { onclick: () => give(card, model()) })
+export function giveAct(card, model = () => '') {
+  if (!desk.offers.has('give_card') || !card?.models.length || card.own) return null
+  const there = () => h('span', { class: 'quiet given', role: 'status' }, say('desk.give.done'))
+  const gives = act('save', say('desk.give'), { class: 'given', onclick: async () => { if (await give(card, model())) gives.replaceWith(there()) } })
+  return desk.given?.card === card.id ? there() : gives
 }

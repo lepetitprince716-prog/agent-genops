@@ -51,3 +51,6 @@
 :is(.sheet, :host) input[type=checkbox] { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 2px solid currentColor; border-radius: 3px; cursor: pointer }
 :is(.sheet, :host) input[type=checkbox]:checked { background: url(tick.svg) center / 18px no-repeat }
 .yours > input[type=checkbox]:checked { background-color: var(--yours) }
+/* whoever holds a phone has no editor to open a workflow in */
+@media (max-width: 560px) { .acts .given { display: none } }
+@media (min-width: 561px) { .top:has(.given) { flex-wrap: wrap } }

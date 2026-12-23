@@ -173,6 +173,8 @@ view(() => {
   const version = top(), begun = drawnFromWords(version), card = held(), tool = toolOn()
   const better = !desk.connecting && !desk.turning && !card && !tool && !desk.bringing && !desk.open ? offered() : null
   const kind = kindNow = !desk.opened ? 'none' : desk.connecting ? 'connect' : desk.turning ? 'dials' : card ? 'hand' : tool ? 'tool' : desk.bringing ? 'coming' : question() ? 'asked' : version ? better ? 'offered' : 'made' : 'rest'
+  // a piece without cards that change a picture has nothing to say under one that was brought
+  form.hidden = kind === 'made' && !better && isOwn(version) && !hears(version) && !paperNote()
   const shape = kind === 'hand' && version?.picture ? comesFirst(card) ?? card : kind === 'rest' ? desk.card : kind === 'made' && desk.next.trim() && !isDrawing() ? mover(version) ?? changer() : null
   const classes = document.body.classList
   classes.toggle('dials', kind === 'dials')
@@ -299,7 +301,7 @@ function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
   if (kind === 'hand') return [...heading(card.name, away, say, giveAct(card, () => kindOf(card)?.id ?? '')).children]
-  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, giveAct(cardOf(tool), () => '')).children] : []
+  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, giveAct(cardOf(tool))).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),

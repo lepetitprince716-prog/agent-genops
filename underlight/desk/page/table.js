@@ -22,6 +22,7 @@ import { gradeOver } from './grade/grade.js'
 import { liftingOver } from './apart/lifting.js'
 import { isApart, layersOver, layersTold } from './apart/lying.js'
 import { act } from './sign.js'
+import { giveAct } from './given.js'
 import { isYours, outside } from './outside.js'
 import { askedBy, doubts as open, question, questionKey } from './guest.js'
 import { isDown } from './live.js'
@@ -94,7 +95,9 @@ function withTool(tool, version, name) {
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
   if (liesBeside(tool)) return h('section', { class: `sheet picture on-top ${tool === 'paperOn' ? 'papered' : 'slipped'}` }, over[tool](), paper())
-  return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
+  const laid = over[tool](), gives = ['lampOn', 'lettersOn', 'coloursOn'].includes(tool) && giveAct(cardOf(tool))
+  if (gives) laid.shadowRoot.querySelector('.top .acts').prepend(gives)
+  return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, laid, paper())
 }
 
 /** One's own picture lies there at once, from the file the browser has. What the browser cannot show is named. */
