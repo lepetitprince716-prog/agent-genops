@@ -184,6 +184,25 @@ class OnTheDesk(unittest.TestCase):
             self.assertIn(value, said[0])
         self.assertIn(0.3, said[1])
 
+    def test_the_network_that_knows_photos_is_asked_before_the_edges(self) -> None:
+        busy = Image.new("RGB", (600, 400), (120, 150, 170))
+        for at in range(20, 580, 40):
+            ImageDraw.Draw(busy).line((at, 20, at, 380), fill="black", width=3)
+        sketch = house()
+        for picture, photo, way in ((busy, None, "drawn"), (busy, True, "photo"), (busy, False, "drawn"), (sketch, True, "drawn")):
+            with self.subTest(photo=photo, way=way), mock.patch.object(jobs, "start"), mock.patch("underlight.finish.photographed", return_value=photo), mock.patch("underlight.trace.from_paper", return_value=None if picture is busy else object()):
+                picture.save(self.root / "input" / "seen.png")
+                paper = desk.bring_drawing(self.call, "seen.png", whole=True).result["sheet"]
+                self.assertEqual(desk.way_to_lines(self.call, paper, "v1").result["model"], way)
+                making.make(self.call, card="picture_to_lines", sheet=paper)
+                self.assertEqual(sheets.read(self.call, paper).version().choice, way)
+
+    def test_both_rulers_reach_every_way_to_lines(self) -> None:
+        card = shelf.card("picture_to_lines")
+        for choice in card.choices:
+            low, high = (json.dumps(card.graph(choice, {**card.settings({}, choice), "detail": value, "weight": value})) for value in (0.1, 0.9))
+            self.assertEqual((low.count("0.1"), high.count("0.9")), (2, 2), choice.id)
+
     def test_words_the_model_cannot_read_are_put_into_english_and_never_end_in_a_drawing_without_a_model(self) -> None:
         paper = self.bring(house())
         with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):

@@ -6,6 +6,7 @@ import re
 import shutil
 import threading
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
@@ -45,11 +46,26 @@ def way_to_lines(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
 
 
 def _way(call: Call, sheet: str, version: str) -> str:
-    from ..trace import is_drawn
+    """The network that knows photos is asked first. Until it lies here, the edges in the picture answer, and they are often wrong about a photo full of small things."""
+    from .. import finish
     from . import files
 
     path = path_of(call, sheet, version)
-    return "drawn" if files.drawing(path) or is_drawn(files.picture(path).on_white) else "photo"
+    if files.clear_beside(path).is_file():
+        return "drawn"
+    photo = finish.photographed(call, sheet, version)
+    return "drawn" if photo is False else _seen(path, path.stat().st_mtime_ns, bool(photo))
+
+
+@lru_cache(maxsize=64)
+def _seen(path: Path, changed: int, photo: bool) -> str:
+    """A photo of a pencil drawing is a photo too, and has lines."""
+    from ..trace import from_paper, is_drawn
+    from . import files
+
+    picture = files.picture(path).on_white
+    drawn = from_paper(picture) is not None if photo else files.drawing(path) is not None or is_drawn(picture)
+    return "drawn" if drawn else "photo"
 
 
 @kind("palette")

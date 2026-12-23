@@ -33,5 +33,6 @@ def people_in(colours, call=None, wanted=("face", "hand")) -> list | None:
 
 
 small_faces = desk.small_faces
+photographed = desk.photographed
 
-__all__ = ["desk", "faces", "nodes", "people_in", "small_faces"]
+__all__ = ["desk", "faces", "nodes", "people_in", "photographed", "small_faces"]
