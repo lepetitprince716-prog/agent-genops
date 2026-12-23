@@ -27,7 +27,12 @@ class Ending(Stage):
         log = starting.log_file(self.places)
         log.parent.mkdir(parents=True, exist_ok=True)
         ended = "" if left is None else f"\n[Underlight] ended {left}\n"
-        Path(f"{log}.before" if before else log).write_text(f"[Underlight] process 4194000\n{text}{ended}", encoding="utf-8", newline="\n")
+        path = Path(f"{log}.before" if before else log)
+        path.write_text(f"[Underlight] process 4194000\n{text}{ended}", encoding="utf-8", newline="\n")
+        if before:
+            # before Python 3.13 the clock of Windows goes in steps of 16 ms: a start right after this would seem to come first
+            closed = time.time() - 30
+            os.utime(path, (closed, closed))
 
     def was_up(self, *nodes: tuple[str, str], broke: dict | None = None) -> None:
         """A ComfyUI that was up a moment ago and is gone, with these nodes at work."""
