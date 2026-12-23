@@ -136,6 +136,7 @@ button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you,
   header { flex-wrap: wrap }
   .shelf { order: 1; flex: 1 0 100%; justify-content: space-between }
   .shelf canvas { height: 36px }
+  .one .shelf { justify-content: start; gap: 8px }
   h2 { margin-inline-end: auto }
   .poses { grid-auto-columns: minmax(66px, 1fr) }
   .poses button { height: 62px }

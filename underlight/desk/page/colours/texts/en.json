@@ -21,5 +21,12 @@
  "colours.close": "Close a gap",
  "colours.close_how": "Draw across the gap in the outline",
  "colours.leaks": "There is a gap in the outline, so the colour runs out",
- "colours.still": "Still open. Look for another gap."
+ "colours.still": "Still open. Look for another gap.",
+ "colours.like.title": "Its colours come from",
+ "colours.like.place": "Drop a picture you like, or choose one",
+ "colours.like.other": "Another picture",
+ "colours.like.mine": "Pictures on your desk",
+ "colours.like.go": "Give it these colours",
+ "colours.like.again": "Colour it anew",
+ "colours.swap": "Drag one colour onto another and they change places"
 }

@@ -47,7 +47,44 @@ textarea:placeholder-shown { background: var(--slip-empty, #DCE6E4) }
 .yours .name { background: var(--you, #FFD84A) !important; color: var(--you-ink, #3A2C00) !important }
 .ruler input { width: 100%; min-height: 28px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; text-align: end }
 
+.chart button { touch-action: none }
+.chart .carried { position: relative; z-index: 2; pointer-events: none; transform: scale(1.12); cursor: grabbing }
+.chart .meets { transform: scale(1.3); box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 6px var(--pencil, #2F6FD6) }
 
+/* two pictures side by side: the drawing, and the one that gives its colours */
+.like { display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 27cqw, 240px); column-gap: 28px; align-items: start }
+.like > * { grid-column: 1 }
+.like > .hand { grid-column: 1 / -1 }
+.like > .beside { grid-area: 1 / 2 / 3 / 3 }
+.first .stage { cursor: default }
+.beside { display: grid; gap: 14px }
+.beside h3 { font-size: 16px; font-weight: 600; line-height: 1.4 }
+.place { display: grid; place-items: center; width: 100%; min-height: 132px; padding: 14px; border-radius: 4px; background: var(--slip-empty, #DCE6E4); text-align: center; line-height: 1.5 }
+.place.full { padding: 0; min-height: 0; background: none; border-radius: 2px }
+.place.full:hover { background: none }
+.place.full span { display: none }
+.place img { display: block; max-width: 100%; max-height: 260px; border-radius: 2px }
+.drops { display: flex; flex-wrap: wrap; gap: 6px }
+.drops:empty, .mine:empty { display: none }
+.drops i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
+.mine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.mine button { padding: 0; min-height: 0; aspect-ratio: 1; border-radius: 3px; overflow: hidden }
+.mine img { width: 100%; height: 100%; display: block; object-fit: cover }
+.mine [aria-pressed=true] { outline: 3px solid var(--ink, #1F2D33); outline-offset: 1px }
+.go { background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600 }
+.back { justify-self: center; background: none; margin-top: -8px }
+.go:hover:not(:disabled) { background: #34484F }
+
+@container (max-width: 480px) {
+  .like { grid-template-columns: minmax(0, 1fr) }
+  .like > .beside { grid-area: auto; grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding-top: 4px }
+  .beside h3, .beside .mine, .beside .go, .beside .back { grid-column: 1 / -1 }
+  .place { min-height: 84px; padding: 8px; font-size: 14px }
+  .place:not(.full) { grid-column: 1 / -1 }
+  .place img { max-height: 104px }
+  .drops { align-content: center }
+  .mine { grid-template-columns: repeat(6, 1fr) }
+}
 @container (max-width: 480px) {
   button, .mix { padding: 0 11px }
   .chart { gap: 7px }

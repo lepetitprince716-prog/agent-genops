@@ -27,7 +27,8 @@ from underlight.layers import read_psd
 from underlight.models import catalogue
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
-NODES |= json.loads((places.PACK / "cards" / "captured" / "object_info.json").read_text(encoding="utf-8"))
+for beside in ("change", "cards"):
+    NODES |= json.loads((places.PACK / beside / "captured" / "object_info.json").read_text(encoding="utf-8"))
 BLUE = (40, 70, 200)
 
 
@@ -188,6 +189,23 @@ class OnTheDesk(unittest.TestCase):
         with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):
             making.make(self.call, "红色的房子", card="flat_colours", sheet=paper.id)
         self.assertIn("红色的房子", [node["inputs"].get("sentence") for node in start.call_args.args[1].values()])
+        self.assertEqual(sheets.read(self.call, paper.id).version().choice, "words")
+
+    def test_another_picture_gives_its_colours_without_words_and_stays_with_them(self) -> None:
+        paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")
+        with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):
+            making.make(self.call, card="colours_from", sheet=paper.id, settings={"like": other.id})
+        graph = start.call_args.args[1]
+        given = {node["class_type"]: node["inputs"] for node in graph.values()}
+        self.assertIn(other.id, given["UnderlightExample"]["picture"])
+        self.assertIn(paper.id, given["LoadImage"]["image"])
+        version = sheets.read(self.call, paper.id).version()
+        self.assertEqual((version.card, version.choice), ("flat_colours", "picture"))
+
+    def test_words_never_become_a_picture_to_look_at(self) -> None:
+        paper = self.bring(house())
+        with mock.patch.object(jobs, "start"), mock.patch.object(making, "missing", return_value=[]):
+            making.make(self.call, "a red house", card="flat_colours", sheet=paper.id)
         self.assertEqual(sheets.read(self.call, paper.id).version().choice, "words")
 
     def test_the_colours_of_another_picture_become_the_palette(self) -> None:

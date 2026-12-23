@@ -1,6 +1,7 @@
 import { slim as ruler } from '../knobs/slim.js'
 import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
+import { beside } from './beside.js'
 
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
@@ -14,8 +15,9 @@ const drafts = new Map()
  * `open()` answers `{ areas, lines, shade, colours }`: addresses of the areas, the lines and the shadows, and the colour of each area.
  * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength, palette })` when a model is to
  * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time; without it nobody is asked. `name` tells one drawing from another.
+ * `like` lays a second picture beside the drawing, whose colours it is to get: see `beside.js`.
  */
-export function colours({ name, shape, open, close, keep, words, away, say, idea = '', strength = null }) {
+export function colours({ name, shape, open, close, keep, words, away, say, idea = '', strength = null, like = null }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -36,6 +38,15 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), chart = $('.chart'), told = $('.told'), mix = $('#mix'), idea_ = $('#idea')
   stage.style.setProperty('--shape', shape)
+  const other_ = like && beside({ ...like, say, away: () => leave(), told: (key, given) => tell(key, given) })
+  if (like) {
+    $('.bench').classList.add('like', like.done ? 'done' : 'first')
+    $('.ask').hidden = $('#from').hidden = true
+    $('.hand').hidden = !like.done
+    if (!like.done) stage.removeAttribute('tabindex')
+    $('.hand').before(other_.element)
+    host.bring = other_.bring
+  }
   stage.setAttribute('aria-label', say('colours.stage'))
   Object.assign($('#undo'), { title: say('colours.undo'), ariaLabel: say('colours.undo') })
   chart.setAttribute('aria-label', say('colours.chart'))
@@ -65,12 +76,50 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
       one.tabIndex = colour === now ? 0 : -1
       one.style.setProperty('--colour', colour)
       one.onclick = () => take(colour)
+      one.onpointerdown = event => carry(event, one, colour)
       return one
     }), more)
     mix.value = now
     $('.mix').style.setProperty('--colour', now)
     $('#undo').disabled = !areas.canUndo
     $('#keep').disabled = !areas.changed
+  }
+
+  /** One colour laid on another: the two change places in the whole drawing. */
+  function swap(one, two) {
+    const [first, second] = [areas.having(one), areas.having(two)]
+    if (one === two || !first.length && !second.length) return
+    areas.paint(first, two)
+    areas.paint(second, one, areas.steps)
+    order = order.map(colour => colour === one ? two : colour === two ? one : colour)
+    lay()
+  }
+
+  function carry(event, one, colour) {
+    if (event.button || !areas) return
+    const from = [event.clientX, event.clientY]
+    let over = null, carried = false
+    one.setPointerCapture(event.pointerId)
+    one.onpointermove = event => {
+      const [x, y] = [event.clientX - from[0], event.clientY - from[1]]
+      if (!carried && Math.hypot(x, y) < 6) return
+      carried = true
+      one.classList.add('carried')
+      one.style.translate = `${x}px ${y}px`
+      const under = [...chart.children].find(other => other !== one && other !== more && within(other.getBoundingClientRect(), event))
+      if (under === over) return
+      over?.classList.remove('meets')
+      under?.classList.add('meets')
+      over = under
+    }
+    one.onlostpointercapture = () => {
+      one.onpointermove = one.onlostpointercapture = null
+      if (!carried) return
+      const target = over?.getAttribute('aria-label')
+      one.onclick = null
+      if (target) swap(colour, target)
+      else lay()
+    }
   }
 
   function take(colour) {
@@ -131,7 +180,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   }
 
   stage.onpointerdown = event => {
-    if (event.button || !areas) return
+    if (event.button || !areas || like && !like.done) return
     event.preventDefault()
     stage.focus({ preventScroll: true })
     stage.setPointerCapture(event.pointerId)
@@ -140,7 +189,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     touch(event)
   }
   stage.onpointermove = event => {
-    if (!areas) return
+    if (!areas || like && !like.done) return
     if (does('#close')) {
       if (!areas.line || !stage.hasPointerCapture(event.pointerId)) return
       areas.line.push(at(event).map(side => Math.min(1, Math.max(0, side))))
@@ -154,7 +203,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   stage.onpointerleave = () => areas?.hover(0)
   stage.onkeydown = event => {
     const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
-    if (!areas || !way && event.key !== 'Enter' && event.key !== ' ') return
+    if (!areas || like && !like.done || !way && event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     event.stopPropagation()
     if (way) return areas.hover(Math.min(areas.count, Math.max(1, areas.under + way)), now)
@@ -165,6 +214,12 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     if (!way) return
     event.preventDefault()
     event.stopPropagation()
+    if (event.shiftKey) {
+      const at = order.indexOf(now), next = order[(at + way + order.length) % order.length]
+      swap(now, next)
+      lay()
+      return chart.querySelector('[tabindex="0"]').focus()
+    }
     const all = [...chart.children], next = all[(all.findIndex(one => one.tabIndex === 0) + way + all.length) % all.length]
     take(next.getAttribute('aria-label'))
     chart.querySelector('[tabindex="0"]').focus()
@@ -226,9 +281,9 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   }
   idea_.onkeydown = event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); $('.ask').requestSubmit() } }
 
-  function tell(key) {
+  function tell(key, given) {
     told.hidden = !key
-    told.textContent = key ? say(key) : ''
+    told.textContent = key ? say(key, given) : ''
   }
 
   async function begin() {
@@ -246,7 +301,8 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     now = order.find(colour => colour !== '#ffffff')
     stage.classList.add('open')
     $('.tools').inert = false
-    tell('colours.first')
+    if (like && !like.done) return tell(''), other_.ready()
+    tell(like ? 'colours.swap' : 'colours.first')
     grow()
     lay()
   }
@@ -255,6 +311,8 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   begin()
   return host
 }
+
+const within = (box, { clientX: x, clientY: y }) => x > box.left - 4 && x < box.right + 4 && y > box.top - 4 && y < box.bottom + 4
 
 /** A new colour starts beside the one in the hand, so that the two can be told apart. */
 function other(colour) {

@@ -21,5 +21,12 @@
  "colours.close": "補缺口",
  "colours.close_how": "在線斷開的地方畫一筆",
  "colours.leaks": "線上有缺口，顏色流到外面去了",
- "colours.still": "還有別的缺口，再補一筆"
+ "colours.still": "還有別的缺口，再補一筆",
+ "colours.like.title": "顏色從這張圖來",
+ "colours.like.place": "拖一張喜歡的圖進來，或點這裡選",
+ "colours.like.other": "換一張圖",
+ "colours.like.mine": "桌上的圖",
+ "colours.like.go": "用這些顏色上色",
+ "colours.like.again": "用這張重新上色",
+ "colours.swap": "把一個顏色拖到另一個上，兩個就對調"
 }

@@ -12,13 +12,9 @@ _APART = 0.055
 
 
 def main_colours(path: Path, most: int = 16) -> list[str]:
-    with Image.open(path) as opened:
-        return main_colours_of(opened.convert("RGB"), most)
-
-
-def main_colours_of(image: Image.Image, most: int = 16) -> list[str]:
     """The colours a picture is made of, the largest first. Small strong ones count more than their size."""
-    image = image.copy()
+    with Image.open(path) as opened:
+        image = opened.convert("RGB")
     image.thumbnail((400, 400))
     few = image.quantize(64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     colours = np.array(few.getpalette(), np.uint8).reshape(-1, 3)

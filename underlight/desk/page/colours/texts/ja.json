@@ -21,5 +21,12 @@
  "colours.close": "すき間をふさぐ",
  "colours.close_how": "線が切れている所に一本引く",
  "colours.leaks": "線にすき間があり、色が外へ流れました",
- "colours.still": "まだ開いています。ほかのすき間も探してください"
+ "colours.still": "まだ開いています。ほかのすき間も探してください",
+ "colours.like.title": "この絵の色を使う",
+ "colours.like.place": "好きな絵をここへ。押して選ぶこともできます",
+ "colours.like.other": "別の絵にする",
+ "colours.like.mine": "机にある絵",
+ "colours.like.go": "この色で塗る",
+ "colours.like.again": "この絵で塗りなおす",
+ "colours.swap": "色を別の色に重ねると、入れ替わります"
 }

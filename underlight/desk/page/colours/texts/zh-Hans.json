@@ -21,5 +21,12 @@
  "colours.close": "补缺口",
  "colours.close_how": "在线断开的地方画一笔",
  "colours.leaks": "线上有缺口，颜色流到外面去了",
- "colours.still": "还有别的缺口，再补一笔"
+ "colours.still": "还有别的缺口，再补一笔",
+ "colours.like.title": "颜色从这张图来",
+ "colours.like.place": "拖一张喜欢的图进来，或点这里选",
+ "colours.like.other": "换一张图",
+ "colours.like.mine": "桌上的图",
+ "colours.like.go": "用这些颜色上色",
+ "colours.like.again": "用这张重新上色",
+ "colours.swap": "把一个颜色拖到另一个上，两个就对调"
 }

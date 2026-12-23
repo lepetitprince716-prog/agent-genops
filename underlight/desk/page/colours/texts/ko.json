@@ -21,5 +21,12 @@
  "colours.close": "틈 막기",
  "colours.close_how": "선이 끊긴 곳에 한 줄 그으세요",
  "colours.leaks": "선에 틈이 있어 색이 밖으로 흘렀어요",
- "colours.still": "아직 열려 있어요. 다른 틈도 찾아보세요"
+ "colours.still": "아직 열려 있어요. 다른 틈도 찾아보세요",
+ "colours.like.title": "이 그림의 색을 써요",
+ "colours.like.place": "좋아하는 그림을 놓거나 눌러서 고르세요",
+ "colours.like.other": "다른 그림",
+ "colours.like.mine": "책상 위의 그림",
+ "colours.like.go": "이 색으로 칠하기",
+ "colours.like.again": "이 그림으로 다시 칠하기",
+ "colours.swap": "색을 다른 색 위로 끌면 서로 바뀌어요"
 }

@@ -1,0 +1,7 @@
+{
+ "en": ["match colours", "match the colours", "match colors", "match the colors", "colours for my drawing", "colours of drawing", "colors of drawing", "line art colours", "line art colors", "colour it with the colours", "colour it with the colors", "color it with the colors", "same colours as", "same colors as", "this palette", "colour palette", "color palette", "the palette of", "reference sheet", "character sheet"],
+ "zh-Hans": ["照图配色", "配色", "这张的颜色", "这幅的颜色", "那张图的颜色", "图里的颜色", "颜色照着", "照着 颜色", "参考图的颜色", "参考 上色", "一样的颜色", "同样的颜色", "颜色搬到", "色板", "调色板", "取色", "这张图的颜色", "设定图", "借 颜色"],
+ "zh-Hant": ["照圖配色", "配色", "用這張的顏色", "這張的顏色", "這幅的顏色", "那張圖的顏色", "圖裡的顏色", "顏色照著", "照著 顏色", "參考圖的顏色", "參考 上色", "一樣的顏色", "同樣的顏色", "顏色搬到", "色票", "調色盤", "取色", "這張圖的顏色", "設定圖", "借 顏色"],
+ "ja": ["絵から配色", "配色", "線画 色", "色 線画", "の色で塗", "同じ色で塗", "色で塗りたい", "参考の絵", "カラーパレット", "パレット", "設定画", "色見本", "絵と同じ色に"],
+ "ko": ["그림 색 따", "배색", "선화 색", "색 선화", "색을 선화", "의 색으로 칠", "색으로 칠", "똑같은 색", "색 조합", "팔레트", "참고 그림", "설정화", "컬러 시트"]
+}

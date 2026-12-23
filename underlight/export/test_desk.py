@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from PIL.PngImagePlugin import PngInfo
 from underlight.export import desk, press
 from underlight.export.cut import cut, ground, whole
-from underlight.export.places import SHOWN, places
+from underlight.export.places import SHEET_EDGE, SHOWN, place_of, places, things
 from underlight.export.test_export import cmyk_profile
 from underlight.hub import operations, settings, sheets
 from underlight.hub.test_pictures import Table
@@ -203,6 +203,40 @@ class Leaving(Table):
         image = re.search(rb"/Width (\d+) /Height (\d+) /ColorSpace", body)
         self.assertGreaterEqual(int(image[1]) / (303 / 25.4), 199)
 
+    def test_a_size_as_one_writes_it_is_printed_in_that_size(self):
+        sheet = self.drawn(drawing(1200, 1800, (700, 900)))
+        file, told = self.saved(sheet, "4x6in")
+        trim = [float(side) / press.POINT for side in re.search(rb"/TrimBox \[([^\]]+)\]", file.read_bytes())[1].split()]
+        self.assertAlmostEqual(trim[2] - trim[0], 101.6, delta=0.05)
+        self.assertAlmostEqual(trim[3] - trim[1], 152.4, delta=0.05)
+        wide = self.drawn(drawing(1800, 1200, (700, 900)))
+        self.assertEqual(self.seen(wide, "4x6in")["size"], [152.4, 101.6], "the paper lies as the picture does")
+
+    def test_a_round_sticker_is_cut_round(self):
+        file, _ = self.saved(self.drawn(drawing(900, 900, (450, 450))), "round 5cm")
+        body = file.read_bytes()
+        self.assertIn(b"/CutContour", body)
+        page = zlib.decompress(re.search(rb"stream\n(.*?)\nendstream", body, re.S)[1]).decode()
+        self.assertEqual(len(re.findall(r" c\b", page)), 4, "four curves make the circle")
+        self.assertNotIn(b"/CutContour", self.saved(self.drawn(drawing(900, 900, (450, 450))), "5x5cm")[0].read_bytes())
+
+    def test_a_photo_printer_gets_the_picture_in_exactly_that_size(self):
+        file, _ = self.saved(self.drawn(drawing(1200, 1800, (700, 900))), "4x6in photo")
+        with Image.open(file) as image:
+            self.assertEqual(image.format, "JPEG")
+            for side, inches in zip(image.size, (4, 6)):
+                self.assertAlmostEqual(side / image.info["dpi"][0], inches, delta=0.02)
+
+    def test_on_a_sheet_the_whole_picture_lies_inside_the_edge_a_copier_leaves(self):
+        sheet = self.drawn(drawing(600, 900))
+        told = self.seen(sheet, "a4 sheet")
+        self.assertEqual(told["size"], [210, 297])
+        self.assertAlmostEqual(told["picture_mm"][0] / told["picture_mm"][1], 600 / 900, delta=0.01)
+        self.assertLessEqual(told["picture_mm"][1], 297 - 2 * SHEET_EDGE + 0.1)
+        body = self.saved(sheet, "a4 sheet")[0].read_bytes()
+        self.assertTrue(body.startswith(b"%PDF"))
+        self.assertNotIn(b"DeviceCMYK", body)
+
     def test_the_layers_give_the_poster_when_they_are_put_together(self):
         sheet, _ = self.lettered(poster(blocks=((60, 60, 700, 200), (60, 300, 400, 340))))
         file, _ = self.saved(sheet, "layers")
@@ -303,6 +337,17 @@ class Cutting(unittest.TestCase):
         layout = cut(whole(500, 300, composition), 3.0, np.ones((10, 10)), ink=[(60, 660, 940, 860)], set_anew=lambda *given: asked.append(given))
         self.assertTrue(asked)
         self.assertLess(layout.frame[1], layout.picture[3])
+
+    def test_what_nobody_can_print_is_no_place(self):
+        for said in ("1x1cm", "9x9in photo sheet", "300x400cm", "round 5cm sheet", "large", "30x40"):
+            self.assertIsNone(place_of(said), said)
+        self.assertEqual([place_of(said).way for said in ("a3", "a3 photo", "8.5x11in sheet", "30×40cm")], ["press", "photo", "sheet", "press"])
+
+    def test_every_thing_one_can_hold_has_sizes_for_every_way(self):
+        for thing in things():
+            for size in thing["sizes"]:
+                for way in thing["ways"]:
+                    self.assertIsNotNone(place_of(size["place"] if way == "press" else f"{size['place']} {way}"), size)
 
     def test_every_place_is_known(self):
         self.assertEqual(list(places())[: len(SHOWN)], list(SHOWN))

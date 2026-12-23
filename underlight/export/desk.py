@@ -36,7 +36,7 @@ def save_as(
     call: Call,
     sheet: Annotated[str, "Empty: the last one."] = "",
     version: Annotated[str, "Empty: the one on top."] = "",
-    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, a3, b2. layers: a PSD. A clip: gif, webp."] = "mine",
+    place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, 30x40cm. layers: a PSD. A clip: gif, webp."] = "mine",
     folder: Annotated[str, "Only when the person names one: its full path. It is remembered. Otherwise their Pictures folder."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
