@@ -7,6 +7,7 @@ A person pulls an edge or a corner, blank paper appears, and the picture is draw
 | `papers.py` | how much larger: sides in pixels or parts, or a shape people need |
 | `rings.py` | how far the paper grows at a time, and what the model sees of it |
 | `painting.py` | the nodes |
+| `joining.py` | no step in colour where a ring begins, and the second pass keeps the light of the first |
 | `grain.py` | film grain and rough paper, which a model smooths away, go on into the new part |
 | `desk.py` | `lay_paper`, which shows the paper before anything is drawn, and the `paper` a card takes |
 | `../cards/draw_beyond/` | the card |
@@ -25,6 +26,7 @@ A paper larger than the model likes is seen smaller, so that the whole picture i
 ## What bites
 
 - The new paper is mirrored from the edge before it is drawn. The model hides it behind its mask, but colours at the border begin from it.
-- Each piece goes back through `circle.PutBack`: it takes out the slight shift of colour a model leaves everywhere, and fades the join inside the new part.
+- Nothing of the mirror may stay: a fade over it would fold every line back on itself for a few pixels. So a ring begins at the very edge, and `joining.ring` takes out the shade by which the model differs from what the calm places of the old picture lead to.
+- Every ring more is one more edge in a flat sky. A ring as wide as it may be is better than two.
 - `Save, the rest untouched` reads the old file again and lays its own pixels on the larger sheet. It finds the file only when the picture comes straight from a loader.
 - The picture that is shown meanwhile is the whole paper. `ui` facts are not used for it: the page knows the sides from the settings.

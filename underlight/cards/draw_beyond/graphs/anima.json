@@ -337,7 +337,7 @@
    "cfg": 1.0,
    "sampler_name": "euler",
    "scheduler": "simple",
-   "ring": 0.5,
+   "ring": 0.75,
    "megapixels": 1.0,
    "sharpen": 0.4,
    "look": 0.5,

@@ -16,7 +16,7 @@ from PIL import Image
 from ..circle import cutting
 from ..circle.area import GRID, Box
 from ..circle.origin import file_of
-from . import grain, rings
+from . import grain, joining, rings
 
 _MOST = 16384
 _SHOWN = 768
@@ -73,11 +73,11 @@ class RingByRing(io.ComfyNode):
                 io.Float.Input("cfg", default=1.0, min=1.0, max=20.0, step=0.1),
                 io.Combo.Input("sampler_name", options=comfy.samplers.KSampler.SAMPLERS, default="euler"),
                 io.Combo.Input("scheduler", options=comfy.samplers.KSampler.SCHEDULERS, default="simple"),
-                io.Float.Input("ring", default=0.5, min=0.1, max=0.95, step=0.05, tooltip="How much of what the model sees may be new at once. More goes faster, and things begin to come twice."),
+                io.Float.Input("ring", default=0.75, min=0.1, max=0.95, step=0.05, tooltip="How much of what the model sees may be new at once. More goes faster, and things begin to come twice."),
                 io.Float.Input("megapixels", default=1.0, min=0.25, max=4.0, step=0.05, tooltip="The size this model draws best."),
                 io.Float.Input("sharpen", default=0.4, min=0.0, max=1.0, step=0.05, tooltip="The denoise of the second pass, where a ring was drawn small. 0 leaves it soft."),
                 io.Float.Input("look", default=0.5, min=0.0, max=1.0, step=0.05, tooltip="How closely the second pass keeps to the first."),
-                io.Int.Input("edge", default=6, min=0, max=64, tooltip="Pixels over which the new meets the old. They lie in the new part."),
+                io.Int.Input("edge", default=6, min=0, max=64, tooltip="Pixels over which the second pass meets what is finished. They lie in the new part."),
                 io.Boolean.Input("same_grain", default=True, optional=True, tooltip="Film grain and rough paper go on into the new part."),
             ],
             outputs=[io.Image.Output("result", display_name="result")],
@@ -149,8 +149,14 @@ class _Painter:
             denoise=denoise, noise_mask=cells[0][None], callback=step, disable_pbar=True, seed=seed)
         decoded = self.vae.decode(sampled)
         decoded = decoded.reshape(-1, *decoded.shape[-3:])[:1]
-        cut = cutting.CutOut(torch.from_numpy(np.ascontiguousarray(piece))[None], place, np.zeros_like(place), Box(0, 0, piece.shape[1], piece.shape[0]), None)
-        return cutting.PutBack.execute(decoded, cut, self.edge, True).args[0][0].numpy()
+        known, fresh = _colours(image), _colours(decoded)
+        if denoise == 1:
+            fresh = fresh + joining.ring(known, fresh, _colours(hidden[..., None])[..., 0] > 0)
+            return np.where(place[..., None], _sized(fresh, piece), piece)
+        fresh = fresh + joining.tile(known, fresh)
+        around = Box(0, 0, piece.shape[1], piece.shape[0])
+        cut = cutting.CutOut(torch.from_numpy(np.ascontiguousarray(piece))[None], place, np.zeros_like(place), around, None)
+        return cutting.PutBack.execute(torch.from_numpy(_sized(fresh, piece))[None], cut, self.edge, True).args[0][0].numpy()
 
 
 class _Shown:
@@ -189,6 +195,11 @@ class _Shown:
 
 def _colours(picture: torch.Tensor) -> np.ndarray:
     return picture[0, ..., :3].float().cpu().numpy()
+
+
+def _sized(colours: np.ndarray, like: np.ndarray) -> np.ndarray:
+    """In the size of another picture."""
+    return cutting.sized(torch.from_numpy(colours).float()[None], like.shape[1], like.shape[0])[0].numpy()
 
 
 def _picture(colours: np.ndarray) -> Image.Image:

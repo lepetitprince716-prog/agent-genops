@@ -26,13 +26,19 @@ def settled(old: np.ndarray, new: np.ndarray, share: np.ndarray) -> np.ndarray:
     known = np.where(share > 0, (share < 1) & (apart < _ALMOST), apart < _NEARLY)
     if not known.any():
         return np.zeros_like(new)
+    return carried(difference, known)
+
+
+def carried(difference: np.ndarray, known: np.ndarray) -> np.ndarray:
+    """The difference where it is `known`, without its grain, and carried on smoothly to everywhere else."""
+    height, width = known.shape
     values, weight = difference * known[..., None], known.astype(np.float32)[..., None]
     while max(values.shape) > _LONGEST_SIDE:
         values, weight = _halved(values), _halved(weight)
     weight = gaussian_filter(weight, (_NEAR, _NEAR, 0)) * (weight > 0)
     without_grain = gaussian_filter(values, (_NEAR, _NEAR, 0)) / np.maximum(weight, 1e-4)
     field = stretched(np.where(weight > 0, without_grain, 0), weight[..., 0] > 0).astype(np.float32)
-    return _sized(field, old.shape[1], old.shape[0])
+    return _sized(field, width, height)
 
 
 def stretched(values: np.ndarray, known: np.ndarray) -> np.ndarray:
