@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import ndimage
 
-from underlight.flats import cleared, paint, regions, shade, split, stack
+from underlight.flats import areas_on_paper, paint, regions, shade, split, stack
 
 SKIN, CLOTH, HAIR, SKY = (
     np.array(colour, np.float32) / 255
@@ -283,34 +283,54 @@ class EmptyPaper(unittest.TestCase):
 
         return find_areas(self.marks, guide).picture((600, 800))
 
+    def cleared(self, guide: np.ndarray | None = None) -> np.ndarray:
+        return areas_on_paper(self.marks, self.guide if guide is None else guide)[0].picture((600, 800))
+
     def colours(self, painted: np.ndarray, where: np.ndarray) -> int:
         return len(np.unique(painted[where], axis=0))
 
     def test_it_gets_the_colour_it_has_most_often_and_the_figure_keeps_its_own(self) -> None:
         self.assertGreater(self.colours(self.painted(self.guide), self.outside), 1)
-        painted = self.painted(cleared(self.guide, self.marks))
+        painted = self.cleared()
         self.assertEqual((self.colours(painted, self.outside), self.colours(painted, self.inside)), (1, 1))
         self.assertLess(np.abs(painted[20, 20] - SKY).max(), 0.01)
         self.assertLess(np.abs(painted[300, 400] - SKIN).max(), 0.01)
 
+    def test_a_lighter_shape_beside_it_does_not_make_it_lighter(self) -> None:
+        self.guide[(np.mgrid[0:600, 0:800][1] > 400) & self.inside] = SKIN * 0.7
+        self.guide[self.outside] = SKIN * 0.7
+        painted = self.cleared()
+        self.assertLess(np.abs(painted[20, 20] - SKIN * 0.7).max(), 0.01)
+
     def test_a_fold_across_the_paper_does_not_make_two_of_it(self) -> None:
         self.marks[298:301, :250, 3] = self.marks[298:301, 550:, 3] = 1
-        painted = self.painted(cleared(self.guide, self.marks))
+        painted = self.cleared()
         self.assertEqual(self.colours(painted, self.outside), 1)
 
     def test_gaps_between_strokes_on_the_paper_go_with_it(self) -> None:
         self.marks[508:552, 70:190:12, 3] = self.marks[508:552, 71:190:12, 3] = self.marks[[508, 509, 550, 551], 70:180, 3] = 1
-        painted = self.painted(cleared(self.guide, self.marks))
+        painted = self.cleared()
         self.assertEqual(self.colours(painted, self.outside), 1)
+
+    def test_a_part_of_the_figure_with_an_open_outline_keeps_its_colour(self) -> None:
+        down, across = np.mgrid[0:600, 0:800]
+        away, ear = np.hypot(down - 300, across - 400), np.hypot(down - 200, across - 510)
+        self.marks[..., 3] = (np.abs(away - 150) < 1) | (np.abs(ear - 70) < 1) & (down < 200) & (away > 150)
+        self.guide[:] = SKY
+        self.guide[(away < 150) | (ear < 70)] = HAIR
+        painted = self.cleared()
+        self.assertLess(np.abs(painted[170, 540] - HAIR).max(), 0.02)
+        self.assertLess(np.abs(painted[20, 20] - SKY).max(), 0.01)
 
     def test_a_drawn_room_stays_as_it_was_painted(self) -> None:
         self.marks[[200, 201], :, 3] = 1
-        self.assertIs(cleared(self.guide, self.marks), self.guide)
+        self.assertEqual(self.cleared().tolist(), self.painted(self.guide).tolist())
 
     def test_a_guide_smaller_than_the_drawing_and_a_blank_sheet(self) -> None:
-        painted = self.painted(cleared(self.guide[::2, ::2], self.marks))
+        painted = self.cleared(self.guide[::2, ::2])
         self.assertEqual(self.colours(painted, self.outside), 1)
-        self.assertEqual(cleared(self.guide, np.zeros((600, 800, 4), np.float32)).shape, self.guide.shape)
+        self.marks[:] = 0
+        self.assertEqual(self.cleared().shape, (600, 800, 3))
 
 
 if __name__ == "__main__":

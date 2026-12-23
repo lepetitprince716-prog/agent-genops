@@ -5,10 +5,11 @@ import numpy as np
 from scipy import ndimage
 
 from .aligning import moved, offset
-from .areas import sized, strong, work_shape
+from .areas import Areas, as_hex, find_areas, sized, strong, work_shape
 from .colour import oklab
 from .opening import opened
 from .regions import ink_of, regions
+from .splitting import split
 
 _LARGE = 0.05
 _AROUND = 0.7
@@ -18,10 +19,27 @@ _SMALL = 0.002
 _ALIKE = 0.06
 _REACH = 60
 _ACROSS = 12
+_LEAK = 0.05
+_GOES_ON = 0.15
 
 
-def cleared(guide: np.ndarray, marks: np.ndarray) -> np.ndarray:
-    """`guide` with one colour on all empty paper of the drawing, the one it has there most often. A drawing without empty paper gets its guide back."""
+def areas_on_paper(marks: np.ndarray, guide: np.ndarray, palette: np.ndarray | None = None) -> tuple[Areas, np.ndarray]:
+    """What `find_areas` finds, with one colour on all empty paper of the drawing, the one `guide` has there most often. Also the guide as it is then, for its shadows."""
+    guide, paper = _cleared(guide, marks)
+    areas = find_areas(marks, guide, palette)
+    if not paper.any():
+        return areas, guide
+    count = len(areas.colours)
+    within = np.bincount(areas.labels[paper], minlength=count) > 0.5 * np.bincount(areas.labels.ravel(), minlength=count)
+    colour = guide[paper & (strong(sized(marks[..., 3], paper.shape)) == 0)][0]
+    if palette is not None:
+        colour = palette[np.linalg.norm(oklab(palette) - oklab(colour[None]), axis=1).argmin()]
+    name = as_hex(np.rint(colour * 255).astype(np.uint8))
+    return areas.changed({str(number): name for number in np.flatnonzero(within).tolist() if number}), guide
+
+
+def _cleared(guide: np.ndarray, marks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The guide with its paper in one colour, and where that is."""
     shape = work_shape(marks.shape)
     cover = strong(sized(marks[..., 3], shape))
     unit = max(float(np.sqrt(cover.size)) / 1024, 0.5)
@@ -29,16 +47,18 @@ def cleared(guide: np.ndarray, marks: np.ndarray) -> np.ndarray:
     paper = _empty(labels, cover, unit)
     open_ = ndimage.distance_transform_edt(cover < 0.05) > 2 * unit
     if not (paper & open_).any():
-        return guide
+        return guide, np.zeros(shape, bool)
     as_it_was, guide = guide, np.stack([sized(guide[..., channel], shape) for channel in range(3)], -1)
     dy, dx = offset(cover > 0.5, guide)
     guide = moved(guide, -dy, -dx)
     if _changes_at_lines(np.where(paper & open_, labels, 0), guide, unit):
-        return as_it_was
+        return as_it_was, np.zeros(shape, bool)
     flat = _most_frequent(guide[paper & open_])
+    leaked = _run_out(labels, paper, open_, cover, guide, unit)
     paper |= _between_strokes(labels, paper, open_, cover, guide, unit)
+    paper &= ~leaked
     lines = cover[..., None]
-    return np.where(paper[..., None], flat * (1 - lines) + _INK * lines, guide).astype(np.float32)
+    return np.where(paper[..., None], flat * (1 - lines) + _INK * lines, guide).astype(np.float32), paper
 
 
 def _empty(labels: np.ndarray, cover: np.ndarray, unit: float) -> np.ndarray:
@@ -60,6 +80,26 @@ def _changes_at_lines(labels: np.ndarray, guide: np.ndarray, unit: float) -> boo
         met += int(across.sum())
         alike += int((np.linalg.norm(seen[here][across] - seen[there][across], axis=1) < _ALIKE).sum())
     return alike < 0.5 * met
+
+
+def _run_out(labels: np.ndarray, paper: np.ndarray, open_: np.ndarray, cover: np.ndarray, guide: np.ndarray, unit: float) -> np.ndarray:
+    """Parts of the figure that lie in the paper because an outline is open: their colour goes on beyond a line in the figure, that of a sea or a flower does not."""
+    share = np.bincount(labels.ravel()) / labels.size
+    figure = ~paper & open_ & (share[labels] >= _SMALL)
+    if not figure.any():
+        return np.zeros(paper.shape, bool)
+    parts = np.where(paper, split(labels, guide, cover), 0)
+    away, near = ndimage.distance_transform_edt(~figure, return_indices=True)
+    seen, reach = oklab(guide), 16 * unit
+    alike = open_ & (away < reach) & (np.linalg.norm(seen - seen[near[0], near[1]], axis=2) < _ALIKE)
+    size = np.bincount(parts.ravel()) / parts.size
+    leaked = np.zeros(paper.shape, bool)
+    for part in (np.flatnonzero((size[1:] > _SMALL / 2) & (size[1:] < _LEAK)) + 1).tolist():
+        whole = parts == part
+        edge = whole & open_ & (ndimage.distance_transform_edt(whole) < reach)
+        if (whole & alike).sum() > _GOES_ON * edge.sum():
+            leaked |= whole
+    return leaked
 
 
 def _between_strokes(labels: np.ndarray, paper: np.ndarray, open_: np.ndarray, cover: np.ndarray, guide: np.ndarray, unit: float) -> np.ndarray:

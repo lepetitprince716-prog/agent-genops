@@ -301,7 +301,8 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     now = order.find(colour => colour !== '#ffffff')
     stage.classList.add('open')
     $('.tools').inert = false
-    if (like && !like.done) return tell(''), other_.ready()
+    other_?.ready()
+    if (like && !like.done) return tell('')
     tell(like ? 'colours.swap' : 'colours.first')
     grow()
     lay()
