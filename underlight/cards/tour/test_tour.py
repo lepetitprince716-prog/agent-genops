@@ -7,9 +7,10 @@ from unittest import mock
 from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
-from underlight.cards.tour import given, notes, report, seen
+from underlight.cards.tour import given, notes, report, same, seen
+from underlight.cards.tour.page import would_run
 from underlight.cards.tour.desk import Desk, PersonDraws
-from underlight.hub import operations, places
+from underlight.hub import jobs, operations, places
 from underlight.hub.talking import facts, following, trouble
 
 
@@ -28,6 +29,7 @@ class WhatTheyGet(unittest.TestCase):
             its = given.of(card)
             for step, asked in (*its.first, *([its.do] if its.do else ())):
                 self.assertLessEqual({*asked}, {*steps[step]}, (card, step))
+            self.assertTrue(its.page and its.page[-1][0] == "press", card)
             if its.do:
                 continue
             draws = shelf.card(card)
@@ -107,6 +109,42 @@ class WhatIsSeen(unittest.TestCase):
         running.post.return_value = {"ok": True, "result": {}}
         with mock.patch("underlight.cards.tour.desk.Comfy", return_value=running):
             return Desk(places.LastStart("http://127.0.0.1:1", 1, "", (), "", where), self.folder)
+
+    def test_a_twin_holds_the_same_and_goes_away_too(self):
+        desk = self.desk({})
+        folder = self.folder / "user" / "underlight" / "sheets"
+        folder.mkdir(parents=True)
+        (folder / "aaaa.json").write_text(json.dumps({"id": "aaaa", "title": "a boat", "versions": []}))
+        twin = desk.twin("aaaa")
+        self.assertEqual(json.loads((folder / f"{twin}.json").read_text("utf-8")), {"id": twin, "title": "a boat", "versions": []})
+        self.assertIn(twin, desk.mine)
+
+    def test_an_order_from_the_page_ends_before_the_queue(self):
+        desk = self.desk({})
+
+        def draws(name, asked, call):
+            self.assertEqual((name, call.door, asked["settings"]), ("draw", "page", {"picture": "v1", "scale": 2}))
+            jobs.start(call, {"1": {}}, "aaaa", "v2", 3)
+            return {"ok": True, "result": {}}
+
+        with mock.patch.object(jobs, "start") as queue, mock.patch.object(operations, "run", side_effect=draws):
+            job = would_run(desk, {"card": "enlarge", "settings": {"picture": "v1", "scale": 4}}, {"settings": {"scale": 2}}, "")
+            self.assertIs(jobs.start, queue)
+        queue.assert_not_called()
+        self.assertEqual(job, {"graph": {"1": {}}, "sheet": "aaaa", "version": "v2"})
+        self.assertIn("aaaa", desk.mine)
+
+    def test_two_jobs_are_the_same_but_for_the_lots_the_sheet_and_the_words_around(self):
+        desk = self.desk({})
+        desk._definitions = {"Draw": {"input": {"required": {}}}}
+
+        def graph(seed, words, file, steps=8):
+            return {"1": {"class_type": "Draw", "inputs": {"seed": seed, "text": words, "name": file, "steps": steps}}}
+
+        words = "a small red boat in the harbour"
+        mine = {"graph": graph(1, words, "sheet-aaaa"), "sheet": "aaaa"}
+        self.assertEqual(same.told(desk, mine, {"graph": graph(2, f"safe, {words}, ink", "sheet-bbbb"), "sheet": "bbbb"}), {"same": True, "differs": []})
+        self.assertEqual(same.told(desk, mine, {"graph": graph(2, "from", "sheet-aaaa", 9)})["differs"], ["1.steps: 8 became 9", f"1.text: {words!r} became 'from'"])
 
     @staticmethod
     def job(client, sheet=""):

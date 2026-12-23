@@ -11,7 +11,7 @@ from ..words import BY
 @operation(doors=("page",), writes=True)
 def draw(
     call: Call,
-    idea: Annotated[str, "The person's words."],
+    idea: Annotated[str, "The person's words. Empty: the card does what it does without any."] = "",
     card: Annotated[str, "Which card."] = "text_to_picture",
     model: Annotated[str, "Only when the person chose one."] = "",
     settings: Annotated[dict[str, Any], "Only what the person set by hand."] = {},

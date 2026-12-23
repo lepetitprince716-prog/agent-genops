@@ -9,10 +9,12 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image, ImageDraw
+
 from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.desk import fonts, letter, noted, opening, waiting
-from underlight.hub import Trouble, operations, places, settings, sheets
+from underlight.hub import Trouble, jobs, operations, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.machine import Computer
 from underlight.models import choosing, files
@@ -67,6 +69,20 @@ class Drawing(Desk):
         self.do("turn_by_hand", sheet=sheet, settings={"prompt": "a fox under a paper lamp"})
         self.do("draw", idea="a fox", sheet=sheet)
         self.assertEqual(self.top(sheet).prompt, "a fox under a paper lamp")
+
+    def test_a_drawing_is_coloured_like_another_picture_without_a_word(self):
+        self.call.places.output.mkdir()
+        laid = []
+        for name in ("lines", "boat"):
+            picture = Image.new("RGB", (64, 64), "white" if name == "lines" else "red")
+            ImageDraw.Draw(picture).rectangle((16, 16, 48, 48), outline="black", width=3)
+            picture.save(self.call.places.output / f"{name}.png")
+            sheet = sheets.new(self.call, name)
+            sheets.add(self.call, sheet.id, card="", choice="", picture=f"{name}.png", state="done", width=64, height=64)
+            laid.append(sheet.id)
+        with mock.patch.object(jobs, "start") as started, mock.patch("underlight.cards.laying.lay"):
+            self.do("draw", idea="", card="flat_colours", model="picture", sheet=laid[0], settings={"like": laid[1], "ground": False})
+        started.assert_called_once()
 
     def test_the_same_picture_again_keeps_the_seed(self):
         sheet = self.by_ai()

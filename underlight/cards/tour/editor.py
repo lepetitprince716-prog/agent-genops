@@ -7,7 +7,8 @@ from typing import Any
 from .browser import Browser, PageFailed
 from .desk import Desk, Failed
 
-_READY = "return !!(window.app?.graph?._nodes?.length && window.app.extensionManager?.workflow?.activeWorkflow)"
+_READY = "return window.app?.graph?.extra?.underlight?.sheet === given[0] && !!window.app.extensionManager?.workflow?.activeWorkflow"
+_LAYS_OUT = 3
 
 
 class EditorDoor:
@@ -20,8 +21,8 @@ class EditorDoor:
         self.browser.answers(prompt=lambda body: sent.append(body) or {"prompt_id": "tour", "number": 0, "node_errors": {}})
         try:
             self.browser.open(f"{self.desk.comfy.url}/?underlight={sheet}")
-            self.browser.until(_READY, seconds=60, what="the sheet in the editor")
-            time.sleep(2)  # the editor lays its nodes out and says so to nobody
+            self.browser.until(_READY, sheet, seconds=90, what="the sheet in the editor")
+            time.sleep(_LAYS_OUT)  # the editor lays its nodes out and says so to nobody
             self.browser.shot(self.desk.out / "pictures" / f"{name}-editor.png")
             self.browser.js("await window.app.queuePrompt(0)")
             if not sent:

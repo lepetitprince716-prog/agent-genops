@@ -57,7 +57,10 @@ def _visit(out: Path, card: dict[str, Any], note: dict[str, Any], others: list[d
     said += [f'<p class="red">{escape(_WRONG[fault])}</p>' for fault in note.get("wrong", ())]
     said += [_trouble(one) for one in (note, *others) if one["state"] == "failed"]
     said += [f'<p{"" if one["same"] else " class=red"}>{escape(_beside(one))}</p>' for one in others if "same" in one]
+    said += [f"<p>{escape('For this picture the page begins with another model: ' + one['begins_with'])}</p>" for one in others if one.get("begins_with")]
     figures = [_figure(_brought(out, file), "given", "Given") for file in note.get("brought", ())]
+    if any(one["door"] == "page" for one in others):
+        figures.append(_figure(f"pictures/{'-'.join(filter(None, (note['card'], note['choice'])))}-page.png", "given", "The page before its button is pressed"))
     figures += [_figure(file, "", "") for file in (*note.get("pictures", ()), *note.get("next_pictures", ()))]
     return f'<section>{"".join(said)}<div class="row">{"".join(figures)}</div></section>'
 

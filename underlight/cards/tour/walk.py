@@ -112,6 +112,8 @@ def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, 
         page = {"door": "page", "state": "done"}
         try:
             page |= PageDoor(desk, browser).visit(card, gets, ground[2], name)
+            if (begins := page["sent"].get("model")) and begins != choice:
+                page["begins_with"] = begins
             if not gets.do:
                 page["job"] = would_run(desk, page["sent"], order, ground[0])
         except Failed as failed:

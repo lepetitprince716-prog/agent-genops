@@ -82,9 +82,9 @@ class PageDoor:
 
 
 def would_run(desk: Desk, sent: dict[str, Any], order: dict[str, Any], sheet: str) -> dict[str, Any]:
-    """The job this order from the page makes, up to the queue. A hand is not as exact as numbers, so where both speak of the same thing the chat's order counts."""
+    """The job this order from the page makes, up to the queue. A hand is not as exact as numbers, and a tool may look at the picture and begin with another model: where both speak of the same thing the chat's order counts."""
     twin = desk.twin(sheet) if sheet else ""
-    given = {**sent, "settings": {**sent.get("settings", {}), **order.get("settings", {})}, **({"sheet": twin} if twin else {})}
+    given = {**sent, "model": order.get("model", ""), "settings": {**sent.get("settings", {}), **order.get("settings", {})}, **({"sheet": twin} if twin else {})}
     held: dict[str, Any] = {}
     real = jobs.start
     jobs.start = lambda call, graph, sheet, version, *_, **__: held.update(graph=graph, sheet=desk.keep_apart(sheet), version=version)
