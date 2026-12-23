@@ -24,7 +24,7 @@ export function packs({ packs, yours, news, after_restart, can_restart }, { act,
       h('h3', {}, pack.name),
       h('p', {}, pack.does),
       h('p', { class: 'soft' }, [pack.state === 'here' ? say(pack.runs ? 'packs.here' : 'packs.here_soon') : pack.terms, pack.state === 'yours' && say('packs.yours'), pack.state === 'withdrawn' && say('packs.withdrawn')].filter(Boolean).join(' ')),
-      BUTTON[pack.state] && h('button', { type: 'button', disabled: busy, onclick: () => press(pack) }, say(`packs.button.${BUTTON[pack.state]}`, { size: say('packs.megabytes', { number: pack.megabytes }), version: pack.version })))),
+      BUTTON[pack.state] && h('button', { type: 'button', disabled: busy, onclick: () => press(pack) }, say(`packs.button.${BUTTON[pack.state]}`, { size: pack.size, version: pack.version })))),
     services(close))
 }
 

@@ -23,7 +23,6 @@
  "packs.waits": "다음에 ComfyUI를 시작하면: {packs}",
  "packs.waits_without": "다음에 ComfyUI를 시작하면 이 팩들은 쓰이지 않습니다.",
  "packs.restart_now": "지금 ComfyUI 다시 시작하기",
- "packs.megabytes": "{number} MB",
  "packs.why.node_gone": "“{node}” 노드가 없어졌습니다.",
  "packs.why.input_gone": "“{node}”에서 입력 “{what}”이(가) 없어졌습니다.",
  "packs.why.input_new": "“{node}”에 이제 “{what}”도 필요합니다.",

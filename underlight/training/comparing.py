@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from ..cards import shelf
 from ..hub import Answer, Call, Next, Refused, Repair, Trouble, operation, tasks
-from ..models import as_comfy_names, missing
+from ..models import as_comfy_names, missing, told_size
 from . import card, dressing, state, words
 from .checking import shown
 from .running import ideas as ideas_for
@@ -83,7 +83,7 @@ def _planned(call: Call, job: state.Training, strength_of: str, ideas: list[str]
 def _can_draw(call: Call, job: state.Training) -> None:
     bundle = _bundle(job)
     if not card.practising() and bundle and (absent := missing(call, bundle)):
-        raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
+        raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=told_size(sum(f["bytes"] for f in absent)))
     make_room(call)
 
 

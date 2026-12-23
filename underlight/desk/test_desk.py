@@ -18,7 +18,7 @@ from underlight.desk import letter, noted, opening, waiting
 from underlight.hub import Trouble, jobs, operations, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.machine import Computer
-from underlight.models import choosing, files
+from underlight.models import choosing, files, told_size
 
 CARD = "text_to_picture"
 
@@ -368,6 +368,26 @@ class Page(unittest.TestCase):
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_page_and_chat_say_a_size_alike_and_never_nothing_for_something(self):
+        sizes = {0: "0 KB", 1: "1 KB", 232_589: "233 KB", 999_499: "999 KB", 999_500: "1 MB", 63_400_000: "63 MB", 999_499_999: "999 MB", 999_500_000: "1 GB", 1_340_000_000: "1.3 GB", 13_000_000_000: "13 GB"}
+        seen = self.played(f"""
+            globalThis.document = {{ documentElement: {{ lang: 'en' }} }}
+            globalThis.location = {{ search: '' }}
+            globalThis.fetch = async () => ({{ json: async () => ({{ language: 'en', texts: {{}} }}) }})
+            const {{ size, speak }} = await import('./server.js')
+            await speak('en')
+            console.log(JSON.stringify({[*sizes]}.map(size)))
+            process.exit(0)
+        """)
+        self.assertEqual(([told_size(one) for one in sizes], seen), ([*sizes.values()], [*sizes.values()]))
+
+    def test_no_part_rounds_a_size_by_itself(self):
+        rounds = re.compile(r"/ ?1e[69]\b[^\n]*(GB|MB)|(GB|MB)[^\n]*/ ?1e[69]\b|unit: '(giga|mega)byte'")
+        root, may = self.PAGE.parents[1], {"models/ready.py", "desk/page/server.js", "packs/renew.py"}
+        found = [path.relative_to(root).as_posix() for kind in ("*.py", "*.js") for path in root.rglob(kind) if not path.name.startswith("test_") and "practice" not in path.parts and "cwc" not in path.parts and rounds.search(path.read_text(encoding="utf-8"))]
+        self.assertEqual([one for one in found if one not in may], [])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_letting_go_keeps_what_was_drawn_and_takes_back_what_was_only_turned(self):

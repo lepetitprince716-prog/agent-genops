@@ -311,6 +311,32 @@ class Opening(Bench):
         self.assertEqual(self.opened()[0]["as_a_workflow"], f"http://127.0.0.1:8188/?underlight={paper.id}")
 
 
+class WhereItIsAnswered(Bench):
+    PAGES = {"hub": "page.desk", "training": "page.training"}
+
+    def test_a_question_names_the_page_it_waits_on(self):
+        self.during(mock.patch.dict(operations._known))
+        for part, page in self.PAGES.items():
+            if not texts.has(page):
+                continue
+
+            @operations.operation(writes=True, asks=lambda call: {})
+            def trial(call: Call) -> Answer:
+                """Try."""
+
+            operations._known["trial"].function.__module__ = f"underlight.{part}.trial"
+            for language in texts.LANGUAGES:
+                call = replace(self.call, language=language, patience=0)
+                known = texts.load(language)
+                request = mock.Mock(id="r-1", do="trial", state="asked", choices=None, told=lambda call: {"id": "r-1", "question": "?", "for_person": "?"})
+                with mock.patch.object(operations.requests, "file", return_value=request), mock.patch.object(table.requests, "wait", return_value=request):
+                    said = [operations.run("trial", {}, call)["next"]["say"], table.wait(call, "r-1").next.say]
+                for sentence in said:
+                    self.assertIn(known[page], sentence, language)
+                    self.assertEqual([other for other in self.PAGES.values() if other in known and known[other] in sentence], [page], language)
+            operations._known.pop("trial")
+
+
 class Sheets(Bench):
     def test_versions_added_at_the_same_time_are_all_kept(self):
         paper = sheets.new(self.call, "a fox")

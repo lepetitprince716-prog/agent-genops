@@ -23,7 +23,6 @@
  "packs.waits": "次に ComfyUI を起動すると使えるもの: {packs}",
  "packs.waits_without": "次に ComfyUI を起動すると、これらのパックは使われません。",
  "packs.restart_now": "今すぐ ComfyUI を再起動する",
- "packs.megabytes": "{number} MB",
  "packs.why.node_gone": "「{node}」がなくなっています。",
  "packs.why.input_gone": "「{node}」から入力「{what}」がなくなっています。",
  "packs.why.input_new": "「{node}」に「{what}」も必要になりました。",

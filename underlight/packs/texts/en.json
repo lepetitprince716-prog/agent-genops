@@ -23,7 +23,6 @@
  "packs.waits": "After the next start of ComfyUI: {packs}.",
  "packs.waits_without": "After the next start of ComfyUI, none of these packs are used.",
  "packs.restart_now": "Restart ComfyUI now",
- "packs.megabytes": "{number} MB",
  "packs.why.node_gone": "“{node}” is no longer in it.",
  "packs.why.input_gone": "“{node}” no longer has the input “{what}”.",
  "packs.why.input_new": "“{node}” now needs “{what}” as well.",

@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from underlight.hub import Call, Repair, Trouble, operations, places
+from underlight.models import told_size
 from underlight.setup.layers import pack
 from underlight.setup.taking import Piece
 
@@ -36,7 +37,7 @@ class Taking(unittest.TestCase):
     def test_one_part_starts_by_itself_and_offers_only_what_is_there(self):
         told = self.take("circle")["result"]
         size = sum(path.stat().st_size for path in self.piece.rglob("*") if path.is_file())
-        self.assertIn(f"{size / 1e6:.1f} MB", told["said"])
+        self.assertIn(told_size(size), told["said"])
         self.assertEqual({path.parent.name for path in self.piece.glob("cards/*/card.json")}, {"circle_it", "text_to_picture"})
         said = self.run_there("help")
         self.assertIn("mark_place", said)

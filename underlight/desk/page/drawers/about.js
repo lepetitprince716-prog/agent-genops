@@ -1,5 +1,5 @@
 import { h } from '../dom.js'
-import { say } from '../server.js'
+import { say, size } from '../server.js'
 import { face } from './tiles.js'
 
 const inside = { style, base, picture }
@@ -14,8 +14,6 @@ export function about(place, item, with_) {
 }
 
 const part = (title, ...inside) => h('section', {}, h('p', { class: 'soft' }, title), ...inside)
-
-const size = bytes => bytes > 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1e6))} MB`
 
 function style(item, { act, given, state, wear, choose, back, drawWith }) {
   const worn = state.styles.find(known => known.name === item.file)

@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
-from . import guests, orders, requests
+from . import guests, orders, requests, texts
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -119,7 +119,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
             guests.stops(name)
-            answer = Answer(asked, Next("wait", {"id": request["id"]}, call.say("hub.next.person_decides")))
+            answer = Answer(asked, Next("wait", {"id": request["id"]}, person_decides(call, name)))
         else:
             answer = op.function(call, **parsed)
             if call.door == "chat" and op.writes and isinstance(answer.result, dict) and answer.result.get("version"):
@@ -139,6 +139,13 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
 def _typed(name: str, given: dict[str, Any]) -> str:
     words = [word for key, value in given.items() for word in (f"--{key}", value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))]
     return subprocess.list2cmdline(["python", "cli.py", name, *words])
+
+
+def person_decides(call: Call, name: str) -> str:
+    """Says on which page the question waits. A part with a page of its own names it in its texts as `page.<part>`."""
+    op = _known.get(name)
+    part = op.function.__module__.removeprefix(f"{__package__.rpartition('.')[0]}.").partition(".")[0] if op else ""
+    return call.say("hub.next.person_decides", page=call.say(f"page.{part}" if texts.has(f"page.{part}") else "page.desk"))
 
 
 def near(given: str, known: Iterable[str]) -> list[str]:

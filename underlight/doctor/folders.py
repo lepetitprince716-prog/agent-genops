@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .. import machine
 from ..hub import Trouble
+from ..models import told_size
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
@@ -89,7 +90,7 @@ def disk(around: Around) -> Iterator[Wrong]:
             continue
         if free < 10e9:
             tight = free < 1e9
-            yield Wrong(Trouble("disk_full" if tight else "disk_nearly_full", drive=drive.drive or str(drive), free=f"{free / 1e9:.1f} GB"), "stops" if tight else "watch", drive.drive)
+            yield Wrong(Trouble("disk_full" if tight else "disk_nearly_full", drive=drive.drive or str(drive), free=told_size(free)), "stops" if tight else "watch", drive.drive)
 
 
 @check("place")

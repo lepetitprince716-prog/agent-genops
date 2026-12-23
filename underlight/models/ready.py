@@ -78,9 +78,17 @@ def plan(call: Call, wanted: list[str]) -> Plan:
     return Plan(tuple(Item(file, path or homes[file["folder"]] / file["name"], lying.get(file["id"]), path is not None) for file, path in absent))
 
 
+_MB_FROM, _GB_FROM = 999_500, 999_500_000
+"""From here on a rounded number would need four digits in the smaller unit."""
+
+
 def told_size(size: float) -> str:
-    """How large a download is, for the person and the AI. Without it an AI makes one up."""
-    return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB" if size >= 1e6 or not size else f"{max(size / 1e6, 0.1):.1f} MB"
+    """How large something is, for the person and the AI. The page says it with `size` in `server.js`; both round alike, and what is there is never 0."""
+    if size >= _GB_FROM:
+        return f"{round(size / 1e9, 1):g} GB"
+    if size >= _MB_FROM:
+        return f"{size / 1e6:.0f} MB"
+    return f"{max(round(size / 1e3), 1) if size > 0 else 0} KB"
 
 
 def told_part(came: int, whole: int) -> dict[str, str]:

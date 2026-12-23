@@ -477,7 +477,7 @@ class Broken(unittest.TestCase):
         size = next(file["bytes"] for file in catalogue()["files"].values() if file["name"] == name)
         for told in (small, near):
             self.assertEqual(told["facts"]["size"], told_size(size))
-        self.assertEqual((told_size(232589), told_size(0)), ("0.2 MB", "0 MB"))
+        self.assertEqual((told_size(232589), told_size(0)), ("233 KB", "0 KB"))
 
     def test_every_network_says_it(self):
         for name in parts.NAMES:

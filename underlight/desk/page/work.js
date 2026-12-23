@@ -100,7 +100,10 @@ function press() {
   if (asked && !card) return { says: say('desk.tell'), go: () => reply(asked, { words: desk.next.trim() }), off: !desk.next.trim() }
   if (card && isWall(version)) return { says: say('card.draft_wall.first'), off: true }
   if (card) {
-    if (!canBegin(card)) return { says: say('desk.blank.pick'), go: choosePicture }
+    if (!canBegin(card)) {
+      const doing = comesFirst(card)
+      return doing ? { says: doing.name, go: () => take(doing.id) } : { says: say('desk.blank.pick'), go: choosePicture }
+    }
     if (canLie(card)) return { says: card.name, go: () => take(card.id) }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
     const does = doing === card && card.gives !== 'model' && !waitsForModel(card) ? say('desk.draw') : doing.name
@@ -262,7 +265,7 @@ view(() => {
 
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !['rest', 'hand'].includes(kind)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [shows.next ? null : version ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, shows.next, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [shows.next ? null : version && (version.picture || !takes(card, 'solid')) ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })

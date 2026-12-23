@@ -111,7 +111,7 @@ def memory_full(around: Around, failure: jobs.Failure, found: re.Match) -> Troub
 def disk_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
     where = around.call.places.output
     try:
-        free = f"{shutil.disk_usage(where).free / 1e9:.1f} GB"
+        free = told_size(shutil.disk_usage(where).free)
     except OSError:
         free = "0 GB"
     return Trouble("disk_full", drive=where.drive or "/", free=free)

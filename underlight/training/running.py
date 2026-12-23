@@ -120,7 +120,7 @@ def ready(call: Call, job: state.Training, place: Path) -> ways.Way:
     if way.copy is None:
         raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": way.about.name}), name=way.name, size=told_size(way.bytes))
     if (bundle := bundle_of(job, way)) and (absent := missing(call, bundle)):
-        raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
+        raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=told_size(sum(f["bytes"] for f in absent)))
     if folder := ways.folder_of(job, way):
         trainers.needed(call, folder)
     if card.is_taken(call.places.data):

@@ -262,7 +262,7 @@ def _answered(call: Call, request: requests.Request) -> Answer:
     if request.state == "no":
         return Answer({"person_said": "no", "say": call.say("hub.said_no")})
     if request.state != "yes" or request.answer is None:
-        return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, call.say("hub.next.person_decides")))
+        return Answer({"asked": request.id, "question": request.told(call)["question"]}, Next("wait", {"id": request.id}, operations.person_decides(call, request.do)))
     if not request.answer["ok"]:
         raise Trouble.again(request.answer["trouble"])
     following = request.answer["next"]

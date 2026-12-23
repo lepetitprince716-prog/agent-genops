@@ -56,11 +56,9 @@ function saying(data, fetching) {
   if (run) return run.say
   if (before?.trouble) return told(before.trouble).say
   if (tried) return tried.say ?? say('training.page.trying.starts')
-  if (before?.needs.length) return say('training.page.needs', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) })
+  if (before?.needs.length) return say('training.page.needs', { size: size(before.needs.reduce((sum, need) => sum + need.bytes, 0)) })
   return before?.say ?? (stage === 'describe' ? say('training.page.words_first') : '')
 }
-
-const gigabytes = bytes => new Intl.NumberFormat(spoken(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / 1e9)
 
 /** Left what it looks like without the style, right what it draws now, from the same words. Before the first one: the person's pictures. */
 function pictures(data, going) {
@@ -96,7 +94,7 @@ function foot(data, going, fetching) {
     again && (helps ? quiet : main)(on, () => act('train_run', { training: id }), school.busy === 'train_run'),
     helps && !(first.do === 'train_ways' && school.open === 'who') && main(first.say, () => school.mend(first), Boolean(school.busy))
   ]
-  if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
+  if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: size(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
   if (before?.trouble) return [h('p'), ...told(before.trouble).repairs.map(repair => main(repair.say, () => school.mend(repair)))]
   if (['running', 'ended'].includes(data.tried?.state)) return [h('p', {}, say('training.page.try.why')), main(say('training.page.stop_fetching'), () => act('stop_trying', { training: id }), Boolean(school.busy) || data.tried.state === 'ended')]
   if (helps) return [h('p'), ...others, !repairs.some(repair => repair.do === 'train_try') && quiet(say('training.page.try'), () => act('train_try', { training: id })), again && quiet(say('training.page.train'), begin), main(first.say, () => school.mend(first), Boolean(school.busy))]

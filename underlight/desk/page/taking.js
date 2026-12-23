@@ -18,8 +18,12 @@ const isSolid = version => version.pieces.some(piece => piece.kind === 'model')
 
 export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_lines')
 
-/** What has to be done before this card can take the picture on the table. */
-export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
+/** What has to be done before this card can take what lies on the table. A picture alone is no help to a card that needs a figure. */
+export const comesFirst = card => {
+  const version = top()?.picture ? top() : null
+  if (takes(card, 'solid')) return version && isSolid(version) ? null : desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) ?? null
+  return version && takes(card, 'areas') && !isDrawing(version) ? linesCard() : null
+}
 
 const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
 

@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from ..machine import computer
-from ..models import catalogue
+from ..models import catalogue, told_size
 from . import card, measured, state, trainers, values
 from .files import read_json
 from .recipes import Recipe
@@ -91,7 +91,7 @@ def told(call: Call, job: state.Training, way: Way, failed: bool = False) -> dic
     steps = job.run.total if job.run else recipe.steps(job.a_look, values_of(job, way.about.name, card_size(job) or recipe.smallest_card))[0]
     return {
         "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
-        "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=f"{way.bytes / 1e9:.1f}"),
+        "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=told_size(way.bytes)),
         "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds and not card.practising() else None, "gb": round(way.mib / 1024, 1) or None,
         "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else "training.way.rehearsal" if card.practising() else f"training.way.tested.{way.tested}"), "failed": failed,
         "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out}, "goes_without": goes_without(call, job, way),

@@ -22,9 +22,10 @@ export const sentences = (...said) => said.filter(Boolean).join(/^(zh|ja)/.test(
 
 export const known = key => key in texts
 
+/** Rounds as `told_size` in `models/ready.py` does, so that page and chat say the same. */
 export function size(bytes) {
-  const small = bytes < 1e9
-  return new Intl.NumberFormat(language, { style: 'unit', unit: small ? 'megabyte' : 'gigabyte', maximumFractionDigits: small && bytes >= 1e6 ? 0 : 1 }).format(small ? bytes && Math.max(bytes / 1e6, .1) : bytes / 1e9)
+  const [one, unit] = bytes >= 999.5e6 ? [1e9, 'GB'] : bytes >= 999.5e3 ? [1e6, 'MB'] : [1e3, 'KB']
+  return `${new Intl.NumberFormat(language, { maximumFractionDigits: unit === 'GB' ? 1 : 0 }).format(bytes > 0 ? Math.max(bytes / one, 1) : 0)} ${unit}`
 }
 
 /** A trouble is stored in the language it happened in; tell it in the one the page speaks now. */
