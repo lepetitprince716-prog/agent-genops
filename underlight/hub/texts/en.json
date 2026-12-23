@@ -75,5 +75,9 @@
  "hub.next.persons_turn": "Tell the person in one sentence what to do on the desk. Then wait here, or go on with something else.",
  "trouble.lost_elsewhere": "ComfyUI closed while “{sheet}” was being drawn on another computer. Everything you wrote is still here. Whether that picture was finished, only the service knows.",
  "hub.nearer": "{name}: now from {place}, which is faster here. The fingerprint is checked at the end.",
- "hub.again": "{name}: what came was not the right file and was thrown away. It is fetched once more."
+ "hub.again": "{name}: what came was not the right file and was thrown away. It is fetched once more.",
+ "hub.nothing_begun": "Nothing new is being drawn. The last order ({order}) was refused: {why}",
+ "hub.nothing_begun.words": "Nothing is being drawn yet. The last order ({order}) only brought back how to write for this model. Send it again with the finished words in prompt.",
+ "hub.lies_on_top": "“{sheet}” still shows {version}, from before that order.",
+ "trouble.which_sheet": "The last order named no sheet and was refused, so it is not clear which picture this one is for. Name the sheet, or send the whole order again."
 }

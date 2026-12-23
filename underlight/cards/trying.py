@@ -30,7 +30,7 @@ class Ground:
         return laying.lay(call, self.card, choice, self.before.words(choice), settings, self.thing)
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def try_values(
     call: Call,
     setting: Annotated[str, "One dial, preset or seed of the card, or strength for that of a style."],
@@ -64,7 +64,7 @@ def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], st
     return Answer(told, Next("wait", {"id": ground.paper.id}, call.say("cards.next.wait")))
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def pick_one(
     call: Call,
     number: Annotated[int, "Its number, counted from 1."],

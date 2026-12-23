@@ -75,5 +75,9 @@
  "hub.next.persons_turn": "用一句话告诉对方在桌面上做什么，然后在这里等，或者先做别的。",
  "trouble.lost_elsewhere": "“{sheet}”在别人的电脑上画着的时候，ComfyUI 关掉了。你写的都还在。那张画完没有，只有那边知道。",
  "hub.nearer": "{name}：改从 {place} 下载，这里连它更快。下完会核对指纹。",
- "hub.again": "{name}：刚才下载的内容不对，已经丢掉。现在从头再下一次。"
+ "hub.again": "{name}：刚才下载的内容不对，已经丢掉。现在从头再下一次。",
+ "hub.nothing_begun": "没有开始画新的。上一次要求（{order}）没有被接受：{why}",
+ "hub.nothing_begun.words": "还没有开始画。上一次的 {order} 只拿回了这个模型的写法。把写好的词放进 prompt，再发一次。",
+ "hub.lies_on_top": "“{sheet}”上面放着的还是 {version}，是那次要求之前的。",
+ "trouble.which_sheet": "上一次要求没有写明是哪张画，也没有被接受，所以不清楚这次指的是哪一张。请写上 sheet，或者把整个要求重新发一遍。"
 }

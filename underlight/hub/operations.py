@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
-from . import guests, requests
+from . import guests, orders, requests
 from .call import Answer, Call, Door, Next
 from .handed import Handed
 from .troubles import Repair, Trouble
@@ -30,6 +30,7 @@ class Operation:
     writes: bool
     offline: bool
     asks: Callable[..., dict[str, Any] | None] | None
+    draws: bool = False
 
 
 _FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
@@ -37,19 +38,21 @@ _known: dict[str, Operation] = {}
 
 
 def operation(
-    *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None
+    *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None,
+    draws: bool = False,
 ) -> Callable:
     """Offer a function through the doors. Its docstring and annotations are what the AI reads.
 
     `offline`: it works while ComfyUI is closed. `asks`: called with the same arguments, returns the facts for the
     question `ask.<name>` when only the person may allow this, or None when nothing needs asking.
+    `draws`: a picture comes of it, so `wait` says when it was refused instead.
     """
 
     def register(function: Callable[..., Answer]) -> Callable[..., Answer]:
         name = function.__name__
         if name in _known:
             raise ValueError(f"two operations are called {name}")
-        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks)
+        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, draws)
         return function
 
     return register
@@ -90,6 +93,8 @@ def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
     said = _answered(name, given, call)
     if call.door == "chat" and not said["ok"]:
         guests.stops(name)
+        if (op := _known.get(name)) and op.draws and isinstance(given, dict):
+            orders.refused(call, name, given, said["trouble"])
     return said
 
 
@@ -105,6 +110,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         parsed = _parse(op, given)
         if call.door == "chat":
             guests.comes(call, name, parsed)
+        if op.draws and takes(name, "sheet"):
+            orders.surely_meant(call, parsed)
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
@@ -114,6 +121,9 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             answer = op.function(call, **parsed)
             if call.door == "chat" and op.writes and isinstance(answer.result, dict) and answer.result.get("version"):
                 guests.made(name, answer.result["sheet"])
+                orders.went(call, answer)
+            elif op.draws and isinstance(answer.result, dict) and answer.result.get("drawn") is False:
+                orders.refused(call, name, parsed, None)
         following = answer.next and here(answer.next.do, answer.next.given) and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
         return {"ok": True, "result": answer.result, "next": following or None}
     except Trouble as trouble:

@@ -24,7 +24,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def make(
     call: Call,
     idea: Annotated[str, "What the person wants to see, in their own words. Leave it out for a small change to a sheet."] = "",

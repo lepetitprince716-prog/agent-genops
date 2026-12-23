@@ -36,7 +36,8 @@ class Desk:
             # Only a busy ComfyUI comes here. What was waited for is asked for again under its own number.
             again = Trouble(trouble.code, Repair("wait", given)) if name == "wait" else trouble
             answer = {"ok": False, "trouble": again.told(self.language)}
-        if self.door == "chat" and answer["ok"] and isinstance(sheet := answer["result"].get("sheet"), str):
+        sheet = answer["result"].get("sheet") if answer["ok"] else given.get("sheet") if answer["trouble"]["code"] != "unknown_sheet" else None
+        if self.door == "chat" and sheet and isinstance(sheet, str):
             self._talk = Talk(sheet, time.monotonic())
         return answer
 

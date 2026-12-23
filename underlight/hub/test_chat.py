@@ -7,11 +7,18 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import replace
+from typing import Annotated
+from unittest import mock
 
 import underlight.hub.table  # noqa: F401
-from underlight.hub import operations, toolbox
+from underlight.hub import operations, sheets, texts, toolbox
+from underlight.hub.call import Answer, Next, Talk
+from underlight.hub.client import Desk as Client
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
+from underlight.hub.test_hub import Bench
+from underlight.hub.troubles import Trouble
 
 CLAUDE_CODE = {"protocolVersion": "2025-11-25", "capabilities": {"roots": {"listChanged": True}, "elicitation": {}}, "clientInfo": {"name": "claude-code", "title": "Claude Code", "version": "2.1.263"}}
 CODEX = {"protocolVersion": "2025-06-18", "capabilities": {"elicitation": {"form": {}, "url": {}}}, "clientInfo": {"name": "codex-mcp-client", "title": "Codex", "version": "0.146.0"}}
@@ -319,6 +326,117 @@ class Chat(unittest.TestCase):
         for op in operations.offered("chat") + operations.offered("shell"):
             self.assertFalse({"yes", "agreed", "confirm", "confirmed", "force", "approved", "allow"} & set(op.schema["properties"]), op.name)
         self.assertNotIn("answer_request", {op.name for op in operations.offered("chat") + operations.offered("shell")})
+
+
+class AfterAnOrder(Bench):
+    """What `wait` says of the order before it, and never of an older picture instead."""
+
+    def setUp(self):
+        super().setUp()
+        self.during(mock.patch.dict(operations._known))
+        operations._known.pop("make", None)
+
+        @operations.operation(writes=True, draws=True)
+        def make(call, idea: Annotated[str, ""] = "", sheet: Annotated[str, ""] = "", settings: Annotated[dict, ""] = {}):
+            """Draw."""
+            if settings.get("held"):
+                raise Trouble("our_fault", operation="make", detail="a value is held")
+            if settings.get("wordless"):
+                return Answer({"drawn": False, "writing": "how to write"}, Next("make", {"prompt": "..."}, ""))
+            paper = sheets.read(call, sheet) if sheet or not idea else sheets.new(call, idea)
+            version = sheets.add(call, paper.id, card="c", choice="m", state="done", picture=f"{idea or 'more'}.png")
+            return Answer({"sheet": paper.id, "version": version.id}, Next("wait", {"id": paper.id}, ""))
+
+        self.call = replace(self.call, door="chat", who=self.id(), patience=0.1)
+
+    def do(self, name, **given):
+        said = operations.run(name, given, self.call)
+        if said["ok"] and (sheet := said["result"].get("sheet")):
+            self.call = replace(self.call, talk=Talk(sheet, time.monotonic()))
+        return said
+
+    def ready(self, said, version):
+        self.assertEqual((said["result"]["version"], said["next"]["do"], said["next"]["say"]), (version, "look", texts.load("en")["hub.next.look"]))
+
+    def refused(self, said):
+        self.assertTrue(said["ok"])
+        self.assertIs(said["result"]["begun"], False)
+        self.assertIn("a value is held", said["result"]["say"])
+        self.assertIsNone(said["next"])
+        self.assertNotIn(texts.load("en")["hub.next.look"], json.dumps(said))
+
+    def test_a_refused_order_is_not_followed_by_the_older_picture(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.ready(self.do("wait"), "v1")
+        self.assertFalse(self.do("make", sheet=sheet, settings={"held": 1})["ok"])
+        for given in ({}, {"id": sheet}, {}):
+            said = self.do("wait", **given)
+            self.refused(said)
+            self.assertIn("v1", said["result"]["lies_on_top"])
+
+    def test_a_finished_picture_is_told_as_before(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.ready(self.do("wait"), "v1")
+        self.assertEqual(self.do("wait", id=sheet)["next"]["say"], texts.load("en")["hub.next.no_hand"])
+        self.do("make", sheet=sheet, settings={"held": 1})
+        self.do("make", sheet=sheet)
+        self.ready(self.do("wait"), "v2")
+
+    def test_a_refused_order_for_a_new_picture_is_told_without_a_name_too(self):
+        self.assertFalse(self.do("make", idea="an owl", settings={"held": 1})["ok"])
+        self.refused(self.do("wait"))
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("wait")
+        self.do("make", idea="an owl", settings={"held": 1})
+        self.refused(self.do("wait"))
+        named = self.do("wait", id=sheet)["result"]
+        self.assertEqual(named["version"], "v1")
+        self.assertIn("a value is held", named["last_order"])
+
+    def test_what_was_begun_before_the_refusal_is_told_once_with_it(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("make", sheet=sheet, settings={"held": 1})
+        said = self.do("wait")
+        self.ready(said, "v1")
+        self.assertIn("a value is held", said["result"]["last_order"])
+        self.refused(self.do("wait"))
+
+    def test_a_picture_somebody_else_drew_since_is_told(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("wait")
+        self.do("make", sheet=sheet, settings={"held": 1})
+        sheets.add(replace(self.call, door="page", who=""), sheet, card="c", choice="m", state="done", picture="b.png")
+        self.ready(self.do("wait"), "v2")
+
+    def test_one_conversation_knows_nothing_of_the_refusals_of_another(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("make", sheet=sheet, settings={"held": 1})
+        self.ready(operations.run("wait", {"id": sheet}, replace(self.call, who="another")), "v1")
+
+    def test_an_order_that_only_brought_the_writing_card_began_nothing(self):
+        self.do("make", idea="a fox")
+        self.do("wait")
+        self.do("make", settings={"wordless": 1})
+        said = self.do("wait")
+        self.assertIs(said["result"]["begun"], False)
+        self.assertIsNone(said["next"])
+
+    def test_after_a_refused_new_picture_the_next_order_says_which_one_it_means(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("make", idea="an owl", settings={"held": 1})
+        self.assertEqual(self.do("make", settings={"seed": 1})["trouble"]["code"], "which_sheet")
+        self.assertEqual(self.do("make", settings={"seed": 1})["trouble"]["code"], "which_sheet")
+        self.assertEqual(self.do("make", sheet=sheet)["result"]["version"], "v2")
+        self.assertEqual(self.do("make")["result"]["version"], "v3")
+
+    def test_a_refused_order_on_a_named_sheet_makes_it_the_last_one(self):
+        first, second = (sheets.new(self.call, name).id for name in ("one", "two"))
+        desk = Client("chat")
+        answers = iter([{"ok": True, "result": {"sheet": second}, "next": None}, {"ok": False, "trouble": {"code": "person_holds"}}, {"ok": False, "trouble": {"code": "unknown_sheet"}}])
+        with mock.patch.object(Client, "_do", side_effect=lambda *_: next(answers)):
+            for given in ({}, {"sheet": first}, {"sheet": "gone"}):
+                desk.do("make", given)
+        self.assertEqual(desk._talk.sheet, first)
 
 
 class Program(unittest.TestCase):

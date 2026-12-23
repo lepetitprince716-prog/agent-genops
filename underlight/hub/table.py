@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from . import jobs, opening, operations, pictures, requests, saving, sheets, tasks, texts, turned
+from . import jobs, opening, operations, orders, pictures, requests, saving, sheets, tasks, texts, turned
 from .call import Answer, Call, Next
 from .operations import operation
 from .troubles import Repair, Trouble
@@ -47,11 +47,18 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         return Answer(told, following and Next(following["do"], following["with"], following["say"]))
     if id.startswith("r-"):
         return _answered(call, requests.wait(id, call.patience))
-    paper = sheets.read(call, id)
+    try:
+        paper = sheets.read(call, id)
+    except Trouble:
+        if not id and (nothing := orders.unfinished(call, id, None)):
+            return nothing
+        raise
     jobs.reconcile()
     was = turned.state(paper)
     known = turned.told_before(call.who, paper.id, was)
     job = jobs.wait(paper.id, call.patience)
+    if job is None and turned.state(sheets.read(call, paper.id)) == was and (nothing := orders.unfinished(call, id, sheets.read(call, paper.id))):
+        return nothing
     if job is None and (known or sheets.turned_on(paper)):
         turned.wait_for_hand(paper.id, turned.count(paper.id) if known else -1, call.patience, unless=lambda: bool(jobs.on(paper.id)))
         job = jobs.of(paper.id)
@@ -61,12 +68,13 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     if job is not None:
         return Answer({**told, "share_done": round(job.share, 2)}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
     if version.trouble:
+        orders.told(call, paper)
         raise Trouble.again(version.trouble)
     if version.state in ("waiting", "drawing"):
         raise jobs.lost_trouble(paper, version.id)
     if version.state == "yours":
         return _persons_turn(call, paper, told)
-    told |= {"settings": sheets.settings_of(version), **_more(call, version), **_turned(call, paper)}
+    told |= {**orders.told(call, paper), "settings": sheets.settings_of(version), **_more(call, version), **_turned(call, paper)}
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     if known:
@@ -128,7 +136,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
     return Answer(told, _to_look(call, paper) if top.picture else None)
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated[str, "Empty: the one on top."] = "") -> Answer:
     """Draw a version once more exactly as it was, after it was lost, stopped or failed. For a different picture use make with this sheet."""
     paper = sheets.read(call, sheet)
