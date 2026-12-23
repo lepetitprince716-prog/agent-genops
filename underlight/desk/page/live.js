@@ -9,7 +9,9 @@ const acts = new Set(), steps = []
 
 const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
 
+let down = false
 const table = hands({
+  holds: () => down,
   changed() {
     const { version, turned, outside, turns } = table.news()
     for (const sheet of new Set([desk.sheet, desk.heard[desk.sheet?.id]])) {
@@ -120,7 +122,8 @@ hear('turned', told => {
 export function watch() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && listening()) readAgain() })
   document.addEventListener('resume', readAgain)
-  addEventListener('pointerup', () => setTimeout(() => table.rest()), true)
+  addEventListener('pointerdown', () => { down = true }, true)
+  for (const event of ['pointerup', 'pointercancel', 'blur']) addEventListener(event, ({ target }) => { if (event !== 'blur' || target === window) { down = false; setTimeout(() => table.rest()) } }, true)
   addEventListener('keydown', stepBack)
 }
 

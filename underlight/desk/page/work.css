@@ -45,13 +45,13 @@
 .words .several .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 
 /* rulers */
-.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px }
-.dial { position: relative; height: 50px; min-width: 0 }
+.rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px }
+.dial { position: relative; height: 68px; min-width: 0 }
 .dial > p { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; height: 26px; align-items: center }
 .dial .number { width: 5em; border: 0; background: none; padding: 0; text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; border-radius: 3px; appearance: textfield; field-sizing: content; min-width: 2.4em }
 .dial .number::-webkit-inner-spin-button { display: none }
 .yours .number, .yours .size input, .yours select { color: var(--you-ink); padding: 0 9px; border-radius: 3px; background-color: var(--yours) }
-.dial .ruler { position: absolute; left: 0; right: 0; bottom: 0; height: 22px }
+.dial .ruler { position: relative; height: 22px }
 .dial input[type=range] { position: absolute; inset: -6px -6px -4px; width: calc(100% + 12px); height: 32px; margin: 0; opacity: 0; cursor: ew-resize }
 .dial .ruler:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 3px }
 .list { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; white-space: nowrap }
@@ -138,6 +138,12 @@ option { background: var(--lit); color: var(--ink) }
 .tall .top.wraps { flex-wrap: wrap }
 .dials .words { --lines: 3 }
 .tall .rows { grid-template-columns: minmax(0, 1fr) }
+.dials .top.wraps { flex-wrap: wrap; row-gap: 4px }
+.dials .top .acts { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 0 20px }
+.tall.dials .top .acts { margin: 0; justify-content: flex-start }
+.tall.dials .say { flex: none; margin-top: auto; flex-direction: row; flex-wrap: wrap }
+.tall.dials .all { flex-basis: 100% }
+.tall.dials .key { flex: 1 0 100% }
 
 @media (min-width: 1101px) {
   .words { grid-area: 1 / 1 / 3 / 2; align-self: start; padding: 20px 22px 22px; gap: 14px; --lines: 20; max-height: 100%; min-height: 0; overflow-y: auto; overflow-x: clip; scrollbar-width: none }
@@ -166,6 +172,7 @@ option { background: var(--lit); color: var(--ink) }
   .noted .words { --lines: 4 }
   .noted .say .slip { min-height: 64px }
   .dials .say .slip { min-height: 64px }
+  .dial { grid-column: 1 / -1 }
   .list .five { display: none }
   .list:is(:hover, :focus-within) .five { display: inline }
   .dials .say .hold, .dials .say:not(:has(.hold)) { min-height: 0 }
@@ -190,18 +197,29 @@ option { background: var(--lit); color: var(--ink) }
   .rest .key { min-width: 108px; min-height: 52px; font-size: 18px }
   .tall .words { grid-column: 1 / 3; --lines: 2 }
   .tall .say { flex-direction: row }
-  .tall .rows, .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px }
+  .rows { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .dials .told { display: none }
+  .dials .say { flex-wrap: wrap }
+  .dials .say .slip { flex-basis: 100% }
   .dials .wraps .act, .dials .said { font-size: 14px }
   .ways { gap: 14px }
 }
-.why { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
-.why span { margin-inline-start: 10px }
-.dial:has(.why) { height: 78px }
-.dial .why { position: absolute; left: 0; right: 0; bottom: 0; display: block }
-.dial:has(.why) .ruler { bottom: 28px }
-.list:has(.why) { flex-wrap: wrap }
-.list .why { flex: 0 0 100% }
-.at-once { display: flex; gap: 4px; margin-inline-start: auto; align-items: center }
+/* what was turned since: its place is always there, so that no ruler moves away from under the hand */
+.since { display: flex; gap: 0 10px; font-size: 14px; line-height: 20px; height: 20px; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums }
+.dial .since { height: 20px; justify-content: flex-start }
+.since > * { flex: none }
+.since .why { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.list .since { flex: 1 1 0; min-width: 0; flex-wrap: wrap; justify-content: flex-end }
+.list:has(.why) .five { display: none }
+.dials .say { align-items: center }
+.all { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px }
+.at-once { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-inline-start: auto; align-items: center }
 .at-once .opt { height: 38px; min-width: 0; padding: 9px 12px }
 .at-once input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
-.at-once ~ .key { margin-left: 0 }
+.dials .key { margin-left: auto }
+.act b { font-weight: 500; font-size: 14px; line-height: 22px; padding: 0 7px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--tick); font-variant-numeric: tabular-nums }
+.act b.mine { background: var(--yours); color: var(--you-ink); box-shadow: none }
+.tall .top .acts { flex: 0 1 auto; margin: 0 }
+.tall .hold .act { justify-content: flex-start }
+.hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
+.hold .act b { white-space: nowrap }

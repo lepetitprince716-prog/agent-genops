@@ -107,6 +107,8 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
   #bar h1 { font-size: 18px }
   #bar > .act:not(.only, .ai, .mine) svg { display: none }
   #bar .mine span { display: none }
+  #bar .act { min-width: 0 }
+  #bar .act span { overflow: hidden; text-overflow: ellipsis }
   :lang(en) #bar { gap: 8px }
   :lang(en) #bar h1 { font-size: 17px }
   .acts { gap: 14px }

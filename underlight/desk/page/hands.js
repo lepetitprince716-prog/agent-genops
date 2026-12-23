@@ -1,9 +1,9 @@
-const EVERY = 100, LOST = 5000, AGAIN = 1500
+const EVERY = 100, HOLDS = 2000, AGAIN = 1500
 
 /** One page's side of a sheet that several hands turn. `send(message)` posts to `turn_by_hand` and returns its answer, null when nobody answered, or
- *  `{ refused }`. `changed(answered)` is called when what the server knows has changed;
+ *  `{ refused }`. `holds()`: the finger is down, however still it lies. `changed(answered)` is called when what the server knows has changed;
  *  `answered`: by this page's own hand, so only what a model cannot do comes back as another value. The page of the desk and ComfyUI's editor use the same one. */
-export function hands({ send, changed }) {
+export function hands({ send, changed, holds = () => false }) {
   const me = Math.random().toString(36).slice(2), mine = new Map()
   let news = { sheet: '', turns: -1, turned: {}, outside: null, version: '' }, waiting = {}, rulers = [], going = false, last = 0, clock = 0, lost = 0
 
@@ -45,14 +45,16 @@ export function hands({ send, changed }) {
     clearTimeout(lost)
     for (const [name, value] of Object.entries(values)) mine.set(name, { value, still })
     waiting = { ...waiting, ...values }
-    if (still) lost = setTimeout(rest, LOST)
+    if (still) lost = setTimeout(() => goOn(holds()), HOLDS)
     due()
   }
 
   /** The finger is up. The last value goes out once more, so that everybody knows it is the last. */
-  function rest() {
+  const rest = () => goOn(false)
+
+  function goOn(still) {
     const held = [...mine].filter(([, its]) => its.still)
-    if (held.length) turn(Object.fromEntries(held.map(([name, { value }]) => [name, value])))
+    if (held.length) turn(Object.fromEntries(held.map(([name, { value }]) => [name, value])), { still })
   }
 
   return {

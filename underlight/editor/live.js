@@ -16,6 +16,7 @@ let seen = {}, reading = false, down = false, typed = 0, beat = 0, news = null
 const acts = new Set()
 
 const table = hands({
+  holds: () => down,
   changed: answered => show(answered),
   async send(message) {
     try {

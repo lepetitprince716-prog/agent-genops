@@ -112,7 +112,11 @@
   .tooled:has(.spread) #table:has(:is(#notes, #tasks) > *) { grid-template-columns: 330px minmax(0, 1fr) }
   .tooled:has(.spread) #table:has(:is(#notes, #tasks) > *) .stage { grid-area: 1 / 2 / 3 / 3 }
 }
-@media (max-width: 1100px) { .rest .stage { display: none } }
+@media (max-width: 1100px) {
+  .rest .stage { display: none }
+  .tall.opened #table { display: flex }
+  .tall.opened .stage { container-type: size; display: flex }
+}
 @media (max-width: 760px) {
   .proposal { flex-direction: column; align-items: stretch }
   .proposal .base, .along { flex: none; max-width: none }
@@ -131,6 +135,10 @@
   .with-tool.lamped { --tool: 330px }
   .with-tool.coloured { --tool: 320px }
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
+  .dials #table { display: flex; flex: 1 0 auto }
+  .dials .stage { flex: 1 1 0; min-height: 120px; container-type: size; display: flex }
+  .dials .picture { width: min(100cqw, 100cqh * var(--ratio)) }
+  .dials .head { display: none }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: 204px; --peg: 58px }
   .tall .head { padding-inline: 10px }

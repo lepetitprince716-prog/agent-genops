@@ -38,6 +38,18 @@ console.log(JSON.stringify(sent.map(({ settings, still }) => [settings.cfg, stil
         self.assertEqual(sent[-1], [50, False])
         self.assertTrue(all(still for _, still in sent[:-1]))
 
+    def test_a_finger_that_rests_on_a_value_has_not_let_go(self):
+        lying, up = self.played("""
+let down = true
+const quiet = hands({ holds: () => down, send: async message => { sent.push(message); return answer(message) }, changed() {} })
+quiet.take({ sheet: 'a', version: 'v1', turned: {}, turns: 1 })
+quiet.turn({ cfg: 4 }, { still: true }); await rest(4300)
+const lying = sent.map(({ still }) => still)
+down = false; await rest(2200)
+console.log(JSON.stringify([lying, sent.at(-1).still]))""")
+        self.assertGreater(len(lying), 2)
+        self.assertEqual((all(lying), up), (True, False))
+
     def test_nothing_moves_under_the_hand_and_the_last_hand_wins(self):
         during, after, late = self.played("""
 answer = () => ({ sheet: 'a', version: 'v1', turned: { cfg: { to: 6 } }, turns: ++turns })

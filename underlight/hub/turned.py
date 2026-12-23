@@ -48,14 +48,9 @@ def turn(turned: Turned, values: Mapping[str, Any], start: Mapping[str, Any], by
 
 
 def let_go(turned: Turned, names: Iterable[str]) -> Turned:
-    """The person takes their hand off: what an AI had turned before counts again."""
-    new = dict(turned)
-    for name in names:
-        if (its := new.get(name)) and its["held"]:
-            new.pop(name)
-            if its["over"] and its["over"]["to"] != its["was"]:
-                new[name] = its["over"]
-    return new
+    """The person takes their hand off: the value of the picture counts again."""
+    free = {*names}
+    return {name: its for name, its in turned.items() if name not in free or not its["held"]}
 
 
 def left(turned: Turned, drawn: Version, known: Turned | None = None) -> Turned:

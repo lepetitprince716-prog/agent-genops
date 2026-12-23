@@ -48,7 +48,7 @@ async function send(name, given) {
   const drawn = await act(name, given)
   desk.sending = false
   if (drawn) {
-    desk.unsent = desk.letterOut = desk.turning = desk.connecting = false
+    desk.unsent = desk.letterOut = desk.connecting = false
     desk.next = desk.hand = ''
     desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.partsOn = desk.largerOn = desk.savingOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)

@@ -2,7 +2,7 @@ import { h } from './dom.js'
 import { known, say } from './server.js'
 import { desk, drawnFromWords, model as modelNow, show, top, turnedSince } from './state.js'
 import { begin, layOut, turn } from './live.js'
-import { canTry, dials, giveBack, presets, said, set, switches, takes, tryFive, typed, valueOf, wordOf } from './dials.js'
+import { canTry, dials, giveBack, presets, said, set, switches, tryFive, typed, valueOf, wordOf } from './dials.js'
 import { icon } from './icons.js'
 import { wears } from './wearing.js'
 
@@ -23,8 +23,7 @@ export function controls() {
       ? h('input', { type: 'text', class: 'says', id: `dial-${setting.id}`, 'aria-label': setting.name, value: String(valueOf(setting.id) ?? ''), onchange: event => set({ [setting.id]: event.target.value }) })
       : pick(setting.name, setting.options, valueOf(setting.id), value => set({ [setting.id]: value }), setting.id))),
     seed && lies(seed) && row(seed.name, ['seed'], h('span', { class: 'size' }, number(seed)), five(seed)),
-    outside && h('button', { type: 'button', class: 'act', onclick: () => layOut() }, icon('more'), h('span', {}, say('cards.rulers.usual'))),
-    takes() && h('p', { class: 'list quiet' }, takes())
+    outside && h('button', { type: 'button', class: 'act', onclick: () => layOut() }, icon('more'), h('span', {}, say('cards.rulers.usual')))
   ]
 }
 
@@ -33,19 +32,36 @@ const holds = ids => ids.filter(id => id in desk.touched || id === 'model' && de
 const mark = (name, ids) => holds(ids).length > 0 && h('button', { type: 'button', class: 'give-back', 'aria-label': say('desk.give_back', { name }), title: say('desk.give_back', { name }), onclick: () => giveBack(holds(ids)) }, icon('back'))
 
 export function row(name, ids, inside, more) {
-  return h('div', { class: `list ${holds(ids).length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name), mark(name, ids), more, inside, why(ids))
+  return h('div', { class: `list ${holds(ids).length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name), mark(name, ids), since(ids), more, inside)
 }
 
-/** Who turned it, from what, and what for. */
-function why(ids) {
-  const turned = turnedSince(drawnFromWords(top())), its = ids.map(id => turned[id]).filter(one => one && one.by !== 'person')
-  return its.length > 0 && h('p', { class: 'why quiet' }, `${its[0].by}  ${its.map(one => shown(one.was)).join(' × ')} → ${its.map(one => shown(one.to)).join(' × ')}`, its[0].why && h('span', {}, its[0].why))
+/** What was turned and is not drawn yet: `{ name, was, to, by, why }`, a size as one, or nothing for `ids` that lie as they were drawn. */
+function changed(ids) {
+  const turned = turnedSince(drawnFromWords(top())), its = ids.filter(id => turned[id])
+  if (!its.length) return null
+  const all = what => ids.map(id => shown(id, turned[id] ? turned[id][what] : valueOf(id))).join(' × '), { by, why } = turned[its[0]]
+  return { name: nameOf(ids[0]), was: all('was'), to: all('to'), by: by === 'person' ? '' : by, why }
 }
-const shown = value => typeof value === 'number' ? Number(value.toFixed(3)) : value ?? ''
+const nameOf = id => say(`cards.dial.${SIZE.includes(id) ? 'size' : id === 'styles' ? 'strength' : id}`)
+const shown = (id, value) => typeof value === 'number' ? Number(value.toFixed(3)) : Array.isArray(value) ? value.map(one => one.strength).join(', ') : id === 'model' ? desk.card.models.find(model => model.id === value)?.name ?? value : value ?? ''
+
+/** The same for all values of the card, for a sheet whose rulers are put away. */
+export function undrawnValues() {
+  const names = Object.keys(turnedSince(drawnFromWords(top()))).filter(name => known(`cards.dial.${name}`) || name === 'styles')
+  return [...names.some(name => SIZE.includes(name)) ? [SIZE] : [], ...names.filter(name => !SIZE.includes(name)).map(name => [name])].map(changed)
+}
+
+const reason = its => (its.by || its.why) && h('span', { class: 'why', title: its.why }, [its.by, its.why].filter(Boolean).join('  '))
+
+/** In a row: who, what for, and what it was, before the value itself. What finds no room is left out from the end. */
+function since(ids) {
+  const its = changed(ids)
+  return its && h('span', { class: 'since quiet' }, reason(its), its.was !== '' && h('span', {}, `${its.was} →`))
+}
 
 /** What the model can do, once somebody typed a number it cannot. */
 function reach(ids) {
-  const dial = dials().find(({ id }) => ids.includes(id) && desk.brought[id])
+  const dial = dials().find(({ id, low, high }) => ids.includes(id) && (desk.brought[id] || valueOf(id) < low || valueOf(id) > high))
   return dial && h('span', { class: 'reach', role: 'status' }, say('desk.reach', dial))
 }
 
@@ -64,10 +80,11 @@ function ticks(dial) {
 }
 
 function ruler(dial) {
-  const its = number(dial), facts = now => JSON.stringify({ low: dial.low, high: dial.high, now, tested: dial.tested, ticks: ticks(dial) })
+  const its = number(dial), facts = now => JSON.stringify({ low: dial.low, high: dial.high, now: Math.min(dial.high, Math.max(dial.low, now)), tested: dial.tested, ticks: ticks(dial) })
   const drawn = h('div', { class: 'ruler', 'data-pen': 'ruler', 'data-facts': facts(valueOf(dial.id)) }, h('input', { type: 'range', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id)),
     oninput: event => { its.value = event.target.value; drawn.dataset.facts = facts(Number(event.target.value)); begin([dial.id]); turn({ [dial.id]: Number(event.target.value) }, { still: true }); show() }, onchange: event => set({ [dial.id]: Number(event.target.value) }), ondblclick: () => set({ [dial.id]: dial.tested }) }))
-  return h('div', { class: `dial ${dial.id in desk.touched ? 'yours' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), mark(dial.name, [dial.id]), reach([dial.id]) || five(dial), its), drawn, why([dial.id]))
+  const turned = changed([dial.id])
+  return h('div', { class: `dial ${dial.id in desk.touched ? 'yours' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), mark(dial.name, [dial.id]), reach([dial.id]) || five(dial), its), drawn, turned && h('p', { class: 'since quiet' }, h('span', {}, `${turned.was} → ${turned.to}`), reason(turned)))
 }
 
 function size() {
