@@ -32,11 +32,17 @@ def _moved(solid: Solid, by: np.ndarray, times: float) -> Solid:
     return replace(solid, points=points, bones=bones, rests=rests)
 
 
-def welded(solid: Solid) -> tuple[np.ndarray, np.ndarray]:
-    """Points and faces with every place there once. The colours cut the skin open along their seams; for a printer it is whole."""
+def places(solid: Solid) -> tuple[np.ndarray, np.ndarray]:
+    """One point for each place, and for every point the number of its place."""
     grid = max(float(solid.size.max()), 1e-9) * 1e-6
     _, first, where = np.unique(np.round(solid.points / grid).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-    faces = where.reshape(-1)[solid.faces]
+    return first, where.reshape(-1)
+
+
+def welded(solid: Solid) -> tuple[np.ndarray, np.ndarray]:
+    """Points and faces with every place there once. The colours cut the skin open along their seams; for a printer it is whole."""
+    first, where = places(solid)
+    faces = where[solid.faces]
     return solid.points[first], faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])]
 
 
@@ -157,4 +163,4 @@ def _bent(solid: Solid, stands: list[np.ndarray] | np.ndarray) -> tuple[Solid, f
     return replace(bent, points=bent.points - (0, lowest, 0)), lowest
 
 
-__all__ = ["bending", "centimetres", "facts", "legs", "openings", "pieces", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]
+__all__ = ["bending", "centimetres", "facts", "legs", "openings", "pieces", "places", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]

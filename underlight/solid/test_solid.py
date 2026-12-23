@@ -277,6 +277,61 @@ class Bones(unittest.TestCase):
             self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999, one)
         self.assertGreater(after[numbers["RightHand"], 1], after[numbers["Head"], 1])
 
+    def test_an_arm_without_a_hand_of_its_own_bends_at_the_elbow(self) -> None:
+        her = person()
+        numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(her.bones)}
+        left = [number for name, number in numbers.items() if not name.endswith("Hand")]
+        now = {number: place for place, number in enumerate(left)}
+        held_by = her.held_by.copy()
+        for side in ("Left", "Right"):
+            held_by[numbers[f"{side}Hand"], 0] = numbers[f"{side}ForeArm"]
+        without = replace(her, bones=tuple(replace(her.bones[number], before=now.get(her.bones[number].before, -1)) for number in left), rests=her.rests[left], held_by=np.vectorize(now.get)(held_by))
+        after = form.posed(without, bones.turns(bones.poses(without)["wave"])).points
+        wanted = figure_in("wave").places
+        way, meant = after[numbers["RightHand"]] - after[numbers["RightForeArm"]], wanted["right_hand"] - wanted["right_elbow"]
+        self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999)
+
+    def test_arms_that_are_named_one_joint_too_low_get_their_own_names(self) -> None:
+        her = person()
+        lower = {"Arm": "Shoulder", "ForeArm": "Arm", "Hand": "ForeArm"}
+
+        def moved(name: str) -> str:
+            side = next((side for side in ("Left", "Right") if f":{side}" in name), "")
+            limb = name.split(f":{side}")[1] if side else ""
+            return name.replace(limb, lower[limb]) if limb in lower else name
+
+        wrong = replace(her, bones=tuple(replace(bone, name=moved(bone.name)) for bone in her.bones))
+        self.assertIn("mixamorig:RightShoulder", [bone.name for bone in wrong.bones])
+        self.assertEqual([bone.name for bone in bones.named(wrong).bones], [bone.name for bone in her.bones])
+        self.assertIs(bones.named(her), her)
+        numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(wrong.bones)}
+        close = wrong.rests.copy()
+        for side in ("Left", "Right"):
+            close[numbers[f"{side}Shoulder"], 0, 3] *= 0.2
+        collar = replace(wrong, rests=close)
+        self.assertIs(bones.named(collar), collar, "a joint beside the neck is a collar bone, and the paw has no joint")
+
+    def test_a_sleeve_that_was_made_fast_to_the_side_leaves_no_flap(self) -> None:
+        her = person()
+        numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(her.bones)}
+        armpit = her.points[numbers["RightArm"]] - (0, 0.15, 0)
+        row, column = (grid.ravel() for grid in np.mgrid[0:60, 0:60])
+        corner = (row * 60 + column).reshape(60, 60)[:-1, :-1].ravel()
+        cloth = armpit + np.stack([(column - 29.5) * -0.005, (row - 29.5) * 0.005, 0 * row], 1)
+        held_by = np.zeros((len(cloth), 4), int)
+        held_by[:, 0] = np.where(column > 29, numbers["RightArm"], numbers["Spine1"])
+        fast = replace(her, points=np.concatenate([her.points, cloth]), looks=None, held_by=np.concatenate([her.held_by, held_by]), held=np.concatenate([her.held, np.tile((1.0, 0, 0, 0), (len(cloth), 1))]).astype(np.float32), faces=np.concatenate([np.stack([corner, corner + 1, corner + 60], 1), np.stack([corner + 1, corner + 61, corner + 60], 1)]) + len(her.points))
+        turns = bones.turns(bones.poses(fast)["wave"])
+
+        def longest(solid: glb.Solid) -> float:
+            after = form.posed(solid, turns).points
+            return float(np.linalg.norm(after[solid.faces[:, 0]] - after[solid.faces[:, 1]], axis=1).max())
+
+        eased = bones.eased(fast)
+        self.assertLess(longest(eased), longest(fast) / 4)
+        np.testing.assert_allclose(eased.held.sum(1), 1, atol=1e-5)
+        np.testing.assert_array_equal(eased.held_by[: len(her.points), 0], her.held_by[:, 0], "the rest of her stays as it was")
+
     def test_another_program_gets_the_pose_and_bones_that_still_bend(self) -> None:
         her = person()
         turns = bones.turns(bones.poses(her)["sit"])

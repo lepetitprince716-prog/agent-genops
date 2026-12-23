@@ -7,7 +7,7 @@ One picture of one thing becomes one closed model with its colours. It turns und
 | `glb.py` | GLB files, read and written with numpy; `Solid`, the thing itself |
 | `form.py` | foot, size in centimetres, whether it is closed, how many legs, STL, bending at the bones |
 | `likeness.py` | from which side the picture showed it, the colours of the picture, the ground it stood on |
-| `bones.py` | which bone is what, and the poses of the stage for them |
+| `bones.py` | which bone is what, the skin around raised arms, and the poses of the stage for them |
 | `drawing.py` | the cover, any side of it, the first sight while it is being made |
 | `keeping.py` | finds a model by its file or its sheet |
 | `nodes.py` | first sight, like in the picture, keep, open |
@@ -27,6 +27,9 @@ The picture is drawn by the stage: `stage/pictures.py` on the processor and `des
 - Every GLB the desk keeps was written by `glb.py`: one surface, at most three pictures, no turns above the bones. `glb.js` reads only such files. Whatever comes from elsewhere is read by `glb.py` and written again.
 - Where one stands at first, how near, the lamp and the ground are in `drawing.py` and in `turntable.js`, or the cover jumps when the model opens. The bending is in `form.py` and in `glb.js`. Change both.
 - TRELLIS.2 turns a thing any way it likes and lets red drift to orange. `likeness.py` tries the thing from all sides against the cut-out; with less than 1.15 of 2 in common it concludes nothing. Where the picture shows nothing the texture model leaves specks in tints of its own; those are pulled to the nearest tint of the picture. A loose piece smaller than 8 percent is dropped by `RemeshMesh`. What it found is `shown`, in the extras of the GLB and in the facts, and goes along into another size, a pose, bones and Blender.
+- SkinTokens names an arm with three joints one joint too low: its shoulder is called collar bone, its elbow upper arm. `bones.named` puts that right in the file, so Unity and Blender get it right too. An arm without a joint for its hand bends towards the middle of its skin.
+- A sleeve that touches the side is one skin with it, and the bones change there from one point to the next. `bones.eased` spreads that over the neighbourhood, or a flap hangs from the raised arm to the belt. What stays: the armpit was never seen by anyone, so under a raised arm there is a dark, ragged patch.
+- Bones know nothing of each other's skin. In `crouch` the trousers of somebody with a long coat come through its hem, and a hand can go into the knee.
 - A posed GLB keeps its rest in the inverse bind matrices and has the pose in its nodes, so that Blender opens it posed and it bends on. `glb.py` works such a pose into the skin when it reads the file.
 - `solid-<sheet>.seen` beside the Blender file says which save was taken. A newer one is offered on the page and is never written over.
 - Joints are offered in the head only for something upright on two legs. The card in the envelope takes everything.

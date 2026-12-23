@@ -12,7 +12,7 @@ from comfy_extras.nodes_save_3d import get_mesh_batch_item
 from PIL import Image
 
 from ..hub import places
-from . import drawing, form, glb, likeness
+from . import bones, drawing, form, glb, likeness
 
 _MOST_PLACES = 1_500_000
 
@@ -72,7 +72,7 @@ class KeepSolid(io.ComfyNode):
         solid = _of_mesh(model_3d) if isinstance(model_3d, Types.MESH) else glb.read(model_3d.get_bytes())
         solid = form.standing(form.with_looks(solid), longest_side)
         if before is not None:
-            solid = replace(solid, shown=glb.read(before.get_bytes(), pictures=False).shown)
+            solid = replace(bones.eased(bones.named(solid)) if bones.bends(solid) else solid, shown=glb.read(before.get_bytes(), pictures=False).shown)
         output = places.inside().output
         stem = f"{filename_prefix}-{time.time_ns():x}"
         path = output / f"{stem}.glb"
