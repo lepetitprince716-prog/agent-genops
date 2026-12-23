@@ -1,5 +1,5 @@
 import { say } from './hub.js'
-import { follow } from './moment.js'
+import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { ruled } from './pencil.js'
 import { sheets, standing } from './table.js'
@@ -91,7 +91,9 @@ function lay() {
     }
     const paper = paperFor(node)
     paper.shape = wanted
-    if (paper.words.textContent !== say('editor.blank')) paper.words.textContent = say('editor.blank')
+    // a picture that is only being fetched says nothing
+    const words = moment().phase === 'done' ? '' : say('editor.blank')
+    if (paper.words.textContent !== words) paper.words.textContent = words
     own(node, 'blank', paper.element, { over: true })
     rule(paper)
   }
