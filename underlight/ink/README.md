@@ -13,7 +13,7 @@ The rule for the weight is `trace/weigh.py`, used by `picture_to_lines` too. `de
 
 ## Which model
 
-The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2 as line drawings, and by MOSS-Image in flat colours to be traced afterwards. Tracing lost: every drawing comes out in the same thin hand, whichever was asked for, and what is dark before something dark is missing, such as the head of a heron or a child's hair. Of the three that draw lines, MOSS-Image follows the view and the empty places best and always leaves the ground clean, so it comes first; Krea 2 has the livelier hand but at times shows a sheet lying on a table; Anima draws rich figures and forgets half of what stands around them.
+The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2 as line drawings, and by MOSS-Image in flat colours to be traced afterwards. Tracing lost: every drawing comes out in the same thin hand, whichever was asked for, and what is dark before something dark is missing, such as the head of a heron or a child's hair. Of the three that draw lines, MOSS-Image follows the view and the empty places best and left the ground clean fifteen times out of fifteen, so it comes first; Krea 2 has the livelier hand but at times shows a sheet lying on a table; Anima draws rich figures and forgets half of what stands around them.
 
 ## What bites
 
