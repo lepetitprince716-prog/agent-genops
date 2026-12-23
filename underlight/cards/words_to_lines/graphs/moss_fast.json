@@ -1,0 +1,419 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "cfg": [
+    "guide.cfg"
+   ],
+   "steps": [
+    "steps.steps"
+   ],
+   "sampler": [
+    "stepper.sampler_name"
+   ],
+   "seed": [
+    "noise.noise_seed"
+   ],
+   "hand": [
+    "hand.hand",
+    "ink.hand"
+   ],
+   "weight": [
+    "ink.weight"
+   ]
+  },
+  "cards": {
+   "draw": {
+    "parts": [
+     "words",
+     "model",
+     "shift",
+     "reader",
+     "developer",
+     "said",
+     "understand",
+     "nothing",
+     "paper",
+     "guide",
+     "noise",
+     "steps",
+     "stepper",
+     "draw",
+     "develop",
+     "hand",
+     "ink"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     440,
+     560
+    ],
+    "names": {
+     "STRING": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "images": "result",
+     "words": "words",
+     "UNDERLIGHT_DRAWING": "result"
+    },
+    "inside": {
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "hand",
+       "reader",
+       "understand",
+       "nothing"
+      ],
+      "names": {
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid"
+      },
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       330
+      ]
+     },
+     "pace": {
+      "title": "card.pace",
+      "parts": [
+       "model",
+       "shift",
+       "guide",
+       "steps",
+       "stepper"
+      ],
+      "at": [
+       0,
+       426
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "positive": "words",
+       "negative": "avoid",
+       "GUIDER": "part.guide",
+       "SIGMAS": "part.steps",
+       "SAMPLER": "part.stepper"
+      }
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "paper",
+       "noise",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "draw.output": "undeveloped",
+       "guider": "part.guide",
+       "sigmas": "part.steps",
+       "sampler": "part.stepper"
+      }
+     },
+     "develop": {
+      "title": "card.ink",
+      "parts": [
+       "developer",
+       "develop",
+       "ink"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       344,
+       710
+      ],
+      "names": {
+       "LATENT": "undeveloped",
+       "samples": "undeveloped",
+       "IMAGE": "drawn",
+       "UNDERLIGHT_DRAWING": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "hand",
+      "label": "hand"
+     },
+     {
+      "control": "weight",
+      "label": "weight"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     496,
+     0
+    ],
+    "names": {
+     "UNDERLIGHT_DRAWING": "result",
+     "drawing": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "model": "part.model",
+   "shift": "part.shift",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "understand": "part.understand",
+   "nothing": "part.nothing",
+   "paper": "part.paper",
+   "guide": "part.guide",
+   "noise": "part.noise",
+   "steps": "part.steps",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "save": "part.save",
+   "stepper": "part.stepper",
+   "hand": "part.hand",
+   "ink": "part.ink"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_base_turbo_v1.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "shift": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 5.0,
+   "sampling": "flow",
+   "model": [
+    "model",
+    0
+   ]
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "understand": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": [
+    "hand",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1440,
+   "height": 960,
+   "batch_size": 1
+  }
+ },
+ "guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "cfg": 1.0,
+   "model": [
+    "shift",
+    0
+   ],
+   "positive": [
+    "understand",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ]
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "steps": {
+  "class_type": "UnderlightMossFastSteps",
+  "inputs": {
+   "steps": 10
+  }
+ },
+ "stepper": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "stepper",
+    0
+   ],
+   "sigmas": [
+    "steps",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveLines",
+  "inputs": {
+   "drawing": [
+    "ink",
+    0
+   ],
+   "strokes": true,
+   "filename_prefix": "underlight/sheet"
+  }
+ },
+ "hand": {
+  "class_type": "UnderlightHand",
+  "inputs": {
+   "words": [
+    "said",
+    0
+   ],
+   "hand": "pen",
+   "way": "sentences"
+  }
+ },
+ "ink": {
+  "class_type": "UnderlightInk",
+  "inputs": {
+   "picture": [
+    "develop",
+    0
+   ],
+   "hand": "pen",
+   "weight": 0.5
+  }
+ }
+}

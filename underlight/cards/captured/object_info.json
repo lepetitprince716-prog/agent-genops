@@ -5402,13 +5402,26 @@
        "one"
       ]
      }
+    ],
+    "way": [
+     "COMBO",
+     {
+      "tooltip": "What the model reads: tags, as Anima does, or whole sentences.",
+      "default": "tags",
+      "multiselect": false,
+      "options": [
+       "tags",
+       "sentences"
+      ]
+     }
     ]
    }
   },
   "input_order": {
    "required": [
     "words",
-    "hand"
+    "hand",
+    "way"
    ]
   },
   "is_input_list": false,

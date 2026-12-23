@@ -8,11 +8,16 @@ from scipy import ndimage as ndi
 LUMA = np.array([0.299, 0.587, 0.114], np.float32)
 WIDEST_LINE = 14
 """In pixels of a picture with one megapixel. Whatever is wider and black is a shape."""
+STROKE = 3
+"""How wide a thin line is, to know how dark it is in its middle."""
+NOISE = 0.03
+"""Paper and its grain are lighter than this."""
 SMALLEST_OPENED = 1200
 """A black shape smaller than this, an eye or a button, stays black in every hand."""
 LARGER = 2
 """A model draws a line of two or three pixels. Twice as large it prints, and its edge is as sharp."""
 KEEPS_GREY = {"pencil"}
+"""A faint line stays faint."""
 OPEN = {"even", "one"}
 """Hands that fill nothing: a black shape becomes its own outline."""
 
@@ -31,7 +36,13 @@ def line_drawing(picture: np.ndarray, hand: str) -> np.ndarray:
     else:
         cover = np.where(solid, np.maximum(cover, 1 - light), cover)
     large = _enlarged(cover)
-    sharp = _between(large, 0.10, 0.62) if hand in KEEPS_GREY else _between(large, 0.30, 0.55)
+    dark = ndi.maximum_filter(large, size=2 * round(STROKE * unit * LARGER / 2) + 1)
+    usual = _usual(large, dark)
+    grain = 3 * float(np.median(cover))
+    least = max(float(np.clip(0.3 * usual, NOISE, 2 * NOISE)), grain)
+    edge = _between(large / np.maximum(dark, least), 0.35, 0.65)
+    pressed = np.clip(dark / usual, 0.25, 1) if hand in KEEPS_GREY else 1
+    sharp = edge * _between(dark, least, 2 * least) * pressed
     return _without_dust(sharp, unit * LARGER).astype(np.float32)
 
 
@@ -66,6 +77,12 @@ def _rim(solid: np.ndarray, unit: float) -> np.ndarray:
 def _enlarged(cover: np.ndarray) -> np.ndarray:
     height, width = cover.shape
     return np.asarray(Image.fromarray(cover).resize((width * LARGER, height * LARGER), Image.Resampling.BICUBIC), np.float32)
+
+
+def _usual(cover: np.ndarray, dark: np.ndarray) -> float:
+    """How dark the lines of this drawing are along their middle, faint ones and heavy ones together."""
+    middle = dark[(cover == dark) & (cover > 1.5 * NOISE)]
+    return max(float(np.percentile(middle, 75)), 3 * NOISE) if middle.size else 1.0
 
 
 def _between(cover: np.ndarray, low: float, high: float) -> np.ndarray:

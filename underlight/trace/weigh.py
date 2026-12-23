@@ -6,13 +6,13 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import ndimage as ndi
 
-REACH = 3.0
+REACH = 2.0
 """At either end of the ruler a line is so many times as wide, or as thin, as it was drawn."""
 THINNEST = 0.6
 _AT_MOST = 3.0
 """A black shape is no pen stroke. It grows and shrinks by no more than a line of so many usual widths."""
 
-_EVEN = 2.5
+_EVEN = 5
 """A width is felt along the stroke, not from one pixel to the next."""
 
 
@@ -38,10 +38,11 @@ def strokes(cover: np.ndarray) -> Strokes:
     if not line.any():
         return Strokes(np.full(cover.shape, -99, np.float32), np.ones(cover.shape, np.float32), np.zeros(cover.shape, np.float32))
     within, (row, column) = ndi.distance_transform_edt(~line, return_indices=True)
-    inside = np.where(line, ndi.distance_transform_edt(line) - 0.5, 0.5 - within)
+    deep = ndi.distance_transform_edt(line)
+    inside = np.where(line, deep - 0.5, 0.5 - within)
     inside = np.where((inside < 0.9) & (inside > -0.9), np.clip(share - 0.5, -0.9, 0.9), inside)
     middle = centreline(np.pad(line, 1))[1:-1, 1:-1]
-    middle |= line & (ndi.distance_transform_edt(line) == ndi.maximum_filter(ndi.distance_transform_edt(line), 3)) & ~ndi.binary_dilation(middle, iterations=3)
+    middle |= line & (deep == ndi.maximum_filter(deep, 3)) & ~ndi.binary_dilation(middle, iterations=3)
     near = ndi.distance_transform_edt(~middle, return_distances=False, return_indices=True)
     half = np.maximum(inside[near[0], near[1]], 0.5)
     half = np.minimum(half, _AT_MOST * float(np.median(half[middle])))

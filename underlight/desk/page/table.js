@@ -22,6 +22,7 @@ import { act } from './sign.js'
 import { isYours, outside } from './outside.js'
 import { askedBy, question, questionKey } from './guest.js'
 import { wallOf } from './wall/wall.js'
+import { hasWeight, stays, weighing } from './strokes/over.js'
 import { film, keepFrame } from './clip/film.js'
 import { movesOver } from './clip/moves.js'
 import { rowOver } from './clip/row.js'
@@ -127,7 +128,7 @@ function seen(version, name) {
       onload: event => { measured[name + version.picture] = event.target.naturalWidth / event.target.naturalHeight; show() },
       onerror: () => { gone.add(name + version.picture); show() }
     }))
-    return h('div', { class: 'view' }, isLarger(version) ? magnified(version, name, whole) : isOver(version) ? over(version, whole, widest()) : isGrown(version) ? grownOver(version, whole) : whole)
+    return h('div', { class: 'view' }, isLarger(version) ? magnified(version, name, whole) : isOver(version) ? over(version, whole, widest()) : isGrown(version) ? grownOver(version, whole) : hasWeight(version) ? [whole, weighing(version)] : whole)
   }
   if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
   if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
@@ -135,6 +136,8 @@ function seen(version, name) {
   const from = version.settings.begins
   if (from) return h('div', { class: 'view soft' }, h('img', { class: 'growing', alt: '', src: `${pictureAt(nameOf(desk.sheet.id, from.version), from.files[0].replace(/ \[output\]$/, ''), 640)}&number=${from.numbers[0]}` }))
   const before = [...desk.sheet.versions].reverse().find(other => other.picture && (!version.source || other.id === version.source))
+  const thicker = stays(version, before)
+  if (thicker) return h('div', { class: 'view' }, thicker)
   return h('div', { class: `view ${before ? 'soft' : 'none'}` }, h('img', { class: 'growing', alt: '', ...(before ? { src: pictureAt(nameOf(desk.sheet.id, before.id), before.picture, 640) } : { hidden: true }) }))
 }
 

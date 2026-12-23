@@ -94,10 +94,11 @@ class Shelf(unittest.TestCase):
         for folder in [*(card.folder for card in self.OURS if card.id not in self.NOT_DRAWN_YET), own]:
             card = next((card for card in self.OURS if card.id == folder.name), None)
             self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
+            chosen = next((len(control.options) for control in card.controls if control.kind == "choice"), 0) if card else 0
             for path in folder.glob("*.webp"):
                 with Image.open(path) as image:
                     which, _, language = path.stem.partition(".")
-                    self.assertEqual((image.format, image.size, getattr(image, "n_frames", 1) > 1), ("WEBP", (480, 360) if which == "moves" else (720, 540), which == "moves"), path)
+                    self.assertEqual((image.format, image.size, getattr(image, "n_frames", 1) > 1), ("WEBP", {"moves": (480, 360), "samples": (240 * chosen, 240)}.get(which, (720, 540)), which == "moves"), path)
                 self.assertIn(which, shelf.PICTURES, path)
                 self.assertIn(language, ("", *texts.LANGUAGES), path)
 

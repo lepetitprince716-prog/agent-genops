@@ -3,7 +3,7 @@ from __future__ import annotations
 import torch
 from comfy_api.latest import io
 
-from .hands import HANDS, opened
+from .hands import HANDS, WAYS, opened
 
 DrawingType = io.Custom("UNDERLIGHT_DRAWING")
 
@@ -16,13 +16,17 @@ class Hand(io.ComfyNode):
             display_name="In this hand",
             category="Underlight",
             description="Puts in front of the words how the drawing is made: in pencil, with a fine pen, a brush, an even line, or one line only.",
-            inputs=[io.String.Input("words", force_input=True), io.Combo.Input("hand", options=[*HANDS], default="pen")],
+            inputs=[
+                io.String.Input("words", force_input=True),
+                io.Combo.Input("hand", options=[*HANDS], default="pen"),
+                io.Combo.Input("way", options=[*WAYS], default="tags", tooltip="What the model reads: tags, as Anima does, or whole sentences."),
+            ],
             outputs=[io.String.Output("text", display_name="words")],
         )
 
     @classmethod
-    def execute(cls, words: str, hand: str) -> io.NodeOutput:
-        return io.NodeOutput(opened(words, hand))
+    def execute(cls, words: str, hand: str, way: str) -> io.NodeOutput:
+        return io.NodeOutput(opened(words, hand, way))
 
 
 class Ink(io.ComfyNode):

@@ -13,7 +13,7 @@ from underlight.drawings import files
 from underlight.flats.areas import find_areas
 from underlight.hub import Trouble
 from underlight.ink import weighing
-from underlight.ink.hands import HANDS, TAGS, opened
+from underlight.ink.hands import HANDS, WAYS, opened
 from underlight.ink.lines import LARGER, line_drawing
 from underlight.trace import REACH, THINNEST, ink, strokes, weigh
 
@@ -57,8 +57,10 @@ class OnlyInk(unittest.TestCase):
         self.assertEqual(float(line_drawing(np.ones((256, 320, 3), np.float32), "pen").max()), 0)
 
     def test_the_words_carry_the_hand_once(self) -> None:
-        self.assertEqual(opened(" safe, a fox asleep", "one"), f"{TAGS['one']}, a fox asleep")
-        self.assertEqual(set(TAGS), set(HANDS))
+        self.assertEqual(opened(" safe, a fox asleep", "one", "tags").count("safe,"), 1)
+        for way, hands in WAYS.items():
+            self.assertEqual(tuple(hands), HANDS)
+            self.assertEqual(opened("a fox asleep", "one", way), hands["one"] + "a fox asleep")
 
     def test_the_card_offers_every_hand(self) -> None:
         card = json.loads((PACK / "cards" / "words_to_lines" / "card.json").read_text(encoding="utf-8"))

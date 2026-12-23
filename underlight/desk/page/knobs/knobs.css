@@ -70,6 +70,7 @@
 .knob-chosen { overflow: hidden; text-overflow: ellipsis }
 .knob-chosen.knob-held { background: var(--knob-yellow); color: var(--knob-youink); padding: 0 7px; border-radius: 2px; line-height: 28px }
 .knob-quiet { color: var(--knob-quiet) }
+.knob-others { flex-wrap: wrap; gap: 0 10px }
 .knob-give { min-height: 32px }
 .knob-foot { gap: 12px; min-height: 56px }
 .knob-when { display: grid; margin-inline-start: -12px; justify-items: start }
