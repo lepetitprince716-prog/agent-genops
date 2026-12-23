@@ -12,6 +12,28 @@
   }
  ],
  "bases": {
+  "krea2": {
+   "program": "src/fizgig/families/krea2.py",
+   "files": {"dit": "--dit", "vae": "--vae", "text_encoder": "--text_encoder"},
+   "networks": ["lora", "lokr"],
+   "keys": {
+    "--family": "krea2",
+    "--output_dir": "{here}",
+    "--output_name": "{name}",
+    "--dataset_config": "{here}/data.toml",
+    "--max_train_epochs": "{looks}",
+    "--save_every_n_epochs": "{save_after_looks}",
+    "--save_state": true,
+    "--keep_last_n_states": 1,
+    "--precision": "auto",
+    "--metadata_thumbnail": "off",
+    "--blocks_to_swap": -1
+   },
+   "words": {
+    "timesteps": {"as": {"krea2_shift": {}, "logit_normal": {}}},
+    "squeeze": {"as": {"none": {}, "fp8": {}, "int8": {"--precision": "int8"}, "nf4": {"--precision": "nf4"}}}
+   }
+  },
   "anima": {
    "program": "src/fizgig/families/anima.py",
    "files": {"dit": "--dit", "vae": "--vae", "text_encoder": "--text_encoder"},

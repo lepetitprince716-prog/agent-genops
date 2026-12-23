@@ -26,7 +26,7 @@ class Here(common.Place):
     def copy(self, *without: str) -> Path:
         self.text("AI/Fizgig/fizgig.py", "")
         self.text("AI/Fizgig/README.md", "# Fizgig\n> - **Fizgig 9.9.8 - today.**\n> - **Fizgig 9.9.7 - before.**\n")
-        for family in ("anima", "sdxl"):
+        for family in ("anima", "sdxl", "krea2"):
             self.text(f"AI/Fizgig/src/fizgig/families/{family}.py", "")
         self.text("AI/Fizgig/src/fizgig/families/train.py", PARSER.format(words="\n".join(f'    p.add_argument("--{word}", default=None)' for word in KNOWN if word not in without)))
         self.text("AI/Fizgig/venv/Scripts/python.exe" if os.name == "nt" else "AI/Fizgig/venv/bin/python", "")
@@ -69,6 +69,12 @@ class Handed(Here):
         self.assertEqual([words[place + 1] for place, word in enumerate(words) if word == "--family_option"], ["min_snr=5", "noise_offset=0.0357"])
         self.assertEqual((told["--optimizer_args"], told["--gradient_accumulation_steps"], told["--lr_warmup_steps"]), (["weight_decay=0.1 eps=1e-6"], ["2"], [str(round(self.plan("illustrious-style").total * 0.1))]))
 
+    def test_krea_2_is_squeezed_and_moved_out_as_far_as_the_card_needs(self):
+        _, told = self.told(self.plan("krea2-style", values={"blocks_out": 0}))
+        self.assertEqual((told["--family"], told["--precision"], told["--blocks_to_swap"]), (["krea2"], ["auto"], ["-1"]))
+        _, told = self.told(self.plan("krea2-style", values={"blocks_out": 12, "squeeze": "int8"}))
+        self.assertEqual((told["--precision"], told["--blocks_to_swap"]), (["int8"], ["12"]))
+
     def test_an_older_copy_is_asked_and_not_guessed_at(self):
         self.copy("seed", "keep_last_n_states")
         found = knowing.words(self.base / "AI" / "Fizgig", [{"argparse": ["src/fizgig/families/train.py"]}], "")
@@ -91,7 +97,7 @@ class Handed(Here):
     def test_the_copy_is_found_with_its_version_and_python(self):
         folder = self.copy()
         found, = copies.at(about.everyone(), folder)
-        self.assertEqual((found.name, found.python is not None, found.can("anima"), found.can("illustrious"), found.can("moss")), ("Fizgig 9.9.8", True, True, True, False))
+        self.assertEqual((found.name, found.python is not None, found.can("anima"), found.can("illustrious"), found.can("nothing")), ("Fizgig 9.9.8", True, True, True, False))
         (folder / "src" / "fizgig" / "families" / "anima.py").unlink()
         self.assertFalse(found.can("anima"), "a copy from before this base")
 
