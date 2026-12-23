@@ -225,8 +225,10 @@ def with_another_model(call: Call, card: shelf.Card, given: dict[str, Any], trou
 
 
 def _looks_at_all(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], thing: takes.Taken) -> None:
-    """A picture that this model's graph has no place for would be left out without a word."""
-    for name in thing.values.keys() & card.takes.keys() - card.recipe(choice)["bind"].keys():
+    """A picture somebody gave on purpose, for which this model's graph has no place, would be left out without a word."""
+    for name in thing.values.keys() & takes.given_on_purpose(card.takes):
+        if name in card.recipe(choice)["bind"]:
+            continue
         if other := next((one for one in card.choices if name in card.recipe(one)["bind"]), None):
             again = {key: value for key, value in for_another(card, other, given).items() if value and key not in ("prompt", "added", "written_by")}
             raise Trouble("no_place_for_picture", Repair("make", again), model=called(choice.model), other=called(other.model))

@@ -41,7 +41,7 @@ def what_moved(
     }, Next("look", {"sheet": paper.id, "version": after.id, "beside": before.id}, call.say("change.next.look")))
 
 
-@kind("example", as_given=True)
+@kind("example", as_given=True, on_purpose=True)
 def _example(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """A second picture that shows how or who: a sheet by its number, `abcd/v2` for one of its versions, or a file. Without one there is none."""
     if not given:

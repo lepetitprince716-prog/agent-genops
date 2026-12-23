@@ -28,13 +28,15 @@ _back: dict[str, Callable[[dict[str, Any]], Any]] = {}
 _words: dict[str, Callable[[Call, Any], str]] = {}
 _as_given: set[str] = set()
 _in_picture: set[str] = set()
+_on_purpose: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False, in_picture: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
     `in_picture`: it lies in the picture the card takes before it, so the sheet comes with that version on top.
+    `on_purpose`: it is only there when somebody gave it for this one drawing, so no model leaves it out without a word.
     `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
     `words`: says that value in the person's language, for a version that comes from the editor of a card without a prompt.
     """
@@ -45,6 +47,8 @@ def kind(name: str, as_given: bool = False, in_picture: bool = False, back: Call
             _as_given.add(name)
         if in_picture:
             _in_picture.add(name)
+        if on_purpose:
+            _on_purpose.add(name)
         if back:
             _back[name] = back
         if words:
@@ -56,6 +60,10 @@ def kind(name: str, as_given: bool = False, in_picture: bool = False, back: Call
 
 def needs_sheet(takes: dict[str, str]) -> bool:
     return any(what in _kinds for what in takes.values())
+
+
+def given_on_purpose(takes: dict[str, str]) -> set[str]:
+    return {name for name, what in takes.items() if what in _on_purpose}
 
 
 def read_back(takes: dict[str, str], found: dict[str, Any]) -> dict[str, Any]:
