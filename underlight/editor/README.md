@@ -52,7 +52,7 @@ A script of yours takes what it needs from these three and never asks ComfyUI it
 
 `own.js`
 
-- `own(node, name, element, { head, grow, over })`: puts an element on a sheet, below what is there, with `grow` in all the height that is left, with `head` at the right of the title, with `over` over the whole sheet below its head, where it takes no room and lets clicks through. It returns a function that takes it away. Call it in `standing`: calling it again with the same element does nothing, and a file that was undone or opened again has new nodes.
+- `own(node, name, element, { head, grow, over, label })`: puts an element on a sheet, which ComfyUI calls `label` to a person, below what is there, with `grow` in all the height that is left, with `head` at the right of the title, with `over` over the whole sheet below its head, where it takes no room and lets clicks through. It returns a function that takes it away. Call it in `standing`: calling it again with the same element does nothing, and a file that was undone or opened again has new nodes.
 
 `developing.js`
 

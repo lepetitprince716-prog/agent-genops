@@ -59,7 +59,7 @@
 .ul-slip.ul-more:not(:focus-within) textarea { mask-image: linear-gradient(#000 calc(100% - 1lh), #0000); }
 .ul-slip.ul-fresh { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); padding-block: 20px; }
 .ul-slip:focus-within { outline: 2px solid var(--ul-youink); outline-offset: -7px; }
-.lg-node .ul-slip :is(textarea, .read) { font-family: var(--hand); }
+:root .lg-node .ul-slip :is(textarea, .read) { font-family: var(--hand); font-weight: 500; }
 .lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; }
 .ul-fresh:has(textarea:placeholder-shown:not(:focus))::before { content: ''; position: absolute; left: 4px; top: 28px; width: 3px; height: 40px; border-radius: 2px; background: var(--ul-youink); }
 

@@ -32,6 +32,8 @@
   .ul-foot .knob-shapes { gap: 8px; }
 }
 /* The words beside the button are whole in every language: where they need more than half a sheet they take the gap as well. */
+.ul-foot .knob-foot { flex-wrap: wrap; }
+.ul-foot .knob-foot > .ul-key { margin-inline-start: auto; }
 @container (min-width: 500px) { .ul-foot .knob-foot { justify-self: end; width: max-content; min-width: 100%; max-width: calc(100% + 40px); } }
 /* On a phone the table opens at 80 %. */
 @media (max-width: 560px) { .ul-foot .knob-said { font: var(--type-word); font-family: var(--values); } }
@@ -49,4 +51,4 @@
 .ul-foot .ul-writes textarea { flex: 1 1 120px; }
 .lg-node .ul-foot .ul-writes textarea { field-sizing: content; min-height: 32px !important; max-height: 80px; padding: 4px 0; font: var(--type-book); background: linear-gradient(currentColor 0 0) 0 100% / 100% var(--space-rule) no-repeat; }
 .lg-node .ul-foot .ul-mine textarea { background-color: var(--ul-yellow); color: var(--ul-youink); }
-:is(.lg-node, .ul-tried) :is(.knob-seed, .knob-range .knob-number) input { field-sizing: content; width: auto !important; min-width: 2ch; max-width: 9ch; }
+:is(.lg-node, .ul-tried) :is(.knob-seed, .knob-range .knob-number) input { field-sizing: content; width: auto !important; min-width: 2ch; }
