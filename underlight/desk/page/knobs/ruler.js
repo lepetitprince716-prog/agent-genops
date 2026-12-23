@@ -40,7 +40,7 @@ export function scale({ knob, places, moved, rested, back, slim = false, zero = 
     marks.replaceChildren(drawn(ticks(knob, wide).map(({ value, tall }) => `<path d="M${within(x(value), 1, wide - 1).toFixed(1)} ${BASE - (tall ? made.tall : made.small)}V${BASE}" stroke="var(--knob-${tall ? 'mark' : 'tick'})" stroke-width="${tall ? 2 : 1.5}"/>`).join('')
       + `<path d="${ruled(1, wide - 1, BASE, { width: 2, seed })}" fill="var(--knob-tick)"/>`))
     done.replaceChildren(drawn(`<path d="${ruled(1, wide - 1, BASE, { width: made.line, seed })}" fill="var(--knob-mark)"/>`))
-    grip.replaceChildren(drawn(`<path d="${ruled(...made.grip, 0, { width: made.line + .2, shake: .4, seed: 9, upright: true })}" fill="var(--knob-mark)"/>`))
+    grip.replaceChildren(drawn(`<path d="${ruled(...made.grip, 0, { width: made.line + .2, shake: .3, seed: 9, upright: true })}" transform="rotate(-.8 0 ${BASE})" fill="var(--knob-mark)"/>`))
     dot.replaceChildren(drawn(`<circle r="${slim ? 3.6 : 5}" fill="var(--knob-paper)" stroke="var(--knob-mark)" stroke-width="2.4"/>`))
     lie()
   }

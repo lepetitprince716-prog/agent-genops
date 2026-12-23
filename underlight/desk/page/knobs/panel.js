@@ -68,7 +68,7 @@ export function panel(door) {
 
   let reached = 0
   function shapesOf(knob) {
-    const shape = shapeOf(knob), ring = one => { const svg = drawn(`<path d="${ringed(42, 46, 7 + knob.shapes.indexOf(one) * 17)}"/>`, 'knob-ring'); return svg }
+    const shape = shapeOf(knob), ring = one => { const svg = drawn(`<path d="${ringed(46, 46, 7 + knob.shapes.indexOf(one) * 17)}"/>`, 'knob-ring'); svg.setAttribute('viewBox', '0 0 46 46'); svg.setAttribute('preserveAspectRatio', 'none'); return svg }
     const turnTo = one => turn(Object.fromEntries(SIDES.map(side => [side, one[side]])))
     const seen = knob.shapes.slice(0, SHOWN), more = knob.shapes.slice(SHOWN)
     const icon = one => { const long = 27 / Math.max(one.width, one.height); const sheet = el('i'); sheet.style.cssText = `width:${Math.round(one.width * long)}px;height:${Math.round(one.height * long)}px`; return sheet }

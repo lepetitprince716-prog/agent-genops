@@ -30,6 +30,9 @@ const WIDE = 1216 / 832
 const measured = {}
 const gone = new Set()
 const isGone = (version, name) => gone.has(name + version?.picture)
+/** In a pane a wide picture stands over the open rulers, or beside them where that shows more of it. `UNDER` is what the rulers and the bars take of the height, `BESIDE` of the width. */
+const UNDER = 733, BESIDE = 364
+const liesLarger = ratio => desk.turning && innerWidth > 680 && innerWidth <= 1100 && innerWidth - BESIDE > (innerHeight - UNDER) * ratio
 const drawing = version => ['waiting', 'drawing'].includes(version?.state)
 
 const table = $('table'), stage = $('stage'), root = document.documentElement
@@ -47,7 +50,9 @@ view(() => {
   body.toggle('rest', !version && !tool && !coming)
   body.toggle('tooled', Boolean(tool) && !liesBeside(tool))
   body.toggle('circling', liesBeside(tool))
-  body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
+  const isShown = Boolean(version || coming) && !tool, beside = isShown && ratio >= .98 && liesLarger(ratio)
+  body.toggle('tall', isShown && ratio < .98 || beside)
+  body.toggle('flat', beside)
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild

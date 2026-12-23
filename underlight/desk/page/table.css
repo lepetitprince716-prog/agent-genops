@@ -194,10 +194,15 @@
   .tall.dials .picture { width: min(100vw - 2 * var(--side-gap) - var(--gap) - 308px, (var(--h) - var(--head) - var(--below)) * var(--ratio)) }
   .tall.dials .words { align-self: start }
   .paired #beside { grid-area: 2 / 2 }
+  .tall.dials .rows { --knob-gap: clamp(8px, 1.6dvh - 6px, 12px) }
+  .flat.dials .stage { grid-area: 1 / 1 }
+  .flat.dials .words { grid-area: 1 / 2 / 3 / 3 }
+  .flat.paired #beside { grid-area: 2 / 1; height: 100% }
 }
 @media (min-width: 1101px) {
   .dials #table, .tall.dials #table { grid-template-columns: minmax(330px, 560px) auto; justify-content: center; grid-template-rows: auto minmax(0, 1fr) }
   .dials .picture, .tall.dials .picture { width: calc((var(--h) - var(--head) - var(--below)) * var(--ratio)); max-width: calc(100vw - 2 * var(--side-gap) - 28px - 440px) }
+  .dials:not(.tall) .picture { max-width: calc(100vw - 2 * var(--side-gap) - 28px - 560px) }
   .paired .words { grid-area: 1 / 1 }
   .paired #beside { grid-area: 2 / 1 }
 }

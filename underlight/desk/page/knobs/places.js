@@ -14,7 +14,7 @@ export const kept = ({ low, high }, value) => clean(within(value, low, high))
 export const snapped = ({ low, high, step }, value) => clean(within(low + Math.round((within(value, low, high) - low) / step) * step, low, high))
 
 /** `[{ value, tall }]`: a mark only where a value can lie, the tall ones at round numbers. `closest` is the least room between two marks. */
-export function ticks({ low, high, step }, wide, closest = 12) {
+export function ticks({ low, high, step }, wide, closest = 14) {
   const range = high - low, power = 10 ** Math.floor(Math.log10(range / 5) + NEAR), tall = [1, 2, 5, 10].map(by => by * power).find(by => by >= step - NEAR && range / by <= 5 + NEAR) ?? range
   const small = [10, 5, 4, 2].map(parts => tall / parts).find(by => Math.abs(by / step - Math.round(by / step)) < NEAR && by / range * wide >= closest) ?? tall
   const first = Math.ceil(low / small - NEAR), last = Math.floor(high / small + NEAR)

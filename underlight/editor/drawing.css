@@ -1,5 +1,7 @@
 .ul-arrows { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1000000; }
 .ul-arrows.under { z-index: 0; }
+/* Beside a chat the sheets lie closer than an arrow is long. */
+:root[data-ul-pane]:not([data-ul-inside]) .ul-arrows { display: none; }
 .ul-arrows g { filter: url(#ul-wax); }
 .ul-arrows path { fill: none; stroke: var(--ul-line); stroke-width: var(--ul-thick, 5px); stroke-linecap: round; stroke-linejoin: round; }
 .ul-arrows .lit { stroke: color-mix(in srgb, var(--ul-line), var(--ul-arrowlit) 60%); stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; opacity: 0; transition: stroke-dashoffset .24s cubic-bezier(.3, 0, .4, 1), opacity 0s .24s; }

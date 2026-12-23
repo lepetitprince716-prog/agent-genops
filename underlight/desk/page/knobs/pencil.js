@@ -5,10 +5,10 @@ export function ruled(from, to, level, { width = 2, shake = .7, seed = 1, uprigh
   const next = random(seed), long = Math.max(1, to - from), steps = Math.max(2, Math.round(long / 4)), bends = Array.from({ length: Math.ceil(long / 70) + 2 }, () => (next() - .5) * 2 * shake)
   const side = by => Array.from({ length: steps + 1 }, (_, step) => {
     const along = long * step / steps, at = along / 70, one = Math.floor(at), ease = (1 - Math.cos((at - one) * Math.PI)) / 2
-    const off = level + bends[one] + (bends[one + 1] - bends[one]) * ease + by * width / 2 * (step % steps ? .84 + next() * .32 : .7), point = [from + along, off]
-    return (upright ? point.reverse() : point).map(value => value.toFixed(1)).join(' ')
+    return [from + along, level + bends[one] + (bends[one + 1] - bends[one]) * ease + by * width / 2 * (step % steps ? .92 + next() * .16 : 1)]
   })
-  return `M${side(-1).join('L')}L${side(1).reverse().join('L')}Z`
+  const [over, below] = [side(-1), side(1).reverse()], round = ([x, y], way) => [-.5, 0, .5].map(turn => [x + way * width / 2 * Math.cos(turn * Math.PI / 2), y + way * width / 2 * (1 + Math.sin(turn * Math.PI / 2))])
+  return `M${[...over, ...round(over.at(-1), 1), ...below, ...round(below.at(-1), -1)].map(point => (upright ? [...point].reverse() : point).map(value => value.toFixed(1)).join(' ')).join('L')}Z`
 }
 
 /** A circle around a choice, drawn by hand. */

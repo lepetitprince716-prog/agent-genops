@@ -6,24 +6,25 @@ import { door } from './rulers.js'
 import { h } from './signs.js'
 import { elementOf, isInner, sheets, standing } from './table.js'
 
-const page = document.documentElement, LEAST = 180, APART = 28, SURELY = 48
+const page = document.documentElement, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
 const print = pair(door), strip = h('div', { className: 'ul-hand ul-before' })
 let takeAway = null, at = null
 
-/** The picture before lies whole under the rulers where there is room for it, else as a strip under the new one. The strip keeps its place also
+/** The picture before lies whole under the rulers or under the new one where there is room for it, else as a strip under the new one. The strip keeps its place also
  *  while there is nothing to compare with, so that a new picture moves nothing. */
 function place() {
   const all = sheets().filter(({ element }) => element), by = role => all.find(sheet => sheet.role === role), writes = by('writes') ?? by('numbers'), gives = by('gives')
   if (!('ulKnobs' in page.dataset) || isInner(app.canvas.graph) || !writes || !gives) return leave()
-  const wide = writes.element.offsetWidth, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
+  const wide = writes.element.offsetWidth, stripHigh = at ? strip.offsetHeight : 0, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
   const from = writes.node.pos[1] + writes.element.offsetHeight, isFree = all.every(({ node }) => node.pos[1] < from || node.pos[0] >= writes.node.pos[0] + wide)
   // The strip makes its sheet higher and would so make room for the whole print, which takes the strip away again. So it does not count, and there has to be room to spare.
-  const high = gives.element.offsetHeight - top - (at ? strip.offsetHeight : 0), whole = left <= -wide && high > LEAST + (at ? SURELY : 0) && isFree
-  print.classList.toggle('knob-whole', whole)
-  if (whole) {
+  const high = gives.element.offsetHeight - top - stripHigh, spare = LEAST + (at ? SURELY : 0), under = left <= -wide && high > spare && isFree && { left, top, width: wide, height: high }
+  const lies = under || left <= -wide && below(all, gives, from, gives.element.offsetHeight - stripHigh, LEAST + (at ? CLOSE : 0))
+  print.classList.toggle('knob-whole', Boolean(lies))
+  if (lies) {
     drop()
     if (print.parentElement !== gives.element) gives.element.append(print)
-    Object.assign(print.style, { left: `${left}px`, top: `${top}px`, width: `${wide}px`, height: `${high}px` })
+    for (const [side, size] of Object.entries(lies)) print.style[side] = `${size}px`
     return
   }
   print.removeAttribute('style')
@@ -32,6 +33,12 @@ function place() {
   drop()
   takeAway = own(gives.node, 'before', strip)
   at = gives.node
+}
+/** The place under the new picture down to where the rulers end, and no higher than the picture itself needs. */
+function below(all, { node, element }, ends, high, spare) {
+  const width = element.offsetWidth, picture = element.querySelector('[data-media-region] img'), its = picture?.naturalWidth ? width * picture.naturalHeight / picture.naturalWidth + HEAD : Infinity
+  const top = high + CLOSE, height = Math.min(ends - node.pos[1] - top, its)
+  return height > spare && all.every(({ node: other }) => other.pos[1] <= node.pos[1] || other.pos[0] + 1 < node.pos[0]) && { left: 0, top, width, height }
 }
 function drop() {
   takeAway?.()

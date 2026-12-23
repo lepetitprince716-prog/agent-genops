@@ -1,4 +1,5 @@
 import { follow, moment } from './moment.js'
+import { atOnce } from './rulers.js'
 import { sheetAt, sheets, standing } from './table.js'
 
 const page = document.documentElement
@@ -6,10 +7,10 @@ const HEAD = 24, STRENGTH = { rest: 1, broken: 1, drawing: .85, done: .5 }, REAC
 const lamp = Object.assign(document.createElement('div'), { className: 'ul-lamp' })
 let last = '', lit = null
 
-/** Where the work is, else the finished picture, else where one writes. Beside a chat the rulers keep the light: it would jump to and fro with every turn of them. */
+/** Where the work is, else the finished picture, else where one writes. Open rulers keep the light: beside a chat, and where a picture takes a moment only, it would jump to and fro with every turn of them. */
 function wanted(all) {
   const { phase, at, preview } = moment(), by = role => all.find(sheet => sheet.role === role)
-  if (page.hasAttribute('data-ul-pane') && page.hasAttribute('data-ul-knobs') && !page.hasAttribute('data-ul-inside') && (by('writes') ?? by('numbers'))) return by('writes') ?? by('numbers')
+  if (page.hasAttribute('data-ul-knobs') && (phase !== 'drawing' || page.hasAttribute('data-ul-pane') || atOnce()) && !page.hasAttribute('data-ul-inside') && (by('writes') ?? by('numbers'))) return by('writes') ?? by('numbers')
   if (phase !== 'drawing') last = ''
   else if (at) last = at
   return (phase === 'drawing' && ((preview && !page.hasAttribute('data-ul-inside') && by('gives')) || sheetAt(last))) || by(phase === 'done' ? 'gives' : 'writes') || by('numbers') || all[0]

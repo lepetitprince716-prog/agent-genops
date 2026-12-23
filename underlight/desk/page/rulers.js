@@ -182,13 +182,13 @@ function lies(whole) {
 }
 view(() => {
   if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top())) return lies(false)
-  const key = [innerWidth, innerHeight, rulers.querySelectorAll('.knob').length, Boolean(top()?.picture)].join()
+  const key = [innerWidth, innerHeight, rulers.querySelectorAll('.knob').length, body.classList.contains('flat'), Boolean(top()?.picture)].join()
   lies(key === settled.key ? settled.is : body.classList.contains('paired'))
   if (key === settled.key) return
   setTimeout(() => {
     const [room, sheet, picture] = [table, work, document.querySelector('.picture') ?? work].map(place => place.getBoundingClientRect())
     // in a narrow pane there is room below the picture, elsewhere below the words
-    settled = { key, is: sheet.height > 0 && sheet.top < room.top + 8 && Boolean(top()?.picture) && room.bottom - (innerWidth > 680 ? sheet : picture).bottom > ROOM }
+    settled = { key, is: sheet.height > 0 && sheet.top < room.top + 8 && Boolean(top()?.picture) && room.bottom - (innerWidth > 680 && !body.classList.contains('flat') ? sheet : picture).bottom > ROOM }
     show()
   })
 })

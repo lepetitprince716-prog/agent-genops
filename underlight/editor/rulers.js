@@ -7,7 +7,7 @@ import { allTold, heed, layOut, outside, turn, values } from './live.js'
 import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { said, step } from './said.js'
-import { current, facts, fields, giveBack, lay } from './sheet.js'
+import { current, facts, fields, giveBack, lay, open } from './sheet.js'
 import { h } from './signs.js'
 import { sheets, standing } from './table.js'
 
@@ -126,6 +126,15 @@ export const door = {
     await ask('try_values', { setting, sheet: current().sheet, ...style && { style }, ...given.length && { values: given } })
   },
   isDrawing: drawing,
+  wearsStyles: () => Boolean(said()),
+  async openStyles() {
+    const { openDrawers } = await import('/underlight/page/drawers/drawers.js'), { sheet, choice } = current()
+    const turnTo = given => { door.turn(given, { still: false }); door.letGo() }
+    openDrawers({
+      on: 'style', language: language(), sheet, model: values().model?.value ?? choice, styles: values().styles?.value ?? [],
+      wear: styles => turnTo({ styles }), drawWith: ({ model, base, styles = [] }) => turnTo({ base, styles, ...model && { model } }), lay: ({ sheet }) => open(sheet)
+    })
+  },
   async drawAtOnce(on) {
     if (told) told = { ...told, takes: { ...told.takes, at_once: on } }
     tell()
