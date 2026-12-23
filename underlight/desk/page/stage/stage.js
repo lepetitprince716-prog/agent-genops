@@ -220,7 +220,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   const touches = new Map()
 
   /** What fills the picture is ground to the hand, like a wall, until one has touched it. */
-  const loose = one => one.thing.name === picked || one.thing.shape !== 'wall' && seeing.share(one, setting) < 0.3
+  const loose = one => one.thing.name === picked || one.thing.shape !== 'wall' && seeing.share(one, setting) < (one.figure ? 0.3 : 0.18)
 
   set.addEventListener('pointerdown', event => {
     hint.hidden = true

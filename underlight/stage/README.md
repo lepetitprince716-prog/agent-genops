@@ -17,6 +17,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
 | `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `draw.js` WebGL and a plain way without |
 | `desk.py`, `nodes.py` | the operations and the node |
+| `letters.py`, `letter.md` | the stage for an AI that can only chat: what is copied into the chat, and its answer |
 
 ## The words
 
@@ -43,8 +44,17 @@ Reading also takes wishes, and writes down what they come to: `on` without `at`,
 - A pose is a line in `poses.json`. Turns are in the words of `figure.py`; what is left out is straight. Look at it from two sides before it stays.
 - A shape needs its boxes or its outline in `shapes.py`, a size in `scene.SHAPES`, and the same in `desk/page/stage/shapes.js`.
 
+## How it behaves under the hand
+
+- What comes from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People may stand behind a counter.
+- What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
+- Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them.
+- Yellow is what differs from the AI's. What a person put up themselves has yellow only on its name.
+- `mount.js` tells the page through `desk.speaks` what the AI is asked while the stage is up. `standsNew` puts a stage that an AI has just set up onto the table by itself.
+
 ## What bites
 
+- `hear` in the page's `server.js` keeps one listener for each kind of news. Whoever needs `sheet` too is called from `desk.js`.
 - `draw.js` lights the stage by the same rule as `pictures.py`, so that the page shows what the model is given. Change both.
 - What is saved in Blender comes back while ComfyUI runs; after a restart `bring_from_blender` reads the file. Files are opened with their scripts switched off.
 - The hands' part gives the stage element no class named like one of its parts: a class `joint` on the whole stage once made it 32 px wide while a joint was held.
