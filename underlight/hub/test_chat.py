@@ -464,7 +464,7 @@ class Program(unittest.TestCase):
     def test_a_program_started_during_a_call_does_not_touch_the_line(self):
         code = f"""import sys; sys.path.insert(0, {str(PACK.parent)!r})
 import subprocess
-from {PACK.name}.hub import mcp_door
+from underlight.hub import mcp_door
 def do(self, name, given, patience=45):
     read = subprocess.run([sys.executable, '-c', 'import sys; print("loose"); print(repr(sys.stdin.read()), file=sys.stderr)'], timeout=10, stderr=subprocess.PIPE)
     return {{'ok': True, 'result': {{'read': read.stderr.decode().strip()}}, 'next': None}}

@@ -53,6 +53,12 @@ class Taking(unittest.TestCase):
         self.assertEqual(json.loads((self.piece / "piece.json").read_text("utf-8"))["asked"], ["circle", "light"])
         self.assertTrue((self.piece / "cards" / "circle_it").is_dir() and (self.piece / "cards" / "light").is_dir())
 
+    def test_nodes_of_others_get_no_button_from_a_part_nobody_asked_for(self):
+        self.take("poster")
+        self.assertFalse((self.piece / "editor" / "drawers.js").exists())
+        self.take("drawers")
+        self.assertTrue((self.piece / "editor" / "drawers.js").exists())
+
     def test_what_somebody_built_on_a_piece_comes_along_when_more_is_taken(self):
         self.take("moss", tests=True)
         (self.piece / "moss" / "mine").mkdir()

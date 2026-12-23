@@ -26,6 +26,8 @@ _ROOT = ("__init__.py", "nodes.py", "prestartup_script.py", "LICENSE")
 _DESK = ("cli.py", "PRIVACY.md")
 _WHOLE_LIES_AT = "https://github.com/lepetitprince716-prog/agent-genops/blob/main/"
 _TESTS = ("check.py", "ARCHITECTURE.md")
+_ON_FOREIGN_NODES = {"editor/drawers.js": "drawers"}
+"""What puts a button on the nodes of others is only for who asked for that part."""
 _NOTE = "piece.json"
 _NOT_KEPT = {"__pycache__", ".state"}
 _TO_READ = ("fonts", "skills")
@@ -72,6 +74,8 @@ class Piece:
 
     def _takes(self, name: Path) -> bool:
         said, parts = name.as_posix(), name.parts
+        if _ON_FOREIGN_NODES.get(said, "") not in ("", *self.asked):
+            return False
         tested = name.with_name(name.name.removeprefix("test_")).as_posix()
         if "__pycache__" in parts or said.startswith(BUILDERS) or tested.startswith(BUILDERS) or not self.tests and said.startswith(_NOT_NEEDED):
             return False

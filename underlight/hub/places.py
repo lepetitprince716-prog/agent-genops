@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 PACK = Path(__file__).resolve().parents[1]
+IS_PIECE = (PACK / "piece.json").is_file()
+"""Somebody took one part alone."""
 _LAST_START = PACK / ".state" / "last_start.json"
 _lock = threading.RLock()
 

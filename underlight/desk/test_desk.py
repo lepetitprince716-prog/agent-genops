@@ -188,7 +188,9 @@ class Opening(Desk):
         self.assertIn(CARD, [card["id"] for card in page["cards"]])
 
     def test_the_first_start_is_for_those_without_a_model(self):
-        with mock.patch.object(opening, "missing", return_value=[{"name": "a file", "bytes": 1}]):
+        with mock.patch.object(opening, "missing", return_value=[{"name": "a file", "bytes": 1}]), mock.patch.object(places, "IS_PIECE", False):
+            with mock.patch.object(places, "IS_PIECE", True):
+                self.assertFalse(self.do("open_page")["first_start"], "who took one part alone asked for no model")
             self.assertTrue(self.do("open_page")["first_start"])
             self.do("choose", begun=True)
             self.assertFalse(self.do("open_page")["first_start"])

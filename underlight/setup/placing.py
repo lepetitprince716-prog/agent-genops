@@ -12,7 +12,7 @@ from ..hub import Repair, Trouble, places
 from ..machine import ComfyInstall, Unknown, comfy_installs, comfyui_at, comfyui_version
 
 WHOLE, PIECE = "underlight-sketchiii", "underlight-piece"
-FOLDER = PIECE if (places.PACK / "piece.json").is_file() else WHOLE
+FOLDER = PIECE if places.IS_PIECE else WHOLE
 EXTRAS = "extras"
 """Add-ons lie beside the pack in the repository and inside it once it is installed. They do nothing until somebody switches them on."""
 _LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,7 @@ import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from itertools import count, islice
 from pathlib import Path
 from queue import Queue
 from typing import Any
@@ -43,10 +45,11 @@ def main() -> int:
     asked.add_argument("--no-tests", action="store_true")
     args = asked.parse_args()
     ports: Queue[int] = Queue()
-    for number in range(args.at_once):
-        ports.put(args.port + number)
+    free = [*islice(filter(_is_free, count(args.port)), args.at_once)]
+    for port in free:
+        ports.put(port)
 
-    offered = _of_the_whole(args.comfyui.resolve(), args.port)
+    offered = _of_the_whole(args.comfyui.resolve(), free[0])
 
     def alone(part: str) -> list[str]:
         port = ports.get()
@@ -93,6 +96,13 @@ def _of_the_whole(comfyui: Path, port: int) -> set[str]:
         shutil.copytree(places.PACK, base / "custom_nodes" / placing.WHOLE, ignore=shutil.ignore_patterns("__pycache__", ".state"))
         with _running(comfyui, base, port):
             return _nodes(port, placing.WHOLE)
+
+
+def _is_free(port: int) -> bool:
+    """Another ComfyUI that answers there would be taken for the one with the part."""
+    with socket.socket() as there:
+        there.settimeout(1)
+        return there.connect_ex(("127.0.0.1", port)) != 0
 
 
 def _make_folders(base: Path) -> None:
