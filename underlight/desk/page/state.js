@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', movesOn: '', rowOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', movesOn: '', rowOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false
 }
 
 const views = []
@@ -67,7 +67,7 @@ export const listenToHand = act => { hand = act }
 export function followTop() {
   const version = drawnFromWords(top()), its = desk.known.sheet === desk.sheet?.id
   if (desk.unsent && (!version || version.card !== desk.card.id || !its)) return
-  if (!desk.unsent && desk.known.on !== version?.id) Object.assign(desk, { letGo: null, brought: {} })
+  if (!desk.unsent && desk.known.on !== version?.id) Object.assign(desk, { letGo: null })
   if (!version && desk.waiting && !desk.waiting.given.sheet) {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })

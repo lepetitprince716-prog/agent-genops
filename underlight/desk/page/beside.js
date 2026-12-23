@@ -5,6 +5,7 @@ import { laid } from './envelopes.js'
 import { askedBy, question, questionKey } from './guest.js'
 import { becomes, isOwn, paperNote } from './own.js'
 import { trail, wayKey } from './way.js'
+import { compared } from './rulers.js'
 
 const place = $('beside'), phone = matchMedia('(max-width: 560px)')
 const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}`, ...given }, h('div', { class: 'paper' }), inside)
@@ -13,12 +14,12 @@ const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}
 view(() => {
   const version = top(), asked = question(), has = document.body.classList
   const free = version && has.contains('tall') && !desk.open && !desk.turning && !desk.connecting && !desk.hand
-  const kind = !free ? '' : asked ? 'asks' : isOwn(version) ? 'own' : desk.sheet.versions.filter(other => other.picture).length > 1 ? 'way' : ''
+  const kind = has.contains('paired') ? 'pair' : !free ? '' : asked ? 'asks' : isOwn(version) ? 'own' : desk.sheet.versions.filter(other => other.picture).length > 1 ? 'way' : ''
   place.hidden = !kind
   for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
-  has.toggle('flanked', Boolean(kind))
+  has.toggle('flanked', Boolean(kind) && kind !== 'pair')
   if (['way', 'asks'].includes(kind) && phone.matches) has.add('held')
-  fill(place, kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
+  fill(place, kind === 'pair' ? kind : kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'pair' ? sheet('compared', compared) : kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
     : kind === 'own' ? [paperNote() && sheet('lifted', paperNote()), ...becomes().map(laid)]
       : kind === 'way' ? sheet('goes', trail()) : [])
   if (kind === 'way') place.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })

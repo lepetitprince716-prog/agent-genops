@@ -5,7 +5,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | File | Does |
 |---|---|
 | `ruler.js` | one value: the scale, the number to write over, the words at their numbers |
-| `panel.js` | all rows of a sheet, the other parameters, giving back, when to draw |
+| `panel.js`, `list.js` | all rows of a sheet, the other parameters, giving back, when to draw; a list that opens at what was touched |
 | `hang.js` | five values as one strip under the ruler |
 | `pair.js` | the picture before, to compare with |
 | `places.js` | where marks, words and bands lie; only numbers, tested with Node |
@@ -27,9 +27,11 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | `tryFive(id, style, values)` | without `values` the server chooses |
 | `five(version)` | the strip as it is now, see below |
 | `pickOne(number)`, `closeFive()`, `stop()` | |
+| `outside()` | `Sheet.outside`: the names somebody laid out, or `null` for the usual ones |
+| `canTryFive(knob)` | whether the picture on top can be drawn five times now |
 | `drawAtOnce(on)` | the person chooses when to draw |
-| `key` | the one button that draws, an element of the door. Without it the panel ends above |
-| `openStyles()` | optional: where another style is chosen |
+
+Not every door has these: `key()` gives the one button that draws, and the panel puts it at its foot; `openStyles()` opens the place where styles are chosen; `undo()` gives what takes the last giving back back, or nothing; `others()` more rows for the list of other parameters, `[{ name, act }]`; `extra()` elements of the door that belong under the rulers, such as what should not be in the picture.
 
 `five(version)`: `{ knob, style, ratio, look: { x, y }, value, pictures: [{ value, src, share, preview }] }`. `look` is the place of the picture to begin with, 0 to 1. `src` is there when a picture is finished; `share` and `preview` while it is drawn.
 
@@ -45,4 +47,6 @@ Colours: `--knob-paper`, `-text`, `-quiet`, `-mark`, `-tick`, `-yellow`, `-youin
 - A typed number stays as it was typed. Only the ruler goes by steps.
 - The strip stretches its ruler where values lie close together, so that no band gets too narrow: `strip()` in `places.js`.
 - Under `pointerdown` the event does not go on, or ComfyUI drags the sheet. The page's own `pointerdown` in `live.js` listens on the way down.
+- A list opens in the browser's top layer, but stays where it was opened in the document: so it has the colours of its sheet, and no scaled table bends it.
+- A row is laid anew only when what it shows has changed. The panel itself is one element for the whole life of the page; hang it back wherever the sheet is laid again.
 - Marks and lines have no `filter`: ComfyUI's table is scaled, and a filter is worked out anew at every zoom.

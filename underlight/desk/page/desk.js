@@ -3,6 +3,7 @@ import { ask, hear, listen, offered, speak, spoken } from './server.js'
 import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
 import { flip, lay, lift } from './actions.js'
 import { follow, watch } from './live.js'
+import { askAgain } from './rulers.js'
 import './top.js'
 import './first.js'
 import './table.js'
@@ -102,7 +103,7 @@ hear('settings', ({ settings }) => {
   const chosen = settings.desk ?? {}
   if (settings.models?.base !== desk.base) { desk.base = settings.models?.base; learnCards() }
   desk.waiting = chosen.waiting ?? null
-  desk.atOnce = Boolean(settings.cards?.at_once)
+  if (settings.cards?.at_once !== desk.atOnce) { desk.atOnce = settings.cards?.at_once; askAgain() }
   desk.depth = chosen.depth ?? desk.depth
   if (chosen.language && desk.opened && chosen.language !== spoken() && !location.search.includes('language=')) return open()
   show()

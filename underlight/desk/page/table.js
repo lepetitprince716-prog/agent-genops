@@ -3,7 +3,8 @@ import { known, say, sentences, spoken, told } from './server.js'
 import { desk, drawnFromWords, filmOf, isWall, nameOf, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
-import { pickOne, tried, valueOf } from './dials.js'
+import { tried, valueOf } from './dials.js'
+import { pickOne } from './rulers.js'
 import { slip } from './slip/slip.js'
 import { lamp } from './lamp/lamp.js'
 import { lettersOver } from './lettering/mount.js'
@@ -103,7 +104,7 @@ function picture(version, name) {
       moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : stageOf(version) ? act('solid', say('stage.open'), { onclick: () => setUp(desk.sheet.id, version.id) }) : mover && act('move', mover.name, { onclick: () => take(moves ? version.card : mover.id) })
     ] : []))),
-    seen(version, name), drawnOver && saidOf(version),
+    seen(version, name), h('div', { class: 'under' }), drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
 }
 

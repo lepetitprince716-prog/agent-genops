@@ -286,14 +286,14 @@ class Page(unittest.TestCase):
             globalThis.document = { documentElement: { lang: 'en' } }
             const asked = []
             globalThis.fetch = async (path, { body }) => { asked.push([path.split('/').pop().split('?')[0], JSON.parse(body)]); return { json: async () => ({ ok: true, result: {} }) } }
-            const { desk, followTop } = await import('./state.js'), { giveBack, takeBack, typed, valueOf, isTurned, canTry } = await import('./dials.js')
+            const { desk, followTop } = await import('./state.js'), { giveBack, takeBack, set, valueOf, isTurned, canTry } = await import('./dials.js')
             const cfg = { id: 'cfg', low: 1, high: 8, step: 0.1, tested: 5 }
             desk.cards = [desk.card = { id: 'c', settings: [], takes: { idea: 'words' }, model: 'm', models: [{ id: 'm', dials: [cfg] }] }]
             desk.sheet = { id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'm', idea: 'a fox', state: 'done', settings: { cfg: 4 }, touched: ['cfg'], given_back: {} }] }
             followTop()
             const now = () => [valueOf('cfg'), 'cfg' in desk.touched, isTurned()], seen = [now()]
-            typed(cfg, 54)
-            seen.push([...now(), desk.brought.cfg, canTry()])
+            set({ cfg: 8 })
+            seen.push([...now(), canTry()])
             await giveBack(['cfg'])
             seen.push(now())
             takeBack()
@@ -301,7 +301,7 @@ class Page(unittest.TestCase):
             console.log(JSON.stringify([seen, asked.filter(([name]) => name === 'give_back')]))
             process.exit(0)
         """
-        self.assertEqual(self.played(code), [[[4, True, False], [8, True, True, True, True], [4, False, False], [8, True, True]], [["give_back", {"sheet": "a", "settings": ["cfg"]}]]])
+        self.assertEqual(self.played(code), [[[4, True, False], [8, True, True, True], [4, False, False], [8, True, True]], [["give_back", {"sheet": "a", "settings": ["cfg"]}]]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_nothing_is_laid_anew_under_a_number_that_is_being_typed(self):

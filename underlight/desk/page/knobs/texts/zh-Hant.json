@@ -4,5 +4,14 @@
  "knobs.reach": "{low} 到 {high}",
  "knobs.colon": "：",
  "knobs.try_five": "試五種",
- "knobs.try_five.long": "試五種，{time}"
+ "knobs.try_five.long": "試五種，{time}",
+ "knobs.tested.word": "建議",
+ "knobs.others": "其他參數",
+ "knobs.all": "其餘 {count} 種",
+ "knobs.on": "開",
+ "knobs.off": "關",
+ "knobs.five_seeds": "換種子畫五張",
+ "knobs.compare": "和剛才比",
+ "knobs.other_words": "另一段提示詞",
+ "knobs.back": "換回這張"
 }

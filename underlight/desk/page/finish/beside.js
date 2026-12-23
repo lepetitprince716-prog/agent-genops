@@ -1,5 +1,6 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
+import { ruler as oneRuler } from '../knobs/ruler.js'
 
 let worn = false
 export function styled() {
@@ -11,18 +12,11 @@ export function styled() {
 export const ways = (known, now, choose) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
   h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now?.id), onclick: () => choose(id) }, name)))
 
-/** One number on the desk's own ruler. `set` hears every move, `done` when the hand lets go. */
+/** One number on the desk's own ruler. `set` hears every move, `null` for the tested value; `done` when the hand lets go. */
 export function ruler(dial, held, set, ends, done) {
-  const now = held ?? dial.tested, facts = value => JSON.stringify({ low: dial.low, high: dial.high, now: value, tested: dial.tested, ticks: Math.round((dial.high - dial.low) / dial.step) })
-  const written = value => String(Number(value.toFixed(2)))
-  const number = h('input', { type: 'number', class: 'number', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: written(now), onchange: event => {
-    const value = event.target.valueAsNumber
-    if (Number.isFinite(value)) set(Math.min(dial.high, Math.max(dial.low, Math.round(value / dial.step) * dial.step)))
-    done()
-  } })
-  const drawn = h('div', { class: 'ruler', 'data-pen': 'ruler', 'data-facts': facts(now) }, h('input', { type: 'range', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(now),
-    oninput: event => { const value = Number(event.target.value); set(value); number.value = written(value); drawn.dataset.facts = facts(value) }, onchange: done, ondblclick: () => { set(null); done() } }))
-  return h('div', { class: `dial ${held !== null ? 'yours' : ''} ${ends ? 'with-ends' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), number), drawn, ends && h('p', { class: 'ends quiet' }, ...ends.map(end => h('span', {}, end))))
+  const one = oneRuler({ knob: { ...dial, ...ends && { ends } }, say, letGo: done, turned(value) { const free = value === dial.tested; set(free ? null : value); one.set({ value, held: !free }) } })
+  one.set({ value: held ?? dial.tested, held: held !== null })
+  return one.element
 }
 
 /** What it costs before it begins: a download, or the seconds this computer needs. Nothing is said about one that never ran it. */

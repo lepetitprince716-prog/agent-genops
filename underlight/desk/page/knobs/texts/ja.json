@@ -4,5 +4,14 @@
  "knobs.reach": "{low} から {high} まで",
  "knobs.colon": "：",
  "knobs.try_five": "五通り試す",
- "knobs.try_five.long": "五通り試す {time}"
+ "knobs.try_five.long": "五通り試す {time}",
+ "knobs.tested.word": "おすすめ",
+ "knobs.others": "ほかの設定",
+ "knobs.all": "ほか{count}種類",
+ "knobs.on": "オン",
+ "knobs.off": "オフ",
+ "knobs.five_seeds": "シードを変えて5枚描く",
+ "knobs.compare": "さっきと比べる",
+ "knobs.other_words": "別の文",
+ "knobs.back": "この絵に戻す"
 }

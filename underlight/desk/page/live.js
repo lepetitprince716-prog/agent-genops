@@ -1,13 +1,11 @@
 import { hands } from './hands.js'
 import { ask, hear, listening } from './server.js'
-import { desk, drawnFromWords, followTop, listenToHand, show, top, turnedSince } from './state.js'
+import { desk, followTop, listenToHand, model, show, turnedSince } from './state.js'
 import { act, lift } from './actions.js'
-import { dials, valueOf } from './dials.js'
+import { dials, own, valueOf } from './dials.js'
 
 const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'partsOn', 'largerOn', 'movesOn', 'rowOn', 'keepsOn', 'savingOn']
 const acts = new Set(), steps = []
-
-const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
 
 let down = false
 const table = hands({
@@ -40,18 +38,20 @@ listenToHand(() => table.names().map(name => [name, table.own(name).value]))
 export const isBusy = () => table.busy()
 
 /** Words for the model that were just changed reach the sheet before it is drawn. */
-export async function allTold() {
-  for (let left = 30; left && table.own('prompt'); left--) await new Promise(done => setTimeout(done, 50))
+export async function allTold(everything = false) {
+  for (let left = 30; left && (table.own('prompt') || everything && table.names().length); left--) await new Promise(done => setTimeout(done, 50))
 }
 
 /** `{ cfg: { value, was, by, why, held, turned, outside } }` for the sheet on the table. */
 export function values() {
   const version = own(), turned = turnedSince(version), outside = desk.sheet?.outside
-  const all = [...dials().map(({ id }) => id), ...desk.card.settings.filter(({ kind }) => kind === 'seed').map(({ id }) => id)]
-  return Object.fromEntries(all.map(name => {
-    const its = turned[name], mine = table.own(name), was = version?.given_back?.[name] ?? version?.settings[name] ?? dials().find(({ id }) => id === name)?.tested
-    return [name, { value: valueOf(name), was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || name in desk.touched, turned: valueOf(name) !== was || Boolean(its), outside: !outside || outside.includes(name) }]
-  }))
+  const all = new Set([...dials().map(({ id }) => id), ...desk.card.settings.filter(({ kind, stands_for }) => kind !== 'words' && !stands_for).map(({ id }) => id), ...valueOf('styles') ? ['styles'] : []])
+  const differs = (one, other) => JSON.stringify(one) !== JSON.stringify(other)
+  const chosen = { value: model(), was: version?.choice ?? model(), by: turned.model?.by ?? '', why: turned.model?.why ?? '', held: Boolean(desk.model), turned: Boolean(version) && model() !== version.choice, outside: !outside || outside.includes('model') }
+  return Object.fromEntries([['model', chosen], ...[...all].map(name => {
+    const its = turned[name], mine = table.own(name), value = valueOf(name), was = version?.given_back?.[name] ?? version?.settings[name] ?? (version ? dials().find(({ id }) => id === name)?.tested : value)
+    return [name, { value, was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || name in desk.touched, turned: differs(value, was) || Boolean(its), outside: !outside || outside.includes(name) }]
+  })])
 }
 
 /** The person's hand turns values. `still` while the finger is down. On a card that has drawn nothing here yet the page keeps them until it draws. */
@@ -96,12 +96,6 @@ function keepStep(given) {
   if (Object.keys(step).length) steps.push({ sheet: desk.sheet?.id, step })
   if (steps.length > STEPS) steps.shift()
   before = {}
-}
-
-export async function drawsAtOnce(on) {
-  desk.atOnce = on
-  show()
-  await act('draw_at_once', { on })
 }
 
 /** After a lost connection or a sleep nobody knows what was missed. */

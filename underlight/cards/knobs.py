@@ -15,6 +15,7 @@ def knobs_of(
     sheet: Annotated[str, "Which sheet. Empty: one that nothing was drawn on yet."] = "",
     card: Annotated[str, "Whose values. Empty: the card that drew last."] = "",
     model: Annotated[str, "Empty: the one that would draw next."] = "",
+    settings: Annotated[dict[str, Any], "What a page holds for a sheet that nothing was drawn on yet."] = {},
 ) -> Answer:
     """What can be turned here, in the order it is shown, and how long a picture takes."""
     paper = sheets.read(call, sheet) if sheet else None
@@ -23,7 +24,8 @@ def knobs_of(
     choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
     kept = holding.carried(before, its, choice, True) if before else {}
     known = its.known(call, choice)
-    settings = its.settings(kept, choice, known, [kept])
+    held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
+    settings = its.settings({**kept, **held}, choice, known, [kept])
     return Answer({"knobs": _in_order(call, its, choice, settings, known),"takes": _takes(call, its, choice, settings, _made_from(paper, before))})
 
 

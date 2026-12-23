@@ -24,7 +24,8 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
 | `page/light.js`, `pens.js`, `icons.js` | the one lamp, lines drawn by hand, signs |
 | `page/live.js`, `hands.js` | what is turned on the sheet by a person or an AI before it is drawn; `hands.js` is used by ComfyUI's editor too |
-| `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; the rows that show it |
+| `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; what one writes on a card, and what is turned and not drawn yet |
+| `page/knobs/`, `rulers.js` | everything that can be turned, the same as in ComfyUI's editor, and the page's side of it. `knobs/README.md` says what it needs |
 | `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
 | `page/outside.js` | the sheet of a card whose picture comes from outside; `page/services.js` switches such add-ons on and off below the node packs |
 | `page/first.js`, `drawer.js`, `tasks.js` | first start; models, computer and AI programs; downloads |

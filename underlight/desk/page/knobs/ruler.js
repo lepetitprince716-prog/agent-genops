@@ -1,6 +1,8 @@
 import { drawn, ruled, sign } from './pencil.js'
 import { kept, plain, same, snapped, standing, ticks, within, worded } from './places.js'
 
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('knobs.css', import.meta.url).href }))
+
 export const el = (tag, name, ...inside) => {
   const element = document.createElement(tag)
   if (name) element.className = name
@@ -50,7 +52,7 @@ export function scale({ knob, places, moved, rested, back }) {
     element.ariaValueNow = String(its.value)
     element.ariaValueText = worded(knob, its.value)
   }
-  const settle = () => { element.classList.add('settles'); setTimeout(() => element.classList.remove('settles'), 140) }
+  const settle = () => { element.classList.add('knob-settles'); setTimeout(() => element.classList.remove('knob-settles'), 140) }
   const set = value => { if (!same(value, its.value)) { its.value = value; moved(value) } }
   const end = () => { clearTimeout(waits); waits = 0; rested() }
 
@@ -174,7 +176,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
   const last = () => same(its.value, its.drawn) || its.drawn === undefined ? its.before : its.drawn
 
   function write() {
-    element.classList.toggle('held', Boolean(its.held))
+    element.classList.toggle('knob-held', Boolean(its.held))
     number.write(its.value)
     why.textContent = why.title = [its.by, its.why].filter(Boolean).join(say('knobs.colon'))
     why.hidden = !its.why

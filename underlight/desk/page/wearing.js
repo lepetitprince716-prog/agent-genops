@@ -1,5 +1,5 @@
 import { h } from './dom.js'
-import { known, say } from './server.js'
+import { say } from './server.js'
 import { desk, drawnFromWords, show, top, turnedSince } from './state.js'
 import { turn } from './live.js'
 import { lift } from './actions.js'
@@ -11,16 +11,14 @@ const worn = name => desk.touched[name] ?? turnedSince(drawnFromWords(top()))[na
 
 const fileName = path => path.split(/[\\/]/).at(-1).replace(/\.[^.]+$/, '')
 
-const titleOf = style => known(`models.for.${style.name}`) ? say(`models.for.${style.name}`) : fileName(style.name)
-
-/** What the picture wears besides the settings of its card. Whoever looks for a style is the one who wants to teach one. */
-export function wears() {
-  if (!desk.offers.has('open_drawer')) return []
-  const teach = desk.offers.has('open_training') && h('a', { class: 'five', href: '/underlight/training/' }, say('desk.teach'))
-  return [['style', 'styles', (worn('styles') ?? []).map(titleOf)], ['base', 'base', [worn('base')].filter(Boolean).map(fileName)]]
-    .filter(([on, , names]) => names.length || on === 'style')
-    .map(([on, setting, names]) => h('div', { class: `list wears ${setting in desk.touched ? 'yours' : ''}` },
-      h('span', {}, say(`drawers.${on}`)), on === 'style' && teach, h('button', { type: 'button', class: 'act', onclick: () => drawers(on) }, icon('more'), h('span', {}, names.join(', ') || say('desk.none')))))
+let base = null
+/** The base model somebody chose instead of the card's own. The styles are rulers. */
+export function wornBase() {
+  const name = worn('base')
+  if (!name || !desk.offers.has('open_drawer')) return []
+  base ??= h('button', { type: 'button', class: 'act', onclick: () => drawers('base') }, icon('more'), h('span'))
+  base.lastChild.textContent = `${say('drawers.base')}  ${fileName(name)}`
+  return [base]
 }
 
 function change(settings, model) {

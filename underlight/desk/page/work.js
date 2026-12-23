@@ -1,11 +1,12 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
 import { desk, drawnFromWords, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
-import { drawsAtOnce, isBusy, turn } from './live.js'
+import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, reply, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
-import { controls, undrawnValues } from './controls.js'
-import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
+import { undrawnValues } from './controls.js'
+import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
+import { door, rulers } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
 import { accept, cardOf, comesFirst, held, liesBeside, take, toolOn, waitsForModel, writes } from './taking.js'
@@ -47,7 +48,7 @@ function fit(text) {
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
-const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
+const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
 $('notes').after(head, idea.place, before, body, rows, wallPlace, paperPlace, beyond, offerPlace, lackPlace, say_, foot, ways)
 form.onsubmit = event => { event.preventDefault(); press().go?.() }
 
@@ -119,6 +120,7 @@ function enter() {
 /** One button for good: made anew between press and release, it would swallow the press that ends the typing of a number. */
 const key = h('button', { type: 'button', class: 'key', onclick: () => press().go?.() })
 const button = () => key.textContent && key
+door.button = key
 let kindNow = ''
 
 /** Whoever opens the values wants to see them on the tools too, until they leave everything to the AI again. */
@@ -189,27 +191,22 @@ view(() => {
   beyond.hidden = !about
   fill(beyond, about && [spoken(), about.key], () => about ? about.make() : [])
   rows.hidden = kind !== 'dials'
-  if (!isBusy()) fill(rows, kind === 'dials' ? [spoken(), desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, begun?.turned, desk.words === begun?.idea, desk.brought, desk.sheet?.outside] : '', () => kind === 'dials' ? controls() : [])
 
   const { says = '', off } = press()
   if (key.textContent !== says) key.textContent = says
   key.disabled = Boolean(off || desk.sending)
   key.classList.toggle('low', Boolean(better))
-  say_.hidden = !(shows.next || kind === 'dials' || kind === 'made' || kind === 'asked')
+  say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : mover(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), desk.quick, desk.atOnce, begun?.turned, kind === 'dials' && [time(), desk.touched, desk.model, Boolean(desk.letGo)]], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? underRulers(begun) : [kind === 'made' && begun && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
   fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
-
-/** Where a picture takes a moment only, letting go of a ruler can be enough. */
-const whenToDraw = () => h('div', { class: 'at-once', role: 'radiogroup' }, ...[[true, 'cards.at_once'], [false, 'cards.at_once.not']].map(([on, key]) => h('label', { class: 'opt', 'data-pen': 'ring' },
-  h('input', { type: 'radio', name: 'at-once', checked: Boolean(desk.atOnce) === on, onchange: () => drawsAtOnce(on) }), h('span', {}, say(key)))))
 
 /** The very words the model gets, open and in English. Whoever writes in them holds them. */
 const prompt = h('textarea', { id: 'prompt', class: 'prompt', name: 'prompt', lang: 'en', rows: 1, spellcheck: false,
@@ -220,9 +217,6 @@ const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'c
 head.append(headRest)
 say_.append(sayRest)
 
-const giveAll = () => (Object.keys(desk.touched).length > 0 || desk.model) && act('back', say('cards.give_back_all'), { onclick: () => { giveBack([...Object.keys(desk.touched), 'model']); deeper('first') } })
-/** While values are turned: whose they are, or how long the picture takes, then when to draw. */
-const underRulers = begun => [h('div', { class: 'all' }, undo(), giveAll(), !desk.quick && time() && h('p', { class: 'quiet' }, time())), begun && desk.quick && whenToDraw(), button()]
 const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: takeBack })
 
 const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name

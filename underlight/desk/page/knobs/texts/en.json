@@ -4,5 +4,14 @@
  "knobs.reach": "{low} to {high}",
  "knobs.colon": ": ",
  "knobs.try_five": "Try five",
- "knobs.try_five.long": "Try five, {time}"
+ "knobs.try_five.long": "Try five, {time}",
+ "knobs.tested.word": "tested",
+ "knobs.others": "Other settings",
+ "knobs.all": "{count} more",
+ "knobs.on": "on",
+ "knobs.off": "off",
+ "knobs.five_seeds": "Draw five with other seeds",
+ "knobs.compare": "Compare with before",
+ "knobs.other_words": "other words",
+ "knobs.back": "Go back to this picture"
 }

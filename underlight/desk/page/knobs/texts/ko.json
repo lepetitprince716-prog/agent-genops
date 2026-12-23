@@ -4,5 +4,14 @@
  "knobs.reach": "{low}부터 {high}까지",
  "knobs.colon": ": ",
  "knobs.try_five": "5개 비교",
- "knobs.try_five.long": "5개 비교, {time}"
+ "knobs.try_five.long": "5개 비교, {time}",
+ "knobs.tested.word": "추천",
+ "knobs.others": "다른 설정",
+ "knobs.all": "나머지 {count}개",
+ "knobs.on": "켬",
+ "knobs.off": "끔",
+ "knobs.five_seeds": "시드를 바꿔 다섯 장 그리기",
+ "knobs.compare": "방금 것과 비교",
+ "knobs.other_words": "다른 문장",
+ "knobs.back": "이 그림으로 돌아가기"
 }
