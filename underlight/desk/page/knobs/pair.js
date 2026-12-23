@@ -43,7 +43,7 @@ export function pair(door) {
   hold.addEventListener('keydown', event => { if (event.key === ' ' || event.key === 'Enter') event.preventDefault(), event.stopPropagation(), lift(true) })
   hold.addEventListener('keyup', () => lift(false))
   door.heed(() => {
-    const before = door.before()
+    const its = door.before(), before = its?.alone ? null : its
     element.classList.toggle('knob-bare', !before)
     says.textContent = door.say('knobs.compare')
     hold.ariaLabel = door.say('knobs.compare')

@@ -77,7 +77,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         raise jobs.lost_trouble(paper, version.id)
     if version.state == "yours":
         return _persons_turn(call, paper, told)
-    told |= {**orders.told(call, paper), "settings": sheets.settings_of(version), **_more(call, version), **_turned(call, paper)}
+    told |= {**orders.told(call, paper), "settings": sheets.settings_of(version), **sheets.since_then(paper, version), **_more(call, version), **_turned(call, paper)}
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     if known:
@@ -107,11 +107,10 @@ def look(
     given = {"for": "ai", "beside": wanted[-1].id if beside else "", "part": part, "number": number or ""}
     count = sum(piece.kind == "picture" and bool(piece.file) for piece in first.pieces)
     clip = pictures.clip_of(call, first)
-    before = next((v for v in paper.versions if v.id == first.source and v is not first), None)
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
+        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), "words_by": first.written_by or "the person", **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": sheets.since_then(paper, first).get("changed"), "idea": first.idea, "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
         **orders.still_refused(call, paper),
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
@@ -130,7 +129,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
         return Answer(told)
     top = paper.version()
     names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "source")
-    told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top), **_more(call, top)}
+    told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top), **sheets.since_then(paper, top), **_more(call, top)}
     told |= _turned(call, paper)
     told["others"] = [f"{v.id} {v.state}: {'. '.join(filter(None, (v.idea[:60], sheets.values_of(v))))}" for v in paper.versions if v is not top][-12:]
     if top.trouble:
@@ -246,16 +245,6 @@ def _known(call: Call, version: sheets.Version, number: int) -> dict[str, Any]:
     pieces = [piece for piece in version.pieces if piece.kind == "picture"]
     return {name: texts.worded(call.language, fact) for name, fact in pieces[max(number, 1) - 1].facts.items() if isinstance(fact, dict) or number} if len(pieces) >= max(number, 1) else {}
 
-
-def _changed(before: sheets.Version, now: sheets.Version) -> str:
-    """What was done differently since the version this one came from."""
-    said = [name for name, one, other in (("idea", before.idea, now.idea), ("prompt", before.prompt, now.prompt)) if one != other]
-    said += [f"{name} {getattr(before, name)} -> {getattr(now, name)}" for name in ("card", "choice") if getattr(before, name) != getattr(now, name)]
-    for name in {**before.settings, **now.settings}:
-        one, other = before.settings.get(name), now.settings.get(name)
-        if one != other:
-            said.append(name if len(f"{one}{other}") > 120 else f"{name} {one} -> {other}")
-    return f"since {before.id}: {', '.join(said) or 'nothing'}"
 
 
 def _answered(call: Call, request: requests.Request) -> Answer:

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, holding, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, turned
 from . import numbers
 
 if TYPE_CHECKING:
@@ -27,6 +27,11 @@ _SEEN = 400
 class Grading(shelf.Card):
     """Nobody has to name a number: a picture nobody graded is brought to an even light, and `like` lends it the colours of another.
     The page has no words of the person for this, so what was set gives the version its name."""
+
+    keeps_all = True
+
+    def titled(self, call: Call, idea: str, settings: Mapping[str, Any]) -> str:
+        return in_words(call, self, settings)
 
     def asked(self, call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
         if paper is None or not paper.now:
@@ -107,9 +112,9 @@ def take_colours(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
     paper = sheets.read(call, sheet)
     shown = paper.version(version) if version else on_top(paper)
     first = _ungraded(paper, shown.id)
-    was = shown.settings if shown.card == CARD else {}
+    was = {**shown.settings, **turned.values(shown.turned)} if shown.card == CARD else {}
     return Answer({
-        "version": first.id, "graded": shown.card == CARD, "said": {name: was.get(name, 0) for name in numbers.NAMES}, "tidy": match.tidied(_small(call, paper.id, first.id)),
+        "version": first.id, "graded": shown.card == CARD, "said": {name: was.get(name, 0) for name in numbers.NAMES}, **turned.reason(shown.turned), "tidy": match.tidied(_small(call, paper.id, first.id)),
         "place": was.get("place", ""), "only_there": bool(was.get("only_there")), "cube": was.get("cube", ""), "cube_amount": was.get("cube_amount", 1),
     })
 

@@ -22,6 +22,8 @@ Five rulers and a pull for the shadows, the midtones and the highlights. No mode
 
 A look is an entry in `cards/grade/card.json` under `stands_for`, nothing else. It is named by what one sees in it. Whatever a look or a borrowed picture gives can be turned further by hand.
 
+What an AI turns opens the colours on the page and stands there with its reason. The page sends only what is different from what lies there, so a person holds what they turned and nothing else.
+
 ## What it cannot do
 
 It changes colours, not light: a noon picture graded to evening keeps its noon shadows. A borrowed picture lends its warmth, its contrast and the colour of its dark and bright parts, not which thing has which colour.

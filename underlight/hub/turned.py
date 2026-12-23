@@ -79,6 +79,12 @@ def held(turned: Turned) -> list[str]:
     return [name for name, its in turned.items() if its["held"] and name not in WORDS]
 
 
+def reason(turned: Turned) -> dict[str, str]:
+    """Which AI turned something here, and why, for a tool that says so beside its rulers."""
+    its = next((its for its in turned.values() if its["by"] != PERSON), None)
+    return {"by": its["by"], "why": its["why"]} if its else {}
+
+
 def line(turned: Turned) -> str:
     """One line for an AI: the last state, no history."""
     said = []
@@ -100,9 +106,29 @@ def _said(name: str, its: dict[str, Any]) -> str:
     if name in WORDS:
         words = str(its["to"])
         return f"the {name} is now “{words if len(words) <= _LONGEST else words[:_LONGEST] + '…'}”, {by}"
+    if has_parts(its["to"]) and has_parts(its["was"]):
+        return f"{parts_changed(name, its['was'], its['to'], ' to ') or name + ' kept'}, {by}"
+    if has_parts(its["to"]):
+        return f"{name} {in_parts(its['to'])}, {by}"
     if isinstance(its["to"], (list, dict)):
         return f"{name} {', '.join(_worn(one) for one in its['to']) or 'none'}, {by}"
     return f"{name} {its['to']} kept, {by}" if its["to"] == its["was"] else f"{name} {its['was']} to {its['to']}, {by}"
+
+
+def has_parts(value: Any) -> bool:
+    """A list of things that are nothing but numbers with names, such as lamps."""
+    return isinstance(value, list) and bool(value) and all(isinstance(one, dict) and one and all(isinstance(part, (int, float)) for part in one.values()) for one in value)
+
+
+def in_parts(value: list[dict[str, Any]]) -> str:
+    return ", ".join(f"{number}: {' '.join(f'{name} {part}' for name, part in one.items())}" for number, one in enumerate(value, 1))
+
+
+def parts_changed(name: str, was: list[dict[str, Any]], now: list[dict[str, Any]], to: str) -> str:
+    """Only what is different, by the number of the thing."""
+    said = [f"{name} {number} {part} {one.get(part)}{to}{value}" for number, (one, other) in enumerate(zip(was, now), 1) for part, value in other.items() if not alike(one.get(part), value)]
+    said += [f"{name} {number} new: {' '.join(f'{part} {value}' for part, value in one.items())}" for number, one in enumerate(now[len(was):], len(was) + 1)]
+    return ", ".join([*said, *(f"{name} {number} gone" for number in range(len(now) + 1, len(was) + 1))])
 
 
 def _worn(style: Any) -> str:

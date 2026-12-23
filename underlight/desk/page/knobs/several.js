@@ -21,12 +21,12 @@ export function several({ door, turn, letGo, pick }) {
   }
 
   function picks(places) {
-    const all = lies(), next = places[all.length], { away } = places[all.length - 1]
+    const count = lies().length, next = places[count], { away } = places[count - 1]
     const lay = (list_, place) => { held = place; turn({ [list]: list_ }, false); letGo() }
     return [
-      ...all.map((_, place) => pick(place === held, places[place].name, () => { held = place; show() }, 23 + place * 17)),
-      next && button('knob-choice', () => lay([...all, { ...next.begins }], all.length), sign('plus'), el('span', '', next.name)),
-      away && button('knob-choice', () => lay(all.toSpliced(held, 1), 0), sign('less'), el('span', '', away))
+      ...places.slice(0, count).map((_, place) => pick(place === held, places[place].name, () => { held = place; show() }, 23 + place * 17)),
+      next && button('knob-choice', () => lay([...lies(), { ...next.begins }], count), sign('plus'), el('span', '', next.name)),
+      away && button('knob-choice', () => lay(lies().toSpliced(held, 1), 0), sign('less'), el('span', '', away))
     ].filter(Boolean)
   }
 

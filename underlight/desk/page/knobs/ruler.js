@@ -16,7 +16,7 @@ export const button = (name, act, ...inside) => {
   return element
 }
 
-const RESTS = 300, SAYS = 2600, REACH = 12
+const RESTS = 300, REACH = 12
 /** Where the line lies, how far the marks and the grip reach above it, and how strong it is drawn. */
 const TALL = { base: 30, tall: 17, small: 9, grip: [1, 38], line: 5.2 }, SLIM = { base: 14, tall: 8, small: 4, grip: [1, 19], line: 3.6 }
 const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -1e9, End: 1e9 }
@@ -130,14 +130,15 @@ export function scale({ knob, places, moved, rested, back, slim = false, zero = 
   }
 }
 
-/** A number that can be written over. A typed one is kept as it was typed; only the range holds it. */
-export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = value => worded(knob, value) }) {
+/** A number that can be written over. A typed one is kept as it was typed; only the range holds it. `grows` is off where the row gives all of them one width. */
+export function field({ knob, typed, nudge, beyond, grows = true, name = 'knob-value', says = value => worded(knob, value) }) {
   const input = Object.assign(el('input'), { inputMode: 'decimal', autocomplete: 'off', spellcheck: false, ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name })
   const element = el('label', name, input)
   let shown = ''
   const isIn = () => input.matches(':focus')
-  const write = value => { shown = says(value); if (!isIn()) input.value = shown }
+  const write = value => { shown = says(value); if (!isIn()) input.value = shown, fits() }
   input.addEventListener('focus', () => input.select())
+  input.addEventListener('input', () => fits())
   input.addEventListener('pointerup', event => { if (input.selectionStart === input.selectionEnd && isIn() && !input.dataset.in) event.preventDefault(), input.select(); input.dataset.in = 1 })
   input.addEventListener('keydown', event => {
     event.stopPropagation()
@@ -149,15 +150,18 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
     const wanted = Number(input.value.trim().replace(',', '.').replace(/[^\d.eE+-]/g, ''))
     if (input.value === shown || !input.value.trim() || !Number.isFinite(wanted)) return void (input.value = shown)
     const value = knob.whole || Number.isInteger(knob.step) ? Math.round(kept(knob, wanted)) : kept(knob, wanted)
-    if (value < wanted - 1e-6 || value > wanted + 1e-6) beyond?.()
     write(value)
     input.value = shown
+    fits()
     typed(value)
+    if (wanted < knob.low - 1e-6 || wanted > knob.high + 1e-6) beyond?.(value)
   }
   // the key or the press that ends the typing goes on to the next place first
   input.addEventListener('blur', () => { delete input.dataset.in; setTimeout(take) })
-  const longest = Math.max(...[knob.low, knob.high, ...knob.grows ? [knob.low * 1.5] : []].map(value => says(value).length))
-  input.style.width = `${(longest - (String(worded(knob, knob.high)).includes('.') ? .55 : 0)).toFixed(2)}ch`
+  /** The place is as wide as the range needs, and wider for a number that was typed finer. A dot is half a digit. */
+  const wide = said => said.length - (said.includes('.') ? .55 : 0), widest = Math.max(...[knob.low, knob.high, ...knob.grows ? [knob.low * 1.5] : []].map(value => wide(says(value))))
+  function fits() { if (grows) input.style.width = `${Math.max(widest, wide(input.value)).toFixed(2)}ch` }
+  fits()
   return { element, input, write, isIn }
 }
 
@@ -167,14 +171,14 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
  * `five()`, if it can be tried at five places. `back()` lays the picture of `before` on top; without it touching that number turns to it.
  */
 export function ruler({ knob, say, turned, letGo, five, back, choose }) {
-  let its = { value: knob.tested ?? knob.low }, told = '', offered = '', beyond = 0, room = 0
+  let its = { value: knob.tested ?? knob.low }, told = '', offered = '', beyond = null, room = 0
   const line = scale({
     knob,
-    moved(value) { its = { ...its, value, held: true, by: '', why: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
+    moved(value) { beyond = null; its = { ...its, value, held: true, by: '', why: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
     rested() { turned(its.value, { still: false }); letGo(); label() }
   })
-  const go = value => { its = { ...its, value, held: true, by: '', why: '' }; line.show(value, last()); write(); label(); turned(value, { still: false }); letGo() }
-  const number = field({ knob, typed: go, nudge: line.nudge, beyond() { beyond = Date.now() + SAYS; label(); setTimeout(label, SAYS + 20) } })
+  const go = value => { beyond = null; its = { ...its, value, held: true, by: '', why: '' }; line.show(value, last()); write(); label(); turned(value, { still: false }); letGo() }
+  const number = field({ knob, typed: go, nudge: line.nudge, beyond(end) { beyond = end; label() } })
   const title = knob.title && (choose ? button('knob-title', choose, el('span', '', knob.title), sign('more')) : el('span', 'knob-title', knob.title))
   const why = el('span', 'knob-why'), try_ = five && button('knob-five', five), said = el('div', 'knob-said')
   const element = el('div', 'knob', el('div', 'knob-top', el('span', 'knob-name', knob.name), title, why, try_, number.element), line.element, said)
@@ -203,16 +207,16 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
 
   /** Under the line stands what one can go back to, at its number. The ends and plain numbers fill what is free. */
   function label() {
-    const was = last(), is = beyond > Date.now()
+    const was = last(), is = beyond !== null && same(beyond, its.value)
     const state = JSON.stringify([room, was, same(its.value, was), is, knob.tested])
     if (!room || state === told) return
     told = state
-    if (is) return void said.replaceChildren(el('span', 'knob-reach', say('knobs.reach', { low: plain(knob.low), high: plain(knob.high) })))
     const x = value => share(knob, value) * room, words = []
     const add = (value, text, act) => words.push({ value, firm: Boolean(act), element: act ? button('knob-word', act, text) : el('span', '', text) })
     const isThere = value => typeof value === 'number' && value >= knob.low - 1e-6 && value <= knob.high + 1e-6
+    if (is) words.push({ value: beyond, firm: true, element: el('span', 'knob-reach', say(same(beyond, knob.low) ? 'knobs.least' : 'knobs.most', { value: plain(beyond) })) })
     if (isThere(was) && !same(was, its.value)) add(was, say('knobs.last', { value: worded(knob, was) }), () => same(its.value, its.drawn) && back ? back(knob, was) : go(was))
-    if (isThere(knob.tested) && !(words.length && same(was, knob.tested))) add(knob.tested, say('knobs.tested', { value: worded(knob, knob.tested) }), () => same(knob.tested, its.value) || go(knob.tested))
+    if (isThere(knob.tested) && !words.some(word => same(word.value, knob.tested))) add(knob.tested, say('knobs.tested', { value: worded(knob, knob.tested) }), () => same(knob.tested, its.value) || go(knob.tested))
     const ends = knob.ends?.some(Boolean) ? knob.ends : null
     for (const [value, end] of [[knob.low, 0], [knob.high, 1]]) add(value, ends?.[end] || plain(value))
     if (!ends) for (const { value, tall } of ticks(knob, room)) if (tall && !same(value, knob.low) && !same(value, knob.high)) add(value, plain(value))

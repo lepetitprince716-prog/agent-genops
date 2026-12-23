@@ -48,6 +48,8 @@ class Version:
     `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what the person set after
     a picture that they picked later was drawn.
     `turned` is what was turned since and is not drawn yet, see `turned.py`. `rating` is what the person thinks of its pictures, in the words of its card.
+    `by` is who set what it was drawn with, by the name of the setting where somebody else than who drew it had turned it, and who drew it under "".
+    `before` is the finished picture that lay on top then. It is not always the `source`: a graded picture starts from the one without colours.
     """
 
     id: str
@@ -72,6 +74,8 @@ class Version:
     given_back: dict[str, Any] = field(default_factory=dict)
     turned: turned.Turned = field(default_factory=dict)
     rating: dict[str, Any] = field(default_factory=dict)
+    by: dict[str, str] = field(default_factory=dict)
+    before: str = ""
 
     @property
     def is_still(self) -> bool:
@@ -135,6 +139,21 @@ def tried(version: Version) -> list[Piece]:
     return pictures if len(pictures) > 1 and all(any(isinstance(fact, (int, float, str)) for fact in piece.facts.values()) for piece in pictures) else []
 
 
+def under(paper: Sheet, version: Version) -> Version | None:
+    """The picture a version goes on from, or the last one below it."""
+    below = paper.versions[: next((place for place, one in enumerate(paper.versions) if one.id == version.id), 0)]
+    return next((one for name in (version.before, version.source) for one in below if one.id == name and one.picture), None) or next((one for one in reversed(below) if one.picture), None)
+
+
+def _on_top(paper: Sheet) -> str:
+    """The last finished picture somebody saw there. Several values side by side are a question, not a picture."""
+    known = {version.id: version for version in paper.versions}
+    lies = known.get(paper.now)
+    while lies and (lies.state != "done" or not lies.picture or tried(lies)):
+        lies = known.get(lies.before)
+    return lies.id if lies else ""
+
+
 def turned_on(paper: Sheet) -> turned.Turned:
     """What was turned on this sheet and is not drawn yet."""
     return next((version.turned for version in _back(paper, paper.now) if version.turned), {})
@@ -180,9 +199,39 @@ def _said(name: str, value: Any) -> str:
         return f"begins from picture {', '.join(map(str, value['numbers']))} of {value['version']}, denoise {value['denoise']}"
     if name == "styles" and isinstance(value, list):
         return ", ".join(f"style {_file_name(style.get('name'))} {style.get('strength', '')}".strip() for style in value)
+    if turned.has_parts(value):
+        return f"{name} {turned.in_parts(value)}"
     if isinstance(value, (list, dict)):
         return name
     return f"{name} {value}"
+
+
+def since(paper: Sheet, version: Version) -> Version | None:
+    """The one somebody compares a version with: the last finished one below it that the same card drew, else the one it was made from."""
+    below = paper.versions[: next((place for place, one in enumerate(paper.versions) if one.id == version.id), 0)]
+    return next((one for one in reversed(below) if one.state == "done" and one.card == version.card), None) or next((one for one in below if one.id == version.source), None)
+
+
+def changed(before: Version, now: Version) -> str:
+    """What is different from a version before, and who made it so."""
+    then, new = ({"idea": version.idea, "prompt": version.prompt, "card": version.card, "model": version.choice, **version.settings} for version in (before, now))
+    if before.card != now.card:
+        return f"since {before.id}: card {before.card} -> {now.card}" + (f", on the picture of {now.source}" if now.source else "")
+    if then["prompt"] == then["idea"] and new["prompt"] == new["idea"]:
+        del new["prompt"], then["prompt"]
+    said: dict[str, list[str]] = {}
+    for name in [*new, *(name for name in then if name not in new)]:
+        one, other = then.get(name), new.get(name)
+        if turned.alike(one, other) or all(value in (None, "", []) for value in (one, other)):
+            continue
+        what = turned.parts_changed(name, one, other, " -> ") if turned.has_parts(one) and turned.has_parts(other) else name if name in turned.WORDS or len(f"{one}{other}") > 120 else _said(name, other) if one is None else f"{name} {one} -> {other}"
+        said.setdefault(now.by.get(name, now.by.get("", "")), []).append(what)
+    return f"since {before.id}: " + ("; ".join(f"{', '.join(what)}{f', by {by}' if by else ''}" for by, what in said.items()) or "nothing")
+
+
+def since_then(paper: Sheet, version: Version) -> dict[str, str]:
+    before = since(paper, version)
+    return {"changed": changed(before, version)} if before else {}
 
 
 def _file_name(path: Any) -> str:
@@ -260,7 +309,7 @@ def add(call: Call, sheet: str, begun_with: turned.Turned | None = None, **known
     with _lock:
         paper = read(call, sheet)
         number = max(paper.highest, len(paper.versions)) + 1
-        version = Version(id=f"v{number}", made_at=stamp(), **known)
+        version = Version(id=f"v{number}", made_at=stamp(), by=_set_by(call, known, begun_with or {}), **{"before": _on_top(paper), **known})
         before = next((v for v in _back(paper, paper.now) if v.card == version.card), None)
         versions = paper.versions
         if before and before.turned:
@@ -268,6 +317,13 @@ def add(call: Call, sheet: str, begun_with: turned.Turned | None = None, **known
             versions = tuple(replace(v, turned={}) if v is before else v for v in versions)
         _keep(call, replace(paper, versions=(*versions, version), now=version.id, highest=number, turns=paper.turns + 1))
         return version
+
+
+def _set_by(call: Call, known: dict[str, Any], turned_then: turned.Turned) -> dict[str, str]:
+    drew = "the person" if call.door == "page" else call.ai or "an AI"
+    now = {**known.get("settings", {}), "model": known.get("choice"), "idea": known.get("idea"), "prompt": known.get("prompt")}
+    theirs = {name: "the person" if its["by"] == turned.PERSON else its["by"] for name, its in turned_then.items() if turned.alike(its["to"], now.get(name))}
+    return {"": drew, **{name: by for name, by in theirs.items() if by != drew}}
 
 
 class Moved(Exception):

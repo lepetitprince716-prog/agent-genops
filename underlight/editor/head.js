@@ -7,7 +7,7 @@ import { h, sign } from './signs.js'
 import { held, shapes } from './choices.js'
 import { heed, said } from './said.js'
 import * as live from './live.js'
-import { facts, widget } from './sheet.js'
+import { facts, isBroken, widget } from './sheet.js'
 import { elementOf, front, markOf, sheets, standing } from './table.js'
 
 const OWN = 'underlight.own', CIRCLE = 'circle_it'
@@ -147,7 +147,7 @@ function showPictures(mark, canOpen) {
     if (!canOpen || !everything()) hides += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
     if (given.has(node)) speak(given.get(node), say('editor.swap'))
   }
-  save.hidden = circle.hidden = moment().phase === 'drawing' || !mark.shown || !mark.sheet
+  save.hidden = circle.hidden = moment().phase === 'drawing' || isBroken(facts()) || !mark.shown || !mark.sheet
   speak(save, saved?.version === mark.version ? say('editor.saved') : say('desk.save'))
   speak(circle, say(`card.${CIRCLE}.name`))
   for (const button of [circle, ...sheets().map(({ node }) => given.get(node))]) if (button?.parentElement) tighten(button.parentElement)

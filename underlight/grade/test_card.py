@@ -7,6 +7,7 @@ import hashlib
 import io
 import sys
 import unittest
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -19,7 +20,7 @@ except ImportError:
     av = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.cards import drawing, from_editor, on_the_canvas
+from underlight.cards import drawing, from_editor, on_the_canvas, turning
 from underlight.cards.test_cards import Desk
 from underlight.circle import marks
 from underlight.drawings import desk as drawings
@@ -101,6 +102,17 @@ class OnASheet(Desk):
         self.draw(look="lamplight")
         self.draw(warmth=0.5, exposure=-1, **{name: 0 for name in numbers.NAMES if name not in ("warmth", "exposure")})
         self.assertEqual([version.idea for version in self.paper().versions[1:]], ["Lamplight", "darker, warmer"])
+
+    def test_what_an_ai_turned_stands_on_the_page_and_is_not_the_persons(self) -> None:
+        self.draw("chat", look="lamplight")
+        turning.turn_values(replace(self.call("chat"), ai="Claude"), {"warmth": 0.5}, why="like dusk", sheet=self.sheet)
+        shown = desk.take_colours(self.call("page"), self.sheet).result
+        self.assertEqual((shown["said"]["warmth"], shown["by"], shown["why"]), (0.5, "Claude", "like dusk"))
+        drawn = self.draw(tint=0.3)
+        self.assertEqual((drawn.settings["warmth"], drawn.settings["tint"], drawn.settings["exposure"]), (0.5, 0.3, shown["said"]["exposure"]))
+        self.assertIn("tint", drawn.touched)
+        self.assertNotIn("warmth", drawn.touched)
+        self.assertEqual((drawn.by[""], drawn.by["warmth"]), ("the person", "Claude"))
 
     def test_colour_never_piles_up(self) -> None:
         self.draw(warmth=0.5)

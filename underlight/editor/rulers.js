@@ -1,14 +1,14 @@
 import { panel } from '/underlight/page/knobs/panel.js'
 import { holdBefore } from './developing.js'
-import { foot, key, wordless } from './go.js'
+import { foot, key } from './go.js'
 import { openValues } from './head.js'
 import { ask, hear, language, say } from './hub.js'
 import { lampRows } from './lamps.js'
 import { allTold, heed, layOut, outside, turn, values } from './live.js'
 import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
-import { said, step } from './said.js'
-import { current, facts, fields, giveBack, lay, open } from './sheet.js'
+import { said, step, wordless } from './said.js'
+import { current, facts, fields, giveBack, isBroken, lay, open } from './sheet.js'
 import { h } from './signs.js'
 import { sheets, standing } from './table.js'
 
@@ -81,7 +81,7 @@ export const topOf = () => { const paper = papers.get(current()?.sheet); return 
 function versionBefore() {
   const paper = papers.get(current()?.sheet), version = topOf()
   if (!version) return null
-  const known = paper.versions.find(({ id }) => id === last.get(paper.id))
+  const known = paper.versions.find(({ id }) => id === (isBroken(version) ? lies.sheet === paper.id && lies.version : last.get(paper.id)))
   if (canCompare(known) && known !== version) return known
   return paper.versions.slice(0, paper.versions.indexOf(version)).reverse().find(canCompare) ?? null
 }
@@ -89,7 +89,7 @@ function versionBefore() {
 /** The picture that this version goes on from, or the last one below it. */
 export function under(version) {
   const { versions } = papers.get(current().sheet)
-  return versions.find(({ id, picture }) => id === version.source && id !== version.id && picture) ?? versions.slice(0, versions.indexOf(version)).reverse().find(canCompare)
+  return [version.before, version.source].map(name => versions.find(({ id, picture }) => id === name && id !== version.id && picture)).find(Boolean) ?? versions.slice(0, versions.indexOf(version)).reverse().find(canCompare)
 }
 export const knobAt = (id, style) => told?.knobs.find(knob => knob.id === id && (!style || knob.style === style))
 export const atOnce = () => Boolean(told?.takes.at_once)
@@ -102,17 +102,18 @@ function before() {
   if (!drawing()) kept = { sheet, its: compared() }
   return kept?.sheet === sheet ? kept.its : null
 }
+/** Of a picture that did not come the values before are told too. The picture before lies there by itself then: `alone`. */
 function compared() {
-  const version = topOf(), other = canCompare(version) && versionBefore()
+  const version = topOf(), alone = isBroken(version), other = (alone || canCompare(version)) && versionBefore()
   if (!other) return null
   const names = Object.keys({ ...other.settings, ...version.settings }).filter(name => !NOT_COMPARED.includes(name) && (values()[name] || told?.knobs.some(({ id }) => id === name)))
   const was = Object.fromEntries(names.filter(name => JSON.stringify(version.settings[name]) !== JSON.stringify(other.settings[name])).map(name => [name, other.settings[name]]))
   if (version.choice !== other.choice) was.model = other.choice
   if (version.prompt !== other.prompt && fields('prompt').length) was.idea = other.idea
-  return { version: other.id, picture: pictureAt(other.id, other.picture, { width: 640 }), was }
+  return { alone, version: other.id, picture: pictureAt(other.id, other.picture, { width: 640 }), was }
 }
 
-const isReady = () => !drawing() && canCompare(topOf()) && topOf().id === current().version
+const isReady = () => !drawing() && (canCompare(topOf()) || isBroken(topOf())) && topOf().id === current().version
 const isPlain = () => Boolean(current()?.version && facts()) && (said()?.prompt ?? facts().words) === facts().words && !values().model?.turned
 
 export const door = {

@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, first_part, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets
+from ..cards import Taken, first_part, holding, kind, loadable, on_top, shelf
+from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets, turned
 from . import lamps
 
 CARD = "light"
@@ -41,6 +42,28 @@ def _lamps(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 
 @shelf.kind(takes="lamps")
 class Lighting(shelf.Card):
+    keeps_all = True
+
+    def real_names(self, name: str, choice: shelf.Choice) -> list[str]:
+        """The values of a lamp are named alone too."""
+        return ["lamps"] if name in lamps.NAMES else super().real_names(name, choice)
+
+    def joined(self, given: dict[str, Any], lies: Mapping[str, Any]) -> dict[str, Any]:
+        """One value, or a lamp that does not say where it hangs, changes the lamp in its place and leaves everything else of them as it is."""
+        named = {name: given[name] for name in lamps.NAMES if name in given}
+        rest, said = {name: value for name, value in given.items() if name not in named}, given.get("lamps") or [{}]
+        said = [said] if isinstance(said, dict) else said
+        if not named and "lamps" not in given or not isinstance(said, list) or not all(isinstance(one, dict) for one in said):
+            return given
+        said, there = [{**named, **said[0]}, *said[1:]], lies.get("lamps") or []
+        if any({"x", "y"} <= one.keys() for one in said):
+            return {**rest, "lamps": said}
+        return {**rest, "lamps": [*({**(there[place] if place < len(there) else {}), **one} for place, one in enumerate(said)), *there[len(said):]]}
+
+    def asked(self, call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
+        before = holding.before(paper, self) if call.door != "page" else None
+        return given if call.door == "page" else {**given, "settings": self.joined(given["settings"], before.settings if before and before.on_top else {})}
+
     def knobs(self, call: Call) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
         """The same rulers as on the lamp of the page, and where it hangs, which is dragged there."""
         def one(name: str, place: int) -> dict[str, Any]:
@@ -58,11 +81,11 @@ def take_lamp(call: Call, sheet: Annotated[str, "Which sheet."], version: Annota
     lit = paper.version(version) if version else on_top(paper)
     picture = before_lamps(paper, lit)
     key = _forms(call, paper.id, picture, min(call.patience, 20) if wait else 0)
-    shone = lit.settings if lit.card == CARD else {}
+    shone = {**lit.settings, **turned.values(lit.turned)} if lit.card == CARD else {}
     return Answer({
         "version": picture.id, "file": picture.picture, "forms": f"/underlight/forms/{key}" if key else "",
         "lamps": shone.get("lamps") or lamps.told([lamps.Lamp()]), "background": bool(shone.get("background")),
-        "second": lamps.told([lamps.NEXT])[0],
+        "second": lamps.told([lamps.NEXT])[0], **turned.reason(lit.turned),
     })
 
 

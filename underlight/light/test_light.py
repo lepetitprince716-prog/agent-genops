@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -232,6 +233,20 @@ class RulersTest(GoingOn):
         self.make(sheet=sheet, card="light", model="")
         self.assertEqual((self.top(sheet).settings["lamps"], self.top(sheet).settings["background"]), ([{**self.ONE, "warm": -0.63}, self.OTHER], True))
         self.assertIn(-0.63, [value for node in self.started.call_args.args[1].values() for value in node["inputs"].values()])
+
+    def test_an_ai_that_names_one_value_leaves_the_rest_of_the_lamps(self) -> None:
+        sheet, chat = self.lit(), replace(self.page, door="chat", ai="Claude")
+        self.by_hand(sheet, lamps=[self.ONE, self.OTHER])
+        self.make(sheet=sheet, card="light", model="")
+        felt = mock.patch.object(desk, "_forms", return_value="")
+        felt.start()
+        self.addCleanup(felt.stop)
+        turning.turn_values(chat, {"warm": -0.8}, why="like the moon", sheet=sheet)
+        shown = desk.take_lamp(self.page, sheet, wait=False).result
+        self.assertEqual((shown["lamps"], shown["background"]), ([{**self.ONE, "warm": -0.8}, self.OTHER], True))
+        self.assertEqual((shown["by"], shown["why"]), ("Claude", "like the moon"))
+        turning.turn_values(chat, {"lamps": [{"hard": 0.9}]}, sheet=sheet)
+        self.assertEqual(desk.take_lamp(self.page, sheet, wait=False).result["lamps"], [{**self.ONE, "warm": -0.8, "hard": 0.9}, self.OTHER])
 
     def test_a_second_lamp_without_strength_is_none_and_what_is_no_lamp_is_refused(self) -> None:
         sheet = self.lit()

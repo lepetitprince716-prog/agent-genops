@@ -28,6 +28,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
         <p class="told" role="status" hidden></p>
       </div>
       <div class="hand">
+        <p class="reason" hidden></p>
         <div class="lamps">
           <label class="which opt" data-pen="ring"><input type="radio" name="which" value="0" checked><span></span></label><label class="which opt" data-pen="ring" hidden><input type="radio" name="which" value="1"><span></span></label>
         </div>
@@ -140,6 +141,8 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
     lamps = answer.lamps.map(one => ({ ...one }))
     given = answer.lamps
     second = answer.second
+    $('.reason').textContent = answer.why ? [answer.by, answer.why].filter(Boolean).join(say('knobs.colon')) : ''
+    $('.reason').hidden = !answer.why
     $('#background').checked = answer.background
     as_it_was = written()
     if (begun.had) {

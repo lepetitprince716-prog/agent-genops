@@ -30,6 +30,7 @@
 .bench > .stage { align-self: center; width: 100% }
 .hand, .turned, .asked { display: grid; gap: 6px }
 .top { padding-bottom: 8px }
+.reason { font: var(--type-word); color: var(--ink-soft, #4B5E65) }
 .hand { padding-top: 10px; grid-template: auto 1fr / 100% }
 .turned, .asked { grid-area: 2 / 1 }
 .asking .turned { visibility: hidden }

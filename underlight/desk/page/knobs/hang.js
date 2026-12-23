@@ -11,7 +11,7 @@ export function hang(door, version) {
   const top = el('div', 'knob-five-top'), bands = el('div', 'knob-bands'), hung = el('div', 'knob-strip', top, bands)
   const range = el('div', 'knob-range'), use = button('knob-use', () => go()), foot = el('div', 'knob-five-foot', range, use)
   const element = el('div', 'knob-five-up', el('div', 'knob-five-head', title, away), hung, foot)
-  let its = null, value, touched = false, again = null, view = { x: .5, y: .5, zoom: 1 }, looked = false, lay = null, line = null, number = null, prints = [], known = '', wide = 0
+  let its = null, value, touched = false, again = null, view = { x: .5, y: .5, zoom: 1 }, looked = false, lay = null, line = null, number = null, prints = [], best = null, known = '', wide = 0
 
   const isNumber = () => its.knob.kind === 'number'
   const wordOf = one => its.knob.words?.[one] ?? plain(one)
@@ -44,8 +44,10 @@ export function hang(door, version) {
       return { ...one, place, band, inside, label, at, left, wide }
     })
     bands.replaceChildren(...prints.map(one => one.band))
-    line = number = null
+    line = number = best = null
     if (numbers) {
+      const { tested } = its.knob
+      if (tested > lay.low && tested < lay.high && !values.some(one => same(one, tested))) best = el('span', 'knob-label knob-best', say('knobs.tested', { value: plain(tested) })), best.style.left = `${lay.x(tested).toFixed(1)}px`, top.append(best)
       const knob = { ...its.knob, low: lay.low, high: lay.high }
       line = scale({ knob, places: lay, moved(one) { value = one; touched = true; mark() }, rested() {} })
       number = field({ knob, typed: one => choose(one), nudge: line.nudge, name: 'knob-value knob-over', says: plain })
@@ -103,10 +105,11 @@ export function hang(door, version) {
   }
 
   function mark() {
-    const chosen = prints.find(one => same(one.value, value)), under = line ? prints[lay.of(value)] : chosen
+    const chosen = prints.find(one => same(one.value, value)), free = (one, other) => { const [its, theirs] = [one, other].map(part => part.getBoundingClientRect()); return its.right + 8 < theirs.left || theirs.right + 8 < its.left }
     element.classList.toggle('knob-held', touched && (!chosen || !same(value, its.value)))
+    number?.write(value)
     for (const one of prints) {
-      one.band.classList.toggle('knob-is', one === under)
+      one.band.classList.toggle('knob-is', one === chosen)
       const over = line && Math.abs(one.at - lay.x(value)) < number.element.offsetWidth / 2 + one.label.firstChild.offsetWidth / 2 + 6
       one.label.classList.toggle('knob-hides', Boolean(over))
       one.label.classList.toggle('knob-chosen', !line && one === chosen)
@@ -116,9 +119,14 @@ export function hang(door, version) {
       else one.label.style.removeProperty('--aside')
     }
     if (number) {
-      number.write(value)
       const half = number.element.offsetWidth / 2
       number.element.style.transform = `translateX(${(within(lay.x(value), half, wide - half) - half).toFixed(1)}px)`
+    }
+    if (best) {
+      // where its word finds no room the mark goes too, or nobody would know what it means
+      const isAlone = [number.element, ...prints.flatMap(one => [...one.label.children])].every(part => free(best, part))
+      best.classList.toggle('knob-hides', !isAlone)
+      line.element.classList.toggle('knob-nameless', !isAlone)
     }
     use.textContent = again ? say('knobs.draw_five') : say(chosen ? 'knobs.use' : 'knobs.draw', { value: wordOf(value) })
     use.disabled = !again && Boolean(chosen) && !chosen.src

@@ -43,8 +43,9 @@ def lay_sheet(
     free = card.settings({**kept, **seed}, choice, known, own)
     wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, known, own), prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
+    under = sheets.under(paper, drawn) if drawn.state in ("failed", "stopped") else None
     thing = takes.take(call, card.takes, lies, {**drawn.settings, **settings})
-    laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown, paper.outside)
+    laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown or under and _picture(call, under), paper.outside)
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
     if laid.document is None:
@@ -54,7 +55,7 @@ def lay_sheet(
         document["extra"]["underlight"]["free"] = free
     return Answer({
         "document": document, "free": free, "as_drawn": _as_drawn(before, drawn, wanted), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
-        "drawing": bool(jobs.on(paper.id)), "held": drawn.touched, "touched": _touched(card, choice, drawn, wanted, free),
+        "drawing": bool(jobs.on(paper.id)), "state": drawn.state, "held": drawn.touched, "touched": _touched(card, choice, drawn, wanted, free),
         "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads, "model": c.model} for c in card.choices],
         "lead": choice.lead, "on_top": drawn.id == paper.now, "drew_with": drawn.choice, "turned": drawn.turned, "turns": paper.turns, "outside": paper.outside,
         "dials": [dial.id for dial in choice.dials],

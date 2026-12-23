@@ -2,6 +2,8 @@
  "knobs.last": "Before {value}",
  "knobs.tested": "Suggested {value}",
  "knobs.reach": "{low} to {high}",
+ "knobs.most": "At most {value}",
+ "knobs.least": "At least {value}",
  "knobs.colon": ": ",
  "knobs.try_five": "Try five",
  "knobs.try_five.long": "Try five, {time}",

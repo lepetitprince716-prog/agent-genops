@@ -220,6 +220,9 @@ export async function askAi() {
   note.firstChild.textContent = await copyLetter()
 }
 
+/** It was to become a picture and did not. */
+export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
+
 /** Whether words and settings are still those the sheet was laid with. */
 export function unchanged() {
   const now = values(), laid = facts()
@@ -228,7 +231,7 @@ export function unchanged() {
 
 /** A finished sheet run again without a change would only give the same picture back, so it gets another try. */
 export function beforeRun() {
-  if (unchanged() && facts().document.extra.underlight.shown && !facts().touched.includes('seed')) anotherSeed()
+  if (unchanged() && !isBroken(facts()) && facts().document.extra.underlight.shown && !facts().touched.includes('seed')) anotherSeed()
 }
 
 /** Another picture of the same, also where the person holds the number of this one. */

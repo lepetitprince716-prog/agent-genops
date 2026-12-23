@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', wentOn: '', looksAt: '', came: [], mine: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', wentOn: '', looksAt: '', retold: 0, came: [], mine: ''
 }
 
 const views = []
@@ -34,6 +34,15 @@ export function drawnFromWords(version) {
   while (version && !desk.cards.some(card => card.id === version.card && onlyWords(card))) version = desk.sheet.versions.find(other => other.id === version.source)
   return version ?? null
 }
+
+/** The picture a version goes on from, or the last one below it. */
+export function pictureUnder(version) {
+  const { versions } = desk.sheet
+  return [version.before, version.source].map(id => versions.find(other => other.id === id && other !== version && other.picture)).find(Boolean) ?? versions.slice(0, versions.indexOf(version)).reverse().find(other => other.picture && other.state === 'done')
+}
+
+/** Whether this version was to become a picture and did not. */
+export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 
 /** Whether this version is a wall of drafts, with nobody chosen yet. */
 /** A grey picture is a stage. */
@@ -70,6 +79,9 @@ function spelled(values, version) {
 
 /** What a version was drawn with, by the names of today. */
 export const drewWith = version => version ? spelled(version.settings, version) : {}
+
+/** What the next version of this card starts with when nobody touches anything: what the one on the table was drawn with, and what was turned on it since. */
+export const standsOn = (version, card) => version?.card === card ? { ...version.settings, ...Object.fromEntries(Object.entries(turnedSince(version)).map(([name, { to }]) => [name, to])) } : {}
 
 /** What this page's own hand has just set and nobody confirmed yet: `[name, value]`. */
 let hand = () => []

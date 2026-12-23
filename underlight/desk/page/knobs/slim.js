@@ -11,8 +11,7 @@ export function slim({ name, back, ends, low, high, turned, rested, unit = '', d
   let now = low, start = low
   const giveBack = () => letGo ? letGo() : turn(start)
   const line = scale({ knob, slim: true, moved: turn, rested: () => rested?.(now), back: giveBack })
-  const number = field({ knob, typed(value) { turn(sided && now < 0 ? -value : value); rested?.(now) }, nudge: line.nudge, name: 'number', says: value => (sided ? Math.abs(value) : value).toFixed(digits) + (unit && (unit === '°' ? unit : ` ${unit}`)) })
-  number.input.style.width = ''
+  const number = field({ knob, typed(value) { turn(sided && now < 0 ? -value : value); rested?.(now) }, nudge: line.nudge, name: 'number', grows: false, says: value => (sided ? Math.abs(value) : value).toFixed(digits) + (unit && (unit === '°' ? unit : ` ${unit}`)) })
   const title = Object.assign(document.createElement('button'), { type: 'button', className: 'name', textContent: name, onclick: giveBack }), row = document.createElement('span')
   row.className = 'line'
   row.append(line.element, ...(ends ?? []).map(end => Object.assign(document.createElement('span'), { className: 'end', textContent: end })))

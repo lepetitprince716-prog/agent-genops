@@ -1,8 +1,8 @@
 import { $, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
-import { desk, drawnFromWords, filmOf, hears, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, filmOf, hears, isBroken, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { turn } from './live.js'
-import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
+import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, redraw, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
@@ -25,7 +25,8 @@ import { others, question } from './guest.js'
 import { hasNodes, isOwn, paperNote } from './own.js'
 import { lackAct, lackKey, lacking, lackRow } from './lack.js'
 import { samples } from './strokes/samples.js'
-import { howMany, wallPress } from './wall/wall.js'
+import { howMany, takenDraft, wallPress } from './wall/wall.js'
+import { large } from './wall/large.js'
 import { wallNote } from './wall/note.js'
 import { forNextWall } from './wall/rating.js'
 import { isYours, outside } from './outside.js'
@@ -99,7 +100,7 @@ function press() {
   const version = top(), begun = drawnFromWords(version), card = held(), asked = question()
   if (desk.bringing || !desk.card) return {}
   if (asked && !card) return { says: say('desk.tell'), go: () => reply(asked, { words: desk.next.trim() }), off: !desk.next.trim() }
-  if (card && isWall(version)) return { says: say('card.draft_wall.first'), off: true }
+  if (card && isWall(version)) return takenDraft() ? { says: say('card.draft_wall.large'), go: () => large(version, takenDraft()) } : { says: say('card.draft_wall.first'), off: true }
   if (card) {
     if (!canBegin(card)) {
       const doing = comesFirst(card)
@@ -127,6 +128,7 @@ function press() {
   if (desk.next.trim() && filmOf(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
+  if (isBroken(version) && !wall?.again && desk.cards.some(({ id }) => id === version.card)) return { says: say('desk.redraw'), go: redraw }
   return (wall?.again || version.state === 'done') && 'seed' in version.settings && desk.cards.some(({ id }) => id === version.card) ? { says: wall?.says ?? say(filmOf(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
 }
 

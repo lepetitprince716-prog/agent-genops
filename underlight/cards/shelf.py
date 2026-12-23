@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
-from ..hub import Answer, Call, Repair, Trouble, near, texts
+from ..hub import Answer, Call, Repair, Trouble, near, table, texts
 from ..models import as_comfy_names, ran
 from ..hub import Sheet, Version
 from . import dials, timing, wearing
@@ -164,6 +164,17 @@ class Card:
 
     def asked(self, call: Call, paper: Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
         """What was asked for, in the words and settings the graph takes."""
+        return given
+
+    def titled(self, call: Call, idea: str, settings: Mapping[str, Any]) -> str:
+        """What stands on the yellow slip for these settings. Most cards leave it as the person said it."""
+        return idea
+
+    keeps_all = False
+    """Whether its values stay when it goes on with another place of the same picture."""
+
+    def joined(self, given: dict[str, Any], lies: Mapping[str, Any]) -> dict[str, Any]:
+        """Settings with what was given of a part of one, such as how warm a lamp is, joined to what lies there."""
         return given
 
     def each(self, words: str) -> list[str]:
@@ -450,6 +461,13 @@ def for_another(card: Card, choice: Choice, given: dict[str, Any]) -> dict[str, 
         **given, "model": choice.id, "settings": {name: value for name, value in given.get("settings", {}).items() if name not in foreign},
         **({"asked_for": [name for name in given["asked_for"] if name not in foreign]} if "asked_for" in given else {}),
     }
+
+
+@table.tells
+def _named_by_nobody(call: Call, version: Version) -> dict[str, Any]:
+    """On a card without words, such as one that grades, what stands on the slip was put together from its values."""
+    card = cards().get(version.card)
+    return {} if card is None or card.is_own or any(choice.writing for choice in card.choices) else {"words_by": "its settings"}
 
 
 def is_wall(version: Version) -> bool:

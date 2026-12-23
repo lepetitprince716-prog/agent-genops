@@ -13,7 +13,7 @@ STAND_INS = {
     "moment.js": "export const follow = () => {}\nexport const moment = () => ({ phase: 'idle' })\n",
     "place.js": "export const layAgain = () => {}\n",
     "signs.js": "export { make as h } from './page.js'\n",
-    "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\n",
+    "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\nexport const wordless = () => null\n",
     "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const current = () => mark\nexport const facts = () => ({{ kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
     "table.js": "export const opened = []\nexport const standing = act => opened.push(act)\n",
 }

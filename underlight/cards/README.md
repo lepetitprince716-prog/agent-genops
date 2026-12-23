@@ -108,6 +108,8 @@ A control whose `options` hold values, such as `shape`, is only a name for them:
 
 Who turns a dial: the AI for each picture, until the person does. From then on the person holds it (`touched`), and an AI that sends another value gets the trouble `person_holds` instead of a picture, unless it names the setting in `asked_for`. `give_back` lets go of it, on every card the sheet went through: what was drawn stays as it is and may be turned again, and the answer names the tested value beside it. The page and the editor also take back what was turned and never drawn. There, back to the tested value is a wish of its own: the dot on the ruler.
 
+A version says who set what (`by`): whoever drew it, and by name what somebody else had turned before. `read_sheet` and `look` tell an AI what changed since the picture before, and by whom.
+
 A new version keeps the values of the one before it as long as the model is the same. With another model, from every door, the size goes along, as the same shape in the new model's own size when nobody set it, and what the person holds if that model has it; everything else starts from its tested value. The seed stays while anything else changes; when nothing does, it is another try with a new one.
 
 `try_values` draws up to five values of one setting as one job and one version. What is the same in all of them is in the graph once. Each piece of the version carries its value in `facts`, arrives when it is ready, and keeps its number when the drawing ends early.

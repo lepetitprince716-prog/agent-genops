@@ -4,7 +4,7 @@ import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
 import { inRows, lampsHere } from './lamps.js'
 import { showPicture } from './moment.js'
-import { current, facts, fields, keep, open, refresh, strengths, unwritten, valueOf, widget, wordFor, worn } from './sheet.js'
+import { current, facts, fields, isBroken, keep, open, refresh, strengths, unwritten, valueOf, widget, wordFor, worn } from './sheet.js'
 import { front, quietly, standing } from './table.js'
 
 const PERSON = 'person', WORDS = ['idea', 'prompt'], TYPED = 700, LOOK = 250
@@ -176,7 +176,7 @@ export async function follow(paper) {
   if (!mark || paper.id !== mark.sheet || !top?.choice) return
   news = null
   const later = isLater(paper, mark, top)
-  if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top, later))
+  if (top.id !== mark.version || !facts()) return soon(() => arrive(paper, top, later))
   if (coming) {
     clearTimeout(waiting)
     waits = null
@@ -185,10 +185,11 @@ export async function follow(paper) {
   const laid = facts()
   reworded(laid, top)
   laid.back = top.given_back
+  laid.state = top.state
   laid.held = [...top.touched, ...(laid.held ?? laid.touched).filter(name => name === 'prompt')]
   table.take({ sheet: paper.id, version: top.id, turned: top.turned, outside: paper.outside, turns: paper.turns })
   show()
-  shows(top)
+  shows(top, paper)
 }
 
 /** The sentence was put into English while its picture is being drawn. */
@@ -198,9 +199,12 @@ function reworded(laid, { prompt, written_by, wrote }) {
   laid.words = prompt
 }
 
-function shows(top) {
-  const file = top.pieces?.find(({ kind, file }) => kind === 'clip' && file)?.file ?? top.picture
-  if (top.state !== 'done' || !file || current().shown?.filename === file.split('/').pop()) return
+const before = ({ versions }, { id, source }) => versions.find(one => one.id === source && one.picture) ?? versions.slice(0, versions.findIndex(one => one.id === id)).findLast(({ picture }) => picture)
+
+/** The finished picture, or the one before it where this one did not come: ComfyUI took that one away when it began. */
+function shows(top, paper) {
+  const its = isBroken(top) ? before(paper, top) : top, file = its?.pieces?.find(({ kind, file }) => kind === 'clip' && file)?.file ?? its?.picture
+  if (its?.state !== 'done' || !file || its === top && current().shown?.filename === file.split('/').pop()) return
   const [filename, ...folders] = file.split('/').reverse()
   quietly(() => { current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' } })
   facts().document.extra.underlight.shown = current().shown
@@ -210,16 +214,16 @@ function shows(top) {
 const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: rulersStand() ? [] : Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
 
 /** A new version that is built like the one in front is taken over where it lies, value by value; what the person turned meanwhile stays theirs. */
-async function arrive(sheet, top, later) {
-  const mark = current(), { id } = top
+async function arrive(paper, top, later) {
+  const mark = current(), { id } = top, sheet = paper.id
   if (mark?.sheet !== sheet) return
-  if (mark.version === id) return shows(top)
+  if (mark.version === id) return shows(top, paper)
   // a picture that was given up meanwhile is no version any more, and the news of what lies there now is on its way
   const laid = await ask('lay_sheet', { sheet, version: id }).catch(error => { if (!error.trouble) throw error })
   if (!laid || current() !== mark) return
   // a quick picture is finished while its sheet is still being asked for
-  if (mark.version === id) return shows(top)
-  if (!isResting()) return soon(() => arrive(sheet, top, later))
+  if (mark.version === id) return shows(top, paper)
+  if (!isResting()) return soon(() => arrive(paper, top, later))
   const its = laid.document.extra.underlight
   readHand()
   if (!same(built(its), built(mark))) {
@@ -230,7 +234,7 @@ async function arrive(sheet, top, later) {
       if (current()?.version === id && Object.keys(written).length) table.turn(written, { still: false })
       return
     }
-    soon(() => arrive(sheet, top, later), isFree)
+    soon(() => arrive(paper, top, later), isFree)
     return comes(top)
   }
   const before = onCanvas(), known = table.news(), turned = known.version === id && known.turns > laid.turns ? known.turned : laid.turned

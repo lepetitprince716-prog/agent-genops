@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, filmOf, isLettered, isWall, nameOf, onlyWords, pictureAt, show, top, view } from './state.js'
-import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
+import { desk, drawnFromWords, filmOf, isBroken, isLettered, isWall, nameOf, onlyWords, pictureAt, pictureUnder, show, top, view } from './state.js'
+import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, putOnTop, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { exactly, openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
 import { isStrip, strip } from './rulers.js'
@@ -68,7 +68,7 @@ view(() => {
   body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && ratio < .98 || beside)
   body.toggle('flat', beside)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture, desk.retold] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !liesBeside(tool) && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
@@ -145,8 +145,7 @@ function seen(version, name) {
     }))
     return h('div', { class: 'view' }, isLarger(version) ? magnified(version, name, whole) : isOver(version) ? over(version, whole, widest()) : isGrown(version) ? grownOver(version, whole) : isApart(version) ? layersOver(version, whole) : hasWeight(version) ? [whole, weighing(version)] : whole)
   }
-  if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
-  if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
+  if (isBroken(version)) return broken(version)
   if (isGrown(version)) return growing(version)
   const from = version.settings.begins
   if (from) return h('div', { class: 'view soft' }, h('img', { class: 'growing', alt: '', src: `${pictureAt(nameOf(desk.sheet.id, from.version), from.files[0].replace(/ \[output\]$/, ''), 640)}&number=${from.numbers[0]}` }))
@@ -154,6 +153,13 @@ function seen(version, name) {
   const thicker = stays(version, before)
   if (thicker) return h('div', { class: 'view' }, thicker)
   return h('div', { class: `view ${before ? 'soft' : 'none'}` }, h('img', { class: 'growing', alt: '', ...(before ? { src: pictureAt(nameOf(desk.sheet.id, before.id), before.picture, 640) } : { hidden: true }) }))
+}
+
+/** The picture did not come. The one before it stays where it lay, and what happened is told below it. */
+function broken(version) {
+  const under = pictureUnder(version), words = version.state === 'failed' ? troubled(told(version.trouble)) : [h('p', {}, say('desk.stopped'))]
+  if (!under) return h('div', { class: 'view' }, toldSo(...words))
+  return h('div', { class: 'view stayed-on' }, h('img', { alt: under.idea, src: pictureAt(nameOf(desk.sheet.id, under.id), under.picture, widest()) }), toldSo(...words, act('back', say('knobs.back'), { onclick: () => putOnTop(under.id) })))
 }
 
 const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
@@ -222,9 +228,8 @@ export function timeLeft(seconds) {
 function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
-  return [h('p', {}, trouble.say), exactly(trouble), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
-    ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
-    !repairs.length && trouble.lies && h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw')))]
+  return [h('p', {}, trouble.say), exactly(trouble), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), repairs.length > 0 && h('div', { class: 'choices' },
+    ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)))]
 }
 
 let noted = false, calling = false

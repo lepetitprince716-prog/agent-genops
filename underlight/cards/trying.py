@@ -96,8 +96,9 @@ def pick_one(
     words = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)
     laid = laying.lay(call, card, choice, words, _fitted(call, card, choice, settings, settings), taken)
+    idea = card.titled(call, many.idea, settings)
     picked = sheets.add(
-        call, paper.id, card=card.id, choice=choice.id, idea=many.idea, prompt=words, written_by=many.written_by, added=many.added, settings=settings,
+        call, paper.id, card=card.id, choice=choice.id, idea=idea, prompt=idea if words == many.idea else words, written_by=many.written_by, added=many.added, settings=settings,
         touched=tuple(name for name in held if name in settings or name == "model"), source=many.id, given_back=_set_since(call, card, choice, settings, now, chosen),
         state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
         begun_with={name: its for name, its in many.turned.items() if name in facts},
@@ -177,7 +178,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
     own = next((control for control in card.own_controls(choice) if control.id == setting and control.kind == "choice"), None)
     if setting == "seed" and "seed" in before.drew:
         facts = [{"seed": value} for value in wanted or [secrets.randbelow(2**48) for _ in range(MOST)]]
-    elif setting in ("strength", "styles") and not dial:
+    elif setting in ("strength", "styles") and not dial and (choice.writing or before.settings.get("styles")):
         worn = [one for one in before.settings.get("styles") or [] if "strength" in one]
         named = [one for one in worn if one["name"] == style] or [one for one in worn if style.lower() in str(one["name"]).lower()]
         if len(named) != 1:

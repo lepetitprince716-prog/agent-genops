@@ -108,7 +108,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
     graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
     jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
-    told = {"sheet": paper.id, "version": version.id, **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **({"tell_the_person": doubt} if call.door != "page" and (doubt := timing.doubt(call, chosen, choice)) else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
+    told = {"sheet": paper.id, "version": version.id, **({"model": choice.id} if len(chosen.choices) > 1 else {}), **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **({"tell_the_person": doubt} if call.door != "page" and (doubt := timing.doubt(call, chosen, choice)) else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
@@ -176,7 +176,7 @@ def _settings(
     call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], before: holding.Before | None, thing: takes.Taken, held: Iterable[str] | None
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Every value the next version is drawn with, and what of it the person holds."""
-    same_place = before is not None and thing.kept.items() <= before.settings.items()
+    same_place = before is not None and (card.keeps_all and before.on_top or thing.kept.items() <= before.settings.items())
     kept = holding.carried(before, card, choice, same_place) if before else {}
     if before and not given["idea"].startswith(before.version.idea):
         kept.pop(beginning.NAME, None)  # another idea begins on blank paper

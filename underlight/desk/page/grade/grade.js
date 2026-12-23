@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
-import { desk, filmOf, nameOf, pictureAt, show as showDesk } from '../state.js'
+import { desk, filmOf, nameOf, pictureAt, show as showDesk, standsOn, top } from '../state.js'
 import { act as must, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { icon } from '../icons.js'
@@ -17,6 +17,7 @@ import { begun } from '../begun.js'
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('grade.css', import.meta.url).href }))
 
 const NAMES = [...RULERS, ...TONES.flatMap(tone => [`${tone}_hue`, `${tone}_strength`])], REST = Object.fromEntries(NAMES.map(name => [name, 0]))
+const RESTS = { cube: '', cube_amount: 1, place: '', only_there: false }
 const SMALL = 220, LENDERS = 14
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const full = said => ({ ...REST, ...said })
@@ -28,7 +29,7 @@ export function gradeOver(version, name, width, card, away) {
   const model = card.models.find(({ id }) => id === (filmOf(version) ? 'clip' : 'picture')), dials = Object.fromEntries(model.dials.map(dial => [dial.id, dial]))
   const looks = Object.entries(card.settings.find(({ id }) => id === 'look').stands_for).map(([id, said]) => ({ id, name: card.settings.find(({ id }) => id === 'look').options[id], said: full(said) }))
   const canvas = h('canvas', { role: 'img', 'aria-label': say('grade.stage') }), view = h('div', { class: 'view over grading' }), beside = h('div', { class: 'grades' })
-  const stageActs = h('div', { class: 'acts' })
+  const stageActs = h('div', { class: 'acts' }), reason = h('p', { class: 'line quiet', hidden: true })
   let first = null, known = null, said = { ...REST }, start = { ...REST }, painter = null, thumbs = null, source = null
   let place = '', onlyThere = false, picked = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false, ready = false, mine = false
   const work = begun('gradeOn', name)
@@ -186,9 +187,10 @@ export function gradeOver(version, name, width, card, away) {
   async function keep() {
     key.disabled = true
     if (rests(said) && !cube) { close(); await putOnTop(first); return away() }
-    const was = known.graded ? full(known.said) : REST, changed = Object.fromEntries(NAMES.filter(name => said[name] !== was[name]).map(name => [name, said[name]]))
-    const given = { picture: first, ...changed, cube: cube?.name ?? '', ...cube && { cube_amount: amount }, ...model.id === 'picture' && { place, only_there: Boolean(place) && onlyThere } }
-    if (await sendOrKeep('draw', { idea: desk.sheet.title, card: card.id, model: model.id, sheet: desk.sheet.id, settings: given }, true)) return close()
+    // only what is different from what lies there is the person's own
+    const lies = standsOn(top(), card.id), now = { ...said, cube: cube?.name ?? '', ...cube && { cube_amount: amount }, ...model.id === 'picture' && { place, ...place && { only_there: onlyThere } } }
+    const changed = Object.fromEntries(Object.entries(now).filter(([name, value]) => value !== (lies[name] ?? RESTS[name] ?? 0)))
+    if (await sendOrKeep('draw', { idea: desk.sheet.title, card: card.id, sheet: desk.sheet.id, settings: { picture: first, ...changed } }, true)) return close()
     key.disabled = false
   }
 
@@ -218,6 +220,8 @@ export function gradeOver(version, name, width, card, away) {
     known = await must('take_colours', { sheet: desk.sheet.id, version: version.id })
     if (!known) return away()
     first = known.version
+    reason.textContent = known.why ? [known.by, known.why].filter(Boolean).join(say('knobs.colon')) : ''
+    reason.hidden = !known.why
     const its = desk.sheet.versions.find(({ id }) => id === first), at = nameOf(desk.sheet.id, first)
     const old = filmOf(its) ? await film(its).catch(() => null) : Object.assign(await loaded(pictureAt(at, its.picture, width)), { className: 'old', alt: '', draggable: false })
     if (!old) return away()
@@ -254,7 +258,7 @@ export function gradeOver(version, name, width, card, away) {
   }
 
   lastRow.append(more, key)
-  beside.append(row, h('div', { class: 'by-hand' }, h('div', { class: 'numbers-of' }, rulers.map(({ element }) => element)), h('div', { class: 'three' }, strip.element, h('div', { class: 'discs' }, wheels.elements))), lastRow, file)
+  beside.append(reason, row, h('div', { class: 'by-hand' }, h('div', { class: 'numbers-of' }, rulers.map(({ element }) => element)), h('div', { class: 'three' }, strip.element, h('div', { class: 'discs' }, wheels.elements))), lastRow, file)
   new ResizeObserver(() => painter && strip.show(canvas)).observe(strip.element)
   begin()
   return { beside, picture: h('div', { class: 'parts' }, filmOf(version) && h('div', { class: 'head' }, stageActs), view), leave: () => { close(); away() } }

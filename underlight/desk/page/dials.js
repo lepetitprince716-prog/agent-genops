@@ -1,6 +1,6 @@
 import { act } from './actions.js'
 import { turn } from './live.js'
-import { desk, drawnFromWords, drewWith, model, show, top, turnedSince } from './state.js'
+import { desk, drawnFromWords, drewWith, isBroken, model, show, top, turnedSince } from './state.js'
 
 /** The version whose values these are. */
 export const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
@@ -83,5 +83,5 @@ export function tried(version) {
   return pictures.length > 1 && pictures.every(piece => Object.values(piece.facts).some(fact => typeof fact !== 'object')) ? pictures : []
 }
 
-/** Five pictures can only come from the words and the model of the one that lies there. */
-export const canTry = () => top()?.state === 'done' && Boolean(own()) && own() === top() && desk.words === own().idea && model() === own().choice
+/** Five pictures can only come from the words and the model of the one that lies there, or of the one that did not come. */
+export const canTry = () => (top()?.state === 'done' || isBroken(top())) && Boolean(own()) && own() === top() && desk.words === own().idea && model() === own().choice

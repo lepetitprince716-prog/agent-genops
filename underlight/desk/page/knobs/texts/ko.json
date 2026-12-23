@@ -2,6 +2,8 @@
  "knobs.last": "방금 {value}",
  "knobs.tested": "추천 {value}",
  "knobs.reach": "{low}부터 {high}까지",
+ "knobs.most": "최대 {value}",
+ "knobs.least": "최소 {value}",
  "knobs.colon": ": ",
  "knobs.try_five": "5개 비교",
  "knobs.try_five.long": "5개 비교, {time}",

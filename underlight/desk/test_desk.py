@@ -374,10 +374,16 @@ class Page(unittest.TestCase):
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
+    def test_every_message_has_one_who_hears_it(self):
+        """The page keeps one listener for each kind; a second one would take the word from the first without a sound."""
+        heard = re.findall(r"^\s*hear\('(\w+)'", "\n".join(script.read_text(encoding="utf-8") for script in self.PAGE.rglob("*.js") if script.parent.name != "training"), re.M)
+        self.assertIn("turned", heard)
+        self.assertEqual(len(heard), len(set(heard)), heard)
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_a_card_that_needs_a_figure_asks_for_one_and_never_for_a_picture(self):
         """Also on a paper whose drawing failed, and on an empty table."""
-        nothing = {"actions.js": "export const newSheet = 0, sendOrKeep = 0", "wish.js": "export const best = 0", "begun.js": "export const begun = 0", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = () => null, unfinished = 0"}
+        nothing = {"actions.js": "export const newSheet = 0, sendOrKeep = 0", "wish.js": "export const best = 0", "begun.js": "export const begun = 0", "live.js": "export const afterTurned = () => {}", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = () => null, unfinished = 0"}
         first = self.played("""
             globalThis.addEventListener = () => {}
             globalThis.document = { querySelector: () => null }

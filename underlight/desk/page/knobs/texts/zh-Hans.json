@@ -2,6 +2,8 @@
  "knobs.last": "刚才 {value}",
  "knobs.tested": "推荐 {value}",
  "knobs.reach": "{low} 到 {high}",
+ "knobs.most": "最多 {value}",
+ "knobs.least": "最少 {value}",
  "knobs.colon": "：",
  "knobs.try_five": "试五档",
  "knobs.try_five.long": "试五档，{time}",

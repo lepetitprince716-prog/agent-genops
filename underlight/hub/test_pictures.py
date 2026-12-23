@@ -118,7 +118,32 @@ class Looking(Table):
         self.drawn(Image.new("RGB", (64, 48), "#102030"), sheet=sheet, idea="a red fox", settings={"shape": "tall"}, source="v1")
         first, second = self.do("look", sheet=sheet, version="v1")["result"], self.do("look", sheet=sheet)["result"]
         self.assertEqual((first["size"], first["words_by"], first["changed"]), ("64x48", "Claude", None))
-        self.assertEqual((second["words_by"], second["changed"], second["looks_empty"]), ("the person", "since v1: idea, shape wide -> tall", "one flat colour, #102030"))
+        self.assertEqual((second["words_by"], second["changed"], second["looks_empty"]), ("the person", "since v1: idea, shape wide -> tall, by an AI", "one flat colour, #102030"))
+
+    def test_a_picture_that_failed_was_never_there(self):
+        sheet = self.drawn(noise(64, 48))
+        sheets.add(self.call, sheet, card="c", choice="m", state="failed", source="v1", trouble={"code": "drawing_lost", "facts": {"sheet": sheet, "version": "v2"}, "repairs": []})
+        self.assertEqual(self.do("look", sheet=sheet)["trouble"]["code"], "never_drawn")
+        self.assertTrue(self.do("look", sheet=sheet, version="v1")["ok"])
+
+    def test_a_picture_knows_which_one_lay_there_before_it(self):
+        sheet = self.drawn(noise(64, 48))
+        self.drawn(noise(64, 48), sheet=sheet, source="v1")
+        five = sheets.add(self.call, sheet, card="c", choice="d", source="v1")
+        sheets.change(self.call, sheet, five.id, state="done", picture="a.png", pieces=[sheets.Piece("a.png", "picture", {"cfg": 1}), sheets.Piece("b.png", "picture", {"cfg": 2})])
+        sheets.add(self.call, sheet, card="c", choice="d", source="v1", state="failed")
+        paper = sheets.read(self.call, sheet)
+        self.assertEqual([version.before for version in paper.versions], ["", "v1", "v2", "v2"])
+        self.assertEqual(sheets.under(paper, paper.version("v4")).id, "v2")
+
+    def test_the_words_say_which_lamp_changed_and_who_turned_it(self):
+        lamp = {"x": 0.1, "warm": 0.5}
+        sheet = self.drawn(noise(64, 48), settings={"lamps": [lamp]})
+        its = {"to": [{**lamp, "warm": -0.8}], "was": [lamp], "by": "person", "why": "", "held": True}
+        sheets.add(self.call, sheet, card="c", choice="m", idea="a red fox", source="v1", settings={"lamps": its["to"]}, begun_with={"lamps": its})
+        now = sheets.read(self.call, sheet)
+        self.assertIn("lamps 1 warm 0.5 -> -0.8, by the person", sheets.changed(now.version("v1"), now.version("v2")))
+        self.assertIn("lamps 1: x 0.1 warm -0.8", sheets.settings_of(now.version("v2")))
 
     def test_the_test_word_changes_and_only_the_right_one_counts(self):
         words = set()

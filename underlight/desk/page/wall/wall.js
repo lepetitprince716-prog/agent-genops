@@ -158,11 +158,17 @@ function seat(at) {
   const under = Math.min(most, (tall - loupe.lastElementChild.offsetHeight) * ratio)
   if (narrow || under >= WORDS) lie(false, narrow ? most : under)
   else lie(true, Math.min(free - (taken ? WORDS : 170), tall * ratio, LARGEST))
+  // beside a low picture the draft's own words give way to what one presses
+  const about = loupe.lastElementChild
+  for (let lines = Number(loupe.style.getPropertyValue('--lines')); lines > 1 && about.scrollHeight > about.clientHeight + 1;) loupe.style.setProperty('--lines', --lines)
+  const how = about.querySelector(':scope > .quiet')
+  if (how) how.hidden = about.scrollHeight > about.clientHeight + 1
 }
 
 const sayHold = kept => { if (shown.hold) shown.hold.lastElementChild.textContent = word(kept ? 'unkeep' : 'keep') }
 
 function take(at) {
+  show()
   const again = shown.taken && shown.at === at
   shown.at = -1
   shown.taken = false
@@ -174,12 +180,16 @@ function take(at) {
   shown.loupe.querySelector('.key').focus({ preventScroll: true })
 }
 
+/** The number of the draft that lies large, or 0. */
+export const takenDraft = () => shown?.sheet.isConnected && shown.taken ? shown.at + 1 : 0
+
 function let_go() {
   if (!shown?.taken) return false
   const at = shown.at
   shown.taken = false
   shown.marks = null
   look(-1)
+  show()
   shown.frames[at].tabIndex = 0
   return true
 }

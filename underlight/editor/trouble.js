@@ -3,7 +3,7 @@ import { answer, ask, hear, say } from './hub.js'
 import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { h } from './signs.js'
-import { heed, look, said } from './said.js'
+import { heed, look, said, wordless } from './said.js'
 import { askAi, current, facts, lay } from './sheet.js'
 import { standing } from './table.js'
 
@@ -152,7 +152,7 @@ const ROOT = ':root[data-underlight-sheet]:not([data-ul-inside])'
 
 /** ComfyUI's red goes only where our line tells the same, and comes back with everything our line does not know of. */
 function hush() {
-  const now = said(), candidates = store('missingModel')?.missingModelCandidates?.filter(({ isMissing }) => isMissing !== false) ?? []
+  const now = said() ?? wordless(), candidates = store('missingModel')?.missingModelCandidates?.filter(({ isMissing }) => isMissing !== false) ?? []
   const calm = where => `${ROOT} .lg-node${where} [data-testid=node-state-outline-overlay] { display: none !important; } ${ROOT} .lg-node${where} [data-part=node-frame] { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; outline: 0 !important; } ${ROOT} .lg-node${where} :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]), ${ROOT} .lg-node${where}:has(.ul-head [data-ul-name=enter]) div[data-part=node-footer] { display: none !important; } `
   let rules = ''
   if (now && line.isConnected && store('missingModel')) {
@@ -197,7 +197,7 @@ function words() {
 let shown = ''
 function show() {
   hush()
-  if (!said()) return
+  if (!said() && !wordless()) return
   const its = words(), key = JSON.stringify([its, busy])
   if (key === shown) return
   shown = key

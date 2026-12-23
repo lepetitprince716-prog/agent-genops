@@ -23,7 +23,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | `values()`, `turn(values, { still })`, `heed(act)`, `layOut(names)` | as in `ARCHITECTURE.md`. `values().styles` holds the worn styles with their strengths, `values().lamps` the lamps. A door that leaves such a list out shows no rulers for it. `heed` also calls when `knobs()`, `before()`, `five()` or `isDrawing()` has changed |
 | `letGo()` | a turn has ended: one step back, and asking `knobs_of` again |
 | `giveBack(names)` | the AI may turn these again |
-| `before()` | the picture under the one on top: `{ picture, was: { cfg: 3, seed: 4107, styles: [...] } }`, `was` with only what is different, or `null` |
+| `before()` | the picture under the one on top: `{ picture, was: { cfg: 3, seed: 4107, styles: [...] } }`, `was` with only what is different, or `null`. `alone` when the one on top has no picture, because it failed or was stopped: the earlier one lies there itself then, and nothing is compared |
 | `putBefore()` | that picture comes on top, nothing is drawn |
 | `holdBefore(on)` | it lies over the present one while `on` |
 | `tryFive(id, style, values)` | without `values` the server chooses |
@@ -48,7 +48,8 @@ Colours: `--knob-paper`, `-text`, `-quiet`, `-mark`, `-tick`, `-yellow`, `-youin
 - A turn is many `turned(value, { still: true })`, one with `still: false`, then `letGo()`. A step back belongs into `letGo`.
 - `set()` while a hand is on the ruler is kept back. The next `set()` after letting go brings it.
 - The wheel turns a ruler only when it has the focus: over ComfyUI's table it would turn values by accident.
-- A typed number stays as it was typed. Only the ruler goes by steps.
+- A typed number stays as it was typed, and its place grows with it. Only the ruler goes by steps. One beyond the range becomes the end, and the word at that end says so.
+- A mark without its word means nothing: where 推荐 finds no room on the strip, its dot goes too.
 - The strip stretches its ruler where values lie close together, so that no band gets too narrow: `strip()` in `places.js`.
 - Under `pointerdown` the event does not go on, or ComfyUI drags the sheet. The page's own `pointerdown` in `live.js` listens on the way down.
 - A list opens in the browser's top layer, but stays where it was opened in the document: so it has the colours of its sheet, and no scaled table bends it.

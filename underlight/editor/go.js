@@ -6,10 +6,10 @@ import { quiet } from './head.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { h } from './signs.js'
-import { heed, look, said } from './said.js'
+import { heed, look, said, wordless } from './said.js'
 import { beforeDrawing } from './live.js'
-import { anotherSeed, facts, unchanged } from './sheet.js'
-import { front, markOf, sheets, standing } from './table.js'
+import { anotherSeed, facts, isBroken, unchanged } from './sheet.js'
+import { front, markOf, standing } from './table.js'
 import { inStrip, tellStrip } from './pane.js'
 import { wayOut } from './slip.js'
 import { lack, line } from './trouble.js'
@@ -23,24 +23,21 @@ const row = h('div', { className: 'ul-row' }, shapes, key)
 export const foot = h('div', { className: 'ul-hand ul-foot' }, quiet, line, row)
 shield(foot)
 
-/** A card that needs no words, such as one for light, has its button on the sheet with its values. */
-export const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : sheets().find(({ node, role }) => role === 'numbers' && node.subgraph)
-
 /** The one next thing: what the button says and what it does. */
 function next() {
-  const now = said(), mark = markOf(front())
+  const now = said(), mark = markOf(front()), broken = moment().phase === 'broken' || isBroken(facts()), first = say(broken ? 'desk.redraw' : 'desk.draw')
   if (mark && app.canvas.graph !== front()) {
     if (moment().phase === 'drawing' || starting) return { word: say('desk.stop'), act: stop }
     return { word: say(moment().phase === 'done' && unchanged() ? 'desk.again' : 'desk.draw'), draws: true, act: draw }
   }
   if (!now && !wordless()) return null
   if (moment().phase === 'drawing' || starting) return { word: say('desk.stop'), act: stop }
-  if (!now) return { word: say('desk.draw'), draws: true, act: draw }
+  if (!now) return { word: first, draws: true, act: draw }
   const lacks = lack()
   if (lacks) return lacks.going ? { word: say('desk.stop'), going: true, share: lacks.share, act: lacks.stop } : { word: lacks.word, act: lacks.get }
   if (!now.prompt.trim()) return { word: say('desk.draw'), act: () => slipField.focus() }
   if (wayOut()) return wayOut()
-  if (moment().phase !== 'done' || !facts() || now.prompt !== facts().words) return { word: say('desk.draw'), draws: true, act: draw }
+  if (broken || moment().phase !== 'done' || !facts() || now.prompt !== facts().words) return { word: first, draws: true, act: draw }
   return unchanged() ? { word: say('desk.again'), draws: true, act: () => (anotherSeed(), draw()) } : { word: say('desk.draw_like_this'), draws: true, act: draw }
 }
 
@@ -118,7 +115,7 @@ document.addEventListener('keydown', event => {
 standing((sheets, why) => {
   const now = said() ?? wordless()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
-  if (!said()) quiet.hidden = line.hidden = true
+  if (!said()) quiet.hidden = true
   own(now.node, 'go', foot)
   look(true)
 })

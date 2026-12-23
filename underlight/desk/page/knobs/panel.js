@@ -4,7 +4,7 @@ import { plain, same, worded } from './places.js'
 import { button, el, field, ruler } from './ruler.js'
 import { several } from './several.js'
 
-const MOST = 5, LONG = 30, TOO_LONG = 180, SAYS = 2600, SHOWN = 3
+const MOST = 5, LONG = 30, TOO_LONG = 180, SAYS = 5000, SHOWN = 3
 const SIDES = ['width', 'height']
 const SEED = { id: 'seed', low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
 
@@ -132,7 +132,7 @@ export function panel(door) {
       const out = outside().filter(knob => knob.id !== 'seed'), seed = knobs.find(knob => knob.id === 'seed'), five = seed ? fiveTakes(seed) : false
       const lay = names_ => { door.layOut(names_); setTimeout(again) }
       return [
-        ...single().filter(knob => knob.id !== 'seed').map(knob => listRow({ name: knob.title ? `${knob.name} ${knob.title}` : knob.name, value: saidOf(knob), on: out.includes(knob), act() {
+        ...single().filter(knob => knob.id !== 'seed').map(knob => listRow({ name: knob.title ? `${knob.name} ${knob.title}` : knob.name, value: saidOf(knob), lies: out.includes(knob), act() {
           let next = out.includes(knob) ? out.filter(other => other !== knob) : [...out, knob]
           if (next.length > MOST) next.splice(next.findLastIndex(other => other !== knob && !isHeld(other)), 1)
           lay([...new Set(next.flatMap(names))])

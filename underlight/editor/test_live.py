@@ -48,6 +48,7 @@ export const unwritten = () => ({})
 export const strengths = () => []
 export const worn = () => mark.settings.styles
 export const refresh = () => {}
+export const isBroken = version => ['failed', 'stopped'].includes(version?.state)
 export async function open(sheet, version, dress = {}) {
   lays.push([version, dress.settings ?? null])
   field.value = 'a cat'

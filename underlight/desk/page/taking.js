@@ -3,7 +3,8 @@ import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
 import { setUp, stagedOn, unfinished } from './stage/mount.js'
-import { putAway, toolOn, TOOLS } from './hand.js'
+import { inUse, putAway, toolOn, TOOLS } from './hand.js'
+import { afterTurned } from './live.js'
 import { begun } from './begun.js'
 
 export const takes = (card, what) => Object.values(card.takes).includes(what)
@@ -26,6 +27,16 @@ export const comesFirst = card => {
 }
 
 const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
+
+/** Colours and lamps have their rulers on the picture. That tool opens for what an AI turned there, and takes it in as long as the person has begun nothing with it. */
+afterTurned(told => {
+  const version = top(), tool = told.sheet === desk.sheet?.id && version?.id === told.version && ['gradeOn', 'lampOn'].find(tool => cardOf(tool)?.id === version.card)
+  if (!tool || !Object.values(told.turned).some(({ by }) => by !== 'person')) return
+  if (!toolOn()) return inUse() || take(version.card)
+  if (toolOn() !== tool || begun(tool, nameOf(desk.sheet.id, version.id)).had) return
+  desk.retold++
+  show()
+})
 
 /** Whether the picture on the table can have this card's tool on it now. */
 export const canLie = card => Boolean(toolOf(card)) && !comesFirst(card) && !waitsForModel(card)

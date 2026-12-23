@@ -3,7 +3,7 @@ import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { made } from './begun.js'
 import { comesBack, staying } from './staying.js'
-import { desk, drawnFromWords, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, standsOn, top, view } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
 
 export async function act(name, given = {}) {
@@ -213,8 +213,8 @@ export async function lampsInAnswer(answer) {
 }
 
 export async function keepLight(version, { lamps, background }) {
-  const named = await act('name_light', { lamps })
-  if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, background } })
+  const named = await act('name_light', { lamps }), lies = standsOn(top(), desk.light)
+  if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, ...background !== Boolean(lies.background) && { background } } })
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {

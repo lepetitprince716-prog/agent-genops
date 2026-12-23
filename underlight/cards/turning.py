@@ -47,7 +47,7 @@ def turn_values(
 
         def turn(now: turned.Turned) -> turned.Turned:
             for name, value in new.items():
-                now = turned.turn(now, {name: value}, start, written_by or "AI", why, name in asked)
+                now = turned.turn(now, {name: value}, start, written_by or call.ai or "AI", why, name in asked)
             return now
 
         return sheets.turn(call, paper.id, before.version.id, turn, outside, top=paper.now), card, choice, before, wanted
@@ -165,6 +165,7 @@ def _fitted(call: Call, sheet: str, card: shelf.Card, choice: shelf.Choice, befo
     """The values a hand or an AI means, brought to what the model can do unless `exactly` they are wanted."""
     if not given:
         return {}
+    given = card.joined(given, before.settings)
     own = given if card.own_dial("strength") else drawing.with_strength(given, before.settings)
     own = card.spelled_out(own, choice)
     kept, lists = holding.carried(before, card, choice, True), {dial.id for dial in choice.dials if not dial.is_number}
@@ -228,7 +229,7 @@ def wants_at_once(call: Call) -> bool:
 
 def is_quick(call: Call, card: shelf.Card, choice: shelf.Choice, wanted: dict[str, Any], size: tuple[int, int] = (0, 0)) -> bool:
     """Whether this very computer has drawn this card fast enough. What another one like it took is no proof."""
-    return not card.page and 0 < timing.at_best(call, card, choice, wanted, size) <= AT_ONCE
+    return not card.page and card.gives != "drafts" and 0 < timing.at_best(call, card, choice, wanted, size) <= AT_ONCE
 
 
 def draw_soon(call: Call, sheet: str, card: str) -> None:

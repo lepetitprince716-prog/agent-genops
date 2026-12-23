@@ -290,6 +290,11 @@ class Wall(Desk):
         self.rate(sheet, self.chat, said=[{"number": 1, "words": "darker"}])
         self.assertEqual(self.top(sheet).rating["said"], [{"number": 1, "at": [0.2, 0.2], "words": "darker"}])
 
+    def test_a_wall_is_never_drawn_because_a_hand_let_go(self):
+        card = shelf.card("draft_wall")
+        with mock.patch.object(turning.timing, "expected", return_value=5):
+            self.assertFalse(turning.is_quick(self.call, card, card.choices[0], {}))
+
     def test_two_pages_that_choose_at_once_lose_nothing(self):
         sheet = self.wall()
         self.rate(sheet, kept=[1], passed=[[2]])

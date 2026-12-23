@@ -1,7 +1,7 @@
 import { ask, say, spoken } from './server.js'
 import { $, h } from './dom.js'
-import { desk, drewWith, isWall, model, nameOf, pictureAt, show, top, turnedSince, view } from './state.js'
-import { act, choose, draw, putOnTop, stop } from './actions.js'
+import { desk, drewWith, isBroken, isWall, model, nameOf, pictureAt, pictureUnder, show, top, turnedSince, view } from './state.js'
+import { act, choose, draw, putOnTop, sendOrKeep, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
 import { canTry, giveBack, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
 import { writings } from './controls.js'
@@ -30,6 +30,17 @@ function knobs() {
   }
   return told?.card === desk.card.id ? told : null
 }
+/** What can be turned on a version of another card, such as the one that grades, whose rulers lie on the picture and not here. */
+const elsewhere = new Map()
+function knobsOf({ card, choice }) {
+  if (card === desk.card.id) return knobs()
+  const key = [spoken(), desk.sheet.id, card, choice].join()
+  if (!elsewhere.has(key)) {
+    elsewhere.set(key, null)
+    ask('knobs_of', { sheet: desk.sheet.id, card, model: choice }).then(({ ok, result }) => { elsewhere.set(key, ok ? result : { knobs: [] }); show() })
+  }
+  return elsewhere.get(key)
+}
 /** The words the next picture is drawn with, where a style that was put on or taken off changes those that stand here. */
 export function wordsAs(written) {
   const since = turnedSince(own()), its = since.styles || since.model || desk.touched.styles || desk.model ? knobs()?.words : null
@@ -51,26 +62,27 @@ view(() => {
 function versionBefore() {
   const version = top(), versions = desk.sheet?.versions ?? []
   if (!version) return null
-  const known = versions.find(other => other.id === last.get(desk.sheet.id))
+  const known = versions.find(other => other.id === (isBroken(version) ? seen.sheet === desk.sheet.id && seen.version : last.get(desk.sheet.id)))
   if (canCompare(known) && known !== version) return known
   // while a new one is drawn, the one it goes on from lies on top for the eye and there is nothing to go back to
   return versions.slice(0, versions.indexOf(version)).reverse().find(canCompare) ?? null
 }
 
 const NOT_COMPARED = ['prompt', 'idea', 'picture', 'begins']
+/** Of a picture that did not come the values before are told too. The picture before lies there by itself then: `alone`. */
 export function before() {
-  const version = canCompare(top()) ? top() : null, other = version && versionBefore()
+  const alone = isBroken(top()), version = alone || canCompare(top()) ? top() : null, other = version && versionBefore()
   if (!other) return null
   const names = Object.keys(values()).filter(name => !NOT_COMPARED.includes(name)), of = (one, name) => name === 'model' ? one.choice : drewWith(one)[name]
   const was = Object.fromEntries(names.filter(name => JSON.stringify(of(version, name)) !== JSON.stringify(of(other, name))).map(name => [name, of(other, name)]))
   if (version.prompt !== other.prompt) was.idea = other.idea
-  return { version: other.id, picture: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, 640), large: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, widest()), was }
+  return { alone, version: other.id, picture: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, 640), large: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, widest()), was }
 }
 
 /** Where to look first: the first face, once it is found. It costs a moment on the processor, so it is asked once for a picture. */
 const faces = new Map()
 function lookAt(version) {
-  const its = desk.sheet.versions.find(other => other.id === version.source && other.picture) ?? versionUnder(version), name = its && `${desk.sheet.id}/${its.id}`
+  const its = pictureUnder(version), name = its && `${desk.sheet.id}/${its.id}`
   if (!its || !desk.offers.has('find_parts')) return null
   if (!faces.has(name)) {
     faces.set(name, null)
@@ -84,14 +96,13 @@ function lookAt(version) {
   }
   return faces.get(name)
 }
-const versionUnder = version => desk.sheet.versions.slice(0, desk.sheet.versions.indexOf(version)).reverse().find(other => other.picture && other.state === 'done')
 
 /** The strip of five as it is now. */
 function five({ id }) {
-  const version = desk.sheet?.versions.find(other => other.id === id), pieces = version ? tried(version) : []
-  if (!pieces.length || !knobs()) return null
+  const version = desk.sheet?.versions.find(other => other.id === id), pieces = version ? tried(version) : [], its = pieces.length ? knobsOf(version) : null
+  if (!its) return null
   const { style, ...facts } = pieces[0].facts, setting = style ? 'strength' : Object.keys(facts)[0], several = Object.keys(facts).length > 1
-  const value = several ? 'size' : setting, known = told.knobs.find(knob => knob.id === value && (!style || knob.style === style))
+  const value = several ? 'size' : setting, known = its.knobs.find(knob => knob.id === value && (!style || knob.style === style))
   const knob = known && known.kind !== 'size' && known.kind !== 'seed' ? known : { id: value, kind: 'choice', name: known?.name ?? say(`cards.dial.${value}`), title: '' }
   const drawing = isUnderWay(version), going = drawing && desk.progress[nameOf(desk.sheet.id, id)] || {}, first = pieces.findIndex(piece => !piece.file) + 1
   const pictures = pieces.map((piece, place) => {
@@ -103,8 +114,15 @@ function five({ id }) {
     }
   })
   if (knob.kind === 'number') pictures.sort((one, other) => one.value - other.value)
-  const now = style ? version.settings.styles?.find(one => one.name === style)?.strength : several ? '' : drewWith(version)[setting], { width, height } = { ...drewWith(version), ...several && pieces[0].facts }
-  return { knob, value: now, drawing, pictures, ratio: width / height, look: lookAt(version) }
+  const under = pictureUnder(version), now = style ? version.settings.styles?.find(one => one.name === style)?.strength : several ? '' : drewWith(version)[setting]
+  const [width, height] = ['width', 'height'].map(side => pieces[0].facts[side] || drewWith(version)[side] || version[side] || under?.[side])
+  return { knob, value: now, drawing, pictures, ratio: width / height || 1, look: lookAt(version) }
+}
+
+/** For a strip of a card that has its rulers in a tool of its own, such as the colours. */
+const drawFor = ({ card, idea, settings }, given) => {
+  const { takes } = desk.cards.find(({ id }) => id === card)
+  return sendOrKeep('draw', { card, idea, sheet: desk.sheet.id, settings: { ...Object.fromEntries(Object.entries(settings).filter(([name]) => name in takes)), ...given } })
 }
 
 const isBlank = () => !own(), isUnderWay = version => ['waiting', 'drawing'].includes(version?.state), LONGEST = 120
@@ -148,12 +166,14 @@ export const door = {
   pickOne: (number, { id }) => { desk.unsent = false; return act('pick_one', { sheet: desk.sheet.id, version: id, number }) },
   /** The picture from before is on top again; the five stay in the way. */
   async closeFive({ id }) {
-    const version = desk.sheet.versions.find(other => other.id === id), under = desk.sheet.versions.find(other => other.id === version.source && other.picture) ?? versionUnder(version)
+    const version = desk.sheet.versions.find(other => other.id === id), under = pictureUnder(version)
     if (isUnderWay(version)) await stop(desk.sheet.id)
     if (under) await putOnTop(under.id)
   },
   async drawWith(version, knob, value) {
     await door.closeFive(version)
+    const its = desk.sheet.versions.find(other => other.id === version.id)
+    if (its && its.card !== desk.card.id) return drawFor(its, { [knob.id]: value })
     set(knob.style ? { styles: valueOf('styles').map(style => style.name === knob.style ? { ...style, strength: value } : style) } : { [knob.id]: value })
     await allTold(true)
     // where letting go draws, it has begun already

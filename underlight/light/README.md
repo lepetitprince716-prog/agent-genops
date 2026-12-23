@@ -12,6 +12,8 @@ One or two lamps, moved by hand or placed by an AI with the same six numbers. On
 | `letter.md` | what an AI without a way to the desk is told; its answer puts the lamps on the page, where they can still be moved |
 | `../cards/light/`, `../desk/page/lamp/` | the card; the lamp on the page |
 
+An AI may send one number, `{"warm": -0.8}`: it changes the first lamp and leaves the rest as it is. What it turns opens the lamp on the page. A lamp that says where it hangs is a new one, and the lamps sent are then all there are.
+
 ## The rule is written twice
 
 `shade.py` and `desk/page/lamp/shade.js` say the same, one for the finished picture and one for the graphics card while the lamp moves. Change both. `test_light.py` lights one picture with both and compares them; it needs Edge or Chrome and is skipped without.
