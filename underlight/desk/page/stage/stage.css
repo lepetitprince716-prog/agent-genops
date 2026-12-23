@@ -1,6 +1,8 @@
 :host { height: 100%; color: var(--here, var(--ink, #1F2D33)); --on-key: #17242A }
 button { color: var(--on-key) }
 .ruler .name, .choice button, button.who { color: inherit }
+/* yellow is the person's, and the arrow gives it back */
+.ruler.yours .name::after, button.who.yours::after { content: ' ↺'; font-weight: 400 }
 .ruler .way { background: currentcolor }
 .ruler input:hover { background: rgb(127 160 160 / .22) }
 .room { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 8px; container-type: inline-size }

@@ -215,6 +215,13 @@ class DeskTest(unittest.TestCase):
         self.assertEqual(desk.keep_stage(self.page, {**made["stage"], "size": [512, 512]}, made["sheet"]).result["version"], "v3")
         self.assertEqual(desk.see_stage(self.chat, made["sheet"]).result["stage"]["size"], [512, 512])
 
+    def test_letting_go_leaves_what_was_drawn(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        drawn = {**made["stage"], "size": [512, 512], "held": ["size", "camera.lens"], "camera": {**made["stage"]["camera"], "lens": 50}}
+        sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="anima", source="v1", state="done", settings={"stage": drawn})
+        desk.keep_stage(self.page, {**drawn, "camera": {**drawn["camera"], "lens": 90}}, made["sheet"])
+        self.assertEqual(desk.open_stage(self.page, made["sheet"]).result["starts"], {"size": (512, 512), "camera.lens": 50})
+
     def test_the_card_draws_with_the_stage_and_says_in_words_what_it_shows(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
         for model in ("anima", "moss"):

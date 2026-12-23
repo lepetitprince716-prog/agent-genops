@@ -116,11 +116,13 @@ def _new(call: Call) -> Stage:
 
 
 def _starts(paper: sheets.Sheet, stage: Stage) -> dict[str, Any]:
-    """For everything the person holds, what it was before they took it."""
-    stages = [scene.read(one.settings["stage"]) for one in paper.versions if one.settings.get("stage")]
+    """For everything the person holds, what it is when they let go: as in the last picture that was drawn, else as before they took it."""
+    stages = [one for one in paper.versions if one.settings.get("stage")]
+    drawn = next((scene.read(one.settings["stage"]) for one in reversed(stages) if one.card == CARD and one.state == "done"), None)
+    earlier = [scene.read(one.settings["stage"]) for one in reversed(stages)]
     found = {}
     for name in stage.held:
-        free = next((one for one in reversed(stages) if name not in one.held), None)
+        free = drawn or next((one for one in earlier if name not in one.held), None)
         if free is not None and scene.of(free, name) is not None:
             found[name] = scene.of(free, name)
     return found
