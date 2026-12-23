@@ -55,5 +55,15 @@
   "vae_file": "qwen_image_2.1_vae_bf16.safetensors",
   "smallest": 0.25,
   "largest": 4.4
+ },
+ "trellis2": {
+  "name": "TRELLIS.2",
+  "files": "trellis[-_ ]?2(?!.*vae)",
+  "text_encoders": ["dino_v3"],
+  "encoder_file": "dino_v3_vit_l.safetensors",
+  "vaes": ["trellis_2"],
+  "vae_file": "trellis_2_shape_vae_bf16.safetensors",
+  "smallest": 0,
+  "largest": 100
  }
 }
