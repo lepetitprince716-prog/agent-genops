@@ -46,7 +46,7 @@ small:empty { display: none }
 .yours .name { background: var(--you, #FFD84A); color: var(--you-ink, #2E2300) }
 .ruler input { width: 3.6em; height: 26px; border: 0; padding: 0 4px; background: none; font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; color: inherit; text-align: end }
 
-@container (max-width: 299px) { .tools { gap: 0; padding-inline: 8px } .tools button { padding: 0 9px } .tools svg { display: none } }
-@container (min-width: 300px) and (max-width: 520px) { .tools { gap: 2px } .tools button { padding: 0 10px } }
+@container (max-width: 379px) { .tools { gap: 0; padding-inline: 8px } .tools button { padding: 0 9px } .tools svg { display: none } }
+@container (min-width: 380px) and (max-width: 520px) { .tools { gap: 2px } .tools button { padding: 0 10px } }
 @media (min-width: 1101px) { .beside { gap: 14px } .line { flex-wrap: wrap; justify-content: flex-end } #words { flex: 1 0 100%; font-size: 22px; line-height: 34px; padding: 14px 18px 16px } #done { min-width: 136px; min-height: 56px; font-size: 19px } }
 @media (max-width: 560px) { .line { gap: 10px; flex-wrap: wrap } #words { flex: 1 0 100%; min-width: 0; } #gone, #done { flex: 1 } #words { font-size: 17px; line-height: 25px; padding: 12px } #done { min-width: 92px; padding: 0 12px; font-size: 17px } }
