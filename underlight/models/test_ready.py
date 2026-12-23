@@ -143,6 +143,19 @@ class Downloads(Bench):
         self.assertEqual(self.server.log, [f"good from {kept}"])
         self.assertHere()
 
+    def test_a_download_that_ended_with_comfyui_is_offered_again(self):
+        self.listing("always_breaks")
+        self.get()
+        self.assertEqual(ready.broken_off(self.call), [], "the task itself still tells it")
+        with mock.patch.object(tasks, "_tasks", {}), mock.patch.object(ready, "_going", {}):  # ComfyUI was started again
+            left = ready.broken_off(self.call)[0]
+            self.assertEqual((left.state, left.trouble["repairs"][0]["do"], left.trouble["repairs"][0]["with"]), ("failed", "get_ready", {"model": "small"}))
+            self.assertEqual(left.done, fetch.part_of(self.target).stat().st_size)
+            self.listing("good")
+            self.get()
+        with mock.patch.object(tasks, "_tasks", {}):
+            self.assertEqual(ready.broken_off(self.call), [])
+
     def test_one_file_is_never_downloaded_twice_at_once(self):
         file = self.listing("good")
         self.use([file], [self.bundle("small", "file"), self.bundle("other", "file")])

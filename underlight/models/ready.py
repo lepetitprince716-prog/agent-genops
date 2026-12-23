@@ -170,7 +170,23 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
         _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
         task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
+        settings.change(call, "models", begun=wanted)
         return task
+
+
+def broken_off(call: Call) -> list[tasks.Task]:
+    """A download that ended with ComfyUI, told like one that broke off, so that the page can offer to go on. Tasks do not outlive ComfyUI; what arrived does."""
+    begun = [name for name in settings.read(call).get("models", {}).get("begun", []) if name in {**catalogue()["bundles"], **catalogue()["styles"]}]
+    absent = {file["id"]: file for name in begun for file in missing(call, name)}
+    came = sum(part.stat().st_size for file in absent.values() if (part := part_of(home(call, file["folder"]) / file["name"])).is_file())
+    if not came or any(task.kind == "download" for task in tasks.recent()):
+        return []
+    needed = {file["id"]: file["bytes"] for name in begun for file in files(name)}
+    total = sum(needed.values())
+    done = total - sum(file["bytes"] for file in absent.values()) + came
+    first = next(name for name in begun if missing(call, name))
+    trouble = Trouble("download_stopped", Repair("get_ready", {"model": first}), name=called(first), done=told_size(done), total=told_size(total))
+    return [tasks.Task("broken-off", "download", {"models": begun}, "failed", done, total, trouble=trouble.told(call.language))]
 
 
 def _begin(call: Call, wanted: list[str]) -> tuple[dict[str, Any], Next]:
