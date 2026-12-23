@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken } from './server.js'
-import { desk, drawnFromWords, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -102,10 +102,10 @@ function press() {
   if (wall?.go) return wall
   const ahead = desk.next.trim() && !mover(version) && changer() && lacking(kindOf(changer()))
   if (ahead) return { says: say('desk.change_it'), first: getting(ahead), go: () => fetchFirst(ahead.model, forCard(changer())) }
-  if (desk.next.trim() && mover(version)) return { says: say('clip.again'), go: goOn }
+  if (desk.next.trim() && filmOf(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
-  return (wall?.again || version.state === 'done') && 'seed' in version.settings && desk.cards.some(({ id }) => id === version.card) ? { says: wall?.says ?? say(mover(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
+  return (wall?.again || version.state === 'done') && 'seed' in version.settings && desk.cards.some(({ id }) => id === version.card) ? { says: wall?.says ?? say(filmOf(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
@@ -214,7 +214,7 @@ view(() => {
   key.classList.toggle('low', Boolean(better))
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : mover(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
 

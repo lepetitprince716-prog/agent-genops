@@ -70,7 +70,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
     const known = name => card.settings.find(({ id }) => id === name), long = known('seconds'), large = known('size'), round = known('loop'), goesRound = (round.only_for ?? [model().id]).includes(model().id)
     const number = dial => {
       const best = dial.tested ?? dial.default, now = value(dial.id, best)
-      return ruler({ ...dial, tested: best }, its.mine[dial.id] ?? (now === best ? null : now), to => { set(dial.id, to); time() }, dial.id === 'cfg' ? [say('clip.cfg.low'), say('clip.cfg.high')] : null, draw)
+      return ruler({ ...dial, tested: best, ...dial.id === 'cfg' && { ends: ['clip.cfg.low', 'clip.cfg.high'] } }, its.mine[dial.id] ?? (now === best ? null : now), to => { set(dial.id, to); time() }, draw)
     }
     const deep = desk.depth === 'first' ? [] : model().dials.filter(({ tried }) => !tried)
     rest.replaceChildren(...[
@@ -94,6 +94,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
     }
   }
   draw()
+  if (!its.words && matchMedia('(pointer: fine)').matches) setTimeout(() => words.focus({ preventScroll: true }))
   return { place, draw, time }
 }
 

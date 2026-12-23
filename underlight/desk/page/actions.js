@@ -1,7 +1,7 @@
 import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
-import { desk, drawnFromWords, followTop, isWall, model, mover, nameOf, rest, show, top } from './state.js'
+import { desk, drawnFromWords, filmOf, followTop, isWall, model, mover, nameOf, rest, show, top } from './state.js'
 
 export async function act(name, given = {}) {
   const answer = await ask(name, given)
@@ -73,7 +73,7 @@ export async function draw() {
 }
 
 /** The card that follows what is said about a whole picture, once there is one. */
-export const changer = () => isWall(top()) ? undefined : desk.cards.find(card => card.envelope === 'change' && Object.values(card.takes).sort().join() === 'picture,words' && card.models.some(model => model.writing))
+export const changer = () => isWall(top()) || filmOf(top()) ? undefined : desk.cards.find(card => card.envelope === 'change' && Object.values(card.takes).sort().join() === 'picture,words' && card.models.some(model => model.writing))
 
 /** What is written under a picture changes it. Without a card that can, the whole picture is drawn anew from both. */
 export async function goOn() {

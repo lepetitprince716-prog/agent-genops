@@ -99,6 +99,9 @@
    "graph": "lively.json",
    "model": "wan22-from-words",
    "writing": "wan_words",
+   "seconds": {
+    "RTX 5080": 120
+   },
    "smallest_card": 12,
    "dials": [
     {

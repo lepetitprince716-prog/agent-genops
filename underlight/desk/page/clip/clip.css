@@ -5,8 +5,8 @@
 .tall .picture:has(.film-line) .head h2 { display: none }
 .tall .picture:has(.film-line) .head .acts { margin-inline-start: auto }
 @media (max-width: 860px) { .picture:has(.film-line) .head h2 { display: none } .picture:has(.film-line) .head .acts { margin-inline-start: auto } }
-.film { cursor: pointer; border-radius: 0 }
-.film video { display: block; width: 100%; height: 100%; object-fit: cover }
+.plays-here:has(+ .film-line) { cursor: pointer; border-radius: 0 }
+.plays-here video { display: block; width: 100%; height: 100%; object-fit: cover }
 .film-line { height: var(--line, 54px); display: flex; align-items: center; gap: 12px; padding: 0 8px 0 12px }
 .film-line button { flex: none; width: 34px; height: 40px; display: grid; place-items: center; border-radius: 3px }
 .film-line button:hover { background: color-mix(in srgb, var(--here) 10%, transparent) }

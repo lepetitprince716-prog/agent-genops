@@ -33,7 +33,7 @@ A Wan of two layers and one LoRA key, saved under the names of the real files, l
 
 ## Time
 
-`draft` has the seconds of one clip on an RTX 5080 with both models coming from the disk: worked out from a run of three clips in 160 s, two model turns of 13.5 s each. A way nobody took on this computer is told by its draft, see `_by_the_draft` in `desk.py`.
+`draft` has the seconds of one clip on an RTX 5080 with both models coming from the disk: worked out from a run of three clips in 160 s, two model turns of 13.5 s each. `lively` from words took 149 s for four seconds of film, the first picture included. A way nobody took on this computer is told by its draft, see `_by_the_draft` in `desk.py`.
 
 ## What bites
 

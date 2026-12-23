@@ -6,7 +6,7 @@ import { icon } from '../icons.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('clip.css', import.meta.url).href }))
 
-const address = file => `/view?${new URLSearchParams({ filename: file.split('/').at(-1), subfolder: file.split('/').slice(0, -1).join('/'), type: 'output' })}`
+export const address = file => `/view?${new URLSearchParams({ filename: file.split('/').at(-1), subfolder: file.split('/').slice(0, -1).join('/'), type: 'output' })}`
 
 let now = null
 
@@ -90,7 +90,7 @@ export function film(version, width) {
 
   now = { frame: () => at, pause: () => { wanted = false; video.pause() } }
   return [
-    h('div', { class: 'view film' }, video),
+    h('div', { class: 'view plays-here' }, video),
     h('div', { class: 'film-line' }, start, line, h('div', { class: 'by-one' }, h('button', { type: 'button', class: 'step', 'aria-label': say('clip.before'), onclick: () => step(-1) }, icon('step')), told, h('button', { type: 'button', class: 'step on', 'aria-label': say('clip.after'), onclick: () => step(1) }, icon('step'))))
   ]
 }
