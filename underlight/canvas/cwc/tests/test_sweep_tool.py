@@ -1025,9 +1025,9 @@ class MainTest(ToolErrorAssertions):
 # from the command line, because a worker process imports the driver again (``spawn`` and
 # ``forkserver``) and must replace the same pieces; it inherits the environment.
 #   die          the worker that runs seed 45 exits at once
-#   slow         each run sleeps SWEEP_SLOW seconds first, and logs to the file SWEEP_TRACE a
-#                ``start <pid>`` line when it begins and ``end <pid> <t0> <t1> <SIGINT ignored>``
-#                when it ends
+#   slow         each run sleeps SWEEP_SLOW seconds first, and logs to a file of its process in the
+#                folder SWEEP_TRACE a ``start <pid>`` line when it begins and ``end <pid> <t0> <t1>
+#                <SIGINT ignored>`` when it ends (Windows loses lines that two processes append at once)
 #   no-executor  the process-pool executor cannot be built (the fallback pool runs)
 #   thread       ``sweep.main`` runs in a thread other than the main thread
 #   handlers     after ``sweep.main``, stderr gets ``handlers restored: <bool>`` for SIGINT and SIGTERM
@@ -1056,7 +1056,8 @@ DRIVER = textwrap.dedent(
     if "slow" in MODES:
 
         def note(line):
-            with open(os.environ["SWEEP_TRACE"], "a", encoding="utf-8") as handle:
+            os.makedirs(os.environ["SWEEP_TRACE"], exist_ok=True)
+            with open(os.path.join(os.environ["SWEEP_TRACE"], str(os.getpid())), "a", encoding="utf-8") as handle:
                 handle.write(line + "\\n")
 
         def slow(run):
@@ -1129,6 +1130,10 @@ def without_the_stretch_records(data):
     data["known"] = [r for r in data["known"] if not (r["entry"] == "scatter" and r["preset"] == "bento" and 180 <= r["seed"] < 200)]
 
 
+def traced(folder: Path) -> list[str]:
+    return [line for path in sorted(folder.glob("*")) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
 class WorkerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1186,7 +1191,7 @@ class WorkerTest(unittest.TestCase):
                 mode, "--entry", "wide", "--preset", "bento", "--seeds", "0:24", "--jobs", "3", known=known, SWEEP_TRACE=str(trace), SWEEP_SLOW="0.2"
             )
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        ends = [line.split()[1:] for line in trace.read_text(encoding="utf-8").splitlines() if line.startswith("end ")]
+        ends = [line.split()[1:] for line in traced(trace) if line.startswith("end ")]
         self.assertEqual(len(ends), 24)
         spans = [(int(pid), float(t0), float(t1)) for pid, t0, t1, _ in ends]
         self.assertGreaterEqual(len({pid for pid, _, _ in spans}), 2, spans)
@@ -1276,10 +1281,7 @@ class SignalTest(unittest.TestCase):
         return proc
 
     def started_workers(self) -> list[str]:
-        if not self.trace.exists():
-            return []
-        lines = self.trace.read_text(encoding="utf-8").splitlines()
-        return sorted({line.split()[1] for line in lines if line.startswith("start ") and len(line.split()) == 2})
+        return sorted({line.split()[1] for line in traced(self.trace) if line.startswith("start ") and len(line.split()) == 2})
 
     @staticmethod
     def kill_group(pgid: int) -> None:
