@@ -4,6 +4,7 @@ import io
 import json
 import os
 import struct
+import subprocess
 import zipfile
 import sys
 import tarfile
@@ -24,7 +25,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
+from underlight.training import card, comparing, dressing, files, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -162,6 +163,18 @@ class Recipes(unittest.TestCase):
             self.assertTrue(recipe.licence and recipe.source, name)
             # Somebody has to have trained it for real; where nothing can be fetched yet, the answer names the trainer's home.
             self.assertTrue([told for told in about.everyone().values() if recipe.base in told.bases and (told.fetch or any(one.base == recipe.base for one in told.tried))], name)
+
+
+class Folders(unittest.TestCase):
+    def test_a_folder_is_made_anew_while_a_program_is_still_leaving_it(self):
+        with tempfile.TemporaryDirectory() as home:
+            folder = Path(home) / "try"
+            folder.mkdir()
+            (folder / "log.txt").write_text("the last run", encoding="utf-8")
+            with subprocess.Popen([sys.executable, "-c", "import time; log = open('log.txt'); print('inside', flush=True); time.sleep(0.5)"], cwd=folder, stdout=subprocess.PIPE) as leaving:
+                leaving.stdout.readline()
+                files.anew(folder)
+            self.assertEqual(list(folder.iterdir()), [])
 
 
 class Paced(unittest.TestCase):

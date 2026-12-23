@@ -101,6 +101,19 @@ def read_json(path: Path) -> Any:
     return None
 
 
+def anew(folder: Path, seconds: float = 10) -> None:
+    """An empty folder in the place of the old one. Windows keeps the old one until the last program has left it."""
+    until = time.monotonic() + seconds
+    while True:
+        shutil.rmtree(folder, ignore_errors=True)
+        try:
+            return folder.mkdir(parents=True)
+        except OSError:
+            if time.monotonic() >= until:
+                raise
+            time.sleep(0.05)
+
+
 def link(source: Path, target: Path) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
