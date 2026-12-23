@@ -167,7 +167,9 @@ class Trainer(Home):
         here = place / "run" / "part1"
         (here / "style_run").mkdir(parents=True)
         for file, text in json.loads((HERE / "captured" / f"sd_scripts_{name}.json").read_text(encoding="utf-8")).items():
-            (here / "style_run" / file).write_text(text.replace("{here}", str(here).replace("\\", "\\\\")), encoding="utf-8")
+            # Captured on Windows; elsewhere the trainer writes this system's own separator.
+            text = text.replace("\\\\", json.dumps(os.sep)[1:-1]).replace("{here}", json.dumps(str(here), ensure_ascii=False)[1:-1])
+            (here / "style_run" / file).write_text(text, encoding="utf-8")
         for file in ("style-step00000005.safetensors", "style.safetensors", "style-step00000005-state/train_state.json"):
             (here / file).parent.mkdir(exist_ok=True)
             (here / file).write_text("{}")
