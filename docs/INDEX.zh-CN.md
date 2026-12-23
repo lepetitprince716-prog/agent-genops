@@ -31,7 +31,7 @@ Agent runs, ComfyUI generates, you enjoy.
 | [model-picker](../hardware/skills/model-picker/SKILL.md) | 按显存和内存挑出装得下的二次元、通用和改图模型 | `hardware/skills/model-picker/` |
 | [midjourney](../midjourney/skills/midjourney/SKILL.md) | 离线检查提示词，按节奏分批提交并拼出编号联系表，只取选中的 4K 图 | `midjourney/skills/midjourney/` |
 | [agent-genops](../lab/skills/agent-genops/SKILL.md) | 工作方法：角色、循环、硬规则、派工分档、何时停下问人 | `lab/skills/agent-genops/` |
-| [lora-training](../lab/skills/lora-training/SKILL.md) | 一颗 LoRA 从选材到发布：各阶段、检查、盲评、判定，以及需要人看的两处 | `lab/skills/lora-training/` |
+| [lora-training](../underlight/skills/lora-training/SKILL.md) | 一颗 LoRA 从选材到发布：各阶段、检查、盲评、判定，以及需要人看的两处 | `underlight/skills/lora-training/` |
 
 agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，模板是 [LOCAL.example.md](../templates/LOCAL.example.md)。说明书里提到的路由器、模型索引、账本出自作者自己的环境，不随仓库发布；SKILL.md 的角色表写了每个角色要做什么，以及只有一台普通 ComfyUI 时用什么代替。
 
@@ -140,7 +140,7 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 | 检查成图、重画局部 | [image-qa](../prompt-qa/README.zh-CN.md#image-qa) |
 | 按显卡挑模型 | [hardware](../hardware/README.zh-CN.md) |
 | 用 Midjourney 出图 | [midjourney](../midjourney/README.zh-CN.md) |
-| 训练一颗 LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
+| 训练一颗 LoRA | [lora-training](../underlight/skills/lora-training/SKILL.md) |
 | 弄懂这套方法 | [理念](zh/00-philosophy.md)，再看 [README 里的模块](../README.zh-CN.md#模块) |
 | 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#安装)，用 agent-genops 的话再填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |

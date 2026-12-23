@@ -2,7 +2,7 @@ English | [中文](#中文)
 
 # Training-set and release checks
 
-Scripts for the steps before and after a LoRA run. The whole line, from material to release, is in the [lora-training skill](../skills/lora-training/SKILL.md). [artfetch](../artfetch/) and [gpt-curator](../gpt-curator/) build the sets these scripts check. Run them from the repository root.
+Scripts for the steps before and after a LoRA run. The whole line, from material to release, is in the [lora-training skill](../../underlight/skills/lora-training/for-publishing.md). [artfetch](../artfetch/) and [gpt-curator](../gpt-curator/) build the sets these scripts check. Run them from the repository root.
 
 ## Training gate
 
@@ -40,7 +40,7 @@ python3 -B -m unittest tests.test_release_gates
 
 ## 中文
 
-训练 LoRA 前后各一步用的脚本。从选材到发布的整条线写在 [lora-training 技能](../skills/lora-training/SKILL.md)里，[artfetch](../artfetch/) 和 [gpt-curator](../gpt-curator/) 负责攒出要检查的图集。都从仓库根目录运行。
+训练 LoRA 前后各一步用的脚本。从选材到发布的整条线写在 [lora-training 技能](../../underlight/skills/lora-training/for-publishing.md)里，[artfetch](../artfetch/) 和 [gpt-curator](../gpt-curator/) 负责攒出要检查的图集。都从仓库根目录运行。
 
 ### 开训门禁
 

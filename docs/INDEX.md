@@ -33,7 +33,7 @@ you install it by its own guide. The two in lab assume a strong coding agent.
 | [model-picker](../hardware/skills/model-picker/SKILL.md) | The anime, general and editing builds that fit a computer's GPU memory and RAM | `hardware/skills/model-picker/` |
 | [midjourney](../midjourney/skills/midjourney/SKILL.md) | Offline prompt lint, paced batches with a numbered sheet, 4K of the picks | `midjourney/skills/midjourney/` |
 | [agent-genops](../lab/skills/agent-genops/SKILL.md) | The working method: roles, the loop, hard rules, dispatch tiers, when to stop and ask | `lab/skills/agent-genops/` |
-| [lora-training](../lab/skills/lora-training/SKILL.md) | A LoRA from material to release: stages, checks, blind judging, verdicts, the two points where a person looks | `lab/skills/lora-training/` |
+| [lora-training](../underlight/skills/lora-training/SKILL.md) | A LoRA from material to release: stages, checks, blind judging, verdicts, the two points where a person looks | `underlight/skills/lora-training/` |
 
 On start the agent-genops skill reads `~/.config/agent-genops/LOCAL.md` on your machine; its template
 is [LOCAL.example.md](../templates/LOCAL.example.md). The router, model index and ledgers named in the
@@ -145,7 +145,7 @@ The guard covers every folder and runs on every commit and push.
 | Check finished pictures and repaint parts | [image-qa](../prompt-qa/README.md#image-qa) |
 | Choose a model for a graphics card | [hardware](../hardware/README.md) |
 | Make pictures on Midjourney | [midjourney](../midjourney/README.md) |
-| Train a LoRA | [lora-training](../lab/skills/lora-training/SKILL.md) |
+| Train a LoRA | [lora-training](../underlight/skills/lora-training/SKILL.md) |
 | Understand the method | [Philosophy](en/00-philosophy.md), then the [modules in the README](../README.md#modules) |
 | Give your agent the skills | [README · Install](../README.md#install), then fill in `LOCAL.md` for agent-genops |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |

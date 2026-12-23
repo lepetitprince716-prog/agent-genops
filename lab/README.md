@@ -11,7 +11,7 @@ Everyday ComfyUI work lives in [comfyui](../comfyui/), prompts and picture check
 | Skill | What it covers |
 |---|---|
 | [agent-genops](skills/agent-genops/SKILL.md) | The working method: roles, the agent loop, model bring-up, debugging, render discipline, A/B tests, inventory, providers and dispatch |
-| [lora-training](skills/lora-training/SKILL.md) | Training a LoRA on a stable line, end to end: material, captions, training, evaluation and release |
+| [lora-training](../underlight/skills/lora-training/SKILL.md) | Training a LoRA on a stable line, end to end: material, captions, training, evaluation and release |
 
 To install, copy a skill folder into your agent's skills folder (for Claude Code, `.claude/skills/`
 in your project), or install the repository's root plugin, which carries every skill.
