@@ -22,7 +22,10 @@ const table = hands({
     tell()
   },
   async send(message) {
-    const { ok, closed, result, trouble } = await ask('turn_by_hand', { ...message, card: desk.card.id })
+    const given = { ...message, card: desk.card.id }, { ok, closed, result, trouble } = await ask('turn_by_hand', given)
+    // a value that springs back says why
+    if (trouble && !closed) desk.trouble = { ...trouble, tried: 'turn_by_hand', given }
+    else if (ok && desk.trouble?.tried === 'turn_by_hand') desk.trouble = null
     return ok ? result : closed ? null : { refused: trouble }
   }
 })

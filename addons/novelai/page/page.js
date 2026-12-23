@@ -37,13 +37,12 @@ export function press() {
   if (!known) return { says: say('desk.draw'), off: true }
   if (!known.key) return { says: say('novelai.key.keep'), go: keep, off: busy || !typed.value.trim() }
   const { cost, short, account } = known, fresh = !top() || top().state === 'yours' || desk.unsent
-  return { says: say(`novelai.${fresh ? 'draw' : 'again'}${cost ? '.about' : ''}`, { anlas: cost }), off: busy || short || !account?.active || read !== asked, go: () => begin(cost, fresh) }
+  return { says: say(`novelai.${fresh ? 'draw' : 'again'}${cost ? '.about' : ''}`, { anlas: cost }), off: busy || short || !account?.active || read !== asked || !top() && !desk.words.trim(), go: () => begin(cost, fresh) }
 }
 
 /** One press, one picture. A script that presses by itself has no hand behind it. */
 async function begin(cost, fresh) {
   if (busy || navigator.userActivation && !navigator.userActivation.isActive) return
-  if (!top() && !desk.words.trim()) return document.getElementById('words')?.focus()
   busy = true
   show()
   try {
@@ -96,7 +95,7 @@ export function about() {
     key: [known, going(), version?.id, version?.state, version?.settings.anlas, its, question?.id, desk.turning, busy],
     make: () => [
       its && h('p', { class: 'line bad', role: 'alert' }, told(its).say),
-      question && h('div', { class: 'row' }, h('p', { class: 'line' }, say('novelai.asks_you', { who: question.who || desk.guest.who })), sign('back', say('desk.never_mind'), { onclick: () => reply(question, { yes: false }) })),
+      question && h('div', { class: 'row' }, h('p', { class: 'line' }, say('novelai.asks_you', { who: question.who || desk.guest.who || say('desk.my_ai') })), sign('back', say('desk.never_mind'), { onclick: () => reply(question, { yes: false }) })),
       going() ? h('p', { class: 'line quiet', role: 'status' }, say('novelai.under_way')) : known && !known.key ? key() : known && balance(version)
     ]
   }
@@ -114,7 +113,7 @@ function balance(version) {
   ].filter(Boolean).join(' · ')
   const mine = desk.turning || !version, took = version?.state === 'done' && Number.isFinite(version.settings.anlas) && say('novelai.took', { anlas: version.settings.anlas })
   return h('div', { class: 'beyond' },
-    !took && h('p', { class: 'line quiet' }, say('novelai.goes_there')),
+    !took && !desk.turning && h('p', { class: 'line quiet' }, say('novelai.goes_there')),
     known.short && account?.active && h('p', { class: 'line bad' }, say('trouble.novelai_no_anlas')),
     h('div', { class: 'row quiet' }, h('p', {}, [took, left].filter(Boolean).join(' · ')), mine && sign('undo', say('novelai.ask_again'), { onclick: () => change('novelai_ask_again') }), mine && sign('close', say('novelai.key.forget'), { onclick: () => change('novelai_forget_key') })))
 }

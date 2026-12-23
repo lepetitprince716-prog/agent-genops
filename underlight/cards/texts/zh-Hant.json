@@ -59,5 +59,6 @@
  "cards.at_once": "放手就畫",
  "cards.at_once.not": "等我按",
  "cards.rulers.usual": "擺回常用的幾項",
- "trouble.person_holds.give_back": "都可以，交給 AI"
+ "trouble.person_holds.give_back": "都可以，交給 AI",
+ "trouble.waits_for_no_picture": "這張紙沒有在等外面的圖。不寫 sheet，它就會有自己的一張紙。"
 }

@@ -74,7 +74,7 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 - What a graph does not follow has no dial. A model made for CFG 1 has a `cfg` only where somebody saw what it does above 1. ComfyUI leaves the second reading out at 1, so it costs nothing until it is turned, and `timing.py` counts a step twice above it. A sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
 - `"inside": true` keeps a dial off the outside of a card until an AI or the person asks for it by name.
 - `"five": [0, 0.3, 0.6, 0.9, 1.2]` are the values somebody looked at side by side. Without them five at even distances are drawn. The tested value is always one of the five.
-- The words at the ends of its ruler are the texts `card.<id>.ends.<model>.<dial>.low` and `.high`, because CFG does something else to each model. Leave them out where nobody looked.
+- The words at the ends of its ruler are the texts `card.<id>.ends.<model>.<dial>.low` and `.high`, because CFG does something else to each model. Where all models agree, `card.<id>.ends.<dial>` is enough. Leave them out where nobody looked.
 - A choice may say how far a style goes on it: `"strength": {"low": 0, "high": 1.2, "step": 0.05, "five": [0, 0.3, 0.6, 0.9, 1.2]}`, which is also what counts without it. The recommended strength is the one its maker names.
 - `step` is what a ruler snaps to. A number that somebody types or an AI names stays as it is within the range, and whole where the steps are whole.
 - A number outside is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.

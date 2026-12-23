@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 
@@ -11,6 +11,7 @@ def bring_picture(
     call: Call,
     file: Annotated[str, "The full path of a picture on this computer, or the name of one in ComfyUI's input folder."],
     title: Annotated[str, "What to call the sheet, in the person's words. Empty takes the file's name."] = "",
+    sheet: Annotated[str, "Only for a sheet that waits for a picture made elsewhere: it lands there, beside its words."] = "",
 ) -> Answer:
     """Put a picture from outside on a new sheet, so that one place of it can be changed. The file itself is left alone."""
     path = _found(call, file)
@@ -20,6 +21,8 @@ def bring_picture(
         picture = pixels.read(path)
     except (OSError, ValueError, SyntaxError):
         raise Trouble("not_a_picture", given=path.name) from None
+    if sheet:
+        return _where_it_is_awaited(call, sheet, picture)
     paper = sheets.new(call, title or path.stem)
     name = f"underlight/brought-{paper.id}.png"
     target = call.places.output / name
@@ -28,6 +31,17 @@ def bring_picture(
     width, height = picture.size
     version = sheets.add(call, paper.id, card="", choice="", state="done", picture=name, pieces=(sheets.Piece(name),), width=width, height=height)
     return Answer({"sheet": paper.id, "version": version.id, "size": f"{width}x{height}"}, Next("look", {"sheet": paper.id}, call.say("circle.next.look")))
+
+
+def _where_it_is_awaited(call: Call, sheet: str, picture: Any) -> Answer:
+    from ..cards import shelf
+
+    paper = sheets.read(call, sheet)
+    its = paper.version() if paper.now else None
+    if its is None or its.card not in shelf.cards():
+        raise Trouble("waits_for_no_picture")
+    done = shelf.card(its.card).take_in(call, paper, its, picture)
+    return Answer({"sheet": paper.id, "version": done.id, "size": f"{done.width}x{done.height}"}, Next("look", {"sheet": paper.id}, call.say("circle.next.look")))
 
 
 def _found(call: Call, file: str) -> Path:

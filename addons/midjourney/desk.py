@@ -5,7 +5,6 @@ from typing import Annotated, Any
 
 from ...hub import Answer, Call, Trouble, operation, sheets
 from ...hub.sheets import stamp
-from .. import outside
 from . import rules
 from .card import the_card
 
@@ -42,16 +41,9 @@ def midjourney_take_in(
     version: Annotated[str, "The version the picture was made for."],
     file: Annotated[str, "Its name in ComfyUI's input folder."],
 ) -> Answer:
-    """The picture the person chose there lands on the sheet it was meant for. A second one becomes a version beside it."""
+    """The picture the person chose there, from the page."""
     paper = sheets.read(call, sheet)
-    its = paper.version(version)
-    if its.card != the_card().id:
-        raise Trouble("midjourney_not_its_sheet")
-    picture = _opened(call, file)
-    if its.state != "yours":
-        kept = {name: value for name, value in its.settings.items() if name != "came_at"}
-        its = sheets.add(call, paper.id, state="yours", card=its.card, choice=its.choice, idea=its.idea, prompt=its.prompt, written_by=its.written_by, added=its.added, settings=kept, touched=its.touched, source=its.source)
-    done = outside.bring_in(call, paper, its, picture, settings={**its.settings, "came_at": stamp()})
+    done = the_card().take_in(call, paper, paper.version(version), _opened(call, file))
     return Answer({"sheet": paper.id, "version": done.id, "size": f"{done.width}x{done.height}"})
 
 

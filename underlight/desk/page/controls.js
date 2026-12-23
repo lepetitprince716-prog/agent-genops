@@ -11,7 +11,7 @@ export function writings() {
   const wanted = said().filter(setting => setting.kind === 'words')
   for (const id of made.keys()) if (!wanted.some(setting => setting.id === id)) made.delete(id)
   return wanted.map(({ id, name }) => {
-    if (!made.has(id)) made.set(id, h('label', { class: 'writes' }, h('span', { class: 'quiet' }), h('input', { type: 'text', id: `dial-${id}`, onchange: event => set({ [id]: event.target.value }) })))
+    if (!made.has(id)) made.set(id, h('label', { class: 'writes' }, h('span', { class: 'quiet' }), h('textarea', { id: `dial-${id}`, rows: 1, spellcheck: false, onchange: event => set({ [id]: event.target.value }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } } })))
     const row = made.get(id), [label, field] = row.children, value = String(valueOf(id) ?? '')
     label.textContent = name
     row.classList.toggle('yours', id in desk.touched)
@@ -28,7 +28,7 @@ function changed(ids) {
   return { name: nameOf(ids[0]), was: all('was'), to: all('to'), by: by === 'person' ? '' : by, why }
 }
 const nameOf = id => say(`cards.dial.${SIZE.includes(id) ? 'size' : id === 'styles' ? 'strength' : id}`)
-const shown = (id, value) => typeof value === 'number' ? Number(value.toFixed(3)) : Array.isArray(value) ? value.map(one => one.strength).join(', ') : id === 'model' ? desk.card.models.find(model => model.id === value)?.name ?? value : value ?? ''
+const shown = (id, value) => typeof value === 'boolean' ? '' : typeof value === 'number' ? Number(value.toFixed(3)) : Array.isArray(value) ? value.map(one => one.strength).join(', ') : id === 'model' ? desk.card.models.find(model => model.id === value)?.name ?? value : value ?? ''
 
 /** The same for all values of the card, for a sheet whose rulers are put away. */
 export function undrawnValues() {

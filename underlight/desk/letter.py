@@ -10,6 +10,7 @@ from ..hub import Answer, Call, Trouble, operation
 from ..models import suits
 
 _LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
+_ASKED = "PROMPT: the finished words for the model"
 _LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+)[\s*_]*[:：][\s*_]*(.*)$")
 
 
@@ -44,10 +45,7 @@ def take_answer(
     sheet: Annotated[str, "Put it on this sheet. Empty starts a new one."] = "",
 ) -> Answer:
     """Draw from the answer of the person's AI."""
-    chosen = shelf.card(card)
-    read = parsed(answer, chosen)
-    if not read["prompt"]:
-        raise Trouble("answer_empty")
+    read = _read(answer, shelf.card(card))
     read["written_by"] = read["written_by"] or call.say("desk.my_ai")
     given = {"idea": idea, "card": card, "model": model or written_for, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
     return drawing.draw(call, given, (*settings, *(["model"] if model else [])))
@@ -56,10 +54,17 @@ def take_answer(
 @operation(doors=("page",))
 def read_answer(call: Call, answer: Annotated[str, "What the person's AI wrote back."], card: Annotated[str, "Which card."] = "text_to_picture") -> Answer:
     """The prompt and the settings in the answer of the person's AI. Nothing is drawn."""
-    read = parsed(answer, shelf.card(card))
+    read = _read(answer, shelf.card(card))
+    return Answer({**read, "written_by": read["written_by"] or call.say("desk.my_ai")})
+
+
+def _read(answer: str, card: shelf.Card) -> dict[str, Any]:
+    if _ASKED in answer:
+        raise Trouble("answer_is_the_letter")
+    read = parsed(answer, card)
     if not read["prompt"]:
         raise Trouble("answer_empty")
-    return Answer({**read, "written_by": read["written_by"] or call.say("desk.my_ai")})
+    return read
 
 
 def parsed(answer: str, card: shelf.Card) -> dict[str, Any]:

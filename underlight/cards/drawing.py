@@ -72,7 +72,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
     words = given["prompt"] or given["idea"]
-    if not given["prompt"] and call.door == "chat" and choice.writing:
+    if not given["prompt"] and choice.writing and _writes_first(call, chosen, words):
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
@@ -275,6 +275,11 @@ def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
 def _reads(choice: shelf.Choice, words: str) -> bool:
     """Words in quotation marks are lettering to be drawn, not words to be understood."""
     return not choice.reads or not _NOT_LATIN.search(re.sub(r"[\"“「『].*?[\"”」』]", "", words))
+
+
+def _writes_first(call: Call, card: shelf.Card, words: str) -> bool:
+    """Whether whoever asks gets the writing card back. In a terminal a bare idea is drawn as it is, unless no model here would read it or somebody else's computer draws it."""
+    return call.door == "chat" or call.door == "shell" and (bool(card.page) or not any(_reads(choice, words) for choice in card.choices))
 
 
 def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:

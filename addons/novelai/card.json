@@ -35,7 +35,7 @@
     {"id": "width", "low": 512, "high": 2048, "step": 64},
     {"id": "height", "low": 512, "high": 2048, "step": 64},
     {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
-    {"id": "scheduler", "tried": ["karras"]}
+    {"id": "scheduler", "tried": ["karras"], "inside": true}
    ]
   },
   {
@@ -55,7 +55,7 @@
     {"id": "width", "low": 512, "high": 2048, "step": 64},
     {"id": "height", "low": 512, "high": 2048, "step": 64},
     {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
-    {"id": "scheduler", "tried": ["karras"]}
+    {"id": "scheduler", "tried": ["karras"], "inside": true}
    ]
   },
   {
@@ -76,7 +76,7 @@
     {"id": "width", "low": 512, "high": 2048, "step": 64},
     {"id": "height", "low": 512, "high": 2048, "step": 64},
     {"id": "sampler", "tried": ["k_euler_ancestral", "k_dpmpp_2m"]},
-    {"id": "scheduler", "tried": ["karras"]}
+    {"id": "scheduler", "tried": ["karras"], "inside": true}
    ]
   }
  ]

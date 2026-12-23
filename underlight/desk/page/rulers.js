@@ -159,7 +159,8 @@ export const door = {
     if (await act('draw_at_once', { on })) askAgain()
   },
   openStyles: () => drawers('style'),
-  others: () => desk.offers.has('open_training') ? [{ name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }] : [],
+  wearsStyles: () => !desk.card.page,
+  others: () => desk.offers.has('open_training') && !desk.card.page ? [{ name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }] : [],
   extra: () => [...writings(), ...wornBase()]
 }
 

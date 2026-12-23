@@ -49,7 +49,7 @@ def comes(call: Call, operation: str, given: dict[str, Any]) -> None:
 def told(call: Call) -> dict[str, Any]:
     """For a page that opens: the AI that called last, and what it is doing if it still is."""
     here = _now
-    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here else None}
+    return {"who": here.who if here else last(call), "doing": {"text": here.doing} if here and texts.has(here.doing) else None}
 
 
 def last(call: Call) -> str:

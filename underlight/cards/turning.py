@@ -167,8 +167,9 @@ def _fitted(call: Call, sheet: str, card: shelf.Card, choice: shelf.Choice, befo
         return {}
     own = given if card.own_dial("strength") else drawing.with_strength(given, before.settings)
     own = card.spelled_out(own, choice)
-    known = card.known(call, choice) if any((dial := choice.dial(name)) and not dial.is_number for name in own) else {}
-    set_to = card.settings({**holding.carried(before, card, choice, True), **own}, choice, known, [before.settings, *([{**before.settings, **own}] if exactly else [])])
+    kept, lists = holding.carried(before, card, choice, True), {dial.id for dial in choice.dials if not dial.is_number}
+    known = card.known(call, choice) if lists & {*own} else {name: [kept[name]] for name in lists & {*kept}}  # what lies there was taken already
+    set_to = card.settings({**kept, **own}, choice, known, [before.settings, *([{**before.settings, **own}] if exactly else [])])
     set_to |= {name: value for name, value in own.items() if name in card.takes}
     set_to |= wearing.fitted(call, choice, {name: own[name] for name in wearing.NAMES if name in own}, {"idea": before.idea, "sheet": sheet, "card": card.id, "model": choice.id, "settings": given})
     names = {*own, *(shelf.SIZE if {*shelf.SIZE} & {*own} else ())}

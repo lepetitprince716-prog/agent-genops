@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from ..cards import shelf
-from ..hub import Trouble, operations, texts
+from ..hub import Trouble, operations, requests, texts
 from .finding import AddOn, found
 
 log = logging.getLogger("underlight")
@@ -48,7 +48,10 @@ def turn_on(addon: AddOn) -> None:
 def turn_off(id: str) -> None:
     with _lock:
         name = _module(id)
-        operations.withdraw(name)
+        gone = operations.withdraw(name)
+        for asked in requests.waiting():
+            if asked.do in gone:
+                requests.answer(asked.id, False, lambda _: {})
         for module in [module for module in sys.modules if f"{module}.".startswith(f"{name}.")]:
             del sys.modules[module]
         vars(sys.modules[__package__]).pop(id, None)

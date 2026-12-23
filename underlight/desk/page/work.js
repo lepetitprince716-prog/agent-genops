@@ -49,7 +49,7 @@ function fit(text) {
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, body, rows, wallPlace, paperPlace, beyond, offerPlace, lackPlace, say_, foot, ways)
+$('notes').after(head, idea.place, before, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
 form.onsubmit = event => { event.preventDefault(); press().go?.() }
 
 const isDrawing = () => ['waiting', 'drawing'].includes(top()?.state)
@@ -60,7 +60,7 @@ let read = '', found = null, soon
 const said = () => (top() ? desk.next : desk.words).trim()
 function offered(at_once) {
   const words = said()
-  if (!words || words === desk.refused.trim() || isDrawing() || question()) return null
+  if (!words || words === desk.refused.trim() || isDrawing() || question() || !top() && desk.card.page) return null
   if (words !== read && at_once) look(words)
   else if (words !== read) { clearTimeout(soon); soon = setTimeout(() => { look(said()); show() }, PAUSE) }
   return found
@@ -99,7 +99,7 @@ function press() {
   if (desk.next.trim() && mover(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
-  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say(mover(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
+  return version.state === 'done' && 'seed' in version.settings && desk.cards.some(({ id }) => id === version.card) ? { says: wall?.says ?? say(mover(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
@@ -157,7 +157,7 @@ view(() => {
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
   idea.place.hidden = !shows.idea
-  if (shows.idea) idea.show(desk.words, blank ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? desk.card.example : say('desk.blank') : say('desk.title.words'), blank ? 'slip first' : 'said')
+  if (shows.idea) idea.show(desk.words, blank ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? say('desk.example', desk.card) : say('desk.blank') : say('desk.title.words'), blank ? 'slip first' : 'said')
   const inside = blank ? null : head
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
@@ -177,8 +177,9 @@ view(() => {
   const since = turnedSince(begun === version ? begun : null), written = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
-  fill(body, [spoken(), body.hidden, version?.id, who, mine, yours], () => body.hidden ? [] : [
-    h('label', { class: 'quiet', for: 'prompt' }, mine ? say('desk.wrote_yourself') : say('desk.wrote', { who })), prompt
+  const added = !mine && !since.prompt && !since.idea && version?.added
+  fill(body, [spoken(), body.hidden, version?.id, who, mine, yours, added], () => body.hidden ? [] : [
+    h('p', { class: 'by' }, h('label', { class: 'quiet', for: 'prompt' }, mine ? say('desk.wrote_yourself') : say('desk.wrote', { who })), added && h('span', {}, added)), prompt
   ])
   if (!body.hidden) {
     if (prompt.value !== written) prompt.value = written
@@ -198,7 +199,7 @@ view(() => {
   key.classList.toggle('low', Boolean(better))
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : mover(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : mover(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
 
@@ -271,7 +272,7 @@ const hasWords = () => desk.speaks ? desk.speaks.said() : Boolean(desk.words.tri
 function connect() {
   const answer = h('textarea', { id: 'answer', rows: 1, placeholder: say('desk.answer'), 'aria-label': say('desk.answer'), oninput: () => { go.hidden = !answer.value.trim(); place.classList.toggle('empty', !answer.value) } })
   const place = h('div', { class: 'slip empty', onclick: () => answer.focus() }, answer)
-  const go = h('button', { type: 'button', class: 'key', hidden: true, onclick: () => answered(answer.value) }, desk.speaks?.does ?? say('desk.draw'))
+  const go = h('button', { type: 'button', class: 'key', hidden: true, onclick: () => answered(answer.value) }, desk.speaks?.does ?? (desk.card.page ? say(`card.${desk.card.id}.begins`) : say('desk.draw')))
   return [
     desk.offers.has('list_ai') && h('div', {}, h('h2', {}, say('desk.title.hands')), h('p', { class: 'quiet' }, say('desk.hands')), h('div', { class: 'programs' }, ...others().map(program => act('plug', program.name, { class: program.connected ? 'ai' : '', onclick: () => openDrawer('ai', program.connected ? '' : program.id) })), act('more', say('desk.ai.any'), { onclick: () => openDrawer('ai') }))),
     h('div', {}, h('h2', {}, say('desk.title.chats')), h('p', { class: 'quiet' }, say(desk.letterOut ? desk.letterText ? 'desk.copy.by_hand' : 'desk.copied' : 'desk.chats')),

@@ -84,6 +84,13 @@ class Turning(TwoHands):
         self.by_hand(sheet, cfg=3)
         self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"cfg": (3, 3, "person")}, ["cfg"]))
 
+    def test_a_sampler_that_only_comfyui_knows_leaves_the_other_values_free(self):
+        sheet = self.first(model="anima")
+        self.by_hand(sheet, sampler="ddim")
+        self.assertEqual(self.by_hand(sheet, seed=42)["seed"]["to"], 42)
+        self.assertEqual(self.by_hand(sheet, steps=12)["sampler"]["to"], "ddim")
+        self.assertEqual(self.refused(lambda: self.by_hand(sheet, sampler="eulr")).code, "not_a_choice")
+
     def test_a_value_the_model_cannot_do_comes_back_as_the_nearest(self):
         sheet = self.first()
         self.assertEqual(self.by_hand(sheet, steps=9999)["steps"]["to"], shelf.card("text_to_picture").choice("moss").dial("steps").high)

@@ -146,6 +146,10 @@ class Card:
         """For a card that makes many pictures in one go, what sets each of them apart. Its graph then has a part `drafts` that saves them in this order."""
         return []
 
+    def take_in(self, call: Call, paper: Any, version: Any, picture: Any) -> Any:
+        """The version that holds a picture made elsewhere for this one. Most cards wait for none."""
+        raise Trouble("waits_for_no_picture")
+
     def lay_out(self, call: Call, paper: Any, choice: Choice, wanted: dict[str, Any]) -> Answer | None:
         """The answer of `make` for a card that is not drawn here: `wanted` is everything the next version holds. None for all others."""
 
@@ -388,7 +392,7 @@ def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:
     if call.door == "page":
         known = card.known(call, choice)
         return {"dials": [
-            {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"inside": True} if dial.inside else {}), **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
+            {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"inside": True} if dial.inside else {}), **ends(call, card, choice, dial.id), **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
             for dial in choice.dials
         ]}
     return {"dials": {dial.id: f"{dial.low:g} to {dial.high:g}, tested {tested[dial.id]}" if dial.is_number else f"tested {tested[dial.id]}, also {', '.join(value for value in dial.tried if value != tested[dial.id])}" for dial in choice.dials}}
@@ -398,6 +402,15 @@ def dial_name(call: Call, card: Card, dial: str) -> str:
     """A dial is called the same on every card of ours. One of the person's own may have two of a kind, or one nobody else has."""
     own = f"card.{card.id}.knob.{dial}"
     return call.say(own if texts.has(own) else f"cards.dial.{dial}")
+
+
+def ends(call: Call, card: Card, choice: Choice, dial: str) -> dict[str, list[str]]:
+    """What turning does, at both ends of the ruler. A model may have words of its own for it."""
+    for of in (f"{choice.id}.{dial}", dial):
+        keys = [f"card.{card.id}.ends.{of}.{end}" for end in ("low", "high")]
+        if all(map(texts.has, keys)):
+            return {"ends": [call.say(key) for key in keys]}
+    return {}
 
 
 def _fitting(control: Control, value: Any) -> Any:

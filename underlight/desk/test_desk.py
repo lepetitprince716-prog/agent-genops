@@ -211,6 +211,11 @@ class Letters(Desk):
     def test_an_answer_without_words_is_a_trouble(self):
         self.assertEqual(operations.run("take_answer", {"answer": "ADDED: rain", "idea": "a fox"}, self.call)["trouble"]["code"], "answer_empty")
 
+    def test_the_letter_itself_is_no_answer(self):
+        written = self.do("write_letter", idea="a fox")["letter"]
+        for name in ("take_answer", "read_answer"):
+            self.assertEqual(operations.run(name, {"answer": written, **({"idea": "a fox"} if name == "take_answer" else {})}, self.call)["trouble"]["code"], "answer_is_the_letter")
+
     def test_an_answer_without_a_name_is_still_kept_for_another_try(self):
         sheet = self.do("take_answer", answer="PROMPT: a fox under a lamp", idea="狐狸")["sheet"]
         self.do("draw", idea="狐狸", sheet=sheet)

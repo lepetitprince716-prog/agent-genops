@@ -12,8 +12,15 @@
 .beyond .secret { width: 100%; min-height: 48px; border: 0; border-radius: 2px; padding: 10px 14px; background: var(--slip-empty); color: var(--slip-empty-ink); font-size: 17px }
 .beyond .secret:not(:placeholder-shown) { background: var(--yours); color: var(--you-ink) }
 .say:not(:has(> :not([hidden]):is(.slip, .contents > .hold))) .key { margin-inline-start: auto }
+.words:has(> .beyond:not([hidden])):has(> .say:not([hidden])) { padding-bottom: 0 }
+.words:has(> .beyond:not([hidden])) > .say { position: sticky; bottom: 0; flex: none; margin-inline: -7px; padding: 6px 7px 16px; background: var(--leaf) }
+.words:has(> .beyond:not([hidden])) .knob-foot { position: sticky; bottom: 0; z-index: 1; margin-inline: -11px; padding: 0 11px 10px; background: var(--leaf) }
+.dials .words:has(> .beyond:not([hidden])) { padding-bottom: 0 }
 @media (max-width: 1100px) {
   .tall .words:has(> .beyond:not([hidden])) { max-height: var(--h, none); overflow-y: auto; scrollbar-width: thin; padding-bottom: 0 }
-  .words:has(> .beyond:not([hidden])) > .say { position: sticky; bottom: 0; flex: none; padding-bottom: 16px; background: var(--leaf) }
 }
-@media (max-width: 560px) { .tall .words:has(> .beyond:not([hidden])) { max-height: none } }
+@media (max-width: 560px) {
+  .tall .words:has(> .beyond:not([hidden])) { max-height: none }
+  .dials:not(.tall) .stage:has(> .waits), .tall.dials .stage:has(> .waits), .rest.dials:not(.tall) .stage { display: none }
+  .rest.dials .words { flex: none; margin-top: 0 }
+}

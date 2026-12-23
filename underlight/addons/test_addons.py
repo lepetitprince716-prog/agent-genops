@@ -7,7 +7,7 @@ from unittest import mock
 
 from underlight.addons import finding, loading, trying
 from underlight.cards import shelf
-from underlight.hub import operations, places, settings, texts, toolbox
+from underlight.hub import operations, places, requests, settings, texts, toolbox
 
 HERE = Path(__file__).parent
 SERVICES = [path.parent.name for path in (HERE.parents[1] / "addons").glob("*/addon.json")]
@@ -62,6 +62,12 @@ class Switching(trying.Desk):
         self.do("switch_addon", addon="pretend", on=False)
         self.assertEqual(state(), before)
         self.assertEqual(self.trouble("pretend_hello")["code"], "unknown_operation")
+
+    def test_a_question_it_asked_goes_with_it(self):
+        self.do("switch_addon", addon="pretend", on=True)
+        asked, other = (requests.file(self.call("chat"), do, {}, {}) for do in ("pretend_hello", "get_ready"))
+        self.do("switch_addon", addon="pretend", on=False)
+        self.assertEqual((requests.read(asked.id).state, [one.id for one in requests.waiting()]), ("no", [other.id]))
 
     def test_somebody_who_reads_the_shelf_meanwhile_can_still_name_what_lay_there(self):
         self.do("switch_addon", addon="pretend", on=True)

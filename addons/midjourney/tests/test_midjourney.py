@@ -141,6 +141,21 @@ class OnTheDesk(trying.Desk):
         self.assertEqual(self.do("look", "chat", sheet=laid["sheet"])["you_see"], "v2")
         self.do("open_page", sheet=laid["sheet"])
 
+    def test_an_ai_that_was_given_the_file_puts_it_where_it_is_awaited(self):
+        laid = self.lay("chat")
+        file = str(self.root / "input" / self.picture())
+        done = self.do("bring_picture", "shell", file=file, sheet=laid["sheet"])
+        self.assertEqual((done["sheet"], done["version"], self.top(laid["sheet"]).state), (laid["sheet"], laid["version"], "done"))
+        own = self.do("bring_picture", "shell", file=file)["sheet"]
+        self.assertNotEqual(own, laid["sheet"])
+        self.assertEqual(self.trouble("bring_picture", "shell", file=file, sheet=own)["code"], "waits_for_no_picture")
+
+    def test_an_idea_alone_brings_back_how_to_write_it(self):
+        for door in ("chat", "shell"):
+            told = self.do("make", door, card="midjourney", idea="一只白鹭")
+            self.assertEqual(told["drawn"], False)
+            self.assertIn("Midjourney V9", told["writing"])
+
     def test_only_pictures_from_the_input_folder_and_only_on_its_own_sheets(self):
         laid = self.lay()
         (self.root / "secret.png").write_bytes(b"x")

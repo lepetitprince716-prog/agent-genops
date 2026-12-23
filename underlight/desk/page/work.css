@@ -9,6 +9,7 @@
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
 .told { display: grid; gap: 1px }
 .told .quiet { font-size: 14px; line-height: 20px }
+.by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px }
 .words .prompt { line-height: 23px; color: var(--here); overflow: hidden; max-height: calc(var(--lines, 3) * 23px); overflow-wrap: anywhere; border-radius: 2px }
 .words .prompt:focus { max-height: 40dvh; overflow-y: auto; outline: 0; box-shadow: -6px 0 0 var(--slip-empty), 6px 0 0 var(--slip-empty); background: var(--slip-empty); color: var(--slip-empty-ink) }
 .words .prompt.longer:not(:focus) { mask-image: linear-gradient(#000 calc(100% - 23px), rgb(0 0 0 / .35)) }
@@ -47,10 +48,9 @@
 /* what one turns: `knobs/` brings the look, the sheet its colours */
 .sheet { --knob-paper: var(--leaf); --knob-text: var(--here); --knob-quiet: var(--quiet); --knob-mark: var(--mark); --knob-tick: var(--tick); --knob-yellow: var(--yours); --knob-youink: var(--you-ink); --knob-key: var(--key-ink) }
 .rows { flex: 1; min-height: 0; display: grid }
-.writes { display: flex; align-items: baseline; gap: 10px }
-.writes > span { flex: none }
-.writes input { flex: 1; min-width: 0; height: 30px; border: 0; padding: 0 9px; border-radius: 2px; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
-.writes.yours input { background: var(--yours); color: var(--you-ink) }
+.writes { display: grid; gap: 3px }
+.words .writes textarea { padding: 5px 9px 6px; border-radius: 2px; font-size: 14px; line-height: 21px; max-height: 95px; overflow-y: auto; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
+.words .writes.yours textarea { background: var(--yours); color: var(--you-ink) }
 
 /* a card in the hand */
 .before .cost.long { grid-area: auto }

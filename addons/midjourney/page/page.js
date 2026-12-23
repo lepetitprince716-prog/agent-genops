@@ -6,7 +6,7 @@ import { allTold, turn } from '/underlight/page/live.js'
 import { act as sign } from '/underlight/page/sign.js'
 import { desk, drawnFromWords, model, show, top, turnedSince } from '/underlight/page/state.js'
 
-const SITE = 'https://www.midjourney.com/imagine', WORKSHOP = 'https://github.com/lepetitprince716-prog/agent-genops/tree/main/midjourney'
+const SITE = 'https://www.midjourney.com/imagine'
 let read = null, asked = '', soon, busy = false, byHand = '', wrong = null
 
 const values = () => Object.fromEntries([...dials(), ...switches()].map(({ id }) => [id, valueOf(id)]))
@@ -46,7 +46,7 @@ document.addEventListener('change', async event => {
 export function press() {
   learn()
   const version = top()
-  if (!version) return { says: say('card.midjourney.begins'), go: () => desk.words.trim() ? draw() : document.getElementById('words')?.focus() }
+  if (!version) return { says: say('card.midjourney.begins'), go: draw, off: !desk.words.trim() }
   if (waits()) return { says: say(version.settings.copied_at && !desk.unsent ? 'midjourney.copy_again' : 'midjourney.copy'), go: copy, off: busy || !fresh() }
   if (version.state !== 'done') return {}
   return desk.unsent ? { says: say('card.midjourney.begins'), go: draw } : { says: say('midjourney.another'), go: () => chosen.click() }
@@ -116,13 +116,12 @@ export function about() {
   const version = top(), sent = waits() && !desk.unsent && version.settings.copied_at
   if (version && !waits()) return wrong ? { key: wrong, make: () => [h('p', { class: 'line bad', role: 'alert' }, told(wrong).say)] } : null
   return {
-    key: [version?.id, sent, waits() && read?.found, byHand, wrong],
+    key: [version?.id, sent, desk.turning, waits() && read?.found, byHand, wrong],
     make: () => [
-      h('p', { class: 'line' }, sent ? say('midjourney.sent', { when: when(sent) }) : say('midjourney.first')),
+      !desk.turning && h('p', { class: 'line' }, sent ? say('midjourney.sent', { when: when(sent) }) : say('midjourney.first')),
       wrong && h('p', { class: 'line bad', role: 'alert' }, told(wrong).say),
       byHand && h('p', { class: 'line' }, say('midjourney.by_hand')), byHand && h('textarea', { class: 'letter', readOnly: true, rows: 3, lang: 'en', 'aria-label': say('midjourney.by_hand'), onfocus: event => event.target.select() }, byHand),
-      ...(waits() && read?.found || []).map(one => h('div', { class: 'row' }, h('p', { class: `line ${one.wrong ? 'bad' : 'quiet'}`, ...one.wrong && { role: 'alert' } }, one.say), one.better && sign('pen', say('midjourney.fix'), { onclick: () => mend(one.better) }))),
-      waits() && h('p', { class: 'line quiet' }, h('a', { href: WORKSHOP, target: '_blank', rel: 'noreferrer' }, say('midjourney.drive')))
+      ...(waits() && read?.found || []).map(one => h('div', { class: 'row' }, h('p', { class: `line ${one.wrong ? 'bad' : 'quiet'}`, ...one.wrong && { role: 'alert' } }, one.say), one.better && sign('pen', say('midjourney.fix'), { onclick: () => mend(one.better) })))
     ]
   }
 }

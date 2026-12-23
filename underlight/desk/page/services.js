@@ -23,7 +23,8 @@ export function services(close) {
       h('button', { type: 'button', 'data-of': addon.id, 'aria-pressed': String(addon.on), onclick: event => press(event, 'switch_addon', { addon: addon.id, on: !addon.on }) }, say(addon.on ? 'addons.off' : 'addons.on')),
       addon.on && addon.cards.map(card => h('button', { type: 'button', class: 'main', onclick: () => { close(); take(card) } }, say('addons.use'))),
       addon.keeps && h('button', { type: 'button', class: 'quiet', onclick: event => press(event, 'forget_addon', { addon: addon.id }) }, say('addons.forget')),
-      /^https:/.test(addon.terms) && h('a', { class: 'quiet button', href: addon.terms, target: '_blank', rel: 'noreferrer' }, say('addons.terms'))))
+      /^https:/.test(addon.terms) && h('a', { class: 'quiet button', href: addon.terms, target: '_blank', rel: 'noreferrer' }, say('addons.terms'))),
+    addon.more && /^https:/.test(addon.more.page) && h('p', { class: 'soft' }, h('a', { href: addon.more.page, target: '_blank', rel: 'noreferrer' }, addon.more.say)))
   look()
   return place
 }

@@ -87,6 +87,10 @@ class Knobs(GoingOn):
             told = {knob["id"]: knob.get("ends") for knob in self.told(card="text_to_picture", model="anima")["knobs"]}
             self.assertEqual((told["cfg"], told["steps"]), (["softer", "harder"], None))
             self.assertNotIn("ends", next(knob for knob in self.told(card="text_to_picture", model="moss")["knobs"] if knob["id"] == "cfg"))
+        for_all = {f"card.text_to_picture.ends.cfg.{end}": word for end, word in (("low", "free"), ("high", "strict"))}
+        with mock.patch.dict(texts.load("en"), {**words, **for_all}):
+            told = {model.id: shelf.ends(self.page, shelf.card("text_to_picture"), model, "cfg") for model in shelf.card("text_to_picture").choices}
+            self.assertEqual((told["anima"], told["moss"]), ({"ends": ["softer", "harder"]}, {"ends": ["free", "strict"]}))
 
     def test_a_sampler_of_ones_own_does_not_hide_the_knobs(self):
         sheet = self.first(model="anima", settings={"sampler": "ddim"}, asked_for=["sampler"])

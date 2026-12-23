@@ -140,7 +140,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 
 ## A version that waits for the person
 
-`state: "yours"` says that everything is laid out and nothing goes on by itself, today or next week. A card whose picture comes from outside makes such versions: it has a `page` of its own and answers `make` in `lay_out` instead of giving a graph, so nothing that draws by itself can draw with it. `wait` tells an AI whose turn it is and returns when the person did their part. `jobs.elsewhere(call, sheet, version, fetch)` follows a picture that another computer draws; when it fails, the version is the person's again with its trouble and everything on it. How such a card is made: `addons/README.md`.
+`state: "yours"` says that everything is laid out and nothing goes on by itself, today or next week. A card whose picture comes from outside makes such versions: it has a `page` of its own and answers `make` in `lay_out` instead of giving a graph, so nothing that draws by itself can draw with it. `wait` tells an AI whose turn it is and returns when the person did their part. `jobs.elsewhere(call, sheet, version, fetch)` follows a picture that another computer draws; when it fails, the version is the person's again with its trouble and everything on it. How such a card is made: `addons/README.md`. `bring_picture(file, sheet)` lays one there too, through `take_in` of its card.
 
 ## The page and the web interface
 

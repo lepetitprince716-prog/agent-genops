@@ -101,3 +101,4 @@ footer { padding: 14px 32px; background: var(--room); display: flex; flex-wrap: 
 .services { border: 0; padding-top: 34px; gap: 14px !important }
 .services > h3 { font-size: 24px }
 .service { display: grid; gap: 6px; justify-items: start; padding-top: 10px }
+.service .soft a { color: inherit; text-underline-offset: 4px }

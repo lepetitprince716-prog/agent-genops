@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, operation, sheets, texts
+from ..hub import Answer, Call, operation, sheets
 from . import drawing, holding, shelf, timing, trying, turning, wearing
 from .dials import SIZE, Dial
 
@@ -51,21 +51,21 @@ def _style(call: Call, card: shelf.Card, choice: shelf.Choice, worn: Mapping[str
     reach = choice.strength
     return {
         "id": "strength", "kind": "number", "name": "LoRA", "style": worn["name"], "title": title,
-        "low": reach.low, "high": max(reach.high, best or 0), "step": reach.step, **({"tested": best} if best else {}), **_ends(call, card, choice, "strength"),
+        "low": reach.low, "high": max(reach.high, best or 0), "step": reach.step, **({"tested": best} if best else {}), **shelf.ends(call, card, choice, "strength"),
     }
 
 
 def _dial(call: Call, card: shelf.Card, choice: shelf.Choice, dial: Dial, tested: Any, known: Mapping[str, Iterable[str]]) -> dict[str, Any]:
     its = {"id": dial.id, "kind": "number" if dial.is_number else "choice", "name": shelf.dial_name(call, card, dial.id), "tested": tested}
     if dial.is_number:
-        return {**its, "low": dial.low, "high": dial.high, "step": dial.step, **_ends(call, card, choice, dial.id)}
+        return {**its, "low": dial.low, "high": dial.high, "step": dial.step, **shelf.ends(call, card, choice, dial.id)}
     return {**its, "tried": [*dial.tried], "all": [*known[dial.id]]}
 
 
 def _control(call: Call, card: shelf.Card, choice: shelf.Choice, control: shelf.Control) -> dict[str, Any]:
     its = {"id": control.id, "kind": control.kind, "name": call.say(f"card.{card.id}.{control.id}"), **({} if control.default is None else {"tested": control.default})}
     if control.kind == "number":
-        return {**its, "low": control.low, "high": control.high, "step": control.step, **_ends(call, card, choice, control.id)}
+        return {**its, "low": control.low, "high": control.high, "step": control.step, **shelf.ends(call, card, choice, control.id)}
     if control.kind == "choice":
         return {**its, "tried": [*control.options], "all": [*control.options], "words": {option: call.say(f"card.{card.id}.{control.id}.{option}") for option in control.options}}
     return its
@@ -83,11 +83,6 @@ def _size(call: Call, card: shelf.Card, choice: shelf.Choice, tested: Mapping[st
 def _models(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str, Any]:
     names = {other.id: call.say(f"card.{card.id}.model.{other.id}") for other in card.choices}
     return {"id": "model", "kind": "choice", "name": call.say("cards.dial.model"), "tried": [*names], "all": [*names], "words": names}
-
-
-def _ends(call: Call, card: shelf.Card, choice: shelf.Choice, dial: str) -> dict[str, list[str]]:
-    keys = [f"card.{card.id}.ends.{choice.id}.{dial}.{end}" for end in ("low", "high")]
-    return {"ends": [call.say(key) for key in keys]} if all(map(texts.has, keys)) else {}
 
 
 def _made_from(paper: sheets.Sheet | None, before: holding.Before | None) -> tuple[int, int]:

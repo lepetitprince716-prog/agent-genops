@@ -6,7 +6,9 @@ from pathlib import Path
 from typing import Any
 
 from ...cards import shelf
-from ...hub import Answer, Call, Next, sheets
+from ...hub import Answer, Call, Next, Trouble, sheets
+from ...hub.sheets import stamp
+from .. import outside
 from ..outside import OutsideCard, read_card
 from . import rules
 
@@ -33,6 +35,16 @@ class Midjourney(OutsideCard):
         found = [call.say(f"midjourney.found.{one.code}", **one.facts) for one in rules.check(version.prompt)]
         told = {**answer.result, "prompt_as_it_will_be_sent": version.prompt, **({"look_at": found} if found else {}), "whose_turn": call.say("midjourney.persons_turn")}
         return Answer(told, Next("wait", {"id": paper.id}, call.say("card.midjourney.asks")))
+
+    def take_in(self, call: Call, paper: sheets.Sheet, version: sheets.Version, picture: Any) -> sheets.Version:
+        """The picture the person chose there lands on the sheet it was meant for. A second one becomes a version beside it."""
+        if version.card != self.id:
+            raise Trouble("midjourney_not_its_sheet")
+        its = version
+        if its.state != "yours":
+            kept = {name: value for name, value in its.settings.items() if name != "came_at"}
+            its = sheets.add(call, paper.id, state="yours", card=its.card, choice=its.choice, idea=its.idea, prompt=its.prompt, written_by=its.written_by, added=its.added, settings=kept, touched=its.touched, source=its.source)
+        return outside.bring_in(call, paper, its, picture, settings={**its.settings, "came_at": stamp()})
 
     def _said(self, said: list[tuple[str, str]], choice: shelf.Choice) -> dict[str, Any]:
         found: dict[str, Any] = {}

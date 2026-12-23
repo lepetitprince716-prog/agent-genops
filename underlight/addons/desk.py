@@ -79,4 +79,5 @@ def _told(call: Call, addon: AddOn) -> dict[str, Any]:
     return {
         "id": addon.id, "on": loading.is_on(addon.id), "cards": loading.cards_of(addon.id), "name": words[f"addon.{addon.id}.name"], "line": words[f"addon.{addon.id}.line"],
         "keeps": words.get(f"addon.{addon.id}.keeps", "") if outside.keeps(call, addon.id) else "", "terms": addon.about.get("terms", ""),
+        **({"more": {"say": words[f"addon.{addon.id}.more"], "page": addon.about["more"]}} if "more" in addon.about else {}),
     }

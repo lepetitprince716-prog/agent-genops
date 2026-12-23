@@ -68,4 +68,3 @@
   .opened.tall .picture { width: min(100cqw, 100cqh * var(--ratio)) }
   .strip li { min-width: 92px }
 }
-.says { min-width: 0; width: min(100%, 18em); height: 38px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--slip-empty); color: var(--slip-empty-ink); font-size: 16px }
