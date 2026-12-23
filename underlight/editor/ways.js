@@ -19,10 +19,11 @@ export function way(from, to, came) {
 
 function straight(to, x, y, gap) {
   const away = Math.min(AWAY, Math.max(0, (gap - SHORTEST) / 2)), long = Math.max(gap - 2 * away, 1), [turn, across, down] = TURNED[to]
+  const small = Math.min(1, Math.max(.6, long / 20))
   const shake = Math.sin(x * 12.9 + y * 78.2) * .9
   return {
     x: x + across * away, y: y + down * away, end: [across * long, down * long], turn, plain: true,
-    shaft: `M0 0C${long * .3} ${shake} ${long * .7} ${-shake} ${long} 0`, head: `M${long - 10.5} -9L${long} 0L${long - 9.5} 9.5`,
+    shaft: `M0 0C${long * .3} ${shake} ${long * .7} ${-shake} ${long} 0`, head: `M${long - 10.5 * small} ${-9 * small}L${long} 0L${long - 9.5 * small} ${9.5 * small}`,
   }
 }
 

@@ -4,10 +4,11 @@ import { ask, say } from './hub.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { ruled } from './pencil.js'
+import { intoInk, keep } from './stages.js'
 import { front, isInner, markOf, sheetAt, sheets, standing } from './table.js'
 
 const page = document.documentElement
-const STEP = 250, FADE = 240, KEPT = 20, SAME = .02, PRESSED = 140, ARRIVES = 8000, FINE = 640, ROOM = 110
+const STEP = 250, FADE = 240, KEPT = 20, SAME = .02, PRESSED = 140, ARRIVES = 8000, BLIND = 900, FINE = 640, ROOM = 110
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const worn = () => page.hasAttribute('data-underlight-sheet')
 
@@ -154,17 +155,7 @@ async function lineArt() {
     const brush = paper.getContext('2d', { willReadFrequently: true })
     brush.drawImage(image, 0, 0, paper.width, paper.height)
     const all = brush.getImageData(0, 0, paper.width, paper.height), { data } = all
-    let white = 0, ink = 0, colour = 0
-    for (let i = 0; i < data.length; i += 4) {
-      const low = Math.min(data[i], data[i + 1], data[i + 2]), high = Math.max(data[i], data[i + 1], data[i + 2])
-      white += low > 215
-      ink += high < 120
-      colour += high - low
-      data[i + 3] = Math.min(255, Math.max(0, (235 - (low + high) / 2) * 1.25))
-      data[i] = data[i + 1] = data[i + 2] = 16
-    }
-    const many = data.length / 4
-    if (white / many < .6 || ink / many < .002 || colour / many > 10) continue
+    if (!intoInk(data)) continue
     brush.putImageData(all, 0, 0)
     return paper
   }
@@ -176,19 +167,10 @@ left.className = 'ul-left'
 const inWords = seconds => seconds > 90 ? say('editor.minutes_left', { n: Math.ceil(seconds / 60) }) : say('editor.seconds_left', { n: seconds })
 
 function begin(run) {
-  Object.assign(run, { drawing: true, turn: run.turn + 1, heard: '', line: null, was: addressOf(picturesOf(givesOf(sheets())?.element)[0]) || run.was })
+  Object.assign(run, { drawing: true, turn: run.turn + 1, heard: '', since: 0, line: null, was: addressOf(picturesOf(givesOf(sheets())?.element)[0]) || run.was })
   run.steps.clear()
   for (const { node } of sheets()) if (isInner(node.graph) && papers.has(node)) vanish(papers.get(node))
   lineArt().then(line => { run.line = line })
-}
-
-function keep(list, step) {
-  list.push(step)
-  list.sort((one, other) => one.share - other.share)
-  if (list.length <= KEPT) return
-  let least = 1
-  for (let i = 1; i < list.length - 1; i++) if (list[i + 1].share - list[i - 1].share < list[least + 1].share - list[least - 1].share) least = i
-  list.splice(least, 1)
 }
 
 async function take(graph, run, { preview, at, share }) {
@@ -198,7 +180,7 @@ async function take(graph, run, { preview, at, share }) {
     const picture = await (await fetch(preview)).blob(), image = await createImageBitmap(picture)
     if (run.turn !== turn) return
     if (!run.steps.has(at)) run.steps.set(at, [])
-    keep(run.steps.get(at), { share, picture })
+    keep(run.steps.get(at), { share, picture }, KEPT)
     const place = run.drawing && run.heard === preview && graph === front() && worn() && placeFor(at)
     if (!place) return
     const its = paperOn(place)
@@ -238,6 +220,9 @@ function look(now = moment()) {
   for (const { element } of all) element?.toggleAttribute('data-ul-developing', element === place?.element)
   if (!place || !(now.share > 0 || now.preview)) return
   if (isInner(place.node.graph) && !run.steps.has(now.at)) return
+  run.since ||= performance.now()
+  // The picture before stays until the first small one is there, or until it is clear that none will come.
+  if (!run.steps.size && picturesOf(place.element).length && performance.now() - run.since < BLIND) return
   const its = paperOn(place)
   appear(its)
   draw(its, now.share, isInner(place.node.graph) ? null : run.line)

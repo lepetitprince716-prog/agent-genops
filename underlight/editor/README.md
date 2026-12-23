@@ -16,7 +16,7 @@
 | `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
 | `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
 | `arrows.js`, `ways.js`, `drawing.css` | one arrow between two sheets instead of ComfyUI's lines, and dots only where one points or pulls |
-| `developing.js`, `drawing.css` | the picture that comes up on its sheet, the pencil line over it, the seconds, and the picture before |
+| `developing.js`, `stages.js`, `drawing.css` | the picture that comes up on its sheet, the pencil line over it, the seconds, and the picture before |
 | `look.js`, `palette.js`, `skins.js` | the look: dark room, lit table |
 | `paper.css`, `quiet.css`, `hand.css` | the sheets, ComfyUI's own bars, what one writes and presses |
 | `drawing-paper.js`, `pencil.js` | the ruled paper where a picture will come, and a pencil line for anybody |

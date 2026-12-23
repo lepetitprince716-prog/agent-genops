@@ -12,13 +12,17 @@ def box(left, top, right, bottom, edges=0):
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
-class Ways(unittest.TestCase):
+class Page(unittest.TestCase):
     def ask(self, what):
-        code = f"const {{ clear, traced, way }} = await import({json.dumps((HERE / 'ways.js').as_uri())}); console.log(JSON.stringify({what} ?? null))"
+        given = {**{name: "ways.js" for name in ("clear", "traced", "way")}, **{name: "stages.js" for name in ("intoInk", "keep")}}
+        code = "".join(f"const {{ {name} }} = await import({json.dumps((HERE / file).as_uri())}); " for name, file in given.items()) + f"console.log(JSON.stringify({what} ?? null))"
         done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout)
 
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Ways(Page):
     def way(self, one, other, came="undefined"):
         return self.ask(f"way({json.dumps(one)}, {json.dumps(other)}, {came})")
 
@@ -62,6 +66,27 @@ class Ways(unittest.TestCase):
         ask = f"clear(way({json.dumps(one)}, {json.dumps(other)}), new Map({boxes}), %s)"
         self.assertFalse(self.ask(ask % "['1', '3']"))
         self.assertTrue(self.ask(ask % "['1', '2', '3']"))
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Stages(Page):
+    def test_twenty_steps_stay_spread_over_the_whole_run(self):
+        kept = self.ask("(() => { const list = []; for (let step = 1; step <= 90; step++) keep(list, { share: step / 90 }, 20); return list.map(({ share }) => share) })()")
+        self.assertEqual((len(kept), kept[-1]), (20, 1))
+        self.assertLess(kept[0], 0.05)
+        self.assertLess(max(late - early for early, late in zip(kept, kept[1:])), 0.2)
+
+    def test_a_step_that_arrives_late_finds_its_place(self):
+        self.assertEqual(self.ask("(() => { const list = [{ share: .1 }, { share: .3 }]; keep(list, { share: .2 }, 20); return list.map(({ share }) => share) })()"), [0.1, 0.2, 0.3])
+
+    def test_only_a_line_drawing_becomes_ink(self):
+        def of(*pixels):
+            return json.dumps([value for colour, many in pixels for _ in range(many) for value in (*colour, 255)])
+
+        lines = "(() => { const data = %s; return [intoInk(data), data[3], data.at(-1)] })()"
+        self.assertEqual(self.ask(lines % of(((255, 255, 255), 95), ((10, 10, 10), 5))), [True, 0, 255])
+        self.assertFalse(self.ask(lines % of(((120, 170, 230), 80), ((10, 10, 10), 20)))[0])
+        self.assertFalse(self.ask(lines % of(((255, 255, 255), 100)))[0])
 
 
 if __name__ == "__main__":
