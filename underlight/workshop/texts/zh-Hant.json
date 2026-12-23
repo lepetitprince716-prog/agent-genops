@@ -60,7 +60,6 @@
  "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。",
  "workshop.knob.title": "標題",
  "workshop.asks_for_a_place": "圈一下位置",
- "workshop.steps.going": "正在做第 {number} 步，共 {of} 步，後面的會自動接著來。",
  "workshop.steps.waits": "第 {number} 步（共 {of} 步）要在這張圖上圈出位置。先看圖，呼叫 mark_place(sheet={sheet}, change=[...])，再呼叫 make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt})，後面的會自動接著來。也可以 do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}})。",
  "workshop.steps.stuck": "第 {number} 步（共 {of} 步）沒能開始。",
  "workshop.steps.done": "每一步都做完了。換個想法再來一遍：make(card=\"{card}\")。",

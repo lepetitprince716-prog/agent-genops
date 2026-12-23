@@ -60,7 +60,6 @@
  "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here.",
  "workshop.knob.title": "Title",
  "workshop.asks_for_a_place": "mark the place",
- "workshop.steps.going": "Step {number} of {of} is being drawn. The next ones follow by themselves.",
  "workshop.steps.waits": "Step {number} of {of} needs the place marked on this picture. Look at it, call mark_place(sheet={sheet}, change=[...]), then make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt}). The steps after it follow by themselves. Or do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}}).",
  "workshop.steps.stuck": "Step {number} of {of} could not begin.",
  "workshop.steps.done": "Every step is done. The same steps for another idea: make(card=\"{card}\").",
