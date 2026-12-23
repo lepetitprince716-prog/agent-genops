@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import os
 import tempfile
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble
 from ..machine import downloads_folder, free_bytes, model_folders
-from .model_list import files
+from .model_list import catalogue, files
 
 Index = dict[str, dict[str, list[tuple[Path, int]]]]
 
@@ -93,15 +94,15 @@ def is_unlike(path: Path) -> None:
 
 def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
     """Files of the right size in another ComfyUI on this computer, or in the browser's downloads. The hash is not checked here."""
-    sizes = {file["bytes"]: file["id"] for file in wanted}
+    sizes = {file["bytes"] for file in wanted}
     if not sizes:
         return {}
     own = {os.path.normcase(os.path.realpath(root)) for found in call.places.models.values() for root in found}
-    found: dict[str, Path] = {}
+    lying: dict[int, list[Path]] = {}
 
     def offer(path: Path, size: int) -> None:
         if size in sizes and path.suffix != ".part" and not _below(path, own) and (not _unlike or (path, path.stat().st_mtime_ns) not in _unlike):
-            found.setdefault(sizes[size], path)
+            lying.setdefault(size, []).append(path)
 
     downloads = downloads_folder()
     if downloads and downloads.is_dir():
@@ -109,10 +110,22 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
             if entry.is_file():
                 offer(Path(entry.path), entry.stat().st_size)
     for folder in model_folders():
-        if len(found) == len(sizes):
+        if len(_by_name(wanted, lying)) == len(wanted):
             break
         for path, size in _walk(folder):
             offer(path, size)
+    return _by_name(wanted, lying)
+
+
+def _by_name(wanted: list[dict[str, Any]], lying: dict[int, list[Path]]) -> dict[str, Path]:
+    """Models of one family are often equally large: then the name says which is which. A single file of its size may have any name."""
+    alike = Counter(file["bytes"] for file in catalogue()["files"].values())
+    found = {}
+    for file in wanted:
+        paths = lying.get(file["bytes"], [])
+        named = next((path for path in paths if path.name.lower() == file["name"].lower()), None)
+        if named or paths and alike[file["bytes"]] < 2:
+            found[file["id"]] = named or paths[0]
     return found
 
 

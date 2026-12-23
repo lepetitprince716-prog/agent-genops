@@ -352,6 +352,15 @@ class OtherComfyUI(Bench):
         self.assertEqual(self.server.log, [])
         self.assertTrue(os.path.samefile(self.theirs, self.target))
 
+    def test_two_files_of_one_size_are_told_apart_by_their_names(self):
+        self.use([{"id": which, "folder": "vae", "name": f"{which}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": []} for which in ("high", "low")], [self.bundle("pair", "high", "low"), self.bundle("one", "low")])
+        self.theirs.write_bytes(BODY)
+        self.assertEqual(self.do("what_is_missing", model="pair")["result"]["bytes"], 2 * len(BODY))
+        for which in ("High", "low"):
+            self.theirs.with_name(f"{which}.safetensors").write_bytes(BODY)
+        self.assertEqual(self.do("what_is_missing", model="pair")["result"]["bytes"], 0)
+        self.assertEqual(folders.to_fetch(self.call, ["pair", "one"], folders.index(self.call, {"vae"})), {"pair": 0, "one": 0})
+
     def test_is_copied_from_another_drive(self):
         self.listing("good")
         self.theirs.write_bytes(BODY)
