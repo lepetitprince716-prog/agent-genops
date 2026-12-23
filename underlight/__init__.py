@@ -5,6 +5,7 @@ from . import (
     beyond,
     canvas,
     cards,
+    cast,
     change,
     circle,
     connect,
@@ -35,6 +36,7 @@ if "server" in sys.modules and not packs.on_trial():
 
     open_door(sys.modules["server"].PromptServer.instance)
     drawers.open_door(sys.modules["server"].PromptServer.instance)
+    cast.open_door(sys.modules["server"].PromptServer.instance)
     light.open_door(sys.modules["server"].PromptServer.instance)
     poster.open_door(sys.modules["server"].PromptServer.instance)
     addons.open_door(sys.modules["server"].PromptServer.instance)

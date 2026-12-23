@@ -1,0 +1,67 @@
+{
+ "id": "same_person",
+ "envelope": "change",
+ "place": 4,
+ "takes": {
+  "idea": "words",
+  "cast": "cast"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "shape",
+   "kind": "choice",
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "klein_again",
+   "smallest_card": 8,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "steps",
+     "low": 2,
+     "high": 8,
+     "step": 1
+    },
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    }
+   ]
+  }
+ ]
+}

@@ -14,7 +14,7 @@ from .call import Door
 from .operations import Operation
 
 _ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
-JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "solid": ("solid", ()), "own_cards": ("workshop", ("list_own_cards",))}
+JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "solid": ("solid", ()), "own_cards": ("workshop", ("list_own_cards",)), "people": ("cast", ("list_cast",))}
 """Work in several steps: the part whose operations are its steps, and what is read first to say how it stands."""
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
 _WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")
@@ -128,7 +128,7 @@ def _read_more() -> Operation:
         "when ComfyUI should do something it cannot do yet (node_packs), and when a workflow they found, or what they just did, should become a card (own_cards)."
     )
     return _tool("read_more", about, {
-        "what": {"type": "string", "description": "training, node_packs, own_cards, or the name of a step, to read how it is called."},
+        "what": {"type": "string", "description": "training, node_packs, own_cards, people, or a step, to see how to call it."},
         "with": {"type": "object", "description": 'What it takes, by name. For node_packs: {"find": "what the person wants to do, in English"}.'},
     }, writes=False)
 

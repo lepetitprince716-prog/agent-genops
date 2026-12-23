@@ -156,6 +156,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
 | `GET /underlight/card/<id>/from`, `/to`, `/good` | what a card shows of itself, in the reader's language where it has letters in it |
+| `GET /underlight/figure/<key>` | somebody as a small cut-out; `who_is_this` and `list_cast` name the key |
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/addon/<id>/<file>` | what an add-on brings for the page, while it is on |
 | `GET /underlight/texts/<language>` | all texts of one language |
@@ -188,6 +189,7 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `graphs/<sheet>/<version>.json` | what `draw_again` runs |
 | `addons/<id>/` | what an add-on keeps for itself, such as a locked key. `forget_addon` empties it, also while the add-on is off |
 | `cards/<id>/` | a card of the person's own, in the form of ours. It survives an update and a removal of the pack |
+| `cast.json`, `figures/` | who has a name and may be drawn again; their small cut-outs, which are made anew when they are gone |
 | `answers.json` | what came of the last 20 questions to the person |
 | `drawing.json` | what was being drawn, to find it again after a restart |
 

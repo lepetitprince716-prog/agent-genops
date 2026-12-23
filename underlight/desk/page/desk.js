@@ -16,6 +16,7 @@ import './tasks.js'
 import './drawer.js'
 import './training/mount.js'
 import './workshop/mount.js'
+import { people } from './cast/cast.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
 import { standsNew } from './stage/mount.js'
@@ -48,7 +49,7 @@ async function open() {
   })
   followTop()
   follow()
-  await askQuestions()
+  await Promise.all([askQuestions(), people()])
   document.body.classList.remove('opening')
   show()
   takeCard()
@@ -84,6 +85,7 @@ desk.learnCards = learnCards
 hear('open', () => { if (desk.closed || !desk.opened) open() })
 hear('close', () => { desk.closed = true; show() })
 hear('addons', () => open())
+hear('cast', people)
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
 hear('request', askQuestions)
 hear('sheet', ({ sheet }) => {

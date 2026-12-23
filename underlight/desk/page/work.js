@@ -13,7 +13,8 @@ import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, t
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { named } from './names.js'
-import { choicesOf, elsewhere, pickedFor } from './moved/moved.js'
+import { choicesOf, elsewhere, pick, pickedFor } from './moved/moved.js'
+import { called, castOf, drawsAgain, inIt, settingsOf } from './cast/cast.js'
 import { solidOf } from './turntable/mount.js'
 import { best } from './wish.js'
 import { others, question } from './guest.js'
@@ -73,7 +74,7 @@ function offered(at_once) {
 function look(words) {
   read = words
   const inHand = top() ? mover(top()) ?? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id === 'own' ? !isOwn(top()) : top()?.picture || !takes(other, 'solid'))) : null
-  found = card && card !== inHand && !(onlyWords(card) && !top()) ? card : null
+  found = card && card !== inHand && card !== called() && !(onlyWords(card) && !top()) ? card : null
 }
 
 
@@ -84,7 +85,7 @@ function press() {
   if (asked && !card) return { says: say('desk.tell'), go: () => reply(asked, { words: desk.next.trim() }), off: !desk.next.trim() }
   if (card && isWall(version)) return { says: say('card.draft_wall.first'), off: true }
   if (card) {
-    if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
+    if (!canBegin(card)) return { says: say('desk.blank.pick'), go: choosePicture }
     if (canLie(card)) return { says: card.name, go: () => take(card.id) }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
     const does = doing === card && card.gives !== 'model' && !waitsForModel(card) ? say('desk.draw') : doing.name
@@ -94,7 +95,7 @@ function press() {
   const theirs = !desk.next.trim() && outside()?.press()
   if (theirs) return theirs
   if (isYours(version)) return {}
-  const lack = version ? null : lacking(desk.card.models.find(one => one.id === model()))
+  const lack = version ? null : lacking(called() ? kindOf(called()) : desk.card.models.find(one => one.id === model()))
   if (!version) {
     const free = !desk.words.trim() && known(`card.${desk.card.id}.anything`) ? say(`card.${desk.card.id}.anything`) : '', given = { ...wanted(), ...free && { idea: free, anything: true } }
     return { says: free || say('desk.draw'), first: lack && getting(lack), go: () => lack ? fetchFirst(lack.model, given) : free ? sendOrKeep('draw', given) : draw(), off: !given.idea }
@@ -113,8 +114,10 @@ function press() {
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
 /** Files that lie elsewhere on this computer need no download, so nobody has to hear of them. */
 const getting = lack => lack.bytes ? say('desk.get_first', { size: size(lack.bytes) }) : ''
-const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: pickedFor(card) })
-const forCard = card => ({ card: card.id, sheet: desk.sheet.id, ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
+const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: { ...pickedFor(card), ...settingsOf(card) } })
+/** Most cards need a picture on the table. Somebody who is known here can be drawn on an empty one. */
+const canBegin = card => Boolean(top()?.picture || drawsAgain(card) && inIt().length)
+const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
 
 /** Enter draws. Where it would open a card or begin a download it goes to that button first, which says so; the next one presses it. */
 function enter() {
@@ -160,7 +163,7 @@ view(() => {
 
   const blank = kind === 'rest' || kind === 'dials' && !version
   const shown = ['made', 'dials'].includes(kind) || kind === 'asked' && classes.contains('tall')
-  const shows = { idea: blank || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) && !isYours(version) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && Boolean(version?.picture) && writes(comesFirst(card) ?? card)) }
+  const shows = { idea: blank || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) && !isYours(version) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && canBegin(card) && writes(comesFirst(card) ?? card)) }
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
@@ -182,8 +185,10 @@ view(() => {
   fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
   fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape)) || [] : [])
-  before.hidden = kind !== 'hand' && kind !== 'tool'
-  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
+  const theirs = kind === 'rest' ? called() : null
+  before.hidden = kind !== 'hand' && kind !== 'tool' && !theirs
+  if (theirs || kind === 'hand' && drawsAgain(card)) castOf()
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), written = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
@@ -270,8 +275,9 @@ function taken(card, version) {
   if (version?.picture && !kinds.some(({ id }) => id === desk.kind)) desk.kind = kinds.length > 1 ? kinds[0].id : ''
   return [
     h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : version?.picture && waitsForModel(card) && known(`card.${card.id}.waits`) ? say(`card.${card.id}.waits`) : card.line),
-    (!version?.picture || !doing && !writes(card)) && h('div', { class: `large ${version?.picture ? 'where-room' : ''}` }, pair(card)),
-    ...version?.picture && !doing ? choicesOf(card) : [],
+    !drawsAgain(card) && (!version?.picture || !doing && !writes(card)) && h('div', { class: `large ${version?.picture ? 'where-room' : ''}` }, pair(card)),
+    ...(version?.picture || drawsAgain(card)) && !doing ? choicesOf(card) : [],
+    drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name)),
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
     version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, named(one.name)))),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
@@ -283,12 +289,10 @@ const later = () => [h('p', { class: 'line' }, say('desk.when_ready')), h('butto
 const SHAPE = { wide: [28, 19], square: [20, 20], tall: [15, 21] }
 
 /** The three shapes. Every other size is a number of one's own. */
-function shapes() {
-  const shape = presets().find(preset => preset.id === 'shape')
+function shapes(shape = presets().find(preset => preset.id === 'shape'), now = shape && wordOf(shape), choose = name => set(shape.stands_for[name])) {
   if (!shape) return h('span')
-  const now = wordOf(shape)
   return h('div', { class: 'shapes', role: 'radiogroup', 'aria-label': shape.name }, ...Object.entries(SHAPE).filter(([name]) => name in shape.options).map(([name, [width, height]]) => h('label', { class: 'opt', 'data-pen': 'ring' },
-    h('input', { type: 'radio', name: 'shape', value: name, checked: name === now, onchange: () => set(shape.stands_for[name]) }), h('i', { style: `width:${width}px;height:${height}px` }), h('span', {}, shape.options[name]))))
+    h('input', { type: 'radio', name: 'shape', value: name, checked: name === now, onchange: () => choose(name) }), h('i', { style: `width:${width}px;height:${height}px` }), h('span', {}, shape.options[name]))))
 }
 
 /** A tool on the picture may have words of its own for the AI. */

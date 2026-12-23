@@ -48,7 +48,11 @@ export function newSheet(card = desk.card, words = '') {
   lay(null)
 }
 
-export const wanted = () => ({ idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' })
+/** What the words on an empty desk ask for. A name of somebody who is known here calls for them. */
+export function wanted() {
+  const given = { idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' }
+  return desk.called?.(given) ?? given
+}
 
 async function send(name, given) {
   desk.sending = true
@@ -85,7 +89,7 @@ export async function goOn() {
 }
 
 /** A card with a picture in the hand. What it works on is the picture on top. */
-export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet.id, settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
+export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet?.id ?? '', settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
 
 /** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
 export async function sendOrKeep(name, given, told = false) {

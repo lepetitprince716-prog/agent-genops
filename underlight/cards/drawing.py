@@ -49,10 +49,10 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     going_on = given["sheet"] or not (given.get("idea") or given["prompt"])  # nothing to draw from but what lies there
     paper = sheets.read(call, given["sheet"]) if going_on else None
     given |= {"sheet": paper.id if paper else "", "idea": given.get("idea", "")}
-    chosen = shelf.card(given["card"] or holding.card_of(paper, bool(given["idea"] or given["prompt"])))
+    chosen = shelf.card(given["card"] or shelf.meant_by(call, given["idea"] or given["prompt"]) or holding.card_of(paper, bool(given["idea"] or given["prompt"])))
     if (answer := chosen.draw(call, given, held)) is not None:
         return answer
-    paper = paper or (sheets.read(call) if takes.needs_sheet(chosen.takes) else None)
+    paper = paper or (sheets.read(call) if chosen.needs_sheet(call, given) else None)
     given = chosen.asked(call, paper, given)
     before = holding.before(paper, chosen, as_drawn=as_drawn)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}

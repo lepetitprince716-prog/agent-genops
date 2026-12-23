@@ -132,6 +132,12 @@ class Card:
     def timed(self, call: Call, *each: dict[str, Any]) -> float | None:
         """The seconds of a card that is more than one drawing, 0 while they are not known."""
 
+    def needs_sheet(self, call: Call, given: dict[str, Any]) -> bool:
+        """Whether it goes on with the last sheet when none is named."""
+        from . import takes
+
+        return takes.needs_sheet(self.takes)
+
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         """The answer of `make` for a card that is more than one drawing, or None."""
 
@@ -306,13 +312,26 @@ _kinds: dict[str, type[Card]] = {}
 
 
 def kind(gives: str) -> Callable[[type[Card]], type[Card]]:
-    """Name the class for every card that gives this."""
+    """Name the class for every card that gives this, or takes it."""
 
     def register(card: type[Card]) -> type[Card]:
         _kinds[gives] = card
         return card
 
     return register
+
+
+_names: list[Callable[[Call, str], str]] = []
+
+
+def named(means: Callable[[Call, str], str]) -> Callable[[Call, str], str]:
+    """Offer a function that knows a card by a name in the words, when nobody named the card."""
+    _names.append(means)
+    return means
+
+
+def meant_by(call: Call, words: str) -> str:
+    return next((card for means in _names if words and (card := means(call, words)) in cards()), "")
 
 
 _more: list[Callable[[], dict[str, Card]]] = []
@@ -501,7 +520,8 @@ def from_json(data: dict[str, Any], folder: Path) -> Card:
         **({"strength": _dial({"id": "strength", **c["strength"]})} if "strength" in c else {}),
     }) for c in data.pop("choices"))
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
-    return _kinds.get(data["gives"], Card)(**data, controls=controls, choices=choices, folder=folder, wishes=_wishes(folder))
+    made = next((_kinds[what] for what in (data["gives"], *data["takes"].values()) if what in _kinds), Card)
+    return made(**data, controls=controls, choices=choices, folder=folder, wishes=_wishes(folder))
 
 
 def _wishes(folder: Path) -> dict[str, tuple[str, ...]]:

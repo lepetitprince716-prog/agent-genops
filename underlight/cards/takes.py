@@ -22,21 +22,23 @@ class Taken:
     choice: str = ""
 
 
-Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
+Kind = Callable[[Call, Any, str, Any], Taken]
 _kinds: dict[str, Kind] = {}
 _back: dict[str, Callable[[dict[str, Any]], Any]] = {}
 _words: dict[str, Callable[[Call, Any], str]] = {}
 _as_given: set[str] = set()
 _in_picture: set[str] = set()
 _on_purpose: set[str] = set()
+_anywhere: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose: bool = False, anywhere: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
     `in_picture`: it lies in the picture the card takes before it, so the sheet comes with that version on top.
     `on_purpose`: it is only there when somebody gave it for this one drawing, so no model leaves it out without a word.
+    `anywhere`: it can also begin an empty sheet; then the function gets no sheet.
     `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
     `words`: says that value in the person's language, for a version that comes from the editor of a card without a prompt.
     """
@@ -49,6 +51,8 @@ def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose
             _in_picture.add(name)
         if on_purpose:
             _on_purpose.add(name)
+        if anywhere:
+            _anywhere.add(name)
         if back:
             _back[name] = back
         if words:
@@ -78,7 +82,7 @@ def in_words(call: Call, takes: dict[str, str], settings: dict[str, Any]) -> str
 def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: dict[str, Any]) -> Taken:
     all_of_it = Taken(source=paper.now if paper else "")
     for name, what in takes.items():
-        if paper and what in _kinds:
+        if what in _kinds and (paper or what in _anywhere):
             one = _kinds[what](call, replace(paper, now=all_of_it.source) if what in _in_picture else paper, name, given.get(name))
             all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says, one.choice or all_of_it.choice)
     return all_of_it

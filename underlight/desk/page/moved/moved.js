@@ -6,6 +6,7 @@ import { act } from '../sign.js'
 import { icon } from '../icons.js'
 import { best } from '../wish.js'
 import { accept, takes } from '../taking.js'
+import { castOf, drawsAgain } from '../cast/cast.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('moved.css', import.meta.url).href }))
 
@@ -100,6 +101,7 @@ const otherwise = (card, other) => other && h('div', { class: 'acts elsewhere' }
 
 /** What there is to choose before anything is drawn with a card. How much may change is chosen when one sees it, under the picture. */
 export const choicesOf = card => [
+  drawsAgain(card) && castOf(),
   otherwise(card, elsewhere(card)),
   ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for && setting.id !== 'may_change').map(setting =>
     allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id))),
