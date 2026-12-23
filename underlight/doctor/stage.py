@@ -107,7 +107,8 @@ class Stage(unittest.TestCase):
         (ours / "doctor").mkdir(parents=True)
         (ours / "__init__.py").write_text("", encoding="utf-8")
         shutil.copy(places.PACK / "prestartup_script.py", ours)
-        shutil.copy(diary.__file__, ours / "doctor")
+        for file in (diary.__file__, try_start.WATCH):
+            shutil.copy(file, ours / "doctor")
         for folder in ("user/default", "input", "output", "models/vae", "models/loras", "models/diffusion_models", "models/text_encoders"):
             (self.root / folder).mkdir(parents=True)
         kinds = {folder.name: (folder,) for folder in (self.root / "models").iterdir()}
@@ -122,7 +123,7 @@ class Stage(unittest.TestCase):
         # Without psutil only what a start writes shows that it goes on, and a busy computer is silent for seconds.
         for target, name, value in (
             (places, "_LAST_START", note), (diary, "NOTE", ours / ".state" / "start.json"), (machine, "look", lambda **_: COMPUTER),
-            (try_start, "STUCK", 2 if find_spec("psutil") else 10), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
+            (try_start, "WATCH", ours / "doctor" / try_start.WATCH.name), (try_start, "STUCK", 2 if find_spec("psutil") else 10), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
             ("underlight.models.model_list", "catalogue", lambda: self.models),
         ):
             self.during(mock.patch(f"{target}.{name}", value) if isinstance(target, str) else mock.patch.object(target, name, value))

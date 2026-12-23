@@ -70,7 +70,7 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 
 ## What bites
 
-- ComfyUI writes no log file, only our own window keeps one. `prestartup_script.py` starts a diary that follows which pack is being loaded; that is how a pack that ends the process is known by name. A pack that comes earlier in the alphabet and ends the process in its own prestartup script leaves no trace there. The doctor then only knows which packs are new since the last good start, and finds the culprit by trying.
+- ComfyUI writes no log file, only our own window keeps one. `prestartup_script.py` starts a diary that follows which pack is being loaded; that is how a pack that ends the process is known by name. The name is written before the pack's first line runs: somebody who only looks now and then blames the pack before it. A pack that comes earlier in the alphabet and ends the process in its own prestartup script leaves no trace there. The doctor then only knows which packs are new since the last good start, and finds the culprit by trying.
 - A pack that raises an error does not stop the start, ComfyUI catches it. Only `sys.exit`, a crash or waiting for ever does.
 - Trying the start uses `--quick-test-for-ci`: ComfyUI loads every pack and ends before it opens its port. Our own pack is left out, so that the note of the last real start stays.
 - `sys.modules` gets a pack's path with every `.` written as `_x_`.

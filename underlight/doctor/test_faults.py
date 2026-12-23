@@ -138,6 +138,15 @@ class Starting(Stage):
         letting_go.join()
         self.assertEqual((diary.read().state, diary.read().loading), ("ended", "weather-nodes"))
 
+    def test_a_pack_that_ends_the_start_at_once_is_named_and_not_the_one_before_it(self):
+        for name, text in (("good-nodes", "import time\ntime.sleep(0.3)\n"), ("killer", "import os\nos._exit(3)\n")):
+            (self.bench.packs / name).mkdir()
+            (self.bench.packs / name / "__init__.py").write_text(text, encoding="utf-8")
+        self.start()
+        self.assertEqual(self.codes()["pack_stops_start"]["facts"]["pack"], "killer")
+        self.assertEqual(self.do("repair", id="pack_stops_start:killer")["result"]["state"], "repaired")
+        self.assertTrue((self.bench.packs / "good-nodes").is_dir() and (self.bench.packs / "killer.disabled").is_dir())
+
     def test_the_reason_is_told(self):
         with broken("pack_stops_start", self.bench):
             self.start()

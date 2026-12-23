@@ -18,7 +18,7 @@ _SAID = (
     re.compile(r"Error while calling comfy_entrypoint in (?P<path>.+?): (?P<said>.*)"),
 )
 T = TypeVar("T")
-_writing = threading.Lock()
+_writing, _looking = threading.Lock(), threading.Lock()
 NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
 AT_WORK = NOTE.with_name("at_work.json")
 DOUBTS = NOTE.with_name("doubts.json")
@@ -86,8 +86,23 @@ def begin() -> None:
     if before:
         start.before = run(before) if before.state == "up" else before.before
     write(start)
+    _hear_who_comes(start)
     threading.Thread(target=_follow, args=(start,), name="underlight start diary", daemon=True).start()
     atexit.register(_ended, start)
+
+
+def _hear_who_comes(start: Start) -> None:
+    """A pack that ends the process at once leaves no time to look, so it is written down before its first line runs."""
+    roots = tuple(folder.rstrip("\\/") + os.sep for folder in start.folders)
+
+    def hear(event: str, facts: tuple[Any, ...]) -> None:
+        if start.state != "starting" or event != "exec" or not str(file := getattr(facts[0], "co_filename", "")).startswith(roots):
+            return
+        root = next(root for root in roots if file.startswith(root))
+        if file[len(root):].split(os.sep)[0].removesuffix(".py") != start.loading:
+            _look(start)
+
+    sys.addaudithook(hear)
 
 
 def _follow(start: Start) -> None:
@@ -109,13 +124,14 @@ def _ended(start: Start) -> None:
 
 
 def _look(start: Start) -> None:
-    loading = _entered(start)
-    _hear(start)
-    if loading in start.failed or loading in _through():
-        loading = ""
-    if loading != start.loading:
-        start.loading, start.since = loading, time.time()
-        write(start)
+    with _looking:
+        loading = _entered(start)
+        _hear(start)
+        if loading in start.failed or loading in _through():
+            loading = ""
+        if loading != start.loading:
+            start.loading, start.since = loading, time.time()
+            write(start)
 
 
 def _entered(start: Start) -> str:

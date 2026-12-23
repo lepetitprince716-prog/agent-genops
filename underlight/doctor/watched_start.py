@@ -48,7 +48,8 @@ def main() -> None:
     try:
         runpy.run_path(script, run_name="__main__")
     except BaseException as error:
-        packs, trace = [], error.__traceback__
+        # The first frame is this file, and it lies in a pack itself.
+        packs, trace = [], error.__traceback__.tb_next
         while trace:
             packs.append(pack_of(trace.tb_frame.f_code.co_filename))
             trace = trace.tb_next
