@@ -9,7 +9,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 from ..keep import smooth, without_strokes
 
 LONGEST = 1536
-RULE = 10
+RULE = 11
 """Raise it whenever `forms` gives something else for the same picture, or the kept ones stay in use."""
 _VIEW = 0.9
 _JUMP = 0.025
@@ -56,9 +56,9 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     down, across = np.gradient(soft)
     lean = np.stack([across, down], -1) * _VIEW * side
     lean *= np.minimum(1.0, 1.6 / np.maximum(np.hypot(lean[..., 0], lean[..., 1]), 1e-6))[..., None]
-    trust = np.maximum(1 - torn, 0.0)
+    trust = np.maximum(1 - torn, 0.0) * _off_the_shoulder(deep, jump, middle, side)
 
-    lean = smooth(lean.astype(np.float32), (trust + 1e-4).astype(np.float32), _with_depth(guide * 0.4, deep), side * 0.01)
+    lean = smooth(lean.astype(np.float32), (trust + 1e-4).astype(np.float32), _with_depth(guide * 0.4, deep, 4.0), side * 0.01)
     lean /= np.sqrt(1 + (lean**2).sum(-1, keepdims=True))
 
     limit = _far_from(deep)
@@ -79,6 +79,16 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     surface = drawn.follow(_carried_on(np.dstack([lean, told[..., 0]]), told[..., 1] > 0.5, side), border)
     near = np.clip(drawn.follow(told[..., 1:], _seam(_uneven(told[..., 1]), side))[..., 0], 0, 1)
     return Forms(surface[..., :2], surface[..., 2], near, _rim(deep, jump, middle, drawn, side))
+
+
+def _off_the_shoulder(deep: np.ndarray, jump: np.ndarray, middle: np.ndarray, side: int) -> np.ndarray:
+    """Beside a thing the model lets the wall behind it swell towards it. Lit, that swelling is a glow around the thing."""
+    cliff = jump > 0.12
+    if not cliff.any():
+        return np.ones_like(deep)
+    distance, nearest = distance_transform_edt(~cliff, return_indices=True)
+    behind = deep > middle[tuple(nearest)]
+    return np.where(behind, _step(side * 0.008, side * 0.028, distance), 1.0)
 
 
 def _carried_on(surface: np.ndarray, near: np.ndarray, side: int) -> np.ndarray:

@@ -27,6 +27,7 @@ It adds light and shade; it does not take away light that is painted in. A noon 
 - Lit versions start from the picture without lamps, never from a lit one.
 - What is far away is found by its outline: nearly all of it is a jump in depth, and it does not reach the lower edge. A room has no such place and is lit to its back wall.
 - A rim belongs on the nearer side of an outline only. On the wall behind it is a halo.
+- Beside a thing the model lets the wall swell towards it. `_off_the_shoulder` does not believe that; a glow around things on a wall is its fault or its absence.
 - The depth model answers nonsense where it sees sky, and wavers inside water and evening light. The sky is put behind everything, and `_one_answer` lets an area between two drawn edges decide as a whole.
 - Depth is a staircase at outlines. `_Outline` moves what changes there onto the drawn edge, hairs included; without it the rim has teeth.
 - Beyond an outline before the far distance, `lean` and `height` carry on what stands before it, so that half a pixel of hair is not lit as half a sky. The far distance itself is a flat sheet, `shade.FAR`.

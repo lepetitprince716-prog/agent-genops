@@ -98,6 +98,14 @@ class LightTest(unittest.TestCase):
         self.assertGreater(rim[(ring > 0.9) & (ring < 0.98)].max(), 0.2)
         self.assertLess(rim[ring > 1.04].max(), 0.01)
 
+    def test_a_wall_that_swells_towards_a_thing_stays_flat(self) -> None:
+        """In real pictures the swelling is gone after a fiftieth of the longer side."""
+        picture, _ = ball_before_the_sky(720)
+        beyond = np.hypot(*(np.mgrid[0:720, 0:720] / 720 - 0.5)) - 0.28
+        depth = np.where(beyond < 0, 1.0, 1.5 - 0.06 * np.exp(-np.maximum(beyond, 0) / 0.006)).astype(np.float32)
+        lean = np.hypot(*np.moveaxis(forms(picture, depth).lean, -1, 0))
+        self.assertLess(lean[(beyond > 0.006) & (beyond < 0.1)].max(), 0.15)
+
     def test_the_light_ends_on_the_drawn_edge_and_not_on_the_staircase_of_depth(self) -> None:
         down, across = np.mgrid[0:2560, 0:2560] / 2560
         ball = np.hypot(across - 0.5, down - 0.5) < 0.28
