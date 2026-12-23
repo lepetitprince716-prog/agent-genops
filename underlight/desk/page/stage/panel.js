@@ -29,9 +29,9 @@ export function panel({ element, how, given, say, strength, models, more, rememb
   }
 
   /** Yellow is what differs from the AI's. What the person put up themselves was never an AI's, so only its name is marked. */
-  const measure = (key, low, high, unit, digits, read, write, names) => {
+  const measure = (key, low, high, unit, digits, read, write, names, sided) => {
     const one = ruler({
-      name: say(`stage.${key}`, { where: '' }), back: say('stage.give_back'), low, high, unit, digits,
+      name: say(`stage.${key}`, { where: '' }), back: say('stage.give_back'), low, high, unit, digits, sided,
       turned: value => { once(); write(value) }, letGo: () => giveBack(names())
     })
     const { element } = one
@@ -56,7 +56,7 @@ export function panel({ element, how, given, say, strength, models, more, rememb
   const camera = [
     measure('lens', 14, 135, 'mm', 0, stage => stage.camera.lens, lens => changeCamera({ lens: Math.round(lens) }), held(['camera.lens'])),
     measure('camera_height', 0.05, 4, 'm', 2, stage => stage.camera.height, crane, held(['camera.height'])),
-    measure('lamp_from', -180, 180, '°', 0, stage => Math.round(around(stage.lamp.comes_from - looksFrom(stage.camera))), turn => changeLamp({ comes_from: around(Math.round(turn + looksFrom(shown.stage.camera))) }), held(['lamp.comes_from'])),
+    measure('lamp_from', -180, 180, '°', 0, stage => Math.round(around(stage.lamp.comes_from - looksFrom(stage.camera))), turn => changeLamp({ comes_from: around(Math.round(turn + looksFrom(shown.stage.camera))) }), held(['lamp.comes_from']), true),
     measure('lamp_height', 2, 89, '°', 0, stage => stage.lamp.height, height => changeLamp({ height: Math.round(height) }), held(['lamp.height']))
   ]
   const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, strength.given, true); showStrength(value, model || models?.now) }, letGo: () => { strict = null; strictly.set(strength.given) } })

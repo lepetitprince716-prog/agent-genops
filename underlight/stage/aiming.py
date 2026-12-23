@@ -9,6 +9,7 @@ import numpy as np
 from ..hub import Trouble
 from .scene import FILM, LENS, REACH, SHAPES, Camera, Lamp, Stage, direction, number, numbers, _only
 from .setting import Placed, placed, skins
+from .shapes import boxes
 from .words import DIRECTIONS
 
 SHOWS = {"face": (0.93, 0.26), "half": (0.74, 0.62), "knees": (0.62, 0.86), "whole": (0.5, 1.12)}
@@ -37,6 +38,17 @@ def zoom(stage: Stage) -> float:
 def looks_from(camera: Camera) -> float:
     """The turn from what is looked at towards the camera."""
     return float(np.degrees(np.arctan2(camera.at[0] - camera.looks_at[0], camera.at[1] - camera.looks_at[2])))
+
+
+def around_camera(stage: Stage) -> list[str]:
+    """What the camera stands inside, and would see nothing but. It is left out of the pictures, unless something else is in there too: then it is a room."""
+    eye, standing = view(stage.camera)[0], placed(stage)
+    return [name for name, one in standing.items() if not one.figure and _within(one, eye, 0.08) and not any(_within(one, other.middle, -0.02) for other in standing.values() if other is not one)]
+
+
+def _within(one: Placed, place: np.ndarray, beyond: float) -> bool:
+    x, y, z = one.back(place)
+    return one.thing.shape in SHAPES and any(abs(x - box[0]) < box[3] / 2 + beyond and -beyond < y - box[1] < box[4] + beyond and abs(z - box[2]) < box[5] / 2 + beyond for box in boxes(one.thing.shape, one.thing.size, one.thing.window))
 
 
 def camera(given: Any, stage: Stage) -> Camera:
@@ -151,4 +163,4 @@ def _from_where(given: Any, where: str) -> float:
     return direction(given, where)
 
 
-__all__ = ["SHAPES", "SHOWS", "camera", "lamp", "looks_from", "view", "zoom"]
+__all__ = ["SHAPES", "SHOWS", "around_camera", "camera", "lamp", "looks_from", "view", "zoom"]

@@ -1,6 +1,6 @@
 import { about, add, back, clamp, cross, less, long, radians, round, times, turn, unit } from './math.js'
 import { Figure, reach } from './figure.js'
-import { skin, topAt } from './shapes.js'
+import { boxes, skin, topAt } from './shapes.js'
 import { fetchSolid, inSize } from '../turntable/glb.js'
 
 /** Where everything stands, as in `stage/setting.py`. Change both. */
@@ -117,6 +117,17 @@ export function view({ at, height, looks_at }) {
   if (Math.abs(ahead[1]) > 0.999) ahead = unit([0, ahead[1], -0.045])
   const right = unit(cross(ahead, [0, 1, 0]))
   return { eye, right, up: cross(right, ahead), ahead }
+}
+
+/** What the camera stands inside, as `around_camera` in `stage/aiming.py`. It is not drawn, unless something else is in there too. */
+export function aroundCamera({ camera }, standing) {
+  const { eye } = view(camera), middle = one => one.figure ? joint(one, 'chest') : add(one.foot, [0, one.thing.size[1] / 2, 0])
+  return standing.filter(one => !one.figure && within(one, eye, 0.08) && !standing.some(other => other !== one && within(one, middle(other), -0.02)))
+}
+
+function within(one, place, beyond) {
+  const [x, y, z] = inside(one, place), { shape, size, window } = one.thing
+  return shape !== 'solid' && boxes(shape, size, window).some(box => Math.abs(x - box[0]) < box[3] / 2 + beyond && y - box[1] > -beyond && y - box[1] < box[4] + beyond && Math.abs(z - box[2]) < box[5] / 2 + beyond)
 }
 
 export const zoomOf = stage => stage.camera.lens / 36 * Math.max(...stage.size)

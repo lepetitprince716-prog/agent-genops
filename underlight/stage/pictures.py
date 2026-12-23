@@ -7,7 +7,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from .aiming import view, zoom
+from .aiming import around_camera, view, zoom
 from .drawing import Seen, seen
 from .scene import Stage
 from .setting import placed, skins
@@ -56,7 +56,10 @@ def _draw(stage: Stage) -> Drawn:
 
 def _all(stage: Stage) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     points, looks, faces, whose, count = [np.zeros((0, 3))], [np.zeros((0, 3))], [np.zeros((0, 3), int)], [np.zeros(0, int)], 0
-    for number, (_, own, own_looks, own_faces) in enumerate(skins(stage)):
+    unseen = around_camera(stage)
+    for number, (name, own, own_looks, own_faces) in enumerate(skins(stage)):
+        if name in unseen:
+            continue
         points.append(own)
         looks.append(own_looks)
         faces.append(own_faces + count)

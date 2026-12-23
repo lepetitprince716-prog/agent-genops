@@ -5,10 +5,11 @@ from collections.abc import Iterator
 
 import numpy as np
 
-from .aiming import looks_from, view, zoom
+from .aiming import around_camera, looks_from, view, zoom
 from .pictures import drawn, keypoints, lamp_way
 from .scene import Stage
 from .setting import Placed, placed
+from .wording import things_in_words
 
 _NOSE, _HANDS, _FEET = 0, (4, 7), (10, 13)
 
@@ -19,11 +20,14 @@ def told(stage: Stage) -> dict[str, list[str] | str]:
     found = drawn(stage)
     whose, near = found.seen.whose, found.seen.near
     points = iter(keypoints(stage, found))
-    lines, wrong = [], []
+    unseen = around_camera(stage)
+    lines, wrong = [], [f"the camera stands inside {name}, which is left out of the picture" for name in unseen]
     for number, (name, one) in enumerate(standing.items()):
         mine = whose == number
         share = mine.mean()
         known = next(points) if one.figure else None
+        if name in unseen:
+            continue
         if share < 0.0004:
             wrong.append(f"{name} is not in the picture: it stands outside or something is in front of it")
             continue
@@ -56,7 +60,9 @@ def in_prompt(stage: Stage) -> str:
     said.append("from above" if pitch > 11 else "from below" if low else "eye level")
     said.append(lamp_in_words(stage))
     said.append("wide angle" if stage.camera.lens < 26 else "telephoto" if stage.camera.lens > 80 else "")
-    return ", ".join(word for word in said if word)
+    whose = drawn(stage).seen.whose
+    things = things_in_words(stage, {name: float((whose == number).mean()) for number, name in enumerate(standing)})
+    return ". ".join(part for part in (", ".join(word for word in said if word), things) if part)
 
 
 def lamp_in_words(stage: Stage) -> str:
@@ -113,13 +119,8 @@ def _inside(one: Placed, standing: dict[str, Placed]) -> Iterator[str]:
 def _camera(stage: Stage, standing: dict[str, Placed]) -> Iterator[str]:
     eye, _ = view(stage.camera)
     for name, one in standing.items():
-        if one.figure:
-            if np.linalg.norm(one.out(one.figure.points) - eye, axis=1).min() < 0.12:
-                yield f"the camera touches {name}"
-        else:
-            inside = one.back(eye)
-            if (np.abs(inside[[0, 2]]) < np.array(one.thing.size)[[0, 2]] / 2).all() and 0 < inside[1] < one.thing.size[1]:
-                yield f"the camera stands inside {name}"
+        if one.figure and np.linalg.norm(one.out(one.figure.points) - eye, axis=1).min() < 0.12:
+            yield f"the camera touches {name}"
 
 
 def _frame(stage: Stage, one: Placed) -> str:

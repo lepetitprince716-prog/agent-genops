@@ -11,6 +11,7 @@
  "stage.words": "這裡發生什麼？",
  "stage.prompt": "給模型的提示詞",
  "stage.hint": "東西直接推，拖空的地方繞著看",
+ "stage.inside": "鏡頭在「{what}」裡面，這裡先不畫它",
  "stage.shelf": "放進場景",
  "stage.put": "放一個：{what}",
  "stage.set": "從鏡頭裡看到的場景。鍵盤：Enter 逐個選取，方向鍵推動它或鏡頭，逗號和句號轉身，加號減號走近走遠，Delete 拿走。",

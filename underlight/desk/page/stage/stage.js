@@ -3,7 +3,7 @@ import { drawer, Flat } from './draw.js'
 import { reach, turnOf } from './figure.js'
 import { panel } from './panel.js'
 import { Seeing } from './seeing.js'
-import { HAND, Setting, inside, joint, looksFrom, outside } from './setting.js'
+import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
 
 const css = name => new URL(name, import.meta.url).href
@@ -52,7 +52,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
   const setting = new Setting(given, () => later()), starts = given.starts ?? {}
-  let now = structuredClone(given.stage), picked = given.picked ?? '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
+  let now = structuredClone(given.stage), picked = given.picked ?? '', standing = [], visible = [], within = '', seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
   const past = []
 
   const named = name => now.things.find(thing => thing.name === name)
@@ -130,6 +130,23 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     return places.find(place => free(place) && seen(place)) ?? places.find(free) ?? places[0]
   }
 
+  /** Where a new thing stands on the floor whole in the picture, clear of everything and with nothing before it. The middle comes first, near before far. */
+  function clearing(thing, camera = now.camera) {
+    const seeing = new Seeing({ ...now, camera }), { eye, right, ahead } = seeing.eyes, flat = unit([ahead[0], 0, ahead[2]]), way = unit([right[0], 0, right[2]]), to = camera.looks_at
+    const [wide, high, deep] = thing.size ?? [0.5, 1.65, 0.5], far = Math.max(Math.hypot(to[0] - eye[0], to[2] - eye[2]), 0.8), radius = Math.hypot(wide, deep) / 2
+    const reach = one => one.figure ? 0.3 : Math.hypot(one.thing.size[0], one.thing.size[2]) / 2, solid = standing.filter(one => one.thing.shape !== 'wall')
+    let best = null
+    for (const by of [1, 1.3, 1.7, 2.3, 3, 4]) for (const across of [0, -0.14, 0.14, -0.26, 0.26, -0.36, 0.36]) {
+      const ahead_ = far * by, place = add(add([eye[0], 0, eye[2]], times(flat, ahead_)), times(way, across * now.size[0] / seeing.zoom * ahead_)), cost = by + Math.abs(across) * 2.5
+      if (best && cost >= best.cost || ahead_ > 14 || solid.some(one => Math.hypot(one.foot[0] - place[0], one.foot[2] - place[2]) < reach(one) + radius + 0.05)) continue
+      const corners = [-1, 1].flatMap(x => [-1, 1].flatMap(z => [0, high].map(y => seeing.spot([place[0] + x * wide / 2, y, place[2] + z * deep / 2]))))
+      if (corners.some(([x, y, off]) => off < 0.3 || x < 0.04 || x > 0.96 || y < 0.04 || y > 0.96)) continue
+      const hidden = [0.15, 0.5, 0.95].some(share => { const at = [place[0], high * share, place[2]], hit = seeing.hit(seeing.spot(at), visible, setting); return hit && hit.far < long(less(at, eye)) })
+      if (!hidden) best = { cost, place }
+    }
+    return best?.place.map(value => round(value))
+  }
+
   /**
    * Where a thing lands whose foot is at this place of the picture: on the top of what the hand is over, else on the floor. Nothing but
    * people goes behind something larger: it lands on top of that, where one sees it. `past` was in front of it from the beginning.
@@ -166,19 +183,29 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     pick('')
   }
 
+  /** A camera inside a box would show nothing but its wall: the box is left out, and one is told. */
+  function lookOut() {
+    const around = aroundCamera(now, standing), names = around.map(one => one.thing.name).join(', ')
+    visible = standing.filter(one => !around.includes(one))
+    if (names) Object.assign(hint, { textContent: say('stage.inside', { what: names }), hidden: false })
+    else if (within) hint.hidden = true
+    within = names
+  }
+
   const later = () => { due ||= requestAnimationFrame(() => { due = 0; paint() }) }
 
   function paint() {
     if (gone) return
     standing = setting.placed(now)
     seeing = new Seeing(now)
+    lookOut()
     if (shaped !== `${now.size}`) { shaped = `${now.size}`; arrange() }
     set.style.setProperty('--shape', now.size[0] / now.size[1])
     const { width, height } = set.getBoundingClientRect()
     if (!width) return
     const scale = Math.min(devicePixelRatio, 1.5), wide = Math.round(width * scale), high = Math.round(height * scale)
     if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high })
-    drawn.draw(now, standing, picked)
+    drawn.draw(now, visible, picked)
     place()
     $('#all-back').hidden = !now.held?.length
     pieces.two.hidden = now.things.filter(thing => thing.shape === 'figure').length > 1
@@ -194,7 +221,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
       if (!element.hidden) Object.assign(element.style, { left: `${spot[0]}%`, top: `${spot[1]}%` })
     }
     const shown = person && busy?.kind !== 'move' && largeEnough(here)
-    const others = shown ? standing.filter(one => one !== here) : [], { eye } = seeing.eyes
+    const others = shown ? visible.filter(one => one !== here) : [], { eye } = seeing.eyes
     const seen = spot => { const hit = seeing.hit(seeing.spot(spot), others, setting); return !hit || hit.far > long(less(spot, eye)) - 0.05 }
     dots.forEach(dot => {
       const spot = shown && !(dot.dataset.joint === 'hips' && setting.sits(here.thing)) && handle(here, dot.dataset.joint)
@@ -235,7 +262,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const at = where(event), target = event.target
     if (target === knob) return begin({ kind: 'turn', id: event.pointerId })
     if (target.classList.contains('joint')) return begin({ kind: 'joint', id: event.pointerId, name: target.dataset.joint, from: named(picked), here: one(picked), start: at })
-    const hit = event.button === 0 && !event.shiftKey ? seeing.hit(at, standing, setting) : null
+    const hit = event.button === 0 && !event.shiftKey ? seeing.hit(at, visible, setting) : null
     begin(hit && loose(hit.one) ? grasp(hit.one, event, at, true)
       : { kind: event.button === 2 || event.shiftKey ? 'shift' : 'around', id: event.pointerId, start: at, camera: now.camera, still: true, tapped: hit?.one.thing.name ?? '' })
   })
@@ -294,7 +321,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     hovered = requestAnimationFrame(() => {
       hovered = 0
       if (gone || busy || !seeing) return
-      const hit = onButton ? null : seeing.hit(at, standing, setting)
+      const hit = onButton ? null : seeing.hit(at, visible, setting)
       set.classList.toggle('over', Boolean(hit && loose(hit.one)))
     })
   }
@@ -413,10 +440,22 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     changeCamera({ at: [round(camera.at[0] + off[0]), round(camera.at[1] + off[2])], height: round(camera.height + off[1]), looks_at: add(camera.looks_at, off).map(value => round(value)) })
   }
 
+  const walked = (by, { at, height, looks_at: to }) => {
+    const off = less([at[0], height, at[1]], to), far = long(off), share = clamp(far * by, 0.35, 35) / far
+    return { at: [round(to[0] + off[0] * share), round(to[2] + off[2] * share)], height: round(Math.max(0.05, to[1] + off[1] * share)) }
+  }
+
   function nearer(by, camera = now.camera) {
     if (!busy && !saving) remember()
-    const to = camera.looks_at, off = less([camera.at[0], camera.height, camera.at[1]], to), far = long(off), share = clamp(far * by, 0.35, 35) / far
-    changeCamera({ at: [round(to[0] + off[0] * share), round(to[2] + off[2] * share)], height: round(Math.max(0.05, to[1] + off[1] * share)) })
+    changeCamera(walked(by, camera))
+  }
+
+  /** From too near nothing new could be seen whole: the camera goes back until it can. */
+  function stepBack(thing) {
+    for (const by of [1.3, 1.7, 2.2, 3, 4, 5.5, 8]) {
+      const camera = walked(by, now.camera), free = clearing(thing, { ...now.camera, ...camera })
+      if (free) return { camera, free }
+    }
   }
 
   function pinch() {
@@ -534,8 +573,11 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   function put(shape, event) {
     if (shape === 'two') return talkTogether()
     const size = given.shapes[shape], of = { name: '', shape, size }
-    if (!event && (shape === 'wall' || shape === 'figure')) return add_(shape, shape === 'wall' ? behind() : room())
+    if (!event && shape === 'wall') return add_(shape, behind())
     if (!event) {
+      const person = shape === 'figure', free = clearing(person ? {} : of), back = !free && stepBack(person ? {} : of), spot = free || back?.free
+      if (spot) { const name = add_(shape, [spot[0], spot[2]]); if (back) changeCamera(back.camera); return name }
+      if (person) return add_(shape, room())
       const [x, z] = room(size[0] / 2 + 0.2), [across, down] = seeing.spot([x, 0, z]), land = landing(of, [clamp(across, 0.12, 0.88), clamp(down, 0.12, 0.88)], '', true)
       return add_(shape, [round(land.at[0]), round(land.at[2])], land.on ? { on: land.on.thing.name } : {})
     }

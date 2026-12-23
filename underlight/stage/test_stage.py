@@ -123,6 +123,43 @@ class SceneTest(unittest.TestCase):
         self.assertEqual([line.split(" is in")[0] for line in told["look_out"]], ["only a small part of near"])
         self.assertIn("from the front", told["say_in_prompt"])
 
+    def test_the_words_say_which_way_large_things_run(self) -> None:
+        def said(thing: dict, **camera) -> str:
+            return telling.in_prompt(scene.read({"things": [{"name": "x", "at": [0, 0], **thing}], "camera": {"shows": "everything", "from": 0, "height": 1.8, **camera}}))
+
+        steps = {"shape": "stairs", "size": [2.4, 1.6, 2.7]}
+        for turn, words in ((0, "faces us"), (-35, "rising from the lower left to the upper right, its bare side wall facing the right edge"), (35, "rising from the lower right to the upper left, its bare side wall facing the left edge"), (90, "seen from the side, rising to the left"), (180, "seen from behind"), (-140, "its high end nearer to us, coming down towards the left")):
+            with self.subTest(turn):
+                self.assertIn(words, said({**steps, "turn": turn}))
+                self.assertIn(words, said({**steps, "turn": turn + 70}, **{"from": 70}), "it is what one sees that counts")
+        for turn, words in ((0, "The train stands straight across the picture"), (35, "its left end nearer to us"), (-35, "its right end nearer to us"), (90, "narrow end towards us")):
+            with self.subTest(turn):
+                self.assertIn(words, said({"name": "train", "shape": "box", "size": [9, 2.8, 1.4], "turn": turn}))
+        self.assertIn("with one window in it", said({"shape": "wall", "window": [1, 1, 0.9]}))
+        self.assertEqual(said({"shape": "box"}), "from above, light from the left", "a box nobody named may be anything")
+
+    def test_the_words_say_what_lies_on_what(self) -> None:
+        def said(shelf: str, jar: str, child: str) -> str:
+            return telling.in_prompt(scene.read({"things": [
+                {"name": "wall 1", "shape": "wall", "at": [0, -0.55], "size": [5, 2.8, 0.1]}, {"name": shelf, "shape": "box", "size": [1.8, 0.05, 0.3], "up": 1.45, "at": [0, -0.35]},
+                {"name": jar, "shape": "cylinder", "size": [0.14, 0.22, 0.14], "on": shelf}, {"name": child, "shape": "figure", "at": [0.4, 0.4], "turn": 180}], "camera": {"shows": "everything", "from": 0, "height": 1}}))
+
+        self.assertIn("One plain wall closes the picture at the back. One long narrow shelf hangs high up on the wall, straight across the picture. One single jar stands on the shelf.", said("shelf", "jar", "child"))
+        self.assertIn("One long narrow shelf hangs high up on the wall, straight across the picture. One single thing stands on the shelf.", said("箱子 1", "圆柱 1", "人 1"))
+        sits = {"things": [{"name": "steps", "shape": "stairs"}, {"name": "Mia", "shape": "figure", "pose": "sit_edge", "on": "steps", "at": [0, 0]}, {"name": "boxes", "shape": "box", "size": 0.3, "on": "steps", "at": [0.4, 0.3]}], "camera": {"shows": "everything", "from": 0}}
+        self.assertIn("Mia sits on the steps. The boxes stand on the steps.", telling.in_prompt(scene.read(sits)))
+
+    def test_from_inside_a_box_one_sees_what_is_outside(self) -> None:
+        things = [{"name": "her", "shape": "figure"}, {"name": "box", "shape": "box", "size": [1.2, 2, 1.2], "at": [0, 3]}]
+        camera = {"at": [0, 3], "height": 1.2, "looks_at": [0, 1, 0]}
+        stage = scene.read({"size": [304, 256], "things": things, "camera": camera})
+        whose = pictures.drawn(stage).seen.whose
+        self.assertFalse((whose == 1).any())
+        self.assertGreater((whose == 0).mean(), 0.05)
+        self.assertEqual(telling.told(stage)["look_out"], ["the camera stands inside box, which is left out of the picture"])
+        room = scene.read({"size": [304, 256], "things": [things[0], {"name": "room", "shape": "box", "size": [6, 3, 9]}], "camera": camera})
+        self.assertGreater((pictures.drawn(room).seen.whose == 1).mean(), 0.3, "with somebody else in it, it is a room")
+
     def test_left_is_left_in_the_picture_wherever_the_camera_stands(self) -> None:
         for around in (0, 90, 180, -120):
             stage = scene.read({"size": [320, 320], "things": [{"name": "ball", "shape": "ball", "size": 1}], "camera": {"looks_at": "ball", "from": around, "distance": 4, "height": 0.5}, "lamp": {"comes_from": "left", "height": 10}})

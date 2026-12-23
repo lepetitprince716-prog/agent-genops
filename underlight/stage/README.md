@@ -12,6 +12,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `shapes.py` | everything that is no figure |
 | `drawing.py`, `pictures.py` | the stage without a graphics card: grey, depth, bodies, one colour each, skeletons |
 | `telling.py` | what one sees, in words, and what is probably not meant |
+| `wording.py` | the sentences for the prompt: which way large things run and what lies on what |
 | `blending.py` | Blender on this computer: found, opened, heard when somebody saves there; `solid/` uses it too |
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
@@ -55,7 +56,9 @@ A card of its own that begins with a certain stage, such as one person near, add
 
 ## How it behaves under the hand
 
-- What comes from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People may stand behind a counter.
+- A click on the shelf puts the new thing whole into the picture, clear of the others. From too near the camera goes back until there is room.
+- A box the camera stands in is left out of the pictures, and a line says so. With something else in it, it is a room and stays.
+- What is dragged from the shelf never lands where one cannot see it. A thing whose place lies behind something larger is put on top of that; what would lie over the horizon comes nearer. People may stand behind a counter.
 - What fills a fifth of the picture is ground to the hand, like a wall, until one has touched it.
 - Lower or higher keeps the head of whom one looks at where it was, so from low down one looks up at them.
 - While the control strength is turned, `strength/` shows one stage and what Anima drew from it at 0, 0.25, 0.5, 0.75 and 1, same words and seed. The other models have no such row yet.

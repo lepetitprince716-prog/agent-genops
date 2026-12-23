@@ -11,6 +11,7 @@
  "stage.words": "What is happening here?",
  "stage.prompt": "Prompt for the model",
  "stage.hint": "Push things about. Drag beside them to walk around",
+ "stage.inside": "The camera is inside {what}, so it is left out here",
  "stage.shelf": "Put on the stage",
  "stage.put": "Put here: {what}",
  "stage.set": "The stage, seen through the camera. With the keyboard: Enter goes from thing to thing, arrows push it or the camera, comma and full stop turn it, plus and minus go nearer and farther, Delete takes it away.",
