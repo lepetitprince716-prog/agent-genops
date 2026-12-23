@@ -44,8 +44,10 @@ def main() -> int:
     ask.add_argument("--language", default="en", help="as ComfyUI names it: en, zh, zh-TW, ja, ko")
     ask.add_argument("--words", default=WORDS, help="what is written on a card")
     ask.add_argument("--skin", default="")
+    ask.add_argument("--window", default="1680x960", help="width x height, such as 760x920")
     given = ask.parse_args()
     targets = dict(each.split("=", 1) for each in given.beside)
+    width, height = map(int, given.window.split("x"))
     out = given.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     sys.stdout.reconfigure(errors="backslashreplace")
@@ -61,7 +63,7 @@ def main() -> int:
         plan = temporary / "plan.json"
         plan.write_text(json.dumps({
             "url": given.url, "chrome": given.chrome, "puppeteer": given.tools.resolve().as_posix(), "profile": str(temporary / "browser"), "out": out.as_posix(), "shots": shots.as_posix(),
-            "language": given.language, "skin": given.skin, "width": 1680, "height": 960, "picture": str(given.picture.resolve()) if given.picture else None, "jobs": jobs,
+            "language": given.language, "skin": given.skin, "width": width, "height": height, "picture": str(given.picture.resolve()) if given.picture else None, "jobs": jobs,
         }), encoding="utf-8")
         subprocess.run(["node", str(HERE / "open.mjs"), str(plan)], check=True)
         missed = 0
