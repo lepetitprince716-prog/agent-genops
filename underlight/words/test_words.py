@@ -85,6 +85,9 @@ class English(unittest.TestCase):
         self.assertIn("Idea: 戴 scarf 的水獭\n", asked[1])
         self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter")
 
+    def test_a_thing_out_of_the_examples_that_nobody_asked_for_is_not_wanted(self):
+        self.assertEqual(self.said("소파 옆에 의자", " A chair on a penguin beside a sofa\n", " A chair beside a sofa\n")[0], "A chair beside a sofa")
+
     def test_english_passes_by_and_only_the_rest_of_a_mixed_sentence_is_put_into_it(self):
         ask, asked = answers(" x\n")
         self.assertEqual(in_english('a cat, "早安" on a sign', ask), 'a cat, "早安" on a sign')

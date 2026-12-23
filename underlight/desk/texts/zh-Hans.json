@@ -126,6 +126,7 @@
  "desk.arriving": "正在放到桌上",
  "desk.lack.where": "存到 {folder}，那里还空着 {free}",
  "desk.lack.show": "下载到哪里",
+ "desk.lack.which": "是哪些文件",
  "desk.lack.have": "我已经有了",
  "desk.lack.put": "还没找到。把 {files} 放进“下载”或 {folder}，再按一次。",
  "desk.ai.any": "其他 AI",

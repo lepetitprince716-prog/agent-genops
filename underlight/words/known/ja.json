@@ -144,5 +144,10 @@
  "刀": "katana sword", "剣": "sword", "弓": "bow", "扇子": "folding fan", "本": "book", "手帳": "notebook", "ノートパソコン": "laptop", "パソコン": "computer", "鏡": "mirror", "鍵": "key", "時計": "clock", "傘立て": "umbrella stand",
  "紙飛行機": "paper plane", "気球": "hot air balloon", "歯車": "gears", "毛布": "blanket", "ぬいぐるみ": "plush toy", "棚": "shelf", "日本": "Japan", "作家": "writer", "撮影": "photo shoot", "映像": "video", "銅像": "bronze statue", "セミロング": "medium-long hair",
  "アリス": "Alice", "パンツ": "trousers", "パンク": "punk", "キスを": "kissing", "キスし": "kissing", "ポストカード": "postcard", "ドライブ": "driving", "戦争": "war", "落ち着いた": "calm", "一軒家": "house", "角が生え": "with horns", "二本の角": "two horns",
- "バーのカウンター": "bar counter", "イカ焼き": "grilled squid", "ほうき": "broom", "箒": "broom", "羊を数え": "counting sheep", "被った": "wearing", "かぶった": "wearing", "着た": "wearing", "はいた": "wearing", "履いた": "wearing", "かけて登る": "climbing up", "隣": "beside"
+ "バーのカウンター": "bar counter", "イカ焼き": "grilled squid", "ほうき": "broom", "箒": "broom", "羊を数え": "counting sheep", "被った": "wearing", "かぶった": "wearing", "着た": "wearing", "はいた": "wearing", "履いた": "wearing", "かけて登る": "climbing up", "隣": "beside",
+ "押し入れ": "closet", "押入れ": "closet", "秘密基地": "secret hideout", "差し出": "holding out", "渡して": "handing over", "孫": "grandchild", "孫たち": "grandchildren", "三人の孫": "three grandchildren", "ろうそくを吹き消": "blowing out candles", "ケーキのろうそく": "candles on a cake", "ハルカ": "Haruka", "ケンジ": "Kenji",
+ "サクラ": "Sakura", "ユキ": "Yuki", "タロウ": "Taro", "ハナコ": "Hanako", "窓の外": "outside the window", "木の下": "under a tree", "橋の上": "on a bridge", "道端": "at the roadside", "屋根の上": "on a roof", "頭の上": "on the head", "手に持": "holding", "持って": "holding",
+ "持つ": "holding", "咥えて": "holding in the mouth", "くわえて": "holding in the mouth", "押して": "pushing", "引いて": "pulling", "乗って": "riding", "乗る": "riding", "掲げ": "holding up", "運んで": "carrying", "見て": "looking at", "見る": "looking at", "見つけ": "finding",
+ "探して": "looking for", "迷子": "lost", "開けて": "opening", "覗": "peeking", "のぞ": "peeking", "手を伸ば": "reaching out", "目を閉じ": "with closed eyes", "隠れ": "hiding", "逆さ": "upside down", "一匹": "one", "二匹": "two", "三匹": "three",
+ "二羽": "two", "三羽": "three", "一輪": "a single flower"
 }

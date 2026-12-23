@@ -18,5 +18,12 @@ function isFirst(version) {
 /** Whose the words for the model are. */
 export const from = (who, mine) => mine ? say('desk.wrote_yourself') : who === HERE ? say('words.here') : say('desk.wrote', { who })
 
-export const better = (version, who, mine) => version && who === HERE && !mine && isFirst(version) &&
-  h('div', { class: 'better' }, act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } }))
+/** Japanese and Korean lose something more often than Chinese. */
+const mayMiss = ({ idea }) => /[\u3040-\u30ff\uac00-\ud7af]/.test(idea)
+
+export function under(version, who, mine) {
+  if (!version || who !== HERE || mine) return null
+  const said = [mayMiss(version) && h('span', { class: 'quiet' }, say('words.may_miss')),
+    isFirst(version) && act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } })].filter(Boolean)
+  return said.length > 0 && h('div', { class: 'beneath' }, ...said)
+}

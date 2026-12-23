@@ -14,6 +14,7 @@
 @keyframes along { 0% { clip-path: inset(1px 100% 1px 0) } 50% { clip-path: inset(1px 0 1px 0) } 100% { clip-path: inset(1px 0 1px 100%) } }
 .run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
 .told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; font-size: 18px; line-height: 28px; background: var(--lit); --on: 1; text-wrap: balance }
+.told-so .key.low { color: inherit }
 
 /* nothing drawn yet */
 .blank { --sheet: var(--draw-far); --text: var(--draw-ink); --soft: var(--draw-ink) }

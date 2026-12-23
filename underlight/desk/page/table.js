@@ -188,7 +188,7 @@ export function timeLeft(seconds) {
 function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
-  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
+  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
     ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
     !repairs.length && trouble.lies && h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw')))]
 }

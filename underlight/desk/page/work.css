@@ -9,7 +9,8 @@
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
 .told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px }
 .told .quiet { font-size: 14px; line-height: 20px }
-.better .act { min-height: 24px; font-size: 14px }
+.beneath { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px }
+.beneath .act { min-height: 24px; font-size: 14px }
 .words .prompt { line-height: 23px; color: var(--here); overflow: hidden; max-height: calc(var(--lines, 3) * 23px); overflow-wrap: anywhere; border-radius: 2px }
 .words .prompt:focus { max-height: 40dvh; overflow-y: auto; outline: 0; box-shadow: -6px 0 0 var(--slip-empty), 6px 0 0 var(--slip-empty); background: var(--slip-empty); color: var(--slip-empty-ink) }
 .words .prompt.longer:not(:focus) { mask-image: linear-gradient(#000 calc(100% - 23px), rgb(0 0 0 / .35)) }
@@ -93,6 +94,8 @@
 :is(#notes, #tasks):empty { display: none }
 .note, .task { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 16px; line-height: 25px }
 .note p { flex: 1 1 11em; text-wrap: pretty }
+.files { order: 1; flex: 1 0 100%; font-size: 14px; overflow-wrap: anywhere }
+.files summary { cursor: pointer; width: max-content }
 .note p a { text-underline-offset: 4px }
 .note .choices { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .note .key, .task .key { min-height: 42px; font-size: 16px }

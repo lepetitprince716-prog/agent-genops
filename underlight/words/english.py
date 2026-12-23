@@ -72,9 +72,11 @@ def _whole(words: str, ask: Ask) -> str:
     for way in (_as_it_is, _with_english_words_in_it, _clause_by_clause):
         if (answer := way(words, lost, ask)) is None or (english := _usable(words, answer)) is None:
             continue
-        if not (lost := _lost(alone, english)):
+        lost, strayed = _lost(alone, english), _strayed(alone, english, language(words))
+        if not lost and not strayed:
             return english
-        tries.append((len(lost), english))
+        tries.append((len(lost) + len(strayed), english))
+        lost = lost or alone
     if not tries:
         raise NotUnderstood(words)
     return min(tries, key=lambda one: one[0])[1]
@@ -173,6 +175,17 @@ def _lost(known: Known, english: str) -> Known:
     """Known words of which nothing arrived. A bookstore is a bookshop, and who sits is sitting."""
     said = {word[:4] for word in _parts_of(english)}
     return [(word, its) for word, its in known if (parts := _parts_of(its)) and not {part[:4] for part in parts} & said]
+
+
+def _strayed(known: Known, english: str, its: str) -> set[str]:
+    """Things out of the examples that nobody asked for. A penguin likes to come along."""
+    asked = {part[:4] for _, one in known for part in _parts_of(one)}
+    return ({word[:4] for word in _parts_of(english)} & _in_examples(its)) - asked
+
+
+@lru_cache(maxsize=None)
+def _in_examples(its: str) -> frozenset[str]:
+    return frozenset(part[:4] for idea, _ in _shots(its) for _, english in known_words(idea) for part in _parts_of(english))
 
 
 def _parts_of(english: str) -> set[str]:

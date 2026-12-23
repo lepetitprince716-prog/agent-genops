@@ -23,7 +23,7 @@ import { size } from './tasks.js'
 import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
 import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
-import { better as aiWrites, from as whose } from './english.js'
+import { from as whose, HERE, under } from './english.js'
 
 const form = $('work')
 
@@ -184,13 +184,13 @@ view(() => {
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   const added = !mine && !since.prompt && !since.idea && version?.added
-  const folded = !desk.reads && !wide.matches && !classes.contains('tall') && desk.prompt === null
-  fill(body, [spoken(), body.hidden, version?.id, who, mine, yours, added, desk.reads, folded && written], () => {
+  const folded = !desk.reads && who !== HERE && !wide.matches && !classes.contains('tall') && desk.prompt === null
+  fill(body, [spoken(), body.hidden, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && written], () => {
     if (body.hidden) return []
     const from = whose(who, mine), whole = on => () => { desk.reads = on; show() }
     all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
     return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, written), all)
-      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), h('div', { class: 'acts' }, all)), prompt], aiWrites(version, who, mine)]
+      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
   })
   body.classList.toggle('whole', desk.reads)
   if (!body.hidden && !folded) {

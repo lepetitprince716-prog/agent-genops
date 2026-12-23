@@ -140,5 +140,9 @@
  "弓箭": "bow and arrow", "油纸伞": "oil-paper umbrella", "扇子": "folding fan", "毛笔": "ink brush", "纸飞机": "paper plane", "气球": "balloon", "热气球": "hot air balloon", "望远镜": "telescope", "收音机": "radio", "电视": "television", "沙发": "sofa", "被窝": "under the blanket",
  "毯子": "blanket", "书架": "bookshelf", "花瓶": "vase", "盆栽": "potted plant", "多肉": "succulent plants", "写信": "writing a letter", "一封信": "a letter", "花生": "peanuts", "鱿鱼": "squid", "罗马": "Rome", "一匹马": "a horse", "骏马": "horse",
  "一朵花": "a flower", "鲜花": "fresh flowers", "着火": "on fire", "大火": "large fire", "金毛犬": "golden retriever", "骑扫帚": "riding a broom", "扫帚": "broom", "白日梦": "daydream", "猫头": "cat head", "放羊": "herding sheep", "数羊": "counting sheep", "洗头": "washing hair",
- "戴着": "wearing", "穿着": "wearing", "背景是": "in the background", "旁边": "beside"
+ "戴着": "wearing", "穿着": "wearing", "背景是": "in the background", "旁边": "beside", "打档车": "motorcycle", "孙女": "granddaughter", "孙子": "grandson", "橱窗": "shop window", "黑眼圈": "dark circles under the eyes", "熬夜": "up all night", "赶稿": "rushing to finish a drawing", "插画师": "illustrator",
+ "纸灯": "paper lantern", "横幅": "banner", "等主人": "waiting for its owner", "主人": "owner", "秘密基地": "secret hideout", "壁橱": "closet", "夜里": "night", "月下": "under the moon", "窗外": "outside the window", "树下": "under a tree", "桥上": "on a bridge", "桥下": "under a bridge",
+ "街上": "on the street", "路边": "at the roadside", "天上": "in the sky", "地上": "on the ground", "床上": "on a bed", "桌上": "on the table", "头上": "on the head", "手里拿着": "holding", "拿着": "holding", "举着": "holding up", "提着": "carrying", "端着": "carrying",
+ "推着": "pushing", "拉着": "pulling", "叼着": "holding in the mouth", "吃着": "eating", "喝着": "drinking", "披着": "wearing", "骑着": "riding", "追着": "chasing", "看着": "looking at", "望着": "gazing at", "闭着眼": "with closed eyes", "笑着": "smiling",
+ "哭着": "crying"
 }
