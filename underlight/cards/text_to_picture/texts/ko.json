@@ -13,7 +13,7 @@
  "card.text_to_picture.shape.tall": "세로",
  "card.text_to_picture.shape.16:9": "16:9",
  "card.text_to_picture.shape.9:16": "9:16",
- "card.text_to_picture.negative": "그림에 없어야 할 것",
+ "card.text_to_picture.negative": "뺄 것",
  "card.text_to_picture.seed": "다시 한 장",
  "card.text_to_picture.words": "원하는 모습",
  "card.text_to_picture.result": "완성된 그림",

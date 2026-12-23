@@ -13,7 +13,7 @@
  "card.text_to_picture.shape.tall": "tall",
  "card.text_to_picture.shape.16:9": "16:9",
  "card.text_to_picture.shape.9:16": "9:16",
- "card.text_to_picture.negative": "What should not be there",
+ "card.text_to_picture.negative": "Leave out",
  "card.text_to_picture.seed": "Another try",
  "card.text_to_picture.words": "What it should look like",
  "card.text_to_picture.result": "The picture",

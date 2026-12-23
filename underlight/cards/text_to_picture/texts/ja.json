@@ -13,7 +13,7 @@
  "card.text_to_picture.shape.tall": "縦長",
  "card.text_to_picture.shape.16:9": "16:9",
  "card.text_to_picture.shape.9:16": "9:16",
- "card.text_to_picture.negative": "絵に入れたくないもの",
+ "card.text_to_picture.negative": "描かないもの",
  "card.text_to_picture.seed": "もう一枚",
  "card.text_to_picture.words": "描いてほしいもの",
  "card.text_to_picture.result": "できあがり",
