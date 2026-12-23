@@ -100,6 +100,14 @@ export async function shine(version, given) {
   return (await act('shine', { sheet: desk.sheet.id, version, ...given }))?.picture
 }
 
+export const askForLight = async wish => (await act('ask_for_light', { wish }))?.letter
+
+/** The lamp says itself when an answer holds none, so nothing is put on the table. */
+export async function lampsInAnswer(answer) {
+  const read = await ask('lamps_in_answer', { answer })
+  return read.ok ? read.result : null
+}
+
 export async function keepLight(version, { lamps, background }) {
   const named = await act('name_light', { lamps })
   if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, background } })

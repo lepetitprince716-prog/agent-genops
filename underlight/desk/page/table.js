@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
 import { desk, nameOf, pictureAt, show, top, view } from './state.js'
-import { again, changePlace, flip, holdLamp, keepLight, laySlip, progressOf, redraw, repair, reply, shine, stop, takeLamp, waysToChange } from './actions.js'
+import { again, askForLight, changePlace, flip, holdLamp, keepLight, lampsInAnswer, laySlip, progressOf, redraw, repair, reply, shine, stop, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
 import { slip } from './slip/slip.js'
@@ -78,7 +78,7 @@ const slipOver = (version, name) => slip({
 function lampOver(version, name) {
   let unlit = version.id
   return lamp({
-    shape: version.width / version.height, say, away: () => holdLamp(''),
+    shape: version.width / version.height, say, away: () => holdLamp(''), letter: askForLight, answered: lampsInAnswer,
     async take(wait) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null
