@@ -762,8 +762,8 @@
      "INT",
      {
       "tooltip": "Smaller tiles need less memory and take longer.",
-      "default": 1536,
-      "min": 512,
+      "default": 0,
+      "min": 0,
       "max": 4096,
       "step": 64
      }

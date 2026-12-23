@@ -15,6 +15,7 @@ from .larger import larger
 from .places import areas as regions
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
+_SMALL_CARD = 10 * 2**30
 _FIND = {"faces": ("face",), "hands": ("hand",), "faces and hands": ("face", "hand"), "eyes": ("eye",)}
 
 
@@ -116,7 +117,7 @@ class Detail(io.ComfyNode):
             inputs=[
                 io.Image.Input("picture"), io.Model.Input("model"), io.Vae.Input("vae"),
                 io.Int.Input("seed", default=0, min=0, max=2**53 - 1),
-                io.Int.Input("tile", default=1536, min=512, max=4096, step=64, tooltip="Smaller tiles need less memory and take longer."),
+                io.Int.Input("tile", default=0, min=0, max=4096, step=64, tooltip="0 is what this graphics card can hold: 1536, or 1024 below 10 GB. Smaller tiles need less memory and take longer."),
                 io.Float.Input("prepass", default=0.0, min=0.0, max=1.0, step=0.05, tooltip="Half: a first round at half the size, for eyes and lashes in photos. It counts from 2048 pixels on."),
             ],
             outputs=[io.Image.Output("result", display_name="picture")],
@@ -124,10 +125,12 @@ class Detail(io.ComfyNode):
 
     @classmethod
     def execute(cls, picture: torch.Tensor, model, vae, seed: int, tile: int, prepass: float) -> io.NodeOutput:
+        import comfy.model_management
         import comfy.utils
 
         from .sr import seedvr2_tiled as tiled
 
+        tile = max(tile, 512) if tile else 1536 if comfy.model_management.get_total_memory() > _SMALL_CARD else 1024
         one = tiled.make_comfy_seedvr2_tile_runner(model, vae)
         height, width = (side + side % 2 for side in picture.shape[1:3])
         overlap = min(256, tile // 4)
