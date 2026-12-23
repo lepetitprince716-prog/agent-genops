@@ -62,7 +62,8 @@ function lampOver(version, name) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null
       unlit = taken.version
-      return { ...taken, picture: pictureAt(taken.name, taken.file, widest()) }
+      const asItIs = taken.width * taken.height < 9e6 && /\.(png|jpe?g|webp|avif)$/i.test(taken.file)
+      return { ...taken, picture: pictureAt(taken.name, taken.file, asItIs ? 0 : widest()) }
     },
     shine: given => shine(unlit, given), keep: given => keepLight(unlit, given)
   })

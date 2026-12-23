@@ -17,7 +17,6 @@ from .forms import Forms, forms
 _LOADERS = ("LoadImage", "LoadImageOutput")
 
 
-
 @dataclass(frozen=True)
 class Seen:
     """The forms of a picture and the file it came from, if it came straight from one."""

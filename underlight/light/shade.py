@@ -1,7 +1,9 @@
 """The one rule for light. `desk/page/lamp/shade.js` says the same to the graphics card; `test_light.py` holds them together."""
 from __future__ import annotations
 
+import os
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -11,7 +13,7 @@ from .lamps import Lamp
 
 WARM = np.array([1.62, 0.90, 0.32], np.float32)
 COLD = np.array([0.55, 1.02, 2.10], np.float32)
-_ROWS = 256
+_ROWS = 64
 
 
 def lit(picture: np.ndarray, forms: Forms, lamps: Iterable[Lamp], background: bool = False) -> np.ndarray:
@@ -23,8 +25,11 @@ def gain(forms: Forms, lamps: tuple[Lamp, ...], background: bool, size: tuple[in
     lamps = tuple(lamp for lamp in lamps if lamp.strength > 0)
     result = np.ones((*size, 3), np.float32)
     if lamps:
-        for top in range(0, size[0], _ROWS):
+        def strip(top: int) -> None:
             result[top : top + _ROWS] = _rows(forms, lamps, background, size, top, min(top + _ROWS, size[0]))
+
+        with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as hands:
+            list(hands.map(strip, range(0, size[0], _ROWS)))
     return result
 
 

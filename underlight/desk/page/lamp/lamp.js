@@ -2,7 +2,7 @@ import { Lit, readForms } from './shade.js'
 import { ruler } from './ruler.js'
 
 const css = new URL('lamp.css', import.meta.url).href
-const HELD = { front: [-1, 1, 0.4], strength: [0, 1, 0.7], warm: [-1, 1, 0.5], hard: [0, 1, 0.2] }
+const HELD = { front: [-1, 1, true], strength: [0, 1, false], warm: [-1, 1, true], hard: [0, 1, true] }
 const SECOND = { x: 0.9, y: 0.2, front: -0.5, strength: 0.7, warm: -0.4, hard: 0.3 }
 const REACH = [-0.3, 1.3]
 
@@ -42,12 +42,12 @@ export function lamp({ shape, take, shine, keep, away, say }) {
   for (const [id, key] of [['#second', 'second'], ['#off', 'off'], ['#before', 'before'], ['#away', 'away'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
   $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
   glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))
-  const rulers = Object.fromEntries(Object.entries(HELD).map(([name, [low, high, start]]) => [name, ruler({
-    name: say(`lamp.${name}`), ends: [say(`lamp.${name}.low`), say(`lamp.${name}.high`)], low, high, start, turned: value => { lamps[held][name] = value; changed() }
+  const rulers = Object.fromEntries(Object.entries(HELD).map(([name, [low, high, ends]]) => [name, ruler({
+    name: say(`lamp.${name}`), back: say('lamp.back'), ends: ends && [say(`lamp.${name}.low`), say(`lamp.${name}.high`)], low, high, turned: value => { lamps[held][name] = value; changed() }
   })]))
   $('.rulers').append(...Object.values(rulers).map(one => one.element))
 
-  let lamps = [], held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
+  let lamps = [], given = [], held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
 
   const background = () => $('#background').checked
   const now = () => ({ lamps: lamps.map(one => ({ ...one })), background: background() })
@@ -55,7 +55,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
   function hold(n) {
     held = n
     $$('[name=which]')[n].checked = true
-    for (const name in rulers) rulers[name].set(lamps[n][name])
+    for (const name in rulers) rulers[name].set(lamps[n][name], given[n][name])
     place()
   }
 
@@ -114,6 +114,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
     if (gone) return
     if (!answer) return away()
     lamps = answer.lamps.map(one => ({ ...one }))
+    given = answer.lamps
     $('#background').checked = answer.background
     hold(0)
     const image = Object.assign(new Image(), { src: answer.picture })
@@ -189,7 +190,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
     const [x, y] = at(event), on = glyphs.indexOf(event.target)
     if (on >= 0) hold(on)
     dragging = { id: event.pointerId, off: on >= 0 ? [lamps[on].x - x, lamps[on].y - y] : [0, 0] }
-    stage.classList.add('moving')
+    stage.classList.add('moving', 'by-hand')
     if (on < 0) move(x, y)
   }
   stage.onpointermove = event => {
@@ -211,6 +212,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
     if (!lamps.length || !way && !deep) return
     event.preventDefault()
     event.stopPropagation()
+    stage.classList.remove('by-hand')
     if (deep) return push(deep)
     move(lamps[held].x + way[0] * 0.02, lamps[held].y + way[1] * 0.02)
   }
@@ -224,8 +226,8 @@ export function lamp({ shape, take, shine, keep, away, say }) {
   $('#before').oncontextmenu = event => event.preventDefault()
 
   $('.lamps').onchange = event => hold(Number(event.target.value))
-  $('#second').onclick = () => { if (lamps.length) { lamps.push({ ...SECOND }); hold(1); changed() } }
-  $('#off').onclick = () => { lamps.splice(held, 1); hold(0); changed() }
+  $('#second').onclick = () => { if (lamps.length) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
+  $('#off').onclick = () => { lamps.splice(held, 1); given = given.toSpliced(held, 1); hold(0); changed() }
   $('#background').onchange = changed
   $('#away').onclick = () => away()
   $('#keep').disabled = true
