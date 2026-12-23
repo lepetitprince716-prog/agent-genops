@@ -18,7 +18,7 @@
  "models.for.anima-to-train": "教 Anima 画你自己的画风。",
  "models.for.illustrious-to-train": "教 Illustrious 画你自己的画风。",
  "models.for.krea2-to-train": "教 Krea 2 画你自己的画风。",
- "models.for.moss-to-train": "教 MOSS-Image 画你自己的画风，给能直接读 ComfyUI 文件的训练程序用。",
+ "models.for.moss-to-train": "教 MOSS-Image 画你自己的画风，给能直接读 ComfyUI 文件的训练器用。",
  "models.for.colour-lines": "给你的线稿上色。",
  "models.for.krea2-reference": "给它一张照片或画，照那种感觉画新的。",
  "models.for.clear-faces": "又小又糊的脸和手变清楚，照片和画都行。",
