@@ -133,6 +133,13 @@ await sheet.follow({ id: 'abcd', now: 'v1', versions: [top] })
 console.log(JSON.stringify([before, steps, yellow]))""")
         self.assertEqual(said, [["steps", "seed"], 8, ["seed"]])
 
+    def test_a_picture_that_is_finished_arrives_though_nothing_else_is_new(self):
+        said = self.played("""
+await sheet.open('abcd', 'v1')
+await sheet.follow({ id: 'abcd', now: 'v1', versions: [{ ...top, picture: 'underlight/one.png' }] })
+console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
+        self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
+
 
 if __name__ == "__main__":
     unittest.main()

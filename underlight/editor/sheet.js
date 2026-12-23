@@ -184,9 +184,10 @@ export async function follow(paper) {
     refresh()
   } else {
     const was = free(), laid = facts()
-    if (!laid || JSON.stringify(laid.held) === JSON.stringify(top.touched)) return
-    laid.held = top.touched
-    await letGo(name => !top.touched.includes(name) && (name === 'model' ? mark.choice === top.choice : widget(name)?.widget.value === was[name]))
+    if (laid && JSON.stringify(laid.held) !== JSON.stringify(top.touched)) {
+      laid.held = top.touched
+      await letGo(name => !top.touched.includes(name) && (name === 'model' ? mark.choice === top.choice : widget(name)?.widget.value === was[name]))
+    }
   }
   if (top.state === 'done' && top.picture && current().shown?.filename !== top.picture.split('/').pop()) {
     const [filename, ...folders] = top.picture.split('/').reverse()
