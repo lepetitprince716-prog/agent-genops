@@ -10,7 +10,7 @@ from pathlib import Path
 from .. import machine
 from ..hub import Call, Repair, Trouble, jobs, near
 from ..models import told_size
-from . import model_files, silent
+from . import known_messages, model_files, silent
 from .around import Around
 
 Said = Callable[[Around, jobs.Failure, "re.Match[str]"], "Trouble | None"]
@@ -34,7 +34,10 @@ def explain(call: Call, failure: jobs.Failure) -> Trouble | None:
     for pattern, rule in _rules:
         if (found := pattern.search(words)) and (trouble := rule(around, failure, found)):
             return trouble
-    return _pack_of_others(around, failure)
+    pack = _pack_of_others(around, failure)
+    if pack and pack.code == "pack_in_the_way":
+        return pack
+    return known_messages.known(failure) or pack
 
 
 @says(r"Value not in list:? (\w+): '([^']*)' not in")
@@ -70,7 +73,7 @@ def input_unreadable(around: Around, failure: jobs.Failure, found: re.Match) -> 
     return Trouble("input_picture_unreadable", said=failure.message.splitlines()[0][:200])
 
 
-@says(r"OutOfMemoryError|Allocation on device|CUDA out of memory|out of memory on your GPU")
+@says(r"OutOfMemoryError|Allocation on device|(?:CUDA|HIP) out of memory|CUDA error: out of memory|out of memory on your GPU")
 def card_full(around: Around, failure: jobs.Failure, found: re.Match) -> Trouble:
     step = "loading" if "Loader" in failure.node else "decoding" if "Decode" in failure.node else "drawing"
     code = f"card_full_{step}"

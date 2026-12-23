@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight import machine
-from underlight.doctor import aside, break_it, checks, computer, explaining, mending, report, silent
+from underlight.doctor import aside, break_it, checks, computer, copy_known, explaining, known_messages, mending, report, silent
 from underlight.doctor.around import Around, Engine
 from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
@@ -214,6 +214,32 @@ class Explaining(Stage):
     def test_what_nobody_knows_stays_as_it_was(self):
         self.assertIsNone(self.explain("ZeroDivisionError", "division by zero"))
         self.assertIn("division by zero", jobs.explained(self.call, jobs.Failure("ZeroDivisionError", "division by zero", "KSampler")).told("en")["say"])
+
+    def test_the_messages_the_toolbox_knows_are_explained_in_every_language(self):
+        for kind, message, code in (
+            ("ModuleNotFoundError", "No module named 'nvvfx'", "module_missing"),
+            ("ModuleNotFoundError", "No module named 'sageattention'", "speedup_missing"),
+            ("refused", "UNETLoader: Required input is missing: unet_name", "input_open"),
+            ("RuntimeError", "Given groups=1, weight of size [64, 4, 3, 3], expected input[1, 16, 128, 128] to have 4 channels, but got 16 channels instead", "vae_of_another"),
+            ("RuntimeError", "HostBuffer.read_file_slice failed", "card_transfer_failed"),
+            ("torch.AcceleratorError", "CUDA error: out of memory", "card_full_drawing"),
+        ):
+            with self.subTest(message):
+                self.assertEqual(self.explain(kind, message).code, code)
+        for code in set(known_messages.SENTENCE.values()):
+            for language in ("en", "zh-Hans", "zh-Hant", "ja", "ko"):
+                said = Trouble(code, node="KSampler", said="the words of ComfyUI").told(language)["say"]
+                self.assertNotIn(code, said, language)
+                self.assertNotIn("{", said, language)
+
+    @unittest.skipUnless(copy_known.SOURCE.exists(), "the toolbox lies beside the pack only in the repository")
+    def test_the_toolbox_and_the_doctor_know_the_same_messages(self):
+        self.assertEqual(known_messages.HERE.read_text("utf-8"), copy_known.copied(), "run python underlight/doctor/copy_known.py")
+        samples = json.loads((copy_known.SOURCE.parents[3] / "tests/fixtures/error_samples.json").read_text("utf-8"))["samples"]
+        for name in known_messages.SENTENCE:
+            for message in [samples[name]] if isinstance(samples[name], str) else samples[name]:
+                with self.subTest(name, message=message[:80]):
+                    self.assertIsNotNone(self.explain("", message))
 
     def test_a_pack_is_accused_only_when_its_code_ran(self):
         (self.bench.packs / "weather-nodes").mkdir()

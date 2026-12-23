@@ -10,7 +10,7 @@
 
 1. [下载这个仓库的压缩包](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip)，全部解压。
 2. 打开里面的 `underlight\setup\windows` 文件夹，双击 `Install.bat`。Windows 没见过这个文件，会先问你一句。
-3. 选一个新文件夹，或者选你已经装好的 ComfyUI。装完浏览器里会打开画桌，它会按你的显卡推荐一个跑得动的模型。
+3. 选一个新文件夹，或者选你已经装好的 ComfyUI（0.46 或更新）。装完浏览器里会打开画桌，它会按你的显卡推荐一个跑得动的模型。
 
 也可以全交给 AI，只要它能在你电脑上运行命令。把这句话发给它：
 

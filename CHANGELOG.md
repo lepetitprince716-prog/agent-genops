@@ -3,7 +3,7 @@
 One line per change: what changed, the key number, the verdict.
 
 - 2026-12-22: the README opens on Underlight Sketchiii, the desk for making pictures, with what it needs, does, costs and sends out; the toolbox and the field manual are the second door on the same page.
-- 2026-12-22: the desk's doctor also knows the toolbox's 93 messages of ComfyUI and answers the common ones in five languages.
+- 2026-12-22: when a picture fails, the desk's doctor also looks among the messages the toolbox knows. 31 of the 93 can end a run and had no answer yet; they now say the cause and what helps, in five languages.
 - 2026-12-22: workbench is retired. In its place each kind of work is a card of the desk that opens as a small graph of its own, and cwc lays out any other graph.
 - 2026-12-22: canvas-turbo is retired. Moving a graph of 200 nodes in ComfyUI's page 1.61.21 (median of 4 runs, no graphics card) took 21 ms a frame with it and 18 without at normal size, 32 and 18 with Nodes 2.0 at 40 %; at 20 % it was faster (17 and 38) because it drew no nodes at all.
 - 2026-12-22: model-picker reads the desk's model list, so both recommend the same models; builds nobody ran on such a computer are marked as untried.

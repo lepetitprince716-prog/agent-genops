@@ -10,7 +10,7 @@ This repository has two doors. **To make pictures, read on.** If you run image m
 
 1. [Download this repository as a zip](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) and extract all of it.
 2. Open the folder `underlight\setup\windows` and double-click `Install.bat`. Windows asks first, because it does not know the file.
-3. Choose a new folder, or the ComfyUI you already have. The desk then opens in your browser and offers a model that fits your card.
+3. Choose a new folder, or the ComfyUI you already have (0.46 or newer). The desk then opens in your browser and offers a model that fits your card.
 
 Or leave it to an AI that can run commands on your computer. Give it this sentence:
 

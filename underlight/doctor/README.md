@@ -37,6 +37,8 @@ With `asks=True` the person is asked first, with `doctor.ask.<code>`.
 
 In `explaining.py`. The pattern is searched in ComfyUI's own words. Take them from a real run and add them to `samples/`. Return None when the words turn out to mean something else; what nobody explains reaches the person as ComfyUI said it.
 
+Messages without a rule here are looked up in `known_messages.json`. It is copied from the toolbox's `comfyui/skills/comfyui/data/errors.json` by `python underlight/doctor/copy_known.py`. To add one, name its id and a sentence in `known_messages.py`, write the sentence in the five languages, and run the script.
+
 ## Add a silent fault
 
 A rule in `silent.py` reads a graph and gives the graph without the fault. Which text encoder, VAE and sizes belong to a model stands in `families.json`.

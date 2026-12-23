@@ -22,7 +22,8 @@ Never copy whole files from a private repository without a line-by-line review. 
 - One question has one answer. Which model fits a computer, its files and its terms:
   `underlight/models/models.json`; `hardware/` reads it. How to word an idea: `underlight/skills/picture-prompt/`;
   `prompt-qa/skills/prompt-check/` only checks. Training: `underlight/skills/lora-training/`. Known errors of ComfyUI:
-  `comfyui/skills/comfyui/data/errors.json`; the desk's doctor carries a copy.
+  `comfyui/skills/comfyui/data/errors.json`; after changing it, run
+  `python3 underlight/doctor/copy_known.py`, which brings the patterns to the desk's doctor.
 - `.claude-plugin/marketplace.json` offers the desk's skills first, then the toolbox, then the comfyui skill alone.
   No skill is in both of the first two, and every description says when another skill is the right one;
   `tests/test_skills_and_plugins.py` checks that.
