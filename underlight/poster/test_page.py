@@ -1,6 +1,7 @@
 """The two slips of the page in a real browser, with what the server would answer put into their hands."""
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,8 +39,10 @@ class Slips(unittest.TestCase):
         """What `script` finds out in a page of 700 by 800."""
         parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for folder in ("lettering", "saving", "lamp") for path in (PAGE / folder).glob("*.*") if path.suffix in (".js", ".css") and path.name != "mount.js"}
         html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
-        # The browser's folder is cleared in the background, and on a busy computer after this block.
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, open_page(html, Viewport(700, 800, 1), assets={**parts, **files}, work_dir=folder, browser=None, timeout=60) as page:
+        # The browser's folder is cleared in the background, and on a busy computer after this test. TemporaryDirectory of Python 3.10 never gives up on it.
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        with open_page(html, Viewport(700, 800, 1), assets={**parts, **files}, work_dir=folder, browser=None, timeout=60) as page:
             return json.loads(page.evaluate("(async () => {" + DRAG + script + "})().then(found => JSON.stringify(found))"))
 
     def test_words_are_written_a_poster_is_taken_and_a_line_is_typed_over_and_dragged(self):
