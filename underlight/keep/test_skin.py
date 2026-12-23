@@ -10,7 +10,7 @@ TONES = {"dark": (28, 9, 14), "brown": (45, 14, 22), "light": (76, 11, 15), "dra
 FACE = (0.2, 0.15, 0.8, 0.85)
 
 
-def portrait(tone, high=360, wide=300, half_in_shadow=False):
+def portrait(tone, high=360, wide=300, half_in_shadow=False, shaded=False):
     """A round face with grain, eyes and shirt in front of a grey wall. Gives the picture and where its skin is."""
     y, x = (np.mgrid[:high, :wide] + 0.5) / np.array([high, wide]).reshape(2, 1, 1)
     face = ((x - 0.5) / 0.3) ** 2 + ((y - 0.5) / 0.35) ** 2 < 1
@@ -18,6 +18,7 @@ def portrait(tone, high=360, wide=300, half_in_shadow=False):
     colours[y > 0.8] = (35, -20, 10)
     colours[face] = tone
     colours[face & half_in_shadow & (x > 0.5)] -= (14, 3, 5)
+    colours[..., 0] += face * shaded * 40 * (0.5 - x)
     for across in (0.38, 0.62):
         colours[(x - across) ** 2 + (y - 0.42) ** 2 < 0.0012] = (12, 0, 0)
     colours[..., 0] += CHANCE.normal(0, 1.5, face.shape)
@@ -130,6 +131,88 @@ class SkinComesBack(unittest.TestCase):
         self.assertLess(unevenness(back, old, its, 0.4 * wide), 0.1 * 50)
         self.assertLess(far(back, old, its & (y > 0.61))[0], 1.5)
 
+    def test_a_hand_in_the_light_is_not_measured_on_the_shade_behind_it(self):
+        """A chin in a hand: more of the shaded neck than of the hand lies in its place, and a bright coat colours the shade most."""
+        old, face = portrait((62, 14, 19), shaded=True)
+        y, x = (np.mgrid[:360, :300] + 0.5) / np.array([360, 300]).reshape(2, 1, 1)
+        shade, hand = (np.abs(x - 0.25) < 0.2) & (y > 0.75), (np.abs(x - 0.3) < 0.06) & (np.abs(y - 0.88) < 0.07)
+        colours = skin.lab(old)
+        colours[shade] = (36, 14, 16)
+        colours[hand] = (74, 12, 17)
+        colours[..., 0] += CHANCE.normal(0, 1.5, face.shape)
+        old = skin.rgb(colours)
+        colours[face & ~shade] += (5, 3, 10)
+        colours[shade & ~hand] += (8, 6, 19)
+        colours[hand] += (5, 3, 8)
+        back = skin_back(old, skin.rgb(colours), [("hand", (0.15, 0.76, 0.45, 1)), ("face", FACE)]).picture
+        self.assertLess(far(back, old, hand).max(), 2)
+
+    def test_the_glow_of_a_bright_coat_gets_no_edge(self):
+        """The glow is what the model drew. Skin beside it that alone came back would make a stripe of it."""
+        old, face = portrait((62, 14, 19), shaded=True)
+        y = (np.arange(face.shape[0]) + 0.5)[:, None] / face.shape[0]
+        colours = skin.lab(old)
+        colours += np.where(face[..., None], (5, 3, 11), 0) + (face * np.clip((y - 0.62) / 0.12, 0, 1))[..., None] * np.array((2, 3, 24), np.float32)
+        new = skin.rgb(colours.astype(np.float32))
+        by = skin.lab(skin_back(old, new, [("face", FACE)]).picture) - skin.lab(new)
+        self.assertLess(np.median(by[face & (y < 0.6)], 0)[2], -9)
+        self.assertLess(np.median(by[face & (y > 0.75)], 0)[2], -8)
+
+    def test_a_blush_does_not_turn_the_brow_green(self):
+        old, face = portrait(TONES["brown"], shaded=True)
+        y, x = (np.mgrid[:360, :300] + 0.5) / np.array([360, 300]).reshape(2, 1, 1)
+        cheeks = face & (np.abs(y - 0.57) < 0.1) & (np.abs(x - 0.5) > 0.03)
+        colours = skin.lab(old)
+        colours[face] += (4, 1, 0) + CHANCE.normal(0, 3, (face.sum(), 3)).astype(np.float32) * (0, 1, 1)
+        colours[cheeks] += (0, 14, 3)
+        back = skin_back(old, skin.rgb(colours.astype(np.float32)), [("face", FACE)]).picture
+        self.assertLess(far(back, old, face & (y < 0.4)).max(), 1)
+
+    def test_a_bright_spot_on_the_brow_is_no_tooth(self):
+        old, face = portrait(TONES["brown"], shaded=True)
+        y, x = (np.mgrid[:360, :300] + 0.5) / np.array([360, 300]).reshape(2, 1, 1)
+        spot = np.exp(-(((x - 0.58) / 0.1) ** 2) - ((y - 0.27) / 0.05) ** 2)[..., None]
+        colours = skin.lab(old) + np.where(face[..., None], spot * np.array((34, -8, -10)), 0)
+        old = skin.rgb(colours.astype(np.float32))
+        colours += np.where(face[..., None], (10, 6, 6) - spot * np.array((0, 7, 10)), 0)
+        new = skin.rgb(colours.astype(np.float32))
+        by = skin.lab(skin_back(old, new, [("face", FACE)]).picture) - skin.lab(new)
+        self.assertLess(np.median(by[face & (spot[..., 0] > 0.8)], 0)[0], -8)
+
+    def test_freckles_do_not_glow_when_a_pale_face_gets_its_colour_back(self):
+        old, face = portrait((61, 15, 16), shaded=True)
+        colours = skin.lab(old)
+        colours[face] += (14, -7, -10)
+        freckles = face & (gaussian_filter(CHANCE.normal(0, 1, face.shape), 1.5) > 0.3)
+        colours[freckles] += (-10, 8, 12)
+        new = skin.rgb(colours)
+        back = skin_back(old, new, [("face", FACE)]).picture
+        self.assertLess(far(back, old, face & ~maximum_filter(freckles, 3)).max(), 2)
+        self.assertLess(far(back, new, minimum_filter(freckles, 3))[2], 6)
+
+    def test_a_drawn_scarf_below_the_chin_keeps_its_colour(self):
+        y, x = np.mgrid[:200, :200] / 200
+        face = ((x - 0.5) / 0.13) ** 2 + ((y - 0.45) / 0.14) ** 2 < 1
+        scarf = (y > 0.55) & (y < 0.7) & (np.abs(x - 0.5) < 0.25)
+        colours = np.full((200, 200, 3), (30.0, 5, -40))
+        colours[face], colours[scarf] = (96, 0, 13), (92, 1, 21)
+        old = skin.rgb(colours.astype(np.float32))
+        colours[face & ~scarf] += (-5, 4, 11)
+        colours += np.where(np.hypot(x - 0.5, y - 0.45)[..., None] < 0.22, (0.4, 0, 0), 0)
+        new = skin.rgb(colours.astype(np.float32))
+        back = skin_back(old, new, [("face", (0.37, 0.31, 0.63, 0.59))]).picture
+        self.assertLess(far(back, old, face & (y < 0.52)).max(), 1.5)
+        self.assertLess(np.abs(skin.lab(back) - skin.lab(new))[scarf & (y > 0.57)].max(), 1.5)
+
+    def test_a_drawn_laugh_on_a_face_that_stayed_is_left_alone(self):
+        y, x = np.mgrid[:300, :300] / 300
+        face, teeth = (x - 0.5) ** 2 + (y - 0.5) ** 2 < 0.12, (np.abs(x - 0.5) < 0.13) & (np.abs(y - 0.62) < 0.05)
+        colours = np.where(face[..., None], (95, 3.5, 8.8), (40, 5, -45)).astype(np.float32)
+        old = skin.rgb(colours)
+        colours[teeth] = (98.5, 1, 2.5)
+        new = np.where(teeth[..., None], skin.rgb(colours), old)
+        np.testing.assert_array_equal(skin_back(old, new, [("face", (0.15, 0.15, 0.85, 0.85))]).picture, new)
+
     def test_the_shadow_of_a_new_hat_stays(self):
         old, face = portrait(TONES["light"])
         y = (np.arange(face.shape[0]) + 0.5)[:, None] / face.shape[0]
@@ -146,6 +229,22 @@ class SkinComesBack(unittest.TestCase):
         drawn = lambda edge: skin.rgb(np.where(hand[..., None], np.where(x[..., None] < edge, (91, 6, 12), (80, 12, 17)), (40, 5, -45)).astype(np.float32))
         old, new = drawn(0.4), drawn(0.55)
         np.testing.assert_array_equal(skin_back(old, new, [("hand", (0.15, 0.15, 0.85, 0.85))]).picture, new)
+
+    def test_a_drawn_hand_with_soft_edges_that_turns_stays_clean(self):
+        y, x = np.mgrid[:300, :300] / 300
+        hand = (x - 0.5) ** 2 + (y - 0.5) ** 2 < 0.12
+        grain = CHANCE.normal(0, 0.6, hand.shape)
+
+        def drawn(side):
+            light = np.clip((side - x) / 0.2 + 0.5, 0, 1)[..., None]
+            colours = np.where(hand[..., None], light * np.array((92, 5, 12)) + (1 - light) * np.array((80, 11, 17)), (40, 5, -45))
+            colours[..., 0] += np.where(hand, grain, 0)
+            return skin.rgb(colours.astype(np.float32))
+
+        old, new = drawn(0.4), drawn(0.65)
+        back = skin_back(old, new, [("hand", (0.15, 0.15, 0.85, 0.85))]).picture
+        for part in (hand & (x < 0.5), hand & (x > 0.8)):
+            self.assertLess(far(back, new, part).max(), 2)
 
     def test_two_people_side_by_side_come_back_each_to_their_own(self):
         (one, face), (other, its) = portrait(TONES["dark"]), portrait(TONES["light"])
