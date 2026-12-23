@@ -44,5 +44,14 @@
  "card.text_to_picture.avoid": "not wanted",
  "card.text_to_picture.undeveloped": "not developed yet",
  "card.text_to_picture.part.understand": "Understand the words",
- "card.text_to_picture.part.said": "Your words arrive"
+ "card.text_to_picture.part.said": "Your words arrive",
+ "card.text_to_picture.card.start": "Begin from the draft",
+ "card.text_to_picture.part.before": "The draft",
+ "card.text_to_picture.part.larger": "Enlarge it",
+ "card.text_to_picture.part.begun": "Take it as a start",
+ "card.text_to_picture.part.last_steps": "Only the last steps",
+ "card.text_to_picture.before": "draft",
+ "card.text_to_picture.unused": "unused",
+ "card.text_to_picture.start": "start",
+ "card.text_to_picture.vae": "VAE"
 }

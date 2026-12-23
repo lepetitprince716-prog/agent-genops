@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 from ..hub import Answer, Call, Trouble, near, texts
 from ..models import as_comfy_names
-from ..hub.sheets import Version
+from ..hub.sheets import Sheet, Version
 from . import dials, timing, wearing
 from .dials import SIZE, Dial
 
@@ -113,6 +113,18 @@ class Card:
 
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         """The answer of `make` for a card that is more than one drawing, or None."""
+
+    def asked(self, call: Call, paper: Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
+        """What was asked for, in the words and settings the graph takes."""
+        return given
+
+    def each(self, words: str) -> list[str]:
+        """The words of every picture that has words of its own."""
+        return [words]
+
+    def several(self, words: str, settings: Mapping[str, Any]) -> list[dict[str, Any]]:
+        """For a card that makes many pictures in one go, what sets each of them apart. Its graph then has a part `drafts` that saves them in this order."""
+        return []
 
     def choice(self, wanted: str) -> Choice:
         for choice in self.choices:
@@ -247,6 +259,19 @@ def _listed(node: dict[str, Any], port: str) -> list[str]:
     return [*said[0]] if isinstance(said[0], list) else [*(said[1].get("options") or [])]
 
 
+_kinds: dict[str, type[Card]] = {}
+
+
+def kind(gives: str) -> Callable[[type[Card]], type[Card]]:
+    """Name the class for every card that gives this."""
+
+    def register(card: type[Card]) -> type[Card]:
+        _kinds[gives] = card
+        return card
+
+    return register
+
+
 _more: list[Callable[[], dict[str, Card]]] = []
 
 
@@ -346,4 +371,4 @@ def from_json(data: dict[str, Any], folder: Path) -> Card:
     words = folder / "wishes.json"
     wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
-    return Card(**data, controls=controls, choices=choices, folder=folder, wishes=wishes)
+    return _kinds.get(data["gives"], Card)(**data, controls=controls, choices=choices, folder=folder, wishes=wishes)

@@ -128,6 +128,7 @@ def start(
     """Queue a graph. What it saves lands on the version; `facts` go to the pieces one by one, in the order they are made.
 
     `saves` names the nodes that save, one for each of the facts. Their pictures then arrive on the sheet one after the other, each in its place.
+    One node that saves them all is named as often, and calls `arrived` for each.
     """
     facts, saves = tuple(facts), tuple(saves)
     keep(call, graph, sheet, version, expected, canvas, facts, saves)
@@ -228,10 +229,17 @@ def hear(message: dict[str, Any]) -> None:
         events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0)
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
-    elif kind == "executed" and str(data.get("node")) in job.saves:
+    elif kind == "executed" and job.saves.count(str(data.get("node"))) == 1:
         _arrives(job, job.saves.index(str(data["node"])), _files({"": data.get("output") or {}}))
     elif kind == "executing" and data.get("node") is None:
         _judge(job)
+
+
+def arrived(prompt: str, place: int, file: str) -> None:
+    """A node of ours saved one of its several pictures and goes on with the next."""
+    job = _running.get(prompt)
+    if job and place < len(job.saves):
+        _arrives(job, place, [file])
 
 
 def see(prompt: str, picture: bytes, kind: str) -> None:
@@ -355,10 +363,11 @@ def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
     told = next((output["underlight_facts"] for output in outputs.values() if output.get("underlight_facts")), [])
     facts = [{**mine, **its} for mine, its in zip_longest(job.facts, told, fillvalue={})]
     if job.saves:
-        found = [_files({"": outputs.get(node) or {}}) for node in job.saves]
+        files = {node: iter(_files({"": outputs.get(node) or {}})) for node in job.saves}
+        found = [next(files[node], "") for node in job.saves]
         each = [next((output["underlight_facts"][0] for node, output in outputs.items() if node.endswith(f"_{number}") and output.get("underlight_facts")), {}) for number in range(1, len(found) + 1)]
         facts = [{**mine, **its} for mine, its in zip(job.facts, each)]
-        pieces = tuple(sheets.Piece(files[0], sheets.kind_of(files[0]), fact) for files, fact in zip(found, facts) if files)
+        pieces = tuple(sheets.Piece(file, sheets.kind_of(file), fact) for file, fact in zip(found, facts) if file)
     else:
         pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(_files(outputs)))
     return _standing(job.call, pieces) if pieces else {}

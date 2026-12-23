@@ -44,5 +44,14 @@
  "card.text_to_picture.avoid": "넣지 않을 것",
  "card.text_to_picture.undeveloped": "현상 전 그림",
  "card.text_to_picture.part.understand": "글을 이해하기",
- "card.text_to_picture.part.said": "글이 들어오는 곳"
+ "card.text_to_picture.part.said": "글이 들어오는 곳",
+ "card.text_to_picture.card.start": "작은 그림에서 시작",
+ "card.text_to_picture.part.before": "작은 그림",
+ "card.text_to_picture.part.larger": "크게 늘리기",
+ "card.text_to_picture.part.begun": "밑그림으로 삼기",
+ "card.text_to_picture.part.last_steps": "뒤쪽 스텝만",
+ "card.text_to_picture.before": "작은 그림",
+ "card.text_to_picture.unused": "쓰지 않음",
+ "card.text_to_picture.start": "밑그림",
+ "card.text_to_picture.vae": "VAE"
 }

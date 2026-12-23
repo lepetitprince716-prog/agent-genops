@@ -67,7 +67,7 @@ class Shelf(unittest.TestCase):
                 if language != "en":
                     self.assertNotEqual(line, texts.load("en")[f"card.{card.id}.line"], f"{card.id} {language}")
 
-    NOT_DRAWN_YET = {"set_the_stage", "change_by_words", "enlarge", "face_and_hands"}
+    NOT_DRAWN_YET = {"set_the_stage", "change_by_words", "enlarge", "face_and_hands", "draft_wall"}
     """Cards that wait for a picture of their own. A name leaves this list with its picture."""
 
     def test_every_card_shows_what_it_made_and_of_what(self):

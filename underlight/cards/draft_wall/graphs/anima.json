@@ -1,0 +1,233 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "count": [
+    "drafts.count"
+   ],
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "steps": [
+    "steps.steps"
+   ],
+   "sampler": [
+    "stepper.sampler_name"
+   ],
+   "scheduler": [
+    "steps.scheduler"
+   ],
+   "seed": [
+    "drafts.seed"
+   ]
+  },
+  "cards": {
+   "draw": {
+    "parts": [
+     "words",
+     "model",
+     "reader",
+     "developer",
+     "said",
+     "paper",
+     "stepper",
+     "steps",
+     "drafts"
+    ],
+    "title": "name",
+    "at": [
+     0,
+     0
+    ],
+    "size": [
+     440,
+     600
+    ],
+    "names": {
+     "STRING": "words",
+     "text": "words",
+     "IMAGE": "result",
+     "images": "result",
+     "words": "words",
+     "LATENT": "paper"
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "count",
+      "label": "count"
+     },
+     {
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "scheduler",
+      "label": "dial.scheduler"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "wall"
+    ],
+    "title": "card.result",
+    "at": [
+     496,
+     0
+    ],
+    "names": {
+     "IMAGE": "result",
+     "images": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "words": "part.words",
+   "model": "part.model",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "paper": "part.paper",
+   "stepper": "part.stepper",
+   "steps": "part.steps",
+   "drafts": "part.drafts",
+   "wall": "part.wall"
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "anima-turbo-v1.2b.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_06b_base.safetensors",
+   "type": "stable_diffusion",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 576,
+   "height": 832,
+   "batch_size": 1
+  }
+ },
+ "stepper": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "steps": {
+  "class_type": "BasicScheduler",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "scheduler": "simple",
+   "steps": 6,
+   "denoise": 1.0
+  }
+ },
+ "drafts": {
+  "class_type": "UnderlightDrafts",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "clip": [
+    "reader",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "sampler": [
+    "stepper",
+    0
+   ],
+   "sigmas": [
+    "steps",
+    0
+   ],
+   "paper": [
+    "paper",
+    0
+   ],
+   "words": [
+    "said",
+    0
+   ],
+   "count": 32,
+   "cfg": 1.0,
+   "seed": 0,
+   "begins": "",
+   "denoise": 0.8
+  }
+ },
+ "wall": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "drafts",
+    0
+   ]
+  }
+ }
+}

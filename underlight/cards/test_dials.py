@@ -16,6 +16,7 @@ WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise")
 GOES_TO = {
     "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"}, "Flux2Scheduler": {"steps": "steps"},
     "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightRedraw": {"denoise": "denoise"},
+    "UnderlightDrafts": {"cfg": "cfg"}, "KSamplerSelect": {"sampler_name": "sampler"}, "BasicScheduler": {"steps": "steps", "scheduler": "scheduler"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
 }
 
@@ -71,7 +72,7 @@ class Dials(unittest.TestCase):
     def test_a_dial_without_an_effect_is_not_there(self):
         """At a CFG of 1 the second pass is left out, so no other number would do anything."""
         for card, choice in every():
-            fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider") and isinstance(node["inputs"]["cfg"], (int, float))]
+            fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts") and isinstance(node["inputs"]["cfg"], (int, float))]
             self.assertEqual(choice.dial("cfg") is None, fixed == [1.0], f"{card.id} {choice.id}")
 
     def test_every_dial_is_called_by_its_name_in_every_language(self):

@@ -1,0 +1,148 @@
+import unittest
+from unittest import mock
+
+from PIL import Image
+
+from underlight.cards import drawing, shelf, trying
+from underlight.cards.draft_wall.lines import drafts, lines
+from underlight.cards.test_cards import Desk
+from underlight.hub import jobs, sheets
+from underlight.hub.troubles import Trouble
+
+CARD = "draft_wall"
+
+
+class Lines(unittest.TestCase):
+    def test_numbers_and_empty_lines_of_an_ai_are_no_part_of_the_words(self):
+        self.assertEqual(lines("1. a gull\n\n2) two boats\n- a pier\n```\n 12: fog \n3 boys on a wall\n1girl, rain"), ["a gull", "two boats", "a pier", "fog", "3 boys on a wall", "1girl, rain"])
+
+    def test_fewer_lines_go_round_with_other_seeds_and_more_are_all_drawn(self):
+        wall = drafts("a\nb\nc", 7, 100)
+        self.assertEqual([draft.words for draft in wall], ["a", "b", "c", "a", "b", "c", "a"])
+        self.assertEqual([draft.seed for draft in wall], [*range(100, 107)])
+        self.assertEqual(len(drafts("\n".join(map(str, range(20, 40))), 16, 0)), 20)
+        self.assertEqual(len(drafts("\n".join(f"picture {n}" for n in range(50)), 16, 0)), 32)
+
+    def test_every_line_meets_every_picture(self):
+        for words, pictures in (("a", 2), ("a\nb", 2), ("a\nb", 3), ("a\nb\nc", 3), ("a\nb\nc", 2)):
+            pairs = [(draft.words, draft.begins) for draft in drafts(words, 32, 0, pictures, 0.8)]
+            every = len(lines(words)) * pictures
+            self.assertEqual(len({*pairs[:every]}), every, (words, pictures))
+        many = drafts("\n".join(f"picture {n}" for n in range(32)), 32, 0, 2, 0.8)
+        self.assertEqual([draft.begins for draft in many[:4]], [0, 1, 0, 1])
+
+
+class Wall(Desk):
+    def setUp(self):
+        super().setUp()
+        self.page, self.chat = self.call("page"), self.call("chat")
+
+    def wall(self, words="a gull\na boat\na pier", count=4, model="anima", **given):
+        made = drawing.make(self.page, "a harbour", prompt=words, card=CARD, model=model, settings={"count": count, "seed": 10, **given}, written_by="An AI").result
+        facts = self.started.call_args.args[6]
+        output = self.root / "output"
+        output.mkdir(exist_ok=True)
+        for number in range(len(facts)):
+            Image.new("RGB", (32, 48)).save(output / f"{number}.png")
+        sheets.change(self.page, made["sheet"], made["version"], state="done", picture="0.png", pieces=tuple(sheets.Piece(f"{number}.png", facts=fact) for number, fact in enumerate(facts)))
+        self.started.reset_mock()
+        return made["sheet"]
+
+    def top(self, sheet):
+        return sheets.read(self.page, sheet).version()
+
+    def ran(self, kind):
+        return [node["inputs"] for node in self.started.call_args.args[1].values() if node["class_type"] == kind]
+
+    def test_one_job_makes_every_draft_and_each_place_is_known_before(self):
+        drawing.make(self.page, "a harbour", prompt="a gull\na boat", card=CARD, model="anima", settings={"count": 5, "seed": 10})
+        _, graph, _, _, _, _, facts, saves = self.started.call_args.args
+        (its,) = {*saves}
+        self.assertEqual((graph[its]["class_type"], len(saves)), ("UnderlightDrafts", 5))
+        self.assertEqual([fact["prompt"] for fact in facts], ["a gull", "a boat", "a gull", "a boat", "a gull"])
+        self.assertEqual([fact["seed"] for fact in facts], [10, 11, 12, 13, 14])
+
+    def test_an_ai_is_asked_for_different_pictures_before_anything_is_drawn(self):
+        answer = drawing.make(self.chat, "a harbour", card=CARD, model="anima", settings={"count": 16})
+        self.started.assert_not_called()
+        self.assertIn("Write 16 different pictures", answer.result["writing"])
+        self.assertIn("Writing for Anima", answer.result["writing"])
+        self.assertEqual((answer.next.do, answer.next.given["card"], answer.next.given["settings"]), ("make", CARD, {"count": 16}))
+
+    def test_one_draft_is_drawn_large_from_its_own_picture(self):
+        for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss", "SamplerCustomAdvanced")):
+            sheet = self.wall(model=model)
+            trying.pick_one(self.page, 3, sheet)
+            top = self.top(sheet)
+            self.assertEqual((top.card, top.choice, top.prompt, top.source, top.written_by), ("text_to_picture", model, "a pier", "v1", "An AI"))
+            self.assertEqual((top.settings["width"], top.settings["height"], top.settings["seed"]), (832, 1216, 12))
+            self.assertEqual([node["image"] for node in self.ran("LoadImage")], ["2.png [output]"])
+            (sampler,) = self.ran(sampled)
+            start = self.started.call_args.args[1][sampler["latent_image"][0]]
+            self.assertEqual(start["class_type"], "VAEEncode")
+            self.assertEqual(sampler.get("denoise", 0.6) if sampled == "KSampler" else self.ran("SplitSigmasDenoise")[0]["denoise"], 0.6)
+
+    def test_other_words_for_one_draft_let_it_change_more(self):
+        sheet = self.wall()
+        trying.pick_one(self.chat, 2, sheet, prompt="a boat at night", written_by="Another")
+        top = self.top(sheet)
+        self.assertEqual((top.idea, top.prompt, top.written_by, top.settings["begins"]["numbers"], top.settings["begins"]["denoise"]), ("a harbour", "a boat at night", "Another", [2], 0.8))
+
+    def test_a_large_one_goes_on_from_its_draft_until_the_idea_is_another(self):
+        sheet = self.wall()
+        trying.pick_one(self.page, 2, sheet)
+        drawing.make(self.chat, prompt="a boat, closer", sheet=sheet)
+        self.assertEqual((self.top(sheet).card, self.top(sheet).settings["begins"]["numbers"]), ("text_to_picture", [2]))
+        drawing.make(self.chat, "a mountain", prompt="a mountain", sheet=sheet)
+        self.assertNotIn("begins", self.top(sheet).settings)
+        self.assertEqual(self.ran("LoadImage"), [])
+
+    def test_more_like_two_begins_from_both_with_both_their_words(self):
+        sheet = self.wall()
+        drawing.make(self.page, card=CARD, sheet=sheet, settings={"like": [1, 3]})
+        top = self.top(sheet)
+        self.assertEqual((top.card, top.prompt, top.settings["begins"]["numbers"]), (CARD, "a gull\na pier", [1, 3]))
+        self.assertEqual(self.ran("UnderlightDrafts")[0]["begins"], "0.png [output]\n2.png [output]")
+        self.assertNotIn("like", top.settings)
+
+    def test_an_ai_that_wants_more_like_two_is_told_their_words(self):
+        sheet = self.wall()
+        writing = drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}).result["writing"]
+        self.assertIn("- a gull\n- a pier\n", writing)
+        self.assertNotIn("- a boat", writing)
+        drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}, prompt="gulls on a pier\na pier full of gulls")
+        self.assertEqual((self.top(sheet).idea, self.top(sheet).prompt), ("a harbour", "gulls on a pier\na pier full of gulls"))
+
+    def test_a_new_wall_of_new_words_begins_on_blank_paper(self):
+        sheet = self.wall()
+        drawing.make(self.page, card=CARD, sheet=sheet, settings={"like": [1, 3]})
+        drawing.make(self.chat, card=CARD, sheet=sheet, prompt="a storm\na calm")
+        self.assertNotIn("begins", self.top(sheet).settings)
+
+    def test_too_many_and_none_are_told(self):
+        sheet = self.wall()
+        for liked, code in (([1, 2, 3, 4], "too_many_liked"), ([9], "unknown_picture"), (["x"], "wrong_argument")):
+            with self.assertRaises(Trouble) as caught:
+                drawing.make(self.page, card=CARD, sheet=sheet, settings={"like": liked})
+            self.assertEqual(caught.exception.code, code)
+        with self.assertRaises(Trouble) as caught:
+            trying.try_values(self.chat, "steps", sheet=sheet)
+        self.assertEqual(caught.exception.code, "one_of_them_first")
+
+    def test_a_style_brings_its_words_to_every_line(self):
+        with mock.patch.object(drawing.wearing, "said", side_effect=lambda call, words, worn, sheet: f"ink, {words}"):
+            drawing.make(self.page, "x", prompt="a\nb", card=CARD, model="anima")
+        self.assertEqual([fact["prompt"] for fact in self.started.call_args.args[6]][:3], ["ink, a", "ink, b", "ink, a"])
+
+
+class Arriving(unittest.TestCase):
+    def test_one_node_hands_out_its_pictures_in_their_order(self):
+        job = jobs.Job("p", mock.MagicMock(), "s", "v1", facts=({"seed": 1}, {"seed": 2}), saves=("7", "7"))
+        images = [{"filename": f"{n}.png", "type": "output"} for n in (1, 2)]
+        with mock.patch.object(jobs, "_size", return_value=(8, 8)):
+            made = jobs._made(job, {"7": {"images": images}, "9": {"images": [{"filename": "x.png", "type": "temp"}]}})
+        self.assertEqual([(piece.file, piece.facts) for piece in made["pieces"]], [("1.png", {"seed": 1}), ("2.png", {"seed": 2})])
+
+
+if __name__ == "__main__":
+    unittest.main()

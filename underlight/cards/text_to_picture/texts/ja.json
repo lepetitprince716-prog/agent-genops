@@ -44,5 +44,14 @@
  "card.text_to_picture.avoid": "入れたくないもの",
  "card.text_to_picture.undeveloped": "現像前の絵",
  "card.text_to_picture.part.understand": "ことばを読み取る",
- "card.text_to_picture.part.said": "ことばの入口"
+ "card.text_to_picture.part.said": "ことばの入口",
+ "card.text_to_picture.card.start": "小さな絵から始める",
+ "card.text_to_picture.part.before": "小さな絵",
+ "card.text_to_picture.part.larger": "大きくする",
+ "card.text_to_picture.part.begun": "下地にする",
+ "card.text_to_picture.part.last_steps": "後半のステップだけ",
+ "card.text_to_picture.before": "小さな絵",
+ "card.text_to_picture.unused": "使わない",
+ "card.text_to_picture.start": "下地",
+ "card.text_to_picture.vae": "VAE"
 }

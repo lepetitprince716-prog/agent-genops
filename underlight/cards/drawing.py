@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
 from ..models import RUNS, called, fit, fit_told, missing, suits, told_size
-from . import holding, laying, shelf, takes, timing, wearing
+from . import beginning, holding, laying, shelf, takes, timing, wearing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
 
@@ -51,12 +51,13 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if (answer := chosen.draw(call, given, held)) is not None:
         return answer
     paper = paper or (sheets.read(call) if takes.needs_sheet(chosen.takes) else None)
+    given = chosen.asked(call, paper, given)
     before = holding.before(paper, chosen, as_drawn=as_drawn)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
     if call.door != "page":
         given = _heeding(before, given)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
-    choice = _choice(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
+    choice = chosen_for(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id
     if not choice.writing and not given["idea"] and thing.kept:  # nobody has to say in words what the card does anyway
         said = before.version.idea if before else ""
@@ -79,7 +80,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
-    words = wearing.said(call, given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says))), set_to, given["sheet"])
+    words = given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says)))
+    words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in chosen.each(words))
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
@@ -88,8 +90,9 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         call, paper.id, card=chosen.id, choice=choice.id, idea=given["idea"], prompt=words, written_by=given["written_by"] if given["prompt"] else "", added=given["added"],
         settings={**thing.kept, **set_to}, touched=hold, source=thing.source, wrote=given.get("wrote", "") if given["prompt"] else "", begun_with=before.turned if before else None,
     )
-    seconds = timing.expected(call, chosen, choice, {**thing.kept, **set_to}, size=thing.size)
-    jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version))
+    several = chosen.several(words, set_to)
+    seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
+    jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
     told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
@@ -116,7 +119,7 @@ def _meant(card: shelf.Card, paper: sheets.Sheet, thing: takes.Taken) -> shelf.C
     return next((choice for choice in card.choices if choice.id == thing.choice), None) or card.like(paper.version(thing.source))
 
 
-def _choice(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, changed: shelf.Choice | None) -> shelf.Choice:
+def chosen_for(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, changed: shelf.Choice | None = None) -> shelf.Choice:
     words = given["prompt"] or given["idea"]
     if given["model"]:
         return card.choice(given["model"])
@@ -144,6 +147,8 @@ def _settings(
     """Every value the next version is drawn with, and what of it the person holds."""
     same_place = before is not None and thing.kept.items() <= before.drew.items()
     kept = holding.carried(before, card, choice, same_place) if before else {}
+    if before and not given["idea"].startswith(before.version.idea):
+        kept.pop(beginning.NAME, None)  # another idea begins on blank paper
     own = {name: value for name, value in given["settings"].items() if name not in card.takes}
     own = own if card.own_dial("strength") else with_strength(own, kept)
     known = card.known(call, choice)
@@ -155,7 +160,7 @@ def _settings(
         raise with_another_model(call, card, given, trouble) if trouble.code == "dial_not_here" else trouble from None
     if held is None:
         _ask_first(call, card, choice, given, before, set_to, [*(set(set_to) - {*wearing.NAMES}), "model"])
-        on_page = [*card.spelled_out(own, choice), *(["model"] if given["model"] else [])] if call.door == "page" else []
+        on_page = [*(name for name in card.spelled_out(own, choice) if name != beginning.NAME), *(["model"] if given["model"] else [])] if call.door == "page" else []
         staying = [name for name in (before.held if before else ()) if name in kept or name == "seed" or name == "model" and before.choice.id == choice.id]
         hold = holding.names(card, choice, [*staying, *asked, *on_page])
     else:

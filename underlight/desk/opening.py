@@ -59,8 +59,7 @@ def choose(
 @operation(doors=("page",), writes=True)
 def put_on_top(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
     """Lay another version of a sheet on top. The next picture starts from it, and an AI that reads the sheet sees it."""
-    sheets.read(call, sheet).version(version)
-    return Answer(sheets.update(call, sheet, lambda paper: replace(paper, now=version)).told())
+    return Answer(sheets.update(call, sheet, lambda paper: sheets.on_top(paper, version)).told())
 
 
 def resting(paper: sheets.Sheet) -> dict[str, Any]:

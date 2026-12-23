@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..hub import Call, sheets, turned
-from . import wearing
+from . import beginning, wearing
 from .dials import SIZE
 from .shelf import Card, Choice, dial_name
 
@@ -86,13 +86,13 @@ def names(card: Card, choice: Choice, said: Iterable[str]) -> tuple[str, ...]:
 
 
 def carried(before: Before, card: Card, choice: Choice, same_place: bool) -> dict[str, Any]:
-    """The same model goes on with everything, another one with what means the same to it: the size, and what the person holds.
+    """The same model goes on with everything, another one with what means the same to it: the size, what the person holds, and the picture it began from.
     On another place of a picture only the person's own go on."""
     own = {dial.id for dial in choice.dials} | {control.id for control in card.own_controls()}
     if choice.id == before.choice.id:
         kept = own | {*wearing.NAMES} if same_place else own & {*before.held, *before.turned}
     else:
-        kept = own & {*SIZE, *before.held, *before.turned}
+        kept = own & {*SIZE, *before.held, *before.turned} | {beginning.NAME}
     return {name: value for name, value in {**before.settings, **turned.values(before.turned)}.items() if name in kept and name != "seed"}
 
 

@@ -9,6 +9,7 @@ from urllib.parse import quote
 from .. import canvas
 from ..hub import Call, Trouble, sheets
 from ..machine import Unknown, comfyui_version
+from . import beginning
 from .shelf import Card, Choice
 from .takes import Taken
 
@@ -29,6 +30,10 @@ class Laid:
     graph: dict[str, Any]
     document: dict[str, Any] | None
 
+    def node(self, part: str) -> str:
+        """The number under which a part runs."""
+        return next(id for id, name in self.document["extra"]["underlight"]["parts"].items() if name == part)
+
     def of(self, sheet: str, version: sheets.Version) -> dict[str, Any] | None:
         """The document with a note of the version it shows, so that a run from the editor finds its way back, and of who wrote its words."""
         if self.document is None:
@@ -39,7 +44,9 @@ class Laid:
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None, outside: tuple[str, ...] | None = None) -> Laid:
     """`outside` names the values that lie on the sheet to be turned, in this order, instead of those the card brings."""
-    graph = {"_sheet": _with_room(_laid_out(card, choice, outside), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
+    graph = card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))
+    size = taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))
+    graph = {"_sheet": _with_room(beginning.laid_out(_laid_out(card, choice, outside), graph), prompt, size), **graph}
     definitions = card.described(graph, _definitions(call, graph))
     try:
         document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)

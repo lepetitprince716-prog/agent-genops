@@ -106,6 +106,10 @@ class Sheet:
         return told
 
 
+def on_top(paper: Sheet, version: str) -> Sheet:
+    return replace(paper, now=paper.version(version).id)
+
+
 def tried(version: Version) -> list[Piece]:
     """The pictures of a version that show several values of one setting. A node may add facts of its own to a picture; those are no values."""
     pictures = [piece for piece in version.pieces if piece.kind == "picture"]

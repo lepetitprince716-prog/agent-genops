@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import missing
-from . import drawing, holding, laying, shelf, takes, timing, wearing
+from . import draft_wall, drawing, holding, laying, shelf, takes, timing, wearing
 from .dials import with_facts
 
 MOST = 5
@@ -72,8 +72,11 @@ def pick_one(
     number: Annotated[int, "Its number, counted from 1."],
     sheet: Annotated[str, _SHEET] = "",
     version: Annotated[str, "The version that holds the pictures. Empty takes the newest one with several."] = "",
+    prompt: Annotated[str, "Only when the person wants it otherwise, for example at night: all its words anew, with that changed."] = "",
+    denoise: Annotated[float, "How far a draft goes when it is drawn large: 0.5 keeps every shape, 0.8 lets the scene change. 0 takes what suits."] = 0,
+    written_by: Annotated[str, "Your name, with a prompt."] = "",
 ) -> Answer:
-    """Go on with one of several pictures: it lies on top as a version of its own, and the person holds its value. Nothing is drawn again."""
+    """Go on with one of several pictures. A small draft of a wall is drawn large, as the next version. One of several values lies on top as it is, and the person holds its value."""
     paper = sheets.read(call, sheet)
     many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one)), None)
     if many is None:
@@ -82,6 +85,8 @@ def pick_one(
     if number < 1:
         raise Trouble("unknown_picture", sheet=paper.title, given=number, count=len(pictures))
     path_of(call, paper.id, many.id, number)
+    if many.card == draft_wall.CARD:
+        return draft_wall.large(call, paper, many, number, prompt, denoise, written_by)
     piece = pictures[number - 1]
     facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}
     card = shelf.card(many.card)
@@ -90,16 +95,18 @@ def pick_one(
     chosen = holding.names(card, choice, [name for name in facts if name not in ("style", "prompt")])
     now = holding.before(paper, card, as_drawn=True)
     held = holding.names(card, choice, [*(now.held if now else many.touched), *(name for name in chosen if name != "seed")])
-    prompt = str(facts.get("prompt", many.prompt))
+    words = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)
-    laid = laying.lay(call, card, choice, prompt, _fitted(call, card, choice, settings, settings), taken)
+    laid = laying.lay(call, card, choice, words, _fitted(call, card, choice, settings, settings), taken)
     picked = sheets.add(
-        call, paper.id, card=card.id, choice=choice.id, idea=many.idea, prompt=prompt, written_by=many.written_by, added=many.added, settings=settings,
+        call, paper.id, card=card.id, choice=choice.id, idea=many.idea, prompt=words, written_by=many.written_by, added=many.added, settings=settings,
         touched=tuple(name for name in held if name in settings or name == "model"), source=many.id, given_back=_set_since(call, card, choice, settings, now, chosen),
         state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
         begun_with={name: its for name, its in many.turned.items() if name in facts},
     )
     jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked))
+    if prompt:
+        return drawing.draw(call, {"idea": many.idea, "prompt": prompt, "sheet": paper.id, "card": card.id, "written_by": written_by})
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
 
 
@@ -151,6 +158,8 @@ def ground(call: Call, sheet: str) -> Ground:
     if before is None:
         raise Trouble("nothing_to_vary", sheet=paper.title)
     card = shelf.card(before.version.card)
+    if card.id == draft_wall.CARD:
+        raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
     return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew))
 
 

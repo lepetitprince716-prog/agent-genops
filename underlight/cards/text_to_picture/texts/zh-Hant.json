@@ -44,5 +44,14 @@
  "card.text_to_picture.avoid": "不要",
  "card.text_to_picture.undeveloped": "還沒顯影的圖",
  "card.text_to_picture.part.understand": "理解文字",
- "card.text_to_picture.part.said": "你的話到這裡"
+ "card.text_to_picture.part.said": "你的話到這裡",
+ "card.text_to_picture.card.start": "從小圖開始",
+ "card.text_to_picture.part.before": "那張小圖",
+ "card.text_to_picture.part.larger": "放大",
+ "card.text_to_picture.part.begun": "拿它當底子",
+ "card.text_to_picture.part.last_steps": "只畫後面幾步",
+ "card.text_to_picture.before": "小圖",
+ "card.text_to_picture.unused": "用不到",
+ "card.text_to_picture.start": "底子",
+ "card.text_to_picture.vae": "VAE"
 }
