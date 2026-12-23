@@ -1,0 +1,20 @@
+{
+ "grade.and": "，",
+ "grade.exposure.more": "更亮",
+ "grade.exposure.less": "更暗",
+ "grade.contrast.more": "更分明",
+ "grade.contrast.less": "褪了色",
+ "grade.warmth.more": "更暖",
+ "grade.warmth.less": "更冷",
+ "grade.tint.more": "偏粉",
+ "grade.tint.less": "偏綠",
+ "grade.saturation.more": "更鮮豔",
+ "grade.saturation.less": "更素",
+ "trouble.clip_has_no_place": "影片只能整段一起調：畫面在動，圈卻不會跟著走。",
+ "trouble.clip_has_no_place.make": "整段一起調",
+ "trouble.not_a_cube": "{given} 裡沒有顏色表。請在原本的軟體裡重新匯出成 3D LUT 的 .cube。",
+ "trouble.no_such_file.list_cards": "看看這裡能放什麼",
+ "trouble.nothing_graded": "現在就是圖原來的顏色，還沒有東西可以存成 .cube。",
+ "trouble.nothing_graded.make": "先理一理明暗",
+ "trouble.cannot_save.save_cube": "存到 ComfyUI 的資料夾"
+}

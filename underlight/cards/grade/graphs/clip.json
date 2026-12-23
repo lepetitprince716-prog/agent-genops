@@ -1,0 +1,140 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "clip.file"
+   ],
+   "exposure": [
+    "graded.exposure"
+   ],
+   "contrast": [
+    "graded.contrast"
+   ],
+   "warmth": [
+    "graded.warmth"
+   ],
+   "tint": [
+    "graded.tint"
+   ],
+   "saturation": [
+    "graded.saturation"
+   ],
+   "shadows_hue": [
+    "graded.shadows_hue"
+   ],
+   "shadows_strength": [
+    "graded.shadows_strength"
+   ],
+   "midtones_hue": [
+    "graded.midtones_hue"
+   ],
+   "midtones_strength": [
+    "graded.midtones_strength"
+   ],
+   "highlights_hue": [
+    "graded.highlights_hue"
+   ],
+   "highlights_strength": [
+    "graded.highlights_strength"
+   ],
+   "cube_amount": [
+    "graded.cube_amount"
+   ],
+   "cube": [
+    "graded.cube"
+   ]
+  },
+  "cards": {
+   "clip": {
+    "parts": [
+     "clip"
+    ],
+    "title": "card.clip",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "VIDEO": "clip"
+    },
+    "show": []
+   },
+   "graded": {
+    "parts": [
+     "graded"
+    ],
+    "title": "card.graded",
+    "at": [
+     420,
+     0
+    ],
+    "names": {
+     "video": "clip",
+     "VIDEO": "result",
+     "graded clip": "result"
+    },
+    "picture": true,
+    "show": [
+     {
+      "control": "exposure",
+      "label": "knob.exposure"
+     },
+     {
+      "control": "contrast",
+      "label": "knob.contrast"
+     },
+     {
+      "control": "warmth",
+      "label": "knob.warmth"
+     },
+     {
+      "control": "tint",
+      "label": "knob.tint"
+     },
+     {
+      "control": "saturation",
+      "label": "knob.saturation"
+     }
+    ]
+   }
+  },
+  "steps": {
+   "clip": "part.clip",
+   "graded": "part.graded"
+  }
+ },
+ "clip": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": ""
+  }
+ },
+ "graded": {
+  "class_type": "UnderlightGradeClip",
+  "inputs": {
+   "video": [
+    "clip",
+    0
+   ],
+   "exposure": 0.0,
+   "contrast": 0.0,
+   "warmth": 0.0,
+   "tint": 0.0,
+   "saturation": 0.0,
+   "shadows_hue": 0.0,
+   "shadows_strength": 0.0,
+   "midtones_hue": 0.0,
+   "midtones_strength": 0.0,
+   "highlights_hue": 0.0,
+   "highlights_strength": 0.0,
+   "cube": "",
+   "cube_amount": 1.0,
+   "filename_prefix": "underlight/clip"
+  }
+ }
+}

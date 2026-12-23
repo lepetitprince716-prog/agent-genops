@@ -1,0 +1,20 @@
+{
+ "grade.and": ", ",
+ "grade.exposure.more": "brighter",
+ "grade.exposure.less": "darker",
+ "grade.contrast.more": "crisper",
+ "grade.contrast.less": "faded",
+ "grade.warmth.more": "warmer",
+ "grade.warmth.less": "colder",
+ "grade.tint.more": "pinker",
+ "grade.tint.less": "greener",
+ "grade.saturation.more": "more colourful",
+ "grade.saturation.less": "paler",
+ "trouble.clip_has_no_place": "A clip changes as a whole: a circle would stay where it is while everything moves.",
+ "trouble.clip_has_no_place.make": "Grade all of it",
+ "trouble.not_a_cube": "{given} is not a .cube with a table of colours. Export it once more as a 3D LUT.",
+ "trouble.no_such_file.list_cards": "Read what goes here",
+ "trouble.nothing_graded": "These are the picture's own colours. There is nothing to save as a .cube yet.",
+ "trouble.nothing_graded.make": "Give it an even light",
+ "trouble.cannot_save.save_cube": "Save it in ComfyUI's folder"
+}

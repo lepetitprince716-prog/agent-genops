@@ -1,0 +1,78 @@
+.grades { display: grid; gap: 14px }
+.looks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -6px; padding: 6px }
+.look { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 4px; padding: 5px; font-size: 14px; line-height: 18px; text-align: center; color: var(--quiet); text-wrap: balance }
+.look:hover, .look[aria-pressed=true] { color: var(--here) }
+.look > :is(canvas, img, i) { display: block; width: 100%; aspect-ratio: var(--shape, 1.5); object-fit: cover; border-radius: 2px }
+.look > span { position: relative; justify-self: center; align-self: start; padding: 2px 8px 3px; margin-inline: -8px }
+.look > span > .pen { overflow: visible }
+.look:not([aria-pressed=true]) .pen { display: none }
+.look:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 3px }
+.look.pick > i { display: grid; place-items: center; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
+.look.pick svg { width: 24px; height: 24px }
+.lending { justify-content: start; grid-auto-columns: 92px }
+.lender:hover img { outline: 2px solid var(--mark); outline-offset: 2px }
+
+.by-hand { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 36px; align-items: center }
+.numbers-of { display: grid; gap: 2px }
+.numbers-of { display: grid; grid-template-columns: max-content max-content minmax(80px, 1fr) max-content 3.2em; column-gap: 10px }
+.grades .ruler { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 34px; font-size: 16px }
+.grades .ruler .name { justify-self: start; margin-inline-end: 8px; white-space: nowrap; border-radius: 3px; padding: 1px 0 }
+.grades .ruler .name:disabled { color: inherit; opacity: 1; cursor: default }
+.grades .ruler.yours .name { text-decoration: underline 1.5px; text-underline-offset: 4px }
+.grades .ruler input { width: 100%; height: 28px; border: 0; border-radius: 3px; padding: 0 4px; background: none; font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; color: inherit; text-align: end }
+.grades .ruler input:hover { background: color-mix(in srgb, var(--mark) 11%, var(--leaf)) }
+.grades .ruler.yours input { background: var(--you); color: var(--you-ink) }
+.grades .ruler .line { display: contents }
+.grades .ruler .line > :first-child { grid-area: 1 / 3 }
+.grades .ruler .number { grid-area: 1 / 5 }
+.grades .ruler .end { grid-area: 1 / 2; justify-self: end; font-size: 14px; line-height: 18px; color: var(--quiet); white-space: nowrap }
+.grades .ruler .end + .end { grid-area: 1 / 4; justify-self: start }
+
+.three { display: grid; gap: 10px }
+.tones { display: block; width: 100%; height: 44px }
+.discs { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center }
+.tone { display: grid; justify-items: center; gap: 3px }
+.disc { position: relative; width: var(--disc, 88px); height: var(--disc, 88px); border-radius: 50%; cursor: crosshair; touch-action: none; background: radial-gradient(closest-side, var(--leaf) 6%, color-mix(in srgb, var(--leaf) 55%, transparent) 45%, transparent 88%), conic-gradient(from 90deg, oklch(.7 .15 360), oklch(.7 .15 315), oklch(.7 .15 270), oklch(.72 .13 225), oklch(.76 .13 180), oklch(.8 .15 135), oklch(.86 .15 95), oklch(.75 .15 50), oklch(.7 .15 0)) }
+.disc:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+.disc i { position: absolute; left: calc(50% - 9px + var(--x, 0) * (50% - 10px)); top: calc(50% - 9px + var(--y, 0) * (50% - 10px)); width: 18px; height: 18px; border-radius: 50%; border: 3px solid #17242A; background: #FFFFFF; cursor: grab }
+.disc i::before { content: ''; position: absolute; inset: -14px }
+.disc.pulled i { background: var(--you) }
+.tone-name { font-size: 15px; line-height: 22px; padding: 1px 8px }
+.tone-name:not(:disabled) { text-decoration: underline 1.5px; text-underline-offset: 4px }
+.tone-name:disabled { color: inherit; opacity: 1; cursor: default }
+
+.last-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap }
+.further { flex: 1 1 auto; flex-wrap: wrap; gap: 4px 22px; margin: 0; align-items: center }
+.table { display: flex; align-items: center; gap: 14px }
+.table .ruler { width: 330px; grid-template-columns: max-content minmax(0, 1fr) 3.2em; column-gap: 10px }
+.table .ruler .line > :first-child { grid-area: 1 / 2 }
+.table .ruler .number { grid-area: 1 / 3 }
+.last-row .key { margin-inline-start: auto }
+
+.grading > canvas { display: block; width: 100%; height: 100%; object-fit: cover }
+.grading .circling-on { position: absolute; inset: 0; cursor: crosshair; touch-action: none; outline-offset: -3px }
+.being-circled .grip { display: none }
+.being-circled .old { clip-path: inset(0 100% 0 0) }
+
+.tall.circling .by-hand { grid-template-columns: minmax(0, 1fr) }
+.tall.circling .looks { grid: auto-flow / repeat(4, minmax(0, 1fr)); overflow: visible }
+@media (min-width: 1101px) {
+  .grades { --disc: 76px; gap: 10px }
+  .by-hand { grid-template-columns: minmax(0, 1fr); row-gap: 10px }
+  .looks, .tall.circling .looks { grid: auto-flow / repeat(5, minmax(0, 1fr)); overflow: visible; gap: 0 4px }
+  .grades .ruler { min-height: 31px }
+  .tones { height: 34px }
+  .further { column-gap: 14px }
+  .last-row { position: sticky; bottom: -14px; margin-bottom: -14px; padding-block: 4px 14px; background: var(--leaf) }
+  .circling:has(.grades) #table { grid-template-columns: 490px minmax(0, 1fr) }
+  .circling:has(.grades) .words { gap: 8px; padding-block: 14px }
+  .picture:has(.grading) { width: min(100vw - 2 * var(--side-gap) - 28px - 490px, (var(--h) - var(--head)) * var(--ratio)); max-width: none }
+}
+@media (max-width: 560px) {
+  .by-hand { grid-template-columns: minmax(0, 1fr) }
+  .looks { grid-auto-columns: 78px }
+  .table, .table .ruler { width: 100% }
+  .circling:has(.grades) #table { flex: none }
+  .circling:has(.grades) .stage { position: sticky; top: 0; z-index: 2; flex: none; height: auto; container-type: inline-size }
+  .circling .picture:has(.grading) { width: min(100cqw, 34dvh * var(--ratio)) }
+}

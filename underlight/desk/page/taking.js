@@ -19,10 +19,10 @@ export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_l
 /** What has to be done before this card can take the picture on the table. */
 export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
 
-const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', start: 'movesOn', poses: 'rowOn' }
+const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', ungraded: 'gradeOn', start: 'movesOn', poses: 'rowOn' }
 
 /** Some leave the picture where it is and lie beside it with what one chooses. */
-export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'movesOn', 'rowOn', 'keepsOn'].includes(tool)
+export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'keepsOn'].includes(tool)
 
 /** The card a tool belongs to. */
 export const cardOf = tool => desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))

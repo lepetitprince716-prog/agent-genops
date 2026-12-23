@@ -1,0 +1,149 @@
+{
+ "id": "grade",
+ "envelope": "change",
+ "place": 7,
+ "takes": {"idea": "words", "picture": "ungraded", "place": "place_if_any", "cube": "cube_if_any"},
+ "gives": "colours",
+ "controls": [
+  {
+   "id": "look",
+   "kind": "choice",
+   "options": {
+    "morning": {
+     "exposure": 0.2,
+     "contrast": -0.15,
+     "warmth": -0.34,
+     "tint": -0.04,
+     "saturation": -0.2,
+     "shadows_hue": 255,
+     "shadows_strength": 0.3,
+     "midtones_hue": 240,
+     "midtones_strength": 0.1,
+     "highlights_hue": 85,
+     "highlights_strength": 0.3
+    },
+    "afternoon": {
+     "exposure": 0.1,
+     "contrast": 0.12,
+     "warmth": 0.32,
+     "tint": 0.08,
+     "saturation": 0.12,
+     "shadows_hue": 300,
+     "shadows_strength": 0.25,
+     "midtones_hue": 60,
+     "midtones_strength": 0.1,
+     "highlights_hue": 80,
+     "highlights_strength": 0.2
+    },
+    "lamplight": {
+     "exposure": -0.5,
+     "contrast": 0.28,
+     "warmth": 0.62,
+     "tint": 0.1,
+     "saturation": -0.05,
+     "shadows_hue": 30,
+     "shadows_strength": 0.15,
+     "midtones_hue": 60,
+     "midtones_strength": 0.1,
+     "highlights_hue": 85,
+     "highlights_strength": 0.1
+    },
+    "nightfall": {
+     "exposure": -1.4,
+     "contrast": 0.05,
+     "warmth": -0.5,
+     "tint": 0.06,
+     "saturation": -0.35,
+     "shadows_hue": 270,
+     "shadows_strength": 0.35,
+     "midtones_hue": 250,
+     "midtones_strength": 0.1,
+     "highlights_hue": 75,
+     "highlights_strength": 0.25
+    },
+    "rain": {
+     "exposure": -0.15,
+     "contrast": -0.12,
+     "warmth": -0.12,
+     "tint": -0.14,
+     "saturation": -0.45,
+     "shadows_hue": 220,
+     "shadows_strength": 0.22,
+     "midtones_hue": 200,
+     "midtones_strength": 0.08,
+     "highlights_hue": 200,
+     "highlights_strength": 0.05
+    },
+    "print": {
+     "exposure": 0.05,
+     "contrast": -0.32,
+     "warmth": 0.12,
+     "tint": 0.04,
+     "saturation": -0.25,
+     "shadows_hue": 195,
+     "shadows_strength": 0.3,
+     "midtones_hue": 60,
+     "midtones_strength": 0.15,
+     "highlights_hue": 88,
+     "highlights_strength": 0.4
+    },
+    "greys": {
+     "exposure": 0,
+     "contrast": 0.2,
+     "warmth": 0,
+     "tint": 0,
+     "saturation": -1,
+     "shadows_hue": 0,
+     "shadows_strength": 0,
+     "midtones_hue": 0,
+     "midtones_strength": 0,
+     "highlights_hue": 0,
+     "highlights_strength": 0
+    }
+   }
+  },
+  {"id": "only_there", "kind": "switch", "default": false, "only_for": ["picture"]}
+ ],
+ "choices": [
+  {
+   "id": "picture",
+   "graph": "picture.json",
+   "model": "",
+   "writing": "",
+   "dials": [
+    {"id": "exposure", "low": -2, "high": 2, "step": 0.01},
+    {"id": "contrast", "low": -1, "high": 1, "step": 0.01},
+    {"id": "warmth", "low": -1, "high": 1, "step": 0.01},
+    {"id": "tint", "low": -1, "high": 1, "step": 0.01},
+    {"id": "saturation", "low": -1, "high": 1, "step": 0.01},
+    {"id": "shadows_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "shadows_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "midtones_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "midtones_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "highlights_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "highlights_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "cube_amount", "low": 0, "high": 1, "step": 0.01, "inside": true}
+   ]
+  },
+  {
+   "id": "clip",
+   "graph": "clip.json",
+   "model": "",
+   "writing": "",
+   "dials": [
+    {"id": "exposure", "low": -2, "high": 2, "step": 0.01},
+    {"id": "contrast", "low": -1, "high": 1, "step": 0.01},
+    {"id": "warmth", "low": -1, "high": 1, "step": 0.01},
+    {"id": "tint", "low": -1, "high": 1, "step": 0.01},
+    {"id": "saturation", "low": -1, "high": 1, "step": 0.01},
+    {"id": "shadows_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "shadows_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "midtones_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "midtones_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "highlights_hue", "low": 0, "high": 360, "step": 1, "inside": true},
+    {"id": "highlights_strength", "low": 0, "high": 1, "step": 0.01, "inside": true},
+    {"id": "cube_amount", "low": 0, "high": 1, "step": 0.01, "inside": true}
+   ]
+  }
+ ]
+}

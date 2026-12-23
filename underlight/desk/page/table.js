@@ -17,6 +17,7 @@ import { isOver, over, told as saidOf } from './moved/moved.js'
 import { partsOver } from './finish/parts.js'
 import { grown, isLarger, largerOver, magnified } from './finish/larger.js'
 import { beyondOver, grownOver, grownRatio, grownTold, growing, isGrown } from './beyond/beyond.js'
+import { gradeOver } from './grade/grade.js'
 import { act } from './sign.js'
 import { isYours, outside } from './outside.js'
 import { askedBy, question, questionKey } from './guest.js'
@@ -52,7 +53,7 @@ view(() => {
   body.toggle('tooled', Boolean(tool) && !liesBeside(tool))
   body.toggle('circling', liesBeside(tool))
   const isShown = Boolean(version || coming) && !tool, beside = isShown && ratio >= .98 && liesLarger(ratio)
-  body.toggle('tall', isShown && ratio < .98 || beside)
+  body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && ratio < .98 || beside)
   body.toggle('flat', beside)
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
@@ -76,7 +77,7 @@ function withTool(tool, version, name) {
     staged, five: () => strip(version),
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
     partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))), paperOn: () => besides(beyondOver(version, name, widest(), cardOf(tool), () => hold('paperOn', ''))),
-    ...Object.fromEntries(Object.entries({ movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
+    ...Object.fromEntries(Object.entries({ gradeOn: gradeOver, movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
   if (liesBeside(tool)) return h('section', { class: `sheet picture on-top ${tool === 'paperOn' ? 'papered' : 'slipped'}` }, over[tool](), paper())

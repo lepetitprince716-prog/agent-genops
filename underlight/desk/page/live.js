@@ -4,7 +4,7 @@ import { desk, drewWith, followTop, listenToHand, model, show, turnedSince } fro
 import { act, lift } from './actions.js'
 import { dials, own, valueOf } from './dials.js'
 
-const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'partsOn', 'largerOn', 'paperOn', 'movesOn', 'rowOn', 'keepsOn', 'savingOn']
+const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'keepsOn', 'savingOn']
 const acts = new Set(), steps = []
 
 let down = false

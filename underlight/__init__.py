@@ -14,6 +14,7 @@ from . import (
     drawings,
     export,
     finish,
+    grade,
     light,
     models,
     moving,

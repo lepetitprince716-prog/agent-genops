@@ -21,6 +21,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `words` | puts a sentence into English for a model that reads nothing else |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
 | `light` | one or two lamps over a picture: only light and shade change |
+| `grade` | other colours for a picture or a clip: exposure, contrast, warmth, a pull for each tone, looks, `.cube` files |
 | `solid` | a drawn thing as a 3D model: turned on the page, saved for Blender or a printer, with bones, on the stage |
 | `stage` | grey shapes, people in poses, a camera and a lamp, set up before a picture is drawn; also in Blender |
 | `workshop` | cards a person made: of a workflow they found, or of what they just did |

@@ -1,0 +1,20 @@
+{
+ "grade.and": ", ",
+ "grade.exposure.more": "더 밝게",
+ "grade.exposure.less": "더 어둡게",
+ "grade.contrast.more": "더 또렷하게",
+ "grade.contrast.less": "빛바래게",
+ "grade.warmth.more": "더 따뜻하게",
+ "grade.warmth.less": "더 차갑게",
+ "grade.tint.more": "분홍빛으로",
+ "grade.tint.less": "초록빛으로",
+ "grade.saturation.more": "더 선명하게",
+ "grade.saturation.less": "더 옅게",
+ "trouble.clip_has_no_place": "영상은 전체가 함께 바뀝니다. 동그라미는 움직임을 따라가지 못해요.",
+ "trouble.clip_has_no_place.make": "전체 색 바꾸기",
+ "trouble.not_a_cube": "{given}에 색 표가 없습니다. 원래 프로그램에서 3D LUT .cube로 다시 내보내 주세요.",
+ "trouble.no_such_file.list_cards": "여기에 넣을 수 있는 것 보기",
+ "trouble.nothing_graded": "아직 그림 본래의 색이라 .cube로 저장할 것이 없습니다.",
+ "trouble.nothing_graded.make": "밝기를 고르게 하기",
+ "trouble.cannot_save.save_cube": "ComfyUI 폴더에 저장하기"
+}

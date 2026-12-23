@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -10,11 +9,10 @@ import torch
 from comfy_api.latest import io, ui
 
 from ..circle import pixels
+from ..circle.origin import file_of, texts_of
 from ..hub import places
 from . import lamps, shade, store
 from .forms import Forms, forms
-
-_LOADERS = ("LoadImage", "LoadImageOutput")
 
 
 @dataclass(frozen=True)
@@ -55,11 +53,11 @@ class FeelForms(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, picture: torch.Tensor, depth=None) -> list[str]:
-        return [] if depth is not None or cls._kept(_file(cls.hidden)) else ["depth"]
+        return [] if depth is not None or cls._kept(file_of(cls.hidden)) else ["depth"]
 
     @classmethod
     def execute(cls, picture: torch.Tensor, depth=None) -> io.NodeOutput:
-        file = _file(cls.hidden)
+        file = file_of(cls.hidden)
         if known := cls._kept(file):
             return io.NodeOutput(Seen(known, file))
         found = forms(picture[0, ..., :3].float().cpu().numpy(), depth["depth"][0].float().cpu().numpy(), depth["sky"][0].float().cpu().numpy() if "sky" in depth else None)
@@ -121,7 +119,7 @@ class KeepLight(io.ComfyNode):
             values = original.with_change((np.abs(gain - 1) > 1e-4).any(-1), shade.brighten(colours, gain))
         folder, name, count, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), shown.shape[1], shown.shape[0])
         file = f"{name}_{count:05}_.png"
-        pixels.write(Path(folder) / file, replace(values, texts=_texts(cls.hidden)))
+        pixels.write(Path(folder) / file, replace(values, texts=texts_of(cls.hidden)))
         return io.NodeOutput(ui=ui.SavedImages([ui.SavedResult(file, subfolder, io.FolderType.output)]))
 
 
@@ -135,21 +133,3 @@ def _sliders(before: str, start: lamps.Lamp) -> list[io.Float.Input]:
         io.Float.Input(before + name, default=getattr(start, name), min=lamps.LIMITS[name][0], max=lamps.LIMITS[name][1], step=0.01, display_mode=io.NumberDisplay.slider, tooltip=said[name])
         for name in lamps.NAMES
     ]
-
-
-def _file(hidden: io.HiddenHolder) -> Path | None:
-    prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
-    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
-    name = node.get("inputs", {}).get("image")
-    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
-        return None
-    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
-
-
-def _texts(hidden: io.HiddenHolder) -> dict[str, str]:
-    from comfy.cli_args import args
-
-    if args.disable_metadata:
-        return {}
-    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}

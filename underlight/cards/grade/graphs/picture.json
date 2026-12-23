@@ -1,0 +1,181 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "exposure": [
+    "grade.exposure"
+   ],
+   "contrast": [
+    "grade.contrast"
+   ],
+   "warmth": [
+    "grade.warmth"
+   ],
+   "tint": [
+    "grade.tint"
+   ],
+   "saturation": [
+    "grade.saturation"
+   ],
+   "shadows_hue": [
+    "grade.shadows_hue"
+   ],
+   "shadows_strength": [
+    "grade.shadows_strength"
+   ],
+   "midtones_hue": [
+    "grade.midtones_hue"
+   ],
+   "midtones_strength": [
+    "grade.midtones_strength"
+   ],
+   "highlights_hue": [
+    "grade.highlights_hue"
+   ],
+   "highlights_strength": [
+    "grade.highlights_strength"
+   ],
+   "cube_amount": [
+    "grade.cube_amount"
+   ],
+   "cube": [
+    "grade.cube"
+   ],
+   "place": [
+    "grade.place"
+   ],
+   "only_there": [
+    "grade.only_there"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "grade": {
+    "parts": [
+     "grade"
+    ],
+    "title": "card.grade",
+    "at": [
+     420,
+     0
+    ],
+    "size": [
+     380,
+     360
+    ],
+    "names": {
+     "picture": "picture",
+     "graded picture": "result",
+     "UNDERLIGHT_GRADE": "grade"
+    },
+    "show": [
+     {
+      "control": "exposure",
+      "label": "knob.exposure"
+     },
+     {
+      "control": "contrast",
+      "label": "knob.contrast"
+     },
+     {
+      "control": "warmth",
+      "label": "knob.warmth"
+     },
+     {
+      "control": "tint",
+      "label": "knob.tint"
+     },
+     {
+      "control": "saturation",
+      "label": "knob.saturation"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     0
+    ],
+    "names": {
+     "picture": "result",
+     "grade": "grade"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "grade": "part.grade",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "grade": {
+  "class_type": "UnderlightGrade",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "exposure": 0.0,
+   "contrast": 0.0,
+   "warmth": 0.0,
+   "tint": 0.0,
+   "saturation": 0.0,
+   "shadows_hue": 0.0,
+   "shadows_strength": 0.0,
+   "midtones_hue": 0.0,
+   "midtones_strength": 0.0,
+   "highlights_hue": 0.0,
+   "highlights_strength": 0.0,
+   "cube": "",
+   "cube_amount": 1.0,
+   "place": "",
+   "only_there": false
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepGrade",
+  "inputs": {
+   "picture": [
+    "grade",
+    0
+   ],
+   "grade": [
+    "grade",
+    1
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

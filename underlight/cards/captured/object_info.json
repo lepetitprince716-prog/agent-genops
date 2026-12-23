@@ -5570,5 +5570,570 @@
   "search_aliases": null,
   "essentials_category": null,
   "has_intermediate_output": false
+ },
+ "LoadVideo": {
+  "input": {
+   "required": {
+    "file": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [],
+      "video_upload": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "file"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VIDEO"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "VIDEO"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "LoadVideo",
+  "display_name": "Load Video",
+  "description": "",
+  "python_module": "comfy_extras.nodes_video",
+  "category": "video",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": [
+   "import video",
+   "open video",
+   "video file"
+  ],
+  "essentials_category": "Basics",
+  "has_intermediate_output": true
+ },
+ "UnderlightGrade": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "exposure": [
+     "FLOAT",
+     {
+      "tooltip": "In stops: 1 is twice the light.",
+      "default": 0.0,
+      "min": -2,
+      "max": 2,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "contrast": [
+     "FLOAT",
+     {
+      "tooltip": "Below 0 it fades like paper in the sun.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "warmth": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is cold, 1 is warm. White takes the colour of the light.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "tint": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is green, 1 is pink.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "saturation": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is without colour. Above 0, colours that are strong already move less.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "shadows_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "shadows_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "midtones_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "midtones_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "highlights_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "highlights_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "cube": [
+     "STRING",
+     {
+      "tooltip": "A .cube file in the input folder. Empty for none.",
+      "default": "",
+      "multiline": false
+     }
+    ],
+    "cube_amount": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "place": [
+     "STRING",
+     {
+      "tooltip": "A picture in the input folder whose see-through part is a circled place. Empty for the whole picture.",
+      "default": "",
+      "multiline": false
+     }
+    ],
+    "only_there": [
+     "BOOLEAN",
+     {
+      "tooltip": "Only the circled place changes. Off: only the circled place stays.",
+      "default": false
+     }
+    ]
+   },
+   "optional": {
+    "mask": [
+     "MASK",
+     {
+      "tooltip": "Instead of a circled place."
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "exposure",
+    "contrast",
+    "warmth",
+    "tint",
+    "saturation",
+    "shadows_hue",
+    "shadows_strength",
+    "midtones_hue",
+    "midtones_strength",
+    "highlights_hue",
+    "highlights_strength",
+    "cube",
+    "cube_amount",
+    "place",
+    "only_there"
+   ],
+   "optional": [
+    "mask"
+   ],
+   "hidden": [
+    "prompt",
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "UNDERLIGHT_GRADE"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "graded picture",
+   "grade"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightGrade",
+  "display_name": "Grade the colours",
+  "description": "Light and colour of a picture, in a space where equal steps look equal. With everything at 0 nothing changes. A .cube from elsewhere can lie on top.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightKeepGrade": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "grade": [
+     "UNDERLIGHT_GRADE",
+     {}
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "grade",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeepGrade",
+  "display_name": "Save, in the picture's own bits",
+  "description": "Puts the colours into the original file's own pixels: 8 or 16 bits, transparency and colour profile stay. When nothing was changed, the file itself is copied.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightGradeClip": {
+  "input": {
+   "required": {
+    "video": [
+     "VIDEO",
+     {}
+    ],
+    "exposure": [
+     "FLOAT",
+     {
+      "tooltip": "In stops: 1 is twice the light.",
+      "default": 0.0,
+      "min": -2,
+      "max": 2,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "contrast": [
+     "FLOAT",
+     {
+      "tooltip": "Below 0 it fades like paper in the sun.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "warmth": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is cold, 1 is warm. White takes the colour of the light.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "tint": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is green, 1 is pink.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "saturation": [
+     "FLOAT",
+     {
+      "tooltip": "-1 is without colour. Above 0, colours that are strong already move less.",
+      "default": 0.0,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "shadows_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "shadows_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "midtones_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "midtones_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "highlights_hue": [
+     "FLOAT",
+     {
+      "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "default": 0.0,
+      "min": 0,
+      "max": 360,
+      "step": 1.0,
+      "display": "slider"
+     }
+    ],
+    "highlights_strength": [
+     "FLOAT",
+     {
+      "tooltip": "How much of that colour these tones take on.",
+      "default": 0.0,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "cube": [
+     "STRING",
+     {
+      "tooltip": "A .cube file in the input folder. Empty for none.",
+      "default": "",
+      "multiline": false
+     }
+    ],
+    "cube_amount": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01,
+      "display": "slider"
+     }
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/clip",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "video",
+    "exposure",
+    "contrast",
+    "warmth",
+    "tint",
+    "saturation",
+    "shadows_hue",
+    "shadows_strength",
+    "midtones_hue",
+    "midtones_strength",
+    "highlights_hue",
+    "highlights_strength",
+    "cube",
+    "cube_amount",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VIDEO"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "graded clip"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightGradeClip",
+  "display_name": "Grade a clip",
+  "description": "The colours of a whole clip, by the same rule as a picture. Every frame stays at its moment, and the sound is copied as it is.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight/moving",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

@@ -8,6 +8,7 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
+from underlight.grade.numbers import NAMES
 from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.troubles import Trouble
 
@@ -23,7 +24,14 @@ GOES_TO = {
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
     "UnderlightLayMovement": {"steps": "steps", "cfg": "cfg", "sampler": "sampler", "scheduler": "scheduler"},
     "UnderlightRingByRing": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"},
+    **dict.fromkeys(("UnderlightGrade", "UnderlightGradeClip"), {name: name for name in (*NAMES, "cube_amount")}),
 }
+SAMPLES = ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement", "UnderlightRingByRing")
+
+
+def has_its_own_name(card, dial):
+    """A card without a model may turn something that is no dial of a model. Then it says itself what that is called."""
+    return all(f"card.{card.id}.knob.{dial.id}" in texts.load(language) for language in ("en", "zh-Hans", "zh-Hant", "ja", "ko"))
 
 
 def every():
@@ -43,7 +51,7 @@ def other_than(dial, tested):
 class Dials(unittest.TestCase):
     def test_every_dial_changes_the_job_where_it_should_and_nowhere_else(self):
         for card, choice in every():
-            settings = card.settings({"seed": 1}, choice)
+            settings = card.settings({"seed": 1} if any(control.id == "seed" for control in card.controls) else {}, choice)
             before = card.graph(choice, settings)
             for dial in choice.dials:
                 wanted = other_than(dial, settings[dial.id])
@@ -55,7 +63,7 @@ class Dials(unittest.TestCase):
         for card, choice in every():
             tested = card.tested(choice)
             for dial in choice.dials:
-                self.assertIn(dial.id, WORLD)
+                self.assertTrue(dial.id in WORLD or has_its_own_name(card, dial), f"{card.id} {dial.id}")
                 self.assertEqual(dial.fitted(tested[dial.id]), tested[dial.id], f"{card.id} {choice.id} {dial.id}")
                 self.assertTrue(2 <= len(dial.spread(tested[dial.id])) <= 5)
         for path in Path(shelf.HERE).glob("*/card.json"):
@@ -73,12 +81,15 @@ class Dials(unittest.TestCase):
             for its in card.recipe(choice)["cards"].values():
                 for item in its.get("show", ()):
                     if item["control"] in outside and item["control"] not in its_own:
-                        self.assertEqual(item["label"], f"dial.{item['control']}")
+                        self.assertEqual(item["label"], f"{'dial' if item['control'] in WORLD else 'knob'}.{item['control']}")
 
     def test_a_dial_without_an_effect_is_not_there(self):
         """At a CFG of 1 the second pass is left out, so either it can be turned higher or it is not there. The first picture of a clip has no dials of its own."""
         for card, choice in every():
-            fixed = [node["inputs"]["cfg"] for name, node in card.graph(choice, {}).items() if not name.startswith("first_") and node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement", "UnderlightRingByRing") and isinstance(node["inputs"]["cfg"], (int, float))]
+            sampled = [node for name, node in card.graph(choice, {}).items() if not name.startswith("first_") and node["class_type"] in SAMPLES]
+            if not sampled and not choice.model:
+                continue
+            fixed = [node["inputs"]["cfg"] for node in sampled if isinstance(node["inputs"]["cfg"], (int, float))]
             dial = choice.dial("cfg")
             self.assertTrue(dial.high > 1 if dial else {*fixed} == {1.0}, f"{card.id} {choice.id}")
 

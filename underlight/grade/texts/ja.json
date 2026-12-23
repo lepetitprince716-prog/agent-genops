@@ -1,0 +1,20 @@
+{
+ "grade.and": "、",
+ "grade.exposure.more": "明るく",
+ "grade.exposure.less": "暗く",
+ "grade.contrast.more": "くっきり",
+ "grade.contrast.less": "色あせて",
+ "grade.warmth.more": "温かく",
+ "grade.warmth.less": "冷たく",
+ "grade.tint.more": "ピンク寄り",
+ "grade.tint.less": "緑寄り",
+ "grade.saturation.more": "鮮やかに",
+ "grade.saturation.less": "淡く",
+ "trouble.clip_has_no_place": "動画は全体の色が変わります。囲みは動きについていけません。",
+ "trouble.clip_has_no_place.make": "全体の色を変える",
+ "trouble.not_a_cube": "{given} に色の表が見つかりません。元のソフトで 3D LUT の .cube として書き出し直してください。",
+ "trouble.no_such_file.list_cards": "ここに入れられるものを読む",
+ "trouble.nothing_graded": "まだ元の色のままなので、.cube に保存するものがありません。",
+ "trouble.nothing_graded.make": "明るさを整える",
+ "trouble.cannot_save.save_cube": "ComfyUI のフォルダーに保存する"
+}

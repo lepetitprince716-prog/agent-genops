@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -12,8 +11,8 @@ from comfy_api.latest import io, ui
 
 from . import area as places
 from . import meeting, pixels, reach
+from .origin import file_of, texts_of
 
-_LOADERS = ("LoadImage", "LoadImageOutput")
 _EDGE = 12
 _SEEN = 4
 
@@ -63,7 +62,7 @@ class CutOutPlace(io.ComfyNode):
         piece = _sized(picture[:, rows, columns, :3], across, down)
         inside = torch.from_numpy(area[rows, columns].astype(np.float32))[None, ..., None]
         place = _sized(inside, across, down)[..., 0]
-        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, places.kept(said, width, height), box, _file(cls.hidden)))
+        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, places.kept(said, width, height), box, file_of(cls.hidden)))
 
 
 class Redraw(io.ComfyNode):
@@ -195,7 +194,7 @@ class KeepTheRest(io.ComfyNode):
             original = pixels.Pixels(_bytes(before[lies.rows]))
         if cut.old:
             original = original.on_paper(lies.left, lies.top, before.shape[1], before.shape[0])
-        original = replace(original, texts=_texts(cls.hidden))
+        original = replace(original, texts=texts_of(cls.hidden))
         saved = []
         for image in picture[..., :3]:
             changed = cut.area if cut.old else (image != before).any(-1).cpu().numpy()
@@ -213,24 +212,5 @@ def _sized(image: torch.Tensor, width: int, height: int) -> torch.Tensor:
     return turned.movedim(1, -1).clamp(0, 1).to(image)
 
 
-def _file(hidden: io.HiddenHolder) -> Path | None:
-    """The file behind the picture, if it comes straight from a loader. ComfyUI hands on colours only, not where they are from."""
-    prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
-    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
-    name = node.get("inputs", {}).get("image")
-    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
-        return None
-    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
-
-
 def _bytes(colours: torch.Tensor) -> np.ndarray:
     return (colours.float().cpu().numpy() * 255).round().clip(0, 255).astype(np.uint8)
-
-
-def _texts(hidden: io.HiddenHolder) -> dict[str, str]:
-    from comfy.cli_args import args
-
-    if args.disable_metadata:
-        return {}
-    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}

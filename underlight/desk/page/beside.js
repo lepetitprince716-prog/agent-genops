@@ -15,7 +15,7 @@ const lifted = () => desk.workflows?.carried() || paperNote()
 /** What lies beside a tall picture: what an AI asks, what an own picture can become, or the way it came. A wide one leaves no room for it. */
 view(() => {
   const version = top(), asked = question(), has = document.body.classList
-  const free = version && has.contains('tall') && !desk.open && !desk.turning && !desk.connecting && !desk.hand
+  const free = version && has.contains('tall') && !desk.open && !desk.turning && !desk.connecting && !desk.hand && !has.contains('circling')
   const kind = has.contains('paired') ? 'pair' : !free ? '' : asked ? 'asks' : isOwn(version) ? 'own' : desk.sheet.versions.filter(other => other.picture).length > 1 ? 'way' : ''
   place.hidden = !kind
   for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
