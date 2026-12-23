@@ -108,6 +108,9 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
   #bar .mine svg, #bar h1 span { display: none }
   #bar .act { min-width: 0 }
   #bar .act span { overflow: hidden; text-overflow: ellipsis }
+  #bar:has(.came) .ai { position: relative; flex: none }
+  #bar:has(.came) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
+  #bar .came { flex: none }
   :lang(en) #bar { gap: 8px }
   :lang(en) #bar h1 { font-size: 17px }
   .acts { gap: 14px }
