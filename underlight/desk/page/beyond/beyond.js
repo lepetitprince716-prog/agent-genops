@@ -4,6 +4,7 @@ import { desk, nameOf, pictureAt } from '../state.js'
 import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
+import { begun } from '../begun.js'
 import { button, takes } from '../finish/beside.js'
 import { isAny, moved, none, pulled, ratios, shaped, shapeOf, SIDES, sizeWith } from './papers.js'
 
@@ -26,7 +27,7 @@ const lies = (paper, size) => {
 
 /** The picture on the table with a grip on every edge and corner. What is pulled is blank paper. */
 export function beyondOver(version, name, width, card, away) {
-  const size = [version.width, version.height]
+  const size = [version.width, version.height], work = begun('paperOn', name + version.picture), keep = () => work.keep(touched || words ? { paper, touched, words } : null)
   let known = null, paper = none(), touched = false, shape = '', scale = 0, pulling = false, words = ''
 
   const image = h('img', { src: pictureAt(name, version.picture, width), alt: version.idea, draggable: 'false' })
@@ -36,7 +37,7 @@ export function beyondOver(version, name, width, card, away) {
   const field = h('div', { class: 'table-top' }, sheet)
   const picture = h('div', { class: 'beyond-tool' }, h('div', { class: 'head' }, h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))), field)
   const beside = h('div', { class: 'choosing' })
-  const text = h('textarea', { rows: 1, maxlength: 600, placeholder: say('beyond.what'), 'aria-label': say('beyond.what'), oninput: event => { words = event.target.value; slip.classList.toggle('empty', !words) },
+  const text = h('textarea', { rows: 1, maxlength: 600, placeholder: say('beyond.what'), 'aria-label': say('beyond.what'), oninput: event => { words = event.target.value; keep(); slip.classList.toggle('empty', !words) },
     onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (ready()) start() } } })
   const slip = h('div', { class: 'slip empty', onclick: () => text.focus() }, text)
 
@@ -137,6 +138,7 @@ export function beyondOver(version, name, width, card, away) {
   const back = () => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(isStep()), onclick: stepBack }, h('i', { class: 'farther' }), h('span', {}, say('beyond.step_back')))
 
   function draw() {
+    if (known) keep()
     fit()
     queueMicrotask(drawPens)
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('beyond.looking')))
@@ -163,6 +165,7 @@ export function beyondOver(version, name, width, card, away) {
   ask('lay_paper', { sheet: desk.sheet.id, version: version.id }).then(async answer => {
     if (!answer.ok) { await ask_for('lay_paper', { sheet: desk.sheet.id, version: version.id }); return away() }
     known = answer.result
+    if (work.had) ({ paper, touched, words } = work.had), text.value = words, slip.classList.toggle('empty', !words)
     if (desk.next.trim()) { words = text.value = desk.next.trim(); slip.classList.remove('empty') }
     draw()
   })

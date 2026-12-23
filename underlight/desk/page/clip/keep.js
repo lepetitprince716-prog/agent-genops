@@ -5,13 +5,15 @@ import { act as ask } from '../actions.js'
 import { act } from '../sign.js'
 import { button } from '../finish/beside.js'
 import { film } from './film.js'
+import { begun } from '../begun.js'
 
 const KINDS = ['mine', 'mp4', 'gif', 'webp']
 
 /** Where the clip goes decides what it is saved as. */
 export function keepOver(version, name, width, card, away) {
   const beside = h('div', { class: 'moves' })
-  let kind = 'mine'
+  const work = begun('keepsOn', name + version.picture)
+  let kind = work.had ?? 'mine'
 
   async function save() {
     beside.replaceChildren(h('p', { class: 'line', role: 'status' }, say(kind === 'gif' || kind === 'webp' ? 'clip.keep.making' : 'clip.keep.writing')))
@@ -22,7 +24,7 @@ export function keepOver(version, name, width, card, away) {
   }
 
   function draw() {
-    beside.replaceChildren(h('div', { class: 'kept-as', role: 'radiogroup', 'aria-label': say('clip.keep.as') }, ...KINDS.map(one => h('label', {}, h('input', { type: 'radio', name: 'kept-as', checked: one === kind, onchange: () => { kind = one } }), h('span', {}, say(`clip.keep.${one}`)), h('span', { class: 'quiet' }, say(`clip.keep.${one}.for`))))),
+    beside.replaceChildren(h('div', { class: 'kept-as', role: 'radiogroup', 'aria-label': say('clip.keep.as') }, ...KINDS.map(one => h('label', {}, h('input', { type: 'radio', name: 'kept-as', checked: one === kind, onchange: () => { kind = one; work.keep(one) } }), h('span', {}, say(`clip.keep.${one}`)), h('span', { class: 'quiet' }, say(`clip.keep.${one}.for`))))),
       h('div', { class: 'start' }, button(say('desk.save'), save)))
   }
   draw()

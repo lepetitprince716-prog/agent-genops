@@ -126,6 +126,8 @@
  "desk.use_whole": "写真全体を使う",
  "desk.use_paper": "紙だけを使う",
  "desk.arriving": "机に置いています",
+ "desk.came": "新しい絵が届きました",
+ "desk.came.drawing": "もう一枚描いています",
  "desk.lack.where": "保存先は {folder}、空きは {free}",
  "desk.lack.show": "ダウンロード先",
  "desk.lack.which": "どのファイル？",

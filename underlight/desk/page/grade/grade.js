@@ -11,6 +11,7 @@ import { address } from '../clip/film.js'
 import { Graded, RULERS, TONES, rests } from './rule.js'
 import { discs, tones } from './tones.js'
 import { circling } from './circling.js'
+import { begun } from '../begun.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('grade.css', import.meta.url).href }))
 
@@ -28,7 +29,8 @@ export function gradeOver(version, name, width, card, away) {
   const canvas = h('canvas', { role: 'img', 'aria-label': say('grade.stage') }), view = h('div', { class: 'view over grading' }), beside = h('div', { class: 'grades' })
   const stageActs = h('div', { class: 'acts' })
   let first = null, known = null, said = { ...REST }, start = { ...REST }, painter = null, thumbs = null, source = null
-  let place = '', onlyThere = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false
+  let place = '', onlyThere = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false, ready = false
+  const work = begun('gradeOn', name + version.picture)
 
   const strip = tones(), wheels = discs(say, change => { Object.assign(said, change); turned() })
   const rulers = RULERS.map(id => {
@@ -38,6 +40,7 @@ export function gradeOver(version, name, width, card, away) {
   const much = slim({ name: say('card.grade.knob.cube_amount'), back: say('grade.back'), low: 0, high: 1, turned: value => { amount = value; turned() } })
 
   function turned() {
+    if (ready) work.keep({ said, start, place, onlyThere, cube: cube?.name, amount, lent })
     saved = ''
     tick()
     pressed()
@@ -237,10 +240,13 @@ export function gradeOver(version, name, width, card, away) {
       thumbs.painter.picture(small)
     } catch { thumbs = null }
     beside.style.setProperty('--shape', Math.min(Math.max(wide / high, .8), 1.5))
-    put(known.graded ? known.said : known.tidy)
+    const had = work.had ?? { said: known.graded ? known.said : known.tidy, place: known.place, onlyThere: known.only_there, cube: known.cube, amount: known.cube_amount }
+    lent = had.lent ?? null
+    put(had.said, had.start)
     lie()
-    if (known.cube) layTable(await must('show_cube', { cube: known.cube }), known.cube_amount)
-    if (known.place) { place = known.place; await where(known.only_there) }
+    if (had.cube) layTable(await must('show_cube', { cube: had.cube }), had.amount)
+    if (had.place) { place = had.place; await where(had.onlyThere) }
+    ready = true
     if (painter && !still.matches) requestAnimationFrame(() => { view.classList.add('runs'); setTimeout(() => view.classList.remove('runs'), 2200) })
     showDesk()
   }

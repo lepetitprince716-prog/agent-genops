@@ -107,7 +107,7 @@ export const readAgain = () => desk.sheet && !desk.closed && lift(desk.sheet.id,
 hear('turned', told => {
   // What an AI turns or lays out is seen at once, unless a tool is in the hand.
   const byAi = Object.values(told.turned).some(({ by }) => by !== PERSON), laidOut = told.outside && String(told.outside) !== String(desk.sheet?.outside)
-  if (told.sheet === desk.sheet?.id && (byAi || laidOut) && !IN_HAND.some(name => desk[name])) desk.turning = true
+  if (told.sheet === desk.sheet?.id && (byAi || laidOut) && !IN_HAND.some(name => desk[name]) && !desk.stage) desk.turning = true
   for (const sheet of new Set([desk.sheet, desk.heard[told.sheet]])) {
     const its = sheet?.id === told.sheet && sheet.versions.find(version => version.id === told.version)
     if (its && told.turns >= (sheet.turns ?? 0)) { its.turned = told.turned; Object.assign(sheet, { outside: told.outside, turns: told.turns }) }

@@ -1,33 +1,31 @@
 import { h } from '../dom.js'
 import { ask, say, size } from '../server.js'
-import { desk, nameOf, show, view } from '../state.js'
+import { desk, show, view } from '../state.js'
 import { act as send, copyLetter, sendOrKeep } from '../actions.js'
 import { button, ruler, styled } from '../finish/beside.js'
 import { drawPens } from '../pens.js'
 import { inTwo } from '../names.js'
 import { act } from '../sign.js'
-import { toolOn } from '../taking.js'
+import { toolOn } from '../hand.js'
+import { begun } from '../begun.js'
 
 styled()
-
-/** What was chosen for a picture and not made yet, by the picture and the card. It lies there again when one comes back. */
-const begun = new Map()
 
 let voice = null
 view(() => { if (voice && !['movesOn', 'rowOn'].includes(toolOn())) { if (desk.speaks === voice) desk.speaks = null; voice = null } })
 
 /**
+ * `work` is what was begun for this picture and not made yet, with `own` as the caller gave it.
  * Everything that is chosen before a clip is made: the sentence, how, how long, how large. What the person touched is yellow and theirs;
  * the rest is what the clip on the table was made with, or what was tested.
  * `more` gives the caller's own rows and, as `beside`, what stands next to the ways. `ready` says whether there is something to begin with, `go(given)` begins.
  */
-export function choices(card, made, { hint, more = () => [], beside = () => null, own = () => ({}), pictures, ready = () => true, go }) {
-  const place = h('div', { class: 'moves' }), key = `${nameOf(desk.sheet.id, desk.sheet.now)}/${card.id}`
+export function choices(card, made, { hint, more = () => [], beside = () => null, own = () => ({}), pictures, ready = () => true, go, work }) {
+  const place = h('div', { class: 'moves' })
   const held = Object.fromEntries((made?.touched ?? []).filter(name => name !== 'model' && name in made.settings).map(name => [name, made.settings[name]]))
-  const its = begun.get(key) ?? { words: made?.idea ?? '', mine: held, way: made?.touched.includes('model') ? made.choice : null }
+  const its = work.had?.its ?? { words: made?.idea ?? '', mine: held, way: made?.touched.includes('model') ? made.choice : null }
   if (desk.next.trim()) its.words = desk.next
   desk.next = ''
-  begun.set(key, its)
   const words = h('textarea', { name: 'moves', rows: 1, placeholder: say('clip.like'), 'aria-label': say('clip.words'), oninput: () => { its.words = words.value; paint() }, onkeydown: event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() }
   } })
@@ -39,7 +37,7 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
   const offered = () => { const best = card.models.find(({ fit }) => !['card', 'memory'].includes(fit)) ?? card.models.at(-1); return card.models.filter(one => one.loads === best.loads || one === model()) }
   const same = () => made?.choice === model().id
   const value = (name, tested) => its.mine[name] ?? (made && (same() || !model().dials.some(({ id }) => id === name)) ? made.settings[name] : undefined) ?? tested
-  const set = (name, to) => { if (to === null) delete its.mine[name]; else its.mine[name] = to }
+  const set = (name, to) => { if (to === null) delete its.mine[name]; else its.mine[name] = to; keep() }
   const settings = () => Object.fromEntries(Object.entries(its.mine).filter(([name]) => card.settings.some(({ id, only_for: only = [model().id] }) => id === name && only.includes(model().id)) || model().dials.some(({ id }) => id === name)))
 
   const wanted = () => ({ idea: words.value.trim(), card: card.id, model: its.way ?? '', settings: { ...settings(), ...own() } })
@@ -47,10 +45,12 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
   function begin() {
     if (!words.value.trim() || !ready()) return words.focus()
     begins.disabled = true
-    Promise.resolve(go(wanted())).then(drawn => { if (drawn) begun.delete(key) }).finally(() => { begins.disabled = false })
+    Promise.resolve(go(wanted())).finally(() => { begins.disabled = false })
   }
 
+  const keep = () => work.keep({ its, own: own() })
   function paint() {
+    keep()
     first.textContent = model().fetch ? say('desk.get_first', { size: size(model().fetch) }) : ''
     slip.classList.toggle('empty', !words.value)
     begins.disabled = !words.value.trim() || !ready()
@@ -89,12 +89,12 @@ export function choices(card, made, { hint, more = () => [], beside = () => null
     letter: () => send('write_letter', { idea: words.value.trim(), card: card.id, model: model().id }),
     answered: async answer => {
       const its = wanted()
-      if (await sendOrKeep('take_answer', { ...its, sheet: desk.sheet.id, answer, written_for: model().id })) begun.delete(key)
+      await sendOrKeep('take_answer', { ...its, sheet: desk.sheet.id, answer, written_for: model().id })
     }
   }
   draw()
   if (!its.words && matchMedia('(pointer: fine)').matches) setTimeout(() => words.focus({ preventScroll: true }))
-  return { place, draw, time }
+  return { place, draw, time, keep }
 }
 
 /** One step back: from the talk with an AI to what was chosen, from there to the picture. */

@@ -1,25 +1,75 @@
 import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
-import { desk, drawnFromWords, filmOf, followTop, isWall, model, mover, nameOf, onlyWords, rest, show, top } from './state.js'
+import { made } from './begun.js'
+import { staying } from './staying.js'
+import { desk, drawnFromWords, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, top, view } from './state.js'
+import { inHand, putAway, toolOn } from './hand.js'
 
 export async function act(name, given = {}) {
+  asking++
   const answer = await ask(name, given)
+  asking--
   if (answer.ok) desk.trouble = null
   else if (answer.closed) desk.closed = true
   else desk.trouble = { ...answer.trouble, tried: name, given }
+  if (answer.ok && answer.result?.version) ownVersion(answer.result.sheet ?? given.sheet, answer.result.version)
   show()
   return answer.ok ? answer.result : null
 }
 
+let asking = 0
+const without = name => desk.came.filter(one => one.name !== name)
+/** What this page asked for itself is no news. */
+function ownVersion(sheet, version) {
+  const name = nameOf(sheet, version)
+  if (desk.came.some(one => one.name === name) || sheet === desk.sheet?.id && !desk.sheet.versions.some(({ id }) => id === version)) desk.mine = name
+  desk.came = without(name)
+}
+
+const versionOf = name => { const [sheet, version] = name.split('/'); return desk.heard[sheet]?.versions.find(({ id }) => id === version) }
+/** What somebody else put on the desk while a tool was in the hand: the newest, until it was looked at. What comes while this page asks for something may be its own. */
+export const came = () => desk.came.findLast(({ name, sure }) => (sure || !asking) && ['waiting', 'drawing', 'done', 'yours'].includes(versionOf(name)?.state)) ?? null
+export const isComing = ({ name }) => ['waiting', 'drawing'].includes(versionOf(name)?.state)
+export const tellOf = name => { if (name !== desk.mine) desk.came = [...without(name), { name, sure: !asking }] }
+export function lookAt({ name }) {
+  const [sheet, version] = name.split('/')
+  desk.came = without(name)
+  desk.stage = null
+  return sheet === desk.sheet?.id ? putOnTop(version) : lift(sheet)
+}
+
+/** The sheet as it lies here once this is known of it. `taken`: the person laid that version on top. */
+export function received(sheet, taken = false) {
+  const { stays, came, sheet: its } = staying(desk.sheet, sheet, inHand() && !taken), left = desk.sheet?.id !== its?.id && desk.sheet?.id
+  desk.stays = stays
+  if (left) desk.came = desk.came.filter(({ name }) => !name.startsWith(`${left}/`))
+  for (const id of came) if (!desk.stage || !isBare(its.versions.find(version => version.id === id))) tellOf(nameOf(its.id, id))
+  if (its) desk.came = without(nameOf(its.id, its.now))
+  return its
+}
+
+/** Once the tool is gone the desk hears what lies here: what was made with it, or the picture it lay on. */
+let settling = false
+view(async () => {
+  if (!desk.stays || settling || asking || inHand()) return
+  const { id, now } = desk.sheet, its = desk.heard[id], own = desk.mine.startsWith(`${id}/`)
+  if (own && !versionOf(desk.mine)) return
+  settling = true
+  if (own && nameOf(id, its.now) === desk.mine) lay(its)
+  else await putBack(id, now)
+  settling = false
+})
+const putBack = (sheet, version) => act('put_on_top', { sheet, version })
+
 /** `known` is what the websocket had last told of the sheet when it was asked for. Whatever it told since then is newer than the answer. */
-export function lay(sheet, known = desk.heard[sheet?.id]) {
+export function lay(sheet, known = desk.heard[sheet?.id], taken = false) {
   const arrives = sheet?.id !== desk.sheet?.id || sheet?.versions.length !== desk.sheet?.versions.length
   const change = () => {
-    desk.sheet = sheet = desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id]
+    desk.sheet = received(desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id], taken)
     followTop()
     follow()
-    history.replaceState(null, '', sheet ? `#${sheet.id}` : location.pathname + location.search)
+    history.replaceState(null, '', desk.sheet ? `#${desk.sheet.id}` : location.pathname + location.search)
     show()
   }
   arrives ? settle(async () => { change(); await null }) : change()
@@ -61,12 +111,16 @@ export function wanted() {
 async function send(name, given) {
   desk.sending = true
   show()
+  const tool = toolOn(), on = tool && desk[tool]
+  // most cards begin from what lies on top, and that is what the person sees
+  if (tool && desk.stays && given.sheet === desk.sheet.id) await putBack(desk.sheet.id, desk.stays)
   const drawn = await act(name, given)
   desk.sending = false
   if (drawn) {
+    if (tool) made(tool, on)
     desk.unsent = desk.letterOut = desk.connecting = false
     desk.next = desk.hand = ''
-    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.partsOn = desk.largerOn = desk.paperOn = desk.gradeOn = desk.movesOn = desk.rowOn = desk.apartOn = desk.keepsOn = desk.savingOn = ''
+    putAway()
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
   }
@@ -222,7 +276,7 @@ export async function putOnTop(version) {
   if (!desk.sheet || version === desk.sheet.now) return
   desk.unsent = false
   const sheet = await act('put_on_top', { sheet: desk.sheet.id, version })
-  if (sheet) { rest(sheet); lay(sheet) }
+  if (sheet) { rest(sheet); lay(sheet, undefined, true) }
 }
 
 export function flip(step) {

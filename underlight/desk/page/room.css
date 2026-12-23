@@ -72,6 +72,7 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
 #bar .act { color: var(--bar) }
 #bar .ai { color: var(--text) }
 #bar .ai svg { color: var(--blue) }
+#bar .came { color: var(--text) }
 .lit #bar h1 { color: var(--bar) }
 .act { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; white-space: nowrap; text-decoration: none; border-radius: 3px }
 .act svg { width: 18px; height: 18px; flex: none }

@@ -126,6 +126,8 @@
  "desk.use_whole": "Use the whole photo",
  "desk.use_paper": "Use the paper only",
  "desk.arriving": "Putting it on the desk",
+ "desk.came": "A new picture is here",
+ "desk.came.drawing": "Another picture is being drawn",
  "desk.lack.where": "Goes to {folder}. {free} free there.",
  "desk.lack.show": "Download folder",
  "desk.lack.which": "Which files",

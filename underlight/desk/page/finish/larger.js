@@ -5,6 +5,7 @@ import { act as ask_for, putOnTop, sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
+import { begun } from '../begun.js'
 import { button, ruler, strengthOf, styled, takes, ways } from './beside.js'
 
 styled()
@@ -31,16 +32,18 @@ export function largerOver(version, name, width, card, away) {
     h('div', { class: 'view' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea })))
   const beside = h('div', { class: 'choosing' }), setting = card.settings.find(({ id }) => id === 'scale')
   const faces = desk.cards.find(({ takes }) => Object.values(takes).includes('places'))
-  let known = null, way = null, scale = null, much = null
+  const work = begun('largerOn', name + version.picture), keep = () => work.keep({ way, scale, much })
+  let known = null, { way = null, scale = null, much = null } = work.had ?? {}
 
   function draw() {
+    keep()
     queueMicrotask(drawPens)
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('parts.looking')))
     const times = scale ?? setting.default, its = taken(), size = [known.width, known.height].map(side => Math.round(side * times)), sharp = strengthOf(card, its)
     const most = Math.sqrt(known.most / known.width / known.height), tooLarge = times > most
     beside.replaceChildren(
       sizes([known.width, known.height], size, tooLarge && say('larger.too_large')),
-      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value }, draw), sharp && ruler(sharp, much, value => { much = value }, draw)].filter(Boolean),
+      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value; keep() }, draw), sharp && ruler(sharp, much, value => { much = value; keep() }, draw)].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge, its)))
   }
 

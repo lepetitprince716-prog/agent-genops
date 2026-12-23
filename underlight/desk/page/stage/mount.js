@@ -1,8 +1,10 @@
 import { h } from '../dom.js'
 import { act, fetchFirst, lift, sendOrKeep } from '../actions.js'
 import { ask, say, size } from '../server.js'
-import { desk, nameOf, pictureAt, show, top, view } from '../state.js'
+import { desk, isBare, nameOf, pictureAt, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
+import { inHand } from '../hand.js'
+import { begun } from '../begun.js'
 import { stage } from './stage.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('page.css', import.meta.url).href }))
@@ -11,10 +13,11 @@ let element = null, sheet = '', written = '', writer = ''
 
 /** The table shows the stage while it is up, whatever happens to the sheet under it. */
 export const staged = () => element
+/** The sheet it is written down on, empty while it lies nowhere. */
+export const stagedOn = () => element ? sheet : ''
 
 /** A grey picture is a stage. So is what was drawn from one, and it leads back there. */
 export const stageOf = version => version?.settings.stage ?? null
-const isBare = version => Boolean(stageOf(version)) && !version.card
 
 /** `seen` is a stage that lies nowhere yet, such as the view of a 3D model. It gets a sheet of its own once something on it is moved, and leaving it leads back. `entry` is a card that opens the stage at a beginning of its own. */
 export async function setUp(from = '', version = '', seen = null, entry = null) {
@@ -25,6 +28,8 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
   sheet = from
   writer = given.written_by
   written = JSON.stringify(given.stage)
+  // everything else on the stage is written down as it is moved
+  const work = begun('staged', from || entry?.id || '')
   let saving = Promise.resolve(), own = !from && !seen
   const keep = made => saving = saving.then(async () => {
     const kept = await act('keep_stage', { stage: made, sheet, ...!sheet && given.title && { title: given.title } })
@@ -33,8 +38,8 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
     if (sheet !== kept.sheet) { sheet = kept.sheet; await lift(sheet) }
   })
   const card = desk.cards.find(card => card.id === given.card), kindOf = model => card.models.find(one => one.id === (model || given.model))
-  element = stage({
-    given, words: given.idea || entry && desk.next || '', begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: given.prompt, say, keep, heard: show,
+  desk.stage = element = stage({
+    given, words: work.had?.words ?? (given.idea || entry && desk.next || ''), begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: work.had?.prompt ?? given.prompt, say, keep, heard() { const { words, prompt } = element.said(); work.keep({ words, prompt }); show() },
     away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
     strength: { ...given.strength }, models: { all: given.models, now: given.model, held: given.model_held },
     press(model) { const lack = lacking(kindOf(model)); return { says: lack?.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw') } },
@@ -57,7 +62,9 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
       // words this model cannot read are no reason for a download, and the server says what helps
       if (lack && (prompt || !kind.reads?.length || !NOT_LATIN.test(words))) return fetchFirst(lack.model, asked, name)
       await sendOrKeep(name, asked)
-      if (!desk.trouble) putAway()
+      if (desk.trouble) return
+      work.keep(null)
+      putAway()
     }
   })
   /** Until somebody has put something on it, an AI begins with an empty stage. */
@@ -94,7 +101,7 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/
 
 function putAway() {
-  element = desk.speaks = null
+  element = desk.stage = desk.speaks = null
   document.body.classList.remove('staging')
   show()
 }
@@ -102,6 +109,7 @@ function putAway() {
 /** What the person's AI set meanwhile comes onto the stage at once, and a picture that begins takes its place. */
 let asked = ''
 view(async () => {
+  if (element && !desk.stage) return putAway()
   element?.toggleAttribute('aside', desk.connecting || document.body.classList.contains('noted'))
   element?.pressed()
   if (!element || desk.sheet?.id !== sheet) return
@@ -119,7 +127,7 @@ let coming = false
 export async function standsNew(its) {
   const newest = its.versions.at(-1)
   if (element || !isBare(newest) || newest.touched.includes('stage') || Date.now() - Date.parse(newest.made_at) > JUST_NOW) return
-  if (document.body.classList.contains('tooled') || IN_HAND.some(name => desk[name])) return
+  if (inHand() || IN_HAND.some(name => desk[name])) return
   if (coming) return
   coming = true
   await lift(its.id)

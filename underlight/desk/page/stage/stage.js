@@ -19,7 +19,7 @@ const WINDOW = [1.2, 1.2, 0.9]
  * `models` is `{ all: [{ id, name }], now, held }`, `press(model)` what the one button says for it, `prompt` the words an AI wrote for the model.
  * `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on. `takePose(file)` answers the pose in a picture, or nothing.
  * `begun` is `{ title, words, beside }` for a card that is about one person: they are in the hand from the beginning, and `beside` is a picture whose pose they may take.
- * `heard()` is called when the sentence changes.
+ * `heard()` is called when the sentence changes, or the words for the model under it.
  */
 export function stage({ given, words = '', prompt = '', strength = null, models = null, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null, begun = null }) {
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' })
@@ -501,7 +501,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   }
   let drawing = false
   written.oninput = () => { showPrompt(''); pressed(); heard() }
-  forModel.oninput = () => { if (!forModel.value.trim()) showPrompt('') }
+  forModel.oninput = () => { if (!forModel.value.trim()) showPrompt(''); heard() }
   $('form').onsubmit = async event => {
     event.preventDefault()
     if (!written.value.trim()) return written.focus()
@@ -624,7 +624,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   hint.textContent = say(begun ? 'stage.hint.pose' : now.things.some(({ shape }) => shape === 'solid') ? 'stage.hint.grey' : 'stage.hint')
   hint.hidden = Boolean(now.held?.length)
   host.leave = () => { if (!gone) { gone = true; if (saving) save(); drawn?.away() } }
-  host.said = () => ({ stage: now, words: written.value.trim(), model: lower.chosen().model })
+  host.said = () => ({ stage: now, words: written.value.trim(), prompt: forModel.value.trim(), model: lower.chosen().model })
   host.pressed = pressed
   /** A picture let fall here is meant for whoever is in the hand, or for the only one there. */
   host.poseFrom = file => {

@@ -6,6 +6,7 @@ import { act } from '../sign.js'
 import { arrow, icon } from '../icons.js'
 import { field } from '../knobs/ruler.js'
 import { back, choices } from './choices.js'
+import { begun } from '../begun.js'
 
 const MOST = 8, USUAL = 2
 const inside = (file, type) => { const parts = file.replace(/ \[\w+\]$/, '').split('/'), name = parts.pop(); return `/view?${new URLSearchParams({ filename: name, subfolder: parts.join('/'), type: / \[output\]$/.test(file) ? 'output' : type })}` }
@@ -19,7 +20,8 @@ export function rowOver(version, name, width, card, away) {
     return { given, seconds, src: pose.file ? inside(pose.file, 'input') : pictureAt(nameOf(pose.sheet ?? desk.sheet.id, pose.version), its?.picture && !pose.sheet ? its.picture : its?.file ?? '', 640) }
   }
   const first = filmOf(version) && desk.sheet.versions.find(({ id, picture }) => id === version.source && picture) || version
-  let row = made ? made.settings.poses.map(again) : [seen(desk.sheet.id, first.id, first.picture)], picked = -1, choosing = null
+  const work = begun('rowOn', name + version.picture)
+  let row = work.had?.row ?? (made ? made.settings.poses.map(again) : [seen(desk.sheet.id, first.id, first.picture)]), picked = -1, choosing = null
 
   const strip = h('div', { class: 'row-of' })
   const chosen = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: async () => { for (const file of chosen.files) await bring(file); chosen.value = '' } })
@@ -52,7 +54,7 @@ export function rowOver(version, name, width, card, away) {
 
   function gap(its) {
     const knob = { name: say('clip.between'), low: 1, high: 5, step: .5 }
-    const turn = to => { its.seconds = Math.min(knob.high, Math.max(knob.low, to)); its.mine = true; number.write(its.seconds); number.input.value = its.seconds; gap.classList.add('knob-held'); choosing.time() }
+    const turn = to => { its.seconds = Math.min(knob.high, Math.max(knob.low, to)); its.mine = true; number.write(its.seconds); number.input.value = its.seconds; gap.classList.add('knob-held'); choosing.time(); choosing.keep() }
     const number = field({ knob, typed: turn, nudge: steps => turn(its.seconds + steps * knob.step) })
     const by = steps => h('button', { type: 'button', class: 'step', 'aria-label': say(steps < 0 ? 'clip.shorter' : 'clip.longer'), onclick: () => turn(its.seconds + steps * knob.step) }, icon(steps < 0 ? 'less' : 'plus'))
     number.write(its.seconds)
@@ -72,6 +74,8 @@ export function rowOver(version, name, width, card, away) {
 
   const poses = () => row.map(({ given, seconds }) => ({ ...given, seconds }))
   lie()
-  choosing = choices(card, made, { hint: say('clip.row_hint'), more: () => [tray], own: () => ({ poses: poses() }), pictures: () => row.map(({ src }) => src), ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true) })
+  // an address made of a file lives only as long as the page
+  const lasting = ({ given, src, seconds, mine }) => ({ given, seconds, mine, src: given.file ? inside(given.file, 'input') : src })
+  choosing = choices(card, made, { work: { had: work.had, keep: ({ its }) => work.keep({ its, row: row.map(lasting) }) }, hint: say('clip.row_hint'), more: () => [tray], own: () => ({ poses: poses() }), pictures: () => row.map(({ src }) => src), ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true) })
   return { beside: choosing.place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: () => back(away) })), strip) }
 }

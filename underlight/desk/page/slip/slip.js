@@ -17,12 +17,12 @@ const icons = {
  * where `stands` is true for the one taken when nobody chooses, and `fetch` is the size of what has to be downloaded first. `done({ drawing, words, model, denoise })` gets a PNG as a data
  * address, solid where the person marked, what they wrote, and the model and the denoise, or nothing where they left it alone;
  * `gone` when what is marked shall only be taken away.
- * `away()` is called when they take the slip off again.
+ * `away()` is called when they take the slip off again. `begun` holds what is not sent yet: `had` from the last time, `keep(work)` whenever it changes.
  *
  * With `apart` only the tools stay on the picture. What is written and chosen lies in a second element, `words` of the one returned,
  * for the sheet beside it; the marks are yellow and the rest of the picture goes dark.
  */
-export function slip({ picture, words = '', say, ways, done, away, apart = false }) {
+export function slip({ picture, words = '', say, ways, done, away, apart = false, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -58,12 +58,13 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
   stage.setAttribute('aria-label', say('slip.stage'))
   written.placeholder = say('slip.words')
   written.setAttribute('aria-label', say('slip.words'))
-  written.value = words
+  written.value = begun.had?.words ?? words
 
-  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, denoise = null, offered = [], way = null
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, denoise = begun.had?.denoise ?? null, offered = [], way = begun.had?.way ?? null
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
+    if (begun.had) { marked.strokes = begun.had.strokes; marked.fill() }
     if (!apart) stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
     new ResizeObserver(paint).observe(stage)
     refresh()
@@ -84,6 +85,11 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     $('#gone').hidden = Boolean(written.value.trim())
     $('.first').hidden = Boolean(marked?.strokes.length)
     if (!due) due = requestAnimationFrame(() => { due = 0; paint() })
+    keep()
+  }
+
+  function keep() {
+    if (marked) begun.keep(marked.strokes.length || way || denoise || written.value !== words ? { strokes: marked.strokes, words: written.value, way, denoise } : null)
   }
 
   function paint() {
@@ -137,8 +143,8 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0] !== written) { event.preventDefault(); undo() }
   })
 
-  const ruler = slim({ name: say('slip.denoise'), back: say('slip.back'), ends: [say('slip.keeps'), say('slip.new')], low: 0.3, high: 1, turned: value => { denoise = value === 1 ? null : value } })
-  ruler.set(1, 1)
+  const ruler = slim({ name: say('slip.denoise'), back: say('slip.back'), ends: [say('slip.keeps'), say('slip.new')], low: 0.3, high: 1, turned: value => { denoise = value === 1 ? null : value; keep() } })
+  ruler.set(denoise ?? 1, 1)
   $('.turns').append(ruler.element)
 
   const taken = () => offered.find(other => other.id === way) ?? offered.find(other => other.stands)
@@ -155,7 +161,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
     offered = known ?? []
     $('.ways').setAttribute('aria-label', say('slip.ways'))
     $('.ways').replaceChildren(...offered.map(({ id, name, time }) => {
-      const button = Object.assign(document.createElement('button'), { type: 'button', value: id, onclick: () => { way = id; showWays() } })
+      const button = Object.assign(document.createElement('button'), { type: 'button', value: id, onclick: () => { way = id; showWays(); keep() } })
       const { wish, behind } = inTwo(name)
       button.append(...[wish, [behind, time].filter(Boolean).join('  ')].map(text => Object.assign(document.createElement('span'), { textContent: text })))
       return button

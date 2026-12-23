@@ -4,6 +4,7 @@ import { desk, drawnFromWords, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
+import { begun } from '../begun.js'
 import { button, ruler, strengthOf, styled, takes, ways } from './beside.js'
 
 styled()
@@ -25,6 +26,7 @@ function moved([left, top, right, bottom], x, y) {
  * `beside` is what lies on the sheet with the words: how many of which, by which model, how much is redrawn.
  */
 export function partsOver(version, name, width, card, away) {
+  const work = begun('partsOn', name + version.picture)
   let places = [], found = null, adds = 'face', way = null, much = null, last = null
   const rings = h('div', { class: 'rings' })
   const tools = Object.fromEntries(KINDS.map(kind => [kind, h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', onclick: () => { adds = kind; draw() } }, h('span', {}, say(`parts.mark.${kind}`)))]))
@@ -35,7 +37,9 @@ export function partsOver(version, name, width, card, away) {
   const chosen = () => places.filter(place => place.on)
   const taken = () => found?.ways.find(({ id, stands }) => way ? id === way : stands)
 
+  const keep = () => found && work.keep({ places, way, much })
   function draw() {
+    keep()
     queueMicrotask(drawPens)
     for (const kind of KINDS) tools[kind].setAttribute('aria-pressed', kind === adds)
     const focused = [...rings.children].indexOf(document.activeElement)
@@ -47,7 +51,7 @@ export function partsOver(version, name, width, card, away) {
       h('div', { class: 'several', role: 'group', 'aria-label': card.name }, ...KINDS.map(all)),
       ...[!places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'first-this' }, h('span', {}, say('parts.hands')), circle && h('button', { type: 'button', class: 'act', onclick: () => take(circle.id) }, circle.name)),
         ways(found.ways, its, id => { way = id; much = null; draw() }),
-        dial && ruler(dial, much, value => { much = value }, draw)].filter(Boolean),
+        dial && ruler(dial, much, value => { much = value; keep() }, draw)].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length, its)))
   }
 
@@ -127,7 +131,8 @@ export function partsOver(version, name, width, card, away) {
   ask('find_parts', { sheet: desk.sheet.id, version: version.id }).then(async answer => {
     if (!answer.ok) { await act('find_parts', { sheet: desk.sheet.id, version: version.id }); return away() }
     found = answer.result
-    places = [...found.places.map(place => ({ ...place, on: place.part === 'face' })), ...places]
+    places = work.had ? [...work.had.places, ...places] : [...found.places.map(place => ({ ...place, on: place.part === 'face' })), ...places]
+    if (work.had) ({ way, much } = work.had)
     draw()
   })
   return { picture, beside }

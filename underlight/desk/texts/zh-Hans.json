@@ -126,6 +126,8 @@
  "desk.use_whole": "用整张照片",
  "desk.use_paper": "只用画纸",
  "desk.arriving": "正在放到桌上",
+ "desk.came": "新图来了，看一看",
+ "desk.came.drawing": "又有一张正在画",
  "desk.lack.where": "存到 {folder}，那里还空着 {free}",
  "desk.lack.show": "下载到哪里",
  "desk.lack.which": "是哪些文件",

@@ -13,9 +13,10 @@ const REACH = [-0.3, 1.3]
  * size, and the lamps it was lit with before. `forms` is empty while they are still being felt; it is asked to wait then. No answer
  * puts the lamp away. `shine({ lamps, background })` gives the address of a lit picture, for a browser that cannot draw it.
  * `letter(wish)` answers what the person's AI has to know, `answered(text)` the lamps in what it wrote back; without them nothing is said of an AI.
+ * `begun` holds what is not kept yet: `had` from the last time, `keep(work)` whenever it changes.
  * `keep({ lamps, background })` is called with what the person wants to stay, `away()` when they put the lamp back.
  */
-export function lamp({ shape, take, shine, keep, away, say, letter, answered }) {
+export function lamp({ shape, take, shine, keep, away, say, letter, answered, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -56,7 +57,8 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered }) 
   })]))
   $('.rulers').append(...Object.values(rulers).map(one => one.element))
 
-  let lamps = [], given = [], held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
+  const written = () => JSON.stringify([now(), $('#wish').value])
+  let lamps = [], given = [], as_it_was = '', held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
 
   const background = () => $('#background').checked
   const now = () => ({ lamps: lamps.map(one => ({ ...one })), background: background() })
@@ -92,8 +94,13 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered }) 
 
   function changed() {
     place()
+    keepBegun()
     if (lit) due ||= requestAnimationFrame(() => { due = 0; paint() })
     else if (ready) { clearTimeout(asking); asking = setTimeout(ask, dragging ? 400 : 120) }
+  }
+
+  function keepBegun() {
+    if (as_it_was) begun.keep(written() === as_it_was ? null : { ...now(), given, wish: $('#wish').value })
   }
 
   function paint() {
@@ -129,6 +136,15 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered }) 
     lamps = answer.lamps.map(one => ({ ...one }))
     given = answer.lamps
     $('#background').checked = answer.background
+    as_it_was = written()
+    if (begun.had) {
+      lamps = begun.had.lamps.map(one => ({ ...one }))
+      given = begun.had.given
+      touched = true
+      $('#background').checked = begun.had.background
+      $('#wish').value = begun.had.wish
+      $('#copy').disabled = !begun.had.wish.trim()
+    }
     hold(0)
     const image = Object.assign(new Image(), { src: answer.picture })
     try { await image.decode() } catch { if (!gone) away(); return }
@@ -258,7 +274,7 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered }) 
   }
   $('#ai').onclick = () => turnToAi('wish')
   $('#back').onclick = () => turnToAi('')
-  $('#wish').oninput = () => { $('#copy').disabled = !$('#wish').value.trim() }
+  $('#wish').oninput = () => { $('#copy').disabled = !$('#wish').value.trim(); keepBegun() }
   $('#copy').disabled = true
   $('#copy').onclick = async () => {
     const text = await letter($('#wish').value.trim())

@@ -2,6 +2,7 @@ import { say } from '../server.js'
 import { desk, nameOf, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { hold } from '../taking.js'
+import { begun, made } from '../begun.js'
 import { colours } from './colours.js'
 
 const FLATS = 'flat_colours', LOOKED_AT = 16
@@ -39,15 +40,15 @@ function otherPicture(version, sheet) {
 }
 
 export function coloursOver(version) {
-  const sheet = desk.sheet.id
+  const sheet = desk.sheet.id, name = nameOf(sheet, version.id) + version.picture
   return colours({
-    name: sheet + version.picture, shape: version.width / version.height, say,
+    begun: begun('coloursOn', name), shape: version.width / version.height, say,
     away: () => hold('coloursOn', ''), like: desk.entry === 'colours_from' ? otherPicture(version, sheet) : null,
     idea: version.card === FLATS && version.choice === 'words' ? version.idea : '', strength: desk.depth === 'first' ? null : version.settings.strength ?? 1,
     open: () => act('open_colours', { sheet, version: version.id }),
     close: line => act('open_colours', { sheet, version: version.id, close: line }),
     async keep(changed) {
-      if (await act('colour_areas', { sheet, version: version.id, colours: changed })) hold('coloursOn', '')
+      if (await act('colour_areas', { sheet, version: version.id, colours: changed })) { made('coloursOn', name); hold('coloursOn', '') }
     },
     words: ({ idea, strength, palette }) => sendOrKeep('draw', { idea, card: FLATS, model: 'words', sheet, settings: { ...strength !== null && { strength }, ...(palette && { palette }) } })
   })

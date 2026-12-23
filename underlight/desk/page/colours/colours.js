@@ -6,18 +6,16 @@ import { beside } from './beside.js'
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
 const SHOWN = 16
-/** What was coloured and not kept, by drawing, so that putting the colours away loses nothing. */
-const drafts = new Map()
 
 /**
  * The colours under a drawing, to be changed by hand. Returns an element to put where the picture was.
  *
  * `open()` answers `{ areas, lines, shade, colours }`: addresses of the areas, the lines and the shadows, and the colour of each area.
  * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength, palette })` when a model is to
- * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time; without it nobody is asked. `name` tells one drawing from another.
+ * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time; without it nobody is asked. `begun` holds what is not kept yet: `had` from the last time, `keep(work)` whenever it changes.
  * `like` lays a second picture beside the drawing, whose colours it is to get: see `beside.js`.
  */
-export function colours({ name, shape, open, close, keep, words, away, say, idea = '', strength = null, like = null }) {
+export function colours({ begun, shape, open, close, keep, words, away, say, idea = '', strength = null, like = null }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -57,7 +55,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     much.set(strength, 1)
     $('.ask').append(much.element)
   }
-  idea_.value = idea
+  idea_.value = begun.had?.idea ?? idea
 
   let areas = null, now = '', order = [], only = false, filling = null, gone = false
 
@@ -83,7 +81,10 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     $('.mix').style.setProperty('--colour', now)
     $('#undo').disabled = !areas.canUndo
     $('#keep').disabled = !areas.changed
+    keepBegun()
   }
+
+  const keepBegun = () => areas && begun.keep(areas.changed || only || idea_.value !== idea ? { colours: Array.from(areas.now), order, now, only, idea: idea_.value } : null)
 
   /** One colour laid on another: the two change places in the whole drawing. */
   function swap(one, two) {
@@ -229,11 +230,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     if (event.key === 'z' && (event.ctrlKey || event.metaKey) && root.activeElement !== idea_) { event.preventDefault(); $('#undo').click() }
   })
 
-  function leave() {
-    if (areas?.changed) drafts.set(name, areas.now)
-    else drafts.delete(name)
-    away()
-  }
+  const leave = () => away()
 
   let mixing = null
   mix.oninput = () => {
@@ -268,11 +265,10 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   $('#away').onclick = leave
   $('#keep').onclick = () => {
     $('#keep').disabled = true
-    drafts.delete(name)
-    Promise.resolve(keep(areas.told())).finally(() => { if (!gone) lay() })
+    Promise.resolve(keep(areas.told())).finally(() => { if (host.isConnected) lay() })
   }
   const grow = () => { idea_.style.height = 'auto'; idea_.style.height = `${idea_.scrollHeight}px`; $('#go').disabled = !idea_.value.trim() }
-  idea_.oninput = grow
+  idea_.oninput = () => { grow(); keepBegun() }
   $('.ask').onsubmit = event => {
     event.preventDefault()
     if (!idea_.value.trim()) return
@@ -294,16 +290,18 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
     if (!answer) return away()
     try { areas = await Areas.open($('canvas'), answer) } catch (error) { console.info('the colours could not be opened:', error); if (!gone) away(); return }
     if (gone) return
-    const draft = drafts.get(name)
-    if (draft?.length === areas.now.length) { areas.now.set(draft); areas.draw() }
+    const had = begun.had?.colours.length === areas.now.length && begun.had
+    if (had) { areas.now.set(had.colours); areas.draw() }
     const used = areas.chart().slice(0, SHOWN)
     order = [...new Set([...used, ...FIRST])].slice(0, Math.max(used.length, SHOWN - 3))
     now = order.find(colour => colour !== '#ffffff')
+    if (had) ({ order, now } = had)
     stage.classList.add('open')
     $('.tools').inert = false
     other_?.ready()
     if (like && !like.done) return tell('')
     tell(like ? 'colours.swap' : 'colours.first')
+    if (had?.only) keepTo(order)
     grow()
     lay()
   }

@@ -126,6 +126,8 @@
  "desk.use_whole": "사진 전체 쓰기",
  "desk.use_paper": "종이만 쓰기",
  "desk.arriving": "책상에 놓는 중",
+ "desk.came": "새 그림이 왔어요",
+ "desk.came.drawing": "한 장 더 그리는 중",
  "desk.lack.where": "{folder}에 저장, 남은 공간 {free}",
  "desk.lack.show": "받을 위치",
  "desk.lack.which": "어떤 파일인가요",

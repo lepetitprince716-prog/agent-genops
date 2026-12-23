@@ -32,7 +32,9 @@ import { movesOver } from './clip/moves.js'
 import { rowOver } from './clip/row.js'
 import { keepOver } from './clip/keep.js'
 import { isUnread } from './english.js'
-import { cardOf, hold, liesBeside, save, take, takes, toolOn } from './taking.js'
+import { begun } from './begun.js'
+import { cardOf, hold, liesBeside, save, take, takes } from './taking.js'
+import { toolOn } from './hand.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -63,7 +65,7 @@ view(() => {
   body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && ratio < .98 || beside)
   body.toggle('flat', beside)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
@@ -152,7 +154,7 @@ const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
 export let besideSlip = null
 const slipOver = (version, name) => {
   const laid = slip({
-    apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
+    begun: begun('slipOn', name + version.picture), apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
   })
   besideSlip = laid.words
   return laid
@@ -167,7 +169,7 @@ function besides({ picture, beside }) {
 function lampOver(version, name) {
   let unlit = version.id
   return lamp({
-    shape: version.width / version.height, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
+    begun: begun('lampOn', name + version.picture), shape: version.width / version.height, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
     async take(wait) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null

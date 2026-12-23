@@ -1,6 +1,7 @@
 import { act, sendOrKeep } from '../actions.js'
 import { say, spoken } from '../server.js'
-import { desk, show } from '../state.js'
+import { desk, nameOf, show } from '../state.js'
+import { begun } from '../begun.js'
 import { saving } from './saving.js'
 
 function put(on) {
@@ -9,10 +10,18 @@ function put(on) {
 }
 
 export function savingOver(version, picture) {
-  const which = { sheet: desk.sheet.id, version: version.id }
+  const which = { sheet: desk.sheet.id, version: version.id }, work = begun(`savingOn ${desk.entry}`, nameOf(which.sheet, which.version) + version.picture)
+  let { had } = work
+
+  async function look({ place, at }) {
+    if (place && had) { at ??= place === had.place ? had.at : undefined; had = null }
+    if (place) work.keep({ place, at })
+    const seen = await act('show_save', { ...which, place, ...at && { at } })
+    return seen?.only_places && had && (seen.places ?? []).concat(seen.things ?? []).some(({ id }) => id === had.place) ? { ...seen, place: had.place } : seen
+  }
   return saving({
     picture, ratio: version.width / version.height || 1, say, language: spoken(), away: () => put(''), printing: desk.entry === 'to_print',
-    look: given => act('show_save', { ...which, place: given.place, ...given.at && { at: given.at } }),
+    look,
     keep: given => act('save_as', { ...which, ...given }),
     reveal: file => act('show_saved', { file }),
     async enlarge(card) {

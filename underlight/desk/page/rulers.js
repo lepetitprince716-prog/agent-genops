@@ -92,7 +92,7 @@ function five({ id }) {
     const number = place + 1, name = nameOf(desk.sheet.id, id), isNow = drawing && !piece.file && number === (going.place ?? first)
     return {
       number, value: style ? piece.facts.strength : several ? Object.values(facts).length && Object.values(piece.facts).join(' × ') : piece.facts[setting],
-      src: piece.file && `${pictureAt(name, piece.file, 960)}&number=${number}`, drawing: isNow, share: isNow ? going.share : 0,
+      src: piece.file && `${pictureAt(name, piece.file, 960)}&number=${number}`, drawing: isNow, share: isNow ? going.ofPlace ?? 0 : 0,
       preview: isNow && going.preview ? `/underlight/preview/${desk.sheet.id}?number=${going.preview}` : ''
     }
   })

@@ -20,8 +20,9 @@ const element = (tag, given = {}, ...inside) => {
  * `take()` answers what the operation `take_letters` does, with `picture`, the address of the picture without words. No answer puts
  * everything away. Posters stand at once in a typeface of this computer. Only when the person asks for more of them, `fetchFonts(script, told)`
  * gets those of a script and tells the share that is here, and the ids of those that are; it answers false when they did not all come. `keep({ words, shown })` is called with the poster the person wants, `away()` when they want none.
+ * `begun` holds what is not made yet: `had` from the last time, `keep(work)` whenever it changes.
  */
-export function lettering({ language, take, fetchFonts, keep, away, say, size }) {
+export function lettering({ language, take, fetchFonts, keep, away, say, size, begun = { had: null, keep() {} } }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -43,7 +44,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   const fields = Object.fromEntries(FIELDS.map(role => {
     const field = element('textarea', { rows: 1, maxLength: 300, placeholder: say(`lettering.${role}`), className: role })
     field.setAttribute('aria-label', say(`lettering.${role}`))
-    written_in(field, () => { words[role] = field.value.trim(); before = null; arrange() })
+    written_in(field, () => { words[role] = field.value.trim(); before = null; keepBegun(); arrange() })
     $('.slip').append(field)
     return [role, field]
   }))
@@ -53,6 +54,8 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     field.oninput = event => { if (!event.isComposing) then() }
     field.addEventListener('compositionend', then)
   }
+
+  const keepBegun = () => begun.keep(Object.values(words).some(Boolean) ? { words, one, before, byHand, voiceByHand } : null)
 
   const tell = (text, share) => {
     $('.told').textContent = text
@@ -177,6 +180,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   }
 
   function stand() {
+    keepBegun()
     const frame = drawn(one)
     $('.poster').replaceChildren(frame)
     frame.fit()
@@ -375,7 +379,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   }
 
   $('#away').onclick = () => { gone = true; away() }
-  $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
+  $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; keepBegun(); for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
   $('#more').onclick = () => { from = from + 3 < found.length ? from + 3 : 0; lay() }
   root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('#away').click() })
   $('form').onsubmit = event => {
@@ -392,9 +396,18 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     ;({ scene, picture, cutout, faces } = answer)
     voices = { ...answer.voices, ...HERE_VOICES }
     learn(faces.filter(face => face.ready))
-    const { poster } = answer
-    if (poster) words = read(poster.words)
+    const { poster } = answer, { had } = begun
+    if (had) words = had.words
+    else if (poster) words = read(poster.words)
     for (const role of FIELDS) fields[role].value = words[role]
+    if (had) {
+      const chosen = had.one ?? had.before
+      if (!chosen || !await speaks(words, [...new Set(chosen.blocks.map(block => block.voice))], 'every')) return arrange()
+      before = chosen
+      ;({ byHand, voiceByHand } = had)
+      found = [before]
+      return had.one ? pick(before) : arrange()
+    }
     if (!poster?.shown.length) { await arrange(); return void fields.title.focus({ preventScroll: true }) }
     lay()
     // letters measured before their typeface is here would keep the wrong height

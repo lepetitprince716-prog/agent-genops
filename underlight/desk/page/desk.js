@@ -1,14 +1,16 @@
 import { $ } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
 import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
-import { flip, lay, lift } from './actions.js'
+import { flip, lay, lift, received, tellOf } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
 import './grain.js'
 import './top.js'
 import './first.js'
 import './table.js'
-import { take, toolOn } from './taking.js'
+import { goesOn } from './going.js'
+import { inHand } from './hand.js'
+import { take, takeAgain } from './taking.js'
 import './envelopes.js'
 import './beside.js'
 import './work.js'
@@ -41,10 +43,12 @@ async function open() {
   // the names of the cards came in the language that was asked in
   const other = page.language !== (spoken() || navigator.language)
   await speak(page.language)
+  if (page.sheet) desk.heard[page.sheet.id] = page.sheet
+  if (!desk.opened) Object.assign(desk, { cards: page.cards }), takeAgain(page.sheet)
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: page.cards.find(card => card.id === (desk.card?.id ?? new URLSearchParams(location.search).get('card')) && onlyWords(card)) ?? page.cards.find(onlyWords),
-    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
+    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, sheets: page.sheets, sheet: received(page.sheet), waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   followTop()
@@ -96,17 +100,17 @@ hear('sheet', ({ sheet }) => {
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.unsent && !desk.sending && !toolOn()) lay(sheet)
+  else if (begun && !desk.sending && (inHand() || desk.unsent || desk.hand || desk.next.trim())) { tellOf(nameOf(sheet.id, newest.id)); show() }
+  else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
   standsNew(sheet)
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
-hear('progress', ({ sheet, version, share, doing, place }) => {
-  const name = nameOf(sheet, version)
-  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share, ...doing && { doing }, ...place && { place } }
+for (const kind of ['progress', 'preview']) hear(kind, told => {
+  const name = nameOf(told.sheet, told.version)
+  desk.progress[name] = goesOn(desk.progress[name], told)
   show()
 })
-hear('preview', ({ sheet, version, number, place }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number, ...place && { place } }; show() })
 hear('task', ({ task }) => { desk.tasks[task.id] = task; show(); if (task.state === 'done') learnCards() })
 hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
 hear('settings', ({ settings }) => {

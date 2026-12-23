@@ -1,6 +1,7 @@
 import { act, sendOrKeep } from '../actions.js'
 import { ask, say, size, spoken } from '../server.js'
 import { desk, nameOf, pictureAt, show } from '../state.js'
+import { begun } from '../begun.js'
 import { lettering } from './lettering.js'
 
 function put(on) {
@@ -11,7 +12,7 @@ function put(on) {
 export function lettersOver(version, name, width) {
   let bare = version.id
   return lettering({
-    language: spoken(), say, size, away: () => put(''),
+    language: spoken(), say, size, away: () => put(''), begun: begun('lettersOn', name + version.picture),
     async take() {
       const taken = await act('take_letters', { sheet: desk.sheet.id, version: version.id })
       if (!taken) return null

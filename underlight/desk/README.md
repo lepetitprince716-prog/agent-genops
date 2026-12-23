@@ -21,6 +21,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/english.js` | whose the English words are, and once that an AI writes better |
 | `page/lack.js`, `names.js` | a model that is not here yet; what a choice does for the person, and the name of the model small behind it |
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
+| `page/hand.js`, `staying.js`, `begun.js` | which tool is in the hand; the version it lies on stays while others draw on the sheet; what was begun with it and is not made yet, also after a reload |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
 | `page/light.js`, `pens.js`, `icons.js`, `grain.js` | the one lamp, lines drawn by hand, signs, the grain of the paper |
@@ -35,7 +36,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 ## Adding something
 
 - `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`. Its photo shows a drawing by Gustave Caillebotte, CC0, Cleveland Museum of Art.
-- A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `taking.js` and in `withTool` in `table.js`. A tool that finds something in the picture itself lies in the hand until its model is there (`waitsForModel`). Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
+- A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `hand.js` and in `withTool` in `table.js`, and `begun(tool, picture)` for what is chosen in it: `had` is what lay there last, `keep(work)` at every change. A tool that finds something in the picture itself lies in the hand until its model is there (`waitsForModel`). Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
 - The sheet with `data-lamp` (0 to 1) lies on the lamp; there is one at a time. What is drawn by hand carries `data-pen`, and `data-facts` where a size is not enough.
 - `best()` in `wish.js` looks at all cards. Whatever it finds is offered above the slip and taken only by a touch, or by a second Enter: the first goes to it. In the same way Enter goes to a button that begins with a download and does not press it. `accept()` in `taking.js` brings the words along where they are of use. On an empty table a card that works on a picture only lies there quietly, and Enter draws: people describe pictures in the same words.
 - While `isUnread()` in `english.js` is true, the model has not read the words yet: the line above the picture says so, and the prompt stays closed. `safe, ` in front of a prompt is shown as a mark of its own and sent as it was.

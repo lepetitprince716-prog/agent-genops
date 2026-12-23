@@ -4,6 +4,7 @@ import { desk, drawnFromWords, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { button } from '../finish/beside.js'
 import { circling } from '../grade/circling.js'
+import { begun } from '../begun.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('apart.css', import.meta.url).href }))
 
@@ -32,6 +33,7 @@ export { feeler }
  */
 export function liftingOver(version, name, width, card, away) {
   const which = { sheet: desk.sheet.id, version: version.id }, address = pictureAt(name, version.picture, width)
+  const work = begun('apartOn', name + version.picture)
   let things = [], looking = true, fetch = '', trouble = '', turn = 0, tapped = false, fresh = null
   const circles = []
   const lifted = h('div', { class: 'lifted' }), pencil = circling(version.width, version.height, drawn => { if (drawn) circled(drawn) })
@@ -41,7 +43,9 @@ export function liftingOver(version, name, width, card, away) {
   const beside = h('div', { class: 'choosing apart' })
   const on = () => things.filter(thing => thing.on)
 
+  const keep = () => looking || work.keep(things.map(({ on, mine, ...thing }) => ({ ...told(thing), on, mine })))
   function draw() {
+    keep()
     view.classList.toggle('looks', looking)
     const above = things.filter(thing => thing.on).reverse()
     lifted.replaceChildren(...above.map(({ cover }) => h('div', { class: 'thing' }, h('img', { src: address, alt: '', draggable: 'false', style: `mask-image: url("${cover}"); -webkit-mask-image: url("${cover}")` }))),
@@ -55,7 +59,7 @@ export function liftingOver(version, name, width, card, away) {
 
   const row = thing => h('li', { class: thing.on ? '' : 'off' },
     h('button', { type: 'button', class: 'face', 'aria-pressed': String(thing.on), 'aria-label': thing.name, onclick: () => { thing.on = !thing.on; draw() } }, h('img', { src: address, alt: '', style: shown(thing) })),
-    h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } }))
+    h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); keep(); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } }))
 
   /** The thing itself, as large as its small window lets it be. */
   function shown({ box: [left, top, right, bottom], cover }) {
@@ -88,7 +92,7 @@ export function liftingOver(version, name, width, card, away) {
       }
       fetch = answer.result.fetch
       if (!answer.result.ready) continue
-      const before = things
+      const before = things.length ? things : work.had ?? []
       things = answer.result.things.map(thing => {
         const old = before.find(other => other.mark ? other.mark === thing.mark : other.box.join() === thing.box.join())
         return { ...thing, name: old?.name ?? (thing.mark ? '' : thing.name), on: old?.on ?? true, mine: old?.mine ?? Boolean(thing.mark), solid: feeler(thing.cover) }
@@ -140,6 +144,6 @@ export function liftingOver(version, name, width, card, away) {
   const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, sheet: desk.sheet.id, settings: { picture: version.id, things: on().map(told) } }, true)
 
   draw()
-  look([])
+  look((work.had ?? []).map(told))
   return { picture, beside }
 }

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-HANDS = Path(__file__).parent / "page" / "hands.js"
+PAGE = Path(__file__).parent / "page"
 STAGE = """
 import { hands } from './hands.js'
 const rest = ms => new Promise(done => setTimeout(done, ms))
@@ -16,18 +16,23 @@ table.take({ sheet: 'a', version: 'v1', turned: {}, turns: 1 })
 """
 
 
+def played(test, script, scene):
+    """What a scene with one script of the page writes."""
+    with tempfile.TemporaryDirectory() as folder:
+        shutil.copy(PAGE / script, folder)
+        Path(folder, "package.json").write_text('{"type": "module"}')
+        Path(folder, "scene.js").write_text(scene + "\nprocess.exit(0)", encoding="utf-8")
+        done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+    test.assertEqual(done.stderr, "")
+    return json.loads(done.stdout)
+
+
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
 class Hands(unittest.TestCase):
     """One page's side of a sheet that several hands turn."""
 
     def played(self, scene):
-        with tempfile.TemporaryDirectory() as folder:
-            shutil.copy(HANDS, folder)
-            Path(folder, "package.json").write_text('{"type": "module"}')
-            Path(folder, "scene.js").write_text(STAGE + scene + "\nprocess.exit(0)", encoding="utf-8")
-            done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
-        self.assertEqual(done.stderr, "")
-        return json.loads(done.stdout)
+        return played(self, "hands.js", STAGE + scene)
 
     def test_a_drag_is_sent_ten_times_a_second_at_most_and_always_with_its_last_value(self):
         took, sent = self.played("""
@@ -78,6 +83,64 @@ console.log(JSON.stringify([sent.at(-1).settings, table.names()]))""")
 answer = () => ({ refused: { code: 'unknown_setting' } })
 table.turn({ glow: 4 }); await rest(100)
 console.log(JSON.stringify([table.names(), seen.length > 1]))"""), [[], True])
+
+
+SHEET = """
+import { staying } from './staying.js'
+const version = (id, picture = id + '.png') => ({ id, picture })
+const before = { id: 'a', now: 'v1', versions: [version('v1')] }, after = { id: 'a', now: 'v2', versions: [version('v1'), version('v2', '')] }
+const told = ({ sheet, stays, came }) => [sheet.now, sheet.versions.length, stays, came]
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class ToolInTheHand(unittest.TestCase):
+    """A tool lies on a picture while somebody else goes on with its sheet."""
+
+    def test_the_picture_under_a_tool_stays_and_what_came_is_told(self):
+        held, free = played(self, "staying.js", SHEET + "console.log(JSON.stringify([told(staying(before, after, true)), told(staying(before, after, false))]))")
+        self.assertEqual(held, ["v1", 2, "v1", ["v2"]])
+        self.assertEqual(free, ["v2", 2, "", []])
+
+    def test_another_sheet_and_a_picture_that_was_drawn_anew_take_its_place(self):
+        other, anew, gone = played(self, "staying.js", SHEET + """
+const other = { ...after, id: 'b' }, anew = { ...after, versions: [version('v1', 'again.png'), version('v2')] }
+console.log(JSON.stringify([other, anew, null].map(sheet => staying(before, sheet, true)).map(({ sheet, stays }) => [sheet?.now ?? null, stays])))""")
+        self.assertEqual((other, anew, gone), (["v2", ""], ["v2", ""], [None, ""]))
+
+    def test_what_was_begun_is_there_after_the_tool_and_after_a_reload(self):
+        again, after_reload, made, room = played(self, "begun.js", """
+const lying = new Map(), full = { most: 1e9 }
+globalThis.sessionStorage = { getItem: key => lying.get(key) ?? null, setItem(key, value) { if (value.length > full.most) throw new Error('full'); lying.set(key, value) } }
+globalThis.addEventListener = (what, act) => { globalThis.leave = act }
+const { begun } = await import('./begun.js')
+begun('slipOn', 'a/v1').keep({ words: 'a hat', strokes: [[0.123456789, 1]] })
+const again = begun('slipOn', 'a/v1').had.words
+leave()
+const { begun: anew, made: done } = await import('./begun.js?again')
+const after = [anew('slipOn', 'a/v1').had, anew('lampOn', 'a/v1').had]
+done('slipOn', 'a/v1')
+const gone = anew('slipOn', 'a/v1').had
+full.most = 60
+anew('one', 'x').keep('x'.repeat(40)); anew('two', 'x').keep('y'.repeat(30)); leave()
+console.log(JSON.stringify([again, after, gone, JSON.parse(lying.get('underlight-begun')).map(([key]) => key)]))""")
+        self.assertEqual(again, "a hat")
+        self.assertEqual(after_reload, [{"words": "a hat", "strokes": [[0.12346, 1]]}, None])
+        self.assertEqual((made, room), (None, ["two x"]))
+
+    def test_one_of_five_begins_at_nothing(self):
+        begun, further, whole = played(self, "going.js", """
+const { goesOn } = await import('./going.js')
+let its = {}
+const begun = []
+for (let place = 1; place <= 5; place++) {
+  its = goesOn(its, { share: (place - 1) / 5, place, of_place: 0 })
+  begun.push([its.place, its.ofPlace, its.preview ?? null])
+  its = goesOn(goesOn(its, { share: (place - .5) / 5, place, of_place: .5 }), { number: place * 10, place })
+}
+console.log(JSON.stringify([begun, [its.ofPlace, its.preview], goesOn({ since: 1, share: .3 }, { share: .4 }).share]))""")
+        self.assertEqual(begun, [[place, 0, None] for place in range(1, 6)])
+        self.assertEqual((further, whole), ([0.5, 50], 0.4))
 
 
 if __name__ == "__main__":

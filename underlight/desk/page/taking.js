@@ -2,7 +2,8 @@ import { desk, filmOf, isWall, nameOf, onlyWords, show, top, view } from './stat
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
-import { setUp } from './stage/mount.js'
+import { setUp, stagedOn } from './stage/mount.js'
+import { putAway, toolOn, TOOLS } from './hand.js'
 
 export const takes = (card, what) => Object.values(card.takes).includes(what)
 
@@ -19,8 +20,6 @@ export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_l
 /** What has to be done before this card can take the picture on the table. */
 export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
 
-const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', paper: 'paperOn', ungraded: 'gradeOn', start: 'movesOn', poses: 'rowOn', things: 'apartOn' }
-
 const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
 
 /** Whether the picture on the table can have this card's tool on it now. */
@@ -34,10 +33,20 @@ export const cardOf = tool => desk.cards.find(card => card.id === desk.entry && 
 
 export const held = () => desk.cards.find(card => card.id === desk.hand) ?? null
 
-/** The name of the tool that lies on the picture, if one does. */
-export function toolOn() {
-  const version = top(), here = version?.picture && nameOf(desk.sheet.id, version.id) + version.picture
-  return here ? [...Object.values(TOOLS), 'savingOn', 'keepsOn'].find(tool => desk[tool] === here) ?? '' : ''
+/** A tool that lay on a picture when the page was loaded anew lies there again, with what was begun. */
+const HELD = 'underlight-hand'
+view(() => {
+  if (!desk.opened) return
+  const tool = toolOn(), stage = stagedOn()
+  try { tool ? sessionStorage.setItem(HELD, JSON.stringify({ tool, on: desk[tool], entry: desk.entry, sheet: desk.sheet.id, version: top().id })) : stage ? sessionStorage.setItem(HELD, JSON.stringify({ stage })) : sessionStorage.removeItem(HELD) } catch { /* the tool is taken by hand then */ }
+})
+export function takeAgain(sheet) {
+  let held = null
+  try { held = JSON.parse(sessionStorage.getItem(HELD)) } catch { /* as if there had been none */ }
+  if (held?.stage && held.stage === sheet?.id) return setUp(held.stage)
+  const version = held?.sheet === sheet?.id && sheet?.versions.find(({ id, state }) => id === held.version && state === 'done')
+  if (!version || held.on !== nameOf(sheet.id, version.id) + version.picture) return
+  Object.assign(desk, { sheet: { ...sheet, now: version.id }, entry: held.entry, [held.tool]: held.on })
 }
 
 let byKeys = false
@@ -52,11 +61,6 @@ export async function hold(tool, on) {
   await null
   const place = on ? document.querySelector('#stage .on-top > *')?.shadowRoot?.querySelector('[tabindex]') : byKeys && document.querySelector('.picture .act')
   if (place) place.focus({ preventScroll: true })
-}
-
-export function putAway() {
-  desk.entry = ''
-  for (const tool of [...Object.values(TOOLS), 'savingOn', 'keepsOn']) desk[tool] = ''
 }
 
 export function take(id) {
