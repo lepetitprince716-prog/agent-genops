@@ -70,14 +70,17 @@ export function plan({ element, say, remember, changeThing, changeCamera, change
     if (!target) return pick('')
     event.preventDefault()
     svg.setPointerCapture(event.pointerId)
-    remember()
     const { take, name } = target.dataset, start = from(event)
-    if (name) pick(name)
     const thing = shown.stage.things.find(one => one.name === name)
-    held = { id: event.pointerId, take, name, off: take === 'camera' ? [shown.stage.camera.at[0] - start[0], shown.stage.camera.at[1] - start[1]] : thing ? [thing.at[0] - start[0], thing.at[1] - start[1]] : [0, 0] }
+    held = { id: event.pointerId, take, name, start: [event.clientX, event.clientY], off: take === 'camera' ? [shown.stage.camera.at[0] - start[0], shown.stage.camera.at[1] - start[1]] : thing ? [thing.at[0] - start[0], thing.at[1] - start[1]] : [0, 0] }
   }
   svg.onpointermove = event => {
     if (held?.id !== event.pointerId) return
+    if (held.start) {
+      if (Math.hypot(event.clientX - held.start[0], event.clientY - held.start[1]) < 3) return
+      held.start = null
+      remember()
+    }
     const [x, z] = from(event)
     if (held.take === 'sun') return changeLamp({ comes_from: Math.round(Math.atan2(x - middle[0], z - middle[1]) * 180 / Math.PI) })
     const at = [clamp(x + held.off[0], -30, 30), clamp(z + held.off[1], -30, 30)].map(value => round(value))
@@ -85,6 +88,13 @@ export function plan({ element, say, remember, changeThing, changeCamera, change
     const under = shown.standing.find(one => one.thing.name === shown.stage.things.find(thing => thing.name === held.name)?.on)
     changeThing(held.name, { at, ...(under && Math.hypot(at[0] - under.foot[0], at[1] - under.foot[2]) > Math.hypot(under.thing.size[0], under.thing.size[2]) / 2 && { on: '' }) })
   }
-  svg.onpointerup = svg.onpointercancel = event => { if (held?.id === event.pointerId) { held = null; show(shown) } }
+  // a push stays on the plan, so that the next one can follow; only a touch opens what was touched
+  svg.onpointerup = svg.onpointercancel = event => {
+    if (held?.id !== event.pointerId) return
+    const { start, name } = held
+    held = null
+    if (start && name) return pick(name)
+    show(shown)
+  }
   return { show }
 }
