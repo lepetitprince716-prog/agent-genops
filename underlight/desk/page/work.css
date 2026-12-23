@@ -28,6 +28,7 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .set input[type=number] { width: 4.6em }
 .set #dial-seed { flex: 1 }
 .set select { flex: 1 }
+.set input[type=checkbox] { accent-color: var(--edge); width: 22px; height: 22px; margin: 3px 0 }
 .set .five { flex: none; margin-inline-start: auto; padding: 4px 10px; min-height: 28px; font-size: 14px }
 .mark { width: 24px; height: 24px; min-height: 0; padding: 0; margin-inline-start: 2px; background: radial-gradient(circle, var(--you) 5px, transparent 6px); vertical-align: middle }
 .all-back { justify-self: start }

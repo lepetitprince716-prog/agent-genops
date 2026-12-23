@@ -15,7 +15,7 @@ EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.jso
 WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise")
 GOES_TO = {
     "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"},
-    "KSampler": {"steps": "steps", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightChange": {"denoise": "denoise"},
+    "KSampler": {"steps": "steps", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightRedraw": {"denoise": "denoise"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
 }
 

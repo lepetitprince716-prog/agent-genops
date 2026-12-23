@@ -1,7 +1,7 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
 import { desk, model as modelNow, show, top } from './state.js'
-import { dials, giveBack, isHeld, presets, set, tryFive, valueOf, wordOf } from './dials.js'
+import { dials, giveBack, isHeld, presets, set, switches, tryFive, valueOf, wordOf } from './dials.js'
 import { wears } from './wearing.js'
 
 /** The card on the table, the choice of model where there is one, and as many of its dials as the person wants to see. */
@@ -24,6 +24,7 @@ export function controls() {
     ...(more ? dials().filter(dial => !['width', 'height'].includes(dial.id)) : []).map(dial => dial.tried
       ? row(dial.name, [dial.id], 'list', list(dial, all), five(dial))
       : row(dial.name, [dial.id], 'number', ...slider(dial), five(dial))),
+    ...(more ? switches() : []).map(({ id, name }) => row(name, [id], 'switch', h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
     all && card.settings.some(setting => setting.kind === 'seed') && row(say('cards.dial.seed'), ['seed'], 'size', number({ id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }), five({ id: 'seed', name: say('cards.dial.seed') })),
     ...wears(),
     Object.keys(desk.touched).length + Boolean(desk.model) > 0 && h('button', { type: 'button', class: 'all-back', onclick: () => giveBack([...Object.keys(desk.touched), 'model']) }, say('cards.give_back_all'))

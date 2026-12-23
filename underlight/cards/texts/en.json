@@ -27,7 +27,7 @@
  "cards.dial.cfg": "CFG",
  "cards.dial.sampler": "Sampler",
  "cards.dial.scheduler": "Scheduler",
- "cards.dial.denoise": "Denoise",
+ "cards.dial.denoise": "Denoising strength",
  "cards.dial.seed": "Seed",
  "cards.dial.strength": "LoRA strength",
  "cards.dial.model": "Model",

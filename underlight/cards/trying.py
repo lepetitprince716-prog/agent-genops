@@ -68,16 +68,17 @@ def pick_one(
 ) -> Answer:
     """Go on with one of several pictures: it lies on top as a version of its own, and the person holds its value. Nothing is drawn again."""
     paper = sheets.read(call, sheet)
-    many = paper.version(version) if version else next((one for one in reversed(paper.versions) if len(one.pieces) > 1), None)
+    many = paper.version(version) if version else next((one for one in reversed(paper.versions) if sheets.tried(one)), None)
     if many is None:
         raise Trouble("nothing_to_pick", Repair("try_values", {"sheet": paper.id, "setting": "seed"}), sheet=paper.title)
     path_of(call, paper.id, many.id, number)
     piece = [one for one in many.pieces if one.kind == "picture"][number - 1]
+    facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}
     card = shelf.card(many.card)
     choice = card.choice(many.choice)
-    settings = with_facts(card.spelled_out(many.settings, choice), piece.facts)
-    held = holding.names(card, choice, [*many.touched, *(name for name in piece.facts if name not in ("seed", "style", "prompt"))])
-    prompt = str(piece.facts.get("prompt", many.prompt))
+    settings = with_facts(card.spelled_out(many.settings, choice), facts)
+    held = holding.names(card, choice, [*many.touched, *(name for name in facts if name not in ("seed", "style", "prompt"))])
+    prompt = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)
     laid = laying.lay(call, card, choice, prompt, card.settings({name: value for name, value in settings.items() if name not in card.takes}, choice, card.known(call, choice)), taken)
     picked = sheets.add(
@@ -142,7 +143,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
     """For each picture what sets it apart."""
     card, choice, before = ground.card, ground.before.choice, ground.before
     wanted = values if isinstance(values, list) else [values]
-    dial = choice.dial(setting)
+    dial = choice.dial(setting) or card.own_dial(setting)
     preset = next((control for control in card.presets(choice) if control.id == setting), None)
     if setting == "seed" and "seed" in before.drew:
         facts = [{"seed": value} for value in wanted or [secrets.randbelow(2**48) for _ in range(MOST)]]
@@ -156,7 +157,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
         facts = [card.spelled_out({setting: value}, choice) for value in wanted or preset.options]
     elif dial and setting not in shelf.SIZE:
         known = card.known(call, choice).get(setting, ())
-        facts = [{setting: dial.fitted(value, known)} for value in wanted or dial.spread(card.tested(choice)[setting])]
+        facts = [{setting: dial.fitted(value, known)} for value in wanted or dial.spread(card.settings({}, choice)[setting])]
     else:
         raise _elsewhere(call, ground, setting)
     if setting == "seed":
@@ -169,7 +170,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
 
 def _elsewhere(call: Call, ground: Ground, setting: str) -> Trouble:
     card, choice = ground.card, ground.before.choice
-    names = [*(dial.id for dial in choice.dials if dial.id not in shelf.SIZE), *(control.id for control in card.presets(choice))]
+    names = [*(dial.id for dial in choice.dials if dial.id not in shelf.SIZE), *(control.id for control in card.own_controls() if control.kind == "number"), *(control.id for control in card.presets(choice))]
     if setting in shelf.SIZE:
         return Trouble("unknown_setting", card=card.id, given=setting, nearest="shape")
     try:

@@ -93,6 +93,12 @@ class Sheet:
         return told
 
 
+def tried(version: Version) -> list[Piece]:
+    """The pictures of a version that show several values of one setting. A node may add facts of its own to a picture; those are no values."""
+    pictures = [piece for piece in version.pieces if piece.kind == "picture"]
+    return pictures if len(pictures) > 1 and all(any(isinstance(fact, (int, float, str)) for fact in piece.facts.values()) for piece in pictures) else []
+
+
 def held_by(version: Version) -> list[str]:
     """What the person holds, by the names they say."""
     return ["size" if name == "width" else name for name in version.touched if name != "height"]
@@ -104,9 +110,9 @@ def settings_of(version: Version) -> str:
     size = [f"{values.pop('width')}x{values.pop('height')}"] if {"width", "height"} <= values.keys() else []
     held = held_by(version)
     said = [*size, *(_said(name, value) for name, value in values.items() if value not in (None, "", []))]
-    tried = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items())}" for number, piece in enumerate(version.pieces, 1) if piece.facts]
+    several = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))}" for number, piece in enumerate(tried(version), 1)]
     back = [_said(name, value) for name, value in version.given_back.items()]
-    parts = [", ".join(said), *(["Picture " + "; ".join(tried)] if tried else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"Given back, so the next one has {', '.join(back)}"] if back else [])]
+    parts = [", ".join(said), *(["Picture " + "; ".join(several)] if several else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"Given back, so the next one has {', '.join(back)}"] if back else [])]
     return ". ".join(part for part in parts if part)
 
 

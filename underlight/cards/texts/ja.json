@@ -27,7 +27,7 @@
  "cards.dial.cfg": "CFG",
  "cards.dial.sampler": "サンプラー",
  "cards.dial.scheduler": "スケジューラー",
- "cards.dial.denoise": "ノイズ除去の強さ",
+ "cards.dial.denoise": "ノイズ除去強度",
  "cards.dial.seed": "シード",
  "cards.dial.strength": "LoRA の強さ",
  "cards.dial.model": "モデル",

@@ -5,13 +5,15 @@ import { desk, drawnFromWords, model, show, top } from './state.js'
 const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card.id ? version : null }
 const chosen = () => desk.card.models.find(other => other.id === model())
 
-export const dials = () => chosen()?.dials ?? []
+/** What can be turned: the dials of the model, and the numbers of the card itself. */
+export const dials = () => [...(chosen()?.dials ?? []), ...desk.card.settings.filter(setting => setting.kind === 'number').map(setting => ({ ...setting, tested: setting.default }))]
+export const switches = () => desk.card.settings.filter(setting => setting.kind === 'switch')
 export const presets = () => desk.card.settings.filter(setting => setting.stands_for && (setting.only_for ?? [model()]).includes(model()))
 
 /** What would be drawn with now: what the person set, else what the version on top had, else the tested value. */
 export function valueOf(name) {
   if (name in desk.touched) return desk.touched[name]
-  const version = own(), tested = dials().find(dial => dial.id === name)?.tested
+  const version = own(), tested = [...dials(), ...switches().map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
   const goesAlong = version && (version.choice === model() || ['width', 'height'].includes(name))
   return (goesAlong ? version.given_back?.[name] ?? version.settings[name] : undefined) ?? tested
 }
@@ -57,6 +59,12 @@ export function takes() {
     }, 120)
   }
   return desk.takes
+}
+
+/** The pictures of a version that show several values of one setting. */
+export function tried(version) {
+  const pictures = (version.pieces ?? []).filter(piece => piece.kind === 'picture')
+  return pictures.length > 1 && pictures.every(piece => Object.values(piece.facts).some(fact => typeof fact !== 'object')) ? pictures : []
 }
 
 export const tryFive = setting => act('try_values', { setting, sheet: desk.sheet.id })

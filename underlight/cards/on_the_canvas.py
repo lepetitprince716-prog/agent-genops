@@ -9,7 +9,7 @@ from ..hub import Answer, Call, jobs, operation, sheets
 from ..models import listed_now
 from . import drawing, holding, laying, shelf, takes
 
-_REMADE = {"shape", "how_much", "steps", "stepper", "fewer_calls"}
+_REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_calls"}
 """Parts of the cards that turned a word into numbers before the numbers themselves could be turned."""
 
 

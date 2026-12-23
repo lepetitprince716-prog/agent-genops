@@ -122,6 +122,10 @@ class Card:
         """What is a setting in its own right: everything but the presets."""
         return [control for control in self.controls if not self._is_preset(control)]
 
+    def own_dial(self, name: str) -> Dial | None:
+        """A number of the card itself, the same for every model, turned like any other."""
+        return next((Dial(control.id, control.low, control.high, control.step) for control in self.own_controls() if control.id == name and control.kind == "number"), None)
+
     def spelled_out(self, given: Mapping[str, Any], choice: Choice) -> dict[str, Any]:
         """Settings with their values instead of the words for them. A number given beside a word is what counts."""
         said, words = dict(given), {}
@@ -136,7 +140,7 @@ class Card:
         """The settings behind a word for them. Width and height are one thing to a person."""
         if name in ("size", *SIZE) and choice.dial("width"):
             return [*SIZE]
-        if name == "strength" and not choice.dial(name):
+        if name == "strength" and not self.own_dial(name):
             return ["styles"]
         preset = next((control for control in self.presets(choice) if control.id == name), None)
         return [*dict.fromkeys(value for values in preset.options.values() for value in values)] if preset else [name]
@@ -216,7 +220,8 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         options = {"options": {option: say(f"{control.id}.{option}") for option in control.options}} if control.options else {}
         stands_for = {"stands_for": control.options} if card._is_preset(control) else {"default": control.default}
         only = {"only_for": list(control.only_for)} if control.only_for else {}
-        return {"id": control.id, "name": say(control.id), "kind": control.kind, **stands_for, **options, **only}
+        reach = {"low": control.low, "high": control.high, "step": control.step} if control.kind == "number" else {}
+        return {"id": control.id, "name": say(control.id), "kind": control.kind, **stands_for, **reach, **options, **only}
 
     def model(choice: Choice) -> dict[str, Any]:
         return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice), **_turned(call, card, choice), "writing": choice.advice}
