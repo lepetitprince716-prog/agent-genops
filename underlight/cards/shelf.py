@@ -157,6 +157,10 @@ class Card:
         """The words of a prompt that are for the model."""
         return prompt
 
+    def plainly(self, choice: Choice, idea: str, says: str, settings: Mapping[str, Any], paper: Sheet | None = None) -> str:
+        """The words for the model when nobody wrote a prompt: what the person said, and what has to agree with what lies there."""
+        return choice.lead + ", ".join(filter(None, (idea, says)))
+
     def spread(self, words: str, settings: Mapping[str, Any]) -> list[str]:
         """The words of every picture when nobody wrote a prompt and there is only what the person said."""
         return self.each(words)

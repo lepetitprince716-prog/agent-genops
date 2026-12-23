@@ -91,7 +91,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
-    words = given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says)))
+    words = given["prompt"] or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
     words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, set_to)))
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})

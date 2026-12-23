@@ -36,7 +36,7 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
   element = stage({
     given, words: given.idea || entry && desk.next || '', begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: given.prompt, say, keep, heard: show,
     away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
-    strength: { ...given.strength }, models: given.models.length > 1 && { all: given.models, now: given.model, held: given.model_held },
+    strength: { ...given.strength }, models: { all: given.models, now: given.model, held: given.model_held },
     press(model) { const lack = lacking(kindOf(model)); return { says: lack?.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw') } },
     more: desk.offers.has('open_in_blender') && given.blender ? [{ say: say('stage.blender'), told: say('stage.in_blender'), act: () => act('open_in_blender', { sheet }) }] : [],
     async takePose(file) {

@@ -10,12 +10,12 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.cards import drawing, pretend, shelf
+from underlight.cards import drawing, knobs, pretend, shelf
 from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.models import choosing
-from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling
+from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling, ways
 
 COUNTER = {
     "size": [608, 416],
@@ -127,8 +127,8 @@ class SceneTest(unittest.TestCase):
         def said(thing: dict, **camera) -> str:
             return telling.in_prompt(scene.read({"things": [{"name": "x", "at": [0, 0], **thing}], "camera": {"shows": "everything", "from": 0, "height": 1.8, **camera}}))
 
-        steps = {"shape": "stairs", "size": [2.4, 1.6, 2.7]}
-        for turn, words in ((0, "faces us"), (-35, "rising from the lower left to the upper right, its bare side wall facing the right edge"), (35, "rising from the lower right to the upper left, its bare side wall facing the left edge"), (90, "seen from the side, rising to the left"), (180, "seen from behind"), (-140, "its high end nearer to us, coming down towards the left")):
+        steps = {"name": "steps 1", "shape": "stairs", "size": [2.4, 1.6, 2.7]}
+        for turn, words in ((0, "The steps face us"), (-35, "The steps rise from the lower left to the upper right, their open side towards the right edge"), (35, "rise from the lower right to the upper left, their open side towards the left edge"), (90, "seen from the side, rising to the left"), (180, "seen from behind"), (-140, "their high end nearer to us, coming down towards the left")):
             with self.subTest(turn):
                 self.assertIn(words, said({**steps, "turn": turn}))
                 self.assertIn(words, said({**steps, "turn": turn + 70}, **{"from": 70}), "it is what one sees that counts")
@@ -144,8 +144,20 @@ class SceneTest(unittest.TestCase):
                 {"name": "wall 1", "shape": "wall", "at": [0, -0.55], "size": [5, 2.8, 0.1]}, {"name": shelf, "shape": "box", "size": [1.8, 0.05, 0.3], "up": 1.45, "at": [0, -0.35]},
                 {"name": jar, "shape": "cylinder", "size": [0.14, 0.22, 0.14], "on": shelf}, {"name": child, "shape": "figure", "at": [0.4, 0.4], "turn": 180}], "camera": {"shows": "everything", "from": 0, "height": 1}}))
 
-        self.assertIn("One plain wall closes the picture at the back. One long narrow shelf hangs high up on the wall, straight across the picture. One single jar stands on the shelf.", said("shelf", "jar", "child"))
-        self.assertIn("One long narrow shelf hangs high up on the wall, straight across the picture. One single thing stands on the shelf.", said("箱子 1", "圆柱 1", "人 1"))
+        self.assertIn("The wall closes the picture at the back. The shelf hangs high up on the wall, straight across the picture. The jar stands on the shelf.", said("shelf", "jar", "child"))
+        nameless = said("箱子 1", "圆柱 1", "人 1")
+        self.assertIn("The shelf hangs high up on the wall, straight across the picture.", nameless)
+        self.assertNotIn("stands on", nameless, "a thing nobody named is drawn as one more of what the person did name")
+        self.assertNotIn("One ", nameless, "the person has named the shelf already, and one more is a second shelf")
+        plank = {"name": "箱子 1", "shape": "box", "size": [4, 0.08, 0.4], "up": 1.2}
+        self.assertNotIn("shelf", telling.in_prompt(scene.read({"things": [plank], "camera": {"shows": "everything", "from": 0}})), "away from a wall it may be a ladder that two people carry")
+        for wide, seat in ((1.7, "long bench"), (6, "low wall")):
+            self.assertIn(f"She sits on the {seat}.", telling.in_prompt(scene.read({"things": [{"name": "箱子 1", "shape": "box", "size": [wide, 0.6, 0.6]}, {"name": "人 1", "shape": "figure", "pose": "sit_edge", "on": "箱子 1"}], "camera": {"shows": "everything", "from": 0}})))
+        pier = [{"name": "pier", "shape": "box", "size": [2, 0.4, 5]}, {"name": "old man", "shape": "figure", "build": "man", "on": "pier"}, *({"name": f"bucket {n}", "shape": "cylinder", "size": 0.3, "on": "pier", "at": [n - 1.5, 1]} for n in (1, 2))]
+        self.assertIn("The old man stands on the pier. Two buckets stand on the pier.", telling.in_prompt(scene.read({"things": pier, "camera": {"shows": "everything", "from": 0, "height": 2}})))
+        two = [{"name": "bench", "shape": "box", "size": [2, 0.45, 0.5]}, *({"name": f"人 {n}", "shape": "figure", "pose": "sit_edge", "on": "bench", "at": [n - 1.5, 0]} for n in (1, 2)), {"name": "人 3", "shape": "figure", "at": [0, 1.4]}]
+        self.assertIn("Two of them sit on the bench.", telling.in_prompt(scene.read({"things": two, "camera": {"shows": "everything", "from": 0, "height": 2}})))
+        self.assertIn("One of them sits on the bench.", telling.in_prompt(scene.read({"things": [two[0], two[1], two[3]], "camera": {"shows": "everything", "from": 0, "height": 2}})))
         sits = {"things": [{"name": "steps", "shape": "stairs"}, {"name": "Mia", "shape": "figure", "pose": "sit_edge", "on": "steps", "at": [0, 0]}, {"name": "boxes", "shape": "box", "size": 0.3, "on": "steps", "at": [0.4, 0.3]}], "camera": {"shows": "everything", "from": 0}}
         self.assertIn("Mia sits on the steps. The boxes stand on the steps.", telling.in_prompt(scene.read(sits)))
 
@@ -278,6 +290,47 @@ class DeskTest(unittest.TestCase):
                 version = sheets.read(self.chat, made["sheet"]).version()
                 self.assertIn("an old general store, 1 girl and 1 boy, from behind", version.prompt)
                 self.assertEqual(version.settings["stage"], made["stage"])
+
+    def test_the_words_of_the_desk_begin_with_one_way_of_drawing(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        with mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(jobs, "start"):
+            for model, idea, begins in (
+                ("moss-turbo", "an old general store", f"{ways.USUAL}: an old general store, 1 girl"), ("anima", "an old general store", f"safe, {ways.USUAL}: an old general store, 1 girl"),
+                ("moss-turbo", "a quiet store, watercolour", "A watercolour illustration with thin brown ink lines: a quiet store"), ("moss-turbo", "两个人在店里", "A watercolour illustration with thin brown ink lines: 两个人在店里"),
+                ("moss-turbo", "照片，两个人在店里", "A photograph: "),
+            ):
+                with self.subTest(idea, model=model):
+                    drawing.draw(self.page, {"idea": idea, "card": desk.CARD, "model": model, "sheet": made["sheet"]})
+                    self.assertTrue((said := sheets.read(self.chat, made["sheet"]).version().prompt).startswith(begins), said)
+            drawing.draw(self.page, {"idea": "a store", "prompt": "my own words", "written_by": "an AI", "card": desk.CARD, "sheet": made["sheet"]})
+            self.assertEqual(sheets.read(self.chat, made["sheet"]).version().prompt, "my own words")
+
+    def test_a_painting_in_the_scene_is_no_way_of_drawing_it(self) -> None:
+        for idea in ("墙上挂着一幅油画，两个人在看", "a girl holding a photograph of her mother", "she reads a comic", "水彩笔放在桌上", "昔の写真を持つ少女"):
+            with self.subTest(idea):
+                self.assertEqual((ways.of(idea), ways.of(idea, dressed=True)), (ways.USUAL, ""))
+        self.assertEqual(ways.of("a cat", ["two cats", "An oil painting. A cat on a chair."]), "An oil painting with visible brush strokes")
+
+    def test_each_model_keeps_to_the_stage_with_a_strength_of_its_own(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        card = shelf.card(desk.CARD)
+        for choice in card.choices:
+            with self.subTest(choice.id):
+                tested = {"anima": 0.8, "moss-turbo": 0.5}.get(choice.id, card.settings({}, choice)["strength"])
+                graph = card.graph(choice, {})
+                self.assertEqual({node["inputs"]["strength"] for node in graph.values() if "strength" in node["inputs"]}, {tested}, "the graph as it lies there")
+        opened = desk.open_stage(self.page, made["sheet"]).result
+        self.assertEqual({one["id"]: one["strength"] for one in opened["models"]}, {"anima": 0.8, "moss-turbo": 0.5})
+        with mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(jobs, "start"):
+            drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": "anima", "sheet": made["sheet"]}, ())
+            for model, value in (("moss-turbo", 0.5), ("anima", 0.8)):
+                ruler = next(knob for knob in knobs.knobs_of(self.page, made["sheet"], desk.CARD, model).result["knobs"] if knob["id"] == "strength")
+                self.assertEqual(ruler["tested"], value, "the ruler of the editor")
+                drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": model, "sheet": made["sheet"]}, ())
+                self.assertEqual(sheets.read(self.chat, made["sheet"]).version().settings["strength"], value)
+            drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": "anima", "sheet": made["sheet"], "settings": {"strength": 0.65}}, ("strength",))
+            drawing.draw(self.page, {"idea": "a store", "card": desk.CARD, "model": "moss-turbo", "sheet": made["sheet"]}, ("strength",))
+            self.assertEqual(sheets.read(self.chat, made["sheet"]).version().settings["strength"], 0.65, "what the person set goes along")
 
     def test_a_moved_camera_changes_the_words_of_a_person_but_not_those_of_an_ai(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result

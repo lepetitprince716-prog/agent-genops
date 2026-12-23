@@ -15,7 +15,7 @@ const WINDOW = [1.2, 1.2, 0.9]
  * A stage to set up by hand. Returns an element to put where the picture was.
  *
  * `given` is what `open_stage` answered; `given.picked` names who is in the hand from the beginning. `keep(stage)` writes down what was moved, `draw({ stage, words, prompt, strength, model })` draws
- * from it, `away()` puts it away. `strength` is `{ value, given, held }`, how strictly the picture keeps to the stage, or nothing.
+ * from it, `away()` puts it away. `strength` is `{ value, held }`, how strictly the picture keeps to the stage, or nothing; the tested one lies with each of the models.
  * `models` is `{ all: [{ id, name }], now, held }`, `press(model)` what the one button says for it, `prompt` the words an AI wrote for the model.
  * `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on. `takePose(file)` answers the pose in a picture, or nothing.
  * `begun` is `{ title, words, beside }` for a card that is about one person: they are in the hand from the beginning, and `beside` is a picture whose pose they may take.

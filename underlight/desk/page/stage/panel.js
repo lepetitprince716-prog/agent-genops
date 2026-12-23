@@ -59,10 +59,11 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     measure('lamp_from', -180, 180, '°', 0, stage => Math.round(around(stage.lamp.comes_from - looksFrom(stage.camera))), turn => changeLamp({ comes_from: around(Math.round(turn + looksFrom(shown.stage.camera))) }), held(['lamp.comes_from']), true),
     measure('lamp_height', 2, 89, '°', 0, stage => stage.lamp.height, height => changeLamp({ height: Math.round(height) }), held(['lamp.height']))
   ]
-  const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, strength.given, true); showStrength(value, model || models?.now) }, letGo: () => { strict = null; strictly.set(strength.given) } })
-  strictly?.set(strength.value, strength.given, strength.held)
-  const kinds = models && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => h('button', { 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); changed() } })))
-  const choose = () => { chosen([...kinds.children], ({ model: id }) => id === (model || models.now)); kinds.classList.toggle('yours', Boolean(model)) }
+  const now = () => model || models.now, tested = () => models.all.find(({ id }) => id === now()).strength
+  const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, tested(), true); showStrength(value, now()) }, letGo: () => { strict = null; strictly.set(tested()) } })
+  strictly?.set(strength.value, tested(), strength.held)
+  const kinds = models?.all.length > 1 && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => h('button', { 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); if (strict === null) strictly?.set(now() === models.now ? strength.value : tested(), tested()); changed() } })))
+  const choose = () => { chosen([...kinds.children], ({ model: id }) => id === now()); kinds.classList.toggle('yours', Boolean(model)) }
   const shapes = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.size') }, h('span', { text: say('stage.size') }), ...Object.entries(SIZES).map(([name, size]) => h('button', { class: `paper ${name}`, 'data-size': size.join(' '), 'aria-label': say(`stage.size.${name}`), title: `${size[0]} × ${size[1]}`, act: () => { remember(); change({ size }, 'size') } }, h('i'))), h('output'))
   const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element)), h('div', { class: 'row' }, shapes, ...more.map(({ say: words, act }) => h('button', { class: 'done', text: words, act }))))
   how.append(...[kinds, strictly?.element].filter(Boolean))

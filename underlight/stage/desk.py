@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -9,7 +10,7 @@ from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..models import offered, suits
 from ..solid import file_of
-from . import blending, posing, scene
+from . import blending, posing, scene, ways
 from .scene import Stage
 
 CARD = "set_the_stage"
@@ -23,6 +24,15 @@ def _from_the_graph(found: dict[str, Any]) -> dict[str, Any] | None:
         return scene.read(found["stage"]).told()
     except (KeyError, Trouble):
         return None
+
+
+@shelf.kind(takes="stage")
+class StageCard(shelf.Card):
+    """Grey shapes name no way of drawing, and without one the room becomes a photograph with dolls in it."""
+
+    def plainly(self, choice: shelf.Choice, idea: str, says: str, settings: Mapping[str, Any], paper: sheets.Sheet | None = None) -> str:
+        way = ways.of(idea, [version.prompt or version.idea for version in reversed(paper.versions)] if paper else (), bool(settings.get("styles")))
+        return choice.lead + (f"{way}: " if way else "") + ", ".join(filter(None, (idea, says)))
 
 
 @kind("stage", back=_from_the_graph)
@@ -88,13 +98,13 @@ def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -
     card = shelf.card(CARD)
     drew = holding.before(paper, card) if paper else None
     choice = drew.choice if drew else suits(call, card.choices)
-    tested = card.settings({}, choice)["strength"]
+    tested = {one.id: card.settings({}, one)["strength"] for one in card.choices}
     near = offered(call, card.choices)
     return {
         "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if paper and stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
-        "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
-        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices if one in near or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
+        "strength": {"value": drew.settings.get("strength", tested[choice.id]) if drew else tested[choice.id], "held": bool(drew and "strength" in drew.held)},
+        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}"), "strength": tested[one.id]} for one in card.choices if one in near or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
         "idea": drew.version.idea if drew else paper.version().idea if paper and paper.now else "",
         "prompt": drew.version.prompt if drew and drew.version.written_by else "", "written_by": drew.version.written_by if drew else "",
     }

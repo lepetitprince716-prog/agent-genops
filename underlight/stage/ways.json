@@ -1,0 +1,21 @@
+{
+ "A watercolour illustration with thin brown ink lines": "water ?colou?rs?\\b|aquarell|acuarela|水彩(?![笔筆颜顏ペ])|수채",
+ "A gouache illustration with visible brush edges": "\\bgouache|水粉|ガッシュ|과슈",
+ "An oil painting with visible brush strokes": "\\boil[- ]paint|\\bin oils?\\b|油[画畫絵彩]|유화",
+ "An illustration in coloured pencil on rough paper": "colou?red pencil|彩铅|彩鉛|彩色铅笔|色鉛筆|색연필",
+ "A pencil drawing with soft shading": "pencil (drawing|sketch)|\\bin pencil\\b|铅笔画|鉛筆畫|鉛筆画|素描|デッサン|연필화|연필 ?그림",
+ "A Chinese ink wash painting": "ink[- ]wash|水墨|国画|國畫|수묵",
+ "A ukiyo-e woodblock print": "ukiyo|浮世[绘繪絵]|우키요",
+ "A woodcut print in few colours": "wood ?cut|lino ?cut|版[画畫]|판화",
+ "A pastel drawing with soft grain": "\\bpastels? (drawing|painting)|\\bin pastels?\\b|粉彩|色粉画|パステル画|파스텔화",
+ "A crayon drawing with thick waxy strokes": "crayon drawing|\\bin crayon|蜡笔画|蠟筆畫|クレヨン画|크레용 ?그림",
+ "A black and white manga drawing with ink lines and screentone": "black[- ]and[- ]white manga|黑白漫[画畫]|白黒漫画|モノクロ漫画|흑백 ?만화",
+ "A comic drawing with ink outlines and flat colours": "\\b(comic|manga)([- ]book)?[- ](style|drawing|art|panel)|漫[画畫](风|風|式|调)|漫画調|アメコミ|만화 ?(풍|체|스타일)",
+ "An anime illustration with clean lines": "\\banime\\b|动漫|動漫|二次元|アニメ|애니",
+ "Pixel art": "pixel[- ]?art|像素|ドット絵|픽셀",
+ "A picture book illustration in gouache": "picture[- ]book|storybook|[绘繪]本|絵本|그림책",
+ "A line drawing in black ink on white paper": "line (drawing|art)|线稿|線稿|線画|선화",
+ "A paper cut picture in layers of coloured paper": "paper[- ]?cut|剪纸|剪紙|切り絵|종이 ?공예",
+ "A 3D render with soft light": "\\b3-?d (render|animation|style)|3D ?(渲染|动画|動畫|风|風|アニメ|렌더)",
+ "A photograph": "\\bphoto(graph)?s? of\\b|^\\s*photo(graph)?\\s*$|photo-?realis|photographic|\\bfilm photo|摄影|攝影|实拍|實拍|写真(風|調)|実写|^\\s*(照片|相片|写真|사진)|(照片|相片|写真)\\s*$|사진 ?(풍|처럼)|실사|写实|寫實|写実"
+}
