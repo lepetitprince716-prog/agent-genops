@@ -1,4 +1,4 @@
-@font-face { font-family: 'Underlight Marker'; src: url('./fonts/marker.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Underlight Marker'; src: url('/underlight/page/fonts/marker.woff2') format('woff2'); font-display: swap; }
 
 /* 0 to 1, how much a sheet lies on the lamp. Everything that differs between a dark and a lit sheet comes from this number. */
 @property --ul-on { syntax: '<number>'; inherits: true; initial-value: 0; }
