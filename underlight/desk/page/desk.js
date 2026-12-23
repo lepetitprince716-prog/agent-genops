@@ -19,16 +19,23 @@ import { relight } from './light.js'
 import { drawPens } from './pens.js'
 import { standsNew } from './stage/mount.js'
 
+/** Two questions at once may be answered in the other order. Only the newest one says what lies on the desk. */
+let openings = 0
+
 async function open() {
+  const mine = ++openings
   const asked = new URLSearchParams(location.search).get('language')
   const answer = await ask('open_page', { sheet: location.hash.slice(1) || desk.sheet?.id || '', language: asked ?? '' })
+  if (mine !== openings) return
   if (!answer.ok) {
     desk.closed = Boolean(answer.closed)
     desk.trouble = answer.closed ? null : answer.trouble
     return show()
   }
   const page = answer.result
-  desk.offers = await offered()
+  const offers = await offered()
+  if (mine !== openings) return
+  desk.offers = offers
   // the names of the cards came in the language that was asked in
   const other = page.language !== (spoken() || navigator.language)
   await speak(page.language)
@@ -58,8 +65,8 @@ function takeCard() {
 
 /** A finished picture tells how long this computer takes; a model that arrived or was chosen may be the one to draw with. */
 async function learnCards() {
-  const answer = await ask('open_page', { sheet: desk.sheet?.id ?? '', language: desk.language })
-  if (!answer.ok) return
+  const then = openings, answer = await ask('open_page', { sheet: desk.sheet?.id ?? '', language: desk.language })
+  if (!answer.ok || then !== openings) return
   desk.cards = answer.result.cards
   desk.card = desk.cards.find(card => card.id === desk.card?.id) ?? desk.cards.find(onlyWords)
   show()
