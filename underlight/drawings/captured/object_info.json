@@ -338,8 +338,15 @@
     "ground": [
      "BOOLEAN",
      {
-      "tooltip": "Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often.",
+      "tooltip": "Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Only for a picture that was drawn anew.",
       "default": true
+     }
+    ],
+    "redrawn": [
+     "BOOLEAN",
+     {
+      "tooltip": "The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together.",
+      "default": false
      }
     ]
    }
@@ -354,7 +361,8 @@
    ],
    "optional": [
     "coloured",
-    "ground"
+    "ground",
+    "redrawn"
    ]
   },
   "is_input_list": false,

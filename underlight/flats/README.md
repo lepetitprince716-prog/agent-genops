@@ -6,7 +6,7 @@
 | `Areas.changed({"3": "#c23a2e", "#ffffff": "#f4e9d8"})` | new colours by number, or for everything that has a colour now |
 | `Areas.divided(cover, lines)` | divided along lines somebody drew across an opening. New areas are numbered on, so earlier colours stay where they are |
 | `areas.enlarged(labels, shape)` | the map in the size of the drawing, with smooth edges |
-| `areas_on_paper(marks, guide, palette)` | the same with one colour on the empty paper around what is drawn, and the guide without what was painted there. A model that looks at a second picture puts that picture's things there |
+| `areas_redrawn(marks, guide, palette, ground)` | the same for a picture that a model drew anew, as models that edit pictures do. It closes the lines that the drawing leaves open, so its own areas say what belongs together and the drawn lines say where a colour ends. Without `ground` the empty paper around what is drawn gets one colour |
 | `regions`, `split`, `paint` | the three steps inside: areas from lines, divided where the guide shows two materials, one colour each |
 | `shade`, `stack` | what is left of the guide as a shadow and a light layer |
 
@@ -16,7 +16,8 @@ The areas meet in the middle of a line, so no white shows beside it. Gaps are cl
 
 - The map is made at 1600 pixels on the longer side at most and then enlarged. The lines are never reduced. A sheet of 8,000 pixels takes seconds this way, and details of a flat smaller than 5 of its pixels are lost.
 - An area that takes in the paper and nearly half the sheet is looked at again with wider gaps closed (`opening.py`). This may also cut a large background in two. What is open wider still needs a line or a guide.
-- Empty paper is what the large areas at the edge are when they go at least seven tenths of the way around. When the guide changes its colour at a line between two of them, they are wall and floor, and a drawn room or street stays as it was painted. A part of a figure that lies in the paper through an open outline keeps its colour when that colour goes on in the figure beyond a line. In chalk and soft pencil, where hardly any line closes, some of it takes the colour of the paper.
+- `find_areas` takes a darker area beside a lighter one of the same material for its shadow and gives it the lit colour. In a picture drawn anew each area has its colour already, so `areas_redrawn` turns that off (`shaded=False`): it made a grey-green head white beside white teeth.
+- Empty paper is what the large areas at the edge are when they go at least seven tenths of the way around. When the guide changes its colour at a line between two of them, they are wall and floor, and a drawn room or street stays as it was painted. What lies on empty paper goes when less than half of its border is drawn, when it covers more than 3% of the sheet, or when it has the colour of something that went. So a large limb with an open outline takes the colour of the paper; turn `ground` on for such a drawing.
 - A guide divides an area where two materials meet at a crisp edge. Shadows and soft gradients do not.
 
 `python underlight/check.py flats`

@@ -17,12 +17,12 @@ _KINDS = 40
 
 
 def split(
-    labels: np.ndarray, guide: np.ndarray, lines: np.ndarray | None = None
+    labels: np.ndarray, guide: np.ndarray, lines: np.ndarray | None = None, shaded: bool = True
 ) -> np.ndarray:
     """Divide regions in which the guide shows different materials meeting at a crisp edge.
 
     Meant for colour changes that were never drawn as a line, such as a white tail tip.
-    Shadows and soft gradients do not divide a region.
+    Shadows and soft gradients do not divide a region. Without ``shaded`` a darker tone is another material.
     """
     labels = label_map(labels)
     guide = picture(guide, "guide", labels.shape)
@@ -37,14 +37,14 @@ def split(
     dy, dx = offset(edge if lines is None else lines > 0.5, guide)
     guide = moved(guide, -dy, -dx)
 
-    surface = _surface(guide, labels, edge, size)
+    surface = _surface(guide, labels, edge, size, 0.3 if shaded else 0.8)
     kind = _materials(surface)
     parts = ndimage.median_filter(kind, 2 * int(round(1.5 * size)) + 1)
     parts = _without_fringes(labels, _patches(labels, parts), size)
     return _join(labels, parts, surface, size)
 
 
-def _surface(guide: np.ndarray, labels: np.ndarray, edge: np.ndarray, size: float) -> np.ndarray:
+def _surface(guide: np.ndarray, labels: np.ndarray, edge: np.ndarray, size: float, light: float) -> np.ndarray:
     """Guide colours with ink and region borders covered by the nearest clean colour inside."""
     tone = guide.mean(2)
     span = 2 * int(round(5 * size)) + 3
@@ -55,7 +55,7 @@ def _surface(guide: np.ndarray, labels: np.ndarray, edge: np.ndarray, size: floa
     clean = (groove < 0.05) | vivid
     if edge.any():
         clean &= ndimage.distance_transform_edt(~edge) > 1.5 * size
-    place = place * np.array([0.3, 1.0, 1.0], np.float32)
+    place = place * np.array([light, 1.0, 1.0], np.float32)
     if clean.all():
         return place
     if not clean.any():

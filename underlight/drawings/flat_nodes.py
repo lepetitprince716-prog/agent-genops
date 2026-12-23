@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..flats import areas_on_paper
+from ..flats import areas_redrawn
 from ..flats.areas import find_areas, of_hex
 from ..flats.shading import shade as shade_of
 from . import chart, kept
@@ -33,23 +33,25 @@ class LayFlats(io.ComfyNode):
                 io.String.Input("palette", default="", tooltip="Use only these colours, such as #c23a2e #f4e9d8. Empty uses those of the coloured picture."),
                 io.String.Input("areas", default="", tooltip="Areas that were found before. Empty finds them."),
                 io.String.Input("colours", default="{}", tooltip='{"3": "#c23a2e"} paints area 3. {"#ffffff": "#f4e9d8"} changes every area of that colour.'),
-                io.Boolean.Input("ground", default=True, optional=True, tooltip="Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often."),
+                io.Boolean.Input("ground", default=True, optional=True, tooltip="Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Only for a picture that was drawn anew."),
+                io.Boolean.Input("redrawn", default=False, optional=True, tooltip="The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together."),
             ],
             outputs=[LaidType.Output("flats", display_name="flats"), io.Image.Output("picture", display_name="picture")],
         )
 
     @classmethod
-    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True) -> io.NodeOutput:
+    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True, redrawn: bool = False) -> io.NodeOutput:
         guide = coloured[0, ..., :3].float().cpu().numpy() if coloured is not None else None
         only = np.stack([of_hex(colour) for colour in palette.lower().split()]) / 255 if palette.strip() else None
         if areas:
             path = Path(folder_paths.get_annotated_filepath(areas))
             found, shade = kept.read(path.with_name(path.name.removesuffix(kept.AREAS) + ".png"))
         else:
-            found, shade = None, None
-            if guide is not None and not ground:
-                found, guide = areas_on_paper(drawing.marks, guide, only)
-            found = found or find_areas(drawing.marks, guide, only)
+            shade = None
+            if guide is not None and redrawn:
+                found, guide = areas_redrawn(drawing.marks, guide, only, ground)
+            else:
+                found = find_areas(drawing.marks, guide, only)
             if guide is not None:
                 shape = found.labels.shape
                 shade = shade_of(sized(guide, shape), found.picture(), sized(drawing.marks[..., 3:].repeat(3, 2), shape)[..., 0])

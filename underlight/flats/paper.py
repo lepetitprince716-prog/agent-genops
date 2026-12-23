@@ -4,61 +4,54 @@ from __future__ import annotations
 import numpy as np
 from scipy import ndimage
 
-from .aligning import moved, offset
-from .areas import Areas, as_hex, find_areas, sized, strong, work_shape
 from .colour import oklab
 from .opening import opened
 from .regions import ink_of, regions
-from .splitting import split
 
 _LARGE = 0.05
 _AROUND = 0.7
 _CELL = 0.02
-_INK = 0.1
-_SMALL = 0.002
 _ALIKE = 0.06
-_REACH = 60
+_SAME = 0.02
 _ACROSS = 12
-_LEAK = 0.05
-_GOES_ON = 0.15
+_DRAWN = 0.5
+_WHOLE = 0.03
+_SMALL = 0.002
+_REACH = 60
+_CLEARLY = 0.02
+_HATCHED = 0.25
 
 
-def areas_on_paper(marks: np.ndarray, guide: np.ndarray, palette: np.ndarray | None = None) -> tuple[Areas, np.ndarray]:
-    """What `find_areas` finds, with one colour on all empty paper of the drawing, the one `guide` has there most often. Also the guide as it is then, for its shadows."""
-    guide, paper = _cleared(guide, marks)
-    areas = find_areas(marks, guide, palette)
-    if not paper.any():
-        return areas, guide
-    count = len(areas.colours)
-    within = np.bincount(areas.labels[paper], minlength=count) > 0.5 * np.bincount(areas.labels.ravel(), minlength=count)
-    colour = guide[paper & (strong(sized(marks[..., 3], paper.shape)) == 0)][0]
-    if palette is not None:
-        colour = palette[np.linalg.norm(oklab(palette) - oklab(colour[None]), axis=1).argmin()]
-    name = as_hex(np.rint(colour * 255).astype(np.uint8))
-    return areas.changed({str(number): name for number in np.flatnonzero(within).tolist() if number}), guide
+def empty_paper(parts: np.ndarray, flat: np.ndarray, guide: np.ndarray, cover: np.ndarray, unit: float) -> np.ndarray | None:
+    """Which of the parts a model painted lie on empty paper, by their number. None where the background is drawn.
 
-
-def _cleared(guide: np.ndarray, marks: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The guide with its paper in one colour, and where that is."""
-    shape = work_shape(marks.shape)
-    cover = strong(sized(marks[..., 3], shape))
-    unit = max(float(np.sqrt(cover.size)) / 1024, 0.5)
+    An outline is often open, so an arm may lie on what looks like paper. Drawn lines go around an arm; around a flower that the model added there are none."""
     labels = opened(regions(cover), cover, unit)
     paper = _empty(labels, cover, unit)
-    open_ = ndimage.distance_transform_edt(cover < 0.05) > 2 * unit
-    if not (paper & open_).any():
-        return guide, np.zeros(shape, bool)
-    as_it_was, guide = guide, np.stack([sized(guide[..., channel], shape) for channel in range(3)], -1)
-    dy, dx = offset(cover > 0.5, guide)
-    guide = moved(guide, -dy, -dx)
-    if _changes_at_lines(np.where(paper & open_, labels, 0), guide, unit):
-        return as_it_was, np.zeros(shape, bool)
-    flat = _most_frequent(guide[paper & open_])
-    leaked = _run_out(labels, paper, open_, cover, guide, unit)
-    paper |= _between_strokes(labels, paper, open_, cover, guide, unit)
-    paper &= ~leaked
-    lines = cover[..., None]
-    return np.where(paper[..., None], flat * (1 - lines) + _INK * lines, guide).astype(np.float32), paper
+    open_ = paper & (ndimage.distance_transform_edt(cover < 0.05) > 2 * unit)
+    if not open_.any() or _changes_at_lines(np.where(open_, labels, 0), guide, unit):
+        return None
+    count, whole = len(flat), parts.size
+    size = np.bincount(parts.ravel(), minlength=count)
+    within = np.bincount(parts[paper], minlength=count)
+    drawn, on_paper = _borders(parts, count, cover, paper, unit)
+    lies_there = (within > 0.5 * np.maximum(size, 1)) | (on_paper > 0.5) & (drawn < _DRAWN)
+    clear = lies_there & ((drawn < _DRAWN) | (within > _WHOLE * whole))
+    figure, seen = ~lies_there & (size > _SMALL * whole), oklab(flat[None])[0]
+    large, middling = (seen[clear & (within > share * whole)] for share in (_WHOLE, _SMALL))
+    clear |= lies_there & ((_nearest(seen, large) < _SAME) | (_nearest(seen, middling) < _SAME) & (_nearest(seen, seen[figure]) > _SAME))
+    clear |= lies_there & (size < _SMALL * whole) & (_nearest(seen, seen[clear & (size > 0)]) + _CLEARLY < _nearest(seen, seen[figure]))
+    clear |= lies_there & _apart(parts, clear, figure)
+    return clear | _between_strokes(parts, seen, clear, size, cover, unit)
+
+
+def most_frequent(colours: np.ndarray) -> np.ndarray:
+    """The middle of the fullest neighbourhood: a sea with a gradient is one colour here, and no border between two cells splits it."""
+    seen = oklab(colours[None])[0]
+    count, sides = np.histogramdd(seen, [np.arange(low, high + _CELL, _CELL) for low, high in ((0, 1), (-0.4, 0.4), (-0.4, 0.4))])
+    fullest = np.unravel_index(ndimage.uniform_filter(count, 3, mode="constant").argmax(), count.shape)
+    centre = np.array([side[at] for side, at in zip(sides, fullest)]) + _CELL / 2
+    return np.median(colours[np.abs(seen - centre).max(1) <= 1.5 * _CELL], axis=0)
 
 
 def _empty(labels: np.ndarray, cover: np.ndarray, unit: float) -> np.ndarray:
@@ -82,46 +75,42 @@ def _changes_at_lines(labels: np.ndarray, guide: np.ndarray, unit: float) -> boo
     return alike < 0.5 * met
 
 
-def _run_out(labels: np.ndarray, paper: np.ndarray, open_: np.ndarray, cover: np.ndarray, guide: np.ndarray, unit: float) -> np.ndarray:
-    """Parts of the figure that lie in the paper because an outline is open: their colour goes on beyond a line in the figure, that of a sea or a flower does not."""
-    share = np.bincount(labels.ravel()) / labels.size
-    figure = ~paper & open_ & (share[labels] >= _SMALL)
-    if not figure.any():
-        return np.zeros(paper.shape, bool)
-    parts = np.where(paper, split(labels, guide, cover), 0)
-    away, near = ndimage.distance_transform_edt(~figure, return_indices=True)
-    seen, reach = oklab(guide), 16 * unit
-    alike = open_ & (away < reach) & (np.linalg.norm(seen - seen[near[0], near[1]], axis=2) < _ALIKE)
-    size = np.bincount(parts.ravel()) / parts.size
-    leaked = np.zeros(paper.shape, bool)
-    for part in (np.flatnonzero((size[1:] > _SMALL / 2) & (size[1:] < _LEAK)) + 1).tolist():
-        whole = parts == part
-        edge = whole & open_ & (ndimage.distance_transform_edt(whole) < reach)
-        if (whole & alike).sum() > _GOES_ON * edge.sum():
-            leaked |= whole
-    return leaked
+def _borders(parts: np.ndarray, count: int, cover: np.ndarray, paper: np.ndarray, unit: float) -> tuple[np.ndarray, np.ndarray]:
+    """How much of the border of each part runs along drawn lines, and how much over paper."""
+    near = ndimage.distance_transform_edt(cover < 0.4) < 4 * unit
+    border = ndimage.maximum_filter(parts, 3) != ndimage.minimum_filter(parts, 3)
+    whole = np.maximum(np.bincount(parts[border], minlength=count), 1)
+    drawn, on_paper = (np.bincount(parts[border & where], minlength=count) / whole for where in (near, paper))
+    return drawn, on_paper
 
 
-def _between_strokes(labels: np.ndarray, paper: np.ndarray, open_: np.ndarray, cover: np.ndarray, guide: np.ndarray, unit: float) -> np.ndarray:
-    """Small gaps in hatching that lies on the paper: what the model painted beside them goes on in them."""
-    away, near = ndimage.distance_transform_edt(~(paper & open_), return_indices=True)
-    asked = ~paper & (cover < 0.3) & (away < _REACH * unit)
-    seen = oklab(guide)
-    apart = np.linalg.norm(seen - seen[near[0], near[1]], axis=2)
-    count = int(labels.max()) + 1
-    size = np.bincount(labels.ravel(), minlength=count) / labels.size
-    clear, alike = (np.bincount(labels[where], minlength=count) for where in (asked, asked & (apart < _ALIKE)))
-    return ((size < _SMALL) & (alike > 0.6 * clear))[labels]
+def _nearest(seen: np.ndarray, others: np.ndarray) -> np.ndarray:
+    others = np.unique(others, axis=0)
+    return np.linalg.norm(seen[:, None] - others, axis=2).min(1) if len(others) else np.full(len(seen), np.inf)
+
+
+def _apart(parts: np.ndarray, clear: np.ndarray, figure: np.ndarray) -> np.ndarray:
+    """What touches no figure, not even over other parts."""
+    islands, _ = ndimage.label(~clear[parts])
+    held = np.unique(islands[figure[parts]])
+    touches = np.bincount(parts[np.isin(islands, held[held > 0])], minlength=len(clear)) > 0
+    return ~touches
+
+
+def _between_strokes(parts: np.ndarray, seen: np.ndarray, clear: np.ndarray, size: np.ndarray, cover: np.ndarray, unit: float) -> np.ndarray:
+    """Hatching that lies on the paper: what the model painted beside it goes on between its strokes."""
+    grounds = np.flatnonzero(clear & (size > _SMALL * parts.size))
+    hatched = np.bincount(parts.ravel(), cover.ravel(), len(size)) > _HATCHED * size
+    goes_on = np.zeros(len(size), bool)
+    for colour in np.unique(seen[grounds], axis=0):
+        away = np.linalg.norm(seen - colour, axis=1)
+        asked = ~clear & ((size < _SMALL * parts.size) & (away < _ALIKE) | hatched & (size < _WHOLE * parts.size) & (away < _SAME))
+        if asked.any():
+            ground = np.isin(parts, grounds[(seen[grounds] == colour).all(1)])
+            beside = asked[parts] & (ndimage.distance_transform_edt(~ground) < _REACH * unit)
+            goes_on |= asked & (np.bincount(parts[beside], minlength=len(size)) > 0.6 * size)
+    return goes_on
 
 
 def _rim(plane: np.ndarray) -> np.ndarray:
     return np.concatenate([plane[0], plane[-1], plane[:, 0], plane[:, -1]])
-
-
-def _most_frequent(colours: np.ndarray) -> np.ndarray:
-    """The middle of the fullest neighbourhood: a sea with a gradient is one colour here, and no border between two cells splits it."""
-    seen = oklab(colours[None])[0]
-    count, sides = np.histogramdd(seen, [np.arange(low, high + _CELL, _CELL) for low, high in ((0, 1), (-0.4, 0.4), (-0.4, 0.4))])
-    fullest = np.unravel_index(ndimage.uniform_filter(count, 3, mode="constant").argmax(), count.shape)
-    centre = np.array([side[at] for side, at in zip(sides, fullest)]) + _CELL / 2
-    return np.median(colours[np.abs(seen - centre).max(1) <= 1.5 * _CELL], axis=0)

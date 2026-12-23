@@ -99,7 +99,7 @@ def find_areas(marks: np.ndarray, guide: np.ndarray | None = None, palette: np.n
         return Areas(_without_specks(labels, cover, 4 * _SPECK * unit**2, None), np.full((labels.max() + 1, 3), 255, np.uint8)).tidy()
     guide = np.stack([sized(guide[..., channel], shape) for channel in range(3)], -1)
     flat = paint(split(labels, guide, cover), guide, palette, lines=cover)
-    return _by_colour(np.rint(flat * 255).astype(np.uint8), cover, unit)
+    return areas_by_colour(np.rint(flat * 255).astype(np.uint8), cover, unit)
 
 
 def enlarged(labels: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
@@ -139,7 +139,7 @@ def strong(cover: np.ndarray) -> np.ndarray:
     return np.clip(cover / max(float(np.percentile(drawn, 92)), 0.15), 0, 1)
 
 
-def _by_colour(flat: np.ndarray, cover: np.ndarray, unit: float) -> Areas:
+def areas_by_colour(flat: np.ndarray, cover: np.ndarray, unit: float) -> Areas:
     code = flat.astype(np.int32) @ np.array([65536, 256, 1])
     labels = _patches(code)
     colours = np.zeros((labels.max() + 1, 3), np.uint8)

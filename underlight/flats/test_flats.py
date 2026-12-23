@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import ndimage
 
-from underlight.flats import areas_on_paper, paint, regions, shade, split, stack
+from underlight.flats import areas_redrawn, paint, regions, shade, split, stack
 
 SKIN, CLOTH, HAIR, SKY = (
     np.array(colour, np.float32) / 255
@@ -279,12 +279,10 @@ class EmptyPaper(unittest.TestCase):
         self.guide[self.marks[..., 3] > 0] = 0.1
 
     def painted(self, guide: np.ndarray) -> np.ndarray:
-        from underlight.flats.areas import find_areas
-
-        return find_areas(self.marks, guide).picture((600, 800))
+        return areas_redrawn(self.marks, guide)[0].picture((600, 800))
 
     def cleared(self, guide: np.ndarray | None = None) -> np.ndarray:
-        return areas_on_paper(self.marks, self.guide if guide is None else guide)[0].picture((600, 800))
+        return areas_redrawn(self.marks, self.guide if guide is None else guide, ground=False)[0].picture((600, 800))
 
     def colours(self, painted: np.ndarray, where: np.ndarray) -> int:
         return len(np.unique(painted[where], axis=0))
@@ -331,6 +329,71 @@ class EmptyPaper(unittest.TestCase):
         self.assertEqual(self.colours(painted, self.outside), 1)
         self.marks[:] = 0
         self.assertEqual(self.cleared().shape, (600, 800, 3))
+
+
+class Redrawn(unittest.TestCase):
+    """What a model that edits pictures gives back: its own lines, closed where the drawing leaves them open."""
+
+    def setUp(self) -> None:
+        self.down, self.across = np.mgrid[0:600, 0:800]
+        self.marks = np.zeros((600, 800, 4), np.float32)
+        self.guide = np.full((600, 800, 3), SKY, np.float32)
+
+    def add(self, shape: np.ndarray, colour: np.ndarray, undrawn: np.ndarray | bool = False) -> None:
+        """A shape, below 0 inside, that the model closes with its own line where the drawing has none."""
+        self.guide[shape < 0] = colour
+        self.guide[np.abs(shape) < 2] = 0.1
+        self.marks[..., 3] = np.where((np.abs(shape) < 2) & ~np.asarray(undrawn), 1, self.marks[..., 3])
+
+    def half_in_shadow(self, shape: np.ndarray, tint: np.ndarray | float) -> None:
+        self.add(shape, CLOTH)
+        self.guide[(shape < -2) & (self.across > 420)] = CLOTH * tint
+
+    def box(self, top: int, left: int, bottom: int, right: int) -> np.ndarray:
+        return np.maximum(np.maximum(top - self.down, self.down - bottom), np.maximum(left - self.across, self.across - right))
+
+    def test_an_open_leg_keeps_its_colour_on_an_open_floor(self) -> None:
+        self.guide[:] = (0.80, 0.78, 0.76)
+        self.add(self.box(60, 300, 300, 500), CLOTH)
+        self.add(self.box(300, 370, 540, 420), SKIN, undrawn=self.down > 440)
+        for ground in (False, True):
+            painted = areas_redrawn(self.marks, self.guide, ground=ground)[0].picture((600, 800))
+            self.assertLess(np.abs(painted[[330, 420, 500, 530], 395] - SKIN).max(), 0.02)
+            self.assertLess(np.abs(painted[500, [100, 340, 450, 700]] - self.guide[500, 100]).max(), 0.02)
+
+    def test_a_light_head_beside_white_teeth_stays_as_light_as_it_was_painted(self) -> None:
+        green = np.array((0.66, 0.78, 0.62), np.float32)
+        self.add(self.box(100, 200, 400, 600), green)
+        self.add(self.box(300, 300, 340, 500), np.ones(3, np.float32))
+        self.half_in_shadow(self.box(420, 200, 560, 600), green)
+        painted = areas_redrawn(self.marks, self.guide, ground=False)[0].picture((600, 800))
+        self.assertLess(np.abs(painted[[150, 250, 380], 400] - green).max(), 0.02)
+
+    def test_a_stick_between_two_lines_has_its_own_colour(self) -> None:
+        wood = np.array((0.45, 0.30, 0.20), np.float32)
+        self.add(self.box(200, 100, 420, 300), wood)
+        self.add(self.box(300, 300, 309, 700), wood)
+        painted = areas_redrawn(self.marks, self.guide, ground=False)[0].picture((600, 800))
+        self.assertLess(np.abs(painted[304, 350:650] - wood).max(), 0.02)
+
+    def test_a_flower_the_model_set_beside_the_figure_goes_and_a_drawn_one_stays(self) -> None:
+        self.add(self.box(60, 300, 540, 500), SKIN)
+        self.add(np.hypot(self.down - 200, self.across - 120) - 30, HAIR, undrawn=True)
+        self.add(np.hypot(self.down - 200, self.across - 680) - 30, HAIR)
+        painted = areas_redrawn(self.marks, self.guide, ground=False)[0].picture((600, 800))
+        self.assertLess(np.abs(painted[200, 120] - SKY).max(), 0.02)
+        self.assertLess(np.abs(painted[200, 680] - HAIR).max(), 0.02)
+
+    def test_two_shades_on_both_sides_of_a_drawn_line_stay_apart(self) -> None:
+        wall = np.array((0.86, 0.84, 0.80), np.float32)
+        ground = wall * 0.75
+        self.guide[:] = np.where((self.down < 330)[..., None], wall, ground)
+        self.marks[329:332, :, 3] = 1
+        self.guide[329:332] = 0.1
+        self.half_in_shadow(self.box(200, 300, 500, 500), 0.75)
+        painted = areas_redrawn(self.marks, self.guide, ground=False)[0].picture((600, 800))
+        self.assertLess(np.abs(painted[100, [100, 700]] - wall).max(), 0.02)
+        self.assertLess(np.abs(painted[550, [100, 700]] - ground).max(), 0.02)
 
 
 if __name__ == "__main__":

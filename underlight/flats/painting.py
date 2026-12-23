@@ -15,12 +15,14 @@ def paint(
     palette: np.ndarray | None = None,
     merge: float = 0.02,
     lines: np.ndarray | None = None,
+    shaded: bool = True,
 ) -> np.ndarray:
     """Give every region one colour from the guide.
 
     ``merge`` is the OKLab distance within which regions share one colour; 0 keeps them apart.
     ``palette`` (Nx3, sRGB 0..1) restricts the result to exactly those colours.
     ``lines`` lets the sampling skip ink inside a region as well as along its border.
+    ``shaded`` says that a dark region may be a lighter neighbour in shadow; false where the guide was asked for flat colours.
     A guide that sits a few pixels off the drawing is read at its true place.
     """
     labels = label_map(labels)
@@ -43,10 +45,11 @@ def paint(
     marks = edge if lines is None else lines > 0.5
     dy, dx = offset(marks, guide)
     region, rgb, room = _samples(dense, moved(guide, -dy, -dx), edge, lines)
-    colour, shaded = _tones(region, rgb, len(area))
+    colour, dark = _tones(region, rgb, len(area))
     if merge > 0:
         around = _touching(dense)
-        colour = _lift(colour, shaded, area, around, merge)
+        if shaded:
+            colour = _lift(colour, dark, area, around, merge)
         colour = _unify(colour, area, room, around, merge)
     if palette is not None:
         colour = palette[_nearest(oklab(colour), oklab(palette))]
