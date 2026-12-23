@@ -28,6 +28,9 @@ prints a matched value; it prints the rule that fired and where.
 - Built-in rules in [`tools/privacy_rules.json`](tools/privacy_rules.json) cover LAN and other
   IP addresses, home paths, Windows user paths, emails, token shapes, MAC addresses, tunnel and
   LAN hostnames, embedded generation metadata in images, and undecodable binaries.
+- Images and WOFF2 fonts are the only binary files that may go in, and each must be in the format
+  its suffix names. A font may carry no metadata or private block. Pixels and the compressed font
+  tables, the font's name table among them, are not checked: look at those yourself.
 - Your own patterns go in `~/.config/agent-genops/private_rules.json` (same format). That file
   stays on your machine. Set `git config genops.mode maintainer` in your maintainer clone (or set
   `AGENT_GENOPS_REQUIRE_PRIVATE=1`) so the hooks and `./check` fail closed if the private rules
@@ -168,6 +171,7 @@ the same shape next time.
 [`tools/privacy_scan.py`](tools/privacy_scan.py) 是一个只用标准库的 Python 扫描器。它从不打印命中的内容，只报告是哪条规则、在哪个位置。
 
 - 内置规则在 [`tools/privacy_rules.json`](tools/privacy_rules.json)，覆盖局域网和其他 IP 地址、用户目录路径、Windows 用户路径、邮箱、密钥形态、MAC 地址、隧道和局域网主机名、图片里嵌的生成参数，以及无法解码的二进制文件。
+- 二进制文件只收图片和 WOFF2 字体，而且内容必须是后缀所说的格式。字体不能带元数据块或私有数据块。像素和字体里压缩的表（包括名称表）不检查，要自己看一眼。
 - 你自己的规则写在 `~/.config/agent-genops/private_rules.json`（格式相同），只留在你的机器上。维护者克隆可设置 `git config genops.mode maintainer`（或设置 `AGENT_GENOPS_REQUIRE_PRIVATE=1`），确保私有规则缺失、为空或损坏时 hook 与 `./check` 直接拒绝而不静默降级。
 - git hook：每个 hook 还会运行 Betterleaks 包装脚本（见下面的第二道扫描）。每个克隆打开一次即可（命令见上文英文部分）。
   - `pre-commit` 检查提交身份、暂存的文件和它们的路径名。

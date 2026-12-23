@@ -66,9 +66,10 @@ Exit status: `0` clean, `1` findings, `2` usage or internal error. Locations loo
 | `mac_address` | six hex pairs joined by `:` or `-` |
 | `tunnel_host` | hosts under ts.net, trycloudflare.com, cfargotunnel.com and ngrok |
 | `lan_hostname` | `<name>.local`, `.lan`, `.internal`, `.home.arpa` |
-| `generation_metadata` | PNG text chunks `prompt`, `workflow`, `parameters`, `Comment`, `Description`, or a ComfyUI graph; raw-byte check for JPEG, WEBP, GIF |
+| `generation_metadata` | PNG text chunks `prompt`, `workflow`, `parameters`, `Comment`, `Description`, or a ComfyUI graph; raw-byte check for JPEG, WEBP, GIF, WOFF2 |
 | `binary_not_allowed` | a file with NUL bytes whose suffix is not in `allowed_binary_suffixes`; the rules still read its raw bytes, as they do for a file that is not valid UTF-8 |
 | `image_header` | a file with an image suffix that does not start with that format's header (PNG signature, JPEG `FF D8 FF`, `GIF87a`/`GIF89a`, `RIFF`…`WEBP`, ICO `00 00 01 00`) |
+| `font_format` | a `.woff2` file that is not a WOFF2 font with every byte accounted for: it starts with `wOF2`, the header's length is the file size, the metadata and private blocks are empty, and the table directory and compressed data end where the file ends (up to 3 zero bytes of padding to a multiple of 4); font collections are refused |
 | `undecodable` | a file that is not valid UTF-8, a commit message not valid in its encoding (the commit's `encoding` header, `i18n.commitEncoding` for the commit-msg hook, else UTF-8), or a file, PNG chunk or git object that cannot be read or parsed |
 
 Author, committer and tagger emails (`--identity`, `--history`) face a stricter test than `email`: only `allowed_emails` patterns pass.
@@ -97,7 +98,8 @@ Your own patterns (names, handles, machine names) live outside the repository in
 - File names and ref names are scanned against the same rules, and a name that matches is printed as a redacted alias. Pixel data is not inspected, so keep generated images out of the repository.
 - A PNG's text chunks are decoded and read, and so is every other chunk except the pixel chunks (`IDAT`, `fdAT`): bytes in the pixel chunks are not matched against the rules.
 - A hostname with an underscore right in front of it (`_name.local_`, as Markdown emphasis writes it) is not caught by the `lan_hostname` rule.
-- JPEG, WEBP and GIF are scanned as raw bytes; a large photo can rarely trip a rule by chance.
+- JPEG, WEBP, GIF and WOFF2 are scanned as raw bytes; a large file can rarely trip a rule by chance.
+- A WOFF2 font's tables are compressed and are not unpacked, so its glyphs and its name table (author, copyright, version) are not read. Look at the name table before you commit a font.
 - `--history` stops on a shallow clone (exit 2); run `git fetch --unshallow` first.
 - The commit-msg hook cannot see `--cleanup` on the command line. An editor commit with `--cleanup=verbatim` or `--cleanup=whitespace` keeps git's comment lines in the commit, and the hook does not scan them; the pre-push scan reads the stored commit and still refuses them.
 - The hook cannot see `-v` either. Under `strip` it takes a scissors line as git's and skips what follows, which git keeps when `-v` was not given; pre-push catches that too. Under `verbatim` or `whitespace` the `-v` diff is scanned, though git drops it.
@@ -190,9 +192,10 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 | `mac_address` | 用 `:` 或 `-` 连接的六组十六进制 |
 | `tunnel_host` | ts.net、trycloudflare.com、cfargotunnel.com、ngrok 下的主机名 |
 | `lan_hostname` | `<name>.local`、`.lan`、`.internal`、`.home.arpa` |
-| `generation_metadata` | PNG 文本块 `prompt`、`workflow`、`parameters`、`Comment`、`Description`，或 ComfyUI 节点图；JPEG、WEBP、GIF 查原始字节 |
+| `generation_metadata` | PNG 文本块 `prompt`、`workflow`、`parameters`、`Comment`、`Description`，或 ComfyUI 节点图；JPEG、WEBP、GIF、WOFF2 查原始字节 |
 | `binary_not_allowed` | 含 NUL 字节、后缀又不在 `allowed_binary_suffixes` 里的文件；规则仍按原始字节读它，不是合法 UTF-8 的文件也一样 |
 | `image_header` | 带图片后缀、开头却不是该格式文件头的文件（PNG 签名、JPEG `FF D8 FF`、`GIF87a`/`GIF89a`、`RIFF`…`WEBP`、ICO `00 00 01 00`） |
+| `font_format` | 不是合格 WOFF2 字体的 `.woff2` 文件。合格的字体每个字节都有着落：开头是 `wOF2`，文件头里的长度等于文件大小，元数据块和私有数据块为空，表目录加压缩数据正好到文件末尾（最多补 3 个零字节凑成 4 的倍数）；字体合集不收 |
 | `undecodable` | 不是合法 UTF-8 的文件，按自己的编码（提交的 `encoding` 头；commit-msg 钩子看 `i18n.commitEncoding`；都没有就是 UTF-8）解不开的提交说明，或读不了、解析不了的文件、PNG 数据块、git 对象 |
 
 作者、提交者和标签者的邮箱（`--identity`、`--history`）要过更严的一关：只有匹配 `allowed_emails` 的才放行。
@@ -210,7 +213,8 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 - 文件名和 ref 名也按同一套规则检查，命中的名字以脱敏别名输出。不检查像素数据，所以生成的图片不要放进仓库。
 - PNG 的文本块（`tEXt`、`zTXt`、`iTXt`）会解码后读，除像素块（`IDAT`、`fdAT`）以外的其他块也按原始字节读；像素块里的字节不参与规则匹配。
 - 下划线紧贴在主机名开头的写法（如 Markdown 强调写成的 `_name.local_`）不会被 `lan_hostname` 规则抓到。
-- JPEG、WEBP、GIF 按原始字节扫描，较大的照片偶尔会碰巧触发规则。
+- JPEG、WEBP、GIF、WOFF2 按原始字节扫描，较大的文件偶尔会碰巧触发规则。
+- WOFF2 字体的表是压缩的，不会解开，所以字形和名称表（作者、版权、版本）都没有读。提交字体前先看一眼名称表。
 - 浅克隆上 `--history` 会直接报错退出（退出码 2），先执行 `git fetch --unshallow`。
 - commit-msg 钩子看不到命令行上的 `--cleanup`。编辑器式提交加 `--cleanup=verbatim` 或 `--cleanup=whitespace` 时，git 的注释行会进提交，钩子不扫它们；推送前的扫描读存下来的提交对象，照样会拦。
 - 钩子也看不到 `-v`。`strip` 下它把剪刀线当成 git 加的，不扫其后的内容，而没带 `-v` 时 git 会保留这些内容；推送前的扫描同样会拦。`verbatim` 或 `whitespace` 下 `-v` 的 diff 会被扫，尽管 git 会删掉它。

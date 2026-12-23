@@ -79,12 +79,20 @@ IMAGE_SIGNATURES: dict[str, tuple[tuple[tuple[int, bytes], ...], ...]] = {
     ".ico": (((0, b"\x00\x00\x01\x00"),),),
 }
 
+# The WOFF 2.0 header (W3C WOFF2, section 3.2): signature, flavor, length, numTables, reserved,
+# totalSfntSize, totalCompressedSize, majorVersion, minorVersion, metaOffset, metaLength,
+# metaOrigLength, privOffset, privLength.
+WOFF2_HEADER = struct.Struct(">4s4sIHHIIHHIIIII")
+WOFF2_ARBITRARY_TAG = 63  # the 4-byte tag follows the flags
+WOFF2_GLYF_LOCA = (10, 11)
+
 WHY_GENERATION = (
-    "image carries generation metadata (prompt, workflow or parameters); "
-    "strip it or keep the image out of the repository"
+    "file carries generation metadata (prompt, workflow or parameters); "
+    "strip it or keep the file out of the repository"
 )
 WHY_BINARY = (
-    "binary file cannot be scanned; only image suffixes in allowed_binary_suffixes may be binary"
+    "binary file cannot be scanned; only the image and font suffixes in allowed_binary_suffixes "
+    "may be binary"
 )
 WHY_NOT_UTF8 = "file is not valid UTF-8, so it cannot be scanned"
 WHY_BAD_ENCODING = (
@@ -96,6 +104,25 @@ WHY_BAD_IMAGE = "PNG chunks could not be parsed or decoded, so its metadata cann
 WHY_IMAGE_HEADER = (
     "file does not start with the header of the image format its suffix names (or the suffix "
     "has no known header), so it is not read as that image"
+)
+WHY_FONT_SIGNATURE = (
+    "file does not start with the WOFF2 signature (wOF2); convert the font to WOFF2, or give the "
+    "file the suffix of what it is"
+)
+WHY_FONT_LENGTH = (
+    "the length in the WOFF2 header is not the size of the file, so bytes are missing or added; "
+    "export the font again"
+)
+WHY_FONT_METADATA = (
+    "the WOFF2 metadata block is not empty and is not read; export the font without metadata"
+)
+WHY_FONT_PRIVATE = (
+    "the WOFF2 private data block is not empty and is not read; export the font without private data"
+)
+WHY_FONT_COLLECTION = "WOFF2 font collections are not accepted; export each font to its own file"
+WHY_FONT_TABLES = (
+    "the WOFF2 table directory and compressed data do not end where the file ends; "
+    "export the font again"
 )
 WHY_MISSING = "object is missing from the repository, so it cannot be scanned"
 WHY_SUBMODULE = (
@@ -540,7 +567,7 @@ def has_class_type(text: str) -> bool:
 
 
 def looks_generated(text: str) -> bool:
-    """True if raw image bytes carry a ComfyUI graph or an A1111-style parameters block."""
+    """True if raw bytes carry a ComfyUI graph or an A1111-style parameters block."""
     a1111 = "Steps: " in text and "Sampler: " in text
     return has_class_type(text) or a1111 or "parameters" in text
 
@@ -583,14 +610,78 @@ def has_image_header(suffix: str, data: bytes) -> bool:
     )
 
 
-def scan_image(data: bytes, rules: RuleSet, suffix: str) -> list[Hit]:
-    """Scan an image with an allowed suffix.
+def read_base128(data: bytes, pos: int) -> tuple[int, int]:
+    """Read a UIntBase128; return the value and the position after it."""
+    value = 0
+    for index in range(5):
+        byte = data[pos + index]
+        if index == 0 and byte == 0x80:
+            raise ValueError("leading zeros")
+        value = value << 7 | byte & 0x7F
+        if byte < 0x80:
+            if value > 0xFFFFFFFF:
+                break
+            return value, pos + index + 1
+    raise ValueError("number too large")
 
-    The head must match the suffix's format. PNG text chunks are decoded and its other chunks
+
+def woff2_directory_end(data: bytes, tables: int) -> int:
+    """Walk the table directory; ValueError or IndexError when it cannot be read."""
+    pos = WOFF2_HEADER.size
+    for _ in range(tables):
+        table, version = data[pos] & 0x3F, data[pos] >> 6
+        pos += 5 if table == WOFF2_ARBITRARY_TAG else 1
+        _, pos = read_base128(data, pos)
+        # Version 3 means "not transformed" for glyf and loca, 0 for every other table; only a
+        # transformed table has a second length.
+        if version != (3 if table in WOFF2_GLYF_LOCA else 0):
+            _, pos = read_base128(data, pos)
+    return pos
+
+
+def font_problem(data: bytes) -> str | None:
+    """Say why ``data`` is not a WOFF2 font with every byte accounted for, or return None."""
+    if not data.startswith(b"wOF2"):
+        return WHY_FONT_SIGNATURE
+    if len(data) < WOFF2_HEADER.size:
+        return WHY_FONT_LENGTH
+    _, flavor, length, tables, _, _, compressed, _, _, *meta, priv_offset, priv_length = (
+        WOFF2_HEADER.unpack_from(data)
+    )
+    if length != len(data):
+        return WHY_FONT_LENGTH
+    if any(meta):
+        return WHY_FONT_METADATA
+    if priv_offset or priv_length:
+        return WHY_FONT_PRIVATE
+    if flavor == b"ttcf":
+        return WHY_FONT_COLLECTION
+    try:
+        end = woff2_directory_end(data, tables) + compressed
+    except (ValueError, IndexError):
+        return WHY_FONT_TABLES
+    padding = data[end:]
+    if not (tables and compressed) or end > length or padding not in (b"", bytes(-end % 4)):
+        return WHY_FONT_TABLES
+    return None
+
+
+def check_format(suffix: str, data: bytes) -> list[Hit]:
+    """Report a file whose bytes are not in the format its allowed suffix names."""
+    if suffix == ".woff2":
+        problem = font_problem(data)
+        return [Hit(1, "font_format", problem)] if problem else []
+    return [] if has_image_header(suffix, data) else [Hit(1, "image_header", WHY_IMAGE_HEADER)]
+
+
+def scan_allowed_binary(data: bytes, rules: RuleSet, suffix: str) -> list[Hit]:
+    """Scan an image or a font with an allowed suffix.
+
+    The bytes must match the suffix's format. PNG text chunks are decoded and its other chunks
     read raw, pixel chunks excepted: compressed pixels match a short rule by chance (seven of
     the twelve PNGs in this repository did). A PNG that does not parse is read raw whole, as
     other formats are."""
-    hits = [] if has_image_header(suffix, data) else [Hit(1, "image_header", WHY_IMAGE_HEADER)]
+    hits = check_format(suffix, data)
     values = raw_views(data)
     if data.startswith(PNG_SIGNATURE):
         try:
@@ -607,12 +698,12 @@ def scan_image(data: bytes, rules: RuleSet, suffix: str) -> list[Hit]:
 
 
 def scan_bytes(name: str, data: bytes, rules: RuleSet) -> list[Hit]:
-    """Classify a file's bytes (LFS pointer, allowed image, binary or text) and scan them."""
+    """Classify a file's bytes (LFS pointer, allowed image or font, binary or text) and scan them."""
     if is_lfs_pointer(data):
         return [Hit(1, "unsupported_lfs_pointer", WHY_LFS)]
     suffix = Path(name).suffix.lower()
     if suffix in rules.binary_suffixes:
-        return scan_image(data, rules, suffix)
+        return scan_allowed_binary(data, rules, suffix)
     binary = [Hit(1, "binary_not_allowed", WHY_BINARY)] if b"\0" in data else []
     try:
         text = data.decode("utf-8")

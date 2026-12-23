@@ -1,7 +1,7 @@
 """Inputs that used to change what the two scanners read without anyone seeing it: Betterleaks
 configuration left in the shell environment, git attributes committed to the repository, extra
 headers inside a commit object, commit messages stored in another encoding, and text hidden in
-files with an image suffix.
+files with an image or font suffix.
 
 Each test builds a throwaway repository with the real hooks and tools (the Repo helper of
 tests/test_guard_objects.py) and drives the real entry points: the scanners' command lines,
@@ -14,6 +14,7 @@ skip: a skipped guard test reads as green while the guard is not running.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import shutil
@@ -21,6 +22,7 @@ import struct
 import subprocess
 import sys
 import unittest
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -550,6 +552,39 @@ IMAGE_HEADS = {
 }
 
 
+def woff2_font(
+    body: bytes = b"\x1b\x07\x00\xf8",
+    *,
+    signature: bytes = b"wOF2",
+    flavor: bytes = b"\x00\x01\x00\x00",
+    directory: bytes = b"\x01\x36" b"\x0a\x81\x00\x40" b"\xcb\x04" b"\x3fTEST\x08",
+    tables: int = 4,
+    compressed: int | None = None,
+    extra_length: int = 0,
+    blocks: tuple[int, int, int, int, int] = (0, 0, 0, 0, 0),
+    padding: bytes | None = None,
+    tail: bytes = b"",
+) -> bytes:
+    """A WOFF2 file from the header in W3C WOFF2 section 3.2.
+
+    The directory holds head, a transformed glyf, an untransformed loca (version 3) and a table
+    with its own tag. ``blocks`` is metaOffset, metaLength, metaOrigLength, privOffset, privLength;
+    ``tail`` follows the padding and is counted in the length."""
+    end = 48 + len(directory) + len(body)
+    rest = directory + body + (bytes(-end % 4) if padding is None else padding) + tail
+    return struct.pack(
+        ">4s4sIHHIIHHIIIII", signature, flavor, 48 + len(rest) + extra_length, tables, 0, 200,
+        len(body) if compressed is None else compressed, 1, 0, *blocks,
+    ) + rest
+
+
+def zip_archive() -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("notes.txt", "notes")
+    return buffer.getvalue()
+
+
 def lines_naming(output: str, name: str, rule: str) -> list[str]:
     return [line for line in output.splitlines() if name in line and rule in line]
 
@@ -559,7 +594,7 @@ class ImageAndBinaryTests(unittest.TestCase):
 
     Betterleaks skips a file git treats as binary (a NUL byte) and, by its default path
     allowlist, any file named like an image, in its git and dir modes alike. The privacy
-    scanner admits binary content only under an image suffix and read PNG pixel chunks not at
+    scanner admits binary content only under an image or font suffix and read PNG pixel chunks not at
     all. So an image suffix has to match the format's header, and both scanners read the raw
     bytes of what they cannot parse as text.
     """
@@ -567,15 +602,14 @@ class ImageAndBinaryTests(unittest.TestCase):
     def setUp(self) -> None:
         self.repo = Repo(self)
         public = json.loads((Path(__file__).resolve().parent.parent / "tools" / "privacy_rules.json").read_text())
-        self.suffixes = public["allowed_binary_suffixes"]
-        self.assertEqual(sorted(self.suffixes), sorted(IMAGE_HEADS))
+        self.assertEqual(sorted(public["allowed_binary_suffixes"]), sorted([*IMAGE_HEADS, ".woff2"]))
 
     def add_bytes(self, name: str, data: bytes) -> None:
         (self.repo.path / name).write_bytes(data)
         self.repo.git("add", name)
 
     def test_an_image_suffix_needs_the_header_of_its_format(self) -> None:
-        for suffix in self.suffixes:
+        for suffix in IMAGE_HEADS:
             with self.subTest(suffix=suffix):
                 name = f"right{suffix}"
                 self.add_bytes(name, IMAGE_HEADS[suffix])
@@ -594,6 +628,88 @@ class ImageAndBinaryTests(unittest.TestCase):
         self.assertNotEqual(committed.returncode, 0, combined(committed))
         self.assertIn("image_header", combined(committed))
         self.assertEqual(self.repo.git("rev-parse", "HEAD"), before)
+
+    def test_a_font_with_every_byte_accounted_for_passes_both_scanners(self) -> None:
+        fonts = {
+            "padded.woff2": woff2_font(),
+            "aligned.woff2": woff2_font(b"\x1b\x07\x00\xf8\x25\x01"),
+            "unpadded.WOFF2": woff2_font(padding=b""),
+        }
+        self.assertEqual({name: len(data) % 4 for name, data in fonts.items()},
+                         {"padded.woff2": 0, "aligned.woff2": 0, "unpadded.WOFF2": 2})
+        for name, data in fonts.items():
+            self.add_bytes(name, data)
+        for scanned in (
+            self.repo.privacy("--staged"), self.repo.privacy(*fonts),
+            self.repo.secret("staged"), self.repo.secret("files", *fonts),
+        ):
+            self.assertEqual(scanned.returncode, 0, combined(scanned))
+        committed = self.repo.run("git", "commit", "-q", "-m", "fonts")
+        self.assertEqual(committed.returncode, 0, combined(committed))
+        pushed = self.repo.push("main")
+        self.assertEqual(pushed.returncode, 0, combined(pushed))
+
+    def test_a_font_with_bytes_nobody_can_vouch_for_is_refused(self) -> None:
+        size = len(woff2_font())
+        ends = "do not end where the file ends"
+        cases = {
+            "signature": (woff2_font(signature=b"wOFF"), "WOFF2 signature"),
+            "text": (b"plain text\n", "WOFF2 signature"),
+            "picture": (IMAGE_HEADS[".png"], "WOFF2 signature"),
+            "zip": (zip_archive(), "WOFF2 signature"),
+            "header-only": (b"wOF2" + bytes(20), "length in the WOFF2 header"),
+            "short-length": (woff2_font(extra_length=-4), "length in the WOFF2 header"),
+            "long-length": (woff2_font(extra_length=4), "length in the WOFF2 header"),
+            "appended": (woff2_font() + zip_archive(), "length in the WOFF2 header"),
+            "metadata": (woff2_font(blocks=(size, 8, 40, 0, 0), tail=b"METADATA"), "metadata block"),
+            "metadata-offset": (woff2_font(blocks=(size, 0, 0, 0, 0)), "metadata block"),
+            "metadata-size": (woff2_font(blocks=(0, 0, 40, 0, 0)), "metadata block"),
+            "private": (woff2_font(blocks=(0, 0, 0, size, 8), tail=b"PRIVATE."), "private data block"),
+            "private-offset": (woff2_font(blocks=(0, 0, 0, size, 0)), "private data block"),
+            "tail": (woff2_font(tail=b"TAIL"), ends),
+            "zero-tail": (woff2_font(tail=bytes(4)), ends),
+            "padding": (woff2_font(padding=b"\x00x"), ends),
+            "short-padding": (woff2_font(padding=b"\x00"), ends),
+            "overrun": (woff2_font(compressed=500), ends),
+            "no-data": (woff2_font(b""), ends),
+            "no-tables": (woff2_font(tables=0, directory=b""), ends),
+            "open-directory": (woff2_font(tables=400), ends),
+            "leading-zeros": (woff2_font(tables=1, directory=b"\x01\x80\x36"), ends),
+            "wide-number": (woff2_font(tables=1, directory=b"\x01\xff\xff\xff\xff\x7f"), ends),
+            "collection": (woff2_font(flavor=b"ttcf"), "collections"),
+        }
+        for label, (data, _) in cases.items():
+            self.add_bytes(f"{label}.woff2", data)
+        scanned = self.repo.privacy("--staged")
+        self.assertEqual(scanned.returncode, 1, combined(scanned))
+        for label, (_, why) in cases.items():
+            with self.subTest(case=label):
+                found = [line for line in combined(scanned).splitlines() if line.startswith(f"{label}.woff2:")]
+                self.assertEqual(len(found), 1, combined(scanned))
+                self.assertIn("font_format", found[0])
+                self.assertIn(why, found[0])
+        committed = self.repo.run("git", "commit", "-q", "-m", "fonts")
+        self.assertNotEqual(committed.returncode, 0, combined(committed))
+        self.assertIn("font_format", combined(committed))
+
+    def test_the_other_font_suffixes_stay_refused(self) -> None:
+        for name in ("face.woff", "face.ttf", "face.otf", "face"):
+            self.add_bytes(name, woff2_font())
+        scanned = self.repo.privacy("--staged")
+        self.assertEqual(scanned.returncode, 1, combined(scanned))
+        self.assertEqual(len(lines_naming(combined(scanned), "face", "binary_not_allowed")), 4, combined(scanned))
+
+    def test_the_rules_read_the_raw_bytes_of_a_font(self) -> None:
+        address = ".".join(("192", "168", "7", "9")).encode()
+        self.add_bytes("face.woff2", woff2_font(b"\xf8 " + address + b" \x00"))
+        scanned = self.repo.privacy("--staged")
+        self.assertEqual(scanned.returncode, 1, combined(scanned))
+        self.assertTrue(lines_naming(combined(scanned), "face.woff2", "lan_ip"), combined(scanned))
+        self.assertNotIn("font_format", combined(scanned))
+
+    def test_a_token_in_a_font_is_found_in_every_mode(self) -> None:
+        token = registry_token()
+        self.secret_refused_everywhere("face.woff2", woff2_font(b"\x00\nkey = " + token.encode() + b"\n"), token)
 
     def test_private_rules_read_the_raw_bytes_in_every_mode(self) -> None:
         samples = {
@@ -753,7 +869,7 @@ class ImageAndBinaryTests(unittest.TestCase):
         self.assertIn("nothing was passed as clean", combined(scanned))
 
     def test_real_images_stay_clean(self) -> None:
-        for suffix in self.suffixes:
+        for suffix in IMAGE_HEADS:
             self.add_bytes(f"img{suffix}", IMAGE_HEADS[suffix])
         self.repo.unchecked_commit("images")
         for args in (("--staged",), ("--rev", "HEAD"), ("--history",)):
@@ -822,9 +938,10 @@ class PngChunkTests(unittest.TestCase):
 
 # One path from each family the prefilter of Betterleaks 1.10.1's default config drops by name
 # (`betterleaks config show`): image, font, document, lock file, Go checksum, dependency folder.
+# The samples hold text, so none has a suffix whose format the privacy scan checks first.
 DEFAULT_PREFILTER_SAMPLES = (
     "logo.svg",
-    "fonts/body.woff2",
+    "fonts/body.woff",
     "guide.pdf",
     "yarn.lock",
     "go.sum",
