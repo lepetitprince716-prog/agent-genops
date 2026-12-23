@@ -30,8 +30,8 @@
 .with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
 .with-tool.lamped { --tool: 214px }
 .with-tool:is(.lamped, .coloured) { --high-enough: calc(100cqh - var(--tool) - 30px); width: max(min(100cqw, 640px), min(100cqw, (100cqh - var(--tool) - 30px) * var(--ratio) + 36px)) }
-.with-tool.coloured { --tool: 236px }
-.with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px }
+.with-tool.coloured { --tool: 206px; min-width: min(100cqw, 736px) }
+.with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
 .files { display: flex; flex-wrap: wrap; gap: 4px 22px }
 
 /* the pane with a tall picture: picture left, words right */

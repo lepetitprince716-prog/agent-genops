@@ -7,7 +7,7 @@ import { pickOne, tried, valueOf } from './dials.js'
 import { slip } from './slip/slip.js'
 import { lamp } from './lamp/lamp.js'
 import { lettersOver } from './lettering/mount.js'
-import { coloursOver, moreFiles } from './colours/hook.js'
+import { coloursOver } from './colours/hook.js'
 import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
 import { staged } from './stage/mount.js'
@@ -57,9 +57,8 @@ function withTool(tool, version, name) {
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
-  const more = tool === 'savingOn' ? moreFiles(version) : []
   if (tool === 'slipOn') return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
-  return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), more.length > 0 && h('div', { class: 'files' }, ...more.map(link => { link.className = 'act'; link.prepend(icon('save')); return link })), paper())
+  return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
 }
 
 function picture(version, name) {
