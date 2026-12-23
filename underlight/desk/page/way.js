@@ -4,6 +4,7 @@ import { desk, filmOf, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
+import { numbersOf } from './wall/wall.js'
 
 /**
  * The way of a picture, in the order one reads it: `[{ version, from, off }]`. `from` is the place of the version it came from.
@@ -39,6 +40,7 @@ function did(version, before) {
   const card = desk.cards.find(card => card.id === version.card)
   if (!version.card && filmOf(before)) return say('clip.keep_frame')
   if (!version.card) return desk.sheet.versions.some(other => !other.card && other.source === version.id) ? say('desk.whole_photo') : say('desk.title.yours')
+  if (isWall(version) && version.settings.begins && JSON.stringify(version.settings.begins) !== JSON.stringify(before?.settings.begins)) return say('card.draft_wall.like', { numbers: numbersOf(version.settings.begins) })
   if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
   if (!before || !card) return version.idea || card?.name || ''
   if (version.idea !== before.idea && writes(card)) {
@@ -48,7 +50,7 @@ function did(version, before) {
   if (version.card !== before.card || !writes(card)) return card.name
   const turned = Object.keys(version.settings).filter(name => name !== 'seed' && typeof version.settings[name] !== 'object' && version.settings[name] !== before.settings[name])
   if (version.prompt !== before.prompt) return say('desk.wrote_yourself')
-  return turned.length === 1 && known(`cards.dial.${turned[0]}`) ? `${say(`cards.dial.${turned[0]}`)} ${version.settings[turned[0]]}` : say(turned.length || version.choice !== before.choice ? 'desk.tuned' : 'desk.again')
+  return turned.length === 1 && known(`cards.dial.${turned[0]}`) ? `${say(`cards.dial.${turned[0]}`)} ${version.settings[turned[0]]}` : turned.length || version.choice !== before.choice ? say('desk.tuned') : isWall(version) ? say('card.draft_wall.again', { count: version.pieces.length }) : say('desk.again')
 }
 
 export const wayKey = () => desk.sheet && [desk.sheet.id, desk.sheet.now, desk.sheet.versions.map(version => [version.id, version.picture])]

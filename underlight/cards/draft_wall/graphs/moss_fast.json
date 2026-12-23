@@ -179,7 +179,7 @@
   "class_type": "EmptyFlux2LatentImage",
   "inputs": {
    "width": 640,
-   "height": 928,
+   "height": 960,
    "batch_size": 1
   }
  },

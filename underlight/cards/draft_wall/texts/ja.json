@@ -16,6 +16,7 @@
  "card.draft_wall.uncircle": "丸を消す",
  "card.draft_wall.more.one": "これに似た絵をもっと",
  "card.draft_wall.more": "この {count} 枚に似た絵をもっと",
+ "card.draft_wall.like": "{numbers}番をもとに",
  "card.draft_wall.point": "気に入った絵を選んでください",
  "card.draft_wall.again": "もう {count} 枚",
  "card.draft_wall.pictures": "{count} 枚",

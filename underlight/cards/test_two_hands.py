@@ -98,6 +98,13 @@ class Turning(TwoHands):
         self.assertEqual({"width", "height"} & size.keys(), {"width", "height"} & size.keys())
         self.assertEqual(self.refused(lambda: self.by_hand(sheet, glow=3)).code, "unknown_setting")
 
+    def test_a_sampler_nobody_tried_here_does_not_stop_the_next_turn(self):
+        sheet = self.first(model="anima")
+        self.by_hand(sheet, sampler="heun")
+        self.by_hand(sheet, scheduler="karras")
+        self.by_hand(sheet, steps=9)
+        self.assertEqual({name: to for name, (_, to, _) in self.pending(sheet).items()}, {"sampler": "heun", "scheduler": "karras", "steps": 9})
+
     def test_pages_hear_a_turn_in_a_short_message_and_can_tell_which_is_newer(self):
         sheet = self.first()
         with mock.patch.object(events, "tell") as tell:

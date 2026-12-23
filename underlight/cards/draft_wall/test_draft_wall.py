@@ -3,7 +3,7 @@ from unittest import mock
 
 from PIL import Image
 
-from underlight.cards import drawing, shelf, trying
+from underlight.cards import drawing, knobs, shelf, trying, turning
 from underlight.cards.draft_wall.lines import drafts, lines
 from underlight.cards.test_cards import Desk
 from underlight.desk import letter
@@ -93,12 +93,27 @@ class Wall(Desk):
             trying.pick_one(self.page, 3, sheet)
             top = self.top(sheet)
             self.assertEqual((top.card, top.choice, top.prompt, top.source, top.written_by), ("text_to_picture", model, "a pier", "v1", "An AI"))
-            self.assertEqual((top.settings["width"], top.settings["height"], top.settings["seed"]), (976, 1408, 12) if model == "moss-turbo" else (832, 1216, 12))
+            self.assertEqual((top.settings["width"], top.settings["height"], top.settings["seed"]), (960, 1440, 12) if model == "moss-turbo" else (832, 1216, 12))
             self.assertEqual([node["image"] for node in self.ran("LoadImage")], ["2.png [output]"])
             (sampler,) = self.ran(sampled)
             start = self.started.call_args.args[1][sampler["latent_image"][0]]
             self.assertEqual(start["class_type"], "VAEEncode")
             self.assertEqual(sampler.get("denoise", 0.6) if sampled == "KSampler" else self.ran("SplitSigmasDenoise")[0]["denoise"], 0.6)
+
+    def test_what_a_wall_begins_with_is_one_of_the_shapes_the_page_shows(self):
+        card = shelf.card(CARD)
+        for choice in card.choices:
+            self.assertEqual(card.standing(card.settings({}, choice), choice), {"shape": "tall"}, choice.id)
+            for shape in ("wide", "square", "tall", "16:9", "9:16"):
+                size = card.settings({"shape": shape}, choice)
+                self.assertEqual(card.standing(size, choice), {"shape": shape}, choice.id)
+
+    def test_a_wall_drawn_with_a_sampler_nobody_tried_here_can_still_be_turned(self):
+        sheet = self.wall(sampler="heun", scheduler="karras")
+        told = knobs.knobs_of(self.page, sheet).result
+        self.assertIn("steps", [knob["id"] for knob in told["knobs"]])
+        turning.turn_by_hand(self.page, sheet, {"steps": 9})
+        self.assertEqual(self.top(sheet).turned["steps"]["to"], 9)
 
     def test_other_words_for_one_draft_let_it_change_more(self):
         sheet = self.wall()

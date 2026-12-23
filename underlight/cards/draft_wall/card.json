@@ -18,6 +18,10 @@
   {
    "id": "shape",
    "kind": "choice",
+   "only_for": [
+    "anima",
+    "krea2"
+   ],
    "options": {
     "wide": {
      "width": 832,
@@ -38,6 +42,64 @@
     "9:16": {
      "width": 512,
      "height": 896
+    }
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "moss-turbo"
+   ],
+   "options": {
+    "wide": {
+     "width": 960,
+     "height": 640
+    },
+    "square": {
+     "width": 768,
+     "height": 768
+    },
+    "tall": {
+     "width": 640,
+     "height": 960
+    },
+    "16:9": {
+     "width": 1024,
+     "height": 576
+    },
+    "9:16": {
+     "width": 576,
+     "height": 1024
+    }
+   }
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "only_for": [
+    "moss"
+   ],
+   "options": {
+    "wide": {
+     "width": 928,
+     "height": 640
+    },
+    "square": {
+     "width": 768,
+     "height": 768
+    },
+    "tall": {
+     "width": 640,
+     "height": 928
+    },
+    "16:9": {
+     "width": 1024,
+     "height": 576
+    },
+    "9:16": {
+     "width": 576,
+     "height": 1024
     }
    }
   },

@@ -386,7 +386,10 @@ def _as_called(call: Call, how: str) -> str:
 
 def in_one_go(card: Card, choice: Choice, settings: Mapping[str, Any] = {}) -> int:
     """How many pictures one press makes."""
-    return max(1, len(card.several("", card.settings({**settings, "seed": 0}, choice)))) if card.gives == "drafts" else 1
+    if card.gives != "drafts":
+        return 1
+    own = {name: value for name, value in settings.items() if name in {control.id for control in card.own_controls(choice)}}
+    return max(1, len(card.several("", card.settings({**own, "seed": 0}, choice))))
 
 
 def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:

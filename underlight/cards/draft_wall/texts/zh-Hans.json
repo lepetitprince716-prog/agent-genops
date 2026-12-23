@@ -16,6 +16,7 @@
  "card.draft_wall.uncircle": "擦掉圈",
  "card.draft_wall.more.one": "再来一墙像这张的",
  "card.draft_wall.more": "再来一墙像这 {count} 张的",
+ "card.draft_wall.like": "照着第 {numbers} 张来的",
  "card.draft_wall.point": "看中哪张，就点哪张",
  "card.draft_wall.again": "再来 {count} 张",
  "card.draft_wall.pictures": "{count} 张",

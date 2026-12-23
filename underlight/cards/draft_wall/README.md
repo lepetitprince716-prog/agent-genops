@@ -16,3 +16,5 @@ The words of a wall are one version's prompt with one picture on each line. An A
 - A draft and a large picture with the same seed and the same words are two different pictures. Only the draft itself as a start keeps what was chosen.
 - The pictures arrive while the node still runs, through `jobs.arrived`. ComfyUI's own message comes once, at the end.
 - An AI that is only asked for "sixteen prompts" writes one scene in sixteen ways. `request.md` asks for a choice of moment, subject, view, light and manner before each line. Change it only with several models at hand and look at the walls.
+- `desk/page/wall/` shares its page with every other part, class names too. Look for a name in the other style sheets before using it: `.words`, `.likes`, `.above` and `.below` were taken, and took the text off the large one or moved it.
+- Each model has shapes of its own, and the size in its graph is its `tall`. Otherwise no shape is ringed on the page, and a draft drawn large is cut at its edges.

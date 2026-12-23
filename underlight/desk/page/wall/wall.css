@@ -14,40 +14,49 @@
 .film img.there { opacity: 1; filter: none }
 .draft:disabled { opacity: 1; cursor: default }
 .draft:disabled b { opacity: .6 }
-.looking .draft:not(.on) .film { filter: brightness(.5) saturate(.8) }
+.wall .paper { transition: background-color .2s }
+.wall.looking { --leaf: #22333A; --quiet: rgb(255 255 255 / .75); color: #E6F0EE }
+.looking .draft b { color: rgb(255 255 255 / .6) }
+.looking .draft:not(.on) .film { filter: brightness(.45) saturate(.8) }
+.looking .draft:has(.ring):not(.on) .film { filter: brightness(.8) }
 .draft.on .film { box-shadow: 0 0 0 3px #FFFFFF, 0 0 26px 6px rgb(255 255 255 / .55) }
-.lit .draft.on .film { box-shadow: 0 0 0 3px #17242A, 0 4px 18px 2px rgb(20 40 44 / .35) }
-.draft.on b { color: var(--here); font-weight: 700 }
+.looking .draft.on b { color: #FFFFFF; font-weight: 700 }
 .draft:focus-visible { outline: none }
 .draft:focus-visible .film { outline: 3px solid var(--focus); outline-offset: 3px }
-.draft .ring { position: absolute; inset: -5px -5px 15px; pointer-events: none }
+.draft .ring { position: absolute; inset: -5px -5px 17px; pointer-events: none }
 .draft .ring-line path { stroke: var(--you); stroke-width: 4.5 }
 
 /* the large one, on the half where the hand is not */
-.loupe { position: absolute; z-index: 3; top: calc(var(--from, 0px) + var(--high) / 2); translate: 0 -50%; display: grid; border-radius: 3px; background: #FBFFFD; color: #17242A; --quiet: #465A60; --here: #17242A; pointer-events: none; box-shadow: 0 0 0 1px rgb(255 255 255 / .8), 0 0 70px 14px rgb(214 244 236 / .4), 0 18px 50px 6px rgb(0 0 0 / .55); animation: up .16s ease-out }
-.lit .loupe { box-shadow: 0 0 0 1px rgb(20 40 44 / .2), 0 18px 60px 8px rgb(20 40 44 / .45) }
+.loupe { position: absolute; z-index: 3; top: calc(var(--from, 0px) + var(--high) / 2); translate: 0 -50%; display: grid; width: max-content; border-radius: 3px; background: #FBFFFD; color: #17242A; --quiet: #465A60; --here: #17242A; pointer-events: none; box-shadow: 0 10px 40px 4px rgb(0 0 0 / .5); animation: up .16s ease-out }
 .loupe.taken { pointer-events: auto }
 @keyframes up { from { opacity: 0; scale: .96 } }
-.loupe > img { justify-self: center; aspect-ratio: var(--shape); object-fit: cover; width: min(calc(50cqw - 30px), calc((var(--high) - 190px) * var(--shape)), 576px); border-radius: 2px 2px 0 0 }
-.loupe.taken > img { width: min(calc(50cqw - 30px), calc((var(--high) - 250px) * var(--shape)), 576px) }
-.loupe .about { display: grid; gap: 10px; padding: 10px 14px 12px; width: 0; min-width: 100% }
-.loupe .words { padding: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 14px; line-height: 20px; text-wrap: pretty; text-align: start }
-.loupe.taken .words { -webkit-line-clamp: 3 }
+.loupe > img { width: var(--across); aspect-ratio: var(--shape); object-fit: cover; border-radius: 2px 2px 0 0 }
+.loupe .about { display: grid; gap: 10px; align-content: start; padding: 10px 14px 12px; width: 0; min-width: 100% }
+.loupe .prompted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 14px; line-height: 20px; text-wrap: pretty; text-align: start }
+.loupe.taken .prompted { -webkit-line-clamp: 3 }
 .loupe .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px }
 .loupe .key { min-height: 42px; padding: 0 18px; font-size: 16px; background: #17242A; color: #F1FBF7 }
 .loupe .act { min-height: 40px }
 .loupe p.quiet { font-size: 13px; line-height: 18px }
 .loupe.right { right: 14px }
 .loupe.left { left: 14px }
-.loupe:is(.above, .below) { left: 0; right: 0; margin: auto; width: max-content; translate: none; top: calc(var(--from, 0px) + 6px) }
-.loupe.below { top: auto; bottom: calc(6px - var(--from, 0px)) }
-.loupe:is(.above, .below) > img { width: min(62cqw, calc((var(--high) / 2) * var(--shape))) }
-.loupe.taken:is(.above, .below) { width: calc(100cqw - 16px); grid-template-columns: auto minmax(0, 1fr); align-items: start }
-.loupe.taken:is(.above, .below) > img { width: min(44cqw, calc((var(--high) - 20px) * .8 * var(--shape))); border-radius: 2px 0 0 2px }
-.loupe.taken:is(.above, .below) .about { width: auto; min-width: 0 }
+.loupe:is(.to-top, .to-bottom) { left: 0; right: 0; margin: auto; translate: none; top: calc(var(--from, 0px) + 6px) }
+.loupe.to-bottom { top: auto; bottom: calc(6px - var(--from, 0px)) }
+.loupe.lying { grid-template-columns: auto 170px }
+.loupe.lying.taken { grid-template-columns: auto 236px }
+.loupe.lying > img { border-radius: 2px 0 0 2px }
+.loupe.lying .about { display: flex; flex-direction: column; width: auto; min-width: 0 }
+.loupe.lying .prompted { margin-bottom: auto }
+.loupe.lying .prompted { -webkit-line-clamp: 7 }
+.loupe.lying.taken:is(.to-top, .to-bottom) { width: calc(100cqw - 16px); grid-template-columns: auto minmax(0, 1fr) }
 @media (prefers-reduced-motion: reduce) { .loupe { animation: none } .film img { transition: none } }
+
+/* the drafts a wall began from */
+.came-from { margin-inline-start: auto; gap: 6px }
+.came-from img { width: calc(30px * var(--shape)); height: 30px; object-fit: cover; border-radius: 2px }
+@media (max-width: 560px) { .came-from img { display: none } }
 
 .many { margin-inline-start: 10px }
 .wall-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }
 .wall-note p { flex: 1 1 22em }
-.wall-note .key { min-height: 42px; font-size: 16px }
+.wall-note .key { margin-inline: -6px; min-height: 42px; font-size: 16px }

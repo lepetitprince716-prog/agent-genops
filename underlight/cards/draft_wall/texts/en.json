@@ -16,6 +16,7 @@
  "card.draft_wall.uncircle": "Take the circle off",
  "card.draft_wall.more.one": "More like this one",
  "card.draft_wall.more": "More like these {count}",
+ "card.draft_wall.like": "From numbers {numbers}",
  "card.draft_wall.point": "Click the one you like",
  "card.draft_wall.again": "Another {count}",
  "card.draft_wall.pictures": "{count}",

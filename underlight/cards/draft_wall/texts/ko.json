@@ -16,6 +16,7 @@
  "card.draft_wall.uncircle": "동그라미 지우기",
  "card.draft_wall.more.one": "이것과 비슷하게 더",
  "card.draft_wall.more": "이 {count}장과 비슷하게 더",
+ "card.draft_wall.like": "{numbers}번을 보고 그린 것",
  "card.draft_wall.point": "마음에 드는 그림을 고르세요",
  "card.draft_wall.again": "{count}장 더",
  "card.draft_wall.pictures": "{count}장",
