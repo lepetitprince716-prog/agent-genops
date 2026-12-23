@@ -145,6 +145,7 @@ fieldset { border: 0; padding: 0; display: grid; gap: 14px }
 .learning figure { display: grid; gap: 8px; justify-items: center }
 .learning img { display: block; max-width: 100%; max-height: calc(100dvh - var(--rest, 430px)); min-height: 200px; border-radius: 2px }
 .learning .paper { width: min(100%, calc(100dvh - var(--rest, 430px))); min-width: 200px; aspect-ratio: 1; height: auto; min-height: 0; padding: 30px }
+.told-more { --rest: 570px }
 .learning figcaption { color: var(--lit-soft) }
 .four { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(100%, calc(100dvh - var(--rest, 430px))); min-width: 200px }
 .learning .four img { width: 100%; aspect-ratio: 1; object-fit: cover; min-height: 0 }

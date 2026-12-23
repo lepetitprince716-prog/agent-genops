@@ -13,14 +13,14 @@ export const edge = data => ({ fact: data.run ? say(`training.page.run.${data.ru
 const sampleAt = (data, sample) => `/underlight/training/${data.id}/sample/${sample.step}`
 
 export function draw(place, data) {
-  const { run, before, busy, tried } = data, alone = !run && Boolean(school.open)
+  const { run, before, busy, tried } = data, alone = who.free(data) && Boolean(school.open)
   const fetching = busy && ['training_trainer', 'download'].includes(busy.kind) ? busy : null
   fill(place, [spoken(), data.id, run?.state, run?.trouble, Boolean(run?.step), run?.why, run?.samples.length, run?.versions.length, before?.needs, before?.trouble, Boolean(before), tried?.state, fetching?.kind, school.busy, school.open, school.numbers, school.wrote, data.stage], () => {
     const going = GOING.includes(run?.state)
     return sheet('train', {
       foot: foot(data, going, fetching)
     },
-    !alone && h('div', { class: 'learning' }, ...pictures(data, going)),
+    !alone && h('div', { class: `learning ${run?.afresh ? 'told-more' : ''}` }, ...pictures(data, going)),
     h('div', { class: 'ruler', hidden: alone && !fetching && tried?.state !== 'running' }, h('div', { class: 'grown' }), run && h('div', { class: `marks ${run.total / run.save_every > 6 ? 'many' : ''}` }, ...marks(run))),
     h('div', { class: 'who-trains' }),
     h('div', { class: 'ways' }),
