@@ -2,6 +2,7 @@ import { say } from './hub.js'
 import { h, sign } from './signs.js'
 import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said.js'
 import { own } from './own.js'
+import { layAgain } from './place.js'
 import { note } from './slip.js'
 import { standing } from './table.js'
 import { changedWords } from './yellow.js'
@@ -53,6 +54,7 @@ function fill(field, text) {
   if (field.value !== text) field.value = text
 }
 
+let needed = 0
 function show(now) {
   if (!now) return
   const { mark, idea, older, by } = now
@@ -74,10 +76,14 @@ function show(now) {
     under.replaceChildren(...changedWords(now.wrote || now.prompt, now.prompt).map(([text, changed]) => changed ? h('mark', {}, text) : text), '\n')
   }
   fit(fresh)
-  if (!open) return
-  prompt.style.height = '0'
-  prompt.style.height = `${prompt.scrollHeight}px`
-  its.prompt.classList.toggle('ul-one-layer', under.scrollHeight !== prompt.scrollHeight)
+  if (open) {
+    prompt.style.height = '0'
+    prompt.style.height = `${prompt.scrollHeight}px`
+    its.prompt.classList.toggle('ul-one-layer', under.scrollHeight !== prompt.scrollHeight)
+  }
+  const high = fresh ? 0 : slipField.scrollHeight + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight : 0)
+  if (high !== needed) layAgain()
+  needed = high
 }
 
 heed(show)

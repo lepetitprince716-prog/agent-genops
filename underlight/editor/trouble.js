@@ -62,7 +62,7 @@ async function arrived() {
 }
 
 hear(told => {
-  if (told.kind === 'task' && missing && (told.task.id === task?.id || (told.task.kind === 'download' && told.task.facts.models?.includes(model)))) {
+  if (told.kind === 'task' && (told.task.id === task?.id || (told.task.kind === 'download' && told.task.facts.models?.includes(model)))) {
     const { state, trouble } = told.task
     if (state === 'running') task = told.task
     else if (state === 'done') return arrived()
@@ -105,7 +105,8 @@ async function repair({ do: name, with: given }) {
   try {
     if (name === 'check_computer') {
       const { wrong, fine } = await ask(name, {})
-      wrong.length ? broken = wrong[0] : answered = fine
+      answered = wrong[0]?.say ?? fine
+      if (wrong.length) broken = { ...broken, repairs: wrong[0].repairs }
     } else if (['repair', 'restart_comfyui'].includes(name)) {
       const { result, next } = await answer(name, given)
       answered = result.did ?? ''
@@ -152,11 +153,11 @@ const act = offered => h('button', { type: 'button', className: 'ul-act', disabl
 const linked = text => text.split(/(https?:\/\/[^\s，。、）)]+)/).map((part, i) => i % 2 ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part)
 
 function words() {
+  if (task) {
+    const { said: doing, seconds_left: left } = task.facts, minutes = left >= 90
+    return { quiet: true, first: worded(doing) ?? say('models.doing.download', { name: '' }), then: left ? say(minutes ? 'desk.left.minutes' : 'desk.left.seconds', { count: minutes ? Math.round(left / 60) : left }) : '' }
+  }
   if (missing?.files.length) {
-    if (task) {
-      const { doing, seconds_left: left } = { doing: '', ...task.facts }
-      return { quiet: true, first: worded(task.facts.said) ?? (doing || say('models.doing.download', { name: '' })), then: left ? say(left < 90 ? 'desk.left.seconds' : 'desk.left.minutes', { count: left < 90 ? left : Math.round(left / 60) }) : '' }
-    }
     if (refused) return { first: refused.say }
     const count = missing.files.length, { folder, free } = missing
     return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder, free }) } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder }) }

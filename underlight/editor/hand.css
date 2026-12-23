@@ -40,7 +40,7 @@
 .ul-note p { flex: 1 1 100%; margin: 0; }
 
 .ul-prompt { position: relative; flex: 0 1 auto; min-height: 78px; display: flex; }
-.lg-node .ul-prompt textarea, .ul-under { font-size: 16px; line-height: 26px; letter-spacing: 0; word-spacing: 0; tab-size: 8; white-space: pre-wrap; overflow-wrap: break-word; scrollbar-width: none; }
+:root .lg-node .ul-prompt > :is(textarea, .ul-under) { font-family: inherit; font-weight: 400; font-size: 16px; line-height: 26px; letter-spacing: 0; word-spacing: 0; tab-size: 8; white-space: pre-wrap; overflow-wrap: break-word; scrollbar-width: none; }
 .lg-node .ul-prompt textarea { position: relative; max-height: 100%; -webkit-text-fill-color: transparent; caret-color: var(--node-foreground); }
 .lg-node .ul-prompt textarea::selection { background: color-mix(in srgb, var(--ul-picture) 35%, transparent); }
 .ul-under { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -71,7 +71,7 @@
 
 .ul-short span, .ul-short small { display: block; }
 .ul-short { overflow-wrap: anywhere; }
-.ul-short span { color: color-mix(in srgb, var(--ul-wrong) 82%, var(--node-foreground)); }
+.ul-short span { color: oklch(from var(--ul-wrong) min(l, calc(1 - .5 * var(--ul-on, 0))) c h); }
 .ul-short.ul-calm span { color: inherit; }
 .ul-short a { color: inherit; text-underline-offset: 3px; }
 .ul-short small { font-size: 15px; color: var(--muted-foreground); }
