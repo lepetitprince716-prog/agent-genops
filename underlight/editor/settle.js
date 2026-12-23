@@ -1,12 +1,13 @@
 import { app } from '/scripts/app.js'
-import { expect, fit, lay, layAgain, letGo, lookAgain, lookedElsewhere, remember, trim } from './place.js'
+import { fit, lay, layAgain, layInside, letGo, lookAgain, lookedElsewhere, trim } from './place.js'
+import { expect, remember } from './places.js'
 import { build, front, label, markOf, note, noted, sheets, tell } from './table.js'
 
 const page = document.documentElement
 const NODES_FILL_IN = 1500, SHOWN_AFTER = 3000, REST = 3, SLOTS_MEASURED = 12
 document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-settling] :is([data-testid=transform-pane], #graph-canvas) { visibility: hidden !important; }'
 
-const loading = new WeakSet(), seen = new WeakSet()
+const loading = new WeakSet(), theirs = new WeakMap()
 let turn = 0, busy = 0, shown = false, cover = 0, opened = null, held = null
 
 /** A page in the background draws no frames, and ComfyUI waits for us while it loads. */
@@ -51,10 +52,10 @@ function keepSeed(graph) {
   for (const its of nodes.flatMap(node => node.widgets ?? [])) if (its.name === 'control_after_generate') its.value = 'fixed'
 }
 
-/** On the outermost level the sheets are laid for this window, inside one they are shown as they lie. */
+/** The sheets of the level in front are laid for this window. */
 function settle(first) {
   if (app.canvas.graph === front()) return lay({ anew: first })
-  if (first || !lookedElsewhere()) fit()
+  layInside(first)
 }
 
 async function arrive(why, first) {
@@ -141,9 +142,11 @@ app.registerExtension({
       if (!markOf(graph) || loading.has(graph)) return
       label()
       if (graph !== (oldGraph?.rootGraph ?? oldGraph)) return hide()
-      const first = newGraph !== graph && !seen.has(newGraph)
-      seen.add(newGraph)
-      comeBack('level', first)
+      // ComfyUI shows the new level in a view of its own a moment later. A view the person had there comes back, else the level is laid anew.
+      const { scale, offset } = app.canvas.ds
+      if (oldGraph) theirs.set(oldGraph, lookedElsewhere(oldGraph) ? { scale, offset: [...offset] } : null)
+      const view = theirs.get(newGraph)
+      comeBack('level', !view).then(() => view && app.canvas.graph === newGraph && lookAgain(view))
     })
     let due
     const again = () => {

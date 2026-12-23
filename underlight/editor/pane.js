@@ -3,13 +3,14 @@ import { say } from './hub.js'
 import { follow } from './moment.js'
 import { front, markOf, sheets, standing } from './table.js'
 
-const PANE = 960, OPENED = 'Underlight.Bars'
+const PANE = 1100, OPENED = 'Underlight.Bars'
 const page = document.documentElement
 document.head.appendChild(document.createElement('style')).textContent = `
 :root[data-ul-folded] [data-testid=canvas-menu], :root[data-ul-folded] .pointer-events-auto:has(> [data-testid=zoom-controls-button]) { display: none !important; }
 .ul-strip { position: fixed; z-index: 900; left: 16px; right: 60px; top: 6px; height: 30px; display: flex; justify-content: space-between; pointer-events: none; }
 .ul-strip button { pointer-events: auto; height: 30px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--ul-sheet, #333); color: var(--ul-ink, #eee); font: 500 14px/30px var(--font-inter), sans-serif; cursor: pointer; }
 .ul-strip button:focus-visible { outline: 2px solid var(--ul-you, #ffd84d); outline-offset: 2px; }
+.ul-strip button:first-child { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ul-strip button:last-child { margin-left: auto; }
 .ul-strip button:disabled { opacity: .7; cursor: default; }
 .ul-strip button[hidden] { display: none; }`
@@ -37,15 +38,23 @@ export function fold() {
 const strip = Object.assign(document.createElement('div'), { className: 'ul-strip' })
 const back = document.createElement('button'), draw = document.createElement('button')
 strip.append(back, draw)
-back.addEventListener('click', () => app.canvas.setGraph(front()))
+back.addEventListener('click', () => app.canvas.setGraph(above()))
 draw.addEventListener('click', () => app.queuePrompt(0))
 let phase = 'rest'
+
+/** The level one came from. */
+function above() {
+  const root = front(), { graph } = app.canvas
+  return [root, ...root.subgraphs.values()].find(({ nodes }) => nodes.some(({ subgraph }) => subgraph === graph)) ?? root
+}
+
+const nameOfFile = () => (app.extensionManager.workflow?.activeWorkflow?.filename ?? '').replace(` ${markOf(front()).sheet}`, '')
 
 function tellStrip() {
   if (!folded) return strip.remove()
   const { graph } = app.canvas, inside = graph !== front()
   back.hidden = !inside
-  back.textContent = `← ${inside ? graph.name : ''}`
+  if (inside) back.textContent = `← ${above().name ?? nameOfFile()}`
   draw.hidden = !inside && sheets().some(({ node }) => node.widgets?.some(({ name, type }) => type === 'underlight' && name === 'go'))
   draw.disabled = phase === 'drawing'
   draw.textContent = say(draw.disabled ? 'desk.drawing' : 'desk.draw')

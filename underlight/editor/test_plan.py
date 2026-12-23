@@ -70,7 +70,13 @@ class Plan(unittest.TestCase):
     def test_the_picture_lies_where_it_is_larger(self):
         (_, tall), (_, flat) = self.plans(*(([words("words", 1), picture("result", "gives", 2, ratio)], PANE, True) for ratio in (0.68, 1.9)))
         self.assertGreater(tall["result"][0], tall["words"][2])
-        self.assertGreater(flat["result"][1], flat["words"][3])
+        self.assertGreater(flat["words"][1], flat["result"][3])
+
+    def test_beside_a_chat_the_picture_is_above_and_as_wide_as_there_is_room(self):
+        ((scale, boxes),) = self.plans((CARD, (948, 1100), True))
+        self.assertEqual((scale, boxes["result"][:3]), (1, [0, 0, 948]))
+        self.assertEqual((boxes["words"][0], boxes["words"][2]), (0, 948))
+        self.assertGreater(boxes["words"][1], boxes["result"][3])
 
     def test_what_goes_in_is_there_in_every_window(self):
         today = [{**sheet, "chrome": 210} if sheet["kind"] == "given" else sheet for sheet in CIRCLE]

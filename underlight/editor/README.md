@@ -11,7 +11,8 @@
 | `own.js` | a control of ours on a sheet or in its head |
 | `settle.js` | hides a sheet until its sizes are right and keeps the file unmarked |
 | `plan.js` | how large each sheet is and where it lies, from what each needs and the room there is. Only numbers |
-| `place.js` | measures the sheets, lays them by the plan, and keeps the file's own places out of it |
+| `place.js` | measures the sheets, lays them by the plan and brings them into view |
+| `places.js` | the places the file keeps, and what the person arranged |
 | `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
 | `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
 | `arrows.js`, `ways.js`, `drawing.css` | one arrow between two sheets instead of ComfyUI's lines, and dots only where one points or pulls |
@@ -64,7 +65,7 @@ standing(sheets => {
 })
 ```
 
-For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (960 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
+For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (1100 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
 
 ### Colours on a sheet
 
@@ -110,12 +111,12 @@ For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-s
 
 ## Sizes and places
 
-The outermost sheets are laid for the window each time it changes, at 100 %, and at 80 % at the least. `plan.js` decides: a sheet that shows a picture has the shape of the picture plus what else stands on it, a sheet with words is as high as its contents, and the field one writes in gives way before the picture does. Beside a chat (960 px wide or less) the sheets lie under each other or in two columns, whichever leaves the picture larger.
+The outermost sheets are laid for the window each time it changes, at 100 %, and at 80 % at the least. `plan.js` decides: a sheet that shows a picture has the shape of the picture plus what else stands on it, a sheet with words is as high as its contents, and the field one writes in gives way before the picture does. Beside a chat (1100 px wide or less) the picture lies above, what one turns whole below it, and what goes in at the foot. Two columns only where the picture gains a quarter by it, for example a tall one.
 
 - **What a sheet needs is asked of the page,** by making it as low as it can be for a moment (`measure`). So nothing has to be told here when a sheet gets other controls: `own` watches its elements, and `layAgain()` from `place.js` lays the sheets again with the next frame. A field that takes all the height left carries `data-ul-grows` (`own` with `grow` writes it). It needs at least what its parts cannot shrink below, and a `textarea` or `p` in it wants to show all its lines.
-- **The file never learns of the window.** `onSerialize` writes the places back that were in the file. When the person drags, pulls or adds a sheet, what they see becomes the file's places, marked with `extra.underlight.places.wide`. What they arrange beside a chat is kept in `places.pane` and does not move the wide places. Undo takes both back.
+- **The file never learns of the window.** `onSerialize` writes the places back that were in the file, at every level, and also where the slots of the inner panels were, which ComfyUI measures anew at every visit. When the person drags, pulls or adds a sheet, what they see becomes the file's places, marked with `extra.underlight.places.wide`. What they arrange beside a chat is kept in `places.pane` and does not move the wide places. Undo takes both back.
 - **The view stays theirs.** Somebody who has zoomed or moved the table keeps that until they open another sheet or the window changes between wide and narrow.
-- **Inside a sheet** nothing is laid. The level is shown whole, at full size at most.
+- **Inside a sheet** the parts lie as the file has them in a wide window, shown whole, at full size at most. Beside a chat they lie one after the other in columns. Where even that does not fit at 80 %, the level is shown smaller. What a person moves there is kept in `places.inside`.
 
 ### Arrows
 

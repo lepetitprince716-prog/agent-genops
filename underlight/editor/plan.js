@@ -6,7 +6,7 @@ export const HEAD = 52
 
 const GUTTER = 56, STACK = 24, CLOSE = 20, WRITES = 560
 const SCALES = [1, 0.95, 0.9, 0.85, 0.8]
-const SMALLEST = { gives: 260, given: 110 }, NARROWEST = 210, GIVEN_IN_PANE = 200
+const SMALLEST = { gives: 230, given: 110 }, NARROWEST = 210, GIVEN_IN_PANE = 200
 /** How strict: a picture as large as one wants to see it, still to be recognised, or whatever comes of it and over the edge if need be. */
 const GOOD = 1, SMALL = 0.45, ANY = 0
 
@@ -89,34 +89,34 @@ function givenRow(sheets, wide, high, strict) {
   return sheets.map(sheet => picture(sheet, share, Math.min(high, sheet.chrome + GIVEN_IN_PANE * Math.max(strict, SMALL)), ANY))
 }
 
+/** Two columns beside a chat only where the picture gains this much by it. */
+const GAIN = 1.25, INSIDE = 260
 const stacked = sheets => CLOSE * Math.max(sheets.length - 1, 0)
 
-/** Beside a chat, all under each other: what goes in, what one turns, the picture. */
+/** Beside a chat, all under each other: the picture, what one turns, what goes in. */
 function under({ gives, given, words }, wide, high, strict) {
-  const boxes = new Map()
-  let top = 0
-  if (given.length) {
-    const sizes = givenRow(given, wide, high, strict)
-    if (!sizes) return null
-    given.forEach((sheet, index) => boxes.set(sheet, [sizes.slice(0, index).reduce((at, [its]) => at + its + CLOSE, 0), 0, ...sizes[index]]))
-    top = Math.max(...sizes.map(([, its]) => its)) + CLOSE
-  }
-  const need = sum(words.map(sheet => sheet.least(wide))) + stacked(words) + (words.length ? CLOSE : 0)
-  if (top + need > high && strict) return null
-  const pictures = gives.length ? column(gives, wide, Math.max(high - top - need, 0), CLOSE, strict) : new Map()
+  const row = given.length ? givenRow(given, wide, high, strict) : []
+  if (!row) return null
+  const last = row.length ? Math.max(...row.map(([, its]) => its)) + CLOSE : 0
+  const need = sum(words.map(sheet => sheet.least(wide))) + stacked(words)
+  const above = gives.length && words.length ? CLOSE : 0
+  if (need + above + last > high && strict) return null
+  const pictures = gives.length ? column(gives, wide, Math.max(high - need - above - last, 0), CLOSE, strict) : new Map()
   if (!pictures) return null
-  const taken = [...pictures.values()], edge = Math.max(0, ...taken.map(([its]) => its))
+  const taken = [...pictures.values()], edge = Math.max(0, ...taken.map(([its]) => its)), boxes = new Map()
   // Both have the same edges, unless the picture is too narrow to write that way.
   const same = !given.length && edge >= 440 ? edge : wide
-  const heights = fill(words, same, high - top - sum(taken.map(([, its]) => its + CLOSE)) - stacked(words))
-  for (const sheet of words) {
-    boxes.set(sheet, [(wide - same) / 2, top, same, heights.get(sheet)])
-    top += heights.get(sheet) + CLOSE
-  }
+  let top = 0
   for (const [sheet, [its, itsHigh]] of pictures) {
     boxes.set(sheet, [(wide - its) / 2, top, its, itsHigh])
     top += itsHigh + CLOSE
   }
+  const heights = fill(words, same, high - top - last - stacked(words))
+  for (const sheet of words) {
+    boxes.set(sheet, [(wide - same) / 2, top, same, heights.get(sheet)])
+    top += heights.get(sheet) + CLOSE
+  }
+  row.reduce((left, size, index) => (boxes.set(given[index], [left, top, ...size]), left + size[0] + CLOSE), 0)
   return boxes
 }
 
@@ -150,8 +150,42 @@ const seen = (boxes, scale) => Math.max(0, ...[...boxes].filter(([{ kind }]) => 
 
 function narrow(sheets, wide, high, strict) {
   const by = { gives: sheets.filter(({ kind }) => kind === 'gives'), given: sheets.filter(({ kind }) => kind === 'given'), words: sheets.filter(sheet => !isPicture(sheet)) }
-  const ways = [under(by, wide, high, strict), ...(wide >= 600 && by.gives.length && by.words.length ? [340, 380, 420].map(left => besides(by, wide, high, left, strict)) : [])]
-  return ways.filter(Boolean).sort((one, other) => seen(other, 1) - seen(one, 1))[0]
+  const one = under(by, wide, high, strict), two = wide >= 600 && by.gives.length && by.words.length ? [340, 380, 420].map(left => besides(by, wide, high, left, strict)).filter(Boolean) : []
+  return [...(one ? [[one, GAIN]] : []), ...two.map(each => [each, 1])].sort(([a, by], [b, its]) => seen(b, 1) * its - seen(a, 1) * by)[0]?.[0]
+}
+
+/** The least height at which these fit into so many columns, one after the other from the top. */
+function shelve(sheets, columns, wide, high) {
+  const heights = sheets.map(sheet => sheet.least(Math.min(wide, WRITES)))
+  const fill = room => {
+    const at = []
+    let index = 0, top = 0
+    for (const its of heights) {
+      if (top && top + its > room) [index, top] = [index + 1, 0]
+      at.push([index, top, its])
+      top += its + CLOSE
+    }
+    return index < columns ? at : null
+  }
+  if (Math.max(...heights) > high || !fill(high)) return null
+  let [low, up] = [Math.max(...heights), high]
+  while (up - low > 1) {
+    const middle = (low + up) / 2
+    if (fill(middle)) up = middle
+    else low = middle
+  }
+  return new Map(fill(up).map(([index, top, its], each) => [sheets[each].id, [index * (Math.min(wide, WRITES) + CLOSE), top, Math.min(wide, WRITES), its].map(Math.round)]))
+}
+
+/** Beside a chat, inside a sheet: its parts in their order, down and then in the next column. Null when one cannot see them all at 80 %. */
+export function shelves(sheets, { wide, high }) {
+  for (const scale of SCALES) {
+    for (const columns of [1, 2, 3]) {
+      const each = (wide / scale - CLOSE * (columns - 1)) / columns, boxes = each >= INSIDE && shelve(sheets, columns, each, high / scale)
+      if (boxes) return { scale, boxes }
+    }
+  }
+  return null
 }
 
 /** `{ scale, boxes: Map(id -> box) }`: at full size when it fits, and never smaller than 80 %. */
