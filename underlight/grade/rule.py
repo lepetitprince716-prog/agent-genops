@@ -19,6 +19,8 @@ WARM, MAGENTA = (0.2, 0.98), (0.95, -0.312)
 GREY, FADED = 0.55, 0.75
 _KNEE = 0.8
 _HALVINGS = 12
+_SURELY = 0.002
+"""The edge curves inward beside deep blues: with less light than this left, a colour can be inside at the knee and outside before it."""
 
 
 def linear(encoded: np.ndarray) -> np.ndarray:
@@ -103,14 +105,20 @@ def _shown(lab: np.ndarray) -> np.ndarray:
 
 def _within(made: np.ndarray, before: np.ndarray, most_before: np.ndarray, brightest: float) -> np.ndarray:
     """Back to what a screen can show. A colour that goes too far turns paler in its own hue, the softer the more room it had."""
-    far = np.flatnonzero(_shown(_paler(made, 1 / _KNEE)).min(0) < 0)
+    far = _beyond_the_knee(made)
     if len(far):
-        now, was = _filled(made[:, far]), _filled(before[:, far])
+        now, was = _filled(made[:, far]), np.full(len(far), _KNEE, np.float32)
+        had_gone_far = _beyond_the_knee(before[:, far], _SURELY)
+        was[had_gone_far] = _filled(before[:, far[had_gone_far]])
         made[:, far] = _paler(made[:, far], _soft(now, np.maximum(was, _KNEE)) / np.maximum(now, 1e-6))
     seen = np.maximum(_shown(made), 0)
     most = seen.max(0)
     lower = _soft(most / np.sqrt(np.sqrt(1 + (1 - brightest**-4) * (most * most) ** 2)), np.maximum(most_before, 0.9))
     return np.clip(seen * (lower / np.maximum(most, 1e-6)), 0, 1)
+
+
+def _beyond_the_knee(lab: np.ndarray, room: float = 0) -> np.ndarray:
+    return np.flatnonzero(_shown(_paler(lab, 1 / _KNEE)).min(0) < room)
 
 
 def _paler(lab: np.ndarray, by: np.ndarray | float) -> np.ndarray:

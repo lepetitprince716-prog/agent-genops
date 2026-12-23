@@ -96,6 +96,15 @@ class RuleTest(unittest.TestCase):
 
 
 class WorkTest(unittest.TestCase):
+    def test_the_long_search_is_spared_only_where_it_finds_nothing(self) -> None:
+        red, green, blue = np.meshgrid(np.arange(0, 40), np.arange(0, 256), np.arange(1, 256, 3), indexing="ij")
+        deep_blues = np.stack([red.ravel(), green.ravel(), blue.ravel()]).astype(np.float32) / 255
+        lab = rule._times(rule.TO_LAB, np.cbrt(rule._times(rule.TO_LMS, rule.linear(deep_blues))))
+        spared = np.ones(lab.shape[1], bool)
+        spared[rule._beyond_the_knee(lab, rule._SURELY)] = False
+        self.assertGreater(spared.sum(), 10000)
+        self.assertLess(rule._filled(lab[:, spared]).max(), rule._KNEE + 0.001)
+
     def test_a_place_that_is_left_alone_keeps_every_bit(self) -> None:
         for most, kind in ((255, np.uint8), (65535, np.uint16)):
             values = np.random.default_rng(4).integers(0, most, (300, 400, 4), kind, endpoint=True)

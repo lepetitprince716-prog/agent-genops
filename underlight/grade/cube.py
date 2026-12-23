@@ -4,11 +4,11 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import product
 
 import numpy as np
 
 MOST = 129
-_CORNERS = [(r, g, b) for b in (0, 1) for g in (0, 1) for r in (0, 1)]
 
 
 class NotACube(ValueError):
@@ -24,17 +24,17 @@ class Cube:
     high: tuple[float, float, float] = (1, 1, 1)
 
     def on(self, colours: np.ndarray) -> np.ndarray:
-        flat, last = colours.reshape(-1, 3), len(self.table) - 1
-        low, high = np.array(self.low, np.float32), np.array(self.high, np.float32)
-        at = np.clip((flat - low) / (high - low), 0, 1) * np.float32(last)
-        cell = np.minimum(at.astype(np.int32), last - 1)
-        share = at - cell
-        made = np.zeros_like(flat)
-        for corner in _CORNERS:
-            weight = np.ones(len(flat), np.float32)
-            for axis, side in enumerate(corner):
-                weight *= share[:, axis] if side else 1 - share[:, axis]
-            made += weight[:, None] * self.table[cell[:, 2] + corner[2], cell[:, 1] + corner[1], cell[:, 0] + corner[0]]
+        size = len(self.table)
+        table, made = self.table.reshape(-1, 3).astype(np.float32), None
+        first, sides = 0, []
+        for row, low, high, step in zip(colours.reshape(-1, 3).T, self.low, self.high, (1, size, size * size)):
+            at = np.clip((row - np.float32(low)) / np.float32(high - low), 0, 1) * np.float32(size - 1)
+            cell = np.minimum(at.astype(np.int32), size - 2)
+            first, share = first + cell * step, at - cell
+            sides.append(((0, 1 - share), (step, share)))
+        for (red, of_red), (green, of_green), (blue, of_blue) in product(*sides):
+            part = table.take(first + (red + green + blue), 0) * (of_red * of_green * of_blue)[:, None]
+            made = part if made is None else np.add(made, part, out=made)
         return np.clip(made, 0, 1).reshape(colours.shape)
 
     def halves(self) -> bytes:
