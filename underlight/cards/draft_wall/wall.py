@@ -17,8 +17,8 @@ FEW = 4
 """An AI that sends fewer lines has not been asked yet: it would be one picture again and again."""
 BETWEEN = 0.8
 """How far a new wall goes from the drafts the person liked."""
-SAME, OTHERWISE = 0.6, 0.8
-"""How far a draft goes when it is drawn large, as it is and with other words."""
+SAME, UNTRIED, OTHERWISE = {"anima": 0.5}, 0.6, 0.8
+"""How far a draft goes when it is drawn large: as it is with a model that was compared at several values, with any other, and with other words."""
 
 
 @shelf.kind("drafts")
@@ -85,7 +85,7 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
     shape = small.standing(wall.settings, small.choice(wall.choice)).get("shape")
     settings = {
         **{name: wall.settings[name] for name in ("styles", "base") if name in wall.settings}, **({"shape": shape} if shape else _grown(wall.settings, its.tested(choice))), "seed": draft.facts["seed"],
-        beginning.NAME: beginning.of(call, paper, wall, [number], denoise or (OTHERWISE if prompt else SAME)),
+        beginning.NAME: beginning.of(call, paper, wall, [number], denoise or (OTHERWISE if prompt else SAME.get(choice.id, UNTRIED))),
     }
     held = [*(before.held if before else ()), *(name for name in wall.touched if name not in ("count", *SIZE))]
     if paper.now != wall.id:

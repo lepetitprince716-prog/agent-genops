@@ -111,7 +111,7 @@ class Wall(Desk):
             (sampler,) = self.ran(sampled)
             start = self.started.call_args.args[1][sampler["latent_image"][0]]
             self.assertEqual(start["class_type"], "VAEEncode")
-            self.assertEqual(sampler.get("denoise", 0.6) if sampled == "KSampler" else self.ran("SplitSigmasDenoise")[0]["denoise"], 0.6)
+            self.assertEqual(sampler["denoise"] if sampled == "KSampler" else self.ran("SplitSigmasDenoise")[0]["denoise"], 0.5 if model == "anima" else 0.6)
 
     def test_what_a_wall_begins_with_is_one_of_the_shapes_the_page_shows(self):
         card = shelf.card(CARD)

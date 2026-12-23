@@ -13,7 +13,8 @@ The words of a wall are one version's prompt with one picture on each line. An A
 
 ## What bites
 
-- A draft and a large picture with the same seed and the same words are two different pictures. Only the draft itself as a start keeps what was chosen.
+- A draft and a large picture with the same seed and the same words are two different pictures: seen with Anima in four of four. Only the draft itself as a start keeps what was chosen. With Anima 0.4 and 0.5 kept everything in all four, 0.6 lost a small thing in two, from 0.7 people wear other clothes.
+- Anima draws a draft in 6 steps. In 4 the colours are harsh and small things break, at every size from 416 x 608 to 640 x 928.
 - The pictures arrive while the node still runs, through `jobs.arrived`. ComfyUI's own message comes once, at the end.
 - An AI that is only asked for "sixteen prompts" writes one scene in sixteen ways. `request.md` asks for a choice of moment, subject, view, light and manner before each line. Change it only with several models at hand and look at the walls.
 - `desk/page/wall/` shares its page with every other part, class names too. Look for a name in the other style sheets before using it: `.words`, `.likes`, `.above` and `.below` were taken, and took the text off the large one or moved it.
