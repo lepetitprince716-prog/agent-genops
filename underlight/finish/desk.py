@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 CARD, ENLARGE = "face_and_hands", "enlarge"
 MOST_PIXELS = 70_000_000
 """A picture of this size takes 2 GB of the computer's memory while it is worked on."""
+SMALL_FACE = 90
+"""Pixels across. A smaller one has no more than a few for each eye, and enlarging makes up the rest."""
 _FRAMES = {"face": (255, 216, 74), "hand": (90, 220, 255), "eye": (255, 140, 200)}
 _one_at_a_time = threading.Lock()
 
@@ -131,7 +133,19 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     """The picture that would be enlarged, and the models that can, with the time each takes here or what it would still have to fetch."""
     paper = sheets.read(call, sheet)
     taken = _larger(call, paper, "picture", version)
-    return Answer({"version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "ways": _ways(call, ENLARGE, taken.choice, taken.size)})
+    return Answer({"version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": _small_faces(call, paper, taken), "ways": _ways(call, ENLARGE, taken.choice, taken.size)})
+
+
+def _small_faces(call: Call, paper: sheets.Sheet, taken: Taken) -> int:
+    """How many faces should be drawn anew before the picture grows. None once that was done."""
+    version = paper.version(taken.source)
+    while version.card != CARD and version.source:
+        version = paper.version(version.source)
+    try:
+        seen = [] if version.card == CARD else _seen(call, _opened(call, paper.id, taken.source))[0]
+    except Trouble:  # the networks are not here yet, and enlarging can do without
+        return 0
+    return sum(place.part == "face" and (place.box[2] - place.box[0]) * taken.size[0] < SMALL_FACE for place in seen)
 
 
 def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[dict[str, Any]]:
@@ -141,10 +155,9 @@ def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[
     told = []
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
-        told.append({
-            "id": choice.id, "name": known["name"], "fetch": told_size(sum(file["bytes"] for file in absent)) if absent else "", "stands": choice == stands,
-            "seconds": 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls()}, size=size), "dials": known.get("dials", []) if call.door == "page" else [],
-        })
+        seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls()}, size=size)
+        its = {"id": choice.id, "name": known["name"], "fetch": told_size(sum(file["bytes"] for file in absent)) if absent else "", "stands": choice == stands, "seconds": seconds}
+        told.append({**its, "dials": known.get("dials", [])} if call.door == "page" else {name: value for name, value in its.items() if value})
     return told
 
 

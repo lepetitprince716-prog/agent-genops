@@ -16,6 +16,7 @@
  "larger.fills": "{paper} いっぱいに印刷できます",
  "larger.screen": "画面向き。印刷では小さめ",
  "larger.too_large": "大きすぎてメモリに入りません",
+ "larger.small_faces": "小さい顔が {count} つあり、拡大するとぼやけます。先に直しましょう。",
  "larger.real_size": "原寸で見る",
  "larger.whole": "全体を見る"
 }

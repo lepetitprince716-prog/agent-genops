@@ -16,6 +16,7 @@
  "larger.fills": "够印满 {paper}",
  "larger.screen": "屏幕上看够了，印出来不大",
  "larger.too_large": "太大，内存放不下",
+ "larger.small_faces": "有 {count} 张脸太小，放大了也糊，先修清楚。",
  "larger.real_size": "看原大",
  "larger.whole": "看整张"
 }

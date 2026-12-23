@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, pictureAt } from '../state.js'
+import { desk, drawnFromWords, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { button, ruler, styled, takes, ways } from './beside.js'
@@ -79,7 +79,7 @@ export function partsOver(version, name, width, card, away) {
     draw()
   }
 
-  const start = () => sendOrKeep('draw', { idea: '', card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
+  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
     picture: version.id, places: chosen().map(({ part, box }) => ({ part, box })), ...denoise !== null && { denoise }
   } })
 

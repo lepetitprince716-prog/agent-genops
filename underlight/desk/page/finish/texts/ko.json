@@ -16,6 +16,7 @@
  "larger.fills": "{paper}에 꽉 차게 인쇄돼요",
  "larger.screen": "화면용이에요. 인쇄하면 작아요",
  "larger.too_large": "너무 커서 메모리에 안 들어가요",
+ "larger.small_faces": "작은 얼굴이 {count}개 있어요. 키우면 흐리니 먼저 고치세요.",
  "larger.real_size": "실제 크기",
  "larger.whole": "전체 보기"
 }

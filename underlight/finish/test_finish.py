@@ -202,10 +202,10 @@ class Desk(unittest.TestCase):
         self.assertEqual([(one["number"], one["part"], one["pixels"]) for one in answer.result["places"]], [(1, "face", 120), (2, "hand", 90)])
         self.assertTrue((self.root / "temp" / answer.result["pictures"][0]["path"].partition("filename=")[2].partition("&")[0]).is_file())
         given = answer.next.given["settings"]
-        given["places"][0]["words"] = "old man, grey beard"
+        given["places"][0]["words"] = "man with a grey beard"
         version = self.make(desk.CARD, settings=given)
-        self.assertEqual((version.source, version.settings["places"][0]["words"]), ("v1", "old man, grey beard"))
-        self.assertIn("old man", self.sent("UnderlightFindParts")["places"])
+        self.assertEqual((version.source, version.settings["places"][0]["words"]), ("v1", "man with a grey beard"))
+        self.assertIn("grey beard", self.sent("UnderlightFindParts")["places"])
 
     def test_another_strength_starts_from_the_same_picture_and_places_on_the_new_one_from_that(self):
         first = self.finish(self.make(desk.CARD))
@@ -217,6 +217,12 @@ class Desk(unittest.TestCase):
         large = self.finish(self.make(desk.ENLARGE), (2400, 1600))
         self.assertEqual(self.make(desk.ENLARGE, settings={"picture": large.id, "scale": 2}).source, "v1")
         self.assertEqual(self.sent("UnderlightToSize")["scale"], 2)
+
+    def test_small_faces_are_named_before_the_picture_grows_and_not_once_they_are_drawn_anew(self):
+        self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]
+        self.assertEqual(desk.ways_to_enlarge(self.page, self.sheet, "v1").result["small_faces"], 1)
+        made = self.finish(self.make(desk.CARD))
+        self.assertEqual(desk.ways_to_enlarge(self.page, self.sheet, made.id).result["small_faces"], 0)
 
     def test_a_picture_that_is_large_already_stays(self):
         self.finish(sheets.add(self.page, self.sheet, card="", choice=""), (9000, 6000))

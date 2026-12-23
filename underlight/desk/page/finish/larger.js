@@ -1,9 +1,10 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, nameOf, pictureAt } from '../state.js'
+import { desk, drawnFromWords, nameOf, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { line } from '../moved/moved.js'
 import { drawPens } from '../pens.js'
+import { take } from '../taking.js'
 import { button, ruler, styled, takes, ways } from './beside.js'
 
 styled()
@@ -23,6 +24,7 @@ export function largerOver(version, name, width, card, away) {
   const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('button', { type: 'button', class: 'act away', onclick: away }, say('desk.never_mind'))),
     h('div', { class: 'view' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea })))
   const beside = h('div', { class: 'choosing' }), setting = card.settings.find(({ id }) => id === 'scale')
+  const faces = desk.cards.find(({ takes }) => Object.values(takes).includes('places'))
   let known = null, way = null, scale = null
 
   function draw() {
@@ -33,11 +35,11 @@ export function largerOver(version, name, width, card, away) {
     beside.replaceChildren(
       h('p', { class: 'sizes' }, h('span', { class: 'quiet' }, `${known.width} × ${known.height}`), h('span', { class: 'quiet', 'aria-hidden': 'true' }, '→'), h('strong', {}, `${size[0]} × ${size[1]}`), h('span', {}, tooLarge ? say('larger.too_large') : fills ? say('larger.fills', { paper: fills }) : say('larger.screen'))),
       ruler({ ...setting, tested: setting.default }, scale, value => { scale = value; }, null, draw),
-      ...[ways(known.ways, its, id => { way = id; draw() })].filter(Boolean),
+      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; draw() })].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge)))
   }
 
-  const start = () => sendOrKeep('draw', { idea: '', card: card.id, model: way ?? known.ways.find(({ stands }) => stands).id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale } } })
+  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: way ?? known.ways.find(({ stands }) => stands).id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale } } })
 
   draw()
   ask('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }).then(async answer => {

@@ -16,6 +16,7 @@
  "larger.fills": "fills {paper} in print",
  "larger.screen": "for screens, small in print",
  "larger.too_large": "more than memory holds",
+ "larger.small_faces": "Faces too small to enlarge well: {count}. Clear them first.",
  "larger.real_size": "Real size",
  "larger.whole": "Whole picture"
 }
