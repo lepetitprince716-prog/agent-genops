@@ -19,7 +19,7 @@ from underlight.cards import first_part, from_editor, knobs, posters, pretend, s
 from underlight.cards.test_dials import GoingOn
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
-from underlight.hub.places import Places
+from underlight.hub.places import ForNow, Places
 from underlight.hub.texts import LANGUAGES
 from underlight.light import desk, lamps, shade, store
 from underlight.light.forms import Forms, forms
@@ -319,7 +319,7 @@ def on_the_graphics_card(picture: np.ndarray, found: Forms, lamp_sets: list[tupl
         raise unittest.SkipTest("no Edge or Chrome on this computer, so the page's rule cannot be tried") from None
     height, width = picture.shape[:2]
     rgba = np.dstack([(picture * 255).round().astype(np.uint8), np.full((height, width), 255, np.uint8)])
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    with ForNow() as folder:
         store.write(Path(folder), "ab", found)
         given = {
             "width": width, "height": height, "picture": base64.b64encode(rgba.tobytes()).decode(),

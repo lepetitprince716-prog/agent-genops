@@ -158,7 +158,7 @@ try {
     Assert-Equal 'quota 0, good 0' ($asked -join ', ') 'never become its beginning'
     Assert-Equal 'none' (Get-From 'last_byte', 'good') 'one wrong byte at the end'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'is not kept'
-    Assert-Equal (Say 'setup.again') $script:Notes[0] 'and why it begins again is said'
+    Assert-Equal (Say 'setup.once_more') $script:Notes[0] 'and why it begins again is said'
     $asked.Clear(); [IO.File]::Delete($got)
     [void](Get-Wanted $wanted "$here/last_byte/got.bin", "$($here.Replace('127.0.0.1', 'localhost'))/good/got.bin" $Home1)
     Assert-Equal 'good 0' ($asked -join ', ') 'and who gave it is left alone the next time'

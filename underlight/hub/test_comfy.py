@@ -12,14 +12,13 @@ import signal
 import socket
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import unittest
 from pathlib import Path
 
 from underlight.hub.comfy import Comfy
-from underlight.hub.places import PACK
+from underlight.hub.places import PACK, ForNow
 
 COMFY = os.environ.get("UNDERLIGHT_COMFY", "")
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -105,7 +104,7 @@ class Listener:
 class Running(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        folder = tempfile.TemporaryDirectory(prefix="underlight ", ignore_cleanup_errors=True)
+        folder = ForNow(prefix="underlight ")
         cls.addClassCleanup(folder.cleanup)
         cls.home = Home(Path(folder.name).resolve())
         cls.home.open()

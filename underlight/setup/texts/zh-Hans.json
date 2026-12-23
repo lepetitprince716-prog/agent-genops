@@ -33,7 +33,7 @@
  "setup.go": "就装这儿",
  "setup.amount": "已经下好 {here}，一共 {all}。",
  "setup.nearer": "剩下的改从 {place} 下载，这里连它更快。下完会检查文件对不对。",
- "setup.again": "刚才下载的内容不对，已经丢掉。现在从头再下一次。",
+ "setup.once_more": "刚才下载的内容不对，已经丢掉。现在从头再下一次。",
  "setup.hours": "大约还要 {n} 小时",
  "setup.minutes": "大约还要 {n} 分钟",
  "setup.soon": "不到一分钟就好",

@@ -10,7 +10,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import tempfile
 import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -71,7 +70,7 @@ def main() -> int:
 
 def tried(comfyui: Path, part: str, port: int, offered: set[str], with_tests: bool) -> list[str]:
     piece, wrong = Piece.of([part]), []
-    with tempfile.TemporaryDirectory(prefix=f"underlight-{part}-", ignore_cleanup_errors=True) as folder:
+    with places.ForNow(prefix=f"underlight-{part}-") as folder:
         base = Path(folder)
         _make_folders(base)
         piece.write(base / "custom_nodes" / placing.PIECE)
@@ -90,7 +89,7 @@ def tried(comfyui: Path, part: str, port: int, offered: set[str], with_tests: bo
 
 def _of_the_whole(comfyui: Path, port: int) -> set[str]:
     """Some nodes are only there for builders, so what a part owes is what the whole pack offers."""
-    with tempfile.TemporaryDirectory(prefix="underlight-whole-", ignore_cleanup_errors=True) as folder:
+    with places.ForNow(prefix="underlight-whole-") as folder:
         base = Path(folder)
         _make_folders(base)
         shutil.copytree(places.PACK, base / "custom_nodes" / placing.WHOLE, ignore=shutil.ignore_patterns("__pycache__", ".state"))

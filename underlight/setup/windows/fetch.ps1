@@ -299,7 +299,7 @@ function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
             $left = @($left | Sort-Object { $_ -in $load.givers }, { [array]::IndexOf($left, $_) })
         }
         Start-Step 'fetch'
-        Set-Note (Say 'setup.again')
+        Set-Note (Say 'setup.once_more')
     }
     $code = 'download_failed'; if ($damaged) { $code = 'download_damaged' }
     Stop-With $code @{ file = $Wanted.file; folder = $script:Beside; address = $Wanted.url } $Wanted.url

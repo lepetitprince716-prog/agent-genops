@@ -76,7 +76,7 @@
  "hub.doing.list_cards": "is reading the cards",
  "hub.next.draw_turned": "This draws the picture as it is turned now.",
  "hub.next.no_hand": "Nobody has turned anything yet. Go on talking; wait again only while the person is turning.",
- "hub.persons_turn": "It lies ready on the desk, and the next step is the person’s own. You cannot do it for them.",
+ "hub.persons_turn": "Everything is ready on the desk. The next step is up to the person, and you cannot take it for them.",
  "hub.next.persons_turn": "Tell the person in one sentence what to do on the desk. Then wait here, or go on with something else.",
  "trouble.lost_elsewhere": "ComfyUI closed while “{sheet}” was being drawn on another computer. Everything you wrote is still here. Whether that picture was finished, only the service knows.",
  "hub.nearer": "{name}: now from {place}, which is faster here. The file is checked at the end.",

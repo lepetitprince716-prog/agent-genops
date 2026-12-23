@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import threading
 import time
 from dataclasses import dataclass
@@ -118,6 +119,20 @@ def read(path: Path) -> Any:
             os.replace(path, path.with_name(path.name + ".damaged"))
             shutil.copy2(_before(path), path)
             return before
+
+
+class ForNow(tempfile.TemporaryDirectory):
+    """A temporary folder. What another program still holds stays behind without a word. Python promises that with
+    `ignore_cleanup_errors`, and still raises for a file that Windows is about to remove."""
+
+    def __init__(self, **given: Any) -> None:
+        super().__init__(ignore_cleanup_errors=True, **given)
+
+    def cleanup(self) -> None:
+        try:
+            super().cleanup()
+        except OSError:
+            shutil.rmtree(self.name, ignore_errors=True)
 
 
 def _before(path: Path) -> Path:

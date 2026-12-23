@@ -3,14 +3,13 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import tempfile
 from dataclasses import replace
 from functools import lru_cache
 from itertools import count
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, places, settings, tasks
 from ..models import missing
 from . import card, checking, choosing, comparing, describing, running, state, trainers, trying, tuning, ways, words
 from .files import link, read_json
@@ -78,7 +77,7 @@ def train_like(
 ) -> Answer:
     """Take over the values of an earlier training. With the settings may come the list of the pictures they name."""
     refused: list[Trouble] = []
-    with tempfile.TemporaryDirectory(dir=state.home(call), prefix="like-", ignore_cleanup_errors=True) as folder:
+    with places.ForNow(dir=state.home(call), prefix="like-") as folder:
         for name, text in files.items():
             (Path(folder) / Path(name).name).write_text(text, encoding="utf-8")
         for name in files:

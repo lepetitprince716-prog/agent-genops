@@ -6,13 +6,14 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
+
+from ..hub import places
 
 READY = "!!(window.app?.graph && window.app.extensionManager && window.LiteGraph?.registered_node_types?.KSampler)"
 _NOT_LOADED = re.compile(r"^Failed extension: (/extensions/.+)$", re.M)
@@ -55,7 +56,7 @@ def browser() -> str:
 def look(program: str, url: str, nodes: Iterable[str]) -> Seen:
     import asyncio
 
-    with tempfile.TemporaryDirectory(prefix="underlight-", ignore_cleanup_errors=True) as profile:
+    with places.ForNow(prefix="underlight-") as profile:
         process = subprocess.Popen(
             [program, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-gpu",
              "--disable-extensions", "--disable-sync", "--disable-background-networking", "--window-size=1440,900", "about:blank"],

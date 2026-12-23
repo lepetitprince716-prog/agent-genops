@@ -33,7 +33,7 @@
  "setup.go": "Install it there",
  "setup.amount": "Got {here} of {all}.",
  "setup.nearer": "The rest comes from {place}, which is faster here. The files are checked at the end.",
- "setup.again": "What came was not the right file and was thrown away. It is fetched once more.",
+ "setup.once_more": "What came was not the right file and was thrown away. It is fetched once more.",
  "setup.hours": "About {n} hours left",
  "setup.minutes": "About {n} minutes left",
  "setup.soon": "Less than a minute left",

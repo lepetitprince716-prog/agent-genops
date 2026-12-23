@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.hub.call import Call
-from underlight.hub.places import Places
+from underlight.hub.places import ForNow, Places
 from underlight.hub.troubles import Trouble
 from underlight.training import connecting, measured, recipes, running, trainers, values, ways
 from underlight.training.layers import pairs
@@ -33,7 +33,7 @@ def plan_of(place: Path, recipe: recipes.Recipe, trainer: str, size: int, pictur
 
 class Place(unittest.TestCase):
     def setUp(self):
-        hold = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        hold = ForNow()
         self.addCleanup(hold.cleanup)
         self.base = Path(hold.name).resolve() / "我的 base"
         self.place = self.base / "job"
@@ -258,7 +258,7 @@ class Found(Place):
 
     def test_every_house_is_found_with_its_python_and_the_name_people_know(self):
         for place, (_, _, name, anima) in HOUSES.items():
-            with self.subTest(place), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as hold:
+            with self.subTest(place), ForNow() as hold:
                 self.base = Path(hold).resolve()
                 self.disk = self.base / "disk"
                 python = self.house(place)

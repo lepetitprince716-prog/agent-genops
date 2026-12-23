@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import random
-import tempfile
 import threading
 import time
 import unittest
@@ -14,7 +13,7 @@ from unittest import mock
 
 from underlight.hub import nearest, operations, requests, tasks, texts
 from underlight.hub.call import Call
-from underlight.hub.places import Places
+from underlight.hub.places import ForNow, Places
 from underlight.machine import Computer
 from underlight.models import model_list as lists
 from underlight.models import fetch as fetching
@@ -31,7 +30,7 @@ class Bench(unittest.TestCase):
     def setUp(self):
         self.server = BreakingServer(BODY)
         self.addCleanup(self.server.close)
-        room = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        room = ForNow()
         self.addCleanup(room.cleanup)
         self.top = Path(room.name)
         self.models = self.top / "comfy" / "models"

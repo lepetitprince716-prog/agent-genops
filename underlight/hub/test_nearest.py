@@ -7,7 +7,6 @@ import json
 import os
 import random
 import re
-import tempfile
 import threading
 import time
 import unittest
@@ -17,6 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.hub import nearest
+from underlight.hub.places import ForNow
 from underlight.models.breaking_server import BreakingServer
 from underlight.models.model_list import catalogue, link
 
@@ -31,7 +31,7 @@ class Places(unittest.TestCase):
     """Every way to misbehave is a host of its own, because what is remembered is remembered by host."""
 
     def setUp(self):
-        room = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        room = ForNow()
         self.addCleanup(room.cleanup)
         self.target = Path(room.name) / "file.bin"
         self.servers: dict[str, BreakingServer] = {}

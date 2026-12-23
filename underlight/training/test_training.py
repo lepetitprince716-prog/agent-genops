@@ -57,7 +57,7 @@ def header_of(path: Path) -> tuple[dict, bytes]:
 
 class Home(unittest.TestCase):
     def setUp(self):
-        hold = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        hold = places.ForNow()
         self.addCleanup(hold.cleanup)
         self.base = Path(hold.name) / "我的 base"
         self.base.mkdir()

@@ -27,7 +27,7 @@ from underlight.drawings import desk as drawings
 from underlight.flats.colour import oklab
 from underlight.grade import clip, cube, desk, match, numbers, place, pretend
 from underlight.grade.work import Grade
-from underlight.hub import sheets
+from underlight.hub import places, sheets
 from underlight.hub.troubles import Trouble
 from underlight.moving import film
 
@@ -208,9 +208,7 @@ class OverAClip(OnASheet):
 @unittest.skipUnless(av, "needs PyAV, which comes with ComfyUI")
 class Frames(unittest.TestCase):
     def setUp(self) -> None:
-        import tempfile
-
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        folder = places.ForNow()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
 

@@ -5,7 +5,6 @@ import json
 import os
 import re
 import subprocess
-import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -34,7 +33,7 @@ class Tried:
 def try_start(last: places.LastStart, packs: list[str], seconds: float) -> Tried:
     began = time.monotonic()
     # The Python of a venv is two processes, and the second one lets go of its files a moment later.
-    with tempfile.TemporaryDirectory(prefix="underlight-", ignore_cleanup_errors=True) as away:
+    with places.ForNow(prefix="underlight-") as away:
         note, output = Path(away, "note.jsonl"), Path(away, "output.txt")
         with output.open("wb") as sink:
             process = subprocess.Popen(_command(last, packs, note), cwd=last.folder, stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

@@ -63,6 +63,29 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             self.assertIn(name, done.stdout.decode("utf-8"))
 
 
+@unittest.skipUnless(os.name == "nt", "elsewhere a file that is removed is gone")
+class Folders(unittest.TestCase):
+    READS, REMOVES, WITH_OTHERS, AS_IT_IS, GOES_WHEN_CLOSED = 0x80000000, 0x00010000, 7, 3, 0x04000000
+
+    def test_a_file_that_windows_is_about_to_remove_does_not_end_the_work(self):
+        import ctypes
+        from ctypes import wintypes
+
+        system = ctypes.WinDLL("kernel32")
+        system.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        system.CreateFileW.restype = wintypes.HANDLE
+        system.CloseHandle.argtypes = [wintypes.HANDLE]
+        with places.ForNow() as folder:
+            lock, other = Path(folder, "lockfile"), Path(folder, "other")
+            lock.touch(), other.touch()
+            held = system.CreateFileW(str(lock), self.READS, self.WITH_OTHERS, None, self.AS_IT_IS, 0, None)
+            system.CloseHandle(system.CreateFileW(str(lock), self.READS | self.REMOVES, self.WITH_OTHERS, None, self.AS_IT_IS, self.GOES_WHEN_CLOSED, None))
+            self.assertRaises(PermissionError, lock.unlink)
+        self.assertFalse(other.exists())
+        system.CloseHandle(held)
+        Path(folder).rmdir()
+
+
 class Texts(unittest.TestCase):
     def test_every_language_says_the_same_things_with_the_same_facts(self):
         def blanks(text):
@@ -74,6 +97,17 @@ class Texts(unittest.TestCase):
             self.assertEqual(set(english) ^ set(other), set(), language)
             for key, text in english.items():
                 self.assertEqual(blanks(text), blanks(other[key]), f"{language} {key}")
+
+    def test_no_word_is_written_twice_in_a_file(self):
+        def once(pairs):
+            keys = [key for key, _ in pairs]
+            twice.update(key for key in keys if keys.count(key) > 1)
+            return dict(pairs)
+
+        for path in (one for one in PACK.rglob("*.json") if one.parent.name in ("texts", "known")):
+            twice = set()
+            json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=once)
+            self.assertEqual(twice, set(), path)
 
     def test_every_trouble_and_repair_in_the_code_has_words(self):
         known = texts.load("en")

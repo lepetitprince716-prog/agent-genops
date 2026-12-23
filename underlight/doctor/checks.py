@@ -66,10 +66,10 @@ def check(id: str, *needs: Need) -> Callable:
     return register
 
 
-def look_over(call: Call, around: Around | None = None, seconds: float = LONGEST) -> Looked:
+def look_over(call: Call, around: Around | None = None, seconds: float | None = None) -> Looked:
     """Every check that can run now, side by side. One that is late or fails is told as unknown, never as fine."""
     around = around or Around(call)
-    until = time.monotonic() + seconds
+    until = time.monotonic() + (LONGEST if seconds is None else seconds)
     chosen = [c for c in _checks.values() if _possible(c, around)]
     pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="underlight check")
     running = {pool.submit(lambda c=c: list(c.look(around))): c for c in chosen}

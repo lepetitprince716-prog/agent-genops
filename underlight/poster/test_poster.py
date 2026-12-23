@@ -15,6 +15,7 @@ from unittest import mock
 
 import numpy as np
 
+from underlight.hub.places import ForNow
 from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, letters_of, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
 
 def _is_here() -> bool:
@@ -94,7 +95,7 @@ def within(seconds: float, done) -> bool:
 class PosterTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        holder = tempfile.TemporaryDirectory(prefix="海报 测试 ", ignore_cleanup_errors=True)
+        holder = ForNow(prefix="海报 测试 ")
         cls.addClassCleanup(holder.cleanup)
         cls.addClassCleanup(browser.finish_clearing, 30)
         cls.work = Path(holder.name)
@@ -222,7 +223,7 @@ def poster_picture(height: int, width: int, ground=(0.1, 0.16, 0.3)) -> tuple[np
 class LetteringTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        holder = tempfile.TemporaryDirectory(prefix="海报 字 ", ignore_cleanup_errors=True)
+        holder = ForNow(prefix="海报 字 ")
         cls.addClassCleanup(holder.cleanup)
         cls.addClassCleanup(browser.finish_clearing, 30)
         cls.work = Path(holder.name)

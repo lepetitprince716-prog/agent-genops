@@ -4,13 +4,13 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 import unittest
 import zipfile
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from underlight.hub.places import ForNow
 from underlight.hub.troubles import Trouble
 from underlight.training import bringing_back, card, checking, choosing, comparing, keeping, layers, on_the_page, recipes, running, state, taking_out, tuning, values
 from underlight.training.test_training import Home, drawing, header_of
@@ -46,7 +46,7 @@ def anima(root="lora_unet_", dots=False, **more):
 
 class Recognised(unittest.TestCase):
     def setUp(self):
-        hold = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        hold = ForNow()
         self.addCleanup(hold.cleanup)
         self.base = Path(hold.name)
 

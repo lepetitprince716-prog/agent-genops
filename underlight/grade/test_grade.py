@@ -4,7 +4,6 @@ import base64
 import json
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +15,7 @@ from underlight.circle.pixels import Pixels
 from underlight.flats.colour import oklab
 from underlight.grade import cube, numbers, pretend, rule
 from underlight.grade.work import Grade
+from underlight.hub.places import ForNow
 from underlight.poster import SYSTEM_FLAGS, BrowserNotFound, find_browser
 
 PAGE = Path(__file__).resolve().parents[1] / "desk" / "page" / "grade"
@@ -201,7 +201,7 @@ def on_the_graphics_card(picture: np.ndarray, place: np.ndarray, table: cube.Cub
         "width": width, "height": height, "picture": packed(picture), "place": packed(np.repeat(place[..., None], 3, 2)), "grades": grades,
         "table": {"size": len(table.table), "values": base64.b64encode(table.halves()).decode()},
     }
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    with ForNow() as folder:
         page = Path(folder) / "page.html"
         page.write_text(ON_THE_CARD % ((PAGE / "rule.js").read_text("utf-8").replace("export ", ""), json.dumps(given)), "utf-8")
         flags = ["--headless=new", "--no-first-run", "--disable-extensions", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--virtual-time-budget=60000", f"--user-data-dir={folder}/browser", "--dump-dom"]

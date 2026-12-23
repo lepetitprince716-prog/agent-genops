@@ -2,7 +2,6 @@ import json
 import os
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 from dataclasses import replace
@@ -362,7 +361,7 @@ server["send_json"]("x", {"executed": {"node": "7", "prompt_id": "p", "output": 
 
 class AtWork(unittest.TestCase):
     def ends(self, how: str) -> tuple[dict, list]:
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        with places.ForNow() as folder:
             Path(folder, "main.py").write_text(GRAPH_ENDS, encoding="utf-8")
             done = subprocess.run([sys.executable, "-B", str(Path(folder, "main.py")), str(Path(__file__).resolve().parents[2]), folder, how], capture_output=True, text=True, encoding="utf-8", timeout=120)
             self.assertEqual(done.returncode, 1, done.stderr)

@@ -32,7 +32,7 @@ def check_computer(call: Call, report: Annotated[bool, "Also write a short repor
 def _question(call: Call, id: str, undo: bool = False) -> dict[str, Any] | None:
     if undo:
         return None
-    wrong = _find(Around(call), id)
+    wrong = _found(call, look_over(call), id)
     mend = wrong and mend_for(wrong.trouble.code)
     if mend is None or not mend.asks:
         return None
@@ -50,16 +50,14 @@ def repair(
         return Answer({"id": id, "state": "undone", "back": aside.put_back(call, id)}, Next("check_computer", {}, call.say("doctor.next.look_again")))
     around = Around(call)
     looked = look_over(call, around)
-    wrong = _among(looked, id)
+    wrong = _found(call, looked, id)
     if wrong is None:
-        if going := _among(looked, "start_goes_on"):
-            raise going.trouble
-        if looked.unknown:
-            raise Trouble("not_looked_at", Repair("repair", {"id": id}), checks=_named(call, looked.unknown))
         return Answer({"id": id, "state": "fine", "did": call.say("doctor.did.nothing")}, Next("check_computer", {}, call.say("doctor.next.look_again")))
     mend = mend_for(wrong.trouble.code)
     if mend is None:
         raise wrong.trouble
+    if mend.asks and call.door != "page" and not call.agreed:
+        raise _not_looked_at(call, id, (looked.by[id],))
     done = mend.work(around, wrong)
     later = done.later
     if not later:
@@ -73,8 +71,19 @@ def repair(
     return Answer(told, done.next or restart or Next("check_computer", {}, call.say("doctor.next.look_again")))
 
 
-def _find(around: Around, id: str) -> Wrong | None:
-    return _among(look_over(around.call, around), id)
+def _found(call: Call, looked: Looked, id: str) -> Wrong | None:
+    """None only when everything was looked at: what was not seen in time can be what the person has to allow."""
+    if wrong := _among(looked, id):
+        return wrong
+    if going := _among(looked, "start_goes_on"):
+        raise going.trouble
+    if looked.unknown:
+        raise _not_looked_at(call, id, looked.unknown)
+    return None
+
+
+def _not_looked_at(call: Call, id: str, checks: tuple[str, ...]) -> Trouble:
+    return Trouble("not_looked_at", Repair("repair", {"id": id}), checks=_named(call, checks))
 
 
 def _among(looked: Looked, id: str) -> Wrong | None:

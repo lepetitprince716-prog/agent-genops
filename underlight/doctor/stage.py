@@ -9,7 +9,6 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 from importlib.util import find_spec
@@ -19,7 +18,7 @@ from unittest import mock
 from .. import machine
 from ..hub import Answer, Call, operations, places
 from ..models import catalogue
-from . import diary, model_files, try_start
+from . import checks, diary, model_files, try_start
 from .around import Around, Engine
 from .faults import Bench
 
@@ -98,7 +97,7 @@ class Stage(unittest.TestCase):
     """`self.call` reaches a closed ComfyUI; `self.open()` gives it one that answers."""
 
     def setUp(self) -> None:
-        self.root = Path(os.path.realpath(self.during(_Folder())))
+        self.root = Path(os.path.realpath(self.during(places.ForNow())))
         for name, text in {"main.py": MAIN, "folder_paths.py": FOLDERS, "server.py": SERVER, "nodes.py": NODES, "app/__init__.py": "", "app/logger.py": "logs = []\n", "comfy/__init__.py": "", "comfy/utils.py": ""}.items():
             (self.root / name).parent.mkdir(exist_ok=True)
             (self.root / name).write_text(text, encoding="utf-8")
@@ -121,7 +120,7 @@ class Stage(unittest.TestCase):
         self.models = self._small_models()
         # Without psutil only what a start writes shows that it goes on, and a busy computer is silent for seconds.
         for target, name, value in (
-            (places, "_LAST_START", note), (diary, "NOTE", ours / ".state" / "start.json"), (machine, "look", lambda **_: COMPUTER),
+            (checks, "LONGEST", 60), (places, "_LAST_START", note), (diary, "NOTE", ours / ".state" / "start.json"), (machine, "look", lambda **_: COMPUTER),
             (try_start, "WATCH", ours / "doctor" / try_start.WATCH.name), (try_start, "STUCK", 2 if find_spec("psutil") else 10), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
             ("underlight.models.model_list", "catalogue", lambda: self.models),
         ):
@@ -200,17 +199,6 @@ class Comfy:
             return {"prompt_id": body.get("prompt_id", "p"), "number": 1, "node_errors": {}}
         self.freed += path == "/free"
         return {}
-
-
-class _Folder:
-    """A temporary folder that a program just closed may still hold for a moment."""
-
-    def __enter__(self) -> str:
-        self.kept = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        return self.kept.name
-
-    def __exit__(self, *_: object) -> None:
-        self.kept.cleanup()
 
 
 def getting(function, needed=("model",)) -> operations.Operation:

@@ -1,7 +1,6 @@
 import json
 import os
 import struct
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -17,7 +16,7 @@ class Shelf(unittest.TestCase):
     """A computer with an empty library in a folder of its own."""
 
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        folder = places.ForNow()
         self.addCleanup(folder.cleanup)
         self.addCleanup(lambda: (gallery.close_all(), library.close_all()))
         self.root = Path(folder.name).resolve()

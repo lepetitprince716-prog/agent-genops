@@ -137,6 +137,17 @@ class Repairing(Stage):
             self.assertTrue(operations.run("repair", {"id": "pack_twice:weather-nodes"}, replace(chat, agreed=True))["ok"])
             self.assertFalse((self.bench.packs / "weather-nodes").exists())
 
+    def test_what_was_not_seen_in_time_is_not_repaired_without_asking(self):
+        self.during(mock.patch.object(checks.log, "exception"))
+        packs = checks._checks["packs"]
+        for came, first in (("too late", mock.Mock(side_effect=OSError)), ("a moment too early", lambda around: [])):
+            looks = iter([first])
+            blind = replace(packs, look=lambda around: next(looks, packs.look)(around))
+            with self.subTest(came), broken("pack_twice", self.bench), mock.patch.dict(checks._checks, {"packs": blind}):
+                told = operations.run("repair", {"id": "pack_twice:weather-nodes"}, replace(self.call, door="chat"))
+                self.assertEqual(told["trouble"]["code"], "not_looked_at")
+                self.assertTrue((self.bench.packs / "weather-nodes").exists())
+
     def test_in_a_terminal_the_person_says_yes_while_comfyui_is_closed(self):
         self.during(mock.patch.object(Desk, "running", return_value=None))
         at_the_keyboard = mock.Mock(isatty=lambda: True)

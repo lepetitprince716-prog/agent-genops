@@ -33,7 +33,7 @@
  "setup.go": "여기에 설치",
  "setup.amount": "{all} 중 {here}까지 받았습니다.",
  "setup.nearer": "나머지는 여기서 더 빠른 {place}에서 받습니다. 다 받으면 원본과 같은지 확인합니다.",
- "setup.again": "받은 내용이 올바르지 않아 버렸습니다. 처음부터 다시 받습니다.",
+ "setup.once_more": "받은 내용이 올바르지 않아 버렸습니다. 처음부터 다시 받습니다.",
  "setup.hours": "{n}시간쯤 남았습니다",
  "setup.minutes": "{n}분쯤 남았습니다",
  "setup.soon": "1분도 남지 않았습니다",

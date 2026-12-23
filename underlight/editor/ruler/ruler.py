@@ -12,7 +12,6 @@ import argparse
 import json
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -24,8 +23,7 @@ if not __package__:
     __package__ = "underlight.editor.ruler"
 
 from ...canvas import compare
-from ...hub import texts  # noqa: E402
-from ...hub import Comfy
+from ...hub import Comfy, places, texts  # noqa: E402
 from . import judge, prepare  # noqa: E402
 from .judge import FREE, Value  # noqa: E402
 
@@ -51,7 +49,7 @@ def main() -> int:
     out = given.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     sys.stdout.reconfigure(errors="backslashreplace")
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+    with places.ForNow() as folder:
         temporary = Path(folder)
         definitions = Comfy(given.url).get("/object_info", timeout=60)
         jobs = [_job(temporary / str(number), wanted, given, definitions) for number, wanted in enumerate(given.workflows)]
@@ -125,7 +123,7 @@ def report(name: str, found: dict[str, Any], definitions: dict[str, Any]) -> tup
     result = {
         "workflow": name, "whole": {value.name: value.told() for value in whole}, "changed_in_the_file": found["opened"]["where"], "changed_in_the_file_after_a_look_inside": found["after"]["where"],
         "job_differences": differs, "job_differences_after_a_look_inside": later, "said": said,
-        "levels": [{"name": level, "values": {value.name: value.told() for value in values}, "places": places} for level, values, places in levels],
+        "levels": [{"name": level, "values": {value.name: value.told() for value in values}, "places": found} for level, values, found in levels],
     }
     changed = list(dict.fromkeys([*found["opened"]["where"], *found["after"]["where"]]))
     told = [f"changed in the file: {line}" for line in changed[:3]] + ([f"and {len(changed) - 3} more in the file"] if len(changed) > 3 else [])
@@ -140,13 +138,13 @@ def _table(name: str, whole: list[Value], levels: list[tuple[str, list[Value], d
         row = [values[index] for _, values, _ in levels]
         goals = list(dict.fromkeys(_goal(each) for each in row))
         lines.append(f"| {value.says} | {', inside '.join(goals)} |" + "".join(f" {_shown(each)} |" for each in row))
-    for title, (_, _, places) in zip(short, levels):
+    for title, (_, _, found) in zip(short, levels):
         lines += ["", f"{title}:"]
         for key in ("text_smallest", "contrast"):
-            lines.append(f"- {'smallest text' if key == 'text_smallest' else 'lowest contrast'}: " + "; ".join(f"\"{text['text']}\" {text['px' if key == 'text_smallest' else key]}" for text in places[key]))
+            lines.append(f"- {'smallest text' if key == 'text_smallest' else 'lowest contrast'}: " + "; ".join(f"\"{text['text']}\" {text['px' if key == 'text_smallest' else key]}" for text in found[key]))
         for key in ("hidden", "overlaps", "lines_over", "red", "notices"):
-            if places[key]:
-                lines.append(f"- {judge.GOALS[key][0]}: " + "; ".join(places[key][:5]) + (f"; and {len(places[key]) - 5} more" if len(places[key]) > 5 else ""))
+            if found[key]:
+                lines.append(f"- {judge.GOALS[key][0]}: " + "; ".join(found[key][:5]) + (f"; and {len(found[key]) - 5} more" if len(found[key]) > 5 else ""))
     return "\n".join([*lines, *([""] + [f"- {line}" for line in said] if said else [])]) + "\n"
 
 
