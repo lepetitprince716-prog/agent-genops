@@ -130,7 +130,7 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does: stop a drawing or a task, draw_again what was lost, bring_picture from a file on this computer, use_thing that find_things found, repair what check_computer found, restart_comfyui, "
+        "Do what no other tool here does: stop a drawing or a task, draw_again what was lost, bring_picture or bring_drawing from a file on this computer, use_thing that find_things found, repair what check_computer found, restart_comfyui, "
         "or take a step of training or node_packs. NEXT and REPAIR lines say when, with everything filled in. If something is missing, the answer says what the step takes."
     )
     return _tool("do_more", about, {
