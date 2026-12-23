@@ -1,5 +1,5 @@
 /* the hand every tool has: its name and the way out in one line, the ring round what is chosen, a slip for words, one button at the end. The page has it once, a tool with a root of its own takes it in as it takes in `knobs/` */
-.top { display: flex; align-items: center; gap: 16px }
+.top { display: flex; align-items: center; gap: 10px }
 .top .acts { flex: none }
 .top h2 { font-size: var(--title, 22px); line-height: 32px; font-family: Marker, var(--body); font-weight: 400; white-space: nowrap }
 :where(.act, .opt, .key) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }

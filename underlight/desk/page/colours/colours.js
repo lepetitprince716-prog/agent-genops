@@ -2,24 +2,27 @@ import { slim as ruler } from '../knobs/slim.js'
 import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
 import { beside } from './beside.js'
+import { choice, fits, heading, look, penned } from '../tool/tool.js'
 
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
 const SHOWN = 16
+/** From this shape on the other picture lies under the drawing, not beside it. */
+const WIDE = 1.15
 
 /**
  * The colours under a drawing, to be changed by hand. Returns an element to put where the picture was.
  *
  * `open()` answers `{ areas, lines, shade, colours }`: addresses of the areas, the lines and the shadows, and the colour of each area.
  * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength, palette })` when a model is to
- * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time; without it nobody is asked. `begun` holds what is not kept yet: `had` from the last time, `keep(work)` whenever it changes.
+ * colour the drawing, with `palette` when only the colours of another picture may be used, `close(line)` answers like `open` after a line has closed an open outline, with `divided`, `away()` when the colours are put away, `name` what this is called on the envelope. `strength` is how closely the model followed the lines last time; without it nobody is asked. `begun` holds what is not kept yet: `had` from the last time, `keep(work)` whenever it changes.
  * `like` lays a second picture beside the drawing, whose colours it is to get: see `beside.js`.
  */
-export function colours({ begun, shape, open, close, keep, words, away, say, idea = '', strength = null, like = null }) {
+export function colours({ begun, shape, open, close, keep, words, away, name, say, idea = '', strength = null, like = null }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
+    ${look}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <div class="bench">
       <div class="stage" tabindex="0" role="application"><canvas></canvas></div>
       <p class="told" role="status" hidden></p>
@@ -27,28 +30,32 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
         <div class="chart" role="radiogroup"></div>
         <div class="tools">
           <label class="mix"><input type="color" id="mix"><span></span></label>
-          <button type="button" id="pick" aria-pressed="false"></button><button type="button" id="from" aria-pressed="false"></button><input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="close" aria-pressed="false"></button><button type="button" id="undo" disabled>↶</button>
-          <span class="end"><button type="button" id="away"></button><button type="button" id="keep" disabled></button></span>
+          <input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="undo" disabled>↶</button>
         </div>
-        <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200" placeholder=" "></textarea><button id="go" disabled></button></div></form>
+        <form class="ask" id="ask"><label for="idea"></label><label class="slip"><textarea id="idea" rows="1" maxlength="1200"></textarea></label></form>
+        <div class="foot"><button type="button" id="keep" class="key" disabled></button><button id="go" form="ask" class="key" disabled></button></div>
       </div>
     </div>`
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), chart = $('.chart'), told = $('.told'), mix = $('#mix'), idea_ = $('#idea')
   stage.style.setProperty('--shape', shape)
-  const other_ = like && beside({ ...like, say, away: () => leave(), told: (key, given) => tell(key, given) })
+  $('.bench').prepend(heading(name, () => leave(), say))
+  $('#picture').before(...['pick', 'from', 'close'].map(id => choice('', { id })))
+  penned(root)
+  const other_ = like && beside({ ...like, say, told: (key, given) => tell(key, given) })
   if (like) {
-    $('.bench').classList.add('like', like.done ? 'done' : 'first')
-    $('.ask').hidden = $('#from').hidden = true
+    $('.bench').classList.add('like', like.done ? 'done' : 'first', shape > WIDE ? 'over' : 'side')
+    $('.ask').hidden = $('#go').hidden = $('#from').hidden = true
     $('.hand').hidden = !like.done
     if (!like.done) stage.removeAttribute('tabindex')
     $('.hand').before(other_.element)
     host.bring = other_.bring
   }
+  fits(host, $('.top'), told, $('.hand'), ...like && shape > WIDE ? [other_.element] : [])
   stage.setAttribute('aria-label', say('colours.stage'))
   Object.assign($('#undo'), { title: say('colours.undo'), ariaLabel: say('colours.undo') })
   chart.setAttribute('aria-label', say('colours.chart'))
-  for (const [id, key] of [['.mix span', 'mix'], ['#pick', 'pick'], ['#from', 'from'], ['#close', 'close'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
+  for (const [id, key] of [['.mix span', 'mix'], ['#pick span', 'pick'], ['#from span', 'from'], ['#close span', 'close'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
   let strict = strength
   if (strength !== null) {
     const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })
@@ -68,6 +75,8 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
     chart.replaceChildren(...order.map(colour => {
       const one = document.createElement('button')
       one.type = 'button'
+      one.className = 'swatch'
+      one.dataset.pen = 'ring'
       one.setAttribute('role', 'radio')
       one.setAttribute('aria-checked', colour === now)
       one.setAttribute('aria-label', colour)
@@ -80,8 +89,19 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
     mix.value = now
     $('.mix').style.setProperty('--colour', now)
     $('#undo').disabled = !areas.canUndo
-    $('#keep').disabled = !areas.changed
+    buttons()
     keepBegun()
+  }
+
+  /** The one button belongs to the way that was begun: what was painted by hand, or the words for a model. */
+  function buttons() {
+    const said = Boolean(idea_.value.trim())
+    $('#keep').disabled = !areas?.changed
+    $('#keep').hidden = !like && !areas?.changed
+    $('#keep').classList.toggle('low', said)
+    $('#go').disabled = !said || !areas
+    $('#go').hidden = Boolean(like) || !said && Boolean(areas?.changed)
+    $('.slip').classList.toggle('empty', !idea_.value)
   }
 
   const keepBegun = () => areas && begun.keep(areas.changed || only || idea_.value !== idea ? { colours: Array.from(areas.now), order, now, only, idea: idea_.value } : null)
@@ -247,6 +267,7 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
   const keepTo = colours => {
     only = Boolean(colours)
     $('#from').setAttribute('aria-pressed', only)
+    $('#from').classList.toggle('yours', only)
     tell(only ? 'colours.only' : '')
   }
   $('#from').onclick = () => { if (only) keepTo(null); else $('#picture').click() }
@@ -262,20 +283,18 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
     lay()
   }
   $('#undo').onclick = () => { areas.undo(); lay() }
-  $('#away').onclick = leave
   $('#keep').onclick = () => {
     $('#keep').disabled = true
     Promise.resolve(keep(areas.told())).finally(() => { if (host.isConnected) lay() })
   }
-  const grow = () => { idea_.style.height = 'auto'; idea_.style.height = `${idea_.scrollHeight}px`; $('#go').disabled = !idea_.value.trim() }
-  idea_.oninput = () => { grow(); keepBegun() }
+  idea_.oninput = () => { buttons(); keepBegun() }
   $('.ask').onsubmit = event => {
     event.preventDefault()
     if (!idea_.value.trim()) return
     $('#go').disabled = true
-    Promise.resolve(words({ idea: idea_.value.trim(), strength: strict, palette: only && order })).finally(() => { if (!gone) grow() })
+    Promise.resolve(words({ idea: idea_.value.trim(), strength: strict, palette: only && order })).finally(() => { if (!gone) buttons() })
   }
-  idea_.onkeydown = event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); $('.ask').requestSubmit() } }
+  idea_.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('.ask').requestSubmit() } }
 
   function tell(key, given) {
     told.hidden = !key
@@ -302,7 +321,6 @@ export function colours({ begun, shape, open, close, keep, words, away, say, ide
     if (like && !like.done) return tell('')
     tell(like ? 'colours.swap' : 'colours.first')
     if (had?.only) keepTo(order)
-    grow()
     lay()
   }
 

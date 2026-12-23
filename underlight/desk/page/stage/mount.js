@@ -52,7 +52,7 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
   })
   const card = desk.cards.find(card => card.id === given.card), kindOf = model => card.models.find(one => one.id === (model || given.model))
   desk.stage = element = mine = stage({
-    given, words: work.had?.words ?? (given.idea || entry && desk.next || ''), begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: work.had?.prompt ?? given.prompt, say, keep, heard() { const { words, prompt } = element.said(); work.keep({ words, prompt }); show() },
+    given, words: work.had?.words ?? (given.idea || entry && desk.next || ''), name: (entry ?? desk.cards.find(one => !one.begins && Object.values(one.takes).includes('stage'))).name, begun: entry && { words: say(`card.${entry.id}.words`), beside },  prompt: work.had?.prompt ?? given.prompt, say, keep, heard() { const { words, prompt } = element.said(); work.keep({ words, prompt }); show() },
     away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
     strength: { ...given.strength }, models: { all: given.models, now: given.model, held: given.model_held },
     press(model) { const lack = lacking(kindOf(model)); return { says: lack?.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw') } },

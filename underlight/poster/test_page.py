@@ -68,7 +68,7 @@ class Slips(unittest.TestCase):
           const before = [$('.type').className, $('.inks').className]
           $('.inks button:nth-child(2)').click()
           $('#done').click()
-          return {{ words, moved: box.top - high.top, over: frame.top - high.top, before, after: $('.inks').className, kept, gone, tall: $('.last').getBoundingClientRect().bottom }}
+          return {{ words, moved: box.top - high.top, over: frame.top - high.top, before, after: $('.inks').className, kept, gone, tall: $('.foot').getBoundingClientRect().bottom }}
         """, **{"lettering/font.ttf": block_font("NightFridaySun"), "font.ttf": block_font("NightFridaySun")})
         self.assertGreaterEqual(len(found["words"]), 1)
         for words in found["words"]:
@@ -204,7 +204,7 @@ class Slips(unittest.TestCase):
           $('#keep').click()
           await until(() => $('.kept').textContent)
           $('#reveal').click()
-          await until(() => $('.last').getBoundingClientRect().bottom <= 801)
+          await until(() => $('.foot').getBoundingClientRect().bottom <= 801)
           return {{ asked, told, free, begun, moved, stuck: $('.view').classList.contains('free'), offered, enlarged, kept, said: $('.kept').textContent, shown }}
         """)
         self.assertEqual([place for place, _ in found["asked"]], ["", "mine", "square", "square", "a4"])

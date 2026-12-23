@@ -1,6 +1,6 @@
 import { Lit, readForms } from './shade.js'
 import { slim as ruler } from '../knobs/slim.js'
-import { heading, look as hand, penned } from '../tool/tool.js'
+import { fits, heading, look as hand, penned } from '../tool/tool.js'
 
 const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
@@ -52,6 +52,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
   $('.bench').prepend(heading(name, () => away(), say))
   penned(root)
+  fits(host, $('.top'), $('.hand'))
   $('#second').textContent = `+ ${say('lamp.two')}`
   $('#ai').hidden = !letter
   glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))

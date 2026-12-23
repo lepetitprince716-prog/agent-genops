@@ -34,8 +34,8 @@
 #before { margin-inline-start: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 .which { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 
-:where(button:not(.act, .key)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
-:where(button:not(.lamp, .act, .key)):hover:not(:disabled) { background: #C9DDD7 }
+:where(button:not(.act, .key, .opt)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
+:where(button:not(.lamp, .act, .key, .opt)):hover:not(:disabled) { background: #C9DDD7 }
 button:disabled { opacity: .5; cursor: default }
 #ai { margin-inline-start: auto }
 :focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }

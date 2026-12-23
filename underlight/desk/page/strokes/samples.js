@@ -7,7 +7,7 @@ export function samples(set) {
   const strip = desk.card?.pictures?.samples, choice = strip && desk.card.settings.find(({ kind, stands_for }) => kind === 'choice' && !stands_for)
   if (!choice) return []
   const options = Object.entries(choice.options), now = valueOf(choice.id)
-  return h('div', { class: 'samples', role: 'radiogroup', 'aria-label': choice.name, style: `--of:${options.length}` }, ...options.map(([id, name], place) => h('label', { class: 'opt', 'data-pen': 'ring' },
+  return h('div', { class: 'samples', role: 'radiogroup', 'aria-label': choice.name, style: `--of:${options.length}` }, ...options.map(([id, name], place) => h('label', { class: 'opt' },
     h('input', { type: 'radio', name: choice.id, value: id, checked: id === now, onchange: () => set({ [choice.id]: id }) }),
-    h('b', { style: `background-image:url("${strip}");--place:${place}` }), h('span', {}, name))))
+    h('b', { style: `background-image:url("${strip}");--place:${place}` }), h('span', { 'data-pen': 'ring' }, name))))
 }

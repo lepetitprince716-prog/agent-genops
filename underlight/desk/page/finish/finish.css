@@ -41,3 +41,4 @@
 .glass > span { position: absolute; bottom: 9%; padding: 2px 9px 3px; background: #FFFFFF; color: #17242A; font-size: 14px; line-height: 20px; white-space: nowrap }
 .glass > div + span { right: 50%; border-radius: 3px 0 0 3px }
 .glass > span:last-child { left: calc(50% + 2px); border-radius: 0 3px 3px 0 }
+@media (max-width: 560px) { #work > .before:has(> .choosing) { flex: 1 1 auto; display: flex; flex-direction: column } .before > .choosing { flex: 1 0 auto; display: flex; flex-direction: column } .choosing > .foot { margin-top: auto } }

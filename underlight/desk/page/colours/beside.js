@@ -8,7 +8,7 @@ const SHOWN = 9, MINE = 6
  * `chosen` is `{ ref, address }` or null, `mine` the pictures on the desk as `{ ref, address, title }`, `lay(file)` answers `{ ref, address }`,
  * `chose(one)` keeps the choice, `go(ref, ground)` colours the drawing; `ground` leaves a painted background on its empty paper. `done` when the drawing has its colours already.
  */
-export function beside({ chosen, mine, lay, chose, go, away, done, ground = false, say, told }) {
+export function beside({ chosen, mine, lay, chose, go, done, ground = false, say, told }) {
   const element = document.createElement('section')
   element.className = 'beside'
   element.innerHTML = `
@@ -18,14 +18,12 @@ export function beside({ chosen, mine, lay, chose, go, away, done, ground = fals
     <div class="drops" role="img"></div>
     <div class="mine" role="group"></div>
     <label class="ground" hidden><input type="checkbox"><span></span></label>
-    <button type="button" class="go" disabled></button>
-    <button type="button" class="back"></button>`
+    <div class="foot"><button type="button" class="go key" disabled></button></div>`
   const $ = id => element.querySelector(id)
   const image = $('img'), place = $('.place'), file = $('input[type=file]'), button = $('.go'), painted = $('.ground input')
   let now = null, open = false
   $('h3').textContent = say('colours.like.title')
   place.querySelector('span').textContent = say('colours.like.place')
-  Object.assign($('.back'), { textContent: say('colours.away'), hidden: done, onclick: away })
   button.textContent = say(done ? 'colours.like.again' : 'colours.like.go')
   $('.mine').setAttribute('aria-label', say('colours.like.mine'))
   $('.drops').setAttribute('aria-label', say('colours.chart'))
@@ -48,6 +46,7 @@ export function beside({ chosen, mine, lay, chose, go, away, done, ground = fals
       const tile = document.createElement('button')
       Object.assign(tile, { type: 'button', title: one.title, ariaLabel: one.title, onclick: () => show(one, true) })
       tile.append(small)
+      tile.dataset.pen = 'ring'
       tile.dataset.ref = one.ref
       tile.setAttribute('aria-pressed', one.ref === now?.ref)
       $('.mine').append(tile)

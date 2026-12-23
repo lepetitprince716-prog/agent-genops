@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 import time
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 from ...hub import jobs, operations
@@ -14,6 +15,7 @@ from .given import Given, filled
 _READY = "return !!document.body && !document.body.classList.contains('opening') && !!document.querySelector('.bag')"
 _STAGE = "return deep(document, '#put-away').some(seen)"
 _SAYS = "return deep(document, '.trouble, [role=alert]').filter(seen).map(one => one.innerText.trim()).filter(Boolean).join(' ')"
+_HAND = Path(__file__).with_name("hand.js").read_text(encoding="utf-8") + "return rules(given[0])"
 _A_HAND = 0.6
 """Nobody types sooner after a press, and the table is still being laid."""
 _STEPS = ("draw", "make", "take_answer", "save_as")
@@ -54,6 +56,9 @@ class PageDoor:
                 if number == len(gets.page) - 1:
                     self.browser.place(step[1], seconds=40)
                     self.browser.shot(self.desk.out / "pictures" / f"{name}-page.png")
+                    touched = [step[0] for step in gets.page[:-1] if step[0] != "press"]
+                    if wrong := self.browser.js(_HAND, {"card": card["id"], "words": words if "type" in touched else "", "touched": len(gets.page) > 1}):
+                        raise PageFailed("not as in every other tool: " + "; ".join(wrong))
                 self._do(step, {**known, "words": words})
             until = time.monotonic() + 5
             while not sent and time.monotonic() < until:

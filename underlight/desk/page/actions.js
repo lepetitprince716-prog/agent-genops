@@ -72,8 +72,8 @@ export function lay(sheet, known = desk.heard[sheet?.id], taken = false) {
     history.replaceState(null, '', desk.sheet ? `#${desk.sheet.id}` : location.pathname + location.search)
     show()
   }
-  // the movement lies over the whole page while it lasts, and a stage is under the hand all the time
-  arrives && !desk.stage ? settle(async () => { change(); await null }) : change()
+  // the movement lies over the whole page while it lasts, and takes every press from a tool in the hand
+  arrives && !inHand() ? settle(async () => { change(); await null }) : change()
 }
 
 /** What was written under a picture and not sent waits with its sheet. */

@@ -19,6 +19,7 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     return made
   }
   const sign = path => Object.assign(document.createElement('template'), { innerHTML: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>` }).content.firstChild
+  const option = ({ class: kind = '', text, ...given }, ...inside) => h('button', { class: `opt ${kind}`, 'data-pen': 'ring', ...given }, ...inside, text !== undefined && h('span', { text }))
   let shown = null, turning = 0, strict = strength?.held ? strength.value : null, model = models?.held ? models.now : ''
 
   /** A turn of a ruler is one step back, however long the hand is on it. */
@@ -62,15 +63,15 @@ export function panel({ element, how, given, say, strength, models, beside, pict
   const now = () => model || models.now, tested = () => models.all.find(({ id }) => id === now()).strength
   const strictly = strength && ruler({ name: say('stage.strength'), back: say('stage.give_back'), ends: [say('stage.strength.low'), say('stage.strength.high')], low: 0, high: 1, turned: value => { strict = value; strictly.set(value, tested(), true); showStrength(value, now()) }, letGo: () => { strict = null; strictly.set(tested()) } })
   strictly?.set(strength.value, tested(), strength.held)
-  const kinds = models?.all.length > 1 && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => h('button', { 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); if (strict === null) strictly?.set(now() === models.now ? strength.value : tested(), tested()); changed() } })))
+  const kinds = models?.all.length > 1 && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => option({ 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); if (strict === null) strictly?.set(now() === models.now ? strength.value : tested(), tested()); changed() } })))
   const choose = () => { chosen([...kinds.children], ({ model: id }) => id === now()); kinds.classList.toggle('yours', Boolean(model)) }
-  const shapes = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.size') }, h('span', { text: say('stage.size') }), ...Object.entries(SIZES).map(([name, size]) => h('button', { class: `paper ${name}`, 'data-size': size.join(' '), 'aria-label': say(`stage.size.${name}`), title: `${size[0]} × ${size[1]}`, act: () => { remember(); change({ size }, 'size') } }, h('i'))), h('output'))
+  const shapes = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.size') }, h('span', { text: say('stage.size') }), ...Object.entries(SIZES).map(([name, size]) => option({ class: `paper ${name}`, 'data-size': size.join(' '), 'aria-label': say(`stage.size.${name}`), title: `${size[0]} × ${size[1]}`, act: () => { remember(); change({ size }, 'size') } }, h('i'))), h('output'))
   const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element)), h('div', { class: 'row' }, shapes, ...more.map(({ say: words, act }) => h('button', { class: 'done', text: words, act }))))
   how.append(...[kinds, strictly?.element].filter(Boolean))
 
   // somebody
   const name = () => shown.picked.name
-  const tile = (id, words, act, inside, given) => h('button', { 'data-pose': id, title: words, act, ...given }, inside, h('span', { text: words }))
+  const tile = (id, words, act, inside, given) => h('button', { 'data-pose': id, title: words, act, ...given }, inside, h('span', { text: words, 'data-pen': 'ring' }))
   const byPicture = fromPicture ? [
     tile('picture', say('stage.take_pose'), () => { file.name_ = name(); file.click() }, sign('M3.5 4.5h17v15h-17zM4 17l5-5.5 4 4 2.5-2.5 5 5M15.5 7.6a1.4 1.4 0 1 0 .01 0')),
     beside && tile('here', beside.say, () => fromPicture(name(), beside.of), h('img', { src: beside.src, alt: '' }))
@@ -86,7 +87,7 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     if (Math.abs(event.deltaX) < Math.abs(event.deltaY)) poses.scrollLeft += event.deltaY * (event.deltaMode ? 30 : 1)
     if (poses.scrollLeft !== was) event.preventDefault()
   }, { passive: false })
-  const builds = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.build') }, ...['woman', 'man'].map(build => h('button', { 'data-build': build, text: say(`stage.build.${build}`), act: () => { remember(); changeThing(name(), { build }) } })))
+  const builds = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.build') }, ...['woman', 'man'].map(build => option({ 'data-build': build, text: say(`stage.build.${build}`), act: () => { remember(); changeThing(name(), { build }) } })))
   const height = measure('height', 0.8, 2.1, 'm', 2, (stage, thing) => thing?.height, value => changeThing(name(), { height: value }), mine)
   const file = h('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp', hidden: true })
   file.onchange = () => { const [chosen] = file.files; if (chosen) fromPicture(file.name_, chosen); file.value = '' }
@@ -98,9 +99,10 @@ export function panel({ element, how, given, say, strength, models, beside, pict
   const size = n => value => { const next = [...shown.picked.size]; next[n] = value; if (shown.picked.shape === 'ball') next.fill(value); if (shown.picked.shape === 'cylinder' && n === 0) next[2] = value; changeThing(name(), { size: next }) }
   const sizes = [['wide', 0], ['high', 1], ['deep', 2]].map(([key, n]) => measure(key, 0.05, 6, 'm', 2, (stage, thing) => thing?.size?.[n], size(n), mine))
   const up = measure('up', 0, 3, 'm', 2, (stage, thing) => thing && (thing.up ?? 0), value => changeThing(name(), { up: value }), mine)
-  const opening = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.opening') }, ...Object.keys(OPEN).map(kind => h('button', { 'data-open': kind, text: say(`stage.opening.${kind}`), act: () => { remember(); changeThing(name(), { window: OPEN[kind] }) } })))
+  const opening = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.opening') }, ...Object.keys(OPEN).map(kind => option({ 'data-open': kind, text: say(`stage.opening.${kind}`), act: () => { remember(); changeThing(name(), { window: OPEN[kind] }) } })))
   const through = h('button', { text: say('stage.light_through'), act: () => lightThrough(name()) })
   const thing = h('section', { class: 'thing' }, h('div', { class: 'row' }, what, opening, through, away(), done()), h('div', { class: 'rulers' }, ...sizes.map(one => one.element), up.element))
+  person.hidden = thing.hidden = true
   element.append(scene, person, thing)
 
   const chosen = (buttons, is) => buttons.forEach(button => button.setAttribute('aria-pressed', is(button.dataset)))

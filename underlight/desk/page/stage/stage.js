@@ -7,6 +7,7 @@ import { Places, walked } from './places.js'
 import { Seeing } from './seeing.js'
 import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
+import { heading, look, penned } from '../tool/tool.js'
 
 const css = name => new URL(name, import.meta.url).href
 const HANDLES = ['head', 'chest', 'hips', ...['left', 'right'].flatMap(side => ['elbow', 'hand', 'knee', 'foot'].map(limb => `${side}_${limb}`))]
@@ -17,33 +18,37 @@ const WINDOW = [1.2, 1.2, 0.9]
  * A stage to set up by hand. Returns an element to put where the picture was.
  *
  * `given` is what `open_stage` answered; `given.picked` names who is in the hand from the beginning. `keep(stage)` writes down what was moved and answers with the stage that is written now, `draw({ stage, words, prompt, strength, model })` draws
- * from it, `away()` puts it away. `strength` is `{ value, held }`, how strictly the picture keeps to the stage, or nothing; the tested one lies with each of the models.
+ * from it, `away()` puts it away. `name` is what it is called on the envelope. `strength` is `{ value, held }`, how strictly the picture keeps to the stage, or nothing; the tested one lies with each of the models.
  * `models` is `{ all: [{ id, name }], now, held }`, `press(model)` what the one button says for it, `prompt` the words an AI wrote for the model.
  * `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on. `takePose(file)` answers the pose in a picture, or nothing.
- * `begun` is `{ title, words, beside }` for a card that is about one person: they are in the hand from the beginning, and `beside` is a picture whose pose they may take.
+ * `begun` is `{ words, beside }` for a card that is about one person: they are in the hand from the beginning, and `beside` is a picture whose pose they may take.
  * `heard()` is called when the sentence changes, or the words for the model under it.
  */
-export function stage({ given, words = '', prompt = '', strength = null, models = null, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null, begun = null }) {
+export function stage({ given, words = '', prompt = '', strength = null, models = null, name: title, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null, begun = null }) {
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${css('../knobs/knobs.css')}"><link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
+    ${look}<link rel="stylesheet" href="${css('../knobs/knobs.css')}"><link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
     <form class="room">
-      <header><h2></h2><div class="shelf" role="group"></div><button type="button" id="all-back" hidden></button><button type="button" id="undo"></button><button type="button" id="put-away"></button></header>
+      <div class="shelf" role="group"></div>
       <div class="view"><div class="set" tabindex="0" role="application"><canvas></canvas>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ring"/></svg><button type="button" class="turner" tabindex="-1" hidden></button>
         ${HANDLES.map(name => `<button type="button" class="joint" data-joint="${name}" tabindex="-1" hidden></button>`).join('')}
         <div class="strengths" aria-hidden="true" hidden></div><p class="hint" role="status"></p></div></div>
       <div class="panel"></div>
-      <div class="how"></div>
       <textarea id="prompt" lang="en" rows="2" spellcheck="false" hidden></textarea>
-      <div class="say"><input id="words" autocomplete="off" maxlength="600"><button id="draw"></button></div>
+      <label class="slip"><textarea id="words" rows="1" maxlength="600"></textarea></label>
+      <div class="foot"><div class="how"></div><button id="draw" class="key"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
   $('.room').classList.toggle('one', Boolean(begun))
+  const button_ = id => Object.assign(document.createElement('button'), { type: 'button', id, textContent: say(`stage.${id.replace('-', '_')}`) })
+  $('.room').prepend(heading(title, () => leave(), say, button_('all-back'), button_('undo')))
+  $('.top h2').after($('.shelf'))
+  $('.away').id = 'put-away'
+  $('#all-back').hidden = true
+  penned(root)
   let canvas = $('canvas')
   const set = $('.set'), hint = $('.hint'), knob = $('.turner'), dots = [...root.querySelectorAll('.joint')], written = $('#words'), forModel = $('#prompt')
-  $('h2').textContent = begun?.title ?? say('stage.title')
-  for (const [id, key] of [['#all-back', 'all_back'], ['#undo', 'undo'], ['#put-away', 'away']]) $(id).textContent = say(`stage.${key}`)
   $('.shelf').setAttribute('aria-label', say('stage.shelf'))
   set.setAttribute('aria-label', say('stage.set'))
   knob.setAttribute('aria-label', say('stage.turn'))
@@ -419,22 +424,23 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   })
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.stopPropagation(); picked ? pick('') : leave() }
-    if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0].tagName !== 'INPUT') { event.preventDefault(); undo() }
+    if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && !['INPUT', 'TEXTAREA'].includes(event.composedPath()[0].tagName)) { event.preventDefault(); undo() }
   })
 
   const leave = async () => { if (saving) await save(); away() }
   $('#undo').onclick = undo
   $('#all-back').onclick = () => giveBack()
   $('#undo').disabled = true
-  $('#put-away').onclick = leave
   const button = $('#draw')
   function pressed() {
     const { says, off } = press(lower.chosen().model)
     button.textContent = says
     button.disabled = Boolean(off) || drawing || !written.value.trim()
+    $('.slip').classList.toggle('empty', !written.value)
   }
   let drawing = false
   written.oninput = () => { showPrompt(''); pressed(); heard() }
+  written.onkeydown = event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('form').requestSubmit() } }
   forModel.oninput = () => { if (!forModel.value.trim()) showPrompt(''); heard() }
   $('form').onsubmit = async event => {
     event.preventDefault()

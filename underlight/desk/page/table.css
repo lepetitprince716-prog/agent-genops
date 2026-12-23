@@ -35,9 +35,8 @@
 
 /* a tool on the picture brings its own controls along: `--tool` is their height */
 .with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
-.with-tool.lamped { --tool: 214px }
-.with-tool:is(.lamped, .coloured) { --high-enough: calc(100cqh - var(--tool) - 30px); width: max(min(100cqw, 640px), min(100cqw, (100cqh - var(--tool) - 30px) * var(--ratio) + 36px)) }
-.with-tool.coloured { --tool: 242px; min-width: min(100cqw, 736px) }
+.with-tool:is(.lamped, .coloured) { --high-enough: max(100cqh - var(--tool, 260px) - 30px, 180px); width: max(min(100cqw, 640px), min(100cqw, var(--high-enough) * var(--ratio) + 36px)) }
+.with-tool.coloured { min-width: min(100cqw, 736px) }
 .sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
 
@@ -129,7 +128,7 @@
 }
 @media (max-width: 560px) {
   #table { flex: none }
-  .rest #table, .held #table, .tooled #table { flex: 1 }
+  .held #table, .tooled #table { flex: 1 }
   .stage { flex: none; container-type: inline-size }
   .picture { width: 100cqw }
   .head { padding: 4px 12px 0; gap: 8px }
@@ -138,8 +137,6 @@
   .opened .stage, .tooled .stage, .dials .stage, .connect .stage, .taken:not(.rest) .stage, .circling .stage { flex: 1 1 0; min-height: 120px; container-type: size }
   :is(.dials, .connect, .taken, .circling) .picture { width: min(100cqw, (100cqh - var(--head)) * var(--ratio)) }
   .with-tool { padding: 8px 10px 10px; width: 100cqw }
-  .with-tool.lamped { --tool: 330px }
-  .with-tool.coloured { --tool: 356px }
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
   .tall .picture { width: 204px; }
@@ -160,6 +157,9 @@
   .likes { flex-direction: column; align-items: center }
   .likes label { flex: none; width: min(100%, 260px) }
 }
+
+/* the first slip grows with what is written, and the envelopes make room */
+@media (max-width: 1100px) { .rest:not(.opened) #table { flex: 1 0 auto; min-height: auto } }
 
 /* a wide picture in a pane is as high as the pane is wide; what is left over lets the pictures look farther out of the envelopes */
 @media (min-width: 561px) and (max-width: 1100px) {

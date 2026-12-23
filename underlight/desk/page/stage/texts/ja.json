@@ -7,7 +7,6 @@
  "stage.taking": "ポーズを読み取っています。初回は少しかかります",
  "stage.title": "舞台",
  "stage.undo": "元に戻す",
- "stage.away": "閉じる",
  "stage.set_up": "舞台に並べる",
  "stage.words": "ここで何が起きていますか",
  "stage.prompt": "モデルへのプロンプト",

@@ -97,11 +97,11 @@
 .for-ai span { text-decoration: underline 1.5px; text-underline-offset: 5px }
 
 /* nothing made yet: the words are the page */
-.rest .words { flex: 1; min-height: 250px; padding: 18px 24px 20px; gap: 14px; --title: 25px; }
+.rest .words { flex: 1 0 auto; min-height: 250px; padding: 18px 24px 20px; gap: 14px; --title: 25px; }
 .rest .top { min-height: 36px; padding-top: 4px }
 .rest .slip.first { font-size: 29px; line-height: 44px; padding: 16px 24px }
 .rest .slip.first::after { left: 22px; top: calc(16px + .1em) }
-.rest .slip.first textarea { max-height: none; field-sizing: fixed; height: 100%; min-height: 88px }
+.rest .slip.first textarea { min-height: 88px }
 .rest .key { min-width: 136px; min-height: 56px; font-size: 20px }
 .rest .key.low { min-width: 0; min-height: 40px; font-size: 16px }
 
@@ -192,6 +192,6 @@
   .taken:not(.tall, .rest) { & .stage { flex-shrink: 1000; min-height: 170px } & .picture { --head: 0px } & .head { display: none } & .words { flex: 0 1 auto; min-height: 0 } & .words > :not(.before) { flex: none } }
 }
 @media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
-@media (min-width: 1101px) { .taken .say .slip { min-height: 64px } }
+@media (min-width: 1101px) { .taken .say .slip { min-height: 64px } .rest .words { min-height: 0 } .rest .words > :not(.slip) { flex: none } .rest .words > .slip.first { flex: 1 1 auto; min-height: 0 } .rest .slip.first textarea { height: 100%; min-height: 0; max-height: 100% } }
 @media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }
 .top .hold { margin-inline-start: auto }
