@@ -4,7 +4,7 @@ import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
-import { askAi, current, facts } from './sheet.js'
+import { askAi, current, facts, lay } from './sheet.js'
 import { standing } from './table.js'
 
 const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/', SEE = 'see'
@@ -15,6 +15,8 @@ export const line = h('div', { className: 'ul-short', role: 'status', hidden: tr
 /** `missing`: what `what_is_missing` said of this model. `task`: the download. `refused`: why it did not begin or broke off.
  *  `broken`: why the last picture did not come. `said_back`: what a repair answered. A trouble is `{ say, repairs, facts }`, as the desk tells it. */
 let model = '', missing = null, task = null, refused = null, broken = null, answered = '', busy = false
+/** The model that is fetched to stand in for the one that cannot be. */
+let instead = ''
 
 const store = name => document.querySelector('#vue-app')?.__vue_app__?.config.globalProperties.$pinia?._s.get(name)
 const worded = given => given?.text ? say(given.text, Object.fromEntries(Object.entries(given).map(([name, value]) => [name, worded(value)]))) : given
@@ -24,7 +26,7 @@ export function lack() {
   if (!missing?.files.length || stranger()) return null
   if (task) return { going: true, share: task.total ? Math.floor(100 * task.done / task.total) : 0, stop: () => ask('stop', { id: task.id }) }
   const again = refused?.repairs?.find(repair => repair.do === 'get_ready')?.say
-  return { word: again ?? (missing.bytes ? say('desk.first.fetch', { size: missing.size }) : say('editor.lacks.take')), get }
+  return { word: again ?? (missing.bytes ? say('desk.first.fetch', { size: missing.size }) : say('editor.lacks.take')), get: () => get() }
 }
 
 /** A file from elsewhere names its models itself, and nobody here knows where to fetch them. ComfyUI's list of what is wrong knows, so our line leads there. */
@@ -55,10 +57,11 @@ function changed() {
   look(true)
 }
 
-async function get() {
+async function get(name = 'get_ready', wanted = instead || model) {
   refused = null
   try {
-    const begun = await ask('get_ready', { model })
+    const begun = await ask(name, { model: wanted })
+    if (name === 'get_instead') instead = begun.model
     if (begun.ready) return arrived()
     task ??= { id: begun.task, done: 0, total: 0, facts: {} }
   } catch (error) {
@@ -67,11 +70,14 @@ async function get() {
   changed()
 }
 
-/** ComfyUI reads its folders again and takes its own red away. */
+/** ComfyUI reads its folders again and takes its own red away. A sheet whose model has another one standing in for it is laid for that one. */
 async function arrived() {
+  const other = facts()?.kinds.find(kind => instead && kind.model === instead)
   task = refused = null
+  instead = ''
   await app.refreshComboInNodes?.()
   await store('missingModel')?.refreshMissingModels?.()
+  if (other) await lay({ model: other.id })
   await find()
 }
 
@@ -130,7 +136,8 @@ async function repair({ do: name, with: given }) {
     else if (name === 'get_ready') {
       model = given.model
       await get()
-    } else if (name === 'write_letter') await askAi()
+    } else if (name === 'get_instead') await get(name, given.model)
+    else if (name === 'write_letter') await askAi()
     else window.open(`${PAGE}#${current().sheet}`, 'underlight')
   } catch (error) {
     broken = error.trouble ?? { say: error.message }
@@ -174,7 +181,7 @@ function words() {
     return { quiet: true, first: worded(doing) ?? say('models.doing.download', { name: '' }), then: left ? say(minutes ? 'desk.left.minutes' : 'desk.left.seconds', { count: minutes ? Math.round(left / 60) : left }) : '' }
   }
   if (missing?.files.length) {
-    if (refused) return { first: refused.say }
+    if (refused) return { first: refused.say, repairs: refused.repairs?.filter(repair => repair.do !== 'get_ready') }
     const count = missing.files.length, { folder, free } = missing
     if (stranger()) return { first: say('editor.lacks', { count }), then: missing.files.join(', '), repairs: toTheList() ? [{ do: SEE, say: toTheList().textContent.trim() }] : [] }
     return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder, free }) } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder }) }
@@ -214,7 +221,7 @@ standing(async (sheets, why) => {
   if (why === 'left') return left(), quiet.textContent = shown = ''
   if (why === 'open' || why === 'tab') {
     missing = task = refused = broken = null
-    answered = ''
+    answered = instead = ''
     await Promise.race([Promise.all([find(), current()?.version && whyBroken()]), new Promise(done => setTimeout(done, SOON))])
     left()
     const ends = ['missingModel', 'executionError', 'missingMedia', 'missingNodesError'].map(name => store(name)?.$subscribe(() => setTimeout(() => stranger() ? (find(), show()) : hush(), stranger() ? 200 : 0)))

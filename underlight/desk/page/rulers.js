@@ -1,6 +1,6 @@
 import { ask, say, spoken } from './server.js'
 import { $, h } from './dom.js'
-import { desk, isWall, model, nameOf, pictureAt, show, top, turnedSince, view } from './state.js'
+import { desk, drewWith, isWall, model, nameOf, pictureAt, show, top, turnedSince, view } from './state.js'
 import { act, choose, draw, putOnTop, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
 import { canTry, giveBack, own, set, takeBack, tried, valueOf } from './dials.js'
@@ -55,7 +55,7 @@ const NOT_COMPARED = ['prompt', 'idea', 'picture', 'begins']
 export function before() {
   const version = canCompare(top()) ? top() : null, other = version && versionBefore()
   if (!other) return null
-  const names = Object.keys(values()).filter(name => !NOT_COMPARED.includes(name)), of = (one, name) => name === 'model' ? one.choice : one.settings[name]
+  const names = Object.keys(values()).filter(name => !NOT_COMPARED.includes(name)), of = (one, name) => name === 'model' ? one.choice : drewWith(one)[name]
   const was = Object.fromEntries(names.filter(name => JSON.stringify(of(version, name)) !== JSON.stringify(of(other, name))).map(name => [name, of(other, name)]))
   if (version.prompt !== other.prompt) was.idea = other.idea
   return { version: other.id, picture: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, 640), large: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, widest()), was }
@@ -97,7 +97,7 @@ function five({ id }) {
     }
   })
   if (knob.kind === 'number') pictures.sort((one, other) => one.value - other.value)
-  const now = style ? version.settings.styles?.find(one => one.name === style)?.strength : several ? '' : version.settings[setting], { width, height } = { ...version.settings, ...several && pieces[0].facts }
+  const now = style ? version.settings.styles?.find(one => one.name === style)?.strength : several ? '' : drewWith(version)[setting], { width, height } = { ...drewWith(version), ...several && pieces[0].facts }
   return { knob, value: now, drawing, pictures, ratio: width / height, look: lookAt(version) }
 }
 

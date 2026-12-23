@@ -170,6 +170,37 @@
     600000,
     1700000
    ]
+  },
+  {
+   "id": "draft-base",
+   "graph": "draft_base.json",
+   "model": "wan22-from-words-base",
+   "writing": "wan_words",
+   "smallest_card": 12,
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 8,
+     "step": 1
+    }
+   ],
+   "pixels": [
+    600000,
+    1700000
+   ]
   }
  ]
 }

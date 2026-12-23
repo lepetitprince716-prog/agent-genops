@@ -83,8 +83,19 @@ class Pairs(unittest.TestCase):
         self.assertIn("high half", guard.wrong_pair(self.HIGH, self.HIGH))
         self.assertIn("not made for each other", guard.wrong_pair(self.HIGH, "AnimeGen-I2V_low_noise_INT8.safetensors"))
 
+    def test_a_clip_from_words_moves_alike_whichever_moss_draws_its_first_picture(self):
+        card = shelf.card(desk.WORDS)
+        fast, plain = ({name: node for name, node in card.graph(card.choice(id), {}).items() if not name.startswith("first_")} for id in ("draft", "draft-base"))
+        self.assertEqual(fast, plain)
+        first = {name.removeprefix("first_"): node for name, node in card.graph(card.choice("draft-base"), {}).items() if name.startswith("first_")}
+        drawn = shelf.card("text_to_picture")
+        for name, node in drawn.graph(drawn.choice("moss"), {}).items():
+            if name in ("model", "structure", "fewer_calls", "guide", "steps"):
+                same = {port: value for port, value in node["inputs"].items() if not isinstance(value, list)}
+                self.assertEqual((first[name]["class_type"], {port: first[name]["inputs"][port] for port in same}), (node["class_type"], same), name)
+
     def test_the_cards_load_pairs_that_belong_together(self):
-        for name in (desk.MOVE, desk.BETWEEN):
+        for name in (desk.MOVE, desk.BETWEEN, desk.WORDS):
             card = shelf.card(name)
             for choice in card.choices:
                 for node in card.graph(choice, {}).values():
@@ -292,7 +303,7 @@ class Failing(unittest.TestCase):
 
 class Words(unittest.TestCase):
     def test_every_label_of_the_sheets_is_there(self):
-        for name in (desk.MOVE, desk.BETWEEN):
+        for name in (desk.MOVE, desk.BETWEEN, desk.WORDS):
             known = texts.load("en")
             for choice in shelf.card(name).choices:
                 recipe = shelf.card(name).recipe(choice)

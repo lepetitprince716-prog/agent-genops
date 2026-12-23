@@ -1,6 +1,6 @@
 import { act } from './actions.js'
 import { turn } from './live.js'
-import { desk, drawnFromWords, model, show, top, turnedSince } from './state.js'
+import { desk, drawnFromWords, drewWith, model, show, top, turnedSince } from './state.js'
 
 /** The version whose values these are. */
 export const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
@@ -20,7 +20,7 @@ const SIZE = ['width', 'height']
 function shapeFor(version, name) {
   if (version.choice === model() || !SIZE.includes(name) || SIZE.some(side => version.touched.includes(side))) return undefined
   const [before, now] = [version.choice, model()].map(of => presets(of).find(({ id }) => id === 'shape')?.stands_for ?? {})
-  const shape = Object.keys(before).find(word => SIZE.every(side => before[word][side] === version.settings[side]))
+  const shape = Object.keys(before).find(word => SIZE.every(side => before[word][side] === drewWith(version)[side]))
   return now[shape]?.[name]
 }
 
@@ -31,7 +31,7 @@ export function valueOf(name) {
   if (name in since) return since[name].to
   const tested = [...dials(), ...[...switches(), ...written()].map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
   const goesAlong = version && (version.choice === model() || [...SIZE, 'seed'].includes(name))
-  return (version && shapeFor(version, name)) ?? (goesAlong ? version.given_back?.[name] ?? version.settings[name] : undefined) ?? tested
+  return (version && shapeFor(version, name)) ?? (goesAlong ? version.given_back?.[name] ?? drewWith(version)[name] : undefined) ?? tested
 }
 
 /** The word that stands for the values as they are, if one does. */
@@ -46,7 +46,7 @@ export function set(values, model = desk.model) {
 /** Whether something was turned that is not drawn yet. */
 const undrawn = () => {
   const version = own()
-  return !version || Object.keys(turnedSince(version)).length > 0 || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(version.settings[name]))
+  return !version || Object.keys(turnedSince(version)).length > 0 || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(drewWith(version)[name]))
 }
 
 /** The person lets go of settings: what was drawn stays as it is, what was only turned goes back to it. An AI on the same sheet hears of it at once. */

@@ -6,7 +6,7 @@ from typing import Any, Literal, Protocol, TypeVar
 from ..hub import Call, settings, texts
 from ..machine import Unknown, comfyui_version, computer
 from .model_list import bundle, files
-from .folders import index, missing
+from .folders import Index, index, missing
 
 Fit = Literal["good", "tight", "unknown", "comfyui", "card", "memory"]
 RUNS = ("good", "tight", "unknown")
@@ -56,6 +56,14 @@ def fit_told(call: Call, model: str) -> dict[str, Any]:
     return {"text": f"models.fits.{said}", "needed": needed, "card": here.card_gb, "memory": here.memory_gb, "version": str(comfyui_version(call.places.comfy))}
 
 
+def offered(call: Call, choices: Sequence[C], known: Index | None = None) -> list[C]:
+    """Of two models that do the same work only the one with fewer files left to load. Somebody who has one is not made to load the other."""
+    models = {choice.model for choice in choices}
+    pairs = [(model, other) for model in models if model and (other := bundle(model).get("instead")) in models]
+    away = {model if len(missing(call, other, known)) < len(missing(call, model, known)) else other for model, other in pairs}
+    return [choice for choice in choices if choice.model not in away]
+
+
 def chosen_base(call: Call) -> str:
     return settings.read(call).get("models", {}).get("base", "")
 
@@ -78,6 +86,7 @@ def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     if chosen := next((c for c in able if c.model == base), None):
         return chosen, "chosen"
     seen = index(call, {file["folder"] for c in able for file in files(c.model)})
+    able = offered(call, able, seen)
     here = [c for c in able if not missing(call, c.model, seen)]
     pool = here or able
     best = next((c for c in pool if fits.get(c.model) != "tight"), pool[0])

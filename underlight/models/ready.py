@@ -5,11 +5,12 @@ import os
 import threading
 import time
 from collections import deque
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks, texts
+from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, settings, tasks, texts
 from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files
@@ -134,8 +135,15 @@ def get_instead(call: Call, model: Annotated[str, "The model that could not be f
     other = _instead(model)
     known = settings.read(call).get("models", {})
     wanted = [other if name == model else name for name in known.get("wanted", [])]
-    settings.change(call, "models", standing_in={**known.get("standing_in", {}), model: other}, wanted=wanted)
-    return Answer(*_begin(call, [other, *(name for name in unfinished(call) if name != other)] if other in wanted else [other]))
+    closed = _places(file for file in files(model) if file["id"] not in bundle(other)["files"])
+    left_out = [name for name in wanted if name != other and any(_places([file]) <= closed for file in missing(call, name))]
+    settings.change(call, "models", standing_in={**known.get("standing_in", {}), model: other}, wanted=[name for name in wanted if name not in left_out])
+    result, following = _begin(call, [other, *(name for name in unfinished(call) if name != other)] if other in wanted else [other], left_out)
+    return Answer({**result, **({"left_out": left_out} if left_out else {})}, following)
+
+
+def _places(wanted: Iterable[dict[str, Any]]) -> set[str]:
+    return {source["host"] for file in wanted for source in file["sources"]}
 
 
 def _instead(model: str) -> str:
@@ -195,7 +203,7 @@ def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[
     }
 
 
-def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
+def begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tasks.Task | None:
     """Start getting these ready, in this order, or join the task that already does. None when all is here."""
     key = tuple(wanted)
     with _starting:
@@ -207,7 +215,7 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
         _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
-        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
+        task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress, left_out), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         settings.change(call, "models", begun=wanted)
         return task
@@ -229,8 +237,8 @@ def broken_off(call: Call) -> list[tasks.Task]:
     return [tasks.Task("broken-off", "download", {"models": begun}, "failed", done, total, trouble=trouble.told(call.language))]
 
 
-def _begin(call: Call, wanted: list[str]) -> tuple[dict[str, Any], Next]:
-    task = begin(call, wanted)
+def _begin(call: Call, wanted: list[str], left_out: Sequence[str] = ()) -> tuple[dict[str, Any], Next]:
+    task = begin(call, wanted, left_out)
     if task is None:
         return {"model": wanted[0], "ready": True}, Next("list_cards", {}, call.say("models.next.draw"))
     return {"model": wanted[0], "ready": False, "task": task.id, "size": told_size(task.total)}, Next("wait", {"id": task.id}, call.say("models.next.wait"))
@@ -275,7 +283,7 @@ def _full(name: str | dict[str, str], file: dict[str, Any], needed: int, folder:
     return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
 
 
-def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress) -> dict[str, Any]:
+def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress, left_out: Sequence[str] = ()) -> dict[str, Any]:
     call = _for_person(call)
     past, total = 0, sum(item.file["bytes"] for item in planned.items)
     pace = _Pace()
@@ -306,6 +314,8 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
         left.discard(item.file["id"])
         arrived += [name for name in wanted if name not in arrived and not left & set(bundle(name)["files"])]
         progress.at(past, total, arrived=list(arrived))
+    if left_out:
+        events.tell("trouble", trouble=Trouble("styles_left_out", names=", ".join(_name(call, name) for name in left_out)).told(call.language))
     return {"models": wanted, **({"say": " ".join(damaged)} if damaged else {})}
 
 

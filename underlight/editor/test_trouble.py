@@ -1,0 +1,65 @@
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).parent
+FAST, PLAIN = "moss-turbo", "moss"
+STAND_INS = {
+    "page.js": "export const app = { refreshComboInNodes: async () => {} }\nconst it = () => ({ classList: { toggle() {} }, replaceChildren(...rows) { this.rows = rows }, rows: [] })\nglobalThis.document = { head: { appendChild: one => one }, createElement: it, querySelector: () => null, documentElement: {} }\nexport const make = (tag, props, ...rows) => Object.assign(it(), { tag, ...props, rows })\n",
+    "hub.js": "export const asked = [], answers = {}, told = []\nexport const ask = async (name, given) => { asked.push([name, given]); const its = answers[name]; if (its?.trouble) throw Object.assign(new Error(), its); return its }\nexport const answer = ask\nexport const hear = act => told.push(act)\nexport const say = key => key\n",
+    "moment.js": "export const follow = () => {}\nexport const moment = () => ({ phase: 'idle' })\n",
+    "place.js": "export const layAgain = () => {}\n",
+    "signs.js": "export { make as h } from './page.js'\n",
+    "said.js": "export const heed = () => {}\nexport const look = () => {}\nexport const said = () => ({})\n",
+    "sheet.js": f"export const laid = [], mark = {{ card: 'c', sheet: 'a', choice: 'fast' }}\nexport const askAi = () => {{}}\nexport const current = () => mark\nexport const facts = () => ({{ kinds: [{{ id: 'fast', model: '{FAST}' }}, {{ id: 'plain', model: '{PLAIN}' }}] }})\nexport const lay = async given => {{ laid.push(given); mark.choice = given.model }}\n",
+    "table.js": "export const opened = []\nexport const standing = act => opened.push(act)\n",
+}
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class Lacking(unittest.TestCase):
+    def test_a_source_that_cannot_be_reached_offers_the_other_one_and_the_sheet_goes_on_with_it(self):
+        code = f"""
+            const {{ line, lack }} = await import('./trouble.js'), {{ answers, asked, told }} = await import('./hub.js'), {{ opened }} = await import('./table.js'), {{ laid }} = await import('./sheet.js')
+            const ways = () => line.rows.find(({{ className }}) => className === 'ul-ways')?.rows ?? []
+            const wait = () => new Promise(done => setTimeout(done, 5))
+            const stopped = model => ({{ code: 'download_stopped', say: 'broke off', repairs: [{{ do: 'get_ready', with: {{ model }}, say: 'go on' }}, ...model === '{FAST}' ? [{{ do: 'get_instead', with: {{ model }}, say: 'the other' }}] : []] }})
+            const task = (id, state, trouble) => told.forEach(act => act({{ kind: 'task', task: {{ id, kind: 'download', state, trouble, done: 0, total: 9, facts: {{}} }} }}))
+            const seen = []
+            answers.what_is_missing = {{ files: ['big'], bytes: 9, size: '9 GB' }}
+            await opened[0]([], 'open')
+            answers.get_ready = {{ model: '{FAST}', ready: false, task: 't1' }}
+            await lack().get({{ type: 'click' }})
+            task('t1', 'failed', stopped('{FAST}'))
+            await wait()
+            seen.push([lack().word, ways().map(way => way.rows[0])])
+            answers.get_instead = {{ model: '{PLAIN}', ready: false, task: 't2' }}
+            ways()[0].onclick()
+            await wait()
+            seen.push([Boolean(lack().going), ways().length])
+            task('t2', 'failed', stopped('{PLAIN}'))
+            await wait()
+            seen.push(ways().length)
+            answers.get_ready = {{ model: '{PLAIN}', ready: false, task: 't3' }}
+            await lack().get({{ type: 'click' }})
+            answers.what_is_missing = {{ files: [] }}
+            task('t3', 'done')
+            await wait()
+            seen.push(asked.filter(([name]) => name.startsWith('get_')).map(([name, {{ model }}]) => `${{name}} ${{model}}`), laid, lack())
+            console.log(JSON.stringify(seen))
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "trouble.js").write_text((HERE / "trouble.js").read_text(encoding="utf-8").replace("/scripts/app.js", "./page.js"), encoding="utf-8")
+            for name, stand_in in STAND_INS.items():
+                Path(folder, name).write_text(stand_in, encoding="utf-8")
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(code, encoding="utf-8")
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(done.stderr, "")
+        self.assertEqual(json.loads(done.stdout), [
+            ["go on", ["the other"]], [True, 0], 0,
+            [f"get_ready {FAST}", f"get_instead {FAST}", f"get_ready {PLAIN}"], [{"model": "plain"}], None,
+        ])

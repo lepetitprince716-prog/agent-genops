@@ -332,6 +332,47 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [[[4, True, False], [8, True, True, True], [4, False, False], [8, True, True]], [["give_back", {"sheet": "a", "settings": ["cfg"]}]]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_word_of_earlier_days_shows_the_numbers_it_stood_for(self):
+        code = """
+            globalThis.document = { documentElement: { lang: 'en' } }
+            const { desk, followTop } = await import('./state.js'), { valueOf } = await import('./dials.js'), { values } = await import('./live.js')
+            const steps = { id: 'steps', low: 10, high: 30, step: 1, tested: 20 }
+            desk.cards = [desk.card = { id: 'c', settings: [], takes: { idea: 'words' }, model: 'm', models: [{ id: 'm', dials: [steps], once: { pace: { careful: { steps: 15 }, quick: { steps: 10 } } } }] }]
+            const seen = []
+            for (const [settings, touched] of [[{ pace: 'careful' }, []], [{ pace: 'quick' }, ['pace']], [{ pace: 'quick', steps: 12 }, []], [{}, []]]) {
+              desk.sheet = { id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'm', idea: 'a fox', state: 'done', settings, touched, given_back: {} }] }
+              desk.unsent = false
+              followTop()
+              seen.push([valueOf('steps'), 'steps' in desk.touched, values().steps.turned])
+            }
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [[15, False, False], [10, True, False], [12, False, False], [20, False, False]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_shape_nobody_set_goes_along_to_another_model_in_its_own_size(self):
+        """What the page shows before drawing is what `cards/holding.py` draws."""
+        code = """
+            globalThis.document = { documentElement: { lang: 'en' } }
+            const { desk, followTop } = await import('./state.js'), { valueOf } = await import('./dials.js')
+            const sides = ['width', 'height'], dials = sides.map(id => ({ id, low: 512, high: 1536, step: 16, tested: 1024 }))
+            const shape = (model, wide, tall) => ({ id: 'shape', kind: 'choice', only_for: [model], stands_for: { wide: { width: wide, height: tall }, tall: { width: tall, height: wide } } })
+            desk.cards = [desk.card = { id: 'c', settings: [shape('one', 1216, 832), shape('two', 1440, 960)], takes: { idea: 'words' }, model: 'one', models: [{ id: 'one', dials }, { id: 'two', dials }] }]
+            const seen = []
+            for (const [width, height, touched] of [[832, 1216, []], [832, 1216, ['width', 'height']], [1200, 832, []]]) {
+              desk.sheet = { id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'one', idea: 'a fox', state: 'done', settings: { width, height }, touched, given_back: {} }] }
+              Object.assign(desk, { unsent: false, model: '' })
+              followTop()
+              desk.model = 'two'
+              seen.push(sides.map(valueOf))
+            }
+            console.log(JSON.stringify(seen))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [[960, 1440], [832, 1216], [1200, 832]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_nothing_is_laid_anew_under_a_number_that_is_being_typed(self):
         code = """
             const heard = {}, field = { type: 'number', value: '77', defaultValue: '720', addEventListener: (name, act) => { heard[name] = act } }

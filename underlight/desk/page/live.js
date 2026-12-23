@@ -1,6 +1,6 @@
 import { hands } from './hands.js'
 import { ask, hear, listening } from './server.js'
-import { desk, followTop, listenToHand, model, show, turnedSince } from './state.js'
+import { desk, drewWith, followTop, listenToHand, model, show, turnedSince } from './state.js'
 import { act, lift } from './actions.js'
 import { dials, own, valueOf } from './dials.js'
 
@@ -52,7 +52,7 @@ export function values() {
   const differs = (one, other) => JSON.stringify(one) !== JSON.stringify(other)
   const chosen = { value: model(), was: version?.choice ?? model(), by: turned.model?.by ?? '', why: turned.model?.why ?? '', held: Boolean(desk.model), turned: Boolean(version) && model() !== version.choice, outside: !outside || outside.includes('model') }
   return Object.fromEntries([['model', chosen], ...[...all].map(name => {
-    const its = turned[name], mine = table.own(name), value = valueOf(name), was = version?.given_back?.[name] ?? version?.settings[name] ?? (version ? dials().find(({ id }) => id === name)?.tested : value)
+    const its = turned[name], mine = table.own(name), value = valueOf(name), was = version?.given_back?.[name] ?? drewWith(version)[name] ?? (version ? dials().find(({ id }) => id === name)?.tested : value)
     return [name, { value, was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || name in desk.touched, turned: differs(value, was) || Boolean(its), outside: !outside || outside.includes(name) }]
   })])
 }

@@ -219,6 +219,12 @@ class Making(Desk):
         made = drawing.make(call, "a cat", model="moss-turbo", settings={"sampler": "er_sde"}).result
         self.assertEqual((sheets.read(call, made["sheet"]).version().choice, made["drawn_with"]), ("moss", "moss, because moss-turbo is not on this computer"))
 
+    def test_the_other_moss_is_offered_when_it_only_lacks_a_small_file(self):
+        lacks = {"moss-turbo": 2, "moss": 1}
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"name": "a", "bytes": 1}] * lacks[model]), self.assertRaises(Trouble) as caught:
+            drawing.make(self.call("page"), "a cat", model="moss-turbo")
+        self.assertEqual([(repair.do, repair.given["model"]) for repair in caught.exception.repairs], [("get_ready", "moss-turbo"), ("make", "moss")])
+
     def test_whole_numbers_stay_whole(self):
         number = shelf.Control("seed", "number", low=0, high=16777215, step=1)
         self.assertEqual([repr(shelf._fitting(number, given)) for given in (4343871, "4343871", 4343871.0, 99999999, 0.5)], ["4343871", "4343871", "4343871", "16777215", "0.5"])
@@ -352,6 +358,19 @@ class Canvas(Desk):
         self.assertEqual((version.idea, version.prompt, version.written_by, version.wrote), ("a cat", changed, "Someone", "1girl, cat ears, red hair"))
         again = on_the_canvas.lay_sheet(self.page, sheet).result["document"]["extra"]["underlight"]
         self.assertEqual((again["idea"], again["prompt"], again["wrote"]), ("a cat", changed, "1girl, cat ears, red hair"))
+
+    def test_what_somebody_typed_into_an_empty_field_of_the_editor_is_theirs(self):
+        sheet, graph, document = self.draw(model="moss-turbo", prompt="a street", settings={"cfg": 2})
+        graph, mark = self.as_sent(document, graph)
+        node = next(id for id, name in mark["parts"].items() if name == mark["recipe"]["bind"]["negative"][0].split(".")[0])
+        version, _ = from_editor.keep(self.page, graph, mark)
+        self.assertNotIn("negative", version.touched)
+        graph[node]["inputs"]["text"] = "people"
+        version, _ = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((version.settings["negative"], "negative" in version.touched), ("people", True))
+        with self.assertRaises(Trouble) as caught:
+            drawing.make(self.call("chat"), sheet=sheet, settings={"negative": "rain"})
+        self.assertEqual(caught.exception.code, "person_holds")
 
     def test_an_empty_sheet_is_written_down_with_its_first_run(self):
         laid = on_the_canvas.lay_sheet(self.page, "new").result

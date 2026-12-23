@@ -7,14 +7,12 @@ from typing import Annotated, Any
 
 from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
-from ..models import suits
+from ..models import offered, suits
 from ..solid import file_of
 from . import blending, posing, scene
 from .scene import Stage
 
 CARD = "set_the_stage"
-_SLOWER = {"moss": "moss-turbo"}
-"""Twins of a quicker model. An AI and the editor can name them; the page has room for what one chooses between."""
 STARTS = {"things": [{"name": "figure 1", "shape": "figure", "pose": "at_ease", "turn": 15}], "camera": {"looks_at": "figure 1", "shows": "whole", "from": 0, "height": 1.2}}
 
 
@@ -89,12 +87,12 @@ def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -
     drew = holding.before(paper, card) if paper else None
     choice = drew.choice if drew else suits(call, card.choices)
     tested = card.settings({}, choice)["strength"]
-    ids = {one.id for one in card.choices}
+    near = offered(call, card.choices)
     return {
         "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if paper and stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
-        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices if _SLOWER.get(one.id) not in ids or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
+        "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices if one in near or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
         "idea": drew.version.idea if drew else paper.version().idea if paper and paper.now else "",
         "prompt": drew.version.prompt if drew and drew.version.written_by else "", "written_by": drew.version.written_by if drew else "",
     }

@@ -14,6 +14,7 @@ from underlight.cards import drawing, pretend, shelf
 from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
+from underlight.models import choosing
 from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling
 
 COUNTER = {
@@ -260,6 +261,8 @@ class DeskTest(unittest.TestCase):
     def test_the_page_offers_the_quick_twin_and_keeps_the_slow_one_that_drew(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
         self.assertEqual([one["id"] for one in desk.open_stage(self.page, made["sheet"]).result["models"]], ["anima", "moss-turbo"])
+        with mock.patch.object(choosing, "missing", side_effect=lambda call, model, known=None: [1] if model == "moss-stage" else [1, 2]):
+            self.assertEqual([one["id"] for one in desk.open_stage(self.page, made["sheet"]).result["models"]], ["anima", "moss"], "its painter lies here")
         sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="moss", source="v1", state="done", settings={"stage": made["stage"]})
         self.assertIn("moss", [one["id"] for one in desk.open_stage(self.page, made["sheet"]).result["models"]])
 

@@ -53,11 +53,15 @@ export const nameOf = (sheet, version) => `${sheet}/${version}`
 /** The file is part of the address because a version that is drawn again keeps its name. */
 export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${new URLSearchParams({ ...(width && { width }), file })}`
 
-/** A version from before the dials has words for what are numbers now. */
-function spelled(version, card) {
-  const values = Object.entries({ ...version?.settings, ...version?.given_back }).filter(([name]) => version.touched.includes(name))
-  return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name && (setting.only_for ?? [version.choice]).includes(version.choice))?.stands_for?.[value] ?? { [name]: value }))
+/** A version from before the dials has words for what are numbers now. A number beside a word is what counts. */
+function spelled(values, version) {
+  const card = desk.cards.find(({ id }) => id === version.card), once = card?.models?.find(({ id }) => id === version.choice)?.once
+  const said = Object.entries(values).map(([name, value]) => [card?.settings.find(setting => setting.id === name && (setting.only_for ?? [version.choice]).includes(version.choice))?.stands_for?.[value] ?? once?.[name]?.[value], { [name]: value }])
+  return Object.assign({}, ...said.map(([means]) => means), ...said.map(([means, itself]) => means ? {} : itself))
 }
+
+/** What a version was drawn with, by the names of today. */
+export const drewWith = version => version ? spelled(version.settings, version) : {}
 
 /** What this page's own hand has just set and nobody confirmed yet: `[name, value]`. */
 let hand = () => []
@@ -73,7 +77,7 @@ export function followTop() {
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
   }
   desk.card = desk.cards.find(card => card.id === version?.card) ?? desk.card
-  const now = held(version, desk.card), under = Object.fromEntries(hand().map(([name, value]) => [name === 'idea' ? 'words' : name, value]))
+  const now = held(version), under = Object.fromEntries(hand().map(([name, value]) => [name === 'idea' ? 'words' : name, value]))
   let mine = now.held
   if (desk.unsent) {
     mine = { ...desk.touched, model: desk.model || undefined, words: desk.words }
@@ -90,8 +94,9 @@ export function followTop() {
 }
 
 /** What the person holds on a version, drawn or only turned, and its words. */
-function held(version, card) {
-  const turned = turnedSince(version), touched = Object.fromEntries(Object.entries(spelled(version, card)).filter(([name]) => !turned[name]))
+function held(version) {
+  const turned = turnedSince(version), its = Object.fromEntries(Object.entries({ ...version?.settings, ...version?.given_back }).filter(([name]) => version.touched.includes(name)))
+  const touched = Object.fromEntries(Object.entries(version ? spelled(its, version) : {}).filter(([name]) => !turned[name]))
   const since = Object.entries(turned).filter(([name, its]) => its.held && !['idea', 'prompt'].includes(name)).map(([name, its]) => [name, its.to])
   return { sheet: desk.sheet?.id, on: version?.id, held: { ...touched, ...version?.touched.includes('model') && { model: version.choice }, ...Object.fromEntries(since), words: turned.idea?.to ?? version?.idea ?? '' } }
 }

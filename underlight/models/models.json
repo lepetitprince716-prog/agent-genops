@@ -766,6 +766,33 @@
     "umt5-fp8",
     "wan21-vae"
    ],
+   "family": "wan22",
+   "instead": "wan22-from-words-base"
+  },
+  {
+   "id": "wan22-from-words-base",
+   "name": "MOSS-Image Base + Wan 2.2 14B",
+   "jobs": [
+    "video"
+   ],
+   "offer": "yes",
+   "terms": "apache-2.0",
+   "needs": {
+    "card_gb": 12,
+    "memory_gb": 32,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "moss-base-int8",
+    "qwen35-9b-w4a8",
+    "flux2-vae-small",
+    "wan22-i2v-high-fp8",
+    "wan22-i2v-low-fp8",
+    "wan22-i2v-high-lora4",
+    "wan22-i2v-low-lora4",
+    "umt5-fp8",
+    "wan21-vae"
+   ],
    "family": "wan22"
   },
   {

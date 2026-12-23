@@ -411,7 +411,7 @@ def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:
     tested = card.tested(choice)
     if call.door == "page":
         known = card.known(call, choice)
-        return {"dials": [
+        return {**({"once": choice.once} if choice.once else {}), "dials": [
             {"id": dial.id, "name": dial_name(call, card, dial.id), "tested": tested[dial.id], **({"inside": True} if dial.inside else {}), **ends(call, card, choice, dial.id), **({"low": dial.low, "high": dial.high, "step": dial.step} if dial.is_number else {"tried": dial.tried, "all": known[dial.id]})}
             for dial in choice.dials
         ]}

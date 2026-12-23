@@ -73,9 +73,9 @@ class Dials(unittest.TestCase):
                         self.assertEqual(item["label"], f"dial.{item['control']}")
 
     def test_a_dial_without_an_effect_is_not_there(self):
-        """At a CFG of 1 the second pass is left out, so either it can be turned higher or it is not there."""
+        """At a CFG of 1 the second pass is left out, so either it can be turned higher or it is not there. The first picture of a clip has no dials of its own."""
         for card, choice in every():
-            fixed = [node["inputs"]["cfg"] for node in card.graph(choice, {}).values() if node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
+            fixed = [node["inputs"]["cfg"] for name, node in card.graph(choice, {}).items() if not name.startswith("first_") and node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
             dial = choice.dial("cfg")
             self.assertTrue(dial.high > 1 if dial else {*fixed} == {1.0}, f"{card.id} {choice.id}")
 

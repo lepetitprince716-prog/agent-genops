@@ -82,7 +82,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         raise foreign.not_read(call, "words_need_ai", chosen, choice, given)
     if choice.model and (absent := missing(call, choice.model)):
         _runs(call, words, chosen, choice, given)
-        raise not_here(call, choice, absent, *_with_what_is_here(call, chosen, choice, given))
+        raise not_here(call, choice, absent, *_with_less_to_load(call, chosen, choice, given))
     chosen.ready(call, choice)
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
@@ -257,9 +257,9 @@ def _standing_in(call: Call, card: shelf.Card, choice: shelf.Choice) -> shelf.Ch
     return next((one for one in card.choices if other and one.model == other), choice)
 
 
-def _with_what_is_here(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> tuple[Repair, ...]:
-    """The same wish with the model that does the same work, when that one is on this computer."""
-    other = next((one for one in card.choices if one.model and one.model == bundle(choice.model).get("instead") and not missing(call, one.model)), None)
+def _with_less_to_load(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> tuple[Repair, ...]:
+    """The same wish with the model that does the same work, when that one or more of it is on this computer."""
+    other = next((one for one in card.choices if one.model and one.model == bundle(choice.model).get("instead") and len(missing(call, one.model)) < len(missing(call, choice.model))), None)
     return (Repair("make", {name: value for name, value in for_another(card, other, given).items() if value}),) if other else ()
 
 

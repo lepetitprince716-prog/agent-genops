@@ -65,9 +65,9 @@ class Bench(unittest.TestCase):
     def bundle(self, id, *files, **more):
         return {"id": id, "name": id, "jobs": ["draw"], "offer": "yes", "terms": "mit", "needs": {"card_gb": 8, "memory_gb": 16, "easy_memory_gb": 16}, "files": list(files), **more}
 
-    def use(self, files, bundles):
+    def use(self, files, bundles, styles=()):
         path = self.top / "list.json"
-        path.write_text(json.dumps({"files": files, "bundles": bundles, "styles": [], "terms": [{"id": "mit", "url": "https://x"}]}), "utf-8")
+        path.write_text(json.dumps({"files": files, "bundles": bundles, "styles": [*styles], "terms": [{"id": "mit", "url": "https://x"}]}), "utf-8")
         patch = mock.patch.object(lists, "LIST", path)
         patch.start()
         lists.catalogue.cache_clear()
@@ -166,6 +166,14 @@ class Downloads(Bench):
         with mock.patch.object(tasks, "_tasks", {}):
             self.assertEqual(ready.broken_off(self.call), [])
 
+    def test_one_that_ended_with_comfyui_still_offers_the_other_source(self):
+        file = self.listing("always_breaks")
+        self.use([file, {**file, "id": "plain", "name": "plain.safetensors"}], [self.bundle("small", "file", instead="plain"), self.bundle("plain", "plain")])
+        self.get()
+        with mock.patch.object(tasks, "_tasks", {}), mock.patch.object(ready, "_going", {}):
+            ways = ready.broken_off(self.call)[0].trouble["repairs"]
+        self.assertEqual([(way["do"], way["with"]) for way in ways], [("get_ready", {"model": "small"}), ("get_instead", {"model": "small"})])
+
     def test_one_file_is_never_downloaded_twice_at_once(self):
         file = self.listing("good")
         self.use([file], [self.bundle("small", "file"), self.bundle("other", "file")])
@@ -262,6 +270,22 @@ class Instead(Bench):
         self.file("fast", "good")
         self.get("fast")
         self.assertEqual((self.chosen(), choosing.standing_in(self.call, "fast")), ("fast", ""))
+
+    def test_a_style_that_only_the_closed_place_has_is_left_out_and_named(self):
+        def style(name, way):
+            return {"id": name, "folder": "loras", "name": f"{name}.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": [{"host": way, "url": self.server.link(way)}]}
+
+        shared = style("reader", "good")
+        fast, plain = self.known["fast"], {**self.known["fast"], "id": "plain", "name": "plain.safetensors", "sources": [{"host": "good", "url": self.server.link("good")}]}
+        styles = [{"id": name, "name": name, "base": "kin", "likes": [], "terms": "mit", "words": "", "strength": 1, "files": [name]} for name in ("closed", "open")]
+        self.use([fast, plain, shared, style("closed", "always_breaks"), style("open", "good")], [self.bundle("fast", "fast", "reader", instead="plain", family="kin"), self.bundle("plain", "plain", "reader", family="kin")], styles)
+        tasks.wait(self.do("start_setup", base="fast", styles=["closed", "open"])["result"]["task"], 30)
+        with mock.patch.object(ready.events, "tell") as told:
+            came = self.do("get_instead", model="fast")["result"]
+            self.assertEqual((tasks.wait(came["task"], 30).state, came["left_out"]), ("done", ["closed"]))
+        said, = [call.kwargs["trouble"] for call in told.call_args_list if call.args == ("trouble",)]
+        self.assertTrue(said["code"] == "styles_left_out" and said["say"].startswith("closed:"), said)
+        self.assertEqual((ready.unfinished(self.call), len(missing(self.call, "open")), len(missing(self.call, "closed"))), ([], 0, 1))
 
     def test_the_person_is_asked_about_the_one_that_comes(self):
         question = self.do("get_instead", door="chat", model="fast")["result"]["question"]
@@ -418,6 +442,16 @@ class Choosing(Bench):
             self.assertEqual(suits(self.call, self.CHOICES).model, "krea2-turbo")
             self.assertIn("you chose it", why(self.call, self.CHOICES))
 
+    def test_who_has_the_painter_of_one_of_two_twins_is_not_made_to_load_the_other(self):
+        for twins in (("moss-turbo-stage", "moss-stage"), ("wan22-from-words", "wan22-from-words-base")):
+            choices = [SimpleNamespace(model=model, smallest_card=8) for model in twins]
+            for here, wanted in (("anima-turbo", twins[0]), ("moss", twins[1]), ("moss-turbo", twins[0])):
+                with self.subTest(here, twins=twins):
+                    self.models = self.top / twins[0] / here
+                    self.places.models.clear()
+                    self.here(here)
+                    self.assertEqual(([one.model for one in choosing.offered(self.call, choices)], suits(self.call, choices).model), ([wanted], wanted))
+
     def test_a_card_that_cannot_be_read_and_a_card_without_models(self):
         self.computer = Computer()
         self.assertEqual(suits(self.call, self.CHOICES).model, "anima-turbo")
@@ -460,7 +494,7 @@ class FirstStart(Bench):
                 self.assertEqual(found["download_bytes"], found["base"]["bytes"] + sum(style["bytes"] for style in found["styles"]))
 
     def test_the_page_goes_on_with_all_that_was_agreed(self):
-        with mock.patch.object(ready, "unfinished", lambda call: ["anima-turbo", "anima-spot-manga"]), mock.patch.object(ready, "begin", lambda call, wanted: asked.append(wanted)):
+        with mock.patch.object(ready, "unfinished", lambda call: ["anima-turbo", "anima-spot-manga"]), mock.patch.object(ready, "begin", lambda call, wanted, left_out: asked.append(wanted)):
             asked = []
             for door, model in (("page", "anima-turbo"), ("page", "moss")):
                 self.do("get_ready", door=door, model=model)

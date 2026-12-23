@@ -1,6 +1,6 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, filmOf, isWall, nameOf, pictureAt } from './state.js'
+import { desk, drewWith, filmOf, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
@@ -48,9 +48,9 @@ function did(version, before) {
     return added || version.idea
   }
   if (version.card !== before.card || !writes(card)) return card.name
-  const turned = Object.keys(version.settings).filter(name => name !== 'seed' && typeof version.settings[name] !== 'object' && version.settings[name] !== before.settings[name])
+  const now = drewWith(version), was = drewWith(before), turned = Object.keys(now).filter(name => name !== 'seed' && typeof now[name] !== 'object' && now[name] !== was[name])
   if (version.prompt !== before.prompt) return say('desk.wrote_yourself')
-  return turned.length === 1 && known(`cards.dial.${turned[0]}`) ? `${say(`cards.dial.${turned[0]}`)} ${version.settings[turned[0]]}` : turned.length || version.choice !== before.choice ? say('desk.tuned') : isWall(version) ? say('card.draft_wall.again', { count: version.pieces.length }) : say('desk.again')
+  return turned.length === 1 && known(`cards.dial.${turned[0]}`) ? `${say(`cards.dial.${turned[0]}`)} ${now[turned[0]]}` : turned.length || version.choice !== before.choice ? say('desk.tuned') : isWall(version) ? say('card.draft_wall.again', { count: version.pieces.length }) : say('desk.again')
 }
 
 export const wayKey = () => desk.sheet && [desk.sheet.id, desk.sheet.now, desk.sheet.versions.map(version => [version.id, version.picture])]
