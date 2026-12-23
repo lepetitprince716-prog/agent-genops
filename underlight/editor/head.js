@@ -143,6 +143,7 @@ function showPictures(mark, canOpen) {
 
 standing((all, why) => {
   const now = said(), mark = outside()
+  if (why === 'left') document.documentElement.removeAttribute('data-ul-values')
   if (why === 'left' || !mark || !document.documentElement.dataset.underlight) return show()
   if (now) {
     own(now.node, 'values', values, { head: true })
