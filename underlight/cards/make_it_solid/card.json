@@ -17,7 +17,9 @@
    "id": "thing",
    "graph": "trellis2.json",
    "model": "model-from-picture",
-   "writing": ""
+   "writing": "",
+   "seconds": {"RTX 5080": 76},
+   "smallest_card": 16
   }
  ]
 }

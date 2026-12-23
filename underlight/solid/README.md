@@ -22,6 +22,10 @@ The picture is drawn by the stage: `stage/pictures.py` on the processor and `des
 
 `{"name": "boat", "of": "k7dq", "size": 0.4}` puts the model of the sheet `k7dq` there. Without a size nothing is smaller than a metre, because the light and the shadow of a stage are made for people. `draw_from_here` does this for the page with the place one looks from and the lamp. It writes nothing: a sheet of its own begins when something on the stage is moved or drawn, and leaving the stage leads back to the model.
 
+## How long it takes
+
+On an RTX 5080 with 16 GB, in one job with the model loaded: 60 to 76 s for a model at `detail` 1536 with 100000 faces, 9 to 10 s for joints. The first model of a day takes about two minutes, loading included. All in all 14.3 GB of the card were in use at the peak. Smaller cards were not tried yet, so `smallest_card` is 16 in both cards.
+
 ## What bites
 
 - Every GLB the desk keeps was written by `glb.py`: one surface, at most three pictures, no turns above the bones. `glb.js` reads only such files. Whatever comes from elsewhere is read by `glb.py` and written again.
