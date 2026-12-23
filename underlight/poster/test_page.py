@@ -112,6 +112,33 @@ class Slips(unittest.TestCase):
         self.assertIn("letters-loud-latin", found["better"])
         self.assertEqual((found["first"], found["still"]), (3, 3))
 
+    def test_words_written_before_the_picture_was_read_stand_on_it_when_it_was(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": True, "bytes": 1} for voice in ("plain", "loud", "book")]
+        block = {"role": "title", "words": "Old", "voice": "loud", "way": "across", "align": "left", "loud": True, "ink": "#ffffff", "rows": [{"text": "Old", "size": 200, "x": 60, "y": 300}]}
+        shown = {"look": "tower", "voice": "loud", "script": "latin", "canvas": [1000, 1500], "at": [0, 0], "tall": 1500, "paper": "", "blocks": [block]}
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": {"words": "title: Old", "shown": [shown]}, "picture": DOT}
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          const wrong = [], old = {json.dumps(shown)}
+          addEventListener('unhandledrejection', event => wrong.push(String(event.reason)))
+          const tried = async had => {{
+            let read = null
+            const host = lettering({{ language: 'en', say: key => key, size: String, away: () => {{}}, take: () => new Promise(done => {{ read = () => done({json.dumps(taken)}) }}), fetchFonts: async () => true, keep: () => {{}}, begun: {{ had, keep() {{}} }} }})
+            document.getElementById('place').replaceChildren(host)
+            const root = host.shadowRoot, field = await until(() => root.querySelector('.slip .title'))
+            const stood = field.value
+            field.focus(); field.value = 'Night'; field.dispatchEvent(new Event('input', {{ bubbles: true }}))
+            await new Promise(next => setTimeout(next, 200))
+            const early = root.querySelectorAll('.wall .card').length
+            read()
+            const cards = await until(() => root.querySelectorAll('.wall .card').length && [...root.querySelectorAll('.wall .card')])
+            return [stood, early, field.value, root.activeElement === field, [...new Set(cards.map(card => card.textContent))]]
+          }}
+          return {{ first: await tried(null), again: await tried({{ words: {{ title: 'Old', line: '', when: '', where: '' }}, one: old, before: null, byHand: false, voiceByHand: false }}), wrong }}
+        """, **{"lettering/font.ttf": block_font("NightOld"), "font.ttf": block_font("NightOld")})
+        self.assertEqual(found, {"first": ["", 0, "Night", True, ["Night"]], "again": ["Old", 0, "Night", True, ["Night"]], "wrong": []})
+
     def test_a_download_that_was_stopped_leaves_the_posters_and_can_go_on(self):
         picture, _ = poster_picture(600, 400)
         faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": False, "bytes": 1} for voice in ("plain", "loud")]

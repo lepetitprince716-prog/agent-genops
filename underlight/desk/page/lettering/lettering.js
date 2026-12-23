@@ -118,7 +118,9 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
 
   const all = () => Object.keys(voices).filter(name => voices[name].mood)
 
+  /** Words can be written before the picture was read. They stand on it as soon as it was. */
   async function arrange() {
+    if (!scene) return
     const mine = ++turn
     if (!words.title) { found = []; tell(say('lettering.first')); return lay() }
     if (!await speaks(words, all()) || mine !== turn || gone) return
@@ -403,7 +405,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     stand()
   }
 
-  $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; keepBegun(); for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
+  $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; keepBegun(); fill(); lay(); arrange() }
   $('#more').onclick = () => { ways = []; from = from + 3 < found.length ? from + 3 : 0; lay() }
   root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('.away').click() })
   $('form').onsubmit = event => {
@@ -413,18 +415,20 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     if (blocks.length) keep({ words: written(words), shown: [{ ...one, blocks }] })
   }
 
+  const fill = () => { for (const role of FIELDS) fields[role].value = words[role] }
+
   async function begin() {
+    const { had } = begun
+    if (had) words = { ...had.words }
+    fill()
     const answer = await take()
     if (gone) return
     if (!answer) return away()
     ;({ scene, picture, cutout, faces } = answer)
     voices = { ...answer.voices, ...HERE_VOICES }
     learn(faces.filter(face => face.ready))
-    const { poster } = answer, { had } = begun
-    if (had) words = had.words
-    else if (poster) words = read(poster.words)
-    for (const role of FIELDS) fields[role].value = words[role]
-    if (had) {
+    const { poster } = answer, wroteOn = FIELDS.some(role => fields[role].value !== (had?.words[role] ?? ''))
+    if (had && !wroteOn) {
       const chosen = had.one ?? had.before
       if (!chosen || !await speaks(words, [...new Set(chosen.blocks.map(block => block.voice))], 'every')) return arrange()
       before = chosen
@@ -432,7 +436,14 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
       found = [before]
       return had.one ? pick(before) : arrange()
     }
-    if (!poster?.shown.length) { await arrange(); return void fields.title.focus({ preventScroll: true }) }
+    if (poster && !wroteOn) {
+      words = read(poster.words)
+      fill()
+    }
+    if (wroteOn || !poster?.shown.length) {
+      await arrange()
+      return void (root.activeElement ?? fields.title).focus({ preventScroll: true })
+    }
     lay()
     // letters measured before their typeface is here would keep the wrong height
     if (!await speaks(words, [...new Set(poster.shown.flatMap(shown => shown.blocks.map(block => block.voice)))], 'every')) return arrange()
