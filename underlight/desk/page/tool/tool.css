@@ -1,7 +1,7 @@
 /* the hand every tool has: its name and the way out in one line, the ring round what is chosen, a slip for words, one button at the end. The page has it once, a tool with a root of its own takes it in as it takes in `knobs/` */
 .top { display: flex; align-items: center; gap: 10px }
 .top .acts { flex: none }
-.top h2 { font-size: var(--title, 22px); line-height: 32px; font-family: Marker, var(--body); font-weight: 400; white-space: nowrap }
+.top h2 { font-size: var(--title, 22px); line-height: 32px; font-family: var(--pen); font-weight: 600; white-space: nowrap }
 :where(.act, .opt, .key) { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
 .act { padding: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; white-space: nowrap; text-decoration: none; border-radius: 3px }
 .act svg { width: 18px; height: 18px; flex: none }
@@ -15,7 +15,7 @@
 .key.low { background: none; color: var(--here); font-size: 16px; font-weight: 400; padding: 0 6px; min-width: 0 }
 
 .slip {
-  flex: 1; position: relative; display: flex; min-width: 0; padding: 12px 16px 14px; border-radius: 2px; font-size: 20px; line-height: 30px; color: var(--you-ink); background: var(--yours); transition: background-color .2s;
+  flex: 1; position: relative; display: flex; min-width: 0; padding: 12px 16px 14px; border-radius: 2px; font-family: var(--hand); font-size: 20px; line-height: 30px; color: var(--you-ink); background: var(--yours); transition: background-color .2s;
   box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); cursor: text
 }
 .slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }

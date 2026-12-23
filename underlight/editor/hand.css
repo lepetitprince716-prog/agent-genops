@@ -45,7 +45,6 @@
 }
 
 /* The letters of the page: the same rulers and words stand in both. */
-:root { --ul-letters: 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Microsoft YaHei UI', 'PingFang SC', sans-serif; }
 .ul-hand, .ul-act { font: 400 16px/24px var(--ul-letters); color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }
 .ul-hand button:where(:not(.knob-panel *)), .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }

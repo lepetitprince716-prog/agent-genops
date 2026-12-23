@@ -25,7 +25,7 @@ const doors = () => [
   desk.offers.has('open_training') && known('training.title.page') && [['pen', say('training.title.page'), { href: '/underlight/training/', id: 'open-training' }]]
 ].filter(Boolean).flat()
 
-const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name, value, checked: on, onchange: change }), h('span', {}, words))
+const opt = (name, value, words, on, change) => h('label', { class: 'opt', 'data-pen': 'ring' }, h('input', { type: 'radio', name, value, checked: on, onchange: change }), h('span', { lang: value in LANGUAGES && value }, words))
 
 const menu = () => h('div', { class: 'menu', id: 'menu' },
   h('div', { class: 'several', role: 'radiogroup', 'aria-label': say('desk.language') }, ...Object.entries(LANGUAGES).map(([language, name]) => opt('language', language, name, language === desk.language, () => choose({ language })))),

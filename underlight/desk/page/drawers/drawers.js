@@ -27,16 +27,7 @@ export async function openDrawers(given) {
   const [offers] = await Promise.all([offered(), given.language && given.language !== spoken() ? speak(given.language) : spoken() || speak(document.documentElement.lang || navigator.language)])
   host = document.createElement('div')
   document.body.append(host)
-  lettering()
   drawer(host, { styles: [], sheet: '', model: '', ...given }, offers)
-}
-
-/** The desk brings its lettering with it; ComfyUI's editor does not have it. */
-function lettering() {
-  if ([...document.fonts].some(font => font.family.replace(/["']/g, '') === 'Marker')) return
-  const font = new FontFace('Marker', `url(${new URL('../fonts/marker.woff2', import.meta.url).href})`)
-  document.fonts.add(font)
-  font.load().catch(() => {})
 }
 
 function drawer(host, given, offers) {
@@ -54,7 +45,7 @@ function drawer(host, given, offers) {
   const head = h('header', {}, h('div', { class: 'top' }, nav, h('button', { type: 'button', class: 'quiet', onclick: () => dialog.close() }, say('drawers.close'))), search)
   const dialog = h('dialog', { 'aria-label': say(`drawers.${state.on}`), onclose: end, onclick: event => { if (event.target === dialog) dialog.close() } }, head, place, foot)
   const root = host.attachShadow({ mode: 'open' })
-  root.append(h('link', { rel: 'stylesheet', href: new URL('./drawers.css', import.meta.url).href }), dialog)
+  root.append(...['/underlight/fonts/roles.css', new URL('./drawers.css', import.meta.url).href].map(href => h('link', { rel: 'stylesheet', href })), dialog)
   dialog.lang = spoken()
   // Keys pressed in here are not meant for the page or for ComfyUI's canvas below.
   for (const kind of ['keydown', 'keyup', 'keypress', 'paste', 'copy']) host.addEventListener(kind, event => event.stopPropagation())

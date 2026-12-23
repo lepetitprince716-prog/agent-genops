@@ -1,5 +1,9 @@
 export const $ = id => document.getElementById(id)
 
+let put = (element, text) => element.append(text)
+/** The page lays its texts with places for breaking, in the face of their language. Whoever takes this file alone goes without. */
+export const putWordsWith = how => { put = how }
+
 export function h(tag, given = {}, ...inside) {
   const element = document.createElement(tag)
   for (const [name, value] of Object.entries(given)) {
@@ -9,7 +13,10 @@ export function h(tag, given = {}, ...inside) {
     else if (name in element && typeof value !== 'string') element[name] = value
     else element.setAttribute(name, value === true ? '' : value)
   }
-  element.append(...inside.flat().filter(part => part !== undefined && part !== null && part !== false && part !== ''))
+  for (const part of inside.flat()) {
+    if (part === undefined || part === null || part === false || part === '') continue
+    typeof part === 'string' ? put(element, part) : element.append(part)
+  }
   return element
 }
 

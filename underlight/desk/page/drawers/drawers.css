@@ -1,7 +1,6 @@
 :host {
   color-scheme: dark;
   --room: #131E22; --slate: #2B3E45; --slate-up: #3A5058; --raised: #45606A; --glass: #EDF8F4; --ink: #1F2D33; --text: #E6F0EE; --soft: #B4C8C8; --lit: #8CBBFF;
-  --body: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft JhengHei UI', 'Yu Gothic UI', 'Malgun Gothic', system-ui, sans-serif;
   font: 16px/1.55 var(--body);
 }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
@@ -25,7 +24,7 @@ button.quiet:hover, a.quiet:hover { background: none; color: var(--text) }
 main:focus { outline: 0 }
 :focus-visible { outline: 3px solid var(--lit); outline-offset: 3px }
 h2, h3 { font-weight: 400; line-height: 1.25; text-wrap: balance }
-h2 { font-family: Marker, var(--body); font-size: 30px }
+h2 { font-family: var(--pen); font-weight: 600; font-size: 30px }
 h3 { font-size: 20px; grid-column: 1 / -1 }
 .soft { color: var(--soft) }
 
@@ -34,7 +33,7 @@ header { padding: 26px 32px 18px; display: grid; gap: 16px }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start }
 .top > .quiet { min-height: 40px }
 nav { display: flex; flex-wrap: wrap; gap: 0 26px }
-nav button { background: none; padding: 2px 0; min-height: 40px; color: var(--soft); font: 400 27px/1.25 Marker, var(--body) }
+nav button { background: none; padding: 2px 0; min-height: 40px; color: var(--soft); font: 600 27px/1.25 var(--pen) }
 nav button:hover:not(:disabled) { background: none; color: var(--text) }
 nav button[aria-current] { color: #FFFFFF }
 input[type=search] { width: 100%; border: 0; border-radius: 6px; background: var(--room); padding: 11px 16px; min-height: 46px }

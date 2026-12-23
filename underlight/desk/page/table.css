@@ -180,7 +180,7 @@
   }
 }
 
-.five .knob-five-title { font-family: Marker, var(--body); font-weight: 400 }
+.five .knob-five-title { font-family: var(--pen); font-weight: 600 }
 
 /* while one turns: the picture, the sheet with the rulers whole beside or below it, the envelopes with their names only */
 .under { display: none }

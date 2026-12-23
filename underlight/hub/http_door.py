@@ -20,6 +20,7 @@ from .troubles import Trouble
 from .watcher import watch
 
 PAGE = places.PACK / "desk" / "page"
+FONTS = places.PACK / "fonts"
 _DOORS: dict[str | None, Door] = {"chat": "chat", "shell": "shell"}
 # Threads of our own: waiting for a picture would otherwise use up the few that ComfyUI's own web server shares.
 _hands = ThreadPoolExecutor(48, "underlight")
@@ -58,11 +59,12 @@ def open_door(server: Any) -> None:
     async def page(request: web.Request) -> web.StreamResponse:
         return _file(PAGE / "index.html")
 
-    @routes.get("/underlight/page/{path:.+}")
+    @routes.get("/underlight/{folder:page|fonts}/{path:.+}")
     @ours
     async def part(request: web.Request) -> web.StreamResponse:
-        path = (PAGE / request.match_info["path"]).resolve()
-        if not path.is_relative_to(PAGE.resolve()) or not path.is_file():
+        folder = {"page": PAGE, "fonts": FONTS}[request.match_info["folder"]].resolve()
+        path = (folder / request.match_info["path"]).resolve()
+        if not path.is_relative_to(folder) or not path.is_file():
             raise web.HTTPNotFound()
         return _file(path)
 

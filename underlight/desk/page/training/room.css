@@ -1,18 +1,11 @@
-@font-face { font-family: Marker; src: url(../fonts/marker.woff2) format('woff2'); font-display: swap }
-
 :root {
   color-scheme: dark;
   --room: #131E22; --deep: #0A1113; --slate: #2B3E45; --slate-up: #3A5058;
   --glass: #EDF8F4; --edge: #A9CCC6; --paper: #FBFDFB; --ink: #1F2D33; --ink-soft: #4B5E65;
   --text: #E6F0EE; --soft: #A9BFBF;
   --you: #FFD84A; --you-ink: #3A2C00; --pencil: #2F6FD6; --pencil-lit: #8CBBFF;
-  --body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --gap: clamp(14px, 1.6vw, 28px);
 }
-:lang(zh-Hans) { --body: 'Segoe UI Variable Text', 'Noto Sans SC', 'Microsoft YaHei UI', 'PingFang SC', sans-serif }
-:lang(zh-Hant) { --body: 'Segoe UI Variable Text', 'Noto Sans TC', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif }
-:lang(ja) { --body: 'Segoe UI Variable Text', 'Noto Sans JP', 'Yu Gothic UI', 'Hiragino Sans', sans-serif }
-:lang(ko) { --body: 'Segoe UI Variable Text', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif }
 
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
@@ -25,7 +18,6 @@ body {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 body.opening > * { visibility: hidden }
-:lang(ko) { word-break: keep-all }
 :lang(zh-Hans) body, :lang(zh-Hant) body, :lang(ja) body, :lang(ko) body { line-height: 1.7 }
 
 #side { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column }
@@ -36,7 +28,7 @@ body.opening > * { visibility: hidden }
 #table { grid-area: 1 / 2 }
 #sheets { grid-area: 2 / 2 }
 
-h1, h2 { font-family: Marker, var(--body); font-weight: 400; line-height: 1.25; text-wrap: balance }
+h1, h2 { font-family: var(--pen); font-weight: 600; line-height: 1.25; text-wrap: balance }
 h1 { font-size: clamp(27px, 2.1vw, 36px); white-space: nowrap }
 h2 { font-size: 30px }
 h3 { font-size: 17px; font-weight: 600 }

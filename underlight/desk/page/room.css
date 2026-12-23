@@ -1,8 +1,8 @@
-@font-face { font-family: Marker; src: url(fonts/marker.woff2) format('woff2'); font-display: swap }
 @property --on { syntax: '<number>'; inherits: true; initial-value: 0 }
 
 /* `--ink`, `--ink-soft`, `--paper`, `--glass`, `--you`, `--you-ink`, `--pencil`, `--text`, `--soft`, `--body` are used by the tools that lie on the picture */
 :root {
+  --drawn-name: url(/underlight/fonts/name.svg) 0 0 / 257px 28px no-repeat;
   color-scheme: dark;
   --lit: #F1FBF7; --ink: #1B2A2E; --ink-soft: #465A60; --paper: var(--lit); --glass: var(--lit); --you: #FFD84A; --you-ink: #2E2300; --pencil: #2F6FD6;
   --glow: #22363D; --ground: #121C20; --rim: #090F11; --sheet: #2B3C42; --text: #E6F0EE; --soft: #C8D7D7; --shadow: rgb(0 0 0 / .55); --wrong: #FF9C8E;
@@ -11,7 +11,6 @@
   --blue: #7FB2FF; --run: #2F6FE0; --bag: #30454D; --bag-side: #2A3D45; --bag-in: #17242A; --peek: .84; --bar: #D6E3E2; --focus: #8CBBFF;
   --halo: 0 0 10px 1px rgb(226 250 243 / .62), 0 0 58px 12px rgb(190 232 223 / .3), 0 0 210px 60px rgb(168 216 208 / .17);
   --gap: 16px; --side-gap: 20px; --bags: 156px; --title: 22px; --high: 52px; --head: 44px;
-  --body: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
 }
 :root.lit {
   color-scheme: light;
@@ -22,10 +21,6 @@
   --blue: #1F5FCB; --run: #1F5FCB; --bag: #F4F7F5; --bag-side: #E6EDEB; --bag-in: #C3D1D0; --peek: 1; --bar: #0F1C20; --focus: #1450B4;
   --halo: 0 0 0 1px #FFFFFF, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3);
 }
-:lang(zh-Hans) { --body: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', sans-serif }
-:lang(zh-Hant) { --body: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft JhengHei UI', 'PingFang TC', 'Noto Sans TC', sans-serif }
-:lang(ja) { --body: 'Segoe UI Variable Text', 'Segoe UI', 'Yu Gothic UI', 'Hiragino Sans', 'Meiryo', 'Noto Sans JP', sans-serif }
-:lang(ko) { --body: 'Segoe UI Variable Text', 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; word-break: keep-all }
 
 * { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }
@@ -36,7 +31,7 @@ body {
 }
 body.opening > * { visibility: hidden }
 /* a computer that is busy takes a while to answer */
-body.opening::after { content: 'Underlight Sketchiii'; position: fixed; inset: 0; display: grid; place-content: center; font: 27px/32px Marker, var(--body); opacity: 0; animation: comes .6s .9s forwards }
+body.opening::after { content: ''; position: fixed; inset: 0; margin: auto; width: 257px; height: 28px; background: currentColor; mask: var(--drawn-name); opacity: 0; animation: comes .6s .9s forwards }
 @keyframes comes { to { opacity: 1 } }
 button, select, textarea, input { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer }
@@ -44,7 +39,7 @@ button:disabled { cursor: default; opacity: .55 }
 a { color: inherit }
 img { display: block }
 ul { list-style: none; padding: 0 }
-h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
+h1, h2, h3, .title { font-family: var(--pen); font-weight: 600 }
 .quiet { color: var(--quiet, var(--soft)); font-variant-numeric: tabular-nums }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px }
 
@@ -68,7 +63,8 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
 .sheet h2 { font-size: var(--title); line-height: 32px; white-space: nowrap }
 
 #bar { flex: none; height: var(--high); display: flex; align-items: center; gap: 24px; position: relative; z-index: 6 }
-#bar h1 { font-size: 23px; line-height: 32px; margin-right: auto; white-space: nowrap }
+/* the name is drawn: three i, in pencil, in line and in full. Its foot stands on the line of the words at the right */
+#bar h1 { flex: none; margin-right: auto; width: 257px; height: 28px; translate: 0 -1.67px; background: currentColor; mask: var(--drawn-name); font-size: 0 }
 #bar .act { color: var(--bar) }
 #bar .ai { color: var(--text) }
 #bar .ai svg { color: var(--blue) }
@@ -87,12 +83,11 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
 @media (min-width: 1101px) {
   :root { --side-gap: 32px; --gap: 20px; --bags: 142px; --title: 25px; --high: 60px; --head: 48px }
   #bar { gap: 30px }
-  #bar h1 { font-size: 27px }
 }
 @media (max-width: 560px) {
   :root { --side-gap: 10px; --gap: 10px; --title: 20px; --high: 46px; --head: 40px }
   #bar { gap: 10px }
-  #bar h1 { font-size: 18px }
+  #bar h1 { width: 141px }
   #bar > .act:not(.only, .ai, .mine) svg { display: none }
   #bar .mine svg, #bar h1 span { display: none }
   #bar .act { min-width: 0 }
@@ -101,7 +96,6 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
   #bar:has(.came) .ai span { position: absolute; clip-path: inset(50%); width: 1px }
   #bar .came { flex: none }
   :lang(en) #bar { gap: 8px }
-  :lang(en) #bar h1 { font-size: 17px }
   .acts { gap: 14px }
   .act { gap: 5px }
 }

@@ -5,7 +5,7 @@
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] { align-self: flex-start; height: 44px; margin: 0 2px; border: 0; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--ul-open) 45%, var(--ul-ground)); color: var(--ul-ink); }
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] li:not([data-breadcrumb-item]) { display: none; }
 :root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item]:has([data-active]) { background: var(--ul-open); }
-:root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button { height: 100%; padding-inline: 18px; background: none; color: inherit; font: 400 21px/28px 'Underlight Marker', var(--font-inter), sans-serif; }
+:root[data-ul-inside] [data-testid=subgraph-breadcrumb] [data-breadcrumb-item] button { height: 100%; padding-inline: 18px; background: none; color: inherit; font: 600 21px/28px var(--pen); }
 
 /* The deepest level is ComfyUI's own, only large enough to be read. */
 :root[data-ul-inside]:not([data-ul-parts]) .lg-node { --text-xs: 13px; --text-2xs: 13px; }

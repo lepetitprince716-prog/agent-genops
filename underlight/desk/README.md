@@ -49,10 +49,11 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - `draw` with `anything` is for somebody without an idea, and with `gone` for a marked place that shall only be emptied. The words for both come from the card.
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
 - A card with a `page` brings a module. The desk keeps its sheet, its rulers and its one button, and asks the module: `press()` what the button says and does, `about()` and `paper()` as `{ key, make }` what stands below the prompt and in the place of the picture, and where it likes `written()` for the prompt as it will be sent, `ratio()`, `bring(file)` for a file it was waiting for, `answers(question)` for a question its button answers. It imports the desk's own modules by their address, such as `/underlight/page/state.js`, and gets the same ones.
-- Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`, `desk.envelope.*`, the name of a card) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use, and `letters.txt` beside it for the test. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
+- Words go into `texts/`, never into the code. A letter no text had before has to be cut into the typeface, and a size or a face is a role: `../fonts/README.md`.
 
 ## What bites
 
+- The style sheets of the page and of tools without a root of their own share one space. `.thumb` is a picture of the way, and without its grid of 100% / 100% the pictures of the wall jump. `.lying` is a layer on the table, `.strip` the row of steps in one's own card, `noted` on the body says that a question or a trouble waits.
 - `top()` is nothing while a picture of one's own is on its way (`desk.bringing`), and what lies on the table is the person's own file.
 - A prompt that was changed by hand keeps the name of the AI that wrote it, and `wrote` holds its words. The editor does the same.
 - `lacks` counts whole files of a bundle and says whether a model is here. `fetch` is what really has to be downloaded: files elsewhere on this computer cost nothing.

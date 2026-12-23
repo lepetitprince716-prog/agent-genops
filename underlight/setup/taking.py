@@ -15,7 +15,7 @@ from ..hub import Answer, Call, Trouble, operation, places
 from . import placing
 from .layers import BUILDERS, pack
 
-_AROUND = ("desk", "doctor", "drawers", "editor", "setup", "skills")
+_AROUND = ("desk", "doctor", "drawers", "editor", "fonts", "setup", "skills")
 """What the page and the chat need, whatever they show."""
 _FIRST = "text_to_picture"
 """An empty table begins with this card, so the page never goes without it."""

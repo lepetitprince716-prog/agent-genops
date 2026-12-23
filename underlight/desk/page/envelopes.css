@@ -18,7 +18,7 @@
   background: linear-gradient(to bottom right, var(--bag-side) 49.7%, var(--bag) 50.3%) 0 15px / 50.2% 100% no-repeat, linear-gradient(to bottom left, var(--bag-side) 49.7%, var(--bag) 50.3%) 100% 15px / 50% 100% no-repeat, var(--bag-side)
 }
 .front::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
-.front b { font: 400 20px/27px Marker, var(--body); white-space: nowrap }
+.front b { font: 600 20px/27px var(--pen); white-space: nowrap }
 .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 9px; font-size: 14px; line-height: 19px; color: var(--soft) }
 .names button { position: relative; white-space: nowrap; line-height: inherit }
 .names button::before { content: ''; position: absolute; inset: 0 -4px }
@@ -38,7 +38,7 @@
 .leaf { grid-row: span 2; position: relative; isolation: isolate; border-radius: 3px 3px 0 0; background: radial-gradient(ellipse 140% 120% at 50% -10%, color-mix(in srgb, var(--draw-near) 70%, var(--draw-far)), var(--draw-far)); color: var(--draw-ink); display: grid; place-items: center; align-content: start; box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
 .leaf::after { content: ''; position: absolute; inset: 0; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .5 }
 .leaf svg { width: 32px; height: 32px; margin-bottom: 8px }
-.leaf b { font: 400 18px/26px Marker, var(--body); text-align: center; padding: 0 4px; text-wrap: balance; word-break: auto-phrase }
+.leaf b { font: 600 18px/26px var(--pen); text-align: center; padding: 0 4px; text-wrap: balance; word-break: auto-phrase }
 
 .calm #bags { height: 412px; grid-template-columns: repeat(var(--across), 1fr); grid-template-rows: var(--down); --between: 10px; gap: 0 12px }
 .calm .bag, .calm .leaf { grid-row: span 3 }

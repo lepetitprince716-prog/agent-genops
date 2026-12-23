@@ -37,7 +37,7 @@
 .ul-foot .knob-five { flex-shrink: 100000; min-width: min-content; }
 .ul-foot .knob-value { min-width: 64px; }
 .ul-foot .knob-five[hidden] + .knob-value { margin-inline-start: auto; }
-.ul-foot .knob-name { flex: 0 1 auto; min-width: 0; line-height: 19px; white-space: normal; text-wrap: balance; word-break: auto-phrase; }
+.ul-foot .knob-name { flex: none; min-width: 0; line-height: 19px; white-space: normal; text-wrap: balance; word-break: auto-phrase; }
 .ul-before .knob-pair { gap: 14px; }
 .ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
 /* What the first picture was made with, where later ones have the picture before. */

@@ -1,4 +1,5 @@
-import { $, fill, h } from '../dom.js'
+import { put } from '/underlight/fonts/speaks.js'
+import { $, fill, h, putWordsWith } from '../dom.js'
 import { ask, hear, listen, say, speak, spoken, told } from '../server.js'
 import { STEPS, again, hearQuestions, refresh, reload, reply, school, act, show, start, stepOf, upwards, view } from './state.js'
 import * as choose from './choose.js'
@@ -8,6 +9,8 @@ import * as train from './train.js'
 import * as compare from './compare.js'
 import * as keep from './keep.js'
 import { open as see } from './who.js'
+
+putWordsWith(put)
 
 const SHEETS = { choose, look, words, train, compare, keep }
 const asked = new URLSearchParams(location.search).get('language')
@@ -97,7 +100,6 @@ hear('task', refresh)
 hear('request', hearQuestions)
 setInterval(() => { if (!document.hidden && !school.closed) refresh() }, 1500)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
-addEventListener('resize', show)
 addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== (school.data.id ?? '')) start(id, !id) })
 
 async function open() {
@@ -105,6 +107,7 @@ async function open() {
   await speak(first.ok ? first.result.language : asked ?? navigator.language)
   await start(location.hash.slice(1))
   document.body.classList.remove('opening')
+  addEventListener('resize', show)
 }
 
 await open()

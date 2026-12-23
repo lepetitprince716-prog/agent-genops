@@ -1,0 +1,85 @@
+/* The desk letters with a round pen, the person writes by hand, the English for the model is a page of a book, a value is a figure. README.md says which role is for what. */
+:root, :lang(en) {
+  --pen: 'Desk Pen', 'Segoe UI', sans-serif;
+  --hand: 'Desk Hand SC', 'Segoe Print', sans-serif;
+  --values: 'Desk Digits', 'Desk Pen', 'Segoe UI', sans-serif;
+  --file: var(--values);
+}
+:lang(zh) {
+  --pen: 'Desk Pen Han', 'Desk Pen SC', 'Desk Pen SC Text', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --hand: 'Desk Hand SC', KaiTi, STKaiti, 'Microsoft YaHei UI', sans-serif;
+  --values: 'Desk Digits', 'Desk Pen Han', 'Desk Pen SC', 'Desk Pen SC Text', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --file: 'Desk Digits', 'Desk Pen Han', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+}
+:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
+  --pen: 'Desk Pen Han', 'Desk Pen TC', 'Desk Pen TC Text', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif;
+  --hand: 'Desk Hand TC', DFKai-SB, BiauKai, 'Microsoft JhengHei UI', sans-serif;
+  --values: 'Desk Digits', 'Desk Pen Han', 'Desk Pen TC', 'Desk Pen TC Text', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif;
+  --file: 'Desk Digits', 'Desk Pen Han', 'Microsoft JhengHei UI', 'PingFang TC', sans-serif;
+}
+:lang(ja) {
+  --pen: 'Desk Pen Han', 'Desk Pen JP', 'Desk Pen JP Text', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  --hand: 'Desk Hand JP', 'UD Digi Kyokasho N-R', 'Yu Gothic UI', sans-serif;
+  --values: 'Desk Digits', 'Desk Pen Han', 'Desk Pen JP', 'Desk Pen JP Text', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+  --file: 'Desk Digits', 'Desk Pen Han', 'Yu Gothic UI', 'Hiragino Sans', sans-serif;
+}
+:lang(ko) {
+  --pen: 'Desk Pen', 'Desk Pen KR', 'Desk Pen KR Text', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --hand: 'Desk Hand KR', 'Malgun Gothic', sans-serif;
+  --values: 'Desk Digits', 'Desk Pen', 'Desk Pen KR', 'Desk Pen KR Text', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --file: 'Desk Digits', 'Desk Pen', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+}
+
+/* size/line height. `-low` is a low page beside a conversation, `-narrow` a page up to 560 */
+:root {
+  --book: 'Desk Book', Georgia, serif;
+  --figures: 'Desk Figures', 'Segoe UI', sans-serif;
+
+  --at-hint-wide: 40px/60px; --at-hint-low: 32px/48px; --at-hint-narrow: 26px/40px;
+  --at-sentence-wide: 22px/32px; --at-sentence-low: 20px/28px; --at-sentence-narrow: 18px/26px;
+  --at-hint: var(--at-hint-wide); --at-sentence: var(--at-sentence-wide);
+  --at-line: 16px/22px; --at-title: 24px/32px; --at-name: 20px/28px; --at-ruler: 17px/28px; --at-word: 16px/24px; --at-small: 14px/20px; --at-value: 28px/40px; --at-page: 16px/26px;
+
+  --space-step: 4px; --space-beside: 8px; --space-apart: 12px; --space-reach: 12px; --space-sheet: 20px; --space-table: 36px; --space-press: 44px;
+  --space-ruler: 40px; --space-scale: 20px; --space-rule: 1.5px;
+}
+@media (min-width: 561px) and (max-width: 1100px) and (max-height: 999.9px) { :root { --at-hint: var(--at-hint-low); --at-sentence: var(--at-sentence-low) } }
+@media (max-width: 560px) { :root { --at-hint: var(--at-hint-narrow); --at-sentence: var(--at-sentence-narrow) } }
+
+/* For `font: var(--type-…)`. They are made anew wherever the language changes. */
+:root, :host, [lang] {
+  --type-hint: 500 var(--at-hint) var(--hand);
+  --type-sentence: 500 var(--at-sentence) var(--hand);
+  --type-line: 500 var(--at-line) var(--hand);
+  --type-title: 600 var(--at-title) var(--pen);
+  --type-name: 600 var(--at-name) var(--pen);
+  --type-ruler: 600 var(--at-ruler) var(--pen);
+  --type-word: 500 var(--at-word) var(--pen);
+  --type-small: 500 var(--at-small) var(--pen);
+  --type-value: 450 var(--at-value) var(--figures);
+  --type-number: 450 var(--at-word) var(--figures);
+  --type-scale: 450 var(--at-small) var(--values);
+  --type-book: 400 var(--at-word) var(--book);
+  --type-page: 400 var(--at-page) var(--book);
+
+  /* the names from before. They go when still.txt is empty */
+  --body: var(--pen);
+  --ul-letters: var(--pen);
+}
+
+/* How a line breaks. `data-letters` stands on the page, or in ComfyUI's editor on what is ours */
+:where([data-letters], [data-letters] [lang], :host [lang]) { font-synthesis: none }
+:where([data-letters], [data-letters] [lang], :host [lang]):where(:lang(zh), :lang(ja)) { text-autospace: normal; line-break: strict }
+:where([data-letters], [data-letters] [lang], :host [lang]):where(:lang(zh)) { word-break: normal; overflow-wrap: break-word }
+:where([data-letters], [data-letters] [lang], :host [lang]):where(:lang(ja)) { word-break: auto-phrase }
+:where([data-letters], [data-letters] [lang], :host [lang]):where(:lang(ko)) { word-break: keep-all }
+:where([data-letters], [data-letters] [lang], :host [lang]):where(:lang(en)) { word-break: normal }
+/* Words of another language than the page's take the face of theirs. A role on the same element goes first. */
+:where([data-letters] [lang], :host [lang]) { font-family: var(--pen) }
+/* The copy `reading()` of speaks.js lays over a field while nobody writes in it. Field and copy share one place in a grid. */
+:has(> .read.read) { display: grid; grid-template-columns: minmax(0, 1fr) }
+:has(> .read.read) > :is(textarea, .read) { grid-area: 1 / 1; padding: 0; margin: 0 }
+.read { position: relative; pointer-events: none; white-space: pre-line; overflow: hidden }
+.read[hidden] { display: none }
+:has(> .read:not([hidden])):not(:focus-within) > textarea { -webkit-text-fill-color: transparent; &::placeholder { -webkit-text-fill-color: transparent } }
+:focus-within > .read { visibility: hidden }

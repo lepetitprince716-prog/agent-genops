@@ -3,7 +3,8 @@ import { canvasColors, skinVars, themeVars, wireColors } from './palette.js'
 
 const root = document.documentElement
 const sheetOfStyle = document.head.appendChild(document.createElement('style'))
-for (const file of ['paper', 'lamp', 'quiet', 'hand', 'inside']) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL(`./${file}.css`, import.meta.url) }))
+const styles = [...['faces', 'roles'].map(file => `/underlight/fonts/${file}.css`), ...['paper', 'lamp', 'quiet', 'hand', 'inside'].map(file => new URL(`./${file}.css`, import.meta.url))]
+for (const href of styles) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }))
 
 /** The grain of the paper is drawn once: a filter in a style sheet would be worked out anew at every zoom. */
 const GRAIN = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><filter id="f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".05 .07" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .6  0 0 0 0 .58  .9 0 0 0 -.3"/></filter><filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".6 .35" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .42  0 0 0 0 .42  .9 0 0 0 -.38"/></filter><g opacity=".5"><rect width="640" height="640" filter="url(#f)" opacity=".42"/><rect width="640" height="640" filter="url(#g)" opacity=".6"/></g></svg>`

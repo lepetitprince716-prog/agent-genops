@@ -11,7 +11,7 @@ export const heading = (name, away, say, ...between) => h('div', { class: 'top' 
 export const choice = (words, { chosen = false, yours = false, ...given }, ...before) => h('button', { type: 'button', 'data-pen': 'ring', 'aria-pressed': String(chosen), ...given, class: `opt ${yours ? 'yours' : ''} ${given.class ?? ''}`.replace(/ +/g, ' ').trim() }, ...before, ...Array.isArray(words) ? words : [h('span', {}, words)])
 
 /** A tool with a root of its own takes the look in with this link, and its rings with `penned`. */
-export const look = `<link rel="stylesheet" href="${css}">`
+export const look = `<link rel="stylesheet" href="/underlight/fonts/roles.css"><link rel="stylesheet" href="${css}">`
 export { penned }
 
 /** On a sheet that holds the picture too, `others` take the height they need and the picture the rest. The page works with `--tool`. */

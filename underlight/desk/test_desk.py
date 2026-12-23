@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from underlight import words
 from underlight.cards import foreign, pretend, shelf, test_wishes
 from underlight.cards.pretend import with_cards
-from underlight.desk import fonts, letter, noted, opening, waiting
+from underlight.desk import letter, noted, opening, waiting
 from underlight.hub import Trouble, jobs, operations, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.machine import Computer
@@ -560,11 +560,6 @@ class Page(unittest.TestCase):
         for path in [*self.PAGE.glob("*.js"), *self.PAGE.glob("*.css"), self.PAGE / "index.html"]:
             text = path.read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
             self.assertNotRegex(text, r"https?://", path.name)
-
-    def test_every_letter_of_a_title_is_in_the_typeface(self):
-        there = set((self.PAGE / "fonts" / "letters.txt").read_text(encoding="utf-8"))
-        self.assertGreater(len(fonts.letters()), 100)
-        self.assertEqual("".join(sorted(fonts.letters() - there)), "", "cut the typeface again: python underlight/desk/fonts.py <LXGWMarkerGothic-Regular.ttf>")
 
     def test_every_name_a_script_imports_is_there(self):
         """A browser that misses one name shows nothing at all."""

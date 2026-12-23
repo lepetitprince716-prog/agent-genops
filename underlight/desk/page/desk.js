@@ -1,4 +1,5 @@
-import { $ } from './dom.js'
+import { put } from '/underlight/fonts/speaks.js'
+import { $, putWordsWith } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
 import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
 import { flip, lay, lift, received, tellOf } from './actions.js'
@@ -22,6 +23,8 @@ import { people } from './cast/cast.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
 import { standsNew } from './stage/mount.js'
+
+putWordsWith(put)
 
 /** Two questions at once may be answered in the other order. Only the newest one says what lies on the desk. */
 let openings = 0

@@ -31,6 +31,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
 | `desk` | the page |
+| `fonts` | every typeface, size, line height and space of page and editor, and whose language a line is in |
 | `models` | the model list, downloads, and which model suits a computer |
 | `packs` | node packs made by others: tried in a second ComfyUI, added and taken back as a set |
 | `machine` | reads the computer |
@@ -59,7 +60,7 @@ Every part can be taken alone, so a part imports only what stands in a row below
 | `cards`, `setup` |
 | `connect`, `models` |
 | `canvas`, `machine`, `trace`, `words` |
-| `dev`, `flats`, `hub`, `keep`, `layers`, `moss`, `skills` |
+| `dev`, `flats`, `fonts`, `hub`, `keep`, `layers`, `moss`, `skills` |
 
 Imports are relative. Nothing beyond ComfyUI's own Python packages is needed.
 
@@ -179,6 +180,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/addon/<id>/<file>` | what an add-on brings for the page, while it is on |
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
+| `GET /underlight/fonts/<file>` | its typefaces and sizes |
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
