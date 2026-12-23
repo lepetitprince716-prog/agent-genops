@@ -40,6 +40,7 @@
  "packs.next.wait": "需要一兩分鐘。等它完成，再說結果。",
  "packs.fits": "{pack} 在這裡能用，你原有的東西也都正常。",
  "packs.works": "{pack} 在這裡能用。",
+ "packs.works_now": "現在能用了：{uses}。",
  "packs.to_mend": "這些儲存的工作流程要改一改才能再用：{uses}。",
  "packs.broken_before": "這些之前就不能用：{uses}。",
  "packs.page_not_checked": "沒有找到 Edge 或 Chrome，所以沒有檢查頁面。",

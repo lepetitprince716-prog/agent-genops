@@ -26,8 +26,8 @@ def broken(use: Use, old: dict[str, Any], new: dict[str, Any]) -> list[Broken]:
     return list(found)
 
 
-def broken_before(use: Use, old: dict[str, Any]) -> bool:
-    return use.kind == "card" and any(node.type not in old for node in use.nodes)
+def lacks_a_node(use: Use, nodes: dict[str, Any]) -> bool:
+    return use.kind == "card" and any(node.type not in nodes for node in use.nodes)
 
 
 def _node(used: UsedNode, old: dict[str, Any], new: dict[str, Any] | None) -> Broken | None:

@@ -36,7 +36,7 @@ class Look:
 
 @dataclass(frozen=True)
 class Card:
-    """How one card or saved graph came out: the same, changed to look at, or broken before."""
+    """How one card or saved graph came out: `same`, `works_now` (this pack brought the node it lacked), `needs_mending`, or `broken_before` and still so."""
 
     name: str
     kind: str
@@ -154,8 +154,8 @@ def _same_pack(owner: str, offer: Offer) -> bool:
 def _judge(call: Call, uses: list[Use], was: Look, look: Look, offer: Offer, anyway: bool) -> list[Card]:
     cards = []
     for use in uses:
-        if changes.broken_before(use, was.nodes):
-            cards.append(Card(use.name, use.kind, "broken_before"))
+        if changes.lacks_a_node(use, was.nodes):
+            cards.append(Card(use.name, use.kind, "broken_before" if changes.lacks_a_node(use, look.nodes) else "works_now"))
             continue
         wrong = changes.broken(use, was.nodes, look.nodes)
         why = call.say(f"packs.why.{wrong[0].kind}", node=wrong[0].node, what=wrong[0].what) if wrong else ""

@@ -116,8 +116,10 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
 
 
 def _outcome(call: Call, chosen: Offer, fits: fitting.Fits) -> Iterator[str]:
-    to_mend, before = (sorted({card.name for card in fits.cards if card.verdict == verdict}) for verdict in ("needs_mending", "broken_before"))
+    new, to_mend, before = (sorted({card.name for card in fits.cards if card.verdict == verdict}) for verdict in ("works_now", "needs_mending", "broken_before"))
     yield call.say("packs.works", pack=chosen.name) if to_mend else call.say("packs.fits", pack=chosen.name)
+    if new:
+        yield call.say("packs.works_now", uses=", ".join(new))
     if to_mend:
         yield call.say("packs.to_mend", uses=", ".join(to_mend))
     if before:

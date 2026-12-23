@@ -40,6 +40,7 @@
  "packs.next.wait": "一、二分かかります。待ってから結果を伝えてください。",
  "packs.fits": "{pack} はここで動きます。今までのものもすべてそのまま動きます。",
  "packs.works": "{pack} はここで動きます。",
+ "packs.works_now": "次のものが使えるようになりました: {uses}。",
  "packs.to_mend": "保存したワークフローのうち、直さないと動かないもの: {uses}。",
  "packs.broken_before": "次のものは以前から動いていません: {uses}。",
  "packs.page_not_checked": "Edge も Chrome も見つからなかったため、画面は確かめていません。",

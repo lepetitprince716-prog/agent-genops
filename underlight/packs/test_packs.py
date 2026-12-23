@@ -253,7 +253,7 @@ class Changes(unittest.TestCase):
     def test_a_node_that_was_missing_before_is_not_the_new_versions_fault(self):
         without = {name: node for name, node in NODES.items() if name != LENS}
         self.assertEqual(changes.broken(self.card, without, without), [])
-        self.assertTrue(changes.broken_before(self.card, without))
+        self.assertTrue(changes.lacks_a_node(self.card, without))
         self.assertEqual([one.kind for one in changes.broken(self.card, NODES, without)], ["node_gone"])
 
 
@@ -286,6 +286,11 @@ class Verdict(InAFolder):
         self.assertEqual((code, facts["use"]), ("pack_breaks_use", "Saved"))
         self.assertEqual([card.verdict for card in judge(Changes.saved, True)], ["needs_mending"])
         self.assertEqual(self.code(judge, Changes.card, True)[0], "pack_breaks_use")
+
+    def test_a_card_that_lacked_a_node_works_once_the_pack_brings_it(self):
+        without = {name: node for name, node in NODES.items() if name != LENS}
+        judge = lambda now: [card.verdict for card in fitting._judge(self.call, [Changes.card], fitting.Look(without), fitting.Look(now), self.offer, False)]
+        self.assertEqual((judge(NODES), judge(without)), (["works_now"], ["broken_before"]))
 
     def test_the_page_error_of_a_new_version_is_heard_and_an_old_one_is_not_blamed(self):
         said = json.loads((HERE / "captured" / "page_says.json").read_text(encoding="utf-8"))
@@ -399,10 +404,11 @@ class Asking(InAFolder):
                 self.assertEqual(caught.exception.code, "fitting_room_taken")
 
     def test_the_outcome_names_what_has_to_be_mended_and_what_was_broken_before(self):
-        fits = fitting.Fits([fitting.Card("Lens", "workflow", "needs_mending"), fitting.Card("Old", "card", "broken_before")], False, True, [], {})
+        fits = fitting.Fits([fitting.Card("Lens", "workflow", "needs_mending"), fitting.Card("Old", "card", "broken_before"), fitting.Card("Joints", "card", "works_now")], False, True, [], {})
         with mock.patch.object(operations, "_restart_too", return_value=False):
             said = " ".join(operations._outcome(self.call, an_offer(), fits))
         self.assertTrue("Lens" in said and "Old" in said and "Chrome" in said)
+        self.assertIn(self.call.say("packs.works_now", uses="Joints"), said)
         self.assertNotIn("everything you had", said)
 
 

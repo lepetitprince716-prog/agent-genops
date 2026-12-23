@@ -40,6 +40,7 @@
  "packs.next.wait": "1~2분 걸립니다. 기다린 뒤 결과를 알려 주세요.",
  "packs.fits": "{pack}은(는) 여기서 잘 작동하고, 쓰던 것도 모두 그대로 작동합니다.",
  "packs.works": "{pack}은(는) 여기서 잘 작동합니다.",
+ "packs.works_now": "이제 쓸 수 있는 것: {uses}.",
  "packs.to_mend": "저장한 워크플로 가운데 고쳐야 다시 작동하는 것: {uses}.",
  "packs.broken_before": "다음은 전부터 작동하지 않았습니다: {uses}.",
  "packs.page_not_checked": "Edge나 Chrome을 찾지 못해 화면은 확인하지 않았습니다.",
