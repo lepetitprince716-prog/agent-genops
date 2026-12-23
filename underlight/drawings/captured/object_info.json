@@ -348,6 +348,12 @@
       "tooltip": "The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together.",
       "default": false
      }
+    ],
+    "like": [
+     "IMAGE",
+     {
+      "tooltip": "The picture the colours should come from. A colour it does not have is exchanged for one it has. Only for a picture that was drawn anew, and not beside a palette."
+     }
     ]
    }
   },
@@ -362,7 +368,8 @@
    "optional": [
     "coloured",
     "ground",
-    "redrawn"
+    "redrawn",
+    "like"
    ]
   },
   "is_input_list": false,

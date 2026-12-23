@@ -395,6 +395,23 @@ class Redrawn(unittest.TestCase):
         self.assertLess(np.abs(painted[100, [100, 700]] - wall).max(), 0.02)
         self.assertLess(np.abs(painted[550, [100, 700]] - ground).max(), 0.02)
 
+    def test_what_the_other_picture_does_not_have_takes_its_colours_and_the_rest_stays(self) -> None:
+        orange, violet, lilac, skin = (np.array(colour, np.float32) for colour in ((0.92, 0.50, 0.10), (0.35, 0.33, 0.60), (0.72, 0.68, 0.88), (0.93, 0.76, 0.66)))
+        like = np.zeros((90, 120, 3), np.float32)
+        like[:45], like[45:] = violet, lilac
+        self.add(self.box(100, 100, 300, 300), orange)
+        self.add(self.box(100, 300, 300, 500), orange * 0.55)
+        self.add(self.box(100, 500, 300, 700), violet)
+        self.add(self.box(300, 300, 400, 500), skin)
+        areas, guide = areas_redrawn(self.marks, self.guide, ground=False, like=like)
+        painted = areas.picture((600, 800))
+        light, dark = painted[200, 200], painted[200, 400]
+        self.assertLess(min(np.abs(light - violet).max(), np.abs(light - lilac).max()), 0.02)
+        self.assertGreater(np.abs(light - dark).max(), 0.2)
+        for at, colour in (((200, 600), violet), ((350, 400), skin), ((550, 100), SKY)):
+            self.assertLess(np.abs(painted[at] - colour).max(), 0.02)
+        self.assertLess(np.abs(guide[200, 200] - light).max(), 0.05)
+
 
 if __name__ == "__main__":
     unittest.main()

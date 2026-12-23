@@ -6,7 +6,7 @@
 | `Areas.changed({"3": "#c23a2e", "#ffffff": "#f4e9d8"})` | new colours by number, or for everything that has a colour now |
 | `Areas.divided(cover, lines)` | divided along lines somebody drew across an opening. New areas are numbered on, so earlier colours stay where they are |
 | `areas.enlarged(labels, shape)` | the map in the size of the drawing, with smooth edges |
-| `areas_redrawn(marks, guide, palette, ground)` | the same for a picture that a model drew anew, as models that edit pictures do. It closes the lines that the drawing leaves open, so its own areas say what belongs together and the drawn lines say where a colour ends. Without `ground` the empty paper around what is drawn gets one colour |
+| `areas_redrawn(marks, guide, palette, ground, like)` | the same for a picture that a model drew anew, as models that edit pictures do. It closes the lines that the drawing leaves open, so its own areas say what belongs together and the drawn lines say where a colour ends. Without `ground` the empty paper around what is drawn gets one colour. With `like`, a colour that this other picture does not have is exchanged for one it has (`matching.py`); skin and the paper stay |
 | `regions`, `split`, `paint` | the three steps inside: areas from lines, divided where the guide shows two materials, one colour each |
 | `shade`, `stack` | what is left of the guide as a shadow and a light layer |
 

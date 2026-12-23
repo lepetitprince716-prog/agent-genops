@@ -35,13 +35,14 @@ class LayFlats(io.ComfyNode):
                 io.String.Input("colours", default="{}", tooltip='{"3": "#c23a2e"} paints area 3. {"#ffffff": "#f4e9d8"} changes every area of that colour.'),
                 io.Boolean.Input("ground", default=True, optional=True, tooltip="Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Only for a picture that was drawn anew."),
                 io.Boolean.Input("redrawn", default=False, optional=True, tooltip="The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together."),
+                io.Image.Input("like", optional=True, tooltip="The picture the colours should come from. A colour it does not have is exchanged for one it has. Only for a picture that was drawn anew, and not beside a palette."),
             ],
             outputs=[LaidType.Output("flats", display_name="flats"), io.Image.Output("picture", display_name="picture")],
         )
 
     @classmethod
-    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True, redrawn: bool = False) -> io.NodeOutput:
-        guide = coloured[0, ..., :3].float().cpu().numpy() if coloured is not None else None
+    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True, redrawn: bool = False, like: torch.Tensor | None = None) -> io.NodeOutput:
+        guide = _colours(coloured)
         only = np.stack([of_hex(colour) for colour in palette.lower().split()]) / 255 if palette.strip() else None
         if areas:
             path = Path(folder_paths.get_annotated_filepath(areas))
@@ -49,7 +50,7 @@ class LayFlats(io.ComfyNode):
         else:
             shade = None
             if guide is not None and redrawn:
-                found, guide = areas_redrawn(drawing.marks, guide, only, ground)
+                found, guide = areas_redrawn(drawing.marks, guide, only, ground, _colours(like))
             else:
                 found = find_areas(drawing.marks, guide, only)
             if guide is not None:
@@ -57,6 +58,10 @@ class LayFlats(io.ComfyNode):
                 shade = shade_of(sized(guide, shape), found.picture(), sized(drawing.marks[..., 3:].repeat(3, 2), shape)[..., 0])
         laid = Laid(drawing, found.changed(chart.read(colours)), shade, shadow)
         return io.NodeOutput(laid, torch.from_numpy(laid.picture().astype(np.float32))[None])
+
+
+def _colours(picture: torch.Tensor | None) -> np.ndarray | None:
+    return picture[0, ..., :3].float().cpu().numpy() if picture is not None else None
 
 
 class SaveFlats(io.ComfyNode):

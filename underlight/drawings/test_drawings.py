@@ -203,6 +203,7 @@ class OnTheDesk(unittest.TestCase):
         self.assertEqual((version.card, version.choice), ("flat_colours", "picture"))
         self.assertLess(given["UnderlightExample"]["megapixels"], 0.1, "larger, and its people and flowers come into the figure")
         self.assertIs(given["UnderlightFlats"]["ground"], False)
+        self.assertEqual(graph[given["UnderlightFlats"]["like"][0]]["class_type"], "UnderlightExample")
 
     def test_files_that_only_other_cards_load_do_not_stop_it(self) -> None:
         paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")

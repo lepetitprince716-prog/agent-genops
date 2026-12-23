@@ -8,6 +8,7 @@ from .aligning import moved, offset
 from .areas import Areas, areas_by_colour, sized, strong, work_shape
 from .colour import oklab
 from .graph import pairs
+from .matching import matched
 from .painting import paint
 from .paper import empty_paper, most_frequent
 from .regions import regions
@@ -20,8 +21,8 @@ _OTHER = 0.12
 _STICK = 30
 
 
-def areas_redrawn(marks: np.ndarray, guide: np.ndarray, palette: np.ndarray | None = None, ground: bool = True) -> tuple[Areas, np.ndarray]:
-    """The areas of a drawing that a model drew and coloured anew, in flat colours. Without `ground` its empty paper gets one colour, the one it has there most often.
+def areas_redrawn(marks: np.ndarray, guide: np.ndarray, palette: np.ndarray | None = None, ground: bool = True, like: np.ndarray | None = None) -> tuple[Areas, np.ndarray]:
+    """The areas of a drawing that a model drew and coloured anew, in flat colours. Without `ground` its empty paper gets one colour, the one it has there most often. With `like`, colours that this other picture does not have are exchanged for its own.
 
     Also the picture as it is then, for its shadows."""
     shape = work_shape(marks.shape)
@@ -42,7 +43,24 @@ def areas_redrawn(marks: np.ndarray, guide: np.ndarray, palette: np.ndarray | No
         colours[clear] = colour if palette is None else palette[np.linalg.norm(oklab(palette) - oklab(colour[None]), axis=1).argmin()]
         ink = cover[..., None]
         guide = np.where(paper[..., None], colours[parts] * (1 - ink) + _INK * ink, guide).astype(np.float32)
+    if like is not None and palette is None:
+        colours, guide = _after(colours, parts, like, clear, guide)
     return areas_by_colour(np.rint(colours[parts] * 255).astype(np.uint8), cover, unit), guide
+
+
+def _after(colours: np.ndarray, parts: np.ndarray, like: np.ndarray, clear: np.ndarray | None, guide: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The colours and the picture they come from, both after another picture. Its shadows stay as strong as they were."""
+    used, which = np.unique(colours, axis=0, return_inverse=True)
+    which = which.ravel()
+    sizes = np.bincount(which, np.bincount(parts.ravel(), minlength=len(colours)), len(used))
+    stays = np.bincount(which, clear, len(used)) > 0 if clear is not None else np.zeros(len(used), bool)
+    there = sizes > 0
+    fresh = used.copy()
+    fresh[there] = matched(used[there], sizes[there], like, stays[there])
+    changed = fresh[which]
+    moved_on = (changed != colours).any(1)[parts][..., None]
+    light = (guide.mean(2, keepdims=True) + _INK) / (colours[parts].mean(2, keepdims=True) + _INK)
+    return changed, np.where(moved_on, changed[parts] * light, guide).clip(0, 1).astype(np.float32)
 
 
 def _fitted(painted: np.ndarray, colours: np.ndarray, guide: np.ndarray, lines: np.ndarray, cover: np.ndarray, unit: float) -> tuple[np.ndarray, np.ndarray]:

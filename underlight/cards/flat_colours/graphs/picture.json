@@ -433,7 +433,11 @@
     0
    ],
    "ground": false,
-   "redrawn": true
+   "redrawn": true,
+   "like": [
+    "like",
+    0
+   ]
   }
  },
  "save": {
