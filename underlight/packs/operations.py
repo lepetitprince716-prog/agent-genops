@@ -45,7 +45,7 @@ def _adding(call: Call, pack: str, anyway: bool = False) -> dict[str, Any]:
     chosen = offer(pack)
     # The person reads this, whichever language the asking AI speaks.
     call = replace(call, language=settings.language(call))
-    return {"pack": chosen.name, "does": call.say(f"packs.does.{chosen.id}"), "terms": call.say(f"packs.terms.{chosen.id}"), "size": call.say("packs.megabytes", number=_megabytes(call, chosen))}
+    return {"pack": chosen.name, "does": call.say(f"packs.does.{chosen.id}"), "terms": call.say(f"packs.terms.{chosen.id}"), "size": size_of(call, chosen)}
 
 
 @operation(writes=True, asks=_adding)
@@ -217,6 +217,11 @@ def _bytes(call: Call, chosen: Offer) -> int:
     home = sets.home(call)
     here = [wheels()[entry["file"]] for entry in lock["wheels"]] if lock else []
     return chosen.bytes + sum(wheel.bytes for wheel in here if not (home / "python" / wheel.folder).is_dir())
+
+
+def size_of(call: Call, chosen: Offer) -> str:
+    """How large its download is, as a person reads it."""
+    return call.say("packs.megabytes", number=_megabytes(call, chosen))
 
 
 def _megabytes(call: Call, chosen: Offer) -> int:

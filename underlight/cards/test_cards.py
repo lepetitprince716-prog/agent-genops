@@ -247,6 +247,15 @@ class Older(Desk):
         self.assertEqual((caught.exception.code, caught.exception.facts), ("comfyui_lacks", {"node": "ConditioningZeroOut", "version": "0.45.0"}))
         self.assertEqual(sheets.recent(call), [])
 
+    def test_a_step_that_needs_a_pack_says_which_and_how_large_before_it_is_fetched(self):
+        call = self.call("page")
+        known = call.running().get.side_effect
+        call.running().get.side_effect = lambda path: {} if path.endswith("/SkinTokensGenerator") else known(path)
+        graph = json.loads((Path(drawing.__file__).parent / "give_it_bones" / "graphs" / "skintokens.json").read_text("utf-8"))
+        with self.assertRaises(Trouble) as caught:
+            laying._definitions(call, graph)
+        self.assertEqual((caught.exception.code, caught.exception.facts), ("pack_missing", {"pack": "SkinTokens", "size": "19 MB"}))
+
 
 class Canvas(Desk):
     def setUp(self):
