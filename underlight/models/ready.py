@@ -298,15 +298,15 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
         owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
-        name, place = _name(call, owner), ""
+        name, noted, place = _name(call, owner), "", ""
 
-        def moved(host: str) -> None:
-            nonlocal place
-            place = host
+        def note(sentence: str, host: str) -> None:
+            nonlocal noted, place
+            noted, place = sentence, host
 
         def report(done: int, doing: str) -> None:
             speed = pace.at(past + done) if doing == "download" else 0
-            key, facts = ("hub.nearer", {"place": place}) if place and doing == "download" else (f"models.doing.{doing}", {})
+            key, facts = (noted, {"place": place}) if noted and doing == "download" else (f"models.doing.{doing}", {})
             if pace.due(key + place, done == item.file["bytes"]):
                 seconds = round((total - past - done) / speed) if speed else None
                 progress.at(past + done, total, doing=call.say(key, name=name, **facts), said={"text": key, "name": called(owner), **facts}, name=name, model=owner, file=item.file["name"],
@@ -316,7 +316,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
 
         report(0 if item.lying else item.arrived, "check" if item.lying else "download")
         began = time.monotonic()
-        if aside := _bring(call, owner, called(owner), item, report, moved):
+        if aside := _bring(call, owner, called(owner), item, report, note):
             damaged.append(kept.said(call, aside, item.target.name))
         if not item.lying:
             _remember_speed(call, item.file["bytes"] - item.arrived, time.monotonic() - began)
@@ -330,7 +330,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     return {"models": wanted, **({"say": " ".join(damaged)} if damaged else {})}
 
 
-def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any, moved: Any) -> Path | None:
+def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any, note: Any) -> Path | None:
     """Returns where the damaged file lies that was there before."""
     aside = None
     again = Repair("get_ready", {"model": owner})
@@ -346,7 +346,7 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
             unlike, lying = lying, elsewhere(call, [item.file]).get(item.file["id"])
         if item.lying:
             raise Trouble("another_file_there", again, name=name, file=unlike.name, folder=shown(unlike.parent), size=told_size(plan(call, [owner]).download))
-        fetch(item.file, item.target, report, moved)
+        fetch(item.file, item.target, report, note)
         return aside
     except Stopped as stopped:
         if stopped.damaged:

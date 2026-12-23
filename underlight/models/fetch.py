@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import os
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -10,12 +9,12 @@ from ..hub import nearest
 from .model_list import link
 
 
-def fetch(file: dict[str, Any], target: Path, report: nearest.Report, moved: Callable[[str], None] = lambda host: None) -> None:
+def fetch(file: dict[str, Any], target: Path, report: nearest.Report, note: nearest.Note = lambda key, host: None) -> None:
     """Bring a listed file from the nearest of its sources and of the places that keep copies of them."""
     places = [link(source) for source in file["sources"]]
     if "login" not in file:
         places = list(dict.fromkeys([*places, *(other for place in places for other in nearest.also(place))]))
-    nearest.fetch(places, target, file["bytes"], file["sha256"], report, moved)
+    nearest.fetch(places, target, file["bytes"], file["sha256"], report, note)
 
 
 def take_over(file: dict[str, Any], lying: Path, target: Path, report: nearest.Report) -> bool:

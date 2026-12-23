@@ -70,5 +70,6 @@
  "hub.persons_turn": "都准备好了，放在桌面上。下一步由本人来做，你代替不了。",
  "hub.next.persons_turn": "用一句话告诉对方在桌面上做什么，然后在这里等，或者先做别的。",
  "trouble.lost_elsewhere": "“{sheet}”在别人的电脑上画着的时候，ComfyUI 关掉了。你写的都还在。那张画完没有，只有那边知道。",
- "hub.nearer": "{name}：改从 {place} 下载，这里连它更快。下完会核对指纹。"
+ "hub.nearer": "{name}：改从 {place} 下载，这里连它更快。下完会核对指纹。",
+ "hub.again": "{name}：刚才下载的内容不对，已经丢掉。现在从头再下一次。"
 }

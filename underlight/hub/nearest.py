@@ -27,12 +27,18 @@ NUMBERS: dict[str, Any] = {name: value for name, value in _KNOWN.items() if name
 BLOCK = 1 << 20
 _STEADY = 3
 """Seconds over which a speed is measured."""
+_WORDS = 16 << 10
+"""An answer below this may be somebody's words."""
 _HEADERS = {"User-Agent": "Mozilla/5.0 (file downloader)", "Accept-Encoding": "identity"}
 
 Report = Callable[[int, str], None]
 """Called several times a second with the bytes that are safely here and what is being done: download, check or copy. It may raise to stop."""
 Proof = str | Callable[[Path], bool]
-"""The SHA-256 of the file, or for an archive that is packed anew now and then, whether it holds what it should."""
+"""The SHA-256 of the file, or for an archive that is packed anew now and then, whether it holds what it should. What it stumbles over is not the right file."""
+Note = Callable[[str, str], None]
+"""Called with the key of a sentence the person should read now and the host it names: `hub.nearer` when the rest comes from another place, `hub.again` when wrong bytes were thrown away."""
+SCANNER = (0.2, 0.5, 1, 2, 4, None)
+"""Pauses while a virus scanner may hold a new file."""
 
 
 class Broken(Exception):
@@ -41,6 +47,10 @@ class Broken(Exception):
 
 class Useless(Exception):
     """This place cannot give us the file: gone, behind a login, or another file under the same name."""
+
+
+class _OtherLength(Useless):
+    """It answers with a file, but not one of the length we know."""
 
 
 class Stopped(Exception):
@@ -67,14 +77,15 @@ def also(address: str) -> list[str]:
 
 _busy: dict[str, threading.Lock] = {}
 _small: dict[int, float] = {}
+_LIED = -2
 _known: dict[str, tuple[float, int]] = {}
-"""Hosts that did well (1) or badly (-1), and when."""
+"""Hosts that did well (1), badly (-1) or gave wrong bytes (_LIED), and when."""
 _compared: dict[str, float] = {}
 """Hosts nobody was faster than, and until when that is taken for granted. On a line that is slow everywhere each of many small files would pay for it again."""
 
 
-def fetch(addresses: list[str], target: Path, size: int, proof: Proof, report: Report, moved: Callable[[str], None] = lambda host: None) -> None:
-    """Load into `<name>.part` and rename once it is proven. Goes on where an earlier try stopped. `moved` hears the new host when the place changes."""
+def fetch(addresses: list[str], target: Path, size: int, proof: Proof, report: Report, note: Note = lambda key, host: None) -> None:
+    """Load into `<name>.part` and rename once it is proven. Goes on where an earlier try stopped."""
     turn = _busy.setdefault(os.path.normcase(target), threading.Lock())
     while not turn.acquire(timeout=0.25):
         report(0, "download")
@@ -87,12 +98,19 @@ def fetch(addresses: list[str], target: Path, size: int, proof: Proof, report: R
             if size <= NUMBERS["small"]:
                 _small[id(part)] = time.monotonic()
             try:
-                _load(addresses, target, part, size, proof, report, moved)
+                _load(addresses, target, part, size, proof, report, note)
             finally:
                 _small.pop(id(part), None)
             part.flush()
             os.fsync(part.fileno())
-        settle(part_of(target), target)
+        try:
+            settle(part_of(target), target)
+        except (FileNotFoundError, PermissionError):
+            # Another program that waited for the part may have given it its name.
+            with held(part_of(target), lambda: report(size, "check")):
+                here = _is_it(target, size, proof, report)
+            if not here:
+                raise
     finally:
         if here:
             try:
@@ -102,59 +120,73 @@ def fetch(addresses: list[str], target: Path, size: int, proof: Proof, report: R
         turn.release()
 
 
-def _load(addresses: list[str], target: Path, part: BinaryIO, size: int, proof: Proof, report: Report, moved: Callable[[str], None]) -> None:
-    left, alone, damaged = _nearest_first(addresses), False, False
+def _load(addresses: list[str], target: Path, part: BinaryIO, size: int, proof: Proof, report: Report, note: Note) -> None:
+    left, apart, damaged = _nearest_first(addresses), False, False
+    unlike: list[str] = []
     if size_of(part) > size:
         part.truncate(0)
     while left:
-        load = _Load(left[:1] if alone else left, part, size, report, moved)
-        try:
-            load.run()
-        except Broken:
-            if not alone:
-                break
-            left.pop(0)
-            if left:
-                part.truncate(0)
-            continue
+        load = _Load(left, part, size, report, note, apart=apart)
+        full = load.run()
+        unlike += load.unlike
+        if not full:
+            break
         if _proven(load, target, proof):
             return
         log.warning("%s from %s was not the right file and was thrown away", target.name, ", ".join(load.givers) or "an earlier try")
         damaged = True
         part.truncate(0)
-        if alone or not load.older and len(load.givers) == 1:
-            left = [place for place in left if place != load.givers[-1]]
-        else:
-            # Nobody knows whose bytes were wrong. From here on one place gives the whole file.
-            alone = True
-            left = sorted((place for place in left if place not in load.out), key=lambda place: place not in load.givers[-1:])
-    if callable(proof) and (damaged or load.out >= set(addresses)):
-        for place in addresses:
-            part.truncate(0)
-            load = _Load([place], part, None, report, moved)
-            try:
-                load.run()
-            except Broken:
-                continue
-            part.flush()
-            if proof(part_of(target)):
-                return
-            damaged = True
+        note("hub.again", "")
+        left = [place for place in left if place not in load.out]
+        if len(load.givers) == 1 and not load.older:
+            unlike += load.givers
+            left.remove(load.givers[0])
+            _remember(load.givers[0], _LIED)
+        elif load.givers:
+            # Nobody knows whose bytes were wrong. From here on one place gives the whole file, first one that gave none of them.
+            apart = True
+            for place in load.givers:
+                _remember(place, -1)
+            left.sort(key=lambda place: place in load.givers)
+    if callable(proof) and unlike:
+        for place in dict.fromkeys(unlike):
+            load = _Load([place], part, None, report, note, most=_most(size))
+            if load.run():
+                if _proven(load, target, proof):
+                    return
+                damaged = True
         part.truncate(0)
     raise Stopped(size_of(part), damaged)
 
 
 def _proven(load: _Load, target: Path, proof: Proof) -> bool:
     load.part.flush()
-    return load.whole.hexdigest() == proof if isinstance(proof, str) else proof(part_of(target))
+    right = load.whole.hexdigest() == proof if isinstance(proof, str) else _holds(proof, part_of(target))
+    if right and load.givers:
+        _remember(load.givers[-1], 1)
+    return right
+
+
+def _holds(proof: Callable[[Path], bool], path: Path) -> bool:
+    try:
+        return proof(path)
+    except Exception as error:  # a damaged archive can break its reader in any way
+        log.info("%s is not the right file: %s: %s", path.name, type(error).__name__, error)
+        return False
+
+
+def _most(size: int) -> int:
+    """No archive grows beyond this by being packed anew."""
+    return 2 * size + BLOCK
 
 
 def _nearest_first(addresses: list[str]) -> list[str]:
-    def rank(address: str) -> int:
-        at, good = _known.get(_host(address), (0, 0))
-        return -good if at and time.monotonic() - at < NUMBERS["remember"] else 0
+    return sorted(dict.fromkeys(addresses), key=lambda address: -_did(address))
 
-    return sorted(dict.fromkeys(addresses), key=rank)
+
+def _did(address: str) -> int:
+    at, good = _known.get(_host(address), (0, 0))
+    return good if at and time.monotonic() - at < NUMBERS["remember"] else 0
 
 
 def _host(address: str) -> str:
@@ -162,14 +194,14 @@ def _host(address: str) -> str:
 
 
 def _remember(address: str, good: int) -> None:
-    _known[_host(address)] = (time.monotonic(), good)
+    _known[_host(address)] = (time.monotonic(), good if good > 0 else min(good, _did(address)))
 
 
 class _Line:
     """One open connection. It reads ahead until `enough` lies waiting, so whoever takes nothing rests it."""
 
-    def __init__(self, address: str, start: int, size: int | None) -> None:
-        self.address, self.at, self.size = address, start, size
+    def __init__(self, address: str, start: int, size: int | None, most: int) -> None:
+        self.address, self.at, self.size, self.most = address, start, size, most
         self.began = time.monotonic()
         self.got = 0
         self.start = start
@@ -254,20 +286,17 @@ class _Line:
             raise Useless("goes on at another place than asked")
         told = reached.rsplit("/", 1)[-1] if answer.status == 206 else answer.headers.get("Content-Length") or ""
         told = int(told) if told.isdigit() else None
-        if told is not None and self.size is not None and told != self.size:
-            raise Useless(f"offers {told} bytes instead of {self.size}")
+        if told is not None and (told > self.most if self.size is None else told != self.size):
+            raise _OtherLength(f"offers {told} bytes instead of {self.size or self.most}")
         if answer.headers.get_content_type() == "text/html":
             raise Useless("answers with a web page")
         if (answer.headers.get("Content-Encoding") or "identity") != "identity":
             raise Useless("packs the file differently")
-        while not self.finished:
-            block = answer.read1(BLOCK)
-            if not block:
-                break
-            if not self.start and not self.got and block.lstrip()[:1] == b"<":
-                raise Useless("answers with a web page")
+        for block in self._pieces(answer, told is None and not self.start):
             if self.size is not None:
                 block = block[: self.size - self.start - self.got]
+            elif self.got + len(block) > self.most:
+                raise _OtherLength(f"does not end after {self.most} bytes")
             with self._turn:
                 self._turn.wait_for(lambda: self._closed or self._waiting < NUMBERS["enough"])
                 if self._closed:
@@ -285,33 +314,53 @@ class _Line:
         whole = told is not None and self.start + self.got >= told or told is None and getattr(answer, "chunked", False)
         if self.finished or whole and self.size is None:
             raise _Over
-        raise Useless(f"offers {self.start + self.got} bytes instead of {self.size}") if whole else Broken("the connection was closed early")
+        raise _OtherLength(f"offers {self.start + self.got} bytes instead of {self.size}") if whole else Broken("the connection was closed early")
+
+    def _pieces(self, answer: Any, unsure: bool) -> Iterator[bytes]:
+        """An answer that does not say its length may be a few words instead of the file. They are held back until there are more."""
+        early = b""
+        while not self.finished and (block := answer.read1(BLOCK)):
+            early += block
+            if not self.start and not self.got and early[:99].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] == b"<":
+                raise Useless("answers with a web page")
+            if not unsure or len(early) >= min(_WORDS, self.size or _WORDS):
+                yield early
+                early, unsure = b"", False
+        if early and self.size is None:
+            yield early
 
 
 class _Load:
     """The way from an open part to a full one: which line gives the bytes, and when others are tried."""
 
-    def __init__(self, places: list[str], part: BinaryIO, size: int | None, report: Report, moved: Callable[[str], None]) -> None:
-        self.places, self.part, self.size, self.report, self.moved = places, part, size, report, moved
+    def __init__(self, places: list[str], part: BinaryIO, size: int | None, report: Report, note: Note, apart: bool = False, most: int = 0) -> None:
+        self.places, self.part, self.size, self.report, self.note = places, part, size, report, note
+        self.apart, self.most = apart, most
+        """`apart`: no place goes on with the bytes of another."""
         self.whole = hash_from(part, lambda done: report(done, "check"))
         self.done = size_of(part)
         self.older = self.done > 0
         self.givers: list[str] = []
         self.out: set[str] = set()
+        self.unlike: list[str] = []
         self.failed: Counter[str] = Counter()
         self.line: _Line | None = None
         self.rivals: list[_Line] = []
         self.last = ""
         self.watch, self.until, self.again = 0.0, 0.0, NUMBERS["again"]
         self.mark = (0.0, 0)
+        self.had = 0
 
-    def run(self) -> None:
+    def run(self) -> bool:
+        """Whether the part is full now."""
         try:
             while self.size is None or self.done < self.size:
                 self.report(self.done, "download")
                 if self._gives_way():
                     continue
                 if self.line is None and not self._open():
+                    if not self.rivals and not self._others():
+                        return False
                     continue
                 try:
                     self._keep(self.line.take(0.25))
@@ -323,8 +372,7 @@ class _Load:
                         break
                     self._lost(self.line, Broken("ended early"))
             self.report(self.done, "download")
-            if self.line:
-                _remember(self.line.address, 1)
+            return True
         finally:
             for line in (*self.rivals, *filter(None, [self.line])):
                 line.close()
@@ -355,6 +403,13 @@ class _Load:
         busy = {line.address for line in (*self.rivals, *filter(None, [self.line]))}
         return [place for place in self.places if place not in self.out and place not in busy and self.failed[place] < NUMBERS["tries"]]
 
+    def _hear(self, place: str) -> _Line:
+        return _Line(place, self.done if not self.apart or self.givers == [place] else 0, self.size, self.most)
+
+    def _empty(self) -> None:
+        self.part.truncate(0)
+        self.done, self.whole, self.givers = 0, hashlib.sha256(), []
+
     def _open(self) -> bool:
         if ready := [rival for rival in self.rivals if rival.got]:
             self._take(min(ready, key=_Line.seconds_left))
@@ -364,14 +419,13 @@ class _Load:
             time.sleep(0.05)
             return False
         if not (others := self._others()):
-            raise Broken("no place is left")
-        place = min(others, key=lambda place: self.failed[place])
+            return False
+        place = min(others, key=lambda place: (_did(place) == _LIED, self.apart and place not in self.givers and self.done > 0, self.failed[place]))
         if self.failed[place]:
             self._pause(NUMBERS["pauses"][min(self.failed[place], len(NUMBERS["pauses"])) - 1])
         if self.size is None:
-            self.part.truncate(0)
-            self.done, self.whole = 0, hashlib.sha256()
-        self._begin(_Line(place, self.done, self.size))
+            self._empty()
+        self._begin(self._hear(place))
         return True
 
     def _begin(self, line: _Line) -> None:
@@ -379,15 +433,16 @@ class _Load:
         host = _host(line.address)
         self.watch = max(time.monotonic() + NUMBERS["listen"], _compared.get(host, 0))
         self.mark = (time.monotonic(), line.got)
-        if self.last and host != self.last:
-            self.moved(host)
-        self.last = host
+        if self.apart and self.givers != [line.address]:
+            self._empty()
+        elif self.last and host != self.last:
+            self.note("hub.nearer", host)
+        self.last, self.had = host, self.done
 
     def _take(self, line: _Line) -> None:
         if self.line:
             _remember(self.line.address, -1)
             self.line.close()
-        _remember(line.address, 1)
         self.rivals.remove(line)
         self._begin(line)
         self._end_trial()
@@ -405,8 +460,12 @@ class _Load:
         line.close()
         if isinstance(reason, Useless):
             self.out.add(line.address)
+            if isinstance(reason, _OtherLength):
+                self.unlike.append(line.address)
         else:
-            self.failed[line.address] = 1 if line.got > 8 * BLOCK else self.failed[line.address] + 1
+            # Only what the file gained counts: a place may begin at nothing every time.
+            gained = line is self.line and self.done - self.had > NUMBERS["enough"]
+            self.failed[line.address] = 1 if gained else self.failed[line.address] + 1
         _remember(line.address, -1)
         if line is self.line:
             self.line = None
@@ -425,9 +484,9 @@ class _Load:
             return
         if not self.rivals:
             speed = line.speed()
-            others = self._others()
+            others = [place for place in self._others() if _did(place) != _LIED]
             if others and speed < NUMBERS["decent"] and self.size - self.done > NUMBERS["worth"] * speed:
-                self.rivals = [_Line(place, self.done, self.size) for place in others]
+                self.rivals = [self._hear(place) for place in others]
                 self.until = now + NUMBERS["trial"]
             else:
                 self.watch = now + 1
@@ -461,15 +520,24 @@ class _Load:
 
 
 def _is_it(path: Path, size: int, proof: Proof, report: Report) -> bool:
-    if not path.is_file() or path.stat().st_size != size:
+    if not path.is_file():
         return False
-    return hash_of(path, lambda done: report(done, "check")) == proof if isinstance(proof, str) else proof(path)
+    if callable(proof):
+        return path.stat().st_size <= _most(size) and _holds(proof, path)
+    return path.stat().st_size == size and hash_of(path, lambda done: report(done, "check")) == proof
 
 
 def _laid_beside(target: Path, size: int, proof: Proof, report: Report) -> bool:
     """A person may have loaded the file with their browser and put it here, under whatever name it got."""
+    def readable(path: Path) -> bool:
+        try:
+            return _is_it(path, size, proof, report)
+        except OSError as error:
+            log.info("%s was passed over: %s", path.name, error)
+            return False
+
     for path in target.parent.iterdir():
-        if path not in (target, part_of(target)) and ".damaged" not in path.name and _is_it(path, size, proof, report):
+        if path not in (target, part_of(target)) and ".damaged" not in path.name and readable(path):
             target.unlink(missing_ok=True)
             try:
                 os.link(path, target)
@@ -485,13 +553,23 @@ def part_of(target: Path) -> Path:
 
 
 def settle(part: Path, target: Path) -> None:
-    """Give the finished file its name."""
-    _when_free(lambda: os.replace(part, target))
+    """Give the finished file its name. The error names the file that is in the way."""
+    try:
+        _when_free(lambda: os.replace(part, target))
+    except PermissionError as error:
+        raise PermissionError(error.errno, error.strerror, str(target if _stuck(target) else part)) from None
+
+
+def _stuck(target: Path) -> bool:
+    try:
+        os.rename(target, target)
+        return not os.access(target, os.W_OK)
+    except OSError:
+        return target.exists()
 
 
 def _when_free(act: Callable[[], Any]) -> Any:
-    """A scanner may hold a file for a moment."""
-    for pause in (0.2, 0.5, 1, 2, 4, None):
+    for pause in SCANNER:
         try:
             return act()
         except PermissionError:
@@ -524,11 +602,12 @@ def size_of(part: BinaryIO) -> int:
 @contextmanager
 def held(path: Path, ask: Callable[[], None]) -> Iterator[BinaryIO]:
     """Open the part for one download only. The lock is the system's, so it is gone when the program is, however it ended."""
-    file = _when_free(lambda: open(path, "r+b" if path.exists() else "w+b"))
+    while not _locked(file := _when_free(lambda: open(path, "r+b" if path.exists() else "w+b"))):
+        # Whoever waits with the file open keeps the other from giving it its name.
+        file.close()
+        ask()
+        time.sleep(0.25)
     try:
-        while not _locked(file):
-            ask()
-            time.sleep(0.25)
         yield file
     finally:
         file.close()

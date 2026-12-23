@@ -22,7 +22,7 @@ class Fetching:
             self.progress.at(self.here)
 
         try:
-            nearest.fetch([place for address in places(pin) for place in nearest.also(address)], target, pin["bytes"], proof or pin["sha256"], report, lambda host: self._say("hub.nearer", place=host))
+            nearest.fetch([place for address in places(pin) for place in nearest.also(address)], target, pin["bytes"], proof or pin["sha256"], report, lambda key, host: self._say(key, place=host))
         except nearest.Stopped as stopped:
             code = "training_download_changed" if stopped.damaged else "training_download_failed"
             raise Trouble(code, Repair("get_trainer", {"name": self.name}), file=target.name, address=pin["url"], folder=str(target.parent)) from None
@@ -54,10 +54,7 @@ def _files(packed: Path) -> dict[str, bytes]:
 
 
 def _digest(packed: Path) -> str:
-    try:
-        files = _files(packed)
-    except (zipfile.BadZipFile, IndexError, OSError, ValueError):
-        return ""
+    files = _files(packed)
     total = hashlib.sha256()
     for name in sorted(files):
         total.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())

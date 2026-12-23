@@ -6,7 +6,7 @@ import { main, paper, quiet, sheet } from './parts.js'
 import { recipe } from './recipe.js'
 
 const GOING = ['starting', 'training', 'waiting']
-const TOLD = ['hub.nearer', 'training.putting_together']
+const TOLD = ['hub.nearer', 'hub.again', 'training.putting_together']
 
 export const edge = data => ({ fact: data.run ? say(`training.page.run.${data.run.state}`, { minutes: Math.max(1, Math.round(data.run.seconds_left / 60)) }) : '', pictures: (data.run?.samples ?? []).slice(0, 1).concat((data.run?.samples ?? []).slice(1).slice(-1)).map(sample => sampleAt(data, sample)) })
 

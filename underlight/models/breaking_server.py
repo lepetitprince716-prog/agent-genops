@@ -71,13 +71,19 @@ class BreakingServer:
             return
         if way == "gone":
             return self._short(to, 404, b"")
+        if way == "busy":
+            return self._short(to, 503, b"")
+        if way == "quota":
+            return self._short(to, 200, b'{"error": "come back tomorrow"}', "application/octet-stream", told=False)
+        if way == "endless":
+            return self._endless(to)
         if way == "login":
             return self._short(to, 200, b"<html>Sign in</html>", "text/html; charset=utf-8")
         if way in ("wrong_bytes", "wrong_then_breaks"):
             body = bytes(len(body))
         if way == "another_file":
             body = body[: len(body) // 2]
-        if way in ("no_resume", "whole_again"):
+        if way in ("no_resume", "whole_again", "whole_breaks"):
             start, status = 0, 200
         to.send_response(status)
         if status == 206:
@@ -96,6 +102,8 @@ class BreakingServer:
         if way in ("breaks", "no_resume") and self.broken.setdefault(way, 0) < 2:
             self.broken[way] += 1
             end = min(end, start + len(body) // 3)
+        if way == "whole_breaks":
+            end = end * 99 // 100
         if way in ("always_breaks", "wrong_then_breaks"):
             end = start + 1000
         if way == "falls_silent":
@@ -105,7 +113,7 @@ class BreakingServer:
                 to.wfile.write(body[at:at + 2000])
                 if self.closing.wait(0.05):
                     return
-        if way == "silent":
+        if way == "silent" or way == "late" and len(self.log) == 1:
             self.closing.wait(60)
             return
         for at in range(end if way == "crawls" or way.startswith("far") else start, end, 65536):
@@ -116,6 +124,14 @@ class BreakingServer:
         if end < len(body):
             to.close_connection = True
             self.log.append(f"{way} hung up at {end}")
+
+    def _endless(self, to: BaseHTTPRequestHandler) -> None:
+        to.send_response(200)
+        to.send_header("Connection", "close")
+        to.end_headers()
+        to.close_connection = True
+        while not self.closing.is_set():
+            to.wfile.write(b"PK" * 32768)
 
     def _short(self, to: BaseHTTPRequestHandler, status: int, body: bytes, kind: str = "text/plain", told: bool = True) -> None:
         to.send_response(status)

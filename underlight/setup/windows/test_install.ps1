@@ -95,16 +95,20 @@ try {
                     if ($way -eq 'headers') { [void]$asked.Add($lines) }
                     $body = $bytes
                     if ($way -eq 'last_byte') { $body = [byte[]]$bytes.Clone(); $body[-1] = $body[-1] -bxor 1 }
-                    if ($way -eq 'whole') { $from = 0 }
+                    if ($way -in 'whole', 'restarts') { $from = 0 }
                     $head = "HTTP/1.1 200 OK`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n"
                     if ($from) { $head = "HTTP/1.1 206 Partial Content`r`nContent-Range: bytes $from-$($body.Length - 1)/$($body.Length)`r`nContent-Length: $($body.Length - $from)`r`nConnection: close`r`n`r`n" }
                     if ($way -eq 'gone') { $head = "HTTP/1.1 404 Not Found`r`nContent-Length: 0`r`nConnection: close`r`n`r`n"; $body = New-Object byte[] 0; $from = 0 }
                     if ($way -eq 'page') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('<script>location.reload()</script>'); $from = 0 }
+                    if ($way -eq 'quota') { $head = "HTTP/1.1 200 OK`r`nConnection: close`r`n`r`n"; $body = [Text.Encoding]::ASCII.GetBytes('{"error": "come back tomorrow"}'); $from = 0 }
                     $raw = [Text.Encoding]::ASCII.GetBytes($head); $stream.Write($raw, 0, $raw.Length)
                     if ($way -eq 'silent') { [Threading.Thread]::Sleep(20000) }
                     elseif ($way -eq 'hushes') { $stream.Write($body, $from, 1000); [Threading.Thread]::Sleep(20000) }
                     elseif ($way -eq 'crawls') { for ($at = $from; $at -lt $body.Length; $at += 2000) { $stream.Write($body, $at, [math]::Min(2000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
                     elseif ($way -eq 'thirds') { $stream.Write($body, $from, [math]::Min(1000000, $body.Length - $from)) }
+                    elseif ($way -eq 'restarts') { $stream.Write($body, 0, 2900000) }
+                    elseif ($way -eq 'resets') { $stream.Write($body, $from, 1000000); $client.Client.LingerState = New-Object Net.Sockets.LingerOption $true, 0; $client.Client.Close() }
+                    elseif ($way -eq 'steady') { for ($at = $from; $at -lt $body.Length; $at += 100000) { $stream.Write($body, $at, [math]::Min(100000, $body.Length - $at)); [Threading.Thread]::Sleep(50) } }
                     else { $stream.Write($body, $from, $body.Length - $from) }
                     $stream.Flush()
                 } catch { } finally { $client.Close() }
@@ -138,13 +142,34 @@ try {
     Assert-Equal 'hushes 0, good 1000' ($asked -join ', ') 'is left while its line is still open'
     $Near.hush = 60
 
+    $Near.listen = 0.3; $Near.trial = 0.5; $Near.decent = 1e9
+    Assert-Equal 'none' (Get-From 'steady', 'silent') 'a slow place while no other says a word'
+    Assert-Equal 'steady 0, silent *' (($asked -join ', ') -replace '\d+$', '*') 'goes on'
+    $Near.listen = 60; $Near.trial = 3; $Near.decent = 1000000
+    foreach ($n in 1..5) { Assert-Equal 'none' (Get-From 'resets', 'good') 'a connection that is torn off' }
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'costs nobody the file'
+    Assert-Equal 'download_failed' (Get-From 'restarts') 'a place that always begins again and never comes to the end'
+    Assert-Equal "$($Near.tries) 2900000" "$($asked.Count) $((Get-Item "$got.part").Length)" 'is an end, and what arrived is kept'
+    [IO.File]::Delete("$got.part")
+
     Assert-Equal 'none' (Get-From 'page', 'gone', 'good') 'a page and a dead end'
     Assert-Equal 'page 0, gone 0, good 0' ($asked -join ', ') 'are asked once each'
+    Assert-Equal 'none' (Get-From 'quota', 'good') 'a few words instead of the file'
+    Assert-Equal 'quota 0, good 0' ($asked -join ', ') 'never become its beginning'
     Assert-Equal 'none' (Get-From 'last_byte', 'good') 'one wrong byte at the end'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'is not kept'
+    Assert-Equal (Say 'setup.again') $script:Notes[0] 'and why it begins again is said'
+    $asked.Clear(); [IO.File]::Delete($got)
+    [void](Get-Wanted $wanted "$here/last_byte/got.bin", "$($here.Replace('127.0.0.1', 'localhost'))/good/got.bin" $Home1)
+    Assert-Equal 'good 0' ($asked -join ', ') 'and who gave it is left alone the next time'
     [IO.File]::WriteAllBytes("$got.part", (New-Object byte[] 1000))
     Assert-Equal 'none' (Get-From 'last_byte', 'good') 'wrong bytes from an earlier time and from a place'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'are not kept either'
+    [IO.File]::WriteAllBytes("$got.part", (New-Object byte[] 1000)); $Near.listen = 0.5
+    Assert-Equal 'none' (Get-From 'crawls', 'good') 'wrong bytes nobody can be blamed for'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'are thrown away'
+    Assert-Equal 'good 0' $asked[-1] 'and the whole comes from the fastest'
+    $Near.listen = 60
     [IO.File]::WriteAllBytes("$got.part", $bytes[0..999999])
     Assert-Equal 'none' (Get-From 'whole') 'a place that sends the whole again'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'gives the right file'
@@ -153,6 +178,21 @@ try {
     Assert-Equal 'file_held' (Get-From 'good') 'a part that another program has open is told'
     $held.Dispose()
     Assert-Equal 'none' (Get-From 'good') 'and loaded when it is free'
+
+    [IO.File]::WriteAllText($got, 'half of it')
+    Assert-Equal 'none' (Get-TroubleOf { Get-Wanted $wanted "$here/good/got.bin" $Home1 }) 'a wrong file that has its name already'
+    Assert-Equal $wanted.sha256 (Get-Hash $got) 'makes room'
+    [IO.File]::WriteAllText($got, 'half of it'); $held = [IO.File]::OpenRead($got); $script:State.trouble = $null
+    try { [void](Get-Wanted $wanted "$here/good/got.bin" $Home1) } catch { }
+    Assert-Equal (Say 'setup.trouble.file_held' @{ file = 'got.bin'; folder = $Home1 }) $script:State.trouble.say 'and is named itself when another program has it open'
+    $held.Dispose(); [IO.File]::Delete($got); [IO.File]::Delete("$got.part")
+
+    $saving = ${function:Save-Blocks}
+    function Save-Blocks { throw (New-Object IO.IOException 'There is not enough space on the disk.', -2147024784) }
+    $Log = Join-Path $Home1 'no such folder\install.log'; $script:State.trouble = $null
+    try { [void](Get-Wanted $wanted "$here/good/got.bin" $Home1) } catch { }
+    Assert-Equal 'drive_full' $script:State.trouble.code 'a full drive is told, also when the log finds no room on it either'
+    $Log = ''; Set-Item function:Save-Blocks $saving
 
     Assert-Equal 'download_damaged' (Get-From 'last_byte', 'last_byte') 'a file that is not the pinned one'
     Assert-Equal 'False False' "$(Test-Path $got) $(Test-Path "$got.part")" 'is not kept'
@@ -171,7 +211,15 @@ try {
     Assert-Equal 'https://b' ((Get-Places ([pscustomobject]@{ url = 'https://b' })) -join ', ') 'one place is enough'
     $Beside = Join-Path $Home1 'beside'; [void][IO.Directory]::CreateDirectory($Beside)
     [IO.File]::WriteAllBytes("$Beside\wrong.bin", (New-Object byte[] $bytes.Length)); [IO.File]::WriteAllBytes("$Beside\got [1] (1).bin", $bytes)
-    Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name'
+    $held = [IO.File]::Open("$Beside\arriving.xltd", 'Create', 'Write', 'Read'); $held.SetLength($bytes.Length)
+    Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name, and one that another program still writes is passed over'
+    $held.Dispose()
+
+    $ran = @()
+    function Invoke-Watched([string]$Program) { $script:ran += $Program; [int]($Program -like '*tar.exe') }
+    $Engine.unpacker = [pscustomobject]@{ file = '7zr.exe'; url = "$here/gone/got.bin"; bytes = $wanted.bytes; sha256 = $wanted.sha256 }; $Engine.files = 0
+    Assert-Equal 'none' (Get-TroubleOf { Expand-Archive7z "$Home1\x.7z" $Home1 "$Home1\draft" $Engine }) 'an unpacker the person laid beside Install'
+    Assert-Equal "$Beside\got [1] (1).bin" $ran[-1] 'is used'
 
 } finally { if ($door) { $door.Stop() }; [IO.Directory]::Delete($Home1, $true) }
 exit $Failed

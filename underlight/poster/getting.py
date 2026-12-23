@@ -61,13 +61,13 @@ def _work(call: Call, script: str, wanted: list[Face], progress: tasks.Progress)
         here = past + done
         progress.at(here)
 
-    def moved(host: str) -> None:
-        progress.at(here, said={"text": "hub.nearer", "name": {"text": "poster.fetching"}, "place": host}, doing=call.say("hub.nearer", name=call.say("poster.fetching"), place=host))
+    def note(sentence: str, host: str) -> None:
+        progress.at(here, said={"text": sentence, "name": {"text": "poster.fetching"}, "place": host}, doing=call.say(sentence, name=call.say("poster.fetching"), place=host))
 
     for face in wanted:
         target = face.path(folder(call))
         try:
-            fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, moved)
+            fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, note)
         except DownloadStopped:
             raise Trouble("fonts_unreachable", Repair("get_fonts", {"script": script}), name=face.name, address=face.sources[0]["url"], folder=str(target.parent)) from None
         past += face.bytes

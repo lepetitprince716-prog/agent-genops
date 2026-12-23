@@ -8,7 +8,7 @@ Write a function with `@operation` in your own part, import its module from the 
 
 ## Load a file
 
-`nearest.fetch(addresses, target, size, proof, report, moved)` loads one public file, and every download of the pack goes through it. `nearest.also(address)` adds the places that keep copies. Never write a second loader: a new place is one line in `nearest.json`, and a line in the table of [PRIVACY.md](../../PRIVACY.md#what-underlight-sketchiii-asks-the-network-for). `setup/windows/fetch.ps1` follows the same rules with the same numbers, because the installer has no Python yet.
+`nearest.fetch(addresses, target, size, proof, report, note)` loads one public file, and every download of the pack goes through it. `nearest.also(address)` adds the places that keep copies. Never write a second loader: a new place is one line in `nearest.json`, and a line in the table of [PRIVACY.md](../../PRIVACY.md#what-underlight-sketchiii-asks-the-network-for). `setup/windows/fetch.ps1` follows the same rules with the same numbers, because the installer has no Python yet.
 
 It begins at the first place. If that one is not `decent` after `listen` seconds, all others are heard for `trial` seconds while the first goes on writing, and the one that would be done first gives the rest. The numbers in `nearest.json`, and what they come from:
 
@@ -16,7 +16,7 @@ It begins at the first place. If that one is not `decent` after `listen` seconds
 |---|---|
 | `decent` 2 MB/s | good places gave 8 to 17 MB/s, bad ones 0 to 1 MB/s, hardly any lay between |
 | `listen` 5 s, `trial` 8 s | the slowest good place needed 4 s to its first bytes and to reach its speed |
-| `enough` 8 MB | a place that gave this much in a trial has shown what it can do; also how far a line reads ahead |
+| `enough` 8 MB | a place that gave this much in a trial has shown what it can do; also how far a line reads ahead, and how much the file has to grow before the `tries` of a place begin anew |
 | `worth` 10 s | what would be done by then is not compared |
 | `better` 1.5 | changing for less costs more than it brings |
 | `hush` 10 s | one place fell silent for 25 s in the middle and kept its line open |
@@ -30,7 +30,10 @@ At 60 KB/s everywhere and three seconds to every first byte, a file arrives, als
 
 - No list by country or language. What is fast is measured where the person sits.
 - A mirror may list a file and still refuse it. Load one large file from it before you add it, and fifty small ones: one place answered with a web page after that many.
-- Bytes from two places that do not fit together are thrown away, and one place gives the whole file.
+- Wrong bytes from one place alone: that host is left out for `remember`, unless nobody else has the file. Wrong bytes from several: nobody can be blamed, so the file begins again and each place gives all of it or nothing. The fastest is still looked for.
+- An answer that does not say its length is held back until there are 16 KB of it. A few words about a quota once became the beginning of a file.
+- An archive that was packed anew has another length and the right contents. It is taken up to twice the length we know.
+- Two programs may want the same file. Whoever waits keeps the part closed, because Windows does not rename a file that somebody has open.
 - The request names nobody. Keep it that way: a test compares its headers.
 
 ## Try it

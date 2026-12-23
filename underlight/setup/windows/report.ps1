@@ -10,7 +10,8 @@ function Write-State {
 }
 
 function Write-Log([string]$Line) {
-    if ($script:Log) { [IO.File]::AppendAllText($script:Log, "$([DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))  $Line`r`n") }
+    # On a full drive there is no room for it either.
+    if ($script:Log) { try { [IO.File]::AppendAllText($script:Log, "$([DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))  $Line`r`n") } catch { } }
 }
 
 function Start-Step([string]$Name) {

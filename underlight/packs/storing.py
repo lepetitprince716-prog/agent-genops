@@ -18,15 +18,13 @@ from .offers import Offer, Wheel
 log = logging.getLogger("underlight")
 Report = Callable[[int], None]
 """Called with the bytes that arrived since the last call. It may raise to stop."""
-Moved = Callable[[str], None]
-"""Called with the new place when the rest comes from another."""
 
 
-def keep_pack(home: Path, offer: Offer, report: Report, moved: Moved = lambda host: None) -> None:
+def keep_pack(home: Path, offer: Offer, report: Report, note: nearest.Note = lambda key, host: None) -> None:
     folder = home / offer.path
     if at_start.whole(folder):
         return
-    packed = _download(home, f"{offer.id}-{offer.version}.zip", offer.url, offer.bytes, lambda path: contents_of(_packed(path)) == offer.contents, offer, report, moved)
+    packed = _download(home, f"{offer.id}-{offer.version}.zip", offer.url, offer.bytes, lambda path: contents_of(_packed(path)) == offer.contents, offer, report, note)
     files = _packed(packed)
     away = _empty_beside(folder.parent)
     for name, data in files.items():
@@ -38,11 +36,11 @@ def keep_pack(home: Path, offer: Offer, report: Report, moved: Moved = lambda ho
     packed.unlink()
 
 
-def keep_wheel(home: Path, wheel: Wheel, offer: Offer, report: Report, moved: Moved = lambda host: None) -> None:
+def keep_wheel(home: Path, wheel: Wheel, offer: Offer, report: Report, note: nearest.Note = lambda key, host: None) -> None:
     folder = home / "python" / wheel.folder
     if folder.is_dir():
         return
-    packed = _download(home, wheel.file, wheel.url, wheel.bytes, wheel.sha256, offer, report, moved)
+    packed = _download(home, wheel.file, wheel.url, wheel.bytes, wheel.sha256, offer, report, note)
     away = _empty_beside(folder)
     for name, data in _packed(packed, whole=True).items():
         parts = name.split("/")
@@ -65,7 +63,7 @@ def _packed(path: Path, whole: bool = False) -> dict[str, bytes]:
         return {}
 
 
-def _download(home: Path, name: str, url: str, size: int, proof: nearest.Proof, offer: Offer, report: Report, moved: Moved) -> Path:
+def _download(home: Path, name: str, url: str, size: int, proof: nearest.Proof, offer: Offer, report: Report, note: nearest.Note) -> Path:
     target, before = home / "arriving" / name, 0
 
     def arrived(done: int, _doing: str) -> None:
@@ -74,7 +72,7 @@ def _download(home: Path, name: str, url: str, size: int, proof: nearest.Proof, 
         before = done
 
     try:
-        nearest.fetch(nearest.also(url), target, size, proof, arrived, moved)
+        nearest.fetch(nearest.also(url), target, size, proof, arrived, note)
     except nearest.Stopped as stopped:
         if stopped.damaged:
             raise Trouble("pack_not_as_tried", pack=offer.name) from None

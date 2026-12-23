@@ -75,7 +75,7 @@ def _one_at_a_time() -> None:
 
 def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progress, anyway: bool) -> dict[str, Any]:
     home = sets.home(call)
-    fetched, size, told, place = 0, max(_bytes(call, chosen), 1), 0.0, ""
+    fetched, size, told, noted, place = 0, max(_bytes(call, chosen), 1), 0.0, "", ""
 
     def arrived(block: int) -> None:
         nonlocal fetched, told
@@ -84,11 +84,11 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
             return progress.ask()
         told = time.monotonic()
         doing = call.say("packs.doing.fetch", pack=chosen.name, done=told_size(fetched), total=told_size(size))
-        progress.at(min(fetched / size, 1), doing=call.say("hub.nearer", name=doing, place=place) if place else doing)
+        progress.at(min(fetched / size, 1), doing=call.say(noted, name=doing, place=place) if noted else doing)
 
-    def moved(host: str) -> None:
-        nonlocal place
-        place = host
+    def note(sentence: str, host: str) -> None:
+        nonlocal noted, place
+        noted, place = sentence, host
 
     def step(name: str) -> None:
         nonlocal reached
@@ -99,9 +99,9 @@ def _fit(call: Call, chosen: Offer, new: dict[str, Any], progress: tasks.Progres
     if standing.ask(home, chosen) and not standing.stands(home, chosen):
         raise Trouble("pack_flagged", Repair("list_packs"), pack=chosen.name)
     try:
-        storing.keep_pack(home, chosen, arrived, moved)
+        storing.keep_pack(home, chosen, arrived, note)
         for wheel in _missing(home, new, chosen):
-            storing.keep_wheel(home, wheel, chosen, arrived, moved)
+            storing.keep_wheel(home, wheel, chosen, arrived, note)
     except OSError as error:
         if error.errno == 28:
             raise Trouble("pack_no_space", pack=chosen.name) from None
