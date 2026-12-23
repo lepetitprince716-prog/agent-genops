@@ -65,7 +65,7 @@
  "trouble.port_taken.repair": "让 ComfyUI 换一个空的端口",
  "trouble.pack_too_deep": "节点包 {pack} 多套了一层文件夹，ComfyUI 找不到它。",
  "trouble.pack_too_deep.repair": "往上挪一层",
- "trouble.pack_misses_module": "节点包 {pack} 没有载入，因为缺少 {module}。用当初的办法把这个节点包再装一次，或者请你的 AI 把{needs}装进 ComfyUI 自己的 Python（{python}），然后重新启动 ComfyUI。",
+ "trouble.pack_misses_module": "节点包 {pack} 没有载入，因为缺少 {module}。用当初的办法把这个节点包再装一次，或者请你的 AI 在 ComfyUI 自己的 Python（{python}）里装上 {needs}，然后重新启动 ComfyUI。",
  "trouble.pack_not_loading": "节点包 {pack} 没有载入：{said}",
  "trouble.pack_twice": "同一个节点包装了两份：{pack} 和 {other}。",
  "trouble.pack_in_the_way": "节点包 {pack} 妨碍了 {node}：{said}",
