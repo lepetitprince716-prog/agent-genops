@@ -345,6 +345,21 @@ class Page(unittest.TestCase):
         self.assertGreater(len(fonts.letters()), 100)
         self.assertEqual("".join(sorted(fonts.letters() - there)), "", "cut the typeface again: python underlight/desk/fonts.py <LXGWMarkerGothic-Regular.ttf>")
 
+    def test_every_name_a_script_imports_is_there(self):
+        """A browser that misses one name shows nothing at all."""
+        scripts = {path.resolve(): re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S) for folder in (self.PAGE, self.PAGE.parent.parent / "editor") for path in folder.rglob("*.js")}
+        gives = {path: {name for made, listed in re.findall(r"^export (?:default )?(?:async )?(?:function\*?|const|let|class) (\w+)|^export \{([^}]*)\}", script, re.M) for name in [made, *re.findall(r"(?:\w+ as )?(\w+)", listed)] if name} for path, script in scripts.items()}
+        asked = 0
+        for path, script in scripts.items():
+            for names, place in re.findall(r"import \{([^}]*)\} from '(\.[^']+)'", script):
+                there = (path.parent / place).resolve()
+                if there in gives:
+                    asked += 1
+                    self.assertEqual({name for name in re.findall(r"(\w+)(?: as \w+)?(?:,|\s*$)", names)} - gives[there], set(), f"{path.name} asks {there.name} for it")
+                elif "/scripts/" not in place:
+                    self.fail(f"{path.name} imports {place}, which is not there")
+        self.assertGreater(asked, 60)
+
     def test_what_one_script_calls_of_another_is_imported(self):
         """A name that is called and stands nowhere else in a script was neither imported nor made there."""
         scripts = {path: re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S) for path in self.PAGE.rglob("*.js")}
