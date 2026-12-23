@@ -31,8 +31,8 @@ const table = hands({
 let last = null
 const isKept = () => Boolean(current()?.version && facts()?.on_top) && current() === last
 
-/** The names of the values of this sheet that are one number, word or switch. */
-const names = () => [...Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && plain(current().settings[name]) && fields(name).length), ...Object.keys(unwritten())]
+/** The names of the values of this sheet that are one number, word or switch, and are the same on the canvas. */
+const names = () => [...Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && !facts()?.stands_for?.includes(name) && plain(current().settings[name]) && fields(name).length), ...Object.keys(unwritten())]
 
 function onCanvas() {
   const mark = current(), now = Object.fromEntries(names().map(name => [name, fields(name)[0].value]))

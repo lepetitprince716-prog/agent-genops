@@ -23,6 +23,11 @@ class Taken:
     tells: dict[str, Any] = field(default_factory=dict)
     """What whoever asked for the drawing should know about what was taken, beside the answer."""
 
+    @property
+    def stands_for(self) -> list[str]:
+        """What the sheet keeps under a name of its own, such as a version, while the graph holds its file."""
+        return [name for name, kept in self.kept.items() if self.values.get(name, kept) != kept]
+
 
 Kind = Callable[[Call, Any, str, Any], Taken]
 _kinds: dict[str, Kind] = {}

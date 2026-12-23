@@ -194,6 +194,22 @@ await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, pictur
 console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
         self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
 
+    def test_the_file_of_the_picture_a_card_works_on_is_never_the_name_of_its_version(self):
+        said = self.played("""
+const real = globalThis.answer
+globalThis.answer = (name, given) => {
+  const laid = real(name, given), mark = laid.document?.extra.underlight
+  if (mark) { mark.settings = { ...mark.settings, picture: 'v1' }; mark.recipe.bind.picture = ['draw.picture']; laid.stands_for = ['picture'] }
+  return laid
+}
+const lay = globalThis.lay
+globalThis.lay = document => { lay(document); app.graph.nodes[0].widgets.find(({ name }) => name === 'picture').value = 'underlight/a.png [output]' }
+await opens('abcd', 'v1')
+await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, turned: { steps: { to: 12, by: 'person', held: true } } }] })
+await new Promise(done => setTimeout(done, 900))
+console.log(JSON.stringify([sheet.widget('picture').widget.value, asked.filter(([name]) => name === 'turn_by_hand').map(([, given]) => given.settings)]))""")
+        self.assertEqual(said, ["underlight/a.png [output]", []])
+
     def test_a_clip_that_is_finished_arrives_as_the_clip(self):
         said = self.played("""
 await opens('abcd', 'v1')

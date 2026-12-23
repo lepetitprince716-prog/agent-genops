@@ -8,7 +8,7 @@ from unittest import mock
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, timing
+from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing
 from underlight.hub import jobs, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -316,6 +316,15 @@ class Canvas(Desk):
             (seen,) = server.PromptServer.instance.add_on_prompt_handler.call_args.args
             mark = {"card": "text_to_picture"}
             return seen({"prompt": graph, "extra_data": {"extra_pnginfo": {"workflow": {"extra": {"underlight": mark}}}}})["prompt"]
+
+    def test_the_editor_is_told_what_stands_for_something_else_in_the_graph(self):
+        sheet, _, _ = self.draw(model="anima")
+        (self.root / "output").mkdir(exist_ok=True)
+        Image.new("RGB", (64, 64)).save(self.root / "output" / "a.png")
+        sheets.change(self.page, sheet, "v1", state="done", picture="a.png", width=64, height=64)
+        self.assertEqual(on_the_canvas.lay_sheet(self.page, sheet).result["stands_for"], [])
+        taken = takes.take(self.page, {"idea": "words", "picture": "picture"}, sheets.read(self.page, sheet), {"picture": "v1"})
+        self.assertEqual((taken.values["picture"], taken.stands_for), ("a.png [output]", ["picture"]))
 
     def test_a_clip_lies_on_its_sheet_as_the_clip_and_not_as_its_first_picture(self):
         sheet, _, _ = self.draw(model="anima")
