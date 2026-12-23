@@ -1,0 +1,611 @@
+{
+ "voices": {
+  "loud": {
+   "weight": 0.95,
+   "mood": {
+    "graphic": 0.8,
+    "dark": 0.6,
+    "colour": 0.5,
+    "busy": 0.9
+   }
+  },
+  "tin": {
+   "weight": 0.7,
+   "mood": {
+    "graphic": 0.6,
+    "dark": 0.7,
+    "colour": 0.4,
+    "busy": 0.3
+   }
+  },
+  "round": {
+   "weight": 0.9,
+   "mood": {
+    "graphic": 0.7,
+    "dark": 0.3,
+    "colour": 1.0,
+    "busy": 0.4
+   }
+  },
+  "book": {
+   "weight": 0.4,
+   "mood": {
+    "graphic": 0.4,
+    "dark": 0.3,
+    "colour": 0.2,
+    "busy": 0.2
+   }
+  },
+  "cut": {
+   "weight": 0.8,
+   "mood": {
+    "graphic": 1.0,
+    "dark": 0.5,
+    "colour": 0.6,
+    "busy": 0.6
+   }
+  },
+  "tale": {
+   "weight": 0.7,
+   "mood": {
+    "graphic": 0.5,
+    "dark": 0.9,
+    "colour": 0.4,
+    "busy": 0.6
+   }
+  },
+  "quiet": {
+   "weight": 0.3,
+   "mood": {
+    "graphic": 0.2,
+    "dark": 0.1,
+    "colour": 0.2,
+    "busy": 0.1
+   }
+  },
+  "plain": {
+   "weight": 0.5
+  }
+ },
+ "faces": [
+  {
+   "id": "loud-latin",
+   "voice": "loud",
+   "scripts": [
+    "latin"
+   ],
+   "file": "loud.woff2",
+   "name": "SofiaSansExtraCondensed"
+  },
+  {
+   "id": "loud-hans",
+   "voice": "loud",
+   "scripts": [
+    "hans"
+   ],
+   "file": "SourceHanSansSC-Heavy.otf",
+   "name": "Source Han Sans SC Heavy",
+   "bytes": 17614484,
+   "sha256": "6374b11bc4c2cd4bd7be1a1d64cf5047906c8a6a025c64e023c6792e50ba985e",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/adobe-fonts/source-han-sans@2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"
+    }
+   ]
+  },
+  {
+   "id": "loud-hant",
+   "voice": "loud",
+   "scripts": [
+    "hant",
+    "ja"
+   ],
+   "file": "DelaGothicOne-Regular.ttf",
+   "name": "Dela Gothic One",
+   "bytes": 2508848,
+   "sha256": "4ff87a0965f1b0505e5a2c58424bc6ad3cff27e56a82f21c2fc9d6b0e3857ee2",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/delagothicone/DelaGothicOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/delagothicone/DelaGothicOne-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "loud-ko",
+   "voice": "loud",
+   "scripts": [
+    "ko"
+   ],
+   "file": "BlackHanSans-Regular.ttf",
+   "name": "Black Han Sans",
+   "bytes": 998424,
+   "sha256": "31960809284026681774a8e52dc19ebcad26cf69b0ad9d560f288296fbb52739",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/blackhansans/BlackHanSans-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/blackhansans/BlackHanSans-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tin-latin",
+   "voice": "tin",
+   "scripts": [
+    "latin"
+   ],
+   "file": "tin.woff2",
+   "name": "WDXLLubrifontSC"
+  },
+  {
+   "id": "tin-hans",
+   "voice": "tin",
+   "scripts": [
+    "hans"
+   ],
+   "file": "WDXLLubrifontSC-Regular.ttf",
+   "name": "WDXL Lubrifont SC",
+   "bytes": 10344488,
+   "sha256": "0134ed261d56aab8fa1860df677858c5d0d3ca899b2aa5430581c458a752e914",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tin-hant",
+   "voice": "tin",
+   "scripts": [
+    "hant"
+   ],
+   "file": "WDXLLubrifontTC-Regular.ttf",
+   "name": "WDXL Lubrifont TC",
+   "bytes": 10345168,
+   "sha256": "acae31588d34ba66a51a6271209bdcbb6105962f0f77a74729e69e3938f96775",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifonttc/WDXLLubrifontTC-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifonttc/WDXLLubrifontTC-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tin-ja",
+   "voice": "tin",
+   "scripts": [
+    "ja"
+   ],
+   "file": "WDXLLubrifontJPN-Regular.ttf",
+   "name": "WDXL Lubrifont JP N",
+   "bytes": 10344400,
+   "sha256": "f7a95e761a2d2c2ee6a90f8536e42ea9e50bae8840695f01704986e2bce34869",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifontjpn/WDXLLubrifontJPN-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/wdxllubrifontjpn/WDXLLubrifontJPN-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tin-ko",
+   "voice": "tin",
+   "scripts": [
+    "ko"
+   ],
+   "file": "Gugi-Regular.ttf",
+   "name": "Gugi",
+   "bytes": 990856,
+   "sha256": "c0b1f979979cfc309fb2438fa9464f96173353e0c4842cc7a5919658184ed9d3",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gugi/Gugi-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gugi/Gugi-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "round-latin",
+   "voice": "round",
+   "scripts": [
+    "latin"
+   ],
+   "file": "round.woff2",
+   "name": "BagelFatOne"
+  },
+  {
+   "id": "round-hans",
+   "voice": "round",
+   "scripts": [
+    "hans"
+   ],
+   "file": "ZCOOLKuaiLe-Regular.ttf",
+   "name": "ZCOOL KuaiLe",
+   "bytes": 1514968,
+   "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "round-hant",
+   "voice": "round",
+   "scripts": [
+    "hant"
+   ],
+   "file": "Huninn-Regular.ttf",
+   "name": "Huninn",
+   "bytes": 4683972,
+   "sha256": "1bd770a5ffc0c06723b567686f8b5db5abf9ab54227f3bbc4e6fd648f4698805",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/huninn/Huninn-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/huninn/Huninn-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "round-ja",
+   "voice": "round",
+   "scripts": [
+    "ja"
+   ],
+   "file": "PottaOne-Regular.ttf",
+   "name": "Potta One",
+   "bytes": 4918516,
+   "sha256": "bde843868b56e429e1c863da2efa76df533162b226d990efcb96d533b0ca2a93",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/pottaone/PottaOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/pottaone/PottaOne-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "round-ko",
+   "voice": "round",
+   "scripts": [
+    "ko"
+   ],
+   "file": "BagelFatOne-Regular.ttf",
+   "name": "Bagel Fat One",
+   "bytes": 1585984,
+   "sha256": "9286944032c5a9b20ad70940105417beae14013e0b4f5fc292425afdc4330245",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "book-latin",
+   "voice": "book",
+   "scripts": [
+    "latin"
+   ],
+   "file": "book.woff2",
+   "name": "IMFeGPrm28P.ttf"
+  },
+  {
+   "id": "book-hans",
+   "voice": "book",
+   "scripts": [
+    "hans"
+   ],
+   "file": "ZCOOLXiaoWei-Regular.ttf",
+   "name": "站酷小薇体 常规",
+   "bytes": 6313808,
+   "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "book-hant",
+   "voice": "book",
+   "scripts": [
+    "hant"
+   ],
+   "file": "LXGWWenKaiTC-Bold.ttf",
+   "name": "LXGW WenKai TC Bold",
+   "bytes": 12881104,
+   "sha256": "5c9feadfd928f3ae3860e7d001ad3d0d0c55b0157fff08cd4d51b51aca677f23",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf"
+    }
+   ]
+  },
+  {
+   "id": "book-ja",
+   "voice": "book",
+   "scripts": [
+    "ja"
+   ],
+   "file": "ZenAntique-Regular.ttf",
+   "name": "Zen Antique",
+   "bytes": 5507920,
+   "sha256": "8c5cf7a136837ee705d06bbc133ea18ac06b7dd284f38aace91f5de36725c315",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zenantique/ZenAntique-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/zenantique/ZenAntique-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "book-ko",
+   "voice": "book",
+   "scripts": [
+    "ko"
+   ],
+   "file": "SongMyung-Regular.ttf",
+   "name": "Song Myung",
+   "bytes": 2035300,
+   "sha256": "7f90ab20250911560212cc5819c7b205f9c6644bb96b65095d89fcae096bbf58",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/songmyung/SongMyung-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/songmyung/SongMyung-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "cut-latin",
+   "voice": "cut",
+   "scripts": [
+    "latin"
+   ],
+   "file": "cut.woff2",
+   "name": "LondrinaSolid"
+  },
+  {
+   "id": "cut-hans",
+   "voice": "cut",
+   "scripts": [
+    "hans"
+   ],
+   "file": "MaShanZheng-Regular.ttf",
+   "name": "Ma Shan Zheng",
+   "bytes": 5857936,
+   "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "cut-ja",
+   "voice": "cut",
+   "scripts": [
+    "ja"
+   ],
+   "file": "ReggaeOne-Regular.ttf",
+   "name": "Reggae One",
+   "bytes": 2153256,
+   "sha256": "aebe62598732d76036f30ec11bb0ec5f68938e373a06d1b4ceb6b9cf1abf3db2",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/reggaeone/ReggaeOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/reggaeone/ReggaeOne-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "cut-ko",
+   "voice": "cut",
+   "scripts": [
+    "ko"
+   ],
+   "file": "EastSeaDokdo-Regular.ttf",
+   "name": "East Sea Dokdo",
+   "bytes": 3178684,
+   "sha256": "8cebb39d375134fdbcedef9bf4ec4f6c3f02c39ed0aacd6e83f7a0f435e593b2",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tale-latin",
+   "voice": "tale",
+   "scripts": [
+    "latin"
+   ],
+   "file": "tale.woff2",
+   "name": "GrenzeGotisch"
+  },
+  {
+   "id": "tale-ja",
+   "voice": "tale",
+   "scripts": [
+    "ja"
+   ],
+   "file": "KaiseiTokumin-ExtraBold.ttf",
+   "name": "Kaisei Tokumin ExtraBold",
+   "bytes": 4564000,
+   "sha256": "bf44bb3e23cc703bfb19111833f78e651998d0a2b1863eff9e88cecb38a8bc53",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf"
+    }
+   ]
+  },
+  {
+   "id": "quiet-latin",
+   "voice": "quiet",
+   "scripts": [
+    "latin"
+   ],
+   "file": "quiet.woff2",
+   "name": "Federo"
+  },
+  {
+   "id": "quiet-hans",
+   "voice": "quiet",
+   "scripts": [
+    "hans",
+    "hant",
+    "ja"
+   ],
+   "file": "LXGWMarkerGothic-Regular.ttf",
+   "name": "LXGW Marker Gothic",
+   "bytes": 3187360,
+   "sha256": "e6a55cfd5f18dc393f92670a164397a69242cb4eabe1d3feb5dc22fc4947a8ba",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "plain-latin",
+   "voice": "plain",
+   "scripts": [
+    "latin"
+   ],
+   "file": "plain.woff2",
+   "name": "FamiljenGrotesk"
+  },
+  {
+   "id": "plain-hans",
+   "voice": "plain",
+   "scripts": [
+    "hans",
+    "hant",
+    "ja"
+   ],
+   "file": "LXGWMarkerGothic-Regular.ttf",
+   "name": "LXGW Marker Gothic",
+   "bytes": 3187360,
+   "sha256": "e6a55cfd5f18dc393f92670a164397a69242cb4eabe1d3feb5dc22fc4947a8ba",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "id": "plain-ko",
+   "voice": "plain",
+   "scripts": [
+    "ko"
+   ],
+   "file": "NanumGothic-Bold.ttf",
+   "name": "NanumGothic Bold",
+   "bytes": 2073868,
+   "sha256": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanumgothic/NanumGothic-Bold.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/nanumgothic/NanumGothic-Bold.ttf"
+    }
+   ]
+  }
+ ]
+}

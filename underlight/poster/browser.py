@@ -146,7 +146,7 @@ class Page:
             return
         content = self._files[name]
         body = content if isinstance(content, bytes) else Path(content).read_bytes()
-        kind = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        kind = "text/javascript" if name.endswith(".js") else mimetypes.guess_type(name)[0] or "application/octet-stream"
         if kind == "text/html":
             kind += "; charset=utf-8"
         self._send(

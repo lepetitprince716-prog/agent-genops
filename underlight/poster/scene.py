@@ -1,8 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+Box = tuple[float, float, float, float]
 
 _TO_LMS = np.array(
     [[0.4122214708, 0.5363325363, 0.0514459929],
@@ -14,7 +18,60 @@ _TO_LAB = np.array(
      [0.0259040371, 0.7827717662, -0.8086757660]], np.float32)
 _LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
-CELLS = 72
+CELLS = 84
+
+
+def read_scene(picture: np.ndarray, keep_clear: Sequence[Box] = ()) -> dict[str, Any]:
+    """Everything the lettering is chosen by. Lengths are in thousandths of the picture's width.
+
+    `figure` says for every cell how much it belongs to what the picture is about. `clear` are boxes an AI or a person
+    named, as shares of the picture; nothing is ever set on them. `cutout` is there when letters can stand behind the figure.
+    """
+    height, width = picture.shape[:2]
+    tall = 1000 * height / width
+    left, top, right, bottom = _frame(picture)
+    grid = _grid(picture)
+    inside = picture[top:bottom, left:right]
+    rows, columns = (np.linspace(0, side, count + 1).astype(int) for side, count in ((height, grid["rows"]), (width, grid["columns"])))
+    figure = _cell_means(_figure(inside, picture.shape[:2], (left, top)), rows, columns)
+    share = 1000 / width
+    cut = flat_figure(picture)
+    return {
+        "tall": round(tall, 2),
+        "frame": [round(float(side) * share, 1) for side in (left, top, right, bottom)],
+        "clear": [[round(float(x), 1) for x in (a * 1000, b * tall, c * 1000, d * tall)] for a, b, c, d in keep_clear],
+        "inks": _inks(picture),
+        "mood": _mood(picture),
+        "grid": {**{key: value if isinstance(value, int) else _flat(value) for key, value in grid.items()}, "figure": _flat(figure), "cutout": None if cut is None else _flat(_cell_means(cut, rows, columns))},
+    }
+
+
+def flat_figure(picture: np.ndarray) -> np.ndarray | None:
+    """The figure cut out of an even ground, as coverage from 0 to 1, or nothing when the ground is not even enough to be sure."""
+    height, width = picture.shape[:2]
+    edge = max(2, min(height, width) // 60)
+    border = np.concatenate([part.reshape(-1, 3) for part in (picture[:edge], picture[-edge:], picture[:, :edge], picture[:, -edge:])])
+    ground = np.median(border, axis=0)
+    if np.mean(np.abs(border - ground).max(axis=1) < 0.05) < 0.8:
+        return None
+    lab, middle = _oklab(picture), _oklab(ground[None])[0]
+    away = np.sqrt((((lab - middle) * np.array([1, 2, 2], np.float32)) ** 2).sum(axis=-1))
+    cover = np.clip((away - 0.05) / 0.07, 0, 1).astype(np.float32)
+    whole = np.maximum(cover, _closed(cover))
+    # A drawing whose ground shows through its lines has no outline to stand letters behind.
+    return whole if 0.03 < whole.mean() < 0.5 and cover.sum() > 0.93 * whole.sum() else None
+
+
+def _closed(cover: np.ndarray) -> np.ndarray:
+    """Where the ground cannot be reached from outside without crossing the figure."""
+    height, width = cover.shape
+    scale = min(1, 512 / max(height, width))
+    small = Image.fromarray(np.rint(cover * 255).astype(np.uint8)).resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.BOX)
+    room = Image.new("L", (small.width + 2, small.height + 2))
+    room.paste(small.point(lambda value: 255 if value > 90 else 0), (1, 1))
+    ImageDraw.floodfill(room, (0, 0), 128)
+    inside = np.asarray(room)[1:-1, 1:-1] == 0
+    return np.asarray(Image.fromarray(inside.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).resize((width, height), Image.Resampling.BILINEAR), np.float32) / 255
 
 
 def _linear(srgb: np.ndarray) -> np.ndarray:
@@ -25,107 +82,157 @@ def _oklab(srgb: np.ndarray) -> np.ndarray:
     return np.cbrt(_linear(srgb) @ _TO_LMS.T) @ _TO_LAB.T
 
 
-def _hex(lightness: float, chroma: float, hue: float) -> str:
+def _hex(lightness: float, a: float, b: float) -> str:
     """The nearest in-gamut sRGB colour, found by lowering chroma only."""
     while True:
-        lab = np.array([lightness, chroma * np.cos(hue), chroma * np.sin(hue)])
-        lms = np.linalg.solve(_TO_LAB.astype(np.float64), lab) ** 3
+        lms = np.linalg.solve(_TO_LAB.astype(np.float64), np.array([lightness, a, b])) ** 3
         rgb = np.linalg.solve(_TO_LMS.astype(np.float64), lms)
-        if chroma < 1e-3 or (rgb.min() >= -1e-4 and rgb.max() <= 1.0001):
+        if np.hypot(a, b) < 1e-3 or (rgb.min() >= -1e-4 and rgb.max() <= 1.0001):
             rgb = np.clip(rgb, 0, 1)
             srgb = np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * rgb ** (1 / 2.4) - 0.055)
             return "#" + "".join(f"{round(float(value) * 255):02x}" for value in srgb)
-        chroma *= 0.94
-
-
-def _deepen(hue: float, lightness: float) -> float:
-    """Yellow and orange turn brown when only darkened; painters move them towards red instead."""
-    red, yellow = np.pi * 32 / 180, np.pi * 112 / 180
-    if not red < hue < yellow:
-        return hue
-    return red + (hue - red) * float(np.clip((lightness - 0.55) / 0.25, 0, 1))
+        a, b = a * 0.94, b * 0.94
 
 
 def _cell_means(values: np.ndarray, rows: np.ndarray, columns: np.ndarray) -> np.ndarray:
-    sums = np.add.reduceat(np.add.reduceat(values, rows[:-1], axis=0), columns[:-1], axis=1)
-    area = np.diff(rows)[:, None] * np.diff(columns)[None]
-    return sums / (area if values.ndim == 2 else area[..., None])
+    sums = np.add.reduceat(np.add.reduceat(values.astype(np.float64), rows[:-1], axis=0), columns[:-1], axis=1)
+    return sums / (np.diff(rows)[:, None] * np.diff(columns)[None])
 
 
-def plain_background(picture: np.ndarray) -> np.ndarray | None:
-    edge = max(2, min(picture.shape[:2]) // 60)
-    border = np.concatenate(
-        [part.reshape(-1, 3) for part in (picture[:edge], picture[-edge:], picture[:, :edge], picture[:, -edge:])]
-    )
-    middle = np.median(border, axis=0)
-    even = np.mean(np.abs(border - middle).max(axis=1) < 0.04) > 0.85
-    return middle if even else None
+def _flat(values: np.ndarray) -> list[float]:
+    return np.round(values, 3).ravel().tolist()
 
 
-@dataclass(frozen=True)
-class Palette:
-    dark: str
-    light: str
-    paper: str
-    accents: tuple[str, ...]
+def _reduced(picture: np.ndarray, side: int, calm: int = 0) -> np.ndarray:
+    height, width = picture.shape[:2]
+    scale = side / max(height, width)
+    size = max(8, round(width * scale)), max(8, round(height * scale))
+    image = Image.fromarray(np.rint(picture * 255).astype(np.uint8))
+    if calm:
+        image = image.resize((size[0] * 2, size[1] * 2), Image.Resampling.BOX).filter(ImageFilter.MedianFilter(calm))
+    return np.asarray(image.resize(size, Image.Resampling.BOX), np.float32) / 255
 
 
-def read_palette(picture: np.ndarray) -> Palette:
-    step = max(1, max(picture.shape[:2]) // 256)
-    lab = _oklab(picture[::step, ::step].reshape(-1, 3))
-    lightness, chroma = lab[:, 0], np.hypot(lab[:, 1], lab[:, 2])
-
-    def tint(mask: np.ndarray) -> float:
-        a, b = lab[mask, 1:].mean(axis=0) if mask.any() else lab[:, 1:].mean(axis=0)
-        return float(np.arctan2(b, a))
-
-    dark = _hex(0.21, 0.035, tint(lightness <= np.quantile(lightness, 0.15)))
-    light = _hex(0.975, 0.008, tint(lightness >= np.quantile(lightness, 0.85)))
-
-    middle = plain_background(picture)
-    if middle is not None and middle.min() > 0.8:
-        paper = "#" + "".join(f"{round(float(value) * 255):02x}" for value in middle)
-    else:
-        paper = _hex(0.955, 0.012, tint(np.ones(len(lab), bool)))
-
-    strong = chroma > 0.07
-    accents: tuple[str, ...] = ()
-    if strong.mean() > 0.015:
-        hue = np.arctan2(lab[strong, 2], lab[strong, 1])
-        weight, edges = np.histogram(hue, 24, (-np.pi, np.pi), weights=chroma[strong])
-        peak = int(np.argmax(weight + 0.5 * (np.roll(weight, 1) + np.roll(weight, -1))))
-        main = float(edges[peak] + edges[1] - edges[0] - np.pi / 24)
-        near = np.abs(np.angle(np.exp(1j * (hue - main)))) < 0.3
-        depth = float(np.quantile(chroma[strong][near], 0.8)) if near.any() else 0.12
-        cold = np.pi * 200 / 180 < tint(np.ones(len(lab), bool)) % (2 * np.pi) < np.pi * 300 / 180
-        amber = np.pi * 40 / 180 < main < np.pi * 105 / 180
-        if not (cold and amber and np.median(lightness) < 0.6):
-            accents = tuple(_hex(level, max(depth, 0.2), _deepen(main, level)) for level in np.arange(0.38, 0.93, 0.03))
-    return Palette(dark, light, paper, accents)
+def _frame(picture: np.ndarray) -> tuple[int, int, int, int]:
+    """A print often has bare paper around it. Letters belong to the printed part."""
+    small = _oklab(_reduced(picture, 160))
+    height, width = small.shape[:2]
+    paper = np.median(np.concatenate([small[0], small[-1], small[:, 0], small[:, -1]]), axis=0)
+    same = np.sqrt(((small - paper) ** 2).sum(axis=-1)) < 0.07
+    found = []
+    for lines, length in ((same.T, width), (same, height), (same.T[::-1], width), (same[::-1], height)):
+        even = [float(line.mean()) for line in lines[: length // 5]]
+        depth = next((n for n, share in enumerate(even) if share < 0.45), 0)
+        found.append(depth / length if depth and min(even[:depth]) > 0.55 else 0.0)
+    if sum(depth > 0 for depth in found) < 3:
+        found = [0.0] * 4
+    full_height, full_width = picture.shape[:2]
+    left, top, right, bottom = found
+    return round(left * full_width), round(top * full_height), round((1 - right) * full_width), round((1 - bottom) * full_height)
 
 
-def read_grid(canvas: np.ndarray, character: np.ndarray | None) -> dict[str, object]:
-    height, width = canvas.shape[:2]
-    across = max(8, round(CELLS * width / max(width, height)))
-    down = max(8, round(CELLS * height / max(width, height)))
-    columns = np.linspace(0, width, across + 1).astype(int)
-    rows = np.linspace(0, height, down + 1).astype(int)
-    luminance = (_linear(canvas) @ _LUMA).astype(np.float64)
+def _figure(picture: np.ndarray, shape: tuple[int, int], at: tuple[int, int]) -> np.ndarray:
+    """What stands out: hard to reach from the edge without crossing another colour, and of a colour that is rare here."""
+    lab = _oklab(_reduced(picture, 110, calm=5)) * np.array([1, 1.6, 1.6], np.float32)
+    found = np.sqrt(_spread(_behind_a_barrier(lab)) * _spread(_rare(lab)))
+    image = Image.fromarray(np.rint(np.clip(found * 1.5, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+    whole = np.zeros(shape, np.float32)
+    height, width = picture.shape[:2]
+    whole[at[1]:at[1] + height, at[0]:at[0] + width] = np.asarray(image.resize((width, height), Image.Resampling.BILINEAR), np.float32) / 255
+    return whole
+
+
+def _spread(values: np.ndarray) -> np.ndarray:
+    low = values.min()
+    return np.clip((values - low) / (np.quantile(values, 0.995) - low + 1e-6), 0, 1)
+
+
+def _behind_a_barrier(lab: np.ndarray) -> np.ndarray:
+    """Minimum barrier distance from the edge, three sweeps over a small picture."""
+    height, width, channels = lab.shape
+    total = np.zeros((height, width), np.float32)
+    for channel in range(channels):
+        value = lab[..., channel].tolist()
+        high, low = [row[:] for row in value], [row[:] for row in value]
+        away = [[0.0 if y in (0, height - 1) or x in (0, width - 1) else 9.0 for x in range(width)] for y in range(height)]
+        for sweep in range(3):
+            step = -1 if sweep % 2 else 1
+            for y in range(1, height - 1)[::step]:
+                for x in range(1, width - 1)[::step]:
+                    here = value[y][x]
+                    for v, w in ((y - step, x), (y, x - step)):
+                        up, down = max(high[v][w], here), min(low[v][w], here)
+                        if up - down < away[y][x]:
+                            away[y][x], high[y][x], low[y][x] = up - down, up, down
+        total += np.array(away, np.float32)
+    return total
+
+
+def _rare(lab: np.ndarray) -> np.ndarray:
+    flat = lab.reshape(-1, 3)
+    steps = np.minimum((flat - flat.min(axis=0)) / (np.ptp(flat, axis=0) + 1e-6), 0.999) * np.array([10, 8, 8])
+    key = steps.astype(int) @ np.array([64, 8, 1])
+    _, where, count = np.unique(key, return_inverse=True, return_counts=True)
+    where = where.ravel()
+    centre = np.stack([np.bincount(where, flat[:, c]) / count for c in range(3)], axis=1)
+    apart = np.sqrt(((centre[:, None] - centre[None]) ** 2).sum(axis=-1)) @ count / count.sum()
+    return apart[where].reshape(lab.shape[:2])
+
+
+def _inks(picture: np.ndarray) -> dict[str, Any]:
+    """Colours to letter with, taken from the picture: its own strong ones, its dark, its light, and a paper to go beside it."""
+    flat = _oklab(_reduced(picture, 128, calm=3).reshape(-1, 3))
+    lightness, chroma = flat[:, 0], np.hypot(flat[:, 1], flat[:, 2])
+
+    def tint(mask: np.ndarray, strength: float) -> tuple[float, float]:
+        a, b = flat[mask, 1:].mean(axis=0)
+        return tuple(strength * np.array([a, b]) / max(float(np.hypot(a, b)), 1e-6))
+
+    dark = _hex(0.2, *tint(lightness <= np.quantile(lightness, 0.2), 0.03))
+    light = _hex(0.97, *tint(lightness >= np.quantile(lightness, 0.8), 0.012))
+    paper = _hex(0.945, *tint(chroma >= np.quantile(chroma, 0.5), 0.018))
+    own = []
+    for centre, share in _clusters(flat):
+        depth = float(np.hypot(centre[1], centre[2]))
+        if depth > 0.055:
+            own.append({"ink": _hex(*map(float, centre)), "share": round(share, 4), "strength": round(depth, 3)})
+    own.sort(key=lambda one: -one["strength"] * min(one["share"], 0.04) ** 0.25)
+    return {"dark": dark, "light": light, "paper": paper, "own": own[:6]}
+
+
+def _clusters(flat: np.ndarray, count: int = 9) -> list[tuple[np.ndarray, float]]:
+    """k-means that starts from colours far apart, so that a small red cap in blue water has a cluster of its own."""
+    space = flat * np.array([0.7, 1.8, 1.8], np.float32)
+    seeds = [int(np.argmax(np.bincount(np.argmin(((space[:, None] - space[None, ::97]) ** 2).sum(-1), axis=1))))]
+    middle = space[::97][seeds]
+    while len(middle) < count:
+        away = ((space[:, None] - middle[None]) ** 2).sum(-1).min(axis=1)
+        middle = np.concatenate([middle, space[[int(np.argsort(away)[-max(1, len(away) // 250)])]]])
+    for _ in range(8):
+        near = ((space[:, None] - middle[None]) ** 2).sum(-1).argmin(axis=1)
+        middle = np.stack([space[near == n].mean(axis=0) if (near == n).any() else middle[n] for n in range(count)])
+    return [(flat[near == n].mean(axis=0), float((near == n).mean())) for n in range(count) if (near == n).mean() > 0.002]
+
+
+def _mood(picture: np.ndarray) -> dict[str, float]:
+    """Numbers from 0 to 1 that a typeface can be matched to."""
+    small = _reduced(picture, 512)
+    lab = _oklab(small)
+    tone = lab[..., 0]
+    step = np.hypot(np.diff(tone, axis=0)[:, :-1], np.diff(tone, axis=1)[:-1])
+    flat, hard = float((step < 0.006).mean()), float((step > 0.12).mean())
+    return {name: round(float(np.clip(value, 0, 1)), 3) for name, value in {
+        "graphic": hard / 0.08 * 0.6 + flat * 0.5, "dark": 1.35 - 1.5 * float(tone.mean()),
+        "colour": float(np.hypot(lab[..., 1], lab[..., 2]).mean()) / 0.13, "busy": float((step > 0.03).mean()) / 0.4,
+    }.items()}
+
+
+def _grid(picture: np.ndarray) -> dict[str, Any]:
+    height, width = picture.shape[:2]
+    across, down = (max(8, round(CELLS * side / max(width, height))) for side in (width, height))
+    columns, rows = np.linspace(0, width, across + 1).astype(int), np.linspace(0, height, down + 1).astype(int)
     # Perceived lightness keeps dark detail visible to the roughness measure.
-    tone = np.cbrt(luminance)
+    tone = np.cbrt(_linear(picture) @ _LUMA)
     mean = _cell_means(tone, rows, columns)
     spread = np.sqrt(np.maximum(_cell_means(tone**2, rows, columns) - mean**2, 0))
-    grid: dict[str, object] = {
-        "columns": across,
-        "rows": down,
-        "low": np.maximum(mean - spread, 0) ** 3,
-        "high": np.minimum(mean + spread, 1) ** 3,
-        "rough": spread,
-        "cover": np.zeros_like(mean)
-        if character is None
-        else _cell_means(character.astype(np.float64), rows, columns),
-    }
-    return {
-        key: np.round(value, 4).ravel().tolist() if isinstance(value, np.ndarray) else value
-        for key, value in grid.items()
-    }
+    return {"columns": across, "rows": down, "low": np.maximum(mean - spread, 0) ** 3, "high": np.minimum(mean + spread, 1) ** 3, "rough": spread}

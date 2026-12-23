@@ -12,7 +12,7 @@ from PIL import Image
 
 from .browser import Asset, Page, RenderError, Viewport, open_page
 
-_READY = """(async () => {
+READY = """(async () => {
   await document.fonts.ready;
   const result = await window.pageReady;
   await document.fonts.ready;
@@ -29,7 +29,7 @@ def capture(page: Page, viewport: Viewport, transparent: bool) -> tuple[np.ndarr
         page.call(
             "Emulation.setDefaultBackgroundColorOverride", color={"r": 0, "g": 0, "b": 0, "a": 0}
         )
-    result = page.evaluate(_READY)
+    result = page.evaluate(READY)
     shot = page.call("Page.captureScreenshot", format="png", optimizeForSpeed=True)
     with Image.open(io.BytesIO(base64.b64decode(shot["data"]))) as image:
         pixels = np.asarray(image.convert("RGBA"), dtype=np.float32) / 255.0
@@ -106,7 +106,7 @@ def render_pdf(
     with open_page(
         html, viewport, assets=assets, work_dir=work_dir, browser=browser, timeout=timeout
     ) as page:
-        page.evaluate(_READY)
+        page.evaluate(READY)
         data = page.call(
             "Page.printToPDF",
             printBackground=True,

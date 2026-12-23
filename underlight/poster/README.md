@@ -1,0 +1,26 @@
+# poster: words set on a picture
+
+Reads a picture, proposes three posters, and draws the letters. A model never draws a letter: every one comes from the outlines of a free font, so it is sharp at any size.
+
+| File | What it does |
+|---|---|
+| `scene.py` | what is in the picture: the figure, calm places, its own colours, its mood |
+| `../desk/page/lettering/` | the typesetter. `words.js` reads what a person wrote, `compose.js` finds the places, `ground.js` judges them, `draw.js` lays out the letters. The page and the chat use the same files |
+| `setting.py` | runs the typesetter in the installed Edge or Chrome without a window, and cuts the letters out |
+| `faces.json` | the voices and the font files behind them, with size, SHA-256 and sources. `make_fonts.py` writes it |
+
+A **composition** is plain data: every line with its size and the place of its baseline, in thousandths of the picture's width. What the person sees, what is saved and what is printed are drawn from the same composition.
+
+## A new voice
+
+Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License, and nothing from the fonts installed on a computer.
+
+## A new look
+
+Add a function to `BUILDERS` in `compose.js`. It returns many options, each with its own cost for size and place; `ground.js` adds what the picture says: the figure, unrest, contrast. Say in `LOOKS` which voices suit it.
+
+## What bites
+
+- The Latin letters lie in the pack, cut down and renamed. Chinese, Japanese and Korean fonts are 1 to 18 MB and are fetched when somebody first writes in that script. Until then `propose` uses the voices that are there.
+- Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
+- The browser gets nothing from the network and nothing from the disk but the files handed to it.

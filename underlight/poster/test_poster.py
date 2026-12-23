@@ -13,16 +13,10 @@ from unittest import mock
 
 import numpy as np
 
-from underlight.poster import browser
-from underlight.poster import (
-    LAYOUTS, BrowserNotFound, FontsMissing, RenderError, RenderTimeout, catalogue, find_browser,
-    missing_characters, render, render_pdf, set_type,
-)
+from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, missing_letters, propose, read_scene, render, render_pdf, speaking, voices
 
-LONG = "关于我在末班电车上捡到一只会说人话的狐狸并且被迫与它同居这件事"
-WORDS = {"title": "夜行列车", "line": "末班车之后，城市才开始说话", "date": "5月16日",
-         "place": "上海 西岸", "credit": "青木遥"}
-BOX = 0.8
+CONCERT = "title: Night Concert\nline: Three trumpets and a piano\nwhen: Friday, 8 pm\nwhere: Kulturhaus"
+CHINESE = "title: 夜行列车\nline: 末班车之后，城市才开始说话\nwhen: 5月16日 19:30\nwhere: 上海西岸"
 
 
 def block_font(characters: str) -> bytes:
@@ -90,17 +84,9 @@ class PosterTest(unittest.TestCase):
         holder = tempfile.TemporaryDirectory(prefix="海报 测试 ", ignore_cleanup_errors=True)
         cls.addClassCleanup(holder.cleanup)
         cls.work = Path(holder.name)
-        cls.fonts = cls.work / "字体 fonts"
-        cls.fonts.mkdir()
-        text = LONG + "".join(WORDS.values()) + "<>&\"'/{}=()" + "".join(map(chr, range(48, 123)))
-        for file in ("SourceHanSansSC-Heavy.otf", "ChillGSans_Medium.otf"):
-            (cls.fonts / file).write_bytes(block_font(text))
 
     def draw(self, html: str, width: int, height: int, **options) -> np.ndarray:
         return render(html, width, height, work_dir=self.work, **options)
-
-    def set(self, picture: np.ndarray, layout: str, words: dict, **options):
-        return set_type(picture, layout, words, self.fonts, work_dir=self.work, **options)
 
     def test_transparent_layer_has_exact_size_and_colour(self) -> None:
         html = "<style>body{margin:0}div{width:50px;height:20px;background:rgba(255,0,0,.5)}</style><div></div>"
@@ -178,6 +164,12 @@ class PosterTest(unittest.TestCase):
         with self.assertRaisesRegex(BrowserNotFound, "no browser at"):
             self.draw("", 10, 10, browser="Z:/none.exe")
 
+    def test_bad_input_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            self.draw("", 0, 10)
+        with self.assertRaises(ValueError):
+            self.draw("", 10, 10, assets={"../x": b""})
+
     def test_pdf_has_the_paper_size_and_text(self) -> None:
         path = render_pdf("<p style='font:40px Arial'>Vector</p>", 210, 148, self.work / "单页 a5.pdf", work_dir=self.work)
         data = path.read_bytes()
@@ -188,104 +180,128 @@ class PosterTest(unittest.TestCase):
         self.assertIn(b"/Font", data)
         self.assertNotIn(b"/Subtype /Image", data)
 
-    def test_words_are_text_not_markup(self) -> None:
-        words = {"title": "<b>A</b>{{line}}", "line": "</script><script>document.body.innerHTML=''</script>"}
-        result = self.set(np.ones((300, 300, 3), np.float32), "event", words)
-        self.assertIn("&lt;b&gt;A&lt;/b&gt;{{line}}", result.html)
-        self.assertNotIn("<script>document.body", result.html)
-        self.assertEqual({block.word for block in result.blocks}, {"title", "line"})
 
-    def test_every_layout_keeps_the_picture_and_the_face(self) -> None:
-        rng = np.random.default_rng(2)
-        for layout in LAYOUTS:
-            for shape in ((640, 480), (480, 720)):
-                with self.subTest(layout=layout, shape=shape):
-                    picture = np.full((*shape, 3), (0.1, 0.16, 0.3), np.float32)
-                    picture += rng.uniform(0, 0.04, picture.shape).astype(np.float32)
-                    x, y = shape[1] * 0.42, shape[0] * 0.3
-                    focus = (x, y, x + 80, y + 90)
-                    result = self.set(picture, layout, WORDS, focus=focus)
-                    self.assertEqual(result.text_layer.shape, (*result.merged.shape[:2], 4))
-                    left, top, right, bottom = result.picture_box
-                    inside = result.merged[top:bottom, left:right]
-                    untouched = result.text_layer[top:bottom, left:right, 3] == 0
-                    np.testing.assert_array_equal(inside[untouched], picture[untouched])
-                    self.assertGreater(result.text_layer[..., 3].mean(), 0.004)
-                    face = result.text_layer[int(y) : int(y) + 90, left + int(x) : left + int(x) + 80, 3]
-                    self.assertEqual(face.max(), 0)
-                    self.assertEqual({block.word for block in result.blocks}, set(WORDS))
-                    expected = ("Without a character mask the title lies over the figure.",) if layout == "behind" else ()
-                    self.assertEqual(result.notes, expected)
+def poster_picture(height: int, width: int, ground=(0.1, 0.16, 0.3)) -> tuple[np.ndarray, tuple[int, int, int, int]]:
+    """An even ground with one orange figure right of the middle."""
+    picture = np.full((height, width, 3), ground, np.float32) + np.random.default_rng(2).uniform(0, 0.03, (height, width, 3)).astype(np.float32)
+    box = int(width * 0.55), int(height * 0.45), int(width * 0.8), int(height * 0.8)
+    picture[box[1]:box[3], box[0]:box[2]] = (0.9, 0.5, 0.2)
+    return picture, box
 
-    def test_lettering_turns_light_or_dark(self) -> None:
-        for tone, expected in ((0.05, True), (0.95, False)):
-            picture = np.full((320, 260, 3), tone, np.float32)
-            for layout in ("vertical", "behind"):
-                result = self.set(picture, layout, {"title": "夜行"})
-                ink = result.text_layer[result.text_layer[..., 3] == 1][:, :3].mean()
-                self.assertEqual(ink > 0.5, expected)
 
-    def test_long_titles_are_whole(self) -> None:
-        for layout in LAYOUTS:
-            for shape in ((640, 480), (480, 640)):
-                with self.subTest(layout=layout, shape=shape):
-                    result = self.set(np.ones((*shape, 3), np.float32), layout, {"title": LONG})
-                    small = 0.68 if layout == "cover" else 1
-                    connectives = sum(char in "的与" for char in LONG)
-                    full = (result.blocks[0].font_px * BOX) ** 2
-                    ink = result.text_layer[..., 3].sum() / full
-                    self.assertGreater(ink, (len(LONG) - connectives + connectives * small**2) * 0.97)
-                    self.assertLess(ink, len(LONG) * 1.03)
-                    self.assertEqual(result.text_layer[[0, -1], :, 3].max(), 0)
-                    self.assertEqual(result.text_layer[:, [0, -1], 3].max(), 0)
+@unittest.skipUnless(os.name == "nt", "the browser is driven the Windows way")
+class LetteringTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        holder = tempfile.TemporaryDirectory(prefix="海报 字 ", ignore_cleanup_errors=True)
+        cls.addClassCleanup(holder.cleanup)
+        cls.work = Path(holder.name)
+        cls.fonts = cls.work / "fonts"
+        cls.fonts.mkdir()
 
-    def test_title_goes_behind_the_character(self) -> None:
-        picture = np.ones((480, 480, 3), np.float32)
-        character = np.zeros((480, 480), np.float32)
-        character[120:, 200:290] = 1
-        result = self.set(picture, "behind", {"title": "狐狸"}, character=character)
-        left, top, right, bottom = map(int, result.blocks[0].box)
-        self.assertLess(left, 200)
-        self.assertGreater(right, 290)
-        self.assertEqual(result.text_layer[130:, 205:285, 3].max(), 0)
-        self.assertGreater(result.text_layer[..., 3].max(), 0.99)
-        bare = self.set(picture, "behind", {"title": "狐狸"})
-        self.assertIn("Without a character mask", " ".join(bare.notes))
+    def propose(self, picture: np.ndarray, words: str, **options):
+        return propose(picture, words, self.fonts, work_dir=self.work, **options)
 
-    def test_font_problems_are_explained(self) -> None:
-        font = self.fonts / "SourceHanSansSC-Heavy.otf"
-        self.assertEqual(missing_characters(font, "夜龘行龘 "), "龘")
-        picture = np.ones((200, 200, 3), np.float32)
-        self.assertIn("cannot draw 龘", " ".join(self.set(picture, "event", {"title": "夜龘"}).notes))
-        empty = self.work / "empty"
-        empty.mkdir()
-        with self.assertRaisesRegex(FontsMissing, "Download it from https://"):
-            set_type(picture, "cover", {"title": "夜"}, empty)
+    def set(self, picture: np.ndarray, composition, **options):
+        return letters(composition, self.fonts, picture.shape[1] / 1000, work_dir=self.work, **options)
 
-    def test_bad_input_is_refused(self) -> None:
-        picture = np.ones((200, 200, 3), np.float32)
-        for bad in (
-            lambda: self.set((picture * 255).astype(np.uint8), "cover", {"title": "夜"}),
-            lambda: self.set(picture, "banner", {"title": "夜"}),
-            lambda: self.set(picture, "cover", {"title": " "}),
-            lambda: self.set(picture, "cover", {"title": "夜", "headline": "x"}),
-            lambda: self.set(picture, "cover", {"title": "夜"}, focus=(10, 10, 400, 50)),
-            lambda: self.set(picture, "cover", {"title": "夜"}, character=np.ones((9, 9), np.float32)),
-            lambda: self.draw("", 0, 10),
-            lambda: self.draw("", 10, 10, assets={"../x": b""}),
-        ):
-            with self.assertRaises(ValueError):
-                bad()
+    def test_three_proposals_say_everything_and_leave_the_figure_alone(self) -> None:
+        for height, width in ((720, 480), (480, 720)):
+            picture, (left, top, right, bottom) = poster_picture(height, width)
+            found = self.propose(picture, CONCERT)
+            self.assertEqual(len(found), 3)
+            self.assertEqual(len({(one["look"], one["voice"]) for one in found}), 3)
+            whole = np.rint(picture * 255).astype(np.uint8)
+            for one in found:
+                with self.subTest(look=one["look"], voice=one["voice"], shape=(height, width)):
+                    self.assertEqual({block["role"] for block in one["blocks"]}, {"title", "line", "when", "where"})
+                    cut = self.set(picture, one)
+                    self.assertEqual([piece.words for piece in cut if piece.role == "title"], ["Night Concert"])
+                    result, bare = laid(whole, one, cut), laid(whole, one, [])
+                    self.assertGreater((result != bare).any(-1).mean(), 0.01)
+                    np.testing.assert_array_equal(bare[:height, :width], whole)
+                    np.testing.assert_array_equal(result[top + 8:bottom - 8, left + 8:right - 8], whole[top + 8:bottom - 8, left + 8:right - 8])
 
-    def test_catalogue_is_complete(self) -> None:
-        fonts = catalogue()
-        self.assertTrue(8 <= len(fonts) <= 10)
-        for font in fonts:
-            self.assertRegex(font.sha256, "^[0-9a-f]{64}$")
-            self.assertTrue(font.download_url.startswith("https://github.com/"))
-        for layout in LAYOUTS:
-            for role in ("title", "text"):
-                self.assertTrue(any(role in font.layouts.get(layout, {}) for font in fonts))
+    def test_a_place_somebody_named_stays_clear(self) -> None:
+        picture = np.full((600, 400, 3), 0.9, np.float32)
+        for one in self.propose(picture, "title: Moon", keep_clear=[(0, 0, 1, 0.5)]):
+            for piece in self.set(picture, one):
+                rows = np.flatnonzero(piece.cover.max(axis=1)) + piece.y
+                self.assertGreaterEqual(rows.min(), 300 - 2, one["look"])
+
+    def test_letters_are_drawn_anew_at_every_size(self) -> None:
+        picture, _ = poster_picture(600, 400)
+        one = self.propose(picture, "title: Moon", look="open", count=1)[0]
+        small, large = self.set(picture, one)[0], letters(one, self.fonts, 3.2, work_dir=self.work)[0]
+        self.assertAlmostEqual(large.cover.shape[1] / small.cover.shape[1], 8, delta=0.3)
+        between = lambda piece: ((piece.cover > 8) & (piece.cover < 247)).sum() / (piece.cover > 8).sum()
+        self.assertLess(between(large), between(small) / 4)
+
+    def test_a_script_uses_its_own_face_and_its_own_direction(self) -> None:
+        for face in speaking("hans"):
+            face.path(self.fonts).write_bytes(block_font(CHINESE.replace("\n", "")))
+        picture, _ = poster_picture(720, 480)
+        with mock.patch.object(Face, "ready", lambda face, folder: face.path(folder).is_file()):
+            one = self.propose(picture, CHINESE, look="tower", count=1)[0]
+            piece = self.set(picture, one)[0]
+        title = one["blocks"][0]
+        self.assertEqual((title["way"], "".join(row["text"] for row in title["rows"])), ("down", "夜行列车"))
+        ink = (piece.cover > 200).sum() / ((title["rows"][0]["size"] * 0.48 * 0.8) ** 2)
+        self.assertAlmostEqual(ink, 4, delta=0.2)
+
+    def test_markup_and_line_ends_are_letters(self) -> None:
+        picture, _ = poster_picture(600, 400)
+        words = {"title": "<b>A</b></script>", "line": "", "when": "", "where": "", "by": ""}
+        one = self.propose(picture, words, count=1)[0]
+        self.assertEqual(one["blocks"][0]["words"], words["title"])
+        self.assertGreater(self.set(picture, one)[0].cover.max(), 250)
+
+    def test_ink_stands_out_from_the_ground(self) -> None:
+        for tone in (0.05, 0.95):
+            picture = np.full((500, 400, 3), tone, np.float32)
+            for one in self.propose(picture, CONCERT):
+                ground = int(one["paper"][1:3], 16) / 255 if one["look"] == "sheet" else tone
+                for block in one["blocks"]:
+                    self.assertGreater(abs(int(block["ink"][1:3], 16) / 255 - ground), 0.5)
+
+
+class SceneTest(unittest.TestCase):
+    def test_the_figure_is_found(self) -> None:
+        picture, (left, top, right, bottom) = poster_picture(600, 400)
+        scene = read_scene(picture)
+        grid = scene["grid"]
+        figure = np.array(grid["figure"]).reshape(grid["rows"], grid["columns"])
+        cell = 400 / grid["columns"]
+        inside = figure[round(top / cell) + 1:round(bottom / cell) - 1, round(left / cell) + 1:round(right / cell) - 1]
+        self.assertGreater(inside.min(), 0.5)
+        self.assertLess(figure[:, : int(left / cell) - 3].max(), 0.4)
+        self.assertIsNotNone(grid["cutout"])
+        self.assertTrue(any(int(one["ink"][1:3], 16) > 200 for one in scene["inks"]["own"]))
+
+    def test_bare_paper_around_a_print_is_seen(self) -> None:
+        picture = np.full((600, 400, 3), 0.95, np.float32)
+        picture[60:540, 40:360] = (0.6, 0.1, 0.1)
+        np.testing.assert_allclose(read_scene(picture)["frame"], [100, 150, 900, 1350], atol=12)
+
+
+class FacesTest(unittest.TestCase):
+    def test_every_face_has_its_source_and_every_voice_its_latin_letters(self) -> None:
+        for face in faces():
+            with self.subTest(face=face.id):
+                if face.sources:
+                    self.assertRegex(face.sha256, "^[0-9a-f]{64}$")
+                    self.assertTrue(all(source["url"].startswith("https://") for source in face.sources))
+                    self.assertLess(face.bytes, 20_000_000)
+                else:
+                    self.assertTrue(face.path(Path()).is_file())
+        for voice in voices():
+            self.assertTrue(any(face.voice == voice and "latin" in face.scripts for face in faces()))
+
+    def test_missing_letters_are_named(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.ttf"
+            path.write_bytes(block_font("夜行"))
+            self.assertEqual(missing_letters(path, "夜龘行龘 "), "龘")
 
 
 if __name__ == "__main__":
