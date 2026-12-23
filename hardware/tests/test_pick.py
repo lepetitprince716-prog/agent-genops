@@ -102,7 +102,7 @@ class FitTests(unittest.TestCase):
         self.assertEqual(code, 0)
         ok = lines(report, "ok")
         self.assertEqual(ok[0], "anime: Anima Turbo (4.2 GB in the diffusion model, 5.6 GB to download)")
-        self.assertTrue(ok[1].startswith("general: MOSS-Image ("))
+        self.assertTrue(ok[1].startswith("general: MOSS-Image Turbo ("))
         self.assertTrue(ok[2].startswith("edit: MOSS-Image Edit ("))
         info = lines(report, "info")
         self.assertIn("  also fits: Anima Aesthetic, Illustrious XL 2.0", info)
@@ -118,7 +118,7 @@ class FitTests(unittest.TestCase):
 
     def test_a_big_card_is_also_offered_what_nobody_tried_and_told_so(self):
         _, report = run("--vram", "24", "--ram", "64", "--want", "general", "--want", "edit")
-        self.assertEqual(report["data"]["general"], ["MOSS-Image", "Krea 2 Turbo", "Qwen-Image 2.1 Turbo", "Ideogram 4.6"])
+        self.assertEqual(report["data"]["general"], ["MOSS-Image Turbo", "MOSS-Image Base", "Krea 2 Turbo", "Qwen-Image 2.1 Turbo", "Ideogram 4.6"])
         self.assertIn("  may fit, untried: Qwen-Image 2512 (fp8), Stable Diffusion 1.5", lines(report, "info"))
         self.assertIn("  may fit, untried: Qwen-Image-Edit 2511 (fp8)", lines(report, "info"))
 
@@ -186,7 +186,7 @@ class MachineTests(unittest.TestCase):
         with self.server(stats(vram_gib=12, ram_gib=32)):
             _, report = run("--url", "http://127.0.0.1:8188", "--want", "general")
         self.assertEqual(lines(report, "info")[0], "Test GPU at http://127.0.0.1:8188: GPU memory 12 GB, system RAM 32 GB")
-        self.assertTrue(lines(report, "ok")[0].startswith("general: MOSS-Image ("))
+        self.assertTrue(lines(report, "ok")[0].startswith("general: MOSS-Image Turbo ("))
 
     def test_a_mac_gets_the_same_picks_by_every_route(self):
         for gib in (8, 18, 24):
@@ -207,7 +207,7 @@ class MachineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(lines(report, "info")[0],
                          "NVIDIA GeForce RTX 4060 Ti on this computer: GPU memory 16 GB, system RAM 32 GB")
-        self.assertTrue(lines(report, "ok")[0].startswith("general: MOSS-Image ("))
+        self.assertTrue(lines(report, "ok")[0].startswith("general: MOSS-Image Turbo ("))
 
     def test_nvidia_smi_is_asked_for_name_and_memory_only(self):
         done = subprocess.CompletedProcess([], 0, stdout="NVIDIA GeForce RTX 4060, 8188\n")

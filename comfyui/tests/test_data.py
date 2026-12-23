@@ -79,6 +79,7 @@ class PresetGuessTests(unittest.TestCase):
             "noobaiXLNAIXL_vPred10Version.safetensors": "noobai-vpred",
             "noobaiXLNAIXL_epsilonPred11Version.safetensors": "noobai-eps",
             "anima-turbo-v1.2.safetensors": "anima-turbo",
+            "moss_base_turbo_v1.1_int8_convrot.safetensors": "moss-image-turbo",
         }
         for name, family in cases.items():
             with self.subTest(name):

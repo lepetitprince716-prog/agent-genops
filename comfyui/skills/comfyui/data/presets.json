@@ -1662,6 +1662,44 @@
     "weights": "plain text"
    }
   },
+  "moss-image-turbo": {
+   "name": "MOSS-Image Turbo",
+   "match": [
+    "moss_base_turbo"
+   ],
+   "prompt_style": "natural language full-scene captions; Base also accepts tag sequences",
+   "settings": {
+    "default": {
+     "steps": 10,
+     "cfg": 1.0,
+     "sampler": "euler",
+     "scheduler": "simple",
+     "size": "1440x960"
+    }
+   },
+   "notes": [
+    "Model sampling shift 5.0 (the ModelSamplingAuraFlow node).",
+    "Negative prompt: not read at CFG 1. Above 1 every step takes twice as long; up to 2.5 colours and contrast deepen.",
+    "Size: 1440x960, 960x1440 or 1152x1152.",
+    "The Underlight desk spaces the ten steps closer together towards the end; simple gives a slightly different picture of the same quality."
+   ],
+   "sources": [
+    {
+     "kind": "official",
+     "what": "steps, cfg, sampler (author's page)",
+     "url": "https://civitai.com/models/3079834"
+    },
+    {
+     "kind": "measured",
+     "what": "sizes, cfg above 1, the simple scheduler",
+     "url": "https://github.com/lepetitprince716-prog/agent-genops/blob/underlight/underlight/cards/writing/moss.md"
+    }
+   ],
+   "prompt": {
+    "form": "either",
+    "weights": "plain text"
+   }
+  },
   "moss-image-base": {
    "name": "MOSS-Image Base",
    "match": [
