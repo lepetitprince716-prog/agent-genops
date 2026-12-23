@@ -10,7 +10,7 @@
  "knobs.all": "나머지 {count}개",
  "knobs.on": "켬",
  "knobs.off": "끔",
- "knobs.left": "{styles}: 이전 모델에 남음",
+ "knobs.left": "이전 모델에 남음: {styles}",
  "knobs.five_seeds": "시드를 바꿔 다섯 장 그리기",
  "knobs.compare": "방금 것과 비교",
  "knobs.other_words": "다른 문장",

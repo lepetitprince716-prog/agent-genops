@@ -64,6 +64,9 @@ class Knobs(GoingOn):
             self.assertEqual(self.told(sheet)["words"], {"from": prompt, "to": f"{prompt}, @ink"})
             other = self.told(sheet, model="moss")
             self.assertEqual((other["left"], "words" in other), (["Ink"], False))
+            self.by_hand(sheet, model="moss", styles=[{"name": "oil.safetensors", "strength": 0.5}])
+            turned = self.told(sheet, model="moss")
+            self.assertEqual(([knob["style"] for knob in turned["knobs"] if "style" in knob], "left" in turned), (["oil.safetensors"], False), "it was put on for this model")
             self.by_hand(sheet, styles=[])
             self.assertFalse({"left", "words"} & {*self.told(sheet)}, "taken off by hand it is not left behind")
 
