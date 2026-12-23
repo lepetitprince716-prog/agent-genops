@@ -7,9 +7,12 @@ from unittest import mock
 from PIL import Image
 
 from underlight.cards import drawing, on_the_canvas, shelf
+from underlight.change import desk
 from underlight.circle import bringing
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
+from underlight.hub.troubles import Trouble
+from underlight.keep.test_keep import inked, scene
 from underlight.models import catalogue
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
@@ -90,6 +93,23 @@ class Changing(unittest.TestCase):
         version = self.finish(self.make("make it winter"))
         document = on_the_canvas.lay_sheet(self.call).result["document"]
         self.assertEqual(document["extra"]["underlight"]["version"], version.id)
+
+    def test_an_ai_that_sees_nothing_hears_what_became_of_a_face(self):
+        old, hand = inked(*scene(800)), inked(*scene(800, without="hand"))
+        Image.fromarray((old * 255).astype("uint8")).save(self.root / "output" / "old.png")
+        sheets.change(self.call, self.sheet, "v1", picture="old.png")
+        with self.assertRaises(Trouble) as raised:
+            desk.what_moved(self.call)
+        self.assertEqual(raised.exception.code, "nothing_before")
+        made = self.make("take the hand away")
+        Image.fromarray((hand * 255).astype("uint8")).save(self.root / "output" / "new.png")
+        sheets.change(self.call, self.sheet, made.id, state="done", picture="new.png", width=800, height=800)
+        told = desk.what_moved(self.at("chat"), {"face": [0.35, 0.28, 0.65, 0.6], "hand": [0.74, 0.62, 0.88, 0.72]}).result
+        self.assertEqual(told["places"]["face"], "its lines stayed")
+        self.assertIn("drawn anew", told["places"]["hand"])
+        self.assertIn("lower right", told["moved"])
+        with self.assertRaises(Trouble):
+            desk.what_moved(self.call, {"face": [0.5, 0.5, 0.2, 0.6]})
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 {
+ "change.next.look": "把兩張並排看一看。",
  "change.nothing": "幾乎沒有變化。換個說法，或者用「圈一處改」指出那個地方。",
  "change.all_of_it": "整張圖都重新畫過了。",
  "change.shade": "線條都沒動，有些顏色變了。",
@@ -15,5 +16,6 @@
  "change.where.middle_right": "右邊",
  "change.where.bottom_left": "左下",
  "change.where.bottom_middle": "下方",
- "change.where.bottom_right": "右下"
+ "change.where.bottom_right": "右下",
+ "trouble.nothing_before": "「{sheet}」還只有一張圖，沒有可以比的。"
 }

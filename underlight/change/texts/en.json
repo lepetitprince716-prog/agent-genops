@@ -1,4 +1,5 @@
 {
+ "change.next.look": "See both side by side.",
  "change.nothing": "Hardly anything changed. Say it another way, or mark the place with \"Change a spot\".",
  "change.all_of_it": "The whole picture was drawn anew.",
  "change.shade": "Every line stayed. Some colours are different.",
@@ -15,5 +16,6 @@
  "change.where.middle_right": "the right",
  "change.where.bottom_left": "lower left",
  "change.where.bottom_middle": "the bottom",
- "change.where.bottom_right": "lower right"
+ "change.where.bottom_right": "lower right",
+ "trouble.nothing_before": "“{sheet}” has only one picture so far, so there is nothing to compare it with."
 }

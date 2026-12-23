@@ -1,4 +1,5 @@
 {
+ "change.next.look": "二枚を並べて見る。",
  "change.nothing": "ほとんど変わっていません。言い方を変えるか、「一か所直す」で場所を示してください。",
  "change.all_of_it": "絵ぜんぶが描き直されました。",
  "change.shade": "線はすべてそのまま。色が一部変わりました。",
@@ -15,5 +16,6 @@
  "change.where.middle_right": "右",
  "change.where.bottom_left": "左下",
  "change.where.bottom_middle": "下",
- "change.where.bottom_right": "右下"
+ "change.where.bottom_right": "右下",
+ "trouble.nothing_before": "「{sheet}」にはまだ絵が一枚しかないので、比べるものがありません。"
 }

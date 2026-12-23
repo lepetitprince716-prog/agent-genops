@@ -1,7 +1,10 @@
+from . import desk
+
+
 def nodes() -> list:
     from .nodes import TakeOver
 
     return [TakeOver]
 
 
-__all__ = ["nodes"]
+__all__ = ["desk", "nodes"]

@@ -1,4 +1,5 @@
 {
+ "change.next.look": "두 장을 나란히 보기.",
  "change.nothing": "거의 바뀌지 않았어요. 다르게 말하거나 ‘한 곳 고치기’로 그곳을 표시해 보세요.",
  "change.all_of_it": "그림 전체가 새로 그려졌어요.",
  "change.shade": "선은 모두 그대로예요. 일부 색이 바뀌었어요.",
@@ -15,5 +16,6 @@
  "change.where.middle_right": "오른쪽",
  "change.where.bottom_left": "왼쪽 아래",
  "change.where.bottom_middle": "아래쪽",
- "change.where.bottom_right": "오른쪽 아래"
+ "change.where.bottom_right": "오른쪽 아래",
+ "trouble.nothing_before": "‘{sheet}’에는 아직 그림이 한 장뿐이라 비교할 것이 없어요."
 }
