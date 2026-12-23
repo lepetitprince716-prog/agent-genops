@@ -122,10 +122,8 @@ class Card:
         graph = self._file(choice)
         places = graph.pop("_sheet")["bind"]
         for name, value in self._bound(self.spelled_out(values, choice)).items():
-            ends = [place.rsplit(".", 1) for place in places.get(name, [])]
-            if ends and graph[ends[0][0]]["inputs"].get(ends[0][1]) == value:
-                continue  # as it was tried; two seeds of one graph may then differ
-            for node, port in ends:
+            for place in places.get(name, []):
+                node, port = place.rsplit(".", 1)
                 graph[node]["inputs"][port] = value
         return wearing.put_on(graph, values)
 

@@ -4,8 +4,10 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
+from math import floor
 from typing import Any, Literal
 
+from ..cards.dials import whole
 from .wiring import Place, Port, Wiring, is_link
 
 Kind = Literal["number", "choice", "switch", "words"]
@@ -119,8 +121,8 @@ def _reach(base: str, value: float, said: Port) -> tuple[float, float, float]:
     """A stretch one can turn by hand. A node often allows everything up to ten thousand."""
     given = said.more
     least, most = _number(given.get("min"), 0), _number(given.get("max"), 10**9)
-    whole = said.kind == "INT" or isinstance(value, int) and said.kind == "*"
-    step = _number(given.get("step"), 1 if whole else 0.05) or (1 if whole else 0.05)
+    counts = said.kind == "INT" or isinstance(value, int) and said.kind == "*"
+    step = _number(given.get("step"), 1 if counts else 0.05) or (1 if counts else 0.05)
     if base in _REACH:
         low, high, step = _REACH[base]
     elif base == "steps":
@@ -134,12 +136,9 @@ def _reach(base: str, value: float, said: Port) -> tuple[float, float, float]:
         low = round(low / step) * step
         high = round(high / step) * step
     low, high = max(min(low, value), least), min(max(high, value), most)
-    offset = (value - low) / step
-    if abs(offset - round(offset)) > 1e-6:  # the value it was tried at has to stay reachable
-        step = 1 if float(value).is_integer() and float(low).is_integer() else min(step, 0.01)
-        if abs((value - low) / step - round((value - low) / step)) > 1e-6:
-            step = 10 ** -min(len(f"{value:.6f}".rstrip("0").partition(".")[2]), 6)
-    return low, high, step
+    # The value it was tried at has to stay reachable, so the steps are counted from there.
+    low = round(value - floor((value - low) / step + 1e-9) * step, 6)
+    return whole(low), whole(high), step
 
 
 def _number(given: Any, otherwise: float) -> float:

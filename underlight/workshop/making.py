@@ -10,7 +10,7 @@ from typing import Any
 from ..cards import shelf
 from ..hub import Trouble, near
 from . import needs, stages
-from .knobs import Knob, seeds
+from .knobs import Knob
 from .wiring import Place, Wiring
 from .work import Work
 
@@ -31,7 +31,7 @@ def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: 
     takes, files = _takes(work, bool(words))
     bind = {
         **({"prompt": [f"{part[name]}.{port}" for name, port in words]} if words else {}), **{name: [f"{part[node]}.{port}"] for name, (node, port) in files.items()},
-        **{knob.id: [_moved(place, part) for place in knob.to] for knob in chosen}, **({"seed": [f"{part[node]}.{port}" for node, port in rolled]} if (rolled := seeds(wiring)) else {}),
+        **{knob.id: [_moved(place, part) for place in knob.to] for knob in chosen}, **({"seed": [f"{part[node]}.{port}" for node, port in rolled]} if (rolled := work.seeds[0]) else {}),
     }
     graph = {part[node]: _node(work, node, part) for node in work.graph}
     laid = _sheet(work, part, chosen, bind, files)
@@ -136,6 +136,10 @@ def _saving(work: Work) -> tuple[dict[str, Any], Work]:
     wiring = work.wiring
     if any(wiring.saves(name) for name in wiring.outputs):
         return work.graph, work
+    if quiet := next((name for name in wiring.outputs if work.graph[name]["inputs"].get("save_output") is False), None):
+        graph = copy.deepcopy(work.graph)
+        graph[quiet]["inputs"]["save_output"] = True
+        return graph, replace(work, graph=graph)
     shown = next(((name, value) for name in wiring.outputs for port, value in work.graph[name]["inputs"].items() if isinstance(value, list) and wiring.port(name, port).kind == "IMAGE"), None)
     if shown is None:
         shown = next(((name, [name, slot]) for name in wiring.outputs for slot, kind in enumerate(work.definitions[work.graph[name]["class_type"]].get("output") or []) if kind == "IMAGE"), None)
@@ -187,8 +191,17 @@ def _sheet(work: Work, part: dict[str, str], chosen: list[Knob], bind: dict[str,
     outside = [name for name in ("prompt", *(knob.id for knob in chosen), "seed") if name in bind and all(place.rpartition(".")[0] in its for place in bind[name])]
     late = [name for name in named if name in bind and all(place.rpartition(".")[0] == part[end] for place in bind[name])] if end not in middle else []
     wires = {kind: f"wire.{kind}" for kind in ("IMAGE", "LATENT", "CONDITIONING", "MODEL", "CLIP", "VAE", "MASK", "VIDEO", "AUDIO")}
-    sorted_out = stages.sort(wiring, middle, work.document)
-    inside = {f"stage_{number}": {"parts": [part[name] for name in stage.parts], "title": f"stage.{number}", "names": wires} for number, stage in enumerate(sorted_out, 1)}
+    titles_of: dict[str, dict[str, str]] = {}
+
+    def folded(found: Iterable[stages.Stage]) -> dict[str, Any]:
+        cards = {}
+        for stage in found:
+            number = str(len(titles_of) + 1)
+            titles_of[number] = {"said": stage.home.said} if stage.home.said else {"usual": stage.home.usual}
+            cards[f"stage_{number}"] = {"parts": [part[name] for name in stage.parts], "title": f"stage.{number}", "names": wires, **({"inside": folded(stage.inside)} if stage.inside else {})}
+        return cards
+
+    inside = folded(stages.sort(wiring, middle, work.document))
     cards = {
         **({"picture": {"parts": [part[first]], "title": "card.picture", "at": [0, 0], "size": [330, 420], "names": {"IMAGE": "wire.IMAGE", "MASK": "wire.MASK"}}} if first else {}),
         "draw": {
@@ -202,5 +215,5 @@ def _sheet(work: Work, part: dict[str, str], chosen: list[Knob], bind: dict[str,
     titles = {part[name]: title for name in work.graph if (title := wiring.title(name)[:60])}
     return {
         "format": 1, "bind": bind, "cards": cards, "steps": {name: f"part.{name}" for name in titles}, "titles": titles,
-        "stages": {str(number): {"said": stage.said} if stage.said else {"usual": stage.usual} for number, stage in enumerate(sorted_out, 1)},
+        "stages": titles_of,
     }

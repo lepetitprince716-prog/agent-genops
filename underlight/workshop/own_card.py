@@ -192,7 +192,7 @@ def on_shelf() -> dict[str, shelf.Card]:
 
 
 def said(language: str) -> dict[str, str]:
-    return {key: text for each in _shelves for key, text in each.words(language).items()}
+    return _shelves[0].words(language) if _shelves else {}
 
 
 def look_again() -> None:

@@ -44,13 +44,13 @@ def everything(language: str) -> dict[str, str]:
 
 
 def has(key: str) -> bool:
-    return key in load("en") or key in everything("en")
+    return key in load("en") or any(key in words("en") for words in _more)
 
 
 def say(language: str, key: str, **facts: Any) -> str:
     known = load(language)
     if key not in known:
-        known = load("en") if key in load("en") else everything(language)
+        known = load("en") if key in load("en") else next((given for words in _more if key in (given := words(language))), known)
     return known[key].format(**{name: worded(language, fact) for name, fact in facts.items()})
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Trouble, places
-from . import job, knobs, needs
+from . import grouped, job, knobs, needs
 from .carried import Carried
 from .job import Graph
 from .wiring import Definitions, Place, Wiring
@@ -40,6 +40,7 @@ class Work:
     definitions: Definitions = field(repr=False)
     strangers: tuple[str, ...] = ()
     doubtful: tuple[str, ...] = ()
+    rolls: tuple[str, ...] = ()
 
     @cached_property
     def wiring(self) -> Wiring:
@@ -48,6 +49,15 @@ class Work:
     @cached_property
     def knobs(self) -> list[knobs.Knob]:
         return knobs.find(self.wiring)
+
+    @cached_property
+    def seeds(self) -> tuple[list[Place], list[Place]]:
+        """The seeds a new try rolls, and those that stay. Where nobody said which roll, it is the one of the first drawing."""
+        every = knobs.seeds(self.wiring)
+        said = [place for place in every if f"{place[0]}.{place[1]}" in self.rolls]
+        first = [place for place in every if self.graph[place[0]]["inputs"][place[1]] == self.graph[every[0][0]]["inputs"][every[0][1]]] if every else []
+        rolled = said or first
+        return rolled, [place for place in every if place not in rolled]
 
     @cached_property
     def needs(self) -> needs.Needs:
@@ -67,18 +77,20 @@ class Work:
 
 
 def read(call: Call, carried: Carried, source: Source | None = None, id: str = "") -> Work:
-    kinds = {node["type"] for each in _levels(carried.document) for node in each} | {node["class_type"] for node in (carried.graph or {}).values()}
+    kinds = {node["type"] for each in _levels(carried.document) for node in each} | grouped.kinds(carried.document or {}) | {node["class_type"] for node in (carried.graph or {}).values()}
     definitions = needs.installed(call, kinds | {"SaveImage"})
     strangers: Iterable[str] = {node["class_type"] for node in (carried.graph or {}).values()} - definitions.keys()
     doubtful: tuple[str, ...] = ()
-    graph = carried.graph or {}
+    graph, rolls = carried.graph or {}, ()
+    if graph and carried.document:
+        rolls = job.read(carried.document, definitions).rolls
     if not graph and carried.document:
         found = job.read(carried.document, definitions)
-        graph, strangers, doubtful = found.graph, found.strangers, found.doubtful
+        graph, strangers, doubtful, rolls = found.graph, found.strangers, found.doubtful, found.rolls
     graph = graph if strangers else job.in_use(graph, definitions)
     if not graph:
         raise Trouble("nothing_runs_in_it", file=carried.title)
-    work = Work(id or f"w-{secrets.token_hex(2)}", source or Source(**_said(carried)), carried.document, graph, definitions, tuple(sorted(strangers)), tuple(name for name in doubtful if name in graph))
+    work = Work(id or f"w-{secrets.token_hex(2)}", source or Source(**_said(carried)), carried.document, graph, definitions, tuple(sorted(strangers)), tuple(name for name in doubtful if name in graph), rolls)
     _keep(call, work, carried)
     return work
 

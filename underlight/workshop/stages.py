@@ -2,38 +2,84 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .wiring import Wiring, is_link
 
-_FEW = 4
+_FEW, _MANY = 4, 14
+_MOST_OF_IT = 0.6
 _LOADS = {"MODEL", "CLIP", "VAE", "CONTROL_NET", "CLIP_VISION", "UPSCALE_MODEL", "MODEL_PATCH"}
+_DEEPEST = 4
+
+
+@dataclass(frozen=True)
+class Home:
+    """What a stage is called: `said` by its author, or `usual`, one of our own names. `path` is the folded sheet it was, if it was one."""
+
+    said: str = ""
+    usual: str = ""
+    path: str = ""
 
 
 @dataclass(frozen=True)
 class Stage:
-    """`said` is what its author calls it, `usual` one of our own names for it."""
-
     parts: tuple[str, ...]
-    said: str = ""
-    usual: str = ""
+    home: Home
+    inside: tuple[Stage, ...] = ()
 
 
-def sort(wiring: Wiring, parts: list[str], document: dict[str, Any] | None) -> list[Stage]:
+def sort(wiring: Wiring, parts: list[str], document: dict[str, Any] | None, level: str = "") -> list[Stage]:
     """Stages in the order they work, none of which feeds one before it. Nothing when there are too few parts to sort."""
-    if len(parts) <= _FEW:
+    if len(parts) <= _FEW or level.count(":") >= _DEEPEST:
         return []
-    usual = _usual(wiring, parts)
-    homes = {**usual, **{part: home for part, home in _authors(document).items() if part in usual}}
-    homes = _in_one_direction(wiring, _small_ones_join(wiring, homes))
-    stages: dict[tuple[str, str], list[str]] = {}
+    homes = _in_one_direction(wiring, _small_ones_join(wiring, _homes(wiring, parts, Folds(document), level)))
+    stages: dict[Home, list[str]] = {}
     for part in sorted(parts, key=lambda part: wiring.depth[part]):
         stages.setdefault(homes[part], []).append(part)
-    return [Stage(tuple(its), said, name) for (said, name), its in stages.items()] if len(stages) > 1 else []
+    if len(stages) < 2:
+        return []
+    return [Stage(tuple(its), home, tuple(sort(wiring, its, document, home.path)) if home.path and len(its) > _MANY else ()) for home, its in stages.items()]
 
 
-Home = tuple[str, str]
+class Folds:
+    """The sheets somebody folded in a workflow, by the path of their numbers, and the frames drawn on each."""
+
+    def __init__(self, document: dict[str, Any] | None) -> None:
+        self.names: dict[str, str] = {}
+        self.framed: dict[str, str] = {}
+        if document:
+            self._read("", document, {each["id"]: each for each in (document.get("definitions") or {}).get("subgraphs") or []})
+
+    def _read(self, level: str, sheet: dict[str, Any], inside: dict[str, Any]) -> None:
+        frames = [(each.get("bounding") or [0, 0, 0, 0], str(each.get("title") or "").strip()) for each in sheet.get("groups") or []]
+        frames.sort(key=lambda frame: frame[0][2] * frame[0][3])
+        for node in sheet.get("nodes") or []:
+            path = f"{level}{node['id']}"
+            if node["type"] in inside and path.count(":") < _DEEPEST:
+                self.names[path] = str(node.get("title") or inside[node["type"]].get("name") or "").strip()
+                self._read(f"{path}:", inside[node["type"]], inside)
+            pos = node.get("pos") or [0, 0]
+            x, y = (pos[axis] if isinstance(pos, list) else pos[str(axis)] for axis in (0, 1))
+            if title := next((title for (left, top, wide, high), title in frames if title and left <= x <= left + wide and top <= y <= top + high), ""):
+                self.framed[path] = title
+
+
+def _homes(wiring: Wiring, parts: list[str], folds: Folds, level: str) -> dict[str, Home]:
+    usual, start = _usual(wiring, parts), f"{level}:" if level else ""
+    homes = {}
+    for part in parts:
+        path = start + part[len(start) :].partition(":")[0]
+        if path != part and path in folds.names:
+            homes[part] = Home(folds.names[path][:40], "" if folds.names[path] else "draw", path)
+        else:
+            homes[part] = Home(folds.framed[path][:40]) if path in folds.framed else usual[part]
+    # One sheet around nearly everything sorts nothing, so what lies in it is sorted instead.
+    largest = Counter(home for home in homes.values() if home.path).most_common(1)
+    if largest and largest[0][1] > max(_MOST_OF_IT * len(parts), _FEW) and largest[0][0].path.count(":") < _DEEPEST:
+        home = largest[0][0]
+        homes.update(_homes(wiring, [part for part in parts if homes[part] == home], folds, home.path))
+    return homes
 
 
 def _usual(wiring: Wiring, parts: list[str]) -> dict[str, Home]:
@@ -41,48 +87,18 @@ def _usual(wiring: Wiring, parts: list[str]) -> dict[str, Home]:
     several = len(wiring.samplers) > 1
     for number, sampler in enumerate(wiring.samplers, 1):
         for part in wiring.above([sampler]):
-            before.setdefault(part, (wiring.title(sampler), f"draw {number}" if several else "draw"))
+            before.setdefault(part, Home(wiring.title(sampler), f"draw {number}" if several else "draw"))
     words = {place[0] for places in wiring.words() for place in places}
     homes = {}
     for part in parts:
         gives = {str(kind) for kind in wiring.definitions.get(wiring.graph[part]["class_type"], {}).get("output") or []}
         above = wiring.above([part])
         if gives and gives <= _LOADS and not above & {*wiring.samplers}:
-            homes[part] = ("", "models")
+            homes[part] = Home(usual="models")
         elif part in words or gives == {"CONDITIONING"} and above & words and not above & {*wiring.samplers}:
-            homes[part] = ("", "words")
+            homes[part] = Home(usual="words")
         else:
-            homes[part] = before.get(part, ("", "finish"))
-    return homes
-
-
-def _authors(document: dict[str, Any] | None) -> dict[str, Home]:
-    """The frames somebody drew around nodes, and sheets they folded."""
-    if not document:
-        return {}
-    inside = {each["id"]: each for each in (document.get("definitions") or {}).get("subgraphs") or []}
-    frames = sorted(((each.get("bounding") or [0, 0, 0, 0], str(each.get("title") or "")) for each in document.get("groups") or []), key=lambda frame: frame[0][2] * frame[0][3])
-    homes: dict[str, Home] = {}
-    for node in document["nodes"]:
-        x, y = (node["pos"][axis] if isinstance(node["pos"], list) else node["pos"][str(axis)] for axis in (0, 1))
-        if node["type"] in inside:
-            name = str(node.get("title") or inside[node["type"]].get("name") or "")
-            homes.update(_folded(f"{node['id']}", inside[node["type"]], inside, (name, name), 0))
-        elif title := next((title for (left, top, wide, high), title in frames if left <= x <= left + wide and top <= y <= top + high and title.strip()), ""):
-            homes[str(node["id"])] = (title.strip()[:40], "")
-    return homes
-
-
-def _folded(path: str, sheet: dict[str, Any], inside: dict[str, Any], home: Home, deep: int) -> dict[str, Home]:
-    homes: dict[str, Home] = {}
-    if len(sheet.get("nodes") or []) > 12:
-        return homes  # one frame around everything sorts nothing
-    for node in sheet.get("nodes") or []:
-        name = f"{path}:{node['id']}"
-        if node["type"] in inside and deep < 8:
-            homes.update(_folded(name, inside[node["type"]], inside, home, deep + 1))
-        else:
-            homes[name] = (home[0][:40], "")
+            homes[part] = before.get(part, Home(usual="finish"))
     return homes
 
 
@@ -98,7 +114,7 @@ def _small_ones_join(wiring: Wiring, homes: dict[str, Home]) -> dict[str, Home]:
             both = {joined[near[0]], joined[part]}
             members = [each for each, home in joined.items() if home in both]
             name = next((homes[each] for each in members if each in wiring.samplers), max(both, key=lambda home: sum(joined[each] == home for each in members)))
-            joined.update(dict.fromkeys(members, name))
+            joined.update(dict.fromkeys(members, replace(name, path="")))
     return joined
 
 
@@ -114,7 +130,7 @@ def _in_one_direction(wiring: Wiring, homes: dict[str, Home]) -> dict[str, Home]
         circle = next((found for home in feeds if len(found := _reached(feeds, home) & _reached({one: {other for other in feeds if one in feeds[other]} for one in feeds}, home) | {home}) > 1), None)
         if circle is None:
             return homes
-        largest = max(circle, key=lambda home: (size[home], bool(home[0])))
+        largest = max(circle, key=lambda home: (size[home], bool(home.said)))
         homes = {part: largest if home in circle else home for part, home in homes.items()}
 
 

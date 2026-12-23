@@ -121,7 +121,7 @@ class Gist(Bench):
 
     def test_it_says_what_an_ai_needs_to_choose(self):
         told = gist.told(self.read())
-        for said in ("a heron in the reeds", "avoid", "blurry", "First pass", "Refine", "steps 24", "denoise 0.5", "MODEL paper-v2.safetensors: here", "- lora_strength: 0.6", "all 2 seeds", "Free to use"):
+        for said in ("a heron in the reeds", "avoid", "blurry", "First pass", "Refine", "steps 24", "denoise 0.5", "MODEL paper-v2.safetensors: here", "- lora_strength: 0.6", "rolls First pass; the seed of Refine stays", "Free to use"):
             self.assertIn(said, told)
         self.assertLess(len(told) / 4, 1500)
 
@@ -174,12 +174,11 @@ class Making(Bench):
         before, after = (card.graph(choice, card.settings({"seed": 7, **more}, choice)) for more in ({}, {"steps_2": 30}))
         self.assertEqual([(name, port) for name in after for port, value in after[name]["inputs"].items() if before[name]["inputs"][port] != value], [("ksampler_2", "steps")])
 
-    def test_a_new_try_rolls_every_seed_and_the_first_one_keeps_both(self):
+    def test_a_new_try_rolls_the_seeds_its_author_let_roll(self):
         card = self.made()
         choice = card.choices[0]
-        for seed, wanted in ((7, [7, 22]), (8, [8, 8])):
-            graph = card.graph(choice, card.settings({"seed": seed}, choice))
-            self.assertEqual([graph[name]["inputs"]["seed"] for name in ("ksampler", "ksampler_2")], wanted)
+        graph = card.graph(choice, card.settings({"seed": 8}, choice))
+        self.assertEqual([graph[name]["inputs"]["seed"] for name in ("ksampler", "ksampler_2")], [8, 22])
 
     def test_more_than_five_or_an_unknown_setting_is_refused_with_what_would_work(self):
         for outside, code in ((["steps", "cfg", "steps_2", "cfg_2", "denoise", "sampler"], "too_many_knobs"), (["stepz"], "no_such_knob")):

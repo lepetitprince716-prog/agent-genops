@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .knobs import Knob, seeds
+from .knobs import Knob
 from .work import Work
 
 _SHOWN = 26
@@ -41,9 +41,9 @@ def _drawing(work: Work) -> list[str]:
         inputs = {port: value for part in reversed(wiring.steered_by(name)) for port in work.graph[part]["inputs"] if (origin := wiring.origin(part, port)) and not isinstance(value := work.graph[origin[0]]["inputs"][origin[1]], (list, dict))}
         shown = [f"{port} {inputs[port]}" for port in ("steps", "cfg", "guidance", "sampler_name", "scheduler", "denoise", "start_at_step", "end_at_step", "seed", "noise_seed") if port in inputs]
         said.append(f"DRAWS {number}. {name} {wiring.shown(name)}: {', '.join(shown)}")
-    rolled = seeds(wiring)
-    if len(rolled) > 1:
-        said.append(f"A new try rolls all {len(rolled)} seeds together.")
+    rolled, stay = work.seeds
+    if len(rolled) + len(stay) > 1:
+        said.append(f"A new try rolls {', '.join(wiring.shown(name) for name, _ in rolled[:8])}" + (f"; the seed of {', '.join(wiring.shown(name) for name, _ in stay[:8])} stays" if stay else " together") + ".")
     return said
 
 

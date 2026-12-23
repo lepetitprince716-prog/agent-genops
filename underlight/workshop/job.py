@@ -2,15 +2,18 @@
 from __future__ import annotations
 
 import copy
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
 from ..canvas.cwc.canvas.model import Canvas, NodeMode
 from ..canvas.cwc.nodedefs.derive import widget_layout
 from ..canvas.cwc.nodedefs.registry import NodeDefs
+from ..canvas.cwc.nodedefs.types import WidgetKind
 from ..canvas.cwc.prompt.bypass import ResolveError
 from ..canvas.cwc.prompt.from_canvas import HOST_VALUES, canvas_to_prompt
 from ..canvas.cwc.subgraph import flatten_subgraphs, subgraph_definitions
+from . import grouped
 
 Graph = dict[str, dict[str, Any]]
 Document = dict[str, Any]
@@ -43,17 +46,21 @@ class Read:
     flat: Document
     strangers: tuple[str, ...] = ()
     doubtful: tuple[str, ...] = ()
+    rolls: tuple[str, ...] = ()
+    """The seeds, as `part.input`, for which the editor takes a new number after each run."""
 
 
 def read(document: Document, definitions: dict[str, Any]) -> Read:
-    flat = _without_editor_nodes(_flattened(document))
-    alive = [node for node in flat["nodes"] if node.get("mode", 0) not in (NodeMode.NEVER, NodeMode.BYPASS)]
-    kinds = {node["type"] for node in flat["nodes"]}
+    kinds = _kinds(document) | grouped.kinds(document)
     defs = NodeDefs.load(object_info={name: definitions[name] for name in sorted(kinds & definitions.keys())}, only=kinds)
+    flat = _without_editor_nodes(_flattened(grouped.unfolded(document, defs), defs))
+    alive = [node for node in flat["nodes"] if node.get("mode", 0) not in (NodeMode.NEVER, NodeMode.BYPASS)]
     strangers = tuple(sorted({node["type"] for node in alive if defs.get(node["type"]) is None or (node["type"] not in definitions and not defs.get(node["type"]).virtual)}))
     doubtful = tuple(node_id for node in alive if (node_id := str(node["id"])) and (node["type"] in _JOINS_UNSEEN or _UNKNOWN in node.get(_TOLD, {}).values() or _out_of_step(node, defs)))
+    for node in flat["nodes"]:
+        node.update({HOST_VALUES: {name: value for name, value in node[HOST_VALUES].items() if value is not _UNKNOWN}} if HOST_VALUES in node else {})
     try:
-        graph = canvas_to_prompt(Canvas(copy.deepcopy(flat)), defs, widget_layout=widget_layout)
+        graph = canvas_to_prompt(Canvas(copy.deepcopy(flat)), defs, widget_layout=widget_layout, named_restore=True)
     except ResolveError:
         graph = {}
     for node in alive:
@@ -61,7 +68,18 @@ def read(document: Document, definitions: dict[str, Any]) -> Read:
             inputs = graph[str(node["id"])]["inputs"]
             inputs.update({name: value for name, value in _by_name(node).items() if not isinstance(inputs.get(name), list)})
             inputs.update({name: value for name, value in node.get(_TOLD, {}).items() if name not in inputs and value is not _UNKNOWN})
-    return Read({name: {"class_type": node["class_type"], "inputs": node["inputs"], "_meta": node["_meta"]} for name, node in graph.items()}, flat, strangers, doubtful)
+    return Read({name: {"class_type": node["class_type"], "inputs": node["inputs"], "_meta": node["_meta"]} for name, node in graph.items()}, flat, strangers, doubtful, tuple(_rolling(alive, defs)))
+
+
+def _rolling(alive: list[dict[str, Any]], defs: NodeDefs) -> Iterator[str]:
+    for node in alive:
+        nodedef, values = defs.get(node["type"]), node.get("widgets_values")
+        if nodedef is None or nodedef.virtual or not isinstance(values, list):
+            continue
+        layout = widget_layout(nodedef, values)
+        for widget, follows, how in zip(layout, layout[1:], values[1:]):
+            if follows.kind is WidgetKind.CONTROL and how != "fixed":
+                yield f"{node['id']}.{widget.name}"
 
 
 def in_use(graph: Graph, definitions: dict[str, Any]) -> Graph:
@@ -80,7 +98,12 @@ def sources(node: dict[str, Any]) -> list[str]:
     return [value[0] for value in node["inputs"].values() if isinstance(value, list) and len(value) == 2 and isinstance(value[0], str)]
 
 
-def _flattened(document: Document) -> Document:
+def _kinds(document: Document) -> set[str]:
+    levels = [document, *((document.get("definitions") or {}).get("subgraphs") or [])]
+    return {node["type"] for level in levels for node in level.get("nodes") or []}
+
+
+def _flattened(document: Document, defs: NodeDefs) -> Document:
     """The sheets inside a sheet, laid out on one level. A part keeps the number it runs under, such as 5:12:7."""
     document = copy.deepcopy(document)
     for sheet in (kept := document.get("definitions") or {}).get("subgraphs") or []:
@@ -91,7 +114,7 @@ def _flattened(document: Document) -> Document:
         inside = subgraph_definitions(canvas)
         if not any(node.type in inside and node.mode == NodeMode.ALWAYS for node in canvas.nodes):
             break
-        _in_order(canvas.raw, inside)
+        _in_order(canvas.raw, inside, defs)
         said = _said_to_wires(canvas.raw, inside)
         raw = flatten_subgraphs(canvas, max_depth=_DEEPEST).raw
         for node in raw["nodes"]:
@@ -103,7 +126,7 @@ def _flattened(document: Document) -> Document:
     return {**canvas.raw, "definitions": {}}
 
 
-def _in_order(raw: Document, inside: dict[str, Any]) -> None:
+def _in_order(raw: Document, inside: dict[str, Any], defs: NodeDefs) -> None:
     """A sheet may list its inputs in another order than its inside does, or leave some out. The editor goes by their names,
     and keeps one value for each input that ends on a setting, in the order of the inside."""
     for node in raw["nodes"]:
@@ -116,10 +139,41 @@ def _in_order(raw: Document, inside: dict[str, Any]) -> None:
             {"name": name, "type": "*", **(slots[name][1] if name in slots else {"link": None}), "widget": {"name": name} if index in settings else None}
             for index, name in enumerate(names)
         ]
+        node["widgets_values"] = _shown(node, its, sorted(settings), names, inside, defs)
         moved = {slots[name][0]: index for index, name in enumerate(names) if name in slots}
         for link in raw["links"]:
             if link[3] == node["id"]:
                 link[4] = moved.get(link[4], len(names))
+
+
+def _shown(host: dict[str, Any], sheet: dict[str, Any], settings: list[int], names: list[str], inside: dict[str, Any], defs: NodeDefs) -> list[Any]:
+    """What a sheet shows for each of its settings: its own value by name or by place, or that of the part the setting belongs to. Older files keep it there."""
+    named, placed = host.get("widgets_values_named") or {}, host.get("widgets_values")
+    placed = placed if isinstance(placed, list) and len(placed) == len(settings) else []
+    values = []
+    for turn, index in enumerate(settings):
+        name = names[index]
+        values.append(named[name] if name in named else placed[turn] if placed else _own_value(sheet, index, inside, defs))
+    return values
+
+
+def _own_value(sheet: dict[str, Any], index: int, inside: dict[str, Any], defs: NodeDefs) -> Any:
+    nodes = {node["id"]: node for node in sheet["nodes"]}
+    for link in sheet["links"]:
+        node = nodes.get(link["target_id"]) if link["origin_id"] == -10 and link["origin_slot"] == index else None
+        slot = (node.get("inputs") or [])[link["target_slot"]] if node else {}
+        if not node or not slot.get("widget"):
+            continue
+        name, named, values = slot["widget"]["name"], node.get("widgets_values_named") or {}, node.get("widgets_values")
+        if name in named:
+            return named[name]
+        if isinstance(values, dict):
+            return values.get(name, _UNKNOWN)
+        nodedef = defs.get(node["type"])
+        if nodedef is not None and isinstance(values, list):
+            place = next((place for place, widget in enumerate(widget_layout(nodedef, values)) if widget.name == name), len(values))
+            return values[place] if place < len(values) else _UNKNOWN
+    return _UNKNOWN
 
 
 def _settings(sheet: dict[str, Any]) -> set[int]:
@@ -137,8 +191,7 @@ def _said_to_wires(raw: Document, inside: dict[str, Any]) -> dict[str, dict[str,
         if not sheet:
             continue
         shown = [index for index, slot in enumerate(host["inputs"]) if slot.get("widget")]
-        given = host.get("widgets_values") or [_UNKNOWN] * len(shown)
-        values = {index: value for index, value in zip(shown, given) if host["inputs"][index].get("link") is None}
+        values = {index: value for index, value in zip(shown, host["widgets_values"]) if host["inputs"][index].get("link") is None}
         nodes = {node["id"]: node for node in sheet["nodes"]}
         for link in sheet["links"]:
             if link["origin_id"] == -10 and link["origin_slot"] in values and link["target_id"] in nodes:
@@ -152,7 +205,8 @@ def _said_to_wires(raw: Document, inside: dict[str, Any]) -> dict[str, dict[str,
 def _hand_down(host: dict[str, Any]) -> None:
     """A sheet inside a sheet shows a setting that was set further out."""
     given, shown = host.pop(HOST_VALUES), [slot["widget"]["name"] for slot in host.get("inputs") or [] if slot.get("widget")]
-    host["widgets_values"] = [given.get(name, value) for name, value in zip(shown, host.get("widgets_values") or [])]
+    given = {name: value for name, value in given.items() if value is not _UNKNOWN}
+    host["widgets_values"], host["widgets_values_named"] = [given.get(name, _UNKNOWN) for name in shown], {**(host.get("widgets_values_named") or {}), **given}
 
 
 def _without_editor_nodes(flat: Document) -> Document:
