@@ -7,15 +7,21 @@
 .underlight-slip button { border: 0; border-radius: 4px; padding: 6px 12px; background: var(--ul-litink); color: var(--ul-lit); font: inherit; cursor: pointer; }
 
 /* What one writes, chooses and presses. Everything stands on the paper of its sheet and takes the colours of that paper. */
-.lg-node:has(> * .ul-hand) [data-widget-name^=ul_] { display: block !important; margin: 0 24px !important; min-width: 0; }
-.lg-node [data-widget-name^=ul_] > [data-part=row-slot], .lg-node [data-widget-name^=ul_] > [data-testid=growable-region-handle] { display: none; }
+.lg-node [data-widget-type=underlight]:has(.ul-hand) { display: block !important; height: auto !important; margin: 0 24px !important; min-width: 0; }
+.lg-node [data-widget-type=underlight]:has(.ul-hand) > :is([data-part=row-slot], [data-testid=growable-region-handle]) { display: none; }
+.lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
+
 /* The place where lines end stays, its name goes, and the words begin beside it. */
-.lg-node:has(> * .ul-words) [data-part=node-slots] { order: -2; }
-.lg-node:has(> * .ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
-.lg-node [data-widget-name=ul_words] { margin-top: -28px !important; flex: 1 1 auto !important; height: auto !important; min-height: 150px; order: -1; position: relative; }
-.lg-node [data-widget-name=ul_words] > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
-.lg-node [data-widget-name=ul_words] > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.lg-node [data-widget-name=ul_go] { order: 9; }
+.lg-node:has(.ul-words) [data-part=node-slots] { order: -2; }
+.lg-node:has(.ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
+
+/* The words fill the height the sheet has, whatever they need themselves. While the sheet is measured they say what they need. */
+.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -28px !important; position: relative; }
+.lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
+.lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lg-node .ul-hand textarea { min-height: 0 !important; }
+.lg-node[data-ul-measured] .ul-hand .ul-fresh textarea { height: 200px !important; }
+.lg-node[data-ul-measured] .ul-hand .ul-prompt textarea { height: 78px !important; }
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }

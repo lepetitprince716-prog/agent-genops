@@ -82,6 +82,6 @@ document.addEventListener('keydown', event => {
 standing((sheets, why) => {
   const now = said()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
-  own(now.node, 'ul_go', foot)
+  own(now.node, 'go', foot)
   look(true)
 })

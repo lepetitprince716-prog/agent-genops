@@ -51,8 +51,8 @@ function show() {
   cover.textContent = ''
   if (!now || !document.documentElement.dataset.underlight) return
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
-  const rest = `${node} [data-testid=node-widget]:not([data-widget-name^=ul_])`
-  const more = now.node.widgets.some(({ name }) => !name.startsWith('ul_') && name !== now.box.name)
+  const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
+  const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name)
   values.hidden = !more
   enter.hidden = !now.node.subgraph
   values.ariaExpanded = isOpen()

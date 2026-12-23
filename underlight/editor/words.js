@@ -10,6 +10,7 @@ const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
 const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
+prompt.dataset.ulGrows = ''
 const under = h('div', { className: 'ul-under', ariaHidden: true })
 const old = h('p', { lang: 'en' })
 const use = h('button', { type: 'button', className: 'ul-act', onclick: useOlder })
@@ -90,8 +91,8 @@ standing((sheets, why) => {
   cover.textContent = ''
   const now = said()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
-  own(now.node, 'ul_words', words, { grow: true })
+  own(now.node, 'words_by_hand', words, { grow: true })
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
-  cover.textContent = `${node} [data-widget-name=ul_words] { order: -1; } ${node} [data-widget-name="${CSS.escape(now.box.name)}"] { display: none; }`
+  cover.textContent = `${node} [data-widget-name="${CSS.escape(now.box.name)}"] { display: none; }`
   look(true)
 })
