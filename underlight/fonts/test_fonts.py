@@ -96,6 +96,12 @@ class Speaks(unittest.TestCase):
                 self.assertFalse([piece for piece in pieces if re.match(r"[，。、]", piece)])
         self.assertIn("女孩", "|".join(found[0]))
 
+    def test_a_number_stays_with_what_it_counts_and_our_own_words_stay_whole(self):
+        given = {"zh-Hans": ["第 37 步，约 14 分钟", "一共 55 张图，都看过了", "画桌，桌面上有 Underlight"], "zh-Hant": ["畫的圖會出現在這裡", "沒有找到顯示卡，什麼都沒學", "6 列裡只學會 1 列"]}
+        whole = ["第 37 步", "14 分钟", "55 张", "画桌", "會出現", "顯示卡", "都沒學", "6 列"]
+        found = "/".join("|".join(pieces) for pieces in self.played("console.log(JSON.stringify(Object.entries(given).flatMap(([language, texts]) => texts.map(text => parts(text, language)))))", given))
+        self.assertEqual([word for word in whole if word not in found], [], found)
+
 
 if __name__ == "__main__":
     unittest.main()
