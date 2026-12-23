@@ -13,6 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 480
+# Suites run side by side, so none of them may take every core for its arithmetic.
+THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
 WATCHED = "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True); unittest.main(module=None)"
 
 
@@ -31,7 +33,7 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     # A file instead of a pipe: a program that a test left behind would keep a pipe open for ever.
     with tempfile.TemporaryFile() as told:
         try:
-            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
+            code = subprocess.run([sys.executable, "-B", *words], cwd=folder, stdout=told, stderr=subprocess.STDOUT, env={**THREADS, **os.environ, "PYTHONUTF8": "1"}, timeout=LIMIT + 30).returncode
         except subprocess.TimeoutExpired:
             code = None
         told.seek(0)
