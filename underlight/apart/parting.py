@@ -22,7 +22,9 @@ def laid(picture: np.ndarray, found: list[Found], holes: list[np.ndarray], paint
         hidden = place & np.any([other.cover > 0.5 for other in found[:number]], 0) if number else np.zeros(cover.shape, bool)
         if hidden.any():
             cover = whole(rest, cover, hidden, network)
-        ink, share, rest = parted(rest, np.where(place[..., None], behind, rest), cover, place)
+        # The place that was painted also holds what stood in front. Nothing there is this thing's edge or shadow.
+        own = place & hole(cover)
+        ink, share, rest = parted(rest, np.where(own[..., None], behind, rest), cover, own)
         lifted.append((ink, share))
     base, sheets = stack.exact(np.rint(picture * 255).astype(np.uint8), rest, lifted[::-1])
     return base, sheets[::-1]

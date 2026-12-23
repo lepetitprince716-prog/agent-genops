@@ -151,6 +151,8 @@ class LaidTest(unittest.TestCase):
         network = lambda piece: np.clip((np.abs(piece - np.asarray(WALL)).max(-1) - 0.1) / 0.2, 0, 1).astype(np.float32)
         ground, sheets = parting.laid(picture.astype(np.float32) / 255, found, things.holes(found, parting.hole), [no_cup, behind], network)
         self.assertTrue(np.array_equal(stack.together(ground, sheets[::-1]), picture))
+        _, otherwise = parting.laid(picture.astype(np.float32) / 255, found, things.holes(found, parting.hole), [no_cup, np.where((cup > 0)[..., None], np.clip(behind * 1.3, 0, 1), behind)], network)
+        self.assertLess(otherwise[1][(cup > 0) & ~parting.hole(lamp)][:, 3].max(), 4, "what was painted where the cup stood is no shadow of the lamp")
         hidden = (cup > 0.9) & (lamp > 0.9)
         self.assertGreater(sheets[1][hidden][:, 3].mean(), 240, "the lamp goes on where the cup hid it")
         self.assertLess(np.abs(sheets[1][hidden][:, :3] / 255 - np.asarray(LAMP)).mean(), 0.05)
