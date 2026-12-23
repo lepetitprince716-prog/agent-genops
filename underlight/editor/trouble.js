@@ -1,84 +1,146 @@
 import { app } from '/scripts/app.js'
-import { ask, hear, say } from './hub.js'
+import { answer, ask, hear, say } from './hub.js'
+import { follow, moment } from './moment.js'
+import { layAgain } from './place.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
-import { current, facts, open } from './sheet.js'
+import { current, facts } from './sheet.js'
 import { standing } from './table.js'
 
-const SOON = 900
+const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/'
 
-/** What is wrong, in one line above the button, and a quiet second one. */
+/** What is wrong, in one line above the button, with a quiet second one and what can be done about it. */
 export const line = h('div', { className: 'ul-short', role: 'status', hidden: true })
 
-let model = '', missing = null, task = null, failed = ''
+/** `missing`: what `what_is_missing` said of this model. `task`: the download. `refused`: why it did not begin or broke off.
+ *  `broken`: why the last picture did not come. `said_back`: what a repair answered. A trouble is `{ say, repairs, facts }`, as the desk tells it. */
+let model = '', missing = null, task = null, refused = null, broken = null, answered = '', busy = false
 
 const store = name => document.querySelector('#vue-app')?.__vue_app__?.config.globalProperties.$pinia?._s.get(name)
+const worded = given => given?.text ? say(given.text, Object.fromEntries(Object.entries(given).map(([name, value]) => [name, worded(value)]))) : given
 
-/** What the sheet needs and this computer does not have, or null. */
+/** What the sheet needs and this computer does not have where ComfyUI looks, or null. */
 export function lack() {
   if (!missing?.files.length) return null
-  const busy = task?.state === 'running'
-  return { busy, size: missing.size, share: busy && task.total ? Math.floor(100 * task.done / task.total) : 0, get, stop: () => ask('stop', { id: task.id }) }
+  if (task) return { going: true, share: task.total ? Math.floor(100 * task.done / task.total) : 0, stop: () => ask('stop', { id: task.id }) }
+  const again = refused?.repairs?.find(repair => repair.do === 'get_ready')?.say
+  return { word: again ?? (missing.bytes ? say('desk.first.fetch', { size: missing.size }) : say('editor.lacks.take')), get }
 }
 
 async function find() {
-  const kind = facts()?.kinds.find(({ id }) => id === current()?.choice)
-  model = kind?.model ?? ''
-  const wanted = model
-  const found = model ? await ask('what_is_missing', { model }).catch(() => null) : null
+  const kind = facts()?.kinds.find(({ id }) => id === current()?.choice), wanted = model = kind?.model ?? ''
+  const found = wanted ? await ask('what_is_missing', { model: wanted }).catch(() => null) : null
   if (wanted !== model) return
   missing = found
-  if (found?.task && task?.id !== found.task) task = { id: found.task, state: 'running', done: 0, total: 0 }
+  if (found?.task && task?.id !== found.task) task = { id: found.task, done: 0, total: 0, facts: {} }
+  changed()
+}
+
+/** The button stands in `go.js` and hears of this through `look`. */
+function changed() {
   show()
+  look(true)
 }
 
 async function get() {
-  failed = ''
+  refused = null
   try {
     const begun = await ask('get_ready', { model })
-    if (begun.task) task ??= { id: begun.task, state: 'running', done: 0, total: 0 }
-    else await arrived()
+    if (begun.ready) return arrived()
+    task ??= { id: begun.task, done: 0, total: 0, facts: {} }
   } catch (error) {
-    failed = error.message
+    refused = error.trouble ?? { say: error.message }
   }
-  show()
+  changed()
 }
 
-/** ComfyUI reads its folders again, and the sheet is laid anew so that it names the files as they are called here. */
+/** ComfyUI reads its folders again and takes its own red away. */
 async function arrived() {
-  const mark = current()
-  task = null
+  task = refused = null
   await app.refreshComboInNodes?.()
   await find()
-  if (mark && mark === current() && !missing?.files.length) look(true)
 }
 
 hear(told => {
-  if (told.kind !== 'task' || !missing || !(told.task.id === task?.id || told.task.facts?.models?.includes(model))) return
-  task = told.task
-  if (task.state === 'done') return arrived()
-  if (task.state === 'failed') failed = task.trouble?.say ?? ''
-  if (task.state !== 'running') task = null
-  show()
+  if (told.kind === 'task' && missing && (told.task.id === task?.id || (told.task.kind === 'download' && told.task.facts.models?.includes(model)))) {
+    const { state, trouble } = told.task
+    if (state === 'running') task = told.task
+    else if (state === 'done') return arrived()
+    else {
+      task = null
+      refused = state === 'failed' ? trouble : null
+      return find()
+    }
+    changed()
+  }
+  if (told.kind === 'sheet' && told.sheet.id === current()?.sheet && told.sheet.versions.at(-1)?.state === 'failed') whyBroken()
 })
 
+/** Asked for instead of taken from the message, because the message speaks the language of whoever drew. */
+async function whyBroken() {
+  const sheet = current()?.sheet
+  const paper = await ask('read_sheet', { sheet }).catch(() => null)
+  if (!paper || current()?.sheet !== sheet || moment().phase === 'drawing') return
+  const top = paper.versions.find(({ id }) => id === paper.now)
+  if (top?.state !== 'failed' || !top.trouble) return
+  broken = top.trouble
+  show()
+}
+
+/** ComfyUI did not take the job at all, so the desk has never heard of it. */
+function whyRefused() {
+  if (broken || missing?.files.length || moment().phase !== 'broken') return
+  const wrong = Object.values(app.lastNodeErrors ?? {}).flatMap(({ class_type: node, errors }) => errors.map(({ message, details }) => `${node}: ${message} ${details ?? ''}`.trim()))
+  const detail = wrong.join('; ') || store('executionError')?.lastPromptError?.message
+  if (!detail) return
+  broken = { say: say('trouble.graph_refused', { detail }), repairs: [{ do: 'check_computer', with: {}, say: say('trouble.graph_refused.check_computer') }] }
+  show()
+}
+
+/** Do what a trouble offers, here where it can be done here, else on the page. */
+async function repair({ do: name, with: given }) {
+  if (busy) return
+  busy = true
+  show()
+  try {
+    if (name === 'check_computer') {
+      const { wrong, fine } = await ask(name, {})
+      wrong.length ? broken = wrong[0] : answered = fine
+    } else if (['repair', 'restart_comfyui'].includes(name)) {
+      const { result, next } = await answer(name, given)
+      answered = result.did ?? ''
+      if (broken) broken = { ...broken, repairs: next?.do === 'restart_comfyui' ? [next] : [] }
+    } else if (['make', 'draw_again'].includes(name)) await ask(name === 'make' ? 'draw' : name, given)
+    else if (name === 'get_ready') {
+      model = given.model
+      await get()
+    } else window.open(`${PAGE}#${current().sheet}`, 'underlight')
+  } catch (error) {
+    broken = error.trouble ?? { say: error.message }
+  } finally {
+    busy = false
+    show()
+  }
+}
+
 const quiet = document.head.appendChild(document.createElement('style'))
+const ROOT = ':root[data-underlight-sheet]:not([data-ul-inside])'
 
 /** ComfyUI's red goes only where our line tells the same, and comes back with everything our line does not know of. */
 function hush() {
-  const now = said()
-  quiet.textContent = ''
-  const candidates = store('missingModel')?.missingModelCandidates?.filter(({ isMissing }) => isMissing !== false)
-  if (!now || !missing?.files.length || !candidates || !foot()) return
-  const told = ({ name }) => missing.files.includes(String(name).split(/[\\/]/).pop())
-  const mine = candidates.filter(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0] === String(now.node.id))
-  const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"][data-error=missing]`
-  if (mine.every(told)) quiet.textContent += `${node} [data-part=node-frame] { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; outline: 0 !important; } ${node} [data-part=node-footer] button:not([data-testid=subgraph-enter-button]) { display: none; }`
-  const others = ['missingMedia', 'missingNodesError', 'executionError'].some(name => hasMore(store(name)))
-  if (candidates.every(told) && !others) quiet.textContent += ' :root[data-underlight-sheet] [data-testid=error-overlay] { display: none; }'
+  const now = said(), candidates = store('missingModel')?.missingModelCandidates?.filter(({ isMissing }) => isMissing !== false) ?? []
+  const calm = where => `${ROOT} .lg-node${where} [data-testid=node-state-outline-overlay] { display: none !important; } ${ROOT} .lg-node${where} [data-part=node-frame] { --tw-ring-shadow: 0 0 #0000 !important; box-shadow: none !important; outline: 0 !important; } ${ROOT} .lg-node${where} :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) { display: none !important; } `
+  let rules = ''
+  if (now && line.isConnected && store('missingModel')) {
+    const told = ({ name }) => Boolean(missing?.files.includes(String(name).split(/[\\/]/).pop()))
+    const hosts = new Set(candidates.map(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0]))
+    for (const host of hosts) if (candidates.filter(({ nodeId, sourceExecutionId }) => String(sourceExecutionId ?? nodeId).split(':')[0] === host).every(told)) rules += calm(`[data-node-id="${CSS.escape(host)}"][data-error=missing]`)
+    if (broken) rules += calm('[data-error=error]')
+    const others = ['missingMedia', 'missingNodesError'].some(name => hasMore(store(name))) || (!broken && hasMore(store('executionError')))
+    if ((candidates.length || broken) && candidates.every(told) && !others) rules += `${ROOT} [data-testid=error-overlay] { display: none; }`
+  }
+  if (quiet.textContent !== rules) quiet.textContent = rules
 }
-
-const foot = () => line.isConnected
 
 function hasMore(its) {
   if (!its) return true
@@ -86,26 +148,58 @@ function hasMore(its) {
   return all.some(list => list?.length > 0)
 }
 
-function show() {
-  const now = said()
-  if (!now) return
-  const lacks = lack(), broken = now.mark.trouble ?? ''
-  const text = failed || (lacks ? say(lacks.busy ? 'editor.getting' : 'editor.lacks', { ...lacks, count: missing.files.length }) : broken)
-  const more = lacks && !lacks.busy && !failed ? say('editor.lacks.where', { folder: missing.folder, free: missing.free }) : ''
-  line.hidden = !text
-  if (line.textContent !== text + more) line.replaceChildren(h('span', {}, text), ...(more ? [h('small', {}, more)] : []))
-  hush()
+const act = offered => h('button', { type: 'button', className: 'ul-act', disabled: busy, onclick: () => repair(offered) }, offered.say)
+const linked = text => text.split(/(https?:\/\/[^\s，。、）)]+)/).map((part, i) => i % 2 ? h('a', { href: part, target: '_blank', rel: 'noopener' }, part) : part)
+
+function words() {
+  if (missing?.files.length) {
+    if (task) {
+      const { doing, seconds_left: left } = { doing: '', ...task.facts }
+      return { quiet: true, first: worded(task.facts.said) ?? (doing || say('models.doing.download', { name: '' })), then: left ? say(left < 90 ? 'desk.left.seconds' : 'desk.left.minutes', { count: left < 90 ? left : Math.round(left / 60) }) : '' }
+    }
+    if (refused) return { first: refused.say }
+    const count = missing.files.length, { folder, free } = missing
+    return missing.bytes ? { first: say('editor.lacks', { count }), then: say('editor.lacks.where', { folder, free }) } : { quiet: true, first: say('editor.lacks.here', { count }), then: say('editor.lacks.put', { folder }) }
+  }
+  if (refused) return { first: refused.say, repairs: refused.repairs }
+  if (broken) return { first: broken.say, then: answered, repairs: broken.repairs }
+  return answered ? { quiet: true, first: answered } : null
 }
 
-let left = () => {}
+let shown = ''
+function show() {
+  hush()
+  if (!said()) return
+  const its = words(), key = JSON.stringify([its, busy])
+  if (key === shown) return
+  shown = key
+  line.hidden = !its
+  line.classList.toggle('ul-calm', Boolean(its?.quiet))
+  line.ariaBusy = busy
+  line.replaceChildren(...its ? [h('span', {}, ...linked(its.first)), ...(its.then ? [h('small', {}, its.then)] : []), ...(its.repairs?.length ? [h('div', { className: 'ul-ways' }, ...its.repairs.map(act))] : [])] : [])
+  layAgain()
+}
+
+let left = () => {}, waiting = 0
+follow(({ phase }) => {
+  clearTimeout(waiting)
+  if (phase === 'drawing' && (broken || answered)) {
+    broken = null
+    answered = ''
+    show()
+  }
+  if (phase === 'broken') waiting = setTimeout(whyRefused, TOLD_BY_THEN)
+})
+
 standing(async (sheets, why) => {
-  if (why === 'left') return left(), quiet.textContent = ''
+  if (why === 'left') return left(), quiet.textContent = shown = ''
   if (why === 'open' || why === 'tab') {
-    missing = task = null
-    failed = ''
-    await Promise.race([find(), new Promise(done => setTimeout(done, SOON))])
+    missing = task = refused = broken = null
+    answered = ''
+    await Promise.race([Promise.all([find(), current()?.version && whyBroken()]), new Promise(done => setTimeout(done, SOON))])
     left()
-    left = store('missingModel')?.$subscribe(() => setTimeout(hush)) ?? (() => {})
+    const ends = ['missingModel', 'executionError', 'missingMedia', 'missingNodesError'].map(name => store(name)?.$subscribe(() => setTimeout(hush)))
+    left = () => ends.forEach(end => end?.())
   }
   show()
 })

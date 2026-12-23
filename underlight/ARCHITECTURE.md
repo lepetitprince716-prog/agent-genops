@@ -113,6 +113,8 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
+| `/underlight/#<sheet>` | the page with this sheet, its version on top |
+| `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
 `?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
 

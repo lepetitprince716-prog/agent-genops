@@ -16,7 +16,7 @@
 .lg-node:has(.ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
 
 /* The words fill the height the sheet has, whatever they need themselves. While the sheet is measured they say what they need. */
-.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -28px !important; position: relative; }
+.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -10px !important; position: relative; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lg-node .ul-hand textarea { min-height: 0 !important; }
@@ -38,7 +38,6 @@
 
 .ul-note { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 15px; }
 .ul-note p { flex: 1 1 100%; margin: 0; }
-.ul-note button { min-height: 28px; border-bottom: 2px solid var(--ul-you); font-weight: 500; }
 
 .ul-prompt { position: relative; flex: 0 1 auto; min-height: 78px; display: flex; }
 .lg-node .ul-prompt textarea, .ul-under { font-size: 16px; line-height: 26px; letter-spacing: 0; word-spacing: 0; tab-size: 8; white-space: pre-wrap; overflow-wrap: break-word; scrollbar-width: none; }
@@ -71,8 +70,14 @@
 .ul-hand .ul-key.ul-getting { background: linear-gradient(90deg, var(--ul-key) calc(var(--ul-share) * 1%), color-mix(in srgb, var(--ul-key) 74%, var(--ul-paper)) 0); }
 
 .ul-short span, .ul-short small { display: block; }
+.ul-short { overflow-wrap: anywhere; }
 .ul-short span { color: color-mix(in srgb, var(--ul-wrong) 82%, var(--node-foreground)); }
-.ul-short small { font-size: 15px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.ul-short.ul-calm span { color: inherit; }
+.ul-short a { color: inherit; text-underline-offset: 3px; }
+.ul-short small { font-size: 15px; color: var(--muted-foreground); }
+.ul-ways { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.ul-ways button, .ul-note button { min-height: 28px; border-bottom: 2px solid var(--ul-mark); font-weight: 500; }
+.ul-ways button:disabled { opacity: .6; cursor: default; }
 
 .ul-act { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: 15px; white-space: nowrap; }
 .ul-act svg { width: 18px; height: 18px; }

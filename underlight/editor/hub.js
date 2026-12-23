@@ -12,11 +12,14 @@ export async function loadWords() {
 
 export const say = (key, facts = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => facts[name] ?? '')
 
-export async function ask(operation, given) {
-  const answer = await api.fetchApi(`/underlight/do/${operation}?language=${language()}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: JSON.stringify(given) })
-  const told = await answer.json()
+/** What an operation answers: `{ result, next }`. A trouble is thrown. */
+export async function answer(operation, given) {
+  const said = await api.fetchApi(`/underlight/do/${operation}?language=${language()}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: JSON.stringify(given) })
+  const told = await said.json()
   if (told.trouble) throw Object.assign(new Error(told.trouble.say), { trouble: told.trouble })
-  return told.result
+  return told
 }
+
+export const ask = async (operation, given) => (await answer(operation, given)).result
 
 export const hear = act => api.addEventListener('underlight', event => act(event.detail))

@@ -6,7 +6,7 @@ import { h, sign } from './signs.js'
 import { heed, said } from './said.js'
 import { front, markOf, sheets, standing } from './table.js'
 
-const OWN = 'underlight.own'
+const OWN = 'underlight.own', CIRCLE = 'circle_it'
 const act = (name, onclick) => h('button', { type: 'button', className: 'ul-act', onclick }, sign(name), h('span'))
 const speak = (button, text) => { if (button.title !== text) button.title = button.ariaLabel = button.lastChild.textContent = text }
 
@@ -21,7 +21,16 @@ const values = act('tune', () => {
 })
 const enter = act('inside', () => { const { node } = said(); app.canvas.openSubgraph(node.subgraph, node) })
 const save = act('save', keep)
-const circle = act('circle', () => window.open(`/underlight/?circle#${markOf(front()).sheet}`, 'underlight'))
+const circle = act('circle', changeOnePlace)
+
+/** The page lays the slip of tracing paper on the picture on top, so the picture that lies here has to be that one. */
+async function changeOnePlace() {
+  const { sheet, version } = markOf(front()), page = window.open('', 'underlight')
+  await ask('put_on_top', { sheet, version }).catch(() => {})
+  const address = `/underlight/?card=${CIRCLE}#${sheet}`
+  if (page) page.location = address
+  else location.assign(address)
+}
 
 let saved = null
 async function keep() {
@@ -62,8 +71,8 @@ function show() {
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
   const done = moment().phase !== 'drawing' && Boolean(now.mark.shown && now.mark.sheet)
   save.hidden = circle.hidden = !done
-  speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('editor.save'))
-  speak(circle, say('editor.circle'))
+  speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('desk.save'))
+  speak(circle, say(`card.${CIRCLE}.name`))
   for (const strip of new Set([enter, circle].map(button => button.parentElement))) if (strip) tighten(strip)
 }
 

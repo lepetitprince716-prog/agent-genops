@@ -113,7 +113,7 @@ def what_is_missing(call: Call, model: Annotated[str, "Which model, by its id."]
         return Answer({"files": []})
     going = _running((model,))
     return Answer({
-        "files": [item.file["name"] for item in planned.items], "size": told_size(planned.download), "folder": shown(planned.folder),
+        "files": [item.file["name"] for item in planned.items], "size": told_size(planned.download), "bytes": planned.download, "folder": shown(planned.folder),
         "free": told_size(free(planned.folder)), "task": going.id if going else "",
     })
 

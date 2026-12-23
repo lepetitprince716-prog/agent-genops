@@ -10,7 +10,6 @@ const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
 const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
-prompt.dataset.ulGrows = ''
 const under = h('div', { className: 'ul-under', ariaHidden: true })
 const old = h('p', { lang: 'en' })
 const use = h('button', { type: 'button', className: 'ul-act', onclick: useOlder })

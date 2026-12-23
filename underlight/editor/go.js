@@ -21,12 +21,12 @@ shield(foot)
 function next() {
   const now = said()
   if (!now) return null
-  if (moment().phase === 'drawing') return { word: 'stop', act: stop }
+  if (moment().phase === 'drawing') return { word: say('desk.stop'), act: stop }
   const lacks = lack()
-  if (lacks) return lacks.busy ? { word: 'stop', getting: true, share: lacks.share, act: lacks.stop } : { word: 'get', facts: { size: lacks.size }, act: lacks.get }
-  if (!now.prompt.trim()) return { word: 'draw', act: () => slipField.focus() }
-  if (moment().phase !== 'done' || !facts() || now.prompt !== facts().words) return { word: 'draw', act: draw }
-  return { word: unchanged() ? 'another' : 'like_this', act: draw }
+  if (lacks) return lacks.going ? { word: say('desk.stop'), going: true, share: lacks.share, act: lacks.stop } : { word: lacks.word, act: lacks.get }
+  if (!now.prompt.trim()) return { word: say('desk.draw'), act: () => slipField.focus() }
+  if (moment().phase !== 'done' || !facts() || now.prompt !== facts().words) return { word: say('desk.draw'), draws: true, act: draw }
+  return { word: say(unchanged() ? 'desk.again' : 'desk.draw_like_this'), draws: true, act: draw }
 }
 
 let stopping = false, run = 0
@@ -62,9 +62,8 @@ async function stop() {
 function show() {
   const its = next()
   if (!its) return
-  const text = say(`editor.go.${its.word}`, its.facts)
-  if (key.textContent !== text) key.textContent = text
-  key.classList.toggle('ul-getting', Boolean(its.getting))
+  if (key.textContent !== its.word) key.textContent = its.word
+  key.classList.toggle('ul-getting', Boolean(its.going))
   key.ariaBusy = stopping && its.act === stop
   key.style.setProperty('--ul-share', its.share ?? 0)
 }
@@ -76,12 +75,12 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || !event.target.closest?.('.ul-hand')) return
   event.preventDefault()
   event.stopImmediatePropagation()
-  if (!['stop', 'get'].includes(next()?.word)) press()
+  if (next()?.draws) press()
 }, true)
 
 standing((sheets, why) => {
   const now = said()
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
-  own(now.node, 'go', foot)
+  own(now.node, 'ul_go', foot)
   look(true)
 })

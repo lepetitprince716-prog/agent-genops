@@ -1,7 +1,7 @@
 import { $ } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
-import { desk, followTop, nameOf, rest, show } from './state.js'
-import { flip, lay, lift } from './actions.js'
+import { desk, followTop, nameOf, rest, show, top } from './state.js'
+import { flip, laySlip, lay, lift } from './actions.js'
 import './top.js'
 import './first.js'
 import './work.js'
@@ -33,6 +33,16 @@ async function open() {
   await askQuestions()
   document.body.classList.remove('opening')
   show()
+  await takeCard()
+}
+
+/** `?card=circle_it#<sheet>` lays the slip on the picture on top. The card then leaves the address, so that the same address works once more. */
+async function takeCard() {
+  const address = new URL(location), version = top()
+  if (!desk.circle || address.searchParams.get('card') !== desk.circle) return
+  address.searchParams.delete('card')
+  history.replaceState(null, '', address)
+  if (version?.state === 'done') await laySlip(nameOf(desk.sheet.id, version.id) + version.picture)
 }
 
 /** A finished picture tells how long this computer takes; a model that arrived or was chosen may be the one to draw with. */
