@@ -19,7 +19,9 @@ klein is the default, because it did more than twice as many wishes right as Ani
 
 In a person's own bare words, without an AI, the twelve came out right with klein 11 times in English and 9 times in Chinese, with MOSS once and twice, with Anima 4 times in English. One seed each.
 
-Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. `Keep the colour of the skin` (`../finish/skin.py`) puts it back as the last step.
+At a second seed klein did 41 of the 51, this time counted with the name of the model known. It gave five roses for three, a cup with two handles, put a new thing beside the marked empty place, and left hands nearly as they were.
+
+Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. `Keep the colour of the skin` (`../finish/skin.py`) puts it back as the last step: of 326 faces and hands on earlier pictures, 125 had moved by more than 1.5 steps of L* in the median and 18 did afterwards. Of those, most are a few pixels at the edge of a mark, faces half in shadow where the middle jumps from one side to the other, or a hand in another pose.
 
 Through a window the hour changes the light of the whole room, and klein paints it so. Only the marked part of that is taken over, and a cat is half in the night. That wish belongs to the card that changes the whole picture.
 
@@ -58,7 +60,7 @@ To draw on beyond the edge of the picture:
 
 To take a thing away and keep what lies behind it:
 
-- Use klein with "Remove the red bicycle. Keep everything else unchanged." Six of six were gone without a trace, the handle of the umbrella that lay outside the mark as well. The words in `gone` of `card.json` name no thing, because nobody has said what it is; those were not counted with klein yet.
+- Use klein with "Remove the red bicycle. Keep everything else unchanged." Six of six were gone without a trace, the handle of the umbrella that lay outside the mark as well. The words in `gone` of `card.json` name no thing, because nobody has said what it is; with klein those took away six of six as well.
 - Anima with its words in `gone` at denoise 1 is the second way. It left no trace of three of six; what lies outside the mark stays or is completed into something new. Mark the shadow and the reflection with the thing.
 - Do not use MOSS for it. Five of six stayed, took a neighbour along, or left a rectangle of another shade.
 
