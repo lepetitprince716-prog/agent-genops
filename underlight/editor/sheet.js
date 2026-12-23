@@ -9,6 +9,8 @@ import { markYellow } from './yellow.js'
 const laidOut = new Map()
 
 export const current = () => markOf(app.graph)
+/** What the desk drew it with. A sheet that did not come from there has none. */
+const settled = () => current()?.settings ?? {}
 
 const root = () => app.graph.rootGraph ?? app.graph
 const hosts = () => root().nodes.filter(node => node.properties?.underlight)
@@ -59,7 +61,7 @@ export const strengths = () => remembered('strengths', findStrengths)
 function findStrengths() {
   const parts = Object.values(current()?.parts ?? {})
   let number = 0
-  return (current()?.settings.styles ?? []).map(style => {
+  return (settled().styles ?? []).map(style => {
     if (!('strength' in style)) return []
     const name = `style_${++number}`
     return parts.filter(part => part === name || part.startsWith(`${name}_`)).map(part => nodeOf(part)?.widgets?.find(({ name }) => name === 'strength_model')).filter(Boolean)
@@ -67,16 +69,16 @@ function findStrengths() {
 }
 
 /** The worn styles with the strengths that stand in ComfyUI's fields. */
-export const worn = () => strengths().map(([field], place) => ({ ...current().settings.styles[place], ...field && { strength: field.value } }))
+export const worn = () => strengths().map(([field], place) => ({ ...settled().styles[place], ...field && { strength: field.value } }))
 
 /** The settings that stand on the sheet as fields. A sheet from before the dials has words for them instead. */
 const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => fields(name).length)
 
 /** What one may write beside the prompt and did not, such as what should not be there. No version speaks of it as long as it is empty. */
-export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in current().settings) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
+export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in settled()) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
 
 function values() {
-  const settings = { ...current().settings }
+  const settings = { ...settled() }
   for (const name of onSheet()) settings[name] = fields(name)[0].value
   for (const name of Object.keys(unwritten())) if (fields(name)[0].value) settings[name] = fields(name)[0].value
   if (settings.styles?.length) settings.styles = worn()
