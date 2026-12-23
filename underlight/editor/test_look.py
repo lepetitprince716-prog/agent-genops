@@ -76,7 +76,7 @@ class Look(unittest.TestCase):
             plain = re.sub(r"/\*.*?\*/|@font-face \{.*?\}|@property .*?\}", "", CODE[name], flags=re.S)
             for rule in re.findall(r"(?:^|\n)(?:@media[^{]*\{ )?([^\s@&}][^{}]*)\{", plain):
                 for each in re.split(r",\s*(?![^()]*\))", rule.strip()):
-                    self.assertRegex(each, r"^:root\[data-u|^\.ul-|^\.lg-node:has\(\[data-media-region\]\) \.ul-", f"{name}: {each}")
+                    self.assertRegex(each, r"^:root\[data-u|^\.ul-", f"{name}: {each}")
 
 
 if __name__ == "__main__":

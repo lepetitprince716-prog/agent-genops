@@ -9,6 +9,8 @@
 :root[data-underlight] [data-testid=actionbar-panel] button[data-variant=destructive] { background: var(--ul-bar); color: var(--ul-wrong); }
 :root[data-underlight] [data-testid=actionbar-panel] button[data-variant=destructive] i { background-color: currentColor; }
 :root[data-underlight] [data-testid=actionbar-panel] button[data-variant=secondary]:disabled { background: none; }
+:root[data-underlight] [data-testid=queue-progress-overlay] { background: var(--ul-bar); }
+:root[data-underlight] [data-testid=queue-progress-overlay]:not(:hover) { max-height: 42px; }
 
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }

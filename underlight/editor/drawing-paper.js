@@ -1,4 +1,3 @@
-import { app } from '/scripts/app.js'
 import { say } from './hub.js'
 import { follow } from './moment.js'
 import { own } from './own.js'
@@ -47,7 +46,14 @@ function paperFor(node) {
   return paper
 }
 
-const has = node => !node.graph?.isSubgraph && Boolean(app.nodeOutputs?.[node.id]?.images?.length)
+/** Whether something is to be seen where the paper would lie: a picture that has arrived, a clip, or ComfyUI's word that it cannot find the picture. */
+function shows(element) {
+  const place = element.querySelector('[data-media-region]'), picture = place?.querySelector('img')
+  if (!picture) return Boolean(place?.querySelector('video, audio, canvas, [class*=image-off]'))
+  if (picture.complete) return true
+  for (const event of ['load', 'error']) picture.addEventListener(event, soon, { once: true })
+  return false
+}
 
 /** A picture runs to the edge of its sheet when it has the shape of it. Another one is shown whole, on the paper. */
 function fit(element) {
@@ -66,7 +72,7 @@ function lay() {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
     if (role !== 'gives') continue
-    const blank = !has(node) && !element.querySelector('[data-media-region]')
+    const blank = !shows(element)
     element.toggleAttribute('data-ul-blank', blank)
     if (!blank) {
       if (papers.has(node)) papers.get(node).element.remove()
@@ -87,6 +93,7 @@ const changed = new MutationObserver(soon), pulled = new ResizeObserver(soon)
 standing(all => {
   changed.disconnect()
   pulled.disconnect()
+  for (const element of document.querySelectorAll('[data-ul-blank], [data-ul-fits]')) for (const mark of ['data-ul-blank', 'data-ul-fits']) element.removeAttribute(mark)
   lay()
   for (const { element, role } of all) if (element && (role === 'gives' || role === 'given')) changed.observe(element, { childList: true, subtree: true }), pulled.observe(element)
 })

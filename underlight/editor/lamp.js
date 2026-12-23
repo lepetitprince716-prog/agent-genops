@@ -21,6 +21,7 @@ function light() {
     element.toggleAttribute('data-ul-lit', node === lit)
     element.toggleAttribute('data-ul-stack', Boolean(node.subgraph))
   }
+  clean(all)
   page.toggleAttribute('data-ul-lamp', Boolean(sheet))
   if (!sheet) return lamp.remove()
   const table = sheet.element.parentElement
@@ -34,7 +35,19 @@ function travel() {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) lamp.animate([{ opacity: 0 }, { opacity: 1 }], SOON)
 }
 
-const boxes = new WeakMap()
+const boxes = new Map(), SIDES = ['dx', 'dy', 'nx', 'ny', 'fw', 'fh', 'dw', 'dh', 'by'].map(name => `--ul-${name}`)
+
+/** ComfyUI takes the element of one file for the node of the same number in the next, so nothing of ours may stay on it. */
+function clean(all) {
+  for (const element of boxes.keys()) {
+    if (all.some(sheet => sheet.element === element)) continue
+    boxes.delete(element)
+    for (const name of SIDES) element.style.removeProperty(name)
+    element.removeAttribute('data-ul-lit')
+    element.removeAttribute('data-ul-stack')
+  }
+}
+
 const boxOf = ({ node, element }) => ({ x: node.pos[0], y: node.pos[1] - 30 - HEAD, w: element.offsetWidth, h: element.offsetHeight + HEAD })
 const between = (value, low, high) => Math.min(high, Math.max(low, value))
 

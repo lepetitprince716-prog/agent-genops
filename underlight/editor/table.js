@@ -66,7 +66,10 @@ export async function tell(why) {
 const page = document.documentElement
 /** Writes on the page which sheet is for what, and whether one is inside. */
 export function label() {
-  for (const { element, role } of sheets()) if (element) element.dataset.ulRole = role
+  const all = new Map(sheets().map(({ element, role }) => [element, role]))
+  // ComfyUI takes the element of one file for the node of the same number in the next.
+  for (const element of document.querySelectorAll('[data-ul-role]')) if (!all.has(element)) delete element.dataset.ulRole
+  for (const [element, role] of all) if (element) element.dataset.ulRole = role
   const inner = app.canvas.graph?.isSubgraph && markOf(front())
   if (inner) page.dataset.ulInside = app.canvas.graph.name
   else delete page.dataset.ulInside

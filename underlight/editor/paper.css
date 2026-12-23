@@ -22,11 +22,11 @@
   --node: var(--ul-paper); --node-header: var(--ul-paper); --component-node-background: var(--ul-paper);
   --node-foreground: var(--ul-text); --foreground: var(--ul-text); --muted-foreground: var(--ul-quiet);
   --secondary: var(--ul-field); --input: var(--ul-field); --component-node-widget-background: var(--ul-field);
-  --ul-head: 24px; --ul-peg: clamp(50px, calc(var(--node-width, 440px) * .27), 144px);
+  --background: var(--ul-paper); --ul-head: 24px; --ul-peg: clamp(50px, calc(var(--node-width, 440px) * .27), 144px);
   --ul-cast: calc((1 - var(--ul-on)) * (10px + var(--ul-by) * 22px));
   color: var(--ul-text); transition: --ul-on .2s, --ul-by .2s; --tw-drop-shadow: none; filter: none;
 }
-:root[data-underlight] .lg-node:is([data-collapsed], [data-node-type=Reroute]) { --ul-head: 0px; }
+:root[data-underlight] .lg-node:is([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel]) { --ul-head: 0px; }
 :root[data-underlight] .lg-node[data-mode=bypass] { --ul-paper: color-mix(in srgb, var(--ul-time) 45%, var(--ul-sheet)); }
 
 /* The paper: one piece from the edge above the holes to the foot, with one mask, so that no seam shows at any zoom. */
@@ -36,7 +36,7 @@
   --ul-shine: radial-gradient(ellipse var(--ul-fw, 340px) var(--ul-fh, 620px) at var(--ul-nx, 0) var(--ul-ny, 0), rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)))) 0, rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * .34)) 42%, rgb(var(--ul-side) / 0) 100%);
   box-shadow: inset calc(var(--ul-dx, 0) * 2px) calc(var(--ul-dy, 0) * 2px) 0 rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * 1.7)), inset 0 1px 0 rgb(255 255 255 / calc((1 - var(--ul-on)) * .07));
 }
-:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute])::before {
+:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel])::before {
   mask: var(--ul-slot) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
@@ -50,7 +50,7 @@
   z-index: -2; pointer-events: none; --ul-leaves: 0 0 0 0 transparent;
   box-shadow: var(--ul-leaves), 0 1px 3px color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent), calc(var(--ul-dx, 0) * var(--ul-cast)) calc(var(--ul-dy, .5) * var(--ul-cast) + 8px) 30px 0 color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent);
 }
-:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-ul-lit])::after {
+:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel], [data-ul-lit])::after {
   background: var(--ul-slot-edge) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole-edge) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot-edge) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat;
 }
 :root[data-underlight] .lg-node[data-ul-stack]:not([data-collapsed])::after {
@@ -64,7 +64,7 @@
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-frame] { background: none !important; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-body] { background: none; }
 :root[data-underlight] .lg-node > div:has(> [data-part=node-frame]) { clip-path: inset(-32px -16px -16px); }
-:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute]) [data-part=node-frame][style*="--node:"]::after {
+:root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel]) [data-part=node-frame][style*="--node:"]::after {
   content: ''; position: absolute; z-index: -1; inset: calc(var(--ul-head) * -1) 0 0; border-radius: 3px; pointer-events: none; background: var(--node); opacity: var(--ul-tint);
   mask: var(--ul-slot) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat, linear-gradient(#000 0 0);
   mask-composite: exclude;
@@ -72,12 +72,12 @@
 :root[data-underlight] .lg-node[data-mode=bypass] [data-part=node-frame]::before { display: none; }
 
 /* Selection and trouble go around the whole paper. */
-:root[data-underlight] [data-testid=node-state-outline-overlay] { top: calc(var(--ul-head) * -1 - 3px); border-color: var(--ul-ink); border-radius: 6px; }
+:root[data-underlight] [data-testid=node-state-outline-overlay] { top: calc(var(--ul-head) * -1 - 3px); border-color: var(--ul-arrow); border-radius: 6px; }
 :root[data-underlight] .lg-node[data-error] [data-testid=node-state-outline-overlay] { display: block; top: calc(var(--ul-head) * -1 - 7px); border-radius: 10px; box-shadow: inset 0 0 0 4px var(--warning); }
 :root[data-underlight] .lg-node[data-error] [data-testid=node-state-outline-overlay]:not(.block) { inset: calc(var(--ul-head) * -1 - 4px) -4px -4px; border-radius: 7px; }
 :root[data-underlight] .lg-node[data-error] [data-part=node-frame] { box-shadow: none; }
 :root[data-underlight] .lg-node[data-error] [data-part=node-footer] { margin-inline: 0; width: 100%; clip-path: inset(20px 0 0); }
-:root[data-underlight] .lg-node:not([data-collapsed]) > [role=button]:is([data-corner=NE], [data-corner=NW]) { top: calc(var(--ul-head) * -1 - 4px); }
+:root[data-underlight] .lg-node:not([data-collapsed]) :is([data-corner=NE], [data-corner=NW]) { top: calc(var(--ul-head) * -1 - 4px); }
 :root[data-underlight] [data-testid=subgraph-enter-button] { background: none; }
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) { color: var(--ul-wrongink); }
 :root[data-underlight] .lg-node[data-error] :is(button[data-part=node-footer], [data-part=node-footer] button):not([data-testid=subgraph-enter-button]) i { background-color: currentColor; }
@@ -92,6 +92,9 @@
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { position: absolute; left: -2px; top: 3px; opacity: 0; }
 :root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button], :root[data-underlight] [data-part=node-collapse-button]:focus-visible { opacity: .7; }
 :root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }
+:root[data-underlight] .lg-node :is(textarea, input):disabled { opacity: 1; color: var(--ul-quiet); }
+:root[data-underlight] .lg-node:not([data-collapsed]) div:has(> [data-testid=node-progress-fill]) { height: 4px; --tw-translate-y: 0; }
+:root[data-underlight] [data-testid=node-progress-fill] { background: var(--ul-run); }
 
 /* A result and a given picture outside: the sheet is the picture. Dots stay where the lines end, their names go. */
 :root[data-underlight-sheet]:not([data-ul-inside]) .lg-node:is([data-ul-role=gives], [data-ul-role=given]):not([data-collapsed]) {
@@ -101,7 +104,8 @@
   & .image-preview { padding: 0; margin: 0 !important; }
   & .image-preview > .text-center { display: none; }
   & .image-preview > [role=region] { border-radius: 0 0 3px 3px; }
-  & .image-preview > [role=region]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--ul-ground); opacity: calc((1 - var(--ul-on)) * var(--ul-veil)); }
+  & .image-preview img { opacity: calc(1 - (1 - var(--ul-on)) * var(--ul-veil)); }
+  &[data-ul-blank] .image-preview [role=status] { visibility: hidden; }
   &[data-ul-fits] .image-preview img { object-fit: cover; }
 }
 
@@ -114,4 +118,3 @@
 .ul-blank { position: absolute; inset: 0; display: grid; place-items: center; }
 .ul-blank svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--ul-ticklit, currentColor) calc(var(--ul-tip, 0) * 100%), var(--ul-drawline, currentColor)); }
 .ul-blank p { margin: 0; padding: 0 48px; text-align: center; font: 400 18px/32px var(--font-inter), sans-serif; color: var(--ul-text, currentColor); }
-.lg-node:has([data-media-region]) .ul-blank { display: none; }

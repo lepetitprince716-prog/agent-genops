@@ -46,7 +46,7 @@ WHOLE: dict[str, tuple[str, Range]] = {
     "seconds": ("seconds until nothing moved", FREE),
 }
 SAME = 3
-PEGS = 21
+PEGS = 24
 BEND = 4
 PICTURE_NODES = ("LoadImage", "LoadVideo", "SaveImage", "SaveVideo", "PreviewImage", "SaveAnimatedWEBP", "SaveWEBM")
 
