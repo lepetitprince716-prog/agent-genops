@@ -41,10 +41,13 @@ class Request:
 
 
 def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any]) -> Request:
-    if known := next((request for request in waiting() if (request.do, request.given) == (do, given)), None):
-        return known
-    request = Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
-    _set(request)
+    """Asked again, a question stays the same one and tells what is true now."""
+    with _changed:
+        known = next((request for request in waiting() if (request.do, request.given) == (do, given)), None)
+        if known and known.facts == facts:
+            return known
+        request = replace(known, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
+        _set(request)
     return request
 
 

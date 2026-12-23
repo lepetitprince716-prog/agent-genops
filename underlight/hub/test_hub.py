@@ -102,6 +102,15 @@ class Operations(Bench):
         self.assertEqual(operations.run("fetch", {"size": 9}, page)["result"]["size"], 9)
         self.assertEqual(operations.run("fetch", {"size": 2}, self.call)["result"]["size"], 2)
 
+    def test_asked_again_a_question_stays_one_and_tells_what_is_true_now(self):
+        left = [9]
+        self.during(mock.patch.dict(operations._known, fetch=replace(operations._known["fetch"], asks=lambda call, **_: {"size": left[0]})))
+        first = operations.run("fetch", {"size": 9}, self.call)["result"]
+        left[0] = 4
+        again = operations.run("fetch", {"size": 9}, self.call)["result"]
+        self.assertEqual((first["question"], again["question"], again["asked"]), ("Fetch 9?", "Fetch 4?", first["asked"]))
+        self.assertEqual([request.told(self.call)["question"] for request in requests.waiting() if request.id == first["asked"]], ["Fetch 4?"])
+
     def test_after_a_no_the_ai_is_told_not_to_ask_again(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]["asked"]
         requests.answer(asked, False, self.fail)
