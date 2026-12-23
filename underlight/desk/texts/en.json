@@ -63,5 +63,9 @@
  "desk.ai.others": "For any other AI program, copy these lines into its MCP settings.",
  "desk.ai.copy": "Copy",
  "desk.ai.copied": "Copied",
- "trouble.answer_empty": "There are no words for the picture in this answer. Paste the whole answer of your AI."
+ "trouble.answer_empty": "There are no words for the picture in this answer. Paste the whole answer of your AI.",
+ "desk.first.english": "It reads only English. In another language, your AI writes the words for it.",
+ "desk.first.cannot": "This computer cannot draw yet",
+ "desk.first.look_again": "Look again",
+ "desk.first.smallest": "Even the smallest model is too much for it."
 }

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, Protocol, TypeVar
 
-from ..hub import Call, settings
+from ..hub import Call, settings, texts
 from ..machine import Unknown, comfyui_version, computer
 from .model_list import bundle, files
 from .folders import index, missing
@@ -45,9 +45,15 @@ def fit(call: Call, model: str) -> Fit:
 
 
 def fit_said(call: Call, model: str) -> str:
+    return texts.worded(call.language, fit_told(call, model))
+
+
+def fit_told(call: Call, model: str) -> dict[str, Any]:
+    """Whether it runs here and why, as a fact for a text."""
     needs, here, found = bundle(model)["needs"], computer(), fit(call, model)
     needed = {"card": needs["card_gb"], "memory": needs["memory_gb"], "comfyui": bundle(model).get("comfyui")}.get(found)
-    return call.say(f"models.fits.{found}", needed=needed, card=here.card_gb, memory=here.memory_gb, version=comfyui_version(call.places.comfy))
+    said = "no_card" if found == "card" and not here.card_gb else found
+    return {"text": f"models.fits.{said}", "needed": needed, "card": here.card_gb, "memory": here.memory_gb, "version": str(comfyui_version(call.places.comfy))}
 
 
 def chosen_base(call: Call) -> str:

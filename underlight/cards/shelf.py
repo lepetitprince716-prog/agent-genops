@@ -155,7 +155,8 @@ def _fitting(control: Control, value: Any) -> Any:
     if control.kind == "choice" and value not in control.options:
         raise Trouble("not_a_choice", argument=control.id, given=value, choices=", ".join(control.options))
     if control.kind == "number":
-        return min(max(float(value), control.low), control.high)
+        number = float(min(max(float(value), control.low), control.high))
+        return int(number) if number.is_integer() else number
     return value
 
 

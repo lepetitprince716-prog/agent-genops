@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,8 @@ LIST = Path(__file__).with_name("models.json")
 
 @lru_cache(maxsize=None)
 def catalogue() -> dict[str, dict[str, Any]]:
-    data = json.loads(LIST.read_text(encoding="utf-8"))
+    practice = os.environ.get("UNDERLIGHT_PRACTICE_MODELS") if os.environ.get("UNDERLIGHT_DEV") else ""
+    data = json.loads(Path(practice or LIST).read_text(encoding="utf-8"))
     return {part: {entry["id"]: entry for entry in data[part]} for part in ("files", "bundles", "styles", "terms")}
 
 
@@ -28,6 +30,11 @@ def bundle(wanted: str) -> dict[str, Any]:
 def files(wanted: str) -> list[dict[str, Any]]:
     """The model files that belong together under this id."""
     return [catalogue()["files"][file] for file in bundle(wanted)["files"]]
+
+
+def called(wanted: str) -> str | dict[str, str]:
+    """The name of a model or a style, as a fact for a text. The name of a style is a text itself."""
+    return bundle(wanted).get("name") or {"text": f"models.for.{wanted}"}
 
 
 def styles(base: str) -> list[dict[str, Any]]:

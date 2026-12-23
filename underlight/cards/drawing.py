@@ -5,7 +5,7 @@ import secrets
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
-from ..models import missing, suits, told_size
+from ..models import RUNS, called, fit, fit_told, missing, suits, told_size
 from . import laying, shelf, takes, timing, wearing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
@@ -44,6 +44,7 @@ def make(
     set_to = chosen.settings(settings, choice)
     _readable(call, prompt or idea, chosen, choice, {"idea": idea, "card": chosen.id, "settings": settings, "sheet": sheet})
     if choice.model and (absent := missing(call, choice.model)):
+        _runs(call, prompt or idea, chosen, choice, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "settings": settings, "sheet": sheet, "written_by": written_by})
         raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
     set_to |= wearing.fitted(call, choice, set_to, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "model": choice.id, "settings": settings, "sheet": sheet, "written_by": written_by})
     if "seed" in set_to and set_to["seed"] is None:
@@ -77,9 +78,19 @@ def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, gi
     """A model that does not know the script draws something else entirely, so nothing is drawn."""
     if _reads(choice, words):
         return
-    model = call.say(f"card.{card.id}.model.{choice.id}")
+    model = called(choice.model)
     if call.door == "chat":
         raise Trouble("words_not_read", model=model)
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()
     other = next((c for c in card.choices if not c.reads), None)
-    raise Trouble("words_not_read", *letter, *((Repair("make", {**given, "model": other.id}),) if other else ()), model=model)
+    raise Trouble("words_not_read" if other else "words_need_ai", *letter, *((Repair("make", {**given, "model": other.id}),) if other else ()), model=model)
+
+
+def _runs(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:
+    """Nobody is asked to download a model that this computer cannot run."""
+    if fit(call, choice.model) in RUNS:
+        return
+    other = next((c for c in card.choices if c.model and _reads(c, words) and fit(call, c.model) in RUNS), None)
+    # words written for one model do not suit another
+    again = (Repair("make", {name: value for name, value in {**given, "model": other.id}.items() if name not in ("prompt", "added", "written_by")}),) if other else ()
+    raise Trouble("model_too_large", *again, model=called(choice.model), why=fit_told(call, choice.model))

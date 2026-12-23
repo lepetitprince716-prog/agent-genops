@@ -9,9 +9,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks, texts
 from ..machine import shown, summary
-from .model_list import bundle, catalogue, files
+from .model_list import bundle, called, catalogue, files
 from .choosing import RUNS, fit, fit_said
 from .fetch import Stopped, fetch, part_of, take_over
 from .folders import elsewhere, free, home, index, look_up, missing, volume
@@ -38,6 +38,11 @@ class Item:
     @property
     def to_download(self) -> int:
         return 0 if self.lying else self.file["bytes"] - self.arrived
+
+    @property
+    def to_write(self) -> int:
+        """A file on the same drive is linked and takes no room."""
+        return 0 if self.lying and volume(self.lying.parent) == volume(self.target.parent) else self.file["bytes"] - self.arrived
 
 
 @dataclass(frozen=True)
@@ -81,13 +86,11 @@ def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
     if not planned.items:
         return None
     _allow(call, model, planned)
-    # the question is for the person, whatever language the AI asked in
-    person = _for_person(call)
     download, here = told_size(planned.download), told_size(planned.here)
     how = "all_here" if not planned.download else "some_here" if planned.here else "download"
     return {
-        "name": _name(person, model), "how": person.say(f"models.ask.{how}", download=download, here=here), "folder": shown(planned.folder),
-        "free": told_size(free(planned.folder)), "terms": person.say(f"models.terms.{bundle(model)['terms']}"),
+        "name": called(model), "how": {"text": f"models.ask.{how}", "download": download, "here": here}, "folder": shown(planned.folder),
+        "free": told_size(free(planned.folder)), "terms": {"text": f"models.terms.{bundle(model)['terms']}"},
     }
 
 
@@ -148,7 +151,7 @@ def begin(call: Call, wanted: list[str]) -> tasks.Task | None:
             return None
         for name in wanted:
             _allow(call, name, Plan(tuple(item for item in planned.items if item.file["id"] in bundle(name)["files"])))
-        _room(" + ".join(_name(call, name) for name in wanted), planned)
+        _room(called(wanted[0]) if len(wanted) == 1 else " + ".join(_name(call, name) for name in wanted), planned)
         task = tasks.start(call, "download", lambda progress: _work(call, wanted, planned, progress), total=sum(i.file["bytes"] for i in planned.items), name=_name(_for_person(call), wanted[0]), models=wanted)
         _going[key] = task.id
         return task
@@ -172,31 +175,30 @@ def _for_person(call: Call) -> Call:
 
 
 def _name(call: Call, model: str) -> str:
-    return bundle(model).get("name") or call.say(f"models.for.{model}")
+    return texts.worded(call.language, called(model))
 
 
 def _allow(call: Call, name: str, planned: Plan) -> None:
     behind = next((item for item in planned.items if "login" in item.file and not item.lying), None)
     if behind:
         raise Trouble(
-            "login_needed", Repair("get_ready", {"model": name}), name=_name(call, name),
+            "login_needed", Repair("get_ready", {"model": name}), name=called(name),
             page=behind.file["login"], file=behind.file["name"], folder=shown(behind.target.parent),
         )
 
 
-def _room(name: str, planned: Plan) -> None:
+def _room(name: str | dict[str, str], planned: Plan) -> None:
     by_volume: dict[int, list[Item]] = {}
     for item in planned.items:
         by_volume.setdefault(volume(item.target.parent), []).append(item)
-    for here, items in by_volume.items():
-        # a file on the same drive is linked and takes no room
-        needed = sum(i.file["bytes"] - i.arrived for i in items if not (i.lying and volume(i.lying.parent) == here))
+    for items in by_volume.values():
+        needed = sum(item.to_write for item in items)
         folder = items[0].target.parent
         if needed and free(folder) < needed + SPARE:
             raise _full(name, items[0].file, needed + SPARE, folder)
 
 
-def _full(name: str, file: dict[str, Any], needed: int, folder: Path) -> Trouble:
+def _full(name: str | dict[str, str], file: dict[str, Any], needed: int, folder: Path) -> Trouble:
     owner = next(entry["id"] for entry in (*catalogue()["bundles"].values(), *catalogue()["styles"].values()) if file["id"] in entry["files"])
     return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
 
@@ -215,13 +217,13 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
             speed = pace.at(past + done) if doing == "download" else 0
             if pace.due(doing, done == item.file["bytes"]):
                 seconds = round((total - past - done) / speed) if speed else None
-                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), name=name, model=owner, file=item.file["name"],
+                progress.at(past + done, total, doing=call.say(f"models.doing.{doing}", name=name), said={"text": f"models.doing.{doing}", "name": called(owner)}, name=name, model=owner, file=item.file["name"],
                             speed=round(speed), seconds_left=seconds, arrived=list(arrived))
             else:
                 progress.ask()
 
         report(0, "download" if not item.lying else "check")
-        _bring(call, owner, name, item, report)
+        _bring(call, owner, called(owner), item, report)
         past += item.file["bytes"]
         pace.start_again()
         left.discard(item.file["id"])
@@ -230,7 +232,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     return {"models": wanted}
 
 
-def _bring(call: Call, owner: str, name: str, item: Item, report: Any) -> None:
+def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any) -> None:
     again = Repair("get_ready", {"model": owner})
     try:
         if item.damaged:

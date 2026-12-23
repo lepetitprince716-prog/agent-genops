@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import threading
 import time
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ _kept: dict[str, tuple[float, Any]] = {}
 
 @dataclass(frozen=True)
 class Computer:
-    """What decides whether a model fits. `None` means the computer would not say."""
+    """What decides whether a model fits. `None` means the computer would not say, and a card of 0 GB that there is none with memory of its own."""
 
     card: str = ""
     card_gb: int | None = None
@@ -44,7 +45,7 @@ def card_gb(call: Call) -> int:
 def summary(call: Call) -> str:
     """The computer in one sentence, for the page and the AI. Read once, then kept."""
     found = computer()
-    known = "both" if found.card_gb and found.memory_gb else "memory" if found.memory_gb else "nothing"
+    known = "nothing" if not found.memory_gb else "both" if found.card_gb else "memory" if found.card_gb is None else "no_card"
     return call.say(f"machine.summary.{known}", card=found.card or "GPU", card_gb=found.card_gb, memory_gb=found.memory_gb)
 
 
@@ -59,6 +60,11 @@ def downloads_folder() -> Path | None:
     if (pretended := _pretended()) and "model_folders" in pretended:
         return None
     return this_host().folders.downloads
+
+
+def free_bytes(folder: Path) -> int:
+    pretended = _pretended().get("free_gb")
+    return shutil.disk_usage(folder).free if pretended is None else int(pretended * 10**9)
 
 
 def shown(path: str | os.PathLike[str]) -> str:
@@ -97,7 +103,10 @@ def _read() -> Computer:
         seen = Unknown("the card could not be read")
     sized = [] if isinstance(seen, Unknown) else [gpu for gpu in seen.gpus if isinstance(gpu.vram_total_mb, int)]
     best = max(sized, key=lambda gpu: (gpu.vendor == "nvidia", gpu.vram_total_mb), default=None)
-    return Computer(best.name, round(best.vram_total_mb / 1024), memory) if best else Computer(memory_gb=memory)
+    if best:
+        return Computer(best.name, round(best.vram_total_mb / 1024), memory)
+    none = not isinstance(seen, Unknown) and not seen.gpus and not seen.problems
+    return Computer(card_gb=0 if none else None, memory_gb=memory)
 
 
 def _folders() -> list[Path]:

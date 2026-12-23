@@ -379,7 +379,27 @@ class FirstStart(Bench):
 
     def test_a_small_disk_gets_the_small_model(self):
         self.space = 10 * 10**9
-        self.assertEqual(self.proposed(["painterly"], 16, 64)["base"]["id"], "anima-turbo")
+        base = self.proposed(["painterly"], 16, 64)["base"]
+        self.assertEqual(base["id"], "anima-turbo")
+        self.assertIn("least space", base["why"])
+
+    def test_a_computer_that_runs_none_is_told_so(self):
+        for card, said in ((0, "has none"), (4, "This one has 4")):
+            base = self.proposed(["painterly"], card, 16)["base"]
+            self.assertFalse(base["runs"])
+            self.assertIn(said, base["fits"])
+        self.assertTrue(self.proposed(["painterly"], None, 16)["base"]["runs"])
+
+    def test_what_another_comfyui_has_is_no_download(self):
+        self.use([{"id": "file", "folder": "vae", "name": "a.safetensors", "bytes": len(BODY), "sha256": self.server.sha256, "sources": []}], [self.bundle("anima-turbo", "file"), self.bundle("moss", "file"), self.bundle("krea2-turbo", "file")])
+        base = self.proposed([], 8, 16)["base"]
+        self.assertEqual((base["bytes_to_download"], base["bytes_to_write"]), (len(BODY), len(BODY)))
+        other = self.top / "another"
+        other.mkdir()
+        (other / "a.safetensors").write_bytes(BODY)
+        self.elsewhere = [other]
+        base = self.proposed([], 8, 16)["base"]
+        self.assertEqual((base["bytes_to_download"], base["bytes_to_write"]), (0, 0))
 
     def test_a_style_of_another_model_is_refused(self):
         answer = self.do("start_setup", base="anima-turbo", styles=["moss-gouache"])

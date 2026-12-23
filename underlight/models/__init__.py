@@ -1,8 +1,8 @@
 from . import first_start
-from .model_list import catalogue, files, styles
-from .choosing import fit, suits, why
+from .model_list import called, catalogue, files, styles
+from .choosing import RUNS, fit, fit_told, suits, why
 from .damage import check_model_files
-from .folders import as_comfy_names, missing, names_in_comfy
+from .folders import as_comfy_names, listed_now, missing, names_in_comfy
 from .ready import told_size
 
-__all__ = ["as_comfy_names", "catalogue", "check_model_files", "files", "fit", "missing", "names_in_comfy", "styles", "suits", "told_size", "why"]
+__all__ = ["RUNS", "as_comfy_names", "called", "catalogue", "check_model_files", "files", "listed_now", "fit", "fit_told", "missing", "names_in_comfy", "styles", "suits", "told_size", "why"]

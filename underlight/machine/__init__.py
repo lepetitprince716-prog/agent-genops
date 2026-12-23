@@ -23,10 +23,10 @@ from .model import (
 )
 from .privacy import Redactor
 from .survey import look, redactor
-from .this_computer import Computer, card_gb, computer, downloads_folder, model_folders, shown, summary
+from .this_computer import Computer, card_gb, computer, downloads_folder, free_bytes, model_folders, shown, summary
 
 __all__ = [
-    "look", "redactor", "Redactor", "Computer", "card_gb", "computer", "downloads_folder", "model_folders", "shown", "summary",
+    "look", "redactor", "Redactor", "Computer", "card_gb", "computer", "downloads_folder", "free_bytes", "model_folders", "shown", "summary",
     "Machine", "Graphics", "Gpu", "Busy", "TorchBuild", "Memory", "PageFile", "Disk", "System",
     "Trouble", "Comfy", "ComfyInstall", "ModelTotals", "Server", "Client", "ConfigPath", "Unknown",
     "Host", "ai_programs", "comfy_installs", "comfyui_at", "comfyui_version", "shortcuts",

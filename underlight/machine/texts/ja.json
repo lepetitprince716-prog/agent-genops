@@ -1,5 +1,6 @@
 {
  "machine.summary.both": "{card}（{card_gb} GB）、メモリ {memory_gb} GB。",
  "machine.summary.memory": "メモリ {memory_gb} GB。グラフィックボードは確認できませんでした。",
- "machine.summary.nothing": "このパソコンの構成を確認できませんでした。"
+ "machine.summary.nothing": "このパソコンの構成を確認できませんでした。",
+ "machine.summary.no_card": "メモリ {memory_gb} GB。専用メモリのあるグラフィックボードはありません。"
 }

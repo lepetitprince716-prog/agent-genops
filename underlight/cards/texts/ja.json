@@ -13,5 +13,9 @@
  "cards.time.unknown": "{size} GB のグラフィックボードに収まります。かかる時間は、1 枚描くとわかります。",
  "trouble.words_not_read": "{model} が読めるのは英語だけです。",
  "trouble.words_not_read.write_letter": "自分の AI に書いてもらう",
- "trouble.words_not_read.make": "この言語が読めるモデルで描く"
+ "trouble.words_not_read.make": "この言語が読めるモデルで描く",
+ "trouble.model_too_large": "{model} はまだこのパソコンになく、入れても動きません。{why}",
+ "trouble.model_too_large.make": "ここで動くモデルで描く",
+ "trouble.words_need_ai": "ここを描くモデルは英語しか読めません。自分の AI に書いてもらいましょう。",
+ "trouble.words_need_ai.write_letter": "AI 用にコピー"
 }

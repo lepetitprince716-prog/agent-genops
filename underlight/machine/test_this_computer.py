@@ -6,8 +6,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight.hub.call import Call
-from underlight.machine import Unknown, card_gb, comfyui_version, summary
-from underlight.machine.this_computer import Computer, computer, model_folders, shown
+from underlight.machine import Graphics, Unknown, card_gb, comfyui_version, summary
+from underlight.machine.this_computer import Computer, _read, computer, model_folders, shown
 
 MODULE = "underlight.machine.this_computer"
 
@@ -22,7 +22,14 @@ class Summary(unittest.TestCase):
     def test_one_sentence_whatever_is_known(self):
         self.assertEqual(self.of("RTX 4070", 12, 32), ("RTX 4070 with 12 GB, and 32 GB of memory.", 12))
         self.assertEqual(self.of("", None, 32), ("32 GB of memory. The graphics card could not be read.", 0))
+        self.assertEqual(self.of("", 0, 16), ("16 GB of memory, and no graphics card with memory of its own.", 0))
         self.assertEqual(self.of("", None, None), ("This computer could not be read.", 0))
+
+    def test_no_card_is_not_the_same_as_a_card_that_would_not_say(self):
+        host = SimpleNamespace(memory=lambda: SimpleNamespace(ram_total=16 * 1024**3))
+        for seen, size in ((Graphics((), ()), 0), (Graphics((), ("the list could not be read",)), None), (Unknown("no answer"), None)):
+            with mock.patch(f"{MODULE}.this_host", lambda: host), mock.patch(f"{MODULE}.graphics", lambda host: seen):
+                self.assertEqual(_read(), Computer("", size, 16))
 
     def test_another_computer_is_pretended_only_while_developing(self):
         pretended = {"UNDERLIGHT_PRETEND": json.dumps({"card_gb": 3, "memory_gb": 4, "model_folders": []})}

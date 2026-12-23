@@ -64,6 +64,7 @@ def _card(call: Call, card: shelf.Card) -> dict[str, Any]:
     told = shelf.told(call, card)
     controls = {control.id: control for control in card.controls}
     told["settings"] = [{**setting, **_scale(controls[setting["id"]])} for setting in told["settings"]]
+    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads} for model, choice in zip(told["models"], card.choices)]
     return {**told, "model": suits(call, card.choices).id}
 
 

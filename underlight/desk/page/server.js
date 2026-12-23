@@ -12,8 +12,11 @@ export async function speak(wanted) {
 export const spoken = () => language
 
 export function say(key, facts = {}) {
-  return (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => facts[name] ?? '')
+  return (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => worded(facts[name] ?? ''))
 }
+
+/** A fact that is itself a text comes as `{ text: key, ...its facts }`. */
+const worded = fact => fact.text ? say(fact.text, fact) : fact
 
 export const sentences = (...said) => said.filter(Boolean).join(/^(zh|ja)/.test(language) ? '' : ' ')
 

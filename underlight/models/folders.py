@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import os
-import shutil
 import tempfile
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Repair, Trouble
-from ..machine import downloads_folder, model_folders
+from ..machine import downloads_folder, free_bytes, model_folders
 from .model_list import files
 
 Index = dict[str, dict[str, list[tuple[Path, int]]]]
@@ -50,6 +49,11 @@ def names_in_comfy(call: Call, bundle: str) -> dict[str, str]:
         if whole and root and (listed := str(path.relative_to(root))) != file["name"]:
             names[file["name"]] = listed
     return names
+
+
+def listed_now(call: Call, bundle: str) -> dict[str, str]:
+    """The plain name of every file of this model, and the name ComfyUI's lists use now."""
+    return {**{file["name"]: file["name"] for file in files(bundle)}, **names_in_comfy(call, bundle)} if bundle else {}
 
 
 def as_comfy_names(call: Call, bundle: str, graph: dict[str, Any]) -> dict[str, Any]:
@@ -105,7 +109,7 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
 
 
 def free(folder: Path) -> int:
-    return shutil.disk_usage(_existing(folder)).free
+    return free_bytes(_existing(folder))
 
 
 def volume(folder: Path) -> int:

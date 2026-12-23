@@ -6,6 +6,7 @@ import os
 import sys
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 LANGUAGES = ("en", "zh-Hans", "zh-Hant", "ja", "ko")
 PACK = Path(__file__).resolve().parents[1]
@@ -29,9 +30,14 @@ def load(language: str) -> dict[str, str]:
     return merged
 
 
-def say(language: str, key: str, **facts: object) -> str:
+def say(language: str, key: str, **facts: Any) -> str:
     known = load(language)
-    return (known if key in known else load("en"))[key].format(**facts)
+    return (known if key in known else load("en"))[key].format(**{name: worded(language, fact) for name, fact in facts.items()})
+
+
+def worded(language: str, fact: Any) -> Any:
+    """A fact that is itself a text travels as `{"text": key, ...its facts}`, so that whoever shows it later can do so in another language."""
+    return say(language, **{"key" if name == "text" else name: value for name, value in fact.items()}) if isinstance(fact, dict) and "text" in fact else fact
 
 
 def computers() -> str:

@@ -33,7 +33,7 @@ class Wardrobe:
                 raise Trouble("style_gone", Repair("make", without), style=one["style"], nearest=", ".join(like(call, lib, one["style"])))
             fit = hand.fit(lib, thing)
             if fit.state == "other":
-                raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or call.say("drawers.another_model"), model=hand.kind)
+                raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or {"text": "drawers.another_model"}, model=hand.kind)
             styles.append({"name": thing.file.name, "strength": strength(one.get("strength"), thing), "trigger": trigger(thing)})
         return {**fitted, **({"styles": styles} if styles else {})}
 

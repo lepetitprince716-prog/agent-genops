@@ -13,5 +13,9 @@
  "cards.time.unknown": "{size} GB 顯示記憶體放得下。要多久，畫完第一張就知道。",
  "trouble.words_not_read": "{model}只讀得懂英文。",
  "trouble.words_not_read.write_letter": "讓我的 AI 來寫",
- "trouble.words_not_read.make": "用讀得懂我的語言的模型畫"
+ "trouble.words_not_read.make": "用讀得懂我的語言的模型畫",
+ "trouble.model_too_large": "{model} 還沒下載，下載了也跑不動。{why}",
+ "trouble.model_too_large.make": "換一個跑得動的來畫",
+ "trouble.words_need_ai": "做這一步的模型只讀得懂英文，要請你的 AI 來寫。",
+ "trouble.words_need_ai.write_letter": "複製給我的 AI"
 }

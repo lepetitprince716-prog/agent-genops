@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, jobs, operation, sheets
+from ..models import listed_now
 from . import laying, shelf, takes, wearing
 
 
@@ -27,7 +29,7 @@ def lay_sheet(
     shown = _picture(call, drawn)
     thing = takes.take(call, card.takes, paper, {**drawn.settings, **settings})
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown)
-    if not changed and (altered := _altered(call, drawn, laid, shown)):
+    if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
     return Answer({
         "document": laid.of(paper.id, drawn.id), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
@@ -56,7 +58,7 @@ def _picture(call: Call, version: sheets.Version) -> dict[str, str] | None:
     return {"filename": name, "subfolder": folder, "type": "output"}
 
 
-def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict[str, str] | None) -> laying.Laid | None:
+def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict[str, str] | None, listed: dict[str, str]) -> laying.Laid | None:
     """The document inside the picture, when the person rebuilt the sheet in the editor and our own no longer describes it."""
     if not shown:
         return None
@@ -64,13 +66,22 @@ def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict
 
     try:
         with Image.open(call.places.output / version.picture) as image:
-            ran, document = (json.loads(image.info.get(name, "null")) for name in ("prompt", "workflow"))
+            ran, document = (_renamed(json.loads(image.info.get(name, "null")), listed) for name in ("prompt", "workflow"))
     except (OSError, ValueError):
         return None
     if not ran or not document or "underlight" not in (document.get("extra") or {}) or _plain(ran) == _plain(laid.graph):
         return None
     document["extra"]["underlight"]["shown"] = shown
     return laying.Laid(ran, document)
+
+
+def _renamed(kept: Any, listed: dict[str, str]) -> Any:
+    """What a picture remembers, with each model file under the name ComfyUI has for it today. The person may have moved it since."""
+    if isinstance(kept, dict):
+        return {name: _renamed(value, listed) for name, value in kept.items()}
+    if isinstance(kept, list):
+        return [_renamed(value, listed) for value in kept]
+    return listed.get(re.split(r"[\\/]", kept)[-1], kept) if isinstance(kept, str) else kept
 
 
 def _plain(graph: dict[str, Any]) -> dict[str, Any]:

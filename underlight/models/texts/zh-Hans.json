@@ -110,5 +110,7 @@
  "trouble.model_file_in_use": "{name} 坏了，但 ComfyUI 正占用着它。先把模型从内存里放掉，再继续。",
  "trouble.model_file_in_use.get_ready": "放掉并继续",
  "trouble.no_model_folder": "ComfyUI 里没有能写入的 {kind} 文件夹。",
- "trouble.no_model_folder.check_computer": "检查电脑"
+ "trouble.no_model_folder.check_computer": "检查电脑",
+ "models.fits.no_card": "需要 {needed} GB 的显卡，这台电脑没有。",
+ "models.why.less_room": "用 {name}，它占地方最少，而这台电脑剩下的空间不多了。"
 }

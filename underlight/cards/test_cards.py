@@ -5,10 +5,14 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from PIL import Image
+from PIL.PngImagePlugin import PngInfo
+
 from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
+from underlight.machine import Computer
 from underlight.models import catalogue
 
 CAPTURED = Path(__file__).parent / "captured"
@@ -116,6 +120,18 @@ class Making(Desk):
             drawing.make(self.call("page"), "雨夜的橘猫")
         self.assertEqual(caught.exception.code, "words_not_read")
 
+    def test_nobody_is_asked_to_download_what_does_not_run_here(self):
+        absent = [{"name": "big", "bytes": 1}]
+        for size, code, repairs in ((8, "model_too_large", ["make"]), (0, "model_too_large", []), (16, "model_missing", ["get_ready"]), (None, "model_missing", ["get_ready"])):
+            with mock.patch.object(drawing, "missing", return_value=absent), mock.patch("underlight.models.choosing.computer", lambda: Computer("a card", size, 16 if size == 8 else 64)), self.assertRaises(Trouble) as caught:
+                drawing.make(self.call("page"), "a cat", model="krea2")
+            self.assertEqual((caught.exception.code, [repair.do for repair in caught.exception.repairs]), (code, repairs), size)
+        self.assertEqual(sheets.recent(self.call("page")), [])
+
+    def test_whole_numbers_stay_whole(self):
+        number = shelf.Control("seed", "number", low=0, high=16777215, step=1)
+        self.assertEqual([repr(shelf._fitting(number, given)) for given in (4343871, "4343871", 4343871.0, 99999999, 0.5)], ["4343871", "4343871", "4343871", "16777215", "0.5"])
+
     def test_a_bare_idea_is_led_in_and_the_words_of_an_ai_are_not(self):
         for prompt, sent in {"": "safe, a cat", "1girl, a cat": "1girl, a cat"}.items():
             made = drawing.make(self.call("page"), "a cat", prompt=prompt, model="anima").result
@@ -168,6 +184,22 @@ class Canvas(Desk):
             (seen,) = server.PromptServer.instance.add_on_prompt_handler.call_args.args
             mark = {"card": "text_to_picture"}
             return seen({"prompt": graph, "extra_data": {"extra_pnginfo": {"workflow": {"extra": {"underlight": mark}}}}})["prompt"]
+
+    def test_an_old_picture_opens_with_its_model_where_it_lies_now(self):
+        sheet, graph, document = self.draw(model="anima")
+        name = "anima-turbo-v1.2b.safetensors"
+        rebuilt = json.loads(json.dumps({**graph, "99": {"class_type": "Note", "inputs": {}}}))
+        folder = self.root / "output"
+        folder.mkdir(exist_ok=True)
+        about = PngInfo()
+        about.add_text("prompt", json.dumps(rebuilt))
+        about.add_text("workflow", json.dumps(document))
+        Image.new("RGB", (8, 8)).save(folder / "a.png", pnginfo=about)
+        sheets.change(self.page, sheet, "v1", state="done", picture="a.png")
+        with mock.patch("underlight.models.folders.names_in_comfy", return_value={name: f"mine\\{name}"}):
+            kept = on_the_canvas.lay_sheet(self.page, sheet).result["document"]
+        said = json.dumps(kept)
+        self.assertEqual(said.count(json.dumps(f"mine\\{name}")), said.count(name))
 
     def test_a_run_from_the_editor_becomes_the_next_version(self):
         sheet, graph, document = self.draw(model="anima", prompt="1girl, a cat", written_by="Someone")

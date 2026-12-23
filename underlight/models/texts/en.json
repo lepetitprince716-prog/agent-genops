@@ -110,5 +110,7 @@
  "trouble.model_file_in_use": "{name} is damaged and ComfyUI is holding it open. Free the models from memory, then go on.",
  "trouble.model_file_in_use.get_ready": "Free it and go on",
  "trouble.no_model_folder": "ComfyUI has no folder for {kind} that can be written to.",
- "trouble.no_model_folder.check_computer": "Check the computer"
+ "trouble.no_model_folder.check_computer": "Check the computer",
+ "models.fits.no_card": "Needs a graphics card with {needed} GB. This computer has none.",
+ "models.why.less_room": "{name}, because it takes the least space and there is little left."
 }

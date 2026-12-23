@@ -12,7 +12,7 @@ export function size(bytes) {
   return new Intl.NumberFormat(spoken(), { style: 'unit', unit: small ? 'megabyte' : 'gigabyte', maximumFractionDigits: small ? 0 : 1 }).format(bytes / (small ? 1e6 : 1e9))
 }
 
-const name = task => task.facts.doing ?? task.facts.name ?? (known(`desk.task.${task.kind}`) ? say(`desk.task.${task.kind}`) : '')
+const name = task => (task.facts.said && say(task.facts.said.text, task.facts.said)) ?? task.facts.doing ?? task.facts.name ?? (known(`desk.task.${task.kind}`) ? say(`desk.task.${task.kind}`) : '')
 
 /** Speed over the last half minute, because a download that was asleep is not slow. */
 function secondsLeft(task) {

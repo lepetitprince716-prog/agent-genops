@@ -9,7 +9,7 @@ from .model_list import bundle, files
 from .model_list import styles as styles_on
 from .choosing import RUNS, fit, fit_said
 from .folders import free, home, index, missing
-from .ready import SPARE, begin, described, plan, told_size
+from .ready import SPARE, Plan, begin, described, plan, told_size
 
 LIKES = ("drawing", "photograph", "material", "painterly", "watercolour", "ink", "pencil", "flat", "print", "storybook", "retro", "lettering")
 _FOR = {
@@ -33,9 +33,9 @@ def propose_setup(call: Call, likes: Annotated[list[str], f"What the pictures th
     folder = planned.folder if planned.items else home(call, files(base)[0]["folder"])
     result = {
         "computer": summary(call),
-        "base": {**described(call, bundle(base), known), "why": reason, "fits": fit_said(call, base)},
-        "styles": [{**described(call, style, known), "why": _liked(call, set(style["likes"]) & set(votes)) or call.say("models.why.goes_with")} for style in chosen],
-        "download_bytes": planned.download, "bytes_on_this_computer": planned.here, "folder": shown(folder), "free_bytes": free(folder),
+        "base": {**described(call, bundle(base), known), **_cost(planned, base), "why": reason, "runs": fit(call, base) in RUNS, "fits": fit_said(call, base)},
+        "styles": [{**described(call, style, known), **_cost(planned, style["id"]), "why": _liked(call, set(style["likes"]) & set(votes)) or call.say("models.why.goes_with")} for style in chosen],
+        "download_bytes": planned.download, "bytes_on_this_computer": planned.here, "folder": shown(folder), "free_bytes": free(folder), "spare_bytes": SPARE,
     }
     return Answer(result, Next("start_setup", {"base": base, "styles": [style["id"] for style in chosen]}))
 
@@ -71,7 +71,7 @@ def _base(call: Call, votes: Counter[str]) -> tuple[str, str]:
     able = [model for model in options if fit(call, model) in RUNS and _has_room(call, model)] or ["anima-turbo"]
     base = next((model for model in able if fit(call, model) == "good"), able[0])
     if base != first:
-        return base, call.say("models.why.smaller", name=bundle(base)["name"])
+        return base, call.say("models.why.less_room" if fit(call, first) == "good" else "models.why.smaller", name=bundle(base)["name"])
     return base, call.say("models.why.all_round") if mixed else _liked(call, _FOR[first] & set(votes))
 
 
@@ -86,7 +86,14 @@ def _styles(call: Call, base: str, votes: Counter[str]) -> list[dict[str, Any]]:
 
 def _has_room(call: Call, model: str) -> bool:
     planned = plan(call, [model])
-    return not planned.items or free(planned.folder) >= planned.download + planned.here + SPARE
+    needed = sum(item.to_write for item in planned.items)
+    return not needed or free(planned.folder) >= needed + SPARE
+
+
+def _cost(planned: Plan, name: str) -> dict[str, int]:
+    """What this one still has to download, and the room it takes. A file that another ComfyUI on this computer has costs neither."""
+    own = [item for item in planned.items if item.file["id"] in bundle(name)["files"]]
+    return {"bytes_to_download": sum(item.to_download for item in own), "bytes_to_write": sum(item.to_write for item in own)}
 
 
 def _liked(call: Call, likes: set[str]) -> str:
