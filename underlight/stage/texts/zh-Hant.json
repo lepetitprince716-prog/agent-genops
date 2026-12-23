@@ -1,0 +1,12 @@
+{
+ "stage.next.draw": "擺對了就畫出來。",
+ "trouble.stage_missing": "這張紙上還沒有擺場景。",
+ "trouble.stage_missing.set_stage": "擺一個",
+ "trouble.stage_not_read": "{where} 讀不懂：{given}。位置寫成公尺數的清單，例如 [0.5, -1.2]，其餘寫數字或名字。",
+ "trouble.stage_newer": "這個場景是較新的 Underlight 寫的（格式 {given}，這裡認得到 {known}）。更新之後就能打開。",
+ "trouble.stage_unknown_word": "{where} 裡沒有 {given}。最接近的：{nearest}。",
+ "trouble.stage_no_such_thing": "場景裡沒有叫 {given} 的東西。最接近的：{nearest}。",
+ "trouble.stage_too_full": "{count} 件太多了，場景裡最多放 {most} 件。",
+ "trouble.stage_held": "這是你親手擺的：{names}。要改嗎？",
+ "trouble.stage_held.set_stage": "改"
+}

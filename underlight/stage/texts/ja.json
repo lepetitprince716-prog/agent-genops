@@ -1,0 +1,12 @@
+{
+ "stage.next.draw": "思ったとおりに並んだら、描きます。",
+ "trouble.stage_missing": "この紙には、まだ舞台がありません。",
+ "trouble.stage_missing.set_stage": "舞台を作る",
+ "trouble.stage_not_read": "{where} が読めません：{given}。場所は [0.5, -1.2] のようにメートルの並びで、ほかは数字か名前で書きます。",
+ "trouble.stage_newer": "この舞台は新しい Underlight で書かれています（形式 {given}、ここで読めるのは {known} まで）。更新すると開けます。",
+ "trouble.stage_unknown_word": "{where} に {given} はありません。近いもの：{nearest}。",
+ "trouble.stage_no_such_thing": "舞台に {given} という名前のものはありません。近いもの：{nearest}。",
+ "trouble.stage_too_full": "{count} 個は多すぎます。置けるのは {most} 個までです。",
+ "trouble.stage_held": "これはご自分で置いたものです：{names}。変えますか。",
+ "trouble.stage_held.set_stage": "変える"
+}

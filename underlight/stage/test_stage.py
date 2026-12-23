@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight.cards import pretend
+from underlight.hub import Trouble, operations, sheets
+from underlight.hub.call import Call
+from underlight.hub.places import Places
+from underlight.stage import desk, figure, pictures, scene, setting, telling
+
+COUNTER = {
+    "size": [608, 416],
+    "things": [
+        {"name": "counter", "shape": "box", "size": [2.6, 1.0, 0.6]},
+        {"name": "shop girl", "shape": "figure", "at": [-0.2, 0.62], "turn": "away", "pose": "listen", "height": 1.62},
+        {"name": "guest", "shape": "figure", "build": "man", "height": 1.8, "at": [0.15, -0.75], "pose": "reach_out"},
+    ],
+    "camera": {"behind": "shop girl", "distance": 1.5, "height": 0.9, "lens": 28},
+    "lamp": {"comes_from": "left", "height": 22},
+}
+
+
+def call(folder: Path, door: str = "chat") -> Call:
+    return Call("en", door, Places(folder / "pack", folder, folder / "user", folder / "input", folder / "output", {}), pretend.comfy())
+
+
+def low(one: setting.Placed) -> float:
+    return float(one.out(one.figure.points)[:, 1].min())
+
+
+class FigureTest(unittest.TestCase):
+    def test_everybody_is_as_tall_as_they_should_be(self) -> None:
+        for build in ("woman", "man"):
+            for height in (1.05, 1.62, 1.9):
+                points = figure.Figure(build, height, {}).points
+                self.assertAlmostEqual(np.ptp(points[:, 1]), height, delta=0.012 * height)
+
+    def test_words_for_a_turn_are_found_again(self) -> None:
+        for joint in figure.JOINTS:
+            side, _, limb = joint.rpartition("_")
+            given = [35.0, 20.0, -15.0][: figure.SIZES[joint]]
+            again = figure.turn_of(figure.turned(joint, given), limb, side)
+            np.testing.assert_allclose(figure.turned(joint, again), figure.turned(joint, given), atol=0.01, err_msg=joint) if limb not in ("hand", "foot") else None
+
+    def test_forward_is_forward_and_out_is_out_on_both_sides(self) -> None:
+        for side, sign in (("left", 1), ("right", -1)):
+            ahead = figure.Figure("man", 1.8, {f"{side}_arm": [90, 0, 0]})
+            aside = figure.Figure("man", 1.8, {f"{side}_arm": [0, 90, 0]})
+            shoulder = f"{side}_arm"
+            self.assertGreater((ahead.places[f"{side}_hand"] - ahead.places[shoulder])[2], 0.5)
+            self.assertGreater(sign * (aside.places[f"{side}_hand"] - aside.places[shoulder])[0], 0.5)
+
+    def test_a_hand_arrives_where_it_is_sent(self) -> None:
+        body = figure.Figure("woman", 1.7, {"chest": [10, 0, 20]})
+        for limb, off in (("left_hand", (0.1, 0.2, 0.35)), ("right_hand", (-0.2, -0.1, 0.3)), ("left_foot", (0.1, -0.5, 0.3))):
+            to = body.places[limb.replace("hand", "arm").replace("foot", "leg")] + off
+            moved = figure.Figure("woman", 1.7, {"chest": [10, 0, 20], **figure.reach(body, limb, to)})
+            self.assertLess(np.linalg.norm(moved.places[limb] - to), 0.03, limb)
+
+    def test_every_pose_stands_on_the_floor(self) -> None:
+        for name in scene.poses():
+            with self.subTest(name):
+                one = setting.placed(scene.read({"things": [{"name": "x", "shape": "figure", "pose": name}]}))["x"]
+                self.assertAlmostEqual(low(one), 0, places=3)
+
+
+class SceneTest(unittest.TestCase):
+    def test_what_is_written_down_reads_the_same_again(self) -> None:
+        told = scene.read(COUNTER).told()
+        self.assertEqual(scene.read(json.loads(json.dumps(told))).told(), told)
+
+    def test_a_change_leaves_everything_else(self) -> None:
+        before = scene.read(COUNTER)
+        after = scene.read({"things": [{"name": "guest", "pose": "at_ease"}], "camera": {"height": 0.4}}, before)
+        self.assertEqual((after.thing("guest").pose, after.thing("guest").at, after.camera.height), ("at_ease", (0.15, -0.75), 0.4))
+        self.assertEqual((after.thing("shop girl"), after.camera.at, after.lamp), (before.thing("shop girl"), before.camera.at, before.lamp))
+        self.assertEqual([one.name for one in scene.read({"take_away": ["Guest"]}, before).things], ["counter", "shop girl"])
+
+    def test_somebody_sits_on_the_edge_they_look_away_from(self) -> None:
+        stage = scene.read({"things": [{"name": "bench", "shape": "box", "size": [2, 0.45, 0.8], "at": [1, 1], "turn": 90}, {"name": "her", "shape": "figure", "pose": "sit_edge", "on": "bench", "turn": 90}]})
+        her = setting.placed(stage)["her"]
+        seat = her.out(her.figure.points[her.figure.seat])[:, 1].min()
+        self.assertAlmostEqual(seat, 0.45, places=2)
+        self.assertGreater(her.joint("left_knee")[0], 1.4)
+        self.assertGreater(low(her), -0.03)
+
+    def test_a_thing_on_a_thing_stands_on_its_top(self) -> None:
+        stage = scene.read({"things": [{"name": "table", "shape": "table", "at": [2, 0]}, {"name": "cup", "shape": "cylinder", "size": [0.08, 0.1, 0.08], "on": "table"}, {"name": "steps", "shape": "stairs", "size": [1, 0.9, 1.5]}, {"name": "he", "shape": "figure", "on": "steps", "at": [0, -0.7]}]})
+        there = setting.placed(stage)
+        self.assertAlmostEqual(there["cup"].foot[1], 0.74)
+        self.assertEqual(stage.thing("cup").at, (2, 0))
+        self.assertAlmostEqual(low(there["he"]), 0.9, places=3)
+
+    def test_people_face_and_reach_what_is_named(self) -> None:
+        stage = scene.read({"things": [{"name": "shelf", "shape": "box", "size": [1, 0.05, 0.3], "up": 1.6, "at": [0, 1]}, {"name": "her", "shape": "figure", "faces": "shelf", "at": [0.2, 0.55], "right_hand_on": "shelf", "pose": "reach_up"}, {"name": "him", "shape": "figure", "at": [2, 0], "looks_at": "her"}]})
+        her = setting.placed(stage)["her"]
+        self.assertAlmostEqual(stage.thing("her").turn, -24, delta=1)
+        self.assertLess(abs(her.joint("right_hand")[1] - 1.65), 0.2)
+        self.assertLess(stage.thing("him").joints["head"][2], -20)
+
+    def test_from_behind_one_sees_past_her_to_the_guest(self) -> None:
+        stage = scene.read(COUNTER)
+        seen = telling.told(stage)
+        self.assertEqual(seen["look_out"], [])
+        self.assertIn("its face turned away", seen["you_see"][1])
+        self.assertIn("its face to us", seen["you_see"][2])
+        for word in ("1 girl and 1 boy", "from behind", "low light from the left"):
+            self.assertIn(word, seen["say_in_prompt"])
+
+    def test_left_is_left_in_the_picture_wherever_the_camera_stands(self) -> None:
+        for around in (0, 90, 180, -120):
+            stage = scene.read({"size": [320, 320], "things": [{"name": "ball", "shape": "ball", "size": 1}], "camera": {"looks_at": "ball", "from": around, "distance": 4, "height": 0.5}, "lamp": {"comes_from": "left", "height": 10}})
+            grey = pictures.grey(stage)[..., 0].astype(int)
+            self.assertGreater(grey[160, 132], grey[160, 188] + 40, around)
+
+    def test_what_cannot_be_meant_is_said(self) -> None:
+        for given, code in (({"thing": []}, "stage_unknown_word"), ({"things": [{"shape": "cat"}]}, "not_a_choice"), ({"camera": {"lens": "long"}}, "stage_not_read"), ({"format": 9}, "stage_newer"), ({"camera": {"looks_at": "nobody"}}, "stage_no_such_thing"), ("{", "stage_not_read"), ({"things": [{"shape": "box", "at": [1, "x"]}]}, "stage_not_read")):
+            with self.assertRaises(Trouble) as raised:
+                scene.read(given)
+            self.assertEqual(raised.exception.code, code)
+
+
+class PicturesTest(unittest.TestCase):
+    def test_near_is_white_and_a_window_lets_the_light_in(self) -> None:
+        stage = scene.read({"size": [480, 320], "things": [{"name": "near", "shape": "box", "at": [-0.7, 1]}, {"name": "far", "shape": "box", "at": [1.2, -2]}]})
+        depth, colours = pictures.depth(stage)[..., 0], pictures.regions(stage)
+        near, far = (np.all(colours == pictures.colour_of(n), axis=-1) for n in (0, 1))
+        self.assertGreater(depth[near].mean(), depth[far].mean() + 60)
+        room = {"size": [480, 320], "things": [{"name": "wall", "shape": "wall", "size": [6, 3, 0.1], "at": [-1.5, 0], "turn": 90}], "camera": {"at": [0.5, 3], "height": 2, "looks_at": [0, 0, 0]}, "lamp": {"comes_from": -90, "height": 40}}
+        shut = pictures.grey(scene.read(room))
+        room["things"][0]["window"] = [1.2, 1.2, 0.9]
+        self.assertGreater((pictures.grey(scene.read(room)).astype(int) - shut).max(), 60)
+
+    def test_only_people_are_on_the_picture_of_bodies(self) -> None:
+        stage = scene.read(COUNTER)
+        bodies = pictures.bodies(stage).any(-1)
+        people = np.any([np.all(pictures.regions(stage) == pictures.colour_of(n), axis=-1) for n in (1, 2)], axis=0)
+        self.assertLess((bodies != people).mean(), 0.002)
+        self.assertEqual(pictures.skeletons(stage).shape, (416, 608, 3))
+
+    def test_a_shape_half_behind_the_camera_is_cut_and_not_thrown_away(self) -> None:
+        stage = scene.read({"size": [320, 208], "things": [{"name": "wall", "shape": "wall", "size": [12, 3, 0.1], "at": [-1, 0], "turn": 90}], "camera": {"at": [0, 3], "height": 1.5, "looks_at": [0, 1.5, 0]}})
+        left = pictures.regions(stage)[:, :60]
+        self.assertGreater(left.any(-1).mean(), 0.9)
+
+
+class DeskTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.chat, self.page = call(self.folder), call(self.folder, "page")
+
+    def test_an_ai_sets_a_stage_and_changes_it(self) -> None:
+        first = desk.set_stage(self.chat, COUNTER, idea="Two people at a counter").result
+        self.assertTrue((self.folder / "output" / sheets.read(self.chat, first["sheet"]).version().picture).is_file())
+        second = desk.set_stage(self.chat, {"camera": {"height": 0.5}}, first["sheet"]).result
+        self.assertEqual((second["version"], second["stage"]["camera"]["height"], len(second["stage"]["things"])), ("v2", 0.5, 3))
+
+    def test_what_the_person_moved_stays_where_it_is(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        moved = {**made["stage"], "held": ["guest", "camera.lens"]}
+        moved["camera"] = {**moved["camera"], "lens": 50}
+        kept = desk.keep_stage(self.page, moved, made["sheet"]).result
+        self.assertEqual(kept["version"], made["version"])
+        with self.assertRaises(Trouble) as raised:
+            desk.set_stage(self.chat, {"things": [{"name": "guest", "pose": "wave"}], "camera": {"lens": 24, "height": 1}}, made["sheet"])
+        self.assertEqual((raised.exception.code, raised.exception.facts["names"]), ("stage_held", "guest, camera.lens"))
+        repair = raised.exception.repairs[0]
+        after = operations.run(repair.do, repair.given, self.chat)["result"]["stage"]
+        self.assertEqual((after["things"][2]["pose"], after["camera"]["lens"], after["held"]), ("wave", 24, ["guest", "camera.lens"]))
+        self.assertEqual(desk.set_stage(self.chat, {"camera": {"height": 2}}, made["sheet"]).result["stage"]["camera"]["height"], 2)
+
+    def test_a_stage_that_was_drawn_from_is_never_written_over(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="anima", source="v1", state="done", settings={"stage": made["stage"]})
+        self.assertEqual(desk.keep_stage(self.page, {**made["stage"], "size": [512, 512]}, made["sheet"]).result["version"], "v3")
+        self.assertEqual(desk.see_stage(self.chat, made["sheet"]).result["stage"]["size"], [512, 512])
+
+    def test_a_sheet_without_a_stage_offers_one(self) -> None:
+        paper = sheets.new(self.chat, "x")
+        with self.assertRaises(Trouble) as raised:
+            desk.see_stage(self.chat, paper.id)
+        repair = raised.exception.repairs[0]
+        self.assertTrue(operations.run(repair.do, repair.given, self.chat)["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

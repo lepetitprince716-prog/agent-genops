@@ -15,6 +15,7 @@ from . import (
     packs,
     poster,
     setup,
+    stage,
     training,
 )
 from .hub import table
