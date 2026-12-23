@@ -152,6 +152,23 @@ class Joining(TwoHands):
         self.assertEqual(self.pending(sheet), {"cfg": (3, 5, "person"), "prompt": ("softer", "mine", "person")})
         self.assertEqual(sheets.read(self.page, sheet).version("v1").turned, {})
 
+    def test_a_version_that_comes_or_goes_in_the_same_moment_takes_nothing_from_the_hand(self):
+        sheet = self.first()
+        fitted, happens = turning._fitted, []
+
+        def meanwhile(*given, **more):
+            if happens:
+                happens.pop()()
+            return fitted(*given, **more)
+
+        with mock.patch.object(turning, "_fitted", meanwhile):
+            happens.append(lambda: self.make(sheet=sheet, prompt="softer"))
+            self.by_hand(sheet, cfg=5)
+            self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v2", {"cfg": (3, 5, "person")}))
+            happens.append(lambda: sheets.take_out(self.page, sheet, "v2", {}))
+            self.by_ai(sheet, settings={"steps": 20})
+        self.assertEqual((self.top(sheet).id, self.pending(sheet)), ("v1", {"cfg": (3, 5, "person"), "steps": (15, 20, "Claude")}))
+
     def test_a_value_the_person_asked_the_ai_for_does_not_come_back_as_turned(self):
         sheet = self.first()
         self.by_hand(sheet, cfg=5)
@@ -352,6 +369,22 @@ class AtOnce(TwoHands):
         self.by_hand(self.sheet, cfg=3)
         self.settles()
         self.assertEqual((self.started.call_count, self.top(self.sheet).id, self.top(self.sheet).touched, self.pending(self.sheet)), (begun, "v1", ("cfg",), {}))
+
+    def test_what_is_turned_while_an_old_picture_comes_back_is_not_lost(self):
+        self.by_hand(self.sheet, cfg=4)
+        self.settles()
+        self.finish()
+        lay = sheets.lay_on_top
+
+        def meanwhile(*given):
+            self.seconds = 9
+            self.by_hand(self.sheet, cfg=5.5)
+            return lay(*given)
+
+        with mock.patch.object(sheets, "lay_on_top", meanwhile):
+            self.by_hand(self.sheet, cfg=3)
+            self.settles()
+        self.assertEqual((self.top(self.sheet).id, self.pending(self.sheet)), ("v1", {"cfg": (3, 5.5, "person")}))
 
     def test_stopped_by_the_person_it_leaves_what_was_turned(self):
         self.by_hand(self.sheet, cfg=4)

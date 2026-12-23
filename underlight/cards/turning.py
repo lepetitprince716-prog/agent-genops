@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import threading
-from typing import Annotated, Any
+from collections.abc import Callable
+from typing import Annotated, Any, TypeVar
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
 from . import drawing, holding, shelf, timing, wearing
@@ -11,6 +12,7 @@ AT_ONCE = 5
 _LAST = "Empty: the last one."
 _QUIET = 0.25
 _GIVES_WAY = 60
+Laid = TypeVar("Laid")
 
 
 @operation(writes=True)
@@ -25,24 +27,28 @@ def turn_values(
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
     """Turn values on a sheet without drawing: the person sees them move at once and can go on turning by hand. make with the sheet draws it as it then is. Also lays out the rulers that the talk is about."""
-    paper, card, before = _ground(call, sheet)
     given = {**settings, **({"prompt": prompt} if prompt else {})}
     words = {name: given.pop(name) for name in turned.WORDS if given.get(name)}
     model = str(given.pop("model", ""))
-    choice = card.choice(model or before.model or before.choice.id)
-    wanted = _fitted(call, paper.id, card, choice, before, given)
-    asked = {*holding.names(card, choice, [name for name in asked_for if name not in turned.WORDS]), *(name for name in asked_for if name in turned.WORDS)}
-    new = {**wanted, **words, **({"model": model} if model else {})}
-    _ask_first(call, card, before, new, asked, {"settings": settings, "why": why, "rulers": rulers, "prompt": prompt, "asked_for": asked_for, "sheet": paper.id})
-    outside = _outside(card, choice, rulers) if rulers else "same"
-    start = _start(card, before)
 
-    def turn(now: turned.Turned) -> turned.Turned:
-        for name, value in new.items():
-            now = turned.turn(now, {name: value}, start, written_by or "AI", why, name in asked)
-        return now
+    def lay() -> tuple[sheets.Sheet, shelf.Card, shelf.Choice, holding.Before, dict[str, Any]]:
+        paper, card, before = _ground(call, sheet)
+        choice = card.choice(model or before.model or before.choice.id)
+        wanted = _fitted(call, paper.id, card, choice, before, given)
+        asked = {*holding.names(card, choice, [name for name in asked_for if name not in turned.WORDS]), *(name for name in asked_for if name in turned.WORDS)}
+        new = {**wanted, **words, **({"model": model} if model else {})}
+        _ask_first(call, card, before, new, asked, {"settings": settings, "why": why, "rulers": rulers, "prompt": prompt, "asked_for": asked_for, "sheet": paper.id})
+        outside = _outside(card, choice, rulers) if rulers else "same"
+        start = _start(card, before)
 
-    paper = sheets.turn(call, paper.id, before.version.id, turn, outside)
+        def turn(now: turned.Turned) -> turned.Turned:
+            for name, value in new.items():
+                now = turned.turn(now, {name: value}, start, written_by or "AI", why, name in asked)
+            return now
+
+        return sheets.turn(call, paper.id, before.version.id, turn, outside, top=paper.now), card, choice, before, wanted
+
+    paper, card, choice, before, wanted = _on_what_lies_there(lay)
     now = paper.version(before.version.id).turned
     told = {"sheet": paper.id, "turned_and_not_drawn_yet": turned.line(now), "rulers": list(paper.outside or ()), **_brought(card, choice, given, wanted)}
     turned.tells(call.who, paper.id, turned.state(paper))
@@ -61,16 +67,20 @@ def turn_by_hand(
     rulers: Annotated[list[str], 'What lies on the sheet to be turned. ["usual"] for what the card brings.'] = [],
 ) -> Answer:
     """The person turns something. Every open page and the AI see it before anything is drawn."""
-    paper, its, before = _ground(call, sheet, card)
     given = dict(settings)
     words = {name: str(given.pop(name)) for name in turned.WORDS if name in given}
     model = str(given.pop("model", ""))
-    choice = its.choice(model or before.model or before.choice.id)
-    new = {**_fitted(call, paper.id, its, choice, before, given, exactly), **words, **({"model": model} if model else {})}
-    start = _start(its, before)
-    turned.moves(paper.id, still)
-    outside = _outside(its, choice, rulers) if rulers else "same"
-    paper = sheets.turn(call, paper.id, before.version.id, lambda now: turned.turn(now, new, start), outside, still=still, hand=hand)
+
+    def lay() -> tuple[sheets.Sheet, shelf.Card, holding.Before, dict[str, Any]]:
+        paper, its, before = _ground(call, sheet, card)
+        choice = its.choice(model or before.model or before.choice.id)
+        new = {**_fitted(call, paper.id, its, choice, before, given, exactly), **words, **({"model": model} if model else {})}
+        start = _start(its, before)
+        turned.moves(paper.id, still)
+        outside = _outside(its, choice, rulers) if rulers else "same"
+        return sheets.turn(call, paper.id, before.version.id, lambda now: turned.turn(now, new, start), outside, top=paper.now, still=still, hand=hand), its, before, new
+
+    paper, its, before, new = _on_what_lies_there(lay)
     if not still and new and not words:
         draw_soon(call, paper.id, its.id)
     return Answer({"sheet": paper.id, "version": before.version.id, "turned": paper.version(before.version.id).turned, "outside": paper.outside, "turns": paper.turns})
@@ -146,6 +156,15 @@ def how_long(
     wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, drawn=[kept])
     told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"})))
     return Answer({**told, "quick": 0 < told.get("seconds", 0) <= AT_ONCE, "at_once": wants_at_once(call)})
+
+
+def _on_what_lies_there(lay: Callable[[], Laid]) -> Laid:
+    """A picture that is begun or given up in the same moment brings another version on top. What was turned belongs to that one then."""
+    while True:
+        try:
+            return lay()
+        except sheets.Moved:
+            continue
 
 
 def _ground(call: Call, sheet: str, card: str = "") -> tuple[sheets.Sheet, shelf.Card, holding.Before]:
@@ -286,5 +305,5 @@ def lay_drawn(call: Call, sheet: str, card: shelf.Card, before: holding.Before) 
                  and {**card.tested(before.choice), **card.spelled_out(v.settings, before.choice)} == wanted), None)
     if same is None:
         return False
-    sheets.lay_on_top(call, sheet, same.id, before.version.id, before.held)
+    sheets.lay_on_top(call, sheet, same.id, before.version.id, before.held, before.turned)
     return True

@@ -252,10 +252,16 @@ def add(call: Call, sheet: str, begun_with: turned.Turned | None = None, **known
         return version
 
 
-def turn(call: Call, sheet: str, version: str, change: Callable[[turned.Turned], turned.Turned], outside: tuple[str, ...] | None | Literal["same"] = "same", **told: Any) -> Sheet:
-    """Turn values of a version without drawing. Open pages hear of it in a short message, ten times a second if need be."""
+class Moved(Exception):
+    """Another version came on top since the sheet was read."""
+
+
+def turn(call: Call, sheet: str, version: str, change: Callable[[turned.Turned], turned.Turned], outside: tuple[str, ...] | None | Literal["same"] = "same", top: str = "", **told: Any) -> Sheet:
+    """Turn values of a version without drawing. Open pages hear of it in a short message, ten times a second if need be. `Moved` when `top` lies on top no more."""
     with _lock:
         paper = read(call, sheet)
+        if top and top != paper.now:
+            raise Moved
         its = paper.version(version)
         new = replace(its, turned=change(its.turned))
         paper = replace(paper, versions=tuple(new if v.id == version else v for v in paper.versions), outside=paper.outside if outside == "same" else outside, turns=paper.turns + 1)
@@ -275,10 +281,15 @@ def take_out(call: Call, sheet: str, version: str, begun_with: turned.Turned) ->
     return update(call, sheet, without)
 
 
-def lay_on_top(call: Call, sheet: str, version: str, instead_of: str, touched: tuple[str, ...]) -> Sheet:
-    """Go back to a picture that was drawn before with the values that are turned now. The person goes on holding what they hold."""
-    changed = {version: {"touched": touched}, instead_of: {"turned": {}}}
-    return update(call, sheet, lambda paper: replace(paper, now=version, turns=paper.turns + 1, versions=tuple(replace(v, **changed.get(v.id, {})) for v in paper.versions)))
+def lay_on_top(call: Call, sheet: str, version: str, instead_of: str, touched: tuple[str, ...], turned_then: turned.Turned) -> Sheet:
+    """Go back to a picture that was drawn before with the values that were turned. The person goes on holding what they hold, and what they turned since goes along."""
+
+    def on_top(paper: Sheet) -> Sheet:
+        since = turned.left(paper.version(instead_of).turned, paper.version(version), turned_then)
+        changed = {version: {"touched": touched, "turned": since}, instead_of: {"turned": {}}}
+        return replace(paper, now=version, turns=paper.turns + 1, versions=tuple(replace(v, **changed.get(v.id, {})) for v in paper.versions))
+
+    return update(call, sheet, on_top)
 
 
 def _back(paper: Sheet, id: str) -> Iterator[Version]:
