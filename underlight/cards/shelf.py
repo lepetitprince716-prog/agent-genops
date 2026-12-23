@@ -104,6 +104,9 @@ class Card:
         """What ComfyUI says about the nodes, for the one who lays the sheet."""
         return definitions
 
+    def timed(self, call: Call, *each: dict[str, Any]) -> float | None:
+        """The seconds of a card that is more than one drawing, 0 while they are not known."""
+
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         """The answer of `make` for a card that is more than one drawing, or None."""
 
@@ -249,18 +252,19 @@ def bring(more: Callable[[], dict[str, Card]]) -> None:
 
 
 def cards() -> dict[str, Card]:
-    ours = _ours()
-    return {**ours, **{id: card for more in _more for id, card in more().items() if id not in ours}}
+    known = ours()
+    return {**known, **{id: card for more in _more for id, card in more().items() if id not in known}}
 
 
 @lru_cache(maxsize=None)
-def _ours() -> dict[str, Card]:
+def ours() -> dict[str, Card]:
+    """The cards that come with the pack."""
     folders = [HERE, *([_NOT_OFFERED] if os.environ.get("UNDERLIGHT_DEV") else [])]
     found = [_read(path) for folder in folders for path in folder.glob("*/card.json")]
     return {card.id: card for card in sorted(found, key=lambda card: (ENVELOPES.index(card.envelope), card.place, card.id))}
 
 
-cards.cache_clear = _ours.cache_clear
+cards.cache_clear = ours.cache_clear
 
 
 def card(wanted: str) -> Card:

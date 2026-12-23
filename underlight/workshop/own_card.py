@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,6 +13,7 @@ from ..hub import Call, Repair, Trouble, texts
 from ..hub.places import Places
 from . import needs
 
+log = logging.getLogger("underlight")
 FOLDER = "cards"
 _USUAL = "workshop.sheet."
 _EVERY = 1.0
@@ -64,12 +66,12 @@ class OwnCard(shelf.Card):
         """Every text a card has, from what the person called things, and from the usual names for the rest."""
         own, usual = self.own, {key.removeprefix(_USUAL): text for key, text in texts.load(language).items() if key.startswith(_USUAL)}
         said = {
-            **usual, "name": _plain(own["name"]), "promise": _plain(own.get("promise") or own["name"]), "model.own": _plain(own["name"]),
-            **{f"part.{part}": _plain(title) for part, title in own.get("parts", {}).items()},
+            **usual, "name": plain(own["name"]), "promise": plain(own.get("promise") or own["name"]), "line": plain(own.get("promise") or own["name"]), "model.own": plain(own["name"]),
+            **{f"part.{part}": plain(title) for part, title in own.get("parts", {}).items()},
             **{f"stage.{number}": _stage(stage, language) for number, stage in own.get("stages", {}).items()},
         }
         for knob, called in own.get("called", {}).items():
-            said[f"knob.{knob}"] = said[knob] = _plain(_knob(called, language))
+            said[f"knob.{knob}"] = said[knob] = plain(_knob(called, language))
         return {f"card.{self.id}.{key}": text for key, text in said.items()}
 
 
@@ -109,18 +111,18 @@ def _knob(called: dict[str, str], language: str) -> str:
     if called.get("said"):
         return called["said"]
     known, name = texts.load(language), called["is"]
-    plain = next((known[key] for key in (f"cards.dial.{name}", f"workshop.knob.{name}") if key in known), name)
-    return f"{plain} ({called['of']})" if called.get("of") else plain
+    usual = next((known[key] for key in (f"cards.dial.{name}", f"workshop.knob.{name}") if key in known), name)
+    return f"{usual} ({called['of']})" if called.get("of") else usual
 
 
 def _stage(stage: dict[str, str], language: str) -> str:
     if stage.get("said"):
-        return _plain(stage["said"])
+        return plain(stage["said"])
     kind, _, number = stage["usual"].partition(" ")
     return " ".join(filter(None, (texts.load(language)[f"workshop.stage.{kind}"], number)))
 
 
-def _plain(words: str) -> str:
+def plain(words: str) -> str:
     """These are filled in like any text of ours, so braces in them would be taken for a gap."""
     return str(words).replace("{", "(").replace("}", ")").strip()
 
@@ -130,7 +132,7 @@ class Shelf:
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
-        self._read: dict[Path, tuple[int, OwnCard | None]] = {}
+        self._read: dict[Path, tuple[int, dict[str, Any] | None]] = {}
         self._said: dict[tuple[int, str], dict[str, str]] = {}
         self._cards: dict[str, shelf.Card] = {}
         self._looked = 0.0
@@ -145,19 +147,29 @@ class Shelf:
         self._looked = 0.0
 
     def _found(self) -> dict[str, shelf.Card]:
+        """Cards of workflows first, because the steps of another may be done by one of them."""
+        from . import steps
+
+        files = {path: data for path in sorted(self.folder.glob("*/card.json")) if (data := self._file(path))}
         found: dict[str, shelf.Card] = {}
-        for path in sorted(self.folder.glob("*/card.json")):
+        for path, data in sorted(files.items(), key=lambda one: one[1]["own"].get("kind") == "steps"):
             try:
-                changed = path.stat().st_mtime_ns
-                if self._read.get(path, (0, None))[0] != changed:
-                    self._read[path] = (changed, read(path))
-                card = self._read[path][1]
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                self._read[path] = (changed, None)
-                continue
-            if card:
+                card = steps.of_file(data, path.parent, {**shelf.ours(), **found}) if data["own"].get("kind") == "steps" else read(data, path)
                 found[card.id] = card
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, Trouble) as error:
+                log.warning("the card %s cannot be read: %s", path.parent.name, error)
         return found
+
+    def _file(self, path: Path) -> dict[str, Any] | None:
+        try:
+            changed = path.stat().st_mtime_ns
+            if self._read.get(path, (0, None))[0] != changed:
+                self._read[path] = (changed, None)
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self._read[path] = (changed, data if isinstance(data.get("own"), dict) else None)
+            return self._read[path][1]
+        except (OSError, ValueError, AttributeError):
+            return None
 
     def words(self, language: str) -> dict[str, str]:
         cards = self.cards()
@@ -167,12 +179,12 @@ class Shelf:
         return self._said[key]
 
 
-def read(path: Path) -> OwnCard:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    own = data.pop("own")
-    plain = shelf.from_json(data, path.parent)
-    choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own)}) for choice in plain.choices)
-    return OwnCard(**{**vars(plain), "id": path.parent.name, "choices": choices}, own=own)
+def read(data: dict[str, Any], path: Path) -> OwnCard:
+    own = data["own"]
+    data = {name: value for name, value in data.items() if name != "own"}
+    card = shelf.from_json(data, path.parent)
+    choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own)}) for choice in card.choices)
+    return OwnCard(**{**vars(card), "id": path.parent.name, "choices": choices}, own=own)
 
 
 def _how(own: dict[str, Any]) -> str:

@@ -57,5 +57,13 @@
  "trouble.file_needed": "這張卡片還需要一個你自己的檔案（{name}）。它原本帶的 {file} 不在這台電腦上。",
  "trouble.file_needed.make": "選好檔案繼續畫",
  "workshop.sheet.card.after": "之後",
- "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。"
+ "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。",
+ "workshop.knob.title": "標題",
+ "workshop.asks_for_a_place": "圈一下位置",
+ "workshop.steps.going": "正在做第 {number} 步，共 {of} 步，後面的會自動接著來。",
+ "workshop.steps.waits": "第 {number} 步（共 {of} 步）要在這張圖上圈出位置。先看圖，呼叫 mark_place(sheet={sheet}, change=[...])，再呼叫 make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt})，後面的會自動接著來。也可以 do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}})。",
+ "workshop.steps.stuck": "第 {number} 步（共 {of} 步）沒能開始。",
+ "workshop.steps.done": "每一步都做完了。換個想法再來一遍：make(card=\"{card}\")。",
+ "trouble.no_steps_yet": "「{sheet}」上還什麼都沒畫，沒有步驟可留。",
+ "trouble.no_step_waits": "「{sheet}」上沒有在等的步驟。"
 }

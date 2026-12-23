@@ -51,13 +51,15 @@ def measured(call: Call, seconds: dict[str, float]) -> tuple[str, float]:
 
 def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> float:
     """Seconds for one picture with each of these settings, drawn as one job."""
+    if (all_steps := card.timed(call, *each)) is not None:
+        return all_steps
     return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, each), 1)
 
 
 def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[str, Any]:
     """The time these values take, in a sentence that says where it is known from."""
     seconds = expected(call, card, choice, *(each or ({},)))
-    if own(call, card, choice):
+    if own(call, card, choice) or seconds and card.timed(call, *each) is not None:
         return {"seconds": seconds, "time": call.say("cards.time.own", seconds=_plain(seconds))}
     if seconds:
         return {"seconds": seconds, "time": call.say("cards.time.like", seconds=_plain(seconds), card=measured(call, choice.seconds)[0])}

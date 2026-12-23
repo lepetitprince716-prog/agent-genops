@@ -38,7 +38,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         job = jobs.of(paper.id)
     paper = sheets.read(call, paper.id)
     version = paper.version()
-    told = {"sheet": paper.id, "version": version.id, "state": version.state}
+    told = {"sheet": paper.id, "version": version.id, "state": version.state, **({"note": paper.note} if paper.note else {})}
     if job is not None:
         return Answer({**told, "share_done": round(job.share, 2)}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
     if version.trouble:

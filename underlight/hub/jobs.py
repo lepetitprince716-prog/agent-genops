@@ -74,6 +74,23 @@ def explains(function: Callable[[Call, Failure], Trouble | None]) -> Callable[[C
     return function
 
 
+_after: list[Callable[[Call, str, str], None]] = []
+_expected: set[str] = set()
+
+
+def after(function: Callable[[Call, str, str], None]) -> Callable[[Call, str, str], None]:
+    """Offer a function that hears of every version that was drawn: the call, the sheet and the version. It has a thread of its own."""
+    _after.append(function)
+    return function
+
+
+def expect(sheet: str, more: bool) -> None:
+    """Say that another drawing follows on this sheet by itself, or that none does. Whoever waits for the sheet then stays between the two."""
+    with _changed:
+        (_expected.add if more else _expected.discard)(sheet)
+        _changed.notify_all()
+
+
 _signers: dict[str, Callable[[str, sheets.Version], Any]] = {}
 
 
@@ -170,7 +187,7 @@ def wait(sheet: str, seconds: float) -> Job | None:
     """The sheet's job if it is still going after this long, or None once all are over."""
     until = time.monotonic() + seconds
     with _changed:
-        while (job := of(sheet)) and (left := until - time.monotonic()) > 0:
+        while ((job := of(sheet)) or sheet in _expected) and (left := until - time.monotonic()) > 0:
             _changed.wait(left)
         return job
 
@@ -403,8 +420,13 @@ def _end(job: Job, **known: Any) -> None:
         finally:
             _running.pop(job.prompt)
             _previews.pop(job.sheet, None)
+            if known.get("state") != "done":
+                _expected.discard(job.sheet)
             _changed.notify_all()
     _remember(job.call)
+    if known.get("state") == "done":
+        for function in _after:
+            threading.Thread(target=function, args=(job.call, job.sheet, job.version), name="underlight after a drawing", daemon=True).start()
 
 
 def _remember(call: Call) -> None:

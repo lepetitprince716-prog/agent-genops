@@ -6,12 +6,13 @@ import secrets
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, places
-from . import carried, gist, making, work
+from ..cards import on_top, shelf
+from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, places, sheets
+from . import carried, gist, making, running, steps, work
 from .own_card import FOLDER, OwnCard, look_again
 
 _CARD = "The id of the card. Empty: the one made last."
+_NAME = "card.{}.name"
 
 
 @operation(offline=True)
@@ -53,6 +54,61 @@ def make_card(
     return _made(call, id, found)
 
 
+@operation(writes=True)
+def keep_steps(
+    call: Call,
+    name: Annotated[str, "What the person calls it, in their language: a few words that say what it does."],
+    promise: Annotated[str, "One plain sentence in their language: what goes in and what comes out."] = "",
+    sheet: Annotated[str, "Empty: the last one."] = "",
+    version: Annotated[str, "The version it should lead to. Empty: the one on top."] = "",
+    envelope: Annotated[str, "Where it lies: draw, line, colour, change, move, solid or use. Empty: where its last step lies."] = "",
+) -> Answer:
+    """Make a card of what was just done on a sheet: every step that led to the picture, with its settings. From then on one sentence, or one picture, runs them all again. What needs a hand each time, such as a marked place, is asked for at that step."""
+    paper = sheets.read(call, sheet)
+    done, brought = steps.taken_from(paper, version)
+    if not done:
+        raise Trouble("no_steps_yet", sheet=paper.title)
+    last = shelf.card(done[-1]["card"])
+    id = free_id(name)
+    own = {"format": 1, "kind": "steps", "name": name.strip(), "promise": promise.strip(), "steps": [dict(step) for step in done]}
+    keep(call, id, {"id": id, "envelope": envelope if envelope in shelf.ENVELOPES else last.envelope if len(done) == 1 or brought else "draw", "own": own})
+    _show(call, id, paper, version, brought)
+    card = shelf.card(id)
+    told = {"card": id, "name": own["name"], "steps": [_step_said(call, step) for step in done], "begins_with": "a picture" if brought else "a sentence"}
+    return Answer(told, Next("make", {"card": id, "prompt": "..."} if not brought else {"card": id, "sheet": "..."}, call.say("workshop.next.use")) if card else None)
+
+
+def _step_said(call: Call, step: dict[str, Any]) -> str:
+    words = step.get("idea") or step.get("prompt", "")
+    asks = f" ({call.say('workshop.asks_for_a_place')})" if step.get("hand") else ""
+    return f"{call.say(_NAME.format(step['card']))}: {words[:80]}{asks}"
+
+
+@operation(writes=True)
+def skip_step(call: Call, sheet: Annotated[str, "Empty: the last one."] = "") -> Answer:
+    """A card that runs several steps waits for a hand, or could not do one: leave this step out and go on with the next."""
+    paper = sheets.read(call, sheet)
+    if not running.skip(call, paper.id):
+        raise Trouble("no_step_waits", sheet=paper.title)
+    return Answer({"sheet": paper.id}, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
+
+
+@operation(doors=("page",))
+def steps_on(call: Call, sheet: Annotated[str, "Which sheet."]) -> Answer:
+    """How far a card with several steps is on this sheet, and whether what lies there could become such a card."""
+    paper = sheets.read(call, sheet)
+    done = steps.taken_from(paper)[0] if paper.now else []
+    return Answer({"steps": running.told(call, paper.id), "could_keep": [_step_said(call, step) for step in done]})
+
+
+def _show(call: Call, id: str, paper: sheets.Sheet, version: str, brought: sheets.Version | None) -> None:
+    """What the card shows on its envelope: what somebody really made with it."""
+    from . import faces
+
+    made = paper.version(version) if version else on_top(paper)
+    faces.keep(call, id, made.picture, brought.picture if brought else "")
+
+
 def _made(call: Call, id: str, found: work.Work) -> Answer:
     card = shelf.card(id)
     told = {"card": id, "name": card.own["name"], "envelope": card.envelope, "outside": [dial.id for dial in card.choices[0].dials] + [control.id for control in card.own_controls() if control.kind != "seed"], "takes": card.takes}
@@ -65,9 +121,10 @@ def _made(call: Call, id: str, found: work.Work) -> Answer:
     return Answer(told, Next("make", {"card": id, **({"prompt": "..."} if "idea" in card.takes else {})}, call.say("workshop.next.use")))
 
 
-def keep(call: Call, id: str, card: dict[str, Any], graph: dict[str, Any]) -> None:
+def keep(call: Call, id: str, card: dict[str, Any], graph: dict[str, Any] | None = None) -> None:
     folder = call.places.data / FOLDER / id
-    places.write(folder / "graphs" / "graph.json", plainly(graph))
+    if graph:
+        places.write(folder / "graphs" / "graph.json", plainly(graph))
     places.write(folder / "card.json", plainly(card))
     look_again()
     events.tell("cards", card=id)

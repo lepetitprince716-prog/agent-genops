@@ -57,5 +57,13 @@
  "trouble.file_needed": "This card needs a file of your own here ({name}). The one it came with, {file}, is not on this computer.",
  "trouble.file_needed.make": "Go on with a file",
  "workshop.sheet.card.after": "Afterwards",
- "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here."
+ "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here.",
+ "workshop.knob.title": "Title",
+ "workshop.asks_for_a_place": "mark the place",
+ "workshop.steps.going": "Step {number} of {of} is being drawn. The next ones follow by themselves.",
+ "workshop.steps.waits": "Step {number} of {of} needs the place marked on this picture. Look at it, call mark_place(sheet={sheet}, change=[...]), then make(card=\"{card}\", sheet={sheet}, settings={{\"mark\": ...}}, prompt={prompt}). The steps after it follow by themselves. Or do_more(what=\"skip_step\", with={{\"sheet\": {sheet}}}).",
+ "workshop.steps.stuck": "Step {number} of {of} could not begin.",
+ "workshop.steps.done": "Every step is done. The same steps for another idea: make(card=\"{card}\").",
+ "trouble.no_steps_yet": "Nothing was drawn on \"{sheet}\" yet, so there are no steps to keep.",
+ "trouble.no_step_waits": "No step is waiting on \"{sheet}\"."
 }

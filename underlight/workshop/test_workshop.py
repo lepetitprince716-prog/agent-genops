@@ -13,7 +13,7 @@ from underlight.cards import drawing, holding, laying, shelf
 from underlight.hub import jobs, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, gist, job, own_card, work
+from underlight.workshop import carried, desk, gist, job, own_card, running, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -229,6 +229,113 @@ class Making(Bench):
         card = self.made(name="鹭 {x} 100%")
         self.assertEqual(self.chat.say(f"card.{card.id}.name"), "鹭 (x) 100%")
         self.assertIn(f"card.{card.id}.name", texts.everything("ja"))
+
+
+def bigger():
+    """Load a picture, enlarge it, save it: a workflow for the interface, as many programs keep them."""
+    return {
+        "1": {"class_type": "LoadImage", "inputs": {"image": "example.png"}},
+        "2": {"class_type": "ImageScaleBy", "inputs": {"image": ["1", 0], "upscale_method": "lanczos", "scale_by": 2.0}},
+        "3": {"class_type": "SaveImage", "inputs": {"images": ["2", 0], "filename_prefix": "bigger"}},
+    }
+
+
+class Steps(Bench):
+    def setUp(self):
+        super().setUp()
+        self.draws = self.made(outside=["size", "cfg", "steps"])
+        read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]
+        self.enlarges = shelf.card(desk.make_card(self.chat, name="Bigger", workflow=read, outside=["upscale"]).result["card"])
+        waits = mock.patch.object(running, "_go", wraps=running._go)
+        self.goes = waits.start()
+        self.addCleanup(waits.stop)
+
+    def finish(self, sheet, version):
+        """What the job does at its end, without the thread."""
+        name = f"{sheet}-{version}.png"
+        self.where.output.mkdir(exist_ok=True)
+        Image.new("RGB", (96, 64), "white").save(self.where.output / name)
+        sheets.change(self.chat, sheet, version, state="done", picture=name, pieces=(sheets.Piece(name),), width=96, height=64)
+        running.hear(self.chat, sheet, version)
+
+    def kept(self):
+        """A drawing with CFG 5, then enlarged three times."""
+        sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id, settings={"cfg": 5}).result["sheet"]
+        self.finish(sheet, "v1")
+        drawing.make(self.chat, card=self.enlarges.id, sheet=sheet, settings={"upscale": 3})
+        self.finish(sheet, "v2")
+        return shelf.card(desk.keep_steps(self.chat, name="Large birds", sheet=sheet).result["card"])
+
+    def test_one_sentence_runs_the_same_steps_with_the_same_settings_on_a_new_sheet(self):
+        card = self.kept()
+        answer = drawing.make(self.chat, idea="an owl", prompt="a white owl", card=card.id)
+        sheet = answer.result["sheet"]
+        self.finish(sheet, "v1")
+        self.finish(sheet, "v2")
+        paper = sheets.read(self.chat, sheet)
+        self.assertEqual([(v.card, v.prompt, v.settings.get("cfg"), v.settings.get("upscale")) for v in paper.versions], [(self.draws.id, "a white owl", 5, None), (self.enlarges.id, "", None, 3)])
+        self.assertEqual(paper.versions[1].source, "v1")
+        self.assertIsNone(running.told(self.chat, sheet))
+        self.assertEqual(paper.versions[0].touched, ())
+
+    def test_it_is_called_and_turned_like_the_card_that_does_its_first_step(self):
+        card = self.kept()
+        told = drawing.list_cards(self.chat, card.id).result
+        self.assertEqual((told["name"], told["models"][0]["dials"]["cfg"].split(", ")[1]), ("Large birds", "tested 5"))
+        self.assertIn("The words it came with", told["models"][0]["writing"])
+        sheet = drawing.make(self.chat, prompt="a white owl", card=card.id, settings={"cfg": 3}, asked_for=["cfg"]).result["sheet"]
+        version = sheets.read(self.chat, sheet).version()
+        self.assertEqual((version.settings["cfg"], version.touched), (3, ("cfg",)))
+
+    def test_a_step_that_failed_goes_on_when_it_is_drawn_again(self):
+        card = self.kept()
+        sheet = drawing.make(self.chat, prompt="a white owl", card=card.id).result["sheet"]
+        sheets.change(self.chat, sheet, "v1", state="failed")
+        self.assertEqual(running.told(self.chat, sheet)["at"], 1)
+        self.finish(sheet, "v1")
+        self.assertEqual(len(sheets.read(self.chat, sheet).versions), 2)
+
+    def test_a_picture_of_ones_own_takes_the_steps_that_work_on_a_picture(self):
+        self.where.output.mkdir()
+        Image.new("RGB", (30, 20)).save(self.where.output / "mine.png")
+        paper = sheets.new(self.chat, "mine")
+        sheets.add(self.chat, paper.id, card="", choice="", state="done", picture="mine.png", pieces=(sheets.Piece("mine.png"),), width=30, height=20)
+        drawing.make(self.chat, card=self.enlarges.id, sheet=paper.id)
+        self.finish(paper.id, "v2")
+        answer = desk.keep_steps(self.chat, name="Double", sheet=paper.id).result
+        self.assertEqual((answer["begins_with"], shelf.card(answer["card"]).takes), ("a picture", {"picture": "picture"}))
+        self.assertEqual(shelf.card(answer["card"]).pictures(), ["from", "to"])
+
+    def test_a_step_that_needs_a_hand_waits_for_it_and_then_goes_on(self):
+        card = self.kept()
+        path = card.folder / "card.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["own"]["steps"].insert(1, {**data["own"]["steps"][1], "idea": "a red scarf", "hand": ["mark"]})
+        path.write_text(json.dumps(data), encoding="utf-8")
+        own_card.look_again()
+        sheet = drawing.make(self.chat, prompt="a white owl", card=card.id).result["sheet"]
+        self.finish(sheet, "v1")
+        self.assertEqual((running.told(self.chat, sheet)["waits"], running.told(self.chat, sheet)["idea"]), ("mark", "a red scarf"))
+        self.assertIn("mark_place", sheets.read(self.chat, sheet).note)
+        self.assertEqual(len(sheets.read(self.chat, sheet).versions), 1)
+        drawing.make(self.chat, card=self.enlarges.id, sheet=sheet)
+        self.finish(sheet, "v2")
+        self.assertEqual(len(sheets.read(self.chat, sheet).versions), 3)
+
+    def test_a_waiting_step_can_be_left_out(self):
+        card = self.kept()
+        with mock.patch.object(running, "BY_HAND", {"mark"}):
+            path = card.folder / "card.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["own"]["steps"][1]["hand"] = ["mark"]
+            path.write_text(json.dumps(data), encoding="utf-8")
+            own_card.look_again()
+            sheet = drawing.make(self.chat, prompt="a white owl", card=card.id).result["sheet"]
+            self.finish(sheet, "v1")
+            desk.skip_step(self.chat, sheet)
+        self.assertIsNone(running.told(self.chat, sheet))
+        with self.assertRaises(Trouble):
+            desk.skip_step(self.chat, sheet)
 
 
 if __name__ == "__main__":
