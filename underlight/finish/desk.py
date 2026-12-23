@@ -9,8 +9,8 @@ from ..cards import Taken, drawing, kind, loadable, not_here, on_top, shelf, tim
 from ..hub import Answer, Call, Next, Repair, Trouble, events, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import index, missing, size_to_fetch, suits
+from ..poster import CARD as LETTERING
 from ..poster import getting
-from ..poster.desk import CARD as LETTERING
 from . import broken
 from .broken import Damaged
 

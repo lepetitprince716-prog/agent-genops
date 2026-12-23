@@ -23,8 +23,7 @@ from underlight.hub.call import Call
 from underlight.hub.places import PACK, Places
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue, missing, suits
-from underlight.poster import compositions
-from underlight.poster.desk import before_letters
+from underlight.poster import before_letters, compositions
 
 try:
     import torch

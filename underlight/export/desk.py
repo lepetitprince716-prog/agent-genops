@@ -166,7 +166,7 @@ def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
 
 
 def _composition(version: sheets.Version, number: int) -> dict[str, Any] | None:
-    from ..poster.desk import CARD
+    from ..poster import CARD
 
     shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
     return shown[max(number, 1) - 1] if len(shown) >= max(number, 1) else None
@@ -184,7 +184,7 @@ def _keep_place(call: Call, key: str, at: list[float]) -> None:
 
 def _picture(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, composition: Mapping[str, Any] | None) -> Any:
     """The picture as eight-bit sRGB. With words on it that we set, the picture below them."""
-    from ..poster.desk import before_letters
+    from ..poster import before_letters
 
     bare = before_letters(paper, version) if composition else version
     path = path_of(call, paper.id, bare.id, 0 if composition else number)

@@ -6,6 +6,7 @@ from typing import Any
 
 from . import desk, getting
 from .browser import BrowserNotFound, RenderError, RenderTimeout, find_browser
+from .desk import CARD, before_letters
 from .faces import Face, faces, missing_letters, script_of, speaking, voices
 
 if sys.platform == "win32":
@@ -17,7 +18,7 @@ _LATER = {
     "lay_over": "setting", "letters": "setting", "propose": "setting",
 }
 __all__ = [
-    "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
+    "CARD", "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "before_letters", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
 ]
 
 
