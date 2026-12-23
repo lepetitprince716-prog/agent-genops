@@ -44,7 +44,7 @@ async function send(name, given) {
   desk.sending = false
   if (drawn) {
     desk.unsent = desk.letterOut = false
-    desk.slipOn = ''
+    desk.slipOn = desk.lampOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
     $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -82,6 +82,31 @@ export const answered = answer => sendOrKeep('take_answer', { ...desk.letterFor.
 export async function changePlace(version, { drawing, words, how_much }) {
   const marked = await act('mark_drawn', { sheet: desk.sheet.id, version: version.id, drawing })
   if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, sheet: desk.sheet.id, settings: { mark: marked.mark, ...how_much && { how_much } } })
+}
+
+/** The lamp is held over the picture without lamps, also when a lit one lies on top. */
+export async function takeLamp(version, wait) {
+  const taken = await act('take_lamp', { sheet: desk.sheet.id, version: version.id, wait })
+  if (!taken) return null
+  const { width, height } = desk.sheet.versions.find(other => other.id === taken.version)
+  return { ...taken, width, height, name: nameOf(desk.sheet.id, taken.version) }
+}
+
+export async function shine(version, given) {
+  return (await act('shine', { sheet: desk.sheet.id, version, ...given }))?.picture
+}
+
+export async function keepLight(version, { lamps, background }) {
+  const named = await act('name_light', { lamps })
+  if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, background } })
+}
+
+export async function holdLamp(on) {
+  desk.lampOn = on
+  show()
+  await null
+  const place = on ? document.querySelector('.lamped .on-top > *')?.shadowRoot.querySelector('.stage') : $('hold-lamp')
+  place?.focus()
 }
 
 /** The keyboard goes along: onto the slip, and back to its button when it is taken off. */
@@ -156,7 +181,7 @@ export async function repair(trouble, repair, openDrawer) {
   }
   const done = await act(repair.do, repair.with)
   if (!done) return
-  if (trouble.code === 'model_missing' && trouble.tried) await keepForLater(trouble.tried, trouble.given)
+  if (trouble.code === 'model_missing' && ['draw', 'take_answer'].includes(trouble.tried)) await keepForLater(trouble.tried, trouble.given)
 }
 
 export async function reply(question, yes) {

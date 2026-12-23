@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import base64
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,9 +15,11 @@ from underlight.hub import Trouble
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.light import lamps, shade, store
-from underlight.light.forms import forms
+from underlight.light.forms import Forms, forms
 from underlight.light.lamps import Lamp
+from underlight.poster import BrowserNotFound, find_browser
 
+PAGE = Path(__file__).resolve().parents[1] / "desk" / "page" / "lamp"
 ROUND, WALL, SKY = (0.8, 0.55, 0.4), (0.5, 0.5, 0.5), (0.6, 0.7, 0.9)
 
 
@@ -64,6 +69,13 @@ class LightTest(unittest.TestCase):
         sky = (ring > 1.04) & (np.mgrid[0:240, 0:240][0] < 190)
         self.assertLess(np.abs(change[sky]).max(), 2 / 255)
 
+    def test_the_wall_behind_a_thing_does_not_glow_around_it(self) -> None:
+        depth = np.where(np.hypot(*(np.mgrid[0:240, 0:240] / 240 - 0.5)) < 0.28, 1.0, 1.4).astype(np.float32)
+        rim = np.hypot(*np.moveaxis(forms(self.picture, depth).rim, -1, 0))
+        ring = np.hypot(*(np.mgrid[0:240, 0:240] / 240 - 0.5)) / 0.28
+        self.assertGreater(rim[(ring > 0.9) & (ring < 0.98)].max(), 0.2)
+        self.assertLess(rim[ring > 1.04].max(), 0.01)
+
     def test_a_room_is_lit_to_its_back_wall(self) -> None:
         depth = np.linspace(3, 1, 240, dtype=np.float32)[:, None].repeat(240, 1)
         self.assertGreater(forms(self.picture, depth).near.min(), 0.99)
@@ -100,6 +112,73 @@ class LampsTest(unittest.TestCase):
         call = Call("en", "page", Places(Path(), Path(), Path(), Path(), Path(), {}), None)
         self.assertEqual(lamps.in_words(call, (Lamp(x=0.05, y=0.9, front=0.2, warm=0.8),)), "from the left, low, warm, soft")
         self.assertIn("from behind on the right", lamps.in_words(call, (Lamp(), Lamp(x=0.95, front=-0.6))))
+
+
+ON_THE_CARD = """<!doctype html><meta charset=utf-8><body><script type=module>
+%s
+const { width, height, picture, forms, lamps } = %s
+const bytes = text => Uint8Array.from(atob(text), letter => letter.charCodeAt(0))
+try {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  const lit = new Lit(canvas)
+  lit.picture(new ImageData(new Uint8ClampedArray(bytes(picture)), width, height), width, height)
+  lit.forms(await readForms(new Response(new Blob([bytes(forms)]).stream().pipeThrough(new DecompressionStream('deflate')))))
+  lit.relief = 1
+  const gl = canvas.getContext('webgl2'), seen = []
+  for (const some of lamps) {
+    lit.draw(some, false)
+    const pixels = new Uint8Array(width * height * 4)
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+    let text = ''
+    for (const byte of pixels) text += String.fromCharCode(byte)
+    seen.push(btoa(text))
+  }
+  document.body.textContent = 'SEEN' + seen.join(' ') + 'END'
+} catch (error) { document.body.textContent = 'SEENfailed: ' + error.message + 'END' }
+</script>"""
+
+
+def on_the_graphics_card(picture: np.ndarray, found: Forms, lamp_sets: list[tuple[Lamp, ...]]) -> list[np.ndarray]:
+    """The same picture, lit by the page's own rule in a browser."""
+    try:
+        browser = find_browser()
+    except BrowserNotFound:
+        raise unittest.SkipTest("no Edge or Chrome on this computer, so the page's rule cannot be tried") from None
+    height, width = picture.shape[:2]
+    rgba = np.dstack([(picture * 255).round().astype(np.uint8), np.full((height, width), 255, np.uint8)])
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        store.write(Path(folder), "ab", found)
+        given = {
+            "width": width, "height": height, "picture": base64.b64encode(rgba.tobytes()).decode(),
+            "forms": base64.b64encode(store.path_of(Path(folder), "ab").read_bytes()).decode(), "lamps": [lamps.told(some) for some in lamp_sets],
+        }
+        page = Path(folder) / "page.html"
+        page.write_text(ON_THE_CARD % ((PAGE / "shade.js").read_text("utf-8").replace("export ", ""), json.dumps(given)), "utf-8")
+        flags = ["--headless=new", "--no-first-run", "--disable-extensions", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--virtual-time-budget=60000", f"--user-data-dir={folder}/browser", "--dump-dom"]
+        told = subprocess.run([str(browser), *flags, page.as_uri()], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
+    said = told.partition("SEEN")[2].partition("END")[0]
+    if not said or said.startswith("failed"):
+        raise AssertionError(f"the browser drew nothing: {said or told[-400:]}")
+    return [np.frombuffer(base64.b64decode(one), np.uint8).reshape(height, width, 4)[::-1, :, :3] for one in said.split(" ")]
+
+
+class ImportTest(unittest.TestCase):
+    def test_a_terminal_call_does_not_wait_for_numpy(self) -> None:
+        asked = "import sys; sys.path.insert(0, sys.argv[1]); import underlight.light; print('numpy' in sys.modules)"
+        done = subprocess.run([sys.executable, "-B", "-s", "-c", asked, str(Path(__file__).resolve().parents[2])], capture_output=True, text=True)
+        self.assertEqual(done.stdout.strip(), "False", done.stderr)
+
+
+class TheTwoRulesTest(unittest.TestCase):
+    def test_the_page_shows_what_the_picture_becomes(self) -> None:
+        picture, depth = ball_before_the_sky()
+        found = forms(picture, depth)
+        sets = [(Lamp(),), (Lamp(x=0.9, y=0.1, front=-0.6, strength=1, warm=-0.8, hard=1),), (Lamp(hard=0.9), Lamp(x=1.1, front=-0.3, strength=0.6, warm=-0.5))]
+        for some, seen in zip(sets, on_the_graphics_card(picture, found, sets)):
+            made = (shade.lit(picture, found, some) * 255).round()
+            apart = np.abs(made - seen)
+            self.assertLess(apart.mean(), 0.3)
+            self.assertLessEqual(np.quantile(apart, 0.999), 2)
 
 
 if __name__ == "__main__":

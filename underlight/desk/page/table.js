@@ -1,9 +1,10 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
 import { desk, nameOf, pictureAt, show, top, view } from './state.js'
-import { again, changePlace, flip, laySlip, progressOf, redraw, repair, reply, stop } from './actions.js'
+import { again, changePlace, flip, holdLamp, keepLight, laySlip, progressOf, redraw, repair, reply, shine, stop, takeLamp } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { slip } from './slip/slip.js'
+import { lamp } from './lamp/lamp.js'
 
 const SHAPES = { wide: 1216 / 832, square: 1, tall: 832 / 1216 }
 const measured = {}
@@ -23,10 +24,12 @@ view(() => {
   const older = Math.min((desk.sheet?.versions.length ?? 1) - 1, 2)
   stack.style.setProperty('--shape', measured[name] ?? (version?.width ? version.width / version.height : SHAPES[(version?.settings ?? desk.touched).shape] ?? SHAPES.wide))
   const slipped = Boolean(name) && desk.slipOn === name + version.picture
+  const lamped = Boolean(name) && desk.lampOn === name + version.picture
   stack.classList.toggle('slipped', slipped)
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, Boolean(desk.circle)], () => [
+  stack.classList.toggle('lamped', lamped)
+  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, Boolean(desk.circle), desk.light], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
-    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : [picture(version, name), foot(version, name)])),
+    h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : [picture(version, name), foot(version, name)])),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
   ])
   if (version && ['waiting', 'drawing'].includes(version.state)) follow(version, name)
@@ -51,12 +54,27 @@ const slipOver = (version, name) => slip({
   picture: pictureAt(name, version.picture, widest()), say, away: () => laySlip(''), done: given => changePlace(version, given)
 })
 
+function lampOver(version, name) {
+  let unlit = version.id
+  return lamp({
+    shape: version.width / version.height, say, away: () => holdLamp(''),
+    async take(wait) {
+      const taken = await takeLamp(version, wait)
+      if (!taken) return null
+      unlit = taken.version
+      return { ...taken, picture: pictureAt(taken.name, taken.file, widest()) }
+    },
+    shine: given => shine(unlit, given), keep: given => keepLight(unlit, given)
+  })
+}
+
 function foot(version, name) {
   if (!version) return null
   if (['waiting', 'drawing'].includes(version.state)) return h('footer', {}, h('p', { class: 'left' }), h('button', { type: 'button', onclick: () => stop(desk.sheet.id) }, say('desk.stop')))
   if (version.state !== 'done' || isGone(version, name)) return null
-  return h('footer', {}, h('button', { type: 'button', onclick: again }, say('desk.again')),
+  return h('footer', {}, version.card !== desk.light && h('button', { type: 'button', onclick: again }, say('desk.again')),
     desk.circle && h('button', { type: 'button', id: 'change-place', onclick: () => laySlip(name + version.picture) }, say('desk.change_place')),
+    desk.light && h('button', { type: 'button', id: 'hold-lamp', onclick: () => holdLamp(name + version.picture) }, say('desk.hold_lamp')),
     h('a', { class: 'button', href: pictureAt(name, version.picture), download: `${fileName(version.idea || desk.sheet.title)}-${version.id}.png` }, say('desk.save')))
 }
 

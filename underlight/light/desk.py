@@ -41,12 +41,12 @@ def _lamps(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 
 
 @operation(doors=("page",))
-def take_lamp(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version. Empty takes the one on top."] = "") -> Answer:
-    """What the page needs to hold a lamp over a picture. The forms are felt first when nobody did; ask again while `forms` is empty."""
+def take_lamp(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version. Empty takes the one on top."] = "", wait: Annotated[bool, "Stay until the forms are felt."] = False) -> Answer:
+    """What the page needs to hold a lamp over a picture. The forms are felt first when nobody did; ask again, and wait, while `forms` is empty."""
     paper = sheets.read(call, sheet)
     lit = paper.version(version) if version else on_top(paper)
     picture = _before_lamps(paper, lit)
-    key = _forms(call, paper.id, picture)
+    key = _forms(call, paper.id, picture, min(call.patience, 20) if wait else 0)
     shone = lit.settings if lit.card == CARD else {}
     return Answer({
         "version": picture.id, "file": picture.picture, "forms": f"/underlight/forms/{key}" if key else "",
@@ -99,12 +99,12 @@ def _before_lamps(paper: sheets.Sheet, version: sheets.Version) -> sheets.Versio
     return version
 
 
-def _forms(call: Call, sheet: str, version: sheets.Version) -> str:
-    """The name the forms are kept under, or nothing when they are not ready after as long as this caller waits."""
+def _forms(call: Call, sheet: str, version: sheets.Version, seconds: float) -> str:
+    """The name the forms are kept under, or nothing when they are not ready after this long."""
     from . import store
 
     data, key = call.places.data, store.key_of(path_of(call, sheet, version.id))
-    until = time.monotonic() + min(call.patience, 20)
+    until = time.monotonic() + seconds
     while not store.path_of(data, key).is_file():
         with _one_at_a_time:
             prompt = _asked.get(key) or _asked.setdefault(key, _feel(call, sheet, version))

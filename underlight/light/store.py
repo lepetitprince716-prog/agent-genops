@@ -6,10 +6,10 @@ import struct
 import time
 import zlib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
-
-from .forms import RULE, Forms
+if TYPE_CHECKING:
+    from .forms import Forms
 
 _HEAD = struct.Struct("<4sIII")
 _MARK = b"ULF1"
@@ -17,6 +17,8 @@ _MOST = 60
 
 
 def key_of(file: Path) -> str:
+    from .forms import RULE
+
     return hashlib.sha256(file.read_bytes() + str(RULE).encode()).hexdigest()[:24]
 
 
@@ -26,6 +28,8 @@ def path_of(data: Path, key: str) -> Path:
 
 def write(data: Path, key: str, forms: Forms) -> None:
     """A head with width and height, then two blocks of half floats: lean, height and near for every point, and then rim."""
+    import numpy as np
+
     path = path_of(data, key)
     path.parent.mkdir(parents=True, exist_ok=True)
     height, width = forms.near.shape
@@ -38,6 +42,10 @@ def write(data: Path, key: str, forms: Forms) -> None:
 
 
 def read(data: Path, key: str) -> Forms | None:
+    import numpy as np
+
+    from .forms import Forms
+
     try:
         raw = zlib.decompress(path_of(data, key).read_bytes())
         mark, width, height, _ = _HEAD.unpack_from(raw)

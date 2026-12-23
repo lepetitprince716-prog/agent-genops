@@ -1,0 +1,248 @@
+import { Lit, readForms } from './shade.js'
+import { ruler } from './ruler.js'
+
+const css = new URL('lamp.css', import.meta.url).href
+const HELD = { front: [-1, 1, 0.4], strength: [0, 1, 0.7], warm: [-1, 1, 0.5], hard: [0, 1, 0.2] }
+const SECOND = { x: 0.9, y: 0.2, front: -0.5, strength: 0.7, warm: -0.4, hard: 0.3 }
+const REACH = [-0.3, 1.3]
+
+/**
+ * A lamp to hold over a picture. Returns an element to put where the picture was.
+ *
+ * `take(wait)` answers `{ picture, width, height, forms, lamps, background }`: the address of the picture without lamps, its own
+ * size, and the lamps it was lit with before. `forms` is empty while they are still being felt; it is asked to wait then. No answer
+ * puts the lamp away. `shine({ lamps, background })` gives the address of a lit picture, for a browser that cannot draw it.
+ * `keep({ lamps, background })` is called with what the person wants to stay, `away()` when they put the lamp back.
+ */
+export function lamp({ shape, take, shine, keep, away, say }) {
+  const host = document.createElement('div')
+  const root = host.attachShadow({ mode: 'open' })
+  root.innerHTML = `
+    <link rel="stylesheet" href="${css}">
+    <form class="bench">
+      <div class="stage" tabindex="0" role="application">
+        <canvas></canvas><img alt="" hidden draggable="false">
+        <button type="button" class="lamp" tabindex="-1"></button><button type="button" class="lamp" tabindex="-1" hidden></button>
+        <p class="told" role="status" hidden></p>
+      </div>
+      <div class="hand">
+        <div class="lamps">
+          <label class="which"><input type="radio" name="which" value="0" checked><span></span></label><label class="which" hidden><input type="radio" name="which" value="1"><span></span></label>
+          <button type="button" id="second"></button><button type="button" id="off" hidden></button>
+          <button type="button" id="before"></button><button type="button" id="away"></button>
+        </div>
+        <div class="rulers"></div>
+        <div class="last"><label class="far"><input type="checkbox" id="background"><span></span></label><button id="keep"></button></div>
+      </div>
+    </form>`
+  const $ = id => root.querySelector(id), $$ = id => [...root.querySelectorAll(id)]
+  const stage = $('.stage'), canvas = $('canvas'), still = $('img'), glyphs = $$('.lamp'), told = $('.told')
+  stage.style.setProperty('--shape', shape)
+  stage.setAttribute('aria-label', say('lamp.stage'))
+  for (const [id, key] of [['#second', 'second'], ['#off', 'off'], ['#before', 'before'], ['#away', 'away'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
+  $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
+  glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))
+  const rulers = Object.fromEntries(Object.entries(HELD).map(([name, [low, high, start]]) => [name, ruler({
+    name: say(`lamp.${name}`), ends: [say(`lamp.${name}.low`), say(`lamp.${name}.high`)], low, high, start, turned: value => { lamps[held][name] = value; changed() }
+  })]))
+  $('.rulers').append(...Object.values(rulers).map(one => one.element))
+
+  let lamps = [], held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
+
+  const background = () => $('#background').checked
+  const now = () => ({ lamps: lamps.map(one => ({ ...one })), background: background() })
+
+  function hold(n) {
+    held = n
+    $$('[name=which]')[n].checked = true
+    for (const name in rulers) rulers[name].set(lamps[n][name])
+    place()
+  }
+
+  function place() {
+    $$('.which')[1].hidden = $('#off').hidden = lamps.length < 2
+    $$('.which')[0].hidden = lamps.length < 2
+    $('#second').hidden = lamps.length > 1
+    glyphs.forEach((glyph, n) => {
+      const one = lamps[n]
+      glyph.hidden = !one
+      if (!one) return
+      glyph.style.setProperty('--x', Math.min(1.02, Math.max(-0.02, one.x)))
+      glyph.style.setProperty('--y', Math.min(1.02, Math.max(-0.02, one.y)))
+      glyph.style.setProperty('--near', one.front)
+      glyph.style.setProperty('--power', one.strength)
+      glyph.style.setProperty('--light', tint(one.warm))
+      glyph.classList.toggle('behind', one.front < -0.05)
+      glyph.classList.toggle('held', n === held && lamps.length > 1)
+    })
+  }
+
+  function changed() {
+    place()
+    if (lit) due ||= requestAnimationFrame(() => { due = 0; paint() })
+    else if (ready) { clearTimeout(asking); asking = setTimeout(ask, dragging ? 400 : 120) }
+  }
+
+  function paint() {
+    if (!lit || gone) return
+    lit.draw(before ? [] : lamps, background())
+  }
+
+  async function ask() {
+    const picture = await shine(now())
+    if (picture && !gone) still.src = picture
+  }
+
+  function fit() {
+    const { width } = stage.getBoundingClientRect()
+    if (!lit?.size || !width) return
+    const wide = Math.min(lit.size[0], Math.round(width * devicePixelRatio))
+    if (canvas.width !== wide) Object.assign(canvas, { width: wide, height: Math.round(wide * lit.size[1] / lit.size[0]) })
+    paint()
+  }
+
+  function withoutTheCard(picture) {
+    lit = null
+    canvas.hidden = true
+    still.hidden = false
+    if (picture) still.src = picture
+    changed()
+  }
+
+  async function begin() {
+    let answer = await take(false)
+    if (gone) return
+    if (!answer) return away()
+    lamps = answer.lamps.map(one => ({ ...one }))
+    $('#background').checked = answer.background
+    hold(0)
+    const image = Object.assign(new Image(), { src: answer.picture })
+    try { await image.decode() } catch { if (!gone) away(); return }
+    if (gone) return
+    try {
+      lit = new Lit(canvas)
+      lit.picture(image, answer.width, answer.height)
+      canvas.addEventListener('webglcontextlost', () => { if (!gone) { withoutTheCard(answer.picture); tell('lamp.slow') } })
+      new ResizeObserver(fit).observe(stage)
+      fit()
+    } catch (error) {
+      console.info('the lamp is shown by still pictures:', error.message)
+      withoutTheCard(answer.picture)
+    }
+    stage.classList.add('open')
+    if (!answer.forms) tell('lamp.feeling')
+    while (!answer.forms) {
+      answer = await take(true)
+      if (gone) return
+      if (!answer) return away()
+    }
+    ready = true
+    if (!lit) { tell('lamp.slow'); $('#keep').disabled = false; return ask() }
+    try {
+      lit.forms(await readForms(await fetch(answer.forms)))
+    } catch (error) {
+      console.info('the forms could not be read:', error.message)
+      withoutTheCard(answer.picture)
+      return ask()
+    }
+    tell(touched ? '' : 'lamp.first')
+    $('#keep').disabled = false
+    rise()
+  }
+
+  function rise() {
+    const from = performance.now(), long = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700
+    const step = time => {
+      if (gone || !lit) return
+      const share = Math.min(1, Math.max(0, (time - from) / long))
+      lit.relief = share * share * (3 - 2 * share)
+      paint()
+      if (share < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+
+  let touched = false
+  function tell(key) {
+    told.hidden = !key
+    told.textContent = key ? say(key) : ''
+    told.classList.toggle('beside', key === 'lamp.first')
+  }
+
+  const at = event => {
+    const box = stage.getBoundingClientRect()
+    return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]
+  }
+  const within = value => Math.round(Math.min(REACH[1], Math.max(REACH[0], value)) * 1000) / 1000
+
+  function move(x, y) {
+    Object.assign(lamps[held], { x: within(x), y: within(y) })
+    if (!touched) { touched = true; if (told.classList.contains('beside')) tell('') }
+    changed()
+  }
+
+  stage.onpointerdown = event => {
+    if (event.button || !lamps.length || dragging) return
+    event.preventDefault()
+    stage.focus({ preventScroll: true })
+    stage.setPointerCapture(event.pointerId)
+    const [x, y] = at(event), on = glyphs.indexOf(event.target)
+    if (on >= 0) hold(on)
+    dragging = { id: event.pointerId, off: on >= 0 ? [lamps[on].x - x, lamps[on].y - y] : [0, 0] }
+    stage.classList.add('moving')
+    if (on < 0) move(x, y)
+  }
+  stage.onpointermove = event => {
+    if (dragging?.id !== event.pointerId) return
+    const [x, y] = at(event)
+    move(x + dragging.off[0], y + dragging.off[1])
+  }
+  stage.onpointerup = stage.onpointercancel = event => {
+    if (dragging?.id !== event.pointerId) return
+    dragging = null
+    stage.classList.remove('moving')
+    changed()
+  }
+  const push = by => { rulers.front.set(lamps[held].front + by); lamps[held].front = Math.min(1, Math.max(-1, Math.round((lamps[held].front + by) * 100) / 100)); changed() }
+  stage.addEventListener('wheel', event => { if (lamps.length) { event.preventDefault(); push(-Math.sign(event.deltaY) * 0.05) } }, { passive: false })
+  stage.onkeydown = event => {
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
+    const deep = { PageUp: 0.1, PageDown: -0.1 }[event.key]
+    if (!lamps.length || !way && !deep) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (deep) return push(deep)
+    move(lamps[held].x + way[0] * 0.02, lamps[held].y + way[1] * 0.02)
+  }
+  root.addEventListener('keydown', event => { if (event.key === 'Escape') away() })
+
+  const look = on => { if (before === on) return; before = on; stage.classList.toggle('before', on); if (lit) paint() }
+  $('#before').onpointerdown = event => { event.target.setPointerCapture(event.pointerId); look(true) }
+  $('#before').onpointerup = $('#before').onpointercancel = $('#before').onblur = () => look(false)
+  $('#before').onkeydown = event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); look(true) } }
+  $('#before').onkeyup = () => look(false)
+  $('#before').oncontextmenu = event => event.preventDefault()
+
+  $('.lamps').onchange = event => hold(Number(event.target.value))
+  $('#second').onclick = () => { if (lamps.length) { lamps.push({ ...SECOND }); hold(1); changed() } }
+  $('#off').onclick = () => { lamps.splice(held, 1); hold(0); changed() }
+  $('#background').onchange = changed
+  $('#away').onclick = () => away()
+  $('#keep').disabled = true
+  $('form').onsubmit = event => {
+    event.preventDefault()
+    if (!ready) return
+    $('#keep').disabled = true
+    Promise.resolve(keep(now())).finally(() => { $('#keep').disabled = false })
+  }
+  host.leave = () => { if (gone) return; gone = true; lit?.away() }
+  new MutationObserver((_, watch) => { if (!host.isConnected) { watch.disconnect(); host.leave() } }).observe(document.documentElement, { childList: true, subtree: true })
+  begin()
+  return host
+}
+
+/** The colour of the lamp itself, as it hangs over the picture. */
+function tint(warm) {
+  const [red, green, blue] = (warm > 0 ? [255, 176, 84] : [150, 196, 255]).map(end => Math.round(255 + (end - 255) * Math.abs(warm)))
+  return `rgb(${red} ${green} ${blue})`
+}

@@ -63,7 +63,7 @@ class FeelForms(io.ComfyNode):
         file = _file(cls.hidden)
         if known := cls._kept(file):
             return io.NodeOutput(Seen(known, file))
-        found = forms(picture[0, ..., :3].float().cpu().numpy(), depth["depth"][0].float().cpu().numpy())
+        found = forms(picture[0, ..., :3].float().cpu().numpy(), depth["depth"][0].float().cpu().numpy(), depth["sky"][0].float().cpu().numpy() if "sky" in depth else None)
         if file:
             store.write(places.inside().data, store.key_of(file), found)
         return io.NodeOutput(Seen(found, file))
