@@ -51,12 +51,15 @@ class Offer:
 class Wheel:
     file: str
     name: str
-    version: str
     url: str
     sha256: str
     bytes: int
     license: str
     module: str = ""
+
+    @property
+    def version(self) -> str:
+        return self.file.split("-")[1]
 
     @property
     def folder(self) -> str:

@@ -63,7 +63,7 @@ def resolve(wanted: list[str], python: str, brought: dict[str, str]) -> dict:
         one = by_name[name]
         url = one["download_info"]["url"]
         file = url.rsplit("/", 1)[-1]
-        wheels[file] = {"name": name, "version": one["metadata"]["version"], "url": url, "sha256": one["download_info"]["archive_info"]["hashes"]["sha256"], "bytes": size_of(url),
+        wheels[file] = {"name": name, "url": url, "sha256": one["download_info"]["archive_info"]["hashes"]["sha256"], "bytes": size_of(url),
                         "license": licence_of(one["metadata"]), **({"module": SAME_MODULE[name]} if name in SAME_MODULE else {})}
         lock["wheels"].append({"file": file, "range": range_})
     lock["wheels"].sort(key=lambda w: w["file"])
