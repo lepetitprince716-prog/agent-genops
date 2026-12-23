@@ -1,4 +1,5 @@
 {
+ "hub.next.only_brought": "This was only brought in, so ComfyUI has no nodes for it yet. Let a card work on it first.",
  "hub.next.cards": "See what the desk can do.",
  "hub.next.draw_again": "It was stopped. Draw it again if the person wants it after all.",
  "hub.next.look": "The picture is ready.",

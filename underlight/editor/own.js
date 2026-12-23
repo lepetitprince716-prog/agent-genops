@@ -64,7 +64,10 @@ function stripOf(place) {
 }
 
 function hang(node, on = elementOf(node)) {
-  for (const strip of Object.values(strips.get(node) ?? {})) if (on && strip.parentElement !== on) on.append(strip)
+  // After an undo ComfyUI goes on with the element of the node that was there before, and what hung on that one is still in it.
+  const mine = Object.values(strips.get(node) ?? {})
+  for (const strip of [...on?.children ?? []]) if (strip.matches('.ul-head, .ul-over') && !mine.includes(strip)) strip.remove()
+  for (const strip of mine) if (on && strip.parentElement !== on) on.append(strip)
 }
 
 const hangAll = () => sheets().forEach(({ node, element }) => hang(node, element))

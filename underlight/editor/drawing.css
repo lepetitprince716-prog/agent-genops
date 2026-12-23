@@ -23,6 +23,8 @@
 .ul-developing { position: absolute; z-index: 20; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .24s cubic-bezier(.3, 0, .4, 1), visibility 0s .24s; }
 .ul-developing:is([data-shown], [data-before]) { opacity: 1; visibility: visible; transition: opacity .24s cubic-bezier(.3, 0, .4, 1); }
 .ul-developing[data-covers] { background: var(--ul-paper); }
+/* Before the first small picture, or when none comes, it is the drawing paper. */
+.ul-developing[data-covers]:not([data-painted]) { background: var(--ul-grain, none), var(--ul-drawfar); background-blend-mode: soft-light, normal; }
 .ul-developing .view { position: absolute; }
 .ul-developing .view[data-inked] { background: #fff; }
 .ul-developing :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

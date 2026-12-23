@@ -73,5 +73,7 @@
  "cards.given.models": "模型，以及各自要放進哪個資料夾：",
  "trouble.person_holds.give_back": "都可以，交給 AI",
  "trouble.waits_for_no_picture": "這張紙沒有在等外面的圖。不寫 sheet，它就會有自己的一張紙。",
+ "trouble.only_brought": "這是帶進來的，還沒有節點。先在這裡用一張卡片處理它，再到 ComfyUI 裡打開。",
+ "trouble.only_brought.list_cards": "看看有哪些卡片",
  "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。"
 }

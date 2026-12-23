@@ -50,5 +50,5 @@
 :root[data-ul-parts] .lg-node[data-ul-role] textarea { --whole: calc(4px + round(down, 100% - 4px, 1lh)); padding: 4px 0 0; mask-image: linear-gradient(#000 calc(var(--whole) - 22px), #0006 var(--whole), #0000 0); color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
 
 .ul-blank.ul-inlaid { display: block; }
-.ul-blank img { position: absolute; border-radius: 0 0 3px 3px; }
-.ul-inlaid > :not(img), .ul-blank img[hidden] { display: none; }
+.ul-blank :is(img, video) { position: absolute; border-radius: 0 0 3px 3px; }
+.ul-inlaid > :not(img, video), .ul-blank :is(img, video)[hidden] { display: none; }

@@ -81,5 +81,527 @@
     "name": "ファイル名"
    }
   }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "まわりを見る広さ"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "先に小さく描く"
+   },
+   "seed": {
+    "name": "シード"
+   },
+   "tile": {
+    "name": "タイルの大きさ"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "inputs": {
+   "begins": {
+    "name": "この絵から始める"
+   },
+   "cfg": {
+    "name": "CFG"
+   },
+   "count": {
+    "name": "枚数"
+   },
+   "denoise": {
+    "name": "描き直しの強さ"
+   },
+   "seed": {
+    "name": "シード"
+   },
+   "words": {
+    "name": "言葉"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "メガピクセル"
+   },
+   "picture": {
+    "name": "絵"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "顔に向けた言葉"
+   },
+   "find": {
+    "name": "探すもの"
+   },
+   "hand_words": {
+    "name": "手に向けた言葉"
+   },
+   "places": {
+    "name": "場所"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "分けるもの"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "見つけた領域"
+   },
+   "colours": {
+    "name": "変える色"
+   },
+   "ground": {
+    "name": "紙の地色を残す"
+   },
+   "palette": {
+    "name": "この色だけ使う"
+   },
+   "shadow": {
+    "name": "影も見せる"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "細かさ"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "コントラスト"
+   },
+   "cube": {
+    "name": "LUT ファイル"
+   },
+   "cube_amount": {
+    "name": "LUT の強さ"
+   },
+   "exposure": {
+    "name": "露出"
+   },
+   "highlights_hue": {
+    "name": "明部の色相"
+   },
+   "highlights_strength": {
+    "name": "明部の濃さ"
+   },
+   "midtones_hue": {
+    "name": "中間調の色相"
+   },
+   "midtones_strength": {
+    "name": "中間調の濃さ"
+   },
+   "only_there": {
+    "name": "囲んだ所だけ変える"
+   },
+   "place": {
+    "name": "囲んだ所"
+   },
+   "saturation": {
+    "name": "彩度"
+   },
+   "shadows_hue": {
+    "name": "暗部の色相"
+   },
+   "shadows_strength": {
+    "name": "暗部の濃さ"
+   },
+   "tint": {
+    "name": "色かぶり"
+   },
+   "warmth": {
+    "name": "色温度"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT ファイル"
+   },
+   "cube_amount": {
+    "name": "LUT の強さ"
+   },
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "highlights_hue": {
+    "name": "明部の色相"
+   },
+   "highlights_strength": {
+    "name": "明部の濃さ"
+   },
+   "midtones_hue": {
+    "name": "中間調の色相"
+   },
+   "midtones_strength": {
+    "name": "中間調の濃さ"
+   },
+   "shadows_hue": {
+    "name": "暗部の色相"
+   },
+   "shadows_strength": {
+    "name": "暗部の濃さ"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "inputs": {
+   "hand": {
+    "name": "どのペン"
+   },
+   "way": {
+    "name": "言葉の書き方"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "inputs": {
+   "hand": {
+    "name": "どのペン"
+   },
+   "weight": {
+    "name": "線の太さ"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "lit": {
+    "name": "光を当てた絵"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "longest_side": {
+    "name": "最長辺（cm）"
+   },
+   "name": {
+    "name": "名前"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "最後を最初につなぐ"
+   },
+   "poses": {
+    "name": "絵と間隔"
+   },
+   "size": {
+    "name": "サイズ"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "遠くも照らす"
+   },
+   "front": {
+    "name": "後ろ ↔ 手前"
+   },
+   "hard": {
+    "name": "やわらか ↔ かたい"
+   },
+   "second_front": {
+    "name": "2灯目：後ろ ↔ 手前"
+   },
+   "second_hard": {
+    "name": "2灯目：やわらか ↔ かたい"
+   },
+   "second_strength": {
+    "name": "2灯目：明るさ"
+   },
+   "second_warm": {
+    "name": "2灯目：寒色 ↔ 暖色"
+   },
+   "second_x": {
+    "name": "2灯目：左 ↔ 右"
+   },
+   "second_y": {
+    "name": "2灯目：上 ↔ 下"
+   },
+   "strength": {
+    "name": "明るさ"
+   },
+   "warm": {
+    "name": "寒色 ↔ 暖色"
+   },
+   "x": {
+    "name": "左 ↔ 右"
+   },
+   "y": {
+    "name": "上 ↔ 下"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "言語"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "元の絵の種類"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "線の太さ"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "下"
+   },
+   "left": {
+    "name": "左"
+   },
+   "right": {
+    "name": "右"
+   },
+   "top": {
+    "name": "上"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "最後を最初につなぐ"
+   },
+   "seconds": {
+    "name": "秒数"
+   },
+   "size": {
+    "name": "サイズ"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "ファイル"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "keep_finer": {
+    "name": "元の方が細かい所は残す"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "same_colours": {
+    "name": "元の色を保つ"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "境目のぼかし"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "描き直しの強さ"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "境目のぼかし"
+   },
+   "look": {
+    "name": "2回目を1回目に合わせる"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   },
+   "ring": {
+    "name": "一度に描く広さ"
+   },
+   "same_grain": {
+    "name": "元の粒子を続ける"
+   },
+   "sampler_name": {
+    "name": "サンプラー"
+   },
+   "scheduler": {
+    "name": "スケジューラー"
+   },
+   "seed": {
+    "name": "シード"
+   },
+   "sharpen": {
+    "name": "シャープ"
+   },
+   "steps": {
+    "name": "ステップ数"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "ファイル名の先頭"
+   },
+   "strokes": {
+    "name": "線データも保存"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "言葉"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "場面"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "名前"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "線"
+   },
+   "megapixels": {
+    "name": "メガピクセル"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "変わってよいもの"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "拡大率"
+   }
+  }
  }
 }

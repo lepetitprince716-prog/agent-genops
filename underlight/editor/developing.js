@@ -84,6 +84,7 @@ function paint(its, { image, share }, still = false) {
   const blur = Math.max((1 - t) ** 2 * .06 * side.width, long * .5)
   brush.filter = `blur(${blur}px) saturate(${.6 + t * .4}) brightness(${1.2 - t * .2})`
   brush.drawImage(image, -blur, -blur, side.width + 2 * blur, side.height + 2 * blur)
+  its.box.dataset.painted = ''
   side.style.zIndex = 2
   under.style.zIndex = 1
   if (!still && !calm.matches) side.animate([{ opacity: 0 }, { opacity: 1 }], STEP)
@@ -111,6 +112,7 @@ function appear(its) {
   if (its.box.dataset.shown !== undefined) return
   if (!lay(its)) return
   for (const side of its.sides) side.width = side.width
+  delete its.box.dataset.painted
   its.said = null
   its.box.dataset.shown = ''
 }
@@ -185,6 +187,7 @@ function hold() {
   appear(its)
   Object.assign(side, { width: image.naturalWidth, height: image.naturalHeight })
   side.getContext('2d').drawImage(image, 0, 0)
+  its.box.dataset.painted = ''
   side.style.zIndex = 2
   its.sides[its.top ^ 1].style.zIndex = 1
   its.run.style.setProperty('--ul-at', 0)
@@ -211,7 +214,7 @@ async function take(graph, run, { preview, at, share }) {
 }
 
 /** The finished picture is ComfyUI's own. Ours stays above it until that one is there. */
-async function end(run, phase) {
+async function end(graph, run, phase) {
   run.drawing = false
   const place = !isInner(app.canvas.graph) && givesOf(sheets()), its = place && papers.get(place.node)
   for (const { element, node } of sheets()) {
@@ -224,14 +227,19 @@ async function end(run, phase) {
     const now = addressOf(picturesOf(place.element)[0])
     if (run.was && now && now !== run.was) run.before = run.was
   }
-  if (its && !run.drawing) vanish(its)
+  if (run.drawing) return
+  if (its) vanish(its)
+  // The sheets may have been laid anew while the finished picture was on its way.
+  if (isInner(app.canvas.graph) || graph !== front()) return
+  const now = papers.get(givesOf(sheets())?.node)
+  if (now && now !== its) vanish(now)
 }
 
 function look(now = moment()) {
   const graph = front(), run = markOf(graph) && runOf(graph)
   left.textContent = run && now.phase === 'drawing' && now.left !== null ? inWords(now.left) : ''
   if (!run) return
-  if (now.phase !== 'drawing') return run.drawing ? void end(run, now.phase) : undefined
+  if (now.phase !== 'drawing') return run.drawing ? void end(graph, run, now.phase) : undefined
   if (!run.drawing) begin(run)
   if (now.preview && now.preview !== run.heard) take(graph, run, now)
   if (!worn()) return
@@ -265,7 +273,9 @@ standing(async (all, why) => {
   for (const [at, list] of run.steps) {
     const place = placeFor(at), step = list.at(-1)
     if (!place || !(run.drawing || isInner(place.node.graph))) continue
-    const image = await createImageBitmap(step.picture), its = paperOn(place)
+    const image = await createImageBitmap(step.picture)
+    if (!(run.drawing || isInner(place.node.graph)) || !place.element.isConnected) continue // it was finished or laid anew meanwhile
+    const its = paperOn(place)
     if (!lay(its, image.width / image.height)) continue
     appear(its)
     paint(its, { image, share: step.share }, true)

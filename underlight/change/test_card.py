@@ -1,18 +1,19 @@
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 from PIL import Image
 
 from underlight import finish
-from underlight.cards import drawing, on_the_canvas, shelf
+from underlight.cards import drawing, from_editor, on_the_canvas, shelf
 from underlight.cards.pretend import with_cards
 from underlight.change import desk
 from underlight.circle import bringing
 from underlight.finish import test_finish
-from underlight.hub import jobs, places, sheets
+from underlight.hub import jobs, opening, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.keep.test_keep import inked, scene
@@ -70,6 +71,34 @@ class Changing(unittest.TestCase):
         graph = CARD.graph(CARD.choice("qwen"), {}) if any(choice.id == "qwen" for choice in CARD.choices) else None
         if graph:
             self.assertEqual([graph["understand"]["inputs"][f"images.image_{number}"] for number in (1, 2)], [["cut", 0], ["example", 0]])
+
+    def test_a_picture_that_was_only_brought_in_opens_in_the_editor_with_the_first_card_that_goes_on_from_one(self):
+        laid = on_the_canvas.lay_sheet(self.call, self.sheet).result
+        mark = laid["document"]["extra"]["underlight"]
+        self.assertEqual((mark["card"], mark.get("shown"), laid["version"], laid["sheet"], laid["title"]), ("change_by_words", None, "", self.sheet, "our dog"))
+        ids = {name: id for id, name in mark["parts"].items()}
+        bound = mark["recipe"]["bind"]["picture"][0].rpartition(".")
+        file = f"underlight/brought-{self.sheet}.png [output]"
+        self.assertIn(file, json.dumps(laid["document"]))
+        self.assertEqual(len(sheets.read(self.call, self.sheet).versions), 1)
+        graph = {ids[bound[0]]: {"class_type": "LoadImage", "inputs": {bound[2]: file}}, ids["words"]: {"class_type": "", "inputs": {"value": "make it winter"}}}
+        version, paper = from_editor.keep(self.call, graph, mark)
+        self.assertEqual((paper, version.card, version.source, version.idea), (self.sheet, "change_by_words", "v1", "make it winter"))
+
+    def test_what_no_card_goes_on_from_is_not_offered_to_the_editor_and_an_ai_hears_what_to_do(self):
+        comfy = mock.Mock(url="http://x")
+        chat = self.at("chat")
+        with mock.patch.object(opening, "webbrowser"):
+            told = opening.open_desk(replace(chat, comfy=comfy), self.sheet)
+            self.assertEqual((told.result["as_a_workflow"], told.next), (f"http://x/?underlight={self.sheet}", None))
+            still = sheets.read(self.call, self.sheet).version()
+            sheets.change(self.call, self.sheet, still.id, pieces=(*still.pieces, sheets.Piece("clip.mp4", "clip")))
+            told = opening.open_desk(replace(chat, comfy=comfy), self.sheet)
+        self.assertNotIn("as_a_workflow", told.result)
+        self.assertEqual((told.next.do, told.next.say), ("list_cards", chat.say("hub.next.only_brought")))
+        with self.assertRaises(Trouble) as caught:
+            on_the_canvas.lay_sheet(self.call, self.sheet)
+        self.assertEqual(caught.exception.code, "only_brought")
 
     def test_a_second_picture_shows_what_is_meant_and_goes_with_the_next_wish(self):
         Image.new("RGB", (60, 40), "red").save(self.root / "input" / "dusk.png")

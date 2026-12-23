@@ -73,5 +73,7 @@
  "cards.given.models": "Models, and the folder each belongs in:",
  "trouble.person_holds.give_back": "They do not mind: it may be chosen for them again",
  "trouble.waits_for_no_picture": "This sheet waits for no picture from outside. Without a sheet it gets one of its own.",
+ "trouble.only_brought": "This was only brought in, so it has no nodes yet. Let a card work on it here first, then open it in ComfyUI.",
+ "trouble.only_brought.list_cards": "See the cards",
  "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here."
 }

@@ -73,6 +73,11 @@ class Version:
     turned: turned.Turned = field(default_factory=dict)
     rating: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def is_still(self) -> bool:
+        """A picture and nothing else: no clip, no solid, no stage."""
+        return bool(self.picture) and not any(piece.kind in ("clip", "model") for piece in self.pieces) and "stage" not in self.settings
+
 
 @dataclass(frozen=True)
 class Sheet:

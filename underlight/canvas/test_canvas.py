@@ -271,6 +271,14 @@ class InsideTest(unittest.TestCase):
             high = max(node["pos"][1] + node["size"][1] for node in nodes) - min(node["pos"][1] for node in nodes) + HEAD
             self.assertTrue(wide <= ROOM[0] and high <= ROOM[1], (inner["title"], wide, high))
 
+    def test_a_card_without_cards_inside_is_read_at_more_than_half_its_size(self):
+        for name, graph in GRAPHS.items():
+            for each in sheet(graph, KNOWN, str)["definitions"]["subgraphs"]:
+                boxes = [(*node["pos"], *node["size"]) for node in each["nodes"]]
+                wide = max(left + wide for left, _, wide, _ in boxes) - min(box[0] for box in boxes)
+                high = max(top + high for _, top, _, high in boxes) - min(box[1] for box in boxes)
+                self.assertGreater(min(ROOM[0] / wide, ROOM[1] / high), 0.55, (name, each["name"]))
+
     def test_nodes_that_comfyui_can_name_keep_no_title_of_ours(self):
         graph = copy.deepcopy(GRAPHS["moss"])
         graph["_sheet"]["cards"]["draw"]["inside"] = {"all": {"parts": ["draw"]}}

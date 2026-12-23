@@ -114,9 +114,9 @@
   & [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; }
   & [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
   & [data-part=node-body] { padding: 0 !important; }
-  & .image-preview { padding: 0; margin: 0 !important; }
-  & .image-preview > .text-center { display: none; }
-  & .image-preview > [role=region] { border-radius: 0 0 3px 3px; }
+  & :is(.image-preview, .video-preview) { padding: 0; margin: 0 !important; }
+  & :is(.image-preview, .video-preview) > .text-center { display: none; }
+  & :is(.image-preview, .video-preview) > [role=region] { border-radius: 0 0 3px 3px; }
   &[data-ul-blank] .image-preview [role=status] { visibility: hidden; }
   &[data-ul-fits] .image-preview img { object-fit: cover; }
 }

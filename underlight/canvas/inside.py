@@ -8,7 +8,6 @@ from .cwc.canvas.textwidth import text_width
 from .recipe import RecipeError
 
 COLUMN_GAP = 110
-ROW_GAP = 60
 NAME_LETTERS = 12
 TITLE = 30
 HEAD = 52  # what our look shows above the place ComfyUI calls the top of a node
@@ -27,29 +26,8 @@ Edges = tuple[tuple[float, float], tuple[float, float]]  # where wires come in a
 IN, OUT = -10, -20
 
 
-def arrange(nodes: list[Node], links: list[Link], tall: Callable[[Node], float], called: Called) -> Edges:
-    """Parts in columns, left to right, each as close as it can to the one that needs it."""
-    by_id = {node["id"]: node for node in nodes}
-    inner = [link for link in links if link["origin_id"] in by_id and link["target_id"] in by_id]
-    column = _columns(by_id, inner)
-    last = max(column.values())
-    _name(links, lambda link: column.get(link["target_id"], last + 1) - column.get(link["origin_id"], -1) > 1, called)
-    rows = _rows(by_id, [link for link in inner if "hidden" not in link], column, last)
-    heights = {number: tall(node) for number, node in by_id.items()}
-    x = 0.0
-    for level, row in enumerate(rows):
-        width = max(by_id[number]["size"][0] for number in row)
-        y = 0.0
-        for number in row:
-            by_id[number]["pos"] = [x, y]
-            by_id[number]["size"][0] = width
-            y += heights[number] + TITLE + ROW_GAP
-        x += width + _gap(links, column, level, last)
-    return (-_gap(links, column, -1, last), 0), (x, 0)
-
-
 def fit(nodes: list[Node], links: list[Link], tall: Callable[[Node], float], called: Called) -> Edges:
-    """The same for the deepest level, which has to be read at full size: a column too high stands in two, a row too wide in two bands."""
+    """Parts in columns, left to right, each as close as it can to the one that needs it. It has to be read at full size: a column too high stands in two, a row too wide in two bands."""
     by_id = {node["id"]: node for node in nodes}
     inner = [link for link in links if link["origin_id"] in by_id and link["target_id"] in by_id]
     column = _columns(by_id, inner)
@@ -208,15 +186,6 @@ def _name(links: list[Link], far: Callable[[Link], bool], called: Called) -> Non
             count += 1
             name = f"{plain} {count}"
         link.update(hidden=True, label=name)
-
-
-def _gap(links: list[Link], column: dict[int, int], level: int, last: int) -> float:
-    """Room between a column and the next for the names that stand there instead of wires."""
-    leaving, arriving = (
-        max((text_width(link["label"], NAME_LETTERS) + 30 for link in links if "hidden" in link and at == column.get(link[side], away)), default=0)
-        for side, at, away in (("origin_id", level, -1), ("target_id", level + 1, last + 1))
-    )
-    return max(COLUMN_GAP, leaving + arriving + 20)
 
 
 def _gap_of(hidden: list[Link], called: Called, before: list[int], after: list[int]) -> float:

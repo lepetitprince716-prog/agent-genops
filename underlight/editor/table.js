@@ -39,7 +39,7 @@ function isLast({ id, graph }) {
 }
 
 /** Inside, whether this sheet is one a picture grows on. */
-export const paints = ({ graph, subgraph }) => Boolean(subgraph && isInner(graph)) && subgraph.nodes.some(({ type }) => /^(KSampler|SamplerCustom)/.test(type))
+export const paints = ({ graph, subgraph }) => Boolean(subgraph && isInner(graph)) && subgraph.nodes.some(({ type }) => /^(KSampler(Advanced)?$|SamplerCustom)/.test(type))
 
 /** The sheets of the level in front: `[{ node, element, role }]`, or none when the file is not ours. */
 export function sheets() {

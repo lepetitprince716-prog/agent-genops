@@ -22,7 +22,7 @@ import { called, castOf, drawsAgain, inIt, settingsOf } from './cast/cast.js'
 import { solidOf } from './turntable/mount.js'
 import { best } from './wish.js'
 import { others, question } from './guest.js'
-import { isOwn, paperNote } from './own.js'
+import { hasNodes, isOwn, paperNote } from './own.js'
 import { lackAct, lackKey, lacking, lackRow } from './lack.js'
 import { samples } from './strokes/samples.js'
 import { howMany, wallPress } from './wall/wall.js'
@@ -307,7 +307,7 @@ function tops(kind, card, tool, version, begun, fetches) {
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
     kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
-      !desk.card.page && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
+      !desk.card.page && hasNodes(top()) && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
       !desk.card.page && giveAct(desk.card, model),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
   ]

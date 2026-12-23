@@ -73,5 +73,7 @@
  "cards.given.models": "モデルと、それぞれを入れるフォルダー：",
  "trouble.person_holds.give_back": "おまかせなので AI にまかせる",
  "trouble.waits_for_no_picture": "この紙は外からの絵を待っていません。sheet を書かなければ、新しい紙に置かれます。",
+ "trouble.only_brought": "これは持ち込んだだけのもので、ノードはまだありません。先にここでカードを使い、それから ComfyUI で開いてください。",
+ "trouble.only_brought.list_cards": "カードを見る",
  "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。"
 }

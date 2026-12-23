@@ -1,7 +1,7 @@
 import { app } from '/scripts/app.js'
 import { fold } from './pane.js'
 import { boxes, keptOf, takeNote } from './places.js'
-import { HEAD, hang, plan, shelves } from './plan.js'
+import { HEAD, hang, plan, shelves, widen } from './plan.js'
 import { elementOf, front, markOf, paints, sheets } from './table.js'
 
 const TITLE = 30, EDGE = 17, TABLE = { left: 73, top: 103, right: 17, bottom: 65 }
@@ -207,7 +207,7 @@ export function layInside(first) {
 
 /** How much of a part is picture: one that is there, or the paper one will come to. */
 function pictureOn(element, wide) {
-  const paper = element.querySelector('.ul-blank'), { naturalWidth: its = 0, naturalHeight: high = 0 } = paper?.querySelector('img:not([hidden])') ?? {}
+  const paper = element.querySelector('.ul-blank'), face = paper?.querySelector('img:not([hidden]), video:not([hidden])'), [its = 0, high = 0] = [face?.naturalWidth ?? face?.videoWidth, face?.naturalHeight ?? face?.videoHeight]
   return paper ? wide / (its && high ? its / high : wanted() || USUAL) : 0
 }
 
@@ -222,6 +222,7 @@ function hangUp(graph, its, all) {
   // All words are shown as long as everything stays in view at full size.
   const room = tableInside(false), whole = hung(true), ends = [...whole.values()]
   const laid = Math.max(...ends.map(([, top, , high]) => top + high)) - Math.min(...ends.map(([, top]) => top)) <= room.bottom - room.top ? whole : hung(false)
+  stretch(laid, all, asked, room)
   for (const { node, element } of all) {
     const [left, top, wide, high] = laid.get(String(node.id))
     put(node, [left, top + HEAD, wide, high - HEAD])
@@ -229,6 +230,16 @@ function hangUp(graph, its, all) {
   }
   its.put = boxes(graph)
   fit()
+}
+
+/** The sheet the picture leaves by takes the room at its right, as long as everything is seen as large as now. */
+function stretch(laid, all, asked, room) {
+  const node = all.find(({ role }) => role === 'gives')?.node, id = String(node?.id), box = laid.get(id), { least, paper } = asked.get(node) ?? {}
+  if (!box || !paper || [...laid.values()].some(each => each !== box && each[0] + each[2] > box[0])) return
+  const [low, up] = [0, 1].map(side => Math.min(...[...laid.values()].map(each => each[side]))), [wide, high] = [0, 1].map(side => Math.max(...[...laid.values()].map(each => each[side] + each[side + 2])))
+  const free = { wide: room.right - room.left, high: room.bottom - room.top }, scale = Math.min(free.wide / (wide - low), free.high / (high - up), 1)
+  const [left, top, ...size] = widen([box[0] - low, box[1] - up, box[2], box[3]], { ratio: box[2] / paper, chrome: least }, { wide: free.wide / scale, high: free.high / scale })
+  laid.set(id, [left + low, top + up, ...size])
 }
 
 function lieAt(graph, places) {

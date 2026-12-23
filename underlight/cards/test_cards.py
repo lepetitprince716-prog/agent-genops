@@ -8,6 +8,7 @@ from unittest import mock
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
+from underlight import canvas
 from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing
 from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, places, settings, sheets, texts
@@ -70,6 +71,23 @@ class Graphs(unittest.TestCase):
             with self.assertRaises(Trouble) as caught:
                 CARD.settings({"negative": "hats"}, CARD.choice(name))
             self.assertEqual(caught.exception.code, "dial_not_here")
+
+
+class Names(unittest.TestCase):
+    def test_every_setting_of_our_nodes_on_a_sheet_has_a_word_in_the_language_of_the_reader(self):
+        pack = Path(shelf.__file__).parents[1]
+        known = {kind: entry for path in pack.glob("*/captured/object_info.json") for kind, entry in json.loads(path.read_text(encoding="utf-8")).items()}
+        locales = {path.parent.name: json.loads(path.read_text(encoding="utf-8")) for path in pack.glob("locales/*/nodeDefs.json")}
+        self.assertEqual(set(locales), {"zh", "zh-TW", "ja", "ko"})
+        for path in sorted(pack.glob("cards/*/graphs/*.json")):
+            graph = json.loads(path.read_text(encoding="utf-8"))
+            if not {node["class_type"] for name, node in graph.items() if name != "_sheet"} <= known.keys():
+                continue
+            document = canvas.sheet(graph, known, str)
+            for node in [*document["nodes"], *(node for each in document["definitions"]["subgraphs"] for node in each["nodes"])]:
+                bare = [slot["name"] for slot in node["inputs"] if "widget" in slot and "label" not in slot] if node["type"].startswith("Underlight") else []
+                for language, words in locales.items():
+                    self.assertEqual([name for name in bare if name not in words.get(node["type"], {}).get("inputs", {})], [], (path.stem, node["type"], language))
 
 
 class Shelf(unittest.TestCase):

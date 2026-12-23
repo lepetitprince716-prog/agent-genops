@@ -5,7 +5,7 @@ import { front, markOf, standing } from './table.js'
 
 const runs = new Map(), jobs = new Map(), onTheWay = [], acts = new Set()
 const page = document.documentElement
-const MOVES = /\.(mp4|webm|mkv|mov)$/i
+export const MOVES = /\.(mp4|webm|mkv|mov)$/i
 const keyOf = (mark, id) => mark?.sheet || id
 const here = () => markOf(front()) && keyOf(markOf(front()), front().id)
 

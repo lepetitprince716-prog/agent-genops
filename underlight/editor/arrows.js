@@ -84,7 +84,8 @@ function paint(canvas) {
       const other = hook(from, to)
       if (other && clear(other, boxes, ends)) lies = other
     }
-    const fits = () => asked || (!inner ? seen.length : lies.plain && (!wanted || ends.some(id => PANELS.includes(id))) && clear(lies, boxes, ends))
+    // inside, an arrow that would run behind a sheet shows only scraps of itself beside it
+    const fits = () => !inner ? asked || seen.length : (asked || lies.plain && (!wanted || ends.some(id => PANELS.includes(id)))) && clear(lies, boxes, ends)
     const its = lies && fits() ? lies : null
     const path = its && new Path2D(traced(its))
     for (const link of links) {

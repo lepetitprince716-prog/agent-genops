@@ -29,8 +29,20 @@ def open_desk(
     if not beside:
         webbrowser.open(address)
     last = sheet or next((paper.id for paper in sheets.recent(call, 1)), "")
-    told = {"open_in_your_pane" if beside else "address": address, "as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")}
+    nodes = _has_nodes(call, last)
+    told = {"open_in_your_pane" if beside else "address": address, **({"as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")} if nodes else {})}
+    if not nodes:
+        return Answer(told, Next("list_cards", {}, call.say("hub.next.only_brought")))
     return Answer(told, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))
+
+
+def _has_nodes(call: Call, sheet: str) -> bool:
+    """A clip or a solid that was only brought in was made by no graph."""
+    try:
+        version = sheets.read(call, sheet).version() if sheet else None
+    except Trouble:
+        return True
+    return version is None or bool(version.card) or version.is_still
 
 
 def _start(call: Call) -> Comfy | None:

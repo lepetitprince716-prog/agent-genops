@@ -1,4 +1,5 @@
 {
+ "hub.next.only_brought": "這是帶進來的，在 ComfyUI 裡還沒有節點。先用一張卡片處理它。",
  "hub.next.cards": "看看桌上能做什麼。",
  "hub.next.draw_again": "已經停下了。還想要的話，可以再畫一次。",
  "hub.next.look": "圖好了。",

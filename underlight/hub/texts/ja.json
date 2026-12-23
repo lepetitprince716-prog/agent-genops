@@ -1,4 +1,5 @@
 {
+ "hub.next.only_brought": "これは持ち込んだだけのもので、ComfyUI のノードはまだありません。先にカードで手を加えてください。",
  "hub.next.cards": "この机でできることを見ます。",
  "hub.next.draw_again": "止めました。やはり必要なら、もう一度描けます。",
  "hub.next.look": "絵ができました。",

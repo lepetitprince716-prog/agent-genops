@@ -1,10 +1,11 @@
 import { say } from './hub.js'
-import { follow, moment } from './moment.js'
+import { follow, MOVES, moment } from './moment.js'
 import { own } from './own.js'
 import { ruled } from './pencil.js'
 import { finished, givenTo } from './inside.js'
+import { steps } from './developing.js'
 import { layAgain } from './place.js'
-import { front, isInner, paints, sheets, standing } from './table.js'
+import { front, isInner, paints, sheetAt, sheets, standing } from './table.js'
 
 const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const EDGE = 24, OVER = 9, SAME = .02
@@ -51,7 +52,7 @@ function rule(paper) {
 
 /** Inside, a sheet shows the picture it was given or gave: from edge to edge, below what is written on it. */
 function lieWhole({ element, picture }, width, top, height) {
-  const gap = top ? EDGE / 2 : 0, by = Math.min(width / picture.naturalWidth, Math.max(height - gap, 0) / picture.naturalHeight) || 0, w = picture.naturalWidth * by, h = picture.naturalHeight * by
+  const gap = top ? EDGE / 2 : 0, [wide, high] = [picture.naturalWidth ?? picture.videoWidth, picture.naturalHeight ?? picture.videoHeight], by = Math.min(width / wide, Math.max(height - gap, 0) / high) || 0, w = wide * by, h = high * by
   element.style.visibility = h < 60 ? 'hidden' : ''
   Object.assign(picture.style, { left: `${(width - w) / 2}px`, top: `${top + gap}px`, width: `${w}px`, height: `${h}px` })
 }
@@ -69,15 +70,33 @@ function lieBehind(given) {
 
 const grown = new ResizeObserver(all => all.forEach(({ target }) => rule(papers.get(target))))
 
+/** What lies on the paper: a picture, or a clip that plays over and over without a sound. */
+function faceOf(paper, moves) {
+  const face = moves ? Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: !matchMedia('(prefers-reduced-motion: reduce)').matches }) : Object.assign(new Image(), { alt: '', draggable: false })
+  face.hidden = true
+  face.addEventListener(moves ? 'loadedmetadata' : 'load', () => (rule(paper), layAgain()))
+  return face
+}
+
+function lies(paper, address) {
+  const moves = MOVES.test(new URL(address, location).searchParams.get('filename') ?? '')
+  if (moves !== (paper.picture.localName === 'video')) {
+    const face = faceOf(paper, moves)
+    paper.picture.replaceWith(face)
+    paper.picture = face
+  }
+  paper.picture.hidden = false
+  if (paper.picture.getAttribute('src') !== address) paper.picture.src = address
+}
+
 function paperFor(node) {
   if (papers.has(node)) return papers.get(node)
   const element = Object.assign(document.createElement('div'), { className: 'ul-blank' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   element.dataset.underlightPicture = ''
   const path = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path')), words = document.createElement('p')
-  const picture = Object.assign(new Image(), { alt: '', draggable: false, hidden: true })
-  picture.addEventListener('load', () => (rule(paper), layAgain()))
-  element.append(svg, words, picture)
-  const paper = { element, path, words, picture, shape: null, key: '' }
+  const paper = { element, path, words, picture: null, shape: null, key: '' }
+  paper.picture = faceOf(paper, false)
+  element.append(svg, words, paper.picture)
   papers.set(node, paper).set(element, paper)
   grown.observe(element)
   return paper
@@ -103,6 +122,9 @@ function fit(element) {
   picture.complete && picture.naturalWidth ? measure() : picture.addEventListener('load', () => (measure(), soon()), { once: true })
 }
 
+/** Whether a picture grows here, may still come, or grew here a moment ago. Beside a finished picture empty paper would look like one that is missing. */
+const waits = node => paints(node) && (moment().phase !== 'done' || [...steps().keys()].some(at => sheetAt(at)?.node === node))
+
 function lay() {
   const all = sheets(), wanted = shape(isInner(all[0]?.node.graph) ? outside() : all)
   lieBehind(all.filter(({ element, role }) => element && role === 'given'))
@@ -110,13 +132,15 @@ function lay() {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
     const address = !isInner(node.graph) ? '' : role === 'gives' ? finished() : node.subgraph ? givenTo(node) : ''
-    if (role !== 'gives' && !address && !paints(node)) continue
+    if (role !== 'gives' && !address && !waits(node)) {
+      if (paints(node) && papers.get(node)?.element.isConnected) papers.get(node).element.remove(), element.removeAttribute('data-ul-blank'), layAgain()
+      continue
+    }
     if (address) {
       const paper = paperFor(node)
       element.removeAttribute('data-ul-blank')
       paper.element.classList.add('ul-inlaid')
-      paper.picture.hidden = false
-      if (paper.picture.getAttribute('src') !== address) paper.picture.src = address
+      lies(paper, address)
       own(node, 'blank', paper.element, { over: true })
       rule(paper)
       continue
@@ -127,7 +151,7 @@ function lay() {
       if (papers.has(node)) papers.get(node).element.remove()
       continue
     }
-    const paper = paperFor(node)
+    const paper = paperFor(node), comes = isInner(node.graph) && !paper.element.isConnected
     paper.shape = wanted
     paper.picture.hidden = true
     paper.element.classList.remove('ul-inlaid')
@@ -136,6 +160,7 @@ function lay() {
     if (paper.words.textContent !== words) paper.words.textContent = words
     own(node, 'blank', paper.element, { over: true })
     rule(paper)
+    if (comes) layAgain()
   }
 }
 

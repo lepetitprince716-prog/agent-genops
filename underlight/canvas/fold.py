@@ -289,7 +289,7 @@ class _Folding:
             if arrows := inside.arrows(ordered, links):
                 extra["underlight"] = {"arrows": arrows}
         else:
-            start, end = (inside.fit if len(level) > 1 else inside.arrange)(ordered, links, self._tall, called)
+            start, end = inside.fit(ordered, links, self._tall, called)
         for node in ordered:
             for slot in node["outputs"]:
                 slot["links"] = slot["links"] or None
@@ -414,4 +414,5 @@ def _has_a_name(nodedef: NodeDef) -> bool:
 
 @lru_cache(maxsize=1)
 def _named_by_us() -> frozenset[str]:
-    return frozenset(json.loads((Path(__file__).resolve().parents[1] / "locales" / "zh" / "nodeDefs.json").read_text(encoding="utf-8")))
+    entries = json.loads((Path(__file__).resolve().parents[1] / "locales" / "zh" / "nodeDefs.json").read_text(encoding="utf-8"))
+    return frozenset(kind for kind, entry in entries.items() if "display_name" in entry)

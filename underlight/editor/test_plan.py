@@ -82,6 +82,20 @@ class Plan(unittest.TestCase):
         self.assertEqual([(box[0], box[2]) for box in boxes.values()], [(file[name][0], file[name][2]) for name in boxes])
         self.assertEqual((boxes["words"][1], boxes["steps"][1], boxes["last"][1]), (260 + 48, 420 + 48, 0))
 
+    def test_two_that_go_in_lie_on_one_line_and_are_equally_high_under_the_new_picture(self):
+        ((_, boxes),) = self.plans((CIRCLE, (948, 1130), True))
+        self.assertEqual(boxes["old"][1], boxes["mark"][1])
+        self.assertEqual(boxes["old"][3], boxes["mark"][3])
+        self.assertLess(boxes["old"][2], boxes["result"][2])
+
+    def test_inside_the_picture_takes_the_room_at_its_right_and_no_more(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(HERE / "plan.js", folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text("import { widen } from './plan.js'\nconsole.log(JSON.stringify([[1590, 740], [1590, 500], [1300, 740]].map(([wide, high]) => widen([900, 0, 400, 340], { ratio: 1.5, chrome: 74 }, { wide, high }))))", encoding="utf-8")
+            boxes = json.loads(subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60, check=True).stdout)
+        self.assertEqual(boxes, [[900, 0, 690, 534], [900, 0, 639, 500], [900, 0, 400, 340]])
+
     def assertShape(self, box, ratio):
         self.assertAlmostEqual((box[2] - 16) / (box[3] - 90), ratio, delta=0.02)
 

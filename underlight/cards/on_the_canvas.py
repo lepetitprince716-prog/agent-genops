@@ -6,7 +6,7 @@ import secrets
 from dataclasses import replace
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Trouble, jobs, operation, sheets
+from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
 from ..models import listed_now, suits
 from . import drawing, holding, laying, shelf, takes
 
@@ -27,8 +27,11 @@ def lay_sheet(
     empty_for: Annotated[str, "Which card a new sheet is for."] = holding.STARTING_CARD,
 ) -> Answer:
     """One version of a sheet as a document for ComfyUI's editor, with its finished picture on it."""
-    paper = _paper(call, sheet, version, empty_for)
+    lies = paper = _paper(call, sheet, version, empty_for)
     drawn = paper.version(version)
+    if not drawn.card:
+        lies, paper = replace(paper, now=drawn.id), _begun(call, paper, drawn)
+        drawn = paper.version()
     card = shelf.card(drawn.card)
     choice = card.choice(model or drawn.turned.get("model", {}).get("to") or drawn.choice)
     changed = bool(model or settings or words or drawn.given_back or paper.outside is not None)
@@ -40,7 +43,7 @@ def lay_sheet(
     free = card.settings({**kept, **seed}, choice, known, own)
     wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, known, own), prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
-    thing = takes.take(call, card.takes, paper, {**drawn.settings, **settings})
+    thing = takes.take(call, card.takes, lies, {**drawn.settings, **settings})
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown, paper.outside)
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
@@ -69,9 +72,20 @@ def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:
     except Trouble as trouble:
         if version or trouble.code not in ("unknown_sheet", "desk_is_empty"):
             raise
-    chosen = shelf.card(card)
-    seeds = {control.id: secrets.randbelow(2**48) for control in chosen.controls if control.kind == "seed"}
-    return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(sheets.Version(id="", card=card, choice=suits(call, chosen.choices).id, settings=seeds),))
+    return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(_undrawn(call, shelf.card(card)),))
+
+
+def _undrawn(call: Call, card: shelf.Card) -> sheets.Version:
+    seeds = {control.id: secrets.randbelow(2**48) for control in card.controls if control.kind == "seed"}
+    return sheets.Version(id="", card=card.id, choice=suits(call, card.choices).id, settings=seeds)
+
+
+def _begun(call: Call, paper: sheets.Sheet, brought: sheets.Version) -> sheets.Sheet:
+    """Nothing drew a picture that was only brought in, so its sheet opens with the first card that goes on from any picture."""
+    card = next((card for card in shelf.lying() if isinstance(card, shelf.Card) and card.takes.get("picture") == "picture" and card.gives == "picture"), None)
+    if card is None or not brought.is_still:
+        raise Trouble("only_brought", Repair("list_cards"))
+    return sheets.Sheet(id=paper.id, title=paper.title, versions=(_undrawn(call, card),))
 
 
 def _as_drawn(before: holding.Before | None, drawn: sheets.Version, wanted: sheets.Version) -> bool:

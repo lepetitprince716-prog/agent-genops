@@ -81,5 +81,527 @@
     "name": "파일 이름"
    }
   }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "주변을 보는 넓이"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "먼저 작게 그리기"
+   },
+   "seed": {
+    "name": "시드"
+   },
+   "tile": {
+    "name": "타일 크기"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "inputs": {
+   "begins": {
+    "name": "이 그림에서 시작"
+   },
+   "cfg": {
+    "name": "CFG"
+   },
+   "count": {
+    "name": "장수"
+   },
+   "denoise": {
+    "name": "다시 그리는 정도"
+   },
+   "seed": {
+    "name": "시드"
+   },
+   "words": {
+    "name": "글"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "메가픽셀"
+   },
+   "picture": {
+    "name": "그림"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "얼굴에 쓸 말"
+   },
+   "find": {
+    "name": "찾을 것"
+   },
+   "hand_words": {
+    "name": "손에 쓸 말"
+   },
+   "places": {
+    "name": "위치"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "나눌 것"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "찾은 영역"
+   },
+   "colours": {
+    "name": "바꿀 색"
+   },
+   "ground": {
+    "name": "종이 바탕색 유지"
+   },
+   "palette": {
+    "name": "이 색만 사용"
+   },
+   "shadow": {
+    "name": "그림자도 보이기"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "세밀함"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "대비"
+   },
+   "cube": {
+    "name": "LUT 파일"
+   },
+   "cube_amount": {
+    "name": "LUT 강도"
+   },
+   "exposure": {
+    "name": "노출"
+   },
+   "highlights_hue": {
+    "name": "밝은 부분 색상"
+   },
+   "highlights_strength": {
+    "name": "밝은 부분 농도"
+   },
+   "midtones_hue": {
+    "name": "중간톤 색상"
+   },
+   "midtones_strength": {
+    "name": "중간톤 농도"
+   },
+   "only_there": {
+    "name": "표시한 곳만 바꾸기"
+   },
+   "place": {
+    "name": "표시한 곳"
+   },
+   "saturation": {
+    "name": "채도"
+   },
+   "shadows_hue": {
+    "name": "어두운 부분 색상"
+   },
+   "shadows_strength": {
+    "name": "어두운 부분 농도"
+   },
+   "tint": {
+    "name": "색조"
+   },
+   "warmth": {
+    "name": "색온도"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT 파일"
+   },
+   "cube_amount": {
+    "name": "LUT 강도"
+   },
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "highlights_hue": {
+    "name": "밝은 부분 색상"
+   },
+   "highlights_strength": {
+    "name": "밝은 부분 농도"
+   },
+   "midtones_hue": {
+    "name": "중간톤 색상"
+   },
+   "midtones_strength": {
+    "name": "중간톤 농도"
+   },
+   "shadows_hue": {
+    "name": "어두운 부분 색상"
+   },
+   "shadows_strength": {
+    "name": "어두운 부분 농도"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "inputs": {
+   "hand": {
+    "name": "펜 종류"
+   },
+   "way": {
+    "name": "말의 형식"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "inputs": {
+   "hand": {
+    "name": "펜 종류"
+   },
+   "weight": {
+    "name": "선 굵기"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "lit": {
+    "name": "빛을 준 그림"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "longest_side": {
+    "name": "가장 긴 변(cm)"
+   },
+   "name": {
+    "name": "이름"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "끝과 처음 잇기"
+   },
+   "poses": {
+    "name": "그림과 간격"
+   },
+   "size": {
+    "name": "크기"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "먼 곳도 비추기"
+   },
+   "front": {
+    "name": "뒤 ↔ 앞"
+   },
+   "hard": {
+    "name": "부드럽게 ↔ 단단하게"
+   },
+   "second_front": {
+    "name": "두 번째: 뒤 ↔ 앞"
+   },
+   "second_hard": {
+    "name": "두 번째: 부드럽게 ↔ 단단하게"
+   },
+   "second_strength": {
+    "name": "두 번째: 밝기"
+   },
+   "second_warm": {
+    "name": "두 번째: 차갑게 ↔ 따뜻하게"
+   },
+   "second_x": {
+    "name": "두 번째: 왼쪽 ↔ 오른쪽"
+   },
+   "second_y": {
+    "name": "두 번째: 위 ↔ 아래"
+   },
+   "strength": {
+    "name": "밝기"
+   },
+   "warm": {
+    "name": "차갑게 ↔ 따뜻하게"
+   },
+   "x": {
+    "name": "왼쪽 ↔ 오른쪽"
+   },
+   "y": {
+    "name": "위 ↔ 아래"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "언어"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "원본 종류"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "선 굵기"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "아래"
+   },
+   "left": {
+    "name": "왼쪽"
+   },
+   "right": {
+    "name": "오른쪽"
+   },
+   "top": {
+    "name": "위"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "끝과 처음 잇기"
+   },
+   "seconds": {
+    "name": "초"
+   },
+   "size": {
+    "name": "크기"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "파일"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "keep_finer": {
+    "name": "원본이 더 세밀한 곳은 유지"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "same_colours": {
+    "name": "원래 색 유지"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "경계 흐림"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "다시 그리는 정도"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "경계 흐림"
+   },
+   "look": {
+    "name": "두 번째를 첫 번째에 맞춤"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   },
+   "ring": {
+    "name": "한 번에 그리는 넓이"
+   },
+   "same_grain": {
+    "name": "원본 질감 잇기"
+   },
+   "sampler_name": {
+    "name": "샘플러"
+   },
+   "scheduler": {
+    "name": "스케줄러"
+   },
+   "seed": {
+    "name": "시드"
+   },
+   "sharpen": {
+    "name": "선명하게"
+   },
+   "steps": {
+    "name": "스텝 수"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "파일명 접두사"
+   },
+   "strokes": {
+    "name": "선 데이터도 저장"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "글"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "장면"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "이름"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "선"
+   },
+   "megapixels": {
+    "name": "메가픽셀"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "바뀌어도 되는 것"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "확대 배율"
+   }
+  }
  }
 }

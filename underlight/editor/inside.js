@@ -4,7 +4,7 @@ import { api } from '/scripts/api.js'
 import { held } from './choices.js'
 import { say } from './hub.js'
 import { heed } from './live.js'
-import { moment } from './moment.js'
+import { MOVES, moment } from './moment.js'
 import { own } from './own.js'
 import { roomFor } from './place.js'
 import { turn } from './said.js'
@@ -49,7 +49,7 @@ const addressOf = shown => api.apiURL(`/view?${new URLSearchParams(shown)}`)
 /** The finished picture, as long as no other one is being drawn. */
 export function finished() {
   const { shown } = markOf(app.canvas.graph) ?? {}
-  return shown && moment().phase !== 'drawing' && /\.(png|jpe?g|webp|gif)$/i.test(shown.filename) ? addressOf(shown) : ''
+  return shown && moment().phase !== 'drawing' && (/\.(png|jpe?g|webp|gif)$/i.test(shown.filename) || MOVES.test(shown.filename)) ? addressOf(shown) : ''
 }
 
 function control({ widget }) {
@@ -64,7 +64,7 @@ function control({ widget }) {
 }
 
 const short = value => typeof value === 'number' ? String(Number(value.toFixed(3))) : String(value)
-const isWords = ({ type, value }) => type === 'customtext' || (typeof value === 'string' && value.length > 60)
+const isWords = ({ type, value, options }) => type === 'customtext' || (typeof value === 'string' && !options?.values)
 
 function rowsOf(node) {
   return (node.inputs ?? []).filter(({ widget, link }) => widget && link != null).flatMap(input => {

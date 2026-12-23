@@ -10,6 +10,7 @@ import { heed, look, said } from './said.js'
 import { beforeDrawing } from './live.js'
 import { anotherSeed, facts, unchanged } from './sheet.js'
 import { front, markOf, sheets, standing } from './table.js'
+import { inStrip, tellStrip } from './pane.js'
 import { wayOut } from './slip.js'
 import { lack, line } from './trouble.js'
 import { shield, slipField } from './words.js'
@@ -27,7 +28,11 @@ export const wordless = () => said() || !markOf(front()) || app.canvas.graph !==
 
 /** The one next thing: what the button says and what it does. */
 function next() {
-  const now = said()
+  const now = said(), mark = markOf(front())
+  if (mark && app.canvas.graph !== front()) {
+    if (moment().phase === 'drawing' || starting) return { word: say('desk.stop'), act: stop }
+    return { word: say(moment().phase === 'done' && unchanged() ? 'desk.again' : 'desk.draw'), draws: true, act: draw }
+  }
   if (!now && !wordless()) return null
   if (moment().phase === 'drawing' || starting) return { word: say('desk.stop'), act: stop }
   if (!now) return { word: say('desk.draw'), draws: true, act: draw }
@@ -83,6 +88,7 @@ async function stop() {
 }
 
 function show() {
+  tellStrip()
   const its = next()
   if (!its) return
   // Without shapes the values stand where those would, so that the foot is one row.
@@ -96,6 +102,7 @@ function show() {
   key.style.setProperty('--ul-share', its.share ?? 0)
 }
 
+inStrip(next)
 heed(show)
 follow(show)
 /** The rulers took the button along. When they are put away, it comes back. */

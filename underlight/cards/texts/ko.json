@@ -73,5 +73,7 @@
  "cards.given.models": "모델과 각각 넣을 폴더:",
  "trouble.person_holds.give_back": "상관없다고 해서 AI에게 맡기기",
  "trouble.waits_for_no_picture": "이 종이는 밖에서 올 그림을 기다리지 않습니다. sheet를 비우면 새 종이에 놓입니다.",
+ "trouble.only_brought": "가져오기만 한 것이라 아직 노드가 없어요. 먼저 여기서 카드로 작업한 뒤 ComfyUI에서 여세요.",
+ "trouble.only_brought.list_cards": "카드 보기",
  "trouble.no_sheet_for_it": "\"{card}\"은(는) 그대로 그릴 수 있지만 ComfyUI 편집기에서는 펼칠 수 없어요. 설정은 여기서 바꾸세요."
 }

@@ -6,7 +6,8 @@ import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said
 import { own } from './own.js'
 import { layAgain, sizing } from './place.js'
 import { note } from './slip.js'
-import { standing } from './table.js'
+import { widget } from './sheet.js'
+import { sheets, standing } from './table.js'
 import { changedWords } from './yellow.js'
 
 /** The largest step at which the words have room, with how many lines they may take. */
@@ -82,7 +83,7 @@ function show(now) {
   const open = !older && now.prompt.trim() !== '' && (Boolean(by) || (mark.shown && now.prompt !== idea.trim()) || Boolean(now.wrote))
   const fresh = !open && !older && !mark.shown
   fill(slipField, idea)
-  slipField.placeholder = say('editor.write_here')
+  slipField.placeholder = sheets().some(({ role }) => role === 'given') && widget('prompt')?.widget.label || say('editor.write_here')
   slipField.ariaLabel = say('editor.idea')
   read.show()
   its.slip.classList.toggle('ul-fresh', fresh)

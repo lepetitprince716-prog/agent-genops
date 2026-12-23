@@ -149,10 +149,14 @@ function besides({ gives, given, words }, wide, high, left, strict) {
   if (!pictures) return null
   const boxes = new Map(), sides = [{ at: 0, wide: left, top: 0, used: sum(words.map(sheet => sheet.least(left))) + stacked(words) }, { at: left + CLOSE, wide: right, top: 0, used: sum([...pictures.values()].map(([, its]) => its)) + stacked(gives) }]
   if (sides[0].used > high && strict) return null
-  const below = [[], []]
-  for (const sheet of given) {
-    const index = sides[0].used <= sides[1].used ? 0 : 1, side = sides[index]
-    const size = picture(sheet, side.wide, high - side.used - CLOSE, strict)
+  const below = [[], []], base = Math.max(sides[0].used, sides[1].used), pair = given.length === 2 && high - base - CLOSE
+  // Two that go in are a pair: on one line and equally high, one under each side.
+  const together = pair > 0 && Math.min(pair, ...given.map((sheet, index) => tall(sheet, sides[index].wide)))
+  const paired = together && given.every((sheet, index) => picture(sheet, sides[index].wide, together, strict))
+  if (paired) for (const side of sides) side.used = base
+  for (const [at, sheet] of given.entries()) {
+    const index = paired ? at : sides[0].used <= sides[1].used ? 0 : 1, side = sides[index]
+    const size = picture(sheet, side.wide, paired ? together : high - side.used - CLOSE, strict)
     if (!size) return null
     below[index].push([sheet, size])
     side.used += CLOSE + size[1]
@@ -164,9 +168,16 @@ function besides({ gives, given, words }, wide, high, left, strict) {
   }
   for (const sheet of words) lay(sides[0], sheet, [left, heights.get(sheet)])
   for (const [sheet, size] of pictures) lay(sides[1], sheet, size)
+  if (paired) for (const side of sides) side.top = Math.max(sides[0].top, sides[1].top, base + CLOSE)
   below.forEach((some, index) => some.forEach(([sheet, size]) => lay(sides[index], sheet, size)))
   if (words.length === 1 && words[0].open && !below[0].length) boxes.get(words[0])[3] = Math.max(boxes.get(words[0])[3], ...[...pictures.values()].map(([, its]) => its))
   return boxes
+}
+
+/** Inside a sheet in a wide window: the last one, by which the picture leaves, takes the room that is left at the right. `box` with the head, `chrome` its height without the picture. */
+export function widen([left, top, wide, high], { ratio, chrome }, room) {
+  const its = Math.floor(Math.min(room.wide - left, (room.high - top - chrome) * ratio))
+  return its > wide ? [left, top, its, Math.round(chrome + its / ratio)] : [left, top, wide, high]
 }
 
 const seen = (boxes, scale) => Math.max(0, ...[...boxes].filter(([{ kind }]) => kind === 'gives').map(([sheet, [, , wide, high]]) => (wide - sheet.inset) * (high - sheet.chrome) * scale * scale))

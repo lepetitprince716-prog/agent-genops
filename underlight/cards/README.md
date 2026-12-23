@@ -74,6 +74,8 @@ Some wishes lead to a room that is there already, only with another beginning: a
 4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.
 5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`.
 
+The first card in the envelopes that takes `"picture": "picture"` and gives a picture is the one ComfyUI's editor opens for a picture that was only brought in. A clip or a solid that was only brought in has no nodes to open: the page does not offer it, and an AI is told so.
+
 ## A card of the person's own
 
 `workshop/` puts cards beside these with `shelf.bring`. They lie in `user/underlight/cards/<id>/` in the same form. What such a card does in its own way are methods of `shelf.Card` that do nothing here: `ready`, `in_comfy`, `described`, `painter`, `timed` and `draw`. Its names are texts of the person and come through `texts.bring`.

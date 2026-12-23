@@ -140,7 +140,7 @@ def _source(card: shelf.Card, before: sheets.Version | None) -> str:
     """A card that changes a picture starts from the same picture again, not from what it made of it."""
     if not before:
         return ""
-    return before.source if takes.needs_sheet(card.takes) else before.id
+    return before.source if before.card and takes.needs_sheet(card.takes) else before.id
 
 
 def _before(call: Call, mark: dict[str, Any]) -> sheets.Version | None:

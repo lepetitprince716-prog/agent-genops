@@ -14,7 +14,6 @@ document.head.appendChild(document.createElement('style')).textContent = `
 .ul-strip button:first-child { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ul-strip .ul-said { font: var(--type-line); }
 .ul-strip button:last-child { margin-left: auto; }
-.ul-strip button:disabled { opacity: .7; cursor: default; }
 .ul-strip button[hidden] { display: none; }`
 
 let folded = false
@@ -42,15 +41,17 @@ strip.dataset.letters = ''
 const back = document.createElement('button'), draw = document.createElement('button')
 strip.append(back, draw)
 back.addEventListener('click', () => app.canvas.setGraph(above()))
-draw.addEventListener('click', () => app.queuePrompt(0))
-let phase = 'rest'
+draw.addEventListener('click', () => step?.()?.act())
+let phase = 'rest', step = null
+/** Inside a sheet the one button hangs here. `next` says what it does now: `{ word, act }`. */
+export const inStrip = next => { step = next }
 
 /** The level one came from. */
 const above = () => hostOf(app.canvas.graph)?.graph ?? front()
 
 const nameOfFile = () => (app.extensionManager.workflow?.activeWorkflow?.filename ?? '').replace(` ${markOf(front()).sheet}`, '')
 
-function tellStrip() {
+export function tellStrip() {
   if (!folded) return strip.remove()
   const { graph } = app.canvas, inside = graph !== front()
   back.hidden = !inside
@@ -61,8 +62,8 @@ function tellStrip() {
     back.classList.toggle('ul-said', part === undefined)
   }
   draw.hidden = !inside && sheets().some(({ node }) => node.widgets?.some(({ name, type }) => type === 'underlight' && name === 'go'))
-  draw.disabled = phase === 'drawing'
-  draw.textContent = say(draw.disabled ? 'desk.drawing' : 'desk.draw')
+  const word = step?.()?.word ?? say('desk.draw')
+  if (draw.textContent !== word) draw.textContent = word
   if (!strip.isConnected) document.body.append(strip)
 }
 

@@ -7,6 +7,9 @@ import { act } from './sign.js'
 /** A picture that was brought in and has no words yet. */
 export const isOwn = version => Boolean(version?.state === 'done' && !version.card && !version.settings.stage && !version.pieces?.some(piece => piece.kind === 'model') && !drawnFromWords(version))
 
+/** Whether ComfyUI's editor has nodes to show: those that drew it, or the first card that goes on from a picture. */
+export const hasNodes = version => !version || Boolean(version.card) || isOwn(version) && !filmOf(version) && desk.cards.some(({ takes, gives }) => takes?.picture === 'picture' && gives === 'picture')
+
 /** The paper that was lifted out of a photo, and the photo: each leads to the other. A picture kept from a clip leads back to the clip. */
 export function paperNote() {
   const version = top()

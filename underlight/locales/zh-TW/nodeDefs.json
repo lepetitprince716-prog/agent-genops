@@ -81,5 +81,527 @@
     "name": "檔名"
    }
   }
+ },
+ "UnderlightCutOut": {
+  "inputs": {
+   "around": {
+    "name": "看多寬"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   }
+  }
+ },
+ "UnderlightDetail": {
+  "inputs": {
+   "prepass": {
+    "name": "先畫一遍小的"
+   },
+   "seed": {
+    "name": "種子"
+   },
+   "tile": {
+    "name": "分塊大小"
+   }
+  }
+ },
+ "UnderlightDrafts": {
+  "inputs": {
+   "begins": {
+    "name": "從這些圖開始"
+   },
+   "cfg": {
+    "name": "CFG"
+   },
+   "count": {
+    "name": "幾張"
+   },
+   "denoise": {
+    "name": "重繪幅度"
+   },
+   "seed": {
+    "name": "種子"
+   },
+   "words": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightExample": {
+  "inputs": {
+   "megapixels": {
+    "name": "百萬像素"
+   },
+   "picture": {
+    "name": "圖片"
+   }
+  }
+ },
+ "UnderlightFindParts": {
+  "inputs": {
+   "face_words": {
+    "name": "寫給臉的詞"
+   },
+   "find": {
+    "name": "找什麼"
+   },
+   "hand_words": {
+    "name": "寫給手的詞"
+   },
+   "places": {
+    "name": "在哪裡"
+   }
+  }
+ },
+ "UnderlightFindThings": {
+  "inputs": {
+   "things": {
+    "name": "要拆出的東西"
+   }
+  }
+ },
+ "UnderlightFlats": {
+  "inputs": {
+   "areas": {
+    "name": "已找到的區域"
+   },
+   "colours": {
+    "name": "換掉的顏色"
+   },
+   "ground": {
+    "name": "保留紙上的底色"
+   },
+   "palette": {
+    "name": "只用這些顏色"
+   },
+   "shadow": {
+    "name": "顯示影子"
+   }
+  }
+ },
+ "UnderlightForLines": {
+  "inputs": {
+   "detail": {
+    "name": "細節多少"
+   }
+  }
+ },
+ "UnderlightGrade": {
+  "inputs": {
+   "contrast": {
+    "name": "對比"
+   },
+   "cube": {
+    "name": "LUT 檔案"
+   },
+   "cube_amount": {
+    "name": "LUT 強度"
+   },
+   "exposure": {
+    "name": "曝光"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部濃淡"
+   },
+   "midtones_hue": {
+    "name": "中間調色相"
+   },
+   "midtones_strength": {
+    "name": "中間調濃淡"
+   },
+   "only_there": {
+    "name": "只改圈裡"
+   },
+   "place": {
+    "name": "圈出的地方"
+   },
+   "saturation": {
+    "name": "飽和度"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部濃淡"
+   },
+   "tint": {
+    "name": "色調"
+   },
+   "warmth": {
+    "name": "冷暖"
+   }
+  }
+ },
+ "UnderlightGradeClip": {
+  "inputs": {
+   "cube": {
+    "name": "LUT 檔案"
+   },
+   "cube_amount": {
+    "name": "LUT 強度"
+   },
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "highlights_hue": {
+    "name": "亮部色相"
+   },
+   "highlights_strength": {
+    "name": "亮部濃淡"
+   },
+   "midtones_hue": {
+    "name": "中間調色相"
+   },
+   "midtones_strength": {
+    "name": "中間調濃淡"
+   },
+   "shadows_hue": {
+    "name": "暗部色相"
+   },
+   "shadows_strength": {
+    "name": "暗部濃淡"
+   }
+  }
+ },
+ "UnderlightHand": {
+  "inputs": {
+   "hand": {
+    "name": "誰的筆"
+   },
+   "way": {
+    "name": "詞的寫法"
+   }
+  }
+ },
+ "UnderlightInk": {
+  "inputs": {
+   "hand": {
+    "name": "誰的筆"
+   },
+   "weight": {
+    "name": "線條粗細"
+   }
+  }
+ },
+ "UnderlightKeep": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepGrade": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepLarger": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepLayers": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "lit": {
+    "name": "打過光的圖"
+   }
+  }
+ },
+ "UnderlightKeepLight": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightKeepSolid": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "longest_side": {
+    "name": "最長邊（公分）"
+   },
+   "name": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightKeyPoses": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "poses": {
+    "name": "幾張圖和間隔"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightLamps": {
+  "inputs": {
+   "background": {
+    "name": "遠處也照亮"
+   },
+   "front": {
+    "name": "背後 ↔ 面前"
+   },
+   "hard": {
+    "name": "軟 ↔ 硬"
+   },
+   "second_front": {
+    "name": "第二盞：背後 ↔ 面前"
+   },
+   "second_hard": {
+    "name": "第二盞：軟 ↔ 硬"
+   },
+   "second_strength": {
+    "name": "第二盞：亮度"
+   },
+   "second_warm": {
+    "name": "第二盞：冷 ↔ 暖"
+   },
+   "second_x": {
+    "name": "第二盞：左 ↔ 右"
+   },
+   "second_y": {
+    "name": "第二盞：上 ↔ 下"
+   },
+   "strength": {
+    "name": "亮度"
+   },
+   "warm": {
+    "name": "冷 ↔ 暖"
+   },
+   "x": {
+    "name": "左 ↔ 右"
+   },
+   "y": {
+    "name": "上 ↔ 下"
+   }
+  }
+ },
+ "UnderlightLayApart": {
+  "inputs": {
+   "language": {
+    "name": "語言"
+   }
+  }
+ },
+ "UnderlightLines": {
+  "inputs": {
+   "kind": {
+    "name": "原圖是什麼"
+   }
+  }
+ },
+ "UnderlightLinesOver": {
+  "inputs": {
+   "weight": {
+    "name": "線條粗細"
+   }
+  }
+ },
+ "UnderlightMorePaper": {
+  "inputs": {
+   "bottom": {
+    "name": "下"
+   },
+   "left": {
+    "name": "左"
+   },
+   "right": {
+    "name": "右"
+   },
+   "top": {
+    "name": "上"
+   }
+  }
+ },
+ "UnderlightMossFastSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightMossSteps": {
+  "inputs": {
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightMovingPair": {
+  "inputs": {
+   "shift": {
+    "name": "Shift"
+   }
+  }
+ },
+ "UnderlightMovingStart": {
+  "inputs": {
+   "loop": {
+    "name": "首尾相接"
+   },
+   "seconds": {
+    "name": "幾秒"
+   },
+   "size": {
+    "name": "尺寸"
+   }
+  }
+ },
+ "UnderlightOpenSolid": {
+  "inputs": {
+   "file": {
+    "name": "檔案"
+   }
+  }
+ },
+ "UnderlightPutAllBack": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "keep_finer": {
+    "name": "原圖更細的地方保留"
+   }
+  }
+ },
+ "UnderlightPutBack": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "same_colours": {
+    "name": "保持原來的顏色"
+   }
+  }
+ },
+ "UnderlightPutBackWhatChanged": {
+  "inputs": {
+   "edge": {
+    "name": "邊緣過渡"
+   }
+  }
+ },
+ "UnderlightRedraw": {
+  "inputs": {
+   "denoise": {
+    "name": "重繪幅度"
+   }
+  }
+ },
+ "UnderlightRingByRing": {
+  "inputs": {
+   "cfg": {
+    "name": "CFG"
+   },
+   "edge": {
+    "name": "邊緣過渡"
+   },
+   "look": {
+    "name": "第二遍貼著第一遍"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   },
+   "ring": {
+    "name": "一次畫多寬"
+   },
+   "same_grain": {
+    "name": "延續原圖的顆粒"
+   },
+   "sampler_name": {
+    "name": "取樣器"
+   },
+   "scheduler": {
+    "name": "排程器"
+   },
+   "seed": {
+    "name": "種子"
+   },
+   "sharpen": {
+    "name": "銳化"
+   },
+   "steps": {
+    "name": "步數"
+   }
+  }
+ },
+ "UnderlightSaveFlats": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   }
+  }
+ },
+ "UnderlightSaveLines": {
+  "inputs": {
+   "filename_prefix": {
+    "name": "檔名前綴"
+   },
+   "strokes": {
+    "name": "儲存筆畫"
+   }
+  }
+ },
+ "UnderlightSkinBack": {
+  "inputs": {
+   "words": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightStage": {
+  "inputs": {
+   "stage": {
+    "name": "場景"
+   }
+  }
+ },
+ "UnderlightStillThem": {
+  "inputs": {
+   "names": {
+    "name": "名字"
+   }
+  }
+ },
+ "UnderlightTakeDrawing": {
+  "inputs": {
+   "marks": {
+    "name": "線條"
+   },
+   "megapixels": {
+    "name": "百萬像素"
+   }
+  }
+ },
+ "UnderlightTakeOver": {
+  "inputs": {
+   "may_change": {
+    "name": "可以變的"
+   }
+  }
+ },
+ "UnderlightToSize": {
+  "inputs": {
+   "scale": {
+    "name": "放大幾倍"
+   }
+  }
  }
 }
