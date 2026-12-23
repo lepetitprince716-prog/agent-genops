@@ -4,6 +4,7 @@ import contextlib
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -278,6 +279,22 @@ door.serve_forever() if wait > 0 else time.sleep(600) if wait == 0 else compute(
 CRY = 'Fatal Python error: Aborted\n\nStack (most recent call first):\n  File "HOME", line 464 in prompt_worker_loop\n  File "asyncio\\runners.py", line 196 in run\n  File "HOME", line 363 in prompt_worker\n  File "threading.py", line 1015 in _bootstrap\n\nExtension modules: numpy.random (total: 1)\n'
 
 
+class Port(unittest.TestCase):
+    def test_the_old_port_is_free_again_at_once_although_a_page_was_connected(self):
+        with socket.socket() as door:
+            if os.name != "nt":
+                # as ComfyUI's own server does
+                door.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            door.bind(("127.0.0.1", 0))
+            door.listen()
+            port = door.getsockname()[1]
+            self.assertNotEqual(port, starting.free_port("127.0.0.1", port))
+            page = socket.create_connection(("127.0.0.1", port))
+            door.accept()[0].close()
+        page.close()
+        self.assertEqual(port, starting.free_port("127.0.0.1", port))
+
+
 @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
 class BrokenDown(InAFolder):
     def engine(self, says: str, wait: float = 0) -> places.LastStart:
@@ -357,6 +374,8 @@ class BrokenDown(InAFolder):
         last = self.engine("another program")
         with mock.patch.object(places, "last_start", lambda: replace(last, pid=4194000)):
             self.assertIsNone(Desk("chat").running())
+        with mock.patch.object(places, "last_start", lambda: replace(last, noted=1.0)):
+            self.assertIsNone(Desk("chat").running(), "the number belongs to a program that began later")
 
     def test_the_desk_does_not_wait_for_one_that_broke_down(self):
         self.engine(CRY)

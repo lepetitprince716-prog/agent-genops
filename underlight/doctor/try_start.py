@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 from ..hub import Trouble, places
-from .process import work_of
+from ..setup.process import work_of
 
 WATCH = Path(__file__).with_name("watched_start.py")
 STUCK = 15

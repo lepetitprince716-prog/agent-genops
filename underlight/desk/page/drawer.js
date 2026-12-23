@@ -88,7 +88,10 @@ function computer({ computer, wrong, fine, report }) {
 }
 
 async function mend(wrong, offered) {
-  if (offered.do === 'check_computer') return look(offered.with)
+  if (offered.do === 'check_computer') {
+    await look(offered.with)
+    return drawer.querySelector('.lines')?.scrollIntoView({ block: 'end' })
+  }
   const answer = await act(offered.do, offered.with)
   done = answer?.did ?? ''
   if (opened) await look()

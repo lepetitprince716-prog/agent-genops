@@ -13,7 +13,7 @@ from unittest import mock
 
 from underlight.doctor import checks, diary, operations, silent, starting, try_start
 from underlight.doctor.faults import broken, faults
-from underlight.doctor.process import _age, process_began
+from underlight.setup.process import _age, process_began
 from underlight.doctor.stage import Stage
 from underlight.hub import places
 

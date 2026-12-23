@@ -10,11 +10,11 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from ..hub import Next, Repair, Trouble, places
+from ..setup.process import process_began
 from . import aside, diary
 from .around import Around
 from .checks import Wrong, check, mendable
 from .mending import Done, mends
-from .process import process_began
 from .try_start import Tried, try_start
 
 PATIENCE = 60

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -33,8 +34,8 @@ class Comfy:
         with _direct.open(self.url + path, timeout=timeout) as answer:
             return answer.read()
 
-    def state(self, patience: float) -> Literal["open", "busy", "closed"]:
-        """Whether our desk is behind this address. `busy`: it takes the call and does not answer in time. Another program counts as closed."""
+    def state(self, patience: float) -> Literal["open", "busy", "closed", "other"]:
+        """Whether our desk is behind this address. `busy`: it takes the call and does not answer in time. `other`: something answers that is not our desk."""
         try:
             self.get("/underlight/operations", timeout=patience)
             return "open"
@@ -42,12 +43,14 @@ class Comfy:
             return "busy"
         except urllib.error.URLError as error:
             return "busy" if isinstance(error.reason, TimeoutError) else "closed"
-        except (OSError, ValueError, Refused):
+        except OSError:
             return "closed"
+        except (ValueError, Refused, http.client.HTTPException):
+            return "other"
 
     def has_underlight(self) -> bool:
         """Also while it is too busy to answer."""
-        return self.state(5) != "closed"
+        return self.state(5) in ("open", "busy")
 
     def answers(self) -> bool:
         try:

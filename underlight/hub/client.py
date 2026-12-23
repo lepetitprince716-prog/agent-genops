@@ -62,7 +62,8 @@ class Desk:
         last = places.last_start()
         comfy = Comfy(last.url) if last else None
         state = comfy.state(_SOON) if comfy else "closed"
-        if state == "busy" and not starting.is_gone(last) and not starting.broken_down(last):
+        silent = state == "busy" and not starting.is_gone(last) or state == "closed" and last and starting.keeps_its_door(last)
+        if silent and not starting.broken_down(last):
             raise Trouble("comfy_is_busy", Repair("check_computer"))
         return comfy if state == "open" else None
 

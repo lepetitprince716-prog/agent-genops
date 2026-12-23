@@ -43,11 +43,17 @@ A new exception can hide the one it came from, and ComfyUI passes on only the la
 
 ## How ComfyUI ended
 
-`last_end.py` tells how a ComfyUI that was up ended by itself. It needs one of three proofs: the error that `at_work.py` caught on its way out, Python's last cry in our window, or an exit code that no closing hand leaves behind. Without a proof nothing is said. A pack is named only beside the one node that was at work, and never when the card was full.
+`last_end.py` tells how a ComfyUI that was up ended by itself. It needs one of three proofs: the error that `at_work.py` caught on its way out, Python's last cry in our window, or an exit code that no closing hand leaves behind. Without a proof nothing is said. A pack is named only when ComfyUI's own cry shows that the pack's code ran last, or when the node's answer ended ComfyUI, and never when the card was full. An exit code proves nothing against anybody: the node at work is told as the place, and the cause as not certain.
+
+A node that ran well afterwards is no longer named. `at_work.py` keeps that in `.state/doubts.json`; one whose answer ended ComfyUI has to run while a page listens, because without a page ComfyUI writes no answer down.
 
 `at_work.py` runs inside ComfyUI and writes down the node before it begins, in `.state/at_work.json`. `diary.py` keeps the run before this one under `before`, so the reason is still told after ComfyUI has been started again, once.
 
-A ComfyUI that broke down can stay as a process and keep the card. `setup/starting.py` recognises it with `broken_down` and ends it with `end_broken`. Slow is not broken: without a last cry it is never ended.
+A ComfyUI that broke down can stay as a process and keep the card. `setup/starting.py` recognises it with `broken_down` and ends it with `end_broken`. Slow is not broken. All of this has to come together: a cry with the frames of ComfyUI's own `main.py`, not one word after it, no answer, and a process that does nothing for about five seconds.
+
+A ComfyUI that only does not answer is busy. The chat and the terminal hear `comfy_is_busy` before three seconds are over (`hub/client.py`), and the page asks a tiny question beside every long one (`desk/page/server.js`).
+
+`trouble.<code>` is read by somebody who has never seen a terminal: no path, no exit code, and always the next step. Exact words belong into `trouble.<code>.details`, which the page folds away and an AI gets in the next line.
 
 ## Add a silent fault
 
@@ -74,6 +80,8 @@ It refuses anything but a ComfyUI started with `--base-directory` on a port othe
 - A question and its answer live in ComfyUI's process. While it is closed nobody can be asked; such a repair offers to open the desk.
 - A slow computer is not a broken one. `try_start` calls a start hanging only when it wrote, calculated and read nothing for 15 seconds, and a pack is put aside only after a start with that pack alone stopped or hung. Without `psutil` only the output is seen.
 - "Windows fatal exception" is often survived. Only "Fatal Python error" with nothing said after it, or an exit code, is an end.
-- A program that ComfyUI starts writes into the same window, its crash too. The frames of `main.py` tell them apart.
+- A program that ComfyUI starts writes into the same window, its crash too. The frames of `main.py` tell them apart. A copy that Linux makes of the process has these frames as well, so its cry gets another heading.
+- A progress bar leaves its line open, and a cry then begins in the middle of a line.
+- Once a node left something that ComfyUI cannot write down, `/history` answers 500 until the next start.
 - A ComfyUI started without our window leaves no words and no exit code. Then only an error that Python itself raised is known. The exit codes 0 and 1 are also what closing it leaves.
 - `repair` says `fine` and `repaired` only when every check it depends on was in time.

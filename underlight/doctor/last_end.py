@@ -14,6 +14,7 @@ from typing import Any
 from ..hub import Call, Next, Repair, Trouble, places, settings, sheets
 from ..hub.comfy import Comfy
 from ..setup import starting as window
+from ..setup.process import process_began
 from . import diary
 from .around import Around
 from .checks import Wrong, check
@@ -21,7 +22,6 @@ from .explaining import card_step, speaks_of_a_full_card
 from .last_run import last_run
 from .mending import Done, mends
 from .packs import out_of_use
-from .process import process_began
 
 # What taskkill, the task manager, Ctrl+C, a closed window and our own buttons leave behind.
 _BY_HAND = {0, 1, 15, 130, 137, 143, 0xC000013A, 0xFFFFFFFF, -1, -2, -9, -15}

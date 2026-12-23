@@ -31,7 +31,7 @@ class Places:
 
 @dataclass(frozen=True)
 class LastStart:
-    """How this ComfyUI was started last time, so that a door outside it can find it or start it again."""
+    """How this ComfyUI was started last time, so that a door outside it can find it or start it again. `noted`: when that was written down."""
 
     url: str
     pid: int
@@ -39,6 +39,7 @@ class LastStart:
     arguments: tuple[str, ...]
     folder: str
     places: Places
+    noted: float = 0
 
 
 def inside() -> Places:
@@ -86,12 +87,12 @@ def move_to(port: int) -> None:
 
 def last_start() -> LastStart | None:
     try:
-        note = json.loads(_LAST_START.read_text(encoding="utf-8"))
+        note, noted = json.loads(_LAST_START.read_text(encoding="utf-8")), _LAST_START.stat().st_mtime
     except (OSError, ValueError):
         return None
     models = {name: tuple(Path(p) for p in found) for name, found in note["models"].items()}
     places = Places(PACK, Path(note["comfy"]), Path(note["user"]), Path(note["input"]), Path(note["output"]), models)
-    return LastStart(note["url"], note["pid"], note["python"], tuple(note["arguments"]), note["folder"], places)
+    return LastStart(note["url"], note["pid"], note["python"], tuple(note["arguments"]), note["folder"], places, noted)
 
 
 def write(path: Path, text: str) -> None:

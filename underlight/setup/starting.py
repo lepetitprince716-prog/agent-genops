@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from ..hub import Call, Repair, Trouble, places
 from ..hub.comfy import Comfy
+from .process import process_began, work_of
 
 RUNNER = Path(__file__).with_name("run_comfyui.py")
 _NOTE = places.PACK / ".state" / "starting.json"
@@ -52,9 +53,16 @@ class Window:
 
 def is_gone(last: places.LastStart) -> bool:
     """Whether the ComfyUI that was started last has ended. Whoever is silent at its address then is another program."""
-    from ..doctor.process import process_began
+    began = process_began(last.pid)
+    # The number may belong to another program by now, which began after that start was written down.
+    return began is None or bool(last.noted) and began > last.noted
 
-    return process_began(last.pid) is None
+
+def keeps_its_door(last: places.LastStart) -> bool:
+    """Whether the ComfyUI that was started last still holds its port. When many calls wait there unanswered, Windows refuses the next one as if nobody were there."""
+    address = urlsplit(last.url)
+    host, port = address.hostname or "127.0.0.1", address.port or 80
+    return not is_gone(last) and free_port(host, port) != port
 
 
 def begin(call: Call) -> Started:
@@ -161,8 +169,6 @@ def broken_down(last: places.LastStart) -> Started | None:
             return None
     except psutil.Error:
         return None
-    from ..doctor.process import work_of
-
     named = _ADDRESS.search(seen.text)
     url = named[1].replace("0.0.0.0", "127.0.0.1").replace("[::]", "[::1]") if named else last.url
     before = work_of(seen.process)
@@ -238,6 +244,9 @@ def free_port(host: str, wanted: int) -> int:
         with socket.socket() as probe:
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
                 probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            else:
+                # Without it a port counts as taken for a minute after ComfyUI ended, and the open page would wait at the old one.
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 probe.bind((host, port))
                 return port
