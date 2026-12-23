@@ -69,15 +69,31 @@ view(() => {
   const { steps, keep = [], brought } = isHere() ? desk.running : {}
   const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && desk.carries
   const could = !steps && keep.length + Boolean(brought) > 1 && keep.length && top()?.state === 'done' && !refused.has(desk.sheet.id)
-  const kind = steps ? 'steps' : carried ? 'carried' : could ? 'could' : ''
+  const mine = desk.cards.find(card => card.own && card.id === (desk.hand || !desk.sheet && desk.card?.id))
+  const kind = steps ? 'steps' : carried ? 'carried' : could && !mine ? 'could' : mine ? 'mine' : ''
   line.hidden = !kind || Boolean(desk.open)
-  const key = JSON.stringify([kind, spoken(), steps, carried?.file, keep.length, top()?.state])
+  const key = JSON.stringify([kind, spoken(), steps, carried?.file, keep.length, top()?.state, mine?.id, desk.given === mine?.id])
   if (line.dataset.key === key) return
   line.dataset.key = key
-  line.replaceChildren(...!kind ? [] : kind === 'steps' ? going(steps) : kind === 'carried'
+  line.replaceChildren(...!kind ? [] : kind === 'mine' ? ofMine(mine) : kind === 'steps' ? going(steps) : kind === 'carried'
     ? [h('p', {}, say('workshop.page.carried')), act('inside', say('workshop.page.look'), { onclick: () => { desk.carries = null; startReading({ file: carried.file, picture: carried.address }) } })]
     : [h('p', {}, say('workshop.page.could_keep', { count: keep.length })), act('file', say('workshop.page.keep'), { onclick: () => startKeeping(desk.running) }), h('button', { type: 'button', class: 'key low', onclick: () => { refused.add(desk.sheet.id); show() } }, say('workshop.page.not_now'))])
 })
+
+/** A card of the person's own in their hand: it can be given to somebody, and put away. */
+function ofMine(card) {
+  return [
+    h('p', {}, say(desk.given === card.id ? 'workshop.page.given' : 'workshop.page.yours', { name: card.name })),
+    act('save', say('workshop.page.give'), { onclick: async () => {
+      const made = await send('give_card', { card: card.id })
+      if (!made) return
+      desk.given = card.id
+      h('a', { href: made.show, download: `${card.name}.json` }).click()
+      show()
+    } }),
+    h('button', { type: 'button', class: 'key low', onclick: async () => { if (await send('put_card_away', { card: card.id })) { Object.assign(desk, { hand: '', card: desk.cards.find(other => other.id === 'text_to_picture') ?? desk.cards[0] }); show() } } }, say('workshop.page.put_away'))
+  ]
+}
 
 function going(steps) {
   const trouble = steps.trouble && told(steps.trouble)

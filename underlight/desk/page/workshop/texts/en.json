@@ -41,5 +41,8 @@
  "workshop.page.going": "{step}",
  "workshop.page.mark": "Circle where it goes: {words}",
  "workshop.page.skip": "Leave this step out",
- "workshop.page.yours": "made by you"
+ "workshop.page.yours": "\"{name}\" is a card of your own.",
+ "workshop.page.give": "Give it to somebody",
+ "workshop.page.given": "Your folders, words and pictures stayed here.",
+ "workshop.page.put_away": "Put the card away"
 }

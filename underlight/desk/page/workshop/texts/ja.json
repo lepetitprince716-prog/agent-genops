@@ -41,5 +41,8 @@
  "workshop.page.going": "いま：{step}",
  "workshop.page.mark": "入れる場所を囲む：{words}",
  "workshop.page.skip": "この手順を飛ばす",
- "workshop.page.yours": "自分で作ったカード"
+ "workshop.page.yours": "「{name}」はあなたのカードです。",
+ "workshop.page.give": "人にあげる",
+ "workshop.page.given": "フォルダー、書いた言葉、絵は入っていません。",
+ "workshop.page.put_away": "このカードをしまう"
 }

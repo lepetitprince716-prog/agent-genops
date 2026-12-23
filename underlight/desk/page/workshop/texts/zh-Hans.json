@@ -41,5 +41,8 @@
  "workshop.page.going": "正在：{step}",
  "workshop.page.mark": "圈出要放的地方：{words}",
  "workshop.page.skip": "跳过这一步",
- "workshop.page.yours": "你自己做的"
+ "workshop.page.yours": "「{name}」是你自己的卡。",
+ "workshop.page.give": "送给别人",
+ "workshop.page.given": "你的文件夹、写过的话和图都没有带出去。",
+ "workshop.page.put_away": "收掉这张卡"
 }

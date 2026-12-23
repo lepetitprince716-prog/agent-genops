@@ -41,5 +41,8 @@
  "workshop.page.going": "지금: {step}",
  "workshop.page.mark": "넣을 자리를 표시하세요: {words}",
  "workshop.page.skip": "이 단계 건너뛰기",
- "workshop.page.yours": "직접 만든 카드"
+ "workshop.page.yours": "\"{name}\"은(는) 내가 만든 카드예요.",
+ "workshop.page.give": "다른 사람에게 주기",
+ "workshop.page.given": "내 폴더, 쓴 말, 그림은 들어 있지 않아요.",
+ "workshop.page.put_away": "이 카드 치우기"
 }

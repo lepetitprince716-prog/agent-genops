@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, replace
 from typing import Any
@@ -176,6 +177,15 @@ def _is_core(work: Work, kind: str) -> bool:
     return not str(work.definitions.get(kind, {}).get("python_module", "")).startswith("custom_nodes")
 
 
+def _room(wiring: Wiring, parts: Iterable[str], part: dict[str, str], outside: dict[str, list[str]]) -> list[int]:
+    """As high as what stands on it: a line for every wire, one for every setting, and the words."""
+    mine, its = {*parts}, {part[name] for name in parts}
+    into = {tuple(value) for name in mine for value in wiring.graph[name]["inputs"].values() if isinstance(value, list) and len(value) == 2 and value[0] in wiring.graph and value[0] not in mine}
+    out = {(name, port) for name in mine for user, port in wiring.used_by.get(name, []) if user not in mine}
+    here = [name for name, places in outside.items() if any(place.rpartition(".")[0] in its for place in places)]
+    return [360, 70 + 22 * max(len(into), len(out), 1) + 34 * len([name for name in here if name != "prompt"]) + 150 * ("prompt" in here)]
+
+
 def _sheet(work: Work, part: dict[str, str], chosen: list[Knob], bind: dict[str, list[str]], files: dict[str, Place]) -> dict[str, Any]:
     wiring = work.wiring
     end = next(name for name in wiring.outputs if wiring.saves(name))
@@ -190,11 +200,13 @@ def _sheet(work: Work, part: dict[str, str], chosen: list[Knob], bind: dict[str,
     titles_of: dict[str, dict[str, str]] = {}
 
     def folded(found: Iterable[stages.Stage]) -> dict[str, Any]:
-        cards = {}
+        cards, called = {}, Counter()
         for stage in found:
             number = str(len(titles_of) + 1)
-            titles_of[number] = {"said": stage.home.said} if stage.home.said else {"usual": stage.home.usual}
-            cards[f"stage_{number}"] = {"parts": [part[name] for name in stage.parts], "title": f"stage.{number}", "names": wires, **({"inside": folded(stage.inside)} if stage.inside else {})}
+            called[stage.home.said] += 1
+            turn = f" {called[stage.home.said]}" if called[stage.home.said] > 1 else ""
+            titles_of[number] = {"said": stage.home.said + turn} if stage.home.said else {"usual": stage.home.usual}
+            cards[f"stage_{number}"] = {"parts": [part[name] for name in stage.parts], "title": f"stage.{number}", "names": wires, "size": _room(wiring, stage.parts, part, {name: bind[name] for name in outside}), **({"inside": folded(stage.inside)} if stage.inside else {})}
         return cards
 
     inside = folded(stages.sort(wiring, middle, work.document))
