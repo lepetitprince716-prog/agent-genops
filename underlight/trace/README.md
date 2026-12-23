@@ -6,6 +6,7 @@
 | `trace(picture, kind, detail, weight)` | clean ink drawn after a picture: `drawn`, `photo` or `manga` |
 | `lift(scan)` | only the last step of `from_paper`, for a sheet that lies straight already |
 | `ink(cover)` | lines as black marks with nothing behind them |
+| `weigh(cover, weight)` | the same lines thinner or thicker, from half to double; 0.5 leaves them as they are |
 
 Pictures are float RGB from 0 to 1. Nothing here needs a model or a graphics card; `net.py` can add a line network when its weights are there.
 

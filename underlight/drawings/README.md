@@ -12,7 +12,7 @@ A drawing comes from paper, gets lines or colours, and stays the person's own: i
 
 | File | What it does |
 |---|---|
-| `files.py` | reads and writes drawings with 8 or 16 bits. `x.clear.png` beside `x.png` holds the marks with nothing behind them; a picture that has one is a drawing |
+| `files.py` | reads and writes drawings with 8 or 16 bits. `x.clear.png` beside `x.png` holds the marks with nothing behind them; a picture that has one is a drawing. `x.own.png` holds its lines as wide as they were before the weight was changed |
 | `kept.py` | `x.areas.png`, `x.lines.png`, `x.shade.png`: what a change of colour needs later |
 | `laid.py` | flats under lines as a picture and as a PSD: Lines, Light, Shadow, Flats |
 | `chart.py`, `numbered.py`, `palette.py` | colours as they are given, the map with numbers, the colours of another picture |

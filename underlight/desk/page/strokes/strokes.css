@@ -4,3 +4,7 @@
 .samples { display: grid; grid-template-columns: repeat(var(--of), minmax(0, 1fr)); gap: 4px 10px; justify-self: stretch }
 .samples .opt { height: auto; min-width: 0; padding: 6px 6px 5px; gap: 5px; white-space: normal; text-align: center; line-height: 20px }
 .samples b { display: block; width: 100%; aspect-ratio: 1; background: #fff no-repeat; background-size: calc(var(--of) * 100%) 100%; background-position: calc(var(--place) / (var(--of) - 1) * 100%) 0; border-radius: 2px; box-shadow: 0 1px 2px rgb(20 40 44 / .3) }
+@media (max-width: 560px) {
+  .samples { gap: 2px }
+  .samples .opt { justify-content: flex-start; padding: 5px 5px 3px; gap: 2px; font-size: 13px; line-height: 17px }
+}

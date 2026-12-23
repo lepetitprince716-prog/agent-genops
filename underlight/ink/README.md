@@ -4,15 +4,21 @@ The card `words_to_lines` lets a model draw a line drawing and leaves only its i
 
 | File | What it does |
 |---|---|
-| `hands.py` | the five hands, pencil, pen, brush, even, one, and the words each puts in front of the person's |
+| `hands.py` | the five hands, pencil, pen, brush, even, one, and the words each puts in front of the person's: tags for Anima, sentences for MOSS-Image and Krea 2 |
 | `lines.py` | takes paper, wash and specks away, and draws the lines twice as large. `even` and `one` open large black shapes into outlines |
 | `node.py` | both as nodes: `UnderlightHand` before the words are read, `UnderlightInk` after the picture is developed |
 | `weighing.py` | `open_strokes`, what the page needs to turn the weight under the hand |
 
 The rule for the weight is `trace/weigh.py`, used by `picture_to_lines` too. `desk/page/strokes/weigh.js` is the same rule for the browser, and a test holds the two together.
 
+## Which model
+
+The same fifteen sentences were drawn four ways: by Anima, MOSS-Image and Krea 2 as line drawings, and by MOSS-Image in flat colours to be traced afterwards. Tracing lost: it draws both edges of an outline and the shine on a pot. Of the three that draw lines, MOSS-Image follows the view and the empty places best and always leaves the ground clean, so it comes first; Krea 2 has the livelier hand but at times shows a sheet lying on a table; Anima draws rich figures and forgets half of what stands around them.
+
 ## What bites
 
+- The words for a hand say `ground`, never `paper`: Krea 2 photographs a sheet with the table around it.
+- A line counts by its own darkness, not by a fixed one: MOSS-Image draws pencil so faint that a fixed line loses half of it. `NOISE` and the grain of the picture say what is paper.
 - The prompt on the page holds only what is to be seen. The hand is put in front inside the graph, so changing it asks nobody to write again.
 - `x.own.png` lies beside a drawing whose weight was changed: the lines as wide as they were drawn first. Without it every turn would start from the last one.
 - Pencil keeps soft edges. Its hatching is lines, a rubbed shade is not, and goes with the paper.
