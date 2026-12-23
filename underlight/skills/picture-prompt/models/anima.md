@@ -20,7 +20,7 @@ Ignored here:
 - weights such as `(word:1.4)`. Say in words how large or how strong;
 - `masterpiece`, `best quality`, `score_9`. Same seed, with and without: another arrangement, no better drawing.
 
-What to turn (one picture, one seed, each value looked at):
+What to turn (two pictures, one seed each, every value looked at):
 - `steps`: 4 is hazy and soft, 8 is even, 12 gives harder lines and drops of light, 16 and more turns shadows black. `sampler`: euler_ancestral or er_sde for another pose and view with the same words; dpmpp_2m and res_multistep look alike, with firmer lines.
 
 What cost us pictures:

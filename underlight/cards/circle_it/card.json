@@ -50,7 +50,6 @@
      "id": "scheduler",
      "tried": [
       "simple",
-      "sgm_uniform",
       "beta",
       "normal"
      ]
