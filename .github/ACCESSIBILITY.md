@@ -3,8 +3,8 @@
 English | [中文](#中文)
 
 This repository is mostly text: Markdown pages in English and Chinese, SVG diagrams, command-line
-tools, ComfyUI workflow files, and one ComfyUI frontend extension (`comfyui/canvas-turbo/`). This page says
-what works, what does not yet, and how to report a barrier. Last checked on 2026-12-22.
+tools and ComfyUI workflow files. One part is a program people look at: `underlight/`, a page in the
+browser and additions to ComfyUI's editor. This page says what works, what does not yet, and how to report a barrier. Last checked on 2026-12-22.
 
 ## What the repository aims for
 
@@ -21,7 +21,7 @@ what works, what does not yet, and how to report a barrier. Last checked on 2026
 ## Where it runs
 
 - Pages: GitHub's web view and any Markdown reader.
-- `comfyui/canvas-turbo/`: inside the ComfyUI frontend, in the browsers ComfyUI supports.
+- `underlight/`: its page in a current Chrome, Edge or Firefox, its other parts inside ComfyUI's editor.
 - Workflow files: ComfyUI. Their accessibility is that of ComfyUI's own canvas, which this
   repository does not change.
 
@@ -29,11 +29,8 @@ what works, what does not yet, and how to report a barrier. Last checked on 2026
 
 - Alt text on the larger diagrams is a summary, so not every label in a diagram is available as
   text.
-- `canvas-turbo` adds a small panel to the ComfyUI canvas. Its buttons are native buttons with
-  text labels, so the keyboard reaches them. The audit panel they open is not marked as a dialog:
-  focus does not move into it, and Escape does not close it; use its Close button. The panel keeps
-  fixed dark colours and does not follow the ComfyUI theme. The setting `CanvasTurbo.ShowHUD`
-  hides it.
+- The page of `underlight/` has not been tried with a screen reader. Marking a place on a picture and
+  moving the lamp need a pointer.
 
 ## Report a barrier
 
@@ -60,7 +57,7 @@ without a fixed response time.
 
 ## 中文
 
-这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个 ComfyUI 前端扩展（`comfyui/canvas-turbo/`）。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-12-22。
+这个仓库大部分是文字：中英文 Markdown 页面、SVG 图表、命令行工具、ComfyUI 工作流文件，外加一个给人看、给人点的程序 `underlight/`：浏览器里的一个页面，和加在 ComfyUI 编辑器里的部分。这一页写清楚哪些已经做到、哪些还没做到，以及遇到障碍怎么报告。最后检查于 2026-12-22。
 
 ### 目标
 
@@ -72,13 +69,13 @@ without a fixed response time.
 ### 运行环境
 
 - 页面：GitHub 网页和任何 Markdown 阅读器。
-- `comfyui/canvas-turbo/`：在 ComfyUI 前端里运行，浏览器以 ComfyUI 支持的为准。
+- `underlight/`：页面用较新的 Chrome、Edge 或 Firefox 打开，其余部分在 ComfyUI 的编辑器里。
 - 工作流文件：在 ComfyUI 里打开，可访问性取决于 ComfyUI 自己的画布，本仓库不改动它。
 
 ### 已知障碍
 
 - 较大图表的替代文字只是概括，图里的标签不一定都有对应的文字。
-- `canvas-turbo` 会在 ComfyUI 画布上加一个小面板。上面的按钮是带文字标签的原生按钮，键盘可以访问。按钮打开的审计面板没有标成对话框：焦点不会移进去，按 Escape 也关不掉，请用面板上的 Close 按钮。小面板固定用深色配色，不跟随 ComfyUI 主题；设置项 `CanvasTurbo.ShowHUD` 可以把它隐藏。
+- `underlight/` 的页面还没有用读屏软件试过。在图上圈一处、移动灯，都需要鼠标或触控。
 
 ### 报告障碍
 

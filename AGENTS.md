@@ -5,8 +5,8 @@ name, and test fixture must be safe to publish as written.
 
 ## Where content belongs
 
-- **In this repository:** generic methods, templates, the five modules (`comfyui/`, `prompt-qa/`,
-  `hardware/`, `midjourney/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
+- **In this repository:** the desk for pictures (`underlight/`), generic methods, templates, the five
+  modules of the toolbox (`comfyui/`, `prompt-qa/`, `hardware/`, `midjourney/`, `lab/`) with their skills and tools, synthetic fixtures, and placeholder configs.
 - **Outside this repository:** real production canvases, generated images or videos, prompt
   histories, hostnames, LAN addresses, home paths, private repo names, account identifiers,
   runtime logs, model weights, and any API key, token, cookie, or password.
@@ -16,14 +16,24 @@ Never copy whole files from a private repository without a line-by-line review. 
 
 ## Where things go
 
+- `underlight/` is Underlight Sketchiii, the desk for people who make pictures in ComfyUI. It is shipped alone, so
+  nothing in it may read a file outside it. `underlight/ARCHITECTURE.md` says how it is built, and
+  `python3 underlight/check.py [part ...]` runs its tests.
+- One question has one answer. Which model fits a computer, its files and its terms:
+  `underlight/models/models.json`; `hardware/` reads it. How to word an idea: `underlight/skills/picture-prompt/`;
+  `prompt-qa/skills/prompt-check/` only checks. Training: `underlight/skills/lora-training/`. Known errors of ComfyUI:
+  `comfyui/skills/comfyui/data/errors.json`; the desk's doctor carries a copy.
+- `.claude-plugin/marketplace.json` offers the desk's skills first, then the toolbox, then the comfyui skill alone.
+  No skill is in both of the first two, and every description says when another skill is the right one;
+  `tests/test_skills_and_plugins.py` checks that.
 - `comfyui/`, `prompt-qa/`, `hardware/` and `midjourney/` hold skills that any agent can run,
   low-cost models included. Each skill keeps its hard rules, and its script does the checking and ends in complete
   `NEXT:` commands.
-- `lab/` holds development, training and research for strong agents, and the tools cwc, artfetch,
+- `lab/` holds development, training and research for strong agents, and the tools artfetch,
   gpt-curator and rdbg. Speed-test scripts go in `lab/perf/`, training-set and release-page checks in
   `lab/training/`; their tests are in the root `tests/`.
 - `tools/` holds only the guard: the privacy, secret, workflow and release checks.
-- `midjourney/` is not in the root plugin or the README's install command: it needs Bun and drives
+- `midjourney/` is not in the toolbox plugin or the README's install command: it needs Bun and drives
   a signed-in browser, so people install it by its own guide.
 - Community files (contributing, conduct, security, accessibility) are in `.github/`.
 - A new skill goes under `<module>/skills/<name>/`, its tests under `<module>/tests/`. A new module
@@ -32,7 +42,8 @@ Never copy whole files from a private repository without a line-by-line review. 
 - `workflows/` stays at the root: the release check's workflow policy covers that folder.
 - The README pictures come from `assets/build.py`: `exchange.py` draws the request-to-next-step
   pictures from the tool outputs in `assets/inputs/`, and `pixels.py` draws the opening picture, the
-  module cards and the wordmark. `assets/capture.py` refreshes the inputs by running the tools. Change
+  module cards and the wordmark. The opening picture, the wordmark and
+  the first request picture (`ask-*.svg`) are not on a page at present. `assets/capture.py` refreshes the inputs by running the tools. Change
   the scripts or the inputs, not the SVGs.
 
 ## Two commands

@@ -1,59 +1,87 @@
 <p align="right"><sub><b>English</b> · <a href="README.zh-CN.md">简体中文</a></sub></p>
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="assets/hero-narrow-dark.svg">
-    <source media="(max-width: 700px)" srcset="assets/hero-narrow-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img alt="Random squares on the left settle into a sunset over water on the right" src="assets/hero-light.svg" width="828">
-  </picture>
-</p>
+# Underlight Sketchiii
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img alt="Agent GenOps" src="assets/wordmark-light.svg" height="52">
-  </picture>
-</p>
+A desk for making pictures on your own computer, with ComfyUI. You bring the idea. The AI you already use brings imagination and finds the words for the image model. Your graphics card draws. The desk has no assistant of its own: bring the one you like.
 
-Agent GenOps hands routine local image generation to a coding agent. Its scripts check ComfyUI and prompts, pick models that fit and print the exact next command, so low-cost models like DeepSeek can follow.
+This repository has two doors. **To make pictures, read on.** If you run image models with coding agents, perhaps on servers or several machines, go to the [toolbox and the field manual](#for-people-who-run-image-models-with-agents).
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="assets/ask-narrow-dark.svg">
-    <source media="(max-width: 700px)" srcset="assets/ask-narrow-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/ask-dark.svg">
-    <img alt="You ask: My ComfyUI is at http://127.0.0.1:8188. Check that it can run this workflow. Script checks: OK every node type in the workflow is installed. FAIL node #1 CheckpointLoaderSimple.ckpt_name = 'Illustrious-XL-v2.0.safetensors' is not available. Agent follows: NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0/blob/main/Illustrious-XL-v2.0.safetensors into ComfyUI/models/checkpoints/, then press R in the ComfyUI page" src="assets/ask-light.svg" width="830">
-  </picture>
-</p>
+## Start
 
-## Install
+1. [Download this repository as a zip](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip) and extract all of it.
+2. Open the folder `underlight\setup\windows` and double-click `Install.bat`. Windows asks first, because it does not know the file.
+3. Choose a new folder, or the ComfyUI you already have. The desk then opens in your browser and offers a model that fits your card.
 
-You need Git and Python 3.10 or newer.
+Or leave it to an AI that can run commands on your computer. Give it this sentence:
 
-1. Install the skills. In Claude Code, type these two lines, one after the other:
+> Set up Underlight Sketchiii on this computer. Follow https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
-   ```
-   /plugin marketplace add lepetitprince716-prog/agent-genops
-   ```
+It asks you where to put things, and again before each model it downloads.
 
-   ```
-   /plugin install agent-genops@agent-genops
-   ```
+## What you need
 
-   For Codex, Cursor, Grok Build or pi, run this in a terminal:
+- 64-bit Windows 10 or 11.
+- An NVIDIA card from the GTX 16 or RTX 20 series or newer, with 8 GB of its own memory.
+- 16 GB of main memory. Some models want 24 or 32.
+- 15 GB free for ComfyUI while it is set up; it keeps 4.6. The smallest set to start with, Anima Turbo, is another 5.6 GB, and MOSS-Image is 13.
 
-   ```bash
-   git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
-   mkdir -p ~/.agents/skills
-   ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
-   ```
+Everything was measured on an RTX 5080, where a picture takes about 2 seconds with Anima Turbo and 5 with Krea 2 Turbo. Smaller cards were only imitated there, by holding memory back. Macs, AMD cards and Linux have not been tried.
 
-2. Restart the agent and tell it where you are:
-   - New to ComfyUI: "I have never installed ComfyUI. My GPU has 8 GB and the computer has 16 GB of RAM. Set it up and make my first picture." It checks what the computer can run, then walks you through the install and the model downloads.
-   - Already using it: "This workflow throws an error, have a look." Then paste the error.
+## What you can do today
 
-The agent runs the checks itself, and asks you before it installs, downloads, renders a batch or changes your files.
+- Say what you want to see and get a finished picture. Each new try stays on the same sheet, with its words and settings.
+- Circle one place and say what should be there. Everything outside the circle stays exactly as it was.
+- Hold a lamp over a picture. Light and shade change; lines and colours stay.
+- Put a title, a time and a place on it. The desk proposes three posters, set in real fonts, so no letter comes out wrong.
+- Find your models, styles and old pictures in drawers, and see whether a style fits before you put it on.
+- Open a picture as a ComfyUI graph with a tidy layout, and go on from there.
+- Ask what is wrong when ComfyUI does not start or a picture fails. The doctor names the cause and repairs what it can.
+
+Teaching a model a style from your own pictures works too, but is still on trial. The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
+
+The desk can connect Claude, Codex, Cursor, Gemini CLI, Trae, Cherry Studio and others for you. With an AI on a website, copy the note the desk writes and paste its answer back. You can also write the words yourself.
+
+## What leaves your computer
+
+Drawing happens on your computer, and pictures stay there. What you write to your AI goes to the company behind it, and so does every picture it looks at. The desk itself goes online to download what you agreed to, and to look up node packs.
+
+## What it costs
+
+The desk and ComfyUI are free, and no picture costs anything. Your AI costs what it costs you now. Each model has terms of its own, and some do not allow every commercial use; the desk shows them before the download.
+
+## Getting rid of it
+
+Open `Install.bat` again and choose "Take it out", or ask your AI to. Underlight's one folder is moved aside and its entries leave your AI programs. Pictures and models stay. If ComfyUI came with Underlight, its folder is the one you chose at the start.
+
+How it is built: [underlight/](underlight/).
+
+## For people who run image models with agents
+
+A toolbox for a coding agent that looks after ComfyUI, on this computer or on a server, and a field manual with the method behind it. The scripts do the checking and print the complete next command, so low-cost models can follow along.
+
+### Install the toolbox
+
+You need Git and Python 3.10 or newer. In Claude Code, type these two lines, one after the other:
+
+```
+/plugin marketplace add lepetitprince716-prog/agent-genops
+```
+
+```
+/plugin install agent-genops@agent-genops
+```
+
+The same marketplace has `underlight-sketchiii`, the skills of the desk above, and `genops-comfyui`, the ComfyUI skill alone.
+
+For Codex, Cursor, Grok Build or pi, run this in a terminal:
+
+```bash
+git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
+mkdir -p ~/.agents/skills
+ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
+```
+
+Restart the agent and give it a job: "This workflow throws an error, have a look." It runs the checks itself, and asks before it installs, downloads, renders a batch or changes your files.
 
 <details>
 <summary>Other agents, updates and your own setup</summary>
@@ -68,7 +96,7 @@ The agent runs the checks itself, and asks you before it installs, downloads, re
 
 </details>
 
-## Modules
+### Modules
 
 <p>
   <a href="comfyui/"><picture>
@@ -99,13 +127,11 @@ The agent runs the checks itself, and asks you before it installs, downloads, re
 
 The skills in comfyui, prompt-qa, hardware and midjourney work with any agent; lab assumes a strong one. midjourney needs Bun and your signed-in browser, so you install it by [its own guide](midjourney/).
 
-## Tools
+### Tools
 
 Each one also runs on its own.
 
 - [cwc](underlight/canvas/cwc/) turns a ComfyUI API graph into a laid-out canvas that exports the same prompt.
-- [workbench](comfyui/workbench/) is one ComfyUI canvas with blocks for 18 model architectures.
-- [canvas-turbo](comfyui/canvas-turbo/) keeps graphs of 200 to 500 nodes responsive in the browser.
 - [visual-2afc-eye](prompt-qa/visual-2afc-eye/) ranks pictures by blind side-by-side comparison.
 - [artfetch](lab/artfetch/) finds illustrations across 13 sources and freezes a training set.
 - [gpt-curator](lab/gpt-curator/) screens an image dataset with a vision model.
@@ -113,7 +139,7 @@ Each one also runs on its own.
 
 Two ComfyUI node packs have their own repositories: [comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft), a Midjourney-style draft mode for Anima, and [comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel), faster MOSS-Image sampling.
 
-## Field manual
+### Field manual
 
 The method behind the modules, in fourteen chapters. The agent plans, keeps the budget and remembers; ComfyUI and the cloud services only render; you decide what looks good. Start with [Philosophy](docs/en/00-philosophy.md), then follow your setup:
 
@@ -123,7 +149,7 @@ The method behind the modules, in fourteen chapters. The agent plans, keeps the 
 
 The [index](docs/INDEX.md) lists every chapter, skill, tool and template.
 
-## Starter pack
+### Starter pack
 
 Two MOSS-Image canvases that need no custom nodes, a sweep script and a skill, in [one zip](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip) (568 KB, ComfyUI 0.42 or newer, [release notes](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)).
 

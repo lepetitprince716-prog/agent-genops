@@ -101,12 +101,14 @@ Fixing problems before a push:
 Standard library first. A new dependency needs a reason in the pull request. Code that talks to
 machines takes hosts, paths and credentials from configuration, never from literals.
 
-The repository has five modules, each with its own README: `comfyui/`, `prompt-qa/`, `hardware/` and
+`underlight/` is the desk for pictures: `python3 underlight/check.py` runs its tests, and
+[ARCHITECTURE.md](../underlight/ARCHITECTURE.md) shows how it is built. The toolbox around it has five
+modules, each with its own README: `comfyui/`, `prompt-qa/`, `hardware/` and
 `midjourney/` hold skills that any agent can run, and `lab/` holds development, training and research.
 Each of the first four keeps its tests in its own `tests/` folder and runs them from the module folder
 with `python3 -B -m unittest discover -s tests`; `midjourney/` also needs Bun and Pillow. The scripts in
 `lab/perf/` and `lab/training/` are tested from the root `tests/`. The tools (`underlight/canvas/cwc/`, `lab/rdbg/`, `lab/artfetch/`,
-`lab/gpt-curator/`, `comfyui/workbench/`, `comfyui/canvas-turbo/`, `prompt-qa/visual-2afc-eye/`) have
+`lab/gpt-curator/`, `prompt-qa/visual-2afc-eye/`) have
 their own README with the build and test commands, run from inside the folder. The skills and
 `underlight/canvas/cwc/` use only the Python standard library; the two Rust projects use crates, and a new crate
 needs a reason too. A pull request that touches a module or a tool runs its workflow in
@@ -166,4 +168,4 @@ needs a reason too. A pull request that touches a module or a tool runs its work
 
 优先用标准库。新增依赖要在 pull request 里说明理由。和机器打交道的代码，主机、路径、凭据都从配置里读，不写死在代码里。
 
-仓库分五个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/`、`midjourney/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。前四个模块的测试各在自己的 `tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行；`midjourney/` 还要装 Bun 和 Pillow。`lab/perf/` 和 `lab/training/` 的脚本由根目录的 `tests/` 来测。工具（`underlight/canvas/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`comfyui/workbench/`、`comfyui/canvas-turbo/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能和 `underlight/canvas/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。
+`underlight/` 是画桌：测试用 `python3 underlight/check.py` 跑，怎么搭的写在 [ARCHITECTURE.md](../underlight/ARCHITECTURE.md) 里。它外面的工具箱分五个模块，各有自己的 README：`comfyui/`、`prompt-qa/`、`hardware/`、`midjourney/` 放所有 agent 都能用的技能，`lab/` 放开发、训练和研究。前四个模块的测试各在自己的 `tests/` 里，在模块文件夹下用 `python3 -B -m unittest discover -s tests` 运行；`midjourney/` 还要装 Bun 和 Pillow。`lab/perf/` 和 `lab/training/` 的脚本由根目录的 `tests/` 来测。工具（`underlight/canvas/cwc/`、`lab/rdbg/`、`lab/artfetch/`、`lab/gpt-curator/`、`prompt-qa/visual-2afc-eye/`）各有自己的 README，里面写了构建和测试的命令，要在文件夹里面运行。技能和 `underlight/canvas/cwc/` 只用 Python 标准库；两个 Rust 项目用 crate，新增 crate 同样要说明理由。改动涉及某个模块或工具的 pull request，会运行 `.github/workflows/` 里它的工作流（有的话），`./check changed` 也会按改动路径选测试。

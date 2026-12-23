@@ -2,33 +2,36 @@
 
 English · [中文](INDEX.zh-CN.md)
 
-Agent runs, ComfyUI generates, you enjoy.
+Everything in the repository, by folder. The [README](../README.md) is the way in.
 
 | Area | What it is | Where | Start with |
 |---|---|---|---|
-| comfyui | Daily ComfyUI work: check the server and a workflow, explain errors, starting settings, render, sweep, repaint one part; the workbench canvas and canvas-turbo | `comfyui/` | [comfyui/README.md](../comfyui/README.md) |
+| underlight | Underlight Sketchiii, the desk for pictures in ComfyUI, with its installer, its skills and the list of models that everything else here reads | `underlight/` | [README](../README.md), [ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| comfyui | Daily ComfyUI work: check the server and a workflow, explain errors, starting settings, render, sweep, repaint one part | `comfyui/` | [comfyui/README.md](../comfyui/README.md) |
 | prompt-qa | Prompts in the form each model family reads, with a lint; a review sheet for finished pictures; blind A/B comparison | `prompt-qa/` | [prompt-qa/README.md](../prompt-qa/README.md) |
 | hardware | The model builds a computer can run, with each file to download | `hardware/` | [hardware/README.md](../hardware/README.md) |
 | midjourney | Midjourney prompts checked offline, batches previewed on a numbered sheet, only the picks downloaded | `midjourney/` | [midjourney/README.md](../midjourney/README.md) |
-| lab | The agent-genops method and the LoRA training guide; artfetch, gpt-curator, rdbg, speed-test and training-set scripts, benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
+| lab | The agent-genops method; artfetch, gpt-curator, rdbg, speed-test and training-set scripts, benchmark data | `lab/` | [lab/README.md](../lab/README.md) |
 | Docs | The whole method: 24 rules, architecture, dispatch, render discipline, debugging, performance, inventory, memory | `docs/en/`, `docs/zh/` | [Philosophy](en/00-philosophy.md) |
-| Plugin | Every skill but midjourney as one Claude Code plugin, and the comfyui skill as a plugin of its own | `.claude-plugin/` | [README · Install](../README.md#install) |
+| Plugins | Three Claude Code plugins in one marketplace: the desk's skills, the toolbox without midjourney, and the comfyui skill alone | `.claude-plugin/`, `underlight/.claude-plugin/`, `comfyui/.claude-plugin/` | [README](../README.md#install-the-toolbox) |
 | Templates and workflows | Task packet, handoff, model card and other forms; tiered subagents; three standard SDXL workflows | `templates/`, `workflows/` | [templates/README.md](../templates/README.md) |
 | Companion nodes | Standalone ComfyUI custom node repos that clone directly into `ComfyUI/custom_nodes/` | External repos | [Companion ComfyUI nodes](#companion-comfyui-nodes) |
 | Guard | Privacy scan, secret scan, workflow allowlist, release check, git hooks, CI | `tools/`, `.githooks/`, `check`, `tests/`, `.github/workflows/` | [PRIVACY.md](../PRIVACY.md), [AGENTS.md](../AGENTS.md) |
 
 ## Skills
 
-Seven skills in five modules. The five in comfyui, prompt-qa, hardware and midjourney are written for any
+Nine skills. Three belong to the desk in `underlight/`; six are in the toolbox. The five in comfyui, prompt-qa, hardware and midjourney are written for any
 agent, low-cost models included: each has hard rules and a script that does the checking and prints
-complete next commands. image-prompt, image-qa and model-picker read the comfyui skill next to them, so install
+complete next commands. prompt-check, image-qa and model-picker read the comfyui skill next to them, so install
 them side by side. midjourney needs Bun and drives a signed-in browser, so the plugin leaves it out and
-you install it by its own guide. The two in lab assume a strong coding agent.
+you install it by its own guide. The one in lab assumes a strong coding agent.
 
 | Skill | What it covers | Where |
 |---|---|---|
+| [underlight](../underlight/skills/underlight/SKILL.md) | Making and changing pictures with the desk, from the first day to repairs | `underlight/skills/underlight/` |
+| [picture-prompt](../underlight/skills/picture-prompt/SKILL.md) | Turning an idea into words for the models the desk draws with | `underlight/skills/picture-prompt/` |
 | [comfyui](../comfyui/skills/comfyui/SKILL.md) | Server and workflow checks, 93 known errors with fixes, starting settings for 71 model families, render, sweep and point repair | `comfyui/skills/comfyui/` |
-| [image-prompt](../prompt-qa/skills/image-prompt/SKILL.md) | The prompt form each model family reads, and a lint that runs before rendering | `prompt-qa/skills/image-prompt/` |
+| [prompt-check](../prompt-qa/skills/prompt-check/SKILL.md) | A script that checks finished words before they are drawn, for each model family | `prompt-qa/skills/prompt-check/` |
 | [image-qa](../prompt-qa/skills/image-qa/SKILL.md) | A review sheet where the user clicks what to repaint, and the repaint commands it produces | `prompt-qa/skills/image-qa/` |
 | [model-picker](../hardware/skills/model-picker/SKILL.md) | The anime, general and editing builds that fit a computer's GPU memory and RAM | `hardware/skills/model-picker/` |
 | [midjourney](../midjourney/skills/midjourney/SKILL.md) | Offline prompt lint, paced batches with a numbered sheet, 4K of the picks | `midjourney/skills/midjourney/` |
@@ -95,8 +98,6 @@ Each tool has its own README and tests and sits in the module it serves. They do
 
 | Tool | Module | What it does | Read |
 |---|---|---|---|
-| `workbench` | comfyui | One ComfyUI canvas with blocks for 18 model architectures, folded into flat subgraphs | [README](../comfyui/workbench/README.md) |
-| `canvas-turbo` | comfyui | A front-end extension and node pack that keep graphs of 200 to 500 nodes responsive | [README](../comfyui/canvas-turbo/README.md) |
 | `visual-2afc-eye` | prompt-qa | Blind side-by-side picture comparison with a Bradley-Terry ranking | [README](../prompt-qa/visual-2afc-eye/README.md) |
 | `cwc` | underlight | Compiles a ComfyUI API graph into a grouped, laid-out canvas with native reroutes, and checks that it exports the same prompt | [README](../underlight/canvas/cwc/README.md), [ARCHITECTURE](../underlight/canvas/cwc/docs/ARCHITECTURE.md) |
 | `artfetch` | lab | Searches illustrations across sources, filters by completion, deduplicates across platforms, stages 1536 px JPEG sets | [README](../lab/artfetch/README.md) |
@@ -130,7 +131,7 @@ ComfyUI custom node packs stay in standalone repositories rather than subfolders
 
 ## How it fits together
 
-The docs are for people and the skills are for agents. comfyui, prompt-qa and hardware cover the daily loop around a ComfyUI server: pick a model that fits, write the prompt, check the server and the workflow, render, look at the pictures and repaint what is broken. lab carries the method behind it and the work that needs a strong model: bringing up models, training LoRAs, building datasets and canvases.
+Somebody who wants to make pictures needs only `underlight/`. The rest is for people who run image work with agents: the docs are for them and the skills are for their agents. comfyui, prompt-qa and hardware cover the daily loop around a ComfyUI server: pick a model that fits, write the prompt, check the server and the workflow, render, look at the pictures and repaint what is broken. lab carries the method behind it and the work that needs a strong model: bringing up models, training LoRAs, building datasets and canvases.
 
 The agent-genops skill learns the machine from `LOCAL.md`, dispatches with the task packets and subagents in `templates/`, and renders with the graphs in `workflows/`. `cwc` turns agent-written API graphs into canvases people can read, and `workflows/` is its output. `rdbg` handles the remote Windows render boxes in [Debugging](en/05-debugging.md). `artfetch` and `gpt-curator` prepare training sets for the LoRA line in lora-training.
 
@@ -140,14 +141,15 @@ The guard covers every folder and runs on every commit and push.
 
 | Goal | Start here |
 |---|---|
+| Make pictures on this computer | [README](../README.md#start) |
 | Keep a ComfyUI server working | [comfyui](../comfyui/README.md) |
-| Write a prompt for a model family | [image-prompt](../prompt-qa/README.md#image-prompt) |
+| Write a prompt for a model family | [picture-prompt](../underlight/skills/picture-prompt/SKILL.md), then [prompt-check](../prompt-qa/README.md#prompt-check) |
 | Check finished pictures and repaint parts | [image-qa](../prompt-qa/README.md#image-qa) |
 | Choose a model for a graphics card | [hardware](../hardware/README.md) |
 | Make pictures on Midjourney | [midjourney](../midjourney/README.md) |
 | Train a LoRA | [lora-training](../underlight/skills/lora-training/SKILL.md) |
 | Understand the method | [Philosophy](en/00-philosophy.md), then the [modules in the README](../README.md#modules) |
-| Give your agent the skills | [README · Install](../README.md#install), then fill in `LOCAL.md` for agent-genops |
+| Give your agent the skills | [README](../README.md#install-the-toolbox), then fill in `LOCAL.md` for agent-genops |
 | Set up tiered workers | [templates/agents/](../templates/agents/README.md), with [Dispatch](en/03-dispatch.md) |
 | Drag a workflow into ComfyUI | `*.ui.json` in `workflows/` |
 | Turn an API graph into a clean canvas | [cwc tutorial](../underlight/canvas/cwc/showcase/README.md) |

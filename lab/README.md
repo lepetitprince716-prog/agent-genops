@@ -14,7 +14,8 @@ Everyday ComfyUI work lives in [comfyui](../comfyui/), prompts and picture check
 | [lora-training](../underlight/skills/lora-training/SKILL.md) | Training a LoRA on a stable line, end to end: material, captions, training, evaluation and release |
 
 To install, copy a skill folder into your agent's skills folder (for Claude Code, `.claude/skills/`
-in your project), or install the repository's root plugin, which carries every skill.
+in your project), or install the toolbox plugin (agent-genops) and, for lora-training, the desk's
+(underlight-sketchiii); both are in this repository's marketplace.
 
 ## Tools
 

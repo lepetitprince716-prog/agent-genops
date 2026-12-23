@@ -2,31 +2,32 @@
 
 [English](INDEX.md) · 中文
 
-Agent runs, ComfyUI generates, you enjoy.
-
-躺好收菜。
+仓库里的所有东西，按文件夹列出。第一次来，先看 [README](../README.zh-CN.md)。
 
 | 板块 | 是什么 | 在哪 | 从这里读起 |
 |---|---|---|---|
-| comfyui | ComfyUI 日常：查服务和工作流、解释报错、起步参数、出图、扫参、局部重画；外加 workbench 画布和 canvas-turbo | `comfyui/` | [comfyui/README.zh-CN.md](../comfyui/README.zh-CN.md) |
+| underlight | Underlight Sketchiii，在 ComfyUI 上画图的桌子，带安装程序和技能；模型清单也在这里，别处都读它 | `underlight/` | [README](../README.zh-CN.md)、[ARCHITECTURE.md](../underlight/ARCHITECTURE.md) |
+| comfyui | ComfyUI 日常：查服务和工作流、解释报错、起步参数、出图、扫参、局部重画 | `comfyui/` | [comfyui/README.zh-CN.md](../comfyui/README.zh-CN.md) |
 | prompt-qa | 按模型家族的读法写提示词并检查；成图审图表；盲选两图对比 | `prompt-qa/` | [prompt-qa/README.zh-CN.md](../prompt-qa/README.zh-CN.md) |
 | hardware | 这台电脑能跑哪些模型，以及每个要下载的文件 | `hardware/` | [hardware/README.zh-CN.md](../hardware/README.zh-CN.md) |
 | midjourney | 离线检查 Midjourney 提示词，批量生成编号联系表，只下载选中的图 | `midjourney/` | [midjourney/README.zh-CN.md](../midjourney/README.zh-CN.md) |
-| lab | agent-genops 工作方法和 LoRA 训练指南；artfetch、gpt-curator、rdbg、测速和训练集脚本、测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
+| lab | agent-genops 工作方法；artfetch、gpt-curator、rdbg、测速和训练集脚本、测速数据 | `lab/` | [lab/README.zh-CN.md](../lab/README.zh-CN.md) |
 | 说明书 | 完整的方法：24 条规则、架构、派工、出图纪律、调试、性能、库存、记忆 | `docs/zh/`、`docs/en/` | [理念](zh/00-philosophy.md) |
-| 插件 | 除 midjourney 外的技能打成一个 Claude Code 插件，comfyui 技能另有一个单独的插件 | `.claude-plugin/` | [README · 安装](../README.zh-CN.md#安装) |
+| 插件 | 一个市场里三个 Claude Code 插件：画桌的技能、不含 midjourney 的工具箱、单独的 comfyui 技能 | `.claude-plugin/`、`underlight/.claude-plugin/`、`comfyui/.claude-plugin/` | [README](../README.zh-CN.md#安装工具箱) |
 | 模板与工作流 | 任务包、交接、模型卡等表单；分档 subagent；三张标准 SDXL 工作流 | `templates/`、`workflows/` | [templates/README.md](../templates/README.md) |
 | 伴生节点 | 可直接克隆进 `ComfyUI/custom_nodes/` 的独立自定义节点仓 | 外部独立仓 | [伴生 ComfyUI 节点](#伴生-comfyui-节点) |
 | 护栏 | 隐私扫描、密钥扫描、工作流白名单、发布前核验、git hook、CI | `tools/`、`.githooks/`、`check`、`tests/`、`.github/workflows/` | [PRIVACY.md](../PRIVACY.md)、[AGENTS.md](../AGENTS.md) |
 
 ## 技能
 
-五个模块里一共七个技能。comfyui、prompt-qa、hardware、midjourney 里的技能写给所有 agent，Flash 性价比模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。image-prompt、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。midjourney 要装 Bun，还要操作已登录的浏览器，所以不在插件里，按它自己的说明安装。lab 里的两个技能默认你用的是强模型。
+一共九个技能：三个属于 `underlight/` 的画桌，六个在工具箱里。comfyui、prompt-qa、hardware、midjourney 里的技能写给所有 agent，Flash 性价比模型也算在内：每个技能都有硬规定，配一个脚本，检查由脚本来做，最后给出完整的下一步命令。prompt-check、image-qa 和 model-picker 要读旁边的 comfyui 技能，所以得并排安装。midjourney 要装 Bun，还要操作已登录的浏览器，所以不在插件里，按它自己的说明安装。lab 里的那个技能默认你用的是强模型。
 
 | 技能 | 管什么 | 在哪 |
 |---|---|---|
+| [underlight](../underlight/skills/underlight/SKILL.md) | 用画桌出图、改图，从第一天到出毛病怎么修 | `underlight/skills/underlight/` |
+| [picture-prompt](../underlight/skills/picture-prompt/SKILL.md) | 把点子写成画桌上那些模型读得懂的话 | `underlight/skills/picture-prompt/` |
 | [comfyui](../comfyui/skills/comfyui/SKILL.md) | 查服务和工作流，93 种已知报错和修法，71 个模型家族的起步参数，出图、扫参和按点重画 | `comfyui/skills/comfyui/` |
-| [image-prompt](../prompt-qa/skills/image-prompt/SKILL.md) | 每个模型家族读得懂的提示词写法，以及出图前先跑的检查 | `prompt-qa/skills/image-prompt/` |
+| [prompt-check](../prompt-qa/skills/prompt-check/SKILL.md) | 出图前用脚本检查写好的提示词，每个模型家族各有规则 | `prompt-qa/skills/prompt-check/` |
 | [image-qa](../prompt-qa/skills/image-qa/SKILL.md) | 一张审图表，用户点哪儿要重画，就生成对应的重画命令 | `prompt-qa/skills/image-qa/` |
 | [model-picker](../hardware/skills/model-picker/SKILL.md) | 按显存和内存挑出装得下的二次元、通用和改图模型 | `hardware/skills/model-picker/` |
 | [midjourney](../midjourney/skills/midjourney/SKILL.md) | 离线检查提示词，按节奏分批提交并拼出编号联系表，只取选中的 4K 图 | `midjourney/skills/midjourney/` |
@@ -90,8 +91,6 @@ agent-genops 技能启动时先读本机的 `~/.config/agent-genops/LOCAL.md`，
 
 | 工具 | 模块 | 做什么 | 读起 |
 |---|---|---|---|
-| `workbench` | comfyui | 一张 ComfyUI 画布装下 18 种模型架构的积木，折成扁平子图 | [README](../comfyui/workbench/README.zh-CN.md) |
-| `canvas-turbo` | comfyui | 前端扩展加节点包，让 200 到 500 个节点的大图不卡 | [README](../comfyui/canvas-turbo/README.zh-CN.md) |
 | `visual-2afc-eye` | prompt-qa | 盲选两图对比，最后给 Bradley-Terry 排名 | [README](../prompt-qa/visual-2afc-eye/README.md) |
 | `cwc` | underlight | 把 ComfyUI API 图编译成分组、排版、原生 reroute 走线的画布，并验证导出结果与输入等价 | [README](../underlight/canvas/cwc/README.zh-CN.md)、[ARCHITECTURE](../underlight/canvas/cwc/docs/ARCHITECTURE.md) |
 | `artfetch` | lab | 多来源检索插画，按完成度过滤，跨平台去重，整理成 1536 px JPEG 数据集 | [README](../lab/artfetch/README.md) |
@@ -125,7 +124,7 @@ ComfyUI 自定义节点包保留在各自独立的公开仓库里，不作为子
 
 ## 怎么串起来
 
-说明书写给人，技能写给 agent。comfyui、prompt-qa、hardware 覆盖 ComfyUI 周围的日常循环：挑一个装得下的模型、写提示词、查服务和工作流、出图、看图、把坏的地方重画。lab 放这套循环背后的方法，以及需要强模型的活：上线新模型、训练 LoRA、做数据集和画布。
+想在自己电脑上画图，有 `underlight/` 就够了。其余部分给用 agent 管出图的人：说明书写给人，技能写给 agent。comfyui、prompt-qa、hardware 覆盖 ComfyUI 周围的日常循环：挑一个装得下的模型、写提示词、查服务和工作流、出图、看图、把坏的地方重画。lab 放这套循环背后的方法，以及需要强模型的活：上线新模型、做数据集、测速。
 
 agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/` 的任务包和 subagent，出图时用 `workflows/` 的标准图。`cwc` 把 agent 写的 API 图变成人看得懂的画布，`workflows/` 就是它的产物；`rdbg` 对付[调试](zh/05-debugging.md)篇里远程 Windows 出图机的 PowerShell 问题；`artfetch` 和 `gpt-curator` 为 lora-training 那条 LoRA 产线准备训练集。
 
@@ -135,14 +134,15 @@ agent-genops 技能读 `LOCAL.md` 认识这台机器，派工时用 `templates/`
 
 | 想做的事 | 从这里开始 |
 |---|---|
+| 在自己电脑上画图 | [README](../README.zh-CN.md#开始) |
 | 让 ComfyUI 一直能用 | [comfyui](../comfyui/README.zh-CN.md) |
-| 给某个模型家族写提示词 | [image-prompt](../prompt-qa/README.zh-CN.md#image-prompt) |
+| 给某个模型家族写提示词 | 先看 [picture-prompt](../underlight/skills/picture-prompt/SKILL.md)，写完用 [prompt-check](../prompt-qa/README.zh-CN.md#prompt-check) 检查 |
 | 检查成图、重画局部 | [image-qa](../prompt-qa/README.zh-CN.md#image-qa) |
 | 按显卡挑模型 | [hardware](../hardware/README.zh-CN.md) |
 | 用 Midjourney 出图 | [midjourney](../midjourney/README.zh-CN.md) |
 | 训练一颗 LoRA | [lora-training](../underlight/skills/lora-training/SKILL.md) |
 | 弄懂这套方法 | [理念](zh/00-philosophy.md)，再看 [README 里的模块](../README.zh-CN.md#模块) |
-| 让自己的 agent 用上 | [README · 安装](../README.zh-CN.md#安装)，用 agent-genops 的话再填 `LOCAL.md` |
+| 让自己的 agent 用上 | [README](../README.zh-CN.md#安装工具箱)，用 agent-genops 的话再填 `LOCAL.md` |
 | 配分档 worker | [templates/agents/](../templates/agents/README.md)，配合[派工](zh/03-dispatch.md) |
 | 直接拖进 ComfyUI 出图 | `workflows/` 里的 `*.ui.json` |
 | 把 API 图变成整齐画布 | [cwc 教程](../underlight/canvas/cwc/showcase/README.zh-CN.md) |

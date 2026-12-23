@@ -1,59 +1,87 @@
 <p align="right"><sub><a href="README.md">English</a> · <b>简体中文</b></sub></p>
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="assets/hero-narrow-dark.svg">
-    <source media="(max-width: 700px)" srcset="assets/hero-narrow-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <img alt="左边一片随机方块，往右渐渐收成一幅水上落日" src="assets/hero-light.svg" width="828">
-  </picture>
-</p>
+# Underlight Sketchiii
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img alt="Agent GenOps" src="assets/wordmark-light.svg" height="52">
-  </picture>
-</p>
+在自己电脑上画图用的一张桌子，底下是 ComfyUI。点子你出；你平时用的 AI 帮你想象，再把话写成模型听得懂的样子；画，由你自己的显卡来画。桌上没有自带的助手，你用惯了哪个 AI，就带哪个来。
 
-Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提示词和选模型的技能（skill）都带脚本：检查由脚本来做，最后给出能照抄运行的下一步命令，DeepSeek 这类 Flash 性价比模型也跟得上。
+这个仓库有两扇门。**想画图，接着往下看。** 用编程 agent 管图像模型的，不管是一台服务器还是好几台机器，请走[工具箱和实战手册](#给用-agent-管图像模型的人)。
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark) and (max-width: 700px)" srcset="assets/ask-zh-narrow-dark.svg">
-    <source media="(max-width: 700px)" srcset="assets/ask-zh-narrow-light.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="assets/ask-zh-dark.svg">
-    <img alt="你说：我的 ComfyUI 开在 http://127.0.0.1:8188，看看这个工作流能不能跑。脚本检查：OK every node type in the workflow is installed。FAIL node #1 CheckpointLoaderSimple.ckpt_name = 'Illustrious-XL-v2.0.safetensors' is not available。agent 照做：NEXT: download Illustrious-XL-v2.0.safetensors (illustrious-xl-v2, 6.9 GB) from https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0/blob/main/Illustrious-XL-v2.0.safetensors into ComfyUI/models/checkpoints/, then press R in the ComfyUI page" src="assets/ask-zh-light.svg" width="830">
-  </picture>
-</p>
+## 开始
 
-## 安装
+1. [下载这个仓库的压缩包](https://github.com/lepetitprince716-prog/agent-genops/archive/refs/heads/main.zip)，全部解压。
+2. 打开里面的 `underlight\setup\windows` 文件夹，双击 `Install.bat`。Windows 没见过这个文件，会先问你一句。
+3. 选一个新文件夹，或者选你已经装好的 ComfyUI。装完浏览器里会打开画桌，它会按你的显卡推荐一个跑得动的模型。
 
-先装好 Git 和 Python 3.10 或更新版本。
+也可以全交给 AI，只要它能在你电脑上运行命令。把这句话发给它：
 
-1. 装技能。用 Claude Code 的，在里面先后输入这两行：
+> 帮我在这台电脑上装好 Underlight Sketchiii，照这一页做：https://github.com/lepetitprince716-prog/agent-genops/blob/main/underlight/INSTALL.md
 
-   ```
-   /plugin marketplace add lepetitprince716-prog/agent-genops
-   ```
+装在哪里它会问你，每下载一个模型之前也会再问一次。
 
-   ```
-   /plugin install agent-genops@agent-genops
-   ```
+## 需要什么
 
-   用 Codex、Cursor、Grok Build 或 pi 的，在终端里运行：
+- 64 位的 Windows 10 或 11。
+- NVIDIA 显卡，GTX 16、RTX 20 系列或更新，显存 8 GB 起。
+- 内存 16 GB 起，有些模型要 24 或 32 GB。
+- 装 ComfyUI 时要空出 15 GB，装完占 4.6 GB。模型另算：最小的一套 Anima Turbo 是 5.6 GB，MOSS-Image 是 13 GB。
 
-   ```bash
-   git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
-   mkdir -p ~/.agents/skills
-   ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
-   ```
+所有数字都是在一块 RTX 5080 上测的：Anima Turbo 一张图约 2 秒，Krea 2 Turbo 约 5 秒。更小的显卡只在这块卡上限制显存模拟过，没有用真卡试。Mac、AMD 显卡和 Linux 还没试过。
 
-2. 重开 agent，把你的情况告诉它：
-   - 没用过 ComfyUI：「我没装过 ComfyUI，显卡 8GB，内存 16GB，帮我装好，出第一张图。」它会先看你的电脑能跑什么，再一步步带你装、下模型。
-   - 已经在用：「这个工作流报错了，帮我看看。」再把报错贴给它。
+## 现在能做什么
 
-能自己查的它会自己查；装东西、下载、批量出图、改你的文件之前，都会先问你。
+- 说想看什么，就出一张完整的图。重画多少次都留在同一张纸上，每次用的话和设置也都在。
+- 圈出一处，说想变成什么。圈外面一个像素都不动。
+- 拿一盏灯照在图上。变的只有明暗，线条和颜色不动。
+- 给图写上标题、时间和地点。桌子会先排三张海报让你挑，字用的是真字体，不会写错。
+- 模型、画风和以前的图都收在抽屉里。一个画风配不配得上，用之前就看得出来。
+- 把一张图打开成排得整整齐齐的 ComfyUI 节点图，接着自己改。
+- ComfyUI 打不开、图画不出来，就问它哪里坏了。它会说出原因，能修的当场修。
+
+用自己的图教模型一种画风，现在也能做，但还在试用。画桌有简体中文、繁體中文、English、日本語、한국어五种语言。
+
+Claude、Codex、Cursor、Gemini CLI、Trae、CodeBuddy、Cherry Studio 等，画桌可以替你接好。用网页上的 AI，就把画桌写好的那段话复制过去，再把回答粘回来。不用 AI，自己写也行。
+
+## 什么会离开你的电脑
+
+图在你电脑上画，也留在你电脑上。你对 AI 说的话会发给做这个 AI 的公司，它看过的图也一样。画桌自己只在两种时候上网：下载你点过头的东西，查节点包的信息。
+
+## 要花多少钱
+
+画桌和 ComfyUI 都免费，画多少张都不收钱。你的 AI 原来多少钱，现在还是多少钱。每个模型有自己的使用条款，有些对商用有限制，下载前会先给你看。
+
+## 不想要了
+
+再打开一次 `Install.bat`，选“撤出来”；或者叫你的 AI 来做。Underlight 只有一个文件夹，会被挪到一边，加在各个 AI 程序里的那一条也会去掉。图和模型都留着。如果 ComfyUI 是跟着 Underlight 一起装的，它就在你当初选的那个文件夹里。
+
+想知道它是怎么搭起来的，看 [underlight/](underlight/)。
+
+## 给用 agent 管图像模型的人
+
+一个工具箱，让编程 agent 替你照看 ComfyUI，本机和服务器都行；再加一本实战手册，讲背后的方法。检查由脚本来做，最后给出能照抄运行的下一步命令，便宜的小模型也跟得上。
+
+### 安装工具箱
+
+先装好 Git 和 Python 3.10 或更新版本。用 Claude Code 的，在里面先后输入这两行：
+
+```
+/plugin marketplace add lepetitprince716-prog/agent-genops
+```
+
+```
+/plugin install agent-genops@agent-genops
+```
+
+同一个市场里还有 `underlight-sketchiii`，是上面那张画桌的技能；`genops-comfyui` 只有 ComfyUI 一个技能。
+
+用 Codex、Cursor、Grok Build 或 pi 的，在终端里运行：
+
+```bash
+git clone https://github.com/lepetitprince716-prog/agent-genops.git ~/agent-genops
+mkdir -p ~/.agents/skills
+ln -s ~/agent-genops/{comfyui,prompt-qa,hardware,lab}/skills/* ~/.agents/skills/
+```
+
+重开 agent，给它派个活：“这个工作流报错了，帮我看看。”检查它自己会做；安装、下载、批量出图、改你的文件之前，都会先问你。
 
 <details>
 <summary>别的 agent、更新和你自己的环境</summary>
@@ -68,7 +96,7 @@ Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提�
 
 </details>
 
-## 模块
+### 模块
 
 <p>
   <a href="comfyui/"><picture>
@@ -99,13 +127,11 @@ Agent GenOps 把本地出图的日常活交给编程 agent。管 ComfyUI、提�
 
 comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用，lab 面向能力较强的 agent。midjourney 要装 Bun，还要用你已登录的浏览器，所以按[它自己的说明](midjourney/README.zh-CN.md)单独装。
 
-## 工具
+### 工具
 
 每个都能单独用。
 
 - [cwc](underlight/canvas/cwc/README.zh-CN.md)：把 ComfyUI API 图编译成排好版的画布，导出的 prompt 和原来一致。
-- [workbench](comfyui/workbench/README.zh-CN.md)：一张 ComfyUI 画布装下 18 种模型架构。
-- [canvas-turbo](comfyui/canvas-turbo/README.zh-CN.md)：200 到 500 个节点的大工作流，在浏览器里也不卡。
 - [visual-2afc-eye](prompt-qa/visual-2afc-eye/)：盲选两图对比，给图片排名。
 - [artfetch](lab/artfetch/)：从 13 个来源找插画，冻结成训练集。
 - [gpt-curator](lab/gpt-curator/)：用视觉模型筛图片数据集。
@@ -113,7 +139,7 @@ comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用�
 
 另有两个 ComfyUI 节点包放在独立仓库：[comfyui-blindbox-draft](https://github.com/lepetitprince716-prog/comfyui-blindbox-draft) 给 Anima 加上 Midjourney 式的草稿模式，[comfyui-moss-accel](https://github.com/lepetitprince716-prog/comfyui-moss-accel) 让 MOSS-Image 采样更快。
 
-## 实战手册
+### 实战手册
 
 模块背后的整套方法，一共十四章。agent 管计划、预算和记忆，ComfyUI 和云端服务只管出图，好不好看由你定。先读[理念](docs/zh/00-philosophy.md)，再按你的环境往下读：
 
@@ -123,7 +149,7 @@ comfyui、prompt-qa、hardware、midjourney 里的技能什么 agent 都能用�
 
 每一章、每个技能、工具和模板都列在[索引](docs/INDEX.zh-CN.md)里。
 
-## 入门包
+### 入门包
 
 两张不用装自定义节点的 MOSS-Image 画布、一个扫参脚本和一个技能，打成[一个 zip](https://github.com/lepetitprince716-prog/agent-genops/releases/download/v0.1.0/agent-comfyui-starter-v0.1.0.zip)（568 KB，要 ComfyUI 0.42 或更新版本，[发布说明](https://github.com/lepetitprince716-prog/agent-genops/releases/tag/v0.1.0)）。
 
