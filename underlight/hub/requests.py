@@ -43,12 +43,17 @@ class Request:
 def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any]) -> Request:
     """Asked again, a question stays the same one and tells what is true now."""
     with _changed:
-        known = next((request for request in waiting() if (request.do, request.given) == (do, given)), None)
-        if known and known.facts == facts:
+        known = next((request for request in waiting() if request.do == do and _the_same(request, given, facts)), None)
+        if known and (known.given, known.facts) == (given, facts):
             return known
-        request = replace(known, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
+        request = replace(known, given={**known.given, **given}, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
         _set(request)
     return request
+
+
+def _the_same(asked: Request, given: dict[str, Any], facts: dict[str, Any]) -> bool:
+    """The person reads the facts. Two calls that read alike and contradict each other nowhere are one question."""
+    return asked.given == given or asked.facts == facts and all(asked.given[name] == given[name] for name in asked.given.keys() & given.keys())
 
 
 def read(request: str) -> Request:

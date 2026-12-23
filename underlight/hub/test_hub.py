@@ -15,6 +15,7 @@ from unittest import mock
 
 from underlight.hub import jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
 from underlight.hub.call import Answer, Call, Next
+from underlight.hub.client import plain
 from underlight.hub.troubles import Repair, Trouble
 
 PACK = places.PACK
@@ -138,6 +139,18 @@ class Operations(Bench):
         again = operations.run("fetch", {"size": 9}, self.call)["result"]
         self.assertEqual((first["question"], again["question"], again["asked"]), ("Fetch 9?", "Fetch 4?", first["asked"]))
         self.assertEqual([request.told(self.call)["question"] for request in requests.waiting() if request.id == first["asked"]], ["Fetch 4?"])
+
+    def test_two_calls_that_read_alike_are_one_question(self):
+        first, more, other = (requests.file(self.call, "fetch", given, facts) for given, facts in (({"size": 9, "how": "fast"}, {"size": 9}), ({"size": 9, "more": {"a": 1}}, {"size": 9}), ({"size": 9, "how": "slow"}, {"size": 9})))
+        self.addCleanup(requests.answer, first.id, False, self.fail)
+        self.addCleanup(requests.answer, other.id, False, self.fail)
+        self.assertEqual((more.id, more.given), (first.id, {"size": 9, "how": "fast", "more": {"a": 1}}))
+        self.assertNotEqual(other.id, first.id)
+
+    def test_a_terminal_gets_the_files_of_the_pictures(self):
+        answer = {"ok": True, "result": {"pictures": [{"number": 4, "path": "/x", "file": "D:/shown/4.jpg"}, {"path": "/y"}]}, "next": None}
+        self.assertIn("4: D:/shown/4.jpg", plain(answer))
+        self.assertEqual(plain(answer, "chat"), "")
 
     def test_after_a_no_the_ai_is_told_not_to_ask_again(self):
         asked = operations.run("fetch", {"size": 9}, self.call)["result"]["asked"]

@@ -74,6 +74,9 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
     lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]
+    # the chat gets the pictures themselves, a terminal the files to open
+    if door == "shell" and (files := [f"{picture['number']}: {picture['file']}" if "number" in picture else picture["file"] for picture in answer["result"].get("pictures") or [] if picture.get("file")]):
+        lines.append(f"look_at: {_short(files)}")
     if following := answer["next"]:
         lines.append(_step("NEXT", door, following))
     return "\n".join(lines)
