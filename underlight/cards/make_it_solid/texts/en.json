@@ -1,6 +1,6 @@
 {
  "card.make_it_solid.name": "Make it 3D",
- "card.make_it_solid.line": "Turn it, or save an STL to print. Best with toys, animals, objects.",
+ "card.make_it_solid.line": "Turn it or print it. The back is a guess, a drawn face has no eyes.",
  "card.make_it_solid.note": "Works best: one thing, whole in the picture, seen a little from the side. A drawn person gets a face without eyes and mouth. The back is made up, since the picture does not show it.",
  "card.make_it_solid.example": "This snail, to stand on my shelf",
  "card.make_it_solid.doing": "is making it 3D",
