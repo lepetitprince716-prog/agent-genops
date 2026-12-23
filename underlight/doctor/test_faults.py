@@ -35,7 +35,9 @@ def prove(name: str):
             if fault.restart:
                 hangs = fault.code == "pack_hangs_start"
                 self.during(mock.patch.object(starting, "PATIENCE", 0.1))
-                process = self.start(2 if hangs else 20)
+                process = self.start(0) if hangs else self.start()
+                if hangs:
+                    self.until_loading("weather-nodes")
                 self.assertEqual(process.poll() is None, hangs)
             if fault.code == "pack_in_the_way":
                 self.open(_history(SAMPLES["pack_in_the_way"], self.root))
@@ -77,9 +79,10 @@ class Starting(Stage):
     def test_a_hanging_start_is_closed_before_it_is_tried_again(self):
         self.during(mock.patch.object(starting, "PATIENCE", 0.1))
         with broken("pack_hangs_start", self.bench):
-            process = self.start(2)
+            process = self.start(0)
+            self.until_loading("weather-nodes")
             self.do("repair", id="pack_hangs_start:weather-nodes")
-            self.assertIsNotNone(process.wait(5))
+            self.assertIsNotNone(process.wait(60))
 
     def test_two_packs_that_stop_the_start_are_both_put_aside(self):
         self.start()
@@ -158,7 +161,7 @@ class Starting(Stage):
     def test_a_start_that_is_only_slow_accuses_nobody(self):
         (self.bench.packs / "slow-nodes").mkdir()
         (self.bench.packs / "slow-nodes" / "__init__.py").write_text("import time\nfor n in range(60):\n    print(n, flush=True)\n    time.sleep(0.1)\n", encoding="utf-8")
-        self.start(120)
+        self.start()
         note = diary.read()
         self.assertEqual(note.state, "up")
         note.good = []

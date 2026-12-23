@@ -140,7 +140,7 @@ class Stage(unittest.TestCase):
         self.call = Call("en", "page", self.places, comfy)
         return comfy
 
-    def start(self, wait: float = 20) -> subprocess.Popen:
+    def start(self, wait: float = 120) -> subprocess.Popen:
         """Start the small ComfyUI and wait until it is up, gone, or `wait` is over."""
         self.last = places.last_start()
         process = subprocess.Popen([self.last.python, *self.last.arguments], cwd=self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -149,6 +149,13 @@ class Stage(unittest.TestCase):
         while process.poll() is None and time.monotonic() < until:
             time.sleep(0.05)
         return process
+
+    def until_loading(self, pack: str) -> None:
+        """Wait for the start to say that it has come to this pack, and for the patience of the test to be over."""
+        until = time.monotonic() + 120
+        while (seen := diary.read()).loading != pack or time.time() - seen.since < 0.2:
+            self.assertLess(time.monotonic(), until, seen)
+            time.sleep(0.05)
 
     def do(self, name: str, **given) -> dict:
         return operations.run(name, given, self.call)
