@@ -27,6 +27,7 @@ Look at the picture in your mind until you could answer these. They are for you,
 - What do the colours do?
 - What is large, what is small, what is left empty?
 - What is there because of this idea, and would be missing from any other picture of its kind?
+- If somebody is in it: what does one learn about them here? Whose place is this, whose light? Put anybody else there. If the picture still works, you have not found it yet.
 
 ## Look a second time
 
@@ -57,6 +58,12 @@ For every model:
 ## Give it back
 
 One prompt, ready to use, in a block of its own. Under it one line that says what you added to their idea, or that you added nothing. This line is in the language of their idea: a Korean idea gets a Korean line, also when the prompt is English. What you thought on the way stays with you. No list of variants, no settings and no negative prompt, unless they asked or the card calls for them.
+
+## When somebody comes back
+
+A figure who is in more than one picture drifts, a little further each time. So write down once who they are: the hair with its colour, length and fall, the eyes, the build, and what is only theirs. Show it to the person and keep it. From then on it goes into every prompt word for word, also when you would put it better now.
+
+Clothes may change with the place and the day, as whole outfits that are written down too. Stay with one model and one style, or somebody else comes in.
 
 ## When they want it a little different
 
