@@ -132,5 +132,6 @@
  "desk.lack.have": "我已經有了",
  "desk.lack.put": "「下載」和 {folder} 裡都沒找到。放進其中一個，再按一次。",
  "desk.ai.any": "其他 AI",
- "desk.busy": "ComfyUI 正忙，它一回答，這一頁就接著來。"
+ "desk.busy": "ComfyUI 正在處理很大的東西，例如載入模型。它一回應，這一頁就接著來。十分鐘後還是沒有動靜，就關掉 ComfyUI 的視窗，重新啟動。",
+ "desk.details": "詳細內容"
 }

@@ -22,6 +22,7 @@ _now: dict[tuple[str, str], dict[str, str]] = {}
 
 
 def begin() -> None:
+    _quietly(_doubt)
     _watch_nodes()
     if hasattr(os, "register_at_fork"):
         # A copy of ComfyUI has ComfyUI's own frames. With all threads its cry gets another heading, and nobody takes it for ComfyUI's.
@@ -72,9 +73,11 @@ class _Follower:
         _quietly(lambda: _change(lambda: _now.update({(prompt_id, node_id): _named(prompt_id, node_id)})))
 
     def finish_handler(self, node_id: str, state: Any, prompt_id: str) -> None:
-        _quietly(lambda: _change(lambda: _now.pop((prompt_id, node_id), None)))
+        _quietly(lambda: _went_well(_now[prompt_id, node_id]["node"], self.registry) if (prompt_id, node_id) in _now else None)
+        self.pending_handler(node_id, state, prompt_id)
 
-    pending_handler = finish_handler
+    def pending_handler(self, node_id: str, state: Any, prompt_id: str) -> None:
+        _quietly(lambda: _change(lambda: _now.pop((prompt_id, node_id), None)))
 
     def update_handler(self, *_: Any) -> None:
         pass
@@ -116,6 +119,33 @@ def _change(act: Callable[[], Any]) -> None:
     _file.seek(0)
     # One line, and only the first one counts: an older, longer one may show behind it.
     _file.write(json.dumps({"pid": os.getpid(), "nodes": list(_now.values())}).encode() + b"\n")
+
+
+def _doubt() -> None:
+    """Whatever was at work when the ComfyUI before this one ended has to prove itself again."""
+    before = (diary.read() or diary.Start()).before
+    if not before:
+        return
+    broke = before["broke"].get("node", "")
+    _keep({**diary.doubts(), **{one["node"]: "any" for one in before["at_work"]}, **({broke: "page"} if broke else {})})
+
+
+def _went_well(node: str, registry: Any) -> None:
+    doubt = diary.doubts().get(node)
+    if doubt == "any" or doubt == "page" and _followed(registry):
+        _keep({**diary.doubts(), node: "sound"})
+
+
+def _followed(registry: Any) -> bool:
+    """Whether a page gets the messages of this run. Without one ComfyUI writes none down, and a node whose answer ends it passes."""
+    server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
+    return (getattr(registry, "client_id", None) or getattr(server, "client_id", None)) in getattr(server, "sockets", {})
+
+
+def _keep(doubts: dict[str, str]) -> None:
+    draft = diary.DOUBTS.with_suffix(".new")
+    draft.write_text(json.dumps(doubts), encoding="utf-8")
+    os.replace(draft, diary.DOUBTS)
 
 
 def _ends(error: BaseException | None) -> None:

@@ -62,7 +62,7 @@ class Desk:
         last = places.last_start()
         comfy = Comfy(last.url) if last else None
         state = comfy.state(_SOON) if comfy else "closed"
-        if state == "busy" and not starting.broken_down(last):
+        if state == "busy" and not starting.is_gone(last) and not starting.broken_down(last):
             raise Trouble("comfy_is_busy", Repair("check_computer"))
         return comfy if state == "open" else None
 
@@ -102,7 +102,7 @@ def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
         trouble = answer["trouble"]
-        lines = [f"{trouble['code']}: {trouble['say']}"]
+        lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")])]
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
     lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]

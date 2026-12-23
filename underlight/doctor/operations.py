@@ -91,7 +91,7 @@ def _in_words(call: Call, one: Wrong) -> str:
     """The same for an AI: the sentence, then what to call."""
     told = one.trouble.told(call.language)
     ways = [f"{spelled(call.door, way['do'], way['with']) or 'for the person, on the desk'}: {way['say']}" for way in told["repairs"]]
-    return " | ".join([told["say"], *ways])
+    return " | ".join([told["say"], *filter(None, [told.get("details")]), *ways])
 
 
 def _fine(call: Call, looked: Looked) -> str:

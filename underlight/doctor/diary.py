@@ -21,6 +21,7 @@ T = TypeVar("T")
 _writing = threading.Lock()
 NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
 AT_WORK = NOTE.with_name("at_work.json")
+DOUBTS = NOTE.with_name("doubts.json")
 
 
 @dataclass
@@ -48,6 +49,14 @@ def run(start: Start) -> dict[str, Any]:
     except (OSError, ValueError):
         seen = {}
     return {"began": start.began, "broke": start.broke, "at_work": seen["nodes"] if seen.get("pid") == start.pid else []}
+
+
+def doubts() -> dict[str, str]:
+    """The nodes that were at work when ComfyUI ended, and what became of each: `any` run or only one that a `page` follows proves it sound, `sound` when that has happened."""
+    try:
+        return dict(json.loads(DOUBTS.read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 def read() -> Start | None:

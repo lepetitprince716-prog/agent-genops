@@ -353,6 +353,11 @@ class BrokenDown(InAFolder):
                     self.assertEqual("comfy_is_busy", answer["trouble"]["code"])
                     self.assertEqual((name, given) if name == "wait" else ("check_computer", {}), (answer["trouble"]["repairs"][0]["do"], answer["trouble"]["repairs"][0]["with"]))
 
+    def test_a_silent_program_at_the_address_of_a_closed_comfyui_is_not_comfyui(self):
+        last = self.engine("another program")
+        with mock.patch.object(places, "last_start", lambda: replace(last, pid=4194000)):
+            self.assertIsNone(Desk("chat").running())
+
     def test_the_desk_does_not_wait_for_one_that_broke_down(self):
         self.engine(CRY)
         self.assertIsNone(Desk("chat").running())

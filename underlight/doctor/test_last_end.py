@@ -37,6 +37,7 @@ class Ending(Stage):
     def was_up(self, *nodes: tuple[str, str], broke: dict | None = None) -> None:
         """A ComfyUI that was up a moment ago and is gone, with these nodes at work."""
         self.during(mock.patch.object(diary, "AT_WORK", self.root / "at_work.json"))
+        self.during(mock.patch.object(diary, "DOUBTS", self.root / "doubts.json"))
         diary.AT_WORK.write_text(json.dumps({"pid": 4194000, "nodes": [{"node": node, "pack": pack} for node, pack in nodes]}) + "\nleft of an older line", encoding="utf-8")
         diary.write(diary.Start(pid=4194000, began=time.time() - 60, state="up", folders=[str(self.bench.packs)], good=["underlight-sketchiii"], broke=broke or {}))
 
@@ -46,6 +47,15 @@ class Ending(Stage):
 
     def ends(self) -> dict[str, dict]:
         return {code: told for code, told in self.codes().items() if code in ENDS}
+
+
+    def cry(self, *before: str) -> str:
+        """The captured cry as this ComfyUI would have written it, with these frames before its own."""
+        own = CRY.replace("C:\\ComfyUI_windows_portable\\ComfyUI\\main.py", str(self.root / "main.py"))
+        return own.replace("Stack (most recent call first):\n", "Stack (most recent call first):\n" + "".join(f'  File "{file}", line 5 in work\n' for file in before))
+
+    def frame(self, pack: str) -> str:
+        return str(self.bench.packs / pack / "work.py")
 
 
 class _during:
@@ -65,42 +75,93 @@ class ByItself(Ending):
         self.was_up(broke={"said": "TypeError: Object of type int64 is not JSON serializable", "node": "BadNumber", "pack": "number-nodes"})
         told = self.ends()
         self.assertEqual(list(told), ["answer_ended_comfy"])
-        for word in ("BadNumber", "number-nodes", "int64"):
+        for word in ("BadNumber", "number-nodes"):
             self.assertIn(word, told["answer_ended_comfy"]["say"])
+        self.assertIn("int64", told["answer_ended_comfy"]["details"])
         way = told["answer_ended_comfy"]["repairs"][0]
         answer = self.do(way["do"], **way["with"])
         self.assertTrue(answer["ok"], answer)
         self.assertTrue((self.bench.packs / "number-nodes.disabled").is_dir())
         self.assertEqual(self.ends(), {})
 
-    def test_a_crash_names_the_pack_of_the_one_node_at_work(self):
+    def test_a_crash_in_the_code_of_a_pack_names_the_pack(self):
+        self.pack()
+        for node, home in (("Falls", "number-nodes"), ("KSampler", "")):
+            with self.subTest(node):
+                self.was_up((node, home))
+                self.window(self.cry("ctypes\\__init__.py", self.frame("number-nodes"), str(self.root / "nodes.py")), left=3)
+                told = self.ends()
+                self.assertEqual(list(told), ["comfy_ended_in_pack"])
+                self.assertEqual(told["comfy_ended_in_pack"]["repairs"][0]["with"], {"id": "comfy_ended_in_pack:number-nodes"})
+                self.assertIn("Fatal Python error: Aborted", told["comfy_ended_in_pack"]["details"])
+
+    def test_an_exit_code_alone_names_no_pack_and_says_that_the_cause_is_not_certain(self):
         self.pack()
         self.was_up(("Falls", "number-nodes"))
         for code in (3, 0xC0000005, 0xC0000409, -11):
             with self.subTest(code):
                 self.window("got prompt\n", left=code)
                 told = self.ends()
-                self.assertEqual(list(told), ["comfy_ended_in_pack"])
-                self.assertIn(str(code), told["comfy_ended_in_pack"]["say"])
+                self.assertEqual(list(told), ["comfy_ended_at"])
+                self.assertNotIn("number-nodes", json.dumps(told))
+                self.assertIn("not certain", told["comfy_ended_at"]["say"])
+                self.assertIn(str(code), told["comfy_ended_at"]["details"])
+                self.assertEqual([way["do"] for way in told["comfy_ended_at"]["repairs"]], ["open_desk", "check_computer"])
+
+    def test_a_cry_that_proves_nothing_against_a_pack_names_none(self):
+        self.pack()
+        passing_by = self.cry(str(self.root / "nodes.py"), self.frame("number-nodes"))
+        of_another_program = CRY.replace("Stack (most recent call first):\n", f'Stack (most recent call first):\n  File "{self.frame("number-nodes")}", line 5 in work\n')
+        for cry in (passing_by, of_another_program, self.cry(), self.cry(self.frame("number-nodes")).replace("Stack (", "Current thread 0x00007f3a (")):
+            with self.subTest(cry):
+                self.was_up(("Falls", "number-nodes"))
+                self.window(cry, left=3)
+                self.assertEqual(list(self.ends()), ["comfy_ended_at"])
+
+    def test_a_node_that_ran_well_afterwards_is_no_longer_named(self):
+        self.pack()
+        self.was_up(("Falls", "number-nodes"))
+        self.window(self.cry(self.frame("number-nodes")), left=3, before=True)
+        note = diary.read()
+        diary.write(diary.Start(pid=os.getpid(), began=time.time(), state="up", folders=note.folders, before=diary.run(note)))
+        self.open()
+        at_work._doubt()
+        self.assertEqual(list(self.ends()), ["comfy_ended_in_pack"])
+        at_work._went_well("KSampler", None)
+        self.assertEqual(list(self.ends()), ["comfy_ended_in_pack"])
+        at_work._went_well("Falls", None)
+        self.assertEqual(self.ends(), {})
+
+    def test_a_node_whose_answer_ended_comfyui_proves_itself_only_before_a_page(self):
+        self.was_up(broke={"said": "TypeError: x", "node": "BadNumber", "pack": "number-nodes"})
+        note = diary.read()
+        diary.write(diary.Start(before=diary.run(note)))
+        at_work._doubt()
+        server = mock.Mock(PromptServer=mock.Mock(instance=mock.Mock(client_id=None, sockets={"page": 1})))
+        with mock.patch.dict(sys.modules, {"server": server}):
+            at_work._went_well("BadNumber", mock.Mock(client_id="somebody who left"))
+            self.assertEqual(diary.doubts(), {"BadNumber": "page"})
+            at_work._went_well("BadNumber", mock.Mock(client_id="page"))
+        self.assertEqual(diary.doubts(), {"BadNumber": "sound"})
+        at_work._doubt()
+        self.assertEqual(diary.doubts(), {"BadNumber": "page"})
+
+    def test_what_a_person_reads_first_holds_no_code_and_no_path_in_any_language(self):
+        for language in CARD:
+            texts = json.loads(Path(__file__).with_name("texts").joinpath(f"{language}.json").read_text(encoding="utf-8"))
+            for code in (*ENDS, "pack_misses_module"):
+                for hidden in ("{said}", "{code}", "{python}", "{needs}"):
+                    self.assertNotIn(hidden, texts[f"trouble.{code}"], (language, code))
 
     def test_when_the_node_cannot_be_known_nobody_is_named(self):
         self.pack()
         for nodes in ((), (("Falls", "number-nodes"), ("Rests", "underlight-sketchiii"))):
             with self.subTest(nodes):
                 self.was_up(*nodes)
-                self.window(left=3)
+                self.window(self.cry(self.frame("number-nodes")), left=3)
                 told = self.ends()
                 self.assertEqual(list(told), ["comfy_ended"])
                 self.assertNotIn("number-nodes", json.dumps(told))
-
-    def test_a_node_of_comfyui_is_named_and_no_pack(self):
-        self.pack()
-        self.was_up(("KSampler", ""))
-        self.window(CRY)
-        told = self.ends()
-        self.assertEqual(list(told), ["comfy_ended_at"])
-        self.assertIn("KSampler", told["comfy_ended_at"]["say"])
-        self.assertNotIn("number-nodes", json.dumps(told))
 
     def test_a_node_of_our_own_is_not_hidden(self):
         self.was_up(("Desk", "underlight-sketchiii"))
@@ -108,12 +169,6 @@ class ByItself(Ending):
         with mock.patch.object(places, "PACK", self.bench.packs / "underlight-sketchiii"):
             around = Around(self.call)
             self.assertEqual(last_end.ended(around).trouble(around).code, "comfy_ended_at")
-
-    def test_a_pack_that_stands_in_the_cry_is_named_beside_the_node(self):
-        self.pack()
-        self.was_up(("KSampler", ""))
-        self.window(CRY.replace("Stack (most recent call first):\n", f'Stack (most recent call first):\n  File "{self.bench.packs}{os.sep}number-nodes{os.sep}hook.py", line 5 in hook\n'), left=3)
-        self.assertEqual(self.ends()["comfy_ended_in_pack"]["repairs"][0]["with"], {"id": "comfy_ended_in_pack:number-nodes"})
 
     def test_a_comfyui_that_somebody_closed_did_not_end_by_a_fault(self):
         self.pack()
@@ -137,7 +192,7 @@ class ByItself(Ending):
     def test_after_the_next_start_the_run_before_is_still_told_and_after_one_more_it_is_not(self):
         self.pack()
         self.was_up(("Falls", "number-nodes"))
-        self.window(left=3, before=True)
+        self.window(self.cry(self.frame("number-nodes")), left=3, before=True)
         for start in (1, 2):
             with mock.patch.dict(sys.modules, {"folder_paths": mock.Mock(get_folder_paths=lambda _: [str(self.bench.packs)])}), mock.patch.object(diary, "_follow"), mock.patch.object(diary.atexit, "register"):
                 diary.begin()
@@ -236,8 +291,11 @@ class MissingModule(Ending):
 
     def test_for_any_other_pack_the_sentence_says_what_to_do(self):
         told = self.fails("weather-nodes", requirements=True)
-        for word in ("weather-nodes", "some_package", "requirements.txt", places.last_start().python, "your AI"):
+        for word in ("weather-nodes", "some_package", "your AI"):
             self.assertIn(word, told["say"])
+        for word in ("requirements.txt", places.last_start().python):
+            self.assertNotIn(word, told["say"])
+            self.assertIn(word, told["details"])
         self.assertEqual([way["with"] for way in told["repairs"]], [{"id": "pack_misses_module:weather-nodes"}])
 
 
@@ -270,7 +328,7 @@ class BadNumber:
 progress.ProgressRegistry, nodes.NODE_CLASS_MAPPINGS = ProgressRegistry, {"BadNumber": BadNumber}
 sys.modules.update({"comfy_execution": types.ModuleType("comfy_execution"), "comfy_execution.progress": progress, "nodes": nodes})
 from underlight.doctor import at_work, diary
-diary.NOTE, diary.AT_WORK = here / "start.json", here / "at_work.json"
+diary.NOTE, diary.AT_WORK, diary.DOUBTS = here / "start.json", here / "at_work.json", here / "doubts.json"
 diary.write(diary.Start(pid=__import__("os").getpid(), state="up"))
 at_work.begin()
 registry = ProgressRegistry("p", Graph())
@@ -310,6 +368,14 @@ class AtWork(unittest.TestCase):
 
     def test_a_wanted_end_is_not_written_down(self):
         self.assertEqual(self.ends("exit")[0], {})
+
+    @unittest.skipUnless(hasattr(os, "fork"), "only Linux copies a process")
+    def test_the_cry_of_a_copy_of_comfyui_has_another_heading(self):
+        code = "import faulthandler, os, sys\nfrom underlight.doctor import at_work\nfaulthandler.enable(2, all_threads=False)\nat_work.begin()\nif os.fork() == 0: os.abort()\nos.wait()\nos.abort()"
+        cry = subprocess.run([sys.executable, "-B", "-c", code], cwd=places.PACK.parent, capture_output=True, text=True, timeout=120).stderr
+        copy, own = cry.split("Fatal Python error: Aborted")[1:]
+        self.assertIn("Current thread", copy)
+        self.assertIn("\nStack (most recent call first):", own)
 
     def test_a_mistake_of_ours_never_reaches_the_drawing(self):
         with mock.patch.object(at_work, "_change", side_effect=RuntimeError("x")):

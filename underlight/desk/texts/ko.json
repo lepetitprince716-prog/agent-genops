@@ -132,5 +132,6 @@
  "desk.lack.have": "이미 있어요",
  "desk.lack.put": "다운로드 폴더에도 {folder}에도 없어요. 둘 중 한 곳에 넣고 다시 눌러 주세요.",
  "desk.ai.any": "다른 AI",
- "desk.busy": "ComfyUI가 바빠요. 답이 오면 바로 이어집니다."
+ "desk.busy": "ComfyUI가 모델을 불러오는 것 같은 큰 작업을 하고 있어요. 답이 오면 바로 이어집니다. 10분이 지나도 그대로면 ComfyUI 창을 닫고 다시 켜세요.",
+ "desk.details": "자세히"
 }

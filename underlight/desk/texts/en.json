@@ -132,5 +132,6 @@
  "desk.lack.have": "I have it already",
  "desk.lack.put": "Not in Downloads, nor in {folder}. Put the files into one of them and press again.",
  "desk.ai.any": "Another one",
- "desk.busy": "ComfyUI is busy. The page goes on as soon as it answers."
+ "desk.busy": "ComfyUI is busy with something large, such as loading a model. The page goes on as soon as it answers. If nothing has moved after ten minutes, close ComfyUI's window and start it again.",
+ "desk.details": "Details"
 }

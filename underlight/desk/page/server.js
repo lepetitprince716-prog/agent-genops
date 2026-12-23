@@ -33,15 +33,23 @@ export function told(trouble) {
   return {
     ...trouble,
     say: known(key) ? say(key, trouble.facts) : trouble.say,
+    details: known(`${key}.details`) ? say(`${key}.details`, trouble.facts) : trouble.details,
     repairs: trouble.repairs.map(repair => ({ ...repair, say: known(`${key}.${repair.do}`) ? say(`${key}.${repair.do}`, trouble.facts) : repair.say }))
   }
 }
 
-/** These answer at once unless ComfyUI has its hands full. The others may take as long as they need. */
-const QUICK = new Set(['open_page', 'read_sheet', 'put_on_top', 'choose', 'draw'])
+/** Some questions take long by themselves. A tiny one beside them tells whether ComfyUI answers at all, before three seconds are over. */
+async function feel(going) {
+  while (going()) {
+    const busy = await fetch('/prompt', { signal: AbortSignal.timeout(1500) }).then(() => false, error => error.name === 'TimeoutError')
+    if (going()) heard.busy?.(busy)
+    await new Promise(done => setTimeout(done, 1500))
+  }
+}
 
 export async function ask(name, given = {}) {
-  const slow = QUICK.has(name) && setTimeout(() => heard.busy?.(true), 8000)
+  let going = true
+  const slow = setTimeout(() => feel(() => going), 1000)
   try {
     const answer = await fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
       method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given)
@@ -50,8 +58,9 @@ export async function ask(name, given = {}) {
   } catch {
     return { ok: false, closed: true, trouble: { code: 'comfy_not_running', facts: {}, say: say('desk.closed'), repairs: [] } }
   } finally {
+    going = false
     clearTimeout(slow)
-    if (slow) heard.busy?.(false)
+    heard.busy?.(false)
   }
 }
 

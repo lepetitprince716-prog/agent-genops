@@ -30,7 +30,8 @@ _CRY = re.compile(r"^(?:Fatal Python error|Windows fatal exception): .*", re.M)
 
 @dataclass(frozen=True)
 class End:
-    """`sure`: what this node handed over ended ComfyUI. Otherwise it was only at work then. `node` and `pack` stay empty where nobody can know them."""
+    """`node`: the one at work then, which proves nothing against it. `pack`: the one whose code ended ComfyUI, empty where that is not certain.
+    `sure`: it did so with what this node handed over."""
 
     said: Any = ""
     node: str = ""
@@ -43,8 +44,8 @@ class End:
         if self.card:
             return Trouble("card_full_ended", *(() if around.running else (Repair("open_desk"),)))
         if not self.pack:
-            report = Repair("check_computer", {"report": True})
-            return Trouble("comfy_ended_at", report, node=self.node, said=self.said) if self.node else Trouble("comfy_ended", report, said=self.said)
+            ways = (*(() if around.running else (Repair("open_desk"),)), Repair("check_computer", {"report": True}))
+            return Trouble("comfy_ended_at", *ways, node=self.node, said=self.said) if self.node else Trouble("comfy_ended", *ways, said=self.said)
         code = "answer_ended_comfy" if self.sure else "comfy_ended_in_pack"
         return Trouble(code, out_of_use(around, code, self.pack), pack=self.pack, node=self.node, said=self.said)
 
@@ -61,7 +62,7 @@ def last_end(around: Around) -> Iterator[Wrong]:
     end = ended(around)
     if end is None or _is_over(around, end):
         return
-    yield Wrong(end.trouble(around), "stops", end.pack)
+    yield Wrong(end.trouble(around), "watch" if around.running and not (end.pack or end.card) else "stops", end.pack)
 
 
 @mends("comfy_broke_and_stays")
@@ -99,9 +100,25 @@ def _ended(around: Around) -> End | None:
     at = _only(run["at_work"])
     if at and _put_aside(around, at["pack"]):
         return None
-    # A pack is named beside the node that was at work, never alone: its code may only have been passing by.
-    pack = at and _here(around, at["pack"]) or at and next(filter(None, (_here(around, name) for name in re.findall(r'File "[^"]*[\\/]custom_nodes[\\/]([^"\\/]+)', cry))), "")
-    return End(cry.splitlines()[0][:200] if cry else {"text": "doctor.left_with", "code": str(seen.left)}, at.get("node", ""), pack or "", cry=cry)
+    pack = _whose_code(around, cry) if at else ""
+    return End(cry.splitlines()[0][:200] if cry else {"text": "doctor.left_with", "code": str(seen.left)}, at.get("node", ""), pack, cry=cry)
+
+
+def _whose_code(around: Around, cry: str) -> str:
+    """The pack whose code ComfyUI was running when it broke down. Only ComfyUI's own cry proves that: neither the node at work nor an exit code does.
+
+    A pack that merely called ComfyUI, or was called on the way, is not named.
+    """
+    if not window.is_its_own(cry, around.last):
+        return ""
+    for file, _ in window.frames(cry):
+        if found := re.search(r"[\\/]custom_nodes[\\/]([^\\/]+)", file):
+            return _here(around, found[1])
+        # Python's own modules stand there without their folder.
+        path = Path(around.last.folder, file)
+        if path.is_file() and path.is_relative_to(around.last.places.comfy) and "site-packages" not in path.parts:
+            return ""
+    return ""
 
 
 def _window_of(around: Around, began: float, until: float) -> window.Window | None:
@@ -127,6 +144,8 @@ def _put_aside(around: Around, pack: str) -> bool:
 
 
 def _is_over(around: Around, end: End) -> bool:
+    if around.running and diary.doubts().get(end.node) == "sound":
+        return True
     run = last_run(around)
     if end.card and run and run.trouble and run.trouble.code.startswith("card_full_"):
         return True

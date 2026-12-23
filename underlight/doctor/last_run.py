@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..hub import Next, Trouble, jobs, sheets
+from . import diary
 from .around import Around
 from .checks import Wrong, check
 from .graphs import MEGAPIXEL, Graph, about_a_megapixel, drawings
@@ -101,7 +102,7 @@ def _draw(around: Around, run: Run, graph: Graph) -> Done:
 def _is_over(around: Around, told: Trouble) -> bool:
     """A sheet keeps its trouble for good. What another check looks at itself, or what has been put right since, is not told again."""
     if told.code in ("pack_in_the_way", "answer_ended_comfy", "comfy_ended_in_pack"):
-        return told.facts["pack"] not in around.packs
+        return told.facts["pack"] not in around.packs or diary.doubts().get(told.facts.get("node", "")) == "sound"
     if told.code == "input_picture_gone":
         return (around.call.places.input / told.facts["file"]).exists()
     return told.code in _FOUND_ELSEWHERE

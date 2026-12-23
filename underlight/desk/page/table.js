@@ -2,7 +2,7 @@ import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
 import { desk, drawnFromWords, filmOf, isWall, nameOf, onlyWords, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
-import { openDrawer } from './drawer.js'
+import { exactly, openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
 import { isStrip, strip } from './rulers.js'
 import { slip } from './slip/slip.js'
@@ -208,7 +208,7 @@ export function timeLeft(seconds) {
 function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
-  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
+  return [h('p', {}, trouble.say), exactly(trouble), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), trouble.facts?.files && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('span', {}, trouble.facts.files)), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
     ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? 'key low' : 'key', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
     !repairs.length && trouble.lies && h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw')))]
 }

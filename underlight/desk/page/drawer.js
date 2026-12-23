@@ -33,9 +33,9 @@ export async function openDrawer(name, program = '') {
   await look()
 }
 
-async function look() {
+async function look(given) {
   const name = opened
-  const answer = await ask(ASKS[name])
+  const answer = await ask(ASKS[name], given)
   if (name !== opened) return
   found = answer
   show()
@@ -46,13 +46,16 @@ drawer.addEventListener('click', event => { if (event.target === drawer) drawer.
 
 view(() => {
   if (!opened) return
-  fill(drawer, [spoken(), opened, found, done, asked, desk.trouble], () => h('div', { class: 'inside' },
+  fill(drawer, [spoken(), opened, found, done, asked, desk.trouble, desk.busy], () => h('div', { class: 'inside' },
     h('div', { class: 'head' }, h('h2', {}, say(`desk.title.${opened}`)), h('button', { type: 'button', onclick: () => drawer.close() }, say('desk.close'))),
-    !found ? h('p', {}, say(`desk.reading.${opened}`))
+    !found ? h('p', { role: 'status' }, say(desk.busy ? 'desk.busy' : `desk.reading.${opened}`))
       : found.ok ? INSIDE[opened](found.result)
         : h('p', {}, told(found.trouble).say),
     desk.trouble && h('div', { class: 'wrong', role: 'alert' }, h('p', {}, told(desk.trouble).say), ...told(desk.trouble).repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', onclick: () => doing(offered.do, offered.with) }, offered.say)))))
 })
+
+/** The exact words, for whoever wants them. */
+export const exactly = ({ details }) => details && h('details', { class: 'files' }, h('summary', {}, say('desk.details')), h('span', {}, details))
 
 async function doing(name, given) {
   await act(name, given)
@@ -73,17 +76,19 @@ const one = model => h('li', {},
     ? h('p', { class: 'state' }, say('desk.model.here'))
     : model.runs !== false && h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes_missing) })))
 
-function computer({ computer, wrong, fine }) {
+function computer({ computer, wrong, fine, report }) {
   return [
     h('p', {}, computer),
-    h('ul', {}, ...wrong.map(found => h('li', {}, h('p', {}, told(found).say),
+    h('ul', {}, ...wrong.map(found => h('li', {}, h('p', {}, told(found).say), exactly(told(found)),
       ...told(found).repairs.filter(offered => desk.offers.has(offered.do)).map(offered => h('button', { type: 'button', onclick: () => mend(found, offered) }, offered.say))))),
     done && h('p', {}, done),
-    fine && h('p', { class: 'state' }, fine)
+    fine && h('p', { class: 'state' }, fine),
+    report && h('div', { class: 'lines' }, h('pre', { tabindex: '0' }, report), h('button', { type: 'button', onclick: event => copy(report, event.target) }, say('desk.ai.copy')))
   ]
 }
 
-async function mend(found, offered) {
+async function mend(wrong, offered) {
+  if (offered.do === 'check_computer') return look(offered.with)
   const answer = await act(offered.do, offered.with)
   done = answer?.did ?? ''
   if (opened) await look()

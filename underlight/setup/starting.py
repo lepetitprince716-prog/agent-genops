@@ -49,6 +49,13 @@ class Window:
     at: float
 
 
+def is_gone(last: places.LastStart) -> bool:
+    """Whether the ComfyUI that was started last has ended. Whoever is silent at its address then is another program."""
+    from ..doctor.process import process_began
+
+    return process_began(last.pid) is None
+
+
 def begin(call: Call) -> Started:
     """Starts ComfyUI, or returns the one that is on its way already."""
     last = places.last_start()
@@ -114,6 +121,11 @@ def last_cry(text: str) -> str:
     return "" if _SPEAKS.search(cry) else cry
 
 
+def frames(cry: str) -> list[tuple[str, str]]:
+    """The files and functions of a cry, the one that ran last first."""
+    return _FRAME.findall(cry)
+
+
 def is_its_own(cry: str, last: places.LastStart) -> bool:
     """Whether ComfyUI itself cried. The programs it starts write into the same window, but none of them runs ComfyUI's main thread or the one that draws.
 
@@ -122,7 +134,7 @@ def is_its_own(cry: str, last: places.LastStart) -> bool:
     if "\nStack (most recent call first):" not in cry:
         return False
     program = os.path.normcase(os.path.realpath(last.places.comfy / _MAIN))
-    return any(name in _OWN_THREADS and os.path.normcase(os.path.realpath(Path(last.folder, file))) == program for file, name in _FRAME.findall(cry))
+    return any(name in _OWN_THREADS and os.path.normcase(os.path.realpath(Path(last.folder, file))) == program for file, name in frames(cry))
 
 
 def broken_down(last: places.LastStart) -> Started | None:
