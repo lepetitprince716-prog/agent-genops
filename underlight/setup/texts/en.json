@@ -33,6 +33,7 @@
  "setup.go": "Put it there",
  "setup.amount": "Got {here} of {all}.",
  "setup.nearer": "The rest comes from {place}, which is faster here. The fingerprint is checked at the end.",
+ "setup.hours": "About {n} hours left",
  "setup.minutes": "About {n} minutes left",
  "setup.soon": "Less than a minute left",
  "setup.pause": "You can close this window whenever you like. Open Install again and it goes on from here.",

@@ -32,7 +32,7 @@ class Places(unittest.TestCase):
         self.servers: dict[str, BreakingServer] = {}
         self.moves: list[str] = []
         self.seen: list[int] = []
-        for patch in (mock.patch.dict(nearest._known, clear=True), mock.patch.dict(nearest._small, clear=True), mock.patch.dict(nearest.NUMBERS, listen=30, hush=30, trial=3, decent=1_000_000, worth=0.1, silence=6, pauses=[0.01], again=30)):
+        for patch in (mock.patch.dict(nearest._known, clear=True), mock.patch.dict(nearest._small, clear=True), mock.patch.dict(nearest._compared, clear=True), mock.patch.dict(nearest.NUMBERS, listen=30, hush=30, trial=3, decent=1_000_000, worth=0.1, silence=6, pauses=[0.01], again=30)):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -92,6 +92,25 @@ class Places(unittest.TestCase):
         body = BODY[:60_000]
         self.fetch("crawls", "silent", body=body, size=len(body), proof=hashlib.sha256(body).hexdigest())
         self.assertEqual((self.moves, len(self.log("crawls"))), ([], 1))
+
+    @SOON
+    def test_a_line_that_is_slow_everywhere_arrives_and_goes_on_the_next_day(self):
+        body = BODY[:400_000]
+        sha = hashlib.sha256(body).hexdigest()
+
+        def stop_at(done, _doing):
+            if done > 100_000:
+                raise InterruptedError
+
+        places = [self.at(way, body) for way in ("far", "far_too", "far_as_well")]
+        with self.assertRaises(InterruptedError):
+            nearest.fetch(places, self.target, len(body), sha, stop_at)
+        here = nearest.part_of(self.target).stat().st_size
+        self.assertGreater(here, 100_000)
+        nearest.fetch(places, self.target, len(body), sha, lambda done, doing: self.seen.append(done))
+        self.assertEqual(self.target.read_bytes(), body)
+        self.assertGreaterEqual(min(self.seen[1:]), here - 8192)
+        self.assertEqual(len(self.log("far_too")), 1, "a place that was no faster is not asked again at once")
 
     def test_what_worked_comes_first_the_next_time_and_not_for_ever(self):
         self.fetch("gone", "good")

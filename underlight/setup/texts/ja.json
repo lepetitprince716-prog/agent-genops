@@ -33,6 +33,7 @@
  "setup.go": "ここに置く",
  "setup.amount": "{all} のうち {here} まで完了。",
  "setup.nearer": "残りは、ここから速くつながる {place} から取ります。最後に中身が正しいか照合します。",
+ "setup.hours": "残り約 {n} 時間",
  "setup.minutes": "残り約 {n} 分",
  "setup.soon": "あと 1 分足らずです",
  "setup.pause": "このウィンドウはいつ閉じても大丈夫です。もう一度 Install を開くと、続きから始まります。",

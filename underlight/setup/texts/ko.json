@@ -33,6 +33,7 @@
  "setup.go": "여기에 두기",
  "setup.amount": "{all} 중 {here}까지 받았습니다.",
  "setup.nearer": "나머지는 여기서 더 빠른 {place}에서 받습니다. 다 받으면 지문을 대조합니다.",
+ "setup.hours": "{n}시간쯤 남았습니다",
  "setup.minutes": "{n}분쯤 남았습니다",
  "setup.soon": "1분도 남지 않았습니다",
  "setup.pause": "이 창은 언제 닫아도 됩니다. Install을 다시 열면 여기서부터 이어집니다.",

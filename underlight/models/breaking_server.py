@@ -67,6 +67,8 @@ class BreakingServer:
             return self._short(to, 200, b" <script>location.reload()</script>", "application/octet-stream", told=False)
         if way == "last_byte":
             body = body[:-1] + bytes([body[-1] ^ 1])
+        if way.startswith("far") and self.closing.wait(0.6):
+            return
         if way == "gone":
             return self._short(to, 404, b"")
         if way == "login":
@@ -98,7 +100,7 @@ class BreakingServer:
             end = start + 1000
         if way == "falls_silent":
             end = start + 1000
-        if way == "crawls":
+        if way == "crawls" or way.startswith("far"):
             for at in range(start, end, 2000):
                 to.wfile.write(body[at:at + 2000])
                 if self.closing.wait(0.05):
@@ -106,7 +108,7 @@ class BreakingServer:
         if way == "silent":
             self.closing.wait(60)
             return
-        for at in range(start if way != "crawls" else end, end, 65536):
+        for at in range(end if way == "crawls" or way.startswith("far") else start, end, 65536):
             self.gate.wait()
             to.wfile.write(body[at:min(end, at + 65536)])
         if way == "falls_silent":

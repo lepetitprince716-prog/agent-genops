@@ -28,6 +28,7 @@
  "desk.in_line": "順番を待っています",
  "desk.left.soon": "もうすぐです",
  "desk.left.seconds": "あと {count} 秒ほど",
+ "desk.left.hours": "あと {count} 時間ほど",
  "desk.left.minutes": "あと {count} 分ほど",
  "desk.when_ready": "モデルが届いたら、すぐに描きはじめます。",
  "desk.stopped": "途中で止めました。",

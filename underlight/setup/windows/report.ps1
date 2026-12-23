@@ -29,8 +29,15 @@ function Get-SecondsLeft([DateTime]$Now, [double]$Done, [double]$Total) {
     $first = $script:Lately[0]
     $seconds = ($Now - $first.at).TotalSeconds
     if ($seconds -lt 8 -or $Done -le $first.done) { return -1 }
+    # A connection that just begins would promise days.
     $left = ($Total - $Done) * $seconds / ($Done - $first.done)
-    if ($left -gt 4 * 3600) { -1 } else { [int]$left }
+    if ($left -gt 4 * 3600 -and $seconds -lt 20) { -1 } else { [int][math]::Min($left, 1e9) }
+}
+
+function Format-Left([int]$Seconds) {
+    if ($Seconds -ge 7200) { Say 'setup.hours' @{ n = [math]::Round($Seconds / 3600) } }
+    elseif ($Seconds -ge 60) { Say 'setup.minutes' @{ n = [math]::Ceiling($Seconds / 60) } }
+    elseif ($Seconds -ge 0) { Say 'setup.soon' }
 }
 
 function Set-Note([string]$Text) {

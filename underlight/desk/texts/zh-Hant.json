@@ -28,6 +28,7 @@
  "desk.in_line": "正在排隊，馬上就畫",
  "desk.left.soon": "就快好了",
  "desk.left.seconds": "還要 {count} 秒左右",
+ "desk.left.hours": "還要 {count} 小時左右",
  "desk.left.minutes": "還要 {count} 分鐘左右",
  "desk.when_ready": "模型一到，就畫這一張。",
  "desk.stopped": "沒畫完就停下了。",

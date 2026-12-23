@@ -5,7 +5,7 @@ import { repair, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { timeLeft } from './table.js'
 
-const pace = {}, MOST_SAID = 3 * 3600
+const pace = {}, LONG = 3 * 3600
 
 export function size(bytes) {
   const small = bytes < 1e9
@@ -21,10 +21,10 @@ function secondsLeft(task) {
   if (past.at(-1)?.done !== task.done) past.push({ at: now, done: task.done })
   while (past.length > 2 && past[0].at < now - 30) past.shift()
   const [first, last] = [past[0], past.at(-1)]
-  // the first seconds of a download say nothing about the rest, and nobody plans by a number of many hours
+  // the first seconds of a download say nothing about the rest, and would promise days
   if (last.at - first.at < 8) return 0
   const left = (task.total - task.done) * (last.at - first.at) / (last.done - first.done)
-  return left < MOST_SAID ? left : 0
+  return left < LONG || last.at - first.at > 20 ? left : 0
 }
 
 view(() => {

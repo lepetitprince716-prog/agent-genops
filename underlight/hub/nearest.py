@@ -69,6 +69,8 @@ _busy: dict[str, threading.Lock] = {}
 _small: dict[int, float] = {}
 _known: dict[str, tuple[float, int]] = {}
 """Hosts that did well (1) or badly (-1), and when."""
+_compared: dict[str, float] = {}
+"""Hosts nobody was faster than, and until when that is taken for granted. On a line that is slow everywhere each of many small files would pay for it again."""
 
 
 def fetch(addresses: list[str], target: Path, size: int, proof: Proof, report: Report, moved: Callable[[str], None] = lambda host: None) -> None:
@@ -374,9 +376,9 @@ class _Load:
 
     def _begin(self, line: _Line) -> None:
         self.line = line
-        self.watch = time.monotonic() + NUMBERS["listen"]
-        self.mark = (time.monotonic(), line.got)
         host = _host(line.address)
+        self.watch = max(time.monotonic() + NUMBERS["listen"], _compared.get(host, 0))
+        self.mark = (time.monotonic(), line.got)
         if self.last and host != self.last:
             self.moved(host)
         self.last = host
@@ -394,6 +396,7 @@ class _Load:
         for rival in self.rivals:
             rival.close()
         self.rivals = []
+        _compared[_host(self.line.address)] = time.monotonic() + NUMBERS["again"]
         self.watch = max(self.watch, time.monotonic() + self.again)
         self.again *= 2
 

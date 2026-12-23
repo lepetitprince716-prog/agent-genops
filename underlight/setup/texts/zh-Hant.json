@@ -33,6 +33,7 @@
  "setup.go": "就放這裡",
  "setup.amount": "已下載 {here}，共 {all}。",
  "setup.nearer": "剩下的改從 {place} 下載，這裡連過去比較快。下載完會核對指紋。",
+ "setup.hours": "大約還要 {n} 小時",
  "setup.minutes": "大約還要 {n} 分鐘",
  "setup.soon": "不到一分鐘就好",
  "setup.pause": "這個視窗隨時可以關。再開一次 Install，會從這裡繼續。",

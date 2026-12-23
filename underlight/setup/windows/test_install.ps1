@@ -65,6 +65,10 @@ try {
     foreach ($s in 11..60) { $left = Get-SecondsLeft $began.AddSeconds($s) (1510e6 + ($s - 10) * 5e6) 2000e6 }
     Assert-Equal 48 $left 'a slow start is forgotten'
     $script:Lately = @()
+    foreach ($s in 0..20) { $left = Get-SecondsLeft $began.AddSeconds($s) ($s * 60e3) 2060e6 }
+    Assert-Equal 'About 10 hours left' (Format-Left $left) 'a slow line is told how long it really takes'
+    Assert-Equal 'About 2 hours left|About 119 minutes left|Less than a minute left|' "$(Format-Left 7200)|$(Format-Left 7100)|$(Format-Left 59)|$(Format-Left -1)" 'in words that fit the length'
+    $script:Lately = @()
     [void](Get-SecondsLeft $began 0 2000e6); [void](Get-SecondsLeft $began.AddSeconds(20) 0 2000e6); [void](Get-SecondsLeft $began.AddSeconds(20.1) 1e6 2000e6)
     Assert-Equal 190 (Get-SecondsLeft $began.AddSeconds(30) 100e6 2000e6) 'nor is the wait for the first byte'
 
@@ -158,8 +162,8 @@ try {
     [void](Get-From 'headers')
     Assert-Equal 'User-Agent: Mozilla/5.0 (file downloader), Connection: Close' (("$($asked[1])".Split('|') -notmatch '^(GET /headers/got.bin HTTP/1.1|Host: .*|)$') -join ', ') 'nobody is told who asks'
 
-    Assert-Equal 'https://b, https://c' ((Get-Places ([pscustomobject]@{ own = ''; url = 'https://b'; also = @('https://c') })) -join ', ') 'an empty place of our own is skipped'
-    Assert-Equal 'https://a, https://b' ((Get-Places ([pscustomobject]@{ own = 'https://a'; url = 'https://b'; also = @() })) -join ', ') 'and comes first once it is there'
+    Assert-Equal 'https://b, https://c' ((Get-Places ([pscustomobject]@{ own = @('', ''); url = 'https://b'; also = @('https://c') })) -join ', ') 'an empty place of our own is skipped'
+    Assert-Equal 'https://a, https://b' ((Get-Places ([pscustomobject]@{ own = @('', 'https://a'); url = 'https://b'; also = @() })) -join ', ') 'and comes first once it is there'
     $Beside = Join-Path $Home1 'beside'; [void][IO.Directory]::CreateDirectory($Beside)
     [IO.File]::WriteAllBytes("$Beside\wrong.bin", (New-Object byte[] $bytes.Length)); [IO.File]::WriteAllBytes("$Beside\got [1] (1).bin", $bytes)
     Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name'

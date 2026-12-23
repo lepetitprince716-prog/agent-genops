@@ -187,6 +187,7 @@ function follow(version) {
 export function timeLeft(seconds) {
   if (!(seconds > 0)) return say('desk.drawing')
   if (seconds < 5) return say('desk.left.soon')
+  if (seconds >= 7200) return say('desk.left.hours', { count: Math.round(seconds / 3600) })
   return seconds < 90 ? say('desk.left.seconds', { count: Math.ceil(seconds / 5) * 5 }) : say('desk.left.minutes', { count: Math.round(seconds / 60) })
 }
 

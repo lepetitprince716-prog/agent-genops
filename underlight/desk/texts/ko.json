@@ -28,6 +28,7 @@
  "desk.in_line": "차례를 기다리고 있어요",
  "desk.left.soon": "거의 다 됐어요",
  "desk.left.seconds": "{count}초쯤 남았어요",
+ "desk.left.hours": "{count}시간쯤 남았어요",
  "desk.left.minutes": "{count}분쯤 남았어요",
  "desk.when_ready": "모델이 도착하면 바로 그려요.",
  "desk.stopped": "다 그리기 전에 멈췄어요.",

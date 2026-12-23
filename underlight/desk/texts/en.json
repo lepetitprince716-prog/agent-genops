@@ -28,6 +28,7 @@
  "desk.in_line": "Next in line",
  "desk.left.soon": "Almost there",
  "desk.left.seconds": "About {count} seconds left",
+ "desk.left.hours": "About {count} hours left",
  "desk.left.minutes": "About {count} min left",
  "desk.when_ready": "This will be drawn as soon as the model is here.",
  "desk.stopped": "Stopped before it was finished.",
