@@ -10,7 +10,7 @@ from . import search
 from .families import Family
 from .files import same
 from .fit import Fit
-from .hand import Hand, choices_of, painter
+from .hand import Hand, choice_for, painter
 from .library import Library, Thing
 from .word_styles import word_styles
 
@@ -68,9 +68,8 @@ def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float, sho
         score = search.score(wanted, fields) if wanted else 1
         if not score or thing.file.path.name in others:
             continue
-        choices = choices_of(family) if thing.file.shelf == "diffusion_models" else []
-        own = next((choice for _, choice in choices if painter(choice) == thing.file.path.name), None)
-        way = "in_hand" if same(thing.file.name) == in_hand else "ready" if own else "same_kind" if choices else "nodes"
-        base = Base(thing, family, way, own.id if own else choices[0][1].id if choices else "", lib.used(thing.file.name))
+        choice = choice_for(call, thing, family) if thing.file.shelf == "diffusion_models" else None
+        way = "in_hand" if same(thing.file.name) == in_hand else "nodes" if choice is None else "ready" if painter(choice) == thing.file.path.name else "same_kind"
+        base = Base(thing, family, way, choice.id if choice else "", lib.used(thing.file.name))
         found.append(((ways.index(way), -score, -base.used, not shown(thing), -thing.file.changed), base))
     return [base for _, base in sorted(found, key=lambda one: one[0])], unread

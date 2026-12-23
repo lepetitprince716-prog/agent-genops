@@ -5,7 +5,7 @@ from typing import Any
 
 from ..cards import shelf
 from ..hub import Call, Trouble, near, sheets
-from ..models import catalogue, names_in_comfy, suits
+from ..models import bundle, catalogue, missing, names_in_comfy, suits
 from .families import Family, families
 from .files import FOLDERS
 from .fit import Fit
@@ -83,6 +83,17 @@ def choices_of(family: Family | None) -> list[tuple[shelf.Card, shelf.Choice]]:
     if family is None:
         return []
     return [(card, choice) for card in shelf.cards().values() for choice in card.choices if kind_of(choice) is family]
+
+
+def choice_for(call: Call, thing: Thing, family: Family | None) -> shelf.Choice | None:
+    """The way to draw with a file. A person's own base model is drawn the way the plain one of its kind is, unless its name says that it was made for few steps. For a style it is the first one whose model is here."""
+    choices = [choice for _, choice in choices_of(family)]
+    if thing.file.kind != "base":
+        return next((choice for choice in choices if not missing(call, choice.model)), choices[0] if choices else None)
+    if own := next((choice for choice in choices if painter(choice) == thing.file.path.name), None):
+        return own
+    fast = "turbo" in thing.file.path.name.lower()
+    return next((choice for choice in choices if fast or not bundle(choice.model).get("instead")), choices[0] if choices else None)
 
 
 def _of_file(call: Call, model: str) -> Hand:

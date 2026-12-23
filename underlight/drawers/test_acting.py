@@ -8,7 +8,9 @@ from unittest import mock
 
 from underlight import drawers
 from underlight.cards import drawing, shelf, trying, wearing
-from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, worn
+from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, order, worn
+from underlight.drawers.hand import of_sheet
+from underlight.drawers.library import library
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
 from underlight.drawers.word_styles import word_styles
@@ -196,6 +198,14 @@ class Wearing(Shelf):
         with self.assertRaises(Trouble) as raised:
             self.make(settings={"base": "krea.safetensors"})
         self.assertEqual(raised.exception.code, "base_does_not_fit")
+
+    def test_a_base_model_of_ones_own_is_drawn_the_way_its_kind_wants(self):
+        turbo, plain = "moss_base_turbo_v1.1_int8_convrot.safetensors", "moss_image_base_int8_convrot.safetensors"
+        wanted = {turbo: ("ready", "moss-turbo"), plain: ("ready", "moss"), "my_moss.safetensors": ("same_kind", "moss"), "my_moss_turbo.safetensors": ("same_kind", "moss-turbo")}
+        for name in wanted:
+            made_up.base(self.painters / name, "moss")
+        found, _ = order.bases(self.page, library(self.page), of_sheet(self.page, model="anima"), "", 5)
+        self.assertEqual({base.thing.file.path.name: (base.way, base.choice) for base in found if base.thing.file.path.name in wanted}, wanted)
 
     def test_wearing_is_no_setting_of_a_card_and_nonsense_is_said(self):
         self.assertNotIn("styles", {control.id for control in shelf.card("text_to_picture").controls})

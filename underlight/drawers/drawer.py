@@ -12,7 +12,7 @@ from .acting import the
 from .files import same
 from .finding import may_tell_all
 from .gallery import Picture, gallery, sittings
-from .hand import Hand, choices_of, of_sheet
+from .hand import Hand, choice_for, of_sheet
 from .library import Thing, library
 from .memory import Memory
 from .on_sheets import with_sheet
@@ -67,9 +67,9 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
         })
     facts, file = thing.facts, thing.file
     family = library(call).family(thing)
-    ways = choices_of(family)
+    choice = choice_for(call, thing, family)
     return Answer({
-        "id": file.id, "choice": ways[0][1].id if ways else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
+        "id": file.id, "choice": choice.id if choice else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
         "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "only_words": bool(thing.words_for), "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
     })
 
