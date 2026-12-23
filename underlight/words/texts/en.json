@@ -5,7 +5,9 @@
  "words.between": ", ",
  "words.all_ages": "All ages",
  "words.better": "My AI writes this better",
- "trouble.words_not_understood": "This computer could not make out that sentence.",
- "trouble.words_not_understood.write_letter": "Let my AI write it",
- "trouble.words_not_understood.make": "Draw it with the model that reads my language"
+ "words.unread": "This computer could not make that out, so the picture may show something else",
+ "words.guessed": "This English may be wrong",
+ "words.letters": "This model cannot write “{letters}”",
+ "words.draw_with": "Draw it with {model}",
+ "words.fetch_and_draw": "Draw it with {model}, {size} to download"
 }

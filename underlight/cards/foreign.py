@@ -1,16 +1,28 @@
-"""Words in a language the chosen model does not read. The text encoder of the same drawing puts them into English first."""
+"""Words in a language the chosen model does not read, which the text encoder of the same drawing puts into English first, and letters on a sign that it cannot write."""
 from __future__ import annotations
 
 from typing import Any
 
 from .. import words
-from ..hub import Call, Repair, Trouble, jobs, sheets
-from ..models import called, missing
+from ..hub import Call, Repair, Trouble
+from ..models import RUNS, called, fit, missing, suits
 from . import shelf
 
 
 def reads(choice: shelf.Choice, said: str) -> bool:
     return not choice.reads or not words.is_foreign(said)
+
+
+def surely_reads(choice: shelf.Choice, said: str) -> bool:
+    """Latin letters may be Spanish. Whether they are is only known once the text encoder is there, so they go the same way."""
+    return reads(choice, said) and not (choice.reads and words.perhaps_foreign(said))
+
+
+def writes_them(call: Call, card: shelf.Card, prompt: str, idea: str = "") -> shelf.Choice | None:
+    """A model of this card that writes the signs in these words and runs here. One whose files are here comes first."""
+    able = [one for one in card.choices if one.model and one.writing and not words.unwritten(one.writing, prompt) and reads(one, idea or prompt) and fit(call, one.model) in RUNS]
+    here = [one for one in able if not missing(call, one.model)]
+    return suits(call, here or able) if able else None
 
 
 def in_english(graph: dict[str, Any], sentence: str) -> dict[str, Any]:
@@ -33,13 +45,3 @@ def not_read(call: Call, code: str, card: shelf.Card, choice: shelf.Choice, give
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()
     other = here_first(call, [c for c in card.choices if c.model and not c.reads])
     return Trouble(code, *letter, *((Repair("make", shelf.for_another(card, other, given)),) if other else ()), model=model)
-
-
-@jobs.explains
-def not_understood(call: Call, failure: jobs.Failure) -> Trouble | None:
-    if not failure.kind.endswith("NotUnderstood") or not (sheet := jobs.sheet_of(failure)):
-        return None
-    version = sheets.read(call, sheet).version()
-    card = shelf.card(version.card)
-    given = {"idea": version.idea, "card": card.id, "settings": {name: version.settings[name] for name in version.touched if name in version.settings}, "sheet": sheet}
-    return not_read(call, "words_not_understood", card, card.choice(version.choice), given)

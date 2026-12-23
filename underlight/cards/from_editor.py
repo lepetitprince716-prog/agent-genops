@@ -43,7 +43,7 @@ def _understood(graph: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:
     choice = next((choice for choice in shelf.card(mark["card"]).choices if choice.id == mark.get("choice")), None)
     said = next((id for id, name in mark.get("parts", {}).items() if name == "said"), "")
     words = read_back(shelf.card(mark["card"]), graph, mark)[0] if choice else ""
-    if not words or foreign.reads(choice, words) or graph.get(said, {}).get("class_type") != PLAIN:
+    if not words or foreign.surely_reads(choice, words) or graph.get(said, {}).get("class_type") != PLAIN:
         return graph
     return in_order(foreign.in_english(graph, words.removeprefix(choice.lead)))
 

@@ -1,0 +1,25 @@
+{
+ "shots": [
+  ["Russian", "два пекаря несут огромный хлеб", "два = two; пекаря = bakers; несут = carry; огромный = huge; хлеб = loaf of bread", "Two bakers carry a huge loaf of bread"],
+  ["Spanish", "un apicultor viejo entre colmenas, al amanecer", "apicultor = beekeeper; viejo = old; colmenas = beehives; amanecer = sunrise", "An old beekeeper among beehives, at sunrise"],
+  ["Arabic", "صبي يعزف على الأكورديون في السوق", "صبي = boy; يعزف = plays; الأكورديون = accordion; السوق = market", "A boy plays the accordion in the market"],
+  ["German", "ein Walross mit Zylinder, Ölgemälde", "Walross = walrus; Zylinder = top hat; Ölgemälde = oil painting", "A walrus in a top hat, oil painting"],
+  ["Indonesian", "nenek menjahit di dekat jendela", "nenek = grandmother; menjahit = sews; dekat jendela = by the window", "A grandmother sews by the window"]
+ ],
+ "guests": [
+  "baker",
+  "bakers",
+  "beekeeper",
+  "beehives",
+  "accordion",
+  "walrus",
+  "sews"
+ ],
+ "tongues": [
+  ["a red fox asleep in the snow", "English"],
+  ["una chica come sandía en el tejado", "Spanish"],
+  ["Hund, Strand, Sonnenuntergang", "German"],
+  ["рыжая лиса", "Russian"],
+  ["un vieux phare", "French"]
+ ]
+}

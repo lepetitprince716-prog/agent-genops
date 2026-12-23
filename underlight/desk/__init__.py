@@ -1,3 +1,3 @@
-from . import drawing, letter, opening, waiting
+from . import drawing, letter, noted, opening, waiting
 
 __all__ = ["drawing", "letter", "opening"]

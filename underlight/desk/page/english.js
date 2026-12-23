@@ -16,9 +16,9 @@ function isFirst(version) {
 }
 
 /** Whose the words for the model are. */
-export const from = (who, mine) => mine ? say('desk.wrote_yourself') : who === HERE ? say('words.here') : say('desk.wrote', { who })
+export const from = (who, mine, version) => mine || who === HERE && version && noted(version).unread ? say('desk.wrote_yourself') : who === HERE ? say('words.here') : say('desk.wrote', { who })
 
-const LETTERS = /[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u3400-\u9fff\uac00-\ud7af]/, QUOTED = /["“「『《‘][^"”」』》’]*["”」』》’]/g
+const LETTERS = /(?!\p{Script=Latin})\p{L}/u, QUOTED = /["“「『《‘«„][^"”」』》’»“]*["”」』》’»“]/g
 
 /** The words are still the person's own, and the model of this version reads only others. */
 export function isUnread(version) {
@@ -30,21 +30,25 @@ export function isUnread(version) {
 const RATED = /^safe,\s*/
 export const rating = prompt => prompt.includes('\n') ? '' : prompt.match(RATED)?.[0] ?? ''
 
-/** The words of a sentence this computer may have got wrong. Asked for once. */
-const doubts = new Map()
-function doubted({ idea }) {
-  if (!doubts.has(idea)) {
-    doubts.set(idea, [])
-    ask('unsure_words', { sentence: idea }).then(({ result }) => { if (result?.words.length) { doubts.set(idea, result.words); show() } })
+/** What is to be known about the words of a version: what this computer did not understand, and letters its model cannot write. Asked for once. */
+const known = new Map()
+const NOTHING = {}
+export function noted({ id, prompt = '', written_by }) {
+  const key = [desk.sheet.id, id, prompt].join()
+  if (written_by !== HERE && !prompt.match(QUOTED)) return NOTHING
+  if (!known.has(key)) {
+    known.set(key, NOTHING)
+    ask('about_words', { sheet: desk.sheet.id, version: id }).then(({ result }) => { if (result && Object.keys(result).length) { known.set(key, result); show() } })
   }
-  return doubts.get(idea)
+  return known.get(key)
 }
-export const doubtKey = (version, who) => who === HERE && doubted(version).join()
+export const notedKey = version => version && JSON.stringify(noted(version))
 
 export function under(version, who, mine) {
   if (!version || who !== HERE || mine) return null
-  const words = doubted(version)
-  const said = [words.length > 0 && h('span', { class: 'quiet' }, say('words.unsure', { words: words.join(say('words.between')) })),
-    isFirst(version) && act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } })].filter(Boolean)
+  const { unread, unsure, guessed } = noted(version)
+  const line = unread ? say('words.unread') : unsure ? say('words.unsure', { words: unsure.join(say('words.between')) }) : guessed && say('words.guessed')
+  const said = [line && h('span', { class: 'quiet' }, line),
+    (isFirst(version) || unread) && act('plug', say('words.better'), { onclick: () => { Object.assign(desk, { connecting: true, letterOut: false, turning: false, open: '' }); show() } })].filter(Boolean)
   return said.length > 0 && h('div', { class: 'beneath' }, ...said)
 }

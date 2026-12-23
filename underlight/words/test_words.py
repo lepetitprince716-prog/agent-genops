@@ -3,9 +3,9 @@ import unittest
 from pathlib import Path
 
 from underlight.words import BY, NODE, PLAIN, is_foreign, language
-from underlight.words.arriving import as_drawn
+from underlight.words.arriving import as_drawn, lines, unread
 from underlight.words.english import NotUnderstood, goes_on, in_english
-from underlight.words.reading import known_words, names
+from underlight.words.reading import is_mostly_english, known_words, names, perhaps_foreign
 from underlight.words.unsure import unsure
 
 HERE = Path(__file__).parent
@@ -26,6 +26,23 @@ class Reading(unittest.TestCase):
     def test_letters_to_be_drawn_are_not_foreign_words(self):
         for words, foreign in {"a sign that says 「早安」": False, 'a sign with "猫"': False, "雨": True, "a cat, 糖葫芦": True, "émigré café": False, "ﾈｺ": True}.items():
             self.assertEqual(is_foreign(words), foreign, words)
+
+    def test_every_script_but_the_latin_one_is_foreign(self):
+        for words in ("рыжая лиса спит в снегу", "قطة سوداء على السطح", "แมวสีดำ", "एक बूढ़ा आदमी", "כלב רץ על החוף", "μια γάτα στη στέγη", "ծեր ձկնորս", "შავი კატა", "a girl with a самовар"):
+            self.assertTrue(is_foreign(words), words)
+            self.assertEqual(language(words), "other", words)
+        for words in ("a cat (・ω・)", "Ω on a door", "½ moon, 5² metres", "Dvořák in a café, crème brûlée", "ﬁre", "no. № 5", "Ｂａｒ"):
+            self.assertFalse(is_foreign(words), words)
+
+    def test_latin_letters_may_be_another_language(self):
+        for words in ("un gato negro duerme en el tejado", "faro en la tormenta", "Leuchtturm im Sturm", "une fille avec un parapluie rouge", "seorang gadis dengan payung merah di tengah hujan", "kırmızı şemsiyeli bir kız", "chat noir, toit, pleine lune", 'ein Schild mit "Achtung"'):
+            self.assertTrue(perhaps_foreign(words), words)
+        for words in ("a red fox asleep in the snow", "1girl, solo, school uniform, sitting by the window", "Rem from Re:Zero", "dog", "cat sleeping", "", "a sign with \"una casa con jardín\"", "雨夜的橘猫"):
+            self.assertFalse(perhaps_foreign(words), words)
+
+    def test_what_is_mostly_english_is_counted_in_words(self):
+        for words, mostly in {"a girl with a самовар": True, "Mia рисует кошку": False, "Hatsune Miku на крыше": False, "a girl eating 西瓜 on a red bench": True}.items():
+            self.assertEqual(is_mostly_english(words), mostly, words)
 
     def test_the_language_is_that_of_the_sentence_and_not_of_the_sign(self):
         for words, its in {"下雨的晚上": "zh", "写着「おはよう」的招牌": "zh", "雨の夜": "ja", "비 오는 밤": "ko", "看板에 고양이": "ko", "猫": "zh", "夕立": "ja", "夜市": "zh"}.items():
@@ -164,6 +181,31 @@ class English(unittest.TestCase):
     def test_a_thing_out_of_the_examples_that_nobody_asked_for_is_not_wanted(self):
         self.assertEqual(self.said("소파 옆에 의자", " A chair on a penguin beside a sofa\n", " A chair beside a sofa\n")[0], "A chair beside a sofa")
 
+    def test_a_sentence_in_any_other_language_gets_a_list_of_words_from_the_encoder_first(self):
+        for words, good in {"рыжая лиса спит в снегу": "A red fox sleeps in the snow", "แมวสีดำนอนบนหลังคา": "A black cat lies on the roof", "девушка с красным зонтом": "A girl with a red umbrella"}.items():
+            said, asked = self.said(words, " Russian\n", " a = b; c = d\n", f" {good}\n")
+            self.assertEqual((said, len(asked)), (good, 3), words)
+            self.assertTrue(asked[2].endswith(f"Russian: {words}\nWords: a = b; c = d\nEnglish:"), asked[2][-200:])
+        self.assertEqual(self.said("рыжая лиса", " Russian\n", " a = b\n", " \n", " A red fox\n")[0], "A red fox")
+        self.assertEqual(self.said("3 كلاب و ٤ قطط", " Arabic\n", " x = y\n", " Dogs and cats\n", " Three dogs and four cats\n")[0], "Three dogs and four cats")
+        with self.assertRaises(NotUnderstood):
+            self.said("рыжая лиса", " \n")
+
+    def test_a_thing_out_of_the_examples_of_other_languages_is_not_wanted_either(self):
+        self.assertEqual(self.said("рыжая лиса", " Russian\n", " a = b\n", " A beekeeper\n", " A red fox\n")[0], "A red fox")
+        self.assertEqual(self.said("пасечник", " Russian\n", " пасечник = beekeeper\n", " A beekeeper\n", " A red fox\n")[0], "A beekeeper")
+
+    def test_a_long_text_in_letters_goes_several_sentences_at_a_time(self):
+        said, asked = self.said("Рыжая лиса спит в снегу под старой елью. " * 8, " Russian\n", " a = b\n", " A red fox\n", " Russian\n", " a = b\n", " A red fox\n")
+        self.assertEqual((said, len(asked)), ("A red fox. A red fox.", 6))
+
+    def test_latin_letters_are_only_put_into_english_when_they_are_none(self):
+        self.assertEqual(self.said("faro en la tormenta", " Spanish\n", " faro = lighthouse; tormenta = storm\n", " A lighthouse in the storm\n")[0], "A lighthouse in the storm")
+        said, asked = self.said("kirby inhaling waddle dee", " English\n", " A lighthouse in the storm\n")
+        self.assertEqual((said, len(asked)), ("kirby inhaling waddle dee", 1))
+        for name, its in {"Hatsune Miku": "Japanese", "smol chonky doggo": "English"}.items():
+            self.assertEqual(self.said(name, f" {its}\n", " Something else\n")[0], name)
+
     def test_english_passes_by_and_only_the_rest_of_a_mixed_sentence_is_put_into_it(self):
         ask, asked = answers(" x\n")
         self.assertEqual(in_english('a cat, "早安" on a sign', ask), 'a cat, "早安" on a sign')
@@ -190,6 +232,19 @@ class English(unittest.TestCase):
 
 
 class Arriving(unittest.TestCase):
+    def test_each_line_is_put_into_english_and_what_nobody_understood_is_drawn_as_it_is(self):
+        english = {"雨": "Rain", "啊呜咕噜叽里呱啦": None, "faro en la tormenta": "A lighthouse in the storm", "kirby inhaling waddle dee": "kirby inhaling waddle dee"}.get
+        for words, sentences, now in (
+            ("safe, 雨", ["雨"], {"safe, 雨": "safe, rain"}), ("safe, faro en la tormenta", ["faro en la tormenta"], {"safe, faro en la tormenta": "safe, a lighthouse in the storm"}),
+            ("safe, 啊呜咕噜叽里呱啦", ["啊呜咕噜叽里呱啦"], {"safe, 啊呜咕噜叽里呱啦": "safe, 啊呜咕噜叽里呱啦"}), ("safe, kirby inhaling waddle dee", ["kirby inhaling waddle dee"], {}), ("safe, a cat", [""], {}),
+            ("雨\na cat\n啊呜咕噜叽里呱啦", ["雨", "a cat", "啊呜咕噜叽里呱啦"], {"雨": "Rain", "啊呜咕噜叽里呱啦": "啊呜咕噜叽里呱啦", "雨\na cat\n啊呜咕噜叽里呱啦": "Rain\na cat\n啊呜咕噜叽里呱啦"}),
+        ):
+            self.assertEqual(lines(words, sentences, english), now, words)
+
+    def test_words_that_still_hold_the_sentence_were_not_understood(self):
+        for prompt, idea, still in (("safe, 啊呜咕噜", "啊呜咕噜", True), ("safe, rain", "雨", False), ("safe, blorp zint", "blorp zint", True), ('safe, a sign with the words "早安"', "写着「早安」的牌子", False)):
+            self.assertEqual(unread(prompt, idea), still, prompt)
+
     def test_the_graph_the_document_and_the_facts_hold_the_english_and_no_node_of_ours(self):
         graph = {"1": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "safe, 雨"}}, "2": {"class_type": NODE, "inputs": {"words": ["1", 0], "clip": ["3", 0], "sentence": "雨"}}}
         document = {"workflow": {"nodes": [{"widgets_values": ["safe, 雨"]}], "extra": {"underlight": {"idea": "雨", "prompt": "safe, 雨", "written_by": "", "wrote": "x"}}}}

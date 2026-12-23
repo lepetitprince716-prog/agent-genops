@@ -10,8 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 from underlight import words
-from underlight.cards import pretend, shelf, test_wishes
-from underlight.desk import fonts, letter, opening, waiting
+from underlight.cards import foreign, pretend, shelf, test_wishes
+from underlight.desk import fonts, letter, noted, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.machine import Computer
@@ -170,6 +170,25 @@ class Opening(Desk):
             self.assertTrue(self.do("open_page")["first_start"])
             self.do("choose", begun=True)
             self.assertFalse(self.do("open_page")["first_start"])
+
+    def test_the_page_hears_what_was_not_understood_and_which_letters_cannot_be_written(self):
+        absent = lambda call, model, known=None: [] if model == "anima-turbo" else [{"name": model, "bytes": 13_000_000_000}]  # noqa: E731
+
+        def about(idea, prompt, by=words.BY, model="anima"):
+            sheet = self.do("draw", idea=idea, model=model)["sheet"]
+            sheets.change(self.call, sheet, "v1", prompt=prompt, written_by=by)
+            with mock.patch.object(noted, "missing", side_effect=absent), mock.patch.object(foreign, "missing", side_effect=absent), mock.patch.object(choosing, "missing", side_effect=absent), \
+                    mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+                return self.do("about_words", sheet=sheet, version="v1")
+
+        self.assertEqual(about("啊呜咕噜叽里呱啦", "safe, 啊呜咕噜叽里呱啦"), {"unread": True})
+        self.assertEqual(about("рыжая лиса", "safe, a red fox"), {"guessed": True})
+        self.assertEqual(about("爷爷在吃螺旋藻", "safe, grandfather eating algae"), {"unsure": ["螺旋藻"]})
+        self.assertEqual(about("下雨的晚上", "safe, a rainy night"), {})
+        self.assertEqual(about("a cat", "safe, a cat", by=""), {})
+        sign = about("写着「早安」的牌子", 'safe, a sign with the words "早安"')
+        self.assertEqual((sign["letters"], sign["instead"]), (["早安"], {"model": "moss-turbo", "loads": "moss-turbo", "name": "MOSS-Image Turbo", "bytes": 13_000_000_000}))
+        self.assertEqual(about("写着「早安」的牌子", "写着「早安」的牌子", by="", model="moss-turbo"), {})
 
     def test_the_page_knows_which_model_reads_only_english(self):
         card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)
@@ -453,12 +472,12 @@ class Page(unittest.TestCase):
             const { isUnread, rating } = await import('./english.js')
             const one = more => isUnread(paper('a', { written_by: '', ...more }).versions[0])
             console.log(JSON.stringify([
-              one({ prompt: 'safe, 雪地里的狐狸' }), one({ prompt: 'safe, a sign with the words "老王"' }), one({ prompt: '雪地里的狐狸', choice: 'other' }), one({ prompt: '雪地里的狐狸', wrote: true }),
+              one({ prompt: 'safe, 雪地里的狐狸' }), one({ prompt: 'safe, a sign with the words "老王"' }), one({ prompt: '雪地里的狐狸', choice: 'other' }), one({ prompt: '雪地里的狐狸', wrote: true }), one({ prompt: 'safe, рыжая лиса' }), one({ prompt: 'safe, crème brûlée' }),
               rating('safe, a cat'), rating('a safe, a cat')
             ]))
             process.exit(0)
         """
-        self.assertEqual(self.played(code), [True, False, False, False, "safe, ", ""])
+        self.assertEqual(self.played(code), [True, False, False, False, True, False, "safe, ", ""])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_finds_the_card_somebody_means(self):

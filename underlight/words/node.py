@@ -10,12 +10,12 @@ import comfy.utils
 from comfy_api.latest import io
 from comfy_execution.utils import get_executing_context
 
-from .arriving import arrived, as_drawn
-from .english import goes_on, in_english
-from .reading import is_foreign
+from .arriving import arrived, as_drawn, lines
+from .english import NotUnderstood, in_english
 
 _KEPT = 200
-_known: OrderedDict[str, str] = OrderedDict()
+_known: OrderedDict[str, str | None] = OrderedDict()
+"""What each sentence is in English, or nothing when it was not understood."""
 
 
 class InEnglish(io.ComfyNode):
@@ -43,26 +43,23 @@ class InEnglish(io.ComfyNode):
 
     @classmethod
     def execute(cls, words: str, clip: Any, sentence: str = "") -> io.NodeOutput:
-        said = {line: _put(line, sentence.split("\n"), clip) for line in words.split("\n")}
-        english = "\n".join(said[line] for line in words.split("\n"))
-        now = {**said, words: english}
+        now = lines(words, sentence.split("\n"), lambda said: _english(said, clip))
         for held in (cls.hidden.prompt, cls.hidden.extra_pnginfo):
             as_drawn(held, now, str(cls.hidden.unique_id))
         if job := get_executing_context():
             arrived(job.prompt_id, now, str(cls.hidden.unique_id))
-        return io.NodeOutput(english.strip())
+        return io.NodeOutput(now.get(words, words).strip())
 
 
-def _put(line: str, sentences: list[str], clip: Any) -> str:
-    if not is_foreign(line):
-        return line
-    sentence = max((one.strip() for one in sentences if one.strip() and one.strip() in line), key=len, default=line)
+def _english(sentence: str, clip: Any) -> str | None:
     if sentence not in _known:
-        _known[sentence] = in_english(sentence, lambda asked, most: _answer(clip, asked, most))
+        try:
+            _known[sentence] = in_english(sentence, lambda asked, most: _answer(clip, asked, most))
+        except NotUnderstood:
+            _known[sentence] = None
         while len(_known) > _KEPT:
             _known.popitem(last=False)
-    english = _known[sentence]
-    return line.replace(sentence, english if line.startswith(sentence) else goes_on(english))
+    return _known[sentence]
 
 
 def _answer(clip: Any, asked: str, most: int) -> str:

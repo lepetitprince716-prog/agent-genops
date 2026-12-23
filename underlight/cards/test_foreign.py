@@ -6,6 +6,8 @@ from underlight.cards import drawing, foreign, from_editor, shelf, turning
 from underlight.cards.test_cards import Desk
 from underlight.desk import drawing as _  # noqa: F401  the page draws with it
 from underlight.hub import jobs, operations, sheets
+from underlight.machine import Computer
+from underlight.models import choosing
 from underlight.words.arriving import arrived
 
 SENTENCE, ENGLISH = "雨夜的橘猫", "An orange cat on a rainy night"
@@ -78,15 +80,44 @@ class Foreign(Desk):
         self.assertEqual((told[0], told[2]), (f"safe, {ENGLISH}",) * 2)
         self.assertTrue(all(one.startswith(f"safe, {ENGLISH}, ") for one in (told[1], told[3])), told)
 
-    def test_a_sentence_nobody_understood_offers_the_ways_out(self):
+    def test_a_sentence_nobody_understood_is_drawn_and_the_sheet_knows_it(self):
         sheet, _ = self.drawn()
-        self.running(sheet)
-        failure = jobs.Failure("underlight.words.english.NotUnderstood", SENTENCE, graph=jobs._running["p1"].graph)
-        trouble = jobs.explained(self.call("page"), failure)
-        self.assertEqual((trouble.code, [repair.do for repair in trouble.repairs]), ("words_not_understood", ["write_letter", "make"]))
-        again = drawing.make(self.call("page"), **trouble.repairs[1].given).result
-        its = sheets.read(self.call("page"), again["sheet"]).version()
-        self.assertEqual((again["sheet"], its.choice, its.prompt), (sheet, "moss-turbo", SENTENCE))
+        node = self.running(sheet)
+        arrived("p1", {f"safe, {SENTENCE}": f"safe, {SENTENCE}"}, node)
+        its = sheets.read(self.call("page"), sheet).version()
+        self.assertEqual((its.prompt, its.written_by), (f"safe, {SENTENCE}", words.BY))
+        self.assertTrue(words.unread(its.prompt, its.idea))
+
+    def test_any_other_language_goes_the_same_way(self):
+        for idea in ("рыжая лиса спит в снегу", "un gato negro duerme en el tejado", "แมวสีดำนอนบนหลังคา"):
+            self.assertEqual(self.node(self.drawn(idea)[1][1], words.NODE)[1]["sentence"], idea)
+        self.assertEqual(self.node(self.drawn("un gato negro duerme en el tejado", model="moss-turbo")[1][1], words.NODE), (None, None))
+
+    def test_what_an_ai_wrote_in_latin_letters_is_never_doubted(self):
+        drawing.make(self.call("chat"), "x", prompt="safe, hatsune miku, twintails, detached sleeves", model="anima", written_by="Claude")
+        self.assertEqual(self.node(self.started.call_args.args[1], words.NODE), (None, None))
+
+    def choice(self, idea, *here, sheet="", **given):
+        def missing(call, model, known=None):
+            return [] if model in here else [{"name": model, "bytes": 13_000_000_000}]
+
+        with mock.patch.object(drawing, "missing", side_effect=missing), mock.patch.object(foreign, "missing", side_effect=missing), mock.patch.object(choosing, "missing", side_effect=missing), \
+                mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+            made = drawing.make(self.call("page"), idea, sheet=sheet, **given).result
+        return sheets.read(self.call("page"), made["sheet"]).version().choice
+
+    def test_a_sign_goes_to_a_model_that_writes_letters_when_one_is_here(self):
+        for idea, here, choice in (
+            ('a fox beside a sign, "NO ENTRY"', ("anima-turbo", "moss-turbo"), "moss-turbo"), ('a fox beside a sign, "NO ENTRY"', ("anima-turbo", "moss"), "moss"), ('a fox beside a sign, "NO ENTRY"', ("anima-turbo",), "anima"),
+            ("a fox beside a sign", ("anima-turbo", "moss-turbo"), "anima"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo"), "krea2"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo", "moss-turbo"), "moss-turbo"),
+        ):
+            self.assertEqual(self.choice(idea, *here), choice, (idea, here))
+        self.assertEqual(self.choice('a sign, "NO ENTRY"', "anima-turbo", "moss-turbo", model="anima"), "anima", "who chose a model keeps it")
+
+    def test_an_ai_hears_that_the_letters_will_not_be_right(self):
+        prompt = 'a wooden sign with the words "小心恐龙", ferns'
+        self.assertEqual(drawing.make(self.call("chat"), "x", prompt=prompt, model="anima").result["letters_it_cannot_write"], ["小心恐龙"])
+        self.assertNotIn("letters_it_cannot_write", drawing.make(self.call("chat"), "x", prompt=prompt, model="moss-turbo").result)
 
     def test_a_run_from_the_editor_goes_the_same_way(self):
         _, (_, graph, *_, canvas, _, _) = self.drawn("a cat")

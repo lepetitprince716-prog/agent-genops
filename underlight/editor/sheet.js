@@ -206,7 +206,7 @@ let asked = null
 /** The letter for an AI and a place for its answer, open until the words are others. */
 export async function askAi() {
   asked = values().words
-  showSlip(say('trouble.words_not_understood'), [])
+  showSlip(say('words.better'), [])
   note.firstChild.textContent = await copyLetter()
 }
 

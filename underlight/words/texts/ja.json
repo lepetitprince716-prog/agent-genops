@@ -5,7 +5,9 @@
  "words.between": "、",
  "words.all_ages": "全年齢",
  "words.better": "自分の AI ならもっとうまく書けます",
- "trouble.words_not_understood": "この文は、このパソコンでは読み取れませんでした。",
- "trouble.words_not_understood.write_letter": "自分の AI に書いてもらう",
- "trouble.words_not_understood.make": "この言語が読めるモデルで描く"
+ "words.unread": "この文は読み取れなかったので、違う絵になっているかもしれません",
+ "words.guessed": "この英語は間違っているかもしれません",
+ "words.letters": "このモデルは「{letters}」と書けません",
+ "words.draw_with": "{model} で描く",
+ "words.fetch_and_draw": "{model} で描く（{size} のダウンロード）"
 }

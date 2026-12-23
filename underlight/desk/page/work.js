@@ -26,7 +26,8 @@ import { wallNote } from './wall/note.js'
 import { forNextWall } from './wall/rating.js'
 import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
-import { doubtKey, from as whose, HERE, isUnread, rating, under } from './english.js'
+import { from as whose, HERE, isUnread, notedKey, rating, under } from './english.js'
+import { letters } from './unwritten.js'
 
 const form = $('work')
 
@@ -54,8 +55,8 @@ function fit(text) {
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
-const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, hands, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
+const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), signPlace = h('div', { class: 'contents' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
+$('notes').after(head, idea.place, before, hands, body, signPlace, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
 const begin = () => { const { go, off } = press(); if (!off) go?.() }
 form.onsubmit = event => { event.preventDefault(); begin() }
 
@@ -201,13 +202,15 @@ view(() => {
   const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall')) && desk.prompt === null
   const lead = rating(written), rated = lead || rating(version?.prompt ?? ''), plain = written.slice(lead.length)
   prompt.dataset.lead = lead
-  fill(body, [spoken(), body.hidden, !body.hidden && doubtKey(version, who), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain], () => {
+  fill(body, [spoken(), body.hidden, !body.hidden && notedKey(version), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain], () => {
     if (body.hidden) return []
-    const from = whose(who, mine), whole = on => () => { desk.reads = on; show() }
+    const from = whose(who, mine, version), whole = on => () => { desk.reads = on; show() }
     all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
     return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, plain), all)
       : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
   })
+  const drawn = kind === 'made' && version.state === 'done' && version.card && version
+  fill(signPlace, drawn && [spoken(), version.id, notedKey(drawn)], () => drawn ? letters(drawn) : [])
   body.classList.toggle('whole', desk.reads)
   if (!body.hidden && !folded) {
     if (prompt.value !== plain) prompt.value = plain

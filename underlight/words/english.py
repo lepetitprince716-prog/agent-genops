@@ -8,14 +8,16 @@ from functools import lru_cache
 
 from .mending import articles, is_light, mended, redescribed, undescribed
 from .places import placed
-from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, names, without_laughter
+from .others import from_another
+from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, names, perhaps_foreign, without_laughter
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
 Known = list[tuple[str, str]]
 _HEAD = "A translator puts ideas for pictures into plain English. Every person, animal, thing, place, colour and light is kept. Nothing is added. The words that are given are used.\n\n"
 _LONG = 70
-_SENTENCE = re.compile(r"(?<=[。！？!?\n])\s*|(?<=[다요죠까]\.)\s+")
+_LONG_IN_LETTERS = 200
+_SENTENCE = re.compile(r"(?<=[。！？!?\n؟।۔])\s*|(?<=[다요죠까]\.)\s+|(?<=[a-z\u00df-\u1cff]{2}\.)\s+")
 _CLAUSE = re.compile(r"[，、；;,\n]\s*|(?<=[。！？!?])\s*")
 _ENDS = "。．.,，、；;：: \n"
 _COUNTED = {"1": ("one", "a", "an"), "2": ("two", "pair", "couple"), "3": ("three",), "4": ("four",), "5": ("five",), "6": ("six",), "7": ("seven",), "8": ("eight",), "9": ("nine",), "10": ("ten",), "11": ("eleven",), "12": ("twelve", "dozen")}
@@ -37,24 +39,26 @@ class NotUnderstood(Exception):
 
 def in_english(words: str, ask: Ask) -> str:
     """Line by line. What is English already stays as it is, and in a sentence that is mostly English only the rest is put into it."""
-    return "\n".join(_line(line, ask) if is_foreign(line) else line for line in words.strip().split("\n"))
+    return "\n".join(_line(line, ask) if is_foreign(line) or perhaps_foreign(line) else line for line in words.strip().split("\n"))
 
 
 def _line(line: str, ask: Ask) -> str:
-    if is_mostly_english(line):
+    if is_foreign(line) and is_mostly_english(line):
         return _pieces(line, ask)
-    if len(line) <= _LONG:
+    most = _LONG_IN_LETTERS if language(line) == "other" else _LONG
+    if len(line) <= most:
         return _whole(line, ask)
-    parts = _parts(line)
-    return " ".join(f"{_whole(part, ask).rstrip('.')}." for part in [part for part in parts if not is_noise(part)] or parts[:1])
+    parts = _parts(line, most)
+    said = [(part, _whole(part, ask)) for part in [part for part in parts if not is_noise(part)] or parts[:1]]
+    return line if all(part.strip() == english for part, english in said) else " ".join(f"{english.rstrip('.')}." for _, english in said)
 
 
-def _parts(line: str) -> list[str]:
+def _parts(line: str, most: int) -> list[str]:
     """Sentences, as many together as the model can hold at once."""
     parts: list[str] = []
     for sentence in filter(str.strip, _SENTENCE.split(line)):
-        if parts and len(parts[-1]) + len(sentence) <= _LONG:
-            parts[-1] += sentence
+        if parts and len(parts[-1]) + len(sentence) <= most:
+            parts[-1] += sentence if most == _LONG else f" {sentence}"
         else:
             parts.append(sentence)
     return parts
@@ -76,6 +80,8 @@ def _pieces(line: str, ask: Ask) -> str:
 
 def _whole(words: str, ask: Ask) -> str:
     words = without_laughter(words).strip()
+    if language(words) == "other":
+        return _from_another(words, ask)
     if is_noise(words):
         raise NotUnderstood(words)
     alone = known_words(words)
@@ -99,6 +105,16 @@ def _whole(words: str, ask: Ask) -> str:
     return mended(words, english, alone, lost)
 
 
+def _from_another(words: str, ask: Ask) -> str:
+    said = LETTERING.sub(_in_marks, words.replace("\n", " "))
+    for answer in from_another(said, is_foreign(words), ask):
+        if answer == said:
+            return words
+        if english := _usable(words, answer):
+            return english
+    raise NotUnderstood(words)
+
+
 def _ways(words: str) -> tuple[Callable[[str, Known, Ask], str | None], ...]:
     """Where several people each do something of their own, one long answer mixes up who does what."""
     busy = [clause for clause in _CLAUSE.split(words) if any({*english.split()} & _PEOPLE for _, english in known_words(clause))]
@@ -117,9 +133,10 @@ def _as_it_is(words: str, _: Known, ask: Ask) -> str:
 
 def _with_english_words_in_it(words: str, lost: Known, ask: Ask) -> str | None:
     """What it would not take from the list it copies from the sentence."""
+    its = language(words)
     for word, english in lost:
         words = words.replace(word, f" {english.split(',')[0]} ")
-    return ask(_asked(words), _room(words)) if lost else None
+    return ask(_asked(words, its), _room(words)) if lost else None
 
 
 def _clause_by_clause(words: str, _: Known, ask: Ask) -> str | None:
@@ -140,9 +157,13 @@ def _room(words: str) -> int:
     return 24 + int(len(words) * 1.8)
 
 
-def _asked(words: str) -> str:
-    said = LETTERING.sub(lambda its: f'"{next(filter(None, its.groups()))}"', words.replace("\n", " "))
-    return _HEAD + "".join(f"{_idea(idea)} {english}\n\n" for idea, english in _shots(language(words))) + _idea(said)
+def _asked(words: str, its: str = "") -> str:
+    said = LETTERING.sub(_in_marks, words.replace("\n", " "))
+    return _HEAD + "".join(f"{_idea(idea)} {english}\n\n" for idea, english in _shots(its or language(words))) + _idea(said)
+
+
+def _in_marks(its: re.Match) -> str:
+    return f'"{next(filter(None, its.groups()))}"'
 
 
 def _idea(words: str) -> str:
@@ -168,9 +189,9 @@ def _usable(words: str, answer: str) -> str | None:
         return None
     if "\n" not in answer.strip() and len(english) > 60 + len(words) * 8 or _goes_round(plain):
         return None
-    if any(english == shot[1].rstrip(_ENDS) for shot in _shots(language(words))):
+    if language(words) != "other" and any(english == shot[1].rstrip(_ENDS) for shot in _shots(language(words))):
         return None
-    missing = [name for name in re.findall(r"[A-Za-z][A-Za-z0-9'-]+", LETTERING.sub(" ", words)) if name.lower() not in plain.lower()]
+    missing = [name for name in re.findall(r"[A-Za-z][A-Za-z0-9'-]+", LETTERING.sub(" ", words)) if name.lower() not in plain.lower()] if is_foreign(words) else []
     if missing or not _counts(words, plain):
         return None
     return english
@@ -196,7 +217,7 @@ def _goes_round(plain: str) -> bool:
 
 def _counts(words: str, plain: str) -> bool:
     said = {*re.findall(r"[a-z]+|\d+", plain.lower())}
-    return all(number in said or said & {*_COUNTED.get(number, ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
+    return all(number in said or said & {str(int(number)), *_COUNTED.get(str(int(number)), ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
 
 
 _SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside"}

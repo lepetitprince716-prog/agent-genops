@@ -6,9 +6,9 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
 from ..models import RUNS, bundle, called, fit, fit_told, missing, standing_in, suits, told_download
-from ..words import BY
+from ..words import BY, unwritten
 from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
-from .foreign import here_first, reads
+from .foreign import here_first, reads, surely_reads
 from .shelf import for_another
 
 
@@ -80,7 +80,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
         return Answer({"drawn": False, "writing": choice.advice, **now}, Next("make", {**asked, "model": choice.id, "prompt": "..."}, call.say("cards.next.write")))
-    sentence = "" if reads(choice, words) else words.removeprefix(choice.lead)
+    by_an_ai = bool(given["prompt"]) and (call.door == "chat" or given["written_by"] not in ("", BY))
+    sentence = "" if (reads if by_an_ai or chosen.page else surely_reads)(choice, words) else words.removeprefix(choice.lead)
     if sentence and (call.door == "chat" or chosen.page):  # an AI writes better English itself, and what is drawn elsewhere brings no text encoder
         raise foreign.not_read(call, "words_need_ai", chosen, choice, given)
     if choice.model and (absent := missing(call, choice.model)):
@@ -107,7 +108,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
     graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
     jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
-    told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
+    signs = unwritten(choice.writing, words)
+    told = {"sheet": paper.id, "version": version.id, **({"letters_it_cannot_write": signs} if signs else {}), **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
@@ -139,9 +141,16 @@ def chosen_for(call: Call, card: shelf.Card, given: dict[str, Any], before: hold
         return card.choice(given["model"])
     if before and before.model:
         return card.choice(before.model)
-    if before and ("model" in before.version.touched or reads(before.choice, words)):
+    if before and "model" in before.version.touched:
         return before.choice
-    return changed or _suiting(call, card, words)
+    likely = before.choice if before and reads(before.choice, words) else changed or _suiting(call, card, words)
+    return likely if given["prompt"] else _for_signs(call, card, likely, words)
+
+
+def _for_signs(call: Call, card: shelf.Card, choice: shelf.Choice, words: str) -> shelf.Choice:
+    """Where a sign is asked for and the model makes strokes of letters, one that writes them draws, if it is here already."""
+    other = foreign.writes_them(call, card, words) if unwritten(choice.writing, words) else None
+    return other if other and not missing(call, other.model) else choice
 
 
 def _words(given: dict[str, Any], before: holding.Before | None) -> dict[str, Any]:

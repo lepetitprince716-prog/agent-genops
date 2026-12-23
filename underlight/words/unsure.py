@@ -18,7 +18,8 @@ _ENDING = re.compile("(?:이라고|라고|에게서?|한테서?|에서는?|으�
 
 
 def unsure(sentence: str) -> list[str]:
-    its = language(sentence)
+    if (its := language(sentence)) == "other":
+        return []
     said = without_laughter(without_lettering(sentence))
     left = simplified(said, its)
     for word, _ in sorted(known_words(sentence), key=lambda one: len(one[0]), reverse=True):

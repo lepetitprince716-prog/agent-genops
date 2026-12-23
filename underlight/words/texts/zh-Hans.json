@@ -5,7 +5,9 @@
  "words.between": "、",
  "words.all_ages": "全年龄",
  "words.better": "我的 AI 能写得更好",
- "trouble.words_not_understood": "这台电脑没读懂这句话。",
- "trouble.words_not_understood.write_letter": "让我的 AI 来写",
- "trouble.words_not_understood.make": "用读得懂我的语言的模型画"
+ "words.unread": "这句没读懂，画的可能不是你想的",
+ "words.guessed": "这段英文可能有错",
+ "words.letters": "这个模型写不出“{letters}”",
+ "words.draw_with": "用 {model} 画",
+ "words.fetch_and_draw": "用 {model} 画，要下载 {size}"
 }
