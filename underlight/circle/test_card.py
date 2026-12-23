@@ -13,7 +13,8 @@ from underlight.circle import bringing, desk
 from underlight.hub import jobs, operations, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.models import catalogue
+from underlight.machine.this_computer import Computer
+from underlight.models import catalogue, choosing
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 CARD = shelf.card("circle_it")
@@ -28,7 +29,7 @@ class Circling(unittest.TestCase):
         self.comfy.get.side_effect = lambda path: {kind: NODES[kind]} if (kind := path.removeprefix("/object_info/")) in NODES else {"devices": [{"name": "none"}]}
         self.call = self.at("page")
         folders = mock.patch.dict("sys.modules", {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.root / "temp"))})
-        for patch in (folders, mock.patch.object(drawing, "missing", return_value=[])):
+        for patch in (folders, mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64))):
             patch.start()
             self.addCleanup(patch.stop)
         started = mock.patch.object(jobs, "start")
