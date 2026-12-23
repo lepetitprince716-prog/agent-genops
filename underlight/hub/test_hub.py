@@ -21,10 +21,18 @@ from underlight.hub.troubles import Repair, Trouble
 PACK = places.PACK
 
 
+def written_out():
+    """What follows a drawing in the background writes into the folder too."""
+    for thread in threading.enumerate():
+        if thread.name == "underlight after a drawing":
+            thread.join(10)
+
+
 class Bench(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
+        self.addCleanup(written_out)
         root = Path(folder.name)
         self.call = Call("en", "chat", places.Places(PACK, root, root / "user", root / "input", root / "output", {}), mock.Mock())
 
