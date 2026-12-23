@@ -109,15 +109,20 @@ class Foreign(Desk):
     def test_a_sign_goes_to_a_model_that_writes_letters_when_one_is_here(self):
         for idea, here, choice in (
             ('a fox beside a sign, "NO ENTRY"', ("anima-turbo", "moss-turbo"), "moss-turbo"), ('a fox beside a sign, "NO ENTRY"', ("anima-turbo", "moss"), "moss"), ('a fox beside a sign, "NO ENTRY"', ("anima-turbo",), "anima"),
-            ("a fox beside a sign", ("anima-turbo", "moss-turbo"), "anima"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo"), "krea2"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo", "moss-turbo"), "moss-turbo"),
+            ("a fox beside a sign", ("anima-turbo", "moss-turbo"), "anima"), ('a cat below a sign, "꽃집"', ("anima-turbo", "moss-turbo"), "anima"), ('a sign in the fog, "猫バス停"', ("anima-turbo", "moss-turbo"), "anima"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo"), "krea2"), ("木牌上写着「小心恐龙」", ("anima-turbo", "krea2-turbo", "moss-turbo"), "moss-turbo"),
         ):
             self.assertEqual(self.choice(idea, *here), choice, (idea, here))
         self.assertEqual(self.choice('a sign, "NO ENTRY"', "anima-turbo", "moss-turbo", model="anima"), "anima", "who chose a model keeps it")
 
     def test_an_ai_hears_that_the_letters_will_not_be_right(self):
-        prompt = 'a wooden sign with the words "小心恐龙", ferns'
-        self.assertEqual(drawing.make(self.call("chat"), "x", prompt=prompt, model="anima").result["letters_it_cannot_write"], ["小心恐龙"])
-        self.assertNotIn("letters_it_cannot_write", drawing.make(self.call("chat"), "x", prompt=prompt, model="moss-turbo").result)
+        def told(letters, model):
+            with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)):
+                return drawing.make(self.call("chat"), "x", prompt=f'a wooden sign with the words "{letters}", ferns', model=model).result.get("letters_likely_wrong")
+
+        self.assertEqual(told("小心恐龙", "anima"), {"signs": ["小心恐龙"], "written_right_by": {"model": "moss-turbo"}})
+        self.assertEqual(told("꽃집", "anima"), {"signs": ["꽃집"], "written_right_by": {"card": "lettering"}})
+        self.assertEqual(told("꽃집", "moss-turbo"), {"signs": ["꽃집"], "written_right_by": {"card": "lettering"}})
+        self.assertIsNone(told("小心恐龙", "moss-turbo"))
 
     def test_a_run_from_the_editor_goes_the_same_way(self):
         _, (_, graph, *_, canvas, _, _) = self.drawn("a cat")

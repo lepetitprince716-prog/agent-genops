@@ -235,7 +235,7 @@ _IS_ALSO = {"grandmother": "old woman", "grandma": "grandmother old woman", "gra
 def _lost(known: Known, english: str, people: set[str]) -> Known:
     """Known words of which nothing arrived, and names that are not whole. A bookstore is a bookshop, and who sits is sitting."""
     also = " ".join(_IS_ALSO[word] for word in re.findall("[a-z]+", english.lower()) if word in _IS_ALSO)
-    said = {word[:4] for word in _parts_of(f"{english} {also}")}
+    said = {word[:4] for word in _parts_of(f"{english} {also} {english.replace('-', ' ')}")}
     return [(word, its) for word, its in known if not (its == "with the words" and '"' in english) and (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said or _day_missing(its, english))]
 
 

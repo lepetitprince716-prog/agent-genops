@@ -178,6 +178,10 @@ class English(unittest.TestCase):
             said, asked = self.said(f"{words}吧", f" {answer}\n")
             self.assertEqual((said, len(asked)), (answer, 1), words)
 
+    def test_a_word_behind_a_hyphen_has_arrived(self):
+        said = "A green apron-wearing shop clerk"
+        self.assertEqual(self.said("초록 앞치마를 입은 가게 점원", said)[0], said)
+
     def test_a_thing_out_of_the_examples_that_nobody_asked_for_is_not_wanted(self):
         self.assertEqual(self.said("소파 옆에 의자", " A chair on a penguin beside a sofa\n", " A chair beside a sofa\n")[0], "A chair beside a sofa")
 

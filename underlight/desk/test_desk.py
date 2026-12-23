@@ -189,6 +189,8 @@ class Opening(Desk):
         sign = about("写着「早安」的牌子", 'safe, a sign with the words "早安"')
         self.assertEqual((sign["letters"], sign["instead"]), (["早安"], {"model": "moss-turbo", "loads": "moss-turbo", "name": "MOSS-Image Turbo", "bytes": 13_000_000_000}))
         self.assertEqual(about("写着「早安」的牌子", "写着「早安」的牌子", by="", model="moss-turbo"), {})
+        for model in ("anima", "moss-turbo"):
+            self.assertEqual(about("꽃집 간판", 'safe, a sign with the words "꽃집"', by="", model=model), {"letters": ["꽃집"]}, "no model here writes it, so none is offered")
 
     def test_the_page_knows_which_model_reads_only_english(self):
         card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)

@@ -7,7 +7,7 @@
  "words.better": "自分の AI ならもっとうまく書けます",
  "words.unread": "この文は読み取れなかったので、違う絵になっているかもしれません",
  "words.guessed": "この英語は間違っているかもしれません",
- "words.letters": "このモデルは「{letters}」と書けません",
+ "words.letters": "このモデルは「{letters}」をよく書き間違えます",
  "words.draw_with": "{model} で描く",
  "words.fetch_and_draw": "{model} で描く（{size} のダウンロード）"
 }

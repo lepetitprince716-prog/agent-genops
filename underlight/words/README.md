@@ -9,6 +9,7 @@ Anima and its relatives read only English. Somebody who writes in Chinese, Japan
 | `before.json` | signs that describe the known word right behind them, such as `胖` in `胖橘猫` |
 | `places.py` | makes one of a thing and the word for where it is, `雪の上` on the snow, and sets the English right where it says under |
 | `mending.py` | puts what an answer left out back: a describing word before its thing, a time or a deed at the end |
+| `signs.py` | letters that shall stand in the picture itself; `WRITES` says which model writes which script right, a drawn and counted fact, one line for each model |
 | `unsure.py`, `telling.py` | the words of a sentence our lists do not know, for the page to name |
 | `names.py`, `names.json` | names of people and how they are read: surnames and signs of Chinese names, common Japanese and Korean names |
 | `shots.json` | the examples the encoder is shown, in the language of the sentence |

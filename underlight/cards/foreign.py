@@ -25,6 +25,14 @@ def writes_them(call: Call, card: shelf.Card, prompt: str, idea: str = "") -> sh
     return suits(call, here or able) if able else None
 
 
+def letters_told(call: Call, card: shelf.Card, choice: shelf.Choice, prompt: str) -> dict[str, Any]:
+    """What an AI hears about signs this model is likely to write wrong: a model that writes them, or the card that sets real type over the picture."""
+    if not (signs := words.unwritten(choice.writing, prompt)):
+        return {}
+    other = writes_them(call, card, prompt)
+    return {"letters_likely_wrong": {"signs": signs, "written_right_by": {"model": other.id} if other else {"card": next(one.id for one in shelf.cards().values() if "poster" in one.takes.values())}}}
+
+
 def in_english(graph: dict[str, Any], sentence: str) -> dict[str, Any]:
     """The same graph with a node that puts this part of its words into English."""
     said = next(id for id, node in graph.items() if node["class_type"] == words.PLAIN)
