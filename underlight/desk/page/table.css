@@ -109,6 +109,7 @@
   .tooled .stage { container-type: size; display: flex }
   .tooled .with-tool.spread { width: min(100cqw, 1240px) }
   .tooled .words, .tooled .words > .top { display: flex }
+  .tooled .words { max-height: 100% }
   .tooled .words > .before { display: grid }
   .tooled:has(.spread) #table { grid-template-columns: minmax(0, 1fr) }
   .tooled:has(.spread) .stage { grid-area: 1 / 1 / 3 / 2 }

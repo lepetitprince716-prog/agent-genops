@@ -30,11 +30,11 @@ import { field } from './app.js'
 import { stands } from './table.js'
 export const lays = [], ink = { name: 'ink', strength: 1, trigger: '' }
 /** What the desk knows: the versions with their model and styles, and what is turned. */
-export const server = { turned: {}, turns: 1, versions: { v1: ['moss', [ink]], v2: ['moss', [ink]], v3: ['anima', []] } }
+export const server = { on: 'v1', turned: {}, turns: 1, versions: { v1: ['moss', [ink]], v2: ['moss', [ink]], v3: ['anima', []] } }
 export function laid(version, settings = {}) {
   const [choice, worn] = server.versions[version], styles = settings.styles ?? worn
   const its = { sheet: 'a', version, card: 'text_to_picture', choice, parts: [], idea: 'a cat', prompt: 'a cat', shown: { filename: version }, recipe: { bind: {}, cards: {} }, settings: styles.length ? { styles } : {} }
-  return { version, turned: { ...server.turned }, outside: null, turns: server.turns, on_top: true, touched: [], lead: '', words: 'a cat', stands_for: [], drew_with: choice, back: {}, document: { extra: { underlight: its } } }
+  return { version, turned: version === server.on ? { ...server.turned } : {}, outside: null, turns: server.turns, on_top: true, touched: [], lead: '', words: 'a cat', stands_for: [], drew_with: choice, back: {}, document: { extra: { underlight: its } } }
 }
 let known = laid('v1'), mark = { ...known.document.extra.underlight }
 export const current = () => mark
@@ -65,11 +65,12 @@ const live = await import('./live.js')
 const rest = ms => new Promise(done => setTimeout(done, ms))
 answers.lay_sheet = ({ version }) => laid(version)
 answers.turn_by_hand = ({ settings }) => {
+  if (server.on !== current().version) Object.assign(server, { on: current().version, turned: {} })
   for (const [name, to] of Object.entries(settings)) server.turned[name] = { to, by: 'person', held: true }
   return { sheet: 'a', version: current().version, turned: { ...server.turned }, outside: null, turns: ++server.turns }
 }
 const turned = its => { Object.assign(server.turned, its); for (const act of heard) act({ kind: 'turned', sheet: 'a', version: current().version, turned: { ...server.turned }, outside: null, turns: ++server.turns }) }
-const comes = version => { server.turned = {}; for (const act of heard) act({ kind: 'sheet', sheet: { id: 'a', now: version, outside: null, turns: ++server.turns, versions: Object.entries(server.versions).map(([id, [choice, styles]]) => ({ id, choice, state: 'done', picture: `${id}.png`, prompt: 'a cat', touched: [], turned: {}, given_back: {}, settings: { styles } })) } }) }
+const comes = version => { server.turned = {}; for (const act of heard) act({ kind: 'sheet', sheet: { id: 'a', now: version, outside: null, turns: ++server.turns, versions: Object.entries(server.versions).map(([id, [choice, styles]]) => ({ id, choice, state: 'done', picture: `${id}.png`, prompt: 'a cat', touched: [], turned: {}, given_back: {}, idea: 'a cat', settings: { styles } })) } }) }
 const off = { styles: { to: [], was: [], by: 'person', held: true } }
 stands.forEach(act => act([], 'open'))
 await rest(50)
@@ -107,14 +108,15 @@ console.log(JSON.stringify([during, words, lays]))""")
         self.assertEqual((during, words, after), (0, "a cat in the rain", [["v1", {"styles": []}]]))
 
     def test_a_version_of_another_kind_waits_until_the_field_is_left_and_is_told(self):
-        during, told, words, after, over = self.played("""
-globalThis.writes = true; field.value = 'a cat in the rain'
-comes('v3'); await rest(1200)
+        during, told, words, after, over, still, kept = self.played("""
+globalThis.writes = true; current().idea = field.value = 'a cat in the rain'
+comes('v2'); await rest(100); comes('v3'); await rest(1200)
 const during = lays.length, told = live.came(), words = field.value
 globalThis.writes = false; await rest(400)
-console.log(JSON.stringify([during, told, words, lays, live.came()]))""")
+console.log(JSON.stringify([during, told, words, lays, live.came(), [server.on, server.turned.idea?.to], field.value]))""")
         self.assertEqual((during, told, words), (0, {"drawing": False}, "a cat in the rain"))
         self.assertEqual((after, over), ([["v3", None]], None))
+        self.assertEqual((still, kept), (["v3", "a cat in the rain"], "a cat in the rain"), "the words go along")
 
     def test_the_button_draws_with_the_style_that_waits(self):
         before, after = self.played("""

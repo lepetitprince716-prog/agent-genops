@@ -132,7 +132,7 @@ function soon(act, may = isResting) {
 
 /** A new version that waits until the person stops writing on this one, or null. */
 let coming = null
-export const came = () => coming && coming.id !== current()?.version ? { drawing: coming.state !== 'done' } : null
+export const came = () => coming && coming.id !== current()?.version ? { drawing: ['waiting', 'drawing'].includes(coming.state) } : null
 function comes(version) {
   coming = version
   tell()
@@ -156,12 +156,23 @@ async function relay() {
   laid.dressed = Object.keys(dress).length > 0
 }
 
+/** The versions there were when this one was laid. Those that are none of them came while somebody was at work on it. */
+let laidAs = '', older = new Set()
+function isLater(paper, { sheet, version }, { id }) {
+  if (laidAs !== `${sheet}/${version}`) {
+    laidAs = `${sheet}/${version}`
+    older = new Set(paper.versions.map(one => one.id).filter(one => one === version || one !== id))
+  }
+  return !older.has(id)
+}
+
 /** The sheet as the server has it: a new version, a picture, something given back. */
 export async function follow(paper) {
   const mark = current(), top = paper.versions.find(version => version.id === paper.now)
   if (!mark || paper.id !== mark.sheet || !top?.choice) return
   news = null
-  if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top))
+  const later = isLater(paper, mark, top)
+  if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top, later))
   if (coming) {
     clearTimeout(waiting)
     waits = null
@@ -195,7 +206,7 @@ function shows(top) {
 const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: rulersStand() ? [] : Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
 
 /** A new version that is built like the one in front is taken over where it lies, value by value; what the person turned meanwhile stays theirs. */
-async function arrive(sheet, top) {
+async function arrive(sheet, top, later) {
   const mark = current(), { id } = top
   if (mark?.sheet !== sheet) return
   if (mark.version === id) return shows(top)
@@ -204,12 +215,18 @@ async function arrive(sheet, top) {
   if (!laid || current() !== mark) return
   // a quick picture is finished while its sheet is still being asked for
   if (mark.version === id) return shows(top)
-  if (!isResting()) return soon(() => arrive(sheet, top))
+  if (!isResting()) return soon(() => arrive(sheet, top, later))
   const its = laid.document.extra.underlight
   readHand()
   if (!same(built(its), built(mark))) {
-    if (isFree()) return open(sheet, id)
-    soon(() => arrive(sheet, top), isFree)
+    if (isFree()) {
+      const written = later ? writtenFor(its) : {}
+      await open(sheet, id)
+      // what was written on the version before goes along, as it does onto one that is built like it
+      if (current()?.version === id && Object.keys(written).length) table.turn(written, { still: false })
+      return
+    }
+    soon(() => arrive(sheet, top, later), isFree)
     return comes(top)
   }
   const before = onCanvas(), known = table.news(), turned = known.version === id && known.turns > laid.turns ? known.turned : laid.turned
@@ -252,6 +269,15 @@ export function readHand() {
   reading = false
   refresh()
   tell()
+}
+
+/** The words of the person that a version which came after this one does not have. Those for the model go along to the same model only. */
+function writtenFor(next) {
+  const now = onCanvas(), written = wordsOf(now), from = start()
+  return {
+    ...now.idea !== from.idea && now.idea !== next.idea && written.idea && { idea: now.idea },
+    ...now.prompt !== from.prompt && now.prompt !== next.prompt && next.choice === current().choice && written.prompt && { prompt: now.prompt }
+  }
 }
 
 /** Words nobody wrote for the model are sent as the idea alone. */
