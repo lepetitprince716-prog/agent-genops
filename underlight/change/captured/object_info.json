@@ -2000,5 +2000,62 @@
   "search_aliases": null,
   "essentials_category": null,
   "has_intermediate_output": false
+ },
+ "UnderlightSkinBack": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "before": [
+     "IMAGE",
+     {}
+    ],
+    "words": [
+     "STRING",
+     {
+      "tooltip": "What was asked for.",
+      "default": "",
+      "multiline": false
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "before",
+    "words"
+   ]
+  },
+  "is_input_list": true,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "picture"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightSkinBack",
+  "display_name": "Keep the colour of the skin",
+  "description": "Finds the faces and hands of the picture before, and gives their skin back its colour where a model shifted it. When the words name light, make-up, sunburn, a mask or somebody else, the new skin stays.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

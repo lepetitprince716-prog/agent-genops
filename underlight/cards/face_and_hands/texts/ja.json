@@ -42,5 +42,6 @@
  "card.face_and_hands.part.draw": "描く",
  "card.face_and_hands.part.develop": "現像する",
  "card.face_and_hands.part.back": "全部元に戻す",
- "card.face_and_hands.part.save": "保存、ほかはそのまま"
+ "card.face_and_hands.part.save": "保存、ほかはそのまま",
+ "card.face_and_hands.part.skin": "肌の色はもとのまま"
 }

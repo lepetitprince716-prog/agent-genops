@@ -42,5 +42,6 @@
  "card.face_and_hands.part.draw": "Draw",
  "card.face_and_hands.part.develop": "Develop",
  "card.face_and_hands.part.back": "Put them all back",
- "card.face_and_hands.part.save": "Save, the rest untouched"
+ "card.face_and_hands.part.save": "Save, the rest untouched",
+ "card.face_and_hands.part.skin": "Keep the colour of the skin"
 }

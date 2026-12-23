@@ -19,7 +19,7 @@ klein is the default, because it did more than twice as many wishes right as Ani
 
 In a person's own bare words, without an AI, the twelve came out right with klein 11 times in English and 9 times in Chinese, with MOSS once and twice, with Anima 4 times in English. One seed each.
 
-Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. How to cure it is open.
+Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. `Keep the colour of the skin` (`../finish/skin.py`) puts it back as the last step.
 
 Through a window the hour changes the light of the whole room, and klein paints it so. Only the marked part of that is taken over, and a cat is half in the night. That wish belongs to the card that changes the whole picture.
 

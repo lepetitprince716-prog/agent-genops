@@ -6,6 +6,7 @@
 | `align`, `settle`, `drift` | finds how far a model moved the picture, moves it back, and measures what is left |
 | `moved` | compares two whole pictures: where the drawing is another one, where only light or colour is, and the largest places. A night scene that became morning keeps its lines and counts as the same drawing |
 | `carry_light` | takes only the light from a changed picture and leaves lines and colours |
+| `skin_back` | gives the skin of faces and hands its old colour back where a model shifted it: measured on both pictures inside each place, moved through a soft mask. A shift of more than 16 in lightness is no mistake and stays |
 | `smooth`, `without_strokes` | an edge-aware blur, and a picture without its thin strokes |
 
 Pictures are float RGB from 0 to 1, all of one size. Everything runs on the processor.

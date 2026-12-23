@@ -55,5 +55,6 @@
  "card.circle_it.part.guide": "照着文字的程度",
  "card.circle_it.part.noise": "种子",
  "card.circle_it.part.sampler": "采样器",
- "card.circle_it.part.pace": "步数"
+ "card.circle_it.part.pace": "步数",
+ "card.circle_it.part.skin": "皮肤保持原来的颜色"
 }

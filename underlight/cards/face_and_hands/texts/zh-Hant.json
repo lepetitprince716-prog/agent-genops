@@ -42,5 +42,6 @@
  "card.face_and_hands.part.draw": "畫",
  "card.face_and_hands.part.develop": "顯影",
  "card.face_and_hands.part.back": "都放回原處",
- "card.face_and_hands.part.save": "儲存，其他地方原封不動"
+ "card.face_and_hands.part.save": "儲存，其他地方原封不動",
+ "card.face_and_hands.part.skin": "皮膚維持原本的顏色"
 }

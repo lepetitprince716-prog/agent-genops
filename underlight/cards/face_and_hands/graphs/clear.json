@@ -43,7 +43,8 @@
      "developer",
      "draw",
      "blend",
-     "back"
+     "back",
+     "skin"
     ],
     "title": "name",
     "at": [
@@ -98,6 +99,7 @@
    "draw": "part.sharpen",
    "blend": "part.blend",
    "back": "part.back",
+   "skin": "part.skin",
    "save": "part.save"
   }
  },
@@ -198,11 +200,28 @@
    "keep_finer": true
   }
  },
+ "skin": {
+  "class_type": "UnderlightSkinBack",
+  "inputs": {
+   "picture": [
+    "back",
+    0
+   ],
+   "before": [
+    "picture",
+    0
+   ],
+   "words": [
+    "find",
+    2
+   ]
+  }
+ },
  "save": {
   "class_type": "UnderlightKeep",
   "inputs": {
    "picture": [
-    "back",
+    "skin",
     0
    ],
    "cut": [

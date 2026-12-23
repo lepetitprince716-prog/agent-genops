@@ -7,6 +7,8 @@
 | `keeping.py` | where a picture is finer than what the model made of it, so that it stays there |
 | `places.py` | what the desk keeps of a place, and the area it covers |
 | `nodes.py` | the nodes |
+| `skin.py`, `asked.py` | the last step of every card that draws a face anew: `keep.skin_back` with the faces and hands of the picture before, unless the wish names light, make-up, sunburn, a mask or somebody else |
+| `asked.json` | the words for that, one pattern for each language. A wish in another language is taken as unread, and only a shift of up to 8 counts as a mistake |
 | `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again |
 | `larger.py` | an enlarged picture in the numbers of its file: 8 or 16 bits, transparency, colour profile |
 | `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |

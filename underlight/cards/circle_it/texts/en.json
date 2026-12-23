@@ -55,5 +55,6 @@
  "card.circle_it.part.guide": "How closely it follows the words",
  "card.circle_it.part.noise": "The seed",
  "card.circle_it.part.sampler": "Sampler",
- "card.circle_it.part.pace": "Steps"
+ "card.circle_it.part.pace": "Steps",
+ "card.circle_it.part.skin": "Keep the colour of the skin"
 }

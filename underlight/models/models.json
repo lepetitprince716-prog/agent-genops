@@ -209,7 +209,9 @@
     "qwen3vl-8b-w4a8",
     "qwen21-vae",
     "find-faces",
-    "find-photo-faces"
+    "find-photo-faces",
+    "find-hands",
+    "drawn-or-photo"
    ],
    "family": "qwen21"
   },
@@ -252,7 +254,11 @@
     "moss-sft-int8",
     "qwen35-9b-w4a8",
     "flux2-vae-small",
-    "moss-edit-lora"
+    "moss-edit-lora",
+    "find-faces",
+    "find-hands",
+    "find-photo-faces",
+    "drawn-or-photo"
    ],
    "family": "moss"
   },
@@ -273,7 +279,11 @@
     "anima-turbo",
     "qwen3-06b",
     "qwen-image-vae",
-    "anima-lllite-inpainting"
+    "anima-lllite-inpainting",
+    "find-faces",
+    "find-hands",
+    "find-photo-faces",
+    "drawn-or-photo"
    ],
    "family": "anima"
   },
@@ -383,7 +393,9 @@
     "qwen3-4b-fp4-flux2",
     "flux2-vae",
     "find-faces",
-    "find-photo-faces"
+    "find-photo-faces",
+    "find-hands",
+    "drawn-or-photo"
    ],
    "family": "flux2"
   },

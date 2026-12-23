@@ -65,7 +65,8 @@
      "sigmas",
      "draw",
      "develop",
-     "back"
+     "back",
+     "skin"
     ],
     "title": "name",
     "at": [
@@ -174,7 +175,8 @@
       "title": "card.back",
       "parts": [
        "develop",
-       "back"
+       "back",
+       "skin"
       ],
       "at": [
        912,
@@ -252,6 +254,7 @@
    "draw": "part.draw",
    "develop": "part.develop",
    "back": "part.back",
+   "skin": "part.skin",
    "save": "part.save"
   }
  },
@@ -524,11 +527,28 @@
    "may_change": "what changed"
   }
  },
+ "skin": {
+  "class_type": "UnderlightSkinBack",
+  "inputs": {
+   "picture": [
+    "back",
+    0
+   ],
+   "before": [
+    "picture",
+    0
+   ],
+   "words": [
+    "said",
+    0
+   ]
+  }
+ },
  "save": {
   "class_type": "UnderlightKeep",
   "inputs": {
    "picture": [
-    "back",
+    "skin",
     0
    ],
    "cut": [
