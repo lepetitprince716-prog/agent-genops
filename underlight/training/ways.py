@@ -15,6 +15,7 @@ from .recipes import look as one_look
 from .trainers import about, copies, handing
 
 _SYSTEM = "windows" if os.name == "nt" else "linux"
+EVERYWHERE = "everywhere"
 Tested = Literal["here", "whole", "short", "read"]
 
 
@@ -51,11 +52,13 @@ class Way:
 def train_ways(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
-    look: Annotated[str, "A folder with a trainer in it that the person has already. It is remembered."] = "",
+    look: Annotated[str, "A folder with a trainer in it that the person has already, or `everywhere` for the usual places and the programs running now. What is found is remembered."] = "",
 ) -> Answer:
     """Who can do this training on this computer, best first, with the minutes where somebody measured them, and who cannot and why. Without a choice the first one is taken, so nobody has to ask this."""
     job = state.read(call, training)
-    if look:
+    if look == EVERYWHERE:
+        copies.look_everywhere(call, about.everyone(state.home(call)))
+    elif look:
         name_folder(call, look)
     able, unable = [], []
     for way in everyone(call, job):

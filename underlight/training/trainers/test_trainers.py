@@ -2,6 +2,8 @@ import json
 import os
 import re
 import tempfile
+import threading
+import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -12,7 +14,7 @@ from underlight.hub.places import Places
 from underlight.hub.troubles import Trouble
 from underlight.training import measured, recipes, running, state, trainers, values, ways
 from underlight.training.practice.trainer import read_toml
-from underlight.training.trainers import Plan, about, copies, handing, hearing, knowing
+from underlight.training.trainers import Plan, about, copies, finding, handing, hearing, knowing
 from underlight.training.trainers.sd_scripts import connect as sd_scripts
 
 HERE = Path(__file__).parent
@@ -175,6 +177,109 @@ class Asked(Place):
             found, = copies.at(about.everyone(), self.base / folder)
             self.assertEqual((found.name, found.folder, found.python), ("kohya_ss 25.2.1", self.base / "k", None), folder)
         self.assertEqual(copies.at(about.everyone(), self.base / "job"), [])
+
+
+SDXL = "sdxl_train_network.py", "train_network.py"
+OLDER = *SDXL, "anima_train_network.py"
+HOUSES = {
+    # Folder as people have it, what lies in it, where its Python is, how it is called, whether it can do Anima.
+    "kohya_ss": (["kohya_gui.py", ".release=v28.2.0", *(f"sd-scripts/{name}" for name in OLDER)], ".venv", "kohya_ss 28.2.0", True),
+    "kohya_ss-master": (["kohya_gui.py", ".release=v25.2.1", *(f"sd-scripts/{name}" for name in SDXL)], "venv", "kohya_ss 25.2.1", False),
+    "AI/kohya_ss": (["kohya_gui.py", ".release=v22.6.2", "library/train_util.py", "networks/lora.py", *SDXL], "venv", "kohya_ss 22.6.2", False),
+    "lora-scripts_windows_portable": (["run_gui.bat", "gui.py", "mikazuki/x.py", 'version.json={"version": "2.0.0"}', *(f"scripts/dev/{name}" for name in OLDER)], "python", "SD-Trainer 2.0.0", True),
+    "lora-scripts": (["gui.py", "mikazuki/x.py", 'version.json={"version": "2.0.0-dev"}', *(f"scripts/dev/{name}" for name in OLDER)], "venv", "SD-Trainer 2.0.0-dev", True),
+    "tools/lora-scripts": (["gui.py", "mikazuki/x.py", *(f"scripts/{name}" for name in SDXL)], "venv", "SD-Trainer", False),
+    "lora-scripts-next": (["gui.py", "mikazuki/engines/x.py", "VERSION=3.4.0", "scripts/dev/train_network.py", *(f"vendor/sd-scripts/{name}" for name in OLDER)], "extensions/kohya/.venv", "Next Trainer 3.4.0", True),
+    "训练/Next": (["gui.bat", "Next-Trainer/gui.py", "Next-Trainer/mikazuki/engines/x.py", "Next-Trainer/VERSION=3.3.1", *(f"Next-Trainer/vendor/sd-scripts/{name}" for name in OLDER)], "python_embeded", "Next Trainer 3.3.1", True),
+    "fluxgym": (["app.py", "models.yaml", "sd-scripts/README.md=v0.9.1", *(f"sd-scripts/{name}" for name in OLDER)], "env", "fluxgym 0.9.1", True),
+    "LoRA_Easy_Training_Scripts": (["main.py", "main_ui_files/x.py", "venv/pyvenv.cfg", *(f"backend/sd_scripts/{name}" for name in SDXL)], "backend/sd_scripts/venv", "LoRA Easy Training", False),
+    "Kohya_lora_trainer": (["Kohya_lora_trainer.exe", "../sd-scripts/README.md=v0.12.3", "../sd-scripts/library/train_util.py", "../sd-scripts/networks/lora.py", *(f"../sd-scripts/{name}" for name in OLDER)], "../sd-scripts/venv", "Kohya_lora_param_gui 0.12.3", True),
+}
+STABILITY, PINOKIO = "StabilityMatrix/Data/Packages/my kohya", "pinokio/api/fluxgym.git"
+
+
+class Found(Place):
+    def setUp(self):
+        super().setUp()
+        self.disk = self.base / "disk"
+        self.disk.mkdir()
+        for patch in (mock.patch.object(finding, "roots", lambda: [self.disk]), mock.patch.object(finding, "programs", lambda: []), mock.patch.object(finding.Path, "home", lambda: self.base / "home"), mock.patch.dict(os.environ, {"APPDATA": str(self.base / "home"), "PINOKIO_HOME": ""})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def house(self, place: str, like: str = "", python: str | None = "") -> Path:
+        files, where, _, _ = HOUSES[like or place]
+        for file in files:
+            name, _, text = file.partition("=")
+            self.text(f"disk/{place}/{name}", text)
+        return self.python(f"disk/{place}/{where if python == '' else python}") if python is not None else self.disk / place
+
+    def python(self, place: str) -> Path:
+        name = "python.exe" if os.name == "nt" else "python"
+        in_venv = "Scripts" if os.name == "nt" else "bin"
+        file = self.text(f"{place}/{name}" if place.endswith(("python", "python_embeded")) else f"{place}/{in_venv}/{name}", "")
+        return Path(os.path.normpath(file))
+
+    def found(self) -> dict[Path, copies.Copy]:
+        return {copy.folder: copy for copy in finding.everywhere(about.everyone())}
+
+    def test_every_house_is_found_with_its_python_and_the_name_people_know(self):
+        for place, (_, _, name, anima) in HOUSES.items():
+            with self.subTest(place), tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as hold:
+                self.base = Path(hold).resolve()
+                self.disk = self.base / "disk"
+                python = self.house(place)
+                found, = copies.at(about.everyone(), self.disk / place)
+                self.assertEqual((found.name, found.python, found.can("anima"), found.can("illustrious")), (name, python, anima, True))
+                self.assertIn(found.source, [copy.source for copy in self.found().values()])
+
+    def test_what_a_manager_put_away_is_found_whatever_it_is_called(self):
+        self.house(STABILITY, "kohya_ss", "venv")
+        self.house(PINOKIO, "fluxgym")
+        self.text("home/StabilityMatrix/library.json", json.dumps({"LibraryPath": str(self.base / "far" / "library")}))
+        self.house("../far/library/Packages/x", "lora-scripts")
+        self.text("home/.pinokio/config.json", json.dumps({"home": str(self.base / "p")}))
+        self.house("../p/api/k.pinokio/app", "kohya_ss-master")
+        self.assertEqual({copy.name for copy in self.found().values()}, {"kohya_ss 28.2.0", "fluxgym 0.9.1", "SD-Trainer 2.0.0-dev", "kohya_ss 25.2.1"})
+
+    def test_a_start_file_tells_where_the_python_is(self):
+        folder, venv = self.house("AI Training/kohya_ss", "kohya_ss", None), self.python("disk/AI Training/venvs/my kohya")
+        self.assertIsNone(self.found()[folder].python)
+        other = self.python("disk/AI Training/venvs/other")
+        for text in (f'cd /d "{folder}"\ncall "{venv.parent / "activate.bat"}"\npython kohya_gui.py', "cd kohya_ss\nset VENV=%~dp0venvs/my kohya\n\"%VENV%/" + f'{venv.parent.name}/{venv.name}" x.py', "rem kohya_ss\n$V = \"$PSScriptRoot/venvs/my kohya\"\n& \"$V/" + f'{venv.parent.name}/Activate.ps1"'):
+            self.text("disk/AI Training/start.cmd", "@echo off\n" + text)
+            self.text("disk/AI Training/a.bat", f'cd another_kohya_ss\n"{other}" x.py')
+            self.assertEqual(self.found()[folder].python, venv, text)
+
+    def test_a_program_that_runs_now_shows_its_folder_and_its_python(self):
+        folder, python = self.house("../deep/er/and/deeper", "kohya_ss", None), self.python("elsewhere/venv")
+        self.assertEqual(self.found(), {})
+        with mock.patch.object(finding, "programs", lambda: [(python, ["-u", "sd-scripts/train_network.py", "--x"], str(folder))]):
+            self.assertEqual(self.found()[Path(os.path.normpath(folder))].python, python)
+            call = Call("en", "shell", Places(self.base, self.base, self.base / "user", self.base, self.base, {}), None)
+            copies.look_everywhere(call, about.everyone())
+        found, = copies.known(call, about.everyone())
+        self.assertEqual(found.python, python, "it is remembered when the program is gone")
+
+    def test_what_is_no_trainer_is_not_opened(self):
+        self.house("Photos/2024/kohya_ss", "kohya_ss")
+        self.text("disk/Private/letters/a.txt", "")
+        self.text("disk/kohya_ss/notes.txt", "")
+        opened, scan = [], os.scandir
+        with mock.patch.object(finding.os, "scandir", lambda place: opened.append(Path(place)) or scan(place)):
+            self.assertEqual(self.found(), {})
+        self.assertEqual({place for place in opened if self.disk in (place, *place.parents)}, {self.disk, self.disk / "StabilityMatrix/Data/Packages", self.disk / "pinokio/api"})
+
+    def test_a_slow_disk_does_not_hold_up_the_others(self):
+        folder = self.house("kohya_ss").parents[2]
+        slow, waits = self.base / "slow", threading.Event()
+        self.addCleanup(waits.set)
+        folders = finding._folders
+        with mock.patch.object(finding, "roots", lambda: [slow, self.disk]), mock.patch.object(finding, "_folders", lambda place: waits.wait(20) and [] if place == slow else folders(place)):
+            began = time.monotonic()
+            found = finding.everywhere(about.everyone(), 1)
+        self.assertLess(time.monotonic() - began, 3)
+        self.assertEqual([copy.folder for copy in found], [folder])
 
 
 class Heard(Place):

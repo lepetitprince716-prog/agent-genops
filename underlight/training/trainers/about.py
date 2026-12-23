@@ -18,7 +18,7 @@ class Unfit(ValueError):
 
 @dataclass(frozen=True)
 class House:
-    """A roof under which people have this trainer. `inside` leads from the folder they know to the programs."""
+    """A roof under which people have this trainer. `inside` leads from the folder they know to the programs, `called` is how the folder is named where that is not the name."""
 
     name: str
     marks: list[str]
@@ -26,6 +26,7 @@ class House:
     pythons: list[str] = field(default_factory=list)
     version: list[str] = field(default_factory=list)
     environment: dict[str, str] = field(default_factory=dict)
+    called: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

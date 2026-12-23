@@ -13,11 +13,81 @@
    "environment": {"USE_LIBUV": "0", "XFORMERS_FORCE_DISABLE_TRITON": "1"}
   },
   {
+   "name": "kohya_ss",
+   "marks": ["kohya_gui.py", "train_network.py", "library/train_util.py", "networks/lora.py"],
+   "pythons": ["venv", ".venv"],
+   "version": [".release"],
+   "environment": {"USE_LIBUV": "0"}
+  },
+  {
+   "name": "Next Trainer",
+   "marks": ["python_embeded", "Next-Trainer/gui.py", "Next-Trainer/mikazuki/engines", "Next-Trainer/vendor/sd-scripts/train_network.py"],
+   "inside": "Next-Trainer/vendor/sd-scripts",
+   "pythons": ["Next-Trainer/extensions/kohya/.venv", "python_embeded"],
+   "version": ["Next-Trainer/VERSION"],
+   "called": ["lora-scripts-next"]
+  },
+  {
+   "name": "Next Trainer",
+   "marks": ["gui.py", "mikazuki/engines", "vendor/sd-scripts/train_network.py", "VERSION"],
+   "inside": "vendor/sd-scripts",
+   "pythons": ["extensions/kohya/.venv", "../python_embeded", "venv", ".venv"],
+   "version": ["VERSION"],
+   "called": ["lora-scripts-next", "Next-Trainer"]
+  },
+  {
+   "name": "SD-Trainer",
+   "marks": ["run_gui.bat", "gui.py", "mikazuki", "python", "scripts/dev/train_network.py"],
+   "inside": "scripts/dev",
+   "pythons": ["python"],
+   "version": ["version.json:version"],
+   "environment": {"PYTHONHOME": "{source}/../../python"},
+   "called": ["lora-scripts_windows_portable", "lora-scripts"]
+  },
+  {
    "name": "SD-Trainer",
    "marks": ["gui.py", "mikazuki", "scripts/dev/train_network.py"],
    "inside": "scripts/dev",
-   "pythons": ["python", "venv", ".venv"],
-   "version": ["version.json:version"]
+   "pythons": ["venv", ".venv", "python"],
+   "version": ["version.json:version"],
+   "called": ["lora-scripts"]
+  },
+  {
+   "name": "SD-Trainer",
+   "marks": ["gui.py", "mikazuki", "scripts/train_network.py"],
+   "inside": "scripts",
+   "pythons": ["venv", ".venv", "python"],
+   "called": ["lora-scripts"]
+  },
+  {
+   "name": "SD-Trainer",
+   "marks": ["gui.py", "mikazuki", "sd-scripts/train_network.py"],
+   "inside": "sd-scripts",
+   "pythons": ["venv", ".venv", "python"],
+   "called": ["lora-scripts"]
+  },
+  {
+   "name": "fluxgym",
+   "marks": ["app.py", "models.yaml", "sd-scripts/train_network.py"],
+   "inside": "sd-scripts",
+   "pythons": ["env", "venv", ".venv"],
+   "version": ["sd-scripts/README.md~Version (\\d+\\.\\d+\\.\\d+)", "sd-scripts/README.md~v(\\d+\\.\\d+\\.\\d+)"]
+  },
+  {
+   "name": "LoRA Easy Training",
+   "marks": ["main.py", "main_ui_files", "backend/sd_scripts/train_network.py"],
+   "inside": "backend/sd_scripts",
+   "pythons": ["backend/sd_scripts/venv"],
+   "version": ["backend/sd_scripts/README.md~Version (\\d+\\.\\d+\\.\\d+)", "backend/sd_scripts/README.md~v(\\d+\\.\\d+\\.\\d+)"],
+   "called": ["LoRA_Easy_Training_Scripts"]
+  },
+  {
+   "name": "Kohya_lora_param_gui",
+   "marks": ["Kohya_lora_trainer.exe", "../sd-scripts/train_network.py"],
+   "inside": "../sd-scripts",
+   "pythons": ["../sd-scripts/venv"],
+   "version": ["../sd-scripts/README.md~Version (\\d+\\.\\d+\\.\\d+)", "../sd-scripts/README.md~v(\\d+\\.\\d+\\.\\d+)"],
+   "called": ["Kohya_lora_trainer"]
   },
   {
    "name": "sd-scripts",
