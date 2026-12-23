@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import affine_transform, gaussian_filter
 
-from underlight.keep import align, carry_light, drift, keep_lines, settle
+from underlight.keep import align, carry_light, drift, keep_lines, moved, settle
 
 INK = (0.14, 0.1, 0.16)
 SKIN, HAIR, COAT, WALL = (0.98, 0.86, 0.78), (0.9, 0.55, 0.3), (0.25, 0.3, 0.42), (0.75, 0.85, 0.9)
@@ -250,6 +250,59 @@ class DriftTest(unittest.TestCase):
     def test_kept_lines_pass(self) -> None:
         repaint = squeezed(shifted(self.clean, 2.5, 2.0))
         self.assertLess(self.score(keep_lines(rgba(self.ink), repaint).merged), 0.1)
+
+
+    def test_sees_as_well_at_night_as_by_day(self) -> None:
+        def at_night(picture: np.ndarray) -> np.ndarray:
+            return np.round(np.clip(picture * 0.12 * np.array([0.5, 0.7, 1.2]), 0, 1) * 255).astype(np.float32) / 255
+
+        self.assertLess(self.score(at_night(self.clean)), 0.1)
+        found = drift(self.ink, at_night(inked(*scene(800, without="hand"))))
+        self.assertFalse(found.acceptable)
+        self.assertTrue(self.covers(found.worst[0].box, 650, 537))
+        self.assertFalse(drift(self.ink, at_night(inked(*scene(800, extra=True)))).acceptable)
+        self.assertFalse(drift(self.ink, np.zeros_like(self.clean)).acceptable, "nothing can be seen any more")
+
+
+class MovedTest(unittest.TestCase):
+    HAND, FACE, COAT = (0.73, 0.6, 0.9, 0.73), (0.35, 0.28, 0.65, 0.6), (0.36, 0.72, 0.68, 0.94)
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.flat, cls.ink = scene(800)
+        cls.clean = inked(cls.flat, cls.ink)
+
+    def test_the_same_picture_a_little_off_has_not_moved(self) -> None:
+        for name, after in {"itself": self.clean, "saved again": squeezed(self.clean), "nudged": shifted(self.clean, 1.7, -1.3)}.items():
+            found = moved(self.clean, after)
+            self.assertEqual(found.places, (), name)
+            self.assertLess((found.recoloured > 0.5).mean(), 0.01, name)
+
+    def test_night_is_another_light_and_not_another_drawing(self) -> None:
+        night = np.clip(self.clean * np.array([0.08, 0.1, 0.2], np.float32), 0, 1)
+        found = moved(self.clean, night)
+        self.assertLess((found.redrawn > 0.5).mean(), 0.02)
+        self.assertGreater((found.recoloured > 0.5).mean(), 0.9)
+        back = moved(night, self.clean)
+        self.assertLess((back.redrawn > 0.5).mean(), 0.02)
+
+    def test_says_where_a_hand_went_missing_by_day_and_at_night(self) -> None:
+        without = inked(*scene(800, without="hand"))
+        for light in (1.0, 0.1):
+            found = moved(self.clean, without * light)
+            self.assertGreater(found.within(self.HAND)[0], 0.5)
+            self.assertLess(found.within(self.FACE)[0], 0.05)
+            left, top, right, bottom = found.places[0].box
+            self.assertTrue(left < 0.81 < right and top < 0.67 < bottom)
+
+    def test_another_coat_is_a_colour_and_no_drawing(self) -> None:
+        red = self.flat.copy()
+        red[np.abs(self.flat - np.array((0.25, 0.3, 0.42))).max(2) < 0.02] = (0.7, 0.15, 0.2)
+        found = moved(self.clean, inked(red, self.ink))
+        redrawn, recoloured = found.within(self.COAT)
+        self.assertLess(redrawn, 0.05)
+        self.assertGreater(recoloured, 0.95)
+        self.assertEqual(found.within(self.FACE), (0, 0))
 
 
 class InputTest(unittest.TestCase):

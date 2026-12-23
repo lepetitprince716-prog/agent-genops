@@ -14,6 +14,8 @@ LIMIT = 0.35
 WORK_SIDE = 1536
 CLOSE, FAR = 1.0, 6.0
 BINS = 6
+DAYLIGHT, DARKEST = 0.6, 0.03
+NEARBY = 40.0
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,13 @@ def _spots(local: np.ndarray, lost: np.ndarray, moved: np.ndarray, added: np.nda
     return tuple(spot for _, spot in spots[:8])
 
 
+def _in_daylight(picture: np.ndarray, scale: float) -> np.ndarray:
+    """A night picture brought up to where a line on it can be measured like any other. Slowly over the picture, so that no edge arises that was not there."""
+    width = 2 * max(2, round(5 * scale)) + 1
+    ground = gaussian_filter(grey_closing(picture @ LUMA, (width, width)), NEARBY * scale, mode="nearest")
+    return picture * np.maximum(DAYLIGHT / np.maximum(ground, DARKEST), 1.0)[..., None]
+
+
 def drift(original_lines: np.ndarray, result: np.ndarray) -> Drift:
     """Compare a drawing with a picture made from it.
 
@@ -97,6 +106,7 @@ def drift(original_lines: np.ndarray, result: np.ndarray) -> Drift:
     size = within(full, WORK_SIDE)
     ink, picture = resize(ink, size), resize(result, size)
     scale = unit(size)
+    picture = _in_daylight(picture, scale)
 
     drawn = dark_strokes(1.0 - ink, scale, 0.3)
     painted = dark_strokes((picture @ LUMA + picture.min(axis=2)) / 2, scale, 0.02)
@@ -126,6 +136,9 @@ def drift(original_lines: np.ndarray, result: np.ndarray) -> Drift:
     overall = float((lost + moved + added).sum()) / total if total > 0 else 0.0
     weight = np.sort(local.ravel())[-max(1, local.size // 500):]
     score = 1 - (1 - overall) * (1 - 0.8 * float(weight.mean()))
+    inked = float((drawn.where * np.minimum(drawn.contrast, 1.0)).sum())
+    if inked > 0:
+        score = max(score, float(_ramp(1 - np.float64(visible.sum()) / inked, 0.5, 0.9)))
     ratio = (size[0] / full[0], size[1] / full[1])
     worst = _spots(local, lost, moved, added, ratio, full)
     return Drift(float(np.clip(score, 0, 1)), np.clip(resize(local, full), 0, 1), worst)
