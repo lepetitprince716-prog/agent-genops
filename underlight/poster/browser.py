@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -66,6 +66,9 @@ _FLAGS = (
 
 SYSTEM_FLAGS = () if os.name == "nt" else ("--no-sandbox", "--password-store=basic", "--disable-dev-shm-usage")
 """For every start of the browser. Many systems and every container refuse it its sandbox; the pages are our own."""
+
+_PATIENCE = 20.0
+"""Seconds for the first page. Once in a while a browser hangs at its start, and the next one comes up at once."""
 
 _FORGOTTEN = 3600.0
 _AT_EXIT = 5.0
@@ -257,11 +260,6 @@ def open_page(
     browser: str | os.PathLike | None,
     timeout: float,
 ) -> Iterator[Page]:
-    if os.name == "nt":
-        from .windows_job import start
-    else:
-        from .posix_group import start
-
     program = Path(browser) if browser else find_browser()
     if not program.is_file():
         raise BrowserNotFound(f"There is no browser at {program}. Leave it empty to find Edge or Chrome.")
@@ -272,6 +270,23 @@ def open_page(
         Path(work_dir).mkdir(parents=True, exist_ok=True)
 
     _clear_leftovers(Path(work_dir or tempfile.gettempdir()))
+    until = time.monotonic() + timeout
+    with ExitStack() as held:
+        try:
+            page = held.enter_context(_opened(program, files, viewport, work_dir, min(_PATIENCE, timeout / 2), until, timeout))
+        except RenderTimeout:
+            page = held.enter_context(_opened(program, files, viewport, work_dir, until - time.monotonic(), until, timeout))
+        yield page
+
+
+@contextmanager
+def _opened(program: Path, files: Mapping[str, Asset], viewport: Viewport, work_dir: str | os.PathLike | None, patience: float, until: float, timeout: float) -> Iterator[Page]:
+    """One browser with the page in it. It has `patience` seconds to open the page and is closed at `until` in any case."""
+    if os.name == "nt":
+        from .windows_job import start
+    else:
+        from .posix_group import start
+
     profile = tempfile.mkdtemp(prefix="poster-", dir=work_dir)
     child_in, parent_out = os.pipe()
     parent_in, child_out = os.pipe()
@@ -282,6 +297,12 @@ def open_page(
         expired.set()
         family.kill()
 
+    def watch(seconds: float) -> threading.Timer:
+        timer = threading.Timer(max(0, seconds), expire)
+        timer.daemon = True
+        timer.start()
+        return timer
+
     try:
         with open(parent_out, "wb") as to_browser, open(parent_in, "rb") as from_browser:
             try:
@@ -289,12 +310,12 @@ def open_page(
             finally:
                 os.close(child_in)
                 os.close(child_out)
-            watchdog = threading.Timer(timeout, expire)
-            watchdog.daemon = True
-            watchdog.start()
+            watchdog = watch(patience)
             try:
                 page = Page(to_browser, from_browser, files)
                 page.open(viewport)
+                watchdog.cancel()
+                watchdog = watch(until - time.monotonic())
                 yield page
             except (EOFError, OSError) as error:
                 if expired.is_set():

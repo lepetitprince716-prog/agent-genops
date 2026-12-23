@@ -150,6 +150,21 @@ class PosterTest(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 60)
         self.assertTrue(within(60, lambda: browsers_using(folder) == 0 and not list(folder.iterdir())))
 
+    def test_a_browser_that_hangs_at_its_start_is_replaced_by_another_one(self) -> None:
+        folder, really, opened = self.work / f"hangs-{os.getpid()}", browser.Page.open, []
+
+        def hangs_once(page: browser.Page, viewport: browser.Viewport) -> None:
+            opened.append(page)
+            while len(opened) == 1:
+                page._receive()
+            really(page, viewport)
+
+        with mock.patch.object(browser.Page, "open", hangs_once), mock.patch.object(browser, "_PATIENCE", 1):
+            page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
+        np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
+        self.assertEqual(len(opened), 2)
+        self.assertTrue(within(60, lambda: browsers_using(folder) == 0 and not list(folder.iterdir())))
+
     def test_a_browser_that_is_slow_to_go_does_not_hold_up_the_finished_page(self) -> None:
         folder, gone, really = self.work / f"slow-{os.getpid()}", threading.Event(), subprocess.Popen.wait
 

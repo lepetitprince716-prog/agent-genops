@@ -20,7 +20,7 @@ from cwc.prompt import bypass
 from cwc.prompt.bypass import is_valid_connection
 from cwc.report import ExitCode
 
-SLOW = 2.0  # the linear comparison needs milliseconds for these lists, the pairwise one many seconds
+SLOW = 2.0  # of the processor: the linear comparison needs milliseconds for these lists, the pairwise one many seconds
 
 
 def reference(type_a, type_b):
@@ -47,9 +47,9 @@ class LinearTest(unittest.TestCase):
     def test_two_long_disjoint_lists(self):
         a = ",".join(f"T{i}" for i in range(2500))
         b = ",".join(f"U{i}" for i in range(2500))
-        start = time.monotonic()
+        start = time.process_time()
         self.assertFalse(is_valid_connection(a, b))
-        self.assertLess(time.monotonic() - start, SLOW)
+        self.assertLess(time.process_time() - start, SLOW)
 
     def test_compile_with_long_type_lists_in_the_definitions(self):
         names = {"src": ",".join(f"T{i}" for i in range(2500)), "dst": ",".join(f"U{i}" for i in range(2500))}
@@ -62,9 +62,9 @@ class LinearTest(unittest.TestCase):
             root = Path(tmp)
             (root / "defs.json").write_text(json.dumps(defs), encoding="utf-8")
             (root / "graph.json").write_text(json.dumps(graph), encoding="utf-8")
-            start = time.monotonic()
+            start = time.process_time()
             code = main(["compile", str(root / "graph.json"), "-o", str(root / "out"), "--nodedefs", str(root / "defs.json")], io.StringIO(), io.StringIO())
-            elapsed = time.monotonic() - start
+            elapsed = time.process_time() - start
         self.assertEqual(code, ExitCode.INPUT_ERROR)  # E4: the two types never match
         self.assertLess(elapsed, SLOW)
 
