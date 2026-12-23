@@ -6,7 +6,7 @@ import { door } from './rulers.js'
 import { h } from './signs.js'
 import { elementOf, isInner, sheets, standing } from './table.js'
 
-const page = document.documentElement, LEAST = 180, APART = 28
+const page = document.documentElement, LEAST = 180, APART = 28, SURELY = 48
 const print = pair(door), strip = h('div', { className: 'ul-hand ul-before' })
 let takeAway = null, at = null
 
@@ -17,7 +17,8 @@ function place() {
   if (!('ulKnobs' in page.dataset) || isInner(app.canvas.graph) || !writes || !gives) return leave()
   const wide = writes.element.offsetWidth, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
   const from = writes.node.pos[1] + writes.element.offsetHeight, isFree = all.every(({ node }) => node.pos[1] < from || node.pos[0] >= writes.node.pos[0] + wide)
-  const high = gives.element.offsetHeight - top, whole = left <= -wide && high > LEAST && isFree
+  // The strip makes its sheet higher and would so make room for the whole print, which takes the strip away again. So it does not count, and there has to be room to spare.
+  const high = gives.element.offsetHeight - top - (at ? strip.offsetHeight : 0), whole = left <= -wide && high > LEAST + (at ? SURELY : 0) && isFree
   print.classList.toggle('knob-whole', whole)
   if (whole) {
     drop()
