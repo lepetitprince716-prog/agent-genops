@@ -17,14 +17,14 @@
 .lg-node [data-widget-name=ul_words] > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lg-node [data-widget-name=ul_go] { order: 9; }
 
-.ul-hand, .ul-act { --ul-key: color-mix(in srgb, var(--node-foreground) 88%, var(--node)); font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
+.ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }
 .ul-hand button, .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .ul-hand :focus-visible, .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
 .ul-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
 .lg-node .ul-hand textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font-family: inherit; resize: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; overflow-wrap: break-word; box-shadow: none; }
 
-.ul-slip { position: relative; flex: none; padding: 18px 22px 20px; border-radius: 2px; background: var(--ul-you); color: var(--ul-youink); box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); }
+.ul-slip { position: relative; flex: none; padding: 18px 22px 20px; border-radius: 2px; background: var(--ul-grain, none), var(--ul-yellow, var(--ul-you)); background-blend-mode: soft-light, normal; color: var(--ul-youink); box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); }
 .ul-slip.ul-fresh { flex: 1; min-height: 0; padding: 20px 26px 24px; }
 .ul-slip:focus-within { outline: 2px solid var(--ul-youink); outline-offset: -7px; }
 .lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; }
@@ -39,12 +39,12 @@
 .lg-node .ul-prompt textarea { position: relative; max-height: 100%; -webkit-text-fill-color: transparent; caret-color: var(--node-foreground); }
 .lg-node .ul-prompt textarea::selection { background: color-mix(in srgb, var(--ul-picture) 35%, transparent); }
 .ul-under { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.ul-under mark { border-radius: 2px; background: var(--ul-you); color: var(--ul-youink); box-shadow: 0 0 0 2px var(--ul-you); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ul-under mark { border-radius: 2px; background: var(--ul-yellow); color: var(--ul-youink); box-shadow: 0 0 0 2px var(--ul-yellow); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ul-one-layer .ul-under { visibility: hidden; }
 .lg-node .ul-one-layer textarea { -webkit-text-fill-color: currentColor; }
 
 .ul-old { flex: 0 1 auto; min-height: 60px; display: flex; flex-direction: column; gap: 10px; }
-.ul-old p { flex: 0 1 auto; min-height: 0; margin: 0; overflow: auto; line-height: 26px; color: var(--muted-foreground); text-decoration: line-through 2px var(--node-foreground); }
+.ul-old p { flex: 0 1 auto; min-height: 0; margin: 0; overflow: auto; line-height: 26px; color: var(--muted-foreground); text-decoration: line-through 2px var(--ul-mark); }
 .ul-old button { align-self: flex-end; flex: none; }
 
 .ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -56,13 +56,13 @@
 .ul-hand .ul-pick { color: var(--node-foreground); }
 .ul-hand .ul-pick.ul-you { color: var(--ul-youink); }
 .ul-ring { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.ul-ring path { fill: none; stroke: var(--node-foreground); stroke-width: 2.2; stroke-linecap: round; filter: url(#ul-lead); }
-.ul-you > .ul-ring path { fill: var(--ul-you); stroke: var(--ul-you); stroke-width: 3; }
+.ul-ring path { fill: none; stroke: var(--ul-mark); stroke-width: 2.2; stroke-linecap: round; filter: url(#ul-lead); }
+.ul-you > .ul-ring path { fill: var(--ul-yellow); stroke: var(--ul-yellow); stroke-width: 3; }
 
-.ul-hand .ul-key { flex: none; min-width: 128px; max-width: 60%; min-height: 56px; margin-left: auto; padding: 6px 18px; border-radius: 4px; background: var(--ul-key); color: var(--node); font-size: 19px; font-weight: 500; line-height: 24px; text-wrap: balance; }
-.ul-hand .ul-key:hover { background: var(--node-foreground); }
+.ul-hand .ul-key { flex: none; min-width: 128px; max-width: 60%; min-height: 56px; margin-left: auto; padding: 6px 18px; border-radius: 4px; background: var(--ul-key); color: var(--ul-keytext); font-size: 19px; font-weight: 500; line-height: 24px; text-wrap: balance; }
+.ul-hand .ul-key:hover { background: color-mix(in srgb, var(--ul-key) 88%, var(--ul-text)); }
 .ul-hand .ul-key[aria-busy=true] { opacity: .6; }
-.ul-hand .ul-key.ul-getting { background: linear-gradient(90deg, var(--ul-key) calc(var(--ul-share) * 1%), color-mix(in srgb, var(--ul-key) 72%, var(--node)) 0); }
+.ul-hand .ul-key.ul-getting { background: linear-gradient(90deg, var(--ul-key) calc(var(--ul-share) * 1%), color-mix(in srgb, var(--ul-key) 74%, var(--ul-paper)) 0); }
 
 .ul-short span, .ul-short small { display: block; }
 .ul-short span { color: color-mix(in srgb, var(--ul-wrong) 82%, var(--node-foreground)); }

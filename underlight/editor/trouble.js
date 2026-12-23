@@ -1,6 +1,6 @@
 import { app } from '/scripts/app.js'
 import { ask, hear, say } from './hub.js'
-import { h } from './pencil.js'
+import { h } from './signs.js'
 import { heed, look, said } from './said.js'
 import { current, facts, open } from './sheet.js'
 import { standing } from './table.js'

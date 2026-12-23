@@ -2,7 +2,7 @@ import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
-import { h, sign } from './pencil.js'
+import { h, sign } from './signs.js'
 import { heed, said } from './said.js'
 import { front, markOf, sheets, standing } from './table.js'
 

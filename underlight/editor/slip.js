@@ -1,4 +1,4 @@
-import { h } from './pencil.js'
+import { h } from './signs.js'
 import { writing } from './said.js'
 
 /** One sentence under the slip one writes on, with what can be done about it. */

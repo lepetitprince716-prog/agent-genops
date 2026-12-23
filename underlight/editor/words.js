@@ -1,5 +1,5 @@
 import { say } from './hub.js'
-import { h, sign } from './pencil.js'
+import { h, sign } from './signs.js'
 import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said.js'
 import { own } from './own.js'
 import { note } from './slip.js'

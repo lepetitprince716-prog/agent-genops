@@ -1,5 +1,5 @@
 import { say } from './hub.js'
-import { h, ring } from './pencil.js'
+import { h, ring } from './signs.js'
 import { heed, step, turn } from './said.js'
 import { facts, widget } from './sheet.js'
 import { markOf, front } from './table.js'
