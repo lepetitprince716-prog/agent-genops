@@ -44,6 +44,21 @@ class Editor(unittest.TestCase):
             for wanted in re.findall(r"from '\./([\w.]+)'", code):
                 self.assertIn(wanted, CODE, name)
 
+    def test_the_names_other_scripts_build_on_are_there(self):
+        for name, given in {"table.js": ("sheets", "standing", "quietly"), "moment.js": ("moment", "follow"), "own.js": ("own",)}.items():
+            for each in given:
+                self.assertRegex(CODE[name], rf"export function {each}\(", name)
+        for name, code in CODE.items():
+            for wanted, source in re.findall(r"import \{([^}]*)\} from '\./([\w.]+)'", code):
+                for each in re.split(r"\s*,\s*", wanted.strip()):
+                    self.assertRegex(CODE[source], rf"export (?:async )?(?:function|const|let|class) {each}\b", f"{name} takes {each} from {source}")
+
+    def test_a_document_is_looked_at_before_anything_of_it_is_touched(self):
+        """ComfyUI tells every script about every file, also about those that are not ours."""
+        for hook in ("beforeConfigureGraph", "afterConfigureGraph", "afterLoadGraph"):
+            body = re.search(rf"  (?:async )?{hook}\(.*?\n  \}},", CODE["settle.js"], re.S).group()
+            self.assertRegex(body, r"^(?:[^\n]*\n){1,2}[^\n]*(?:markOf\(graph\)|extra\?\.underlight)\)[^\n]*return", hook)
+
     def test_the_persons_settings_are_never_written(self):
         for name, code in CODE.items():
             self.assertEqual(re.findall(r"setting(?:s\(\))?\.set\w*\(|storeSetting\w*\(", code), [], name)

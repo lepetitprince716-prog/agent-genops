@@ -13,34 +13,9 @@
    ]
   },
   "cards": {
-   "words": {
-    "parts": [
-     "words"
-    ],
-    "title": "card.words",
-    "at": [
-     0,
-     110
-    ],
-    "size": [
-     440,
-     480
-    ],
-    "names": {
-     "STRING": "words",
-     "text": "words",
-     "IMAGE": "result",
-     "images": "result"
-    },
-    "show": [
-     {
-      "control": "prompt",
-      "label": "words"
-     }
-    ]
-   },
    "draw": {
     "parts": [
+     "words",
      "model",
      "shift",
      "structure",
@@ -61,12 +36,12 @@
     ],
     "title": "card.draw",
     "at": [
-     520,
-     250
+     0,
+     0
     ],
     "size": [
-     390,
-     200
+     440,
+     480
     ],
     "names": {
      "STRING": "words",
@@ -76,6 +51,10 @@
      "words": "words"
     },
     "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
      {
       "control": "shape",
       "label": "shape"
@@ -92,7 +71,7 @@
     ],
     "title": "card.result",
     "at": [
-     1000,
+     496,
      0
     ],
     "names": {

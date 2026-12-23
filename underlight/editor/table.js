@@ -1,0 +1,100 @@
+import { app } from '/scripts/app.js'
+import { api } from '/scripts/api.js'
+
+export const markOf = graph => (graph?.rootGraph ?? graph)?.extra?.underlight
+export const front = () => app.canvas?.graph?.rootGraph ?? app.canvas?.graph
+export const elementOf = node => document.querySelector(`[data-testid=transform-pane] .lg-node[data-node-id="${node.id}"]`)
+
+const MAKES = /^(Save|Preview)(Image|Video|Animated|WEBM|Audio)/
+const TAKES = /^Load(Image|Video|Audio)/
+
+/** What a sheet is for. A card of the recipe may say it itself with "role". */
+function roleOf(node) {
+  const card = node.subgraph || !node.graph.isSubgraph ? markOf(node.graph)?.recipe?.cards?.[node.properties?.underlight] : null
+  if (card?.role) return card.role
+  if (card?.picture || MAKES.test(node.type)) return 'gives'
+  if (card?.show && node.widgets?.some(({ type }) => type === 'customtext')) return 'writes'
+  if (TAKES.test(node.type)) return 'given'
+  return card?.show?.length ? 'numbers' : 'step'
+}
+
+/** The sheets of the level in front: `[{ node, element, role }]`, or none when the file is not ours. */
+export function sheets() {
+  if (!markOf(front())) return []
+  return app.canvas.graph.nodes.map(node => ({ node, element: elementOf(node), role: roleOf(node) }))
+}
+
+/** The sheet of the level in front in which the node with this path (`2:2105:2021`) works. */
+export function sheetAt(path) {
+  const down = String(path).split(':')
+  for (let graph = front(); graph && down.length; graph = graph.getNodeById(down.shift())?.subgraph) {
+    if (graph === app.canvas.graph) return sheets().find(({ node }) => String(node.id) === down[0])
+  }
+}
+
+const acts = new Set()
+let told = false, building = false
+
+/** `act(sheets, why)` is called when all sheets have come to rest, while nobody sees them yet, and may add to them or return a promise.
+ *  `why` is open, tab, level or window. When our sheet leaves the front it is called once more with no sheets and `why` left. */
+export function standing(act) {
+  acts.add(act)
+  if (told) call(act, 'open')
+  return () => acts.delete(act)
+}
+
+async function call(act, why) {
+  try {
+    await act(sheets(), why)
+  } catch (error) {
+    console.error('Underlight', error)
+  }
+}
+
+export async function tell(why) {
+  told = why !== 'left'
+  label()
+  for (const act of [...acts]) await call(act, why)
+}
+
+const page = document.documentElement
+/** Writes on the page which sheet is for what, and whether one is inside. */
+export function label() {
+  for (const { element, role } of sheets()) if (element) element.dataset.ulRole = role
+  const inner = app.canvas.graph?.isSubgraph && markOf(front())
+  if (inner) page.dataset.ulInside = app.canvas.graph.name
+  else delete page.dataset.ulInside
+}
+
+const tab = () => app.extensionManager?.workflow?.activeWorkflow
+
+/** While ComfyUI builds a file, the tab it knows is still the one before. Whatever changes then is part of the file's first state anyway. */
+export const build = on => { building = on }
+
+/** Whether the file in front is as it was saved, with everything the person did until now. Null when nobody can tell. */
+export function noted() {
+  const its = tab()
+  if (building || !markOf(front()) || !its?.changeTracker || (its.graph && its.graph !== front())) return null
+  its.changeTracker.captureCanvasState?.()
+  return { tab: its, clean: !its.isModified }
+}
+
+/** Take the file as it is now for the one ComfyUI compares with. A file the person had changed stays changed, and their undo steps stay. */
+export function note(before) {
+  const tracker = before?.tab.changeTracker
+  if (!tracker?.reset || before.tab !== tab() || (before.tab.graph && before.tab.graph !== front())) return
+  const now = JSON.parse(JSON.stringify(front().serialize()))
+  if (before.clean && !before.tab.isModified) tracker.reset(now)
+  else tracker.activeState = now
+  if (before.tab.isTemporary || before.tab.isModified) api.dispatchCustomEvent('graphChanged', now)
+}
+
+/** Run `act`, a change of ours that must neither mark the file nor become an undo step. What it changes later than at once is not covered. */
+export function quietly(act) {
+  const before = noted()
+  try {
+    return act()
+  } finally {
+    note(before)
+  }
+}

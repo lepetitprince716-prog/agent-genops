@@ -18,10 +18,7 @@
 :root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }
 
 :root[data-underlight] .lg-node[data-executing],
-:root[data-underlight-drawing='1'] .lg-node[data-node-id='1'],
-:root[data-underlight-drawing='2'] .lg-node[data-node-id='2'],
-:root[data-underlight-drawing='3'] .lg-node[data-node-id='3'],
-:root[data-underlight-drawing='4'] .lg-node[data-node-id='4'] {
+:root[data-underlight][data-ul-phase=drawing] .lg-node[data-ul-lit] {
   --ul-paper: var(--ul-lit); --node: var(--ul-lit); --node-header: var(--ul-lit);
   --node-foreground: var(--ul-litink); --foreground: var(--ul-litink);
   --muted-foreground: color-mix(in oklab, var(--ul-litink) 74%, var(--ul-lit));

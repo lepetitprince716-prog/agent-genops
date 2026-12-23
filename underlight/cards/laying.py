@@ -18,7 +18,8 @@ _PICTURE_HEIGHT = 640
 _AROUND = (20, 120)
 _LINE = 23.1
 _AROUND_WORDS = 130
-_WORDS = (230, 700)
+_WORDS = (100, 480)
+_CONTROL = 40
 _OURS = ("Underlight", "MOSS")
 
 
@@ -45,16 +46,17 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
 
 
 def _with_room(recipe: dict[str, Any], prompt: str, size: tuple[int, int]) -> dict[str, Any]:
-    """The card with the words is as high as the words need, and the result card has the shape of the picture. Both keep their middle."""
+    """The card with the words is as high as the words and its other controls need, and the result card has the shape of the picture."""
     width, height = size
 
     def fitted(card: dict[str, Any]) -> dict[str, Any]:
         if card.get("picture") and width:
             return {**card, "size": [round(_PICTURE_HEIGHT * width / height) + _AROUND[0], _PICTURE_HEIGHT + _AROUND[1]]}
-        if card["parts"] == [recipe["bind"].get("prompt", [""])[0].split(".")[0]]:
-            (x, y), (wide, high) = card["at"], card["size"]
-            needed = min(max(_AROUND_WORDS + _LINE * _lines(prompt, wide - 50), _WORDS[0]), _WORDS[1])
-            return {**card, "at": [x, round(y + (high - needed) / 2)], "size": [wide, needed]}
+        others = [shown["control"] for shown in card.get("show", ()) if shown["control"] != "prompt"]
+        if len(others) < len(card.get("show", ())):
+            wide = card["size"][0]
+            words = min(max(_LINE * _lines(prompt, wide - 50), _WORDS[0]), _WORDS[1])
+            return {**card, "size": [wide, _AROUND_WORDS + words + _CONTROL * len(others)]}
         return card
 
     return {**recipe, "cards": {name: fitted(card) for name, card in recipe.get("cards", {}).items()}}

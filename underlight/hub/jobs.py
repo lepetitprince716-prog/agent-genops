@@ -35,6 +35,7 @@ class Job:
     facts: tuple[dict[str, Any], ...] = ()
     accepted: bool = False
     drawing: bool = False
+    began: float = 0
     share: float = 0
     steps: dict[str, tuple[float, float]] = field(default_factory=dict)
     blocked: Failure | None = None
@@ -174,7 +175,7 @@ def hear(message: dict[str, Any]) -> None:
         steps = {**job.steps, **{name: (node["value"], node["max"]) for name, node in data["nodes"].items() if node.get("max", 0) > 1}}
         share = sum(value for value, _ in steps.values()) / (sum(whole for _, whole in steps.values()) or 1)
         job = _set(job, steps=steps, share=max(job.share, share))
-        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3))
+        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0)
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
     elif kind == "executing" and data.get("node") is None:
@@ -314,7 +315,7 @@ def _draws(job: Job) -> bool:
         known = _running.get(job.prompt)
         if known is None or known.drawing:
             return False
-        _set(job, drawing=True)
+        _set(job, drawing=True, began=time.monotonic())
         sheets.change(job.call, job.sheet, job.version, state="drawing")
         return True
 

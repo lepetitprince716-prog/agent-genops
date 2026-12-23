@@ -89,6 +89,12 @@ class Jobs(Bench):
         self.assertEqual((version.state, version.picture, version.seconds), ("done", "underlight/a.png", 3.5))
         self.assertIsNone(jobs.of(self.paper.id))
 
+    def test_a_page_hears_how_long_it_should_take_and_how_long_it_has(self):
+        self.tell("execution_start")
+        with mock.patch.dict(jobs._running, {self.prompt: replace(jobs._running[self.prompt], expected=12, began=time.monotonic() - 3)}), mock.patch.object(jobs.events, "tell") as told:
+            self.tell("progress_state", nodes={"draw": {"value": 4, "max": 8}})
+        self.assertEqual((told.call_args.kwargs["expected"], told.call_args.kwargs["passed"]), (12, 3))
+
     def test_progress_never_runs_backwards(self):
         shares = []
         for nodes in ({"load": {"value": 9, "max": 10}}, {"load": {"value": 10, "max": 10}, "draw": {"value": 0, "max": 40}}, {"draw": {"value": 40, "max": 40}}):

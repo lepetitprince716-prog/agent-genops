@@ -31,6 +31,13 @@ class Graphs(unittest.TestCase):
             for value in ("a red kite", 7, "tall"):
                 self.assertIn(value, said, name)
 
+    def test_the_sheet_one_writes_on_is_the_one_that_draws(self):
+        for name, step in self.every():
+            recipe = CARD.recipe(step)
+            (writes,) = [card for card in recipe["cards"].values() if any(shown["control"] == "prompt" for shown in card.get("show", ()))]
+            self.assertEqual(writes["show"][0]["control"], "prompt", name)
+            self.assertIn(recipe["bind"]["seed"][0].split(".")[0], writes["parts"], name)
+
     def test_the_graph_loads_the_files_that_get_ready_downloads(self):
         for name, step in self.every():
             files = {catalogue()["files"][file]["name"] for file in catalogue()["bundles"][step.model]["files"]}

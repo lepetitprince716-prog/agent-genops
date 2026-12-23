@@ -1,18 +1,18 @@
 import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
+import { showPicture } from './moment.js'
 import { closeSlip, showSlip } from './slip.js'
+import { markOf, quietly } from './table.js'
 import { markYellow } from './yellow.js'
 
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/
 const LETTERING = /["“「『].*?["”」』]/gs
 const laidOut = new Map()
 
-export const markOf = graph => (graph?.rootGraph ?? graph)?.extra?.underlight
 export const current = () => markOf(app.graph)
 
 const root = () => app.graph.rootGraph ?? app.graph
 const hosts = () => root().nodes.filter(node => node.properties?.underlight)
-const idOf = part => Object.entries(current()?.parts ?? {}).find(([, name]) => name === part)?.[0]
 const facts = () => laidOut.get(`${current()?.sheet} ${current()?.version}`)
 
 /** The field a person changes, by the name the recipe gives it. A card of one part shows the part's own field. */
@@ -35,15 +35,7 @@ export async function open(sheet, version = '', changes = {}) {
   const laid = await ask('lay_sheet', { sheet, version, ...changes })
   laidOut.set(`${laid.sheet} ${laid.version}`, laid)
   await app.loadGraphData(laid.document, true, true, tabOf(laid.sheet) ?? `${laid.title.replace(/[\\/:*?"<>|.]/g, ' ').trim().slice(0, 40)} ${laid.sheet}`)
-  keepSeed()
-  fit()
   return laid
-}
-
-/** ComfyUI would roll the seed right after a run, and the sheet would no longer say what made its picture. The person can switch that on. */
-function keepSeed() {
-  const inside = [...(root().subgraphs?.values() ?? [])].flatMap(graph => graph.nodes)
-  for (const its of [...root().nodes, ...inside].flatMap(node => node.widgets ?? [])) if (its.name === 'control_after_generate') its.value = 'fixed'
 }
 
 const tabOf = sheet => app.extensionManager.workflow.openWorkflows.find(tab => tab.activeState?.extra?.underlight?.sheet === sheet || tab.path.endsWith(` ${sheet}.json`))
@@ -82,11 +74,6 @@ async function lay({ model, settings = {} }) {
   await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...now.settings, ...settings } })
 }
 
-function showPicture(shown) {
-  const id = idOf('save')
-  if (shown && id) app.nodeOutputs[id] = { images: [shown] }
-}
-
 /** Yellow stands on what the person changed, and a slip on words the model cannot read. */
 export function refresh() {
   const mark = current(), laid = facts()
@@ -123,7 +110,7 @@ export function beforeRun() {
   if (!its || !laid) return
   const now = values()
   const same = now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
-  if (same && laid.document.extra.underlight.shown) its.widget.value = Math.floor(Math.random() * 2 ** 48)
+  if (same && laid.document.extra.underlight.shown) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
 }
 
 /** The sheet changed on the server: drawn from here, from the page or from a chat. */
@@ -140,36 +127,15 @@ export async function follow(paper) {
     if (!mine) return
     const laid = await ask('lay_sheet', { sheet: paper.id, version: top.id })
     if (current() !== mark) return
-    Object.assign(mark, laid.document.extra.underlight)
+    quietly(() => Object.assign(mark, laid.document.extra.underlight))
     laidOut.set(`${mark.sheet} ${mark.version}`, laid)
     refresh()
   }
-  glow(top.state === 'drawing' || top.state === 'waiting')
   if (top.state === 'done' && top.picture && current().shown?.filename !== top.picture.split('/').pop()) {
     const [filename, ...folders] = top.picture.split('/').reverse()
-    current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' }
+    quietly(() => { current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' } })
     const laid = facts()
     if (laid) laid.document.extra.underlight.shown = current().shown
     showPicture(current().shown)
   }
-}
-
-function glow(on) {
-  const page = document.documentElement
-  if (on) page.dataset.underlightDrawing = widget('seed')?.node.id ?? hosts().at(-2)?.id ?? 1
-  else delete page.dataset.underlightDrawing
-}
-
-/** Everything in view, clear of the menu on the left and the bars at the top. */
-export function fit() {
-  const { ds, canvas, graph } = app.canvas
-  const boxes = [...graph.nodes, graph.inputNode, graph.outputNode].filter(Boolean)
-  if (!graph.nodes.length) return
-  const edge = (side, far = 0) => boxes.map(({ pos, size }) => pos[side] + far * size[side])
-  const left = Math.min(...edge(0)), top = Math.min(...edge(1)) - 50, right = Math.max(...edge(0, 1)), bottom = Math.max(...edge(1, 1))
-  const room = canvas.getBoundingClientRect(), menu = 84, margin = 34, bars = 110
-  const wide = room.width - menu - margin, high = room.height - bars - 40
-  ds.scale = Math.min(wide / (right - left), high / (bottom - top), 1.4)
-  ds.offset = [(menu + (wide - (right - left) * ds.scale) / 2) / ds.scale - left, (bars + (high - (bottom - top) * ds.scale) / 2) / ds.scale - top]
-  app.canvas.setDirty(true, true)
 }

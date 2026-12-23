@@ -5,6 +5,7 @@ import { skinFromPicture } from './from_picture.js'
 import { canWear } from './plain.js'
 import { SKINS } from './skins.js'
 import * as sheet from './sheet.js'
+import { standing } from './table.js'
 
 const SKIN = 'Underlight.Skin', EVERYWHERE = 'Underlight.Everywhere', NODES = 'Comfy.VueNodes.Enabled'
 let borrowed = null, lastPicture = ''
@@ -41,7 +42,8 @@ async function skin() {
 
 let turn = 0
 async function dress() {
-  const mine = ++turn, ours = Boolean(sheet.current())
+  const mine = ++turn, ours = Boolean(sheet.current()), shown = sheet.current()?.shown
+  if (shown) lastPicture = `/api/view?${new URLSearchParams(shown)}`
   const wanted = (ours || settings().get(EVERYWHERE)) && await canWear(ours, dress) ? await skin() : null
   if (mine !== turn || ours !== Boolean(sheet.current())) return
   document.documentElement.toggleAttribute('data-underlight-sheet', ours && Boolean(wanted))
@@ -50,15 +52,16 @@ async function dress() {
   else sheet.refresh()
 }
 
+standing((sheets, why) => {
+  if (why === 'level' || why === 'window') return
+  borrowNewNodes(why !== 'left')
+  return dress()
+})
+
 app.registerExtension({
   name: 'Underlight.Sketchiii',
   async beforeConfigureGraph(document) {
     borrowNewNodes(Boolean(document?.extra?.underlight))
-  },
-  afterConfigureGraph() {
-    const shown = sheet.current()?.shown
-    if (shown) lastPicture = `/api/view?${new URLSearchParams(shown)}`
-    setTimeout(dress)
   },
   async setup() {
     await loadWords()
@@ -74,12 +77,6 @@ app.registerExtension({
       }
       return run(...given)
     }
-    const seen = new WeakSet()
-    app.canvas.canvas.addEventListener('subgraph-opened', () => setTimeout(() => {
-      if (!sheet.current() || seen.has(app.canvas.graph)) return
-      seen.add(app.canvas.graph)
-      sheet.fit()
-    }, 300))
     hear(told => told.kind === 'sheet' && sheet.follow(told.sheet))
     document.addEventListener('input', () => sheet.current() && setTimeout(sheet.refresh, 50), true)
     document.addEventListener('click', () => sheet.current() && setTimeout(sheet.refresh, 200), true)
