@@ -6,6 +6,7 @@ from PIL import Image
 from underlight.cards import drawing, shelf, trying
 from underlight.cards.draft_wall.lines import drafts, lines
 from underlight.cards.test_cards import Desk
+from underlight.desk import letter
 from underlight.hub import jobs, sheets
 from underlight.hub.troubles import Trouble
 
@@ -78,6 +79,13 @@ class Wall(Desk):
         self.started.assert_not_called()
         self.assertIn("1 line for 16 pictures", answer.result["why"])
         self.assertIn("different pictures", drawing.list_cards(self.chat, CARD).result["how"])
+
+    def test_an_ai_that_cannot_reach_the_desk_is_asked_by_letter_and_all_its_lines_are_drawn(self):
+        told = letter.write_letter(self.page, "a harbour", CARD, "anima").result["letter"]
+        self.assertIn("Write 32 different pictures", told)
+        answer = "PROMPT: safe, a gull\nsafe, a boat\n\nsafe, a pier\nADDED: three of them\nBY: Somebody"
+        made = letter.take_answer(self.page, answer, "a harbour", CARD, written_for="anima").result
+        self.assertEqual((self.top(made["sheet"]).prompt.splitlines(), self.top(made["sheet"]).written_by), (["safe, a gull", "safe, a boat", "safe, a pier"], "Somebody"))
 
     def test_one_draft_is_drawn_large_from_its_own_picture(self):
         for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss", "SamplerCustomAdvanced")):

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .wearing import Graph
 
 NAME = "begins"
+_BETWEEN = 96
 _BLANK = ("EmptyLatentImage", "EmptySD3LatentImage", "EmptyFlux2LatentImage")
 
 
@@ -29,7 +30,8 @@ def laid_out(recipe: dict[str, Any], graph: Graph) -> dict[str, Any]:
     paper, developer = recipe["bind"]["width"][0].split(".")[0], "developer"
     inside = {name: {**card, "parts": [part for part in card["parts"] if part not in (paper, developer)]} for name, card in draw["inside"].items()}
     first = next(iter(inside.values()))
-    start = {"title": "card.start", "parts": ["before", paper, developer, "begun"], "at": [first["at"][0], first["at"][1] + first["size"][1] + 60], "size": first["size"], "names": {"IMAGE": "before", "MASK": "unused", "begun.LATENT": "start", "VAE": "vae"}}
+    under = max(card["at"][1] + card["size"][1] for card in inside.values() if card["at"][0] == first["at"][0]) + _BETWEEN
+    start = {"title": "card.start", "parts": ["before", paper, developer, "begun"], "at": [first["at"][0], under], "size": first["size"], "names": {"IMAGE": "before", "MASK": "unused", "begun.LATENT": "start", "VAE": "vae"}}
     steps = {**recipe["steps"], "before": "part.before", paper: "part.larger", "begun": "part.begun", "last_steps": "part.last_steps"}
     return {**recipe, "steps": steps, "cards": {**recipe["cards"], "draw": {**draw, "parts": [*draw["parts"], *(part for part in ("before", "begun", "last_steps") if part in graph)], "inside": {"start": start, **inside}}}}
 

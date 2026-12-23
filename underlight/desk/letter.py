@@ -26,7 +26,7 @@ def write_letter(
     told = shelf.told(replace(call, language="en"), chosen)
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
-        idea=idea.strip(), card=told["name"], line=told["line"], model=entry["name"], writing=choice.advice.strip(),
+        idea=idea.strip(), card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(), choice.advice.strip()))),
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
     return Answer({"letter": letter.strip() + "\n"})
