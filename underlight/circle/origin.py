@@ -13,10 +13,10 @@ if TYPE_CHECKING:
 _LOADERS = ("LoadImage", "LoadImageOutput")
 
 
-def file_of(hidden: io.HiddenHolder) -> Path | None:
-    """The file behind the input `picture`, when it comes straight from a loader."""
+def file_of(hidden: io.HiddenHolder, port: str = "picture") -> Path | None:
+    """The file behind an input, when it comes straight from a loader. It has bits and marks that ComfyUI's picture has not."""
     prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
+    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get(port)
     node = prompt.get(source[0], {}) if isinstance(source, list) else {}
     name = node.get("inputs", {}).get("image")
     if node.get("class_type") not in _LOADERS or not isinstance(name, str):

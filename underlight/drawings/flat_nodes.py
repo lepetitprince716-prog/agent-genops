@@ -7,11 +7,12 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
+from ..circle import texts_of
 from ..flats import areas_redrawn, find_areas, of_hex, shade as shade_of
 from . import chart, kept
 from .files import Drawing
 from .laid import Laid, sized
-from .line_nodes import DrawingType, place, texts
+from .line_nodes import DrawingType, place
 
 LaidType = io.Custom("UNDERLIGHT_FLATS")
 
@@ -77,5 +78,5 @@ class SaveFlats(io.ComfyNode):
     @classmethod
     def execute(cls, flats: Laid, filename_prefix: str) -> io.NodeOutput:
         path, subfolder = place(filename_prefix, flats.drawing.size)
-        made = flats.save(path, texts(cls.hidden))
+        made = flats.save(path, texts_of(cls.hidden))
         return io.NodeOutput(ui=ui.SavedImages([ui.SavedResult(file.name, subfolder, io.FolderType.output) for file in made]))

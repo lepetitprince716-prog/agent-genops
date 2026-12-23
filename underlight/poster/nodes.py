@@ -10,14 +10,13 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..circle import pixels
+from ..circle import file_of, pixels, texts_of
 from ..hub import places
 from . import compositions
 from .faces import voices
 from .scene import flat_figure
 from .setting import Letters, canvas_of, laid, letters_of, propose
 
-_LOADERS = ("LoadImage", "LoadImageOutput")
 _AUTO = "auto"
 
 
@@ -61,7 +60,7 @@ class SetLetters(io.ComfyNode):
         posters = tuple((one, tuple(found)) for one, found in zip(shown, letters_of(shown, fonts, colours.shape[1] / 1000, figure=figure)))
         plain = np.rint(np.clip(colours, 0, 1) * 255).astype(np.uint8)
         made = [torch.from_numpy(laid(plain, one, found)).float().div_(255)[None] for one, found in posters]
-        return io.NodeOutput(made, Set(posters, plain, _file(cls.hidden)))
+        return io.NodeOutput(made, Set(posters, plain, file_of(cls.hidden)))
 
 
 def _wanted(colours: np.ndarray, words: str, look: str, voice: str, poster: str, fonts: Path) -> list[dict[str, Any]]:
@@ -96,7 +95,7 @@ class KeepLetters(io.ComfyNode):
         original = pixels.read(letters.file) if letters.file else None
         if original is None or original.size != (letters.picture.shape[1], letters.picture.shape[0]):
             original = pixels.Pixels(letters.picture)
-        original = replace(original, texts=_texts(cls.hidden))
+        original = replace(original, texts=texts_of(cls.hidden))
         saved = []
         for composition, found in letters.posters:
             made = lettered(original, composition, found)
@@ -130,22 +129,3 @@ def lettered(original: pixels.Pixels, composition: dict[str, Any], found: tuple[
 
 def _rgb(colour: str) -> list[float]:
     return [int(colour[at:at + 2], 16) / 255 for at in (1, 3, 5)]
-
-
-def _file(hidden: io.HiddenHolder) -> Path | None:
-    """The file behind the picture, if it comes straight from a loader. ComfyUI hands on colours only, not where they are from."""
-    prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
-    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
-    name = node.get("inputs", {}).get("image")
-    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
-        return None
-    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
-
-
-def _texts(hidden: io.HiddenHolder) -> dict[str, str]:
-    from comfy.cli_args import args
-
-    if args.disable_metadata:
-        return {}
-    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}

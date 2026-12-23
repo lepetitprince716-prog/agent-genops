@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import folder_paths
@@ -9,10 +8,10 @@ import torch
 from comfy_api.latest import io, ui
 from PIL import Image
 
+from ..circle import file_of, texts_of
 from . import files, strokes_svg
 
 DrawingType = io.Custom("UNDERLIGHT_DRAWING")
-_LOADERS = ("LoadImage", "LoadImageOutput")
 
 
 class TakeDrawing(io.ComfyNode):
@@ -37,7 +36,7 @@ class TakeDrawing(io.ComfyNode):
 
     @classmethod
     def execute(cls, picture: torch.Tensor, marks: str, megapixels: float) -> io.NodeOutput:
-        path = _file(cls.hidden) or _written(picture)
+        path = file_of(cls.hidden) or _written(picture)
         drawn = (files.drawing(path) if marks == "own" else None) or files.inked(path, "drawn", 0.5, 0.5)
         width, height = drawn.size
         share = (megapixels * 1024 * 1024 / (width * height)) ** 0.5
@@ -67,7 +66,7 @@ class PictureToLines(io.ComfyNode):
 
     @classmethod
     def execute(cls, picture: torch.Tensor, kind: str, detail: float, weight: float) -> io.NodeOutput:
-        return io.NodeOutput(files.inked(_file(cls.hidden) or _written(picture), kind, detail, weight))
+        return io.NodeOutput(files.inked(file_of(cls.hidden) or _written(picture), kind, detail, weight))
 
 
 class ForLines(io.ComfyNode):
@@ -133,7 +132,7 @@ class SaveLines(io.ComfyNode):
     @classmethod
     def execute(cls, drawing: files.Drawing, strokes: bool, filename_prefix: str) -> io.NodeOutput:
         path, subfolder = place(filename_prefix, drawing.size)
-        files.keep(path, drawing, texts(cls.hidden))
+        files.keep(path, drawing, texts_of(cls.hidden))
         made = [path, files.clear_beside(path)]
         if strokes:
             path.with_suffix(".svg").write_text(strokes_svg.svg(drawing.marks[..., 3]), encoding="utf-8")
@@ -144,25 +143,6 @@ class SaveLines(io.ComfyNode):
 def place(prefix: str, size: tuple[int, int]) -> tuple[Path, str]:
     folder, name, count, subfolder, _ = folder_paths.get_save_image_path(prefix, folder_paths.get_output_directory(), *size)
     return Path(folder) / f"{name}_{count:05}_.png", subfolder
-
-
-def texts(hidden: io.HiddenHolder) -> dict[str, str]:
-    from comfy.cli_args import args
-
-    if args.disable_metadata:
-        return {}
-    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}
-
-
-def _file(hidden: io.HiddenHolder) -> Path | None:
-    """The file behind the picture, if it comes straight from a loader. It has bits and marks that ComfyUI's picture has not."""
-    prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get("picture")
-    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
-    name = node.get("inputs", {}).get("image")
-    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
-        return None
-    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
 
 
 def _written(picture: torch.Tensor) -> Path:

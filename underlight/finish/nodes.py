@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -9,12 +8,11 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..circle import cutting, pixels
+from ..circle import cutting, file_of, pixels, texts_of
 from . import parts, places
 from .larger import larger
 from .places import areas as regions
 
-_LOADERS = ("LoadImage", "LoadImageOutput")
 _SMALL_CARD = 10 * 2**30
 _FIND = {"faces": ("face",), "hands": ("hand",), "faces and hands": ("face", "hand"), "eyes": ("eye",)}
 
@@ -200,29 +198,10 @@ class KeepLarger(io.ComfyNode):
 
     @classmethod
     def execute(cls, picture: torch.Tensor, original: torch.Tensor, filename_prefix: str) -> io.NodeOutput:
-        file = _file(cls.hidden, "original")
+        file = file_of(cls.hidden, "original")
         before = pixels.read(file) if file else None
         colours = picture[0, ..., :3].float().cpu().numpy()
         folder, name, count, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), colours.shape[1], colours.shape[0])
         saved = f"{name}_{count:05}_.png"
-        pixels.write(Path(folder) / saved, replace(larger(before, colours), texts=_texts(cls.hidden)))
+        pixels.write(Path(folder) / saved, replace(larger(before, colours), texts=texts_of(cls.hidden)))
         return io.NodeOutput(ui=ui.SavedImages([ui.SavedResult(saved, subfolder, io.FolderType.output)]))
-
-
-def _file(hidden: io.HiddenHolder, port: str) -> Path | None:
-    """The file behind a picture, if it comes straight from a loader."""
-    prompt = hidden.prompt or {}
-    source = prompt.get(hidden.unique_id, {}).get("inputs", {}).get(port)
-    node = prompt.get(source[0], {}) if isinstance(source, list) else {}
-    name = node.get("inputs", {}).get("image")
-    if node.get("class_type") not in _LOADERS or not isinstance(name, str):
-        return None
-    return Path(folder_paths.get_annotated_filepath(name, folder_paths.get_output_directory() if node["class_type"] == "LoadImageOutput" else None))
-
-
-def _texts(hidden: io.HiddenHolder) -> dict[str, str]:
-    from comfy.cli_args import args
-
-    if args.disable_metadata:
-        return {}
-    return {name: json.dumps(value) for name, value in {"prompt": hidden.prompt, **(hidden.extra_pnginfo or {})}.items() if value}
