@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.cards import drawing as making
 from underlight.cards import shelf
 from underlight.circle import pixels
-from underlight.drawings import desk, files, kept, strokes_svg
+from underlight.drawings import desk, files, kept, redrawn, strokes_svg
 from underlight.drawings.laid import Laid
 from underlight.flats.areas import enlarged, find_areas
 from underlight.hub import Trouble, jobs, places, sheets
@@ -202,6 +202,31 @@ class OnTheDesk(unittest.TestCase):
         for choice in card.choices:
             low, high = (json.dumps(card.graph(choice, {**card.settings({}, choice), "detail": value, "weight": value})) for value in (0.1, 0.9))
             self.assertEqual((low.count("0.1"), high.count("0.9")), (2, 2), choice.id)
+
+    def test_what_a_model_drew_lies_on_the_picture_to_the_pixel(self) -> None:
+        def ring(size: tuple[int, int], shift: float, **colours: int) -> np.ndarray:
+            big = Image.new("RGB", (size[0] * 4, size[1] * 4), (colours["ground"],) * 3)
+            across, down = size[0] * 4, size[1] * 4
+            ImageDraw.Draw(big).ellipse((across * (0.3 + shift), down * 0.2, across * (0.7 + shift), down * 0.8), outline=(colours["line"],) * 3, fill=(colours["fill"],) * 3, width=10)
+            ImageDraw.Draw(big).rectangle((across * (0.05 + shift), down * 0.1, across * (0.2 + shift), down * 0.4), outline=(colours["line"],) * 3, fill=(colours["fill"],) * 3, width=10)
+            return np.asarray(big.resize(size, Image.Resampling.LANCZOS), np.float32) / 255
+
+        photo, drawn = ring((901, 603), 0, ground=60, fill=190, line=190), ring((1248, 832), 0.006, ground=255, fill=255, line=10)
+        cover = redrawn.ink_over(photo, drawn)
+        self.assertEqual(cover.shape, (603, 901))
+        self.assertLess(abs(float(np.flatnonzero(cover[301, :450] > 0.5).mean()) - 901 * 0.3), 2.5)
+        self.assertEqual(float(redrawn.ink_over(photo, np.ones((832, 1248, 3), np.float32)).max()), 0)
+
+    def test_a_photo_is_drawn_anew_where_the_model_for_it_lies(self) -> None:
+        across = np.mgrid[:300, :400][1][..., None] / 2 + (20, 30, 40)
+        paper = self.bring(Image.fromarray(across.astype(np.uint8)), "soft.png")
+        for photo, lacks, how, way in ((True, [], "good", "klein"), (True, [{"name": "a model"}], "good", "photo"), (True, [], "cannot", "photo"), (False, [], "good", "klein"), (False, [{"name": "a model"}], "good", "drawn")):
+            with self.subTest(photo=photo, way=way, how=how), mock.patch("underlight.finish.photographed", return_value=photo), mock.patch("underlight.models.missing", return_value=lacks), mock.patch("underlight.models.fit", return_value=how):
+                self.assertEqual(desk.way_to_lines(self.call, paper.id, "v1").result["model"], way)
+
+    def test_the_model_that_draws_anew_hears_how_much_to_draw(self) -> None:
+        self.assertEqual(len({redrawn.asked(detail) for detail in (0, 0.5, 1)}), 3)
+        self.assertEqual(redrawn.model_size(4000, 3000), (1184, 880))
 
     def test_words_the_model_cannot_read_are_put_into_english_and_never_end_in_a_drawing_without_a_model(self) -> None:
         paper = self.bring(house())

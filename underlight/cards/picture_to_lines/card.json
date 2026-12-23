@@ -22,6 +22,13 @@
    "low": 0,
    "high": 1,
    "step": 0.05
+  },
+  {
+   "id": "seed",
+   "kind": "seed",
+   "only_for": [
+    "klein"
+   ]
   }
  ],
  "choices": [
@@ -36,6 +43,13 @@
    "graph": "photo.json",
    "model": "",
    "writing": ""
+  },
+  {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "",
+   "smallest_card": 8
   }
  ]
 }

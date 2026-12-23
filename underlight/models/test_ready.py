@@ -487,6 +487,7 @@ class Choosing(Bench):
         self.assertEqual(suits(self.call, self.CHOICES).model, "anima-turbo")
         blank = SimpleNamespace(model="", smallest_card=0)
         self.assertIs(suits(self.call, [blank]), blank)
+        self.assertIs(suits(self.call, [blank, *self.CHOICES]), blank, "a card that can begin without a model asks for none")
         self.assertEqual(why(self.call, [blank]), "")
 
 

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from ..cards import Taken, kind, loadable, on_top
+from ..cards import Taken, kind, loadable, on_top, shelf
 from ..change.desk import named
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
@@ -41,31 +41,36 @@ def _traced(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 
 @operation(doors=("page",))
 def way_to_lines(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
-    """Whether a picture is traced as a drawing or as a photo, when nobody says so."""
+    """Which way to lines suits a picture, when nobody says so."""
     return Answer({"model": _way(call, sheet, version)})
 
 
 def _way(call: Call, sheet: str, version: str) -> str:
     """The network that knows photos is asked first. Until it lies here, the edges in the picture answer, and they are often wrong about a photo full of small things."""
     from .. import finish
+    from ..models import RUNS, fit, missing
     from . import files
 
     path = path_of(call, sheet, version)
     if files.clear_beside(path).is_file():
         return "drawn"
     photo = finish.photographed(call, sheet, version)
-    return "drawn" if photo is False else _seen(path, path.stat().st_mtime_ns, bool(photo))
+    if _has_lines(path, path.stat().st_mtime_ns, bool(photo)):
+        return "drawn"
+    redraws = shelf.card("picture_to_lines").choice("klein").model
+    if fit(call, redraws) in RUNS and not missing(call, redraws):
+        return "klein"
+    return "drawn" if photo is False else "photo"
 
 
 @lru_cache(maxsize=64)
-def _seen(path: Path, changed: int, photo: bool) -> str:
+def _has_lines(path: Path, changed: int, photo: bool) -> bool:
     """A photo of a pencil drawing is a photo too, and has lines."""
     from ..trace import from_paper, is_drawn
     from . import files
 
     picture = files.picture(path).on_white
-    drawn = from_paper(picture) is not None if photo else files.drawing(path) is not None or is_drawn(picture)
-    return "drawn" if drawn else "photo"
+    return from_paper(picture) is not None if photo else files.drawing(path) is not None or is_drawn(picture)
 
 
 @kind("palette")

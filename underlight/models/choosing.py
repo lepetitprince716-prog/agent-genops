@@ -76,7 +76,7 @@ def standing_in(call: Call, model: str) -> str:
 
 def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     known = [choice for choice in choices if choice.model]
-    if not known:
+    if not known or not choices[0].model:  # a card whose first way needs no model never waits for one
         return choices[0], "fits"
     card = computer().card_gb
     fits = {c.model: fit(call, c.model) for c in known if card is None or card >= c.smallest_card}
