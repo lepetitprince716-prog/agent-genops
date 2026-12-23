@@ -17,6 +17,7 @@ from .own_card import FOLDER, OwnCard, look_again, plainly
 _CARD = "The id of the card. Empty: the one made last."
 _NAME = "card.{}.name"
 _EDITOR_ANSWERS = 12
+_NOT_IN_A_NAME = r"[^\w .()+-]+"
 
 
 @operation(offline=True)
@@ -272,23 +273,36 @@ def steps_on(call: Call, sheet: Annotated[str, "Which sheet."]) -> Answer:
 @operation(writes=True)
 def give_card(
     call: Call,
-    card: Annotated[str, _CARD] = "",
+    card: Annotated[str, "The id of any card, also one that came with the pack. Empty: the own card made last."] = "",
     by: Annotated[str, "The name the person wants to stand on it. Empty: none."] = "",
     terms: Annotated[str, "What others may do with it, in the person's words. Empty: nothing is said."] = "",
+    model: Annotated[str, "Only for a card that came with the pack: which of its kinds of picture. Empty: the first."] = "",
 ) -> Answer:
-    """Make one file of a card for somebody else. One made of a workflow is a workflow that opens in any ComfyUI; dropped on a desk it is the card again. Folders, names, keys, earlier prompts and pictures stay here."""
+    """Make one file of a card for somebody else. One made of a workflow, and every card of the pack, is a workflow to drag into any ComfyUI, with the nodes and models it needs named beside it; an own card dropped on a desk is the card again. Folders, names, keys, earlier prompts and pictures stay here."""
+    if card and not isinstance(ours := shelf.card(card), OwnCard):
+        choice = ours.choice(model or ours.choices[0].id)
+        path = _written(call, " ".join((call.say(f"card.{ours.id}.name"), call.say(f"card.{ours.id}.model.{choice.id}") if ours.choices[1:] else "")), giving.one_of_ours(call, ours, choice))
+        return Answer({"file": str(path), "name": path.stem, "opens_in": "any ComfyUI", "show": _shown(path)})
     its = _own(call, card)
     file, cleaner = giving.packed(call, its, by, terms)
-    folder = call.places.output / "underlight" / "cards"
-    folder.mkdir(parents=True, exist_ok=True)
-    name = re.sub(r"[^\w .()+-]+", "", its.own["name"])[:60].strip(" .")
-    path = folder / f"{name or its.id}.json"
-    path.write_text(json.dumps(file, ensure_ascii=False), encoding="utf-8", newline="\n")
+    path = _written(call, its.own["name"], file)
     words = [f"{step['card']}: {step['prompt']}" for step in its.steps[1:] if step.get("prompt")]
     return Answer({
         "file": str(path), "name": its.own["name"], "opens_in": "any ComfyUI, and as a card on a desk" if "nodes" in file else "a desk", "taken_out": {kind: count for kind, count in cleaner.found.items() if count},
-        **({"words_that_go_along": words} if words else {}), "show": f"/view?{urlencode({'filename': path.name, 'subfolder': 'underlight/cards', 'type': 'output'})}",
+        **({"words_that_go_along": words} if words else {}), "show": _shown(path),
     }, Next("change_card", {"card": its.id}, call.say("workshop.next.words_go_along")) if words else None)
+
+
+def _written(call: Call, name: str, file: dict[str, Any]) -> Path:
+    folder = call.places.output / "underlight" / "cards"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{re.sub(_NOT_IN_A_NAME, '', name)[:60].strip(' .') or 'card'}.json"
+    path.write_text(json.dumps(file, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return path
+
+
+def _shown(path: Path) -> str:
+    return f"/view?{urlencode({'filename': path.name, 'subfolder': 'underlight/cards', 'type': 'output'})}"
 
 
 @operation(writes=True)

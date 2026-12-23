@@ -89,5 +89,8 @@
  "trouble.no_card_put_away": "치워 둔 카드가 없습니다.",
  "workshop.next.take_out": "언제든 다시 꺼낼 수 있습니다.",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "확대 방식"
+ "workshop.knob.upscale_method": "확대 방식",
+ "workshop.given.ours": "노드 {nodes}는 Underlight Sketchiii에 들어 있습니다: {page}\n\n이 워크플로에 필요한 부분만 넣으려면: `python cli.py take {part} --into <ComfyUI>`",
+ "workshop.given.packs": "필요한 노드 팩: {packs}",
+ "workshop.given.models": "모델과 각각 넣을 폴더:"
 }

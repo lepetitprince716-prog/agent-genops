@@ -89,5 +89,8 @@
  "trouble.no_card_put_away": "しまってあるカードはありません。",
  "workshop.next.take_out": "いつでも戻せます。",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "拡大方法"
+ "workshop.knob.upscale_method": "拡大方法",
+ "workshop.given.ours": "ノード {nodes} は Underlight Sketchiii のものです：{page}\n\nこのワークフローに必要な部分だけを入れるには：`python cli.py take {part} --into <ComfyUI>`",
+ "workshop.given.packs": "必要なノードパック：{packs}",
+ "workshop.given.models": "モデルと、それぞれを入れるフォルダー："
 }

@@ -9,6 +9,7 @@ from urllib.parse import unquote
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
+from underlight import models
 from underlight.cards import drawing, holding, laying, shelf, trying
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
@@ -554,6 +555,25 @@ class Giving(Bench):
         there = shelf.card(desk.make_card(self.chat, name="Heron", workflow=read.result["workflow"]).result["card"])
         self.assertEqual(([dial.id for dial in there.choices[0].dials], there.takes), ([dial.id for dial in was.choices[0].dials], was.takes))
         self.assertTrue(drawing.make(self.chat, prompt="a stork", card=there.id).result["sheet"])
+
+    def test_every_card_of_the_pack_is_a_file_for_any_comfyui_with_what_it_needs_beside_it(self):
+        self.nodes = {name: entry for path in sorted(places.PACK.glob("*/captured/object_info.json")) for name, entry in json.loads(path.read_text(encoding="utf-8")).items()}
+        for id, card in shelf.ours().items():
+            for choice in card.choices:
+                with self.subTest(card=id, model=choice.id):
+                    answer, text = self.give(id, model=choice.id)
+                    document = json.loads(text)
+                    nodes = [*document["nodes"], *(node for inner in document["definitions"]["subgraphs"] for node in inner["nodes"])]
+                    note = next(node for node in nodes if node["type"] == "MarkdownNote")["widgets_values"][0]
+                    named = {model["name"]: model for node in nodes for model in node["properties"].get("models", ())}
+                    graph = card.graph(choice, {})
+                    self.assertEqual(sorted(node["class_type"] for name, node in graph.items()), sorted(node["class_type"] for node in job.read(document, self.nodes).graph.values()))
+                    for file in models.files(choice.model) if choice.model else ():
+                        if any(file["name"] in node["inputs"].values() for node in graph.values()):
+                            self.assertIn(file["name"], note)
+                            self.assertTrue(named[file["name"]]["url"].startswith("https://"))
+                    self.assertIn(f"take {card.part} ", note)
+                    self.assertNotIn(str(self.root), text)
 
     def test_a_workflow_of_ones_own_needs_no_question(self):
         read = desk.read_workflow(self.chat, self.file(heron())).result["workflow"]
