@@ -100,15 +100,17 @@ def _changed(call: Call, job: state.Training, **known: Any) -> state.Training:
 
 def _hands(call: Call, job: state.Training, trainer: str, folder: str) -> dict[str, str] | None:
     if folder:
-        found = [copy for copy in ways.name_folder(call, folder) if trainer in ("", "auto", copy.about.name)]
+        name = "" if trainer in ("", "auto") else ways.known(call, trainer).name
+        found = [copy for copy in ways.name_folder(call, folder) if name in ("", copy.about.name)]
         if not found:
             raise Trouble("training_no_trainer_there", Repair("train_ways", {"training": job.id}), given=folder)
         hands = {"trainer": found[0].about.name, "folder": str(found[0].folder)}
     elif trainer == "auto":
         return None
     else:
-        ways.known(call, trainer)
-        hands = {"trainer": trainer, "folder": ""}
+        name = ways.known(call, trainer).name
+        lie = [way.folder for way in ways.everyone(call, job) if way.about.name == name]
+        hands = {"trainer": name, "folder": lie[0] if lie and "" not in lie else ""}
     ways.chosen(call, replace(job, hands=hands))
     return {**hands, "by": "person" if call.door == "page" else "ai"}
 

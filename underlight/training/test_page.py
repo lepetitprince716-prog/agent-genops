@@ -212,6 +212,9 @@ class Page(Home):
             ways.chosen(self.chat, state.read(self.chat, job.id))
         self.assertEqual(raised.exception.code, "training_trainer_gone")
         self.assertFalse(tuning.train_recipe(self.chat, job.id, trainer="auto").result["chosen"])
+        (self.base / "gone").rename(mine)
+        for given, folder in (("SD-Scripts", str(mine)), ("SD-Scripts", "")):
+            self.assertEqual(tuning.train_recipe(self.chat, job.id, trainer=given, folder=folder).result["trainer"], "sd-scripts")
         with self.assertRaises(Trouble):
             tuning.train_recipe(self.chat, job.id, trainer="nobody")
 

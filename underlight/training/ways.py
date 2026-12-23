@@ -156,9 +156,10 @@ def first(call: Call, job: state.Training) -> Way:
 
 def known(call: Call, trainer: str) -> about.About:
     every = about.everyone(state.home(call))
-    if trainer not in every:
+    name = next((name for name in every if name.casefold() == trainer.strip().casefold()), "")
+    if not name:
         raise Trouble("training_unknown_trainer", given=trainer, known=", ".join(every))
-    return every[trainer]
+    return every[name]
 
 
 def folder_of(job: state.Training, way: Way) -> str:
