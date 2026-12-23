@@ -43,7 +43,7 @@ def graded(colours: np.ndarray, given: Mapping[str, float]) -> np.ndarray:
 
 
 def _times(way: np.ndarray, rows: np.ndarray) -> np.ndarray:
-    """A matrix product written out: numpy's own calls a library whose threads wait for each other when several parts of a picture are worked at once."""
+    """A matrix product written out: numpy's own calls a library that can hang for good when several threads ask it at once."""
     made = np.empty((len(way), rows.shape[1]), np.float32)
     for to, shares in zip(made, way):
         np.multiply(rows[0], shares[0], out=to)
@@ -55,7 +55,7 @@ def _times(way: np.ndarray, rows: np.ndarray) -> np.ndarray:
 def _cast(said: Mapping[str, float]) -> np.ndarray:
     """What each kind of cone is multiplied with, so that white takes the colour of the lamp."""
     lab = np.array([1, *(FULL * (said["warmth"] * w + said["tint"] * m) for w, m in zip(WARM, MAGENTA))], np.float32)
-    return _FROM_LAB @ lab
+    return _times(_FROM_LAB, lab[:, None])[:, 0]
 
 
 def _moved(cones: np.ndarray, said: Mapping[str, float], cast: np.ndarray) -> np.ndarray:
