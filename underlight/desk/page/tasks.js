@@ -1,16 +1,11 @@
 import { $, fill, h } from './dom.js'
-import { known, say, spoken, told } from './server.js'
+import { known, say, size, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
 import { repair, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { timeLeft } from './table.js'
 
 const pace = {}, LONG = 3 * 3600
-
-export function size(bytes) {
-  const small = bytes < 1e9
-  return new Intl.NumberFormat(spoken(), { style: 'unit', unit: small ? 'megabyte' : 'gigabyte', maximumFractionDigits: small ? 0 : 1 }).format(bytes / (small ? 1e6 : 1e9))
-}
 
 const name = task => (task.facts.said && say(task.facts.said.text, task.facts.said)) ?? task.facts.doing ?? task.facts.name ?? (known(`desk.task.${task.kind}`) ? say(`desk.task.${task.kind}`) : '')
 

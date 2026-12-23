@@ -1,8 +1,7 @@
 import { $, fill, h } from './dom.js'
-import { ask, say, sentences, spoken, told } from './server.js'
+import { ask, say, sentences, size, spoken, told } from './server.js'
 import { desk, show, view } from './state.js'
 import { act } from './actions.js'
-import { size } from './tasks.js'
 import { drawers } from './wearing.js'
 import { meetAgain } from './guest.js'
 

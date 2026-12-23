@@ -1,6 +1,5 @@
 import { fill, h } from '../dom.js'
-import { say, sentences, spoken, told } from '../server.js'
-import { size } from '../tasks.js'
+import { say, sentences, size, spoken, told } from '../server.js'
 import { act, kept, pictureAt, school, show } from './state.js'
 import { main, paper, quiet, sheet } from './parts.js'
 import { recipe } from './recipe.js'

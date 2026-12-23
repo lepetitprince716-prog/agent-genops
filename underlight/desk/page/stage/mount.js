@@ -1,9 +1,8 @@
 import { h } from '../dom.js'
 import { act, fetchFirst, lift, sendOrKeep } from '../actions.js'
-import { ask, say } from '../server.js'
+import { ask, say, size } from '../server.js'
 import { desk, nameOf, pictureAt, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
-import { size } from '../tasks.js'
 import { stage } from './stage.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('page.css', import.meta.url).href }))

@@ -1,7 +1,6 @@
 import { act, sendOrKeep } from '../actions.js'
-import { ask, say, spoken } from '../server.js'
+import { ask, say, size, spoken } from '../server.js'
 import { desk, nameOf, pictureAt, show } from '../state.js'
-import { size } from '../tasks.js'
 import { lettering } from './lettering.js'
 
 function put(on) {

@@ -1,9 +1,8 @@
 import { $, fill, h, settle } from './dom.js'
-import { say, spoken } from './server.js'
+import { say, size, spoken } from './server.js'
 import { desk, show, top, view } from './state.js'
 import { arrow, icon } from './icons.js'
 import { accept, comesFirst, take } from './taking.js'
-import { size } from './tasks.js'
 import { heap } from './sheets.js'
 
 const SIGNS = { draw: 'pen', line: 'pen', colour: 'circle', change: 'circle', move: 'play', solid: 'solid', use: 'save' }

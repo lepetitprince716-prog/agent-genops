@@ -22,6 +22,11 @@ export const sentences = (...said) => said.filter(Boolean).join(/^(zh|ja)/.test(
 
 export const known = key => key in texts
 
+export function size(bytes) {
+  const small = bytes < 1e9
+  return new Intl.NumberFormat(language, { style: 'unit', unit: small ? 'megabyte' : 'gigabyte', maximumFractionDigits: small ? 0 : 1 }).format(bytes / (small ? 1e6 : 1e9))
+}
+
 /** A trouble is stored in the language it happened in; tell it in the one the page speaks now. */
 export function told(trouble) {
   const key = `trouble.${trouble.code}`

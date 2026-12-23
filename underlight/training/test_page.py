@@ -55,6 +55,15 @@ class Page(Home):
         self.assertEqual((self.shown(job)["kept"], self.shown(job)["stage"]), (3, "describe"))
         self.assertFalse(list((state.home(self.page) / choosing.INCOMING).rglob("*.png")))
 
+    def test_the_training_page_loads_nothing_that_needs_the_desk(self):
+        needed, seen = [SHEETS / "school.js"], set()
+        while needed:
+            script = needed.pop()
+            if script not in seen:
+                seen.add(script)
+                needed += [(script.parent / name).resolve() for name in re.findall(r"^import .*?'(\.[^']+)'", script.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual({script.name for script in seen if script.parent.name != SHEETS.name}, {"dom.js", "server.js"})
+
     def test_a_download_that_failed_is_told_on_the_training_that_waits_for_it(self):
         job = self.dropped(drawing(1), drawing(2))
 
