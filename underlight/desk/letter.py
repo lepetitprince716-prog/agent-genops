@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -22,7 +23,7 @@ def write_letter(
     """What the person copies into the chat of an AI that cannot reach the desk."""
     chosen = shelf.card(card)
     choice = chosen.choice(model) if model else suits(call, chosen.choices)
-    told = shelf.told(call, chosen)
+    told = shelf.told(replace(call, language="en"), chosen)
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
         idea=idea.strip(), card=told["name"], line=told["line"], model=entry["name"], writing=choice.advice.strip(),
