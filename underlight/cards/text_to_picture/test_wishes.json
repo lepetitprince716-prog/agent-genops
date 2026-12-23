@@ -1,0 +1,62 @@
+{
+ "en": [
+  "Draw me a tram stop in the rain at midnight",
+  "I'd like a picture of my grandmother's kitchen",
+  "A photo of two old men playing chess in a park",
+  "Can you paint me a storm over a wheat field?",
+  "Something completely different: a market under water",
+  "I want to see a dragon asleep in a library",
+  "Let's start over with a snowy mountain hut",
+  "Give me another picture, this time a harbour",
+  "Make a picture where a whale swims above the city",
+  "an illustration of a fox reading the newspaper"
+ ],
+ "zh-Hans": [
+  "画一张雨夜街口的小面馆",
+  "我想看一只猫坐在屋顶上看月亮",
+  "来一张沙漠里的加油站，黄昏",
+  "换个想法，重新画一张雪山",
+  "想要一张雨夜街口小面馆的画面",
+  "能不能给我画个戴草帽的老爷爷",
+  "画只在图书馆睡着的龙",
+  "再出一张完全不一样的，海底集市",
+  "另外画一张港口的清晨",
+  "生成一张蒸汽火车穿过麦田的照片"
+ ],
+ "zh-Hant": [
+  "畫一張下雨天的公車站",
+  "我想看一隻貓坐在屋頂上看月亮",
+  "來一張沙漠裡的加油站，傍晚",
+  "重新來一張，這次畫雪山",
+  "想要一張夜市小吃攤的畫面",
+  "可以幫我畫個戴斗笠的阿公嗎",
+  "畫隻在圖書館睡著的龍",
+  "再給我一張不一樣的，海底市集",
+  "另外畫一張漁港的早晨",
+  "產生一張蒸汽火車穿過稻田的照片"
+ ],
+ "ja": [
+  "雨の夜のバス停を描いてほしい",
+  "屋根の上で月を見る猫の絵がほしい",
+  "砂漠のガソリンスタンドの夕暮れを描いて",
+  "まったく別の絵にして、今度は雪山",
+  "図書館で眠る竜が見たい",
+  "麦わら帽子のおじいさんの絵を一枚",
+  "海の底の市場、イラストを作って",
+  "最初から描き直して、朝の港で",
+  "蒸気機関車が麦畑を走る写真のような画像を作って",
+  "静かな喫茶店の絵を見せて"
+ ],
+ "ko": [
+  "비 오는 밤 버스 정류장을 그려 줘",
+  "지붕 위에서 달을 보는 고양이 그림이 필요해요",
+  "사막의 주유소를 해 질 녘으로 그려 주세요",
+  "완전히 다른 그림으로, 이번엔 눈 덮인 산",
+  "도서관에서 잠든 용을 보고 싶어",
+  "밀짚모자를 쓴 할아버지 그림 한 장 부탁해",
+  "바닷속 시장 일러스트 만들어 줘",
+  "처음부터 다시, 아침 항구로",
+  "증기 기관차가 밀밭을 달리는 이미지 만들어 줘",
+  "조용한 찻집을 새로 그려 볼래"
+ ]
+}

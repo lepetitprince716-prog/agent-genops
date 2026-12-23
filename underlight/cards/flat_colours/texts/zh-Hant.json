@@ -1,6 +1,7 @@
 {
- "card.flat_colours.name": "平塗上色",
- "card.flat_colours.promise": "在你自己的線下面鋪平整的底色。線一根不動，哪塊顏色不滿意，點一下就能換。",
+ "card.flat_colours.name": "鋪底色",
+ "card.flat_colours.line": "每一塊先鋪上一種平整的顏色，點哪塊就換哪塊。",
+ "card.flat_colours.example": "紅圍巾，灰頭髮，綠外套",
  "card.flat_colours.kind": "顏色從哪來",
  "card.flat_colours.model.words": "用文字說（Anima）",
  "card.flat_colours.model.chart": "色表",

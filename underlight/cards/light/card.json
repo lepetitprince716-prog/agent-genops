@@ -1,6 +1,6 @@
 {
  "id": "light",
- "envelope": "edit",
+ "envelope": "change", "place": 6,
  "takes": {
   "idea": "words",
   "picture": "unlit",

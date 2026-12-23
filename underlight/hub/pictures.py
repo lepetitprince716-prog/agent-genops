@@ -3,11 +3,12 @@ from __future__ import annotations
 import io
 import math
 import mimetypes
+import re
 import secrets
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from . import sheets
+from . import places, sheets
 from .call import Call
 from .troubles import Repair, Trouble
 
@@ -39,6 +40,15 @@ def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
             raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=paper.title)
         raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=paper.title)
     return path
+
+
+def of_card(here: places.Places, card: str, which: str, language: str) -> Path | None:
+    """What a card shows of itself, `from` or `to`. One with letters in it lies there once more for other languages: `to.ja.webp`."""
+    if not re.fullmatch(r"\w+", card) or which not in ("from", "to"):
+        return None
+    names = [f"{which}.{language}.webp", *([] if language.startswith("zh") else [f"{which}.en.webp"]), f"{which}.webp"]
+    folders = [root / card for root in (places.PACK / "cards", places.PACK / "desk", places.PACK / "dev", here.data / "cards")]
+    return next((path for folder in folders for name in names if (path := folder / name).is_file()), None)
 
 
 def shown(call: Call, sheet: str, version: str, width: str = "", part: str = "", number: str = "") -> tuple[bytes, str]:

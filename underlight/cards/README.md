@@ -1,6 +1,6 @@
 # cards: what the desk can do
 
-A card does one thing. "Words to picture" is the first. The page, a chat and ComfyUI's editor all run the same graph for the same sheet, byte for byte; only the seed changes from try to try.
+A card does one thing. "New picture" is the first. The page, a chat and ComfyUI's editor all run the same graph for the same sheet, byte for byte; only the seed changes from try to try.
 
 | File | What it does |
 |---|---|
@@ -12,10 +12,23 @@ A card does one thing. "Words to picture" is the first. The page, a chat and Com
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
 | `takes.py`, `wearing.py` | what a card works on besides words, and what a picture wears |
+| `test_wishes.py` | what people say finds the right card or none |
 | `timing.py` | how long it takes on this graphics card |
 | `small_nodes.py` | the nodes ComfyUI lacks |
 | `pretend.py` | a made-up ComfyUI for tests |
 | `writing/<id>.md` | how to write for one model. An AI gets it from `list_cards(card=...)`, or from `make` without a `prompt` |
+
+## Add a card
+
+| In its folder | |
+|---|---|
+| `card.json` | `envelope` is one of `draw line colour change move solid use`, `place` its order in there |
+| `texts/` | `card.<id>.name`: what one gets, two to five words, the same on the page, in the chat and in the editor, and it has to work on a button. `card.<id>.line`: one sentence that is true. `card.<id>.example`: what somebody would say to it |
+| `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
+| `wishes.json` | 8 to 20 everyday words for each language |
+| `test_wishes.json` | ten things somebody would say, for each language, none of them in `wishes.json` |
+
+The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换成` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.
 
 ## Add a model to a card
 

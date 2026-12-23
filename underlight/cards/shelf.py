@@ -18,6 +18,9 @@ HERE = Path(__file__).resolve().parent
 _NOT_OFFERED = HERE.parent / "dev"
 _LARGEST_SEED = 2**53 - 1
 """A browser reads a larger number as another one."""
+ENVELOPES = ("draw", "line", "colour", "change", "move", "solid", "use")
+"""Where the cards lie on the page, in this order. Their names are `desk.envelope.<id>`."""
+PICTURES = ("from", "to")
 ControlKind = Literal["choice", "number", "switch", "seed", "words", "style"]
 
 
@@ -70,6 +73,8 @@ class Choice:
 
 @dataclass(frozen=True)
 class Card:
+    """`place` is its order in the envelope. `wishes` are everyday words for what it does, by language."""
+
     id: str
     envelope: str
     takes: dict[str, str]
@@ -77,6 +82,12 @@ class Card:
     controls: tuple[Control, ...]
     choices: tuple[Choice, ...]
     folder: Path
+    place: int = 99
+    wishes: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def pictures(self) -> list[str]:
+        """What its folder shows of it: `to` is what it made, `from` what that was made of, where there is such a thing."""
+        return [which for which in PICTURES if (self.folder / f"{which}.webp").is_file()]
 
     def choice(self, wanted: str) -> Choice:
         for choice in self.choices:
@@ -201,7 +212,8 @@ def _listed(node: dict[str, Any], port: str) -> list[str]:
 @lru_cache(maxsize=None)
 def cards() -> dict[str, Card]:
     folders = [HERE, *([_NOT_OFFERED] if os.environ.get("UNDERLIGHT_DEV") else [])]
-    return {card.id: card for folder in folders for path in sorted(folder.glob("*/card.json")) for card in [_read(path)]}
+    found = [_read(path) for folder in folders for path in folder.glob("*/card.json")]
+    return {card.id: card for card in sorted(found, key=lambda card: (ENVELOPES.index(card.envelope), card.place, card.id))}
 
 
 def card(wanted: str) -> Card:
@@ -216,6 +228,9 @@ def told(call: Call, card: Card) -> dict[str, Any]:
     def say(key: str) -> str:
         return call.say(f"card.{card.id}.{key}")
 
+    def written(key: str) -> bool:
+        return f"card.{card.id}.{key}" in texts.load("en")
+
     def setting(control: Control) -> dict[str, Any]:
         options = {"options": {option: say(f"{control.id}.{option}") for option in control.options}} if control.options else {}
         stands_for = {"stands_for": control.options} if card._is_preset(control) else {"default": control.default}
@@ -227,8 +242,9 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice), **_turned(call, card, choice), "writing": choice.advice}
 
     return {
-        "id": card.id, "envelope": card.envelope, "name": say("name"), "promise": say("promise"), "takes": card.takes, "gives": card.gives,
-        **({"how": say("how")} if f"card.{card.id}.how" in texts.load("en") else {}),
+        "id": card.id, "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
+        **({"example": say("example")} if written("example") else {}),
+        **({"how": say("how")} if written("how") else {}),
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
     }
@@ -262,4 +278,7 @@ def _read(path: Path) -> Card:
     data = json.loads(path.read_text(encoding="utf-8"))
     controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ()))}) for c in data.pop("controls"))
     choices = tuple(Choice(**{**c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(Dial(**{**dial, "tried": tuple(dial.get("tried", ()))}) for dial in c.get("dials", ()))}) for c in data.pop("choices"))
-    return Card(**data, controls=controls, choices=choices, folder=path.parent)
+    words = path.with_name("wishes.json")
+    wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}
+    data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
+    return Card(**data, controls=controls, choices=choices, folder=path.parent, wishes=wishes)

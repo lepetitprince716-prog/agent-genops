@@ -1,6 +1,6 @@
 {
  "id": "picture_to_lines",
- "envelope": "edit",
+ "envelope": "line", "place": 1,
  "takes": {
   "idea": "words",
   "picture": "picture"

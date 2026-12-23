@@ -1,6 +1,7 @@
 {
- "card.circle_it.name": "丸をつけて直す",
- "card.circle_it.promise": "一か所を丸で囲んで、どうしたいか言うだけ。ほかの部分はそのまま残ります。",
+ "card.circle_it.name": "一か所直す",
+ "card.circle_it.line": "消す、足す、替える。ほかはそのまま。",
+ "card.circle_it.example": "クッキーを消して",
  "card.circle_it.model.anima": "印の場所を埋める（Anima Inpainting）",
  "card.circle_it.mark": "囲んだところ",
  "card.circle_it.part.redraw": "ここを描き直す",

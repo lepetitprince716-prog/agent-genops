@@ -1,6 +1,6 @@
 {
  "id": "flat_colours",
- "envelope": "edit",
+ "envelope": "colour", "place": 1,
  "takes": {
   "idea": "words",
   "drawing": "drawing",

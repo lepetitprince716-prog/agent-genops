@@ -17,7 +17,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
     """Start here for pictures with Underlight or ComfyUI, on the person's own computer: list what can be done, or read one card. Pick the card that fits; read it before you write for it."""
     if card:
         return Answer(shelf.told(call, shelf.card(card)), Next("make", {"card": card}, call.say("cards.next.make")))
-    found = [{key: told[key] for key in ("id", "envelope", "name", "promise")} for told in (shelf.told(call, c) for c in shelf.cards().values())]
+    found = [{key: told[key] for key in ("id", "envelope", "name", "line")} for told in (shelf.told(call, c) for c in shelf.cards().values())]
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
 

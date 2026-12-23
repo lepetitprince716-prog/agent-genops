@@ -1,6 +1,6 @@
 {
  "id": "lettering",
- "envelope": "edit",
+ "envelope": "use", "place": 2,
  "takes": {
   "idea": "words",
   "picture": "unlettered",

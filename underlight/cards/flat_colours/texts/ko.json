@@ -1,6 +1,7 @@
 {
  "card.flat_colours.name": "밑색 깔기",
- "card.flat_colours.promise": "내 선 아래에 깔끔한 밑색을 깝니다. 선은 그대로 두고, 색은 눌러서 언제든 바꿀 수 있어요.",
+ "card.flat_colours.line": "칸마다 고른 색을 하나씩. 누른 칸만 색을 바꿀 수 있어요.",
+ "card.flat_colours.example": "빨간 목도리, 회색 머리, 초록 재킷",
  "card.flat_colours.kind": "색 정하기",
  "card.flat_colours.model.words": "말로 (Anima)",
  "card.flat_colours.model.chart": "색상표",

@@ -5,7 +5,7 @@ The lines above are my idea. I draw pictures on my own computer with a program t
 
 My idea is fixed: keep everything I said. What I left open is yours to imagine, and it should be your own choice. See the picture before you write: what happens at this moment, where the eye is, where the light comes from, what it is made of, and what is in the corner that only this place would have. If a detail would change who or what the picture is about, ask me first.
 
-What draws it: {card}. {promise}
+What draws it: {card}. {line}
 Model: {model}
 
 {writing}

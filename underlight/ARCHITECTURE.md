@@ -86,9 +86,11 @@ A version holds everything a card made as `pieces`, in the order they are counte
 ## Cards
 
 ```
-cards/<id>/card.json      envelope, takes, gives, controls (five at most), choices
+cards/<id>/card.json      envelope and place in it, takes, gives, controls (five at most), choices
 cards/<id>/graphs/*.json  the graph ComfyUI runs, with named nodes and a "_sheet" entry
-cards/<id>/texts/         name, promise, and a name for every control, option and model
+cards/<id>/texts/         name, line, example, and a name for every control, option and model
+cards/<id>/wishes.json    everyday words for what it does, in five languages
+cards/<id>/from.webp      what it was given, and to.webp what it made of it
 ```
 
 `takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. A card with such a kind always works on a sheet.
@@ -107,6 +109,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/operations` | the operations this door offers |
 | `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
+| `GET /underlight/card/<id>/from`, `/to` | what a card shows of itself, in the reader's language where it has letters in it |
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |

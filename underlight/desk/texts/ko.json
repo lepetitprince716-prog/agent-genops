@@ -74,5 +74,14 @@
  "desk.try_five": "다섯 가지 해 보기",
  "desk.pick_one": "이걸로 이어 가기",
  "desk.give_back": "{name}: AI에게 맡기기",
- "desk.in_comfy": "ComfyUI에서 열기"
+ "desk.in_comfy": "ComfyUI에서 열기",
+ "desk.envelope.draw": "그리기",
+ "desk.envelope.line": "선화",
+ "desk.envelope.colour": "채색",
+ "desk.envelope.change": "고치기",
+ "desk.envelope.move": "움직임",
+ "desk.envelope.solid": "입체",
+ "desk.envelope.use": "활용",
+ "desk.own.name": "내 그림 올리기",
+ "desk.own.line": "사진, 스캔, PSD 모두 됩니다. 종이와 책상은 알아서 잘라내요."
 }

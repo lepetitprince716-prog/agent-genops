@@ -74,5 +74,14 @@
  "desk.try_five": "五通り試す",
  "desk.pick_one": "これで続ける",
  "desk.give_back": "{name}を AI にまかせる",
- "desk.in_comfy": "ComfyUI で開く"
+ "desk.in_comfy": "ComfyUI で開く",
+ "desk.envelope.draw": "描く",
+ "desk.envelope.line": "線画",
+ "desk.envelope.colour": "着色",
+ "desk.envelope.change": "直す",
+ "desk.envelope.move": "動かす",
+ "desk.envelope.solid": "立体",
+ "desk.envelope.use": "使う",
+ "desk.own.name": "自分の絵",
+ "desk.own.line": "写真、スキャン、PSD。紙と机は自動で切り取る。"
 }

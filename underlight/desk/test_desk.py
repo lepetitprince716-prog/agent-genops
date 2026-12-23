@@ -14,7 +14,7 @@ from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
 from underlight.machine import Computer
-from underlight.models import choosing
+from underlight.models import choosing, files
 
 CARD = "text_to_picture"
 
@@ -151,6 +151,28 @@ class Opening(Desk):
     def test_the_page_knows_which_model_reads_only_english(self):
         card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)
         self.assertEqual({model["loads"]: list(model["reads"]) for model in card["models"]}, {"anima-turbo": ["en"], "moss": [], "krea2-turbo": []})
+
+    def test_every_card_lies_in_its_envelope_in_order(self):
+        page = self.do("open_page")
+        self.assertEqual([card["id"] for card in page["cards"]], sorted((card["id"] for card in page["cards"]), key=lambda known: next((shelf.ENVELOPES.index(card["envelope"]), card["place"]) for card in page["cards"] if card["id"] == known)))
+        self.assertEqual({card["id"] for card in page["cards"]}, {*shelf.cards(), "own"})
+        self.assertEqual(page["envelopes"], [envelope for envelope in shelf.ENVELOPES if envelope in {card["envelope"] for card in page["cards"]}])
+        for card in page["cards"]:
+            self.assertTrue({"name", "line", "takes", "models", "wishes", "pictures"} <= card.keys(), card["id"])
+
+    def test_a_card_tells_what_is_still_to_download(self):
+        def lacks():
+            return {model["loads"]: model["lacks"] for card in self.do("open_page")["cards"] for model in card["models"]}
+
+        self.assertEqual(lacks()["moss"], sum(file["bytes"] for file in files("moss")))
+        self.assertEqual(lacks()[""], 0)
+        with mock.patch.object(opening, "missing", side_effect=lambda call, model, known=None: [] if model == "moss" else files(model)[:1]):
+            self.assertEqual((lacks()["moss"], lacks()["anima-turbo"]), (0, files("anima-turbo")[0]["bytes"]))
+
+    def test_a_time_is_only_there_when_a_card_like_this_was_measured(self):
+        self.assertFalse(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
+        self.call = replace(self.call, comfy=pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"))
+        self.assertTrue(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
 
     def test_a_choice_leaves_the_others_alone(self):
         self.do("choose", language="ko")

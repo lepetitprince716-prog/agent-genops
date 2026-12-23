@@ -52,6 +52,18 @@ def noise(width, height):
 
 
 class Looking(Table):
+    def test_a_card_shows_itself_in_the_language_of_the_page(self):
+        here = self.call.places
+        folder = here.data / "cards" / "mine"
+        folder.mkdir(parents=True)
+        for name in ("to.webp", "to.en.webp", "to.ja.webp"):
+            (folder / name).write_bytes(b"x")
+        shown = {language: pictures.of_card(here, "mine", "to", language).name for language in ("zh-Hans", "zh-Hant", "ja", "ko", "en")}
+        self.assertEqual(shown, {"zh-Hans": "to.webp", "zh-Hant": "to.webp", "ja": "to.ja.webp", "ko": "to.en.webp", "en": "to.en.webp"})
+        self.assertIsNone(pictures.of_card(here, "mine", "from", "en"))
+        self.assertIsNone(pictures.of_card(here, "..", "to", "en"))
+        self.assertIsNone(pictures.of_card(here, "mine", "card.json", "en"))
+
     def test_the_worst_picture_still_arrives(self):
         sheet = self.drawn(noise(1536, 1536))
         self.drawn(noise(1536, 1536), sheet=sheet)

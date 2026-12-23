@@ -74,5 +74,14 @@
  "desk.try_five": "試五種",
  "desk.pick_one": "就用這張",
  "desk.give_back": "{name}交給 AI",
- "desk.in_comfy": "在 ComfyUI 裡開啟"
+ "desk.in_comfy": "在 ComfyUI 裡開啟",
+ "desk.envelope.draw": "出圖",
+ "desk.envelope.line": "線稿",
+ "desk.envelope.colour": "上色",
+ "desk.envelope.change": "改圖",
+ "desk.envelope.move": "動起來",
+ "desk.envelope.solid": "立體",
+ "desk.envelope.use": "拿去用",
+ "desk.own.name": "放我的圖",
+ "desk.own.line": "照片、掃描檔、PSD 都可以，紙張和桌面會自動裁掉。"
 }

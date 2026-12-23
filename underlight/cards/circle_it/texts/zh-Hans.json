@@ -1,6 +1,7 @@
 {
- "card.circle_it.name": "圈哪改哪",
- "card.circle_it.promise": "圈出一处，说想变成什么。图的其余部分不动。",
+ "card.circle_it.name": "圈一处改",
+ "card.circle_it.line": "拿掉、添上、换掉，别处不动。",
+ "card.circle_it.example": "把饼干拿掉",
  "card.circle_it.model.anima": "填补圈出的地方（Anima Inpainting）",
  "card.circle_it.mark": "圈出的地方",
  "card.circle_it.part.redraw": "重绘这里",

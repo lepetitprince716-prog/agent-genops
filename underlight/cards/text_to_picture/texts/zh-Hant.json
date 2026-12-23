@@ -1,6 +1,7 @@
 {
- "card.text_to_picture.name": "文字出圖",
- "card.text_to_picture.promise": "說說你想看什麼，畫好一張給你。",
+ "card.text_to_picture.name": "新的一張",
+ "card.text_to_picture.line": "寫一句話，它就畫出來。",
+ "card.text_to_picture.example": "海邊的燈塔",
  "card.text_to_picture.kind": "想要哪種圖",
  "card.text_to_picture.model.anima": "動漫插畫（Anima）",
  "card.text_to_picture.model.moss": "什麼都能畫（MOSS-Image）",

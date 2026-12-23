@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Iterable
 from dataclasses import replace
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import shelf
 from ..hub import Answer, Call, jobs, operation, settings, sheets, tasks, texts
-from ..models import broken_off, missing, suits
+from ..models import broken_off, files, index, missing, suits
 from . import waiting
 
 FIRST_CARD = "text_to_picture"
+OWN = Path(__file__).with_name("own")
+"""A picture of one's own lies among the cards, and is brought in with `bring_drawing`. Only the page knows this one."""
 
 
 @operation(doors=("page",))
@@ -19,11 +24,13 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
     known = sheets.recent(call)
     on_table = next((paper for paper in known if paper.id == sheet), None) or (known[0] if known and not sheet else None)
     waiting.go_on(call)
+    cards = _cards(call)
     return Answer({
         "language": call.language,
         "depth": chosen.get("depth", "first"),
         "first_start": not known and not chosen.get("begun") and not _ready(call),
-        "cards": [_card(call, card) for card in shelf.cards().values() if set(card.takes.values()) == {"words"}],
+        "envelopes": [envelope for envelope in shelf.ENVELOPES if any(card["envelope"] == envelope for card in cards)],
+        "cards": cards,
         "circle": next((card.id for card in shelf.cards().values() if "mark" in card.takes.values()), ""),
         "light": next((card.id for card in shelf.cards().values() if "lamps" in card.takes.values()), ""),
         "lettering": next((card.id for card in shelf.cards().values() if "poster" in card.takes.values()), ""),
@@ -62,10 +69,30 @@ def resting(paper: sheets.Sheet) -> dict[str, Any]:
     return {"id": paper.id, "title": paper.title, "picture": top.id if top else "", "file": top.picture if top else ""}
 
 
-def _card(call: Call, card: shelf.Card) -> dict[str, Any]:
+def _cards(call: Call) -> list[dict[str, Any]]:
+    """Every card, in the order it lies in its envelope."""
+    needed = {choice.model: files(choice.model) for card in shelf.cards().values() for choice in card.choices if choice.model}
+    known = index(call, {file["folder"] for wanted in needed.values() for file in wanted})
+    lacks = {model: sum(file["bytes"] for file in missing(call, model, known)) for model in needed}
+    told = [*(_card(call, card, lacks) for card in shelf.cards().values()), _own(call)]
+    return sorted(told, key=lambda card: (shelf.ENVELOPES.index(card["envelope"]), card["place"]))
+
+
+def _card(call: Call, card: shelf.Card, lacks: dict[str, int]) -> dict[str, Any]:
     told = shelf.told(call, card)
-    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads} for model, choice in zip(told["models"], card.choices)]
-    return {**told, "model": suits(call, card.choices).id}
+    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads, "lacks": lacks.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
+    return {**told, "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
+
+
+def _own(call: Call) -> dict[str, Any]:
+    return {
+        "id": "own", "envelope": "draw", "place": 4, "name": call.say("desk.own.name"), "line": call.say("desk.own.line"), "takes": {"file": "file"}, "gives": "picture", "settings": [], "models": [], "model": "",
+        "wishes": json.loads((OWN / "wishes.json").read_text(encoding="utf-8")), "pictures": _pictures(call, "own", [which for which in shelf.PICTURES if (OWN / f"{which}.webp").is_file()]),
+    }
+
+
+def _pictures(call: Call, card: str, there: Iterable[str]) -> dict[str, str]:
+    return {which: f"/underlight/card/{card}/{which}?language={call.language}" for which in there}
 
 
 def _ready(call: Call) -> bool:

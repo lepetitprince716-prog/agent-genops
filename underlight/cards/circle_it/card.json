@@ -1,6 +1,6 @@
 {
  "id": "circle_it",
- "envelope": "edit",
+ "envelope": "change", "place": 1,
  "takes": {
   "idea": "words",
   "mark": "mark"

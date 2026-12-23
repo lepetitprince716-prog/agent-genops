@@ -9,7 +9,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf, timing
-from underlight.hub import jobs, places, sheets
+from underlight.hub import jobs, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.machine import Computer
@@ -51,6 +51,34 @@ class Graphs(unittest.TestCase):
     def test_pace_belongs_only_to_the_models_that_have_two(self):
         self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("moss"))["steps"], 10)
         self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("anima")), CARD.settings({}, CARD.choice("anima")))
+
+
+class Shelf(unittest.TestCase):
+    OURS = [card for card in shelf.cards().values() if card.folder.parent == Path(shelf.__file__).parent]
+
+    def test_every_card_has_a_name_and_a_sentence_in_every_language(self):
+        for card in self.OURS:
+            for language in texts.LANGUAGES:
+                known = texts.load(language)
+                name, line = known[f"card.{card.id}.name"], known.get(f"card.{card.id}.line", "")
+                self.assertTrue(name and line, f"{card.id} {language}")
+                self.assertLessEqual(len(name), 16, f"{card.id} {language}")
+                self.assertLessEqual(len(line), 70, f"{card.id} {language}")
+                if language != "en":
+                    self.assertNotEqual(line, texts.load("en")[f"card.{card.id}.line"], f"{card.id} {language}")
+
+    def test_no_two_cards_have_one_name_or_one_place(self):
+        for language in texts.LANGUAGES:
+            names = [texts.load(language)[f"card.{card.id}.name"] for card in self.OURS]
+            self.assertEqual(len({*names}), len(names), language)
+        self.assertEqual(len({(card.envelope, card.place) for card in self.OURS}), len(self.OURS))
+
+    def test_a_card_from_before_the_seven_envelopes_lies_with_the_changes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "card.json")
+            path.write_text(json.dumps({"id": "old", "envelope": "edit", "takes": {}, "gives": "picture", "controls": [], "choices": []}), encoding="utf-8")
+            card = shelf._read(path)
+        self.assertEqual((card.envelope, card.wishes, card.pictures()), ("change", {}, []))
 
 
 class Writing(unittest.TestCase):

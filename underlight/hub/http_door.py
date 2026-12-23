@@ -79,6 +79,14 @@ def open_door(server: Any) -> None:
             return web.json_response({"ok": False, "trouble": trouble.told(call_of(request).language)}, status=404)
         return web.Response(body=body, content_type=kind, headers={"Cache-Control": "no-store" if sheet == "test" else "private, max-age=3600"})
 
+    @routes.get("/underlight/card/{card}/{which}")
+    @ours
+    async def card(request: web.Request) -> web.StreamResponse:
+        path = pictures.of_card(here, request.match_info["card"], request.match_info["which"], call_of(request).language)
+        if path is None:
+            raise web.HTTPNotFound()
+        return _file(path)
+
     @routes.get("/underlight/preview/{sheet}")
     @ours
     async def preview(request: web.Request) -> web.StreamResponse:

@@ -1,6 +1,6 @@
 {
  "id": "text_to_picture",
- "envelope": "draw",
+ "envelope": "draw", "place": 1,
  "takes": {
   "idea": "words"
  },
