@@ -6,10 +6,8 @@ import time
 import uuid
 from dataclasses import replace
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 from urllib.parse import urlencode
-
-from PIL import Image
 
 from ..cards import shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
@@ -18,6 +16,9 @@ from ..models import missing
 from . import card, dressing, state, words
 from .checking import shown
 from .running import make_room
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 HERE = Path(__file__).parent
 _VERSIONS = 4
@@ -141,6 +142,8 @@ def _draw(call: Call, place: Path, which: str, progress: tasks.Progress) -> dict
 
 
 def _one(call: Call, drawn: dict[str, Any], progress: tasks.Progress, done: int) -> Image.Image:
+    from PIL import Image
+
     comfy, prompt = call.running(), str(uuid.uuid4())
     try:
         comfy.post("/prompt", {"prompt": drawn, "prompt_id": prompt, "client_id": "underlight-training"}, timeout=40)

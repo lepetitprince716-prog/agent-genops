@@ -9,13 +9,14 @@ import shutil
 import struct
 from dataclasses import replace
 from pathlib import Path
-from typing import Annotated, Any
-
-from PIL import Image
+from typing import TYPE_CHECKING, Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from . import state
 from .files import write_json
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 _FOLDER = "underlight"
 _LONGEST_HEADER = 100_000_000
@@ -129,6 +130,8 @@ def _write_clean(source: Path, target: Path, notes: dict[str, str]) -> None:
 
 def _face(place: Path, job: state.Training, version: str) -> Image.Image | None:
     """A picture this version drew, from a row the person said yes to if there is one."""
+    from PIL import Image
+
     sheet = job.comparison
     if not sheet:
         return None
@@ -141,6 +144,8 @@ def _face(place: Path, job: state.Training, version: str) -> Image.Image | None:
 
 
 def _jpeg(image: Image.Image, side: int) -> bytes:
+    from PIL import Image
+
     small, out = image.copy(), io.BytesIO()
     small.thumbnail((side, side), Image.Resampling.LANCZOS)
     small.save(out, "JPEG", quality=85)

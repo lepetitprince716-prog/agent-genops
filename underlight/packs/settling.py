@@ -1,7 +1,6 @@
 """After the start: the set that answered is the one in use from now on. What went wrong before is asked about on the desk."""
 from __future__ import annotations
 
-import asyncio
 import logging
 import os
 import sys
@@ -26,6 +25,8 @@ def watch_start(server: Any) -> None:
 
 
 async def _settle_when_open(server: Any) -> None:
+    import asyncio
+
     while not hasattr(server, "port"):
         await asyncio.sleep(0.2)
     here = places.inside()

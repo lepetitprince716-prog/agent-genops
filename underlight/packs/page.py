@@ -1,7 +1,6 @@
 """Opens the fitting room's page in Edge or Chrome, unseen, puts nodes on it, and hears what goes wrong."""
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import re
@@ -54,6 +53,8 @@ def browser() -> str:
 
 
 def look(program: str, url: str, nodes: Iterable[str]) -> Seen:
+    import asyncio
+
     with tempfile.TemporaryDirectory(prefix="underlight-", ignore_cleanup_errors=True) as profile:
         process = subprocess.Popen(
             [program, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check", "--disable-gpu",
@@ -80,6 +81,8 @@ def _door(note: Path, process: subprocess.Popen) -> int:
 
 
 async def _look(door: int, url: str, nodes: list[str]) -> Seen:
+    import asyncio
+
     import aiohttp
 
     errors: set[str] = set()

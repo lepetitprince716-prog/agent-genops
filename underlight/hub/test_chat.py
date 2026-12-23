@@ -261,7 +261,7 @@ mcp_door.serve()"""
         self.assertEqual(answers[1]["result"]["content"][0]["text"], "read: ''")
 
     def test_it_starts_without_loading_what_draws(self):
-        code = f"import sys; sys.argv=['cli.py', 'help']; import runpy\ntry: runpy.run_path({str(PACK / 'cli.py')!r}, run_name='__main__')\nexcept SystemExit: pass\nprint({{'torch', 'numpy', 'aiohttp'}} & set(sys.modules), file=sys.stderr)"
+        code = f"import sys; sys.argv=['cli.py', 'help']; import runpy\ntry: runpy.run_path({str(PACK / 'cli.py')!r}, run_name='__main__')\nexcept SystemExit: pass\nprint({{'torch', 'numpy', 'PIL', 'aiohttp', 'asyncio'}} & set(sys.modules), file=sys.stderr)"
         done = subprocess.run([sys.executable, "-B", "-c", code], capture_output=True, timeout=60)
         self.assertEqual(done.stderr.decode().strip().splitlines()[-1], "set()")
 

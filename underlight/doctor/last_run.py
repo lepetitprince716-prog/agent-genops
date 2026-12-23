@@ -8,8 +8,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from PIL import Image
-
 from ..hub import Next, Trouble, jobs, sheets
 from .around import Around
 from .checks import Wrong, check
@@ -156,6 +154,8 @@ def _graph_of(around: Around, sheet: str, version: sheets.Version) -> Graph | No
 
 def graph_in(picture: Path) -> Graph | None:
     """The graph ComfyUI wrote into a picture."""
+    from PIL import Image
+
     try:
         with Image.open(picture) as opened:
             return json.loads(opened.info["prompt"])
