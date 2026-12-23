@@ -6,7 +6,6 @@
  "editor.skin.picture": "종이 위의 그림에서",
  "editor.everywhere": "ComfyUI 전체를 책상과 같은 모양으로",
  "editor.everywhere.why": "끄면 책상의 종이만 이 모양이 되고, 쓰던 테마는 그대로 남습니다.",
- "editor.letter_copied": "복사했습니다. AI와의 대화에 붙여 넣고, 받은 답을 글 상자에 넣으세요.",
  "editor.blank": "그림이 여기에 나타나요",
  "editor.write_here": "보고 싶은 장면을 써 보세요. 한 문장이면 충분해요",
  "editor.idea": "보고 싶은 장면",
@@ -24,5 +23,6 @@
  "editor.the_one_before": "이전 그림",
  "editor.lacks.here": "이 컴퓨터에 이미 이 모델이 있는 것 같아요 (파일 {count}개)",
  "editor.lacks.put": "확인한 뒤 {folder}에 넣어요. 내용이 다른 파일만 내려받아요",
- "editor.lacks.take": "넣기"
+ "editor.lacks.take": "넣기",
+ "editor.paste": "답 붙여 넣기"
 }

@@ -1,7 +1,7 @@
 import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
 import { showPicture } from './moment.js'
-import { closeSlip, showSlip } from './slip.js'
+import { closeSlip, copyLetter, showSlip } from './slip.js'
 import { markOf, quietly } from './table.js'
 import { markYellow } from './yellow.js'
 
@@ -148,11 +148,7 @@ function askForReader() {
   const { kinds } = facts(), mark = current()
   const reader = kinds.find(kind => !kind.reads.length)
   showSlip(say('trouble.words_not_read', { model: kinds.find(kind => kind.id === mark.choice).name }), [
-    [say('trouble.words_not_read.write_letter'), async () => {
-      const { letter } = await ask('write_letter', { idea: values().words, card: mark.card, model: mark.choice })
-      await navigator.clipboard.writeText(letter)
-      return say('editor.letter_copied')
-    }],
+    [say('trouble.words_not_read.write_letter'), copyLetter],
     ...(reader ? [[say('trouble.words_not_read.make'), () => lay({ model: reader.id })]] : []),
   ])
 }

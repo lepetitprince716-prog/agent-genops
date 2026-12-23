@@ -7,7 +7,7 @@ import { note } from './slip.js'
 import { standing } from './table.js'
 import { changedWords } from './yellow.js'
 
-const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]]
+const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]], OPEN = 260
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
 const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
@@ -25,6 +25,7 @@ slipField.addEventListener('input', () => writeIdea(slipField.value))
 prompt.addEventListener('input', () => writePrompt(prompt.value))
 prompt.addEventListener('scroll', () => { under.scrollTop = prompt.scrollTop })
 for (const field of [slipField, prompt]) field.addEventListener('change', step)
+prompt.addEventListener('blur', () => show(said()))
 
 /** ComfyUI moves sheets, deletes them and runs on keys. While somebody writes, all of that belongs to the text. */
 export function shield(element) {
@@ -80,10 +81,14 @@ function show(now) {
     prompt.style.height = '0'
     prompt.style.height = `${prompt.scrollHeight}px`
     its.prompt.classList.toggle('ul-one-layer', under.scrollHeight !== prompt.scrollHeight)
+    const long = prompt.scrollHeight > its.prompt.clientHeight + 2
+    its.prompt.classList.toggle('ul-long', long)
+    its.prompt.style.setProperty('--ul-open', `${Math.min(prompt.scrollHeight, OPEN)}px`)
   }
-  const high = fresh ? 0 : slipField.scrollHeight + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight : 0)
-  if (high !== needed) layAgain()
+  const high = note.offsetHeight + (fresh ? 0 : slipField.scrollHeight + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight + 38 : 0))
+  if (high === needed || (its.prompt.classList.contains('ul-long') && document.activeElement === prompt)) return
   needed = high
+  layAgain()
 }
 
 heed(show)

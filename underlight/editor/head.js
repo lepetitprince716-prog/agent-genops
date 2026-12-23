@@ -3,7 +3,9 @@ import { ask, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
 import { h, sign } from './signs.js'
+import { held, shapes } from './choices.js'
 import { heed, said } from './said.js'
+import { facts, widget } from './sheet.js'
 import { front, markOf, sheets, standing } from './table.js'
 
 const OWN = 'underlight.own', CIRCLE = 'circle_it'
@@ -19,6 +21,19 @@ const values = act('tune', () => {
   localStorage.setItem(OWN, opened)
   show()
 })
+/** The values of the picture in one quiet line, as long as they are put away. */
+export const quiet = h('button', { type: 'button', className: 'ul-values', hidden: true, onclick: () => values.click() })
+const NAMED = { steps: value => say('editor.steps', { count: value }), sampler: String, scheduler: () => '' }
+
+function tellValues() {
+  const names = facts()?.dials ?? [], value = name => widget(name)?.widget.value
+  const told = names.filter(name => name !== 'height' && value(name) !== undefined).map(name => {
+    const text = name === 'width' ? `${value('width')} × ${value('height')}` : (NAMED[name]?.(value(name)) ?? `${say(`cards.dial.${name}`)} ${value(name)}`)
+    return text && h('span', { className: held(name) || (name === 'width' && held('height')) ? 'ul-mine' : '' }, text)
+  })
+  quiet.replaceChildren(...told.filter(Boolean))
+}
+
 const enter = act('inside', () => { const { node } = said(); app.canvas.openSubgraph(node.subgraph, node) })
 const save = act('save', keep)
 const circle = act('circle', changeOnePlace)
@@ -68,7 +83,10 @@ function show() {
   speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
   speak(enter, say('editor.inside'))
   if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
+  if (shapes.isConnected && !shapes.hidden) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
+  quiet.hidden = !more || isOpen() || !now.mark.shown
+  if (!quiet.hidden) tellValues()
   const done = moment().phase !== 'drawing' && Boolean(now.mark.shown && now.mark.sheet)
   save.hidden = circle.hidden = !done
   speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('desk.save'))

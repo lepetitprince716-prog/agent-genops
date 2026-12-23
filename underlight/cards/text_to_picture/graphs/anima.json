@@ -146,7 +146,7 @@
      },
      {
       "control": "seed",
-      "label": "seed"
+      "label": "dial.seed"
      }
     ]
    },

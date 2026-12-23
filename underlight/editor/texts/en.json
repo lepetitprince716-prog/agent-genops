@@ -6,7 +6,6 @@
  "editor.skin.picture": "From the picture on the sheet",
  "editor.everywhere": "Dress all of ComfyUI like the desk",
  "editor.everywhere.why": "Off: only sheets from the desk look like this, and your own theme stays as you left it.",
- "editor.letter_copied": "Copied. Paste it into the chat with your AI, and put the answer into the box.",
  "editor.blank": "Your picture appears here",
  "editor.write_here": "Write what you want to see. One sentence is enough.",
  "editor.idea": "What you want to see",
@@ -24,5 +23,6 @@
  "editor.the_one_before": "The one before",
  "editor.lacks.here": "The model seems to be on this computer already, in {count} files.",
  "editor.lacks.put": "It is checked and put into {folder}. Only a file that turns out to be another one is downloaded.",
- "editor.lacks.take": "Put it there"
+ "editor.lacks.take": "Put it there",
+ "editor.paste": "Paste its answer"
 }

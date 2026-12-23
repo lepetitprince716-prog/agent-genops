@@ -6,7 +6,6 @@
  "editor.skin.picture": "紙の上の絵から",
  "editor.everywhere": "ComfyUI 全体を机と同じ見た目にする",
  "editor.everywhere.why": "オフのときは机の紙だけがこの見た目になり、あなたのテーマはそのままです。",
- "editor.letter_copied": "コピーしました。AI とのチャットに貼り付けて、返ってきた文をこの欄に入れてください。",
  "editor.blank": "絵はここに現れます",
  "editor.write_here": "見たい絵を書いてください。ひとことで十分です",
  "editor.idea": "見たい絵",
@@ -24,5 +23,6 @@
  "editor.the_one_before": "ひとつ前の絵",
  "editor.lacks.here": "モデルはこのパソコンにもうあるようです（{count} ファイル）",
  "editor.lacks.put": "確認してから {folder} に置きます。中身が違うファイルだけダウンロードします",
- "editor.lacks.take": "置く"
+ "editor.lacks.take": "置く",
+ "editor.paste": "答えを貼り付ける"
 }

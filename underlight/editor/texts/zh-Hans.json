@@ -6,7 +6,6 @@
  "editor.skin.picture": "取自纸上的画",
  "editor.everywhere": "把整个 ComfyUI 都换成桌面的样子",
  "editor.everywhere.why": "关掉时，只有桌上的画纸是这个样子，你自己的主题原样不动。",
- "editor.letter_copied": "已复制。粘贴到你和 AI 的对话里，再把回答放进文字框。",
  "editor.blank": "画会出现在这里",
  "editor.write_here": "写下你想看见的画面，一句就够",
  "editor.idea": "你想看见的画面",
@@ -24,5 +23,6 @@
  "editor.the_one_before": "前一张",
  "editor.lacks.here": "看来这台电脑上已经有这个模型了，共 {count} 个文件",
  "editor.lacks.put": "核对后放进 {folder}，内容对不上的才下载",
- "editor.lacks.take": "放进去"
+ "editor.lacks.take": "放进去",
+ "editor.paste": "贴上回答"
 }

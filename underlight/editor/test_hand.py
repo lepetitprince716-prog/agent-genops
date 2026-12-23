@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -12,6 +13,16 @@ STAND_INS = {
     "underlight.js": "",
     "page.js": "export const app = { canvas: { graph: 'graph' }, extensionManager: {} }\nglobalThis.document = { addEventListener() {}, head: { appendChild: it => it }, createElement: () => ({}) }\n",
 }
+
+
+class Words(unittest.TestCase):
+    def test_every_word_the_editor_says_is_there_in_every_language(self):
+        """Many of them belong to the page, so that one thing has one name. When the page renames one, this says so."""
+        said = {key: path.name for path in HERE.glob("*.js") for key in re.findall(r"""['"]((?:editor|desk|trouble|cards|models)\.[a-z_.]+)['"]""", path.read_text(encoding="utf-8"))}
+        self.assertIn("desk.draw", said)
+        for language in ("en", "zh-Hans", "zh-Hant", "ja", "ko"):
+            known = {key for path in HERE.parent.glob(f"**/texts/{language}.json") for key in json.loads(path.read_text(encoding="utf-8"))}
+            self.assertEqual({key: file for key, file in said.items() if key not in known}, {}, language)
 
 
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")

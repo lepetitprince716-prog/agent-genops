@@ -52,6 +52,15 @@ def take_answer(
     return drawing.draw(call, given, (*settings, *(["model"] if model else [])))
 
 
+@operation(doors=("page",))
+def read_answer(call: Call, answer: Annotated[str, "What the person's AI wrote back."], card: Annotated[str, "Which card."] = "text_to_picture") -> Answer:
+    """The prompt and the settings in the answer of the person's AI. Nothing is drawn."""
+    read = parsed(answer, shelf.card(card))
+    if not read["prompt"]:
+        raise Trouble("answer_empty")
+    return Answer({**read, "written_by": read["written_by"] or call.say("desk.my_ai")})
+
+
 def parsed(answer: str, card: shelf.Card) -> dict[str, Any]:
     """The labelled lines of an answer. Chats wrap them in fences and bold type, and some leave the labels out."""
     options = {control.id: control.options for control in card.controls if control.options}

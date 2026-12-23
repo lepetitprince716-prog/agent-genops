@@ -1,20 +1,22 @@
 import { app } from '/scripts/app.js'
 import { api } from '/scripts/api.js'
-import { ask, say } from './hub.js'
+import { ask, language, say } from './hub.js'
 import { shapes } from './choices.js'
+import { quiet } from './head.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
 import { facts, unchanged } from './sheet.js'
 import { standing } from './table.js'
+import { wayOut } from './slip.js'
 import { lack, line } from './trouble.js'
 import { shield, slipField } from './words.js'
 
 const STOP_AGAIN = 400, STOP_TRIES = 15
 
 const key = h('button', { type: 'button', className: 'ul-key', onclick: press })
-const foot = h('div', { className: 'ul-hand ul-foot' }, line, h('div', { className: 'ul-row' }, shapes, key))
+const foot = h('div', { className: 'ul-hand ul-foot' }, quiet, line, h('div', { className: 'ul-row' }, shapes, key))
 shield(foot)
 
 /** The one next thing: what the button says and what it does. */
@@ -25,6 +27,7 @@ function next() {
   const lacks = lack()
   if (lacks) return lacks.going ? { word: say('desk.stop'), going: true, share: lacks.share, act: lacks.stop } : { word: lacks.word, act: lacks.get }
   if (!now.prompt.trim()) return { word: say('desk.draw'), act: () => slipField.focus() }
+  if (wayOut()) return wayOut()
   if (moment().phase !== 'done' || !facts() || now.prompt !== facts().words) return { word: say('desk.draw'), draws: true, act: draw }
   return { word: say(unchanged() ? 'desk.again' : 'desk.draw_like_this'), draws: true, act: draw }
 }
@@ -63,6 +66,7 @@ function show() {
   const its = next()
   if (!its) return
   if (key.textContent !== its.word) key.textContent = its.word
+  key.lang = language()
   key.classList.toggle('ul-getting', Boolean(its.going))
   key.ariaBusy = stopping && its.act === stop
   key.style.setProperty('--ul-share', its.share ?? 0)
