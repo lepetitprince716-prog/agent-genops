@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
 
 from underlight.keep import skin, skin_back
 
@@ -38,6 +39,15 @@ def far(one, other, where):
     return np.abs(np.median(skin.lab(one)[where], 0) - np.median(skin.lab(other)[where], 0))
 
 
+def unevenness(back, new, where, wide):
+    """The largest change of the shift in lightness within a tenth of the width of the face."""
+    shift = (skin.lab(back) - skin.lab(new))[..., 0]
+    calm = gaussian_filter(np.where(where, shift, 0), 1) / np.maximum(gaussian_filter(where.astype(float), 1), 1e-6)
+    size = round(wide / 10) | 1
+    most, least = maximum_filter(np.where(where, calm, -99), size), minimum_filter(np.where(where, calm, 99), size)
+    return (most - least)[where].max()
+
+
 class SkinComesBack(unittest.TestCase):
     def test_every_skin_gets_its_own_colour_back(self):
         for name, tone in TONES.items():
@@ -50,14 +60,84 @@ class SkinComesBack(unittest.TestCase):
                     self.assertGreater(far(new, old, face).max(), 2)
                     self.assertLess(far(skin_back(old, new, [("face", FACE)]).picture, old, face).max(), 1.5)
 
-    def test_light_and_shadow_come_back_each_by_its_own_way(self):
+    def test_light_and_shadow_come_back_together(self):
+        """A model that lightens a face moves its shadow less than its light."""
         old, face = portrait(TONES["light"], half_in_shadow=True)
         right = np.arange(face.shape[1])[None] > face.shape[1] / 2
         colours = skin.lab(old)
-        colours[..., 0] += np.where(face, np.where(right, 8, 3), 0)
+        colours[..., 0] += np.where(face, np.where(right, 5, 6), 0)
         back = skin_back(old, skin.rgb(colours), [("face", FACE)]).picture
         for half in (face & right, face & ~right):
             self.assertLess(far(back, old, half)[0], 1.5)
+
+    def test_a_dark_face_that_opens_its_mouth_is_moved_evenly(self):
+        """The chin of a closed mouth lies in shade, a laugh brings it into the light. That is no mistake of the model."""
+        high, wide = 720, 600
+        y, x = (np.mgrid[:high, :wide] + 0.5) / np.array([high, wide]).reshape(2, 1, 1)
+        face = ((x - 0.5) / 0.3) ** 2 + ((y - 0.5) / 0.35) ** 2 < 1
+        blot = lambda across, down, broad, tall: np.exp(-(((x - across) / broad) ** 2) - ((y - down) / tall) ** 2)
+        chin, cheeks = blot(0.5, 0.75, 0.13, 0.07), blot(0.35, 0.52, 0.07, 0.05) + blot(0.65, 0.52, 0.07, 0.05)
+        folds = blot(0.36, 0.64, 0.012, 0.06) + blot(0.64, 0.64, 0.012, 0.06)
+        teeth = ((x - 0.5) / 0.11) ** 2 + ((y - 0.65) / 0.03) ** 2 < 1
+        grain = CHANCE.normal(0, 0.6, face.shape)
+        colours = np.full((high, wide, 3), (85.0, 0, 2))
+        colours[face] = (15, 6, 7)
+        colours[..., 0] += np.where(face, grain - 6 * chin, 0)
+        old = skin.rgb(colours.astype(np.float32))
+        colours[..., 0] += np.where(face, 8 * chin + 7 * cheeks - 8 * folds, 0)
+        asked = np.maximum(colours, (2, -128, -128))
+        asked[teeth] = (80, 0, 8)
+        drawn = asked + np.where((face & ~teeth)[..., None], (4, 1, 1), 0)
+        new = np.where(face[..., None], skin.rgb(drawn.astype(np.float32)), old)
+        by_chance = CHANCE.random(face.shape) < 0.0004
+        new[by_chance] = old[by_chance]
+        back = skin_back(old, new, [("face", FACE)]).picture
+        its = ((x - 0.5) / 0.26) ** 2 + ((y - 0.5) / 0.31) ** 2 < 1
+        its &= ~((np.abs(x - 0.5) < 0.13) & (np.abs(y - 0.65) < 0.05))
+        self.assertLess(unevenness(back, new, its & (folds < 0.02), 0.6 * wide), 0.1 * 15)
+        self.assertLess(far(back, old, its)[0], 1.5)
+        self.assertLess(far(back, skin.rgb(asked.astype(np.float32)), its & (chin > 0.6))[0], 1.5)
+        self.assertLess(far(back, new, teeth).max(), 1)
+
+    def test_the_lit_side_of_a_face_moves_with_the_rest(self):
+        """Its light has little colour, and is no tooth."""
+        old, face = portrait(TONES["brown"])
+        x = (np.arange(face.shape[1]) + 0.5) / face.shape[1]
+        colours = skin.lab(old)
+        lit = np.clip((x - 0.55) / 0.12, 0, 1)[None, :, None]
+        colours = np.where(face[..., None], colours + lit * np.array((28, -6, -8)), colours).astype(np.float32)
+        old = skin.rgb(colours)
+        new = redrawn(old, face, (8, 2, 2), False)
+        back = skin_back(old, new, [("face", FACE)]).picture
+        for side in (face & (x < 0.5), face & (x > 0.7)):
+            self.assertLess(far(back, old, side)[0], 2)
+
+    def test_a_neck_below_a_face_that_stayed_gets_no_edge(self):
+        """A new collar throws light on the neck, most of it far from the face."""
+        high, wide = 720, 600
+        y, x = (np.mgrid[:high, :wide] + 0.5) / np.array([high, wide]).reshape(2, 1, 1)
+        face = ((x - 0.5) / 0.2) ** 2 + ((y - 0.35) / 0.25) ** 2 < 1
+        neck = (np.abs(x - 0.5) < 0.14) & (y > 0.35)
+        colours = np.full((high, wide, 3), (85.0, 0, 2))
+        colours[face | neck] = (50, 12, 16)
+        colours[..., 0] += np.where(face | neck, CHANCE.normal(0, 0.6, face.shape), 0)
+        old = skin.rgb(colours.astype(np.float32))
+        colours[..., 0] += np.where(neck, 10 * np.clip((y - 0.61) / 0.12, 0, 1), 0)
+        new = np.where((neck & ~face & (y > 0.61))[..., None], skin.rgb(colours.astype(np.float32)), old)
+        back = skin_back(old, new, [("face", (0.3, 0.1, 0.7, 0.6))]).picture
+        its = (np.abs(x - 0.5) < 0.12) & (y > 0.5)
+        self.assertLess(unevenness(back, new, its, 0.4 * wide), 0.1 * 50)
+        self.assertLess(unevenness(back, old, its, 0.4 * wide), 0.1 * 50)
+        self.assertLess(far(back, old, its & (y > 0.61))[0], 1.5)
+
+    def test_the_shadow_of_a_new_hat_stays(self):
+        old, face = portrait(TONES["light"])
+        y = (np.arange(face.shape[0]) + 0.5)[:, None] / face.shape[0]
+        colours = skin.lab(old)
+        colours[..., 0] -= np.where(face, 24 * np.clip((0.36 - y) / 0.08, 0, 1), 0)
+        colours[(y < 0.22)[:, 0]] = (30, -12, 8)
+        new = np.where((y < 0.36)[..., None], skin.rgb(colours), old)
+        np.testing.assert_array_equal(skin_back(old, new, [("face", FACE)]).picture, new)
 
     def test_flat_colours_that_only_change_places_stay_clean(self):
         """A drawn hand in another pose has more light and less shade, in the same two colours."""

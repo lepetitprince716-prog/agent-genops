@@ -5,8 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
-from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter1d
+from scipy.ndimage import binary_opening, distance_transform_edt, gaussian_filter, maximum_filter1d
 
 from .moved import Box
 
@@ -14,11 +13,12 @@ _EDGE = 12
 _ENOUGH = 40
 _CALM = 0.5
 _ROUNDS = 3
-_LOCAL = 0.12
+_CHANCE = 3
+_KEPT = 1 / 3
 _LEAST = 6.0
 _NEARLY = 3
+_NEW = 12.0
 _SAME = (25, 14, 14)
-_ODD = 7.0
 _CLOSE = (5, 3, 4)
 _FLAT = 0.75
 _MIDDLE = (20, 30, 40, 50, 60, 70, 80)
@@ -37,10 +37,13 @@ class Shift:
     seen: int
     where: tuple[slice, slice]
     skin: np.ndarray
-    all_of_it: np.ndarray
     tones: np.ndarray | None
-    pale: tuple[float, float]
-    """The lightness of its lightest places in the new picture, and the least colour it has there. Whatever is lighter and has less colour is no skin: teeth, the white of an eye."""
+    light: tuple[float, float]
+    """How dark its shade and how light its lit side are in the new picture."""
+    pale: float
+    """The least colour it has there. What is lighter than its lit side, has less colour and was not there before is no skin: teeth, the white of an eye."""
+    kept: float
+    """Which share of it has the very pixels it had."""
 
 
 @dataclass(frozen=True)
@@ -52,7 +55,8 @@ class Skin:
 def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]], most: float = 16.0, beside: bool = False) -> Skin:
     """Both are red, green and blue from 0 to 1 and of one size. `places` are the faces and hands of the old picture, as
     shares of it. Only what differs between the two is touched. A shift larger than `most` was asked for and stays.
-    `beside` says that something was asked for on the skin, a blush or mud: then the skin that moved least tells what the model did by itself."""
+    `beside` says that something was asked for on the skin, a blush or mud: then the skin that moved least tells what the model did by itself.
+    One shift for a whole face or hand: a model moves its skin evenly, and what differs from cheek to chin is a new expression."""
     height, width = old.shape[:2]
     changed = (np.abs(new - old) > _CALM / 255).any(2)
     moved: list[Shift] = []
@@ -68,41 +72,68 @@ def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]
         tone = _tone(before, inside, part, known)
         if tone is None:
             continue
-        skin = its & _near(before, tone, 34, 14) & _near(after, tone, 42, 28)
-        core = skin & inside
-        for _, other in places:
-            skin &= other == box or ~_inside(other, width, height, rows, columns, 2)
-        all_of_it = skin
-        if core.sum() >= max(_ENOUGH, 0.01 * inside.sum()):
-            skin = core
+        like = _near(before, tone, 34, 14)
+        own, all_of_it = inside & like, its & like & _near(after, tone, 42, 28)
+        skin = all_of_it & inside
+        if skin.sum() < max(_ENOUGH, 0.01 * inside.sum()):
+            skin = all_of_it & _neck(box, width, height, rows, columns) if part == "face" else all_of_it
+            for _, other in places:
+                skin &= other == box or ~_inside(other, width, height, rows, columns, 2)
         if skin.sum() < max(_ENOUGH, 0.004 * its.size):
             continue
-        tones = _tones(before[inside & _near(before, tone, 34, 14)])
+        tones = _tones(before[own])
         by = _least(before[skin], after[skin]) if beside else _apart(before[skin], after[skin], tones)
         same = skin & (np.abs(after - before - by) < (_CLOSE if beside else _SAME)).all(2)
         if beside or same.sum() > skin.sum() / 2:
             closer = _apart(before[same], after[same], tones)
             if np.abs(closer - by).max() < _NEARLY:
                 skin, by = same, closer
-        all_of_it = (all_of_it | skin) & (np.abs(after - before - by) < _SAME).all(2)
         its_new = before[skin] + by
-        pale = float(np.percentile(its_new[:, 0], 90)), float(np.percentile(np.hypot(its_new[:, 1], its_new[:, 2]), 10))
-        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, all_of_it, tones, pale))
-    moving = [one for one in moved if one.by.any() and abs(one.by[0]) <= most and np.hypot(*one.by[1:]) <= 1.5 * most]
+        shade, lit = np.percentile(its_new[:, 0], (10, 90)).tolist()
+        pale = float(np.percentile(np.hypot(its_new[:, 1], its_new[:, 2]), 10))
+        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, tones, (shade, lit), pale, 1 - its[own].mean()))
+    moving = [one for one in moved if one.by.any() and abs(one.by[0]) <= most and np.hypot(*one.by[1:]) <= 1.5 * most and not _wanted(one, beside)]
     if not moving:
         return Skin(new, tuple(moved))
     area = tuple(slice(min(one.where[side].start for one in moving), max(one.where[side].stop for one in moving)) for side in (0, 1))
-    fades = np.clip(distance_transform_edt(changed)[area] / _EDGE, 0, 1)
-    skins = [fades * (1 - _white(lab(new[area]), one)) for one in moving]
+    untouched = _untouched(changed)[area]
+    was, now = lab(old[area]), lab(new[area])
+    skins = [_begins(untouched, was, one, width) * np.maximum(_within(_nearness(one.box, width, height, *area)), _follows(was, now, one)) * (1 - _white(was, now, one)) for one in moving]
     picture, still = new, [one.by for one in moving]
-    for once in range(_ROUNDS):
-        picture = _shifted(None if beside or once == _ROUNDS - 1 else old, picture, area, skins, moving, still)
+    for _ in range(_ROUNDS):
+        picture = _shifted(picture, area, skins, moving, still)
         still = [left(old, picture, one) for one in moving]
     return Skin(picture, tuple(moved))
 
 
-def _shifted(old: np.ndarray | None, picture: np.ndarray, area: tuple[slice, slice], skins: list[np.ndarray], moving: list[Shift], by: list[np.ndarray]) -> np.ndarray:
-    """All places at once: where a hand touches a face, each pixel takes from both as much as it is near to them. With `old` the shift may differ from cheek to chin."""
+def _wanted(one: Shift, beside: bool) -> bool:
+    """Where a good part of a face stayed as it was, a darker piece lies under the brim of a new hat or behind new glasses, and a red one is the blush that was asked for."""
+    return one.kept > _KEPT and (beside or one.by[0] < 0)
+
+
+def _begins(untouched: np.ndarray, was: np.ndarray, one: Shift, width: int) -> np.ndarray:
+    """0 on what was left as it was, 1 a little beside it. Below a face that stayed, the neck changes little by little, and so must the shift."""
+    wide = (one.box[2] - one.box[0]) * width
+    begins = np.clip(distance_transform_edt(~untouched) / min(_EDGE, max(1, wide / 20)), 0, 1)
+    if one.kept < 0.99:
+        return begins
+    return np.minimum(begins, np.clip(distance_transform_edt(~(untouched & _near(was, one.was, 34, 14))) / (wide / 3), 0, 1))
+
+
+def _untouched(changed: np.ndarray) -> np.ndarray:
+    """What was left as it was, without the single pixels of a new face that hit their old number by chance."""
+    wide = 2 * _CHANCE
+    return binary_opening(np.pad(~changed, wide, mode="edge"), iterations=_CHANCE)[wide:-wide, wide:-wide]
+
+
+def _follows(old: np.ndarray, new: np.ndarray, one: Shift) -> np.ndarray:
+    """0 where a model that moved the skin left something nearly as it was: the wall behind a face may have the colour of skin."""
+    still = gaussian_filter(np.linalg.norm(new - old, axis=2), _CHANCE) < np.linalg.norm(one.by) / 4
+    return np.clip(distance_transform_edt(~binary_opening(still, iterations=2 * _CHANCE)) / _EDGE, 0, 1)
+
+
+def _shifted(picture: np.ndarray, area: tuple[slice, slice], skins: list[np.ndarray], moving: list[Shift], by: list[np.ndarray]) -> np.ndarray:
+    """All places at once: where a hand touches a face, each pixel takes from both as much as it is near to them. Lit skin moves as a whole, a shadow less, as it does when a model lightens a face, and black stays black."""
     height, width = picture.shape[:2]
     rows, columns = area
     colours = lab(picture[area])
@@ -110,12 +141,14 @@ def _shifted(old: np.ndarray | None, picture: np.ndarray, area: tuple[slice, sli
     for one, its, skin in zip(moving, by, skins):
         now = one.was + its
         light = colours[..., 0] - now[0]
-        apart = np.hypot(np.where(light > 0, light / 34, light / 24), np.hypot(colours[..., 1] - now[1], colours[..., 2] - now[2]) / 18)
         near = _nearness(one.box, width, height, rows, columns)
-        alike = np.clip(1.6 - apart, 0, 1)
+        within = _within(near)
+        shade, lit = (1.5 * abs(end - now[0]) * within for end in one.light)
+        apart = np.hypot(np.where(light > 0, light / np.maximum(34, lit), light / np.maximum(24, shade)), np.hypot(colours[..., 1] - now[1], colours[..., 2] - now[2]) / 18)
+        alike = np.clip((1.6 - apart) / (1 - 0.4 * within), 0, 1)
         weight = (near**4 * (alike + 0.02))[..., None]
         whole += weight
-        field += weight * (its if old is None else _by(old, picture, one, its, rows, columns))
+        field += weight * its * (1 if one.tones is not None else _measure(colours, one.was, now))
         share = np.maximum(share, (gaussian_filter(alike * np.clip(near * 3, 0, 1), max(width, height) / 500) * skin)[..., None])
     share = share[..., 0]
     result = picture.copy()
@@ -124,21 +157,12 @@ def _shifted(old: np.ndarray | None, picture: np.ndarray, area: tuple[slice, sli
     return result
 
 
-def _by(old: np.ndarray, picture: np.ndarray, one: Shift, its: np.ndarray, rows: slice, columns: slice) -> np.ndarray:
-    """A shadow does not move as far as the light beside it, and a red sleeve colours the wrist more than the fingers."""
-    if one.tones is not None:
-        return np.broadcast_to(its, (rows.stop - rows.start, columns.stop - columns.start, 3))
-    high, wide = one.all_of_it.shape
-    soft = max(_LEAST, _LOCAL * min((one.box[2] - one.box[0]) * old.shape[1], (one.box[3] - one.box[1]) * old.shape[0]))
-    step = max(1, int(soft // 4))
-    apart = np.clip(lab(picture[one.where][::step, ::step]) - lab(old[one.where][::step, ::step]) - its, -_ODD, _ODD)
-    skin = one.all_of_it[::step, ::step].astype(np.float32)[..., None]
-    around = (soft / step, soft / step, 0)
-    near = gaussian_filter(apart * skin, around) / (gaussian_filter(skin, around) + 0.03)
-    near = np.stack([np.asarray(Image.fromarray(near[..., colour]).resize((wide, high), Image.Resampling.BILINEAR)) for colour in range(3)], 2)
-    field = np.broadcast_to(its, (rows.stop - rows.start, columns.stop - columns.start, 3)).astype(np.float32)
-    field[one.where[0].start - rows.start : one.where[0].stop - rows.start, one.where[1].start - columns.start : one.where[1].stop - columns.start] += near
-    return field
+def _measure(colours: np.ndarray, was: np.ndarray, now: np.ndarray) -> np.ndarray:
+    """How much of the shift each spot takes, for lightness and for the two colours. Where colour goes away a pale spot gives less, or it would turn grey and then green."""
+    lightness = np.clip(colours[..., 0] / max(now[0], 1), 0, 1)
+    its, middle = np.hypot(colours[..., 1], colours[..., 2]), np.hypot(*now[1:])
+    colour = np.clip(its / middle, 0, 1) if middle > np.hypot(*was[1:]) else lightness
+    return np.stack([lightness, colour, colour], -1)
 
 
 def _nearness(box: Box, width: int, height: int, rows: slice, columns: slice) -> np.ndarray:
@@ -169,10 +193,12 @@ def _least(before: np.ndarray, after: np.ndarray) -> np.ndarray:
     return np.median(by[far <= np.percentile(far, 25)], 0)
 
 
-def _white(new: np.ndarray, one: Shift) -> np.ndarray:
-    light, colour = one.pale
-    lighter = np.clip((new[..., 0] - light) / (_CALM if one.tones is not None else _LEAST), 0, 1)
-    return lighter * np.clip(2.5 - 2.5 * np.hypot(new[..., 1], new[..., 2]) / max(colour, 1e-6), 0, 1)
+def _white(old: np.ndarray, new: np.ndarray, one: Shift) -> np.ndarray:
+    lighter = np.clip((new[..., 0] - one.light[1]) / (_CALM if one.tones is not None else _LEAST), 0, 1)
+    white = lighter * np.clip(2.5 - 2.5 * np.hypot(new[..., 1], new[..., 2]) / max(one.pale, 1e-6), 0, 1)
+    if one.tones is not None:
+        return white
+    return white * np.clip(np.linalg.norm(new - old - one.by, axis=2) / _NEW - 1, 0, 1)
 
 
 def _tones(skin: np.ndarray) -> np.ndarray | None:
@@ -204,11 +230,22 @@ def _around(box: Box, width: int, height: int) -> tuple[slice, slice]:
     return (slice(max(0, int((top - down * 0.4) * height)), min(height, round((bottom + down * 0.8) * height))), slice(max(0, int((left - across) * width)), min(width, round((right + across) * width))))
 
 
+def _within(near: np.ndarray) -> np.ndarray:
+    """1 on the face or hand itself, 0 on what lies around it."""
+    return np.clip((near - 0.35) / 0.12, 0, 1)
+
+
 def _inside(box: Box, width: int, height: int, rows: slice, columns: slice, wide: float = 0.6) -> np.ndarray:
     left, top, right, bottom = box
     x = (np.arange(columns.start, columns.stop) / width - (left + right) / 2) / (right - left) * 2
     y = (np.arange(rows.start, rows.stop) / height - (top + bottom) / 2) / (bottom - top) * 2
     return x[None] ** 2 + y[:, None] ** 2 < wide
+
+
+def _neck(box: Box, width: int, height: int, rows: slice, columns: slice) -> np.ndarray:
+    left, _, right, bottom = box
+    x, y = np.arange(columns.start, columns.stop) / width, np.arange(rows.start, rows.stop) / height
+    return (left < x[None]) & (x[None] < right) & (y[:, None] > bottom)
 
 
 def _tone(before: np.ndarray, inside: np.ndarray, part: str, known: list[np.ndarray]) -> np.ndarray | None:
