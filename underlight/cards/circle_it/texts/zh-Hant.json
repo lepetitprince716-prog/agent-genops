@@ -1,6 +1,6 @@
 {
  "card.circle_it.name": "圈哪裡改哪裡",
- "card.circle_it.promise": "圈出一個地方，說想變成什麼。只有那裡會變。",
+ "card.circle_it.promise": "圈出一個地方，說想變成什麼。圖的其他部分不會動。",
  "card.circle_it.model.anima": "填補圈出的地方（Anima Inpainting）",
  "card.circle_it.mark": "圈起來的地方",
  "card.circle_it.part.redraw": "重繪這裡",

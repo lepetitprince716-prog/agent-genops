@@ -1,6 +1,6 @@
 {
  "card.circle_it.name": "동그라미 쳐서 고치기",
- "card.circle_it.promise": "한 곳에 동그라미를 치고 무엇이 되면 좋을지 말하세요. 그곳만 바뀝니다.",
+ "card.circle_it.promise": "한 곳에 동그라미를 치고 무엇이 되면 좋을지 말하세요. 그림의 나머지는 그대로 남습니다.",
  "card.circle_it.model.anima": "표시한 곳을 채움(Anima Inpainting)",
  "card.circle_it.mark": "표시한 곳",
  "card.circle_it.part.redraw": "이곳 다시 그리기",

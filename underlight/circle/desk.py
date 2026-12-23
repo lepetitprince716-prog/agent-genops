@@ -23,12 +23,12 @@ _TOO_MUCH = 0.8
 @operation(writes=True)
 def mark_place(
     call: Call,
-    change: Annotated[list[list[float]], "Boxes around what may change, each [left, top, right, bottom] as shares of the picture from 0 to 1. A little larger than the thing itself."],
+    change: Annotated[list[list[float]], "Boxes around what may change, a little larger than the thing: [left, top, right, bottom], shares of the picture from 0 to 1."],
     keep: Annotated[list[list[float]], "Boxes inside them that must stay as they are, such as a face or a hand."] = [],
     sheet: Annotated[str, _SHEET] = "",
     version: Annotated[str, _VERSION] = "",
 ) -> Answer:
-    """Mark the place of a picture that should change, and see it tinted before anything is drawn. Look at the picture first; use look with part to be exact."""
+    """Mark the place of a picture that should change, and see it tinted before anything is drawn. Look at the picture first, with part to be exact."""
     paper, found, picture = _picture(call, sheet, version)
     from . import marks
 

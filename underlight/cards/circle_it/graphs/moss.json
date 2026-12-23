@@ -112,7 +112,8 @@
       "names": {
        "picture": "picture",
        "mark": "place",
-       "cut.IMAGE": "cut",
+       "piece": "cut",
+       "place": "place",
        "UNDERLIGHT_CUT": "where"
       }
      },

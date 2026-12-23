@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, spoken, told } from './server.js'
 import { desk, nameOf, pictureAt, show, top, view } from './state.js'
-import { again, changePlace, flip, holdLamp, keepLight, laySlip, progressOf, redraw, repair, reply, shine, stop, takeLamp } from './actions.js'
+import { again, changePlace, flip, holdLamp, keepLight, laySlip, progressOf, redraw, repair, reply, shine, stop, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
 import { slip } from './slip/slip.js'

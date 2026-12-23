@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -229,6 +230,15 @@ class Page(unittest.TestCase):
 
     def test_titles_have_letters(self):
         self.assertGreater(len(fonts.letters()), 100)
+
+    def test_what_one_script_calls_of_another_is_imported(self):
+        """A name that is called and stands nowhere else in a script was neither imported nor made there."""
+        scripts = {path: re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S) for path in self.PAGE.rglob("*.js")}
+        given = {name for path in self.PAGE.glob("*.js") for name in re.findall(r"^export (?:async )?(?:function|const) (\w+)", scripts[path], re.M)}
+        for path, script in scripts.items():
+            called = set(re.findall(r"(?<![\w.'-])(?<!function )(\w+)\(", script)) & given
+            named = set(re.findall(r"(?<![\w.'-])(\w+)\b(?!\()", script)) | set(re.findall(r"function (\w+)", script))
+            self.assertEqual(called - named, set(), path.name)
 
 
 if __name__ == "__main__":

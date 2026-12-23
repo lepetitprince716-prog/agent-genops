@@ -1,6 +1,6 @@
 {
  "card.circle_it.name": "Circle it and say it",
- "card.circle_it.promise": "Circle one place and say what should be there. Only that place changes.",
+ "card.circle_it.promise": "Circle one place and say what should be there. The rest of the picture stays as it is.",
  "card.circle_it.model.anima": "Fills the place (Anima Inpainting)",
  "card.circle_it.mark": "The place",
  "card.circle_it.part.redraw": "Redraw the place",
