@@ -38,5 +38,48 @@
     "name": "词"
    }
   }
+ },
+ "UnderlightLetters": {
+  "display_name": "写上字",
+  "description": "给图写上真正的字，避开画面主体。第一行最大。",
+  "inputs": {
+   "picture": {
+    "name": "图"
+   },
+   "words": {
+    "name": "要写的字",
+    "tooltip": "每行一句，第一行是标题。行首可以写 title:、line:、when:、where: 或 by:。"
+   },
+   "look": {
+    "name": "排法"
+   },
+   "voice": {
+    "name": "字体"
+   },
+   "poster": {
+    "name": "每行字的位置",
+    "tooltip": "由工作台填写。只要字没改就一直有效。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "图"
+   },
+   "1": {
+    "name": "字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "保存，别处不动",
+  "description": "把字写进原文件自己的像素，其余的字节、16 位和颜色配置都不变。",
+  "inputs": {
+   "letters": {
+    "name": "字"
+   },
+   "filename_prefix": {
+    "name": "文件名"
+   }
+  }
  }
 }

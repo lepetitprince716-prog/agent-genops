@@ -193,6 +193,13 @@ class Leaving(Table):
         with Image.open(file) as image:
             self.assertLess(max(image.convert("RGB").getpixel((50, 50))), 30)
 
+    def test_a_card_that_made_layers_itself_knows_better(self):
+        sheet = self.drawn(drawing())
+        (self.call.places.output / "own.psd").write_bytes(b"8BPS")
+        version = sheets.read(self.call, sheet).version()
+        sheets.change(self.call, sheet, version.id, pieces=(*version.pieces, sheets.Piece("own.psd", "other", {})))
+        self.assertEqual(self.saved(sheet, "layers")[0].read_bytes(), b"8BPS")
+
     def test_what_the_picture_was_before_lies_hidden_below(self):
         sheet = self.drawn(drawing())
         self.drawn(drawing(at=(100, 100)), sheet=sheet, source="v1")
@@ -216,6 +223,7 @@ class Leaving(Table):
         sheet, _ = self.lettered(poster())
         self.assertEqual(self.saved(sheet, "a4")[0].name, "Words 0 A4.pdf")
         self.assertEqual(self.saved(sheet, "web")[0].name, "Words 0.jpg")
+        self.assertEqual(self.saved(sheet, "layers")[0].name, "Words 0.psd")
 
     def test_the_picture_shown_before_is_what_is_saved(self):
         sheet = self.drawn(drawing())

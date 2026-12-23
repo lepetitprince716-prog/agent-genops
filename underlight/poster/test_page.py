@@ -1,0 +1,127 @@
+"""The two slips of the page in a real browser, with what the server would answer put into their hands."""
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+
+from underlight.poster import BrowserNotFound, find_browser, read_scene, voices
+from underlight.poster.browser import Viewport, open_page
+from underlight.poster.test_poster import block_font, poster_picture
+
+PAGE = Path(__file__).resolve().parents[1] / "desk" / "page"
+DOT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'/%3E"
+DRAG = """
+  const drag = (on, from, by, catcher = on) => {
+    const at = (type, x, y) => new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerId: 1, button: 0, clientX: x, clientY: y })
+    catcher.setPointerCapture = () => {}
+    on.dispatchEvent(at('pointerdown', ...from))
+    catcher.dispatchEvent(at('pointermove', from[0] + by[0], from[1] + by[1]))
+    catcher.dispatchEvent(at('pointerup', from[0] + by[0], from[1] + by[1]))
+    catcher.dispatchEvent(at('lostpointercapture', from[0] + by[0], from[1] + by[1]))
+  }
+  const until = async done => { for (let n = 0; n < 400; n++) { const found = done(); if (found) return found; await new Promise(next => setTimeout(next, 20)) } throw new Error(`never: ${done}`) }
+"""
+
+
+@unittest.skipUnless(os.name == "nt", "the pages are tried in a browser, and that works on Windows only")
+class Slips(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            find_browser()
+        except BrowserNotFound:
+            raise unittest.SkipTest("no Edge or Chrome on this computer") from None
+
+    def seen(self, script, **files):
+        """What `script` finds out in a page of 700 by 800."""
+        parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for folder in ("lettering", "saving", "lamp") for path in (PAGE / folder).glob("*.*") if path.suffix in (".js", ".css") and path.name != "mount.js"}
+        html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
+        with tempfile.TemporaryDirectory() as folder, open_page(html, Viewport(700, 800, 1), assets={**parts, **files}, work_dir=folder, browser=None, timeout=60) as page:
+            return json.loads(page.evaluate("(async () => {" + DRAG + script + "})().then(found => JSON.stringify(found))"))
+
+    def test_words_are_written_a_poster_is_taken_and_a_line_is_typed_over_and_dragged(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": True, "bytes": 1} for voice in ("plain", "loud", "book")]
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": None, "picture": DOT}
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          let kept = null, gone = 0
+          const host = lettering({{ language: 'en', say: key => key, size: String, away: () => gone++, take: async () => ({json.dumps(taken)}), fetchFonts: async () => true, keep: poster => {{ kept = poster }} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id)
+          await until(() => $('.slip').matches(':not([hidden])') && root.styleSheets.length)
+          const type = (field, words) => {{ field.value = words; field.dispatchEvent(new Event('input', {{ bubbles: true }})) }}
+          await new Promise(next => setTimeout(next, 300))
+          type($('.slip .title'), 'Night'); type($('.slip .when'), 'Friday')
+          const cards = await until(() => root.querySelectorAll('.wall .card').length && [...root.querySelectorAll('.wall .card')])
+          const words = cards.map(card => card.textContent)
+          cards[0].click()
+          const line = n => $(`.stage [data-number="${{n}}"]`), number = [...root.querySelectorAll('.stage .letters')].findIndex(one => one.textContent.includes('Friday'))
+          const box = line(number).firstElementChild.getBoundingClientRect(), frame = $('.poster .frame').getBoundingClientRect()
+          drag(line(number).firstElementChild, [box.left + 5, box.top + 5], [0, -3000], $('.stage'))
+          const high = line(number).firstElementChild.getBoundingClientRect()
+          type($('.hand textarea'), 'Sunday')
+          await until(() => line(number).textContent.includes('Sunday'))
+          const before = [$('.type').className, $('.inks').className]
+          $('.inks button:nth-child(2)').click()
+          $('#done').click()
+          return {{ words, moved: box.top - high.top, over: frame.top - high.top, before, after: $('.inks').className, kept, gone, tall: $('.last').getBoundingClientRect().bottom }}
+        """, **{"lettering/font.ttf": block_font("NightFridaySun"), "font.ttf": block_font("NightFridaySun")})
+        self.assertGreaterEqual(len(found["words"]), 1)
+        for words in found["words"]:
+            self.assertIn("Friday", words)
+        self.assertGreater(found["moved"], 10)
+        self.assertLess(found["over"], 1, "a line can be dragged off the picture")
+        self.assertEqual((found["before"], found["after"]), (["type", "inks"], "inks yours"))
+        self.assertIn("Sunday", found["kept"]["words"])
+        self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
+        self.assertLessEqual(found["tall"], 801)
+
+    def test_the_place_is_chosen_the_frame_moved_and_the_file_saved(self):
+        places = [{"id": name, "kind": kind, "wide": wide, "high": high} for name, kind, wide, high in (("mine", "mine", 0, 0), ("square", "screen", 1080, 1080), ("a4", "paper", 210, 297))]
+        found = self.seen(f"""
+          const {{ saving }} = await import('./saving/saving.js')
+          const asked = [], kept = [], shown = [], enlarged = []
+          const all = {{ places: {json.dumps(places)}, folder: 'C:/Pictures', enlarge: 'enlarge' }}
+          const look = async ({{ place, at = [0.5, 0.5] }}) => {{
+            asked.push([place, at])
+            if (!place) return {{ ...all, place: 'mine', kind: 'mine', picture: '', window: null }}
+            if (place === 'a4') return {{ ...all, place, kind: 'paper', picture: `{DOT}`, size: [210, 297], unit: 'mm', soft: true, sharp_cm: [9.6, 13.6], printed: true, at, room: [0, 0], window: [0, 0.03, 1, 0.94] }}
+            return {{ ...all, place, kind: 'screen', picture: `{DOT}`, size: [1080, 1080], unit: 'px', soft: false, at, room: [0, 0.5], window: [0, at[1] / 3, 1, 2 / 3] }}
+          }}
+          const host = saving({{ picture: `{DOT}`, ratio: 2 / 3, say: (key, facts) => key + JSON.stringify(facts ?? ''), language: 'en', look, keep: async given => {{ kept.push(given); return {{ file: 'C:\\\\Pictures\\\\a b.pdf' }} }}, reveal: file => shown.push(file), enlarge: card => enlarged.push(card), away: () => {{}} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id)
+          await until(() => $('.places label')); await until(() => $('img').complete && $('.view').clientHeight > 100)
+          const told = [$('.told p').textContent], choose = async place => {{ $(`[value="${{place}}"]`).click(); await until(() => !host.classList.contains('busy')); told.push($('.told p').textContent) }}
+          await choose('square')
+          const free = $('.view').classList.contains('free'), window = () => $('.window').style.top
+          const begun = window()
+          drag($('.view'), [100, 100], [0, 4000])
+          await until(() => asked.length === 3 && !host.classList.contains('busy'))
+          const moved = window()
+          await choose('a4')
+          const offered = !$('#enlarge').hidden
+          $('#enlarge').click()
+          $('.folder input').value = 'D:/Prints'
+          $('#keep').click()
+          await until(() => $('.kept').textContent)
+          $('#reveal').click()
+          return {{ asked, told, free, begun, moved, stuck: $('.view').classList.contains('free'), offered, enlarged, kept, said: $('.kept').textContent, shown, tall: $('.last').getBoundingClientRect().bottom }}
+        """)
+        self.assertEqual([place for place, _ in found["asked"]], ["", "square", "square", "a4"])
+        self.assertEqual(found["asked"][2][1], [0.5, 1])
+        self.assertTrue(found["free"] and not found["stuck"])
+        self.assertLess(float(found["begun"].rstrip("%")), float(found["moved"].rstrip("%")))
+        self.assertIn("saving.sharp", found["told"][1])
+        self.assertIn("9.6 × 13.6", found["told"][2])
+        self.assertTrue(found["offered"])
+        self.assertEqual((found["enlarged"], found["kept"], found["shown"]), (["enlarge"], [{"place": "a4", "folder": "D:/Prints"}], ["C:\\Pictures\\a b.pdf"]))
+        self.assertIn("a b.pdf", found["said"])
+        self.assertLessEqual(found["tall"], 801)
+
+
+if __name__ == "__main__":
+    unittest.main()

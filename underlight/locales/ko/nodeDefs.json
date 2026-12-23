@@ -38,5 +38,48 @@
     "name": "말"
    }
   }
+ },
+ "UnderlightLetters": {
+  "display_name": "글자 넣기",
+  "description": "그림의 주인공을 피해 진짜 글꼴로 글자를 짜요. 첫 줄이 가장 커요.",
+  "inputs": {
+   "picture": {
+    "name": "그림"
+   },
+   "words": {
+    "name": "글자",
+    "tooltip": "한 줄에 하나씩 써요. 첫 줄이 제목이에요. 줄 앞에 title:, line:, when:, where:, by: 를 붙일 수 있어요."
+   },
+   "look": {
+    "name": "짜임"
+   },
+   "voice": {
+    "name": "글꼴"
+   },
+   "poster": {
+    "name": "줄마다의 자리",
+    "tooltip": "책상이 채워 넣어요. 글자가 그대로면 계속 쓰여요."
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "그림"
+   },
+   "1": {
+    "name": "글자"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "저장, 나머지는 그대로",
+  "description": "원본 파일의 픽셀에 글자만 넣어요. 나머지 바이트, 16비트, 색 프로필은 그대로예요.",
+  "inputs": {
+   "letters": {
+    "name": "글자"
+   },
+   "filename_prefix": {
+    "name": "파일 이름"
+   }
+  }
  }
 }

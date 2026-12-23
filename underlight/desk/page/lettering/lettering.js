@@ -36,7 +36,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   for (const id of ['away', 'back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
 
   let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], from = 0, one = null, chosen = -1, gone = false, turn = 0
-  const fetching = new Map()
+  const fetching = new Map(), touched = new Set()
 
   const fields = Object.fromEntries(FIELDS.map(role => {
     const field = element('textarea', { rows: 1, maxLength: 300, placeholder: say(`lettering.${role}`), className: role })
@@ -122,14 +122,15 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   function seat() {
     const wall = $('.wall'), frames = [...wall.querySelectorAll('.card .frame')]
     if (frames.length < 3 || !wall.clientWidth) return wall.classList.remove('led')
-    const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratio = Math.max(...frames.map(frame => frame.style.getPropertyValue('--ratio')))
-    const row = Math.min((wide - 40) / 3 / ratio, high), led = Math.min(high, (wide - 20 + 10 * ratio) / (1.5 * ratio))
+    const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratios = frames.map(frame => Number(frame.style.getPropertyValue('--ratio'))), beside = Math.max(...ratios.slice(1))
+    const row = Math.min((wide - 40) / 3 / Math.max(...ratios), high), led = Math.min(high, (wide - 20 + 10 * beside) / (ratios[0] + beside / 2))
     wall.classList.toggle('led', wide > 480 && led > row * 1.3)
     wall.style.setProperty('--led', `${led}px`)
   }
 
   function pick(composition) {
     one = structuredClone(composition)
+    touched.clear()
     chosen = one.blocks.findIndex(block => block.role === 'title')
     lay()
     hold(chosen)
@@ -180,8 +181,13 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   function grab(event, number, frame) {
     if (event.button) return
     event.preventDefault()
-    if (number !== chosen) hold(number, false)
     const zoom = one.canvas[0] / frame.clientWidth, start = [event.clientX, event.clientY], before = structuredClone(one.blocks[number].rows)
+    // words may go as near to the edge as they are now, or to a finger's breadth from it, but never over it
+    const rows = [...frame.querySelectorAll(`.letters[data-number="${number}"] > span`)].map(row => row.getBoundingClientRect()), whole = frame.getBoundingClientRect(), air = whole.width * 0.02
+    const room = [['left', 'right'], ['top', 'bottom']].map(([low, high]) => [
+      Math.min(0, whole[low] + air - Math.min(...rows.map(row => row[low]))), Math.max(0, whole[high] - air - Math.max(...rows.map(row => row[high])))])
+    const inside = (gone, side) => Math.min(room[side][1], Math.max(room[side][0], gone)) * zoom
+    if (number !== chosen) hold(number, false)
     let moved = false
     const stage = $('.stage')
     stage.setPointerCapture(event.pointerId)
@@ -190,7 +196,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
       moved = true
       stage.classList.add('moving')
       one.blocks[number].rows = structuredClone(before)
-      move(number, (clientX - start[0]) * zoom, (clientY - start[1]) * zoom)
+      move(number, inside(clientX - start[0], 0), inside(clientY - start[1], 1))
       stand()
     }
     stage.onpointerup = stage.onpointercancel = () => {
@@ -227,17 +233,17 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     let held = block.rows
     const scale = ruler({ name: say('lettering.size'), back: say('lettering.back_to_ours'), low: 1.5, high: 45, turned: value => { if (one.blocks[number].rows.length) { resized(one.blocks[number], value * 10); held = one.blocks[number].rows; stand() } } })
     scale.set(biggest(block) / 10, biggest(block) / 10)
-    const inks = element('div', { className: 'inks' }), known = [...new Set([block.ink, scene.inks.light, scene.inks.dark, ...scene.inks.own.map(own => own.ink)])].slice(0, 7)
+    const inks = element('div', { className: touched.has(`ink ${number}`) ? 'inks yours' : 'inks' }), known = [...new Set([block.ink, scene.inks.light, scene.inks.dark, ...scene.inks.own.map(own => own.ink)])].slice(0, 7)
     inks.setAttribute('role', 'group')
     inks.setAttribute('aria-label', say('lettering.ink'))
     inks.append(...known.map(ink => {
-      const drop = element('button', { type: 'button', onclick: () => { one.blocks[number].ink = ink; for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
+      const drop = element('button', { type: 'button', onclick: () => { one.blocks[number].ink = ink; touched.add(`ink ${number}`); inks.classList.add('yours'); for (const other of inks.children) other.setAttribute('aria-pressed', other === drop); stand() } })
       drop.style.setProperty('--ink-here', ink)
       drop.setAttribute('aria-label', `${say('lettering.ink')} ${ink}`)
       drop.setAttribute('aria-pressed', ink === block.ink)
       return drop
     }))
-    const type = element('div', { className: 'type' })
+    const type = element('div', { className: touched.has('voice') ? 'type yours' : 'type' })
     type.setAttribute('role', 'group')
     type.setAttribute('aria-label', say('lettering.voice'))
     const sample = [...words.title.replace(/\s/g, '')].slice(0, isTall(words.title) ? 2 : 4).join('')
@@ -256,12 +262,14 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     if (focus) typed.focus({ preventScroll: true })
   }
 
+  /** What our choice was stays grey. Yellow is only what the person took themselves. */
   async function voice(name) {
     const now = one
     await Promise.all(needed(words, [name], language).map(load))
     if (one !== now) return
     for (const [number, block] of one.blocks.entries()) if (block.voice !== 'plain') one.blocks[number] = { ...retold(one, { ...block, voice: name }, block.words) }
     one.voice = name
+    touched.add('voice')
     hold(chosen)
   }
 
@@ -272,6 +280,23 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     const placed = down ? { x: Math.min(wide - size, Math.max(size, first.x + size / 2)), y: Math.max(size * 0.3, first.y - size) } : { x: Math.min(wide * 0.9, first.x - size / 2), y: Math.min(high * 0.95, first.y + size) }
     one.blocks[number] = retold(one, { ...block, way: down ? 'down' : 'across', apart: undefined, rows: [{ ...first, ...placed, text: block.words }] }, block.words)
     hold(number)
+    aside(number)
+  }
+
+  /** Words that were turned go where they lie on no others: where they are, or along the left or right edge. */
+  function aside(number) {
+    const zoom = one.canvas[0] / $('.poster .frame').clientWidth, air = one.canvas[0] * 0.04, whole = $('.poster .frame').getBoundingClientRect()
+    const boxes = [...root.querySelectorAll('.poster .letters')].map(letters => [...letters.querySelectorAll('span')].filter(row => row.parentElement === letters).map(row => {
+      const { left, top, right, bottom } = row.getBoundingClientRect()
+      return [left - whole.left, top - whole.top, right - whole.left, bottom - whole.top].map(side => side * zoom)
+    }))
+    const mine = boxes[number], others = boxes.flatMap((rows, other) => other === number ? [] : rows)
+    const covered = x => mine.reduce((sum, a) => others.reduce((sum, b) => sum + Math.max(0, Math.min(a[2] + x, b[2]) - Math.max(a[0] + x, b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), sum), 0)
+    const ways = [0, one.canvas[0] - air - Math.max(...mine.map(row => row[2])), air - Math.min(...mine.map(row => row[0]))]
+    const best = ways.reduce((best, x) => covered(x) < covered(best) - 1 ? x : best)
+    if (!best) return
+    move(number, best, 0)
+    stand()
   }
 
   $('#away').onclick = () => { gone = true; away() }
@@ -295,9 +320,10 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     if (poster) words = read(poster.words)
     for (const role of FIELDS) fields[role].value = words[role]
     if (!poster?.shown.length) { await arrange(); return void fields.title.focus({ preventScroll: true }) }
-    found = poster.shown
     lay()
+    // letters measured before their typeface is here would keep the wrong height
     await speaks(words, all())
+    found = poster.shown
     poster.shown.length > 1 ? lay() : pick(poster.shown[0])
   }
   new ResizeObserver(seat).observe($('.wall'))

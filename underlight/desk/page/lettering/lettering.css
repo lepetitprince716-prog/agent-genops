@@ -48,11 +48,13 @@ textarea::placeholder { color: #6B5200; opacity: 1 }
 .ruler { flex: 1 1 200px }
 .inks button { width: 40px; min-height: 40px; padding: 8px; background: none; border-radius: 50% }
 .inks button::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-here); box-shadow: 0 0 0 1px rgb(31 45 51 / .35) }
-.inks button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 6px var(--you, #FFD84A), 0 0 0 7px rgb(58 44 0 / .5) }
+.inks button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 5px var(--ink, #1F2D33) }
+.inks.yours button[aria-pressed=true]::before { box-shadow: 0 0 0 3px var(--paper, #FBFDFB), 0 0 0 6px var(--you, #FFD84A), 0 0 0 7px rgb(58 44 0 / .5) }
 
 button { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
 .type button:hover, .inks button:hover, .last button:hover, .turn:hover { background: #C9DDD7 }
-.type button[aria-pressed=true] { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
+.type button[aria-pressed=true] { background: #C9DDD7 }
+.type.yours button[aria-pressed=true] { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
 .last { display: flex; gap: 8px }
 #more, #done { margin-inline-start: auto }
 #done { min-height: 44px; padding: 0 26px; background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600 }

@@ -38,5 +38,48 @@
     "name": "詞"
    }
   }
+ },
+ "UnderlightLetters": {
+  "display_name": "寫上字",
+  "description": "為圖寫上真正的字，避開畫面主體。第一行最大。",
+  "inputs": {
+   "picture": {
+    "name": "圖"
+   },
+   "words": {
+    "name": "要寫的字",
+    "tooltip": "每行一句，第一行是標題。行首可以寫 title:、line:、when:、where: 或 by:。"
+   },
+   "look": {
+    "name": "排法"
+   },
+   "voice": {
+    "name": "字體"
+   },
+   "poster": {
+    "name": "每行字的位置",
+    "tooltip": "由工作檯填寫。只要字沒改就一直有效。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "圖"
+   },
+   "1": {
+    "name": "字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "儲存，其他不動",
+  "description": "把字寫進原檔案自己的像素，其餘的位元組、16 位元和色彩設定檔都不變。",
+  "inputs": {
+   "letters": {
+    "name": "字"
+   },
+   "filename_prefix": {
+    "name": "檔名"
+   }
+  }
  }
 }

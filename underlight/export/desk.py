@@ -116,11 +116,11 @@ def _can_enlarge() -> bool:
 
 
 def _name(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int, goes: Place) -> str:
-    """The copy for oneself is called after the idea. Others see only what is written on the picture and what the file is for."""
-    if not goes.clean:
-        return saving.name_from(version.idea or paper.title)
+    """A poster is called after its title, and a picture after its idea. Others are not told the idea, only what the file is for."""
     composition = _composition(version, number)
     title = next((block["words"] for block in composition["blocks"] if block["role"] == "title"), "") if composition else ""
+    if not goes.clean:
+        return saving.name_from(title or version.idea or paper.title)
     if goes.kind == "web":
         return saving.name_from(title or call.say("export.layer.picture"))
     return saving.name_from(f"{title} {_label(call, goes)}")
@@ -407,7 +407,8 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
             return ".png", _clean_png(picture), {}
         return ".jpg", _jpeg(_on_white(picture), 95), {}
     if goes.kind == "layers":
-        return ".psd", _layered(call, paper, version, number), {}
+        own = next((call.places.output / piece.file for piece in version.pieces if piece.file.lower().endswith(".psd")), None)
+        return ".psd", own.read_bytes() if own and own.is_file() else _layered(call, paper, version, number), {}
     picture, layout = _laid_out(call, paper, version, number, goes)
     told = _sharp(goes, picture, layout)
     facts = {"size": f"{told['size'][0]:g} x {told['size'][1]:g} {told['unit']}"}

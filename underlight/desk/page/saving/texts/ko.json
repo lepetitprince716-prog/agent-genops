@@ -9,7 +9,7 @@
  "saving.mine": "그림을 그대로 저장해요. 쓴 말과 설정도 파일에 남아요.",
  "saving.web": "같은 그림이에요. 쓴 말, 설정, 이름은 파일에 들어가지 않아요.",
  "saving.layers": "그림과 글줄이 각각 다른 레이어에 있어요. Photoshop, Clip Studio, Krita에서 열 수 있어요.",
- "saving.bleed": ", 여백과 재단선 포함.",
+ "saving.bleed": ", 도련과 재단선 포함.",
  "saving.soft_paper": "이 크기로 찍으면 가까이서 흐려 보여요. {size} cm까지는 또렷해요.",
  "saving.soft_screen": "그림의 픽셀이 이보다 적어서 조금 흐려 보여요.",
  "saving.sharp": "이 크기에서 또렷해요.",

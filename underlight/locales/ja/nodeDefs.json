@@ -38,5 +38,48 @@
     "name": "言葉"
    }
   }
+ },
+ "UnderlightLetters": {
+  "display_name": "文字を入れる",
+  "description": "絵の主役を避けて、本物の書体で文字を組みます。一行目がいちばん大きくなります。",
+  "inputs": {
+   "picture": {
+    "name": "絵"
+   },
+   "words": {
+    "name": "文字",
+    "tooltip": "一行に一つずつ。一行目が題名です。行の頭に title:、line:、when:、where:、by: を付けられます。"
+   },
+   "look": {
+    "name": "組み方"
+   },
+   "voice": {
+    "name": "書体"
+   },
+   "poster": {
+    "name": "各行の位置",
+    "tooltip": "デスクが書き込みます。文字が同じあいだ有効です。"
+   }
+  },
+  "outputs": {
+   "0": {
+    "name": "絵"
+   },
+   "1": {
+    "name": "文字"
+   }
+  }
+ },
+ "UnderlightKeepLetters": {
+  "display_name": "保存（ほかはそのまま）",
+  "description": "元のファイルの画素に文字だけを入れます。ほかのバイト、16ビット、カラープロファイルは変わりません。",
+  "inputs": {
+   "letters": {
+    "name": "文字"
+   },
+   "filename_prefix": {
+    "name": "ファイル名"
+   }
+  }
  }
 }
