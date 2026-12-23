@@ -11,8 +11,8 @@ export function edge(data) {
 /** Who writes is asked once, before a picture is shown to anybody. */
 export function draw(place, data) {
   const all = kept(data), written = all.filter(picture => picture.words)
-  const asked = data.may_be_seen === null && !written.length && !school.writer
   const writing = data.busy?.kind === 'training_words'
+  const asked = !data.may_be_seen && !written.length && !school.writer && !writing
   if (asked) return void fill(place, [spoken(), 'who', data.id, data.describer], () => who(data, all))
   if (!place.querySelector('.written') || place.dataset.of !== `${data.id} ${spoken()}`) {
     place.dataset.of = `${data.id} ${spoken()}`
@@ -37,7 +37,7 @@ export function draw(place, data) {
 }
 
 function who(data, all) {
-  const paths = [['ai', () => choose(data, true)], data.describer && ['here', () => choose(data, false)], ['me', () => { school.writer = 'me'; school.writing = all[0]?.number; show() }]].filter(Boolean)
+  const paths = [['ai', () => choose(data, true)], data.describer && ['here', () => choose(data, false)], ['me', () => { school.writer = 'me'; write(all[0].number) }]].filter(Boolean)
   return sheet('words', { foot: [] }, h('div', { class: 'who' },
     h('img', { src: pictureAt(data, all[0], 1024), alt: '' }),
     h('div', {}, h('p', { class: 'large' }, say('training.page.words.why')), ...paths.map(([path, go]) => h('button', { type: 'button', class: 'path', onclick: go }, h('span', { class: 'word' }, say(`training.page.words.${path}`)), h('span', { class: 'about' }, say(`training.page.words.${path}.about`)))))))
@@ -46,7 +46,7 @@ function who(data, all) {
 async function choose(data, yes) {
   school.writer = yes ? 'ai' : 'here'
   await act('train_let_see', { training: data.id, yes })
-  if (!yes) await act('train_words', { training: data.id, describer: true })
+  if (!yes && !await act('train_words', { training: data.id, describer: true })) { school.writer = ''; show() }
 }
 
 const example = written => written.find(picture => picture.by !== 'person') ?? written[0]
@@ -69,8 +69,14 @@ async function letter(data) {
   if (!school.copied) queueMicrotask(() => { const text = $('letter'); if (text) getSelection().selectAllChildren(text) })
 }
 
+function write(number) {
+  school.writing = number
+  show()
+  setTimeout(() => document.querySelector('.written textarea')?.focus(), 30)
+}
+
 function card(data, picture) {
-  const open = () => { school.writing = picture.number; show(); queueMicrotask(() => queueMicrotask(() => document.querySelector('.written textarea')?.focus())) }
+  const open = () => write(picture.number)
   const image = h('img', { src: pictureAt(data, picture, 384), alt: say('training.page.picture', { number: picture.number }), loading: 'lazy', style: `aspect-ratio: ${picture.width} / ${picture.height}` })
   if (school.writing === picture.number && !data.run) {
     const field = slip({ placeholder: say('training.page.words.write'), 'aria-label': say('training.page.picture', { number: picture.number }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } if (event.key === 'Escape') { event.target.dataset.left = '1'; school.writing = 0; show() } }, onblur: event => save(data, picture, event.target) }, picture.wish || picture.words)
@@ -92,6 +98,6 @@ async function save(data, picture, field) {
   if (text && text !== (picture.wish || picture.words)) {
     await act('change_words', { training: data.id, number: picture.number, text })
     const next = school.writer === 'me' && !document.activeElement?.closest('.written, footer, .edge') && kept(school.data).find(other => other.number > picture.number && !other.words && !other.wish)
-    if (next) { school.writing = next.number; show(); setTimeout(() => document.querySelector('.written textarea')?.focus(), 30) }
+    if (next) write(next.number)
   } else show()
 }

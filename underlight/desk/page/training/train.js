@@ -79,9 +79,10 @@ function foot(data, going, fetching) {
 
 /** One click for all that is missing: when the first has arrived, the next begins. */
 async function fetchAll(needs) {
+  const { id } = school.data
   for (const need of needs) {
     if (!await act(need.do, need.with)) return
     while (school.data.busy) await new Promise(done => setTimeout(done, 1000))
-    if (school.data.before?.needs.some(other => other.do === need.do)) return
+    if (school.data.id !== id || school.data.before?.needs.some(other => other.do === need.do)) return
   }
 }
