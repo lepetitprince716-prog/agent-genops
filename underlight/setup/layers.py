@@ -82,12 +82,19 @@ class Pack:
                 return {one.value for one in node.value.keys}
         return set()
 
+    @cached_property
+    def _leans_on(self) -> dict[str, set[str]]:
+        found: dict[str, set[str]] = {part: set() for part in self.parts}
+        for taken in self.imports:
+            if not taken.in_a_test and not is_for_builders(taken.file):
+                found[taken.by].add(taken.part)
+        return found
+
     def below(self, part: str) -> set[str]:
         """All a part leans on, however far down."""
         found, open_ = set(), [part]
         while open_:
-            now = open_.pop()
-            for one in {taken.part for taken in self.imports if taken.by == now and not taken.in_a_test and not is_for_builders(taken.file)} - found:
+            for one in self._leans_on[open_.pop()] - found:
                 found.add(one)
                 open_.append(one)
         return found

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from underlight.hub import Call, Repair, Trouble, operations, places
-from underlight.setup.layers import Pack
+from underlight.setup.layers import pack
 from underlight.setup.taking import Piece
 
 WHOLE = not (places.PACK / "piece.json").exists()
@@ -67,21 +67,23 @@ class Taking(unittest.TestCase):
 
     def test_a_piece_is_whole(self):
         """Whatever a part imports, and every node of its cards, comes along."""
-        pack = Pack()
-        for part in sorted(pack.parts - {"dev"}):
+        taken_by = {}
+        for taken in pack().imports:
+            taken_by.setdefault(taken.file.relative_to(places.PACK).as_posix(), []).append(taken)
+        for part in sorted(pack().parts - {"dev"}):
             piece = Piece.of([part])
             files = {name.as_posix() for name in piece.files()}
-            for taken in pack.imports:
-                if taken.file.relative_to(places.PACK).as_posix() in files:
+            for file in files & taken_by.keys():
+                for taken in taken_by[file]:
                     self.assertIn(taken.part, piece.parts, f"{part}: {taken}")
             for card in piece.cards:
-                self.assertLessEqual(pack.cards[card]["needs"], piece.parts, f"{part}: {card}")
+                self.assertLessEqual(pack().cards[card]["needs"], piece.parts, f"{part}: {card}")
 
     def test_the_end_of_a_readme_says_what_comes_along(self):
         desk = Piece.of(["desk"]).parts
         for path in sorted(places.PACK.glob("*/README.md")):
             part = path.parent.name
-            if part in Pack().parts:
+            if part in pack().parts:
                 with self.subTest(part):
                     piece, (has, along, command) = Piece.of([part]), path.read_text("utf-8").rstrip().split("\n")[-3:]
                     self.assertTrue(has.startswith("This part alone "))

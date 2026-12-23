@@ -190,11 +190,10 @@ class Operations(Bench):
             self.assertEqual(operations.run("broken", {}, self.call)["trouble"]["code"], "our_fault")
 
     def test_what_is_not_in_a_piece_is_not_offered_and_a_program_with_few_parts_drops_nothing(self):
-        trouble = Trouble("comfy_not_running", Repair("open_desk"), Repair("check_computer"))
-        with mock.patch.dict(operations._known, {"open_desk": operations._known["fetch"]}, clear=True):
+        trouble = Trouble("comfy_not_running", Repair("open_desk"))
+        self.assertEqual(trouble.told("en")["repairs"], [])
+        with mock.patch.object(operations, "_loaded", []):
             self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk"])
-            with mock.patch.object(operations, "_loaded", []):
-                self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk", "check_computer"])
 
     def test_a_closed_comfyui_offers_to_open_it(self):
         self.during(mock.patch.dict(operations._known, open_desk=operations._known["fetch"]))
