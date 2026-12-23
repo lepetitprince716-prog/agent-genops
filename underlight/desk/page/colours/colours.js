@@ -148,7 +148,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     const [file] = event.target.files
     event.target.value = ''
     const found = file && await coloursOf(file).catch(() => null)
-    if (gone || !file) return
+    if (gone || !file || !areas) return
     if (!found?.length) return tell('colours.no_picture')
     order = found
     now = found[0]
@@ -177,6 +177,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   }
 
   async function begin() {
+    $('.tools').inert = true
     tell('colours.looking')
     const answer = await open()
     if (gone) return
@@ -187,6 +188,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     order = [...new Set([...used.slice(0, SHOWN), ...(used.length < 2 ? FIRST : [])])]
     now = used.length < 2 ? FIRST[0] : used[0]
     stage.classList.add('open')
+    $('.tools').inert = false
     tell('colours.first')
     grow()
     lay()
