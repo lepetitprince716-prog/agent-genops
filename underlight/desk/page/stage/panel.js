@@ -1,4 +1,4 @@
-import { ruler } from '../lamp/ruler.js'
+import { slim as ruler } from '../knobs/slim.js'
 import { plan } from './plan.js'
 import { around } from './math.js'
 import { looksFrom } from './setting.js'

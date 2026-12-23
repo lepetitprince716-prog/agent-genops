@@ -39,12 +39,6 @@ const DRAWN = {
       if (!before) return ''
       return off && !rows[from][1] ? `M${before.across} ${before.end}V${here.down - 14}Q${before.across} ${here.down} ${before.across + 12} ${here.down}H${here.left}` : `M${before.across} ${before.end}V${here.top}`
     }).join(''), 'stroke="var(--mark)" stroke-width="2.4"')
-  },
-  ruler(width, height, seed, { low, high, now, tested, ticks }) {
-    const at = value => (value - low) / (high - low) * width, tall = ticks % 5 ? 4 : 5
-    const marks = Array.from({ length: ticks + 1 }, (_, tick) => `<path d="M${(tick / ticks * width).toFixed(1)} ${tick % tall ? 11 : 6}V17" stroke="var(--tick)" stroke-width="1.6"/>`).join('')
-    const line = (to, colour, thick) => lead(stroke(1, Math.max(to, 2), 17, 5 + Math.round(width), .8), `stroke="var(--${colour})" stroke-width="${thick}"`)
-    return `${marks}${line(width - 1, 'tick', 1.6)}${line(at(now), 'mark', 4)}<circle cx="${at(tested)}" cy="17" r="5" fill="var(--leaf)" stroke="var(--mark)" stroke-width="2.2"/><path transform="translate(${at(now)})" d="M0 -1L.6 24" stroke="var(--mark)" stroke-width="4.5" stroke-linecap="round" filter="url(#lead)"/>`
   }
 }
 

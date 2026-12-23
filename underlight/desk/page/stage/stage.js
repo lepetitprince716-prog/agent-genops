@@ -23,7 +23,7 @@ const WINDOW = [1.2, 1.2, 0.9]
 export function stage({ given, words = '', prompt = '', strength = null, models = null, say, keep, draw, away, press, heard = () => {}, more = [], takePose = null }) {
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
+    <link rel="stylesheet" href="${css('../knobs/knobs.css')}"><link rel="stylesheet" href="${css('../lamp/lamp.css')}"><link rel="stylesheet" href="${css('stage.css')}">
     <form class="room">
       <header><h2></h2><div class="shelf" role="group"></div><button type="button" id="all-back" hidden></button><button type="button" id="undo"></button><button type="button" id="put-away"></button></header>
       <div class="view"><div class="set" tabindex="0" role="application"><canvas></canvas>

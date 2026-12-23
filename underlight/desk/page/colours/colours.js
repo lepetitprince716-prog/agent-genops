@@ -1,8 +1,8 @@
-import { ruler } from '../lamp/ruler.js'
+import { slim as ruler } from '../knobs/slim.js'
 import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
 
-const css = new URL('colours.css', import.meta.url).href
+const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
 const SHOWN = 16
 /** What was coloured and not kept, by drawing, so that putting the colours away loses nothing. */
@@ -19,7 +19,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${css}">
+    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <div class="bench">
       <div class="stage" tabindex="0" role="application"><canvas></canvas><p class="told" role="status" hidden></p></div>
       <div class="hand">

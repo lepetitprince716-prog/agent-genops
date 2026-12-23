@@ -20,7 +20,7 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 /** Everything that can be turned on the sheet in front. What a door is stands in the README. */
 export function panel(door) {
   const { say } = door
-  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), sizes = el('div', 'knob-sizes'), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
+  const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizes = el('div', 'knob-sizes', shapes, sideRow), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
   const element = el('div', 'knobs', el('div', 'knob-sheet', rulers, extra, sizes, lists, others, foot))
   const made = new Map()
   let known = '', now = {}, knobs = []
@@ -67,12 +67,12 @@ export function panel(door) {
     : knob.kind === 'number' ? (value => value === undefined ? '' : worded(knob, value))(stands(knob).value) : wordOf(knob, now[knob.id]?.value)
 
   let reached = 0
-  function sizeRow(knob) {
+  function shapesOf(knob) {
     const shape = shapeOf(knob), ring = one => { const svg = drawn(`<path d="${ringed(42, 46, 7 + knob.shapes.indexOf(one) * 17)}"/>`, 'knob-ring'); return svg }
     const turnTo = one => turn(Object.fromEntries(SIDES.map(side => [side, one[side]])))
     const seen = knob.shapes.slice(0, SHOWN), more = knob.shapes.slice(SHOWN)
     const icon = one => { const long = 27 / Math.max(one.width, one.height); const sheet = el('i'); sheet.style.cssText = `width:${Math.round(one.width * long)}px;height:${Math.round(one.height * long)}px`; return sheet }
-    const shapes = el('div', 'knob-shapes', ...seen.map(one => {
+    const all = el('div', 'knob-shapes', ...seen.map(one => {
       const choice = button('knob-shape', () => turnTo(one), one === shape && ring(one), icon(one))
       Object.assign(choice, { title: one.name, ariaLabel: one.name, ariaPressed: String(one === shape) })
       return choice
@@ -80,15 +80,15 @@ export function panel(door) {
     if (more.length) {
       const opens = button('knob-shape', () => openList(opens, knob.name, ({ close }) => more.map(one => listRow({ name: one.name, value: `${one.width} × ${one.height}`, on: one === shape, act() { close(); turnTo(one) } }))), more.includes(shape) && ring(shape), more.includes(shape) ? icon(shape) : sign('more'))
       opens.ariaLabel = knob.name
-      shapes.append(opens)
+      all.append(opens)
     }
-    const sides = SIDES.map(side => {
-      const one = field({ knob: { ...knob[side], name: say(`cards.dial.${side}`), whole: true }, name: `knob-number ${isHeld(knob) ? 'knob-held' : ''}`, typed: value => { asked = { [side]: value }; turn({ [side]: value }) }, beyond: reach })
-      one.write(now[side]?.value ?? 0)
-      return one.element
-    })
-    return [reached > Date.now() ? el('span', 'knob-reach', say('knobs.reach', { low: knob.width.low, high: knob.width.high })) : shapes, el('div', 'knob-sides', sides[0], '×', sides[1])]
+    return [reached > Date.now() ? el('span', 'knob-reach', say('knobs.reach', { low: knob.width.low, high: knob.width.high })) : all]
   }
+  const sideFields = knob => SIDES.map(side => field({
+    knob: { ...knob[side], name: say(`cards.dial.${side}`), whole: true }, name: 'knob-number', beyond: reach,
+    typed(value) { asked = { [side]: value }; turn({ [side]: value }) }
+  }))
+  let sides = []
   let asked = null
   function reach() { reached = Date.now() + SAYS; setTimeout(show, SAYS + 20) }
 
@@ -179,13 +179,21 @@ export function panel(door) {
     const lang = document.documentElement.lang, out = outside(), numbers = out.filter(knob => knob.kind === 'number')
     const wanted = numbers.map(knob => ({ knob, its: rulerOf(knob) })), order = JSON.stringify(numbers.map(knob => [keyOf(knob), made.get(keyOf(knob)).told]))
     if (order !== known) known = order, rulers.replaceChildren(...wanted.map(({ its }) => its.element))
-    for (const { knob, its } of wanted) its.set({ ...stands(knob), five: fiveTakes(knob) })
+    // an AI gives one reason for all it turned, and it stands once
+    const reasons = new Set()
+    for (const { knob, its } of wanted) {
+      const stand = stands(knob), why = `${stand.by} ${stand.why}`
+      its.set({ ...stand, ...reasons.has(why) && { by: '', why: '' }, five: fiveTakes(knob) })
+      if (stand.why) reasons.add(why)
+    }
     for (const key of made.keys()) if (!numbers.some(knob => keyOf(knob) === key)) made.delete(key)
 
     const size = out.find(knob => knob.kind === 'size'), choices = out.filter(knob => ['choice', 'switch'].includes(knob.kind)), seed = now.seed?.value !== undefined && out.find(knob => knob.kind === 'seed')
     if (asked && !reached && Object.entries(asked).some(([side, value]) => !same(value, now[side]?.value))) asked = null, reach()
     if (reached && reached <= Date.now()) reached = 0, asked = null
-    fill(sizes, size && [lang, size, SIDES.map(side => now[side]?.value), isHeld(size), reached > 0], () => size ? sizeRow(size) : [])
+    fill(shapes, size && [lang, size, SIDES.map(side => now[side]?.value), reached > 0], () => size ? shapesOf(size) : [])
+    fill(sideRow, size && [lang, size.width, size.height], () => { sides = size ? sideFields(size) : []; return sides.length ? [sides[0].element, '×', sides[1].element] : [] })
+    if (size) sides.forEach((one, place) => { one.write(now[SIDES[place]]?.value ?? 0); one.element.classList.toggle('knob-held', isHeld(size)) })
     sizes.hidden = !size
     const bare = Boolean(door.openStyles) && !door.outside() && !knobs.some(knob => knob.style)
     fill(lists, [lang, choices, choices.map(knob => [now[knob.id]?.value, isHeld(knob)]), bare, seed && now.seed.value, fiveTakes(SEED)], () => [...choices.map(choiceOf), bare && stylesRow(), seed && seedOf(seed)].filter(Boolean))
@@ -196,6 +204,8 @@ export function panel(door) {
     const key = door.key?.()
     if (key && key.parentElement !== foot) foot.append(key)
     foot.hidden = !key && !when.childElementCount
+    if (wanted.some(({ its }) => its.busy())) return
+    // a row that comes or goes would move the ruler away from under the hand
     const more = door.extra?.() ?? []
     extra.hidden = !more.length
     if (more.length !== extra.childElementCount || more.some((one, place) => extra.children[place] !== one)) extra.replaceChildren(...more)

@@ -1,10 +1,10 @@
-import { ruler } from '../lamp/ruler.js'
+import { slim as ruler } from '../knobs/slim.js'
 import { compose, retold, reworded } from './compose.js'
 import { show } from './draw.js'
 import { css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
 
-const sheet = new URL('lettering.css', import.meta.url).href
+const sheet = new URL('lettering.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIELDS = ['title', 'line', 'when', 'where']
 /** Lengths are thousandths of the width. A size is told as people know it: in points on a sheet of A4. */
 const POINTS = 0.595
@@ -25,7 +25,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${sheet}">
+    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${sheet}">
     <form class="bench">
       <div class="slip"></div>
       <p class="told" role="status"></p>

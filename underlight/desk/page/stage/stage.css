@@ -5,7 +5,6 @@ button { color: var(--on-key) }
 .ruler .name { color: inherit }
 .ruler.yours .name { color: var(--you-ink, #3A2C00) }
 .ruler.yours .name::after, button.who.back::after { content: ' ↺'; font-weight: 400 }
-.ruler .way { background: currentcolor }
 .ruler input:hover { background: rgb(127 160 160 / .22) }
 .room { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto auto auto auto / minmax(0, 1fr); gap: 8px; container-type: inline-size }
 header { display: flex; align-items: center; gap: 6px }
@@ -61,9 +60,6 @@ section { height: 100%; display: grid; align-content: space-between; gap: 4px 24
 .scene .rulers { align-content: center }
 .panel .ruler, .panel .ruler:nth-child(even) { display: grid; grid-column: auto; grid-template: 24px 20px / 1fr auto; min-height: 46px; padding: 0 }
 .panel .ruler .line { grid-area: 2 / 1 / 3 / 3; padding-inline: 10px }
-.ruler .line .track { height: 20px }
-.ruler .track::before { inset: 9px 0 auto }
-.ruler .knob { width: 16px; height: 16px; margin: -8px }
 .ruler .name { height: 24px; min-height: 0; padding: 0 6px; margin-inline-start: -6px; line-height: 24px }
 .ruler input { width: 5.4em; height: 24px; min-height: 0; padding: 0 2px }
 .panel .ruler .end { display: none }
@@ -97,7 +93,7 @@ button.who.yours, button.who.yours:hover:not(:disabled) { background: var(--you,
 .how { display: flex; align-items: center; gap: 4px 28px }
 .how .ruler { flex: 1; display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; align-items: center; gap: 0 14px; min-height: 40px; padding: 0 }
 .how .ruler .line { grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 0 18px; padding: 0 }
-.how .ruler .track { grid-area: 1 / 2 }
+.how .ruler .knob-scale { grid-area: 1 / 2 }
 .how .ruler .end { grid-area: 1 / 1; margin: 0; color: inherit }
 .how .ruler .end + .end { grid-area: 1 / 3 }
 .how .ruler input { width: 2.8em }

@@ -22,7 +22,7 @@
 .moves { display: grid; gap: 12px ; grid-template-columns: minmax(0, 1fr) }
 .moves .hint { font-size: 15px; line-height: 22px }
 .moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; align-items: end }
-.moves .dial { max-width: none }
+.moves .knob { max-width: none }
 .moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
 .moves .may.yours .opt[aria-pressed=true] { background: var(--yours); color: var(--you-ink); border-radius: 3px }
 .moves .may > .quiet { margin-inline-end: 6px }

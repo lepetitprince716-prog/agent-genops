@@ -1,7 +1,7 @@
 import { Lit, readForms } from './shade.js'
-import { ruler } from './ruler.js'
+import { slim as ruler } from '../knobs/slim.js'
 
-const css = new URL('lamp.css', import.meta.url).href
+const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
 const SECOND = { x: 0.9, y: 0.2, front: -0.5, strength: 0.7, warm: -0.4, hard: 0.3 }
 const REACH = [-0.3, 1.3]
@@ -19,7 +19,7 @@ export function lamp({ shape, take, shine, keep, away, say, letter, answered }) 
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${css}">
+    <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <form class="bench">
       <div class="stage" tabindex="0" role="application">
         <canvas></canvas><img alt="" hidden draggable="false">

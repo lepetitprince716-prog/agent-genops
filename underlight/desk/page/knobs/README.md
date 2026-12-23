@@ -5,6 +5,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | File | Does |
 |---|---|
 | `ruler.js` | one value: the scale, the number to write over, the words at their numbers |
+| `slim.js` | the same ruler in one low row, for the lamp, the letters, the colours and the stage |
 | `panel.js`, `list.js` | all rows of a sheet, the other parameters, giving back, when to draw; a list that opens at what was touched |
 | `hang.js` | five values as one strip under the ruler |
 | `pair.js` | the picture before, to compare with |

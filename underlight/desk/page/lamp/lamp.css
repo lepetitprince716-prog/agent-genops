@@ -51,22 +51,14 @@ button:disabled { opacity: .5; cursor: default }
 .ruler:nth-child(even) { padding-inline-start: 18px }
 .line { display: grid; grid-template-columns: 1fr auto; padding-inline: 10px }
 .ruler .name, .ruler input { height: 32px; min-height: 0 }
-.line .track { grid-column: 1 / 3; height: 32px }
+.line .knob-scale { grid-column: 1 / 3; margin-block: 6px }
 .end { color: var(--ink-soft, #4B5E65); font-size: 14px; line-height: 16px; margin-top: -3px; white-space: nowrap }
 .end + .end { text-align: end }
 .name { justify-self: start; min-height: 32px; padding: 0 8px; background: none; font-weight: 600; white-space: nowrap }
 .name:disabled { opacity: 1 }
 .yours .name, .yours .name:hover:not(:disabled) { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-.yours .way { background: var(--you, #FFD84A); outline: 1px solid var(--you-ink, #3A2C00) }
-.yours .knob { background: var(--you, #FFD84A) }
 .ruler input { width: 100%; min-height: 32px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
 .ruler input:hover { background: #E4EFEB }
-.track { position: relative; cursor: pointer; touch-action: none; border-radius: 4px }
-.track::before { content: ''; position: absolute; inset: 15px 0 auto; height: 2px; border-radius: 1px; background: #9DB3B1 }
-.track i { position: absolute; top: 50%; border-radius: 50% }
-.dot { left: calc(var(--dot) * 100%); width: 8px; height: 8px; margin: -4px; background: #7C9794 }
-.way { left: calc(var(--begin) * 100%); width: calc(var(--long) * 100%); height: 4px; margin-top: -2px; border-radius: 2px !important; background: var(--ink, #1F2D33) }
-.knob { left: calc(var(--at) * 100%); width: 20px; height: 20px; margin: -10px; background: #FFFFFF; box-shadow: 0 0 0 2.5px var(--ink, #1F2D33), 0 2px 5px rgb(0 0 0 / .3) }
 
 .far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }
 .far input { width: 20px; height: 20px; accent-color: var(--ink, #1F2D33) }

@@ -14,7 +14,8 @@
 .knob-title span { overflow: hidden; text-overflow: ellipsis }
 .knob-five { flex: none; margin-inline-start: auto; font-size: 15px; height: 32px }
 :is(.knob, .knobs) button[class^=knob]:hover:not(.knob-row) { text-decoration: underline 1.5px; text-underline-offset: 5px }
-.knob-why { flex: 1 1 0; margin-inline-start: auto; font-size: 14px; line-height: 18px; max-height: 36px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--knob-quiet); text-align: end; text-wrap: balance; overflow-wrap: anywhere }
+.knob-top:has(.knob-why:not([hidden])) .knob-title { flex: 0 1 6.2em }
+.knob-why { flex: 1 1 0; min-width: 7em; margin-inline-start: auto; font-size: 14px; line-height: 18px; max-height: 36px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--knob-quiet); text-align: end; text-wrap: balance; overflow-wrap: anywhere }
 .knob-value { flex: none; display: flex; justify-content: flex-end; align-items: center; min-width: 76px; height: 38px; padding: 0 8px; border-radius: 2px; background: var(--field); font-size: 29px; font-weight: 500; cursor: text }
 .knob-top > .knob-value:nth-last-child(1):is(.knob-name + *, .knob-title + *) { margin-inline-start: auto }
 .knob-value input { height: 38px; text-align: end; font-variant-numeric: tabular-nums; user-select: text }
@@ -49,7 +50,8 @@
 .knob-rulers { display: grid; gap: var(--knob-gap, 12px) 28px; grid-template-columns: minmax(0, 1fr) }
 .knob-sizes, .knob-others, .knob-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; white-space: nowrap }
 .knob-sizes { height: 46px }
-.knob-shapes { display: flex; flex: 0 1 184px; min-width: 0; margin-inline-start: -9px }
+.knob-shapes-place { flex: 0 1 184px; min-width: 0 }
+.knob-shapes { display: flex; margin-inline-start: -9px }
 .knob-shape { position: relative; flex: 1 1 46px; max-width: 46px; height: 46px; display: grid; place-items: center }
 .knob-shape i { display: block; border: 2px solid currentColor; opacity: .8 }
 .knob-shape[aria-pressed=true] i { opacity: 1; border-width: 2.4px }
@@ -163,3 +165,12 @@
   .knob-range .knob-number { min-width: 48px; font-size: 18px }
   .knob-halt { min-width: 0; padding: 0 8px; font-size: 15px }
 }
+
+/* one low row for the tools on a picture; they lay it out */
+.knob-slim { --knob-paper: var(--leaf, #F1FBF7); --knob-mark: currentColor; --knob-tick: color-mix(in srgb, currentColor 42%, transparent); --knob-yellow: var(--you, #FFD84A); --knob-youink: var(--you-ink, #3A2C00) }
+.knob-slim .knob-scale { height: 20px; margin: 0; flex: 1; align-self: center; box-sizing: border-box }
+.knob-slim .knob-scale:focus-visible { box-shadow: 0 0 0 2px var(--pencil, #2F6FD6) }
+.knob-slim .knob-grip { height: 20px }
+.knob-slim .knob-grip::before { height: 20px; left: -5px; width: 10px }
+.knob-slim .number { display: block; min-width: 0 }
+@media (pointer: coarse) { .knob-slim .knob-scale { touch-action: none } .knob-slim .knob-scale::after { content: ''; position: absolute; inset: -10px 0 } }

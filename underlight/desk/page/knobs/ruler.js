@@ -16,12 +16,15 @@ export const button = (name, act, ...inside) => {
   return element
 }
 
-const RESTS = 300, SAYS = 2600, BASE = 30
+const RESTS = 300, SAYS = 2600
+/** Where the line lies, how far the marks and the grip reach above it, and how strong it is drawn. */
+const TALL = { base: 30, tall: 17, small: 9, grip: [1, 38], line: 5.2 }, SLIM = { base: 14, tall: 8, small: 4, grip: [1, 19], line: 3.6 }
 const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -1e9, End: 1e9 }
 
 /** The scale alone: a pencil line with its marks, the grip, the dot, and the hand on them. `places` says where a value lies; without it the range fills the whole width.
- *  `moved(value, loose)` comes at every move, `rested()` once when the hand is off, `back()` for a double click. */
-export function scale({ knob, places, moved, rested, back }) {
+ *  `moved(value)` comes at every move, `rested()` once when the hand is off, `back()` instead of the dot for a double click. `zero` is where the strong line begins. */
+export function scale({ knob, places, moved, rested, back, slim = false, zero = knob.low }) {
+  const made = slim ? SLIM : TALL, BASE = made.base
   const marks = el('div', 'knob-marks'), was = el('div', 'knob-was'), done = el('div', 'knob-done'), grip = el('div', 'knob-grip'), dot = el('div', 'knob-dot')
   const element = el('div', 'knob-scale', marks, was, done, grip, dot)
   Object.assign(element, { tabIndex: 0, role: 'slider', ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name, ariaValueMin: String(knob.low), ariaValueMax: String(knob.high) })
@@ -34,17 +37,18 @@ export function scale({ knob, places, moved, rested, back }) {
     wide = element.offsetWidth
     if (!wide) return
     const seed = 5 + Math.round(wide) + knob.name.length
-    marks.replaceChildren(drawn(ticks(knob, wide).map(({ value, tall }) => `<path d="M${within(x(value), 1, wide - 1).toFixed(1)} ${BASE - (tall ? 17 : 9)}V${BASE}" stroke="var(--knob-${tall ? 'mark' : 'tick'})" stroke-width="${tall ? 2 : 1.5}"/>`).join('')
+    marks.replaceChildren(drawn(ticks(knob, wide).map(({ value, tall }) => `<path d="M${within(x(value), 1, wide - 1).toFixed(1)} ${BASE - (tall ? made.tall : made.small)}V${BASE}" stroke="var(--knob-${tall ? 'mark' : 'tick'})" stroke-width="${tall ? 2 : 1.5}"/>`).join('')
       + `<path d="${ruled(1, wide - 1, BASE, { width: 2, seed })}" fill="var(--knob-tick)"/>`))
-    done.replaceChildren(drawn(`<path d="${ruled(1, wide - 1, BASE, { width: 5.2, seed })}" fill="var(--knob-mark)"/>`))
-    grip.replaceChildren(drawn(`<path d="${ruled(1, 38, 0, { width: 5.4, shake: .4, seed: 9, upright: true })}" fill="var(--knob-mark)"/>`))
-    dot.replaceChildren(drawn(`<circle r="5" fill="var(--knob-paper)" stroke="var(--knob-mark)" stroke-width="2.4"/>`))
+    done.replaceChildren(drawn(`<path d="${ruled(1, wide - 1, BASE, { width: made.line, seed })}" fill="var(--knob-mark)"/>`))
+    grip.replaceChildren(drawn(`<path d="${ruled(...made.grip, 0, { width: made.line + .2, shake: .4, seed: 9, upright: true })}" fill="var(--knob-mark)"/>`))
+    dot.replaceChildren(drawn(`<circle r="${slim ? 3.6 : 5}" fill="var(--knob-paper)" stroke="var(--knob-mark)" stroke-width="2.4"/>`))
     lie()
   }
   function lie(loose) {
     const mark = within(loose ?? x(its.value), 0, wide)
     grip.style.transform = `translateX(${mark.toFixed(2)}px)`
-    done.style.clipPath = `inset(-10px ${(wide - mark).toFixed(2)}px -10px -4px)`
+    const begins = zero > knob.low ? x(zero) : -4
+    done.style.clipPath = `inset(-10px ${(wide - Math.max(mark, begins)).toFixed(2)}px -10px ${Math.min(mark, begins).toFixed(2)}px)`
     was.hidden = !isInside(its.was) || same(its.was, its.value)
     if (!was.hidden) was.style.transform = `translateX(${x(its.was).toFixed(2)}px)`
     dot.hidden = !isInside(knob.tested)
@@ -86,7 +90,7 @@ export function scale({ knob, places, moved, rested, back }) {
     else if (waits || !same(from, its.value)) waits = setTimeout(end, RESTS)
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) element.addEventListener(event, drop)
-  element.addEventListener('dblclick', event => { event.stopPropagation(); if (isInside(knob.tested)) { settle(); set(knob.tested); lie(); end() } })
+  element.addEventListener('dblclick', event => { event.stopPropagation(); if (back) back(); else if (isInside(knob.tested)) { settle(); set(knob.tested); lie(); end() } })
   const nudge = steps => {
     settle()
     set(snapped(knob, its.value + steps * knob.step))
@@ -95,7 +99,7 @@ export function scale({ knob, places, moved, rested, back }) {
     waits = setTimeout(end, RESTS)
   }
   element.addEventListener('wheel', event => {
-    if (document.activeElement !== element || event.ctrlKey) return
+    if (!element.matches(':focus') || event.ctrlKey) return
     event.preventDefault()
     event.stopPropagation()
     nudge(event.deltaY < 0 ? 1 : -1)
@@ -129,9 +133,10 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
   const input = Object.assign(el('input'), { inputMode: 'decimal', autocomplete: 'off', spellcheck: false, ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name })
   const element = el('label', name, input)
   let shown = ''
-  const write = value => { shown = says(value); if (document.activeElement !== input) input.value = shown }
+  const isIn = () => input.matches(':focus')
+  const write = value => { shown = says(value); if (!isIn()) input.value = shown }
   input.addEventListener('focus', () => input.select())
-  input.addEventListener('pointerup', event => { if (input.selectionStart === input.selectionEnd && document.activeElement === input && !input.dataset.in) event.preventDefault(), input.select(); input.dataset.in = 1 })
+  input.addEventListener('pointerup', event => { if (input.selectionStart === input.selectionEnd && isIn() && !input.dataset.in) event.preventDefault(), input.select(); input.dataset.in = 1 })
   input.addEventListener('keydown', event => {
     event.stopPropagation()
     if (event.key === 'Enter') event.preventDefault(), take(), input.blur()
@@ -147,10 +152,11 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
     input.value = shown
     typed(value)
   }
-  input.addEventListener('blur', () => { delete input.dataset.in; take() })
+  // the key or the press that ends the typing goes on to the next place first
+  input.addEventListener('blur', () => { delete input.dataset.in; setTimeout(take) })
   const longest = Math.max(...[knob.low, knob.high].map(value => says(value).length))
   input.style.width = `${(longest - (String(worded(knob, knob.high)).includes('.') ? .55 : 0)).toFixed(2)}ch`
-  return { element, input, write, isIn: () => document.activeElement === input }
+  return { element, input, write, isIn }
 }
 
 /**
@@ -178,7 +184,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
   function write() {
     element.classList.toggle('knob-held', Boolean(its.held))
     number.write(its.value)
-    why.textContent = why.title = [its.by, its.why].filter(Boolean).join(say('knobs.colon'))
+    why.textContent = why.title = its.why ? [its.by, its.why].filter(Boolean).join(say('knobs.colon')) : ''
     why.hidden = !its.why
     if (try_) try_.hidden = Boolean(its.why) || its.five === false, try_.textContent = its.five ? say('knobs.try_five.long', { time: its.five }) : say('knobs.try_five')
   }

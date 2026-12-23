@@ -63,20 +63,10 @@ button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset
 
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 4em; align-items: center; column-gap: 8px; min-height: 40px }
 .line { display: flex; align-items: center }
-.track { flex: 1 }
 .name { min-height: 32px; padding: 0 8px; background: none; font-weight: 600; white-space: nowrap }
 .name:disabled { opacity: 1; cursor: default }
 .yours .name { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-.yours .way { background: var(--you, #FFD84A) !important; outline: 1px solid var(--you-ink, #3A2C00) }
-.yours .knob { background: var(--you, #FFD84A) !important }
 .ruler input { width: 100%; min-height: 32px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
-.track { position: relative; height: 40px; cursor: pointer; touch-action: none; border-radius: 4px }
-.track::before { content: ''; position: absolute; inset: 19px 0 auto; height: 2px; border-radius: 1px; background: #9DB3B1 }
-.track i { position: absolute; top: 50%; border-radius: 50% }
-.dot { left: calc(var(--dot) * 100%); width: 8px; height: 8px; margin: -4px; background: #7C9794 }
-.way { left: calc(var(--begin) * 100%); width: calc(var(--long) * 100%); height: 4px; margin-top: -2px; border-radius: 2px !important; background: var(--ink, #1F2D33) }
-.knob { left: calc(var(--at) * 100%); width: 20px; height: 20px; margin: -10px; background: #FFFFFF; box-shadow: 0 0 0 2.5px var(--ink, #1F2D33), 0 2px 5px rgb(0 0 0 / .3) }
-.track:focus-visible { outline: 3px solid var(--pencil, #2F6FD6) }
 
 @container (max-width: 520px) {
   .slip { grid-template-columns: 1fr }
