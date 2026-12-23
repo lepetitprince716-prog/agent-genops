@@ -15,7 +15,7 @@ for (const href of ['/underlight/page/knobs/knobs.css', new URL('./rulers.css', 
 
 const acts = new Set()
 /** The panel hears of everything: values, the run, and what this door finds out by asking. */
-const tell = () => { stand(); for (const act of acts) act() }
+export const tell = () => { stand(); for (const act of acts) act() }
 
 /** What `knobs_of` said last, and for what. Something new is asked when no picture is on its way, so that its seconds are known. */
 let told = null, asked = ''
@@ -75,6 +75,14 @@ function versionBefore() {
   return paper.versions.slice(0, paper.versions.indexOf(version)).reverse().find(canCompare) ?? null
 }
 
+/** The picture that this version goes on from, or the last one below it. */
+export function under(version) {
+  const { versions } = papers.get(current().sheet)
+  return versions.find(({ id, picture }) => id === version.source && id !== version.id && picture) ?? versions.slice(0, versions.indexOf(version)).reverse().find(canCompare)
+}
+export const knobAt = (id, style) => told?.knobs.find(knob => knob.id === id && (!style || knob.style === style))
+export const atOnce = () => Boolean(told?.takes.at_once)
+
 export const pictureAt = (version, file, more = {}) => `/underlight/picture/${current().sheet}/${version}?${new URLSearchParams({ ...more, file })}`
 function before() {
   const version = topOf(), other = canCompare(version) && versionBefore()
@@ -87,7 +95,7 @@ function before() {
 }
 
 const isReady = () => !drawing() && canCompare(topOf()) && topOf().id === current().version
-export const isPlain = () => Boolean(current()?.version && facts()) && (said()?.prompt ?? facts().words) === facts().words && !values().model?.turned
+const isPlain = () => Boolean(current()?.version && facts()) && (said()?.prompt ?? facts().words) === facts().words && !values().model?.turned
 
 export const door = {
   say, knobs, values, layOut, outside, before,

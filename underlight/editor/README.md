@@ -30,6 +30,7 @@
 | `live.js` | what the person or an AI turns, before it is drawn: `values`, `turn`, `heed`, `layOut`; a new version joins with it |
 | `rulers.js`, `rulers.css` | what one turns: the door of `/underlight/page/knobs/` to a sheet in ComfyUI. Its panel stands at the foot in place of ComfyUI's rows |
 | `before.js` | the picture before, under the rulers where there is room, else as a strip under the new one |
+| `tried.js` | five values of one setting as a strip over the whole table while they are the newest version |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
 | `ruler/` | measures an open workflow against the look we want |
 

@@ -13,3 +13,14 @@
 /* A print of its own under the rulers, which hangs on the sheet of the picture and lies in the same light. */
 .lg-node > .knob-pair { position: absolute !important; z-index: 1; border-radius: 3px; overflow: hidden; background: var(--ul-grain, none), var(--ul-paper); background-blend-mode: soft-light, normal; box-shadow: 0 10px 26px var(--ul-shadow); font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; }
 .lg-node > .knob-pair.knob-bare { visibility: hidden; }
+
+/* The strip of five lies over the table in the light of the lamp, and nothing of the sheets shows beside it. */
+.ul-tried {
+  position: fixed; z-index: 890; display: flex; justify-content: center; outline: none; background: var(--ul-ground); font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif;
+  --knob-paper: var(--ul-lit); --knob-text: var(--ul-litink); --knob-quiet: var(--ul-litsoft); --knob-mark: var(--ul-graphite); --knob-tick: var(--ul-ticklit);
+  --knob-yellow: var(--ul-you); --knob-youink: var(--ul-youink); --knob-key: var(--ul-litink); --knob-run: var(--ul-run);
+}
+.ul-tried > .knob-five-up { width: 100%; max-width: 1180px; box-sizing: border-box; padding: 20px 22px 18px; border-radius: 3px; background: var(--ul-grain, none), var(--ul-lit); background-blend-mode: soft-light, normal; box-shadow: var(--ul-halo); }
+
+/* A digit in ComfyUI's letters is a little wider than the `ch` the fields are measured in. */
+:is(.lg-node, .ul-tried) :is(.knob-value, .knob-number) input { box-sizing: content-box; padding-inline-end: .08em !important; }
