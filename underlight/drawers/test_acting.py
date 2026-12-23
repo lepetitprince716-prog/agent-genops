@@ -16,6 +16,7 @@ from underlight.drawers.test_pictures import Pictures
 from underlight.drawers.word_styles import word_styles
 from underlight.hub import jobs, operations, sheets
 from underlight.hub.troubles import Trouble
+from underlight.models import catalogue
 
 NODES = json.loads((Path(shelf.__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 LORA = {"input": {"required": {"model": ["MODEL"], "lora_name": [["x"]], "strength_model": ["FLOAT", {}]}}, "output": ["MODEL"], "output_name": ["MODEL"], "output_is_list": [False], "name": "LoraLoaderModelOnly", "display_name": "Load LoRA", "input_order": {"required": ["model", "lora_name", "strength_model"]}, "python_module": "nodes", "category": "loaders", "output_node": False}
@@ -200,7 +201,7 @@ class Wearing(Shelf):
         self.assertEqual(raised.exception.code, "base_does_not_fit")
 
     def test_a_base_model_of_ones_own_is_drawn_the_way_its_kind_wants(self):
-        turbo, plain = "moss_base_turbo_v1.1_int8_convrot.safetensors", "moss_image_base_int8_convrot.safetensors"
+        turbo, plain = (catalogue()["files"][file]["name"] for file in ("moss-turbo-int8", "moss-base-int8"))
         wanted = {turbo: ("ready", "moss-turbo"), plain: ("ready", "moss"), "my_moss.safetensors": ("same_kind", "moss"), "my_moss_turbo.safetensors": ("same_kind", "moss-turbo")}
         for name in wanted:
             made_up.base(self.painters / name, "moss")

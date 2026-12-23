@@ -5,7 +5,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from underlight.hub import texts
-from underlight.models import catalogue, check, files
+from underlight.models import catalogue, check, exchange, files
 from underlight.models.model_list import LIST, link
 
 DATA = json.loads(LIST.read_text("utf-8"))
@@ -27,8 +27,8 @@ class TheList(unittest.TestCase):
             self.assertNotIn(gone, names)
 
     def test_first_card_finds_its_files(self):
-        for model, painter in (("moss-turbo", "moss_base_turbo_v1.1_int8_convrot.safetensors"), ("moss", "moss_image_base_int8_convrot.safetensors")):
-            self.assertEqual([f["name"] for f in files(model)], [painter, "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"])
+        for model, painter in (("moss-turbo", "moss-turbo-int8"), ("moss", "moss-base-int8")):
+            self.assertEqual([f["name"] for f in files(model)], [catalogue()["files"][painter]["name"], "qwen3.5_9b_w4a8_gptq.safetensors", "flux2-vae_small.safetensors"])
         self.assertIn("krea2-turbo", catalogue()["bundles"])
 
 
@@ -52,6 +52,22 @@ class Mistakes(unittest.TestCase):
         self.refused(lambda d: d["bundles"].pop(0) and d["styles"][0].update(base="nobody"), "no model of the family")
         for size in (0, -1, 1.5):
             self.refused(lambda d: d["files"][0].update(bytes=size), "whole number")
+
+    def test_a_newer_version_of_a_file_reaches_every_graph_and_nothing_else(self):
+        old = next(f for f in DATA["files"] if f["id"] == "moss-turbo-int8")
+        facts = {**{fact: old[fact] for fact in exchange.FACTS}, "name": "moss_base_turbo_v9.safetensors", "sha256": "0" * 64}
+        changed = exchange.exchanged("moss-turbo-int8", facts)
+        name_it = [graph for graph in exchange.graphs() if old["name"] in graph.read_text("utf-8")]
+        self.assertGreater(len(name_it), 5)
+        self.assertEqual(set(changed), {LIST, *name_it})
+        for place, text in changed.items():
+            self.assertNotIn(old["name"], text)
+            before = place.read_text("utf-8").replace(old["name"], facts["name"]).replace(old["sha256"], facts["sha256"])
+            self.assertEqual(text, before)
+        self.assertEqual(set(exchange.exchanged("moss-turbo-int8", {**facts, "name": old["name"]})), {LIST})
+        for file, wrong in (("nobody", facts), ("moss-turbo-int8", {**facts, "bytes": 0}), ("moss-turbo-int8", {"name": "x.safetensors"})):
+            with self.assertRaises(ValueError):
+                exchange.exchanged(file, wrong)
 
     def test_no_way_round_a_login(self):
         gated = next(i for i, f in enumerate(DATA["files"]) if "login" in f)

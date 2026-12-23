@@ -27,6 +27,10 @@ Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy`
 3. Add `models.for.<id>` to all five files in `texts/`, and `models.terms.<id>` if the licence is new.
 4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <file id>`. The second asks every source for the size and hash without downloading.
 
+## Exchange a file for its newer version
+
+Write its new `name`, `bytes`, `sha256` and `sources` into a small JSON file and run `python -m underlight.models.exchange <file id> <that file>`. It changes the list and every graph that names the file. Then ask the sources with `check --online`, run the tests of `cards`, `drawers` and `models`, and look at one real drawing: another version may want other steps. Whoever has the old version should not be made to load the new one: keep the old one as a bundle with `offer: reserve` and name it in `instead`.
+
 ## Good to know
 
 - Files come from modelscope.cn, huggingface.co, civitai.com and in one case github.com, and from the copies `hub/nearest.json` names for them (hf-mirror.com, gh-proxy.org, gh-proxy.com). Nothing is asked for before the person said yes to its size. A file behind a login is never looked for elsewhere.
