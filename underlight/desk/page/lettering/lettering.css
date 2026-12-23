@@ -1,22 +1,22 @@
-:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1F2D33)); font: 16px/1.4 var(--body, system-ui, sans-serif) }
+:host { display: block; height: 100%; color-scheme: light; container-type: inline-size; color: var(--here, var(--ink, #1F2D33)); font: var(--type-word) }
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
-.bench { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: 10px; height: 100% }
+.bench { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: var(--space-apart); height: 100% }
 .bench > * { grid-column: 1 }
-.bench > .slip { grid-row: 2 }
+.bench > .slip { grid-row: 2; margin-inline: calc(-1 * var(--space-reach)) }
 .told { grid-row: 3 }
 .wall, .stage { grid-row: 4; container-type: size }
 .hand { grid-row: 5 }
 .foot { grid-row: 6 }
-.bench > .slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2px 14px; padding: 8px 12px 12px }
+.bench > .slip { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-step) var(--space-sheet); padding: var(--space-beside) var(--space-reach) var(--space-apart) }
 /* yellow is only what somebody wrote */
 .bench > .slip:not(:has(textarea:not(:placeholder-shown))) { background: var(--slip-empty, #DCE6E4) }
-.bench > .slip textarea { font: 16px/1.4 var(--body, system-ui, sans-serif); border-bottom: 2px solid rgb(58 44 0 / .3); padding: 9px 2px 5px; margin: 0; min-height: 42px }
+.bench > .slip textarea { font: var(--type-line); border-bottom: var(--space-rule) solid rgb(58 44 0 / .3); padding: 10px 0 6px; align-self: end }
 .bench > .slip textarea:focus { border-bottom-color: var(--you-ink) }
-.bench > .slip .title { font-size: 22px; font-weight: 600; line-height: 1.3 }
+.bench > .slip .title { font: var(--type-sentence); padding: 6px 0 4px }
 
-.told { min-height: 0; color: var(--quiet, var(--ink-soft, #4B5E65)); padding: 0 2px }
+.told { min-height: 0; color: var(--quiet, var(--ink-soft, #4B5E65)); text-wrap: pretty }
 .told:empty { display: none }
 .told.going { padding-bottom: 8px; background: linear-gradient(var(--ink, #1F2D33) 0 0) left bottom / calc(var(--share) * 100%) 3px no-repeat, linear-gradient(#C6D6D2 0 0) left bottom / 100% 3px no-repeat }
 
@@ -43,12 +43,11 @@
 .moving .mark { display: none }
 .letters:focus-visible .mark { box-shadow: 0 0 0 4px var(--pencil, #2F6FD6) }
 
-.hand { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center }
-.hand .slip { flex: 1 0 100% }
-.type { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1 0 100% }
-.type .opt { flex: none; justify-content: center; font-size: 26px; line-height: 1; height: 48px; min-width: 0; padding: 0 12px; color: inherit }
-.type .opt span { padding-block: 5px }
-.inks { display: flex; gap: 2px }
+.hand { display: flex; flex-wrap: wrap; gap: var(--space-beside) var(--space-sheet); align-items: center }
+.hand .slip { flex: 1 0 calc(100% + 2 * var(--space-reach)); margin-inline: calc(-1 * var(--space-reach)) }
+.type { margin-inline: calc(-1 * var(--space-reach)); display: flex; gap: 4px; flex-wrap: wrap; flex: 1 0 100% }
+.type .opt { flex: none; justify-content: center; font: var(--type-title); height: 48px; min-width: 0; padding: 0 var(--space-reach); color: inherit }
+.inks { display: flex; gap: 2px; margin-inline-start: calc(-1 * var(--space-beside)) }
 .ruler { flex: 1 1 260px }
 .inks .opt { width: 40px; min-width: 0; height: 40px; padding: 8px; justify-content: center }
 .inks .opt span { display: none }
@@ -56,20 +55,21 @@
 
 :where(button:not(.act, .opt, .key)) { font: inherit; color: var(--ink, #1F2D33); border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
 .key:disabled { opacity: .5; cursor: default }
-.foot { flex-wrap: wrap; justify-content: flex-start; gap: 4px 22px }
+.foot { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-step) var(--space-sheet) }
+.foot > .key { margin-inline-end: calc(-1 * var(--space-reach)); padding-inline: var(--space-reach) }
 button:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 1fr) 4em; align-items: center; column-gap: 8px; min-height: 40px }
 .line { display: flex; align-items: center }
-.name { min-height: 32px; padding: 0 8px; background: none; color: inherit; font-weight: 600; white-space: nowrap }
+.name { min-height: 32px; padding: 0 var(--space-beside); margin-inline-start: calc(-1 * var(--space-beside)); background: none; color: inherit; white-space: nowrap }
 .name:disabled { opacity: 1; cursor: default }
 .yours .name { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
-.ruler input { width: 100%; min-height: 32px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 4px; text-align: end }
+.ruler input { width: 100%; min-height: 32px; font: var(--type-number); font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0; text-align: end }
 
 @container (max-width: 520px) {
   .bench > .slip { grid-template-columns: 1fr }
   .inks { flex: 1 0 100% }
-  .type { flex-wrap: wrap }
-  .type .opt { font-size: 23px; height: 44px; padding: 0 8px }
+  .type .opt { height: 44px }
 }
+@media (max-width: 560px) { .bench { --space-reach: 10px } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none } }

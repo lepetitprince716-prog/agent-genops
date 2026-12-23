@@ -1,8 +1,8 @@
 import { slim as ruler } from '../knobs/slim.js'
-import { act, choice, heading, look, penned } from '../tool/tool.js'
+import { act, choice, heading, inTheirHand, look, penned } from '../tool/tool.js'
 import { compose, retold, reworded, saying } from './compose.js'
 import { show } from './draw.js'
-import { HERE, HERE_VOICES, css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
+import { HERE, HERE_VOICES, css, faceFor, learn, load, measure, needed, stackOf, weightOf } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
 
 const sheet = new URL('lettering.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
@@ -48,7 +48,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const field = element('textarea', { rows: 1, maxLength: 300, placeholder: say(`lettering.${role}`), className: role })
     field.setAttribute('aria-label', say(`lettering.${role}`))
     written_in(field, () => { words[role] = field.value.trim(); before = null; keepBegun(); arrange() })
-    $('.slip').append(field)
+    $('.slip').append(inTheirHand(field))
     return [role, field]
   }))
 
@@ -221,9 +221,13 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   /** A yellow line round the block that is held. The letters stay in their own colour on the picture. */
   function mark(letters, frame) {
     const zoom = frame.clientWidth / one.canvas[0] || 1, box = frame.getBoundingClientRect(), lines = [...letters.children].map(line => line.getBoundingClientRect())
-    const left = Math.min(...lines.map(line => line.left)), top = Math.min(...lines.map(line => line.top)), right = Math.max(...lines.map(line => line.right)), bottom = Math.max(...lines.map(line => line.bottom))
+    const left = Math.min(...lines.map(line => line.left)), right = Math.max(...lines.map(line => line.right)), block = one.blocks[Number(letters.dataset.number)]
+    // a line box is not where the ink stands
+    const inks = block.way === 'across' ? block.rows.map(row => ({ row, ink: measure(row.text, stackOf(block.voice, one.script), 'across', block.loud) })) : []
+    const top = inks.length ? Math.min(...inks.map(({ row, ink }) => row.y - ink.up * row.size)) - 10 : (Math.min(...lines.map(line => line.top)) - box.top) / zoom - 2
+    const bottom = inks.length ? Math.max(...inks.map(({ row, ink }) => row.y + ink.down * row.size)) + 10 : (Math.max(...lines.map(line => line.bottom)) - box.top) / zoom + 2
     const made = element('i', { className: 'mark' })
-    Object.assign(made.style, { left: `${(left - box.left) / zoom - 8}px`, top: `${(top - box.top) / zoom - 2}px`, width: `${(right - left) / zoom + 16}px`, height: `${(bottom - top) / zoom + 4}px` })
+    Object.assign(made.style, { left: `${(left - box.left) / zoom - 8}px`, top: `${top}px`, width: `${(right - left) / zoom + 16}px`, height: `${bottom - top}px` })
     made.style.setProperty('--zoom', zoom)
     return made
   }
@@ -288,7 +292,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
 
   /** Letters to show a typeface with: a whole word, or the first two of a script that has no gaps. A piece of a word would look like a mistake. */
   function sampleOf(title) {
-    const letters = [...title.replace(/\s/g, '')].filter(isTall), said = title.split(/\s+/).filter(Boolean)
+    const letters = [...title.replace(/\s/g, '')].filter(letter => isTall(letter) && /\p{L}/u.test(letter)), said = title.split(/\s+/).filter(Boolean)
     if (isTall(title)) return letters.slice(0, letters.length > 4 ? 2 : 4).join('')
     return said.find(word => word.length > 1 && word.length < 9) ?? [...said[0] ?? ''].slice(0, 8).join('')
   }
@@ -302,6 +306,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const at = () => one.blocks.findIndex(block => block.role === role)
     const typed = element('textarea', { value: said, rows: Math.min(4, said.split('\n').length), maxLength: 300 })
     typed.setAttribute('aria-label', say(`lettering.${role}`))
+    inTheirHand(typed)
     let latest = 0
     written_in(typed, async () => {
       const mine = ++latest

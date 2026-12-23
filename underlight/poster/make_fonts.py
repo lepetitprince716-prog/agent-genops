@@ -47,7 +47,7 @@ VOICES = {
         "latin": ("familjengrotesk/FamiljenGrotesk[wght].ttf", 540), "hans": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf", "hant": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf",
         "ja": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf", "ko": "nanumgothic/NanumGothic-Bold.ttf"}),
 }
-WHOLE = ("loud", "tin", "cut", "round")
+WHOLE = ("loud", "tin", "cut", "round", "quiet", "plain")
 """Voices whose typefaces for Han, kana and Hangul bring Latin letters and digits that go with them. In the others the Latin neighbour speaks, at their height."""
 ARCHIVE = "https://github.com/welai/glow-sans/releases/download/v0.93/GlowSansSC-Compressed-v0.93.zip"
 JSDELIVR = "https://cdn.jsdelivr.net/"
