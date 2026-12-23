@@ -241,9 +241,9 @@ class CompactLayoutEngineTest(unittest.TestCase):
         doc = long_chain(48)
         reference = reference_seconds()
         limit = 1.5 * max(1.0, reference / REFERENCE_SECONDS)
-        t0 = time.perf_counter()
+        t0 = time.process_time()
         res = compile_document(doc, DEFS, preset="square")
-        elapsed = time.perf_counter() - t0
+        elapsed = time.process_time() - t0
         self.assertTrue(res.report.ok, [f.message for f in res.report.findings])
         self.assertLess(elapsed, limit, f"elapsed {elapsed:.3f}s >= limit {limit:.3f}s (ref {reference:.3f}s)")
         gm = res.report.metrics["geometry"]

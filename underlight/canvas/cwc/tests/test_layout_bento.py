@@ -192,12 +192,12 @@ def reference_workload() -> int:
 
 
 def reference_seconds(runs: int = 5) -> float:
-    """The fastest of ``runs`` timings of the reference workload: a busy machine slows a run, not all."""
+    """The fastest of ``runs`` of the reference workload, in processor seconds of this process: what else the machine does does not count."""
     times = []
     for _ in range(runs):
-        start = time.perf_counter()
+        start = time.process_time()
         reference_workload()
-        times.append(time.perf_counter() - start)
+        times.append(time.process_time() - start)
     return min(times)
 
 
@@ -212,9 +212,9 @@ class SpeedTest(unittest.TestCase):
             self.assertGreaterEqual(len(canvas.nodes), 199)
             plan = annotate(canvas, DEFS, authoring)
             apply_notes(canvas, plan)
-            start = time.perf_counter()
+            start = time.process_time()
             layout(canvas, plan, BENTO, DEFS)
-            times.append(time.perf_counter() - start)
+            times.append(time.process_time() - start)
         elapsed = min(times)
         print(
             f"\nlayout of {len(canvas.nodes)} nodes: {elapsed:.3f} s (fastest of three),"
