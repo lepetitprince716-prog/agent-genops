@@ -2,7 +2,7 @@ import { Lit, readForms } from './shade.js'
 import { ruler } from './ruler.js'
 
 const css = new URL('lamp.css', import.meta.url).href
-const HELD = { front: [-1, 1, true], strength: [0, 1, false], warm: [-1, 1, true], hard: [0, 1, true] }
+const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
 const SECOND = { x: 0.9, y: 0.2, front: -0.5, strength: 0.7, warm: -0.4, hard: 0.3 }
 const REACH = [-0.3, 1.3]
 
@@ -12,9 +12,10 @@ const REACH = [-0.3, 1.3]
  * `take(wait)` answers `{ picture, width, height, forms, lamps, background }`: the address of the picture without lamps, its own
  * size, and the lamps it was lit with before. `forms` is empty while they are still being felt; it is asked to wait then. No answer
  * puts the lamp away. `shine({ lamps, background })` gives the address of a lit picture, for a browser that cannot draw it.
+ * `letter(wish)` answers what the person's AI has to know, `answered(text)` the lamps in what it wrote back; without them nothing is said of an AI.
  * `keep({ lamps, background })` is called with what the person wants to stay, `away()` when they put the lamp back.
  */
-export function lamp({ shape, take, shine, keep, away, say }) {
+export function lamp({ shape, take, shine, keep, away, say, letter, answered }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -31,16 +32,24 @@ export function lamp({ shape, take, shine, keep, away, say }) {
           <button type="button" id="second"></button><button type="button" id="off" hidden></button>
           <button type="button" id="before"></button><button type="button" id="away"></button>
         </div>
-        <div class="rulers"></div>
-        <div class="last"><label class="far"><input type="checkbox" id="background"><span></span></label><button id="keep"></button></div>
+        <div class="turned">
+          <div class="rulers"></div>
+          <div class="last"><label class="far"><input type="checkbox" id="background"><span></span></label><button type="button" id="ai"></button><button id="keep"></button></div>
+        </div>
+        <div class="asked" hidden>
+          <label></label><textarea id="wish" class="slip" rows="2"></textarea><textarea id="answer" rows="2" hidden></textarea>
+          <div class="last"><button type="button" id="copy"></button><button type="button" id="back"></button></div>
+        </div>
       </div>
     </form>`
   const $ = id => root.querySelector(id), $$ = id => [...root.querySelectorAll(id)]
   const stage = $('.stage'), canvas = $('canvas'), still = $('img'), glyphs = $$('.lamp'), told = $('.told')
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('lamp.stage'))
-  for (const [id, key] of [['#second', 'second'], ['#off', 'off'], ['#before', 'before'], ['#away', 'away'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
+  for (const [id, key] of [['#off', 'off'], ['#ai', 'ai'], ['#copy', 'copy'], ['#back', 'by_myself'], ['#before', 'before'], ['#away', 'away'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
   $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
+  $('#second').textContent = `+ ${say('lamp.two')}`
+  $('#ai').hidden = !letter
   glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))
   const rulers = Object.fromEntries(Object.entries(HELD).map(([name, [low, high, ends]]) => [name, ruler({
     name: say(`lamp.${name}`), back: say('lamp.back'), ends: ends && [say(`lamp.${name}.low`), say(`lamp.${name}.high`)], low, high, turned: value => { lamps[held][name] = value; changed() }
@@ -61,20 +70,24 @@ export function lamp({ shape, take, shine, keep, away, say }) {
 
   function place() {
     $$('.which')[1].hidden = $('#off').hidden = lamps.length < 2
-    $$('.which')[0].hidden = lamps.length < 2
     $('#second').hidden = lamps.length > 1
     glyphs.forEach((glyph, n) => {
       const one = lamps[n]
       glyph.hidden = !one
       if (!one) return
-      glyph.style.setProperty('--x', Math.min(1.02, Math.max(-0.02, one.x)))
-      glyph.style.setProperty('--y', Math.min(1.02, Math.max(-0.02, one.y)))
+      glyph.style.setProperty('--x', Math.min(1, Math.max(0, one.x)))
+      glyph.style.setProperty('--y', Math.min(1, Math.max(0, one.y)))
       glyph.style.setProperty('--near', one.front)
       glyph.style.setProperty('--power', one.strength)
       glyph.style.setProperty('--light', tint(one.warm))
       glyph.classList.toggle('behind', one.front < -0.05)
       glyph.classList.toggle('held', n === held && lamps.length > 1)
     })
+    if (lamps[held]) {
+      told.style.setProperty('--x', Math.min(1, Math.max(0, lamps[held].x)))
+      told.style.setProperty('--y', Math.min(1, Math.max(0, lamps[held].y)))
+      told.classList.toggle('above', lamps[held].y > .7)
+    }
   }
 
   function changed() {
@@ -190,12 +203,13 @@ export function lamp({ shape, take, shine, keep, away, say }) {
     stage.setPointerCapture(event.pointerId)
     const [x, y] = at(event), on = glyphs.indexOf(event.target)
     if (on >= 0) hold(on)
-    dragging = { id: event.pointerId, off: on >= 0 ? [lamps[on].x - x, lamps[on].y - y] : [0, 0] }
+    dragging = { id: event.pointerId, off: [lamps[held].x - x, lamps[held].y - y], from: [event.clientX, event.clientY] }
     stage.classList.add('moving', 'by-hand')
-    if (on < 0) move(x, y)
   }
   stage.onpointermove = event => {
     if (dragging?.id !== event.pointerId) return
+    if (dragging.from && Math.hypot(event.clientX - dragging.from[0], event.clientY - dragging.from[1]) < 4) return
+    dragging.from = null
     const [x, y] = at(event)
     move(x + dragging.off[0], y + dragging.off[1])
   }
@@ -230,6 +244,46 @@ export function lamp({ shape, take, shine, keep, away, say }) {
   $('#second').onclick = () => { if (lamps.length === 1) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
   $('#off').onclick = () => { lamps.splice(held, 1); given = given.toSpliced(held, 1); hold(0); changed() }
   $('#background').onchange = changed
+
+  const turnToAi = (step, words) => {
+    $('.hand').classList.toggle('asking', Boolean(step))
+    $('.turned').inert = Boolean(step)
+    $('.asked').hidden = !step
+    $('#wish').hidden = step === 'answer'
+    $('#answer').hidden = step === 'wish'
+    $('#copy').hidden = step !== 'wish'
+    if (step) $('.asked label').textContent = say(`lamp.${words ?? step}`)
+    $('.asked label').htmlFor = step || 'wish'
+    $(step ? `#${step}` : '#ai').focus()
+  }
+  $('#ai').onclick = () => turnToAi('wish')
+  $('#back').onclick = () => turnToAi('')
+  $('#wish').oninput = () => { $('#copy').disabled = !$('#wish').value.trim() }
+  $('#copy').disabled = true
+  $('#copy').onclick = async () => {
+    const text = await letter($('#wish').value.trim())
+    if (!text) return
+    const copied = await navigator.clipboard?.writeText(text).then(() => true, () => false)
+    turnToAi('answer', copied ? 'copied' : 'by_hand')
+    if (!copied) Object.assign($('#answer'), { value: text }).select()
+  }
+  $('#answer').oninput = async () => {
+    const text = $('#answer').value
+    if (!text.trim()) return
+    const found = await answered(text)
+    if (gone || text !== $('#answer').value) return
+    if (!found) { $('.asked label').textContent = say('lamp.no_lamps'); return }
+    lamps = found.lamps.map(one => ({ ...one }))
+    given = found.lamps
+    $('#background').checked = found.background
+    $('#answer').value = ''
+    touched = true
+    tell('')
+    hold(0)
+    changed()
+    turnToAi('')
+    $('#keep').focus()
+  }
   $('#away').onclick = () => away()
   $('#keep').disabled = true
   $('form').onsubmit = event => {

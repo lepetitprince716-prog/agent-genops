@@ -9,7 +9,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 from ..keep import smooth, without_strokes
 
 LONGEST = 1536
-RULE = 9
+RULE = 10
 """Raise it whenever `forms` gives something else for the same picture, or the kept ones stay in use."""
 _VIEW = 0.9
 _JUMP = 0.025
@@ -83,6 +83,7 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
 
 def _carried_on(surface: np.ndarray, near: np.ndarray, side: int) -> np.ndarray:
     """Beyond the outline before the far distance the surface goes on as it was. A hair that is half sky would otherwise stand half way to the sky, behind the lamp."""
+    near = minimum_filter(near, 2 * max(1, round(side * 0.0035)) + 1)  # the last points before the outline already lean into the sky
     if near.all() or not near.any():
         return surface.astype(np.float32)
     nearest = tuple(distance_transform_edt(~near, return_distances=False, return_indices=True))

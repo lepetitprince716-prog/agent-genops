@@ -21,9 +21,13 @@
 .lamp.held::after { outline: 2px solid #FFFFFF; outline-offset: 6px }
 
 .told { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 9px 18px; border-radius: 6px; background: var(--ink, #1F2D33); color: #FFFFFF; text-align: center; text-wrap: balance; pointer-events: none }
-.told.beside { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00); font-weight: 600 }
+.told.beside { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), 32px); font-weight: 600 }
+.told.beside.above { transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
 
-.hand { display: grid; gap: 6px; padding-top: 10px }
+.hand, .turned, .asked { display: grid; gap: 6px }
+.hand { padding-top: 10px; grid-template: auto 1fr / 100% }
+.turned, .asked { grid-area: 2 / 1 }
+.asking .turned { visibility: hidden }
 .lamps, .last { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap }
 #before { margin-inline-start: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 .which { position: relative }
@@ -35,8 +39,9 @@
 button { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
 button:not(.lamp):hover:not(:disabled) { background: #C9DDD7 }
 button:disabled { opacity: .5; cursor: default }
-#keep { margin-inline-start: auto; min-height: 44px; padding: 0 24px; background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600 }
-#keep:hover:not(:disabled) { background: #34484F }
+#ai { margin-inline-start: auto }
+#keep, #copy { min-height: 44px; padding: 0 24px; background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600 }
+#keep:hover:not(:disabled), #copy:hover:not(:disabled) { background: #34484F }
 :focus-visible, .which :focus-visible + span { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 .lamp:focus-visible, .stage.moving, .stage.by-hand { outline: 0 }
 
@@ -64,6 +69,12 @@ button:disabled { opacity: .5; cursor: default }
 
 .far { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer }
 .far input { width: 20px; height: 20px; accent-color: var(--ink, #1F2D33) }
+
+.asked { grid-template-rows: auto 1fr auto; padding-top: 4px }
+.asked label { font-weight: 600 }
+#back { margin-inline-end: auto; order: -1 }
+textarea { font: inherit; color: inherit; width: 100%; padding: 10px 14px; border: 0; border-radius: 4px; background: #E4EFEB; resize: none }
+.slip { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00) }
 
 @container (max-width: 560px) {
   .rulers { grid-template-columns: max-content 1fr 3.2em }
