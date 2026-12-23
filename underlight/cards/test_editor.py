@@ -71,7 +71,7 @@ class Editor(unittest.TestCase):
 STAGE = {
     "app.js": "export const app = { graph: null, canvas: { setDirty() {} }, extensionManager: { workflow: { openWorkflows: [] } }, loadGraphData: async document => { globalThis.lay(document) } }",
     "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key",
-    "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, showSlip = () => {}",
+    "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, copyLetter = () => {}, showSlip = () => {}",
     "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act()", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
 }
 """What `sheet.js` stands on in ComfyUI's page, as little of it as it takes."""
