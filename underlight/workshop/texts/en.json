@@ -88,8 +88,5 @@
  "trouble.no_card_put_away": "No card has been put away.",
  "workshop.next.take_out": "It can come back at any time.",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "Upscale method",
- "workshop.given.ours": "Its nodes {nodes} come from Underlight Sketchiii: {page}\n\nOnly the part this workflow needs: `python cli.py take {part} --into <ComfyUI>`",
- "workshop.given.packs": "It needs these packs of nodes: {packs}",
- "workshop.given.models": "Models, and the folder each belongs in:"
+ "workshop.knob.upscale_method": "Upscale method"
 }

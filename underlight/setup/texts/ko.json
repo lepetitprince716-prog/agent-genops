@@ -103,5 +103,11 @@
  "setup.taken": "{parts}와(과) 여기에 필요한 다른 부분 {others}개를 복사했습니다. 크기는 {size}, 위치는 {folder}입니다.",
  "setup.taken.page": "{parts}와(과) 페이지, 채팅, 여기에 필요한 다른 부분 {others}개를 복사했습니다. 크기는 {size}, 위치는 {folder}입니다.",
  "setup.taken.nodes": "그 ComfyUI를 다시 시작하면 노드 목록의 Underlight 아래에 나타납니다.",
+ "setup.taken.yours": "직접 추가한 것도 함께 옮겼습니다: {files}.",
+ "setup.taken.changed": "{files}은(는) 직접 고친 파일입니다. 지금은 새 파일이 있고, 고친 파일은 {folder}에 있습니다.",
+ "setup.taken.python": "다시 시작하지 않아도 됩니다. Python에서는 이렇게 씁니다:\n{lines}",
+ "setup.taken.files": "다시 시작하지 않아도 됩니다. 파일은 {folder}에 있습니다.",
+ "trouble.part_has_another_name": "{given}라는 부분은 없습니다. 이것입니다: {nearest}.",
+ "trouble.part_has_another_name.take": "그것을 가져오기",
  "trouble.whole_pack_is_there": "그 ComfyUI에는 이미 Underlight 전체가 {folder}에 있습니다. 모든 부분이 들어 있습니다."
 }

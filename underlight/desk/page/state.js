@@ -50,6 +50,12 @@ export const model = () => desk.model || (drawnFromWords(top())?.card === desk.c
 export const filmOf = version => version?.pieces?.find(piece => piece.kind === 'clip' && piece.file)
 export const mover = version => filmOf(version) && desk.cards.find(card => card.id === version.card && card.gives === 'clip' && !onlyWords(card))
 
+/** Real type lies on it. Where the card for that is not here its name is empty, and so is the card of a picture somebody brought. */
+export const isLettered = version => Boolean(desk.lettering) && version.card === desk.lettering
+
+/** Whether words under this picture lead anywhere: it is drawn anew from them, or the cards that change a picture lie here. */
+export const hears = version => Boolean(drawnFromWords(version) || mover(version) || desk.cards.some(card => card.envelope === 'change'))
+
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 
 /** The file is part of the address because a version that is drawn again keeps its name. */

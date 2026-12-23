@@ -103,5 +103,11 @@
  "setup.taken": "Copied: {parts}, with {others} other parts they lean on, {size} in {folder}.",
  "setup.taken.page": "Copied: {parts}, with the page, the chat and the {others} other parts they lean on, {size} in {folder}.",
  "setup.taken.nodes": "Restart that ComfyUI. The nodes are then under Underlight in its node list.",
+ "setup.taken.yours": "What you added came along: {files}.",
+ "setup.taken.changed": "You had changed {files}. The new files stand there now, yours lie in {folder}.",
+ "setup.taken.python": "Nothing has to be started again. In Python:\n{lines}",
+ "setup.taken.files": "Nothing has to be started again. The files lie in {folder}.",
+ "trouble.part_has_another_name": "No part is called {given}. This is it: {nearest}.",
+ "trouble.part_has_another_name.take": "Take that one",
  "trouble.whole_pack_is_there": "The whole of Underlight is in that ComfyUI already, in {folder}. Every part is in it."
 }

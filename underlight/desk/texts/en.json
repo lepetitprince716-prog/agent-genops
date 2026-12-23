@@ -67,6 +67,8 @@
  "desk.draw_like_this": "Draw it so",
  "desk.give_back": "Give {name} back to the AI",
  "desk.in_comfy": "See the nodes",
+ "desk.give": "Save the workflow",
+ "desk.give.done": "In your downloads",
  "desk.envelope.draw": "Draw",
  "desk.envelope.line": "Lines",
  "desk.envelope.colour": "Colour",

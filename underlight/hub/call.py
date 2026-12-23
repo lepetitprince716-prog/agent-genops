@@ -34,7 +34,8 @@ class Talk:
 
 @dataclass(frozen=True)
 class Call:
-    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat, and `who` tells one chat from another."""
+    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat, and `who` tells one chat from another.
+    `can_ask`: while ComfyUI is closed, this program itself has a window or a keyboard to ask the person with."""
 
     language: str
     door: Door
@@ -45,6 +46,7 @@ class Call:
     ai: str = ""
     talk: Talk = Talk()
     who: str = ""
+    can_ask: bool = False
 
     def say(self, key: str, **facts: object) -> str:
         return texts.say(self.language, key, **facts)

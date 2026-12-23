@@ -40,8 +40,6 @@
  "doctor.did.drawn_again": "그 문제를 빼고 다시 그리고 있습니다. 이전 그림도 남습니다.",
  "trouble.repair_did_not_hold": "이 수리로는 부족했습니다. 아직 남은 문제: {what}",
  "trouble.repair_did_not_hold.repair": "원래대로 되돌리기",
- "trouble.ask_on_the_desk": "이 수리는 허락이 필요한데 책상이 닫혀 있습니다. {what}",
- "trouble.ask_on_the_desk.open_desk": "책상 열기",
  "trouble.nothing_to_put_back": "되돌릴 수리 {given}이(가) 없습니다. 최근 수리: {known}.",
  "trouble.file_in_use": "{file} 파일을 다른 프로그램이 쓰고 있습니다. 그 프로그램을 닫고 다시 해 보세요.",
  "trouble.packs_not_tried": "지난번에 잘 켜진 뒤로 새로 생긴 것: {packs}.",

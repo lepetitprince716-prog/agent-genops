@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, size, spoken } from './server.js'
-import { desk, drawnFromWords, filmOf, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, filmOf, hears, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -13,6 +13,7 @@ import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, putDown, take,
 import { toolOn } from './hand.js'
 import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
+import { giveAct } from './given.js'
 import { choice, heading, written } from './tool/tool.js'
 import { named } from './names.js'
 import { chooseWay, chosenWay, isTraced, linesRulers, turnedFor, wayFor } from './tracing.js'
@@ -180,7 +181,7 @@ view(() => {
 
   const blank = kind === 'rest' || kind === 'dials' && !version
   const shown = ['made', 'dials'].includes(kind) || kind === 'asked' && classes.contains('tall')
-  const shows = { idea: blank || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) && !isYours(version) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && canBegin(card) && writes(comesFirst(card) ?? card)) }
+  const shows = { idea: blank || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) && !isYours(version) && (!['made', 'offered'].includes(kind) || hears(version)) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && canBegin(card) && writes(comesFirst(card) ?? card)) }
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
@@ -193,7 +194,7 @@ view(() => {
   if (desk.writing && kind === 'rest') { desk.writing = false; idea.text.focus({ preventScroll: true }) }
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape)), fetches = Boolean(lack?.bytes && ['rest', 'hand'].includes(kind))
-  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under], () => tops(kind, card, tool, version, begun, fetches))
+  fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under, desk.given?.card], () => tops(kind, card, tool, version, begun, fetches))
   // an own picture that stands upright has its cards beside it: there the one that fits comes first
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
   if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
@@ -294,14 +295,15 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
-  if (kind === 'hand') return [...heading(card.name, away, say).children]
-  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say).children] : []
+  if (kind === 'hand') return [...heading(card.name, away, say, giveAct(card, () => kindOf(card)?.id ?? '')).children]
+  if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say, giveAct(cardOf(tool), () => '')).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said', lang: languageOf(version.idea) }, version.idea),
     kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
       !desk.card.page && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
+      !desk.card.page && giveAct(desk.card, model),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
   ]
 }

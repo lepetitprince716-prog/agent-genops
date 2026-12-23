@@ -129,7 +129,7 @@ class Stage(unittest.TestCase):
             self.during(mock.patch(f"{target}.{name}", value) if isinstance(target, str) else mock.patch.object(target, name, value))
         model_files.by_name.cache_clear()
         self.addCleanup(model_files.by_name.cache_clear)
-        self.during(mock.patch.dict(operations._known, {"get_ready": SimpleNamespace(name="get_ready", doors={"page", "chat", "shell"}, offline=True, asks=None, function=self._fetch, schema={"properties": {"model": {"type": "string"}}, "required": ["model"]})}))
+        self.during(mock.patch.dict(operations._known, {"get_ready": SimpleNamespace(name="get_ready", doors={"page", "chat", "shell"}, offline=True, draws=False, asks=None, function=self._fetch, schema={"properties": {"model": {"type": "string"}}, "required": ["model"]})}))
         diary.write(diary.Start(state="up", folders=[str(self.root / "custom_nodes")], good=[ours.name]))
         self.call = self.closed = Call("en", "page", self.places, None)
         self.bench = Bench(self.call, self.root / "custom_nodes")

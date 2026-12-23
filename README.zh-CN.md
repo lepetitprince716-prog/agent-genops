@@ -18,6 +18,8 @@
 
 装在哪里它会问你，每下载一个模型之前也会再问一次。
 
+已经有 ComfyUI，只想要其中一块，比如加标题或者查毛病？[单独取一块](underlight/README.md#one-piece-alone)。
+
 ## 需要什么
 
 - 64 位的 Windows 10 或 11。

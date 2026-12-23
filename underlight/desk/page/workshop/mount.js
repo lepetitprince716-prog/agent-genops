@@ -12,6 +12,7 @@ import { keepingSheet, startKeeping } from './keeping.js'
 import { aside, changingSheet, lacks, lies, look, lookAside, startChanging, takeOut } from './changing.js'
 import { act } from './parts.js'
 import { relight } from '../light.js'
+import { give } from '../given.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: '/underlight/page/workshop/workshop.css' }))
 
@@ -174,17 +175,6 @@ function chooseFile(card, { name, kind }) {
 const fileRow = (card, file) => {
   const has = fileFor(card, file.name)
   return h('div', { class: 'file' }, h('span', {}, say(`workshop.page.${file.kind in KINDS ? file.kind : 'other'}`)), h('button', { type: 'button', class: `slip ${has ? '' : 'empty'}`, onclick: () => chooseFile(card, file) }, has ? has.split('/').pop() : say('workshop.page.pick')))
-}
-
-/** ComfyUI names the file by itself when it is only linked, so it is fetched first. */
-async function give(card) {
-  const made = await send('give_card', { card: card.id })
-  if (!made) return
-  const file = made.file.split(/[\\/]/).pop(), address = URL.createObjectURL(await (await fetch(made.show)).blob())
-  h('a', { href: address, download: file }).click()
-  setTimeout(() => URL.revokeObjectURL(address), 60000)
-  desk.given = { card: card.id, file }
-  show()
 }
 
 function going(steps) {

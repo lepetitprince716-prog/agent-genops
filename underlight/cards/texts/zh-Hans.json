@@ -64,6 +64,9 @@
  "cards.at_once": "松手就画",
  "cards.at_once.not": "等我按",
  "cards.rulers.usual": "摆回常用的几项",
+ "cards.given.ours": "节点 {nodes} 来自 Underlight Sketchiii：{page}\n\n只装这个工作流要用的部分：`python cli.py take {part} --into <ComfyUI>`",
+ "cards.given.packs": "需要这些节点包：{packs}",
+ "cards.given.models": "模型，以及各自放进哪个文件夹：",
  "trouble.person_holds.give_back": "随便都行，交给 AI",
  "trouble.waits_for_no_picture": "这张纸没有在等外面的图。不写 sheet，它就会有自己的一张纸。",
  "trouble.no_sheet_for_it": "「{card}」照常能画，只是没法在 ComfyUI 的编辑器里摊开。请在这里调。"

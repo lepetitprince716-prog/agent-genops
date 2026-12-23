@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, filmOf, isWall, nameOf, onlyWords, pictureAt, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isLettered, isWall, nameOf, onlyWords, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { exactly, openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
@@ -124,7 +124,7 @@ function picture(version, name) {
   return h('section', { class: `sheet picture ${drawnOver || large || further || apart || isStill(version) ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say(stageOf(version) ? 'stage.title' : 'desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), desk.offers.has('save_as') ? { onclick: save } : { href: pictureAt(name, version.picture), download: version.picture.split('/').at(-1) }),
-      moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
+      moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : isLettered(version) ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       large ? null : stageOf(version) ? act('solid', say('stage.open'), { onclick: () => setUp(desk.sheet.id, version.id) }) : mover && act('move', mover.name, { onclick: () => take(moves && takesPicture(version) ? version.card : mover.id) })
     ] : []))),
     seen(version, name), h('div', { class: 'under' }), large ? grown(version) : further ? grownTold(version) : apart ? layersTold(version) : drawnOver && saidOf(version), isStill(version) && still(version),

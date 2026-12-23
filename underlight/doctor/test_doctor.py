@@ -14,7 +14,7 @@ from underlight.doctor.around import Around, Engine
 from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
 from underlight.doctor.stage import Stage, computer as a_computer
-from underlight.hub import Call, Trouble, jobs, operations, places, requests, texts
+from underlight.hub import Call, Desk, Trouble, jobs, operations, places, requests, shell_door, texts
 
 HERE = Path(__file__).parent
 SAMPLES = json.loads((HERE / "samples" / "comfyui_0_49.json").read_text(encoding="utf-8"))
@@ -90,6 +90,16 @@ class Looking(Stage):
 
 
 class Repairing(Stage):
+    def test_a_model_nobody_asked_for_yet_comes_after_what_is_broken(self):
+        for path in [path for path in (self.root / "models").rglob("*") if path.is_file()]:
+            path.rename(self.root / path.name)
+        (self.bench.packs / "weather-nodes").mkdir()
+        (self.bench.packs / "weather-nodes" / "__init__.py").write_text("import weather_forecasts\n", encoding="utf-8")
+        self.start()
+        told = self.do("check_computer")
+        self.assertEqual([one["code"] for one in told["result"]["wrong"]], ["pack_misses_module", "model_missing"])
+        self.assertEqual(told["next"]["do"], "repair")
+
     def test_undo_puts_everything_where_it_was(self):
         with broken("pack_twice", self.bench):
             self.do("repair", id="pack_twice:weather-nodes")
@@ -99,7 +109,7 @@ class Repairing(Stage):
             self.assertEqual(self.do("repair", id="pack_twice:weather-nodes", undo=True)["trouble"]["code"], "nothing_to_put_back")
 
     def test_a_repair_that_fails_halfway_leaves_nothing_changed(self):
-        failing = SimpleNamespace(name="get_ready", doors={"page"}, offline=True, asks=None, schema={"properties": {"model": {"type": "string"}}, "required": []}, function=mock.Mock(side_effect=Trouble("comfy_not_running")))
+        failing = SimpleNamespace(name="get_ready", doors={"page"}, offline=True, draws=False, asks=None, schema={"properties": {"model": {"type": "string"}}, "required": []}, function=mock.Mock(side_effect=Trouble("comfy_not_running")))
         with broken("model_cut_short", self.bench), mock.patch.dict(operations._known, {"get_ready": failing}):
             path = self.bench.model()
             before = path.read_bytes()
@@ -118,6 +128,7 @@ class Repairing(Stage):
             chat = replace(self.call, door="chat")
             closed = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)
             self.assertEqual((closed["trouble"]["code"], closed["trouble"]["repairs"][0]["do"]), ("ask_on_the_desk", "open_desk"))
+            self.assertIn("python cli.py repair --id pack_twice:weather-nodes", closed["trouble"]["details"])
             self.open()
             chat = replace(self.call, door="chat")
             asked = operations.run("repair", {"id": "pack_twice:weather-nodes"}, chat)["result"]
@@ -125,6 +136,15 @@ class Repairing(Stage):
             self.assertTrue((self.bench.packs / "weather-nodes").exists())
             self.assertTrue(operations.run("repair", {"id": "pack_twice:weather-nodes"}, replace(chat, agreed=True))["ok"])
             self.assertFalse((self.bench.packs / "weather-nodes").exists())
+
+    def test_in_a_terminal_the_person_says_yes_while_comfyui_is_closed(self):
+        self.during(mock.patch.object(Desk, "running", return_value=None))
+        at_the_keyboard = mock.Mock(isatty=lambda: True)
+        for said, there in (("n", True), ("y", False)):
+            with self.subTest(said), broken("pack_twice", self.bench), mock.patch.object(shell_door.sys, "stdin", at_the_keyboard), mock.patch.object(shell_door.sys, "stdout", at_the_keyboard), mock.patch("builtins.input", return_value=said) as asked, mock.patch("builtins.print") as told:
+                self.assertEqual(shell_door.main(["repair", "--id", "pack_twice:weather-nodes"]), 0, told.call_args)
+                self.assertIn("weather-nodes-main", asked.call_args.args[0])
+                self.assertEqual((self.bench.packs / "weather-nodes").exists(), there)
 
     def test_a_file_that_another_program_holds_is_told_as_that(self):
         file = self.root / "held.txt"

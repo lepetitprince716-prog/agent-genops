@@ -10,7 +10,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -45,8 +47,22 @@ def suites(part: str) -> list[tuple[str, Path, list[str]]]:
             loose[next((name for name in loose if name != part and path.is_relative_to(HERE / name)), part)].append(path)
     for name, tests in loose.items():
         if tests or (name == part and not runners):
-            found.append((name, HERE.parent, ["-c", WATCHED, str(LIMIT), *(".".join(path.relative_to(HERE.parent).with_suffix("").parts) for path in tests or [HERE / part])]))
+            found.append((name, HERE.parent, ["-c", WATCHED, str(LIMIT), *(".".join(("underlight", *path.relative_to(HERE).with_suffix("").parts)) for path in tests or [HERE / part])]))
     return found
+
+
+@contextmanager
+def called_underlight() -> Iterator[None]:
+    """The tests say `underlight`. A piece of the pack lies in a folder of another name, and a package of that one name leads there."""
+    if HERE.name == "underlight":
+        yield
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        leads = Path(folder, "underlight")
+        leads.mkdir()
+        (leads / "__init__.py").write_text(f"__path__, __file__ = [{str(HERE)!r}], {str(HERE / '__init__.py')!r}\nexec(compile(open(__file__, encoding='utf-8').read(), __file__, 'exec'))\n", encoding="utf-8")
+        os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, (folder, os.environ.get("PYTHONPATH"))))
+        yield
 
 
 def longest_first(found: list[tuple[str, Path, list[str]]]) -> list[tuple[str, Path, list[str]]]:
@@ -85,7 +101,7 @@ def main() -> int:
     asked = asked.parse_args()
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
-    with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
+    with called_underlight(), ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
         for name, seconds, good, text in pool.map(run, longest_first([suite for part in parts for suite in suites(part)])[asked.share]):
             print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)
             if not good:

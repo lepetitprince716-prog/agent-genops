@@ -4,6 +4,7 @@ import difflib
 import inspect
 import json
 import logging
+import subprocess
 import typing
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -113,6 +114,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         if op.draws and takes(name, "sheet"):
             orders.surely_meant(call, parsed)
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
+            if call.comfy is None and not call.can_ask:
+                raise Trouble("ask_on_the_desk", Repair("open_desk"), what=call.say(f"ask.{name}", **facts), command=_typed(name, parsed))
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
             guests.stops(name)
@@ -131,6 +134,11 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
     except Exception as error:
         log.exception("operation %s failed", name)
         return {"ok": False, "trouble": Trouble("our_fault", operation=name, detail=f"{type(error).__name__}: {error}").told(call.language)}
+
+
+def _typed(name: str, given: dict[str, Any]) -> str:
+    words = [word for key, value in given.items() for word in (f"--{key}", value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))]
+    return subprocess.list2cmdline(["python", "cli.py", name, *words])
 
 
 def near(given: str, known: Iterable[str]) -> list[str]:

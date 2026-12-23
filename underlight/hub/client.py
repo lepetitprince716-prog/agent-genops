@@ -26,7 +26,7 @@ class Desk:
 
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language, self.who = door, texts.nearest(language), uuid.uuid4().hex if door == "chat" else ""
-        self.ai = ""
+        self.ai, self.can_ask = "", False
         self._talk = Talk()
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
@@ -96,7 +96,7 @@ class Desk:
 
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
-        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk)
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask)
 
 
 def plain(answer: dict[str, Any], door: Door = "shell") -> str:

@@ -152,7 +152,7 @@ class McpDoor:
         if state := params.get("requestState"):
             return self._told(name, name, self._after_question(str(state), params.get("inputResponses"), going))
         tool, (name, given) = name, toolbox.meant(name, given)
-        self._desk.ai = client.name
+        self._desk.ai, self._desk.can_ask = client.name, client.shows_questions
         if operations.takes(name, "written_by") and not given.get("written_by"):
             given = {**given, "written_by": client.name}
         if tool == "read_more":

@@ -1,0 +1,55 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from underlight.cards import giving, pretend, shelf
+from underlight.hub import places
+from underlight.hub.call import Call
+from underlight.hub.troubles import Trouble
+
+
+class Given(unittest.TestCase):
+    """What every piece with a page can do, also one that has no cards of the person's own."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        nodes = {name: node for path in places.PACK.glob("*/captured/object_info.json") for name, node in json.loads(path.read_text(encoding="utf-8")).items()}
+        there = mock.patch.dict(pretend.NODES, nodes)
+        there.start()
+        self.addCleanup(there.stop)
+        self.call = Call("en", "page", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), pretend.comfy())
+        alone = mock.patch.object(giving, "own", None)
+        alone.start()
+        self.addCleanup(alone.stop)
+
+    def give(self, card, **given):
+        answer = giving.give_card(self.call, card, **given).result
+        document = json.loads(Path(answer["file"]).read_text(encoding="utf-8"))
+        return answer, next(node for node in document["nodes"] if node["type"] == "MarkdownNote")["widgets_values"][0]
+
+    @pretend.with_cards("colours_from", "pose_first")
+    def test_a_card_that_begins_another_is_given_under_the_name_it_was_asked_by(self):
+        for id, model in (("colours_from", "picture"), ("pose_first", shelf.card("pose_first").choices[0].id)):
+            entry, name = shelf.entries()[id], self.call.say(f"card.{id}.name")
+            answer, note = self.give(id)
+            self.assertEqual(answer["name"], f"{name} {self.call.say(f'card.{entry.opens}.model.{model}')}")
+            self.assertIn(f"**{name}**", note)
+
+    @pretend.with_cards("to_print")
+    def test_a_card_that_draws_nothing_says_so(self):
+        with self.assertRaises(Trouble) as told:
+            self.give("to_print")
+        self.assertEqual(told.exception.code, "card_draws_nothing")
+
+    def test_who_has_no_cards_of_their_own_names_one_of_ours(self):
+        with self.assertRaises(Trouble) as told:
+            self.give("")
+        self.assertEqual(told.exception.code, "argument_missing")
+
+
+if __name__ == "__main__":
+    unittest.main()

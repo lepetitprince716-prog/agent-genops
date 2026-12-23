@@ -99,7 +99,9 @@ def _hear_who_comes(start: Start) -> None:
         if start.state != "starting" or event != "exec" or not str(file := getattr(facts[0], "co_filename", "")).startswith(roots):
             return
         root = next(root for root in roots if file.startswith(root))
-        if file[len(root):].split(os.sep)[0].removesuffix(".py") != start.loading:
+        with _looking:  # whoever writes the name down has to be through with it
+            known = start.loading
+        if file[len(root):].split(os.sep)[0].removesuffix(".py") != known:
             _look(start)
 
     sys.addaudithook(hear)

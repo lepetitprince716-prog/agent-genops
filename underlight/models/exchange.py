@@ -1,14 +1,16 @@
 """Put a newer version in the place of a file on the list, there and in every graph that names it:
 `python -m underlight.models.exchange moss-turbo-int8 facts.json`, where facts.json holds the new `name`, `bytes`, `sha256` and `sources`.
-Where the new version wants to be drawn with otherwise, facts.json also holds `steps`, `cfg`, `sampler`, `scheduler` or `shift`."""
+Where the new version wants to be drawn with otherwise, facts.json also holds `steps`, `cfg`, `sampler`, `scheduler` or `shift`.
+With `--from <the new file>`, `name`, `bytes` and `sha256` are read from the file itself, and facts.json holds what is left."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from difflib import get_close_matches
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,8 @@ from .model_list import LIST
 CARDS = Path(__file__).parents[1] / "cards"
 Graph = dict[str, dict[str, Any]]
 SENT = CARDS / "captured" / "sent_by_the_editor.json"
+NODES = CARDS / "captured" / "object_info.json"
+"""ComfyUI's own nodes with their lists, as it told them."""
 FACTS = {"name", "bytes", "sha256", "sources"}
 PORTS = {"steps": ("steps",), "cfg": ("cfg",), "sampler": ("sampler_name", "sampler"), "scheduler": ("scheduler",), "shift": ("shift",)}
 _FIRST = "text_to_picture"
@@ -50,6 +54,9 @@ def exchanged(file: str, facts: dict[str, Any], everywhere: bool = False) -> Exc
     wanted = {name: facts[name] for name in PORTS if name in facts}
     if wrong := [name for name, value in wanted.items() if not _fits(name, value)]:
         raise ValueError(f"{', '.join(wrong)}: steps is a whole number above 0, cfg and shift are numbers above 0, sampler and scheduler are words of ComfyUI")
+    for name in wanted.keys() & {"sampler", "scheduler"}:
+        if wanted[name] not in (known := of_comfyui(name)):
+            raise ValueError(f"ComfyUI has no {name} {wanted[name]}. Near it: {', '.join(get_close_matches(wanted[name], known, 3, 0)) or 'none'}")
     if wanted and entry["folder"] not in _DRAWS:
         raise ValueError(f"{file} does not draw, so it has no {', '.join(wanted)}")
     before, other = entry["name"], facts["sha256"] != entry["sha256"]
@@ -76,9 +83,21 @@ def exchanged(file: str, facts: dict[str, Any], everywhere: bool = False) -> Exc
     return done
 
 
+def of_comfyui(name: str) -> list[str]:
+    return json.loads(NODES.read_text(encoding="utf-8"))["KSampler"]["input"]["required"][PORTS[name][0]][0]
+
+
+def read_from(file: Path) -> dict[str, Any]:
+    whole = hashlib.sha256()
+    with file.open("rb") as lies:
+        while part := lies.read(1 << 22):
+            whole.update(part)
+    return {"name": file.name, "bytes": file.stat().st_size, "sha256": whole.hexdigest()}
+
+
 def _fits(name: str, value: Any) -> bool:
     if name in ("sampler", "scheduler"):
-        return isinstance(value, str) and bool(re.fullmatch(r"\w+", value))
+        return isinstance(value, str)
     return isinstance(value, int if name == "steps" else (int, float)) and not isinstance(value, bool) and value > 0
 
 
@@ -157,9 +176,10 @@ def main() -> int:
     asked.add_argument("file")
     asked.add_argument("facts", type=Path)
     asked.add_argument("--everywhere", action="store_true", help="also where a card has another value on purpose")
+    asked.add_argument("--from", dest="new", type=Path, help="the new file on this computer")
     args = asked.parse_args()
     try:
-        done = exchanged(args.file, json.loads(args.facts.read_text(encoding="utf-8")), args.everywhere)
+        done = exchanged(args.file, {**(read_from(args.new) if args.new else {}), **json.loads(args.facts.read_text(encoding="utf-8"))}, args.everywhere)
     except ValueError as wrong:
         print(wrong)
         return 1

@@ -36,8 +36,6 @@ def _question(call: Call, id: str, undo: bool = False) -> dict[str, Any] | None:
     mend = wrong and mend_for(wrong.trouble.code)
     if mend is None or not mend.asks:
         return None
-    if not call.comfy:
-        raise Trouble("ask_on_the_desk", Repair("open_desk"), what=wrong.trouble.told(call.language)["say"])
     return {"question": texts.say(settings.language(call), f"doctor.ask.{wrong.trouble.code}", **wrong.trouble.facts)}
 
 

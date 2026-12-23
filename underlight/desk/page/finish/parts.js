@@ -1,6 +1,6 @@
 import { h } from '../dom.js'
 import { ask, say } from '../server.js'
-import { desk, drawnFromWords, nameOf, pictureAt } from '../state.js'
+import { desk, drawnFromWords, isLettered, nameOf, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
 import { take } from '../taking.js'
@@ -23,7 +23,7 @@ function moved([left, top, right, bottom], x, y) {
 
 /** Words of ours are set again afterwards, so the places are chosen on the picture under them. */
 export function withoutWords(version) {
-  const source = version.card === desk.lettering && desk.sheet.versions.find(other => other.id === version.source)
+  const source = isLettered(version) && desk.sheet.versions.find(other => other.id === version.source)
   return source ? withoutWords(source) : version
 }
 

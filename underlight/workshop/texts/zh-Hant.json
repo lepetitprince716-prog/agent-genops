@@ -88,8 +88,5 @@
  "trouble.no_card_put_away": "沒有收起來的卡片。",
  "workshop.next.take_out": "隨時可以放回來。",
  "workshop.model.controlnet": "ControlNet",
- "workshop.knob.upscale_method": "放大方法",
- "workshop.given.ours": "節點 {nodes} 來自 Underlight Sketchiii：{page}\n\n只安裝這個工作流程要用的部分：`python cli.py take {part} --into <ComfyUI>`",
- "workshop.given.packs": "需要這些節點套件：{packs}",
- "workshop.given.models": "模型，以及各自要放進哪個資料夾："
+ "workshop.knob.upscale_method": "放大方法"
 }

@@ -88,6 +88,7 @@ class ComingBack(unittest.TestCase):
     def test_a_question_nobody_answered_is_gone_with_comfyui(self):
         request = self.asked("restart_comfyui")
         self.close()
+        requests._asked.clear()
         self.assertEqual("comfy_not_running", Desk("chat").do("wait", {"id": request}, 0)["trouble"]["code"])
 
     def test_the_same_question_is_asked_once(self):

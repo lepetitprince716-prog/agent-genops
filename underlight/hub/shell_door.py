@@ -32,8 +32,9 @@ def main(words: list[str]) -> int:
         print(f"expected --name value, got {wrong}", file=sys.stderr)
         return 2
     desk = Desk("shell")
+    desk.can_ask = sys.stdin.isatty() and sys.stdout.isatty()
     answer = desk.do(words[0], given)
-    if answer["ok"] and "asked" in answer["result"] and sys.stdin.isatty() and sys.stdout.isatty():
+    if answer["ok"] and "asked" in answer["result"] and desk.can_ask:
         answer = _ask_here(desk, answer["result"])
     print(plain(answer))
     return 0 if answer["ok"] else 1

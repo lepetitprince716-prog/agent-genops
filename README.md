@@ -18,6 +18,8 @@ Or leave it to an AI that can run commands on your computer. Give it this senten
 
 It asks you where to put things, and again before each model it downloads.
 
+Do you want only one piece, such as the titles or the doctor, in the ComfyUI you have? [Take it alone](underlight/README.md#one-piece-alone).
+
 ## What you need
 
 - 64-bit Windows 10 or 11.

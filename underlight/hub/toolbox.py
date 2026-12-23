@@ -145,7 +145,7 @@ def _do_more() -> Operation:
         f"give_back(settings) frees what the person held, draw_again draws what was lost{', bring_picture(file) takes one from a file' if 'bring_picture' in _known() else ''}. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
-        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}" + (f"; or a step that read_more names for {', '.join(JOBS)}." if JOBS else ".")},
+        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}" + (f"; or a step read_more names for {', '.join(JOBS)}." if JOBS else ".")},
         "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values.'},
     }, writes=True)
 

@@ -52,6 +52,45 @@ class Taking(unittest.TestCase):
         self.assertEqual(json.loads((self.piece / "piece.json").read_text("utf-8"))["asked"], ["circle", "light"])
         self.assertTrue((self.piece / "cards" / "circle_it").is_dir() and (self.piece / "cards" / "light").is_dir())
 
+    def test_what_somebody_built_on_a_piece_comes_along_when_more_is_taken(self):
+        self.take("moss", tests=True)
+        (self.piece / "moss" / "mine").mkdir()
+        (self.piece / "moss" / "mine" / "nodes.py").write_text("MINE = 1\n", encoding="utf-8")
+        (self.piece / "moss" / "__pycache__").mkdir()
+        (self.piece / "moss" / "__pycache__" / "x.pyc").write_bytes(b"x")
+        (self.piece / "LICENSE").write_text("changed", encoding="utf-8")
+        told = self.take("layers")["result"]
+        self.assertEqual((self.piece / "moss" / "mine" / "nodes.py").read_text("utf-8"), "MINE = 1\n")
+        self.assertIn("moss/mine/", told["yours"])
+        self.assertFalse((self.piece / "moss" / "__pycache__").exists())
+        self.assertIn("LICENSE", told["yours_not_taken_over"])
+        self.assertIn(told["older_one"], told["yours_not_taken_over"])
+        self.assertTrue([*(self.piece / "layers").glob("test_*.py")], "the tests stay, for they were asked for")
+        again = self.take("moss")["result"]
+        self.assertIn("moss/mine/", again["yours"])
+        self.assertNotIn("yours_not_taken_over", again)
+
+    def test_the_tests_run_in_the_folder_they_were_copied_to(self):
+        self.take("layers", tests=True)
+        done = subprocess.run([sys.executable, "-B", str(self.piece / "check.py"), "layers"], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-3000:])
+
+    def test_a_part_without_nodes_says_how_it_is_used(self):
+        told = self.take("skills")["result"]["then"]
+        self.assertIn(str(self.piece / "skills"), told)
+        self.piece.rename(self.comfy / "skills-alone")
+        told = self.take("trace")["result"]["then"]
+        self.assertNotIn("Restart", told)
+        lines = told.partition("\n")[2]
+        self.assertIn(lines.splitlines()[-1], (self.piece / "README.md").read_text("utf-8"))
+        subprocess.run([sys.executable, "-B", "-c", f"{lines}\ntrace.line_drawing"], check=True, cwd=self.comfy, timeout=60)
+
+    def test_somebody_who_names_what_they_want_hears_which_part_does_it(self):
+        trouble = self.take("titles")["trouble"]
+        self.assertIn("poster (", trouble["say"])
+        self.assertEqual(trouble["repairs"][0]["with"], {"parts": ["poster"], "into": str(self.comfy)})
+        self.assertIn("circle (", self.take("xyzzy")["trouble"]["say"])
+
     def test_nodes_alone_come_without_the_page(self):
         told = self.take("moss")["result"]
         self.assertEqual({path.parent.name for path in self.piece.glob("*/__init__.py")}, {"moss"})

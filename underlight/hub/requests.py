@@ -67,6 +67,10 @@ def read(request: str) -> Request:
     return _asked[request]
 
 
+def is_known(request: str) -> bool:
+    return request in _asked
+
+
 def waiting() -> list[Request]:
     return [request for request in _asked.values() if request.state == "asked"]
 

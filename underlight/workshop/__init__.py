@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..cards import shelf
+from ..cards import giving as given_away, shelf
 from ..hub import places, texts
 from . import desk, files, own_card
 
@@ -12,5 +12,6 @@ def ready() -> None:
 
 shelf.bring(own_card.on_shelf)
 texts.bring(own_card.said)
+given_away.own.bring(desk)
 
 __all__ = ["desk", "files", "own_card", "ready"]

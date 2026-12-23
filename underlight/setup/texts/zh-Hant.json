@@ -103,5 +103,11 @@
  "setup.taken": "已複製 {parts}，連同它們要用到的另外 {others} 個部分，共 {size}，在 {folder}。",
  "setup.taken.page": "已複製 {parts}，連同頁面、對話和它們要用到的另外 {others} 個部分，共 {size}，在 {folder}。",
  "setup.taken.nodes": "重新啟動那個 ComfyUI，節點就在節點清單的 Underlight 裡。",
+ "setup.taken.yours": "你自己加的也一起帶過來了：{files}。",
+ "setup.taken.changed": "{files} 你改過。現在放的是新的，你改的那份在 {folder}。",
+ "setup.taken.python": "不用重新啟動。在 Python 裡這樣用：\n{lines}",
+ "setup.taken.files": "不用重新啟動。檔案在 {folder}。",
+ "trouble.part_has_another_name": "沒有叫 {given} 的部分。你要的是：{nearest}。",
+ "trouble.part_has_another_name.take": "就取這個",
  "trouble.whole_pack_is_there": "那個 ComfyUI 裡已經有完整的 Underlight，在 {folder}，每個部分都在裡面。"
 }

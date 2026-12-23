@@ -52,6 +52,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -Into "E:\ComfyU
 
 This adds one folder, `custom_nodes\underlight-sketchiii`, and changes no other file. Then ask the person to close ComfyUI and start it the way they always do.
 
+Only one piece, for somebody who wants no more than titles on pictures or the doctor: [One piece alone](README.md#one-piece-alone). It needs no installer.
+
 `-Language` takes `en`, `zh-Hans`, `zh-Hant`, `ja` or `ko`. `-NoShortcut` leaves the desktop alone.
 
 ## 5. See that it worked

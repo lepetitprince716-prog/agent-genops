@@ -115,14 +115,16 @@ class Pack:
 
     @cached_property
     def cards(self) -> dict[str, dict[str, Any]]:
-        """Every card with its part and all parts it needs to be drawn."""
+        """Every card with its part, all parts it needs to be drawn, and the everyday words for what it does."""
         found = {}
         for path in sorted((PACK / "cards").glob("*/card.json")):
             card = json.loads(path.read_text("utf-8"))
             kinds = {node["class_type"] for graph in path.parent.glob("graphs/*.json") for name, node in json.loads(graph.read_text("utf-8")).items() if name != "_sheet"}
             needs = {self.nodes[kind] for kind in kinds if kind in self.nodes}
             needs |= {part for what in card["takes"].values() if what in self.kinds and card["part"] not in self.kinds[what] for part in self.kinds[what]}
-            found[card["id"]] = {"part": card["part"], "needs": needs - {card["part"]}}
+            wishes = path.with_name("wishes.json")
+            said = {word.casefold() for words in json.loads(wishes.read_text("utf-8")).values() for word in words} if wishes.is_file() else set()
+            found[card["id"]] = {"id": card["id"], "part": card["part"], "needs": needs - {card["part"]}, "wishes": said}
         return found
 
     def with_all(self, parts: Iterable[str], drawing: bool = True) -> set[str]:

@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from .. import canvas
-from ..cards import laying, shelf
+from ..cards import giving as given_away, shelf
 from ..hub import Call, Trouble, texts
-from ..models import catalogue, files, link, listed_now, told_size
 from . import needs
 from .carried import MARK
 from .clean import Cleaner
@@ -19,69 +17,6 @@ from .own_card import OwnCard, described
 _KEYS = {"id", "envelope", "takes", "gives", "controls", "choices", "own"}
 _OWN = {"format", "kind", "name", "promise", "from", "called", "inside", "parts", "stages", "needs", "came_as", "steps", "then", "hidden", "out", "wears", "writing", "stands_in", "by", "terms", "language"}
 _LARGEST = 4_000_000
-_STAND_IN = "example.png"
-"""The picture every ComfyUI has in its input folder."""
-_PAGE = "https://github.com/lepetitprince716-prog/agent-genops"
-_EDITOR_FETCHES = ("huggingface", "civitai")
-_NOTE = (460, 60, 80)
-
-
-def one_of_ours(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str, Any]:
-    """A card of the pack as a workflow, with what was tested and nothing of the person's: no words, no pictures, plain names of files."""
-    seeds = {control.id: 1 for control in card.own_controls(choice) if control.kind == "seed"}
-    try:
-        document = laying.lay(call, card, choice, "", card.settings(seeds, choice)).document
-    except canvas.CANNOT_LAY:
-        raise Trouble("no_sheet_for_it", card=call.say(f"card.{card.id}.name")) from None
-    plain = {there: name for name, there in listed_now(call, choice.model).items()}
-    document = _with(document, lambda value: plain.get(value, value))
-    for node in _nodes(document):
-        if node.get("type") == "LoadImage" and node.get("widgets_values", [None])[0] == "":
-            node["widgets_values"][0] = _STAND_IN
-    kinds = sorted({node["type"] for node in _nodes(document) if str(node.get("type", "")).startswith("Underlight")})
-    return with_needs(call, document, call.say(f"card.{card.id}.name"), call.say("workshop.given.ours", nodes=", ".join(kinds), page=_PAGE, part=card.part) if kinds else "", choice.loads(files(choice.model)) if choice.model else [])
-
-
-def with_needs(call: Call, document: dict[str, Any], name: str, nodes: str, silent: list[dict[str, Any]] = []) -> dict[str, Any]:
-    """What the workflow needs, named twice: on each node that loads a model, in the words ComfyUI's editor offers the download by, and on a note beside the sheet. `silent` are files a node finds by itself."""
-    known, found = {file["name"]: file for file in catalogue()["files"].values()}, {}
-    for node in _nodes(document):
-        values = node.get("widgets_values")
-        for value in values.values() if isinstance(values, dict) else values or ():
-            if isinstance(value, str) and (file := known.get(value)):
-                found[value] = file
-                node.setdefault("properties", {}).setdefault("models", []).append({"name": value, "url": _way(file), "directory": file["folder"], "hash": file["sha256"], "hash_type": "SHA256"})
-    models = [f"- [{file['name']}]({_way(file)}) {told_size(file['bytes'])}: models/{file['folder']}" for file in {**found, **{file["name"]: file for file in silent}}.values()]
-    said = "\n\n".join(part for part in (f"**{name}**", nodes, "\n".join((call.say("workshop.given.models"), "", *models)) if models else "") if part)
-    if nodes or models:
-        document["nodes"].append(_note(document, said))
-    return document
-
-
-def _way(file: dict[str, Any]) -> str:
-    return link(min(file["sources"], key=lambda source: _EDITOR_FETCHES.index(source["host"]) if source["host"] in _EDITOR_FETCHES else len(_EDITOR_FETCHES)))
-
-
-def _note(document: dict[str, Any], said: str) -> dict[str, Any]:
-    wide, gap, title = _NOTE
-    left, top = min(node["pos"][0] for node in document["nodes"]), min(node["pos"][1] for node in document["nodes"])
-    document["last_node_id"] = number = max(document.get("last_node_id", 0), *(node["id"] for node in document["nodes"] if isinstance(node["id"], int))) + 1
-    return {
-        "id": number, "type": "MarkdownNote", "pos": [left - wide - gap, top], "size": [wide, title + 22 * sum(1 + len(line) // 60 for line in said.split("\n"))], "flags": {}, "order": 0, "mode": 0,
-        "inputs": [], "outputs": [], "properties": {}, "widgets_values": [said],
-    }
-
-
-def _nodes(document: dict[str, Any]) -> list[dict[str, Any]]:
-    return [*document["nodes"], *(node for inner in document.get("definitions", {}).get("subgraphs", ()) for node in inner["nodes"])]
-
-
-def _with(value: Any, change: Callable[[str], str]) -> Any:
-    if isinstance(value, dict):
-        return {name: _with(each, change) for name, each in value.items()}
-    if isinstance(value, list):
-        return [_with(each, change) for each in value]
-    return change(value) if isinstance(value, str) else value
 
 
 def packed(call: Call, card: OwnCard, by: str, terms: str) -> tuple[dict[str, Any], Cleaner]:
@@ -105,7 +40,7 @@ def packed(call: Call, card: OwnCard, by: str, terms: str) -> tuple[dict[str, An
         raise Trouble("no_sheet_for_it", card=card.own["name"]) from None
     document["extra"][MARK] = inside
     packs = ", ".join(cards[card.id]["card"]["own"].get("needs", {}).get("packs", ()))
-    return with_needs(call, document, first["name"], call.say("workshop.given.packs", packs=packs) if packs else ""), cleaner
+    return given_away.with_needs(call, document, first["name"], call.say("cards.given.packs", packs=packs) if packs else ""), cleaner
 
 
 def _usual(language: str, key: str) -> str:

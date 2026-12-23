@@ -22,7 +22,6 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
 from ..hub import places
-from ..hub import places
 from . import placing
 from .layers import pack
 from .taking import Piece
@@ -81,7 +80,7 @@ def tried(comfyui: Path, part: str, port: int, offered: set[str], with_tests: bo
             said = log.read_text("utf-8", "replace")
             if broken := [line for line in said.splitlines() if placing.PIECE in line and ("IMPORT FAILED" in line or "File " in line or "Error" in line)]:
                 wrong.append("\n".join(broken[:20]))
-        if with_tests and (missed := _own_tests(comfyui, base / "alone" / "underlight", part)):
+        if with_tests and (missed := _own_tests(comfyui, base / "alone" / placing.PIECE, part)):
             wrong.append(missed)
     return wrong
 
@@ -147,7 +146,7 @@ def _dead_ends(port: int) -> list[str]:
 
 
 def _own_tests(comfyui: Path, piece: Path, part: str) -> str:
-    """The tests say `underlight`, so the piece they run in has that name. With ComfyUI beside them those of its nodes run too."""
+    """In a folder named as `take` names it. With ComfyUI beside them the tests of its nodes run too."""
     Piece.of([part], tests=True).write(piece)
     if not [*(piece / part).rglob("test_*.py"), *(piece / part).glob("**/tests/__main__.py")]:
         return ""

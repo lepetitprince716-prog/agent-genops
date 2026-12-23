@@ -40,8 +40,6 @@
  "doctor.did.drawn_again": "The picture is being drawn again without that fault. The old one stays on the sheet.",
  "trouble.repair_did_not_hold": "That repair was not enough. Still true: {what}",
  "trouble.repair_did_not_hold.repair": "Put it back as it was",
- "trouble.ask_on_the_desk": "This repair needs your yes, and the desk is closed. {what}",
- "trouble.ask_on_the_desk.open_desk": "Open the desk",
  "trouble.nothing_to_put_back": "There is no repair called {given} to take back. The last ones: {known}.",
  "trouble.file_in_use": "{file} is being used by another program. Close that program, then try again.",
  "trouble.packs_not_tried": "New since ComfyUI last started well: {packs}.",

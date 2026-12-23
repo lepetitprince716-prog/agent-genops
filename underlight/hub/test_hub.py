@@ -107,6 +107,7 @@ class Facts(unittest.TestCase):
 class Operations(Bench):
     def setUp(self):
         super().setUp()
+        self.every = {**operations._known}
         self.during(mock.patch.dict(operations._known, clear=True))
 
         @operations.operation(writes=True, asks=lambda call, size, **_: {"size": size} if size > 5 else None)
@@ -194,6 +195,18 @@ class Operations(Bench):
         self.assertEqual(trouble.told("en")["repairs"], [])
         with mock.patch.object(operations, "_loaded", []):
             self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk"])
+
+    def test_while_comfyui_is_closed_only_who_can_show_a_question_asks_one(self):
+        self.during(mock.patch.dict(operations._known, fetch=replace(operations._known["fetch"], offline=True), open_desk=operations._known["fetch"], **{name: self.every[name] for name in ("wait", "answer_request")}))
+        closed = replace(self.call, comfy=None)
+        trouble = operations.run("fetch", {"size": 9, "more": {"a": 1}}, closed)["trouble"]
+        self.assertEqual((trouble["code"], [way["do"] for way in trouble["repairs"]]), ("ask_on_the_desk", ["open_desk"]))
+        self.assertIn('python cli.py fetch --size 9 --more "{', trouble["details"])
+        asked = operations.run("fetch", {"size": 9}, replace(closed, can_ask=True))["result"]["asked"]
+        self.assertEqual(operations.run("wait", {"id": asked}, replace(closed, patience=0))["next"]["do"], "wait")
+        operations.run("answer_request", {"id": asked, "yes": True}, replace(closed, door="page"))
+        self.assertEqual(operations.run("wait", {"id": asked}, closed)["result"]["person_said"], "yes")
+        self.assertEqual(operations.run("wait", {"id": "k7dq"}, closed)["trouble"]["code"], "comfy_not_running")
 
     def test_a_closed_comfyui_offers_to_open_it(self):
         self.during(mock.patch.dict(operations._known, open_desk=operations._known["fetch"]))

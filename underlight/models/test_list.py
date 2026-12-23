@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import shutil
 import tempfile
@@ -76,9 +77,15 @@ class Mistakes(unittest.TestCase):
                 self.assertEqual(json.loads(text), json.loads(place.read_text("utf-8").replace(old["name"], facts["name"]).replace(old["sha256"], facts["sha256"])))
         same = {fact: old[fact] for fact in exchange.FACTS}
         self.assertEqual({*exchange.exchanged("moss-turbo-int8", same).changed}, {LIST})
-        for file, wrong in (("nobody", facts), ("moss-turbo-int8", {**facts, "bytes": 0}), ("moss-turbo-int8", {"name": "x.safetensors"}), ("moss-turbo-int8", {**facts, "colour": 3}), ("moss-turbo-int8", {**facts, "steps": 2.5}), ("flux2-vae-small", {**facts, "steps": 4})):
+        for file, wrong in (("nobody", facts), ("moss-turbo-int8", {**facts, "bytes": 0}), ("moss-turbo-int8", {"name": "x.safetensors"}), ("moss-turbo-int8", {**facts, "colour": 3}), ("moss-turbo-int8", {**facts, "steps": 2.5}), ("moss-turbo-int8", {**facts, "sampler": "nonsense_sampler"}), ("moss-turbo-int8", {**facts, "scheduler": "eular"}), ("flux2-vae-small", {**facts, "steps": 4})):
             with self.assertRaises(ValueError):
                 exchange.exchanged(file, wrong)
+
+    def test_the_facts_of_a_file_are_read_from_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder, "newer.safetensors")
+            file.write_bytes(b"newer")
+            self.assertEqual(exchange.read_from(file), {"name": "newer.safetensors", "bytes": 5, "sha256": hashlib.sha256(b"newer").hexdigest()})
 
     def test_seconds_of_the_old_version_go_and_the_drawings_are_named(self):
         done = exchange.exchanged("moss-turbo-int8", self.newer()[1])

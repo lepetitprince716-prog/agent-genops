@@ -103,5 +103,11 @@
  "setup.taken": "{parts} と、必要なほかの {others} 個の部分をコピーしました。{size}、場所は {folder} です。",
  "setup.taken.page": "{parts} と、ページ、チャット、必要なほかの {others} 個の部分をコピーしました。{size}、場所は {folder} です。",
  "setup.taken.nodes": "その ComfyUI を再起動すると、ノード一覧の Underlight に並びます。",
+ "setup.taken.yours": "ご自分で加えたものも移しました：{files}。",
+ "setup.taken.changed": "{files} は変更されていました。今あるのは新しいほうで、変更したものは {folder} にあります。",
+ "setup.taken.python": "再起動はいりません。Python ではこう使います：\n{lines}",
+ "setup.taken.files": "再起動はいりません。ファイルは {folder} にあります。",
+ "trouble.part_has_another_name": "{given} という部分はありません。これのことです：{nearest}。",
+ "trouble.part_has_another_name.take": "それを取り出す",
  "trouble.whole_pack_is_there": "その ComfyUI にはもう Underlight の全体が {folder} に入っています。どの部分も含まれています。"
 }

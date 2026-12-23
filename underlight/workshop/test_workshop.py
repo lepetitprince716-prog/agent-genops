@@ -10,7 +10,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight import models
-from underlight.cards import drawing, holding, laying, shelf, trying
+from underlight.cards import drawing, giving as cards_giving, holding, laying, shelf, trying
 from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
@@ -519,7 +519,7 @@ class Giving(Bench):
 
     def give(self, card, **given):
         with mock.patch("getpass.getuser", return_value="mariette"):
-            answer = desk.give_card(self.chat, card, **given).result
+            answer = cards_giving.give_card(self.chat, card, **given).result
         return answer, Path(answer["file"]).read_text(encoding="utf-8")
 
     def test_nothing_private_goes_along(self):

@@ -67,6 +67,8 @@
  "desk.draw_like_this": "これで描く",
  "desk.give_back": "{name}を AI にまかせる",
  "desk.in_comfy": "ノードを見る",
+ "desk.give": "ワークフローを保存",
+ "desk.give.done": "ダウンロードに入れました",
  "desk.envelope.draw": "描く",
  "desk.envelope.line": "線画",
  "desk.envelope.colour": "着色",

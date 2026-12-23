@@ -57,8 +57,9 @@ def needed(around: Around) -> Iterator[Wrong]:
     for bundle, files in absent.items():
         if not files or not _begun(bundle, here) and (ready or bundle != next(iter(absent))):
             continue
-        weight = "spoils" if ready else "stops"
         renamed = [(file, strangers[file["bytes"]]) for file in files if file["bytes"] in strangers]
+        # A model nobody has fetched yet is an offer. Whatever is broken comes before it.
+        weight = "spoils" if ready else "stops" if renamed or len(files) < len(_files(bundle)) else "watch"
         for file, path in renamed:
             yield mendable("model_has_another_name", weight, path.name, file=path.name, right=file["name"])
         if not renamed:

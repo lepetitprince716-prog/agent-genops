@@ -33,9 +33,11 @@ def tells(function: Callable[[Call, sheets.Version], dict[str, Any]]) -> Callabl
     return function
 
 
-@operation()
+@operation(offline=True)
 def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: your last sheet."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
+    if not requests.is_known(id):  # a question may wait in this very program
+        call.running()
     if id.startswith("t-"):
         task = tasks.wait(id, call.patience)
         if task.trouble:
@@ -182,7 +184,7 @@ def ask_person(
     return Answer({"asked": request.id}, Next("wait", {"id": request.id}, call.say("hub.next.person_chooses")))
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",), writes=True, offline=True)
 def answer_request(
     call: Call,
     id: Annotated[str, "The question."],

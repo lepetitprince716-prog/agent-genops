@@ -552,6 +552,19 @@ class Page(unittest.TestCase):
         self.assertEqual(self.played(code), [test_wishes.best(one, wishes) for one in said])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_page_with_few_cards_offers_only_what_they_do(self):
+        code = """
+            const { desk, hears, isLettered } = await import('./state.js')
+            const brought = { id: 'v1', card: '', source: '', picture: 'p' }, card = (id, envelope, takes = { base: 'picture' }) => ({ id, envelope, takes, models: [] })
+            const told = (cards, lettering) => { Object.assign(desk, { cards, lettering, sheet: { id: 's', versions: [brought], now: 'v1' } }); return [isLettered(brought), hears(brought)] }
+            const words = card('text_to_picture', 'draw', { idea: 'words' })
+            const all = [told([words, card('circle_it', 'change')], ''), told([words, card('lettering', 'use')], 'lettering')]
+            const drawn = { ...brought, card: 'text_to_picture' }, titled = { ...brought, card: 'lettering' }
+            console.log(JSON.stringify([...all, hears(drawn), isLettered(titled)]))
+        """
+        self.assertEqual(self.played(code), [[False, True], [False, False], True, True])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_way_of_a_picture_has_what_nothing_came_from_at_its_side(self):
         code = """
             const source = await (await import('node:fs/promises')).readFile('way.js', 'utf8')

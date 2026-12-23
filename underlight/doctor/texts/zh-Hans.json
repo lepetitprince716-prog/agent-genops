@@ -40,8 +40,6 @@
  "doctor.did.drawn_again": "正在去掉这个毛病重画，原来那张还留着。",
  "trouble.repair_did_not_hold": "这样修还不够，问题还在：{what}",
  "trouble.repair_did_not_hold.repair": "恢复原样",
- "trouble.ask_on_the_desk": "这项修理要你点头，可是画桌没开着。{what}",
- "trouble.ask_on_the_desk.open_desk": "打开画桌",
  "trouble.nothing_to_put_back": "没有叫 {given} 的修理可以撤回。最近的几次：{known}。",
  "trouble.file_in_use": "{file} 正被别的程序占用。关掉那个程序再试一次。",
  "trouble.packs_not_tried": "上次正常启动之后新加的：{packs}。",

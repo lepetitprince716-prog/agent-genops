@@ -40,8 +40,6 @@
  "doctor.did.drawn_again": "その問題を除いて描き直しています。前の絵も残ります。",
  "trouble.repair_did_not_hold": "この修理では足りませんでした。まだ残っています：{what}",
  "trouble.repair_did_not_hold.repair": "元に戻す",
- "trouble.ask_on_the_desk": "この修理には許可が必要ですが、机が閉じています。{what}",
- "trouble.ask_on_the_desk.open_desk": "机を開く",
  "trouble.nothing_to_put_back": "取り消せる修理 {given} はありません。最近のもの：{known}。",
  "trouble.file_in_use": "{file} はほかのプログラムが使用中です。そのプログラムを閉じてから、もう一度試してください。",
  "trouble.packs_not_tried": "前回正常に起動したあとに増えたもの：{packs}。",
