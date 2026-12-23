@@ -1,5 +1,7 @@
 const NS = 'http://www.w3.org/2000/svg', INCH = 25.4
-const DOOR = { wide: 900, high: 2050 }, EYE = 1520, ROOM = 2500, HAND = 190
+const DOOR = { wide: 900, high: 2050 }, EYE = 1520, ROOM = 2500
+/** A new pencil is as long everywhere. `slot` is what it takes up when it lies a little askew. */
+const PENCIL = { long: 175, thick: 8, slot: 34 }
 const LARGE = 320
 const element = (tag, given = {}, ...inside) => {
   const made = Object.assign(document.createElement(tag), given)
@@ -9,7 +11,7 @@ const element = (tag, given = {}, ...inside) => {
 
 /**
  * What one wants to hold, how large, and who prints it. Returns the element with the choices and `scene`, the print in its true size beside a
- * door or a hand. `turn(place)` is called when something else is wanted, `show(seen)` takes what `show_save` answered.
+ * door or a pencil. `turn(place)` is called when something else is wanted, `show(seen)` takes what `show_save` answered.
  */
 export function paper({ things, say, language, turn }) {
   const number = (value, digits = 1) => value.toLocaleString(language, { maximumFractionDigits: digits, useGrouping: false })
@@ -20,8 +22,11 @@ export function paper({ things, say, language, turn }) {
   const own = element('span', { className: 'own', hidden: true }, wide, ' × ', high, units)
   const ways = element('div', { className: 'ways', role: 'radiogroup', ariaLabel: say('saving.way') })
   const choices = element('div', { className: 'paper' }, kinds, element('div', { className: 'line' }, sizes, own, ways))
-  const scene = element('div', { className: 'scene' }), room = document.createElementNS(NS, 'svg'), print = element('div', { className: 'print' }), hand = element('img', { className: 'hand', alt: '', src: new URL('hand.webp', import.meta.url).href })
-  scene.append(room, print, hand)
+  const scene = element('div', { className: 'scene' }), room = document.createElementNS(NS, 'svg'), print = element('div', { className: 'print' }), pencil = document.createElementNS(NS, 'svg')
+  pencil.classList.add('pencil')
+  pencil.setAttribute('viewBox', `0 0 ${PENCIL.thick} ${PENCIL.long}`)
+  pencil.innerHTML = PENCIL_DRAWN
+  scene.append(room, print, pencil)
   new ResizeObserver(place_).observe(scene)
 
   function side(name) {
@@ -64,18 +69,18 @@ export function paper({ things, say, language, turn }) {
     if (!seen?.size || !box.width) return
     const [across, tall] = seen.size, onWall = Math.max(across, tall) > LARGE && thing.id !== 'sheet'
     scene.classList.toggle('wall', onWall)
-    hand.hidden = onWall
+    pencil.toggleAttribute('hidden', onWall)
     room.toggleAttribute('hidden', !onWall)
-    const each = onWall ? box.height / ROOM : Math.min(box.width / (across + 28 + HAND * 0.62 + 40), box.height / (Math.max(tall, HAND) + 50))
+    const each = onWall ? box.height / ROOM : Math.min(box.width / (across + 24 + PENCIL.slot + 40), box.height / (Math.max(tall, PENCIL.long) + 40))
     const put = (what, left, top, wide, high) => Object.assign(what.style, { left: `${left}px`, top: `${top}px`, width: `${wide * each}px`, height: `${high * each}px` })
     if (onWall) {
       const span = box.width / each, door = Math.min(span * 0.06, 260) - (span < 1900 ? DOOR.wide * 0.62 : 0), free = door + DOOR.wide + 90
       doorway(span, door)
       put(print, (free + Math.max((span - free - across) / 2, 20)) * each, (ROOM - 150 - Math.max(EYE, tall / 2 + 700) - tall / 2) * each, across, tall)
     } else {
-      const total = (across + 28 + HAND * 0.62) * each, left = (box.width - total) / 2, foot = box.height / 2 + Math.max(tall, HAND) * each / 2
-      put(print, left, foot - tall * each, across, tall)
-      put(hand, left + (across + 28) * each, foot - HAND * each, HAND * 0.62, HAND)
+      const left = (box.width - (across + 24 + PENCIL.slot) * each) / 2, middle = box.height / 2
+      put(print, left, middle - tall / 2 * each, across, tall)
+      put(pencil, left + (across + 24 + (PENCIL.slot - PENCIL.thick) / 2) * each, middle - PENCIL.long / 2 * each, PENCIL.thick, PENCIL.long)
     }
     const { window: part, picture_mm: inside, picture, round } = seen
     print.classList.toggle('round', Boolean(round))
@@ -84,7 +89,7 @@ export function paper({ things, say, language, turn }) {
     const image = print.firstChild ?? print.appendChild(element('img', { alt: '' }))
     if (image.src !== picture) image.src = picture
     ;['left', 'top', 'width', 'height'].forEach((name, n) => { image.style[name] = `${inner[n] * 100}%` })
-    scene.setAttribute('aria-label', say(onWall ? 'saving.beside_door' : 'saving.beside_hand'))
+    scene.setAttribute('aria-label', say(onWall ? 'saving.beside_door' : 'saving.beside_pencil'))
     scene.setAttribute('role', 'img')
   }
 
@@ -115,3 +120,8 @@ export function paper({ things, say, language, turn }) {
     measured: ({ size, round }) => { const one = { wide: size[0], high: size[1], round }; return [`${measure(one)} cm`, `${number(size[0] / INCH)}${round ? '' : ` × ${number(size[1] / INCH)}`} in`] }
   }
 }
+
+const PENCIL_DRAWN = `
+  <path d="M0 26V167H8V26Z" fill="#2F6FD6"/><path d="M0 26V167H2V26Z" fill="#5A90E4"/><path d="M6 26V167H8V26Z" fill="#20509F"/>
+  <path d="M0 26L3.1 6H4.9L8 26Q7 23.6 6 26Q4 22.6 2 26Q1 23.6 0 26Z" fill="#E9CFA5"/><path d="M3.1 6L4 0L4.9 6Q4 7 3.1 6Z" fill="#24333A"/>
+  <path d="M0 167H8V173Q8 175 6 175H2Q0 175 0 173Z" fill="#F1F5F3"/><path d="M6 167H8V173Q8 175 6 175Z" fill="#C9D5D1"/>`

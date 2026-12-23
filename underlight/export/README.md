@@ -25,7 +25,7 @@ A place is also any size as one writes it, with who prints it behind: `30x40cm`,
 | `photo` | a JPG of exactly that size, for a photo printer |
 | `sheet` | a PDF with the whole picture inside the edge a copier leaves white, to be printed at 100 % |
 
-`THINGS` holds what the page offers in the card `to_print`: a thing, who can print it, the sizes it comes in. `../desk/page/saving/paper.js` shows it at its true size beside a door or a hand.
+`THINGS` holds what the page offers in the card `to_print`: a thing, who can print it, the sizes it comes in. `../desk/page/saving/paper.js` shows it at its true size beside a door or a pencil.
 
 ## What bites
 

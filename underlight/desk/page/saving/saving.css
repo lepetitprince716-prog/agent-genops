@@ -27,7 +27,7 @@
 .print { position: absolute; overflow: hidden; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 36 42 / .45), 0 5px 14px rgb(20 36 42 / .3) }
 .print.round { border-radius: 50% }
 .print img { position: absolute; max-width: none }
-.hand { position: absolute; mix-blend-mode: multiply; object-fit: fill }
+.scene .pencil { inset: auto; overflow: visible; rotate: 9deg; filter: drop-shadow(.6px 1.4px 1.6px rgb(20 40 46 / .45)) }
 
 .paper { display: grid; gap: 10px }
 .paper label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 5px; cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums }
