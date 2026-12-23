@@ -5,6 +5,7 @@ import ast
 import json
 import warnings
 from collections.abc import Iterator
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -19,19 +20,46 @@ class Known:
     choices: tuple[Any, ...] = ()
 
 
+_State = tuple[int, int]
+_read: ContextVar[dict[Path, _State]] = ContextVar("read")
+_kept: dict[tuple[Path, str], tuple[dict[Path, _State], dict[str, Known]]] = {}
+
+
 def words(root: Path, places: list[dict[str, Any]], program: str) -> dict[str, Known]:
-    """Empty when the text tells nothing: then nothing may be left out because of it."""
+    """Empty when the text tells nothing: then nothing may be left out because of it. Kept until one of the files it was read from changes: people update a trainer while ComfyUI runs."""
+    asked = root, json.dumps(places).replace("{program}", program)
+    read, found = _kept.get(asked, ({}, {}))
+    if not read or any(_state(path) != then for path, then in read.items()):
+        read = {}
+        before = _read.set(read)
+        try:
+            found = _words(root, json.loads(asked[1]))
+        finally:
+            _read.reset(before)
+        _kept[asked] = read, found
+    return found
+
+
+def _state(path: Path) -> _State:
     try:
-        changed = (root / program).stat().st_mtime_ns
+        there = path.stat()
+        return there.st_mtime_ns, there.st_size
     except OSError:
-        changed = 0
-    return _words(root, json.dumps(places).replace("{program}", program), changed)
+        return 0, 0
 
 
-@lru_cache(maxsize=128)
-def _words(root: Path, places: str, changed: int) -> dict[str, Known]:
+def _reads(path: Path) -> _State:
+    state = _state(path)
+    if (read := _read.get(None)) is not None:
+        read[path] = state
+    return state
+
+
+def _words(root: Path, places: list[dict[str, Any]]) -> dict[str, Known]:
     found: dict[str, Known] = {}
-    for place in json.loads(places):
+    for pattern in (pattern for place in places for where in place.values() if isinstance(where, list) for pattern in where if "*" in pattern):
+        _reads((root / pattern).parent)
+    for place in places:
         for reader, where in place.items():
             if reader == "follows":
                 known = _follow(root, where)
@@ -46,13 +74,13 @@ def _words(root: Path, places: str, changed: int) -> dict[str, Known]:
 
 def _tree(file: Path) -> ast.Module | None:
     try:
-        return _parsed(file, file.stat().st_mtime_ns)
+        return _parsed(file, _reads(file))
     except (OSError, SyntaxError, ValueError):
         return None
 
 
 @lru_cache(maxsize=256)
-def _parsed(file: Path, changed: int) -> ast.Module:
+def _parsed(file: Path, state: _State) -> ast.Module:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         return ast.parse(file.read_text(encoding="utf-8-sig", errors="replace"))
@@ -158,6 +186,7 @@ def _schema(file: Path) -> Iterator[Known]:
         for one in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
             yield from inside(one)
 
+    _reads(file)
     try:
         yield from inside(json.loads(file.read_text(encoding="utf-8-sig")))
     except (OSError, ValueError):

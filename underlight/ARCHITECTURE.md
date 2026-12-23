@@ -215,6 +215,6 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 
 ## Checking a change
 
-`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. A part in which no test is found has failed.
+`python check.py` runs every part's tests side by side, `python check.py hub cards` only those. Use the Python that runs ComfyUI. A part that needs its own runner has a `tests` folder with a `__main__.py`. What takes minutes is named in `APART` and runs beside its part. A part in which no test is found has failed.
 
 `python hub/walk.py` goes through all three doors of a running desk and prints one line per promise. `UNDERLIGHT_COMFY=<ComfyUI folder> python check.py hub` starts a ComfyUI of its own on the processor, kills it in the middle of drawing, and looks at what is left.

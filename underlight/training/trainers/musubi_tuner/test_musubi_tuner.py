@@ -46,7 +46,8 @@ class MusubiTuner(Place):
                "gradient_checkpointing": True, "optimizer_type": "adamw8bit", "learning_rate": 1e-4, "timestep_sampling": "shift", "discrete_flow_shift": 2.5, "weighting_scheme": "none", "save_state": True, "seed": 42}
         self.assertEqual({name: told.get(name) for name in ran}, ran)
         self.assertEqual((told["max_train_steps"], told["save_every_n_steps"]), (640, 160))
-        data = read_toml(self.place / "run" / "part1" / "data.toml")
+        self.assertIn("[general]", (self.place / "run" / "part1" / "data.toml").read_text(encoding="utf-8"))
+        data = handing.hand(trainers.begin(self.plan(source=str(self.base / "m")), self.place, 1)).files["data.toml"]
         self.assertEqual((data["general"]["resolution"], data["datasets"][0]["cache_directory"]), ([768, 768], handing.slashed(self.place / "run" / "prepared")))
         self.assertTrue(data["datasets"][0]["image_directory"].startswith(handing.slashed(self.place)))
 

@@ -18,14 +18,20 @@ LIMIT = 480
 # Suites run side by side, so none of them may take every core for its arithmetic.
 THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
 WATCHED = "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True); unittest.main(module=None)"
+# These take minutes and run beside their part instead of in it.
+APART = ("cards/tour",)
 
 
 def suites(part: str) -> list[tuple[str, Path, list[str]]]:
     runners = [path.parent for path in sorted((HERE / part).glob("**/tests/__main__.py"))]
     found = [(f"{part}/{folder.parent.relative_to(HERE / part).as_posix()}".removesuffix("/."), folder.parent, [str(folder)]) for folder in runners]
-    loose = [path for path in (HERE / part).glob("**/test_*.py") if not any(path.is_relative_to(folder) for folder in runners)]
-    if loose or not runners:
-        found.append((part, HERE.parent, ["-c", WATCHED, str(LIMIT), "discover", "-s", f"{HERE.name}/{part}", "-p", "test_*.py", "-t", "."]))
+    loose = {part: [], **{name: [] for name in APART if name.startswith(f"{part}/")}}
+    for path in sorted((HERE / part).glob("**/test_*.py")):
+        if not any(path.is_relative_to(folder) for folder in runners):
+            loose[next((name for name in loose if name != part and path.is_relative_to(HERE / name)), part)].append(path)
+    for name, tests in loose.items():
+        if tests or (name == part and not runners):
+            found.append((name, HERE.parent, ["-c", WATCHED, str(LIMIT), *(".".join(path.relative_to(HERE.parent).with_suffix("").parts) for path in tests or [HERE / part])]))
     return found
 
 

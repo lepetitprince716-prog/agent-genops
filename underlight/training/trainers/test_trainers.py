@@ -160,6 +160,16 @@ class Asked(Place):
         found = knowing.words(self.base / "sd", [{"fields": ["a.py"], "defaults": ["a.py"], "asks": ["a.py"], "schema": ["s.json"]}], "a.py")
         self.assertEqual((found["lr"].default, found["epochs"].default, "conv_dim" in found, found["rank"].default, found["deep"].choices), (1e-4, 100, True, 4, ("a",)))
 
+    def test_a_trainer_updated_while_comfyui_runs_is_read_again(self):
+        self.text("sd/more/a.py", "class A:\n    one: int = 1\n")
+        asked = self.copy(), [{"follows": "{program}"}, {"fields": ["more/*.py"]}], "anima_train_network.py"
+        before = knowing.words(*asked)
+        self.assertIs(knowing.words(*asked), before)
+        self.copy("brand_new")
+        self.text("sd/more/b.py", "class B:\n    two: int = 2\n")
+        self.assertEqual({"brand_new", "two"} & set(before), set())
+        self.assertTrue({"brand_new", "one", "two"} <= set(knowing.words(*asked)))
+
     def test_an_old_copy_is_handed_only_what_it_knows_and_the_loss_is_told(self):
         plan = plan_of(self.place, recipes.recipes()["anima-style"], "sd-scripts", 16, source=str(self.copy()), ours=False)
         plan = trainers.begin(replace(plan, values={**plan.values, "blocks_out": 10}), self.place, 1)
