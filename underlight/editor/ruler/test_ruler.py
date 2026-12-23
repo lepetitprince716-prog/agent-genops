@@ -92,6 +92,15 @@ class Judge(unittest.TestCase):
         self.assertFalse(found["pictures"].reached)
         self.assertEqual(places["picture_part"], {"a (a)": 80, "b (b)": 0})
 
+    def test_a_picture_that_is_dimmed_or_tinted_is_not_the_one_in_the_file(self):
+        def shown(colour):
+            places = [{"screen": [at, 10, at + 20, 40], "colour": [200, 150, 100]} for at in range(0, 200, 20)]
+            return self.level(ground=colour, sheets=[{**sheet("a", [0, 0, 200, 100]), "colours": places}])[0]["picture_true"]
+
+        self.assertEqual((shown((200, 150, 100)).value, shown((200, 150, 100)).reached), (0, True))
+        self.assertEqual((shown((178, 134, 89)).value, shown((178, 134, 89)).reached), (22, False))
+        self.assertIsNone(self.level(sheets=[sheet("a", [0, 0, 100, 100])])[0]["picture_true"].value)
+
     def test_the_edges_of_a_goal_reach_it(self):
         for zoom, reached in ((0.89, False), (0.9, True), (1.1, True), (1.11, False)):
             self.assertEqual(self.level(zoom=zoom)[0]["zoom"].reached, reached, zoom)

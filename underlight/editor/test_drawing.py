@@ -14,7 +14,7 @@ def box(left, top, right, bottom, edges=0):
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
 class Page(unittest.TestCase):
     def ask(self, what):
-        given = {**{name: "ways.js" for name in ("clear", "traced", "way")}, **{name: "stages.js" for name in ("intoInk", "keep")}}
+        given = {**{name: "ways.js" for name in ("clear", "hook", "traced", "way")}, **{name: "stages.js" for name in ("intoInk", "keep")}}
         code = "".join(f"const {{ {name} }} = await import({json.dumps((HERE / file).as_uri())}); " for name, file in given.items()) + f"console.log(JSON.stringify({what} ?? null))"
         done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -51,6 +51,18 @@ class Ways(Page):
     def test_sheets_pulled_apart_get_a_curve_and_sheets_on_each_other_get_none(self):
         self.assertFalse(self.way(box(0, 0, 100, 100), box(300, 400, 500, 600))["plain"])
         self.assertIsNone(self.way(box(0, 0, 300, 300), box(100, 100, 400, 400)))
+
+    def test_no_curve_is_squeezed_into_a_narrow_gutter_behind(self):
+        self.assertIsNone(self.way(box(376, 482, 744, 785), box(16, 160, 356, 472, 10)))
+        self.assertIsNotNone(self.way(box(600, 482, 744, 785), box(16, 160, 356, 472, 10)))
+
+    def test_a_sheet_under_another_one_turns_into_the_next_from_below(self):
+        one, other = box(240, 645, 584, 770, 10), box(640, 218, 1096, 657, 10)
+        its = self.ask(f"hook({json.dumps(one)}, {json.dumps(other)})")
+        self.assertEqual((its["x"], its["y"]), (604, 707.5))
+        self.assertTrue(640 < its["x"] + its["end"][0] < 1096)
+        self.assertEqual(its["y"] + its["end"][1], 677)
+        self.assertIsNone(self.ask(f"hook({json.dumps(one)}, {json.dumps(box(640, 218, 1096, 700, 10))})"))
 
     def test_a_curve_goes_around_a_corner_when_the_gutter_is_narrow(self):
         one, other = box(0, 1200, 560, 1700), box(580, 0, 1500, 700)

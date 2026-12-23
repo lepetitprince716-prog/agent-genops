@@ -63,7 +63,7 @@ export function skinFromPicture(img, { dark = false } = {}) {
     you, youOff: dark ? hex(Math.max(0.7, own.L - 0.04), Math.max(0.12, own.C), own.h) : you, youInk: contrast('#241505', you) > READABLE ? '#241505' : '#ffffff',
     picture, words: on(dark ? 0.78 : 0.5, 0.1, words), model: on(dark ? 0.76 : 0.5, 0.03, broad.h), time: on(dark ? 0.78 : 0.5, 0.13, broad.h + 0.5), wrong: dark ? '#ff9a8b' : '#b32a1d', wrongInk: dark ? '#2a0a06' : '#ffffff',
     arrow: picture, arrowLit: dark ? hex(0.9, 0.06, wire) : picture, run: hex(0.55, 0.16, wire), bar: sheet, barWell: well,
-    shadow: dark ? 'rgb(0 0 0 / .55)' : clear(hex(0.3, 0.05, broad.h), 0.42), side: clear(lamp, 1).slice(4, -4), sideBy: dark ? '.2' : '0', leafOff: dark ? '#04090a' : hex(0.56, 0.04, broad.h), leafLit: hex(0.72, 0.05, second.h), leafBy: dark ? '13%' : '22%', veil: dark ? '.24' : '0',
+    shadow: dark ? 'rgb(0 0 0 / .55)' : clear(hex(0.3, 0.05, broad.h), 0.42), side: clear(lamp, 1).slice(4, -4), sideBy: dark ? '.2' : '0', leafOff: dark ? '#04090a' : hex(0.56, 0.04, broad.h), leafLit: hex(0.72, 0.05, second.h), leafBy: dark ? '13%' : '22%',
     halo: dark ? `0 0 10px 1px ${clear(lamp, 0.62)}, 0 0 58px 12px ${clear(hex(0.89, 0.04, second.h), 0.3)}, 0 0 210px 60px ${clear(hex(0.82, 0.05, second.h), 0.17)}` : '0 0 0 1px #fff, 0 0 12px 3px rgb(255 255 255 / .9), 0 0 60px 18px rgb(255 255 255 / .6), 0 0 190px 60px rgb(255 255 255 / .3)',
   }
 }

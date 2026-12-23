@@ -213,11 +213,15 @@ function pictureOn(element, wide) {
 
 function hangUp(graph, its, all) {
   const outer = ([left, top, wide, high]) => [left, top - HEAD, wide, high + HEAD], file = new Map(all.map(({ node }) => [String(node.id), outer(its.file.get(String(node.id)))]))
-  const laid = hang(file, new Map(all.map(({ node, element, role }) => {
-    const id = String(node.id), [, , wide, high] = file.get(id), { least, wants } = needs(element, wide, 0), all = Math.max(least, Math.min(wants, high)) + pictureOn(element, wide)
+  const asked = new Map(all.map(({ node, element }) => [node, { ...needs(element, file.get(String(node.id))[2], 0), paper: pictureOn(element, file.get(String(node.id))[2]) }]))
+  const hung = words => hang(file, new Map(all.map(({ node, role }) => {
+    const id = String(node.id), high = file.get(id)[3], { least, wants, paper } = asked.get(node), all = Math.max(least, words ? wants : Math.min(wants, high)) + paper
     // A picture that went in is there to be recognised, and leaves the room to the others.
-    return [id, role === 'gives' || paints(node) ? all : Math.max(Math.min(all, high), least)]
+    return [id, role === 'gives' || paints(node) || (words && !paper) ? all : Math.max(Math.min(all, high), least)]
   })))
+  // All words are shown as long as everything stays in view at full size.
+  const room = tableInside(false), whole = hung(true), ends = [...whole.values()]
+  const laid = Math.max(...ends.map(([, top, , high]) => top + high)) - Math.min(...ends.map(([, top]) => top)) <= room.bottom - room.top ? whole : hung(false)
   for (const { node, element } of all) {
     const [left, top, wide, high] = laid.get(String(node.id))
     put(node, [left, top + HEAD, wide, high - HEAD])
@@ -243,25 +247,28 @@ function put(node, box) {
 export function trim() {
   for (const { node, element } of sheets()) {
     if (element?.dataset.ulLaid !== 'picture') continue
-    const more = parseFloat(element.style.getPropertyValue('--node-height')) - node.size[1] - TITLE
-    if (more > 1) element.style.setProperty('--ul-more', `${more}px`)
-    else element.style.removeProperty('--ul-more')
+    const more = parseFloat(element.style.getPropertyValue('--node-height')) - node.size[1] - TITLE, now = more > 1 ? `${more}px` : ''
+    if (element.style.getPropertyValue('--ul-more') !== now) element.style.setProperty('--ul-more', now)
   }
 }
 
 /** ComfyUI gives a sheet with a picture more height a while after a control came onto it, and then nobody lays it again. */
 const AGAIN = 6, WITHIN = 3000
 let tries = [], pictures = new Map()
+const isHigher = ({ target }) => target.isConnected && target.offsetHeight > pictures.get(target) + 2
 const grown = new ResizeObserver(all => {
   const now = performance.now()
-  if (!all.some(({ target }) => target.isConnected && target.offsetHeight > pictures.get(target) + 2)) return
+  if (!all.some(isHigher)) return
   tries = tries.filter(at => now - at < WITHIN)
   if (tries.push(now) <= AGAIN) layAgain()
 })
+/** The 232 px come and go when they like, also while nobody may lay the sheets. */
+const told = new MutationObserver(trim)
 function watchPictures() {
   grown.disconnect()
+  told.disconnect()
   pictures = new Map(sheets().filter(({ element }) => element?.dataset.ulLaid === 'picture').map(({ node, element }) => [element, node.size[1] + TITLE]))
-  for (const element of pictures.keys()) grown.observe(element)
+  for (const element of pictures.keys()) grown.observe(element), told.observe(element, { attributes: true, attributeFilter: ['style'] })
 }
 
 let due = 0
@@ -279,6 +286,7 @@ export function layAgain() {
 
 export function letGo() {
   grown.disconnect()
+  told.disconnect()
   page.querySelectorAll('.lg-node[data-ul-laid]').forEach(element => {
     delete element.dataset.ulLaid
     element.style.removeProperty('--ul-more')

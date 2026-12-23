@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 Range = tuple[float, float]
 Box = tuple[float, float, float, float]
@@ -34,6 +34,7 @@ GOALS: dict[str, tuple[str, Range, Range]] = {
     "contrast": ("lowest contrast", (5.5, float("inf")), (5.5, float("inf"))),
     "pictures": ("pictures, % of all sheets", (50, 100), FREE),
     "picture_part": ("picture, % of its own sheet", FREE, FREE),
+    "picture_true": ("picture, largest difference from its file", (0, 8), (0, 8)),
     "red": ("red frames", NONE, NONE),
     "notices": ("notices", NONE, NONE),
     "stock": ("ComfyUI's path, panels, enter buttons", NONE, NONE),
@@ -80,6 +81,7 @@ def level(read: dict[str, Any], shots: list[Image.Image], outside: bool) -> tupl
     readable = [text for text in texts if text["contrast"] is not None]
     crossings = [[read["lines"][one]["id"], read["lines"][other]["id"]] for one, other in combinations(range(len(lines)), 2) if cross(lines[one], lines[other])]
     over = [f"{line['id']} over {name}" for line in read["lines"] for name in _under(line["points"], boxes)]
+    untrue = {name: far for name, sheet in zip(boxes, sheets) if (far := _untrue(sheet.get("colours", []), shots)) is not None}
     hidden = [f"{name}: {sheet['hidden']}" for name, sheet in zip(boxes, sheets) if sheet["hidden"]]
     smallest_goal = GOALS["text_smallest"][1 if outside else 2][0]
     whole = sum(_area(box) for box in boxes.values())
@@ -95,10 +97,12 @@ def level(read: dict[str, Any], shots: list[Image.Image], outside: bool) -> tupl
         "contrast": min((text["contrast"] for text in readable), default=None),
         "pictures": round(100 * sum(pictures.values()) / whole) if whole else None,
         "picture_part": round(100 * sum(pictures[name] for name in owners) / sum(_area(boxes[name]) for name in owners)) if owners else None,
+        "picture_true": max(untrue.values(), default=None),
         "red": len(read["red"]), "notices": len(read["notices"]), "stock": len(read["stock"]),
     }
     places = {
         "hidden": hidden, "overlaps": covers, "gaps": gaps, "ragged": ragged, "crossings": crossings, "lines_over": over, "red": read["red"], "notices": read["notices"], "stock": read["stock"],
+        "picture_true": untrue,
         "picture_part": {name: round(100 * pictures[name] / _area(boxes[name])) for name in owners},
         "text_smallest": sorted(_once(texts), key=lambda text: text["px"])[:5], "contrast": sorted(_once(readable), key=lambda text: text["contrast"])[:5],
         "contrast_not_seen": len(texts) - len(readable),
@@ -125,6 +129,14 @@ def contrast(one: tuple[float, ...], other: tuple[float, ...]) -> float:
 def _light(colour: tuple[float, ...]) -> float:
     red, green, blue = [part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4 for part in (value / 255 for value in colour[:3])]
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def _untrue(places: list[dict[str, Any]], shots: list[Image.Image]) -> int | None:
+    """How far the screen is from the file where they differ most, 0 to 255. A few places may lie under a dot or a line, so the worst twentieth is left out."""
+    if not places:
+        return None
+    far = sorted(max(abs(seen - wanted) for seen, wanted in zip(ImageStat.Stat(shots[0].crop(tuple(round(side) for side in place["screen"]))).mean, place["colour"])) for place in places)
+    return round(far[int((len(far) - 1) * 0.95)])
 
 
 def _text_contrast(text: dict[str, Any], shots: list[Image.Image]) -> float | None:

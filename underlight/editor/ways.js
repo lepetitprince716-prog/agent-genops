@@ -4,7 +4,7 @@ const TURNED = { right: [0, 1, 0], down: [90, 0, 1], left: [180, -1, 0], up: [-9
 const middle = (low, high) => (low + high) / 2
 
 /** From edge to edge at the middle of what both share, or at the height `came` of the arrow that leads into the first one, so that a row reads as one line.
- *  Sheets that share nothing get a calm curve, and sheets that lie on each other get nothing. */
+ *  Sheets that share nothing get a calm curve. Sheets that lie on each other, or around a corner in a narrow gutter behind, get nothing. */
 export function way(from, to, came) {
   const top = Math.max(from.top, to.top), bottom = Math.min(from.bottom, to.bottom), left = Math.max(from.left, to.left), right = Math.min(from.right, to.right)
   const beside = bottom - top > SHORTEST, below = right - left > SHORTEST
@@ -31,6 +31,8 @@ function curved(from, to) {
   const back = to.right <= from.left, side = back ? -1 : 1
   let x = back ? from.left - AWAY : from.right + from.edges + AWAY, y = middle(from.top, from.bottom)
   let wide = (back ? to.right + to.edges + AWAY : to.left - AWAY) - x, high = middle(to.top, to.bottom) - y, bend = [wide / 2, 0, wide / 2, high]
+  // Around the corner into the column before, with a finger's breadth between all of them, there is no way one could follow.
+  if (back && -wide < NARROW) return null
   if (!back && wide < NARROW) {
     const over = from.bottom <= to.top + SHORTEST
     x = from.right - Math.min(INSET, (from.right - from.left) / 2)
@@ -43,6 +45,15 @@ function curved(from, to) {
     x, y, end: [wide, high], bend, turn: 0, plain: false,
     shaft: `M0 0C${bend} ${wide} ${high}`, head: `M${wide - side * 10.5} ${high - 9}L${wide} ${high}L${wide - side * 9.5} ${high + 9.5}`,
   }
+}
+
+/** Out at the side and up or down into the other: for a sheet that has another one between itself and the gutter. Null where there is no room to turn. */
+export function hook(from, to) {
+  const x = from.right + from.edges + AWAY, y = middle(from.top, from.bottom), up = to.bottom <= y, end = up ? to.bottom + to.edges + AWAY : to.top - AWAY
+  const wide = to.left + Math.min(INSET, (to.right - to.left) / 2) - x, high = end - y, side = up ? -1 : 1
+  if (wide < CORNER || high * side < SHORTEST) return null
+  const bend = [wide * .6, 0, wide, high * .3]
+  return { x, y, end: [wide, high], bend, turn: 0, plain: false, shaft: `M0 0C${bend} ${wide} ${high}`, head: `M${wide - 9} ${high - side * 10.5}L${wide} ${high}L${wide + 9.5} ${high - side * 9.5}` }
 }
 
 /** The same way without its head, where it lies on the table. */

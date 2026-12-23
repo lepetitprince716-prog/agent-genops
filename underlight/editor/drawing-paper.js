@@ -8,6 +8,7 @@ import { front, isInner, paints, sheets, standing } from './table.js'
 
 const SHAPES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const EDGE = 24, OVER = 9, SAME = .02
+const moves = () => front().nodes.some(({ type }) => /^Save(Video|Animated|WEBM)/.test(type))
 const outside = () => front().nodes.map(node => ({ node }))
 const papers = new WeakMap()
 
@@ -55,6 +56,17 @@ function lieWhole({ element, picture }, width, top, height) {
   Object.assign(picture.style, { left: `${(width - w) / 2}px`, top: `${top + gap}px`, width: `${w}px`, height: `${h}px` })
 }
 
+const pictureOn = element => element?.querySelector('.image-preview [role=region] img')
+/** The other given picture of the same shape lies behind each one, to be seen where that has a hole. */
+function lieBehind(given) {
+  const pictures = given.map(({ element }) => pictureOn(element)).filter(picture => picture?.naturalWidth)
+  for (const { element } of given) {
+    const own = pictureOn(element), other = pictures.find(each => each !== own && each.naturalWidth === own?.naturalWidth && each.naturalHeight === own?.naturalHeight)
+    if (other) element.style.setProperty('--ul-behind', `url("${other.src}")`)
+    else element.style.removeProperty('--ul-behind')
+  }
+}
+
 const grown = new ResizeObserver(all => all.forEach(({ target }) => rule(papers.get(target))))
 
 function paperFor(node) {
@@ -82,17 +94,18 @@ function shows(element) {
 
 /** A picture runs to the edge of its sheet when it has the shape of it. Another one is shown whole, on the paper. */
 function fit(element) {
-  const picture = element.querySelector('.image-preview [role=region] img')
+  const picture = pictureOn(element)
   if (!picture) return
   const measure = () => {
     const box = picture.parentElement
     element.toggleAttribute('data-ul-fits', Math.abs(picture.naturalWidth / picture.naturalHeight * box.clientHeight / box.clientWidth - 1) <= SAME)
   }
-  picture.complete && picture.naturalWidth ? measure() : picture.addEventListener('load', measure, { once: true })
+  picture.complete && picture.naturalWidth ? measure() : picture.addEventListener('load', () => (measure(), soon()), { once: true })
 }
 
 function lay() {
   const all = sheets(), wanted = shape(isInner(all[0]?.node.graph) ? outside() : all)
+  lieBehind(all.filter(({ element, role }) => element && role === 'given'))
   for (const { node, element, role } of all) {
     if (!element) continue
     if (role === 'gives' || role === 'given') fit(element)
@@ -119,7 +132,7 @@ function lay() {
     paper.picture.hidden = true
     paper.element.classList.remove('ul-inlaid')
     // a picture that is only being fetched says nothing
-    const words = role !== 'gives' || moment().phase === 'done' ? '' : say('editor.blank')
+    const words = role !== 'gives' || moment().phase === 'done' ? '' : say(moves() ? 'editor.blank.moves' : 'editor.blank')
     if (paper.words.textContent !== words) paper.words.textContent = words
     own(node, 'blank', paper.element, { over: true })
     rule(paper)
@@ -134,6 +147,7 @@ standing(all => {
   changed.disconnect()
   pulled.disconnect()
   for (const element of document.querySelectorAll('[data-ul-blank], [data-ul-fits]')) for (const mark of ['data-ul-blank', 'data-ul-fits']) element.removeAttribute(mark)
+  for (const element of document.querySelectorAll('.lg-node[style*="--ul-behind"]')) element.style.removeProperty('--ul-behind')
   lay()
   for (const { element, role } of all) if (element && (role === 'gives' || role === 'given')) changed.observe(element, { childList: true, subtree: true }), pulled.observe(element)
 })

@@ -23,6 +23,7 @@
 .lg-node [data-widget-type=underlight]:has(.ul-fed) { order: -1; }
 .ul-fed { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 32px; font-size: 15px; }
 .ul-fed label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; min-width: 0; }
+.ul-fed .ul-wide { grid-column: 1 / -1; }
 .ul-fed span { flex: 1 1 auto; min-width: 3em; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lg-node .ul-fed :is(input:not([type=checkbox]), select, output) { flex: 0 1 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; field-sizing: content; appearance: none; margin: 0 -6px 0 0; padding: 1px 6px; border: 0; border-radius: 2px; background: none; color: var(--node-foreground); font: inherit; text-align: right; }
 .lg-node .ul-fed :is(input, select):hover { background: var(--ul-field); }
@@ -46,5 +47,5 @@
 :root[data-ul-parts] .lg-node[data-ul-role] textarea { padding: 4px 0 16px; mask-image: linear-gradient(#000 calc(100% - 18px), #0000); font-size: 15px; line-height: 23px; color: var(--node-foreground) !important; scrollbar-gutter: auto; scrollbar-width: thin; }
 
 .ul-blank.ul-inlaid { display: block; }
-.ul-blank img { position: absolute; border-radius: 0 0 3px 3px; opacity: calc(1 - (1 - var(--ul-on)) * var(--ul-veil)); }
+.ul-blank img { position: absolute; border-radius: 0 0 3px 3px; }
 .ul-inlaid > :not(img), .ul-blank img[hidden] { display: none; }

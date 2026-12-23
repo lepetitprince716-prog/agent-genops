@@ -10,7 +10,7 @@ import { turn } from './said.js'
 import { h, sign } from './signs.js'
 import { hostOf, isInner, markOf, sheets, standing } from './table.js'
 
-const page = document.documentElement, OUTSIDE = -10
+const page = document.documentElement, OUTSIDE = -10, LONG = 11
 /** What a sheet inside shows of its own: the way further in, and the values that reach it, to be turned where they work. */
 const known = new WeakMap()
 const comesIn = link => Number(link?.origin_id) === OUTSIDE
@@ -90,6 +90,7 @@ function show() {
     if (place.type === 'checkbox') place.checked = value
     else if (!field) place.textContent = short(value)
     else if (document.activeElement !== field) field.value = typeof value === 'number' ? short(value) : value
+    element.classList.toggle('ul-wide', String(value).length > LONG)
     place.classList.toggle('ul-mine', Boolean(source && held(source.widget.name)))
   }
 }

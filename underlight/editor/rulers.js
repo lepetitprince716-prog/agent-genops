@@ -94,7 +94,14 @@ export const knobAt = (id, style) => told?.knobs.find(knob => knob.id === id && 
 export const atOnce = () => Boolean(told?.takes.at_once)
 
 export const pictureAt = (version, file, more = {}) => `/underlight/picture/${current().sheet}/${version}?${new URLSearchParams({ ...more, file })}`
+let kept = null
+/** While the next one is drawn, what lay there before stays, so that nothing around the picture that comes up is empty. */
 function before() {
+  const { sheet } = current() ?? {}
+  if (!drawing()) kept = { sheet, its: compared() }
+  return kept?.sheet === sheet ? kept.its : null
+}
+function compared() {
   const version = topOf(), other = canCompare(version) && versionBefore()
   if (!other) return null
   const names = Object.keys({ ...other.settings, ...version.settings }).filter(name => !NOT_COMPARED.includes(name) && (values()[name] || told?.knobs.some(({ id }) => id === name)))
@@ -165,7 +172,7 @@ const cover = document.head.appendChild(document.createElement('style'))
 function stand() {
   const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
   if (stands === 'ulKnobs' in page.dataset && (!stands || (stoodFor[0] === told && stoodFor[1] === now.node))) return
-  stoodFor = [told, now.node]
+  stoodFor = [told, now?.node]
   const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
   const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []

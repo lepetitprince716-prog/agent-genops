@@ -97,6 +97,30 @@ export function reader() {
     return [...by].map(([name, share]) => `${share} % ${name}`).join(', ')
   }
 
+  const GRID = [12, 8]
+  /** The colours a picture's file has at 96 places, and where on the screen each of them ought to be. Places that are cut off, covered or see-through are null. */
+  function coloursOf(image) {
+    const box = image.getBoundingClientRect(), { naturalWidth: wide, naturalHeight: high } = image, fit = getComputedStyle(image).objectFit
+    if (!image.complete || !wide || Math.min(box.width, box.height) < SMALLEST_PICTURE) return null
+    const by = fit === 'cover' ? Math.max(box.width / wide, box.height / high) : fit === 'contain' ? Math.min(box.width / wide, box.height / high) : 0
+    const w = by ? wide * by : box.width, h = by ? high * by : box.height, x = (box.left + box.right - w) / 2, y = (box.top + box.bottom - h) / 2
+    const paper = document.createElement('canvas'), [columns, rows] = GRID
+    Object.assign(paper, { width: Math.round(w), height: Math.round(h) })
+    const paint = paper.getContext('2d', { willReadFrequently: true })
+    paint.drawImage(image, 0, 0, paper.width, paper.height)
+    const places = []
+    for (let at = 0; at < columns * rows; at++) {
+      const cell = [w * (at % columns) / columns, h * Math.floor(at / columns) / rows, w / columns, h / rows].map(Math.floor), screen = [x + cell[0], y + cell[1], x + cell[0] + cell[2], y + cell[1] + cell[3]]
+      const seenWhole = [[screen[0] + 2, screen[1] + 2], [screen[2] - 2, screen[3] - 2]].every(at => { const top = document.elementFromPoint(...at); return top && (top.contains(image) || image.contains(top) || top.closest(SHEET) === image.closest(SHEET)) })
+      const { data } = paint.getImageData(...cell.map((value, side) => side > 1 ? Math.max(1, value) : value)), sum = [0, 0, 0]
+      let solid = true
+      for (let i = 0; i < data.length; i += 4) for (let part = 0; part < 4; part++) part < 3 ? sum[part] += data[i + part] : solid &&= data[i + 3] === 255
+      const inside = screen[0] >= Math.max(0, box.left - 1) && screen[1] >= Math.max(0, box.top - 1) && screen[2] <= Math.min(innerWidth, box.right + 1) && screen[3] <= Math.min(innerHeight, box.bottom + 1)
+      if (solid && seenWhole && inside) places.push({ screen, colour: sum.map(value => value / (data.length / 4)) })
+    }
+    return places
+  }
+
   let words = []
   /** Every text on the sheets that is not cut away, with the part of it one can see. */
   function readTexts() {
@@ -117,10 +141,11 @@ export function reader() {
     words = words.filter(word => !empty(word.box = visible(word)) && word.style.fontSize)
     for (const word of words) {
       const { element, style } = word
-      let solid = colour(style.color)[3] * (style.opacity === '' ? 1 : parseFloat(style.opacity)), whole = element
+      let solid = colour(style.color)[3] * (style.opacity === '' ? 1 : parseFloat(style.opacity))
+      // A width is told in whole pixels, so it is the widest one that says how much is shown larger or smaller.
+      const whole = element.closest(SHEET) ?? element
       for (let one = style === getComputedStyle(element) ? element.parentElement : element; one; one = one.parentElement) {
         if (one !== element) solid *= parseFloat(getComputedStyle(one).opacity)
-        if (one.offsetWidth && !whole.offsetWidth) whole = one
       }
       const zoom = whole.offsetWidth ? whole.getBoundingClientRect().width / whole.offsetWidth : app.canvas.ds.scale
       Object.assign(word, { px: parseFloat(style.fontSize) * zoom, ink: [...colour(style.color).slice(0, 3), solid] })
@@ -170,7 +195,7 @@ export function reader() {
         sheets: sheets().map(sheet => {
           const node = app.canvas.graph.getNodeById(sheet.dataset.nodeId)
           const pictures = all(PICTURES, sheet).filter(seen).map(pictureBox).map(toSheet).filter(box => Math.min(box[2] - box[0], box[3] - box[1]) >= SMALLEST_PICTURE)
-          return { id: sheet.dataset.nodeId, title: node?.title ?? '', type: node?.type ?? '', box: toSheet(corners(sheet.getBoundingClientRect())), pictures, hidden: hiddenBy(sheet) }
+          return { id: sheet.dataset.nodeId, title: node?.title ?? '', type: node?.type ?? '', box: toSheet(corners(sheet.getBoundingClientRect())), pictures, hidden: hiddenBy(sheet), colours: all('img', sheet).filter(seen).map(coloursOf).filter(Boolean).flat() }
         }),
         red: sheets().filter(hasRedFrame).map(sheet => app.canvas.graph.getNodeById(sheet.dataset.nodeId)?.title ?? sheet.dataset.nodeId),
         notices: all(NOTICES).filter(seen).map(one => one.innerText.replace(/\s+/g, ' ').slice(0, 120)),

@@ -7,6 +7,7 @@
  "editor.everywhere": "把整个 ComfyUI 都换成桌面的样子",
  "editor.everywhere.why": "关掉时，只有桌上的画纸是这个样子，你自己的主题原样不动。",
  "editor.blank": "画会出现在这里",
+ "editor.blank.moves": "画会在这里动起来",
  "editor.write_here": "写下你想看见的画面，一句就够",
  "editor.idea": "你想看见的画面",
  "editor.prompt": "提示词，模型读到的就是它",

@@ -6,7 +6,7 @@ import { takeAll } from './own.js'
 import { build, front, label, markOf, note, noted, sheets, tell } from './table.js'
 
 const page = document.documentElement
-const NODES_FILL_IN = 1500, SHOWN_AFTER = 3000, REST = 3, SLOTS_MEASURED = 12
+const NODES_FILL_IN = 1500, SHOWN_AFTER = 7000, REST = 3, SLOTS_MEASURED = 12
 document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-settling] :is([data-testid=transform-pane], #graph-canvas) { visibility: hidden !important; }'
 document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-kept] [data-testid=workflow-tab]:has([data-state=on], [data-state=active], [aria-selected=true], [aria-pressed=true]) [data-testid=workflow-dirty-indicator] { visibility: hidden; }'
 

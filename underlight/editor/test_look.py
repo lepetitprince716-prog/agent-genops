@@ -66,9 +66,16 @@ class Look(unittest.TestCase):
     def test_the_style_sheets_use_only_names_that_somebody_gives(self):
         given = {f"--ul-{name.lower()}" for name in self.skins["night"]} | set(re.findall(r"(--ul-[\w-]+)\s*:", "".join(CODE.values())))
         given |= {f"--ul-{name}{what}" for name in ("slot", "hole") for what in ("", "-glow", "-edge")} | {"--ul-tint"}
-        given |= {f"--ul-{name}" for name in re.findall(r"\b(dx|dy|nx|ny|fw|fh|dw|dh|by)'", CODE["lamp.js"])} | {"--ul-strength"}
+        given |= {f"--ul-{name}" for name in re.findall(r"\b(dx|dy|nx|ny|fw|fh|dw|dh|by)'", CODE["lamp.js"])} | set(re.findall(r"setProperty\('(--ul-[\w-]+)'", "".join(CODE.values())))
         for name in ("paper.css", "lamp.css", "quiet.css"):
             self.assertEqual(set(re.findall(r"var\((--ul-[\w-]+)", CODE[name])) - given, set(), name)
+
+    def test_a_picture_keeps_its_own_colours(self):
+        """Only paper goes dark. The one filter allowed on a picture draws the line around a circled place."""
+        for name in CODE:
+            if name.endswith(".css"):
+                for rule, body in re.findall(r"([^{}]*\bimg\b[^{},]*)\{([^{}]*)\}", CODE[name]):
+                    self.assertNotRegex(body, r"opacity|mix-blend-mode|filter: (?!url\(#ul-circled\))", f"{name}: {rule.strip()}")
 
     def test_nothing_is_dressed_while_the_look_is_off(self):
         """Without the mark on the page a rule may touch only elements of ours."""

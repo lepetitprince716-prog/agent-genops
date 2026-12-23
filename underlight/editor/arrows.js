@@ -3,7 +3,7 @@ import { api } from '/scripts/api.js'
 import { follow } from './moment.js'
 import { HEAD } from './plan.js'
 import { elementOf, isInner, markOf, standing } from './table.js'
-import { clear, traced, way } from './ways.js'
+import { clear, hook, traced, way } from './ways.js'
 
 const NS = 'http://www.w3.org/2000/svg', page = document.documentElement
 const HIDDEN = -1, PANELS = ['-10', '-20']
@@ -79,7 +79,11 @@ function paint(canvas) {
   const kept = new Set(), came = new Map(), first = key => boxes.get(key.split(' ')[0])?.left ?? 0
   for (const [key, { links, kind, asked }] of [...pairs].sort(([one], [other]) => first(one) - first(other))) {
     const ends = key.split(' '), [from, to] = ends.map(id => boxes.get(id)), seen = links.filter(link => !unseen.has(String(link.id)))
-    const lies = from && to && way(from, to, came.get(ends[0]))
+    let lies = from && to && way(from, to, came.get(ends[0]))
+    if (lies && !lies.plain && !clear(lies, boxes, ends)) {
+      const other = hook(from, to)
+      if (other && clear(other, boxes, ends)) lies = other
+    }
     const fits = () => asked || (!inner ? seen.length : lies.plain && (!wanted || ends.some(id => PANELS.includes(id))) && clear(lies, boxes, ends))
     const its = lies && fits() ? lies : null
     const path = its && new Path2D(traced(its))

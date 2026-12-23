@@ -96,6 +96,8 @@ function show() {
 
 heed(show)
 follow(show)
+/** The rulers took the button along. When they are put away, it comes back. */
+new MutationObserver(show).observe(document.documentElement, { attributes: true, attributeFilter: ['data-ul-knobs'] })
 
 document.addEventListener('keydown', event => {
   if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || !event.target.closest?.('.ul-hand')) return

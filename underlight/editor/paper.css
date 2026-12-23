@@ -116,13 +116,18 @@
   & .image-preview { padding: 0; margin: 0 !important; }
   & .image-preview > .text-center { display: none; }
   & .image-preview > [role=region] { border-radius: 0 0 3px 3px; }
-  & .image-preview img { opacity: calc(1 - (1 - var(--ul-on)) * var(--ul-veil)); }
   &[data-ul-blank] .image-preview [role=status] { visibility: hidden; }
   &[data-ul-fits] .image-preview img { object-fit: cover; }
 }
 
-/* A picture with a hole in it says which place somebody circled. */
+/* A picture with a hole in it says which place somebody circled: a line around the hole, and in it the picture it was cut from. */
 :root[data-underlight-sheet]:not([data-ul-inside]) .lg-node[data-ul-role=given][data-ul-fits] .image-preview img { background: var(--ul-yellow); }
+:root[data-underlight-sheet]:not([data-ul-inside]) .lg-node[data-ul-role=given][style*="--ul-behind"] {
+  & .image-preview [role=region] { background: var(--ul-behind) center / contain no-repeat; }
+  & .image-preview img { inset: 0 !important; margin: auto !important; width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; background: none !important; filter: url(#ul-circled); }
+  &[data-ul-fits] .image-preview [role=region] { background-size: cover; }
+  &[data-ul-fits] .image-preview img { width: 100% !important; height: 100% !important; }
+}
 
 /* The sheet a picture will come to: drawing paper, ruled by hand in the shape of the picture. */
 :root[data-underlight] .lg-node[data-ul-blank] { --ul-sheet: var(--ul-drawfar); --ul-ink: var(--ul-drawink); --ul-soft: var(--ul-drawink); }

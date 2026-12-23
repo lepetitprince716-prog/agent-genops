@@ -102,7 +102,7 @@ Take these, never a colour of your own. They change by themselves when the sheet
 | `--ul-wrong` with `--ul-wrongink` | trouble |
 | `--ul-on` | 0 off the lamp, 1 on it, a number for `calc()` |
 
-For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-shadow`. A new colour goes into both skins in `skins.js` and into `from_picture.js`; `test_look.py` says which is missing or cannot be read. `ruled(from, to, { width, shake, seed })` in `pencil.js` gives a pencil line as the `d` of a filled path. The head of a sheet is 52 px: 24 px of paper with the holes above ComfyUI's node, 28 px of title. The margin of the title is 24 px.
+For the table: `--ul-arrow`, `--ul-arrowlit`, `--ul-run`, `--ul-ground`, `--ul-shadow`. A picture always stands in its own colours, lit or not: only paper goes dark. A given picture with a hole (a circled place) shows the other given picture of the same size behind it, with a line around the hole. A new colour goes into both skins in `skins.js` and into `from_picture.js`; `test_look.py` says which is missing or cannot be read. `ruled(from, to, { width, shake, seed })` in `pencil.js` gives a pencil line as the `d` of a filled path. The head of a sheet is 52 px: 24 px of paper with the holes above ComfyUI's node, 28 px of title. The margin of the title is 24 px.
 
 ### What it leans on in ComfyUI, and what happens without it
 
@@ -154,11 +154,11 @@ The outermost sheets are laid for the window each time it changes, at 100 %, and
 
 ### Arrows
 
-They lie between sheets, outside and wherever an inner graph holds sheets or names its pairs in `extra.underlight.arrows`. Between ComfyUI's own nodes, and on a level where somebody bent a line by hand, ComfyUI's lines stay. Its button that hides lines hides the arrows too. Another pack that draws over `drawConnections` after us wins: from the next change of level on, our arrows are gone and ComfyUI's lines and dots are back.
+They lie between sheets, outside and wherever an inner graph holds sheets or names its pairs in `extra.underlight.arrows`. Between ComfyUI's own nodes, and on a level where somebody bent a line by hand, ComfyUI's lines stay. Where another sheet lies in the way, an arrow leaves at the side and turns into the next sheet from above or below; where the gutter leaves no room for that, there is none. Its button that hides lines hides the arrows too. Another pack that draws over `drawConnections` after us wins: from the next change of level on, our arrows are gone and ComfyUI's lines and dots are back.
 
 ## The ruler
 
-`python underlight/editor/ruler/ruler.py --tools <folder with puppeteer-core> --out <folder> --picture <a PNG> text_to_picture:anima film.json` tells how far a workflow is from the look we want. It opens cards of ours (`card:choice`, `card:choice:pace`) and files in the editor of a running ComfyUI (`--url`), goes into every level, and writes a picture of each, a JSON and a short table where a missed goal says `(no)`. Leave `--picture` out to see the workflow before its first run. A sheet that shows a clip stays empty either way. `--beside film.make-it-move=wanted.png` puts a level beside a picture of the aim. `--window 760x920` measures in a smaller window than 1680x960. The goals are one table at the top of `ruler/judge.py`; the names the ruler looks for in ComfyUI's page stand at the top of `ruler/reader.mjs` and may move with an update. Paper that waits for a picture counts as a picture when its element carries `data-underlight-picture`. Lines are read from `link.path`, so whoever draws them must keep setting it.
+`python underlight/editor/ruler/ruler.py --tools <folder with puppeteer-core> --out <folder> --picture <a PNG> text_to_picture:anima film.json` tells how far a workflow is from the look we want. It opens cards of ours (`card:choice`, `card:choice:pace`) and files in the editor of a running ComfyUI (`--url`), goes into every level, and writes a picture of each, a JSON and a short table where a missed goal says `(no)`. Leave `--picture` out to see the workflow before its first run. A sheet that shows a clip stays empty either way. `--beside film.make-it-move=wanted.png` puts a level beside a picture of the aim. `--window 760x920` measures in a smaller window than 1680x960. The goals are one table at the top of `ruler/judge.py`; the names the ruler looks for in ComfyUI's page stand at the top of `ruler/reader.mjs` and may move with an update. "Picture, largest difference from its file" compares what the screen shows with the file at 96 places of every picture, so a veil or a tint over it is found. Paper that waits for a picture counts as a picture when its element carries `data-underlight-picture`. Lines are read from `link.path`, so whoever draws them must keep setting it.
 
 ## Rules
 
@@ -173,7 +173,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - A control with `own` on a sheet that shows a picture makes ComfyUI give the sheet 232 px more. `trim` in `place.js` takes them off again, on the outermost level only.
 - ComfyUI makes a sheet that waits for its picture 106 px high while it loads. The places are therefore read from the file in `onConfigure`, not from the nodes.
 - ComfyUI builds no element for a sheet far outside the view, and one without an element cannot be measured. `fit` comes first for that.
-- `standing` waits for each `act`, so a slow one keeps the sheet hidden, at most three seconds.
+- `standing` waits for each `act`, so a slow one keeps the sheet hidden, at most seven seconds. A busy computer needs three of them by itself.
 - What the light sets on a sheet (`--ul-by`, `--ul-dx` and so on) is registered as not inherited. An inherited one makes the browser work out every control of every sheet anew while somebody drags, ten times slower without a graphics card.
 - ComfyUI takes the element of one file for the node of the same number in the next. Whoever marks a sheet takes the mark away again when `standing` says `left`.
 - `z-index: -1` inside of a sheet lies between its paper and its shadow only for `::before` and `::after` of `.lg-node`; everything ComfyUI draws stands in a box of its own above both.

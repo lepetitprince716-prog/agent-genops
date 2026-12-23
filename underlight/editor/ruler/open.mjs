@@ -34,6 +34,7 @@ async function editor(job, plain) {
     if (url.protocol.startsWith('http') && url.origin !== new URL(plan.url).origin) return request.abort()
     if (path === '/settings') return json(request.method() === 'GET' ? JSON.stringify(settings) : '{}')
     if (path === '/underlight/do/lay_sheet' && job.answer) return json(readFileSync(job.answer))
+    if (path === '/underlight/do/knobs_of' && request.method() === 'POST') return request.continue({ postData: JSON.stringify({ ...JSON.parse(request.postData()), sheet: '' }) })
     if (request.method() !== 'GET' && !READS.test(path)) return json('{}')
     if (path === '/view') {
       const file = job.files[basename(url.searchParams.get('filename') ?? '')] ?? plan.picture

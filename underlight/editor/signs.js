@@ -13,7 +13,11 @@ const SIGNS = {
   folder: '<path d="M4 19V6a1.500 1.500 0 0 1 1.500-1.500h4l2.500 3h6.500A1.500 1.500 0 0 1 20 9v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
 }
 
-document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ul-lead" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter></svg>`)
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ul-lead" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.5"/></filter>
+<filter id="ul-circled" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="hole"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+<feMorphology in="hole" operator="dilate" radius="4.5" result="far"/><feMorphology in="hole" operator="dilate" radius="3.5" result="near"/>
+<feFlood flood-color="#17242A" flood-opacity=".55"/><feComposite in2="far" operator="in" result="edge"/><feFlood flood-color="#FFD84A"/><feComposite in2="near" operator="in" result="line"/>
+<feMerge x="3%" y="3%" width="94%" height="94%" result="round"><feMergeNode in="edge"/><feMergeNode in="line"/></feMerge><feComposite in="round" in2="hole" operator="out" result="round"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="round"/></feMerge></filter></svg>`)
 
 export function h(name, given = {}, ...inside) {
   const element = Object.assign(document.createElement(name), given)
