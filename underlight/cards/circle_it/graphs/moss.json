@@ -17,12 +17,6 @@
    "cfg": [
     "draw.cfg"
    ],
-   "sampler": [
-    "draw.sampler_name"
-   ],
-   "scheduler": [
-    "draw.scheduler"
-   ],
    "seed": [
     "draw.seed"
    ]
@@ -87,11 +81,11 @@
     "title": "card.draw",
     "at": [
      420,
-     230
+     170
     ],
     "size": [
      420,
-     380
+     430
     ],
     "names": {
      "STRING": "words",
@@ -101,10 +95,111 @@
      "mark": "place",
      "UNDERLIGHT_CUT": "cut"
     },
+    "inside": {
+     "cut": {
+      "title": "part.cut",
+      "parts": [
+       "cut"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       250
+      ],
+      "names": {
+       "picture": "picture",
+       "mark": "place",
+       "cut.IMAGE": "cut",
+       "UNDERLIGHT_CUT": "where"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "said",
+       "reader",
+       "developer",
+       "understand",
+       "nothing"
+      ],
+      "at": [
+       0,
+       350
+      ],
+      "size": [
+       344,
+       360
+      ],
+      "names": {
+       "images.image_0": "cut",
+       "understand.CONDITIONING": "words",
+       "nothing.CONDITIONING": "avoid",
+       "VAE": "developer"
+      }
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "editor",
+       "structure",
+       "size",
+       "paper",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "image": "cut",
+       "positive": "words",
+       "negative": "avoid",
+       "draw.LATENT": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "back"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       710
+      ],
+      "names": {
+       "samples": "undeveloped",
+       "cut": "where",
+       "vae": "developer",
+       "back.IMAGE": "result"
+      }
+     }
+    },
     "show": [
      {
       "control": "prompt",
       "label": "words"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
      },
      {
       "control": "seed",
@@ -145,7 +240,7 @@
    "paper": "part.paper",
    "draw": "part.draw",
    "develop": "part.develop",
-   "back": "part.back",
+   "back": "part.back_whole",
    "save": "part.save"
   }
  },

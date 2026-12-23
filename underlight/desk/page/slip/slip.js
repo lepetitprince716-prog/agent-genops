@@ -10,10 +10,12 @@ const icons = {
 /**
  * A slip of yellow tracing paper on a picture. Returns an element to put where the picture was.
  *
- * `say(key)` gives a text of this folder. `done({ drawing, words, denoise })` gets a PNG as a data address, solid where
- * the person marked, what they wrote, and the denoise, or nothing when they left it to the AI. `away()` is called when they take the slip off again.
+ * `say(key)` gives a text of this folder. `ways` is a promise of the models that can do it: `[{ id, name, time, denoise, stands }]`,
+ * where `stands` is true for the one taken when nobody chooses. `done({ drawing, words, model, denoise })` gets a PNG as a data
+ * address, solid where the person marked, what they wrote, and the model and the denoise, or nothing where they left it alone.
+ * `away()` is called when they take the slip off again.
  */
-export function slip({ picture, words = '', say, done, away }) {
+export function slip({ picture, words = '', say, ways, done, away }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -27,7 +29,8 @@ export function slip({ picture, words = '', say, done, away }) {
         <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
       </div>
       <div class="line"><input id="words" autocomplete="off" maxlength="400"><button id="done"></button></div>
-      <div class="ruler"><label for="denoise"></label><button type="button" id="back" disabled></button><span class="scale"><i></i><input id="denoise" type="range" min="0.3" max="1" step="0.05" value="1"><i></i></span></div>
+      <div class="ways" role="group" hidden></div>
+      <div class="ruler" hidden><label for="denoise"></label><button type="button" id="back" disabled></button><span class="scale"><i></i><input id="denoise" type="range" min="0.3" max="1" step="0.05" value="1"><i></i></span></div>
     </form>`
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
@@ -45,7 +48,7 @@ export function slip({ picture, words = '', say, done, away }) {
   written.setAttribute('aria-label', say('slip.words'))
   written.value = words
 
-  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, turned = false
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, turned = false, offered = [], way = null
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
@@ -125,6 +128,25 @@ export function slip({ picture, words = '', say, done, away }) {
     number.textContent = (+denoise.value).toFixed(2)
   }
 
+  const taken = () => offered.find(other => other.id === way) ?? offered.find(other => other.stands)
+
+  function showWays() {
+    $('.ways').hidden = offered.length < 2
+    $('.ruler').hidden = !taken()?.denoise
+    for (const button of root.querySelectorAll('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
+  }
+
+  Promise.resolve(ways).then(known => {
+    offered = known ?? []
+    $('.ways').setAttribute('aria-label', say('slip.ways'))
+    $('.ways').replaceChildren(...offered.map(({ id, name, time }) => {
+      const button = Object.assign(document.createElement('button'), { type: 'button', value: id, onclick: () => { way = id; showWays() } })
+      button.append(...[name, time].map(text => Object.assign(document.createElement('span'), { textContent: text })))
+      return button
+    }))
+    showWays()
+  })
+
   function undo() {
     marked?.undo()
     refresh()
@@ -139,7 +161,7 @@ export function slip({ picture, words = '', say, done, away }) {
   written.oninput = refresh
   $('form').onsubmit = event => {
     event.preventDefault()
-    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), denoise: turned ? +denoise.value : null })
+    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), model: way, denoise: turned && taken()?.denoise ? +denoise.value : null })
   }
   choose('pencil')
   turn(false)

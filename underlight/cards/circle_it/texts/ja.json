@@ -1,7 +1,7 @@
 {
  "card.circle_it.name": "丸をつけて直す",
  "card.circle_it.promise": "一か所を丸で囲んで、どうしたいか言うだけ。変わるのはそこだけです。",
- "card.circle_it.model.anima": "どんな絵でも（Anima）",
+ "card.circle_it.model.anima": "印の場所を埋める（Anima Inpainting）",
  "card.circle_it.mark": "囲んだところ",
  "card.circle_it.part.redraw": "ここを描き直す",
  "card.circle_it.seed": "もう一枚",
@@ -40,5 +40,12 @@
  "card.circle_it.part.develop": "現像する",
  "card.circle_it.part.back": "囲みの中だけ元に戻す",
  "card.circle_it.part.save": "保存、ほかはそのまま",
- "card.circle_it.cut": "切り抜き"
+ "card.circle_it.cut": "切り抜き",
+ "card.circle_it.model.moss": "言葉の指示で変える（MOSS-Image Edit）",
+ "card.circle_it.part.editor": "指示どおりに絵を変える",
+ "card.circle_it.part.structure": "形を崩さない",
+ "card.circle_it.part.size": "切り抜きの大きさを測る",
+ "card.circle_it.part.paper": "同じ大きさの白紙",
+ "card.circle_it.part.back_whole": "変わった所まで元の絵に戻す",
+ "card.circle_it.developer": "画素とモデルの間"
 }

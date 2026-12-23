@@ -10,5 +10,6 @@
  "slip.denoise": "디노이즈 강도",
  "slip.keeps": "원래대로",
  "slip.new": "전부 새로",
- "slip.back": "AI에게 돌려주기"
+ "slip.back": "AI에게 돌려주기",
+ "slip.ways": "바꿀 때 쓸 모델"
 }

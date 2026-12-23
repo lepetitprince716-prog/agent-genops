@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 from urllib.parse import quote
 
-from ..cards import Taken, kind, loadable, on_top
+from ..cards import Taken, kind, loadable, on_top, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
+from ..models import missing, suits, told_size
 
 if TYPE_CHECKING:
     import numpy as np
@@ -47,6 +48,24 @@ def mark_drawn(call: Call, drawing: Annotated[str, "A PNG as a data address: sol
     except (binascii.Error, OSError, ValueError):
         raise Trouble("wrong_argument", argument="drawing", wanted="a PNG", given=drawing[:40]) from None
     return _marked(call, paper.id, found.id, picture, marked)
+
+
+@operation(doors=("page",))
+def ways_to_change(call: Call, sheet: Annotated[str, _SHEET] = "", version: Annotated[str, _VERSION] = "") -> Answer:
+    """The models that can change a marked place, with the time each takes here or what it would still have to fetch."""
+    paper = sheets.read(call, sheet)
+    return Answer({"ways": _ways(call, paper.version(version) if version else on_top(paper))})
+
+
+def _ways(call: Call, version: sheets.Version) -> list[dict[str, Any]]:
+    card = shelf.card("circle_it")
+    stands = card.like(version) or suits(call, card.choices)
+    told = []
+    for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
+        absent = missing(call, choice.model)
+        time = call.say("circle.way.fetch", size=told_size(sum(file["bytes"] for file in absent))) if absent else known["time"]
+        told.append({"id": choice.id, "name": known["name"], "time": time, "here": not absent, "stands": choice == stands, "denoise": "denoise" in card.recipe(choice)["bind"]})
+    return told
 
 
 @kind("mark", as_given=True)
@@ -99,7 +118,12 @@ def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: 
         "note": call.say("circle.nearly_everything") if share > _TOO_MUCH else "",
         "pictures": [{"path": f"/view?filename={quote(seen)}&type=temp"}],
     }
-    return Answer(told, Next("make", {"card": "circle_it", "sheet": sheet, "settings": {"mark": name}}, call.say("circle.next.make")))
+    given = {"card": "circle_it", "sheet": sheet, "settings": {"mark": name}}
+    if call.door != "page":
+        given["model"] = "..."
+        ways = _ways(call, sheets.read(call, sheet).version(version))
+        told |= {"models": [{name: way[name] for name in ("id", "name", "time")} for way in ways], "which_model": call.say("circle.which_model")}
+    return Answer(told, Next("make", given, call.say("circle.next.make")))
 
 
 def _boxes(argument: str, given: list[Any]) -> list[list[float]]:

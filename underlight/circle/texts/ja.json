@@ -15,5 +15,7 @@
  "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。",
  "circle.reach.inside": "印の外は何も変わっていません。",
  "circle.reach.beyond": "変化は印を越えて、その物の端まで及びました。印の面積の {percent}% ぶん広がっています。",
- "circle.reach.everything": "モデルが全体を描き直したため、印を付けた場所だけを使いました。"
+ "circle.reach.everything": "モデルが全体を描き直したため、印を付けた場所だけを使いました。",
+ "circle.way.fetch": "先に {size} のダウンロードが必要",
+ "circle.which_model": "moss：顔全体の表情、大きな物の色替え、髪、窓の外の景色、手に持った物を取り除くこと。anima：小さな物を消す、足す、別の物に変えること、看板、手。合う方がまだダウンロードされていなければ、その大きさを伝え、もう一方も提案してください。"
 }

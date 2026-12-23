@@ -10,5 +10,6 @@
  "slip.denoise": "重绘幅度",
  "slip.keeps": "保留原样",
  "slip.new": "全新",
- "slip.back": "交回给 AI"
+ "slip.back": "交回给 AI",
+ "slip.ways": "用哪个模型来改"
 }

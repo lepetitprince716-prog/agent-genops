@@ -29,6 +29,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #words { flex: 1; min-width: 0; font: 600 20px/1.4 var(--body, system-ui, sans-serif); color: var(--lead); background: rgb(255 255 255 / .38); border: 0; border-radius: 4px; min-height: 48px; padding: 6px 12px }
 #words::placeholder { color: #6B5200; font-weight: 400; opacity: 1 }
 
+.ways { position: relative; display: flex; gap: 6px; padding: 0 6px 6px; color: var(--paper-ink) }
+.ways button { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 56px; text-align: start; white-space: normal }
+.ways span + span { font-size: 15px; font-weight: 400 }
+
 .ruler { display: flex; align-items: center; gap: 4px 12px; padding: 0 6px 6px; color: var(--paper-ink); font: 16px/1.2 var(--body, system-ui, sans-serif) }
 .ruler label { padding-left: 12px }
 #back { min-width: 60px; min-height: 44px; justify-content: center; font-variant-numeric: tabular-nums; font-weight: 600 }
@@ -43,7 +47,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .line { display: contents }
   #words, #done { position: relative; margin: 8px 6px }
-  .ruler { order: 1; flex-wrap: wrap }
+  .ways, .ruler { order: 1 }
+  .ways { flex-direction: column }
+  .ruler { flex-wrap: wrap }
   .scale { flex: 1 0 100%; padding-left: 12px }
   #done { order: 2; justify-content: center }
 }

@@ -56,6 +56,27 @@
      ]
     }
    ]
+  },
+  {
+   "id": "moss",
+   "graph": "moss.json",
+   "model": "moss-edit",
+   "writing": "moss_place",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "cfg",
+     "low": 1.5,
+     "high": 6,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 12,
+     "high": 40,
+     "step": 1
+    }
+   ]
   }
  ]
 }

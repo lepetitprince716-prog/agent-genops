@@ -10,5 +10,6 @@
  "slip.denoise": "Denoising strength",
  "slip.keeps": "keeps the old",
  "slip.new": "all new",
- "slip.back": "Give it back to the AI"
+ "slip.back": "Give it back to the AI",
+ "slip.ways": "Which model changes it"
 }

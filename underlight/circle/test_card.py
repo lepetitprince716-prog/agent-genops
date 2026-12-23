@@ -59,9 +59,39 @@ class Circling(unittest.TestCase):
             self.assertIn(value, said)
 
     def test_the_graph_loads_the_files_that_get_ready_downloads(self):
-        bundle = catalogue()["bundles"][CARD.choices[0].model]["files"]
-        loaded = {value for node in CARD.graph(CARD.choices[0], {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith(".safetensors")}
-        self.assertEqual(loaded, {catalogue()["files"][file]["name"] for file in bundle})
+        for choice in CARD.choices:
+            bundle = catalogue()["bundles"][choice.model]["files"]
+            loaded = {value for node in CARD.graph(choice, {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith(".safetensors")}
+            self.assertEqual(loaded, {catalogue()["files"][file]["name"] for file in bundle}, choice.id)
+
+    def test_the_edit_model_gets_the_words_as_they_are_in_any_language(self):
+        drawing.make(self.call, "把毛衣改成红色", card="circle_it", model="moss", settings={"mark": self.mark, "seed": 7})
+        said = [value for node in self.started.call_args.args[1].values() for value in node["inputs"].values()]
+        for value in (self.mark, f"underlight/brought-{self.sheet}.png [output]", 7, "把毛衣改成红色"):
+            self.assertIn(value, said)
+
+    def test_a_person_sees_which_models_can_change_the_place_and_what_each_costs(self):
+        lora = {"name": "edit.safetensors", "bytes": 1.3e9}
+        with mock.patch.object(desk, "missing", side_effect=lambda call, model: [lora] if model == "moss-edit" else []):
+            quick, careful = desk.ways_to_change(self.call).result["ways"]
+        self.assertEqual((quick["id"], quick["here"], quick["denoise"], quick["stands"]), ("anima", True, True, True))
+        self.assertEqual((careful["id"], careful["here"], careful["denoise"], careful["stands"]), ("moss", False, False, False))
+        self.assertIn("1.3 GB", careful["time"])
+
+    def test_an_ai_hears_which_model_suits_which_wish_before_it_writes(self):
+        self.call = self.at("chat")
+        with mock.patch.object(desk, "missing", return_value=[]):
+            answer = desk.mark_place(self.call, [[0.2, 0.2, 0.6, 0.6]])
+        self.assertEqual([way["id"] for way in answer.result["models"]], [choice.id for choice in CARD.choices])
+        for choice in CARD.choices:
+            self.assertIn(choice.id, answer.result["which_model"])
+
+    def test_a_picture_changed_by_one_model_is_changed_by_it_again(self):
+        made = drawing.make(self.call, "x", card="circle_it", model="moss", settings={"mark": self.mark}).result["version"]
+        version = self.finish(sheets.read(self.call).version(made))
+        with mock.patch.object(desk, "missing", return_value=[]):
+            stands = [way["id"] for way in desk.ways_to_change(self.call, version=version.id).result["ways"] if way["stands"]]
+        self.assertEqual(stands, ["moss"])
 
     def test_the_same_mark_again_starts_from_the_same_picture_and_a_new_one_from_the_top(self):
         first = self.finish(self.make())

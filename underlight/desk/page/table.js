@@ -72,7 +72,7 @@ function sideBySide(version, name) {
 }
 
 const slipOver = (version, name) => slip({
-  picture: pictureAt(name, version.picture, widest()), say, away: () => laySlip(''), done: given => changePlace(version, given)
+  picture: pictureAt(name, version.picture, widest()), say, ways: waysToChange(version), away: () => laySlip(''), done: given => changePlace(version, given)
 })
 
 function lampOver(version, name) {

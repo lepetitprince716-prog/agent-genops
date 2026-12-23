@@ -1,10 +1,13 @@
 # circle: one place changes, the rest stays
 
-A person marks a place and says what should be there. The place is cut out with some of its surroundings, a model draws it anew, and the result goes back into the picture inside the mark only. Every pixel outside keeps its bytes, also in 16-bit pictures and with transparency.
+A person marks a place and says what should be there. The place is cut out with some of its surroundings, a model draws it anew, and the result goes back into the picture. Every pixel that was not meant keeps its bytes, also in 16-bit pictures and with transparency.
+
+Two models can do it. Anima Inpainting fills the marked place from words that describe it, and changes nothing outside the mark. MOSS-Image Edit follows an instruction ("Change her blue shirt to white, keep the folds"), and there the mark only says what is meant: the shirt turns white to its last button, although only a part of it was circled.
 
 | File | Holds |
 |---|---|
 | `area.py` | the marked area, the view around it, the soft edge |
+| `reach.py` | how far a change went, and which part of it was meant |
 | `meeting.py` | takes the model's colour shift out, so that the edge does not show |
 | `pixels.py` | reads and writes pictures with their own numbers |
 | `cutting.py` | the nodes |
@@ -15,7 +18,7 @@ A person marks a place and says what should be there. The place is cut out with 
 
 ## A mark
 
-A mark is one PNG in ComfyUI's input folder: the picture, see-through where it may change. `LoadImage` gives it as a mask and the mask editor opens it. It belongs to the version it was made on, so the same mark drawn again starts from the same picture.
+A mark is one PNG in ComfyUI's input folder: the picture, see-through where it may change. `LoadImage` gives it as a mask and the mask editor opens it. What was marked out inside it is a trace less solid than the rest, and stays as it is whatever a model does there. A mark belongs to the version it was made on, so the same mark drawn again starts from the same picture.
 
 `area.of(mark, width, height)` decides which pixels may change. The picture shown before drawing, the nodes and the tests all ask it.
 
@@ -26,16 +29,16 @@ LoadImage ─► Cut out the marked place ─► piece, place ─► any model �
 LoadImage ─► mark ┘                  └─► cut ──────────────────────────┘ ─────────────┘
 ```
 
-`piece` is an ordinary picture and `place` an ordinary mask, so an edit model works as well as a sampler. Give the card `"takes": {"mark": "mark"}` and bind `mark` and `picture` to the two loaders.
+`piece` is an ordinary picture and `place` an ordinary mask, so any model can stand there. `Put back what changed` is the way back for an edit model. It finds what really changed, takes the parts that touch the mark and are of a kind with what changed inside it, and goes no farther than the mark is long. When the model drew everything anew, the mark alone counts. Give the card `"takes": {"mark": "mark"}` and bind `mark` and `picture` to the two loaders.
 
 ## The slip
 
 ```js
 import { slip } from './slip/slip.js'
-place.append(slip({ picture, words, say, done: ({ drawing, words, denoise }) => …, away: () => … }))
+place.append(slip({ picture, words, say, ways, done: ({ drawing, words, model, denoise }) => …, away: () => … }))
 ```
 
-`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `denoise` is null while the person leaves it alone, so that an AI that writes the words may still choose it. `slip/try.html?sheet=<id>` shows it alone.
+`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `ways` is what `ways_to_change` answers. `model` and `denoise` are null while the person leaves them alone, so that an AI that writes the words may still choose them. `slip/try.html?sheet=<id>` shows it alone.
 
 ## What bites
 
@@ -44,4 +47,6 @@ place.append(slip({ picture, words, say, done: ({ drawing, words, denoise }) => 
 - Colours that leave the model differ a little from those that went in. `meeting.settled` measures that outside the mark and leaves out places that really changed. It also measures the rim just inside, where a model likes to begin a shade of its own; without that a removed thing leaves a faint box on a plain wall.
 - `Redraw the place` turns the denoise and, with it, how closely the filler looks at the old picture inside the mark. A lower denoise alone gives double lines and another person. A new thing comes only at 1, where the place is hidden from the filler. Even 0.65 does not promise the same person; a small mark does.
 - At 1 the filler sees the outer four pixels of the mark. With none it draws past the mark and a ball is cut off flat; with eight or twelve red hair stays red when it should turn black.
-- A mark in the exact shape of the thing does not help this model: a sweater cut out to the pixel still came back in two colours. So there is no model here that finds shapes.
+- A mark in the exact shape of the thing does not help the filler: a sweater cut out to the pixel still came back in two colours. So there is no model here that finds shapes.
+- An edit model likes to change the neighbour too: the trousers with the jumper. `reach` tells them apart by what a colour was and what it became. It cannot tell apart two things of one colour that touch each other and both changed; the words have to say what stays.
+- `Put back what changed` tells how far it went as `ui={"underlight_facts": [...]}`. The hub keeps such facts with the picture, and `look` says them.

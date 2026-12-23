@@ -15,5 +15,7 @@
  "trouble.not_a_picture": "{given} is not a picture this computer can open. PNG, JPEG, WebP and TIFF work.",
  "circle.reach.inside": "Nothing changed outside the mark.",
  "circle.reach.beyond": "The change went beyond the mark to where the thing ends: by {percent}% of what was marked.",
- "circle.reach.everything": "The model drew the whole view anew, so only the marked place was taken from it."
+ "circle.reach.everything": "The model drew the whole view anew, so only the marked place was taken from it.",
+ "circle.way.fetch": "{size} to download first",
+ "circle.which_model": "moss: the expression of a whole face, another colour for something large, hair, what is seen through a window, a held thing out of a hand. anima: something small that goes, comes or becomes another thing, a sign, a hand. If the better one still has to be downloaded, tell the person its size and offer the other."
 }

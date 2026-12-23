@@ -1,7 +1,7 @@
 {
  "card.circle_it.name": "圈哪改哪",
  "card.circle_it.promise": "圈出一处，说想变成什么。只有那一处会变。",
- "card.circle_it.model.anima": "什么图都行（Anima）",
+ "card.circle_it.model.anima": "填补圈出的地方（Anima Inpainting）",
  "card.circle_it.mark": "圈出的地方",
  "card.circle_it.part.redraw": "重绘这里",
  "card.circle_it.seed": "再来一张",
@@ -40,5 +40,12 @@
  "card.circle_it.part.develop": "显影",
  "card.circle_it.part.back": "放回去，只在圈内",
  "card.circle_it.part.save": "保存，其余原封不动",
- "card.circle_it.cut": "剪下来的那块"
+ "card.circle_it.cut": "剪下来的那块",
+ "card.circle_it.model.moss": "听一句话来改（MOSS-Image Edit）",
+ "card.circle_it.part.editor": "按指令改图",
+ "card.circle_it.part.structure": "让结构不散",
+ "card.circle_it.part.size": "量一下剪下的部分",
+ "card.circle_it.part.paper": "同样大小的空白纸",
+ "card.circle_it.part.back_whole": "贴回去，改到哪里就贴到哪里",
+ "card.circle_it.developer": "像素和模型之间"
 }
