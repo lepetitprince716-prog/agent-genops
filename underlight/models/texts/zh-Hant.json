@@ -24,6 +24,7 @@
  "models.for.cutout": "去掉背景。",
  "models.for.depth": "看出圖裡的遠近。",
  "models.for.pose": "讀出人物的姿勢。",
+ "models.for.bones": "幫 3D 人形裝上骨骼，好擺姿勢。",
  "models.for.model-from-picture": "一張圖變成立體物件。",
  "models.for.model-from-views": "幾個角度的圖變成立體人物。",
  "models.for.wan22-5b": "在小顯示卡上做短片。",

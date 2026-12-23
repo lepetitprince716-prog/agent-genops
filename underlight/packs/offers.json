@@ -552,7 +552,9 @@
    "SkinTokensGenerator"
   ],
   "proof": "",
-  "cards": [],
+  "cards": [
+   "give_it_bones"
+  ],
   "weights": [
    {
     "name": "skintokens_int8_convrot.safetensors",

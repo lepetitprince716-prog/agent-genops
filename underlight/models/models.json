@@ -612,6 +612,23 @@
    ]
   },
   {
+   "id": "bones",
+   "name": "SkinTokens",
+   "jobs": [
+    "3d"
+   ],
+   "offer": "yes",
+   "terms": "mit",
+   "needs": {
+    "card_gb": 6,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "skintokens-int8"
+   ]
+  },
+  {
    "id": "wan22-5b",
    "name": "Wan 2.2 5B",
    "jobs": [
@@ -1679,6 +1696,21 @@
      "repo": "Comfy-Org/Pixal3D",
      "path": "clip_vision/dino_v3_L_naf_fp32.safetensors",
      "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "skintokens-int8",
+   "folder": "checkpoints",
+   "name": "skintokens_int8_convrot.safetensors",
+   "bytes": 703996566,
+   "sha256": "56f527252f97d2f3be8d963d57e7d63bae3b67dd9012d039a024b9f7bd1c3982",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Aero-Ex/ComfyUI-SkinToken",
+     "path": "checkpoints/skintokens_int8_convrot.safetensors",
+     "revision": "7dc9fa35c5255f485b3681e837d8dac827709cda"
     }
    ]
   },

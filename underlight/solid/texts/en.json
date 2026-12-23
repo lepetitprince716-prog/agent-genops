@@ -1,0 +1,14 @@
+{
+ "solid.next.show": "Show it to the person: they can turn it with the mouse.",
+ "solid.next.see": "Look at all its sides.",
+ "hub.doing.see_solid": "is looking at all sides",
+ "trouble.solid_gone": "The 3D model {file} is no longer in ComfyUI's output folder.",
+ "trouble.solid_not_read": "{file} could not be opened as a 3D model. ({detail})",
+ "trouble.no_solid_here": "{sheet} has no 3D model yet.",
+ "trouble.no_solid_here.make": "Make it 3D first",
+ "trouble.nothing_solid": "Nothing in this picture stood out as one thing, so there is no form. A picture with one whole object on a plain ground works best.",
+ "trouble.nothing_solid.make": "Try once more",
+ "trouble.solid_size": "The longest side can be {low} to {high} cm.",
+ "trouble.no_blender_file.open_solid_in_blender": "Open it there",
+ "trouble.cannot_save.save_solid": "Save it in ComfyUI's folder"
+}

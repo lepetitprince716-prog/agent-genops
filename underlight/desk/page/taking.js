@@ -12,10 +12,12 @@ export const isDrawing = version => version?.pieces.some(piece => piece.file.end
 /** Whether somebody writes for this card. */
 export const writes = card => card.models.some(model => model.writing)
 
+const isSolid = version => version.pieces.some(piece => piece.kind === 'model')
+
 export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_lines')
 
 /** What has to be done before this card can take the picture on the table. */
-export const comesFirst = card => takes(card, 'areas') && top()?.picture && !isDrawing(top()) ? linesCard() : null
+export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
 
 const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn' }
 

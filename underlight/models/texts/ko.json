@@ -24,6 +24,7 @@
  "models.for.cutout": "배경을 지워요.",
  "models.for.depth": "그림의 앞뒤 거리를 읽어요.",
  "models.for.pose": "인물의 자세를 읽어요.",
+ "models.for.bones": "3D 인물에 뼈대를 넣어 포즈를 잡을 수 있게 해요.",
  "models.for.model-from-picture": "그림 한 장으로 입체 물건을 만들어요.",
  "models.for.model-from-views": "여러 방향의 그림으로 입체 인물을 만들어요.",
  "models.for.wan22-5b": "메모리가 적은 그래픽카드에서 짧은 영상을 만들어요.",

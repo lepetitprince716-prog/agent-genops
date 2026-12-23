@@ -11,6 +11,7 @@ import { coloursOver } from './colours/hook.js'
 import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
 import { staged } from './stage/mount.js'
+import { solidOf, solidOn } from './turntable/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
 import { partsOver } from './finish/parts.js'
 import { closer, closeUp, isClose, isLarger, largerOver } from './finish/larger.js'
@@ -74,6 +75,10 @@ function onItsWay(coming) {
 }
 
 function picture(version, name) {
+  if (solidOf(version) && !isGone(version, name)) {
+    const { head, view, below } = solidOn(version)
+    return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
+  }
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
   const mover = desk.cards.find(card => card.envelope === 'move' && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
   const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name)

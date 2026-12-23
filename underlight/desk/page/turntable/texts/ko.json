@@ -1,0 +1,16 @@
+{
+ "solid.about": "{name}, 3D 모델. 화살표 키로 돌리고 +와 -로 가까이, 멀리.",
+ "solid.draw_from_here": "이 방향에서 그리기",
+ "solid.longest": "가장 긴 변",
+ "solid.hand": "마우스로 움직일 것",
+ "solid.hand.turn": "돌리기",
+ "solid.hand.lamp": "조명 옮기기",
+ "solid.poses": "포즈",
+ "solid.straight": "원래대로",
+ "solid.saved": "저장했어요: {file}",
+ "solid.reveal": "폴더 열기",
+ "solid.glb": "색 포함, Blender와 게임용",
+ "solid.stl": "3D 프린터용, 막힌 형태",
+ "solid.stl_open": "3D 프린터용, 작은 틈 있음",
+ "solid.blender": "에서 열기"
+}

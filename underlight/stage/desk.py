@@ -8,7 +8,8 @@ from typing import Annotated, Any
 from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..models import suits
-from . import posing, scene
+from ..solid import file_of
+from . import blending, posing, scene
 from .scene import Stage
 
 CARD = "set_the_stage"
@@ -53,7 +54,7 @@ def set_stage(
     """Set up a scene in space before it is drawn: grey shapes, people in poses, a camera with a real lens, one lamp. Use it when it matters who stands where, from where one looks or where the light comes from. You see the grey picture at once; correct it until it is what they meant, then draw it with make(card=set_the_stage)."""
     paper = sheets.read(call, sheet) if sheet else None
     before = stage_of(paper) if paper else None
-    made = scene.read(stage, before)
+    made = scene.read(_named_by_sheet(call, stage), before)
     if before and call.door == "chat":
         _ask_first(before, made, stage, asked_for, paper.id)
     paper = paper or sheets.new(call, idea or "Stage")
@@ -75,7 +76,6 @@ def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: your last o
 @operation(doors=("page",))
 def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stage."] = "", version: Annotated[str, "Which version. Empty: the newest stage."] = "") -> Answer:
     """What the page needs to show a stage and let it be moved."""
-    from . import blender
     from .figure import body
 
     paper = sheets.read(call, sheet) if sheet else None
@@ -85,7 +85,7 @@ def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stag
     choice = drew.choice if drew else suits(call, card.choices)
     tested = card.settings({}, choice)["strength"]
     return Answer({
-        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blender.find() is not None,
+        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
         "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
@@ -107,6 +107,14 @@ def keep_stage(call: Call, stage: Annotated[dict[str, Any], "The whole stage."],
         old.unlink(missing_ok=True)
         return Answer({"sheet": paper.id, "version": top.id})
     return Answer({"sheet": paper.id, "version": put_down(call, paper, made, "", ("stage",)).id})
+
+
+def _named_by_sheet(call: Call, stage: dict[str, Any]) -> dict[str, Any]:
+    """A solid thing is known by its sheet, `k7dq` or `k7dq/v3`. On the stage stands the name of its file."""
+    things = stage.get("things")
+    if not isinstance(things, list):
+        return stage
+    return {**stage, "things": [{**one, "of": file_of(call, str(one["of"]))} if isinstance(one, dict) and one.get("of") else one for one in things]}
 
 
 def _new(call: Call) -> Stage:
@@ -146,10 +154,10 @@ def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the l
     if stage is None:
         raise Trouble("stage_missing", Repair("set_stage", {"sheet": paper.id, "stage": STARTS}))
     file = _blend(call, paper.id)
-    if not blender.is_open(file):
+    if not blending.is_open(file):
         file.parent.mkdir(parents=True, exist_ok=True)
         blender.write(stage, file)
-        blender.show(file, lambda changed: _came_back(call, paper.id, changed))
+        blending.show(file, lambda saved: _came_back(call, paper.id, blender.read(saved)))
     return Answer({"sheet": paper.id, "file": str(file)})
 
 

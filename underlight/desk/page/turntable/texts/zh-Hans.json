@@ -1,0 +1,16 @@
+{
+ "solid.about": "{name}，3D 模型。方向键转动，加号和减号拉近拉远。",
+ "solid.draw_from_here": "从这一面画",
+ "solid.longest": "最长边",
+ "solid.hand": "鼠标拖动的是",
+ "solid.hand.turn": "转它",
+ "solid.hand.lamp": "移灯",
+ "solid.poses": "姿势",
+ "solid.straight": "原样",
+ "solid.saved": "存好了：{file}",
+ "solid.reveal": "打开文件夹",
+ "solid.glb": "带颜色，给 Blender 和游戏",
+ "solid.stl": "给 3D 打印机，实心封闭",
+ "solid.stl_open": "给 3D 打印机，有小开口",
+ "solid.blender": "在那里打开"
+}

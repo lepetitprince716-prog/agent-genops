@@ -14,7 +14,7 @@ from .call import Door
 from .operations import Operation
 
 _ALONE = ("list_cards", "make", "wait", "look", "read_sheet", "mark_place", "find_things", "save_as", "open_desk", "check_computer")
-JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "own_cards": ("workshop", ("list_own_cards",))}
+JOBS = {"training": ("training", ("list_trainings", "train_status")), "node_packs": ("packs", ("list_packs",)), "stage": ("stage", ("see_stage",)), "solid": ("solid", ()), "own_cards": ("workshop", ("list_own_cards",))}
 """Work in several steps: the part whose operations are its steps, and what is read first to say how it stands."""
 _ORDER = ("train_pictures", "train_check", "train_words", "train_run", "train_compare", "train_keep")
 _WRONG_WORDS = ("argument_missing", "unknown_argument", "wrong_argument", "not_a_choice")
@@ -139,7 +139,7 @@ def _do_more() -> Operation:
         "give_back(settings) frees what the person held, draw_again draws what was lost, bring_picture(file) takes one from a file. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
-        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}; or a step that read_more names for {' or '.join(JOBS)}."},
+        "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}; or a step that read_more names for {', '.join(JOBS)}."},
         "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values.'},
     }, writes=True)
 

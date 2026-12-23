@@ -4,21 +4,22 @@ import { lampWay, view, zoomOf } from './setting.js'
 /** The grey picture as the node draws it (`stage/pictures.py`), quick enough to follow the hand. The light is the same rule; change both. */
 const NEAR = 0.08, FAR = 220, SHADOW = 1024
 const RULE = `
-vec3 stageLight(vec3 look, float open, float floorHere, float ahead, float toUs) {
+vec3 stageLight(vec3 look, float open, float floorHere, float ahead, float toUs, vec3 dye) {
   float turned = clamp(dot(look, lamp), 0., 1.), above = .5 + .5 * look.y;
   float light = (.2 + .16 * (1. - strong)) * (.55 + .75 * above) + (.35 + .65 * strong) * turned * open + .3 * toUs / (1. + pow(ahead / 2.2, 2.)) * (1. - floorHere);
-  float lit = pow(clamp(light * mix(.8, .62, floorHere), 0., 1.), 1. / 1.6), sky = .5 + .12 * strong, air = exp(-max(ahead - 8., 0.) / 22.);
-  return vec3(mix(sky, lit, air));
+  vec3 lit = pow(clamp(light * dye, 0., 1.), vec3(1. / 1.6));
+  float sky = .5 + .12 * strong, air = exp(-max(ahead - 8., 0.) / 22.);
+  return mix(vec3(sky), lit, air);
 }`
 const VERTEX = `#version 300 es
-layout(location=0) in vec3 place; layout(location=1) in vec3 look;
+layout(location=0) in vec3 place; layout(location=1) in vec3 look; layout(location=2) in vec2 mark;
 uniform mat4 toPicture; uniform mat3 frame; uniform vec3 foot;
-out vec3 at, turnedLook;
-void main() { at = frame * place + foot; turnedLook = frame * look; gl_Position = toPicture * vec4(at, 1.); }`
+out vec3 at, turnedLook; out vec2 spot;
+void main() { spot = mark; at = frame * place + foot; turnedLook = frame * look; gl_Position = toPicture * vec4(at, 1.); }`
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-in vec3 at, turnedLook; out vec4 colour;
-uniform vec3 lamp, eye, ahead; uniform float strong, floorHere, picked, bare; uniform mat4 toLamp; uniform sampler2DShadow shade;
+in vec3 at, turnedLook; in vec2 spot; out vec4 colour;
+uniform vec3 lamp, eye, ahead; uniform float strong, floorHere, picked, bare, painted, bumpy, glossy; uniform sampler2D dye, bumps, shine; uniform mat4 toLamp; uniform sampler2DShadow shade;
 ${RULE}
 float open(vec3 place) {
   vec3 p = (toLamp * vec4(place, 1.)).xyz * .5 + .5;
@@ -27,12 +28,30 @@ float open(vec3 place) {
   for (int n = 0; n < 8; n++) { float a = float(n) * 2.399963, r = sqrt((float(n) + .5) / 8.) * SPREAD; sum += texture(shade, vec3(p.xy + vec2(cos(a), sin(a)) * r, p.z)); }
   return sum / 8.;
 }
+/** The small creases, laid along the skin by how the picture runs over it. */
+vec3 creased(vec3 look) {
+  vec3 one = dFdx(at), two = dFdy(at); vec2 u = dFdx(spot), v = dFdy(spot);
+  vec3 a = cross(two, look), b = cross(look, one), t = a * u.x + b * v.x, s = a * u.y + b * v.y;
+  float by = max(dot(t, t), dot(s, s));
+  if (by <= 0.) return look;
+  vec3 bump = texture(bumps, spot).xyz * 2. - 1.;
+  by = inversesqrt(by);
+  return normalize(t * by * bump.x - s * by * bump.y + look * bump.z);
+}
 void main() {
   vec3 look = normalize(turnedLook), way = at - eye;
   if (floorHere < .5 && dot(look, way) > 0.) look = -look;
   float far = dot(way, ahead);
   if (floorHere > .5 && far > 60.) discard;
-  vec3 shown = stageLight(look, bare > .5 ? 1. : open(at + look * .012), floorHere, far, abs(dot(look, normalize(way))));
+  float lamplit = bare > .5 ? 1. : open(at + look * .012);
+  vec3 own = vec3(mix(.8, .62, floorHere)), dyed = own;
+  if (painted > .5) { dyed = texture(dye, spot).rgb; own = pow(dyed, vec3(1.6)); if (bumpy > .5) look = creased(look); }
+  vec3 shown = stageLight(look, lamplit, floorHere, far, abs(dot(look, normalize(way))), own);
+  if (glossy > .5) {
+    vec2 how = texture(shine, spot).gb; float smooth_ = 1. - how.x;
+    float glint = pow(max(dot(reflect(normalize(way), look), lamp), 0.), mix(6., 120., smooth_ * smooth_));
+    shown += glint * smooth_ * smooth_ * lamplit * (.35 + .65 * strong) * mix(vec3(.55), dyed * 1.4, how.y);
+  }
   float rim = 1. - abs(dot(look, normalize(way)));
   colour = vec4(mix(shown, vec3(1., .847, .29), picked * (.16 + .7 * rim * rim)), 1.);
 }`.replace('SPREAD', (1.6 / SHADOW).toFixed(6))
@@ -60,8 +79,8 @@ class Drawn {
     gl.enable(gl.DEPTH_TEST)
   }
 
-  /** `picked` is the name of what glows. `bare` leaves out the floor and the shadows, for the small pictures. */
-  draw(stage, placed, picked = '', { bare = false, box } = {}) {
+  /** `picked` is the name of what glows. `bare` leaves out the floor and the shadows, for the small pictures. `painted` shows solid things in their own colours. */
+  draw(stage, placed, picked = '', { bare = false, box, painted = false } = {}) {
     const { gl } = this, [x, y, width, height] = box ?? [0, 0, this.canvas.width, this.canvas.height]
     const eyes = view(stage.camera), lamp = lampWay(stage.lamp), toLamp = bare ? IDENTITY : lampView(placed, lamp, this.setting)
     const skins = placed.map(one => [one, this.#buffer(one.figure ?? this.setting.shape(one.thing))])
@@ -84,7 +103,7 @@ class Drawn {
     gl.useProgram(program)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, this.shade)
-    gl.uniform1i(at('shade'), 0)
+    ;['shade', 'dye', 'bumps', 'shine'].forEach((name, unit) => gl.uniform1i(at(name), unit))
     gl.uniformMatrix4fv(at('toPicture'), false, camera(stage, eyes))
     gl.uniformMatrix4fv(at('toLamp'), false, toLamp)
     gl.uniform3fv(at('lamp'), lamp)
@@ -95,8 +114,10 @@ class Drawn {
     gl.uniform1f(at('floorHere'), 0)
     for (const [one, buffer] of skins) {
       gl.uniform1f(at('picked'), Number(Boolean(picked) && one.thing.name === picked))
+      this.#paint(at, painted ? buffer : {})
       this.#skin(this.main, one, buffer)
     }
+    this.#paint(at, {})
     if (!bare) {
       gl.uniform1f(at('floorHere'), 1)
       gl.uniform1f(at('picked'), 0)
@@ -105,12 +126,36 @@ class Drawn {
     gl.disable(gl.SCISSOR_TEST)
   }
 
-  #skin({ at }, { frame, foot }, { array, count }) {
+  #paint(at, { dye, bumps, shine }) {
+    const { gl } = this
+    for (const [name, picture, unit] of [['painted', dye, 1], ['bumpy', bumps, 2], ['glossy', shine, 3]]) {
+      gl.uniform1f(at(name), Number(Boolean(picture)))
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, picture ?? null)
+    }
+    gl.activeTexture(gl.TEXTURE0)
+  }
+
+  #picture(image) {
+    if (!image) return null
+    const { gl } = this, made = gl.createTexture(), most = gl.getExtension('EXT_texture_filter_anisotropic')
+    gl.bindTexture(gl.TEXTURE_2D, made)
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, image)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    if (most) gl.texParameterf(gl.TEXTURE_2D, most.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+    return made
+  }
+
+  #skin({ at }, { frame, foot }, { array, count, wide }) {
     const { gl } = this
     gl.uniformMatrix3fv(at('frame'), true, frame)
     gl.uniform3fv(at('foot'), foot)
     gl.bindVertexArray(array)
-    gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0)
+    gl.drawElements(gl.TRIANGLES, count, wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0)
   }
 
   #buffer(skin) {
@@ -118,15 +163,16 @@ class Drawn {
     if (known) return known
     const { gl } = this, array = gl.createVertexArray()
     gl.bindVertexArray(array)
-    for (const [where, values] of [[0, skin.points], [1, skin.looks ?? smooth(skin)]]) {
+    for (const [where, values, each] of [[0, skin.points, 3], [1, skin.looks ?? smooth(skin), 3], ...skin.spots ? [[2, skin.spots, 2]] : []]) {
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
       gl.bufferData(gl.ARRAY_BUFFER, values, gl.STATIC_DRAW)
       gl.enableVertexAttribArray(where)
-      gl.vertexAttribPointer(where, 3, gl.FLOAT, false, 0, 0)
+      gl.vertexAttribPointer(where, each, gl.FLOAT, false, 0, 0)
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, skin.faces, gl.STATIC_DRAW)
-    const made = { array, count: skin.faces.length }
+    const made = { array, count: skin.faces.length, wide: skin.faces.BYTES_PER_ELEMENT === 4 }
+    for (const name of ['dye', 'bumps', 'shine']) made[name] = this.#picture(skin[name])
     this.held.set(skin, made)
     return made
   }
@@ -195,7 +241,7 @@ function lampView(placed, way, setting) {
   const up = [way[1] * right[2] - way[2] * right[1], way[2] * right[0] - way[0] * right[2], way[0] * right[1] - way[1] * right[0]]
   const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
   for (const one of placed) {
-    const { points } = one.figure ?? setting.shape(one.thing), step = one.figure ? 21 : 3
+    const { points } = one.figure ?? setting.shape(one.thing), step = one.figure ? 21 : Math.max(1, Math.floor(points.length / 6000)) * 3
     for (let n = 0; n < points.length; n += step) {
       const place = turn(one.frame, [points[n], points[n + 1], points[n + 2]])
       ;[right, up, way].forEach((axis, k) => { const value = axis[0] * (place[0] + one.foot[0]) + axis[1] * (place[1] + one.foot[1]) + axis[2] * (place[2] + one.foot[2]); low[k] = Math.min(low[k], value); high[k] = Math.max(high[k], value) })

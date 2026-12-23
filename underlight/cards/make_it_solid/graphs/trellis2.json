@@ -1,0 +1,850 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "seed": [
+    "rough.seed",
+    "form.seed",
+    "finer.seed",
+    "colour.seed"
+   ],
+   "longest_side": [
+    "save.longest_side"
+   ],
+   "faces": [
+    "light.target_face_count"
+   ],
+   "detail": [
+    "finer_in.target_resolution"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "make": {
+    "parts": [
+     "cutter",
+     "cut",
+     "crop",
+     "see_cut",
+     "eyes",
+     "seen",
+     "model",
+     "form_vae",
+     "rough_until",
+     "rough_even",
+     "rough_model",
+     "empty",
+     "rough",
+     "blocks",
+     "see_blocks",
+     "form_in",
+     "fine_until",
+     "fine_model",
+     "form",
+     "finer_in",
+     "finer",
+     "raw",
+     "see_form",
+     "colour_vae",
+     "colour_in",
+     "colour",
+     "paint",
+     "closed",
+     "light",
+     "smooth",
+     "skin",
+     "painted",
+     "creases",
+     "dressed"
+    ],
+    "title": "card.make",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     380,
+     440
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "cutout",
+     "MESH": "form",
+     "VOXEL": "blocks",
+     "LATENT": "form",
+     "CONDITIONING": "seen",
+     "CLIP_VISION": "eyes",
+     "BACKGROUND_REMOVAL": "cutter",
+     "VAE": "opener",
+     "SHAPE_SUBDIVIDES": "fine",
+     "MODEL": "model"
+    },
+    "show": [
+     {
+      "control": "faces",
+      "label": "faces"
+     },
+     {
+      "control": "detail",
+      "label": "detail"
+     },
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ],
+    "inside": {
+     "cut": {
+      "title": "card.cut",
+      "parts": [
+       "cutter",
+       "cut",
+       "crop",
+       "see_cut",
+       "eyes",
+       "seen"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       260,
+       300
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "MASK": "cutout",
+       "MESH": "form",
+       "VOXEL": "blocks",
+       "LATENT": "form",
+       "CONDITIONING": "seen",
+       "CLIP_VISION": "eyes",
+       "BACKGROUND_REMOVAL": "cutter",
+       "VAE": "opener",
+       "SHAPE_SUBDIVIDES": "fine",
+       "MODEL": "model"
+      },
+      "show": []
+     },
+     "rough": {
+      "title": "card.rough",
+      "parts": [
+       "model",
+       "form_vae",
+       "rough_until",
+       "rough_even",
+       "rough_model",
+       "empty",
+       "rough",
+       "blocks",
+       "see_blocks"
+      ],
+      "at": [
+       320,
+       0
+      ],
+      "size": [
+       300,
+       300
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "MASK": "cutout",
+       "MESH": "form",
+       "VOXEL": "blocks",
+       "LATENT": "form",
+       "CONDITIONING": "seen",
+       "CLIP_VISION": "eyes",
+       "BACKGROUND_REMOVAL": "cutter",
+       "VAE": "opener",
+       "SHAPE_SUBDIVIDES": "fine",
+       "MODEL": "model"
+      },
+      "show": []
+     },
+     "fine": {
+      "title": "card.fine",
+      "parts": [
+       "form_in",
+       "fine_until",
+       "fine_model",
+       "form",
+       "finer_in",
+       "finer",
+       "raw",
+       "see_form"
+      ],
+      "at": [
+       680,
+       0
+      ],
+      "size": [
+       300,
+       300
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "MASK": "cutout",
+       "MESH": "form",
+       "VOXEL": "blocks",
+       "LATENT": "form",
+       "CONDITIONING": "seen",
+       "CLIP_VISION": "eyes",
+       "BACKGROUND_REMOVAL": "cutter",
+       "VAE": "opener",
+       "SHAPE_SUBDIVIDES": "fine",
+       "MODEL": "model"
+      },
+      "show": []
+     },
+     "colour": {
+      "title": "card.colour",
+      "parts": [
+       "colour_vae",
+       "colour_in",
+       "colour",
+       "paint"
+      ],
+      "at": [
+       320,
+       400
+      ],
+      "size": [
+       300,
+       300
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "MASK": "cutout",
+       "MESH": "form",
+       "VOXEL": "blocks",
+       "LATENT": "form",
+       "CONDITIONING": "seen",
+       "CLIP_VISION": "eyes",
+       "BACKGROUND_REMOVAL": "cutter",
+       "VAE": "opener",
+       "SHAPE_SUBDIVIDES": "fine",
+       "MODEL": "model"
+      },
+      "show": []
+     },
+     "usable": {
+      "title": "card.usable",
+      "parts": [
+       "closed",
+       "light",
+       "smooth",
+       "skin",
+       "painted",
+       "creases",
+       "dressed"
+      ],
+      "at": [
+       680,
+       400
+      ],
+      "size": [
+       300,
+       300
+      ],
+      "names": {
+       "IMAGE": "picture",
+       "MASK": "cutout",
+       "MESH": "form",
+       "VOXEL": "blocks",
+       "LATENT": "form",
+       "CONDITIONING": "seen",
+       "CLIP_VISION": "eyes",
+       "BACKGROUND_REMOVAL": "cutter",
+       "VAE": "opener",
+       "SHAPE_SUBDIVIDES": "fine",
+       "MODEL": "model"
+      },
+      "show": []
+     }
+    }
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     0
+    ],
+    "names": {
+     "model_3d": "form"
+    },
+    "show": [
+     {
+      "control": "longest_side",
+      "label": "longest_side"
+     }
+    ],
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "cutter": "part.cutter",
+   "cut": "part.cut",
+   "crop": "part.crop",
+   "see_cut": "part.see_cut",
+   "eyes": "part.eyes",
+   "seen": "part.seen",
+   "model": "part.model",
+   "form_vae": "part.form_vae",
+   "rough_until": "part.rough_until",
+   "rough_even": "part.rough_even",
+   "rough_model": "part.rough_model",
+   "empty": "part.empty",
+   "rough": "part.rough",
+   "blocks": "part.blocks",
+   "see_blocks": "part.see_blocks",
+   "form_in": "part.form_in",
+   "fine_until": "part.fine_until",
+   "fine_model": "part.fine_model",
+   "form": "part.form",
+   "finer_in": "part.finer_in",
+   "finer": "part.finer",
+   "raw": "part.raw",
+   "see_form": "part.see_form",
+   "colour_vae": "part.colour_vae",
+   "colour_in": "part.colour_in",
+   "colour": "part.colour",
+   "paint": "part.paint",
+   "closed": "part.closed",
+   "light": "part.light",
+   "smooth": "part.smooth",
+   "skin": "part.skin",
+   "painted": "part.painted",
+   "creases": "part.creases",
+   "dressed": "part.dressed",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "cutter": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  }
+ },
+ "cut": {
+  "class_type": "RemoveBackground",
+  "inputs": {
+   "bg_removal_model": [
+    "cutter",
+    0
+   ],
+   "image": [
+    "picture",
+    0
+   ],
+   "resolution": 1024
+  }
+ },
+ "crop": {
+  "class_type": "ImageCropToMask",
+  "inputs": {
+   "images": [
+    "picture",
+    0
+   ],
+   "masks": [
+    "cut",
+    0
+   ],
+   "width": 1024,
+   "height": 1024,
+   "pad_factor": 1.0,
+   "grow_mask": 0,
+   "background": "#000000"
+  }
+ },
+ "see_cut": {
+  "class_type": "UnderlightOnTheWay",
+  "inputs": {
+   "thing": [
+    "crop",
+    0
+   ]
+  }
+ },
+ "eyes": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "dino_v3_vit_l.safetensors"
+  }
+ },
+ "seen": {
+  "class_type": "Trellis2Conditioning",
+  "inputs": {
+   "clip_vision_model": [
+    "eyes",
+    0
+   ],
+   "image": [
+    "see_cut",
+    0
+   ]
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "trellis_2_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "form_vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_shape_vae_bf16.safetensors"
+  }
+ },
+ "rough_until": {
+  "class_type": "CFGOverride",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "cfg": 1.0,
+   "start_percent": 0.667,
+   "end_percent": 1.0
+  }
+ },
+ "rough_even": {
+  "class_type": "RescaleCFG",
+  "inputs": {
+   "model": [
+    "rough_until",
+    0
+   ],
+   "multiplier": 0.7
+  }
+ },
+ "rough_model": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "rough_even",
+    0
+   ],
+   "shift": 5.0
+  }
+ },
+ "empty": {
+  "class_type": "EmptyTrellis2LatentStructure",
+  "inputs": {
+   "batch_size": 1
+  }
+ },
+ "rough": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "rough_model",
+    0
+   ],
+   "positive": [
+    "seen",
+    0
+   ],
+   "negative": [
+    "seen",
+    1
+   ],
+   "latent_image": [
+    "empty",
+    0
+   ],
+   "seed": 42,
+   "steps": 12,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0
+  }
+ },
+ "blocks": {
+  "class_type": "VaeDecodeStructureTrellis2",
+  "inputs": {
+   "samples": [
+    "rough",
+    0
+   ],
+   "vae": [
+    "form_vae",
+    0
+   ],
+   "resolution": "32"
+  }
+ },
+ "see_blocks": {
+  "class_type": "UnderlightOnTheWay",
+  "inputs": {
+   "thing": [
+    "blocks",
+    0
+   ]
+  }
+ },
+ "form_in": {
+  "class_type": "Trellis2ShapeStage",
+  "inputs": {
+   "positive": [
+    "seen",
+    0
+   ],
+   "negative": [
+    "seen",
+    1
+   ],
+   "voxel": [
+    "see_blocks",
+    0
+   ]
+  }
+ },
+ "fine_until": {
+  "class_type": "CFGOverride",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "cfg": 1.0,
+   "start_percent": 0.769,
+   "end_percent": 1.0
+  }
+ },
+ "fine_model": {
+  "class_type": "RescaleCFG",
+  "inputs": {
+   "model": [
+    "fine_until",
+    0
+   ],
+   "multiplier": 0.5
+  }
+ },
+ "form": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "fine_model",
+    0
+   ],
+   "positive": [
+    "form_in",
+    0
+   ],
+   "negative": [
+    "form_in",
+    1
+   ],
+   "latent_image": [
+    "form_in",
+    2
+   ],
+   "seed": 42,
+   "steps": 20,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0
+  }
+ },
+ "finer_in": {
+  "class_type": "Trellis2UpsampleStage",
+  "inputs": {
+   "positive": [
+    "form_in",
+    0
+   ],
+   "negative": [
+    "form_in",
+    1
+   ],
+   "shape_latent": [
+    "form",
+    0
+   ],
+   "vae": [
+    "form_vae",
+    0
+   ],
+   "target_resolution": 1536
+  }
+ },
+ "finer": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "fine_model",
+    0
+   ],
+   "positive": [
+    "finer_in",
+    0
+   ],
+   "negative": [
+    "finer_in",
+    1
+   ],
+   "latent_image": [
+    "finer_in",
+    2
+   ],
+   "seed": 42,
+   "steps": 12,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "raw": {
+  "class_type": "VaeDecodeShapeTrellis",
+  "inputs": {
+   "samples": [
+    "finer",
+    0
+   ],
+   "vae": [
+    "form_vae",
+    0
+   ]
+  }
+ },
+ "see_form": {
+  "class_type": "UnderlightOnTheWay",
+  "inputs": {
+   "thing": [
+    "raw",
+    0
+   ]
+  }
+ },
+ "colour_vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "trellis_2_texture_vae_bf16.safetensors"
+  }
+ },
+ "colour_in": {
+  "class_type": "Trellis2TextureStage",
+  "inputs": {
+   "positive": [
+    "finer_in",
+    0
+   ],
+   "negative": [
+    "finer_in",
+    1
+   ],
+   "shape_latent": [
+    "finer",
+    0
+   ]
+  }
+ },
+ "colour": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "positive": [
+    "colour_in",
+    0
+   ],
+   "negative": [
+    "colour_in",
+    1
+   ],
+   "latent_image": [
+    "colour_in",
+    2
+   ],
+   "seed": 42,
+   "steps": 12,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0
+  }
+ },
+ "paint": {
+  "class_type": "VaeDecodeTextureTrellis",
+  "inputs": {
+   "samples": [
+    "colour",
+    0
+   ],
+   "vae": [
+    "colour_vae",
+    0
+   ],
+   "shape_subdivides": [
+    "raw",
+    1
+   ]
+  }
+ },
+ "closed": {
+  "class_type": "RemeshMesh",
+  "inputs": {
+   "mesh": [
+    "see_form",
+    0
+   ],
+   "resolution": 768,
+   "sign_mode": "solid",
+   "sign_mode.fill": 20.0,
+   "sign_mode.qef": false,
+   "band": 1.0,
+   "project_back": 0.0,
+   "fix_poles": false,
+   "smooth_iters": 2,
+   "drop_small_components": 0.01,
+   "precluster_max_verts": 20000000
+  }
+ },
+ "light": {
+  "class_type": "DecimateMesh",
+  "inputs": {
+   "mesh": [
+    "closed",
+    0
+   ],
+   "target_face_count": 100000,
+   "placement_mode": "midpoint"
+  }
+ },
+ "smooth": {
+  "class_type": "MeshSmoothNormals",
+  "inputs": {
+   "mesh": [
+    "light",
+    0
+   ],
+   "crease_angle": 180.0
+  }
+ },
+ "skin": {
+  "class_type": "UnwrapMesh",
+  "inputs": {
+   "mesh": [
+    "smooth",
+    0
+   ],
+   "segmenter": "pec",
+   "resolution": 2048,
+   "padding": 2,
+   "weld_distance": 0.0002
+  }
+ },
+ "painted": {
+  "class_type": "BakeTextureFromVoxel",
+  "inputs": {
+   "mesh": [
+    "skin",
+    0
+   ],
+   "voxel_colors": [
+    "paint",
+    0
+   ],
+   "texture_size": 2048,
+   "reference_mesh": [
+    "raw",
+    0
+   ]
+  }
+ },
+ "creases": {
+  "class_type": "BakeNormalMapFromMesh",
+  "inputs": {
+   "low_poly": [
+    "skin",
+    0
+   ],
+   "high_poly": [
+    "closed",
+    0
+   ],
+   "resolution": 2048,
+   "cage_distance": 0.05,
+   "ignore_backfaces": true
+  }
+ },
+ "dressed": {
+  "class_type": "ApplyTextureToMesh",
+  "inputs": {
+   "mesh": [
+    "skin",
+    0
+   ],
+   "base_color": [
+    "painted",
+    0
+   ],
+   "metallic": [
+    "painted",
+    1
+   ],
+   "roughness": [
+    "painted",
+    2
+   ],
+   "normal_map": [
+    "creases",
+    0
+   ]
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepSolid",
+  "inputs": {
+   "model_3d": [
+    "dressed",
+    0
+   ],
+   "longest_side": 20.0,
+   "name": "thing",
+   "filename_prefix": "underlight/solid"
+  }
+ }
+}

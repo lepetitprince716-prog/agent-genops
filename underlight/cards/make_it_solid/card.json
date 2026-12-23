@@ -1,0 +1,23 @@
+{
+ "id": "make_it_solid",
+ "envelope": "solid", "place": 1,
+ "takes": {
+  "idea": "words",
+  "picture": "picture"
+ },
+ "gives": "model",
+ "controls": [
+  {"id": "longest_side", "kind": "number", "default": 20, "low": 0.5, "high": 2000, "step": 0.5},
+  {"id": "faces", "kind": "number", "default": 100000, "low": 5000, "high": 700000, "step": 5000},
+  {"id": "detail", "kind": "number", "default": 1536, "low": 1024, "high": 1536, "step": 128},
+  {"id": "seed", "kind": "seed"}
+ ],
+ "choices": [
+  {
+   "id": "thing",
+   "graph": "trellis2.json",
+   "model": "model-from-picture",
+   "writing": ""
+  }
+ ]
+}

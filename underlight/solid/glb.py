@@ -1,0 +1,268 @@
+"""GLB files, read and written with numpy alone. Nothing in a file is run."""
+from __future__ import annotations
+
+import io
+import json
+import struct
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+_KIND = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+_WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+
+class NotRead(ValueError):
+    """The file is no GLB, or holds nothing that could be shown."""
+
+
+@dataclass(frozen=True)
+class Bone:
+    """`before` is the number of the bone it hangs on, -1 for the first. `turn` is x, y, z, w."""
+
+    name: str
+    before: int
+    place: tuple[float, float, float]
+    turn: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)
+
+
+@dataclass(frozen=True)
+class Solid:
+    """One thing: metres, y up, looking along z. `skins` are pictures as arrays: `colour`, `bumps` for the way small creases look, `shine` with
+    roughness in green and metal in blue. `rests` turns a place into the space of each bone, row by row."""
+
+    points: np.ndarray
+    faces: np.ndarray
+    looks: np.ndarray | None = None
+    spots: np.ndarray | None = None
+    skins: dict[str, np.ndarray] = field(default_factory=dict)
+    bones: tuple[Bone, ...] = ()
+    held_by: np.ndarray | None = None
+    held: np.ndarray | None = None
+    rests: np.ndarray | None = None
+
+    @property
+    def size(self) -> np.ndarray:
+        return self.points.max(0) - self.points.min(0)
+
+
+def write(solid: Solid, path: Path, name: str = "thing") -> None:
+    path.write_bytes(told(solid, name))
+
+
+def told(solid: Solid, name: str) -> bytes:
+    data, views, accessors = bytearray(), [], []
+
+    def view(raw: bytes, target: int = 0) -> int:
+        data.extend(b"\0" * (-len(data) % 4))
+        views.append({"buffer": 0, "byteOffset": len(data), "byteLength": len(raw), **({"target": target} if target else {})})
+        data.extend(raw)
+        return len(views) - 1
+
+    def values(array: np.ndarray, kind: str, component: int, target: int = 34962, ends: bool = False) -> int:
+        array = np.ascontiguousarray(array, _KIND[component])
+        accessors.append({"bufferView": view(array.tobytes(), target), "componentType": component, "count": len(array), "type": kind, **({"min": array.min(0).tolist(), "max": array.max(0).tolist()} if ends else {})})
+        return len(accessors) - 1
+
+    attributes = {"POSITION": values(solid.points, "VEC3", 5126, ends=True)}
+    if solid.looks is not None:
+        attributes["NORMAL"] = values(solid.looks, "VEC3", 5126)
+    if solid.spots is not None:
+        attributes["TEXCOORD_0"] = values(solid.spots, "VEC2", 5126)
+    if solid.bones:
+        attributes |= {"JOINTS_0": values(solid.held_by, "VEC4", 5123), "WEIGHTS_0": values(solid.held, "VEC4", 5126)}
+    faces = values(solid.faces.reshape(-1), "SCALAR", 5125, 34963)
+    pictures = {which: {"bufferView": view(_packed(picture)), "mimeType": "image/jpeg", "name": which} for which, picture in solid.skins.items()}
+    numbers = {which: {"index": number} for number, which in enumerate(pictures)}
+    surface = {"metallicFactor": 1.0 if "shine" in numbers else 0.0, "roughnessFactor": 1.0 if "shine" in numbers else 0.8}
+    surface |= {"baseColorTexture": numbers["colour"]} if "colour" in numbers else {}
+    surface |= {"metallicRoughnessTexture": numbers["shine"]} if "shine" in numbers else {}
+    nodes: list[dict[str, Any]] = [{"name": name, "mesh": 0}]
+    roots, more = [0], {}
+    if solid.bones:
+        nodes[0]["skin"] = 0
+        for bone in solid.bones:
+            nodes.append({"name": bone.name, "translation": [*map(float, bone.place)], **({"rotation": [*map(float, bone.turn)]} if bone.turn != (0.0, 0.0, 0.0, 1.0) else {})})
+        for number, bone in enumerate(solid.bones):
+            if bone.before < 0:
+                roots.append(number + 1)
+            else:
+                nodes[bone.before + 1].setdefault("children", []).append(number + 1)
+        more["skins"] = [{"joints": [*range(1, len(nodes))], "inverseBindMatrices": values(solid.rests.transpose(0, 2, 1).reshape(-1, 16), "MAT4", 5126, 0)}]
+    document = {
+        "asset": {"version": "2.0", "generator": "Underlight"}, "scene": 0, "scenes": [{"name": name, "nodes": roots}], "nodes": nodes, **more,
+        "meshes": [{"name": name, "primitives": [{"attributes": attributes, "indices": faces, "material": 0}]}],
+        "materials": [{"name": f"{name} skin", "pbrMetallicRoughness": surface, **({"normalTexture": numbers["bumps"]} if "bumps" in numbers else {})}],
+        **({"textures": [{"source": number, "sampler": 0} for number in range(len(pictures))], "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}], "images": [*pictures.values()]} if pictures else {}),
+        "accessors": accessors, "bufferViews": views,
+    }
+    data.extend(b"\0" * (-len(data) % 4))
+    document["buffers"] = [{"byteLength": len(data)}]
+    words = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode()
+    words += b" " * (-len(words) % 4)
+    return struct.pack("<4sII", b"glTF", 2, 28 + len(words) + len(data)) + struct.pack("<I4s", len(words), b"JSON") + words + struct.pack("<I4s", len(data), b"BIN\0") + bytes(data)
+
+
+def _packed(picture: np.ndarray) -> bytes:
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.fromarray(picture).save(out, "JPEG", quality=94, subsampling=0)
+    return out.getvalue()
+
+
+def read(source: Path | bytes, pictures: bool = True) -> Solid:
+    """Everything in the file as one thing. Of several materials the pictures of the largest count."""
+    raw = source if isinstance(source, bytes) else source.read_bytes()
+    try:
+        document, data = _parts(raw)
+        return _Reading(document, data).solid(pictures)
+    except (KeyError, IndexError, struct.error, UnicodeDecodeError, TypeError) as error:
+        raise NotRead(f"{type(error).__name__}: {error}") from None
+
+
+def _parts(raw: bytes) -> tuple[dict[str, Any], bytes]:
+    if raw[:4] != b"glTF":
+        raise NotRead("no GLB")
+    at, document, data = 12, None, b""
+    while at + 8 <= len(raw):
+        long, kind = struct.unpack_from("<I4s", raw, at)
+        if kind == b"JSON":
+            document = json.loads(raw[at + 8 : at + 8 + long])
+        elif kind[:3] == b"BIN":
+            data = raw[at + 8 : at + 8 + long]
+        at += 8 + long
+    if document is None or not document.get("meshes"):
+        raise NotRead("nothing in it")
+    return document, data
+
+
+class _Reading:
+    def __init__(self, document: dict[str, Any], data: bytes) -> None:
+        self.document, self.data = document, data
+
+    def values(self, number: int) -> np.ndarray:
+        told = self.document["accessors"][number]
+        view = self.document["bufferViews"][told["bufferView"]]
+        kind, wide = np.dtype(_KIND[told["componentType"]]).newbyteorder("<"), _WIDE[told["type"]]
+        start, step = view.get("byteOffset", 0) + told.get("byteOffset", 0), view.get("byteStride") or kind.itemsize * wide
+        rows = np.lib.stride_tricks.as_strided(np.frombuffer(self.data, np.uint8, (told["count"] - 1) * step + kind.itemsize * wide, start), (told["count"], kind.itemsize * wide), (step, 1))
+        found = np.frombuffer(rows.tobytes(), kind).reshape(told["count"], wide)
+        if told.get("normalized"):
+            found = np.maximum(found / np.iinfo(kind).max, -1).astype(np.float32)
+        return found.astype(found.dtype.newbyteorder("="))
+
+    def solid(self, pictures: bool) -> Solid:
+        nodes = self.document.get("nodes", [])
+        stands = [np.eye(4)] * len(nodes)
+        parts, skin, order = [], None, [(number, np.eye(4)) for number in self._roots()]
+        while order:
+            number, above = order.pop()
+            node = nodes[number]
+            stands[number] = above @ _matrix(node)
+            if "mesh" in node:
+                bound = self.document["skins"][node["skin"]] if "skin" in node else None
+                skin = skin or bound
+                parts += [(part, np.eye(4) if bound else stands[number], bound is not None) for part in self.document["meshes"][node["mesh"]]["primitives"] if part.get("mode", 4) == 4]
+            order += [(child, stands[number]) for child in node.get("children", [])]
+        if not parts:
+            raise NotRead("no surface in it")
+        largest = max(parts, key=lambda part: self.document["accessors"][part[0]["attributes"]["POSITION"]]["count"])[0]
+        solid = _joined([self._part(part, stand, bound) for part, stand, bound in parts])
+        if skin:
+            solid = self._with_bones(solid, skin, stands)
+        return replace(solid, skins=self._pictures(largest) if pictures else {})
+
+    def _roots(self) -> list[int]:
+        scenes = self.document.get("scenes")
+        if scenes:
+            return [*scenes[self.document.get("scene", 0)].get("nodes", [])]
+        below = {child for node in self.document.get("nodes", []) for child in node.get("children", [])}
+        return [number for number in range(len(self.document.get("nodes", []))) if number not in below]
+
+    def _part(self, part: dict[str, Any], stand: np.ndarray, bound: bool) -> Solid:
+        has = part["attributes"]
+        points = self.values(has["POSITION"]).astype(np.float64)
+        faces = self.values(part["indices"]).reshape(-1, 3).astype(np.int64) if "indices" in part else np.arange(len(points)).reshape(-1, 3)
+        looks = self.values(has["NORMAL"]).astype(np.float64) if "NORMAL" in has else None
+        turned = np.linalg.inv(stand[:3, :3]).T
+        if np.linalg.det(stand[:3, :3]) < 0:
+            faces = faces[:, ::-1]
+        return Solid(
+            points @ stand[:3, :3].T + stand[:3, 3], faces, None if looks is None else _unit(looks @ turned.T), self.values(has["TEXCOORD_0"]).astype(np.float32) if "TEXCOORD_0" in has else None,
+            held_by=self.values(has["JOINTS_0"]).astype(np.int64) if bound and "JOINTS_0" in has else None, held=self.values(has["WEIGHTS_0"]).astype(np.float32) if bound and "WEIGHTS_0" in has else None,
+        )
+
+    def _with_bones(self, solid: Solid, skin: dict[str, Any], stands: list[np.ndarray]) -> Solid:
+        """Bones hang on bones here. What a program put between two of them is worked into the lower one."""
+        joints, nodes = skin["joints"], self.document["nodes"]
+        above = {child: number for number, node in enumerate(nodes) for child in node.get("children", [])}
+        rests = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64) if "inverseBindMatrices" in skin else np.linalg.inv([stands[joint] for joint in joints])
+        bones = []
+        for joint in joints:
+            before = above.get(joint, -1)
+            while before not in joints and before >= 0:
+                before = above.get(before, -1)
+            own = np.linalg.inv(stands[before]) @ stands[joint] if before >= 0 else stands[joint]
+            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), _turn_of(own[:3, :3])))
+        return replace(solid, bones=tuple(bones), rests=rests)
+
+    def _pictures(self, part: dict[str, Any]) -> dict[str, np.ndarray]:
+        from PIL import Image
+
+        if "material" not in part:
+            return {}
+        material = self.document["materials"][part["material"]]
+        surface = material.get("pbrMetallicRoughness", {})
+        found = {}
+        for which, told in (("colour", surface.get("baseColorTexture")), ("shine", surface.get("metallicRoughnessTexture")), ("bumps", material.get("normalTexture"))):
+            source = self.document["textures"][told["index"]].get("source") if told else None
+            if source is not None and "bufferView" in (image := self.document["images"][source]):
+                view = self.document["bufferViews"][image["bufferView"]]
+                start = view.get("byteOffset", 0)
+                with Image.open(io.BytesIO(self.data[start : start + view["byteLength"]])) as opened:
+                    found[which] = np.asarray(opened.convert("RGB"))
+        if "colour" not in found and "baseColorFactor" in surface:
+            found["colour"] = np.tile((np.clip(np.array(surface["baseColorFactor"][:3]), 0, 1) ** (1 / 2.2) * 255).round().astype(np.uint8), (4, 4, 1))
+        return found
+
+
+def _joined(parts: list[Solid]) -> Solid:
+    if len(parts) == 1:
+        return parts[0]
+    before = np.cumsum([0, *(len(part.points) for part in parts)])
+
+    def all_of(name: str, wide: int) -> np.ndarray | None:
+        each = [getattr(part, name) for part in parts]
+        return None if all(one is None for one in each) else np.concatenate([np.zeros((len(part.points), wide), next(one for one in each if one is not None).dtype) if one is None else one for part, one in zip(parts, each)])
+
+    looks = None if any(part.looks is None for part in parts) else all_of("looks", 3)
+    return Solid(np.concatenate([part.points for part in parts]), np.concatenate([part.faces + first for part, first in zip(parts, before)]), looks, all_of("spots", 2), held_by=all_of("held_by", 4), held=all_of("held", 4))
+
+
+def _matrix(node: dict[str, Any]) -> np.ndarray:
+    if "matrix" in node:
+        return np.array(node["matrix"], float).reshape(4, 4).T
+    made = np.eye(4)
+    made[:3, :3] = turned(node.get("rotation", (0, 0, 0, 1))) * np.array(node.get("scale", (1, 1, 1)), float)
+    made[:3, 3] = node.get("translation", (0, 0, 0))
+    return made
+
+
+def turned(turn: Any) -> np.ndarray:
+    x, y, z, w = np.array(turn, float) / (np.linalg.norm(turn) or 1)
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def _turn_of(matrix: np.ndarray) -> tuple[float, float, float, float]:
+    m = matrix / np.maximum(np.linalg.norm(matrix, axis=0), 1e-12)
+    four = np.array([[m[0, 0] - m[1, 1] - m[2, 2], 0, 0, 0], [m[0, 1] + m[1, 0], m[1, 1] - m[0, 0] - m[2, 2], 0, 0], [m[0, 2] + m[2, 0], m[1, 2] + m[2, 1], m[2, 2] - m[0, 0] - m[1, 1], 0], [m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], m[0, 0] + m[1, 1] + m[2, 2]]])
+    way = np.linalg.eigh(four)[1][:, -1]
+    way = way if way[3] >= 0 else -way
+    return tuple(way.tolist())
+
+
+def _unit(ways: np.ndarray) -> np.ndarray:
+    return ways / np.maximum(np.linalg.norm(ways, axis=1, keepdims=True), 1e-12)

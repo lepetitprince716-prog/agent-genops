@@ -24,6 +24,7 @@
  "models.for.cutout": "Taking the background away.",
  "models.for.depth": "Seeing what is near and what is far.",
  "models.for.pose": "Reading the pose of a person.",
+ "models.for.bones": "Bones for a 3D figure, so that it can be posed.",
  "models.for.model-from-picture": "A 3D object from one picture.",
  "models.for.model-from-views": "A 3D figure from pictures of several sides.",
  "models.for.wan22-5b": "Short clips on a small card.",

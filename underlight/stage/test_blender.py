@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.stage import aiming, blender, scene, setting
+from underlight.stage import aiming, blender, blending, scene, setting
 from underlight.stage.test_stage import COUNTER
 
 PUSH = """
@@ -27,7 +27,7 @@ bpy.ops.wm.save_mainfile()
 """
 
 
-@unittest.skipUnless(blender.find(), "Blender is not on this computer, so nothing can be sent there and back")
+@unittest.skipUnless(blending.find(), "Blender is not on this computer, so nothing can be sent there and back")
 class BlenderTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -39,7 +39,7 @@ class BlenderTest(unittest.TestCase):
     def push(self) -> None:
         script = self.file.with_suffix(".py")
         script.write_text(PUSH, encoding="utf-8")
-        blender._run([str(self.file), "--python", str(script)])
+        blending.run([str(self.file), "--python", str(script)])
 
     def test_nothing_changes_on_the_way_there_and_back(self) -> None:
         self.assertEqual(blender.read(self.file).told(), self.stage.told())
@@ -70,7 +70,7 @@ class BlenderTest(unittest.TestCase):
                 self.push()
             return not came and time.monotonic() < until
 
-        blender.watch(self.file, came.append, going_on, every=0.1)
+        blending.watch(self.file, lambda saved: came.append(blender.read(saved)), going_on, every=0.1)
         self.assertEqual([stage.camera.lens for stage in came], [50])
 
 

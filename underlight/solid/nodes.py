@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import time
+
+import numpy as np
+import torch
+from comfy.utils import ProgressBar
+from comfy_api.latest import Types, io
+from comfy_extras.nodes_save_3d import get_mesh_batch_item
+from PIL import Image
+
+from ..hub import places
+from . import drawing, form, glb
+
+_MOST_PLACES = 400_000
+
+
+class OnTheWay(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        thing = io.MatchType.Template("thing", [io.Image, io.Voxel, io.Mesh])
+        return io.Schema(
+            node_id="UnderlightOnTheWay",
+            display_name="First sight",
+            category="Underlight",
+            description="Shows what is there so far while the rest is being made, and hands it on unchanged.",
+            inputs=[io.MatchType.Input("thing", template=thing)],
+            outputs=[io.MatchType.Output(template=thing, display_name="the same")],
+        )
+
+    @classmethod
+    def execute(cls, thing) -> io.NodeOutput:
+        picture = _cut_out(thing) if isinstance(thing, torch.Tensor) else drawing.first_sight(_places(thing))
+        ProgressBar(1).update_absolute(1, 1, ("JPEG", Image.fromarray(picture), 768))
+        return io.NodeOutput(thing)
+
+
+def _cut_out(pictures: torch.Tensor) -> np.ndarray:
+    return (pictures[0, ..., :3].clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)
+
+
+def _places(thing) -> np.ndarray:
+    if isinstance(thing, Types.VOXEL):
+        cells = torch.nonzero(thing.data[0] > 0).float().cpu().numpy()[:, -3:]
+        rng = np.random.default_rng(0)
+        faces = np.eye(3)[rng.integers(0, 3, 60 * len(cells))] * rng.choice((-0.5, 0.5), 60 * len(cells))[:, None]
+        within = np.where(faces != 0, faces, rng.uniform(-0.5, 0.5, faces.shape))
+        cells = np.repeat(cells, 60, 0) + within
+        return np.stack([cells[:, 0], cells[:, 2], -cells[:, 1]], 1)
+    points = get_mesh_batch_item(thing, 0)[0]
+    step = max(1, len(points) // _MOST_PLACES)
+    return points[::step].cpu().numpy().astype(np.float64)
+
+
+class KeepSolid(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightKeepSolid",
+            display_name="Keep the 3D model",
+            category="Underlight",
+            description="Stands it on its foot, gives it its size and keeps it as one GLB file with a picture of it.",
+            inputs=[
+                io.MultiType.Input("model_3d", types=[io.Mesh, io.File3DGLB, io.File3DAny], tooltip="A mesh or a GLB file."),
+                io.Float.Input("longest_side", default=20.0, min=0.5, max=2000.0, step=0.5, tooltip="How long its longest side is, in centimetres."),
+                io.String.Input("name", default="thing", tooltip="What it is called in Blender or a game engine."),
+                io.String.Input("filename_prefix", default="underlight/solid"),
+            ],
+            is_output_node=True,
+        )
+
+    @classmethod
+    def execute(cls, model_3d, longest_side: float, name: str, filename_prefix: str) -> io.NodeOutput:
+        solid = _of_mesh(model_3d) if isinstance(model_3d, Types.MESH) else glb.read(model_3d.get_bytes())
+        solid = form.standing(form.with_looks(solid), longest_side)
+        output = places.inside().output
+        stem = f"{filename_prefix}-{time.time_ns():x}"
+        path = output / f"{stem}.glb"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        glb.write(solid, path, name.strip()[:60] or "thing")
+        Image.fromarray(drawing.shown(f"{stem}.glb")).save(output / f"{stem}.png")
+        folder, _, file = stem.rpartition("/")
+        there = {"subfolder": folder, "type": "output"}
+        return io.NodeOutput(ui={"images": [{"filename": f"{file}.png", **there}], "3d": [{"filename": f"{file}.glb", **there}], "underlight_facts": [{}, form.facts(solid)]})
+
+
+def _of_mesh(mesh) -> glb.Solid:
+    points, faces, _, spots, looks = get_mesh_batch_item(mesh, 0)
+    if not len(points) or not len(faces):
+        raise ValueError("nothing_solid")
+    skins = {which: _cut_out(picture) for which, picture in (("colour", mesh.texture), ("bumps", mesh.normal_map), ("shine", mesh.metallic_roughness)) if picture is not None}
+    given = [None if one is None else one.cpu().numpy() for one in (looks, spots)]
+    return glb.Solid(points.cpu().numpy().astype(np.float64), faces.cpu().numpy().astype(np.int64), *given, skins=skins)
+
+
+class OpenSolid(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightOpenSolid",
+            display_name="Open a 3D model",
+            category="Underlight",
+            description="A GLB file from ComfyUI's output folder.",
+            inputs=[io.String.Input("file", default="")],
+            outputs=[io.File3DGLB.Output(display_name="model_3d")],
+        )
+
+    @classmethod
+    def execute(cls, file: str) -> io.NodeOutput:
+        from .keeping import path_of
+
+        return io.NodeOutput(Types.File3D(str(path_of(file)), file_format="glb"))

@@ -124,6 +124,11 @@ def _film(clip: Path, place: str) -> tuple[str, bytes]:
     return f".{place}" if place in ("gif", "webp") else ".mp4", made()
 
 
+def can_be_shown(file: Path) -> None:
+    """`show_saved` opens only the folder of what was saved here."""
+    _saved.append(file)
+
+
 def _known(place: str) -> Place:
     if place not in places():
         raise Trouble("not_a_choice", argument="place", given=place, choices=", ".join(places()))

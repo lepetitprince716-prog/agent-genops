@@ -1,0 +1,20 @@
+{
+ "id": "give_it_bones",
+ "envelope": "solid", "place": 2,
+ "takes": {
+  "idea": "words",
+  "solid": "solid"
+ },
+ "gives": "model",
+ "controls": [
+  {"id": "seed", "kind": "seed"}
+ ],
+ "choices": [
+  {
+   "id": "figure",
+   "graph": "skintokens.json",
+   "model": "bones",
+   "writing": ""
+  }
+ ]
+}

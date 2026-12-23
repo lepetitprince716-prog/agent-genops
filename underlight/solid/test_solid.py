@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import struct
+import sys
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight.hub import Trouble
+from underlight.solid import bones, drawing, form, glb, keeping, made
+from underlight.stage import blending, scene
+from underlight.stage.setting import figure_in
+
+
+def ball(high: int = 24, around: int = 32) -> glb.Solid:
+    """Closed, but cut open along one seam for its colours, as every coloured thing is."""
+    down, turn = np.meshgrid(np.linspace(0, np.pi, high), np.linspace(0, 2 * np.pi, around + 1), indexing="ij")
+    points = np.stack([np.sin(down) * np.cos(turn), 1 + np.cos(down), np.sin(down) * np.sin(turn)], -1).reshape(-1, 3)
+    points[np.arange(high) * (around + 1) + around] = points[np.arange(high) * (around + 1)]
+    row, step = (grid.ravel() for grid in np.meshgrid(range(high - 1), range(around), indexing="ij"))
+    here, under = row * (around + 1) + step, (row + 1) * (around + 1) + step
+    return glb.Solid(points, np.concatenate([np.stack([here, here + 1, under], 1), np.stack([here + 1, under + 1, under], 1)]))
+
+
+def person() -> glb.Solid:
+    """Bones with Mixamo's names where a standing figure has its joints, and a point of skin on each."""
+    figure = figure_in("stand")
+    straight = type(figure)("woman", 1.7, {})
+    order = [("Hips", "hips", ""), ("Spine", "waist", "Hips"), ("Spine1", "chest", "Spine"), ("Neck", "neck", "Spine1"), ("Head", "head", "Neck")]
+    for side in ("Left", "Right"):
+        order += [(f"{side}{name}", f"{side.lower()}_{joint}", before if before in ("Hips", "Spine1") else f"{side}{before}") for name, joint, before in (("Arm", "arm", "Spine1"), ("ForeArm", "elbow", "Arm"), ("Hand", "hand", "ForeArm"), ("UpLeg", "leg", "Hips"), ("Leg", "knee", "UpLeg"), ("Foot", "foot", "Leg"))]
+    numbers = {name: number for number, (name, *_) in enumerate(order)}
+    places = np.array([straight.places[joint] for _, joint, _ in order])
+    lift = -places[:, 1].min()
+    places[:, 1] += lift
+    rests = np.tile(np.eye(4), (len(order), 1, 1))
+    rests[:, :3, 3] = -places
+    skeleton = tuple(glb.Bone(f"mixamorig:{name}", numbers.get(before, -1), tuple((places[n] - (places[numbers[before]] if before else 0)).tolist())) for n, (name, _, before) in enumerate(order))
+    held_by = np.zeros((len(order), 4), int)
+    held_by[:, 0] = range(len(order))
+    held = np.tile((1.0, 0, 0, 0), (len(order), 1)).astype(np.float32)
+    return glb.Solid(places, np.array([[0, 1, 2], [2, 3, 4]]), np.tile((0, 0, 1.0), (len(order), 1)), bones=skeleton, held_by=held_by, held=held, rests=rests)
+
+
+class Files(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.enterContext(mock.patch.object(keeping, "_output", return_value=self.folder))
+        self.jug = form.standing(form.with_looks(made.jug()), 24)
+        glb.write(self.jug, self.folder / "jug.glb", "jug")
+
+    def test_a_file_comes_back_as_it_was_written(self) -> None:
+        bent = form.standing(form.with_looks(made.with_bones(made.jug())), 24)
+        glb.write(bent, self.folder / "bent.glb", "jug")
+        back = glb.read(self.folder / "bent.glb")
+        np.testing.assert_allclose(back.points, bent.points, atol=1e-6)
+        np.testing.assert_array_equal(back.faces, bent.faces)
+        np.testing.assert_allclose(back.spots, bent.spots, atol=1e-6)
+        np.testing.assert_allclose(back.rests, bent.rests, atol=1e-6)
+        self.assertEqual([(bone.name, bone.before) for bone in back.bones], [("low", -1), ("high", 0)])
+        self.assertLess(np.abs(back.skins["colour"].astype(int) - bent.skins["colour"]).mean(), 4)
+
+    def test_only_a_model_below_the_output_folder_is_opened(self) -> None:
+        for wanted in ("../jug.glb", "nothing.glb", str(self.folder.parent / "jug.glb"), "jug.png"):
+            with self.subTest(wanted), self.assertRaises(Trouble) as said:
+                keeping.kept(wanted)
+            self.assertEqual(said.exception.code, "solid_gone")
+        (self.folder / "broken.glb").write_bytes(b"glTF" + b"\0" * 40)
+        with self.assertRaises(Trouble) as said:
+            keeping.kept("broken.glb")
+        self.assertEqual(said.exception.code, "solid_not_read")
+
+    def test_it_is_drawn_in_its_own_colours_and_stands_on_the_floor(self) -> None:
+        seen = drawing.shown("jug.glb", size=(256, 256)).astype(int)
+        blue, red = seen[..., 2] - seen[..., 0], seen[..., 0] - seen[..., 2]
+        self.assertGreater((blue > 40).mean(), 0.05)
+        self.assertGreater((red > 60).mean(), 0.01)
+        middle = np.flatnonzero((red > 60).any(0)).mean()
+        self.assertGreater(middle, 140, "the handle is on its right, seen from the front")
+        behind = drawing.shown("jug.glb", drawing.stand("jug.glb", 180), (256, 256)).astype(int)
+        self.assertLess(np.flatnonzero((behind[..., 0] - behind[..., 2] > 60).any(0)).mean(), 116)
+
+    def test_on_a_stage_it_is_a_metre_high_or_as_large_as_wanted(self) -> None:
+        stage = scene.read({"things": [{"name": "jug", "of": "jug.glb"}, {"name": "small", "of": "jug.glb", "size": 0.24, "at": [2, 0]}]})
+        self.assertAlmostEqual(max(stage.thing("jug").size), 1, 2)
+        self.assertAlmostEqual(max(stage.thing("small").size), 0.24, 2)
+        self.assertEqual(scene.read(stage.told()), stage)
+
+    def test_blender_takes_it_and_gives_it_back(self) -> None:
+        if not blending.find():
+            self.skipTest("Blender is not on this computer")
+        from underlight.solid.desk import into_blender, out_of_blender
+
+        into_blender(self.folder / "jug.glb", self.folder / "jug.blend")
+        out_of_blender(self.folder / "jug.blend", self.folder / "back.glb")
+        back = keeping.kept("back.glb")
+        np.testing.assert_allclose(back.size, self.jug.size, atol=1e-5)
+        self.assertEqual(len(back.faces), len(self.jug.faces))
+        self.assertIn("colour", back.skins)
+
+
+class Forms(unittest.TestCase):
+    def test_it_stands_on_its_foot_in_the_wanted_size(self) -> None:
+        stood = form.standing(ball(), 12)
+        np.testing.assert_allclose([stood.points[:, 1].min(), stood.size.max(), stood.points[:, 0].max() + stood.points[:, 0].min()], [0, 0.12, 0], atol=1e-9)
+
+    def test_seams_of_the_colours_are_no_openings_and_holes_are(self) -> None:
+        whole = ball()
+        self.assertEqual((form.facts(whole)["closed"], form.facts(whole)["parts"]), (True, 1))
+        self.assertFalse(form.facts(replace(whole, faces=np.delete(whole.faces, 500, 0)))["closed"])
+        turned_over = whole.faces.copy()
+        turned_over[100] = turned_over[100][::-1]
+        self.assertFalse(form.facts(replace(whole, faces=turned_over))["closed"])
+        two = glb.Solid(np.concatenate([whole.points, whole.points + 5]), np.concatenate([whole.faces, whole.faces + len(whole.points)]))
+        self.assertEqual(form.facts(two)["parts"], 2)
+
+    def test_a_printer_gets_millimetres_with_z_up(self) -> None:
+        body = form.stl(form.standing(ball(), 12))
+        count = struct.unpack_from("<I", body, 80)[0]
+        self.assertEqual(len(body), 84 + 50 * count)
+        corners = np.frombuffer(body, np.dtype([("look", "<f4", 3), ("corners", "<f4", (3, 3)), ("extra", "<u2")]), count, 84)["corners"].astype(float)
+        self.assertAlmostEqual(corners[..., 2].min(), 0, 3)
+        self.assertAlmostEqual(corners[..., 2].max(), 120, 2)
+        volume = np.einsum("ni,ni->n", corners[:, 0], np.cross(corners[:, 1], corners[:, 2])).sum() / 6
+        self.assertAlmostEqual(volume / (4 / 3 * np.pi * 60**3), 1, 1, "the faces look outward")
+
+    def test_another_size_takes_the_bones_along(self) -> None:
+        bent = form.sized(form.with_looks(made.with_bones(made.jug())), 50)
+        turn = {"high": glb.turned((0, 0, np.sin(0.3), np.cos(0.3)))}
+        before = form.with_looks(made.with_bones(made.jug()))
+        np.testing.assert_allclose(form.posed(bent, turn).points, form.posed(before, turn).points * (0.5 / before.size.max()), atol=1e-6)
+
+
+class Bones(unittest.TestCase):
+    def test_a_figure_takes_the_poses_of_the_stage(self) -> None:
+        her = person()
+        self.assertTrue(bones.bends(her))
+        given = bones.poses(her)
+        self.assertEqual([*given], [*bones.SHOWN])
+        after = form.posed(her, bones.turns(given["wave"])).points
+        numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(her.bones)}
+        wanted = figure_in("wave").places
+        for one, two, joints in (("RightArm", "RightForeArm", ("right_arm", "right_elbow")), ("RightForeArm", "RightHand", ("right_elbow", "right_hand")), ("LeftUpLeg", "LeftLeg", ("left_leg", "left_knee"))):
+            way, meant = after[numbers[two]] - after[numbers[one]], wanted[joints[1]] - wanted[joints[0]]
+            self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999, one)
+        self.assertGreater(after[numbers["RightHand"], 1], after[numbers["Head"], 1])
+
+    def test_vroid_names_are_known_and_a_thing_without_legs_has_no_poses(self) -> None:
+        her = person()
+        vroid = {"Hips": "C_Hips", "Spine": "C_Spine", "Spine1": "C_Chest", "Neck": "C_Neck", "Head": "C_Head", "Arm": "UpperArm", "ForeArm": "LowerArm", "Hand": "Hand", "UpLeg": "UpperLeg", "Leg": "LowerLeg", "Foot": "Foot"}
+
+        def named(name: str) -> str:
+            name = name.split(":")[1]
+            side = "L" if name.startswith("Left") else "R" if name.startswith("Right") else ""
+            return f"J_Bip_{side}_{vroid[name.removeprefix('Left').removeprefix('Right')]}" if side else f"J_Bip_{vroid[name]}"
+
+        self.assertTrue(bones.bends(replace(her, bones=tuple(replace(bone, name=named(bone.name)) for bone in her.bones))))
+        self.assertEqual(bones.poses(made.with_bones(made.jug())), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

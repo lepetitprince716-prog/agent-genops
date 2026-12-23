@@ -1,0 +1,16 @@
+{
+ "solid.about": "{name}, a 3D model. Arrow keys turn it, plus and minus go nearer and farther.",
+ "solid.draw_from_here": "Draw from this side",
+ "solid.longest": "Longest side",
+ "solid.hand": "What the mouse moves",
+ "solid.hand.turn": "Turn it",
+ "solid.hand.lamp": "Move the lamp",
+ "solid.poses": "Poses",
+ "solid.straight": "As made",
+ "solid.saved": "Saved: {file}",
+ "solid.reveal": "Show in folder",
+ "solid.glb": "with colours, for Blender and games",
+ "solid.stl": "for a 3D printer, solid and closed",
+ "solid.stl_open": "for a 3D printer; has small openings",
+ "solid.blender": "open it there"
+}

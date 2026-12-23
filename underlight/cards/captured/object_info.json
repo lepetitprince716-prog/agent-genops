@@ -1,84 +1,4 @@
 {
- "BasicScheduler": {
-  "input": {
-   "required": {
-    "model": [
-     "MODEL",
-     {}
-    ],
-    "scheduler": [
-     "COMBO",
-     {
-      "multiselect": false,
-      "options": [
-       "simple",
-       "sgm_uniform",
-       "karras",
-       "exponential",
-       "ddim_uniform",
-       "beta",
-       "normal",
-       "linear_quadratic",
-       "kl_optimal"
-      ]
-     }
-    ],
-    "steps": [
-     "INT",
-     {
-      "default": 20,
-      "min": 1,
-      "max": 10000
-     }
-    ],
-    "denoise": [
-     "FLOAT",
-     {
-      "default": 1.0,
-      "min": 0.0,
-      "max": 1.0,
-      "step": 0.01
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "model",
-    "scheduler",
-    "steps",
-    "denoise"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "SIGMAS"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "SIGMAS"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "BasicScheduler",
-  "display_name": null,
-  "description": "",
-  "python_module": "comfy_extras.nodes_custom_sampler",
-  "category": "model/sampling/schedulers",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
  "CFGGuider": {
   "input": {
    "required": {
@@ -489,84 +409,6 @@
    "The empty latent image batch."
   ]
  },
- "ImageScale": {
-  "input": {
-   "required": {
-    "image": [
-     "IMAGE"
-    ],
-    "upscale_method": [
-     [
-      "nearest-exact",
-      "bilinear",
-      "area",
-      "bicubic",
-      "lanczos"
-     ]
-    ],
-    "width": [
-     "INT",
-     {
-      "default": 512,
-      "min": 0,
-      "max": 16384,
-      "step": 1
-     }
-    ],
-    "height": [
-     "INT",
-     {
-      "default": 512,
-      "min": 0,
-      "max": 16384,
-      "step": 1
-     }
-    ],
-    "crop": [
-     [
-      "disabled",
-      "center"
-     ]
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "image",
-    "upscale_method",
-    "width",
-    "height",
-    "crop"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "IMAGE"
-  ],
-  "name": "ImageScale",
-  "display_name": "Upscale Image",
-  "description": "",
-  "python_module": "nodes",
-  "category": "image/upscaling",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "resize",
-   "resize image",
-   "scale image",
-   "image resize",
-   "zoom",
-   "zoom in",
-   "change size"
-  ],
-  "essentials_category": "Image Tools"
- },
  "KSampler": {
   "input": {
    "required": {
@@ -722,148 +564,6 @@
   "output_tooltips": [
    "The denoised latent."
   ]
- },
- "KSamplerSelect": {
-  "input": {
-   "required": {
-    "sampler_name": [
-     "COMBO",
-     {
-      "multiselect": false,
-      "options": [
-       "euler",
-       "euler_cfg_pp",
-       "euler_ancestral",
-       "euler_ancestral_cfg_pp",
-       "heun",
-       "heunpp2",
-       "exp_heun_2_x0",
-       "exp_heun_2_x0_sde",
-       "dpm_2",
-       "dpm_2_ancestral",
-       "lms",
-       "ab3",
-       "dpm_fast",
-       "dpm_adaptive",
-       "dpmpp_2s_ancestral",
-       "dpmpp_2s_ancestral_cfg_pp",
-       "dpmpp_sde",
-       "dpmpp_sde_gpu",
-       "dpmpp_2m",
-       "dpmpp_2m_cfg_pp",
-       "dpmpp_2m_sde",
-       "dpmpp_2m_sde_gpu",
-       "dpmpp_2m_sde_heun",
-       "dpmpp_2m_sde_heun_gpu",
-       "dpmpp_3m_sde",
-       "dpmpp_3m_sde_gpu",
-       "ddpm",
-       "lcm",
-       "ipndm",
-       "ipndm_v",
-       "deis",
-       "cfgpp_ud10_ab",
-       "res_multistep",
-       "res_multistep_cfg_pp",
-       "res_multistep_ancestral",
-       "res_multistep_ancestral_cfg_pp",
-       "gradient_estimation",
-       "gradient_estimation_cfg_pp",
-       "er_sde",
-       "seeds_2",
-       "seeds_3",
-       "sa_solver",
-       "sa_solver_pece",
-       "ddim",
-       "uni_pc",
-       "uni_pc_bh2"
-      ]
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "sampler_name"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "SAMPLER"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "SAMPLER"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "KSamplerSelect",
-  "display_name": null,
-  "description": "",
-  "python_module": "comfy_extras.nodes_custom_sampler",
-  "category": "model/sampling/samplers",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "LoadImage": {
-  "input": {
-   "required": {
-    "image": [
-     [
-      "example.png"
-     ],
-     {
-      "image_upload": true
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "image"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE",
-   "MASK"
-  ],
-  "output_is_list": [
-   false,
-   false
-  ],
-  "output_name": [
-   "IMAGE",
-   "MASK"
-  ],
-  "name": "LoadImage",
-  "display_name": "Load Image",
-  "description": "",
-  "python_module": "nodes",
-  "category": "image",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "load image",
-   "open image",
-   "import image",
-   "image input",
-   "upload image",
-   "read image",
-   "image loader"
-  ],
-  "essentials_category": "Basics"
  },
  "MOSSImageAccelerate": {
   "input": {
@@ -1229,96 +929,6 @@
   "output_node": false,
   "has_intermediate_output": false
  },
- "ModelSamplingSD3": {
-  "input": {
-   "required": {
-    "model": [
-     "MODEL"
-    ],
-    "shift": [
-     "FLOAT",
-     {
-      "default": 3.0,
-      "min": 0.0,
-      "max": 100.0,
-      "step": 0.01
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "model",
-    "shift"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "MODEL"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "MODEL"
-  ],
-  "name": "ModelSamplingSD3",
-  "display_name": "ModelSamplingSD3",
-  "description": "",
-  "python_module": "comfy_extras.nodes_model_advanced",
-  "category": "model/patch/stable diffusion",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "search_aliases": []
- },
- "PreviewImage": {
-  "input": {
-   "required": {
-    "images": [
-     "IMAGE"
-    ]
-   },
-   "hidden": {
-    "prompt": "PROMPT",
-    "extra_pnginfo": "EXTRA_PNGINFO"
-   }
-  },
-  "input_order": {
-   "required": [
-    "images"
-   ],
-   "hidden": [
-    "prompt",
-    "extra_pnginfo"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "images"
-  ],
-  "name": "PreviewImage",
-  "display_name": "Preview Image",
-  "description": "Preview the images without saving them to the ComfyUI output directory.",
-  "python_module": "nodes",
-  "category": "image",
-  "output_node": true,
-  "has_intermediate_output": false,
-  "search_aliases": [
-   "preview",
-   "preview image",
-   "show image",
-   "view image",
-   "display image",
-   "image viewer"
-  ],
-  "essentials_category": "Basics"
- },
  "PrimitiveStringMultiline": {
   "input": {
    "required": {
@@ -1608,6 +1218,2720 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
+ "UNETLoader": {
+  "input": {
+   "required": {
+    "unet_name": [
+     [
+      "anima-turbo-v1.2b.safetensors",
+      "krea2_turbo_int8_convrot.safetensors",
+      "moss_image_base_int8_convrot.safetensors",
+      "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "wan2.2_ti2v_5B_fp16.safetensors"
+     ]
+    ],
+    "weight_dtype": [
+     [
+      "default",
+      "fp8_e4m3fn",
+      "fp8_e4m3fn_fast",
+      "fp8_e5m2"
+     ],
+     {
+      "advanced": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "unet_name",
+    "weight_dtype"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL"
+  ],
+  "name": "UNETLoader",
+  "display_name": "Load Diffusion Model",
+  "python_module": "nodes",
+  "category": "model/loaders",
+  "output_node": false,
+  "has_intermediate_output": false
+ },
+ "UnderlightShape": {
+  "input": {
+   "required": {
+    "shape": [
+     "COMBO",
+     {
+      "default": "wide",
+      "multiselect": false,
+      "options": [
+       "wide",
+       "square",
+       "tall"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "shape"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "INT",
+   "INT"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "width",
+   "height"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightShape",
+  "display_name": "Shape of the picture",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightWords": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "forceInput": true,
+      "multiline": false
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "STRING"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "words"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightWords",
+  "display_name": "Words",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "VAEDecode": {
+  "input": {
+   "required": {
+    "samples": [
+     "LATENT",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "samples",
+    "vae"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "name": "VAEDecode",
+  "display_name": "VAE Decode",
+  "python_module": "nodes",
+  "category": "model/latent",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "output_tooltips": [
+   "The decoded image."
+  ]
+ },
+ "VAELoader": {
+  "input": {
+   "required": {
+    "vae_name": [
+     [
+      "flux2-vae_small.safetensors",
+      "qwen_image_vae.safetensors",
+      "wan2.2_vae.safetensors",
+      "wan_2.1_vae.safetensors"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "vae_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VAE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "VAE"
+  ],
+  "name": "VAELoader",
+  "display_name": "Load VAE",
+  "python_module": "nodes",
+  "category": "model/loaders",
+  "output_node": false,
+  "has_intermediate_output": false
+ },
+ "UnderlightMossSteps": {
+  "input": {
+   "required": {
+    "steps": [
+     "INT",
+     {
+      "default": 15,
+      "min": 10,
+      "max": 30,
+      "step": 1
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "steps"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS",
+   "SAMPLER",
+   "STRING"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "sigmas",
+   "sampler",
+   "pattern"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMossSteps",
+  "display_name": "MOSS steps",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightStrokes": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "default": "",
+      "multiline": true
+     }
+    ],
+    "width": [
+     "INT",
+     {
+      "default": 1216,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "default": 832,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 24,
+      "min": 1,
+      "max": 200
+     }
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ],
+    "sampler_name": [
+     "COMBO",
+     {
+      "default": "lines",
+      "multiselect": false,
+      "options": [
+       "lines",
+       "crossed",
+       "waves",
+       "rings",
+       "rays",
+       "dots"
+      ]
+     }
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 18446744073709551615,
+      "control_after_generate": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words",
+    "width",
+    "height",
+    "steps",
+    "cfg",
+    "sampler_name",
+    "seed"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightStrokes",
+  "display_name": "Strokes instead of a model",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "ApplyTextureToMesh": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "base_color": [
+     "IMAGE",
+     {}
+    ]
+   },
+   "optional": {
+    "metallic": [
+     "IMAGE",
+     {}
+    ],
+    "roughness": [
+     "IMAGE",
+     {}
+    ],
+    "occlusion": [
+     "IMAGE",
+     {}
+    ],
+    "normal_map": [
+     "IMAGE",
+     {}
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "base_color"
+   ],
+   "optional": [
+    "metallic",
+    "roughness",
+    "occlusion",
+    "normal_map"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mesh"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "ApplyTextureToMesh",
+  "display_name": "Apply Texture to Mesh",
+  "description": "Attaches baked texture IMAGEs to a mesh's UV layout for SaveGLB. Feed the SAME mesh you baked",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/texturing",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "BakeNormalMapFromMesh": {
+  "input": {
+   "required": {
+    "low_poly": [
+     "MESH",
+     {}
+    ],
+    "high_poly": [
+     "MESH",
+     {}
+    ],
+    "resolution": [
+     "INT",
+     {
+      "display_name": "resolution",
+      "default": 1024,
+      "min": 64,
+      "max": 8192,
+      "step": 64
+     }
+    ],
+    "cage_distance": [
+     "FLOAT",
+     {
+      "tooltip": "Surface search band, as a fraction of the bounding box diagonal. Raise for wrong/missing patches under heavy decimation; lower if it grabs across gaps.",
+      "default": 0.05,
+      "min": 0.001,
+      "max": 0.5,
+      "step": 0.001
+     }
+    ],
+    "ignore_backfaces": [
+     "BOOLEAN",
+     {
+      "tooltip": "Skip high-poly surfaces facing away from the texel, so crevices/enclosed spaces don't grab the opposite wall. Disable only if the high-poly winding is inconsistent.",
+      "default": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "low_poly",
+    "high_poly",
+    "resolution",
+    "cage_distance",
+    "ignore_backfaces"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "normal_map"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "BakeNormalMapFromMesh",
+  "display_name": "Bake Normal Map from Mesh",
+  "description": "Bakes a tangent-space normal map (glTF/OpenGL +Y) from a high-poly mesh into a low-poly's UV layout, capturing detail lost during decimation. Feed the UV-unwrapped low_poly and the high_poly it was decimated from. Outputs an image for Apply Texture To Mesh's normal_map input.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/texturing",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "BakeTextureFromVoxel": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "voxel_colors": [
+     "VOXEL",
+     {}
+    ],
+    "texture_size": [
+     "INT",
+     {
+      "display_name": "resolution",
+      "tooltip": "Square UV atlas resolution.",
+      "default": 2048,
+      "min": 64,
+      "max": 8192
+     }
+    ]
+   },
+   "optional": {
+    "reference_mesh": [
+     "MESH",
+     {
+      "tooltip": "Optional dense pre-decimation mesh; back-projects each texel onto its true surface before sampling, removing faceted baking on coarse meshes."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "voxel_colors",
+    "texture_size"
+   ],
+   "optional": [
+    "reference_mesh"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "IMAGE",
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "base_color",
+   "metallic",
+   "roughness"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "BakeTextureFromVoxel",
+  "display_name": "Bake Texture From Voxel",
+  "description": "Bakes PBR textures onto the mesh's existing UV layout (trilinear-sample the sparse voxel volume). Does NOT unwrap — connect a UV unwrap node upstream. Outputs base_color + metallic/roughness grayscale IMAGEs (black if no PBR); feed them to ApplyTextureToMesh (SAME mesh) for SaveGLB.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/texturing",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "CFGOverride": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL",
+     {}
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.1,
+      "round": 0.01
+     }
+    ],
+    "start_percent": [
+     "FLOAT",
+     {
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.001
+     }
+    ],
+    "end_percent": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.001
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "cfg",
+    "start_percent",
+    "end_percent"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "CFGOverride",
+  "display_name": "CFG Override",
+  "description": "Override cfg to a fixed value over a [start, end] percent (sigma) range. With multiple overrides, the one nearest the sampler wins on overlap.",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/guiders",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "CLIPVisionLoader": {
+  "input": {
+   "required": {
+    "clip_name": [
+     [
+      "dino_v3_vit_l.safetensors"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "clip_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "CLIP_VISION"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "CLIP_VISION"
+  ],
+  "name": "CLIPVisionLoader",
+  "display_name": "Load CLIP Vision",
+  "description": "",
+  "python_module": "nodes",
+  "category": "model/loaders",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": []
+ },
+ "DecimateMesh": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "target_face_count": [
+     "INT",
+     {
+      "tooltip": "Target max faces. 0 disables.",
+      "default": 200000,
+      "min": 0,
+      "max": 50000000
+     }
+    ],
+    "placement_mode": [
+     "COMFY_DYNAMICCOMBO_V3",
+     {
+      "display_name": "placement_mode",
+      "tooltip": "midpoint: cumesh-faithful (recommended). qem: QEM-optimal placement.",
+      "options": [
+       {
+        "key": "midpoint",
+        "inputs": {
+         "required": {}
+        }
+       },
+       {
+        "key": "qem",
+        "inputs": {
+         "required": {
+          "line_quadric_weight": [
+           "FLOAT",
+           {
+            "tooltip": "Per-edge line-quadric weight; preserves sharp ridges/valleys. 0 = off.",
+            "default": 0.0,
+            "min": 0.0,
+            "max": 100.0,
+            "step": 0.1
+           }
+          ],
+          "feature_edge_quadric_weight": [
+           "FLOAT",
+           {
+            "tooltip": "Extra quadric weight on dihedral feature edges (creases). 0 = off.",
+            "default": 0.0,
+            "min": 0.0,
+            "max": 1000.0,
+            "step": 1.0
+           }
+          ],
+          "feature_edge_min_dihedral_deg": [
+           "FLOAT",
+           {
+            "tooltip": "Minimum dihedral angle (degree) to count an edge as a feature edge.",
+            "default": 30.0,
+            "min": 0.0,
+            "max": 180.0,
+            "step": 1.0
+           }
+          ],
+          "clamp_v_to_edge": [
+           "BOOLEAN",
+           {
+            "tooltip": "Project the QEM-optimal position onto the collapsed edge segment.",
+            "default": true
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "hidden": {
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "target_face_count",
+    "placement_mode"
+   ],
+   "hidden": [
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mesh"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "DecimateMesh",
+  "display_name": "Decimate Mesh",
+  "description": "Simplifies a mesh to a target face count using QEM, on the active compute device. 'midpoint' is the cumesh-faithful preset (best quality, preserves thin features / hair); 'qem' places vertices at the QEM optimum with line/feature-edge controls. Output stays welded.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/mesh",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "EmptyTrellis2LatentStructure": {
+  "input": {
+   "required": {
+    "batch_size": [
+     "INT",
+     {
+      "tooltip": "The number of latent images in the batch.",
+      "default": 1,
+      "min": 1,
+      "max": 4096
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "batch_size"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "LATENT"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "LATENT"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "EmptyTrellis2LatentStructure",
+  "display_name": "Empty Trellis2 Latent Structure",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/latent/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "ImageCropToMask": {
+  "input": {
+   "required": {
+    "images": [
+     "IMAGE",
+     {}
+    ],
+    "masks": [
+     "MASK",
+     {}
+    ],
+    "width": [
+     "INT",
+     {
+      "tooltip": "Output width in pixels.",
+      "default": 1024,
+      "min": 64,
+      "max": 4096,
+      "step": 8
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "tooltip": "Output height in pixels.",
+      "default": 1024,
+      "min": 64,
+      "max": 4096,
+      "step": 8
+     }
+    ],
+    "pad_factor": [
+     "FLOAT",
+     {
+      "tooltip": "Extra margin around the mask bounding box as a multiplier.",
+      "default": 1.0,
+      "min": 1.0,
+      "max": 2.0,
+      "step": 0.01
+     }
+    ],
+    "grow_mask": [
+     "INT",
+     {
+      "tooltip": "Grow or shrink the mask by this many pixels before cropping.",
+      "default": 0,
+      "min": -32,
+      "max": 32,
+      "step": 1
+     }
+    ],
+    "background": [
+     "COLOR",
+     {
+      "tooltip": "Background color behind the masked subject.",
+      "default": "#000000",
+      "socketless": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "images",
+    "masks",
+    "width",
+    "height",
+    "pad_factor",
+    "grow_mask",
+    "background"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "images"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "ImageCropToMask",
+  "display_name": "Crop Image to Mask",
+  "description": "",
+  "python_module": "comfy_extras.nodes_images",
+  "category": "image/transform",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": [
+   "crop to mask",
+   "mask crop",
+   "crop mask",
+   "mask crop resize",
+   "crop mask resize",
+   "trellis2",
+   "pixal3d"
+  ],
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "LoadBackgroundRemovalModel": {
+  "input": {
+   "required": {
+    "bg_removal_name": [
+     "COMBO",
+     {
+      "tooltip": "The model used to remove backgrounds from images",
+      "multiselect": false,
+      "options": [
+       "birefnet.safetensors"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "bg_removal_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "BACKGROUND_REMOVAL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "bg_model"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "LoadBackgroundRemovalModel",
+  "display_name": "Load Background Removal Model",
+  "description": "",
+  "python_module": "comfy_extras.nodes_bg_removal",
+  "category": "model/loaders",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "LoadImage": {
+  "input": {
+   "required": {
+    "image": [
+     [
+      "example.png"
+     ],
+     {
+      "image_upload": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "MASK"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "IMAGE",
+   "MASK"
+  ],
+  "name": "LoadImage",
+  "display_name": "Load Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "load image",
+   "open image",
+   "import image",
+   "image input",
+   "upload image",
+   "read image",
+   "image loader"
+  ],
+  "essentials_category": "Basics"
+ },
+ "MeshSmoothNormals": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "crease_angle": [
+     "FLOAT",
+     {
+      "tooltip": "Edges whose dihedral angle exceeds this value (degrees) stay hard (vertices are split). 180 = fully smooth; lower preserves sharp edges (e.g. ~30-60 for hard-surface).",
+      "default": 180.0,
+      "min": 0.0,
+      "max": 180.0,
+      "step": 1.0
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "crease_angle"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mesh"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "MeshSmoothNormals",
+  "display_name": "Smooth Mesh Normals",
+  "description": "Compute smooth per-vertex normals and attach them to the mesh. Meshes without normals are shaded flat (per-face) by glTF viewers; this makes them shade smoothly. With crease_angle below 180, edges sharper than the threshold are kept hard by splitting vertices along them.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/mesh",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "ModelSamplingSD3": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL"
+    ],
+    "shift": [
+     "FLOAT",
+     {
+      "default": 3.0,
+      "min": 0.0,
+      "max": 100.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "shift"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL"
+  ],
+  "name": "ModelSamplingSD3",
+  "display_name": "ModelSamplingSD3",
+  "description": "",
+  "python_module": "comfy_extras.nodes_model_advanced",
+  "category": "model/patch/stable diffusion",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": []
+ },
+ "RemeshMesh": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "resolution": [
+     "INT",
+     {
+      "tooltip": "Voxel grid resolution (output density). 256 ~ 100k faces, 512 ~ 1M. For an exact face count, follow with Decimate Mesh.",
+      "default": 512,
+      "min": 32,
+      "max": 2048
+     }
+    ],
+    "sign_mode": [
+     "COMFY_DYNAMICCOMBO_V3",
+     {
+      "display_name": "sign_mode",
+      "tooltip": "udf: robust to messy/non-manifold input. sdf: clean single surface with QEF (Quadratic Error Function) sharp-feature recovery, but needs consistent winding. solid: one watertight solid from messy input: a global inside/outside graph cut (CelloCut) removes double shells and closes small holes. Slower.",
+      "options": [
+       {
+        "key": "udf",
+        "inputs": {
+         "required": {
+          "qef": [
+           "BOOLEAN",
+           {
+            "tooltip": "QEF (Quadratic Error Function) vertex placement: sharp edges on hard-surface input, jagged creases on organic input.",
+            "advanced": true,
+            "default": false
+           }
+          ],
+          "drop_inverted_components": [
+           "BOOLEAN",
+           {
+            "tooltip": "Drop inward-normal (negative-volume) closed components — the UDF inner shell.",
+            "advanced": true,
+            "default": false
+           }
+          ],
+          "drop_enclosed_components": [
+           "BOOLEAN",
+           {
+            "tooltip": "Drop components inside the largest's bbox that fail a point-in-mesh raycast. Disable for legitimate nested parts.",
+            "advanced": true,
+            "default": false
+           }
+          ]
+         }
+        }
+       },
+       {
+        "key": "sdf",
+        "inputs": {
+         "required": {
+          "qef": [
+           "BOOLEAN",
+           {
+            "tooltip": "QEF (Quadratic Error Function) dual-vertex placement (recovers sharp features) vs edge-crossing centroid.",
+            "default": true
+           }
+          ],
+          "manifold": [
+           "BOOLEAN",
+           {
+            "tooltip": "Manifold Dual Contouring: 1-4 dual verts/voxel for multi-sheet cases. Slower.",
+            "default": false
+           }
+          ]
+         }
+        }
+       },
+       {
+        "key": "solid",
+        "inputs": {
+         "required": {
+          "fill": [
+           "FLOAT",
+           {
+            "tooltip": "Cost of closing an opening relative to following the surface. Lower closes larger openings (0 puts a lid on a cup); higher only closes small holes and cracks.",
+            "default": 20.0,
+            "min": 0.0,
+            "max": 1000.0,
+            "step": 1.0
+           }
+          ],
+          "qef": [
+           "BOOLEAN",
+           {
+            "tooltip": "QEF (Quadratic Error Function) vertex placement: sharp edges on hard-surface input, jagged creases on organic input.",
+            "advanced": true,
+            "default": false
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "band": [
+     "FLOAT",
+     {
+      "tooltip": "Narrow-band width in voxel units. In udf mode also offsets the surface; in solid mode it is the closing radius: creases are filleted and gaps bridged at this size, the surface sits half a voxel out.",
+      "advanced": true,
+      "default": 1.0,
+      "min": 0.5,
+      "max": 4.0,
+      "step": 0.1
+     }
+    ],
+    "project_back": [
+     "FLOAT",
+     {
+      "tooltip": "Linearly interpolate vertices toward the original surface (0 = pure DC, 1 = snapped).",
+      "advanced": true,
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+     }
+    ],
+    "fix_poles": [
+     "BOOLEAN",
+     {
+      "tooltip": "Collapse valence-3 vertex pairs (DC T-junction artifact).",
+      "advanced": true,
+      "default": false
+     }
+    ],
+    "smooth_iters": [
+     "INT",
+     {
+      "tooltip": "Taubin smoothing iterations (0 = off). 2-3 cleans DC staircase-like artifacts; higher over-smooth QEF edges.",
+      "default": 0,
+      "min": 0,
+      "max": 20
+     }
+    ],
+    "drop_small_components": [
+     "FLOAT",
+     {
+      "tooltip": "Drop components below this fraction of the largest's face count. 0 disables.",
+      "advanced": true,
+      "default": 0.01,
+      "min": 0.0,
+      "max": 0.5,
+      "step": 0.005
+     }
+    ],
+    "precluster_max_verts": [
+     "INT",
+     {
+      "tooltip": "Cap input vertex count before the field queries, inputs above this are cluster-decimated to it first. Prevents OOM on huge meshes.",
+      "advanced": true,
+      "default": 20000000,
+      "min": 0,
+      "max": 100000000
+     }
+    ]
+   },
+   "hidden": {
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "resolution",
+    "sign_mode",
+    "band",
+    "project_back",
+    "fix_poles",
+    "smooth_iters",
+    "drop_small_components",
+    "precluster_max_verts"
+   ],
+   "hidden": [
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mesh"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "RemeshMesh",
+  "display_name": "Remesh Mesh (Narrow-Band DC)",
+  "description": "Re-extracts a uniformly tessellated mesh via a narrow-band distance field + Dual Contouring, on the active compute device. Normalizes messy / non-manifold / self-intersecting topology; run before Decimate Mesh to hit an exact face count. Output stays welded. Meshes reaching past 0.51 or spanning under 0.5 are fitted to the [-0.5,0.5] cube first and mapped back.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/mesh",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "RemoveBackground": {
+  "input": {
+   "required": {
+    "bg_removal_model": [
+     "BACKGROUND_REMOVAL",
+     {
+      "tooltip": "Background removal model used to generate the mask"
+     }
+    ],
+    "image": [
+     "IMAGE",
+     {
+      "tooltip": "Input image to remove the background from"
+     }
+    ]
+   },
+   "optional": {
+    "resolution": [
+     "INT",
+     {
+      "tooltip": "Square size the image is resized to before inference. Use the size the model was trained at, e.g. 1024 for BiRefNet and 2048 for BiRefNet_HR.",
+      "advanced": true,
+      "default": 1024,
+      "min": 256,
+      "max": 4096,
+      "step": 32
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "bg_removal_model",
+    "image"
+   ],
+   "optional": [
+    "resolution"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MASK"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mask"
+  ],
+  "output_tooltips": [
+   "Generated foreground mask"
+  ],
+  "output_matchtypes": null,
+  "name": "RemoveBackground",
+  "display_name": "Remove Background",
+  "description": "Generates a foreground mask to remove the background from an image using a background removal model.",
+  "python_module": "comfy_extras.nodes_bg_removal",
+  "category": "image/background removal",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "RescaleCFG": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL"
+    ],
+    "multiplier": [
+     "FLOAT",
+     {
+      "default": 0.7,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "multiplier"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL"
+  ],
+  "name": "RescaleCFG",
+  "display_name": "RescaleCFG",
+  "description": "",
+  "python_module": "comfy_extras.nodes_model_advanced",
+  "category": "model/patch",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": []
+ },
+ "SkinTokensGenerator": {
+  "input": {
+   "required": {
+    "model": [
+     "SKINTOKENS_MODEL",
+     {}
+    ],
+    "model_3d": [
+     "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+     {
+      "tooltip": "Mesh or 3D file (GLB, GLTF, OBJ, STL), e.g. from Load 3D."
+     }
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 18446744073709551615,
+      "control_after_generate": true
+     }
+    ],
+    "num_beams": [
+     "INT",
+     {
+      "default": 10,
+      "min": 1,
+      "max": 20
+     }
+    ],
+    "top_k": [
+     "INT",
+     {
+      "default": 5,
+      "min": 1,
+      "max": 200
+     }
+    ],
+    "top_p": [
+     "FLOAT",
+     {
+      "default": 0.95,
+      "min": 0.1,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ],
+    "temperature": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.1,
+      "max": 2.0,
+      "step": 0.1
+     }
+    ],
+    "repetition_penalty": [
+     "FLOAT",
+     {
+      "default": 2.0,
+      "min": 0.5,
+      "max": 3.0,
+      "step": 0.1
+     }
+    ],
+    "use_skeleton": [
+     "BOOLEAN",
+     {
+      "tooltip": "Keep the skeleton of an already skinned model and only predict new skin weights.",
+      "default": false
+     }
+    ],
+    "bone_names": [
+     "COMBO",
+     {
+      "tooltip": "Naming convention for a generated skeleton; ue5 also adds a root bone, vroid names extra chains J_Sec_*.",
+      "default": "articulated",
+      "multiselect": false,
+      "options": [
+       "articulated",
+       "mixamo",
+       "ue5",
+       "vroid"
+      ]
+     }
+    ],
+    "postprocess": [
+     "BOOLEAN",
+     {
+      "tooltip": "Multiply the weights by inverse geodesic distance to each joint.",
+      "default": false
+     }
+    ],
+    "skeleton_style": [
+     "COMBO",
+     {
+      "tooltip": "Rig style the model imitates: articulation (detailed humanoid with fingers, best for mixamo/ue5 names), vroid (anime avatar, can add hair and skirt bones), rignet (simpler game-asset rig, usually no fingers).",
+      "default": "articulation",
+      "multiselect": false,
+      "options": [
+       "rignet",
+       "vroid",
+       "articulation"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "model_3d",
+    "seed",
+    "num_beams",
+    "top_k",
+    "top_p",
+    "temperature",
+    "repetition_penalty",
+    "use_skeleton",
+    "bone_names",
+    "postprocess",
+    "skeleton_style"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "FILE_3D_GLB"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "model_3d"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "SkinTokensGenerator",
+  "display_name": "SkinTokens Rig Generator",
+  "description": "Generates a skeleton and skin weights for a character mesh and returns it as a rigged GLB. Materials, textures and the node hierarchy of glTF input are kept.",
+  "python_module": "custom_nodes.ComfyUI-SkinTokens",
+  "category": "3d",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "SkinTokensModelLoader": {
+  "input": {
+   "required": {
+    "model_name": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "skintokens_int8_convrot.safetensors"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SKINTOKENS_MODEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "model"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "SkinTokensModelLoader",
+  "display_name": "Load SkinTokens Model",
+  "description": "Loads a converted SkinTokens checkpoint from models/checkpoints.",
+  "python_module": "custom_nodes.ComfyUI-SkinTokens",
+  "category": "loaders",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "Trellis2Conditioning": {
+  "input": {
+   "required": {
+    "clip_vision_model": [
+     "CLIP_VISION",
+     {}
+    ],
+    "image": [
+     "IMAGE",
+     {
+      "tooltip": "Preprocessed image from ImageCropToMask (pad_factor=1.0 for TRELLIS.2)."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "clip_vision_model",
+    "image"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "CONDITIONING",
+   "CONDITIONING"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "positive",
+   "negative"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "Trellis2Conditioning",
+  "display_name": "Trellis2 Conditioning",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/conditioning/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "Trellis2ShapeStage": {
+  "input": {
+   "required": {
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "voxel": [
+     "VOXEL",
+     {
+      "tooltip": "Dense structure voxel from VaeDecodeStructureTrellis2."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "positive",
+    "negative",
+    "voxel"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "CONDITIONING",
+   "CONDITIONING",
+   "LATENT"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "positive",
+   "negative",
+   "LATENT"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "Trellis2ShapeStage",
+  "display_name": "Trellis2 Shape Stage",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/conditioning/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "Trellis2TextureStage": {
+  "input": {
+   "required": {
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "shape_latent": [
+     "LATENT",
+     {}
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "positive",
+    "negative",
+    "shape_latent"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "CONDITIONING",
+   "CONDITIONING",
+   "LATENT"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "positive",
+   "negative",
+   "LATENT"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "Trellis2TextureStage",
+  "display_name": "Trellis2 Texture Stage",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/conditioning/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "Trellis2UpsampleStage": {
+  "input": {
+   "required": {
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "shape_latent": [
+     "LATENT",
+     {
+      "tooltip": "The 512-resolution shape latent output from the first shape-stage KSampler."
+     }
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "target_resolution": [
+     "INT",
+     {
+      "tooltip": "Voxel resolution of the upsampled shape. Higher = more detail, more VRAM.",
+      "default": 1024,
+      "min": 1024,
+      "max": 2048,
+      "step": 128
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "positive",
+    "negative",
+    "shape_latent",
+    "vae",
+    "target_resolution"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "CONDITIONING",
+   "CONDITIONING",
+   "LATENT"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "positive",
+   "negative",
+   "LATENT"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "Trellis2UpsampleStage",
+  "display_name": "Trellis2 Upsample Stage",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/conditioning/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightKeepSolid": {
+  "input": {
+   "required": {
+    "model_3d": [
+     "MESH,FILE_3D_GLB,FILE_3D",
+     {
+      "tooltip": "A mesh or a GLB file."
+     }
+    ],
+    "longest_side": [
+     "FLOAT",
+     {
+      "tooltip": "How long its longest side is, in centimetres.",
+      "default": 20.0,
+      "min": 0.5,
+      "max": 2000.0,
+      "step": 0.5
+     }
+    ],
+    "name": [
+     "STRING",
+     {
+      "tooltip": "What it is called in Blender or a game engine.",
+      "default": "thing",
+      "multiline": false
+     }
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/solid",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model_3d",
+    "longest_side",
+    "name",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeepSolid",
+  "display_name": "Keep the 3D model",
+  "description": "Stands it on its foot, gives it its size and keeps it as one GLB file with a picture of it.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightOnTheWay": {
+  "input": {
+   "required": {
+    "thing": [
+     "COMFY_MATCHTYPE_V3",
+     {
+      "template": {
+       "template_id": "thing",
+       "allowed_types": "IMAGE,VOXEL,MESH"
+      }
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "thing"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "COMFY_MATCHTYPE_V3"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "the same"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": [
+   "thing"
+  ],
+  "name": "UnderlightOnTheWay",
+  "display_name": "First sight",
+  "description": "Shows what is there so far while the rest is being made, and hands it on unchanged.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightOpenSolid": {
+  "input": {
+   "required": {
+    "file": [
+     "STRING",
+     {
+      "default": "",
+      "multiline": false
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "file"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "FILE_3D_GLB"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "model_3d"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightOpenSolid",
+  "display_name": "Open a 3D model",
+  "description": "A GLB file from ComfyUI's output folder.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnwrapMesh": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "segmenter": [
+     "COMBO",
+     {
+      "tooltip": "pec: fast parallel-edge-collapse charting on GPU. adaptive: CPU, slower.",
+      "default": "pec",
+      "multiselect": false,
+      "options": [
+       "pec",
+       "adaptive"
+      ]
+     }
+    ],
+    "resolution": [
+     "INT",
+     {
+      "tooltip": "Target atlas resolution for texel-density auto-scale (0 = fit-to-content).",
+      "default": 1024,
+      "min": 0,
+      "max": 8192,
+      "step": 256
+     }
+    ],
+    "padding": [
+     "INT",
+     {
+      "tooltip": "Texel padding between charts.",
+      "default": 1,
+      "min": 0,
+      "max": 16
+     }
+    ],
+    "weld_distance": [
+     "FLOAT",
+     {
+      "tooltip": "Coincident-vert merge radius as a fraction of mesh extent (0 = auto). Raise to ~0.001 if you get per-triangle charts (unwelded input).",
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.0001
+     }
+    ]
+   },
+   "hidden": {
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "segmenter",
+    "resolution",
+    "padding",
+    "weld_distance"
+   ],
+   "hidden": [
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "mesh"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnwrapMesh",
+  "display_name": "Unwrap Mesh UVs",
+  "description": "Generates a UV atlas: segments the surface into charts, parameterizes each, packs into a [0,1] atlas. Vertices on chart seams are duplicated (one copy per chart, same position, own UV), so the output mesh has more vertices than the input. Run after Remesh/Decimate, before texture baking.",
+  "python_module": "comfy_extras.nodes_mesh_postprocess",
+  "category": "3d/texturing",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "VaeDecodeShapeTrellis": {
+  "input": {
+   "required": {
+    "samples": [
+     "LATENT",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "samples",
+    "vae"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MESH",
+   "SHAPE_SUBDIVIDES"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "mesh",
+   "shape_subdivides"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "VaeDecodeShapeTrellis",
+  "display_name": "Trellis2 VAE Decode Shape",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/latent/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "VaeDecodeStructureTrellis2": {
+  "input": {
+   "required": {
+    "samples": [
+     "LATENT",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "resolution": [
+     "COMBO",
+     {
+      "default": "32",
+      "multiselect": false,
+      "options": [
+       "32",
+       "64"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "samples",
+    "vae",
+    "resolution"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VOXEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "voxel"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "VaeDecodeStructureTrellis2",
+  "display_name": "Trellis2 VAE Decode Structure",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/latent/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "VaeDecodeTextureTrellis": {
+  "input": {
+   "required": {
+    "samples": [
+     "LATENT",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "shape_subdivides": [
+     "SHAPE_SUBDIVIDES",
+     {
+      "tooltip": "Shape information used to guide higher-detail reconstruction during decoding. Helps preserve structure consistency at higher resolutions."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "samples",
+    "vae",
+    "shape_subdivides"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "VOXEL"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "voxel_colors"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "VaeDecodeTextureTrellis",
+  "display_name": "Trellis2 VAE Decode Texture",
+  "description": "",
+  "python_module": "comfy_extras.nodes_trellis2",
+  "category": "model/latent/trellis",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "BasicScheduler": {
+  "input": {
+   "required": {
+    "model": [
+     "MODEL",
+     {}
+    ],
+    "scheduler": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "simple",
+       "sgm_uniform",
+       "karras",
+       "exponential",
+       "ddim_uniform",
+       "beta",
+       "normal",
+       "linear_quadratic",
+       "kl_optimal"
+      ]
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 20,
+      "min": 1,
+      "max": 10000
+     }
+    ],
+    "denoise": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.01
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "model",
+    "scheduler",
+    "steps",
+    "denoise"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "SIGMAS"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "BasicScheduler",
+  "display_name": null,
+  "description": "",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/schedulers",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "ImageScale": {
+  "input": {
+   "required": {
+    "image": [
+     "IMAGE"
+    ],
+    "upscale_method": [
+     [
+      "nearest-exact",
+      "bilinear",
+      "area",
+      "bicubic",
+      "lanczos"
+     ]
+    ],
+    "width": [
+     "INT",
+     {
+      "default": 512,
+      "min": 0,
+      "max": 16384,
+      "step": 1
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "default": 512,
+      "min": 0,
+      "max": 16384,
+      "step": 1
+     }
+    ],
+    "crop": [
+     [
+      "disabled",
+      "center"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "image",
+    "upscale_method",
+    "width",
+    "height",
+    "crop"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "name": "ImageScale",
+  "display_name": "Upscale Image",
+  "description": "",
+  "python_module": "nodes",
+  "category": "image/upscaling",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "resize",
+   "resize image",
+   "scale image",
+   "image resize",
+   "zoom",
+   "zoom in",
+   "change size"
+  ],
+  "essentials_category": "Image Tools"
+ },
+ "KSamplerSelect": {
+  "input": {
+   "required": {
+    "sampler_name": [
+     "COMBO",
+     {
+      "multiselect": false,
+      "options": [
+       "euler",
+       "euler_cfg_pp",
+       "euler_ancestral",
+       "euler_ancestral_cfg_pp",
+       "heun",
+       "heunpp2",
+       "exp_heun_2_x0",
+       "exp_heun_2_x0_sde",
+       "dpm_2",
+       "dpm_2_ancestral",
+       "lms",
+       "ab3",
+       "dpm_fast",
+       "dpm_adaptive",
+       "dpmpp_2s_ancestral",
+       "dpmpp_2s_ancestral_cfg_pp",
+       "dpmpp_sde",
+       "dpmpp_sde_gpu",
+       "dpmpp_2m",
+       "dpmpp_2m_cfg_pp",
+       "dpmpp_2m_sde",
+       "dpmpp_2m_sde_gpu",
+       "dpmpp_2m_sde_heun",
+       "dpmpp_2m_sde_heun_gpu",
+       "dpmpp_3m_sde",
+       "dpmpp_3m_sde_gpu",
+       "ddpm",
+       "lcm",
+       "ipndm",
+       "ipndm_v",
+       "deis",
+       "cfgpp_ud10_ab",
+       "res_multistep",
+       "res_multistep_cfg_pp",
+       "res_multistep_ancestral",
+       "res_multistep_ancestral_cfg_pp",
+       "gradient_estimation",
+       "gradient_estimation_cfg_pp",
+       "er_sde",
+       "seeds_2",
+       "seeds_3",
+       "sa_solver",
+       "sa_solver_pece",
+       "ddim",
+       "uni_pc",
+       "uni_pc_bh2"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "sampler_name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SAMPLER"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "SAMPLER"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "KSamplerSelect",
+  "display_name": null,
+  "description": "",
+  "python_module": "comfy_extras.nodes_custom_sampler",
+  "category": "model/sampling/samplers",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "PreviewImage": {
+  "input": {
+   "required": {
+    "images": [
+     "IMAGE"
+    ]
+   },
+   "hidden": {
+    "prompt": "PROMPT",
+    "extra_pnginfo": "EXTRA_PNGINFO"
+   }
+  },
+  "input_order": {
+   "required": [
+    "images"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "images"
+  ],
+  "name": "PreviewImage",
+  "display_name": "Preview Image",
+  "description": "Preview the images without saving them to the ComfyUI output directory.",
+  "python_module": "nodes",
+  "category": "image",
+  "output_node": true,
+  "has_intermediate_output": false,
+  "search_aliases": [
+   "preview",
+   "preview image",
+   "show image",
+   "view image",
+   "display image",
+   "image viewer"
+  ],
+  "essentials_category": "Basics"
+ },
  "SplitSigmasDenoise": {
   "input": {
    "required": {
@@ -1663,55 +3987,6 @@
   "price_badge": null,
   "search_aliases": null,
   "essentials_category": null,
-  "has_intermediate_output": false
- },
- "UNETLoader": {
-  "input": {
-   "required": {
-    "unet_name": [
-     [
-      "anima-turbo-v1.2b.safetensors",
-      "krea2_turbo_int8_convrot.safetensors",
-      "moss_image_base_int8_convrot.safetensors",
-      "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
-      "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
-      "wan2.2_ti2v_5B_fp16.safetensors"
-     ]
-    ],
-    "weight_dtype": [
-     [
-      "default",
-      "fp8_e4m3fn",
-      "fp8_e4m3fn_fast",
-      "fp8_e5m2"
-     ],
-     {
-      "advanced": true
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "unet_name",
-    "weight_dtype"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "MODEL"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "MODEL"
-  ],
-  "name": "UNETLoader",
-  "display_name": "Load Diffusion Model",
-  "python_module": "nodes",
-  "category": "model/loaders",
-  "output_node": false,
   "has_intermediate_output": false
  },
  "UnderlightDevelopFilm": {
@@ -2229,62 +4504,6 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
- "UnderlightMossSteps": {
-  "input": {
-   "required": {
-    "steps": [
-     "INT",
-     {
-      "default": 15,
-      "min": 10,
-      "max": 30,
-      "step": 1
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "steps"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "SIGMAS",
-   "SAMPLER",
-   "STRING"
-  ],
-  "output_is_list": [
-   false,
-   false,
-   false
-  ],
-  "output_name": [
-   "sigmas",
-   "sampler",
-   "pattern"
-  ],
-  "output_tooltips": [
-   null,
-   null,
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightMossSteps",
-  "display_name": "MOSS steps",
-  "description": "",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
  "UnderlightMovingPair": {
   "input": {
    "required": {
@@ -2571,255 +4790,6 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
- "UnderlightShape": {
-  "input": {
-   "required": {
-    "shape": [
-     "COMBO",
-     {
-      "default": "wide",
-      "multiselect": false,
-      "options": [
-       "wide",
-       "square",
-       "tall"
-      ]
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "shape"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "INT",
-   "INT"
-  ],
-  "output_is_list": [
-   false,
-   false
-  ],
-  "output_name": [
-   "width",
-   "height"
-  ],
-  "output_tooltips": [
-   null,
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightShape",
-  "display_name": "Shape of the picture",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "UnderlightStrokes": {
-  "input": {
-   "required": {
-    "words": [
-     "STRING",
-     {
-      "default": "",
-      "multiline": true
-     }
-    ],
-    "width": [
-     "INT",
-     {
-      "default": 1216,
-      "min": 64,
-      "max": 4096,
-      "step": 16
-     }
-    ],
-    "height": [
-     "INT",
-     {
-      "default": 832,
-      "min": 64,
-      "max": 4096,
-      "step": 16
-     }
-    ],
-    "steps": [
-     "INT",
-     {
-      "default": 24,
-      "min": 1,
-      "max": 200
-     }
-    ],
-    "cfg": [
-     "FLOAT",
-     {
-      "default": 5.0,
-      "min": 0.0,
-      "max": 20.0,
-      "step": 0.1
-     }
-    ],
-    "sampler_name": [
-     "COMBO",
-     {
-      "default": "lines",
-      "multiselect": false,
-      "options": [
-       "lines",
-       "crossed",
-       "waves",
-       "rings",
-       "rays",
-       "dots"
-      ]
-     }
-    ],
-    "seed": [
-     "INT",
-     {
-      "default": 0,
-      "min": 0,
-      "max": 18446744073709551615,
-      "control_after_generate": true
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "words",
-    "width",
-    "height",
-    "steps",
-    "cfg",
-    "sampler_name",
-    "seed"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "IMAGE"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightStrokes",
-  "display_name": "Strokes instead of a model",
-  "description": "",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "UnderlightWords": {
-  "input": {
-   "required": {
-    "words": [
-     "STRING",
-     {
-      "forceInput": true,
-      "multiline": false
-     }
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "words"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "STRING"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "words"
-  ],
-  "output_tooltips": [
-   null
-  ],
-  "output_matchtypes": null,
-  "name": "UnderlightWords",
-  "display_name": "Words",
-  "description": "",
-  "python_module": "custom_nodes.underlight-sketchiii",
-  "category": "Underlight",
-  "output_node": false,
-  "deprecated": false,
-  "experimental": false,
-  "dev_only": false,
-  "api_node": false,
-  "price_badge": null,
-  "search_aliases": null,
-  "essentials_category": null,
-  "has_intermediate_output": false
- },
- "VAEDecode": {
-  "input": {
-   "required": {
-    "samples": [
-     "LATENT",
-     {}
-    ],
-    "vae": [
-     "VAE",
-     {}
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "samples",
-    "vae"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "IMAGE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "IMAGE"
-  ],
-  "name": "VAEDecode",
-  "display_name": "VAE Decode",
-  "python_module": "nodes",
-  "category": "model/latent",
-  "output_node": false,
-  "has_intermediate_output": false,
-  "output_tooltips": [
-   "The decoded image."
-  ]
- },
  "VAEEncode": {
   "input": {
    "required": {
@@ -2859,40 +4829,5 @@
    "encode image",
    "image to latent"
   ]
- },
- "VAELoader": {
-  "input": {
-   "required": {
-    "vae_name": [
-     [
-      "flux2-vae_small.safetensors",
-      "qwen_image_vae.safetensors",
-      "wan2.2_vae.safetensors",
-      "wan_2.1_vae.safetensors"
-     ]
-    ]
-   }
-  },
-  "input_order": {
-   "required": [
-    "vae_name"
-   ]
-  },
-  "is_input_list": false,
-  "output": [
-   "VAE"
-  ],
-  "output_is_list": [
-   false
-  ],
-  "output_name": [
-   "VAE"
-  ],
-  "name": "VAELoader",
-  "display_name": "Load VAE",
-  "python_module": "nodes",
-  "category": "model/loaders",
-  "output_node": false,
-  "has_intermediate_output": false
  }
 }

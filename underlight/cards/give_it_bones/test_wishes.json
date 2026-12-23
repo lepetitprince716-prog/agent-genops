@@ -1,0 +1,7 @@
+{
+ "en": ["Put a skeleton into it", "Rig this so I can use it in Unity", "I want to bend its arms and legs", "Can it have joints?", "make the figure posable", "pose the model with one arm up", "give it bones please", "Rig it for Mixamo", "let it walk like a person", "Its arms and legs move, right?"],
+ "zh-Hans": ["给它装上骨架", "想让它弯胳膊", "能不能让模型抬手", "绑骨之后导进 Unity", "关节能动吗", "加上骨骼", "模型想换个姿势，摆姿势", "让它会走路", "手脚能动就好了", "把骨头装进去"],
+ "zh-Hant": ["幫它裝上骨架", "想讓它彎手臂", "能不能讓模型抬手", "綁骨之後匯入 Unity", "關節能動嗎", "加上骨骼", "模型想換個姿勢，擺姿勢", "讓它會走路", "手腳能動就好了", "把骨頭裝進去"],
+ "ja": ["骨組みを入れて", "腕を曲げたい", "リグを付けて Unity で使いたい", "関節は動く？", "このモデルのポーズを変えたい", "歩かせてみたい", "手足を動かしたい", "ボーンを入れてください", "関節を動かせる人形にして", "好きなポーズをつけたい"],
+ "ko": ["뼈대가 있으면 좋겠어", "팔을 구부리고 싶어", "리깅해서 유니티에서 쓰고 싶어", "관절이 움직여?", "모델 포즈를 바꾸고 싶어", "걷게 해 줘", "팔다리가 움직였으면 좋겠어", "스켈레톤을 넣어 줘", "이 피규어 포즈를 잡고 싶어", "움직일 수 있게 해 줘"]
+}

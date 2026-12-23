@@ -84,7 +84,8 @@ def lamp_way(stage: Stage) -> np.ndarray:
     return np.array([np.sin(turn) * np.cos(height), np.sin(height), np.cos(turn) * np.cos(height)])
 
 
-def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, looks: np.ndarray, owner: np.ndarray, near: np.ndarray, to_us: np.ndarray) -> np.ndarray:
+def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, looks: np.ndarray, owner: np.ndarray, near: np.ndarray, to_us: np.ndarray, colour: np.ndarray | None = None) -> np.ndarray:
+    """`colour` is what a full lamp would show, three values from 0 to 1 for every point. Without it everything is grey."""
     way = lamp_way(stage)
     strong = stage.lamp.strength
     turned = np.clip((looks * way).sum(-1), 0, 1)
@@ -94,12 +95,17 @@ def _light(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarra
     light = ground * (0.55 + 0.75 * from_above) + (0.35 + 0.65 * strong) * turned * open_sky
     # a little light from where one stands, so that near and far tell apart in the shade
     light = light + 0.3 * to_us / (1 + (1 / np.maximum(near, 1e-3) / 2.2) ** 2) * (owner != FLOOR)
-    colour = np.where(owner == FLOOR, 0.62, 0.8)
-    lit = np.clip(light * colour, 0, 1) ** (1 / 1.6)
+    ground, light = np.where(owner == FLOOR, 0.62, 0.8), np.where(np.isfinite(light), light, 0)
+    lit = np.clip(light * ground, 0, 1) ** (1 / 1.6)
     ahead = np.where(near > 0, 1 / np.maximum(near, 1e-6), np.inf)
     air = np.exp(-np.maximum(ahead - 8, 0) / 22)
     sky = 0.5 + 0.12 * strong
-    return np.where(owner == -1, sky, lit * air + sky * (1 - air)).astype(np.float32)
+    grey = np.where(owner == -1, sky, lit * air + sky * (1 - air)).astype(np.float32)
+    if colour is None:
+        return grey
+    dyed = np.isfinite(colour).all(-1, keepdims=True)
+    shown = np.clip(light[..., None] * np.where(dyed, colour, 0) ** 1.6, 0, 1) ** (1 / 1.6)
+    return np.where(dyed, shown * air[..., None] + sky * (1 - air[..., None]), grey[..., None]).astype(np.float32)
 
 
 def _unshadowed(points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place: np.ndarray, way: np.ndarray) -> np.ndarray:
@@ -130,6 +136,55 @@ def _unshadowed(points: np.ndarray, faces: np.ndarray, whose: np.ndarray, place:
 def grey(stage: Stage) -> np.ndarray:
     """The stage in its light, smooth at the edges."""
     return _bytes(drawn(stage).lit)
+
+
+def painted(stage: Stage) -> np.ndarray:
+    """The stage in the same light, solid things with their own colours."""
+    width, height = stage.size
+    eye, frame = view(stage.camera)
+    points, looks, faces, whose = _all(stage)
+    found = seen((points - eye) @ frame.T, looks, faces, np.arange(len(faces)), width, height, zoom(stage))
+    ways = _ways(width, height, zoom(stage)) @ frame
+    near, owner, direction = _floor(found, ways, eye)
+    place = eye + ways / np.maximum(near, 1e-6)[..., None]
+    own = (owner >= 0) & (found.near >= near)
+    colour = np.full((height, width, 3), np.nan)
+    colour[own] = _dyes(stage, points, faces, whose, found.whose[own], place[own])
+    owner = np.where(own, whose[np.maximum(found.whose, 0)], np.where(owner == -1, -1, FLOOR))
+    facing = np.where(((direction * ways).sum(-1) > 0)[..., None] & own[..., None], -direction, direction)
+    return _bytes(_light(stage, points, faces, whose, place, facing, owner, near, np.clip(-(facing * ways).sum(-1) / np.linalg.norm(ways, axis=-1), 0, 1), colour))
+
+
+def _dyes(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, face: np.ndarray, place: np.ndarray) -> np.ndarray:
+    from ..solid import kept
+
+    found, count = np.full((len(face), 3), np.nan), 0
+    a, b, c = (points[faces[face, n]] for n in range(3))
+    for number, thing in enumerate(stage.things):
+        first = count
+        count += int((whose == number).sum())
+        if not thing.of:
+            continue
+        solid, mine = kept(thing.of), whose[face] == number
+        if solid.spots is None or "colour" not in solid.skins:
+            continue
+        one, two, off = b[mine] - a[mine], c[mine] - a[mine], place[mine] - a[mine]
+        aa, ab, bb, ao, bo = ((p * q).sum(-1) for p, q in ((one, one), (one, two), (two, two), (one, off), (two, off)))
+        over = np.maximum(aa * bb - ab * ab, 1e-30)
+        v, w = np.clip((bb * ao - ab * bo) / over, 0, 1), np.clip((aa * bo - ab * ao) / over, 0, 1)
+        spots = solid.spots[solid.faces[face[mine] - first]]
+        at = spots[:, 0] + (spots[:, 1] - spots[:, 0]) * v[:, None] + (spots[:, 2] - spots[:, 0]) * w[:, None]
+        found[mine] = _picked(solid.skins["colour"], at)
+    return found
+
+
+def _picked(picture: np.ndarray, at: np.ndarray) -> np.ndarray:
+    """The colours at these places of a picture, blended from the four around each."""
+    high, wide = picture.shape[:2]
+    x, y = np.clip(at[:, 0] * wide - 0.5, 0, wide - 1), np.clip(at[:, 1] * high - 0.5, 0, high - 1)
+    left, top = np.minimum(x.astype(int), wide - 2), np.minimum(y.astype(int), high - 2)
+    x, y = (x - left)[:, None], (y - top)[:, None]
+    return ((picture[top, left] * (1 - x) + picture[top, left + 1] * x) * (1 - y) + (picture[top + 1, left] * (1 - x) + picture[top + 1, left + 1] * x) * y) / 255
 
 
 def depth(stage: Stage) -> np.ndarray:
@@ -235,4 +290,5 @@ def small(stage: Stage, width: int) -> Stage:
 
 
 def _bytes(values: np.ndarray) -> np.ndarray:
-    return np.repeat((np.clip(values, 0, 1) * 255).round().astype(np.uint8)[..., None], 3, -1)
+    values = (np.clip(values, 0, 1) * 255).round().astype(np.uint8)
+    return values if values.ndim == 3 else np.repeat(values[..., None], 3, -1)

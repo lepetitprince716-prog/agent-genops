@@ -1,0 +1,16 @@
+{
+ "solid.about": "{name}、3Dモデル。矢印キーで回し、＋と－で近づいたり離れたりします。",
+ "solid.draw_from_here": "この向きから描く",
+ "solid.longest": "一番長い辺",
+ "solid.hand": "マウスで動かすもの",
+ "solid.hand.turn": "回す",
+ "solid.hand.lamp": "明かりを動かす",
+ "solid.poses": "ポーズ",
+ "solid.straight": "元のまま",
+ "solid.saved": "保存しました：{file}",
+ "solid.reveal": "フォルダーを開く",
+ "solid.glb": "色つき。Blender やゲームに",
+ "solid.stl": "3D プリンター用、閉じた形",
+ "solid.stl_open": "3D プリンター用、小さな穴あり",
+ "solid.blender": "で開く"
+}

@@ -7,6 +7,8 @@
  "trouble.unknown_model": "여기서 쓸 수 있는 모델 중에 {given}은(는) 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_setting": "{card}에는 {given}라는 설정이 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.comfyui_lacks": "이 ComfyUI({version})는 오래되어 그림을 그리는 데 필요한 {node}가 아직 없습니다. 평소처럼 ComfyUI를 업데이트하세요. 포터블 버전이라면 update 폴더의 update_comfyui.bat을 실행하면 됩니다.",
+ "trouble.pack_missing": "이 단계는 다른 사람이 만든 작은 확장 {pack}이(가) 해요. 다른 ComfyUI에서 먼저 시험한 뒤 넣고, 언제든 뺄 수 있어요.",
+ "trouble.pack_missing.add_pack": "추가하기",
  "trouble.model_missing": "그림을 그리는 데 필요한 모델이 아직 이 컴퓨터에 없습니다: {files} ({size}).",
  "trouble.model_missing.get_ready": "내려받기",
  "cards.next.write": "아직 그리지 않았습니다. 이 설명대로 모델에게 줄 글을 쓴 다음 그리세요.",

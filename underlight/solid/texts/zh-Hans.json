@@ -1,0 +1,14 @@
+{
+ "solid.next.show": "给对方看：能用鼠标转着看。",
+ "solid.next.see": "看看它的每一面。",
+ "hub.doing.see_solid": "正在看每一面",
+ "trouble.solid_gone": "3D 模型 {file} 已经不在 ComfyUI 的输出文件夹里了。",
+ "trouble.solid_not_read": "{file} 不能当作 3D 模型打开。（{detail}）",
+ "trouble.no_solid_here": "《{sheet}》还没有 3D 模型。",
+ "trouble.no_solid_here.make": "先变成 3D 模型",
+ "trouble.nothing_solid": "没能从这张画里认出一样完整的东西，所以没有做出形体。画里只有一样东西、背景干净，最容易成功。",
+ "trouble.nothing_solid.make": "再试一次",
+ "trouble.solid_size": "最长边可以是 {low} 到 {high} 厘米。",
+ "trouble.no_blender_file.open_solid_in_blender": "在那里打开",
+ "trouble.cannot_save.save_solid": "存到 ComfyUI 的文件夹"
+}

@@ -50,6 +50,11 @@ def _figure(build: str, height: float, turns: tuple) -> Figure:
     return Figure(build, height, {name: list(turn) for name, turn in turns})
 
 
+def figure_in(pose: str) -> Figure:
+    """Somebody in one of the poses, for a figure that is not of ours."""
+    return figure_of(Thing(name="", shape="figure", pose=pose))
+
+
 def figure_of(thing: Thing) -> Figure:
     return _figure(thing.build, thing.height, tuple(sorted((name, tuple(turn)) for name, turn in thing.turns.items())))
 
@@ -203,7 +208,7 @@ def skins(stage: Stage) -> list[tuple[str, np.ndarray, np.ndarray, np.ndarray]]:
             points = one.out(one.figure.points)
             made.append((name, points, smooth(points, one.figure.faces), one.figure.faces))
         else:
-            points, faces, looks = skin(one.thing.shape, one.thing.size, one.thing.window)
+            points, faces, looks = skin(one.thing.shape, one.thing.size, one.thing.window, one.thing.of)
             made.append((name, one.out(points), looks @ one.frame.T, faces))
     return made
 

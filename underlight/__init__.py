@@ -17,6 +17,7 @@ from . import (
     packs,
     poster,
     setup,
+    solid,
     stage,
     training,
     workshop,

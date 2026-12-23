@@ -1,0 +1,18 @@
+{
+ "card.give_it_bones.name": "裝關節",
+ "card.give_it_bones.line": "手腳能彎，可以擺姿勢。適合站直的人形，手指、尾巴、披風常常不準。",
+ "card.give_it_bones.example": "讓小潛水員走起來",
+ "card.give_it_bones.doing": "正在裝關節",
+ "card.give_it_bones.how": "No words are needed. It gives a 3D model on the sheet a skeleton with Mixamo's names, so that Blender, Unity or Unreal can move it, and it can be posed here. It works for figures that stand upright with arms and legs clear of the body and of each other. Say its limits before you start: fingers are often wrong, and tails, capes, long hair and skirts follow the nearest leg. When the picture shows arms lying against the body, draw the figure anew with arms held away and legs apart, make that one solid, and then give it bones. Afterwards look with read_more(what=\"see_solid\", with={{\"pose\": \"walk\"}}); it names the poses it can take. A bad skeleton is another try with a new seed.",
+ "card.give_it_bones.model.figure": "有手有腳的人形",
+ "card.give_it_bones.seed": "種子",
+ "card.give_it_bones.solid": "3D 模型",
+ "card.give_it_bones.model": "模型",
+ "card.give_it_bones.card.solid": "3D 模型",
+ "card.give_it_bones.card.bones": "裝關節",
+ "card.give_it_bones.card.result": "裝好關節",
+ "card.give_it_bones.part.open": "3D 模型",
+ "card.give_it_bones.part.model": "SkinTokens",
+ "card.give_it_bones.part.bones": "找出骨頭",
+ "card.give_it_bones.part.save": "連骨頭一起存"
+}

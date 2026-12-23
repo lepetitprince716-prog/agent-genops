@@ -7,6 +7,8 @@
  "trouble.unknown_model": "這裡沒有叫 {given} 的模型。最接近的：{nearest}。",
  "trouble.unknown_setting": "{card} 沒有叫 {given} 的設定。最接近的：{nearest}。",
  "trouble.comfyui_lacks": "這個 ComfyUI（{version}）太舊，還沒有畫圖需要的 {node}。請照平常的方式更新 ComfyUI；可攜版請執行 update 資料夾裡的 update_comfyui.bat。",
+ "trouble.pack_missing": "這一步靠 {pack}，別人做的一個小外掛。會先在另一個 ComfyUI 裡試過再裝，也能隨時拿掉。",
+ "trouble.pack_missing.add_pack": "裝上它",
  "trouble.model_missing": "畫圖要用的模型還沒下載：{files}，共 {size}。",
  "trouble.model_missing.get_ready": "下載",
  "cards.next.write": "還沒有畫。照這張說明替模型寫好詞，再畫。",

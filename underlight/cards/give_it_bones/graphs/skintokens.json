@@ -1,0 +1,127 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "solid": [
+    "open.file"
+   ],
+   "seed": [
+    "bones.seed"
+   ]
+  },
+  "cards": {
+   "solid": {
+    "parts": [
+     "open"
+    ],
+    "title": "card.solid",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     160
+    ],
+    "names": {
+     "FILE_3D_GLB": "solid"
+    },
+    "show": [],
+    "fold": true
+   },
+   "bones": {
+    "parts": [
+     "model",
+     "bones"
+    ],
+    "title": "card.bones",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     360,
+     240
+    ],
+    "names": {
+     "FILE_3D_GLB": "solid",
+     "SKINTOKENS_MODEL": "model"
+    },
+    "show": [
+     {
+      "control": "seed",
+      "label": "seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     870,
+     0
+    ],
+    "names": {
+     "model_3d": "solid"
+    },
+    "show": [],
+    "picture": true
+   }
+  },
+  "steps": {
+   "open": "part.open",
+   "model": "part.model",
+   "bones": "part.bones",
+   "save": "part.save"
+  }
+ },
+ "open": {
+  "class_type": "UnderlightOpenSolid",
+  "inputs": {
+   "file": ""
+  }
+ },
+ "model": {
+  "class_type": "SkinTokensModelLoader",
+  "inputs": {
+   "model_name": "skintokens_int8_convrot.safetensors"
+  }
+ },
+ "bones": {
+  "class_type": "SkinTokensGenerator",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "model_3d": [
+    "open",
+    0
+   ],
+   "seed": 0,
+   "num_beams": 10,
+   "top_k": 5,
+   "top_p": 0.95,
+   "temperature": 1.0,
+   "repetition_penalty": 2.0,
+   "use_skeleton": false,
+   "bone_names": "mixamo",
+   "postprocess": false,
+   "skeleton_style": "articulation"
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepSolid",
+  "inputs": {
+   "model_3d": [
+    "bones",
+    0
+   ],
+   "longest_side": 0.0,
+   "name": "thing",
+   "filename_prefix": "underlight/solid"
+  }
+ }
+}

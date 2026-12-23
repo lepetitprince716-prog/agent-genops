@@ -44,7 +44,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   written.value = words
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
-  const setting = new Setting(given), starts = given.starts ?? {}
+  const setting = new Setting(given, () => later()), starts = given.starts ?? {}
   let now = structuredClone(given.stage), picked = '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = ''
   const past = []
 

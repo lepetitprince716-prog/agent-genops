@@ -12,6 +12,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `shapes.py` | everything that is no figure |
 | `drawing.py`, `pictures.py` | the stage without a graphics card: grey, depth, bodies, one colour each, skeletons |
 | `telling.py` | what one sees, in words, and what is probably not meant |
+| `blending.py` | Blender on this computer: found, opened, heard when somebody saves there; `solid/` uses it too |
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
 | `../desk/page/stage/` | the stage on the page: `stage.js` the hands on it, `panel.js` what lies beside it, `plan.js` the view from above, `draw.js` WebGL and a plain way without |

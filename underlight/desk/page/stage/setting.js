@@ -1,12 +1,14 @@
 import { about, add, back, clamp, cross, less, long, radians, round, times, turn, unit } from './math.js'
 import { Figure, reach } from './figure.js'
 import { skin, topAt } from './shapes.js'
+import { fetchSolid, inSize } from '../turntable/glb.js'
 
 /** Where everything stands, as in `stage/setting.py`. Change both. */
 const HAND = 0.062
 
 export class Setting {
-  constructor({ body, poses }) { Object.assign(this, { body, poses, figures: new Map(), skins: new Map() }) }
+  /** `arrives` is called when a solid thing has been fetched. Until then a box of its size stands there. */
+  constructor({ body, poses }, arrives = () => {}) { Object.assign(this, { body, poses, arrives, figures: new Map(), skins: new Map(), solids: new Map() }) }
 
   isPerson = thing => thing.shape === 'figure'
   turnsOf = thing => ({ ...this.poses[thing.pose].joints, ...thing.joints })
@@ -14,7 +16,18 @@ export class Setting {
 
   figure(thing) { return this.#kept(this.figures, JSON.stringify([thing.build, thing.height, this.turnsOf(thing)]), () => new Figure(this.body, thing.build, thing.height, this.turnsOf(thing))) }
 
-  shape(thing) { return this.#kept(this.skins, JSON.stringify([thing.shape, thing.size, thing.window]), () => skin(thing.shape, thing.size, thing.window)) }
+  shape(thing) {
+    const solid = thing.shape === 'solid' && this.#solid(thing.of)
+    return this.#kept(this.skins, JSON.stringify([thing.shape, thing.size, thing.window, thing.of, Boolean(solid)]), () => solid ? inSize(solid, thing.size) : skin(thing.shape, thing.size, thing.window))
+  }
+
+  #solid(of) {
+    if (!this.solids.has(of)) {
+      this.solids.set(of, null)
+      fetchSolid(of).then(solid => { this.solids.set(of, solid); this.arrives() }, () => {})
+    }
+    return this.solids.get(of)
+  }
 
   #kept(where, key, make) {
     const known = where.get(key) ?? make()
