@@ -68,7 +68,7 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 ## What the models do with it
 
 - Anima stands first because it kept places, poses and the height of the camera in all six test stages and is by far the smallest and quickest of the choices.
-- Words cure what strength does not. From "stone steps" alone the steps turned to face us, and the jar stood on a counter nobody had put there, at strength 1 as well. With sentences for which way things run and what lies on what, four pictures of four were right. `wording.py` writes these when no AI does.
+- Words cure what strength does not. From "stone steps" alone the steps turned to face us, and the jar stood on a counter nobody had put there, at strength 1 as well. With sentences for which way things run and what lies on what, four pictures of four were right when the sentences belonged to a whole prompt. What `wording.py` adds to a bare idea is weaker: the shelf comes back to its place, but the steps still turn and a counter is still invented.
 - The fast MOSS-Image kept places, turned steps and the jar on its shelf in eight pictures of eight. From 0.8 on, clothes take over the round shoulders of the grey figures; at 0.4 people no longer keep their size.
 - A stage changed in Blender (somebody moved aside, a new pose, another lens) came back as a true picture both times.
 - Krea 2 is not offered: with a pose add-on the pictures had black blotches, with the depth picture as a reference they broke into a mosaic, and from the grey picture it did not keep the places.
