@@ -142,6 +142,14 @@ class Repairing(Stage):
         answer = self.do("repair", id="other_cut_short:my_own.safetensors")
         self.assertEqual(answer["result"]["state"], "repaired")
         self.assertTrue(path.with_name("my_own.safetensors.damaged").exists())
+        self.assertIn("my_own.safetensors.damaged", answer["result"]["did"])
+        path.write_bytes(_safetensors({"a.lora_A.weight": [8, 8]})[:-11])
+        answer = self.do("repair", id="other_cut_short:my_own.safetensors")
+        (kept,) = path.parent.glob("my_own.safetensors*.damaged*")
+        self.assertIn(kept.name, answer["result"]["did"])
+        self.assertTrue((self.root / "models" / "_put_away" / "loras" / "my_own.safetensors.damaged").exists())
+        self.do("repair", id="other_cut_short:my_own.safetensors", undo=True)
+        self.assertTrue(path.exists() and path.with_name("my_own.safetensors.damaged").exists())
 
     def test_drawing_again_after_a_full_card_empties_it_and_draws_smaller(self):
         graph = _card("anima")

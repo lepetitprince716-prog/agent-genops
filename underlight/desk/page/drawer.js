@@ -67,6 +67,7 @@ const one = model => h('li', {},
   h('h3', {}, model.name),
   model.what_for !== model.name && h('p', {}, model.what_for),
   h('p', { class: 'state' }, sentences(model.fits, model.terms)),
+  model.kept_damaged && h('p', { class: 'state' }, model.kept_damaged),
   model.ready
     ? h('p', { class: 'state' }, say('desk.model.here'))
     : model.runs !== false && h('button', { type: 'button', onclick: () => doing('get_ready', { model: model.id }) }, say('desk.first.fetch', { size: size(model.bytes_missing) })))

@@ -3,10 +3,11 @@ from typing import Any
 from ..cards import wearing
 from ..hub import jobs
 from . import acting, drawer, finding, for_anyone
+from .away import put_aside
 from .memory import block
 from .worn import Wardrobe
 
-__all__ = ["acting", "drawer", "finding", "for_anyone", "nodes", "open_door"]
+__all__ = ["acting", "drawer", "finding", "for_anyone", "nodes", "open_door", "put_aside"]
 
 wearing.bring(Wardrobe())
 jobs.signs("underlight", block)

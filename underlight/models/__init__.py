@@ -5,6 +5,7 @@ from .damage import check_model_files
 from .fetch import Stopped as DownloadStopped
 from .fetch import fetch as fetch_file
 from .folders import as_comfy_names, listed_now, missing, names_in_comfy
+from .kept import only_the_newest
 from .ready import told_size
 
-__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "called", "catalogue", "check_model_files", "fetch_file", "files", "listed_now", "fit", "fit_told", "missing", "names_in_comfy", "styles", "suits", "told_size", "why"]
+__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "called", "catalogue", "check_model_files", "fetch_file", "files", "listed_now", "fit", "fit_told", "missing", "names_in_comfy", "only_the_newest", "styles", "suits", "told_size", "why"]

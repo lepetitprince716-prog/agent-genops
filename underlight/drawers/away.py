@@ -4,7 +4,7 @@ import json
 import os
 import secrets
 import threading
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +38,19 @@ def put_away(call: Call, thing: Thing | Picture, anyway: bool = False) -> dict[s
         _write(call, {**note, "state": "away"})
         _move(moves, path.name, once_more)
     return note
+
+
+def put_aside(call: Call, path: Path, move: Callable[[Path, Path], Any] | None = None) -> None:
+    """Move a file that no drawer shows, such as an older damaged model, to where put-away things lie."""
+    root = next((root for roots in call.places.models.values() for root in roots if path.is_relative_to(root)), path.parent)
+    moves = _targets([path], root, root.parent / PUT_AWAY / root.name)
+    note = {"id": f"a-{secrets.token_hex(4)}", "at": sheets.stamp(), "kind": "file", "name": path.name, "bytes": path.stat().st_size, "moves": [[str(a), str(b)] for a, b in moves]}
+    with _lock:
+        _write(call, {**note, "state": "away"})
+        if move:
+            move(*moves[0])
+        else:
+            _move(moves, path.name, {})
 
 
 def bring_back(call: Call, id: str) -> dict[str, Any]:

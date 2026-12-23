@@ -90,6 +90,7 @@
  "models.doing.download": "{name} 내려받는 중",
  "models.doing.check": "{name} 확인하는 중",
  "models.doing.copy": "이 컴퓨터에 있는 {name} 가져오는 중",
+ "models.kept_damaged": "망가진 {name} 파일은 {folder}에 {kept}(으)로 남아 있습니다. 지워도 됩니다.",
  "models.next.wait": "받는 중이에요.",
  "models.next.draw": "준비됐어요. 하나 그려 보세요.",
  "models.next.choose": "이 중 하나를 준비하세요.",

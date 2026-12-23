@@ -90,6 +90,7 @@
  "models.doing.download": "正在下载 {name}",
  "models.doing.check": "正在核对 {name}",
  "models.doing.copy": "正在取用电脑里已有的 {name}",
+ "models.kept_damaged": "损坏的 {name} 还留着，在 {folder}，叫 {kept}。你可以删掉它。",
  "models.next.wait": "正在下载。",
  "models.next.draw": "已经备好，画一张试试。",
  "models.next.choose": "从中选一个下载。",

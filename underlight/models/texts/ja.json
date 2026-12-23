@@ -90,6 +90,7 @@
  "models.doing.download": "{name} をダウンロードしています",
  "models.doing.check": "{name} を確認しています",
  "models.doing.copy": "このパソコンにある {name} を取り込んでいます",
+ "models.kept_damaged": "壊れた {name} は {folder} に {kept} として残っています。削除してもかまいません。",
  "models.next.wait": "届いているところです。",
  "models.next.draw": "準備できました。何か描いてみましょう。",
  "models.next.choose": "この中から選んで準備します。",

@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Next, Repair, Trouble, operations, places
-from ..models import catalogue, told_size
+from ..machine import shown
+from ..models import catalogue, only_the_newest, told_size
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
@@ -70,13 +71,15 @@ def fetch_again(around: Around, wrong: Wrong) -> Done:
     bundle = bundle_with(path.name)
     with aside.changing(around.call, wrong.id) as hand:
         _let_go(around)
-        hand.off(path, ".damaged")
+        lies = hand.off(path, ".damaged")
+        only_the_newest(around.call, lies, path.name, hand.move)
+        told = {"file": path.name, "kept": lies.name, "folder": shown(lies.parent)}
         if bundle is None:
-            return Done("model_put_aside", {"file": path.name})
+            return Done("model_put_aside", told)
         answer = operations.run("get_ready", {"model": bundle}, replace(around.call, agreed=True))
         if not answer["ok"]:
             raise Trouble.again(answer["trouble"])
-    return Done("model_comes_again", {"file": path.name}, _next(answer), "downloading", {"download": answer["result"]})
+    return Done("model_comes_again", told, _next(answer), "downloading", {"download": answer["result"]})
 
 
 @mends("model_in_wrong_folder")

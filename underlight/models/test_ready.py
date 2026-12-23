@@ -193,6 +193,22 @@ class Downloads(Bench):
         self.assertEqual(self.freed, ["/free"])
         self.assertEqual((self.target.parent / "small.safetensors.damaged").stat().st_size, 1000)
 
+    def test_only_the_newest_damaged_file_stays_and_is_named(self):
+        self.listing("good")
+        self.target.parent.mkdir(parents=True)
+        for size in 1000, 1001, 1002:
+            self.target.write_bytes(BODY[:size])
+            task = self.get()
+        (kept,) = [path for path in self.target.parent.iterdir() if "damaged" in path.name]
+        self.assertEqual(kept.stat().st_size, 1002)
+        self.assertIn(kept.name, task.result["say"])
+        told = ready.kept.told(self.call, ready.files("small"))
+        self.assertTrue(kept.name in told and str(self.target.parent.name) in told, told)
+        away = self.do("list_put_away")["result"]["items"]
+        self.assertEqual([one["bytes"] for one in away], [1001, 1000])
+        self.assertEqual({path.stat().st_size for path in (self.models / "_put_away" / "vae").iterdir()}, {1000, 1001})
+        self.assertTrue(self.do("use_thing", id=away[0]["id"], do="bring_back")["ok"])
+
 
 class Asking(Bench):
     def test_the_person_reads_name_size_space_and_folder(self):

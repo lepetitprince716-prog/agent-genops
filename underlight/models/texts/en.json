@@ -90,6 +90,7 @@
  "models.doing.download": "Downloading {name}",
  "models.doing.check": "Checking {name}",
  "models.doing.copy": "Taking over {name} from this computer",
+ "models.kept_damaged": "The damaged {name} was kept as {kept} in {folder}. You can delete it.",
  "models.next.wait": "Arriving now.",
  "models.next.draw": "It is here. Draw something with it.",
  "models.next.choose": "Get one of these ready.",

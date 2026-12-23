@@ -11,6 +11,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks, texts
 from ..machine import shown, summary
+from . import kept
 from .model_list import bundle, called, catalogue, files
 from .choosing import RUNS, fit, fit_said
 from .fetch import Stopped, fetch, part_of, take_over
@@ -132,11 +133,13 @@ def described(call: Call, entry: dict[str, Any], known: dict[str, Any]) -> dict[
     absent = [file for file in wanted if not look_up(known, file)[1]]
     login = next((file["login"] for file in absent if "login" in file), "")
     size = sum(file["bytes"] for file in wanted)
+    damaged = kept.told(call, wanted)
     return {
         "id": entry["id"], "name": _name(call, entry["id"]), "what_for": call.say(f"models.for.{entry['id']}"),
         "ready": not absent, "size": told_size(size), "bytes": size, "bytes_missing": sum(file["bytes"] for file in absent),
         "terms": call.say(f"models.terms.{entry['terms']}"), "terms_page": catalogue()["terms"][entry["terms"]]["url"],
         **({"login": login} if login else {}),
+        **({"kept_damaged": damaged} if damaged else {}),
     }
 
 
@@ -208,6 +211,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
     past, total = 0, sum(item.file["bytes"] for item in planned.items)
     pace = _Pace()
     arrived: list[str] = []
+    damaged: list[str] = []
     left = {item.file["id"] for item in planned.items}
     for item in planned.items:
         owner = next(name for name in wanted if item.file["id"] in bundle(name)["files"])
@@ -223,23 +227,27 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
                 progress.ask()
 
         report(0, "download" if not item.lying else "check")
-        _bring(call, owner, called(owner), item, report)
+        if aside := _bring(call, owner, called(owner), item, report):
+            damaged.append(kept.said(call, aside, item.target.name))
         past += item.file["bytes"]
         pace.start_again()
         left.discard(item.file["id"])
         arrived += [name for name in wanted if name not in arrived and not left & set(bundle(name)["files"])]
         progress.at(past, total, arrived=list(arrived))
-    return {"models": wanted}
+    return {"models": wanted, **({"say": " ".join(damaged)} if damaged else {})}
 
 
-def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any) -> None:
+def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, report: Any) -> Path | None:
+    """Returns where the damaged file lies that was there before."""
+    aside = None
     again = Repair("get_ready", {"model": owner})
     try:
         if item.damaged:
-            _set_aside(call, name, item.target, again)
+            aside = _set_aside(call, name, item.target, again)
         if item.lying and take_over(item.file, item.lying, item.target, report):
-            return
+            return aside
         fetch(item.file, item.target, report)
+        return aside
     except Stopped as stopped:
         if stopped.damaged:
             raise Trouble("download_damaged", again, name=name) from None
@@ -250,17 +258,18 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
         raise
 
 
-def _set_aside(call: Call, name: str, target: Path, again: Repair) -> None:
+def _set_aside(call: Call, name: str, target: Path, again: Repair) -> Path | None:
     """Keep a damaged file under a name ComfyUI does not list. ComfyUI has to let go of it first."""
     if not target.exists():
-        return
+        return None
     call.running().post("/free", {"unload_models": True, "free_memory": True})
     aside = next(path for n in range(1000) if not (path := target.with_name(f"{target.name}.damaged{n or ''}")).exists())
     until = time.monotonic() + 15
     while True:
         try:
             os.replace(target, aside)
-            return
+            kept.only_the_newest(call, aside, target.name)
+            return aside
         except PermissionError:
             if time.monotonic() > until:
                 raise Trouble("model_file_in_use", again, name=target.name) from None
