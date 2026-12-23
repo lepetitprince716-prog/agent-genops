@@ -393,10 +393,18 @@ class FirstStart(Bench):
             [self.bundle("moss-gouache", "style"), self.bundle("moss", "base", family="f")],
         )
         lists.catalogue()["styles"]["moss-gouache"] = {**lists.catalogue()["bundles"].pop("moss-gouache"), "base": "f"}
-        seen = []
-        with mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None):
+        seen, asked = [], threading.Event()
+        self.addCleanup(asked.set)
+
+        def fetch_once_asked(*given):
+            asked.wait(20)
+            return fetch.fetch(*given)
+
+        telling = mock.patch.object(tasks.events, "tell", lambda kind, task=None, **more: seen.append(task) if kind == "task" else None)
+        with telling, mock.patch.object(ready, "fetch", fetch_once_asked):
             answer = self.do("start_setup", base="moss", styles=["moss-gouache"])
             self.assertEqual(self.do("list_models")["result"]["unfinished"], ["moss", "moss-gouache"])
+            asked.set()
             self.assertEqual(tasks.wait(answer["result"]["task"], 20).state, "done")
         files = [task["facts"]["file"] for task in seen if "file" in task["facts"]]
         self.assertEqual(list(dict.fromkeys(files)), ["base.safetensors", "style.safetensors"])
