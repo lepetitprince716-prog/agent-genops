@@ -17,7 +17,7 @@ view(() => {
   place.hidden = !kind
   for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
   has.toggle('flanked', Boolean(kind))
-  if (kind === 'way' && phone.matches) has.add('held')
+  if (['way', 'asks'].includes(kind) && phone.matches) has.add('held')
   fill(place, kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
     : kind === 'own' ? [paperNote() && sheet('lifted', paperNote()), ...becomes().map(laid)]
       : kind === 'way' ? sheet('goes', trail()) : [])

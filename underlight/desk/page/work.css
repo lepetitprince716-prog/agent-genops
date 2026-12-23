@@ -238,3 +238,4 @@ option { background: var(--lit); color: var(--ink) }
 @media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
 @media (min-width: 1101px) { .taken .say .slip { min-height: 64px } }
 @media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }
+.top .hold { margin-inline-start: auto }
