@@ -5,13 +5,13 @@ import re
 import secrets
 import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from . import events, places, texts
+from . import events, places, texts, turned
 from .call import Call, Talk
 from .troubles import Trouble
 
@@ -45,6 +45,7 @@ class Version:
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
     `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what the person set after
     a picture that they picked later was drawn.
+    `turned` is what was turned since and is not drawn yet, see `turned.py`.
     """
 
     id: str
@@ -67,10 +68,14 @@ class Version:
     made_at: str = ""
     pieces: tuple[Piece, ...] = ()
     given_back: dict[str, Any] = field(default_factory=dict)
+    turned: turned.Turned = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class Sheet:
+    """One idea. `outside` names the values that lie on it to be turned, None for the ones its card brings. `turns` grows with every turn, so that
+    a page can tell which news is newer. `highest` is the last number a version was given."""
+
     id: str
     title: str
     now: str = ""
@@ -78,6 +83,9 @@ class Sheet:
     note: str = ""
     made_at: str = ""
     changed_at: str = ""
+    outside: tuple[str, ...] | None = None
+    turns: int = 0
+    highest: int = 0
 
     def version(self, wanted: str = "") -> Version:
         for version in self.versions:
@@ -104,6 +112,16 @@ def tried(version: Version) -> list[Piece]:
     return pictures if len(pictures) > 1 and all(any(isinstance(fact, (int, float, str)) for fact in piece.facts.values()) for piece in pictures) else []
 
 
+def turned_on(paper: Sheet) -> turned.Turned:
+    """What was turned on this sheet and is not drawn yet."""
+    return next((version.turned for version in _back(paper, paper.now) if version.turned), {})
+
+
+def held_by(version: Version) -> list[str]:
+    """What the person holds, by the names they say."""
+    return plainly_named([*version.touched, *turned.held(version.turned)])
+
+
 def plainly_named(settings: Iterable[str]) -> list[str]:
     """Settings by the names a person says: width and height are one thing."""
     return [*dict.fromkeys("size" if name in ("width", "height") else name for name in settings)]
@@ -118,7 +136,7 @@ def values_of(version: Version) -> str:
 
 def settings_of(version: Version) -> str:
     """Its values, what sets each of several pictures apart, what the person holds, and what the next one starts with instead."""
-    held = plainly_named(version.touched)
+    held = held_by(version)
     going = version.state in ("waiting", "drawing")
     several = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
     back = [_said(name, value) for name, value in version.given_back.items()]
@@ -204,19 +222,63 @@ def recent(call: Call, limit: int = 50) -> list[Sheet]:
     return found
 
 
-def add(call: Call, sheet: str, **known: Any) -> Version:
+def add(call: Call, sheet: str, begun_with: turned.Turned | None = None, **known: Any) -> Version:
+    """What was turned meanwhile goes on with the new version. `begun_with` is what was turned when it was begun."""
     with _lock:
         paper = read(call, sheet)
-        version = Version(id=f"v{len(paper.versions) + 1}", made_at=stamp(), **known)
-        _keep(call, replace(paper, versions=(*paper.versions, version), now=version.id))
+        number = max(paper.highest, len(paper.versions)) + 1
+        version = Version(id=f"v{number}", made_at=stamp(), **known)
+        before = next((v for v in _back(paper, paper.now) if v.card == version.card), None)
+        versions = paper.versions
+        if before and before.turned:
+            version = replace(version, turned=turned.left(before.turned, version, begun_with))
+            versions = tuple(replace(v, turned={}) if v is before else v for v in versions)
+        _keep(call, replace(paper, versions=(*versions, version), now=version.id, highest=number, turns=paper.turns + 1))
         return version
+
+
+def turn(call: Call, sheet: str, version: str, change: Callable[[turned.Turned], turned.Turned], outside: tuple[str, ...] | None | Literal["same"] = "same", **told: Any) -> Sheet:
+    """Turn values of a version without drawing. Open pages hear of it in a short message, ten times a second if need be."""
+    with _lock:
+        paper = read(call, sheet)
+        its = paper.version(version)
+        new = replace(its, turned=change(its.turned))
+        paper = replace(paper, versions=tuple(new if v.id == version else v for v in paper.versions), outside=paper.outside if outside == "same" else outside, turns=paper.turns + 1)
+        return _keep(call, paper, {"sheet": paper.id, "version": version, "turned": new.turned, "outside": paper.outside, "turns": paper.turns, **told})
+
+
+def take_out(call: Call, sheet: str, version: str, begun_with: turned.Turned) -> Sheet:
+    """A picture that was given up before it was there leaves nothing behind but what was turned for it."""
+
+    def without(paper: Sheet) -> Sheet:
+        gone = paper.version(version)
+        rest = [v for v in paper.versions if v is not gone]
+        under = next((v for v in rest if v.id == gone.source), rest[-1])
+        rest = [replace(v, turned=turned.joined(turned.joined(v.turned, begun_with), gone.turned)) if v is under else v for v in rest]
+        return replace(paper, versions=tuple(rest), now=under.id if paper.now == version else paper.now, turns=paper.turns + 1)
+
+    return update(call, sheet, without)
+
+
+def lay_on_top(call: Call, sheet: str, version: str, instead_of: str, touched: tuple[str, ...]) -> Sheet:
+    """Go back to a picture that was drawn before with the values that are turned now. The person goes on holding what they hold."""
+    changed = {version: {"touched": touched}, instead_of: {"turned": {}}}
+    return update(call, sheet, lambda paper: replace(paper, now=version, turns=paper.turns + 1, versions=tuple(replace(v, **changed.get(v.id, {})) for v in paper.versions)))
+
+
+def _back(paper: Sheet, id: str) -> Iterator[Version]:
+    known, seen = {v.id: v for v in paper.versions}, set()
+    while id in known and id not in seen:
+        yield known[id]
+        seen.add(id)
+        id = known[id].source
 
 
 def change(call: Call, sheet: str, version: str, **known: Any) -> Version:
     with _lock:
         paper = read(call, sheet)
         changed = replace(paper.version(version), **known)
-        _keep(call, replace(paper, versions=tuple(changed if v.id == version else v for v in paper.versions)))
+        _keep(call, replace(paper, versions=tuple(changed if v.id == version else v for v in paper.versions), turns=paper.turns + ("turned" in known)))
         return changed
 
 
@@ -235,7 +297,8 @@ def _open(path: Path) -> Sheet:
     try:
         data = places.read(path)
         versions = tuple(_version(v) for v in data.pop("versions"))
-        return Sheet(**_known(Sheet, data), versions=versions)
+        outside = data.pop("outside", None)
+        return Sheet(**_known(Sheet, data), versions=versions, outside=None if outside is None else tuple(outside))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise Trouble("sheet_damaged", file=str(path)) from None
 
@@ -251,10 +314,10 @@ def _known(shape: type, data: dict[str, Any]) -> dict[str, Any]:
     return {name: value for name, value in data.items() if name in names}
 
 
-def _keep(call: Call, sheet: Sheet) -> Sheet:
+def _keep(call: Call, sheet: Sheet, turn: dict[str, Any] | None = None) -> Sheet:
     sheet = replace(sheet, changed_at=stamp())
     places.write(_folder(call) / f"{sheet.id}.json", json.dumps(sheet.told(), ensure_ascii=False, indent=1))
-    events.tell("sheet", sheet=sheet.told())
+    events.tell("turned", **turn) if turn else events.tell("sheet", sheet=sheet.told())
     if call.door == "page":
         in_hand(sheet.id)
     return sheet

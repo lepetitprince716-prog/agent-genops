@@ -1,5 +1,6 @@
 import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
+import { notByHand, readAgain, turn } from './live.js'
 import { showPicture } from './moment.js'
 import { closeSlip, copyLetter, showSlip } from './slip.js'
 import { markOf, quietly } from './table.js'
@@ -33,10 +34,13 @@ function values() {
   return { words: widget('prompt')?.widget.value ?? '', model: current().choice, settings }
 }
 
+/** What the server says about the version in front. */
+export const keep = laid => laidOut.set(`${laid.sheet} ${laid.version}`, laid)
+
 /** Lay a version of a sheet into the editor, in the tab that is open. */
 export async function open(sheet, version = '', changes = {}) {
   const laid = await ask('lay_sheet', { sheet, version, ...changes })
-  laidOut.set(`${laid.sheet} ${laid.version}`, laid)
+  keep(laid)
   await app.loadGraphData(laid.document, true, true, tabOf(laid.sheet) ?? `${laid.title.replace(/[\\/:*?"<>|.]/g, ' ').trim().slice(0, 40)} ${laid.sheet}`)
   return laid
 }
@@ -109,10 +113,11 @@ export async function giveBack(names = []) {
   if (!facts()) return
   const sizes = ['width', 'height'], all = names.some(name => sizes.includes(name)) ? [...names, ...sizes] : names
   if (mark.version) await ask('give_back', { sheet: mark.sheet, settings: names })
+  if (mark.version) return readAgain()
   await letGo(name => !all.length || all.includes(name))
 }
 
-/** The desk knows by now what the person let go of; the fields follow. */
+/** A sheet that no picture lies on yet is known to nobody else. */
 async function letGo(wanted) {
   const laid = facts(), mark = current()
   const now = await ask('lay_sheet', { sheet: mark.sheet, version: mark.version, model: mark.choice })
@@ -127,6 +132,7 @@ async function letGo(wanted) {
 async function lay({ model, settings = {} }) {
   const now = values(), mark = current(), was = free()
   const mine = onSheet().filter(name => facts()?.touched.includes(name) || was[name] !== now.settings[name])
+  if (mark.version) return turn({ model: model ?? now.model })
   await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...Object.fromEntries(mine.map(name => [name, now.settings[name]])), ...settings } })
 }
 
@@ -169,38 +175,5 @@ export function unchanged() {
 /** A finished sheet run again without a change would only give the same picture back, so it gets another try. */
 export function beforeRun() {
   const its = widget('seed'), laid = facts()
-  if (its && unchanged() && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
-}
-
-/** The sheet changed on the server: drawn from here, from the page or from a chat. */
-export async function follow(paper) {
-  const mark = current()
-  if (!mark || paper.id !== mark.sheet) return
-  const top = paper.versions.find(version => version.id === paper.now)
-  if (!top) return
-  if (top.id !== mark.version) {
-    const now = values()
-    const mine = top.prompt === now.words && top.choice === now.model && facts() && onSheet().every(name => name === 'seed' || !(name in top.settings) || top.settings[name] === now.settings[name])
-    const untouched = !facts() || now.words === facts().words
-    if (!mine && untouched) return open(paper.id, top.id)
-    if (!mine) return
-    const laid = await ask('lay_sheet', { sheet: paper.id, version: top.id })
-    if (current() !== mark) return
-    quietly(() => { delete mark.free; Object.assign(mark, laid.document.extra.underlight) })
-    laidOut.set(`${mark.sheet} ${mark.version}`, laid)
-    refresh()
-  } else {
-    const was = free(), laid = facts()
-    if (laid && JSON.stringify(laid.held) !== JSON.stringify(top.touched)) {
-      laid.held = top.touched
-      await letGo(name => !top.touched.includes(name) && (name === 'model' ? mark.choice === top.choice : widget(name)?.widget.value === was[name]))
-    }
-  }
-  if (top.state === 'done' && top.picture && current().shown?.filename !== top.picture.split('/').pop()) {
-    const [filename, ...folders] = top.picture.split('/').reverse()
-    quietly(() => { current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' } })
-    const laid = facts()
-    if (laid) laid.document.extra.underlight.shown = current().shown
-    showPicture(current().shown)
-  }
+  if (its && unchanged() && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) notByHand(() => quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) }))
 }

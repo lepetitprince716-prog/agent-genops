@@ -1,0 +1,126 @@
+import { hands } from './hands.js'
+import { ask, hear, listening } from './server.js'
+import { desk, drawnFromWords, followTop, listenToHand, show, top, turnedSince } from './state.js'
+import { act, lift } from './actions.js'
+import { dials, valueOf } from './dials.js'
+
+const PERSON = 'person', STEPS = 50
+const acts = new Set(), steps = []
+
+const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
+
+const table = hands({
+  changed() {
+    const { version, turned, outside, turns } = table.news()
+    for (const sheet of new Set([desk.sheet, desk.heard[desk.sheet?.id]])) {
+      const its = sheet?.versions.find(other => other.id === version)
+      if (!its || turns < sheet.turns) continue
+      its.turned = turned
+      Object.assign(sheet, { outside, turns })
+    }
+    followTop()
+    tell()
+  },
+  async send(message) {
+    const { ok, closed, result, trouble } = await ask('turn_by_hand', { ...message, card: desk.card.id })
+    return ok ? result : closed ? null : { refused: trouble }
+  }
+})
+
+/** Called when a sheet, a version of it or another card lies on the table. What this page's own hand set and nobody confirmed yet stays. */
+export function follow() {
+  const version = own(), { sheet } = desk
+  if (!sheet || !version) return
+  table.take({ sheet: sheet.id, version: version.id, turned: version.turned ?? {}, outside: sheet.outside, turns: sheet.turns ?? 0 })
+}
+
+listenToHand(() => table.names().map(name => [name, table.own(name).value]))
+export const isBusy = () => table.busy()
+
+/** `{ cfg: { value, was, by, why, held, turned, outside } }` for the sheet on the table. */
+export function values() {
+  const version = own(), turned = turnedSince(version), outside = desk.sheet?.outside
+  const all = [...dials().map(({ id }) => id), ...desk.card.settings.filter(({ kind }) => kind === 'seed').map(({ id }) => id)]
+  return Object.fromEntries(all.map(name => {
+    const its = turned[name], mine = table.own(name), was = version?.given_back?.[name] ?? version?.settings[name] ?? dials().find(({ id }) => id === name)?.tested
+    return [name, { value: valueOf(name), was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || name in desk.touched, turned: valueOf(name) !== was || Boolean(its), outside: !outside || outside.includes(name) }]
+  }))
+}
+
+/** The person's hand turns values. `still` while the finger is down. On a card that has drawn nothing here yet the page keeps them until it draws. */
+export function turn(given, { still = false } = {}) {
+  const version = own()
+  if (!still) keepStep(given)
+  if (version) {
+    const now = desk.words, { sheet, version: known } = table.news()
+    if (sheet !== desk.sheet.id || known !== version.id) follow()
+    table.turn(given, { still })
+    desk.words = now
+    followTop()
+  }
+  if (!still) desk.unsent = true
+  tell()
+}
+
+/** Exactly these lie there to be turned. None: those of the card. */
+export function layOut(names) {
+  follow()
+  table.layOut(names?.length ? names : ['usual'])
+}
+
+/** `act(values)` now and whenever a value has changed. Returns a function that ends it. */
+export function heed(act) {
+  acts.add(act)
+  if (desk.card) act(values())
+  return () => acts.delete(act)
+}
+
+function tell() {
+  show()
+  const now = acts.size ? values() : null
+  for (const act of acts) act(now)
+}
+
+let before = {}
+/** What a value was before the hand came, for the step back. */
+export const begin = names => { for (const name of names) before[name] ??= valueOf(name) }
+function keepStep(given) {
+  const step = Object.fromEntries(Object.keys(given).filter(name => name in before && before[name] !== given[name]).map(name => [name, before[name]]))
+  if (Object.keys(step).length) steps.push({ sheet: desk.sheet?.id, step })
+  if (steps.length > STEPS) steps.shift()
+  before = {}
+}
+
+export async function drawsAtOnce(on) {
+  desk.atOnce = on
+  show()
+  await act('draw_at_once', { on })
+}
+
+/** After a lost connection or a sleep nobody knows what was missed. */
+export const readAgain = () => desk.sheet && !desk.closed && lift(desk.sheet.id, { stay: true })
+
+hear('turned', told => {
+  for (const sheet of new Set([desk.sheet, desk.heard[told.sheet]])) {
+    const its = sheet?.id === told.sheet && sheet.versions.find(version => version.id === told.version)
+    if (its && told.turns >= (sheet.turns ?? 0)) { its.turned = told.turned; Object.assign(sheet, { outside: told.outside, turns: told.turns }) }
+  }
+  if (told.sheet === desk.sheet?.id && told.version === own()?.id) table.take(told)
+})
+
+/** Heed the finger, the step back and the moment this page is seen again. */
+export function watch() {
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && listening()) readAgain() })
+  document.addEventListener('resume', readAgain)
+  addEventListener('pointerup', () => setTimeout(() => table.rest()), true)
+  addEventListener('keydown', stepBack)
+}
+
+function stepBack(event) {
+  if (event.key.toLowerCase() !== 'z' || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.target.closest('textarea, input:not([type=range]):not([type=radio]):not([type=checkbox])')) return
+  const last = steps.pop()
+  if (!last || last.sheet !== desk.sheet?.id) return
+  event.preventDefault()
+  desk.touched = { ...desk.touched, ...last.step }
+  turn(last.step)
+}

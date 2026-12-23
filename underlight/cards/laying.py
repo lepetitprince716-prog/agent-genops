@@ -37,8 +37,9 @@ class Laid:
         return self.document
 
 
-def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
-    graph = {"_sheet": _with_room(card.recipe(choice), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
+def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None, outside: tuple[str, ...] | None = None) -> Laid:
+    """`outside` names the values that lie on the sheet to be turned, in this order, instead of those the card brings."""
+    graph = {"_sheet": _with_room(_laid_out(card, choice, outside), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **card.in_comfy(call, choice, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
     definitions = card.described(graph, _definitions(call, graph))
     try:
         document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
@@ -49,6 +50,25 @@ def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str,
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document, definitions), document)
+
+
+def _laid_out(card: Card, choice: Choice, outside: tuple[str, ...] | None) -> dict[str, Any]:
+    recipe = card.recipe(choice)
+    if outside is None:
+        return recipe
+    turned = {dial.id for dial in choice.dials} | {control.id for control in card.own_controls() if control.kind in ("number", "seed")}
+
+    def parts(its: dict[str, Any]) -> set[str]:
+        return {*its.get("parts", ())}.union(*(parts(inner) for inner in its.get("inside", {}).values()))
+
+    def fitted(its: dict[str, Any]) -> dict[str, Any]:
+        if not its.get("show"):
+            return its
+        labels = {shown["control"]: shown for shown in its["show"]}
+        mine = [name for name in outside if name in labels or name in turned and recipe["bind"].get(name, [""])[0].split(".")[0] in parts(its)]
+        return {**its, "show": [*(shown for name, shown in labels.items() if name not in turned), *(labels.get(name) or {"control": name, "label": "seed" if name == "seed" else f"dial.{name}"} for name in mine)]}
+
+    return {**recipe, "cards": {name: fitted(its) for name, its in recipe.get("cards", {}).items()}}
 
 
 def _with_room(recipe: dict[str, Any], prompt: str, size: tuple[int, int]) -> dict[str, Any]:

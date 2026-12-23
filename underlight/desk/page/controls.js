@@ -1,6 +1,7 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, model as modelNow, top } from './state.js'
+import { desk, drawnFromWords, model as modelNow, show, top, turnedSince } from './state.js'
+import { begin, layOut, turn } from './live.js'
 import { canTry, dials, giveBack, presets, set, switches, takes, tryFive, typed, valueOf, wordOf } from './dials.js'
 import { icon } from './icons.js'
 import { wears } from './wearing.js'
@@ -9,16 +10,17 @@ const SIZE = ['width', 'height']
 
 /** The values of the card that draws from words: what changes the picture most comes first, as rulers. */
 export function controls() {
-  const card = desk.card, turned = dials().filter(dial => !SIZE.includes(dial.id))
+  const card = desk.card, outside = desk.sheet?.outside, lies = ({ id }) => !outside || outside.includes(id), turned = dials().filter(dial => !SIZE.includes(dial.id) && lies(dial))
   const seed = card.settings.some(setting => setting.kind === 'seed') && { id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
   return [
     ...turned.filter(dial => !dial.tried).map(ruler),
-    dials().some(dial => dial.id === 'width') && row(say('cards.dial.size'), SIZE, size(), reach(SIZE)),
+    dials().some(dial => dial.id === 'width' && lies(dial)) && row(say('cards.dial.size'), SIZE, size(), reach(SIZE)),
     ...turned.filter(dial => dial.tried).map(dial => row(dial.name, [dial.id], pick(dial.name, Object.fromEntries([...new Set([...dial.tried, valueOf(dial.id), ...dial.all])].map(name => [name, name])), valueOf(dial.id), value => set({ [dial.id]: value }), dial.id), five(dial))),
-    card.models.length > 1 && row(say('cards.dial.model'), ['model'], pick(say('cards.dial.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), chosen => set({}, chosen), 'model')),
-    ...wears(),
-    ...switches().map(({ id, name }) => row(name, [id], h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
-    seed && row(seed.name, ['seed'], h('span', { class: 'size' }, number(seed)), five(seed)),
+    !outside && card.models.length > 1 && row(say('cards.dial.model'), ['model'], pick(say('cards.dial.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), chosen => set({}, chosen), 'model')),
+    ...outside ? [] : wears(),
+    ...(outside ? [] : switches()).map(({ id, name }) => row(name, [id], h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
+    seed && lies(seed) && row(seed.name, ['seed'], h('span', { class: 'size' }, number(seed)), five(seed)),
+    outside && h('button', { type: 'button', class: 'act', onclick: () => layOut() }, icon('more'), h('span', {}, say('cards.rulers.usual'))),
     takes() && h('p', { class: 'list quiet' }, takes())
   ]
 }
@@ -28,8 +30,15 @@ const holds = ids => ids.filter(id => id in desk.touched || id === 'model' && de
 const mark = (name, ids) => holds(ids).length > 0 && h('button', { type: 'button', class: 'give-back', 'aria-label': say('desk.give_back', { name }), title: say('desk.give_back', { name }), onclick: () => giveBack(holds(ids)) }, icon('back'))
 
 export function row(name, ids, inside, more) {
-  return h('div', { class: `list ${holds(ids).length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name), mark(name, ids), more, inside)
+  return h('div', { class: `list ${holds(ids).length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name), mark(name, ids), more, inside, why(ids))
 }
+
+/** Who turned it, from what, and what for. */
+function why(ids) {
+  const turned = turnedSince(drawnFromWords(top())), its = ids.map(id => turned[id]).filter(one => one && one.by !== 'person')
+  return its.length > 0 && h('p', { class: 'why quiet' }, `${its[0].by}  ${its.map(one => shown(one.was)).join(' × ')} → ${its.map(one => shown(one.to)).join(' × ')}`, its[0].why && h('span', {}, its[0].why))
+}
+const shown = value => typeof value === 'number' ? Number(value.toFixed(3)) : value ?? ''
 
 /** What the model can do, once somebody typed a number it cannot. */
 function reach(ids) {
@@ -54,8 +63,8 @@ function ticks(dial) {
 function ruler(dial) {
   const its = number(dial), facts = now => JSON.stringify({ low: dial.low, high: dial.high, now, tested: dial.tested, ticks: ticks(dial) })
   const drawn = h('div', { class: 'ruler', 'data-pen': 'ruler', 'data-facts': facts(valueOf(dial.id)) }, h('input', { type: 'range', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id)),
-    oninput: event => { its.value = event.target.value; drawn.dataset.facts = facts(Number(event.target.value)) }, onchange: event => set({ [dial.id]: Number(event.target.value) }), ondblclick: () => set({ [dial.id]: dial.tested }) }))
-  return h('div', { class: `dial ${dial.id in desk.touched ? 'yours' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), mark(dial.name, [dial.id]), reach([dial.id]) || five(dial), its), drawn)
+    oninput: event => { its.value = event.target.value; drawn.dataset.facts = facts(Number(event.target.value)); begin([dial.id]); turn({ [dial.id]: Number(event.target.value) }, { still: true }); show() }, onchange: event => set({ [dial.id]: Number(event.target.value) }), ondblclick: () => set({ [dial.id]: dial.tested }) }))
+  return h('div', { class: `dial ${dial.id in desk.touched ? 'yours' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), mark(dial.name, [dial.id]), reach([dial.id]) || five(dial), its), drawn, why([dial.id]))
 }
 
 function size() {

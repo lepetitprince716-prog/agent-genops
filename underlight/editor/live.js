@@ -1,0 +1,339 @@
+import { app } from '/scripts/app.js'
+import { api } from '/scripts/api.js'
+import { hands } from '/underlight/page/hands.js'
+import { ask, hear } from './hub.js'
+import { showPicture } from './moment.js'
+import { look } from './said.js'
+import { current, facts, keep, open, refresh, widget } from './sheet.js'
+import { front, quietly, standing } from './table.js'
+
+const PERSON = 'person', WORDS = ['idea', 'prompt'], TYPED = 700, LOOK = 250
+const plain = value => ['number', 'string', 'boolean'].includes(typeof value)
+const same = (one, other) => typeof one === 'number' && typeof other === 'number' ? Math.abs(one - other) < 1e-6 : JSON.stringify(one ?? null) === JSON.stringify(other ?? null)
+const tracker = () => app.extensionManager.workflow?.activeWorkflow?.changeTracker
+
+/** What this page last put on the sheet or saw there. Whatever differs from it was turned by the person. */
+let seen = {}, reading = false, down = false, typed = 0, beat = 0, news = null
+const acts = new Set()
+
+const table = hands({
+  changed: answered => show(answered),
+  async send(message) {
+    try {
+      return await ask('turn_by_hand', { ...message, card: current()?.card ?? '' })
+    } catch (error) {
+      return error.trouble ? { refused: error.trouble } : null
+    }
+  }
+})
+
+/** The notes of the file whose values are known. While ComfyUI puts another one on the canvas nobody's hand is read from it. */
+let last = null
+const isKept = () => Boolean(current()?.version && facts()?.on_top) && current() === last
+
+/** The node of a part, at any depth: `2:2105:2021`. */
+function nodeOf(part) {
+  const path = Object.entries(current().parts ?? {}).find(([, name]) => name === part)?.[0].split(':') ?? []
+  let node = null
+  for (let graph = front(); graph && path.length; graph = node?.subgraph) node = graph.getNodeById(path.shift())
+  return path.length ? null : node
+}
+
+function fields(name) {
+  const outside = widget(name)
+  if (outside) return [outside.widget]
+  return (current().recipe.bind?.[name] ?? []).map(place => {
+    const [part, field] = place.split('.')
+    return nodeOf(part)?.widgets?.find(each => each.name === field)
+  }).filter(Boolean)
+}
+
+const strengths = () => (current().settings.styles ?? []).map((style, i) => nodeOf(`style_${i + 1}`)?.widgets?.find(({ name }) => name === 'strength_model'))
+
+/** The names of the values of this sheet that are one number, word or switch. */
+const names = () => Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && plain(current().settings[name]) && fields(name).length)
+
+function onCanvas() {
+  const mark = current(), now = Object.fromEntries(names().map(name => [name, fields(name)[0].value]))
+  const prompt = String(fields('prompt')[0]?.value ?? '')
+  if (mark.settings.styles?.length) now.styles = mark.settings.styles.map((style, i) => 'strength' in style ? { ...style, strength: strengths()[i]?.value ?? style.strength } : style)
+  return { ...now, prompt, idea: mark.idea ?? prompt }
+}
+
+function set(name, value) {
+  if (name === 'styles') return value.forEach((style, i) => { const its = strengths()[i]; if (its && its.value !== style.strength) turnField(its, style.strength) })
+  for (const field of fields(name)) turnField(field, value)
+}
+
+function turnField(field, value) {
+  if (field.value === value) return
+  field.value = value
+  field.callback?.(value)
+}
+
+/** What the sheet starts with when nothing is turned. */
+const start = () => ({ ...facts().document.extra.underlight.settings, ...facts().back, idea: facts().document.extra.underlight.idea, prompt: facts().words })
+
+/** The words with everything the sheet notes about them. An idea nobody has written for the model yet is its own prompt, and the old prompt is struck out. */
+function words(turned) {
+  const its = facts().document.extra.underlight, from = { idea: its.idea, prompt: facts().words, written_by: its.written_by ?? '', wrote: its.wrote ?? '', older: null }
+  const { idea, prompt } = turned
+  if (!idea && !prompt) return from
+  if (prompt && prompt.by !== PERSON) return { idea: idea?.to ?? from.idea, prompt: prompt.to, written_by: prompt.by, wrote: '', older: null }
+  if (prompt?.to === from.prompt) return { ...from, idea: idea?.to ?? from.idea }
+  if (prompt) return { idea: idea?.to ?? from.idea, prompt: prompt.to, written_by: idea ? '' : from.written_by, wrote: idea ? '' : from.wrote || from.prompt, older: null }
+  return { idea: idea.to, prompt: facts().lead + idea.to.trim(), written_by: '', wrote: '', older: from.written_by ? { idea: from.idea, prompt: from.prompt, by: from.written_by, wrote: from.wrote } : null }
+}
+
+/** What has to change on the sheet to show what is turned. Values under this page's own hand are left alone. */
+function due(turned) {
+  const from = start(), now = onCanvas(), acts = []
+  for (const name of Object.keys(now)) {
+    if (WORDS.includes(name) || table.own(name)) continue
+    const want = turned[name] ? turned[name].to : from[name]
+    if (want !== undefined && !same(want, now[name]) && !same(want, seen[name])) acts.push(() => set(name, want))
+  }
+  const { prompt, ...notes } = words(turned)
+  if (!WORDS.some(table.own) && (prompt !== now.prompt || notes.idea !== now.idea)) acts.push(() => (Object.assign(current(), notes, { prompt }), set('prompt', prompt)))
+  return acts
+}
+
+/** Yellow and the button ask the facts of the sheet; what an AI turned is not the person's. */
+function note() {
+  const laid = facts(), { turned } = table.news()
+  laid.held ??= laid.touched
+  const mine = Object.keys(turned).filter(name => turned[name].held), its = Object.keys(turned).filter(name => !turned[name].held)
+  laid.touched = [...new Set([...laid.held, ...mine])]
+  laid.free = { ...start(), ...Object.fromEntries(its.map(name => [name, turned[name].to])) }
+}
+
+const isResting = () => !down && !table.busy() && Date.now() - typed > TYPED
+
+function show(answered) {
+  if (!isKept() || table.news().sheet !== current().sheet) return
+  const { turned, outside } = table.news(), laid = facts()
+  if (table.news().version && table.news().version !== current().version) return
+  const model = turned.model?.to ?? laid.document.extra.underlight.choice
+  const dressed = ['styles', 'base'].some(name => turned[name] && !same(bare(turned[name].to), bare(current().settings[name])))
+  const undressed = laid.dressed && !turned.styles && !turned.base
+  if (model !== current().choice || !same(outside, laid.outside) || dressed || undressed) return soon(relay)
+  note()
+  readHand()
+  // While somebody else's hand is still moving the step of undo waits for it. Then it is one.
+  answered ? place(turned, quietly) : place(turned, news?.still ? act => act() : step)
+  refresh()
+  tell()
+}
+
+const step = act => { act(); tracker()?.captureCanvasState?.() }
+
+function place(turned, how) {
+  const acts = due(turned)
+  if (acts.length) how(() => { acts.forEach(act => act()); seen = onCanvas() })
+}
+
+const bare = worn => Array.isArray(worn) ? worn.map(({ strength, ...style }) => style) : worn
+
+let waiting = 0
+/** Laying the sheet anew takes its fields away, so it waits until no hand is on them. */
+function soon(act) {
+  clearTimeout(waiting)
+  waiting = setTimeout(() => isResting() ? act() : soon(act), 60)
+}
+
+async function relay() {
+  const mark = current(), { turned } = table.news()
+  if (!mark) return
+  const dress = Object.fromEntries(['styles', 'base'].filter(name => turned[name]).map(name => [name, turned[name].to]))
+  const laid = await open(mark.sheet, mark.version, Object.keys(dress).length ? { settings: dress } : {})
+  laid.dressed = Object.keys(dress).length > 0
+}
+
+/** The sheet as the server has it: a new version, a picture, something given back. */
+export async function follow(paper) {
+  const mark = current(), top = paper.versions.find(version => version.id === paper.now)
+  if (!mark || paper.id !== mark.sheet || !top?.choice) return
+  news = null
+  if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top))
+  const laid = facts()
+  laid.back = top.given_back
+  laid.held = [...top.touched, ...(laid.held ?? laid.touched).filter(name => name === 'prompt')]
+  table.take({ sheet: paper.id, version: top.id, turned: top.turned, outside: paper.outside, turns: paper.turns })
+  shows(top)
+}
+
+function shows(top) {
+  if (top.state !== 'done' || !top.picture || current().shown?.filename === top.picture.split('/').pop()) return
+  const [filename, ...folders] = top.picture.split('/').reverse()
+  quietly(() => { current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' } })
+  facts().document.extra.underlight.shown = current().shown
+  showPicture(current().shown)
+}
+
+const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
+
+/** A new version that is built like the one in front is taken over where it lies, value by value; what the person turned meanwhile stays theirs. */
+async function arrive(sheet, { id }) {
+  const mark = current()
+  if (mark?.sheet !== sheet || mark.version === id) return
+  const laid = await ask('lay_sheet', { sheet, version: id })
+  if (current() !== mark || mark.version === id) return
+  if (!isResting()) return soon(() => arrive(sheet, { id }))
+  const its = laid.document.extra.underlight
+  if (!same(built(its), built(mark))) return open(sheet, id)
+  readHand()
+  const before = onCanvas(), known = table.news(), turned = known.version === id && known.turns > laid.turns ? known.turned : laid.turned
+  keep(laid)
+  quietly(() => {
+    const { idea, prompt, ...rest } = its
+    Object.assign(mark, rest, { older: null, idea: before.idea, prompt: before.prompt })
+    seen = onCanvas()
+  })
+  place({}, quietly)
+  if (!same(before, onCanvas()) || Object.keys(turned).length) forgetSteps()
+  const theirs = {}
+  for (const [name, its] of Object.entries(turned)) {
+    theirs[name] = its
+    place(theirs, step)
+  }
+  table.take({ sheet, version: id, turned: laid.turned, outside: laid.outside, turns: laid.turns })
+  show()
+  showPicture(current().shown)
+}
+
+/** A step back never leads behind a version of somebody else. What the person turned since is a step each. */
+function forgetSteps() {
+  const its = tracker()
+  if (!its) return
+  its.undoQueue.length = its.redoQueue.length = 0
+  its.reset?.(JSON.parse(JSON.stringify(front().serialize())))
+}
+
+/** What the person turned on the canvas since the last look, wherever they turned it: a field, a ruler, a step back. */
+export function readHand() {
+  if (!isKept() || table.news().sheet !== current().sheet) return
+  const now = onCanvas(), turned = Object.keys(now).filter(name => !same(now[name], seen[name]))
+  if (!turned.length || reading) return
+  reading = true
+  seen = now
+  const values = Object.fromEntries(turned.filter(name => !WORDS.includes(name)).map(name => [name, now[name]]))
+  if (turned.some(name => WORDS.includes(name))) Object.assign(values, wordsOf(now))
+  table.turn(values, { still: down })
+  reading = false
+  refresh()
+  tell()
+}
+
+/** Words nobody wrote for the model are sent as the idea alone. */
+function wordsOf({ idea, prompt }) {
+  const isBare = prompt.trim() === (facts().lead + idea.trim()).trim() && prompt !== facts().words
+  const newIdea = idea !== facts().document.extra.underlight.idea || table.news().turned.idea
+  return idea.trim() ? { ...newIdea && { idea }, ...!isBare && { prompt } } : {}
+}
+
+/** Change values as part of ours, not of the person's hand, such as a new seed for another try. */
+export function notByHand(act) {
+  readHand()
+  act()
+  if (isKept()) seen = onCanvas()
+}
+
+/** `{ cfg: { value, was, by, why, held, turned, outside } }` for the sheet in front. */
+export function values() {
+  if (!current() || !facts()) return {}
+  const { turned } = table.news(), now = onCanvas(), from = start(), shown = current().recipe.cards ?? {}
+  const lies = new Set(Object.values(shown).flatMap(({ show = [] }) => show.map(({ control }) => control)))
+  return Object.fromEntries(Object.entries({ ...now, model: current().choice }).map(([name, value]) => {
+    const its = turned[name], was = its ? its.was : name === 'model' ? value : from[name], mine = table.own(name)
+    return [name, { value: mine?.value ?? value, was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || facts().touched.includes(name), turned: Boolean(its || mine) || !same(value, was), outside: lies.has(name) }]
+  }))
+}
+
+/** The person's hand turns values. `still` while the finger is down. */
+export function turn(given, { still = false } = {}) {
+  if (!isKept()) return Object.entries(given).forEach(([name, value]) => set(name, value))
+  for (const [name, value] of Object.entries(given)) if (name !== 'model') set(name, value)
+  seen = onCanvas()
+  table.turn(given, { still })
+  refresh()
+  tell()
+}
+
+/** Exactly these lie on the sheet to be turned. None: those of the card. */
+export const layOut = names => table.layOut(names?.length ? names : ['usual'])
+
+/** `act(values)` now and whenever a value has changed. Returns a function that ends it. */
+export function heed(act) {
+  acts.add(act)
+  act(values())
+  return () => acts.delete(act)
+}
+
+function tell() {
+  const now = values()
+  for (const act of acts) {
+    try {
+      act(now)
+    } catch (error) {
+      console.error('Underlight', error)
+    }
+  }
+}
+
+/** After a lost connection or a sleep nobody knows what was missed. */
+export async function readAgain() {
+  const mark = current()
+  if (!mark?.sheet || !mark.version) return
+  try {
+    await follow(await ask('read_sheet', { sheet: mark.sheet }))
+  } catch (error) {
+    if (!error.trouble) setTimeout(readAgain, 2000)
+  }
+}
+
+hear(told => {
+  if (told.kind === 'sheet') return follow(told.sheet)
+  if (told.kind !== 'turned' || told.sheet !== current()?.sheet) return
+  news = told
+  table.take(told)
+})
+api.addEventListener('reconnected', readAgain)
+document.addEventListener('visibilitychange', () => document.hidden || readAgain())
+document.addEventListener('resume', readAgain)
+
+const later = () => beat && setTimeout(readHand)
+for (const event of ['input', 'change', 'click', 'wheel', 'keyup', 'pointermove']) document.addEventListener(event, told => { if (event !== 'pointermove' || down) later() }, { capture: true, passive: true })
+document.addEventListener('input', () => { typed = Date.now() }, true)
+document.addEventListener('pointerdown', () => { down = true }, true)
+for (const event of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(event, () => { down = false; setTimeout(() => (readHand(), table.rest())) }, true)
+
+standing((sheets, why) => {
+  clearInterval(beat)
+  beat = why === 'left' ? 0 : setInterval(readHand, LOOK)
+  if (why === 'left' || !current()) return
+  if (why === 'level') return laidOutByHand()
+  if (why !== 'open' && why !== 'tab') return
+  const mark = current(), before = last
+  last = mark
+  if (tracker()?._restoringState && before?.sheet === mark.sheet) {
+    // A step back or forward: the version stays, and what is different now is what the person turned with it.
+    if (mark.version !== before.version) Object.assign(mark, JSON.parse(JSON.stringify(before)), { idea: mark.idea, prompt: mark.prompt, written_by: mark.written_by, wrote: mark.wrote, older: mark.older })
+    if (!same(shape(mark), shape(before))) return soon(relay)
+    return readHand()
+  }
+  if (!isKept()) return
+  const laid = facts()
+  table.take({ sheet: '', version: '', turned: {}, turns: -1 })
+  seen = onCanvas()
+  table.take({ sheet: mark.sheet, version: mark.version, turned: laid.turned ?? {}, outside: laid.outside, turns: laid.turns ?? 0 })
+  if (why === 'tab') readAgain()
+})
+const shape = ({ choice, recipe }) => [choice, Object.values(recipe.cards ?? {}).map(({ show }) => show)]
+
+/** ComfyUI's own menu puts a value outside too. */
+function laidOutByHand() {
+  if (!isKept()) return
+  const shown = Object.values(current().recipe.cards ?? {}).flatMap(({ show = [] }) => show.map(({ control }) => control)).filter(name => names().includes(name))
+  const lies = names().filter(name => widget(name))
+  if (shown.length !== lies.length || shown.some(name => !lies.includes(name))) table.layOut([...shown.filter(name => lies.includes(name)), ...lies.filter(name => !shown.includes(name))])
+}

@@ -190,3 +190,7 @@ option { background: var(--lit); color: var(--ink) }
   .dials .wraps .act, .dials .said { font-size: 14px }
   .ways { gap: 14px }
 }
+.why { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--soft) }
+.why b { font-weight: 600 }
+.why span { display: block }
+.at-once { width: 100%; order: 2; justify-content: center }

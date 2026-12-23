@@ -1,4 +1,5 @@
 import { settle } from './dom.js'
+import { follow } from './live.js'
 import { ask, told } from './server.js'
 import { desk, drawnFromWords, followTop, model, nameOf, rest, show, top } from './state.js'
 
@@ -17,14 +18,15 @@ export function lay(sheet, known = desk.heard[sheet?.id]) {
   const change = () => {
     desk.sheet = sheet = desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id]
     followTop()
+    follow()
     history.replaceState(null, '', sheet ? `#${sheet.id}` : location.pathname + location.search)
     show()
   }
   arrives ? settle(async () => { change(); await null }) : change()
 }
 
-export async function lift(id) {
-  desk.unsent = desk.letterOut = false
+export async function lift(id, { stay = false } = {}) {
+  if (!stay) desk.unsent = desk.letterOut = false
   const known = desk.heard[id]
   const sheet = await act('read_sheet', { sheet: id })
   if (sheet) lay(sheet, known)

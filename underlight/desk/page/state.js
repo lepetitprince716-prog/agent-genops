@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, touched: {}, model: '', known: {}, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -30,8 +30,11 @@ export function drawnFromWords(version) {
   return version ?? null
 }
 
-/** The model that would draw now: the person's own choice, the one of the version on top, or the one that suits this computer. */
-export const model = () => desk.model || (drawnFromWords(top())?.card === desk.card.id ? drawnFromWords(top()).choice : desk.card.model)
+/** What was turned on a version since it was drawn, by whom and why. */
+export const turnedSince = version => version?.turned ?? {}
+
+/** The model that would draw now: the person's own choice, the one an AI turned to, the one of the version on top, or the one that suits this computer. */
+export const model = () => desk.model || (drawnFromWords(top())?.card === desk.card.id && turnedSince(drawnFromWords(top())).model?.to) || (drawnFromWords(top())?.card === desk.card.id ? drawnFromWords(top()).choice : desk.card.model)
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 
@@ -44,30 +47,40 @@ function spelled(version, card) {
   return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name)?.stands_for?.[value] ?? { [name]: value }))
 }
 
-/** Take over the words and settings of the version on top. Once the person has begun to change them, only what an AI on the same sheet let them hold since. */
+/** What this page's own hand has just set and nobody confirmed yet: `[name, value]`. */
+let hand = () => []
+export const listenToHand = act => { hand = act }
+
+/** Take over the words and settings of the version on top, with what was turned since by whoever. What the person set here and the sheet has not taken yet stays. */
 export function followTop() {
-  const version = drawnFromWords(top())
-  if (desk.unsent) {
-    if (!version || version.card !== desk.card.id || desk.known.sheet !== desk.sheet.id) return
-    const now = held(version, desk.card), { model = '', ...touched } = joined({ ...desk.touched, model: desk.model || undefined }, desk.known.held, now.held)
-    return void Object.assign(desk, { known: now, touched, model })
-  }
-  if (desk.known.on !== version?.id) Object.assign(desk, { letGo: null, brought: {} })
+  const version = drawnFromWords(top()), its = desk.known.sheet === desk.sheet?.id
+  if (desk.unsent && (!version || version.card !== desk.card.id || !its)) return
+  if (!desk.unsent && desk.known.on !== version?.id) Object.assign(desk, { letGo: null, brought: {} })
   if (!version && desk.waiting && !desk.waiting.given.sheet) {
     const { idea: words, settings: touched, model, card } = desk.waiting.given
     return void Object.assign(desk, { words, touched, model, card: desk.cards.find(known => known.id === card) ?? desk.card })
   }
-  const card = desk.cards.find(card => card.id === version?.card) ?? desk.card
-  desk.card = card
-  desk.words = version?.idea ?? ''
-  desk.known = held(version, card)
-  const { model = '', ...touched } = desk.known.held
-  Object.assign(desk, { touched, model })
-  // the person set something after the picture that they picked was drawn
-  desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name))
+  desk.card = desk.cards.find(card => card.id === version?.card) ?? desk.card
+  const now = held(version, desk.card), under = Object.fromEntries(hand().map(([name, value]) => [name === 'idea' ? 'words' : name, value]))
+  let mine = now.held
+  if (desk.unsent) {
+    mine = { ...desk.touched, model: desk.model || undefined, words: desk.words }
+    for (const name of desk.known.under ?? []) mine[name] = desk.known.held[name]
+    mine = joined(mine, desk.known.held, now.held)
+  }
+  const { model = '', words = '', prompt, ...touched } = { ...mine, ...under }
+  desk.known = { ...now, under: Object.keys(under) }
+  // also when the person set something after the picture that they picked was drawn
+  desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name)) || Object.keys(turnedSince(version)).length > 0 || desk.known.under.length > 0 || Object.keys({ ...mine, ...now.held }).some(name => JSON.stringify(mine[name]) !== JSON.stringify(now.held[name]))
+  Object.assign(desk, { touched, model, words })
 }
 
-const held = (version, card) => ({ sheet: desk.sheet?.id, on: version?.id, held: { ...spelled(version, card), ...version?.touched.includes('model') && { model: version.choice } } })
+/** What the person holds on a version, drawn or only turned, and its words. */
+function held(version, card) {
+  const turned = turnedSince(version), touched = Object.fromEntries(Object.entries(spelled(version, card)).filter(([name]) => !turned[name]))
+  const since = Object.entries(turned).filter(([name, its]) => its.held && !['idea', 'prompt'].includes(name)).map(([name, its]) => [name, its.to])
+  return { sheet: desk.sheet?.id, on: version?.id, held: { ...touched, ...version?.touched.includes('model') && { model: version.choice }, ...Object.fromEntries(since), words: turned.idea?.to ?? version?.idea ?? '' } }
+}
 
 export function rest(sheet) {
   const drawn = sheet.versions.filter(version => version.picture)

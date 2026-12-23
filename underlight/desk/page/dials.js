@@ -1,7 +1,8 @@
 import { act } from './actions.js'
+import { turn } from './live.js'
 import { $ } from './dom.js'
 import { ask } from './server.js'
-import { desk, drawnFromWords, model, show, top } from './state.js'
+import { desk, drawnFromWords, model, show, top, turnedSince } from './state.js'
 
 const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card.id ? version : null }
 const chosen = () => desk.card.models.find(other => other.id === model())
@@ -14,7 +15,9 @@ export const presets = () => desk.card.settings.filter(setting => setting.stands
 /** What would be drawn with now: what the person set, else what the version on top had, else the tested value. */
 export function valueOf(name) {
   if (name in desk.touched) return desk.touched[name]
-  const version = own(), tested = [...dials(), ...switches().map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
+  const version = own(), since = turnedSince(version)
+  if (name in since) return since[name].to
+  const tested = [...dials(), ...switches().map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
   const goesAlong = version && (version.choice === model() || ['width', 'height'].includes(name))
   return (goesAlong ? version.given_back?.[name] ?? version.settings[name] : undefined) ?? tested
 }
@@ -25,14 +28,16 @@ export const wordOf = preset => Object.entries(preset.stands_for).find(([, value
 export const isHeld = names => names.some(name => name in desk.touched)
 
 export function set(values, model = desk.model) {
+  const other = model !== desk.model
   Object.assign(desk, { touched: { ...desk.touched, ...values }, model, brought: {}, letGo: null, unsent: true })
-  show()
+  turn({ ...values, ...other && { model } })
 }
 
 /** A number typed by hand. One the model cannot draw with comes to the nearest it can, and its row then says what it can. */
 export function typed(dial, value) {
   const nearest = fitted(dial, value)
   Object.assign(desk, { touched: { ...desk.touched, [dial.id]: nearest }, brought: nearest === value ? {} : { [dial.id]: true }, letGo: null, unsent: true })
+  turn({ [dial.id]: nearest })
   // the key or the press that ended the typing goes on to the next place first
   setTimeout(show)
   return nearest
@@ -43,7 +48,7 @@ const fitted = (dial, value) => Number((dial.low + Math.round((Math.min(Math.max
 /** Whether something was turned that is not drawn yet. */
 const undrawn = () => {
   const version = own()
-  return !version || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(version.settings[name]))
+  return !version || Object.keys(turnedSince(version)).length > 0 || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(version.settings[name]))
 }
 
 /** The person lets go of settings: what was drawn stays as it is, what was only turned goes back to it. An AI on the same sheet hears of it at once. */
@@ -53,7 +58,7 @@ export async function giveBack(names) {
   desk.brought = {}
   desk.touched = Object.fromEntries(Object.entries(desk.touched).filter(([name]) => !names.includes(name)))
   if (names.includes('model')) desk.model = ''
-  const told = version && version === own() ? version.touched.filter(name => names.includes(name)) : []
+  const its = own(), told = its && version ? names.filter(name => its.touched.includes(name) || turnedSince(its)[name]?.held) : []
   desk.unsent = undrawn() || desk.words !== own().idea
   show()
   if (told.length) await act('give_back', { sheet: desk.sheet.id, settings: told })
@@ -69,7 +74,7 @@ let asked = '', soon
 /** Nothing is said about a graphics card that never ran it. */
 export function takes() {
   const given = { card: desk.card.id, model: model(), settings: desk.touched, sheet: desk.sheet?.id ?? '' }
-  const key = JSON.stringify([given, own()?.id, own()?.given_back, chosen()?.seconds, document.documentElement.lang])
+  const key = JSON.stringify([given, own()?.id, own()?.given_back, turnedSince(own()), chosen()?.seconds, document.documentElement.lang])
   if (key !== asked) {
     asked = key
     clearTimeout(soon)
@@ -77,6 +82,7 @@ export function takes() {
       const { ok, result } = await ask('how_long', given)
       if (key !== asked) return
       desk.takes = ok && result.seconds ? result.time : ''
+      Object.assign(desk, { quick: ok && result.quick, atOnce: ok && result.at_once })
       show()
     }, 120)
   }

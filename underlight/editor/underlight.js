@@ -1,5 +1,5 @@
 import { app } from '/scripts/app.js'
-import { hear, loadWords, say } from './hub.js'
+import { loadWords, say } from './hub.js'
 import { wear } from './look.js'
 import { skinFromPicture } from './from_picture.js'
 import { canWear } from './plain.js'
@@ -77,7 +77,6 @@ app.registerExtension({
       }
       return run(...given)
     }
-    hear(told => told.kind === 'sheet' && sheet.follow(told.sheet))
     document.addEventListener('input', () => sheet.current() && setTimeout(sheet.refresh, 50), true)
     document.addEventListener('click', () => sheet.current() && setTimeout(sheet.refresh, 200), true)
 

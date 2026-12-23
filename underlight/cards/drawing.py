@@ -5,7 +5,7 @@ import secrets
 from collections.abc import Iterable
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
 from ..models import RUNS, called, fit, fit_told, missing, suits, told_size
 from . import holding, laying, shelf, takes, timing, wearing
 
@@ -40,8 +40,10 @@ def make(
 
 
 def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -> Answer:
-    """What `make` does. A door that knows everything the person holds says so with `held`; anybody else may only turn what they asked for."""
+    """What `make` does. A door that knows everything the person holds says so with `held`; anybody else may only turn what they asked for.
+    With `as_drawn` what was turned since the version on top does not count and stays turned."""
     given = {"prompt": "", "added": "", "model": "", "settings": {}, "sheet": "", "asked_for": [], "written_by": "", **given}
+    as_drawn = given.pop("as_drawn", False)
     going_on = given["sheet"] or not (given.get("idea") or given["prompt"])  # nothing to draw from but what lies there
     paper = sheets.read(call, given["sheet"]) if going_on else None
     given |= {"sheet": paper.id if paper else "", "idea": given.get("idea", "")}
@@ -49,8 +51,10 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if (answer := chosen.draw(call, given, held)) is not None:
         return answer
     paper = paper or (sheets.read(call) if takes.needs_sheet(chosen.takes) else None)
-    before = holding.before(paper, chosen)
+    before = holding.before(paper, chosen, as_drawn=as_drawn)
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen), **given["settings"]}}
+    if call.door != "page":
+        given = _heeding(before, given)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
     choice = _choice(call, chosen, given, before, chosen.like(paper.version(thing.source)) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id
@@ -62,6 +66,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if not given["prompt"] and call.door == "chat" and choice.writing:
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
+        now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
         return Answer({"drawn": False, "writing": choice.advice, **now}, Next("make", {**asked, "model": choice.id, "prompt": "..."}, call.say("cards.next.write")))
     _readable(call, words, chosen, choice, {name: given[name] for name in ("idea", "card", "settings", "sheet")})
     if choice.model and (absent := missing(call, choice.model)):
@@ -78,11 +83,11 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     paper = paper or sheets.new(call, given["idea"] or call.say(f"card.{chosen.id}.name"))
     version = sheets.add(
         call, paper.id, card=chosen.id, choice=choice.id, idea=given["idea"], prompt=words, written_by=given["written_by"] if given["prompt"] else "", added=given["added"],
-        settings={**thing.kept, **set_to}, touched=hold, source=thing.source,
+        settings={**thing.kept, **set_to}, touched=hold, source=thing.source, wrote=given.get("wrote", "") if given["prompt"] else "", begun_with=before.turned if before else None,
     )
     seconds = timing.expected(call, chosen, choice, set_to)
     jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version))
-    told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold)}
+    told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
@@ -91,10 +96,23 @@ def _place_of(before: holding.Before | None, card: shelf.Card) -> dict[str, Any]
     return {name: before.drew[name] for name, what in card.takes.items() if what != "words" and name in before.drew} if before and before.on_top else {}
 
 
+def _heeding(before: holding.Before | None, given: dict[str, Any]) -> dict[str, Any]:
+    """An AI that sends words of its own may not have seen that the person rewrote them since."""
+    asked = [name for name in given["asked_for"] if name not in turned.WORDS]
+    news = {name: its["to"] for name, its in before.turned.items() if name in turned.WORDS and its["held"]} if before else {}
+    has_read = "idea" in news and given["idea"] == news["idea"] and "prompt" not in news
+    if news and given["prompt"] and given["prompt"] != news.get("prompt") and not has_read and asked == given["asked_for"]:
+        again = {name: value for name, value in given.items() if value} | {"idea": before.idea, "prompt": "...", "asked_for": [*asked, "prompt"]}
+        raise Trouble("person_wrote", Repair("make", again), words=news.get("prompt") or news["idea"])
+    return {**given, "asked_for": asked}
+
+
 def _choice(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, changed: shelf.Choice | None) -> shelf.Choice:
     words = given["prompt"] or given["idea"]
     if given["model"]:
         return card.choice(given["model"])
+    if before and before.model:
+        return card.choice(before.model)
     if before and ("model" in before.version.touched or _reads(before.choice, words)):
         return before.choice
     return changed or _suiting(call, card, words)
@@ -102,12 +120,11 @@ def _choice(call: Call, card: shelf.Card, given: dict[str, Any], before: holding
 
 def _words(given: dict[str, Any], before: holding.Before | None) -> dict[str, Any]:
     """Without new words the ones on the sheet stay, and with them the name of who wrote them."""
-    if before and not given["prompt"] and given["idea"] in ("", before.version.idea) and before.version.prompt:
-        its = before.version
-        return {**given, "idea": its.idea, "prompt": its.prompt, "added": given["added"] or its.added, "written_by": its.written_by}
+    if before and not given["prompt"] and given["idea"] in ("", before.idea) and before.prompt:
+        return {**given, "idea": before.idea, "prompt": before.prompt, "added": given["added"] or ("" if "idea" in before.turned else before.version.added), **before.written}
     if not given["idea"]:
         if before or given["prompt"]:
-            return {**given, "idea": before.version.idea if before else given["prompt"]}
+            return {**given, "idea": before.idea if before else given["prompt"]}
         raise Trouble("argument_missing", operation="make", argument="idea")
     return given
 
@@ -119,7 +136,7 @@ def _settings(
     same_place = before is not None and thing.kept.items() <= before.drew.items()
     kept = holding.carried(before, card, choice, same_place) if before else {}
     own = {name: value for name, value in given["settings"].items() if name not in card.takes}
-    own = own if card.own_dial("strength") else _strength(own, kept)
+    own = own if card.own_dial("strength") else with_strength(own, kept)
     known = card.known(call, choice)
     try:
         drawn = [before.settings, before.drew] if before and before.choice.id == choice.id else []
@@ -134,12 +151,12 @@ def _settings(
         hold = holding.names(card, choice, [*staying, *asked, *on_page])
     else:
         hold = holding.names(card, choice, held)
-    if "seed" in hold and set_to.get("seed", 0) is None and before:
+    if before and ("seed" in hold or "seed" in before.turned) and set_to.get("seed", 0) is None:
         set_to["seed"] = before.settings.get("seed")
     return set_to, tuple(name for name in hold if name in set_to or name == "model")
 
 
-def _strength(own: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
+def with_strength(own: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
     """The strength of the one style a picture wears, without naming the style. One that is only words has none."""
     if "strength" not in own:
         return own
@@ -157,7 +174,7 @@ def _ask_first(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[s
         return
     free = holding.said(card, choice, given["asked_for"])
     sent = holding.names(card, choice, given["settings"])
-    taken = [name for name in before.held if name in among and name in sent and name not in free and _differs(before.settings.get(name), set_to.get(name))]
+    taken = [name for name in before.held if name in among and name in sent and name not in free and differs(before.settings.get(name), set_to.get(name))]
     if "model" in before.held and "model" in among and "model" not in free and given["model"] not in ("", before.choice.id):
         taken.append("model")
     if taken:
@@ -166,7 +183,7 @@ def _ask_first(call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[s
         raise Trouble("person_holds", Repair("make", again), Repair("give_back", {"settings": names, "sheet": given["sheet"]}), held=holding.told(call, card, {**before.settings, "model": before.choice.id}, taken), names=", ".join(names))
 
 
-def _differs(one: Any, other: Any) -> bool:
+def differs(one: Any, other: Any) -> bool:
     if isinstance(one, list) and isinstance(other, list):
         return [(style.get("name"), style.get("strength")) for style in one] != [(style.get("name"), style.get("strength")) for style in other]
     return one is not None and one != other
@@ -185,8 +202,8 @@ def _seed(before: holding.Before | None, choice: shelf.Choice, words: str, set_t
     """The seed stays while something else changes, so that only that changes in the picture. Nothing new to draw means another try."""
     was = before.drew.get("seed") if before else None
     if before and isinstance(was, int):
-        differs = words != before.version.prompt or choice.id != before.choice.id
-        if differs or any(_differs(before.drew.get(name), value) for name, value in set_to.items() if name != "seed") or any(before.drew.get(name) and not set_to.get(name) for name in wearing.NAMES):
+        other = words != before.version.prompt or choice.id != before.choice.id
+        if other or any(differs(before.drew.get(name), value) for name, value in set_to.items() if name != "seed") or any(before.drew.get(name) and not set_to.get(name) for name in wearing.NAMES):
             return was
     return secrets.randbelow(2**48)
 

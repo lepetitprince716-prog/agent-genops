@@ -8,7 +8,8 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `drawing.py` | `list_cards` and `make` |
 | `dials.py` | what a real parameter may be turned to |
 | `holding.py` | what a new version takes over from the one before, and what the person holds |
-| `trying.py`, `turning.py` | several values side by side, going on with one, giving a setting back |
+| `trying.py` | several values side by side, going on with one |
+| `turning.py` | turning values without drawing, giving them back, drawing when the hand lets go |
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
 | `takes.py`, `wearing.py` | what a card works on besides words, and what a picture wears |

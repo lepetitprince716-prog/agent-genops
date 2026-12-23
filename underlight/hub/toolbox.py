@@ -135,7 +135,7 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does. try_values(setting, values) draws up to five values of one setting side by side, pick_one(number) goes on with the one the person chose, "
+        "Do what no other tool here does. turn_values(settings, rulers) sets values and lays out rulers without drawing, try_values(setting, values) draws up to five values of one setting side by side, pick_one(number) goes on with the one the person chose, "
         "give_back(settings) frees what the person held, draw_again draws what was lost, bring_picture(file) takes one from a file. NEXT and REPAIR lines say when and how."
     )
     return _tool("do_more", about, {

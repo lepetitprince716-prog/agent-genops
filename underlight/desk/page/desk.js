@@ -2,6 +2,7 @@ import { $ } from './dom.js'
 import { ask, hear, listen, offered, speak, spoken } from './server.js'
 import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js'
 import { flip, lay, lift } from './actions.js'
+import { follow, watch } from './live.js'
 import './top.js'
 import './first.js'
 import './table.js'
@@ -34,6 +35,7 @@ async function open() {
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   followTop()
+  follow()
   await askQuestions()
   document.body.classList.remove('opening')
   show()
@@ -92,6 +94,7 @@ hear('settings', ({ settings }) => {
   const chosen = settings.desk ?? {}
   if (settings.models?.base !== desk.base) { desk.base = settings.models?.base; learnCards() }
   desk.waiting = chosen.waiting ?? null
+  desk.atOnce = Boolean(settings.cards?.at_once)
   desk.depth = chosen.depth ?? desk.depth
   if (chosen.language && desk.opened && chosen.language !== spoken() && !location.search.includes('language=')) return open()
   show()
@@ -110,4 +113,5 @@ addEventListener('resize', drawPens)
 document.fonts.ready.then(show)
 
 await open()
+watch()
 listen()

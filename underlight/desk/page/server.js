@@ -47,10 +47,13 @@ export const offered = async () => new Set((await (await fetch('/underlight/oper
 
 export function hear(kind, act) { heard[kind] = act }
 
+let isOpen = false
+export const listening = () => isOpen
+
 export function listen() {
   let lost = false
   const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
-  socket.onopen = () => heard.open?.()
+  socket.onopen = () => { isOpen = true; heard.open?.() }
   socket.onmessage = ({ data }) => {
     if (typeof data !== 'string') return
     const { type, data: message } = JSON.parse(data)
@@ -59,6 +62,7 @@ export function listen() {
   socket.onclose = () => {
     if (lost) return
     lost = true
+    isOpen = false
     heard.close?.()
     setTimeout(listen, 1500)
   }

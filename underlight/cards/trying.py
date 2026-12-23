@@ -29,7 +29,7 @@ class Ground:
     def laid(self, call: Call, facts: dict[str, Any]) -> laying.Laid:
         choice = self.before.choice
         settings = self.card.settings(with_facts(self.before.settings, facts), choice, self.card.known(call, choice), [self.before.settings])
-        return laying.lay(call, self.card, choice, self.before.version.prompt, settings, self.thing)
+        return laying.lay(call, self.card, choice, self.before.words(choice), settings, self.thing)
 
 
 @operation(writes=True)
@@ -56,8 +56,8 @@ def several(call: Call, ground: Ground, setting: str, values: list[Any] = [], st
     if shown.document:
         shown.document["extra"]["underlight"]["tried"] = facts
     version = sheets.add(
-        call, ground.paper.id, card=card.id, choice=choice.id, idea=before.version.idea, prompt=before.version.prompt, written_by=before.version.written_by, added=before.version.added,
-        settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source,
+        call, ground.paper.id, card=card.id, choice=choice.id, idea=before.idea, prompt=before.words(choice), added="" if "idea" in before.turned else before.version.added, **before.written,
+        settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source, begun_with=before.turned,
     )
     seconds = timing.expected(call, card, choice, *(with_facts(before.settings, fact) for fact in facts))
     more = [] if values or not (dial := choice.dial(setting)) else [value for value in dial.tried if value not in {fact.get(setting) for fact in facts}]
@@ -88,7 +88,7 @@ def pick_one(
     choice = card.choice(many.choice)
     settings = with_facts({**card.tested(choice), **card.spelled_out(many.settings, choice)}, facts)
     chosen = holding.names(card, choice, [name for name in facts if name not in ("style", "prompt")])
-    now = holding.before(paper, card)
+    now = holding.before(paper, card, as_drawn=True)
     held = holding.names(card, choice, [*(now.held if now else many.touched), *(name for name in chosen if name != "seed")])
     prompt = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)
@@ -97,6 +97,7 @@ def pick_one(
         call, paper.id, card=card.id, choice=choice.id, idea=many.idea, prompt=prompt, written_by=many.written_by, added=many.added, settings=settings,
         touched=tuple(name for name in held if name in settings or name == "model"), source=many.id, given_back=_set_since(call, card, choice, settings, now, chosen),
         state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
+        begun_with={name: its for name, its in many.turned.items() if name in facts},
     )
     jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked))
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))

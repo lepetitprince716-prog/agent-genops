@@ -83,6 +83,24 @@ An empty sheet id means the last one. For the page and the terminal that is the 
 
 A version holds everything a card made as `pieces`, in the order they are counted: `Piece(file, kind, facts)`. `kind` is `picture`, `clip`, `model`, `sound` or `other`, and `file` lies in ComfyUI's output folder. `picture` is the cover, the one that stands for the version in small. A wall of drafts is one version with many pictures. `jobs.start(..., facts=[{"seed": 1}, {"seed": 2}])` says what is special about each. `look`, `save_as` and the picture address take a `number` that starts at 1. When the drawing of several ends early, each that arrived keeps its number, the places of the others stay empty, and the first that is there is the cover. A sheet written before pieces existed opens with its picture as its only piece, and fields from a later version of this pack are left out when it opens.
 
+## Two hands on the same values
+
+A person and an AI turn the values of one sheet, in the editor, on the page and in chats, before anything is drawn. What was turned lies on the version it goes on from, as `turned`: `{"cfg": {"to": 6, "was": 4.5, "by": "person", "why": "", "held": true, "over": null}}`. It is no version. The next picture takes it in, `give_back` or turning back takes it away, and what is turned while a picture is being begun goes on with that one (`hub/turned.py`). `idea`, `prompt` and `model` are turned like values. `Sheet.outside` names what lies on the sheet to be turned, `null` for what the card brings; every new version keeps it.
+
+Each door needs three things and has them under the same names. `editor/live.js` and `desk/page/live.js`:
+
+| | |
+|---|---|
+| `values()` | `{ cfg: { value, was, by, why, held, turned, outside }, ... }` for the sheet in front. `held`: the person's, yellow. `turned`: not drawn yet. `by`: `person`, the name of an AI, or empty |
+| `turn({ cfg: 6 }, { still })` | the person's hand. It shows at once and is sent ten times a second at most, always with the last value. `still: true` while the finger is down |
+| `heed(act)` | `act(values)` now and whenever a value changed, whoever changed it. Returns a function that ends it |
+
+An AI uses `turn_values(settings, why, rulers, prompt)`; `read_sheet`, `look` and `wait` tell it `turned_and_not_drawn_yet` in one line. `wait` with nothing being drawn ends when the person has turned something and let go for 0.7 s.
+
+On the server: `turn_by_hand` and the websocket message `turned` (`sheet`, `version`, `turned`, `outside`, `turns`, `still`, `hand`). `turns` only grows, so news with a smaller number is old. A page takes no news for a value its own hand is on.
+
+With `draw_at_once(on)` letting go draws, where the picture takes 5 s or less here. The next turn stops that drawing, and a picture stopped like this leaves nothing in the stack.
+
 ## Drawing
 
 `jobs.start(call, graph, sheet, version)` queues a graph and follows it by the messages on ComfyUI's websocket. The queue and the history decide: they are read at every reconnection and whenever the messages stop, so an end nobody heard is still found. The graph is kept, and `draw_again` runs it once more into the same version, brought up to date by the functions marked `@jobs.renews`. After ComfyUI was closed in the middle, the version fails with `drawing_lost` and that repair. `stop` takes only our own jobs out, waiting or running.
@@ -120,7 +138,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
 
 `at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once it has been quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
 

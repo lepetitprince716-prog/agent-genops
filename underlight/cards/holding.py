@@ -5,7 +5,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..hub import Call, sheets
+from ..hub import Call, sheets, turned
 from . import wearing
 from .dials import SIZE
 from .shelf import Card, Choice, dial_name
@@ -15,7 +15,8 @@ STARTING_CARD = "text_to_picture"
 
 @dataclass(frozen=True)
 class Before:
-    """The version a new one goes on from, in the names of today. `settings` are what the next one starts with, `drew` what this one was drawn with."""
+    """The version a new one goes on from, in the names of today. `settings` are what the next one starts with, `drew` what this one was drawn with.
+    What was turned and is not drawn yet belongs to what the next one starts with: values, words and `model`."""
 
     version: sheets.Version
     choice: Choice
@@ -23,16 +24,45 @@ class Before:
     settings: dict[str, Any] = field(default_factory=dict)
     held: tuple[str, ...] = ()
     on_top: bool = True
+    turned: turned.Turned = field(default_factory=dict)
+
+    @property
+    def model(self) -> str:
+        return self.turned["model"]["to"] if "model" in self.turned else ""
+
+    @property
+    def idea(self) -> str:
+        return self.turned["idea"]["to"] if "idea" in self.turned else self.version.idea
+
+    @property
+    def prompt(self) -> str:
+        """Empty when the person said something new and nobody has written it for the model yet."""
+        return self.turned["prompt"]["to"] if "prompt" in self.turned else "" if "idea" in self.turned else self.version.prompt
+
+    @property
+    def written(self) -> dict[str, str]:
+        """Who wrote the prompt, and how it was before the person changed words in it."""
+        its = self.turned.get("prompt")
+        if its and its["by"] != turned.PERSON:
+            return {"written_by": its["by"], "wrote": ""}
+        if "idea" in self.turned:
+            return {"written_by": "", "wrote": ""}
+        return {"written_by": self.version.written_by, "wrote": self.version.wrote or (self.version.prompt if its else "")}
+
+    def words(self, choice: Choice) -> str:
+        return self.prompt or choice.lead + self.idea
 
 
-def before(paper: sheets.Sheet | None, card: Card) -> Before | None:
-    """The newest version this card drew, going back from the one on top."""
+def before(paper: sheets.Sheet | None, card: Card, as_drawn: bool = False) -> Before | None:
+    """The newest version this card drew, going back from the one on top. `as_drawn` leaves out what was turned since."""
     for version in _back(paper) if paper and paper.now else ():
         choice = card.like(version) if version.card == card.id else None
         if choice:
             # A version from before the card had a setting was drawn with its tested value.
             drew = {**card.tested(choice), **{name: value for name, value in card.spelled_out(version.settings, choice).items() if card.has(name, choice)}}
-            return Before(version, choice, drew, {**drew, **version.given_back}, names(card, choice, version.touched), version.id == paper.now)
+            since = {} if as_drawn else version.turned
+            own = {name: value for name, value in turned.values(since).items() if name in drew or name in wearing.NAMES}
+            return Before(version, choice, drew, {**drew, **version.given_back, **own}, names(card, choice, [*version.touched, *turned.held(since)]), version.id == paper.now, since)
     return None
 
 
@@ -60,10 +90,10 @@ def carried(before: Before, card: Card, choice: Choice, same_place: bool) -> dic
     On another place of a picture only the person's own go on."""
     own = {dial.id for dial in choice.dials} | {control.id for control in card.own_controls()}
     if choice.id == before.choice.id:
-        kept = own | {*wearing.NAMES} if same_place else own & {*before.held}
+        kept = own | {*wearing.NAMES} if same_place else own & {*before.held, *before.turned}
     else:
-        kept = own & {*SIZE, *before.held}
-    return {name: value for name, value in before.settings.items() if name in kept and name != "seed"}
+        kept = own & {*SIZE, *before.held, *before.turned}
+    return {name: value for name, value in {**before.settings, **turned.values(before.turned)}.items() if name in kept and name != "seed"}
 
 
 def card_of(paper: sheets.Sheet | None, new_words: bool) -> str:

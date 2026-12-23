@@ -25,11 +25,12 @@ def draw(
     if before:
         its = before.version
         choice = chosen.choice(model or before.choice.id)
-        if its.idea == idea and its.written_by:
-            given |= {"prompt": its.prompt, "added": its.added, "written_by": its.written_by}
+        if before.idea == idea and before.prompt and (before.written["written_by"] or "prompt" in before.turned):
+            given |= {"prompt": before.prompt, "added": "" if "idea" in before.turned else its.added, **before.written}
         if once_more:
-            given |= {"model": choice.id, "settings": {name: value for name, value in before.drew.items() if name != "seed"}}
-            return drawing.draw(call, given, before.held)
+            asit = holding.before(sheets.read(call, sheet), chosen, as_drawn=True)
+            given |= {"model": its.choice, "prompt": its.prompt if its.written_by else "", "added": its.added, "written_by": its.written_by, "as_drawn": True, "settings": {name: value for name, value in before.drew.items() if name != "seed"}}
+            return drawing.draw(call, given, asit.held)
         if exactly:
             given |= {"model": choice.id, "settings": {**before.drew, **settings}}
         given = drawing.for_another(chosen, choice, {**given, "model": given["model"] or choice.id})

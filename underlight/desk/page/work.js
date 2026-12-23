@@ -1,6 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, drawnFromWords, onlyWords, show, top, view } from './state.js'
+import { desk, drawnFromWords, onlyWords, show, top, turnedSince, view } from './state.js'
+import { drawsAtOnce, isBusy, turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawWith, forget, goOn, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
@@ -34,7 +35,7 @@ function fit(text) {
   text.style.height = `${text.scrollHeight}px`
 }
 
-const idea = slip('words', 'words', () => press().go?.(), () => { desk.unsent = true })
+const idea = slip('words', 'words', () => press().go?.(), () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', () => press().go?.())
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
 $('notes').after(head, idea.place, before, body, rows, say_, foot, ways)
@@ -97,13 +98,14 @@ view(() => {
   before.hidden = kind !== 'hand' && kind !== 'tool'
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
 
-  body.hidden = !(version && ['made', 'dials'].includes(kind) && version.written_by && version.prompt)
-  fill(body, [spoken(), body.hidden, version?.prompt, version?.written_by], () => body.hidden ? [] : [
-    h('p', { class: 'quiet' }, say('desk.wrote', { who: version.written_by })),
-    h('button', { type: 'button', class: 'prompt', lang: 'en', 'aria-expanded': 'false', onclick: ({ currentTarget }) => { if (!String(getSelection())) currentTarget.setAttribute('aria-expanded', currentTarget.getAttribute('aria-expanded') === 'false') } }, version.prompt)
+  const since = turnedSince(begun === version ? begun : null), prompt = since.prompt?.to ?? (since.idea ? '' : version?.prompt), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
+  body.hidden = !(version && ['made', 'dials'].includes(kind) && who && prompt)
+  fill(body, [spoken(), body.hidden, prompt, who], () => body.hidden ? [] : [
+    h('p', { class: 'quiet' }, say('desk.wrote', { who })),
+    h('button', { type: 'button', class: 'prompt', lang: 'en', 'aria-expanded': 'false', onclick: ({ currentTarget }) => { if (!String(getSelection())) currentTarget.setAttribute('aria-expanded', currentTarget.getAttribute('aria-expanded') === 'false') } }, prompt)
   ])
   rows.hidden = kind !== 'dials'
-  fill(rows, kind === 'dials' ? [spoken(), desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, desk.words === begun?.idea, desk.brought, time()] : '', () => kind === 'dials' ? controls() : [])
+  if (!isBusy()) fill(rows, kind === 'dials' ? [spoken(), desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, begun?.turned, desk.words === begun?.idea, desk.brought, desk.sheet?.outside, time()] : '', () => kind === 'dials' ? controls() : [])
 
   const { says = '', off } = press()
   if (key.textContent !== says) key.textContent = says
@@ -112,13 +114,17 @@ view(() => {
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && begun && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), desk.quick, desk.atOnce], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && begun && tune(), kind === 'dials' && begun && desk.quick && whenToDraw(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
   fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => ways.hidden ? [] : connect())
 })
+
+/** Where a picture takes a moment only, letting go of a ruler can be enough. */
+const whenToDraw = () => h('div', { class: 'at-once', role: 'radiogroup' }, ...[[true, 'cards.at_once'], [false, 'cards.at_once.not']].map(([on, key]) => h('label', { class: 'opt', 'data-pen': 'ring' },
+  h('input', { type: 'radio', name: 'at-once', checked: Boolean(desk.atOnce) === on, onchange: () => drawsAtOnce(on) }), h('span', {}, say(key)))))
 
 const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'contents' })
 head.append(headRest)
