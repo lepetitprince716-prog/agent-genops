@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+from PIL import Image
 from scipy import ndimage as ndi
 
 from .ridge import Scale
@@ -68,3 +69,20 @@ def lift_marks(rgb: np.ndarray, black: float, white: float) -> np.ndarray:
     own = np.clip(alpha * 2.5, 0, 1)[..., None]
     colour = colour * own + settled * (1 - own)
     return np.concatenate([colour, alpha[..., None]], axis=2).astype(np.float32)
+
+
+def are_lines(marks: np.ndarray) -> bool:
+    """Whether marks on paper are thin strokes, black shapes or one single ink. A thing before a white wall and a sheet full of colour are broad and have many."""
+    height, width = marks.shape[:2]
+    share = min(1.0, 700 / max(height, width))
+    size = max(9, round(width * share)), max(9, round(height * share))
+    small = lambda plane: np.asarray(Image.fromarray(plane.astype(np.float32)).resize(size, Image.Resampling.BOX))
+    cover = small(marks[..., 3])
+    if not cover.any():
+        return True
+    colour = np.stack([small(marks[..., one] * marks[..., 3]) for one in range(3)], 2) / np.maximum(cover, 1e-3)[..., None]
+    black = ndi.binary_dilation((colour.max(2) < 0.3) & (cover > 0.75), iterations=2)
+    broad = float((ndi.grey_opening(cover, size=(9, 9)) * ~black).sum() / cover.sum())
+    hue = colour[..., [0, 2]] - colour[..., 1:2]
+    inks = float(np.sqrt(np.average((hue - np.average(hue, axis=(0, 1), weights=np.repeat(cover[..., None], 2, 2))) ** 2, axis=(0, 1), weights=np.repeat(cover[..., None], 2, 2)).sum()))
+    return inks < 0.1 or broad + inks < 0.37

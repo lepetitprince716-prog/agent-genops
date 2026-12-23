@@ -7,8 +7,8 @@ from typing import Literal, get_args
 
 import numpy as np
 
-from .contours import calm_surface, clean_contours, find_contours, resize, share_on_strokes, working_shape
-from .paper import lift_marks
+from .contours import calm_surface, clean_contours, find_contours, resize, working_shape
+from .paper import are_lines, lift_marks
 from .sheet import find_sheet, looks_like_paper, rim, straighten
 from .strokes import recover_strokes
 from .tone import drop_tone
@@ -73,11 +73,6 @@ def trace(picture: np.ndarray, kind: Kind, detail: float = 0.5, weight: float = 
     else:
         line = find_contours(rgb, detail)
     return weigh(np.clip(line, 0, 1).astype(np.float32), weight)
-
-
-def is_drawn(picture: np.ndarray) -> bool:
-    """Whether the edges in a picture are lines somebody drew. In a photo most of them are where one thing ends."""
-    return share_on_strokes(_picture(picture, "picture")) > 0.6
 
 
 @dataclass(frozen=True)

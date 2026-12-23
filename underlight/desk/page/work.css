@@ -49,16 +49,17 @@
 .before .cost.long { grid-area: auto }
 .before { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; justify-items: start }
 .circling .before { justify-items: stretch }
-.before > .cost.long { grid-area: auto }
+.before > .cost, .before > .cost.long { grid-area: auto }
 .rest .before { flex: 1; align-content: space-evenly; justify-items: stretch }
 .large .pair { margin: 0 auto; max-width: 560px; grid-template-columns: 1fr 44px 1fr }
 .where-room { justify-self: stretch; margin-block: 6px }
 @media (min-width: 561px) and (max-width: 1100px) { .where-room { display: none } }
-@media (max-width: 560px) { .where-room { margin-block: auto } }
+@media (max-width: 560px) { .where-room { margin-block: auto } .where-room:has(~ .two-rulers) { display: none } }
 .large .wax { width: 32px; height: 32px }
 .large .mini { font-size: 18px; line-height: 26px; padding: 12px }
 .good { width: min(100%, 420px); border-radius: 2px }
 .taken .line { font-size: 17px; line-height: 27px }
+.two-rulers { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px 32px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px; max-height: 100px; overflow-y: auto }
 
 /* what the button fetches first, and what stands behind a choice */

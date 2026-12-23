@@ -3,9 +3,9 @@
  "card.picture_to_lines.line": "写真も下書きも完成した絵も、白黒の線画に。",
  "card.picture_to_lines.doing": "線を起こしています",
  "card.picture_to_lines.kind": "元の画像",
- "card.picture_to_lines.model.drawn": "元は絵：その線を使う",
- "card.picture_to_lines.model.photo": "速い、モデルなし：写真の線は途切れる",
- "card.picture_to_lines.how": "No words are needed: idea is what the person said. The way is chosen by what the picture is, and model names another. drawn: a drawing gives its own lines, clean. klein: a photograph or a painting is drawn anew by FLUX.2 klein 4B as outlines with few gaps, ready for flat_colours; faces and small things may come out a little different, so look at them. photo: the same without a model, in seconds, and its outlines are broken, so do not promise clean lines from it; it is taken when klein is not on this computer, and get_ready(model=\"klein-4b\") brings it. The lines have the size and the place of the picture and lie over it. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how much is drawn, from the large outlines to every small thing; klein knows three steps, below 0.35, between, and above 0.65. weight 0 to 1: how thick. save_as gives the same lines with place \"clear\" (see-through PNG) and \"strokes\" (SVG).",
+ "card.picture_to_lines.model.drawn": "鉛筆やペンの絵：その線を使う",
+ "card.picture_to_lines.model.photo": "速い、モデルなし：線は途切れる",
+ "card.picture_to_lines.how": "No words are needed: idea is what the person said. The way is chosen by what the picture is, and model names another. drawn: a pencil or ink drawing gives its own lines; where they were open they stay open. klein: a photograph, a painting or a coloured drawing is drawn anew by FLUX.2 klein 4B as outlines. They have fewer gaps than traced ones and not none, and flat_colours closes most of those; faces and small things may come out a little different, so look at them. photo: the same without a model, in seconds, with many gaps, so do not promise clean lines from it; it is taken when klein is not on this computer, and get_ready(model=\"klein-4b\") brings it. The lines have the size and the place of the picture and lie over it. Called again over its own lines it draws them anew from the picture under them, so detail and weight can be tried one after the other. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how much is drawn, from the large outlines to every small thing; klein knows three steps, below 0.35, between, and above 0.65. weight 0 to 1: how thick. save_as gives the same lines with place \"clear\" (see-through PNG) and \"strokes\" (SVG).",
  "card.picture_to_lines.detail": "細かさ",
  "card.picture_to_lines.weight": "線の太さ",
  "card.picture_to_lines.picture": "元の絵",
@@ -37,7 +37,7 @@
  "card.picture_to_lines.avoid": "いらないもの",
  "card.picture_to_lines.undeveloped": "現像前の絵",
  "card.picture_to_lines.developer": "ピクセルとモデルの間",
- "card.picture_to_lines.model.klein": "写真や油絵：描き直す、線はほぼつながる（FLUX.2 klein）",
+ "card.picture_to_lines.model.klein": "写真や色のついた絵：描き直す、途切れは少なめ（FLUX.2 klein）",
  "card.picture_to_lines.card.read": "絵と言葉を読む",
  "card.picture_to_lines.card.paint": "描く",
  "card.picture_to_lines.card.over": "元の絵の上に",
@@ -47,5 +47,9 @@
  "card.picture_to_lines.small": "小さくした元の絵",
  "card.picture_to_lines.said": "描くもの",
  "card.picture_to_lines.drawn": "モデルが描いたまま",
- "card.picture_to_lines.seed": "もう一枚"
+ "card.picture_to_lines.seed": "もう一枚",
+ "card.picture_to_lines.few": "輪郭だけ",
+ "card.picture_to_lines.all": "細かいものまで",
+ "card.picture_to_lines.thin": "細い",
+ "card.picture_to_lines.thick": "太い"
 }

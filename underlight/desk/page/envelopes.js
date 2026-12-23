@@ -98,8 +98,8 @@ export function pair(card) {
 }
 
 /** What stands between the person and the result: a step before it, a download, or the seconds it took when it was measured here. */
-export function cost(card) {
-  const model = card.models.find(model => model.id === card.model), before = comesFirst(card)
+export function cost(card, model = card.models.find(({ id }) => id === card.model)) {
+  const before = comesFirst(card)
   if (before) return h('div', { class: 'cost long' }, say('desk.first_this', { card: before.name }))
   if (model?.fetch) return h('div', { class: 'cost long' }, h('span', { class: 'act' }, icon('save'), say('desk.lacks', { size: size(model.fetch) })))
   if (model?.lacks || !model?.seconds) return null

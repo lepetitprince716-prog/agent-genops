@@ -49,7 +49,10 @@
    "graph": "klein.json",
    "model": "klein-4b",
    "writing": "",
-   "smallest_card": 8
+   "smallest_card": 8,
+   "seconds": {
+    "RTX 5080": 2.7
+   }
   }
  ]
 }

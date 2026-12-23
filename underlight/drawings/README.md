@@ -6,7 +6,7 @@ A drawing comes from paper, gets lines or colours, and stays the person's own: i
 |---|---|---|
 | `bring_drawing(file)` | chat, page | a scan, photo or PSD on a new sheet. A drawing leaves its paper as version 2; anything else stays as it is |
 | `colour_areas(colours)` | chat, page | colours areas at once, without a model. Without `colours` it gives a map with numbers. `close` draws a line across an open outline |
-| `way_to_lines` | page | which way to lines suits a picture when nobody says so; `make` finds it out the same way. A drawing has its own lines. A photo or a painting is drawn anew by FLUX.2 klein where it lies, and traced where it does not |
+| `way_to_lines` | page | which way to lines suits a picture when nobody says so; `make` finds it out the same way. Only a drawing in lines has its own (`trace.are_lines`). A photo, a painting or a coloured drawing is drawn anew by FLUX.2 klein where it lies, and traced where it does not. Over its own lines the card goes back to the picture under them |
 | `open_colours` | page | what the page needs to change colours under the hand |
 | card `picture_to_lines` | all | clean ink after a picture, see-through and as SVG strokes |
 | card `flat_colours` | all | a model colours the drawing from words or after another picture (`like`), and `flats` makes exact areas of it |
@@ -31,6 +31,7 @@ The page part is `desk/page/colours/`; `beside.js` is the second picture whose c
 - `layers_file` writes the PSD when somebody saves before it is there.
 - The other picture goes in at 0.09 megapixels. At 1 its people and flowers came into the figures, at 0.09 only onto empty paper, which `flats/paper.py` gives one colour unless `ground` is on. The model still paints things in the colours it knows them in, a dragon red after a blue evening, so `flats/matching.py` takes colours the other picture does not have back to its own. Cut into tiles it left patches.
 - After another picture the colours stay as the model chose them. Moving each area to the nearest main colour of that picture was tried: from 0.05 in OKLab on faces turned grey and pale stone turned pink, below that it changed nothing worth seeing.
+- FLUX.2 klein draws photos anew, not MOSS: MOSS often leaves out what stands behind, a garden, house fronts, a brick wall.
 - Areas are found once per version. When `find_areas` changes, old versions keep their old areas.
 
 `python underlight/check.py drawings`

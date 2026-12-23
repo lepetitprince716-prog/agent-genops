@@ -15,7 +15,7 @@ import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
 import { choice, heading } from './tool/tool.js'
 import { named } from './names.js'
-import { chooseWay, chosenWay, wayFor } from './tracing.js'
+import { chooseWay, chosenWay, isTraced, linesRulers, turnedFor, wayFor } from './tracing.js'
 import { choicesOf, elsewhere, pick, pickedFor } from './moved/moved.js'
 import { called, castOf, drawsAgain, inIt, settingsOf } from './cast/cast.js'
 import { solidOf } from './turntable/mount.js'
@@ -119,7 +119,7 @@ function press() {
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
 /** Files that lie elsewhere on this computer need no download, so nobody has to hear of them. */
 const getting = lack => lack.bytes ? say('desk.get_first', { size: size(lack.bytes) }) : ''
-const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: { ...pickedFor(card), ...settingsOf(card) } })
+const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: { ...pickedFor(card), ...settingsOf(card), ...turnedFor(card) } })
 /** Most cards need a picture on the table. Somebody who is known here can be drawn on an empty one. */
 const canBegin = card => Boolean(top()?.picture || drawsAgain(card) && inIt().length)
 const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
@@ -148,7 +148,7 @@ const deeper = depth => { if ((desk.depth === 'first') !== (depth === 'first')) 
 
 /** What was turned and is not drawn yet can be read without opening the values. */
 function tune() {
-  const door = act('tune', say('desk.tune'), { onclick: () => { if (mover(top())) { deeper('more'); return take(top().card) } Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } })
+  const door = act('tune', say('desk.tune'), { onclick: () => { if (isTraced(top())) return take(top().card); if (mover(top())) { deeper('more'); return take(top().card) } Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } })
   door.append(...undrawnValues().slice(0, SEEN).map(({ name, was, to, by }) => h('b', { class: by ? '' : 'mine' }, `${name} ${was === '' ? '' : `${was} → `}${to}`)))
   return h('div', { class: 'acts hold' }, door)
 }
@@ -244,7 +244,7 @@ view(() => {
   const onTop = kind === 'hand' && shows.next
   if (onTop !== (next.place.parentElement !== say_)) onTop ? before.before(next.place) : say_.prepend(next.place)
   if (onTop) say_.hidden = true
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && begun && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned, isTraced(version)], () => say_.hidden ? [] : waits ? later() : ['dials', 'hand'].includes(kind) ? [] : [kind === 'made' && (begun || isTraced(version)) && tune(), button()])
   const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
   anewPlace.hidden = !anew
   fill(anewPlace, anew && [spoken()], () => anew ? [act('pen', say('desk.draw_new'), { onclick: drawNew })] : [])
@@ -290,7 +290,7 @@ function tops(kind, card, tool, version, begun, fetches) {
   return [
     !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),
-    kind === 'made' ? [begun && tune(), undo()] : h('div', { class: 'acts' },
+    kind === 'made' ? [(begun || isTraced(version)) && tune(), undo()] : h('div', { class: 'acts' },
       !desk.card.page && act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),
       act('close', say('desk.close'), { onclick: () => { desk.turning = false; show() } }))
   ]
@@ -308,7 +308,8 @@ function taken(card, version) {
     drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name), Boolean(pickedFor(card).shape)),
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
     version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => choice(named(one.name), { chosen: one.id === desk.kind, yours: chosenWay() === one.id, onclick: () => chooseWay(one.id) }))),
-    version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
+    !doing && linesRulers(card, version, desk.kind),
+    version?.picture && !doing && !kindOf(card)?.lacks && cost(card, kindOf(card))
   ]
 }
 

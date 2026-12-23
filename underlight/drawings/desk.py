@@ -16,7 +16,7 @@ from ..change import named
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
 from . import chart
 
-CARD = "flat_colours"
+CARD, LINES = "flat_colours", "picture_to_lines"
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 _NUMBERED = 60
 log = logging.getLogger("underlight")
@@ -33,43 +33,42 @@ def _drawing(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 
 @kind("traced")
 def _traced(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
-    """A picture to draw lines after, and which way suits it."""
-    version = paper.version(str(given)) if given else on_top(paper)
+    """A picture to draw lines after, and which way suits it. Lines that were drawn here are drawn again from their picture."""
+    version = _pictured(paper, paper.version(str(given)) if given else on_top(paper), bool(given))
     return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_way(call, paper.id, version.id))
 
 
 @operation(doors=("page",))
 def way_to_lines(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
     """Which way to lines suits a picture, when nobody says so."""
-    return Answer({"model": _way(call, sheet, version)})
+    paper = sheets.read(call, sheet)
+    return Answer({"model": _way(call, sheet, _pictured(paper, paper.version(version)).id)})
+
+
+def _pictured(paper: sheets.Sheet, version: sheets.Version, named: bool = False) -> sheets.Version:
+    while not named and version.card == LINES and version.source:
+        version = paper.version(version.source)
+    return version
 
 
 def _way(call: Call, sheet: str, version: str) -> str:
-    """The network that knows photos is asked first. Until it lies here, the edges in the picture answer, and they are often wrong about a photo full of small things."""
-    from .. import finish
+    """Only a drawing in lines has lines of its own. Whatever is full of colour, a photo, a painting or a coloured drawing, is drawn anew where the model for it lies, and traced where it does not."""
     from ..models import RUNS, fit, missing
-    from . import files
 
     path = path_of(call, sheet, version)
-    if files.clear_beside(path).is_file():
+    if _in_lines(path, path.stat().st_mtime_ns):
         return "drawn"
-    photo = finish.photographed(call, sheet, version)
-    if _has_lines(path, path.stat().st_mtime_ns, bool(photo)):
-        return "drawn"
-    redraws = shelf.card("picture_to_lines").choice("klein").model
-    if fit(call, redraws) in RUNS and not missing(call, redraws):
-        return "klein"
-    return "drawn" if photo is False else "photo"
+    redraws = shelf.card(LINES).choice("klein").model
+    return "klein" if fit(call, redraws) in RUNS and not missing(call, redraws) else "photo"
 
 
 @lru_cache(maxsize=64)
-def _has_lines(path: Path, changed: int, photo: bool) -> bool:
-    """A photo of a pencil drawing is a photo too, and has lines."""
-    from ..trace import from_paper, is_drawn
+def _in_lines(path: Path, changed: int) -> bool:
+    from ..trace import are_lines
     from . import files
 
-    picture = files.picture(path).on_white
-    return from_paper(picture) is not None if photo else files.drawing(path) is not None or is_drawn(picture)
+    found = files.drawing(path)
+    return found is not None and are_lines(found.marks)
 
 
 @kind("palette")

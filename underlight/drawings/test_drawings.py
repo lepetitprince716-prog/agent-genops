@@ -165,18 +165,37 @@ class OnTheDesk(unittest.TestCase):
             self.assertIn(value, said[0])
         self.assertIn(0.3, said[1])
 
-    def test_the_network_that_knows_photos_is_asked_before_the_edges(self) -> None:
-        busy = Image.new("RGB", (600, 400), (120, 150, 170))
+    def test_only_a_drawing_in_lines_gives_its_own_lines(self) -> None:
+        across, down = np.meshgrid(np.linspace(0, 1, 600), np.linspace(0, 1, 400))
+        busy = Image.fromarray((np.stack([60 + 170 * across, 90 + 110 * down, 190 - 120 * across], 2)).astype(np.uint8))
         for at in range(20, 580, 40):
             ImageDraw.Draw(busy).line((at, 20, at, 380), fill="black", width=3)
-        sketch = house()
-        for picture, photo, way in ((busy, None, "drawn"), (busy, True, "photo"), (busy, False, "drawn"), (sketch, True, "drawn")):
-            with self.subTest(photo=photo, way=way), mock.patch.object(jobs, "start"), mock.patch("underlight.finish.photographed", return_value=photo), mock.patch("underlight.trace.from_paper", return_value=None if picture is busy else object()):
+        tinted = Image.new("RGB", (600, 400), (150, 180, 200))
+        for at in range(20, 580, 40):
+            ImageDraw.Draw(tinted).line((at, 20, at, 380), fill="black", width=3)
+        cake = Image.new("RGB", (600, 400), "white")
+        for at, colour in ((120, (190, 120, 60)), (190, (240, 200, 90)), (260, (150, 40, 60))):
+            ImageDraw.Draw(cake).rectangle((150, at, 450, at + 60), fill=colour)
+        for name, picture, way in (("a photo full of straight things", busy, "photo"), ("a cake before a white wall", cake, "photo"), ("ink on paper", house(), "drawn"), ("ink on tinted paper", tinted, "drawn")):
+            with self.subTest(name), mock.patch.object(jobs, "start"), mock.patch("underlight.models.missing", return_value=[{"name": "a model"}]):
                 picture.save(self.root / "input" / "seen.png")
                 paper = desk.bring_drawing(self.call, "seen.png", whole=True).result["sheet"]
                 self.assertEqual(desk.way_to_lines(self.call, paper, "v1").result["model"], way)
                 making.make(self.call, card="picture_to_lines", sheet=paper)
                 self.assertEqual(sheets.read(self.call, paper).version().choice, way)
+
+    def test_other_lines_come_from_the_picture_again_and_not_from_the_lines(self) -> None:
+        paper = self.bring(Image.fromarray((np.mgrid[:300, :400][1][..., None] / 2 + (20, 30, 40)).astype(np.uint8)), "soft.png")
+        with mock.patch.object(jobs, "start") as start:
+            for detail in (0.5, 0.9):
+                made = making.make(self.call, card="picture_to_lines", model="photo", sheet=paper.id, settings={"detail": detail}).result["version"]
+                version = sheets.read(self.call, paper.id).version(made)
+                files.keep(self.root / "output" / "lines.png", files.Drawing(np.zeros((300, 400, 4), np.float32)))
+                sheets.change(self.call, paper.id, made, state="done", picture="lines.png")
+                self.assertEqual((version.settings["picture"], version.source), ("v1", "v1"))
+        said = [node["inputs"].get("image") for call in start.call_args_list for node in call.args[1].values() if node["class_type"] == "LoadImage"]
+        self.assertEqual(said[0], said[1])
+        self.assertNotEqual(desk.way_to_lines(self.call, paper.id, made).result["model"], "drawn")
 
     def test_both_rulers_reach_every_way_to_lines(self) -> None:
         card = shelf.card("picture_to_lines")
@@ -201,8 +220,8 @@ class OnTheDesk(unittest.TestCase):
     def test_a_photo_is_drawn_anew_where_the_model_for_it_lies(self) -> None:
         across = np.mgrid[:300, :400][1][..., None] / 2 + (20, 30, 40)
         paper = self.bring(Image.fromarray(across.astype(np.uint8)), "soft.png")
-        for photo, lacks, how, way in ((True, [], "good", "klein"), (True, [{"name": "a model"}], "good", "photo"), (True, [], "cannot", "photo"), (False, [], "good", "klein"), (False, [{"name": "a model"}], "good", "drawn")):
-            with self.subTest(photo=photo, way=way, how=how), mock.patch("underlight.finish.photographed", return_value=photo), mock.patch("underlight.models.missing", return_value=lacks), mock.patch("underlight.models.fit", return_value=how):
+        for lacks, how, way in (([], "good", "klein"), ([{"name": "a model"}], "good", "photo"), ([], "card", "photo")):
+            with self.subTest(way=way, how=how), mock.patch("underlight.models.missing", return_value=lacks), mock.patch("underlight.models.fit", return_value=how):
                 self.assertEqual(desk.way_to_lines(self.call, paper.id, "v1").result["model"], way)
 
     def test_the_model_that_draws_anew_hears_how_much_to_draw(self) -> None:

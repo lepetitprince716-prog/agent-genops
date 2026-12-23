@@ -155,23 +155,6 @@ def set_letters_again(call: Call, sheet: str, version: str) -> None:
         jobs.expect(sheet, False)
 
 
-def photographed(call: Call, sheet: str, version: str) -> bool | None:
-    """Whether a camera made this picture. None while the network that knows photos is not here."""
-    try:
-        from . import parts
-    except ImportError:  # without torch
-        return None
-    lying = networks(call)
-    if parts.MANNER not in lying:
-        return None
-    try:
-        with _one_at_a_time:
-            return parts.manner(_colours(_opened(call, sheet, version)), lying.__getitem__) == "photo"
-    except Damaged as damaged:
-        broken.trouble(call, damaged.path)
-        return None
-
-
 def _material(call: Call, sheet: str, version: str) -> str:
     """Whether lines and flat colour are enlarged, or something with grain: a photo, paint, paper. The picture tells it itself, once the network that knows photos is here."""
     from . import parts

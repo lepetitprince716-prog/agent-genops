@@ -4,7 +4,7 @@
 |---|---|
 | `from_paper(scan)` | a scan or a phone photo of a drawing: finds the sheet, lays it straight, crops it, evens the light and lifts the marks as they are. `None` when the picture is no drawing on paper |
 | `trace(picture, kind, detail, weight)` | clean ink drawn after a picture: `drawn`, `photo` or `manga` |
-| `is_drawn(picture)` | whether its edges are drawn lines, as on paper or in a coloured drawing, or a photo's. A painting without lines counts as a photo, and is traced best as one |
+| `are_lines(marks)` | whether marks on paper are a drawing in lines, and not a thing before a white wall or a sheet full of colour. Edges alone do not tell a coloured drawing from a photo |
 | `lift(scan)` | only the last step of `from_paper`, for a sheet that lies straight already |
 | `ink(cover)` | lines as black marks with nothing behind them |
 | `line_drawing(picture, hand)` | the ink of a line drawing that a model made, twice as large, without paper, wash and specks |

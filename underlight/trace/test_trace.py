@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
-from underlight.trace import ink, is_drawn, lift, method_for, trace
+from underlight.trace import are_lines, ink, lift, method_for, trace
 
 OVER = 4
 
@@ -152,9 +152,16 @@ class Photo(unittest.TestCase):
         for eye in (550, 650):
             self.assertGreater(found[358:382, eye - 16:eye + 16].sum(), 20)
 
-    def test_a_photo_is_told_from_a_drawing(self):
-        self.assertFalse(is_drawn(self.scene()))
-        self.assertTrue(is_drawn(drawing()[0]))
+    def test_a_drawing_in_lines_is_told_from_a_thing_before_a_white_wall(self):
+        self.assertTrue(are_lines(ink(drawing()[1])))
+        thing = np.ones((300, 400, 4), np.float32)
+        thing[..., 3] = 0
+        for at, colour in enumerate(((0.8, 0.5, 0.2), (0.2, 0.4, 0.8), (0.7, 0.1, 0.2))):
+            thing[80 + 50 * at:130 + 50 * at, 100:300] = (*colour, 1)
+        self.assertFalse(are_lines(thing))
+        black = np.zeros((300, 400, 4), np.float32)
+        black[100:200, 100:300, 3] = 1
+        self.assertTrue(are_lines(black), "a black shape is ink")
 
 
 class Manga(unittest.TestCase):

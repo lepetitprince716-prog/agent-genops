@@ -5,5 +5,5 @@
  "make": {
   "idea": "This boat in lines"
  },
- "page": [["press", "#work .key"]]
+ "page": [["press", "#work .two-rulers .half:first-child [role=slider]"], ["press", "#work .key"]]
 }
