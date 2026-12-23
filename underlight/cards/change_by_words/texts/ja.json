@@ -1,7 +1,7 @@
 {
  "card.change_by_words.name": "背景を変える",
  "card.change_by_words.line": "季節や天気、時間も。人とポーズは残ります。",
- "card.change_by_words.example": "背景を海辺にして",
+ "card.change_by_words.example": "背景を雪山にして",
  "card.change_by_words.note": "絵ぜんぶを描き直します。小さな一か所なら「一か所直す」が確実です。",
  "card.change_by_words.doing": "絵を変えています",
  "card.change_by_words.model.moss": "大きく変わる、時間もかかる（MOSS-Image Edit）",
