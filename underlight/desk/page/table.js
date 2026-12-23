@@ -67,7 +67,7 @@ function picture(version, name) {
   return h('section', { class: 'sheet picture pegged' }, paper(),
     h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
-      circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
+      version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       mover && act('move', mover.name, { onclick: () => take(mover.id) })
     ] : []))),
     seen(version, name),

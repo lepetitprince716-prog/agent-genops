@@ -280,7 +280,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     let shown = ''
     /** Every typeface is shown with the title's own letters, and only those that have them. */
     function sampled() {
-      const title = titleOf(), sample = [...title.replace(/\s/g, '')].slice(0, isTall(title) ? 2 : 4).join(''), now = one.blocks[at()]
+      const title = titleOf(), letters = [...title.replace(/\s/g, '')], sample = (isTall(title) ? letters.filter(isTall).slice(0, 2) : letters.slice(0, 4)).join(''), now = one.blocks[at()]
       way.textContent = say(now.way === 'across' ? 'lettering.down' : 'lettering.across')
       way.hidden = !isTall(now.words) && now.way === 'across'
       const wanted = [sample, one.script, one.voice].join()

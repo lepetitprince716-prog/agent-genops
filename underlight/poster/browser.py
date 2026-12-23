@@ -209,8 +209,9 @@ def _check_assets(assets: Mapping[str, Asset] | None) -> dict[str, Asset]:
 
 
 @atexit.register
-def _finish_clearing() -> None:
-    end = time.monotonic() + _AT_EXIT
+def finish_clearing(seconds: float = _AT_EXIT) -> None:
+    """Wait until the browsers of finished pages are gone, and their folders with them."""
+    end = time.monotonic() + seconds
     for cleaner in list(_cleaners):
         cleaner.join(max(0, end - time.monotonic()))
 

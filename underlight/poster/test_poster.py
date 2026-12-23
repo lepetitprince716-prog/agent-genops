@@ -83,6 +83,7 @@ class PosterTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         holder = tempfile.TemporaryDirectory(prefix="海报 测试 ", ignore_cleanup_errors=True)
         cls.addClassCleanup(holder.cleanup)
+        cls.addClassCleanup(browser.finish_clearing, 30)
         cls.work = Path(holder.name)
 
     def draw(self, html: str, width: int, height: int, **options) -> np.ndarray:
@@ -195,6 +196,7 @@ class LetteringTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         holder = tempfile.TemporaryDirectory(prefix="海报 字 ", ignore_cleanup_errors=True)
         cls.addClassCleanup(holder.cleanup)
+        cls.addClassCleanup(browser.finish_clearing, 30)
         cls.work = Path(holder.name)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
