@@ -4,7 +4,7 @@ import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
-import { current, facts } from './sheet.js'
+import { askAi, current, facts } from './sheet.js'
 import { standing } from './table.js'
 
 const SOON = 900, TOLD_BY_THEN = 1500, PAGE = '/underlight/', SEE = 'see'
@@ -130,7 +130,8 @@ async function repair({ do: name, with: given }) {
     else if (name === 'get_ready') {
       model = given.model
       await get()
-    } else window.open(`${PAGE}#${current().sheet}`, 'underlight')
+    } else if (name === 'write_letter') await askAi()
+    else window.open(`${PAGE}#${current().sheet}`, 'underlight')
   } catch (error) {
     broken = error.trouble ?? { say: error.message }
   } finally {

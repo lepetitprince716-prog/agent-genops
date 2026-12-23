@@ -2,12 +2,10 @@ import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
 import { notByHand, readAgain, turn } from './live.js'
 import { showPicture } from './moment.js'
-import { closeSlip, copyLetter, showSlip } from './slip.js'
+import { closeSlip, copyLetter, note, showSlip } from './slip.js'
 import { markOf, quietly } from './table.js'
 import { markYellow } from './yellow.js'
 
-const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/
-const LETTERING = /["“「『].*?["”」』]/gs
 const laidOut = new Map()
 
 export const current = () => markOf(app.graph)
@@ -182,7 +180,7 @@ export async function lay({ model, settings = {} }) {
   await open(mark.sheet, mark.version, { model: model ?? now.model, words: now.words, settings: { ...Object.fromEntries(mine.map(name => [name, now.settings[name]])), ...settings } })
 }
 
-/** Yellow stands on what the person changed, and a slip on words the model cannot read. */
+/** Yellow stands on what the person changed, and the slip for an answer goes with the words it was asked for. */
 export function refresh() {
   const mark = current(), laid = facts()
   if (!mark) return closeSlip(), markYellow([])
@@ -195,21 +193,15 @@ export function refresh() {
   const back = hosts().flatMap(node => node.widgets ?? []).find(each => each.name === 'underlight_give_back')
   if (back) back.disabled = !turned.length && !laid?.touched.some(name => name !== 'prompt')
   markYellow([...yellow].map(name => widget(names[name] ?? name)).filter(Boolean).map(({ node, widget }) => [node.id, widget.name]))
-  unreadable() ? askForReader() : closeSlip()
+  if (now.words !== asked) closeSlip()
 }
 
-export function unreadable() {
-  const kind = facts()?.kinds.find(each => each.id === current()?.choice)
-  return Boolean(kind?.reads.length) && NOT_LATIN.test(values().words.replace(LETTERING, ''))
-}
-
-function askForReader() {
-  const { kinds } = facts(), mark = current()
-  const reader = kinds.find(kind => !kind.reads.length)
-  showSlip(say('trouble.words_not_read', { model: kinds.find(kind => kind.id === mark.choice).name }), [
-    [say('trouble.words_not_read.write_letter'), copyLetter],
-    ...(reader ? [[say('trouble.words_not_read.make'), () => lay({ model: reader.id })]] : []),
-  ])
+let asked = null
+/** The letter for an AI and a place for its answer, open until the words are others. */
+export async function askAi() {
+  asked = values().words
+  showSlip(say('trouble.words_not_understood'), [])
+  note.firstChild.textContent = await copyLetter()
 }
 
 /** Whether words and settings are still those the sheet was laid with. */

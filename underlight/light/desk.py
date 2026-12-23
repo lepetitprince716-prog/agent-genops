@@ -155,7 +155,7 @@ def _feel(call: Call, sheet: str, version: sheets.Version) -> str:
     card = shelf.card(CARD)
     choice = card.choices[0]
     if absent := missing(call, choice.model):
-        raise not_here(choice, absent)
+        raise not_here(call, choice, absent)
     graph = as_comfy_names(call, choice.model, card.graph(choice, {"picture": loadable(call, sheet, version.id)}))
     prompt = str(uuid.uuid4())
     graph["forms"]["inputs"]["asked"] = prompt  # ComfyUI would answer a graph it knows from memory, and the forms that were cleared away would stay away

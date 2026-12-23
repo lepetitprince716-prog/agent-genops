@@ -73,7 +73,7 @@ STAGE = {
     "app.js": "export const app = { graph: null, canvas: { setDirty() {} }, extensionManager: { workflow: { openWorkflows: [] } }, loadGraphData: async document => { globalThis.lay(document) } }",
     "api.js": "export const api = new EventTarget()",
     "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key, hear = () => {}",
-    "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, copyLetter = () => {}, showSlip = () => {}",
+    "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, copyLetter = () => {}, showSlip = () => {}, note = {}",
     "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act(), front = () => globalThis.shown?.(), standing = act => { globalThis.stand = act }", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
 }
 """What `sheet.js` and `live.js` stand on in ComfyUI's page, as little of it as it takes."""
@@ -193,6 +193,14 @@ await opens('abcd', 'v1')
 await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, picture: 'underlight/one.png' }] })
 console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
         self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
+
+    def test_english_that_arrives_while_the_picture_is_drawn_stands_on_the_sheet_and_is_nobodys_yellow(self):
+        said = self.played("""
+await opens('abcd', 'v1')
+await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, state: 'drawing', prompt: 'a boat in the rain', written_by: 'this computer', wrote: '' }] })
+await new Promise(done => setTimeout(done, 50))
+console.log(JSON.stringify([sheet.widget('prompt').widget.value, sheet.facts().words, app.graph.extra.underlight.written_by, yellow, asked.map(([name]) => name).includes('turn_by_hand')]))""")
+        self.assertEqual(said, ["a boat in the rain", "a boat in the rain", "this computer", [], False])
 
     def test_a_picture_finished_while_its_sheet_was_still_asked_for_arrives_too(self):
         said = self.played("""

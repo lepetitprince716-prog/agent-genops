@@ -1,0 +1,8 @@
+{
+ "words.here": "このパソコンが英語にしました",
+ "words.may_miss": "少し抜けているかもしれません。見ておくと安心です。",
+ "words.better": "自分の AI ならもっとうまく書けます",
+ "trouble.words_not_understood": "この文は、このパソコンでは読み取れませんでした。",
+ "trouble.words_not_understood.write_letter": "自分の AI に書いてもらう",
+ "trouble.words_not_understood.make": "この言語が読めるモデルで描く"
+}

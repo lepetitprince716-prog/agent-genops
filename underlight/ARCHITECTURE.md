@@ -18,6 +18,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 |---|---|
 | `hub` | operations, doors, sheets, jobs, tasks, questions to the person, troubles, texts |
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
+| `words` | puts a sentence into English for a model that reads nothing else |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
 | `light` | one or two lamps over a picture: only light and shade change |
 | `solid` | a drawn thing as a 3D model: turned on the page, saved for Blender or a printer, with bones, on the stage |
@@ -80,7 +81,7 @@ Each part keeps `texts/en.json`, `zh-Hans.json`, `zh-Hant.json`, `ja.json` and `
 
 ## Sheets
 
-A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it, `touched` lists what the person holds, set by hand or named in a chat. `given_back` holds values the next version starts with instead of its own. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
+A sheet is one idea and all its versions, kept as `user/underlight/sheets/<id>.json`. The fields are in `hub/sheets.py`. `idea` is what the person said, `prompt` is what the model read, `written_by` wrote it (`this computer` when it put the sentence into English itself), `touched` lists what the person holds, set by hand or named in a chat. `given_back` holds values the next version starts with instead of its own. Only `sheets.new`, `add`, `change` and `update` write them, and every write reaches the open pages.
 
 An empty sheet id means the last one. For the page and the terminal that is the newest on the desk. A conversation has its own, which its own process remembers (`Call.talk`), until the person changes another on the page or in the editor (`sheets.in_hand`).
 

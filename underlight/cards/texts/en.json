@@ -17,8 +17,6 @@
  "cards.time.like": "About {seconds} s, measured on another {card}",
  "cards.time.unknown": "Fits a card with {size} GB. How long it takes here shows after the first picture.",
  "trouble.words_not_read": "{model} reads only English.",
- "trouble.words_not_read.write_letter": "Let my AI write it",
- "trouble.words_not_read.make": "Draw it with the model that reads my language",
  "trouble.model_too_large": "{model} is not on this computer, and it would not run here. {why}",
  "trouble.model_too_large.make": "Draw it with one that runs here",
  "trouble.words_need_ai": "This is done by a model that reads only English, so your AI has to write it.",

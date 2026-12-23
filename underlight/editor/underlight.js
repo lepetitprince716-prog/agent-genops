@@ -78,10 +78,7 @@ app.registerExtension({
 
     const run = app.queuePrompt.bind(app)
     app.queuePrompt = (...given) => {
-      if (sheet.current()) {
-        if (sheet.unreadable()) return sheet.refresh(), Promise.resolve(false)
-        sheet.beforeRun()
-      }
+      if (sheet.current()) sheet.beforeRun()
       return run(...given)
     }
     document.addEventListener('input', () => sheet.current() && setTimeout(sheet.refresh, 50), true)

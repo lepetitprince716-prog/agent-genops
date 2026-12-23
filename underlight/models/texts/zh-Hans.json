@@ -139,5 +139,6 @@
  "trouble.no_model_folder": "ComfyUI 里没有能写入的 {kind} 文件夹。",
  "trouble.no_model_folder.check_computer": "检查电脑",
  "models.fits.no_card": "需要 {needed} GB 的显卡，这台电脑没有。",
- "models.why.less_room": "用 {name}，它占地方最少，而这台电脑剩下的空间不多了。"
+ "models.why.less_room": "用 {name}，它占地方最少，而这台电脑剩下的空间不多了。",
+ "models.size_and_time": "{size}，在这里约 {count} 分钟"
 }

@@ -4,6 +4,7 @@ from typing import Annotated, Any
 
 from ..cards import drawing, holding, shelf
 from ..hub import Answer, Call, operation, sheets
+from ..words import BY
 
 
 @operation(doors=("page",), writes=True)
@@ -32,7 +33,8 @@ def draw(
     if before:
         its = before.version
         choice = chosen.choice(model or before.choice.id)
-        if before.idea == idea and before.prompt and (before.written["written_by"] or "prompt" in before.turned):
+        only_translated = before.written == {"written_by": BY, "wrote": ""} and not choice.reads  # this model reads the sentence itself
+        if before.idea == idea and before.prompt and (before.written["written_by"] or "prompt" in before.turned) and not only_translated:
             given |= {"prompt": before.prompt, "added": "" if "idea" in before.turned else its.added, **before.written}
         if once_more:
             asit = holding.before(sheets.read(call, sheet), chosen, as_drawn=True)

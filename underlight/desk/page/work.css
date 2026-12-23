@@ -9,6 +9,7 @@
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
 .told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px }
 .told .quiet { font-size: 14px; line-height: 20px }
+.better .act { min-height: 24px; font-size: 14px }
 .words .prompt { line-height: 23px; color: var(--here); overflow: hidden; max-height: calc(var(--lines, 3) * 23px); overflow-wrap: anywhere; border-radius: 2px }
 .words .prompt:focus { max-height: 40dvh; overflow-y: auto; outline: 0; box-shadow: -6px 0 0 var(--slip-empty), 6px 0 0 var(--slip-empty); background: var(--slip-empty); color: var(--slip-empty-ink) }
 .words .prompt.longer:not(:focus) { mask-image: linear-gradient(#000 calc(100% - 23px), rgb(0 0 0 / .35)) }

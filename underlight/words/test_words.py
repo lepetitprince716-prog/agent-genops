@@ -1,0 +1,124 @@
+import json
+import unittest
+from pathlib import Path
+
+from underlight.words import BY, NODE, PLAIN, is_foreign, language
+from underlight.words.arriving import as_drawn
+from underlight.words.english import NotUnderstood, goes_on, in_english
+from underlight.words.reading import known_words
+
+HERE = Path(__file__).parent
+
+
+def answers(*said):
+    """A model that gives these answers one after the other, and what it was asked."""
+    left, asked = [*said], []
+
+    def ask(prompt, most):
+        asked.append(prompt)
+        return left.pop(0) if len(left) > 1 else left[0]
+
+    return ask, asked
+
+
+class Reading(unittest.TestCase):
+    def test_letters_to_be_drawn_are_not_foreign_words(self):
+        for words, foreign in {"a sign that says 「早安」": False, 'a sign with "猫"': False, "雨": True, "a cat, 糖葫芦": True, "émigré café": False, "ﾈｺ": True}.items():
+            self.assertEqual(is_foreign(words), foreign, words)
+
+    def test_the_language_is_that_of_the_sentence_and_not_of_the_sign(self):
+        for words, its in {"下雨的晚上": "zh", "写着「おはよう」的招牌": "zh", "雨の夜": "ja", "비 오는 밤": "ko", "看板에 고양이": "ko", "猫": "zh"}.items():
+            self.assertEqual(language(words), its, words)
+
+    def test_the_longest_known_word_counts(self):
+        self.assertEqual(known_words("狐の面をつけた巫女"), [("狐の面", "fox mask"), ("巫女", "shrine maiden")])
+        self.assertEqual(known_words("下雨的晚上，龙猫"), [("下雨", "rain"), ("晚上", "night"), ("龙猫", "Totoro")])
+
+    def test_traditional_chinese_finds_the_same_words(self):
+        self.assertEqual(known_words("雜貨店前的龍貓跳廣場舞"), [("雜貨店", "small grocery shop"), ("龍貓", "Totoro"), ("跳廣場舞", "dancing together in a public square")])
+
+    def test_one_syllable_of_korean_counts_only_as_a_word(self):
+        self.assertEqual(known_words("비가 오고 용이 산에"), [("비가 오", "raining"), ("용", "dragon"), ("산", "mountain")])
+        self.assertEqual(known_words("비밀 용기 산업"), [])
+
+    def test_every_list_is_in_plain_english(self):
+        for language_ in ("zh", "ja", "ko"):
+            for word, english in json.loads((HERE / "known" / f"{language_}.json").read_text(encoding="utf-8")).items():
+                self.assertTrue(is_foreign(word) and not is_foreign(english) and english.strip() == english and english, word)
+            for idea, english in json.loads((HERE / "shots.json").read_text(encoding="utf-8"))[language_]:
+                self.assertEqual((language(idea), is_foreign(english)), (language_, False), idea)
+
+
+class English(unittest.TestCase):
+    def said(self, words, *given):
+        ask, asked = answers(*given)
+        return in_english(words, ask), asked
+
+    def test_the_first_good_answer_is_taken_with_its_line_only(self):
+        said, asked = self.said("雨夜的书店", " A bookshop on a rainy night\n\nIdea: 猫\nEnglish: A cat")
+        self.assertEqual((said, len(asked)), ("A bookshop on a rainy night", 1))
+        self.assertTrue(asked[0].endswith("Idea: 雨夜的书店\nWords: 雨夜 = rainy night; 书店 = bookshop\nEnglish:"))
+
+    def test_an_example_of_the_same_language_is_shown(self):
+        for words, sign in {"巨大な船": "巫女が", "커다란 배": "골목에서", "大船": "竹林"}.items():
+            _, asked = self.said(words, " A giant large boat\n")
+            self.assertIn(sign, asked[0])
+
+    def test_lettering_comes_through_letter_for_letter(self):
+        for answer in (' A poster with the words "Good morning"\n', " A poster\n", ' A poster with the words "早安"\n'):
+            self.assertEqual(self.said("一张海报写着「早安」", answer)[0], 'A poster with the words "早安"' if '"' in answer else 'A poster, with the words "早安"')
+
+    def test_numbers_and_names_have_to_be_there(self):
+        for words, bad, good in (("3 只猫", "Cats", "Three cats"), ("Mia 在画画", "A girl drawing a picture", "Mia is drawing a picture"), ("12 个苹果", "Apples", "12 apples")):
+            self.assertEqual(self.said(words, f" {bad}\n", f" {good}\n")[0], good)
+
+    def test_what_is_empty_endless_repeated_foreign_or_copied_is_never_used(self):
+        endless = " a house" + " and a house by a hill near the sea with a tree" * 20
+        round_and_round = " A cat on a roof, a cat on a roof, a cat on a roof\n"
+        for bad in ("", " \n", endless, round_and_round, " 一只猫\n", " A penguin drawn as an astronaut\n"):
+            with self.assertRaises(NotUnderstood, msg=bad[:40]):
+                self.said("山坡上的房子", bad)
+
+    def test_an_answer_that_lost_a_known_word_is_asked_for_again_and_the_fullest_one_wins(self):
+        said, asked = self.said("戴围巾的水獭", " An otter\n", " An otter wearing a scarf\n")
+        self.assertEqual((said, len(asked)), ("An otter wearing a scarf", 2))
+        self.assertIn("Idea: 戴 scarf 的水獭\n", asked[1])
+        self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter")
+
+    def test_english_passes_by_and_only_the_rest_of_a_mixed_sentence_is_put_into_it(self):
+        ask, asked = answers(" x\n")
+        self.assertEqual(in_english('a cat, "早安" on a sign', ask), 'a cat, "早安" on a sign')
+        self.assertEqual(asked, [])
+        self.assertEqual(self.said("a girl eating 西瓜 on a red bench", " x\n")[0], "a girl eating watermelon on a red bench")
+        self.assertEqual(self.said("a girl under 银杏 trees", " x\n")[0], "a girl under ginkgo trees")
+
+    def test_a_sentence_inside_another_begins_small_and_a_name_does_not(self):
+        for english, inside in {"A house": "a house", "Slumped on a train": "slumped on a train", "Mia is here": "Mia is here", "Hatsune Miku": "Hatsune Miku", "NASA": "NASA"}.items():
+            self.assertEqual(goes_on(english), inside)
+
+    def test_a_word_we_know_needs_no_model(self):
+        self.assertEqual(self.said("水母", " x\n"), ("jellyfish", []))
+
+    def test_a_long_text_goes_sentence_by_sentence(self):
+        said, asked = self.said("山坡上有一座很大的房子。" * 9, " A house on a hill\n")
+        self.assertEqual((said, len(asked)), ("A house on a hill. A house on a hill.", 2))
+
+
+class Arriving(unittest.TestCase):
+    def test_the_graph_the_document_and_the_facts_hold_the_english_and_no_node_of_ours(self):
+        graph = {"1": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "safe, 雨"}}, "2": {"class_type": NODE, "inputs": {"words": ["1", 0], "clip": ["3", 0], "sentence": "雨"}}}
+        document = {"workflow": {"nodes": [{"widgets_values": ["safe, 雨"]}], "extra": {"underlight": {"idea": "雨", "prompt": "safe, 雨", "written_by": "", "wrote": "x"}}}}
+        now = {"safe, 雨": "safe, rain"}
+        same = as_drawn(graph, now, "2")
+        as_drawn(document, now, "2")
+        self.assertIs(same, graph)
+        self.assertEqual(graph, {"1": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "safe, rain"}}, "2": {"class_type": PLAIN, "inputs": {"words": ["1", 0]}}})
+        self.assertEqual(document["workflow"]["nodes"][0]["widgets_values"], ["safe, rain"])
+        self.assertEqual(document["workflow"]["extra"]["underlight"], {"idea": "雨", "prompt": "safe, rain", "written_by": BY, "wrote": ""})
+
+    def test_the_sentence_of_the_person_stays_when_it_is_the_whole_prompt(self):
+        self.assertEqual(as_drawn({"idea": "雨", "prompt": "雨", "written_by": ""}, {"雨": "rain"}, "2"), {"idea": "雨", "prompt": "rain", "written_by": BY})
+
+
+if __name__ == "__main__":
+    unittest.main()

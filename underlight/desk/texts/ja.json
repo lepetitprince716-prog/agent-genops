@@ -58,7 +58,7 @@
  "desk.ai.copied": "コピーしました",
  "trouble.answer_empty": "この答えには絵のための言葉がありません。AI の答えを全部貼り付けてください。",
  "trouble.answer_is_the_letter": "これは AI に渡す文です。先に AI に送り、返ってきた答えを貼り付けてください。",
- "desk.first.english": "読めるのは英語だけです。日本語で伝えて、自分の AI に書いてもらいます。",
+ "desk.first.english": "読めるのは英語です。日本語で書けば、このパソコンが英語にします。",
  "desk.first.cannot": "このパソコンではまだ描けません",
  "desk.first.look_again": "もう一度確認する",
  "desk.first.smallest": "いちばん小さいモデルも動きません。",

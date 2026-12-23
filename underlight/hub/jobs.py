@@ -287,6 +287,20 @@ def arrived(prompt: str, place: int, file: str) -> None:
         _arrives(job, place, [file])
 
 
+def reworded(prompt: str, change: Callable[[Any], Any], version: Callable[[sheets.Version], sheets.Version]) -> bool:
+    """A node of ours found the words a drawing goes on with. `change` puts them into the graph and the document that are kept, and into the facts of its pieces. False when no such job is ours."""
+    with _changed:
+        job = _running.get(prompt)
+        if job is None:
+            return False
+        path = _kept(job.call, job.sheet, job.version)
+        places.write(path, json.dumps(change(places.read(path)), ensure_ascii=False))
+        job = _set(job, facts=tuple(change([dict(fact) for fact in job.facts])))
+        its = version(sheets.read(job.call, job.sheet).version(job.version))
+        sheets.change(job.call, job.sheet, job.version, prompt=its.prompt, written_by=its.written_by, wrote=its.wrote, pieces=tuple(replace(piece, facts=change(dict(piece.facts))) for piece in its.pieces))
+        return True
+
+
 def _share(job: Job, steps: dict[str, tuple[float, float]]) -> float:
     """How far it is, in steps. A part whose recipe weighs it counts as so many, and is there from the beginning, so that a long end is seen coming."""
     each = {name: (value / (whole or 1) * job.weights[name], job.weights[name]) if name in job.weights else (value, whole) for name, (value, whole) in steps.items()}

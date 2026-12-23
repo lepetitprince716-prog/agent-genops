@@ -18,6 +18,8 @@ from .fetch import Stopped, fetch, part_of, take_over
 from .folders import elsewhere, free, home, index, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
+_TELLS_SPEED = 50 * 10**6
+"""A small file is over before the connection is at full speed."""
 _going: dict[tuple[str, ...], str] = {}
 _starting = threading.Lock()
 
@@ -84,6 +86,17 @@ def size_to_fetch(call: Call, model: str) -> str:
     """How much of a model has to be downloaded, in words. Nothing when every file lies on this computer, wherever that is."""
     left = to_fetch(call, [model], index(call, {file["folder"] for file in files(model)}))[model] if model else 0
     return told_size(left) if left else ""
+
+
+def told_download(call: Call, size: float) -> str | dict[str, Any]:
+    """The same with the time it takes here, once something large was downloaded on this computer."""
+    speed = settings.read(call).get("models", {}).get("speed", 0)
+    return {"text": "models.size_and_time", "size": told_size(size), "count": max(1, round(size / speed / 60))} if speed else told_size(size)
+
+
+def _remember_speed(call: Call, size: int, seconds: float) -> None:
+    if size >= _TELLS_SPEED and seconds > 0:
+        settings.change(call, "models", speed=round(size / seconds))
 
 
 def _facts(call: Call, model: str = "") -> dict[str, Any] | None:
@@ -283,8 +296,11 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
                 progress.ask()
 
         report(0 if item.lying else item.arrived, "check" if item.lying else "download")
+        began = time.monotonic()
         if aside := _bring(call, owner, called(owner), item, report):
             damaged.append(kept.said(call, aside, item.target.name))
+        if not item.lying:
+            _remember_speed(call, item.file["bytes"] - item.arrived, time.monotonic() - began)
         past += item.file["bytes"]
         pace.start_again()
         left.discard(item.file["id"])

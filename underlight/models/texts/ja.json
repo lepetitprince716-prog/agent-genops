@@ -139,5 +139,6 @@
  "trouble.no_model_folder": "ComfyUI に書き込める {kind} フォルダーがありません。",
  "trouble.no_model_folder.check_computer": "パソコンを確認する",
  "models.fits.no_card": "{needed} GB のグラフィックボードが必要ですが、このパソコンにはありません。",
- "models.why.less_room": "空き容量が少ないため、いちばん小さい {name} を使います。"
+ "models.why.less_room": "空き容量が少ないため、いちばん小さい {name} を使います。",
+ "models.size_and_time": "{size}、ここでは約 {count} 分"
 }

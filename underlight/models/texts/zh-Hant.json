@@ -139,5 +139,6 @@
  "trouble.no_model_folder": "ComfyUI 裡沒有能寫入的 {kind} 資料夾。",
  "trouble.no_model_folder.check_computer": "檢查電腦",
  "models.fits.no_card": "需要 {needed} GB 的顯示卡，這台電腦沒有。",
- "models.why.less_room": "用 {name}，它最不佔空間，而這台電腦剩下的空間不多了。"
+ "models.why.less_room": "用 {name}，它最不佔空間，而這台電腦剩下的空間不多了。",
+ "models.size_and_time": "{size}，在這裡約 {count} 分鐘"
 }

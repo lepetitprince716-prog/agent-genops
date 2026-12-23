@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-import re
 import secrets
 from collections.abc import Iterable
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
-from ..models import RUNS, bundle, called, fit, fit_told, missing, standing_in, suits, told_size
-from . import beginning, holding, laying, shelf, takes, timing, wearing
-
-_NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+from ..models import RUNS, bundle, called, fit, fit_told, missing, standing_in, suits, told_download
+from ..words import BY
+from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
+from .foreign import here_first, reads
+from .shelf import for_another
 
 
 @operation()
@@ -68,7 +68,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         said = before.version.idea if before else ""
         given["idea"] = said if said and thing.kept.items() <= before.drew.items() else takes.in_words(call, chosen.takes, thing.kept) or said or call.say(f"card.{chosen.id}.name")
     given = _words(given, before if written_alike else None) if "words" in chosen.takes.values() else given
-    if thing.says and not given["written_by"] and before and given["prompt"] == before.version.prompt:
+    if thing.says and given["written_by"] in ("", BY) and not given.get("wrote") and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
     words = given["prompt"] or given["idea"]
@@ -77,10 +77,12 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         now = {"words_now": before.version.prompt} if before else {}
         now |= {"the_person_wrote": before.idea} if before and "idea" in before.turned else {}
         return Answer({"drawn": False, "writing": choice.advice, **now}, Next("make", {**asked, "model": choice.id, "prompt": "..."}, call.say("cards.next.write")))
-    _readable(call, words, chosen, choice, {name: given[name] for name in ("idea", "card", "settings", "sheet")})
+    sentence = "" if reads(choice, words) else words.removeprefix(choice.lead)
+    if sentence and (call.door == "chat" or chosen.page):  # an AI writes better English itself, and what is drawn elsewhere brings no text encoder
+        raise foreign.not_read(call, "words_need_ai", chosen, choice, given)
     if choice.model and (absent := missing(call, choice.model)):
         _runs(call, words, chosen, choice, given)
-        raise not_here(choice, absent, *_with_what_is_here(call, chosen, choice, given))
+        raise not_here(call, choice, absent, *_with_what_is_here(call, chosen, choice, given))
     chosen.ready(call, choice)
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
@@ -100,7 +102,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     version = sheets.add(call, paper.id, **wanted)
     several = chosen.several(words, set_to)
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
-    jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
+    graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
+    jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
     told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
@@ -133,7 +136,7 @@ def chosen_for(call: Call, card: shelf.Card, given: dict[str, Any], before: hold
         return card.choice(given["model"])
     if before and before.model:
         return card.choice(before.model)
-    if before and ("model" in before.version.touched or _reads(before.choice, words)):
+    if before and ("model" in before.version.touched or reads(before.choice, words)):
         return before.choice
     return changed or _suiting(call, card, words)
 
@@ -260,55 +263,22 @@ def _with_what_is_here(call: Call, card: shelf.Card, choice: shelf.Choice, given
     return (Repair("make", {name: value for name, value in for_another(card, other, given).items() if value}),) if other else ()
 
 
-def not_here(choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:
-    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), *instead, model=called(choice.model), files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
+def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:
+    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), *instead, model=called(choice.model), files=", ".join(file["name"] for file in absent), size=told_download(call, sum(file["bytes"] for file in absent)))
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
     """The model that suits this computer, or one that is here and reads these words when that one does not."""
     best = suits(call, card.choices)
-    if _reads(best, words):
+    if reads(best, words):
         return best
-    return next((c for c in card.choices if _reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
-
-
-def _reads(choice: shelf.Choice, words: str) -> bool:
-    """Words in quotation marks are lettering to be drawn, not words to be understood."""
-    return not choice.reads or not _NOT_LATIN.search(re.sub(r"[\"“「『].*?[\"”」』]", "", words))
-
-
-def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:
-    """A model that does not know the script draws something else entirely, so nothing is drawn."""
-    if _reads(choice, words):
-        return
-    model = called(choice.model) if choice.model and call.door != "page" else {"text": f"card.{card.id}.model.{choice.id}"}
-    if call.door == "chat":
-        raise Trouble("words_not_read", model=model)
-    letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()
-    other = _here_first(call, [c for c in card.choices if c.model and not c.reads])
-    raise Trouble("words_not_read" if other else "words_need_ai", *letter, *((Repair("make", for_another(card, other, given)),) if other else ()), model=model)
+    return next((c for c in card.choices if reads(c, words) and bool(c.model) == bool(best.model) and not (c.model and missing(call, c.model))), best)
 
 
 def _runs(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> None:
     """Nobody is asked to download a model that this computer cannot run."""
     if fit(call, choice.model) in RUNS:
         return
-    other = _here_first(call, [c for c in card.choices if c.model and _reads(c, words) and fit(call, c.model) in RUNS])
+    other = here_first(call, [c for c in card.choices if c.model and reads(c, words) and fit(call, c.model) in RUNS])
     again = (Repair("make", {name: value for name, value in for_another(card, other, given).items() if name not in ("prompt", "added", "written_by")}),) if other else ()  # words written for one model do not suit another
     raise Trouble("model_too_large", *again, model=called(choice.model), why=fit_told(call, choice.model))
-
-
-def _here_first(call: Call, choices: list[shelf.Choice]) -> shelf.Choice | None:
-    return next((choice for choice in choices if not missing(call, choice.model)), choices[0] if choices else None)
-
-
-def for_another(card: shelf.Card, choice: shelf.Choice, given: dict[str, Any]) -> dict[str, Any]:
-    """The same wish for another model, without the dials it does not have."""
-    def of(one: shelf.Choice) -> set[str]:
-        return {dial.id for dial in one.dials} | {control.id for control in card.own_controls(one)}
-
-    foreign = set().union(*(of(other) for other in card.choices)) - of(choice)
-    return {
-        **given, "model": choice.id, "settings": {name: value for name, value in given.get("settings", {}).items() if name not in foreign},
-        **({"asked_for": [name for name in given["asked_for"] if name not in foreign]} if "asked_for" in given else {}),
-    }

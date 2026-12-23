@@ -159,19 +159,11 @@ class Making(Desk):
         self.started.assert_not_called()
         self.assertEqual(sheets.recent(self.call("chat")), [])
 
-    def test_words_the_model_cannot_read_are_not_drawn(self):
-        for door, repairs in {"page": ["write_letter", "make"], "shell": ["make"], "chat": []}.items():
-            with self.assertRaises(Trouble) as caught:
-                drawing.make(self.call(door), "雨夜的橘猫", prompt="雨夜的橘猫", model="anima")
-            self.assertEqual([repair.do for repair in caught.exception.repairs], repairs)
-        self.started.assert_not_called()
-
-    def test_the_repair_draws_the_same_words_with_a_model_that_reads_them(self):
+    def test_an_ai_writes_the_english_itself(self):
         with self.assertRaises(Trouble) as caught:
-            drawing.make(self.call("page"), "雨夜的橘猫", model="anima", settings={"shape": "tall"})
-        answer = drawing.make(self.call("page"), **caught.exception.repairs[1].given)
-        version = sheets.read(self.call("page"), answer.result["sheet"]).version()
-        self.assertEqual((version.choice, version.prompt, CARD.standing(version.settings, CARD.choice("moss-turbo"))["shape"]), ("moss-turbo", "雨夜的橘猫", "tall"))
+            drawing.make(self.call("chat"), "雨夜的橘猫", prompt="雨夜的橘猫", model="anima")
+        self.assertEqual((caught.exception.code, caught.exception.repairs), ("words_not_read", ()))
+        self.started.assert_not_called()
 
     def test_foreign_letters_to_be_drawn_on_a_sign_are_no_foreign_words(self):
         drawing.make(self.call("chat"), "x", prompt='a bookshop, the sign reads "夜航书店"', model="anima")
@@ -195,9 +187,9 @@ class Making(Desk):
         with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"name": "big", "bytes": 1}] if model == "moss-turbo" else []):
             made = drawing.make(self.call("page"), "雨夜的橘猫").result
         self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss", "nobody loads the fast one who has the other")
-        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big", "bytes": 1}]), self.assertRaises(Trouble) as caught:
-            drawing.make(self.call("page"), "雨夜的橘猫")
-        self.assertEqual(caught.exception.code, "words_not_read")
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big", "bytes": 1}]):
+            made = drawing.make(self.call("page"), "雨夜的橘猫").result
+        self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "anima")
 
     def test_nobody_is_asked_to_download_what_does_not_run_here(self):
         absent = [{"name": "big", "bytes": 1}]

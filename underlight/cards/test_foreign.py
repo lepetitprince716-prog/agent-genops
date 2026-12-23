@@ -1,0 +1,92 @@
+import json
+from unittest import mock
+
+from underlight import words
+from underlight.cards import drawing, foreign, from_editor, shelf
+from underlight.cards.test_cards import Desk
+from underlight.hub import jobs, sheets
+from underlight.words.arriving import arrived
+
+SENTENCE, ENGLISH = "雨夜的橘猫", "An orange cat on a rainy night"
+
+
+class Foreign(Desk):
+    def drawn(self, idea=SENTENCE, **given):
+        made = drawing.make(self.call("page"), idea, **{"model": "anima", **given}).result
+        return made["sheet"], self.started.call_args.args
+
+    def node(self, graph, kind):
+        return next(((id, node["inputs"]) for id, node in graph.items() if node["class_type"] == kind), (None, None))
+
+    def test_one_press_draws_what_the_model_cannot_read(self):
+        sheet, (_, graph, *_) = self.drawn()
+        _, asked = self.node(graph, words.NODE)
+        self.assertEqual((asked["sentence"], graph[asked["clip"][0]]["class_type"]), (SENTENCE, "CLIPLoader"))
+        self.assertEqual(self.node(graph, words.PLAIN), (None, None))
+
+    def test_a_sentence_the_model_reads_goes_as_it_is(self):
+        for idea, model in (("an orange cat", "anima"), (SENTENCE, "moss"), (SENTENCE, "krea2"), ('a sign with "早安"', "anima")):
+            self.assertEqual(self.node(self.drawn(idea, model=model)[1][1], words.NODE), (None, None), (idea, model))
+
+    def test_every_card_with_a_model_that_reads_only_english_has_a_place_for_it(self):
+        asked = [(card, choice) for card in shelf.ours().values() for choice in card.choices if choice.reads]
+        self.assertGreaterEqual({card.id for card, _ in asked}, {"text_to_picture", "draft_wall", "circle_it", "flat_colours", "set_the_stage"})
+        for card, choice in asked:
+            graph = card.graph(choice, {"prompt": SENTENCE, "seed": 1})
+            _, its = self.node(foreign.in_english(graph, SENTENCE), words.NODE)
+            self.assertEqual(graph[its["clip"][0]]["class_type"], "CLIPLoader", card.id)
+
+    def running(self, sheet):
+        """The job as `jobs.start` would have begun it."""
+        _, graph, _, version, expected, canvas, facts, saves = self.started.call_args.args
+        jobs.keep(self.call("page"), graph, sheet, version, expected, canvas, facts, saves)
+        job = jobs.Job("p1", self.call("page"), sheet, version, graph, facts=tuple(facts))
+        patched = mock.patch.dict(jobs._running, {"p1": job})
+        patched.start()
+        self.addCleanup(patched.stop)
+        return self.node(graph, words.NODE)[0]
+
+    def test_the_sheet_holds_the_english_while_it_is_drawn_and_what_is_kept_has_no_node_of_ours(self):
+        sheet, _ = self.drawn()
+        node = self.running(sheet)
+        arrived("p1", {f"safe, {SENTENCE}": f"safe, {ENGLISH}"}, node)
+        its = sheets.read(self.call("page"), sheet).version()
+        self.assertEqual((its.idea, its.prompt, its.written_by), (SENTENCE, f"safe, {ENGLISH}", words.BY))
+        kept = json.loads(jobs._kept(self.call("page"), sheet, its.id).read_text(encoding="utf-8"))
+        self.assertNotIn(words.NODE, json.dumps(kept))
+        self.assertEqual(kept["graph"][node]["class_type"], words.PLAIN)
+        said = json.dumps(kept, ensure_ascii=False).replace(json.dumps({"idea": SENTENCE}, ensure_ascii=False)[1:-1], "")
+        self.assertNotIn(SENTENCE, said)
+        self.assertEqual(kept["canvas"]["extra"]["underlight"]["written_by"], words.BY)
+
+    def test_a_wall_tells_the_english_of_every_draft(self):
+        sheet, _ = self.drawn(card="draft_wall", settings={"count": 4})
+        node = self.running(sheet)
+        self.assertEqual(self.started.call_args.args[1][node]["inputs"]["sentence"], SENTENCE)
+        arrived("p1", {f"safe, {SENTENCE}": f"safe, {ENGLISH}"}, node)
+        self.assertEqual({fact["prompt"] for fact in jobs._running["p1"].facts}, {f"safe, {ENGLISH}"})
+
+    def test_a_sentence_nobody_understood_offers_the_ways_out(self):
+        sheet, _ = self.drawn()
+        self.running(sheet)
+        failure = jobs.Failure("underlight.words.english.NotUnderstood", SENTENCE, graph=jobs._running["p1"].graph)
+        trouble = jobs.explained(self.call("page"), failure)
+        self.assertEqual((trouble.code, [repair.do for repair in trouble.repairs]), ("words_not_understood", ["write_letter", "make"]))
+        again = drawing.make(self.call("page"), **trouble.repairs[1].given).result
+        its = sheets.read(self.call("page"), again["sheet"]).version()
+        self.assertEqual((again["sheet"], its.choice, its.prompt), (sheet, "moss-turbo", SENTENCE))
+
+    def test_a_run_from_the_editor_goes_the_same_way(self):
+        _, (_, graph, *_, canvas, _, _) = self.drawn("a cat")
+        mark = canvas["extra"]["underlight"]
+        words_in = next(id for id, name in mark["parts"].items() if name == "words")
+        said = {**graph, words_in: {**graph[words_in], "inputs": {"value": f"safe, {SENTENCE}"}}}
+        self.assertEqual(self.node(from_editor._understood(said, mark), words.NODE)[1]["sentence"], SENTENCE)
+        self.assertIs(from_editor._understood(graph, mark), graph)
+        self.assertIs(from_editor._understood(said, {**mark, "choice": "moss"}), said)
+        rebuilt = {id: node for id, node in said.items() if node["class_type"] != words.PLAIN}
+        self.assertIs(from_editor._understood(rebuilt, mark), rebuilt)
+
+    def test_foreign_words_the_person_wrote_into_the_prompt_are_put_into_english_too(self):
+        _, (_, graph, *_) = self.drawn("a cat", prompt=f"safe, {SENTENCE}")
+        self.assertEqual(self.node(graph, words.NODE)[1]["sentence"], SENTENCE)

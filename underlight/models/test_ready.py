@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from underlight.hub import operations, requests, tasks
+from underlight.hub import operations, requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.machine import Computer
@@ -98,6 +98,14 @@ class Downloads(Bench):
         self.assertHere()
         third = len(BODY) // 3
         self.assertEqual([line for line in self.server.log if "from" in line], ["breaks from 0", f"breaks from {third}", f"breaks from {2 * third}"])
+
+    def test_a_large_download_teaches_how_long_the_next_one_takes_here(self):
+        self.assertEqual(ready.told_download(self.call, 13 * 10**9), "13 GB")
+        self.listing("good")
+        self.get()
+        self.assertEqual(ready.told_download(self.call, 13 * 10**9), "13 GB", "a small file says nothing about it")
+        ready._remember_speed(self.call, 60 * 10**6, 6)
+        self.assertEqual(texts.worded("en", ready.told_download(self.call, 12 * 10**9)), "12 GB, about 20 min here")
 
     def test_a_part_that_continues_wrongly_is_not_trusted(self):
         self.listing("elsewhere", "good")

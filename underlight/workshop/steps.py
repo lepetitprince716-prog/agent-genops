@@ -127,7 +127,7 @@ def ready(card: OwnCard, call: Call) -> None:
     for its, choice, _ in _each(card):
         its.ready(call, choice)
         if choice.model and (absent := missing(call, choice.model)):
-            raise drawing.not_here(choice, absent)
+            raise drawing.not_here(call, choice, absent)
 
 
 def draw(card: OwnCard, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer:

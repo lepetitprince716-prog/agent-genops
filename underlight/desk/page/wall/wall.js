@@ -4,6 +4,7 @@ import { desk, isWall, nameOf, pictureAt, show, top, view } from '../state.js'
 import { act as ask, copyLetter, putOnTop, sendOrKeep } from '../actions.js'
 import { valueOf } from '../dials.js'
 import { act } from '../sign.js'
+import { HERE } from '../english.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('wall.css', import.meta.url).href }))
 
@@ -182,7 +183,7 @@ export function wallPress() {
 }
 
 /** Nobody wrote these pictures one by one: that is said, with the way to better ones. */
-export const fromOneLine = version => isWall(version) && !version.written_by && !version.settings.begins && new Set(version.pieces.map(piece => piece.facts.prompt)).size === 1
+export const fromOneLine = version => isWall(version) && ['', HERE].includes(version.written_by) && !version.settings.begins && new Set(version.pieces.map(piece => piece.facts.prompt)).size === 1
 
 export const toMyAi = () => h('div', { class: 'wall-note' }, h('p', { class: 'quiet' }, word('same_words')), h('button', { type: 'button', class: 'key low', onclick: () => copyLetter() }, say('desk.copy')))
 

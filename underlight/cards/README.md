@@ -13,6 +13,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `knobs.py` | what can be turned on a sheet, in one description for the page and the editor |
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
+| `foreign.py` | a sentence in a language the model does not read |
 | `takes.py`, `wearing.py` | what a card works on besides words, and what a picture wears |
 | `test_wishes.py` | what people say finds the right card or none |
 | `timing.py` | how long it takes on this graphics card |
@@ -44,7 +45,7 @@ The page compares what is written with the wishes of all cards in all languages.
 |---|---|
 | `graph`, `model`, `writing` | the three from above |
 | `seconds` | measured time by the name of the graphics card. No other card is ever told this number |
-| `reads` | the languages it reads. Left out: any. Words it cannot read are not sent to it |
+| `reads` | the languages it reads. Left out: any. A sentence it cannot read is put into English first, see `words/`. The graph then needs its `UnderlightWords` and its text encoder |
 | `lead` | put before plain words of a person. The words of an AI go as they are |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |
@@ -93,6 +94,6 @@ A new version keeps the values of the one before it as long as the model is the 
 
 ## What bites
 
-- Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, are allowed.
+- Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, go through as they are.
 - With plain words Anima likes to undress people. `safe, ` in front helps, and turns "my cat" back into a cat.
 - `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower, and the desk says so.

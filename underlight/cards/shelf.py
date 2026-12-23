@@ -345,6 +345,18 @@ def card(wanted: str) -> Card:
     return cards()[wanted]
 
 
+def for_another(card: Card, choice: Choice, given: dict[str, Any]) -> dict[str, Any]:
+    """The same wish for another model, without the dials it does not have."""
+    def of(one: Choice) -> set[str]:
+        return {dial.id for dial in one.dials} | {control.id for control in card.own_controls(one)}
+
+    foreign = set().union(*(of(other) for other in card.choices)) - of(choice)
+    return {
+        **given, "model": choice.id, "settings": {name: value for name, value in given.get("settings", {}).items() if name not in foreign},
+        **({"asked_for": [name for name in given["asked_for"] if name not in foreign]} if "asked_for" in given else {}),
+    }
+
+
 def is_wall(version: Version) -> bool:
     """Many pictures of which nobody has picked one yet."""
     card = cards().get(version.card)

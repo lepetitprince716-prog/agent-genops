@@ -139,5 +139,6 @@
  "trouble.no_model_folder": "ComfyUI has no folder for {kind} that can be written to.",
  "trouble.no_model_folder.check_computer": "Check the computer",
  "models.fits.no_card": "Needs a graphics card with {needed} GB. This computer has none.",
- "models.why.less_room": "{name}, because it takes the least space and there is little left."
+ "models.why.less_room": "{name}, because it takes the least space and there is little left.",
+ "models.size_and_time": "{size}, about {count} min here"
 }

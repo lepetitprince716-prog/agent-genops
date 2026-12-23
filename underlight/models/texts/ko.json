@@ -139,5 +139,6 @@
  "trouble.no_model_folder": "ComfyUI에 쓸 수 있는 {kind} 폴더가 없어요.",
  "trouble.no_model_folder.check_computer": "컴퓨터 확인",
  "models.fits.no_card": "{needed} GB 그래픽카드가 필요한데 이 컴퓨터에는 없어요.",
- "models.why.less_room": "남은 공간이 적어서 가장 작은 {name}을(를) 써요."
+ "models.why.less_room": "남은 공간이 적어서 가장 작은 {name}을(를) 써요.",
+ "models.size_and_time": "{size}, 여기서 약 {count}분"
 }

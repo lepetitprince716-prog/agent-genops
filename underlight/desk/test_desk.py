@@ -9,6 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
+from underlight import words
 from underlight.cards import pretend, shelf, test_wishes
 from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
@@ -86,10 +87,20 @@ class Drawing(Desk):
         self.do("draw", idea="a red fox", sheet=sheet)
         self.assertEqual((self.shape(sheet), self.top(sheet).touched), ("tall", ()))
 
-    def test_words_that_the_model_cannot_read_are_not_drawn(self):
-        trouble = operations.run("draw", {"idea": "沙滩上的一条狗", "model": "anima"}, self.call)["trouble"]
-        self.assertEqual((trouble["code"], [repair["do"] for repair in trouble["repairs"]]), ("words_not_read", ["write_letter", "make"]))
-        self.assertEqual(sheets.recent(self.call), [])
+    def test_a_sentence_put_into_english_stays_in_use_until_a_model_reads_the_sentence_itself(self):
+        sheet = self.do("draw", idea="沙滩上的一条狗", model="anima")["sheet"]
+        sheets.change(self.call, sheet, "v1", prompt="safe, a dog on a beach", written_by=words.BY)
+        self.do("draw", idea="沙滩上的一条狗", sheet=sheet, settings={"steps": 12})
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).written_by), ("safe, a dog on a beach", words.BY))
+        self.do("draw", idea="沙滩上的一条狗", sheet=sheet, model="moss")
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).written_by), ("沙滩上的一条狗", ""))
+
+    def test_english_that_the_person_changed_goes_along_to_every_model(self):
+        sheet = self.do("draw", idea="沙滩上的一条狗", model="anima")["sheet"]
+        sheets.change(self.call, sheet, "v1", prompt="safe, a dog on a beach", written_by=words.BY)
+        self.do("turn_by_hand", sheet=sheet, settings={"prompt": "safe, two dogs on a beach"})
+        self.do("draw", idea="沙滩上的一条狗", sheet=sheet, model="moss")
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).wrote), ("safe, two dogs on a beach", "safe, a dog on a beach"))
 
     def test_the_next_picture_starts_from_the_version_on_top(self):
         sheet = self.by_ai()

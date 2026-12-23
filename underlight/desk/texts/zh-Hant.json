@@ -58,7 +58,7 @@
  "desk.ai.copied": "複製好了",
  "trouble.answer_empty": "這段回答裡沒有給畫面的話。把 AI 的整段回答都貼進來。",
  "trouble.answer_is_the_letter": "這是寫給 AI 的那段話。先傳給它，再把它的回答貼回來。",
- "desk.first.english": "它只讀得懂英文。你用中文說，由你的 AI 寫成它要的話。",
+ "desk.first.english": "它讀的是英文。你用中文寫就好，這台電腦會幫你翻成英文。",
  "desk.first.cannot": "這台電腦還畫不了",
  "desk.first.look_again": "再看一次",
  "desk.first.smallest": "最小的模型它也跑不動。",

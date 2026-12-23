@@ -1,0 +1,32 @@
+# words: a sentence in the person's own language
+
+Anima and its relatives read only English. Somebody who writes in Chinese, Japanese or Korean gets a picture from the first press all the same: the text encoder that is loaded for the picture anyway, Qwen3 0.6B, puts the sentence into English on the way.
+
+| File | Does |
+|---|---|
+| `reading.py` | in which language somebody wrote, what is lettering, which words of it are known |
+| `known/<language>.json` | everyday words for pictures with their English |
+| `shots.json` | the examples the encoder is shown, in the language of the sentence |
+| `english.py` | asks, looks at the answer, asks in another way, or gives up with `NotUnderstood` |
+| `node.py` | `UnderlightInEnglish`, the node in the drawing |
+| `arriving.py` | puts the English in the place of the sentence, everywhere |
+
+## How it goes
+
+`cards/foreign.py` is the one place that decides: the model of a choice has `reads`, the words are foreign to it, and nobody wrote a prompt. Then the graph runs with this node where `UnderlightWords` stands otherwise. As soon as the English is there, the graph and the document in ComfyUI's hands are changed in place, so the finished picture holds plain English and `UnderlightWords`. The sheet gets the same as its `prompt`, `written_by` is `this computer`, and from then on it is a prompt like any other: another seed or another value translates nothing again.
+
+What an AI writes is never translated. A model that reads the sentence itself gets the sentence. A sentence that is mostly English keeps its English, and only the rest is put into it.
+
+An answer is used when it is not empty, endless, repeated or a copy of an example, has no foreign letters, and still has the numbers and the Latin names of the sentence. What stands in quotation marks is put back letter for letter. Of several answers the one that lost the fewest known words wins.
+
+## Adding words
+
+The encoder is small and invents what it does not know: without the list, bubble tea becomes a baby elephant. With the word it writes a good sentence, so a mistake is nearly always mended by an entry in `known/`. Write the word as it stands inside a sentence and its English as it should stand in a picture's description. Chinese is written in simplified characters; `traditional.txt` holds both forms of every character the list uses.
+
+## What bites
+
+- A short word stands inside longer ones: `キス` in `テキスト`, `马` in `马上`. The longest entry that begins at a place wins, so add the longer word, or leave the short one out. Korean words count only at the beginning of a word, and one syllable only before a particle.
+- An entry that comes through is searched by its first four letters, so `bookstore` counts for `bookshop`.
+- ComfyUI hands the same objects to every node that saves. A copy in `as_drawn` would leave the sentence in the picture.
+- The node never comes from ComfyUI's cache, or the sheet would never hear of the English.
+- On a processor alone a sentence takes 5 to 20 seconds.

@@ -18,6 +18,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/way.js` | every version by what was done to it, on one pencil line |
 | `page/own.js`, `colours/drop.js` | a picture of one's own: on its way, lifted out of its photo, and what it can become |
 | `page/guest.js` | the AI at the table: who it is, what it does, what it asks |
+| `page/english.js` | whose the English words are, and once that an AI writes better |
 | `page/lack.js` | a model that is not here yet |
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |

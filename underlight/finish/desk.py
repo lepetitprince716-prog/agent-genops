@@ -114,7 +114,7 @@ def _seen(call: Call, picture: Image.Image) -> list[Place]:
     if len(lying) < len(parts.NAMES):
         card = shelf.card(CARD)
         choice = suits(call, card.choices)
-        raise not_here(choice, missing(call, choice.model))
+        raise not_here(call, choice, missing(call, choice.model))
     colours = _colours(picture)
     with _one_at_a_time:
         return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__))

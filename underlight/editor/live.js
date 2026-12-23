@@ -140,10 +140,19 @@ export async function follow(paper) {
   news = null
   if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top))
   const laid = facts()
+  reworded(laid, top)
   laid.back = top.given_back
   laid.held = [...top.touched, ...(laid.held ?? laid.touched).filter(name => name === 'prompt')]
   table.take({ sheet: paper.id, version: top.id, turned: top.turned, outside: paper.outside, turns: paper.turns })
+  show()
   shows(top)
+}
+
+/** The sentence was put into English while its picture is being drawn. */
+function reworded(laid, { prompt, written_by, wrote }) {
+  if (prompt === laid.words) return
+  Object.assign(laid.document.extra.underlight, { prompt, written_by, wrote })
+  laid.words = prompt
 }
 
 function shows(top) {

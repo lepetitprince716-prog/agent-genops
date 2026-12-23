@@ -5,12 +5,14 @@ import sys
 import threading
 import time
 import uuid
+from copy import deepcopy
 from dataclasses import replace
 from itertools import count
 from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts, turned
-from . import holding, shelf, takes, timing
+from ..words import PLAIN
+from . import foreign, holding, shelf, takes, timing
 from .laying import in_order
 
 log = logging.getLogger("underlight")
@@ -28,11 +30,22 @@ def listen(call: Call) -> None:
         if not mark or asked.get("client_id") == jobs.CLIENT or mark.get("card") not in shelf.cards():
             return asked
         asked = {**asked, "prompt_id": asked.get("prompt_id") or str(uuid.uuid4()), "prompt": in_order(asked["prompt"])}
+        asked["prompt"] = _understood(asked["prompt"], mark)
         its = replace(call, language=texts.nearest(mark.get("language") or call.language))
-        threading.Thread(target=_take_over, args=(its, asked["prompt_id"], asked["prompt"], workflow, _progress), name="underlight editor run", daemon=True).start()
+        threading.Thread(target=_take_over, args=(its, asked["prompt_id"], *deepcopy((asked["prompt"], workflow)), _progress), name="underlight editor run", daemon=True).start()
         return asked
 
     server.add_on_prompt_handler(seen)
+
+
+def _understood(graph: dict[str, Any], mark: dict[str, Any]) -> dict[str, Any]:
+    """Words the model does not read are put into English on the way, as on every other door. Not on a sheet whose words the person rebuilt."""
+    choice = next((choice for choice in shelf.card(mark["card"]).choices if choice.id == mark.get("choice")), None)
+    said = next((id for id, name in mark.get("parts", {}).items() if name == "said"), "")
+    words = read_back(shelf.card(mark["card"]), graph, mark)[0] if choice else ""
+    if not words or foreign.reads(choice, words) or graph.get(said, {}).get("class_type") != PLAIN:
+        return graph
+    return in_order(foreign.in_english(graph, words.removeprefix(choice.lead)))
 
 
 def _take_over(call: Call, prompt: str, graph: dict[str, Any], workflow: dict[str, Any], progress: Any) -> None:
