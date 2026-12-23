@@ -23,6 +23,9 @@ const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'co
 
 const toolOf = card => card.opens === 'save_as' ? 'savingOn' : Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
 
+/** Whether the picture on the table can have this card's tool on it now. */
+export const canLie = card => Boolean(toolOf(card)) && !comesFirst(card) && !waitsForModel(card)
+
 /** Some leave the picture where it is and lie beside it with what one chooses. */
 export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'paperOn', 'gradeOn', 'movesOn', 'rowOn', 'apartOn', 'keepsOn'].includes(tool)
 
@@ -86,7 +89,7 @@ export const waitsForModel = card => ['lamps', 'places', 'things'].some(what => 
 
 function lay(card) {
   const tool = toolOf(card)
-  if (!tool || comesFirst(card) || waitsForModel(card)) return lie(card.id)
+  if (!canLie(card)) return lie(card.id)
   desk.hand = ''
   desk.entry = card.begins ? card.id : ''
   return hold(tool, nameOf(desk.sheet.id, top().id) + top().picture)

@@ -1,6 +1,6 @@
-import { coloursOf } from './palette.js'
+import { coloursOf, isColourful } from './palette.js'
 
-const SHOWN = 9
+const SHOWN = 9, MINE = 6
 
 /**
  * The second picture beside a drawing: a place to lay it, its colours under it, and the button that hands them over.
@@ -28,13 +28,7 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
   button.textContent = say(done ? 'colours.like.again' : 'colours.like.go')
   $('.mine').setAttribute('aria-label', say('colours.like.mine'))
   $('.drops').setAttribute('aria-label', say('colours.chart'))
-  $('.mine').append(...mine.map(one => {
-    const tile = document.createElement('button')
-    Object.assign(tile, { type: 'button', title: one.title, ariaLabel: one.title, onclick: () => show(one, true) })
-    tile.append(Object.assign(new Image(), { src: one.address, alt: '', loading: 'lazy' }))
-    tile.dataset.ref = one.ref
-    return tile
-  }))
+  offer()
   place.onclick = () => file.click()
   file.onchange = () => { bring(file.files[0]); file.value = '' }
   button.onclick = async () => {
@@ -43,7 +37,23 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
     if (element.isConnected) may()
   }
 
-  const may = () => { button.disabled = !open || !now || done && now.ref === chosen?.ref }
+  async function offer() {
+    for (const one of mine) {
+      const small = Object.assign(new Image(), { src: one.address, alt: '' })
+      if ($('.mine').children.length === MINE || !await small.decode().then(() => isColourful(small)).catch(() => false)) continue
+      const tile = document.createElement('button')
+      Object.assign(tile, { type: 'button', title: one.title, ariaLabel: one.title, onclick: () => show(one, true) })
+      tile.append(small)
+      tile.dataset.ref = one.ref
+      tile.setAttribute('aria-pressed', one.ref === now?.ref)
+      $('.mine').append(tile)
+    }
+  }
+
+  const may = () => {
+    button.disabled = !open || !now
+    button.hidden = done && (!now || now.ref === chosen?.ref)
+  }
 
   async function show(one, fresh) {
     const found = await fetch(one.address).then(answer => answer.blob()).then(coloursOf).catch(() => null)
@@ -73,5 +83,6 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
   }
 
   if (chosen) show(chosen, false)
+  may()
   return { element, bring, ready() { open = true; may() } }
 }

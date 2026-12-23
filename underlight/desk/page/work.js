@@ -9,7 +9,7 @@ import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { cardOf, comesFirst, held, liesBeside, linesCard, take, takes, toolOn, waitsForModel, writes } from './taking.js'
+import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, toolOn, waitsForModel, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { named } from './names.js'
@@ -85,6 +85,7 @@ function press() {
   if (card && isWall(version)) return { says: say('card.draft_wall.first'), off: true }
   if (card) {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
+    if (canLie(card)) return { says: card.name, go: () => take(card.id) }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
     const does = doing === card && card.gives !== 'model' && !waitsForModel(card) ? say('desk.draw') : doing.name
     if (lack) return { says: does, first: getting(lack), go: () => fetchFirst(lack.model, !waitsForModel(doing) && forCard(doing)), off: writes(doing) && !desk.next.trim() }

@@ -8,7 +8,7 @@ A drawing comes from paper, gets lines or colours, and stays the person's own: i
 | `colour_areas(colours)` | chat, page | colours areas at once, without a model. Without `colours` it gives a map with numbers. `close` draws a line across an open outline |
 | `open_colours` | page | what the page needs to change colours under the hand |
 | card `picture_to_lines` | all | clean ink after a picture, see-through and as SVG strokes |
-| card `flat_colours` | all | a model colours the drawing from words, and `flats` makes exact areas of it |
+| card `flat_colours` | all | a model colours the drawing from words or after another picture (`like`), and `flats` makes exact areas of it |
 
 | File | What it does |
 |---|---|
@@ -18,7 +18,7 @@ A drawing comes from paper, gets lines or colours, and stays the person's own: i
 | `chart.py`, `numbered.py`, `palette.py` | colours as they are given, the map with numbers, the colours of another picture |
 | `strokes_svg.py` | lines as strokes, one path along the middle of each |
 
-The page part is `desk/page/colours/`.
+The page part is `desk/page/colours/`; `beside.js` is the second picture whose colours a drawing gets (`cards/colours_from`). Any colour of the chart can be dragged onto another, and the two change places.
 
 ## What bites
 
@@ -27,6 +27,7 @@ The page part is `desk/page/colours/`.
 - Anima reads only English. The line patch wants dark lines on white; the other way round it paints a night.
 - Lines that close an outline are kept in the file of the areas. They all count together, since a figure may be open in two places.
 - `layers_file` writes the PSD when somebody saves before it is there.
+- After another picture the colours stay as the model chose them. Moving each area to the nearest main colour of that picture was tried: from 0.05 in OKLab on faces turned grey and pale stone turned pink, below that it changed nothing worth seeing.
 - Areas are found once per version. When `find_areas` changes, old versions keep their old areas.
 
 `python underlight/check.py drawings`

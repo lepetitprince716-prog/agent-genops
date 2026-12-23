@@ -4,7 +4,7 @@ import { act, sendOrKeep } from '../actions.js'
 import { hold } from '../taking.js'
 import { colours } from './colours.js'
 
-const FLATS = 'flat_colours', MINE = 6
+const FLATS = 'flat_colours', LOOKED_AT = 16
 /** The picture whose colours a drawing is to get, by sheet, until it was used. */
 const chosen = new Map()
 
@@ -15,15 +15,20 @@ async function laid(file) {
   const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
   if (!answer?.ok) return null
   const { name, subfolder } = await answer.json()
-  return { ref: `${subfolder}/${name}`, address: input(`${subfolder}/${name}`) }
+  return { ref: `${subfolder}/${name}`, address: address(`${subfolder}/${name}`) }
 }
 
-const input = ref => `/view?${new URLSearchParams({ type: 'input', subfolder: ref.split('/').slice(0, -1).join('/'), filename: ref.split('/').at(-1) })}`
+/** Where a file lies that ComfyUI knows by this name: in its input folder, or in the other with [output] behind it. */
+function address(ref) {
+  const [, path, type] = ref.match(/^(.*?)(?: \[(input|output)\])?$/)
+  return `/view?${new URLSearchParams({ type: type ?? 'input', subfolder: path.split('/').slice(0, -1).join('/'), filename: path.split('/').at(-1) })}`
+}
 
 function otherPicture(version, sheet) {
-  const mine = desk.sheets.filter(one => one.id !== sheet && one.picture && one.file).slice(0, MINE).map(one => ({ ref: one.id, address: pictureAt(nameOf(one.id, one.picture), one.file, 320), title: one.title }))
+  const used = version.settings?.like
+  const mine = desk.sheets.filter(one => one.id !== sheet && one.picture && one.file).slice(0, LOOKED_AT).map(one => ({ ref: one.id, address: pictureAt(nameOf(one.id, one.picture), one.file, 320), title: one.title }))
   return {
-    mine, lay: laid, chosen: chosen.get(sheet) ?? null, done: version.card === FLATS && Boolean(version.settings.like),
+    mine, lay: laid, chosen: chosen.get(sheet) ?? (used ? { ref: used, address: address(used) } : null), done: version.card === FLATS && Boolean(used),
     chose: one => chosen.set(sheet, one),
     async go(like) {
       const back = desk.entry

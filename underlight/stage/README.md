@@ -42,7 +42,7 @@ Reading also takes wishes, and writes down what they come to: `on` without `at`,
 
 ## Another door into this room
 
-A card of its own that begins with a certain stage, such as one person near, adds no second room. `solid/` does it already (`draw_from_here`).
+A card of its own that begins with a certain stage adds no second room. `BEGINS` in `desk.py` holds those stages by name, and `open_stage(begins=...)` puts one up: `cards/pose_first` begins with one person near and the poses beside. `solid/` comes in with a model (`draw_from_here`).
 
 - On the page: `setUp('', '', given)` of `desk/page/stage/mount.js`. `given` is what an operation of yours answers: `{**stage.opened(call, stage.read_stage({...})), "title": ...}`. With `"picked": "figure 1"` that person is in the hand at once: joints on the body, poses beside it. The sheet begins with the first change. The bare room is `setUp()`, a stage that lies on a sheet `setUp(sheet, version)`.
 - In a chat: `set_stage` with a `figure`, a `pose` and `joints`; `take_pose(picture, person, sheet)` for the pose in a picture; then `make(card="set_the_stage")`. A wish that becomes another card's door ends in these same calls.

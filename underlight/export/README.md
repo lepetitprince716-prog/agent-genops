@@ -15,6 +15,18 @@ A finished picture leaves the desk: `save_as` writes one file for the place it g
 
 Add it to `sizes.json` with the page where the size is written down. `save_as` takes its `id` at once. To put it on the page, name it in `SHOWN` in `places.py` and add `export.place.<id>` to the texts.
 
+## Paper by its size
+
+A place is also any size as one writes it, with who prints it behind: `30x40cm`, `4x6in photo`, `round 5cm`, `8.5x11in sheet`. `place_of` reads it.
+
+| Behind the size | The file |
+|---|---|
+| nothing | a PDF for a press: its inks, bleed, cutting marks. A round sticker has its cut as a line in the spot colour `CutContour` |
+| `photo` | a JPG of exactly that size, for a photo printer |
+| `sheet` | a PDF with the whole picture inside the edge a copier leaves white, to be printed at 100 % |
+
+`THINGS` holds what the page offers in the card `to_print`: a thing, who can print it, the sizes it comes in. `../desk/page/saving/paper.js` shows it at its true size beside a door or a hand.
+
 ## What bites
 
 - A copy for others is drawn anew and never copied. The file name counts too: it is made of the title on the poster and the place, not of the person's idea.

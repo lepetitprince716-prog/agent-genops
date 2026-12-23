@@ -10,6 +10,16 @@ export async function coloursOf(file) {
   return mainColours(on.getImageData(0, 0, sheet.width, sheet.height).data)
 }
 
+/** Whether there are colours to take: a line drawing and a grey scene have none. */
+export function isColourful(image) {
+  const on = new OffscreenCanvas(48, 48).getContext('2d')
+  on.drawImage(image, 0, 0, 48, 48)
+  const { data } = on.getImageData(0, 0, 48, 48)
+  let strong = 0
+  for (let at = 0; at < data.length; at += 4) strong += Math.max(data[at], data[at + 1], data[at + 2]) - Math.min(data[at], data[at + 1], data[at + 2]) > 30
+  return strong > 48 * 48 * 0.05
+}
+
 export function mainColours(pixels) {
   const bins = new Map()
   for (let at = 0; at < pixels.length; at += 4) {

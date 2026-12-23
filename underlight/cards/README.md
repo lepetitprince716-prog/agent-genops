@@ -35,6 +35,19 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 
 The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换成` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.
 
+## A card that opens another one
+
+Some wishes lead to a room that is there already, only with another beginning: a pose is a stage with one person near. Such a card has an `entry.json` in place of `card.json`, no graph and no model. In the envelope, among the wishes and in `list_cards` it is a card like any other; what comes out is a version of the card it opens.
+
+| Key | Meaning |
+|---|---|
+| `opens` | the card, or the operation, that does the work |
+| `begins` | what the page lays there first. `desk.entry` holds the id of the card while its tool is open |
+| `first` | `do` and `with`: how an AI begins |
+| `takes` | only when `opens` is an operation: what has to lie on the table |
+
+`pose_first` opens `set_the_stage`, `colours_from` opens `flat_colours` with its model `picture`, `to_print` opens `save_as`.
+
 ## Add a model to a card
 
 1. Put the graph into `<card>/graphs/`, with a `_sheet` as in `canvas/README.md`. Write out every setting of every node, defaults too: the editor sends them all, and a test compares.

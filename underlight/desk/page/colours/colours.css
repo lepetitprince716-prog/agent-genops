@@ -79,6 +79,8 @@ textarea:placeholder-shown { background: var(--slip-empty, #DCE6E4) }
   .like { grid-template-columns: minmax(0, 1fr) }
   .like > .beside { grid-area: auto; grid-template-columns: 104px minmax(0, 1fr); gap: 10px 14px; padding-top: 4px }
   .beside h3, .beside .mine, .beside .go, .beside .back { grid-column: 1 / -1 }
+  .done > .hand { order: 1 }
+  .done > .beside { order: 2; padding-top: 14px }
   .place { min-height: 84px; padding: 8px; font-size: 14px }
   .place:not(.full) { grid-column: 1 / -1 }
   .place img { max-height: 104px }

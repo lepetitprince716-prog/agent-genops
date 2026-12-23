@@ -357,6 +357,7 @@ class Entry:
     takes: dict[str, str] = field(default_factory=dict)
     wishes: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
+    controls = ()
     pictures = Card.pictures
 
 
