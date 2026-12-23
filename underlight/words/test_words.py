@@ -27,7 +27,7 @@ class Reading(unittest.TestCase):
             self.assertEqual(is_foreign(words), foreign, words)
 
     def test_the_language_is_that_of_the_sentence_and_not_of_the_sign(self):
-        for words, its in {"下雨的晚上": "zh", "写着「おはよう」的招牌": "zh", "雨の夜": "ja", "비 오는 밤": "ko", "看板에 고양이": "ko", "猫": "zh"}.items():
+        for words, its in {"下雨的晚上": "zh", "写着「おはよう」的招牌": "zh", "雨の夜": "ja", "비 오는 밤": "ko", "看板에 고양이": "ko", "猫": "zh", "夕立": "ja", "夜市": "zh"}.items():
             self.assertEqual(language(words), its, words)
 
     def test_the_longest_known_word_counts(self):
@@ -40,6 +40,10 @@ class Reading(unittest.TestCase):
     def test_one_syllable_of_korean_counts_only_as_a_word(self):
         self.assertEqual(known_words("비가 오고 용이 산에"), [("비가 오", "raining"), ("용", "dragon"), ("산", "mountain")])
         self.assertEqual(known_words("비밀 용기 산업"), [])
+
+    def test_one_sign_in_a_japanese_name_or_a_longer_word_is_not_that_word(self):
+        self.assertEqual(known_words("千夏が列車を待つ"), [("待つ", "waiting")])
+        self.assertEqual(known_words("夏の海"), [("夏", "summer"), ("海", "sea")])
 
     def test_every_list_is_in_plain_english(self):
         for language_ in ("zh", "ja", "ko"):
@@ -84,6 +88,11 @@ class English(unittest.TestCase):
         self.assertEqual((said, len(asked)), ("An otter wearing a scarf", 2))
         self.assertIn("Idea: 戴 scarf 的水獭\n", asked[1])
         self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter")
+
+    def test_another_form_of_a_word_is_the_same_word(self):
+        for words, answer in {"坐在屋顶上": "Someone sits on a roof", "骑马的人": "Someone rides a horse", "奔跑的狗": "A dog runs", "挥手": "Someone waves", "游泳": "Someone swims", "小狗": "Puppies", "书店": "A bookstore"}.items():
+            said, asked = self.said(f"{words}吧", f" {answer}\n")
+            self.assertEqual((said, len(asked)), (answer, 1), words)
 
     def test_a_thing_out_of_the_examples_that_nobody_asked_for_is_not_wanted(self):
         self.assertEqual(self.said("소파 옆에 의자", " A chair on a penguin beside a sofa\n", " A chair beside a sofa\n")[0], "A chair beside a sofa")

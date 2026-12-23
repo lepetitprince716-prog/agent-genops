@@ -198,4 +198,9 @@ def _in_examples(its: str) -> frozenset[str]:
 
 
 def _parts_of(english: str) -> set[str]:
-    return {re.sub(r"(?:ing|es|s)$", "", word) if len(word) < 7 else word for word in re.findall(r"[a-z]{3,}", english.lower().replace("-", ""))} - _SMALL
+    return {_stem(word) for word in {*re.findall(r"[a-z]{3,}", english.lower().replace("-", ""))} - _SMALL}
+
+
+def _stem(word: str) -> str:
+    """Sits and sitting, rides and riding."""
+    return re.sub(r"(?<=[a-z]{3})(?:es|ed|s|e)$", "", re.sub(r"(?<=[a-z]{2})(?:([bdgmnpt])\1|(?<=[a-z]{3}))ing$", r"\1", word))

@@ -27,10 +27,13 @@ def is_foreign(words: str) -> bool:
 
 
 def language(words: str) -> Language:
-    """Kana or Hangul settle it. Han alone is Chinese: Japanese without any kana is a word or two, and those are written alike."""
+    """Kana or Hangul settle it. Signs alone are Japanese only when our Japanese list knows more of them than the Chinese one."""
     plain = without_lettering(words)
     kana, hangul = (len(re.findall(f"[{script}]", plain)) for script in (_KANA, _HANGUL))
-    return "ko" if hangul > kana else "ja" if kana else "zh"
+    if kana or hangul:
+        return "ko" if hangul > kana else "ja"
+    chinese, japanese = (sum(len(word) for word, _ in _known_in(plain, its)) for its in ("zh", "ja"))
+    return "ja" if japanese > chinese else "zh"
 
 
 def lettering(words: str) -> list[str]:
@@ -45,8 +48,10 @@ def is_mostly_english(words: str) -> bool:
 
 def known_words(words: str) -> list[tuple[str, str]]:
     """The words of ours that stand in it with their English, in their order. The longest one counts where several begin."""
-    text = without_lettering(words)
-    its = language(text)
+    return _known_in(without_lettering(words), language(words))
+
+
+def _known_in(text: str, its: Language) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     pattern, english = _known(its)
     for match in pattern.finditer(text.translate(_TRADITIONAL) if its == "zh" else text):
@@ -62,6 +67,8 @@ def _known(its: Language) -> tuple[re.Pattern[str], dict[str, str]]:
     longest = sorted(english, key=len, reverse=True)
     if its == "ko":  # its words begin after a space, and one syllable stands inside countless others
         return re.compile(r"(?<![\uac00-\ud7af])(?:" + "|".join(word + _AFTER_ONE_SYLLABLE if len(word) == 1 else re.escape(word) for word in longest) + ")"), english
+    if its == "ja":  # one sign beside another is a part of a longer word or of a name
+        return re.compile("|".join(rf"(?<![{_HAN}]){word}(?![{_HAN}])" if len(word) == 1 else re.escape(word) for word in longest)), english
     return re.compile("|".join(map(re.escape, longest))), english
 
 
