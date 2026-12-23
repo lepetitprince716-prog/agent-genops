@@ -62,6 +62,7 @@ def bring_drawing(
     whole: Annotated[bool, "Keep the whole photo, with the table around the paper."] = False,
 ) -> Answer:
     """Put the person's own drawing on a new sheet. When it lies on paper, the paper is found, laid straight and taken away; the marks stay exactly as they were drawn, pencil as pencil. Any other picture comes as it is. The file itself is left alone."""
+    from ..drawers import picture_file
     from . import files
 
     path = _file(call, file)
@@ -77,7 +78,7 @@ def bring_drawing(
     else:
         files.write(target, came.marks[..., :3], came)
     first = _laid_down(call, paper.id, target, came, ())
-    drawn = None if whole else files.drawing(target)
+    drawn = None if whole or picture_file.read(path).texts.keys() & {"workflow", "prompt"} else files.drawing(target)  # what a program drew is no photo of paper
     told = {"sheet": paper.id, "version": first.id, "size": "%dx%d" % came.size, "drawing": drawn is not None}
     if drawn is None:
         return Answer(told, Next("look", {"sheet": paper.id}, call.say("drawings.next.whole" if whole else "drawings.next.picture")))

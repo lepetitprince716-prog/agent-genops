@@ -70,7 +70,11 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
       const about = say('lettering.fonts', { size: size(bytes) })
       tell(about, 0)
       if (!fetching.has(script)) fetching.set(script, fetchFonts(script, share => tell(about, share)).finally(() => fetching.delete(script)))
-      if (!await fetching.get(script)) return tell('') ?? false
+      if (!await fetching.get(script)) {
+        tell(say('lettering.no_fonts'))
+        $('.told').append(element('button', { type: 'button', textContent: say('lettering.fetch_again'), onclick: () => arrange() }))
+        return false
+      }
       for (const face of missing) face.ready = true
       learn(faces.filter(face => face.ready))
       tell('')

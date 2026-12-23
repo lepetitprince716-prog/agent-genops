@@ -44,7 +44,7 @@ def build(work: Work, id: str, name: str, promise: str, lies_in: str, outside: l
             "format": 1, "kind": "workflow", "name": name, "promise": promise, "from": {key: value for key, value in asdict(work.source).items() if value},
             "called": {**{knob.id: {"is": knob.base, **({"of": knob.of} if knob.of else {})} for knob in work.knobs}, **{key: {"said": value} for key, value in called.items()}},
             "inside": [kept(replace(knob, to=tuple(_moved(place, part) for place in knob.to), options=tuple(_tried(knob)) if knob.kind == "choice" else ())) for knob in left], "parts": laid.pop("titles"), "stages": laid.pop("stages"),
-            "needs": {"nodes": sorted({node["class_type"] for node in graph.values() if not _is_core(work, node["class_type"])}), "packs": list(work.needs.here)},
+            "needs": {"nodes": sorted({node["class_type"] for node in graph.values() if not _is_core(work, node["class_type"])}), "packs": list(work.needs.here), **({"models": pages} if (pages := needs.with_pages(work.needs.models, work.document)) else {})},
             "came_as": {part[node]: node for node in work.graph},
         },
     }

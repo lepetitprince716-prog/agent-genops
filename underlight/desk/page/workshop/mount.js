@@ -6,20 +6,28 @@ import { hold } from '../taking.js'
 import { openDrawer } from '../drawer.js'
 import { readingSheet, startReading } from './reading.js'
 import { keepingSheet, startKeeping } from './keeping.js'
+import { aside, changingSheet, lacks, lies, look, lookAside, startChanging, takeOut } from './changing.js'
 import { act } from './parts.js'
+import { relight } from '../light.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: '/underlight/page/workshop/workshop.css' }))
 
-desk.leaves = { reading: readingSheet, keeping: keepingSheet }
-desk.workflows = { bring: bringWorkflow, carries }
+desk.leaves = { reading: readingSheet, keeping: keepingSheet, changing: changingSheet }
+desk.workflows = { bring: bringWorkflow, carries, carried: carriedNote, aside }
 
 const line = h('section', { id: 'own-cards', 'aria-live': 'polite', hidden: true })
 $('work').append(line)
+
+// the sheet comes up from below, and its light with it
+$('spread').addEventListener('animationend', relight)
 
 /** The new names of a card have to be there before it is shown. */
 async function learnNames() {
   await speak(spoken())
   await desk.learnCards?.()
+  const mine = inHand()
+  if (mine && !desk.changing) look(mine.id)
+  lookAside()
   show()
 }
 
@@ -61,38 +69,82 @@ function waitForHand() {
   hold('slipOn', nameOf(sheet, version.id) + version.picture)
 }
 
+const inHand = () => desk.cards.find(card => card.own && card.id === (desk.hand || !desk.sheet && desk.card?.id))
+
+let looked = ''
+/** A file that was put into its folder by hand, or came down, is there the next time somebody looks. */
+view(() => {
+  const mine = desk.opened && inHand(), key = mine ? `${mine.id} ${Object.values(desk.tasks).filter(task => task.state === 'done').length}` : ''
+  if (key === looked) return
+  looked = key
+  if (mine) look(mine.id)
+})
+addEventListener('focus', () => { const mine = inHand(); if (mine && lacks(mine.id).length) look(mine.id) })
+view(() => { if (desk.opened && !desk.putAway) { desk.putAway = []; lookAside() } })
+
 const isHere = () => desk.running?.sheet === desk.sheet?.id && desk.sheet
 const refused = new Set()
+
+/** What is missing is told where every way to it lies, not in a note above the words. */
+view(() => {
+  const mine = desk.trouble?.code.startsWith('own_card_lacks') && desk.trouble.tried !== 'change_card' && inHand()
+  if (!mine || desk.changing) return
+  desk.trouble = null
+  startChanging(mine.id)
+})
+
+let shown = ''
+/** A card that was just made may lie below the edge of its envelope. */
+view(() => {
+  if (!desk.fresh || desk.fresh === shown) return
+  requestAnimationFrame(() => {
+    const card = document.querySelector('#spread .card.fresh')
+    if (card) { shown = desk.fresh; card.scrollIntoView({ block: 'center' }) }
+  })
+})
 
 view(() => {
   follow()
   const { steps, keep = [], brought } = isHere() ? desk.running : {}
   const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && desk.carries
   const could = !steps && keep.length + Boolean(brought) > 1 && keep.length && top()?.state === 'done' && !refused.has(desk.sheet.id)
-  const mine = desk.cards.find(card => card.own && card.id === (desk.hand || !desk.sheet && desk.card?.id))
-  const kind = steps ? 'steps' : carried ? 'carried' : could && !mine ? 'could' : mine ? 'mine' : ''
+  const mine = inHand(), beside = document.body.classList.contains('own') && document.body.classList.contains('flanked')
+  if (mine || desk.gone && desk.gone.on !== lies()) desk.gone = null
+  const kind = steps ? 'steps' : carried ? beside ? '' : 'carried' : mine ? 'mine' : desk.gone ? 'gone' : could ? 'could' : ''
   line.hidden = !kind || Boolean(desk.open)
-  const key = JSON.stringify([kind, spoken(), steps, carried?.file, keep.length, top()?.state, mine?.id, desk.given === mine?.id])
+  const key = JSON.stringify([kind, spoken(), steps, carried?.file, keep.length, top()?.state, mine?.id, mine && lacks(mine.id), desk.given?.card === mine?.id, desk.gone])
   if (line.dataset.key === key) return
   line.dataset.key = key
-  line.replaceChildren(...!kind ? [] : kind === 'mine' ? ofMine(mine) : kind === 'steps' ? going(steps) : kind === 'carried'
-    ? [h('p', {}, say('workshop.page.carried')), act('inside', say('workshop.page.look'), { onclick: () => { desk.carries = null; startReading({ file: carried.file, picture: carried.address }) } })]
+  line.replaceChildren(...!kind ? [] : kind === 'mine' ? ofMine(mine) : kind === 'steps' ? going(steps) : kind === 'carried' ? carriedNote()
+    : kind === 'gone' ? [h('p', {}, say('workshop.page.is_away', { name: desk.gone.name })), act('undo', say('workshop.page.take_out'), { onclick: () => takeOut(desk.gone.put_away) })]
     : [h('p', {}, say('workshop.page.could_keep', { count: keep.length })), act('file', say('workshop.page.keep'), { onclick: () => startKeeping(desk.running) }), h('button', { type: 'button', class: 'key low', onclick: () => { refused.add(desk.sheet.id); show() } }, say('workshop.page.not_now'))])
 })
 
-/** A card of the person's own in their hand: it can be given to somebody, and put away. */
+/** A picture that carries its workflow says so where its paper would be spoken of. */
+function carriedNote() {
+  const its = desk.sheet && desk.carries?.sheet === desk.sheet.id && desk.carries
+  return its && [h('p', {}, say('workshop.page.carried')), act('file', say('workshop.page.look'), { onclick: () => { desk.carries = null; startReading({ file: its.file, picture: its.address }) } })]
+}
+
+/** A card of the person's own in their hand: what it still needs, and what one can do with the card itself. */
 function ofMine(card) {
+  const missing = lacks(card.id), given = desk.given?.card === card.id
   return [
-    h('p', {}, say(desk.given === card.id ? 'workshop.page.given' : 'workshop.page.yours', { name: card.name })),
-    act('save', say('workshop.page.give'), { onclick: async () => {
-      const made = await send('give_card', { card: card.id })
-      if (!made) return
-      desk.given = card.id
-      h('a', { href: made.show, download: `${card.name}.json` }).click()
-      show()
-    } }),
-    h('button', { type: 'button', class: 'key low', onclick: async () => { if (await send('put_card_away', { card: card.id })) { Object.assign(desk, { hand: '', card: desk.cards.find(other => other.id === 'text_to_picture') ?? desk.cards[0] }); show() } } }, say('workshop.page.put_away'))
+    given ? h('p', {}, say('workshop.page.given', { file: desk.given.file })) : missing.length ? h('p', {}, say('workshop.page.lacks', { what: missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' …' : '') })) : h('span', { class: 'free' }),
+    missing.length ? act('save', say('workshop.page.get'), { onclick: () => startChanging(card.id) }) : act('tune', say('workshop.page.change'), { onclick: () => startChanging(card.id) }),
+    act('file', say('workshop.page.give'), { onclick: () => give(card) })
   ]
+}
+
+/** ComfyUI names the file by itself when it is only linked, so it is fetched first. */
+async function give(card) {
+  const made = await send('give_card', { card: card.id })
+  if (!made) return
+  const file = made.file.split(/[\\/]/).pop(), address = URL.createObjectURL(await (await fetch(made.show)).blob())
+  h('a', { href: address, download: file }).click()
+  setTimeout(() => URL.revokeObjectURL(address), 60000)
+  desk.given = { card: card.id, file }
+  show()
 }
 
 function going(steps) {

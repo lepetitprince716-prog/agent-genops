@@ -9,7 +9,7 @@ from ..cards import shelf
 from ..cards.dials import SIZE, Dial, whole
 from ..hub import Call, Trouble, near, places
 from . import knobs, making, needs
-from .own_card import FOLDER, OwnCard, plainly
+from .own_card import FOLDER, OwnCard, named, plainly
 
 File = dict[str, Any]
 
@@ -105,6 +105,34 @@ def _shown(draft: Draft) -> list[knobs.Knob]:
             found.append(knobs.Knob(name, base, kinds.get(name) or ("choice" if dial.get("tried") else "number"), draft.graph[node]["inputs"][port], tuple(to), low=dial.get("low", 0), high=dial.get("high", 0), step=dial.get("step", 0), options=tuple(dial.get("tried", ()))))
     order = [*dials, *kinds]
     return sorted(found, key=lambda knob: order.index(knob.id))
+
+
+def on_page(draft: Draft, language: str) -> list[File]:
+    """Every setting as a page shows it, those outside first. Width and height are one to a person."""
+    if not draft.graph:
+        return _on_page_of_steps(draft, language)
+    called = draft.own.get("called", {})
+    every = [*((knob.id, knob.value, True) for knob in _shown(draft)), *((kept["id"], kept["value"], False) for kept in draft.own["inside"])]
+    height = next((value for id, value, _ in every if id == "height"), None)
+    return [
+        {"id": id, "name": named({"is": id, **{name: said for name, said in called.get(id, {}).items() if name != "of"}}, language), "of": called.get(id, {}).get("of", ""), "value": f"{value} × {height}" if id == "width" and height else value, "out": out}
+        for id, value, out in every if id != "height" or not any(other == "width" for other, *_ in every)
+    ]
+
+
+def _on_page_of_steps(draft: Draft, language: str) -> list[File]:
+    own, found = draft.own, []
+    for number, step in enumerate(own["steps"], 1):
+        card = shelf.card(step["card"])
+        choice = card.choice(step["model"])
+        now = {**card.tested(choice), **step["settings"]}
+        for dial in choice.dials:
+            if dial.id == "height" or number > 1 and dial.id == "width":  # a later picture has the size of the one before it
+                continue
+            id = dial.id if number == 1 else f"{dial.id}_{number}"
+            out = id not in own.get("hidden", ()) if number == 1 else id in own.get("out", ())
+            found.append({"id": id, "name": named({"is": dial.id}, language), "of": draft.call.say(f"card.{card.id}.name"), "value": f"{now['width']} × {now['height']}" if dial.id == "width" else now.get(dial.id), "out": out})
+    return sorted(found, key=lambda one: not one["out"])
 
 
 def _set(draft: Draft, knob: knobs.Knob, value: Any) -> knobs.Knob:

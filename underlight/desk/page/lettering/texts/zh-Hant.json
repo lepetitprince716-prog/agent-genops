@@ -25,5 +25,7 @@
  "lettering.voice.tale": "哥德花體",
  "lettering.voice.quiet": "纖細安靜",
  "lettering.back_to_ours": "回到原本的字級",
- "lettering.change": "改文字"
+ "lettering.change": "改文字",
+ "lettering.no_fonts": "這些字要用的字型沒下載完，字還擺不上去。",
+ "lettering.fetch_again": "繼續下載"
 }

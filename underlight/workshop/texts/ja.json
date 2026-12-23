@@ -43,8 +43,8 @@
  "trouble.own_card_lacks_nodes.add_pack": "ノードパックを追加する",
  "trouble.own_card_lacks_model": "「{card}」に必要なモデル {file} が、まだこのパソコンにありません（{size}）。",
  "trouble.own_card_lacks_model.get_ready": "ダウンロードする",
- "trouble.own_card_lacks_file": "「{card}」に必要なモデル {file} がこのパソコンになく、入手先もわかりません。{folder} フォルダーに入れるか、同じ種類の別のモデルで代わりにします。ここにあるもの：{like}。",
- "trouble.own_card_lacks_file.change_card": "別のモデルで代わりにする",
+ "trouble.own_card_lacks_file": "「{card}」に必要なモデル {file} がこのパソコンにありません。見つけたら {folder} に入れてください。{other} で代わりに描くこともできます。絵の感じは変わります。",
+ "trouble.own_card_lacks_file.change_card": "{other} で代わりに描く",
  "trouble.no_such_knob": "このワークフローに {given} という設定はありません。近いもの：{nearest}。",
  "trouble.too_many_knobs": "外に出す設定が {given} 個では多すぎます。{most} 個までにして、残りは中に置きます。",
  "trouble.saves_nothing": "「{title}」は保存できるものを作らないので、カードにできません。",
@@ -84,5 +84,10 @@
  "workshop.editor.read": "正確に読めました",
  "workshop.editor.read_back": "このタブを閉じて、机に戻って続けられます。",
  "trouble.no_editor_open": "ワークフローを開いたエディターから返事がありません。ブラウザーで開いて表示しておくか、ファイルを指定してください。",
- "trouble.no_editor_open.read_workflow": "ファイルを指定する"
+ "trouble.no_editor_open.read_workflow": "ファイルを指定する",
+ "trouble.own_card_lacks_only": "「{card}」に必要なモデル {file} がこのパソコンにありません。見つけたら {folder} に入れてください。",
+ "trouble.no_card_put_away": "しまってあるカードはありません。",
+ "workshop.next.take_out": "いつでも戻せます。",
+ "workshop.model.controlnet": "ControlNet",
+ "workshop.knob.upscale_method": "拡大方法"
 }

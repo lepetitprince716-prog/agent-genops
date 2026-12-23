@@ -25,5 +25,7 @@
  "lettering.voice.tale": "物語の古い文字",
  "lettering.voice.quiet": "細くて静かな",
  "lettering.back_to_ours": "元の大きさに戻す",
- "lettering.change": "文字を直す"
+ "lettering.change": "文字を直す",
+ "lettering.no_fonts": "この文字の書体がまだそろっていません。",
+ "lettering.fetch_again": "続きから取る"
 }

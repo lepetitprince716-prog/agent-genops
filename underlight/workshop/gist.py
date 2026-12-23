@@ -5,6 +5,7 @@ import re
 from dataclasses import replace
 from typing import Any
 
+from . import needs
 from .knobs import Knob
 from .own_card import named
 from .work import Work
@@ -91,8 +92,8 @@ def facts(work: Work, language: str) -> dict[str, Any]:
     return {
         "id": work.id, "title": work.source.title, "by": work.source.by, "page": work.source.page, "note": work.source.said, "parts": len(work.graph),
         "takes": [*(["words"] if wanted else []), *(kind for _, _, kind in work.media)], "gives": work.gives, "words": [str(work.graph[name]["inputs"][port]) for name, port in wanted[:1]],
-        "models": [{"file": one.file, "here": bool(one.here), "as": one.here if one.here != one.file else "", "size": one.size, "bundle": one.bundle, "page": one.page, "like": one.like} for one in work.needs.models],
+        "models": [needs.told(one, language) for one in work.needs.models],
         "packs": [{"name": one.name, "offer": one.offer, "page": one.page, "nodes": one.nodes} for one in work.needs.packs], "packs_here": work.needs.here,
-        "knobs": [{"id": one.id, "name": named({"is": one.base, "of": one.of}, language), "value": one.value} for one in _to_a_person(work.knobs)],
+        "knobs": [{"id": one.id, "name": named({"is": one.base}, language), "of": one.of, "value": one.value} for one in _to_a_person(work.knobs)],
         "doubtful": sorted({work.wiring.shown(name) for name in work.doubtful}),
     }

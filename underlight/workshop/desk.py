@@ -7,10 +7,11 @@ import time
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import urlencode
 
 from ..cards import on_top, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, events, near, operation, places, settings, sheets
-from . import carried, changing, gist, giving, making, needs, running, steps, work
+from . import carried, changing, faces, gist, giving, making, needs, running, steps, work
 from .own_card import FOLDER, OwnCard, look_again, plainly
 
 _CARD = "The id of the card. Empty: the one made last."
@@ -22,7 +23,7 @@ _EDITOR_ANSWERS = 12
 def list_own_cards(call: Call) -> Answer:
     """The cards the person made themselves, and the workflow that was read last."""
     own = [card for card in shelf.cards().values() if isinstance(card, OwnCard)]
-    return Answer({"own_cards": [{"id": card.id, "name": card.own["name"], "envelope": card.envelope, "takes": card.takes, "from": card.own.get("from", {}).get("title", "")} for card in own]})
+    return Answer({"own_cards": [{"id": card.id, "name": card.own["name"], "envelope": card.envelope, "takes": card.takes, "from": card.own.get("from", {}).get("title", "")} for card in own], **({"put_away": away} if (away := cards_put_away(call)) else {})})
 
 
 @operation()
@@ -75,9 +76,10 @@ def open_workflow(
     workflow: Annotated[str, "The number it was read under before, when it was opened in the editor to be read exactly."] = "",
 ) -> Answer:
     """Read a workflow that lies in the browser: dropped on the page, or open in ComfyUI's editor."""
-    source = work.again(call, workflow).source if workflow else None
+    before = work.again(call, workflow) if workflow else None
     given = {"workflow": document, "output": job} if job else document
-    found = work.read(call, carried.from_json(given, title or (source.title if source else "")), source, workflow)
+    came = replace(carried.from_json(given, title or (before.source.title if before else "")), picture=before.picture if before else "")
+    found = work.read(call, came, before.source if before else None, workflow)
     events.tell("workflow", workflow=found.id)
     return read_workflow(call, workflow=found.id)
 
@@ -107,10 +109,11 @@ def make_card(
     found = work.again(call, workflow)
     if found.card:
         return _taken_in(call, found.card, name)
-    id = free_id(name)
-    card, graph = making.build(found, id, name.strip(), promise.strip(), envelope, outside, {})
+    id, name = free_id(name), free_name(name)
+    card, graph = making.build(found, id, name, promise.strip(), envelope, outside, {})
     card["own"] |= {"writing": writing.strip(), "came_with": _came_with(found)}
     keep(call, id, card, graph)
+    faces.of_file(call, id, found.picture)
     if models:
         draft = changing.Draft(call, shelf.card(id))
         changing.stand_in(draft, models)
@@ -135,8 +138,8 @@ def keep_steps(
         raise Trouble("no_steps_yet", sheet=paper.title)
     done = steps.taken_from(way)
     last = shelf.card(done[-1]["card"])
-    id = free_id(name)
-    own = {"format": 1, "kind": "steps", "name": name.strip(), "promise": promise.strip(), "steps": [dict(step) for step in done]}
+    id, name = free_id(name), free_name(name)
+    own = {"format": 1, "kind": "steps", "name": name, "promise": promise.strip(), "steps": [dict(step) for step in done]}
     keep(call, id, {"id": id, "envelope": envelope if envelope in shelf.ENVELOPES else last.envelope if len(done) == 1 or brought else "draw", "own": own})
     _show(call, id, paper, version, brought)
     card = shelf.card(id)
@@ -195,8 +198,10 @@ def change_card(
     if then:
         changing.add_step(draft, str(then.get("card", "")), dict(then.get("settings") or {}), str(then.get("words", "")))
     for name, said in called.items():
-        if name in ("name", "promise"):
-            draft.own[name] = said.strip()
+        if name == "name" and said.strip():
+            draft.own["name"] = free_name(said, its.id)
+        elif name == "promise":
+            draft.own["promise"] = said.strip()
         else:
             draft.own.setdefault("called", {}).setdefault(name, {"is": name})["said"] = said.strip()
     if envelope:
@@ -273,26 +278,86 @@ def give_card(
     file, cleaner = giving.packed(call, its, by, terms)
     folder = call.places.output / "underlight" / "cards"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{its.id}.json"
+    name = re.sub(r"[^\w .()+-]+", "", its.own["name"])[:60].strip(" .")
+    path = folder / f"{name or its.id}.json"
     path.write_text(json.dumps(file, ensure_ascii=False), encoding="utf-8", newline="\n")
     words = [f"{step['card']}: {step['prompt']}" for step in its.steps[1:] if step.get("prompt")]
     return Answer({
         "file": str(path), "name": its.own["name"], "opens_in": "any ComfyUI, and as a card on a desk" if "nodes" in file else "a desk", "taken_out": {kind: count for kind, count in cleaner.found.items() if count},
-        **({"words_that_go_along": words} if words else {}), "show": f"/view?filename={path.name}&subfolder=underlight/cards&type=output",
+        **({"words_that_go_along": words} if words else {}), "show": f"/view?{urlencode({'filename': path.name, 'subfolder': 'underlight/cards', 'type': 'output'})}",
     }, Next("change_card", {"card": its.id}, call.say("workshop.next.words_go_along")) if words else None)
 
 
 @operation(writes=True)
 def put_card_away(call: Call, card: Annotated[str, _CARD]) -> Answer:
-    """Take a card of the person's own off the shelf. Its folder is kept beside the others and can come back."""
+    """Take a card of the person's own off the shelf. It is kept, and take_card_out brings it back."""
     its = _own(call, card)
     folder = call.places.data / FOLDER / its.id
-    aside = call.places.data / "cards put away" / f"{its.id}-{secrets.token_hex(2)}"
+    aside = _aside(call) / f"{its.id}-{secrets.token_hex(2)}"
     aside.parent.mkdir(parents=True, exist_ok=True)
     folder.replace(aside)
     look_again()
     events.tell("cards", card=its.id)
-    return Answer({"card": its.id, "lies_in": str(aside)})
+    return Answer({"card": its.id, "put_away": aside.name, "name": its.own["name"], "lies_in": str(aside)}, Next("take_card_out", {"put_away": aside.name}, call.say("workshop.next.take_out")))
+
+
+@operation(writes=True)
+def take_card_out(call: Call, put_away: Annotated[str, "What put_card_away or list_own_cards calls it. Empty: the one put away last."] = "") -> Answer:
+    """Bring back a card that was put away."""
+    known = {each["put_away"]: each for each in cards_put_away(call)}
+    if not known:
+        raise Trouble("no_card_put_away")
+    if put_away and put_away not in known:
+        raise Trouble("unknown_card", given=put_away, nearest=", ".join(near(put_away, known)))
+    name = put_away or next(iter(known))
+    id = name.rpartition("-")[0]
+    id = free_id(id) if id in shelf.cards() else id
+    folder = call.places.data / FOLDER / id
+    (_aside(call) / name).replace(folder)
+    card = json.loads((folder / "card.json").read_text(encoding="utf-8"))
+    card["id"], card["own"]["name"] = id, free_name(card["own"]["name"])
+    places.write(folder / "card.json", plainly(card))
+    look_again()
+    events.tell("cards", card=id)
+    if id not in shelf.cards():  # a card its steps need is no longer there
+        raise Trouble("own_card_lacks_cards", card=card["own"]["name"], cards=", ".join(step["card"] for step in card["own"].get("steps", ()) if step["card"] not in shelf.cards()) or "?")
+    return _made(call, id)
+
+
+def cards_put_away(call: Call) -> list[dict[str, str]]:
+    """The last one first. A folder somebody put there by hand and that holds no card is passed over."""
+    found = []
+    for path in sorted(_aside(call).glob("*/card.json"), key=lambda path: -path.parent.stat().st_ctime):
+        try:
+            card = places.read(path)
+            found.append({"put_away": path.parent.name, "name": str(card["own"]["name"]), "envelope": str(card["envelope"])})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
+def _aside(call: Call) -> Path:
+    return call.places.data / "cards put away"
+
+
+@operation(doors=("page",))
+def look_at_card(call: Call, card: Annotated[str, "A card of the person's own."]) -> Answer:
+    """What a page shows of an own card before it is used or changed: what is missing for it, and every setting, outside and inside."""
+    its = _own(call, card)
+    draft = changing.Draft(call, its)
+    graph, definitions = its.known_nodes(call) if draft.graph else ({}, {})
+    return Answer({
+        "card": its.id, "name": its.own["name"], "envelope": its.envelope, "knobs": changing.on_page(draft, call.language), "changes": len([*(draft.folder / "before").glob("*.json")]),
+        "models": [needs.told(model, call.language) for model in needs.models(graph, definitions, its.own.get("needs"))],
+        "packs": [{"name": one.name, "offer": one.offer, "page": one.page} for one in needs.packs(None, graph, definitions, tuple(sorted({node["class_type"] for node in graph.values()} - definitions.keys())))],
+        "steps": [call.say(_NAME.format(step["card"])) for step in its.steps],
+    })
+
+
+@operation(doors=("page",))
+def put_away_cards(call: Call) -> Answer:
+    """The cards that were put away, the last one first."""
+    return Answer({"cards": cards_put_away(call)})
 
 
 def _taken_in(call: Call, inside: dict[str, Any], name: str) -> Answer:
@@ -304,6 +369,7 @@ def _taken_in(call: Call, inside: dict[str, Any], name: str) -> Answer:
             step["card"] = new.get(step["card"], step["card"])
         if id == inside["card"] and name.strip(" ."):
             own["name"] = name.strip()
+        own["name"] = free_name(own["name"])
         keep(call, new[id], {**one["card"], "id": new[id]}, one.get("graph"))
     if new[inside["card"]] not in shelf.cards():
         told = giving.told(call, inside)
@@ -313,8 +379,6 @@ def _taken_in(call: Call, inside: dict[str, Any], name: str) -> Answer:
 
 def _show(call: Call, id: str, paper: sheets.Sheet, version: str, brought: sheets.Version | None) -> None:
     """What the card shows on its envelope: what somebody really made with it."""
-    from . import faces
-
     made = paper.version(version) if version else on_top(paper)
     faces.keep(call, id, made.picture, brought.picture if brought else "")
 
@@ -348,6 +412,13 @@ def free_id(name: str) -> str:
     while (id := f"{plain or 'own'}_{secrets.token_hex(2)}") in known:
         pass
     return id
+
+
+def free_name(name: str, besides: str = "") -> str:
+    """Two cards of one name could not be told apart."""
+    known = {card.own["name"] for card in shelf.cards().values() if isinstance(card, OwnCard) and card.id != besides}
+    plain = name.strip()
+    return next(each for each in (plain, *(f"{re.sub(r' [0-9]+$', '', plain)} {number}" for number in range(2, 1000))) if each not in known)
 
 
 def making_ids(found: work.Work) -> list[str]:

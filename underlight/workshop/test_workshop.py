@@ -13,7 +13,7 @@ from underlight.cards import drawing, holding, laying, shelf, trying
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, gist, job, own_card, running, steps, work
+from underlight.workshop import carried, desk, faces, gist, job, own_card, running, steps, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -212,7 +212,7 @@ class Making(Bench):
         self.nodes["LoraLoaderModelOnly"]["input"]["required"]["lora_name"] = [["wash.safetensors"]]
         with self.assertRaises(Trouble) as told:
             drawing.make(self.chat, prompt="a heron", card=card.id)
-        self.assertEqual((told.exception.code, told.exception.facts["file"]), ("own_card_lacks_file", "thin-lines.safetensors"))
+        self.assertEqual((told.exception.code, told.exception.facts["file"], told.exception.facts["folder"], told.exception.repairs), ("own_card_lacks_only", "thin-lines.safetensors", "models/loras", ()))
         del self.nodes["LoraLoaderModelOnly"]
         with self.assertRaises(Trouble) as told:
             drawing.make(self.chat, prompt="a heron", card=card.id)
@@ -406,13 +406,53 @@ class Changing(Bench):
             desk.undo_change(self.chat, self.card)
 
     def test_another_model_stands_in_for_one_that_nobody_has(self):
-        self.nodes["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"] = [["other-v1.safetensors"]]
+        self.nodes["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"] = [["other-v1.safetensors", "paper-v2-soft.safetensors"]]
         with self.assertRaises(Trouble) as told:
             drawing.make(self.chat, prompt="a heron", card=self.card)
-        self.assertEqual(told.exception.repairs[0].do, "change_card")
-        self.change(models={"paper-v2.safetensors": "other-v1.safetensors"})
+        self.assertIn("paper-v2-soft.safetensors", told.exception.told("en")["say"])
+        repair = told.exception.repairs[0]
+        self.assertTrue(operations.run(repair.do, repair.given, self.chat)["ok"])
         self.assertTrue(drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"])
+        self.assertEqual(desk.read_card(self.chat, self.card).result["models"][0], "paper-v2-soft.safetensors: here")
+        self.change(models={"paper-v2-soft.safetensors": "other-v1.safetensors"})
         self.assertEqual(desk.read_card(self.chat, self.card).result["models"][0], "other-v1.safetensors: here")
+
+    def test_a_page_sees_every_setting_once_and_whether_it_stands_outside(self):
+        seen = desk.look_at_card(self.call("page"), self.card).result
+        self.assertEqual([knob["id"] for knob in seen["knobs"] if knob["out"]], ["width", "cfg", "steps"])
+        self.assertEqual(len({knob["id"] for knob in seen["knobs"]}), len(seen["knobs"]))
+        self.assertEqual(next(knob["value"] for knob in seen["knobs"] if knob["id"] == "width"), "768 × 512")
+        self.change(outside=["lora_strength"], inside=["size"])
+        self.assertEqual([knob["id"] for knob in desk.look_at_card(self.call("page"), self.card).result["knobs"] if knob["out"]], ["cfg", "steps", "lora_strength"])
+
+    def test_a_card_that_was_put_away_comes_back_as_it_was(self):
+        before = desk.read_card(self.chat, self.card).result
+        gone = desk.put_card_away(self.chat, self.card).result
+        self.assertNotIn(self.card, shelf.cards())
+        self.assertEqual([card["name"] for card in desk.put_away_cards(self.call("page")).result["cards"]], ["Heron at dawn"])
+        desk.take_card_out(self.chat, gone["put_away"])
+        self.assertEqual(desk.read_card(self.chat, self.card).result, before)
+        with self.assertRaises(Trouble):
+            desk.take_card_out(self.chat)
+
+    def test_no_two_cards_have_one_name(self):
+        names = [self.made().own["name"] for _ in range(2)]
+        self.assertEqual(names, ["Heron at dawn 2", "Heron at dawn 3"])
+        self.change(called={"name": "Heron at dawn 2"})
+        self.assertEqual(shelf.card(self.card).own["name"], "Heron at dawn 4")
+
+    def test_a_card_without_a_promise_says_what_goes_in_and_out_and_with_what(self):
+        self.assertEqual(self.chat.say(f"card.{self.card}.line"), "a sentence → a picture · paper-v2")
+
+    def test_a_card_shows_the_first_picture_it_drew(self):
+        sheet = drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"]
+        self.where.output.mkdir()
+        for name in ("a.png", "b.png"):
+            Image.new("RGB", (9, 6), "white" if name == "a.png" else "black").save(self.where.output / name)
+            sheets.change(self.chat, sheet, "v1", state="done", picture=name, pieces=(sheets.Piece(name),), width=9, height=6)
+            faces.first_picture(self.chat, sheet, "v1")
+        with Image.open(shelf.card(self.card).folder / "to.webp") as shown:
+            self.assertGreater(shown.convert("L").getpixel((9, 9)), 200)
 
     def test_a_step_at_the_end_follows_by_itself(self):
         read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]

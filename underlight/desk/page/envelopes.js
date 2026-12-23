@@ -78,7 +78,7 @@ function lie(lying) {
   spread.dataset.n = many
   spread.style.setProperty('--n', Math.max(1, Math.min(many, 4)))
   if (mine) return heap(spread)
-  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(laid))
+  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state, desk.putAway], () => [...envelope.cards.map(laid), desk.workflows?.aside(envelope.id)])
 }
 
 export const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'} ${desk.fresh === card.id ? 'fresh' : ''}`, 'data-card': card.id, onclick: () => take(card.id) }, card.own && h('i', { class: 'yours-sign' }), pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))

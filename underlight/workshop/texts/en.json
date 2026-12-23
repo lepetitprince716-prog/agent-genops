@@ -43,8 +43,8 @@
  "trouble.own_card_lacks_nodes.add_pack": "Add the node pack",
  "trouble.own_card_lacks_model": "\"{card}\" needs the model {file}, which is not on this computer yet. The download is {size}.",
  "trouble.own_card_lacks_model.get_ready": "Download it",
- "trouble.own_card_lacks_file": "\"{card}\" needs the model {file}. It is not on this computer, and the desk does not know where to get it. Put it into the folder {folder}, or let another one of the same kind stand in. Here there are: {like}.",
- "trouble.own_card_lacks_file.change_card": "Let another one stand in",
+ "trouble.own_card_lacks_file": "“{card}” needs the model {file}, which is not on this computer. Put it into {folder} when you find it, or draw with {other} instead. The picture will look different then.",
+ "trouble.own_card_lacks_file.change_card": "Use {other}",
  "trouble.no_such_knob": "This workflow has no setting called {given}. Closest: {nearest}.",
  "trouble.too_many_knobs": "{given} settings are too many for the outside of a card. {most} at most; the rest stays inside.",
  "trouble.saves_nothing": "\"{title}\" makes nothing that could be kept, so it cannot become a card.",
@@ -84,5 +84,10 @@
  "workshop.editor.read": "Read exactly",
  "workshop.editor.read_back": "You can close this tab and go on at the desk.",
  "trouble.no_editor_open": "No editor with a workflow answered. It has to be open and in view in the browser. Or name a file.",
- "trouble.no_editor_open.read_workflow": "Name a file"
+ "trouble.no_editor_open.read_workflow": "Name a file",
+ "trouble.own_card_lacks_only": "“{card}” needs the model {file}, which is not on this computer. Put it into {folder} when you find it.",
+ "trouble.no_card_put_away": "No card has been put away.",
+ "workshop.next.take_out": "It can come back at any time.",
+ "workshop.model.controlnet": "ControlNet",
+ "workshop.knob.upscale_method": "Upscale method"
 }

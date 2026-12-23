@@ -43,8 +43,8 @@
  "trouble.own_card_lacks_nodes.add_pack": "装上这个节点包",
  "trouble.own_card_lacks_model": "「{card}」要用的模型 {file} 还没下载，共 {size}。",
  "trouble.own_card_lacks_model.get_ready": "下载",
- "trouble.own_card_lacks_file": "「{card}」要用的模型 {file} 不在这台电脑上，这里也不知道去哪下。把它放进 {folder} 文件夹，或者换一个同类的顶上。手边有：{like}。",
- "trouble.own_card_lacks_file.change_card": "换一个顶上",
+ "trouble.own_card_lacks_file": "「{card}」要用的模型 {file} 不在这台电脑上。找到后放进 {folder}，或者先用 {other} 顶上，画面会不太一样。",
+ "trouble.own_card_lacks_file.change_card": "用 {other} 顶上",
  "trouble.no_such_knob": "这个工作流里没有叫 {given} 的设置。最接近的：{nearest}。",
  "trouble.too_many_knobs": "{given} 项放在外面太多了。最多 {most} 项，其余留在里面。",
  "trouble.saves_nothing": "「{title}」不产出能保存的东西，做不成卡。",
@@ -84,5 +84,10 @@
  "workshop.editor.read": "读准了",
  "workshop.editor.read_back": "可以关掉这一页，回到桌上接着做。",
  "trouble.no_editor_open": "没有编辑器回应。要让带着工作流的编辑器在浏览器里开着、看得见；或者直接给文件。",
- "trouble.no_editor_open.read_workflow": "给一个文件"
+ "trouble.no_editor_open.read_workflow": "给一个文件",
+ "trouble.own_card_lacks_only": "「{card}」要用的模型 {file} 不在这台电脑上。找到后放进 {folder}。",
+ "trouble.no_card_put_away": "没有收起来的卡。",
+ "workshop.next.take_out": "随时可以放回来。",
+ "workshop.model.controlnet": "ControlNet",
+ "workshop.knob.upscale_method": "放大方法"
 }

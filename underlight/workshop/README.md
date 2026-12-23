@@ -19,13 +19,17 @@ Makes cards of the desk in two ways: of the steps somebody just did on a sheet, 
 | `steps.py`, `running.py` | a card of several steps: what belongs to it, and doing one after the other, also after a restart |
 | `changing.py` | settings out and in, a value for good, another model, a style, a further step; every change on a pile |
 | `giving.py`, `clean.py` | the file for somebody else, what must not go along, and what may not come in |
-| `faces.py` | the two pictures a card shows on its envelope |
+| `faces.py` | the two pictures a card shows on its envelope: those it was made of, else the first one it draws |
 
-On the page `desk/page/workshop/` has the sheet a workflow is read on and the one that keeps steps. In ComfyUI's editor `editor/make_card.js` hands over what is open there, with the job the editor would send.
+On the page `desk/page/workshop/` has three sheets: `reading.js` for a workflow somebody brings, `keeping.js` for steps, `changing.js` for a card that is there. What they share is in `parts.js`. In ComfyUI's editor `editor/make_card.js` hands over what is open there, with the job the editor would send.
 
 ## A card of steps
 
 `own.steps` holds what each version was drawn with: card, model, settings, and words if the person said something new at that step. Outside, the card is the one that does its first step, with the settings kept from then. The next step begins when `jobs.after` tells that a version is finished, so a step that failed goes on after `draw_again`. What belongs to one picture only is not kept: a marked place (`running.BY_HAND`) is asked for again, and numbers of colour areas are dropped. A card of a workflow gets further steps under `own.then`.
+
+## Changing and putting away
+
+What is chosen on the page arrives as one `change_card`, so that `undo_change` takes it back as one. A card that is put away lies in `user/underlight/cards put away/`, and `take_card_out` brings it back. No two cards have the same name: the second gets a number.
 
 ## A file for somebody else
 

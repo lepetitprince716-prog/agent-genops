@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from ..hub import Call
+from ..hub import Call, texts
 from ..models import catalogue, told_size
 from ..packs import on_offer
 from .job import Graph
@@ -13,6 +13,12 @@ from .wiring import Definitions
 
 _FILE = re.compile(r"\.(safetensors|ckpt|pt|pth|bin|gguf|onnx|sft)$", re.I)
 _SPLIT = re.compile(r"[\\/]")
+_FOLDERS = {
+    "ckpt_name": "checkpoints", "unet_name": "diffusion_models", "lora_name": "loras", "vae_name": "vae", "control_net_name": "controlnet", "style_model_name": "style_models",
+    "clip_name": "text_encoders", "clip_name1": "text_encoders", "clip_name2": "text_encoders", "clip_name3": "text_encoders",
+}
+_FOLDERS_OF = {"UpscaleModelLoader": "upscale_models", "CLIPVisionLoader": "clip_vision", "ModelPatchLoader": "model_patches"}
+_CALLED = {"checkpoints": "workshop.knob.checkpoint", "diffusion_models": "workshop.knob.model", "loras": "workshop.knob.lora", "upscale_models": "workshop.knob.upscale_model", "text_encoders": "workshop.sheet.wire.CLIP", "vae": "workshop.sheet.wire.VAE", "controlnet": "workshop.model.controlnet"}
 Place = tuple[str, str]
 
 
@@ -65,7 +71,8 @@ def models(graph: Graph, definitions: Definitions, document: dict[str, Any] | No
             here = value if value in options else nearest_name(value, options)
             known = found.get(value)
             place = f"{name}.{port}"
-            found[value] = replace(known, at=(*known.at, place)) if known else Model(plain(value), (place,), here, **({} if here else _way(value, options, said)))
+            folder = _FOLDERS_OF.get(node["class_type"]) or _FOLDERS.get(port, "")
+            found[value] = replace(known, at=(*known.at, place)) if known else Model(plain(value), (place,), here, **(_way(value, options, said, folder) if not here else {"folder": folder}))
     return tuple(found.values())
 
 
@@ -121,14 +128,29 @@ def _options(said: Any) -> list[str] | None:
     return None if options is None else [str(option) for option in options]
 
 
-def _way(value: str, options: list[str], said: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _way(value: str, options: list[str], said: dict[str, dict[str, Any]], folder: str) -> dict[str, Any]:
     file = next((file for file in catalogue()["files"].values() if file["name"].lower() == plain(value).lower()), None)
     author = said.get(plain(value).lower(), {})
     bundle = next((name for part in ("bundles", "styles") for name, one in catalogue()[part].items() if file and file["id"] in one["files"]), "")
     return {
-        "bundle": bundle, "size": told_size(file["bytes"]) if file else "", "folder": str(author.get("directory") or (file or {}).get("folder") or ""),
+        "bundle": bundle, "size": told_size(file["bytes"]) if file else "", "folder": str(author.get("directory") or (file or {}).get("folder") or folder),
         "page": str(author.get("url") or "") if str(author.get("url") or "").startswith("https://") else "", "like": _alike(value, options),
     }
+
+
+def told(model: Model, language: str) -> dict[str, Any]:
+    """For a page: what it is, whether it is here, and the ways to it."""
+    called = _CALLED.get(model.folder)
+    return {
+        "file": model.file, "is": texts.load(language).get(called, "") if called else "", "here": bool(model.here), "as": model.here if model.here != model.file else "",
+        "size": model.size, "bundle": model.bundle, "page": model.page, "folder": model.folder, "like": model.like,
+    }
+
+
+def with_pages(found: tuple[Model, ...], document: dict[str, Any] | None) -> list[dict[str, str]]:
+    """Where the author says the files are, in the form ComfyUI has for it, for a card that no longer has the sheet."""
+    said = _said_by_author(document)
+    return [{"name": model.file, "url": str(one["url"]), "directory": str(one.get("directory") or model.folder)} for model in found if (one := said.get(model.file.lower())) and str(one.get("url") or "").startswith("https://")]
 
 
 def _alike(value: str, options: list[str]) -> tuple[str, ...]:

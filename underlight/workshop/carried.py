@@ -26,6 +26,8 @@ class Carried:
     graph: dict[str, Any] | None = None
     title: str = ""
     card: dict[str, Any] | None = None
+    picture: str = ""
+    """The picture it lay in."""
 
 
 def open_file(path: Path) -> Carried:
@@ -44,7 +46,7 @@ def open_file(path: Path) -> Carried:
     if not any(isinstance(each, dict) and each for each in found.values()):
         raise Trouble("no_workflow_in_it", file=path.name)
     document = found.get("workflow")
-    return Carried(_checked(document) if _is_document(document) else None, _job(found.get("prompt")), path.stem)
+    return Carried(_checked(document) if _is_document(document) else None, _job(found.get("prompt")), path.stem, picture=str(path) if ending in _PICTURES else "")
 
 
 def from_json(given: Any, title: str) -> Carried:

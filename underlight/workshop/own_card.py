@@ -18,6 +18,7 @@ log = logging.getLogger("underlight")
 FOLDER = "cards"
 _USUAL = "workshop.sheet."
 _EVERY = 1.0
+_KINDS = {name: name for name in ("words", "picture", "clip", "sound")}
 _ALIAS = {"lora_strength": "strength"}
 
 
@@ -49,11 +50,14 @@ class OwnCard(shelf.Card):
             packs = needs.packs(None, graph, definitions, tuple(strangers))
             repairs = [Repair("add_pack", {"pack": pack.offer}) for pack in packs if pack.offer]
             raise Trouble("own_card_lacks_nodes", *repairs, card=self.own["name"], nodes=", ".join(strangers[:6]))
-        if absent := [model for model in needs.models(graph, definitions) if not model.here]:
+        if absent := [model for model in needs.models(graph, definitions, self.own.get("needs")) if not model.here]:
             model = absent[0]
             if model.bundle:
                 raise Trouble("own_card_lacks_model", Repair("get_ready", {"model": model.bundle}), card=self.own["name"], file=model.file, size=model.size)
-            raise Trouble("own_card_lacks_file", Repair("change_card", {"card": self.id, "models": {model.file: model.like[0] if model.like else "..."}}), card=self.own["name"], file=model.file, folder=model.folder or "models", like=", ".join(model.like) or "-")
+            where = {"card": self.own["name"], "file": model.file, "folder": f"models/{model.folder}".rstrip("/"), **({"page": model.page} if model.page else {})}
+            if not model.like:
+                raise Trouble("own_card_lacks_only", **where)
+            raise Trouble("own_card_lacks_file", Repair("change_card", {"card": self.id, "models": {model.file: model.like[0]}}), **where, other=needs.plain(model.like[0]), like=", ".join(model.like))
 
     def settings(self, given: Mapping[str, Any], choice: shelf.Choice, *more: Any, **named: Any) -> dict[str, Any]:
         """A card may wear a style of its own. Whoever names styles, or none, has the say."""
@@ -84,11 +88,18 @@ class OwnCard(shelf.Card):
         graph = {name: node for name, node in self._file(self.choices[0]).items() if name != "_sheet"}
         return graph, needs.installed(call, {node["class_type"] for node in graph.values()})
 
+    def _in_short(self, said: dict[str, str]) -> str:
+        """What goes in, what comes out, and with which model: enough to tell it from the card beside it."""
+        kinds = dict.fromkeys(_KINDS.get(name.partition("_")[0], "") or what for name, what in self.takes.items())
+        ways = " → ".join(filter(None, (", ".join(said.get(f"workshop.page.{kind}", kind) for kind in kinds), said.get(f"workshop.page.{self.gives}", ""))))
+        painter = needs.plain(self.painter(self.choices[0])).rpartition(".")[0]
+        return " · ".join(filter(None, (ways, painter)))
+
     def words(self, language: str) -> dict[str, str]:
         """Every text a card has, from what the person called things, and from the usual names for the rest."""
         own, usual = self.own, {key.removeprefix(_USUAL): text for key, text in texts.load(language).items() if key.startswith(_USUAL)}
         said = {
-            **usual, "name": plain(own["name"]), "promise": plain(own.get("promise") or own["name"]), "line": plain(own.get("promise") or own["name"]), "model.own": plain(own["name"]),
+            **usual, "name": plain(own["name"]), "promise": plain(own.get("promise") or own["name"]), "line": plain(own.get("promise") or self._in_short(texts.load(language))), "model.own": plain(own["name"]),
             **{f"part.{part}": plain(title) for part, title in own.get("parts", {}).items()},
             **{f"stage.{number}": _stage(stage, language) for number, stage in own.get("stages", {}).items()},
         }

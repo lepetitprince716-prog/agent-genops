@@ -25,5 +25,7 @@
  "lettering.voice.tale": "哥特花体",
  "lettering.voice.quiet": "纤细安静",
  "lettering.back_to_ours": "回到原来的字号",
- "lettering.change": "改字"
+ "lettering.change": "改字",
+ "lettering.no_fonts": "这些字要用的字体没下完，字还摆不上去。",
+ "lettering.fetch_again": "接着下"
 }

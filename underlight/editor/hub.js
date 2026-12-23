@@ -12,6 +12,9 @@ export async function loadWords() {
 
 export const say = (key, facts = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => facts[name] ?? '')
 
+// The editor reads the name of a menu entry once, when an extension registers, so the words have to be there before that.
+await loadWords().catch(() => {})
+
 /** What an operation answers: `{ result, next }`. A trouble is thrown. */
 export async function answer(operation, given) {
   const said = await api.fetchApi(`/underlight/do/${operation}?language=${language()}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: JSON.stringify(given) })

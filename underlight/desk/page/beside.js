@@ -10,6 +10,8 @@ import { compared } from './rulers.js'
 const place = $('beside'), phone = matchMedia('(max-width: 560px)')
 const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}`, ...given }, h('div', { class: 'paper' }), inside)
 
+const lifted = () => desk.workflows?.carried() || paperNote()
+
 /** What lies beside a tall picture: what an AI asks, what an own picture can become, or the way it came. A wide one leaves no room for it. */
 view(() => {
   const version = top(), asked = question(), has = document.body.classList
@@ -19,8 +21,8 @@ view(() => {
   for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
   has.toggle('flanked', Boolean(kind) && kind !== 'pair')
   if (['way', 'asks'].includes(kind) && phone.matches) has.add('held')
-  fill(place, kind === 'pair' ? kind : kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'pair' ? sheet('compared', compared) : kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
-    : kind === 'own' ? [paperNote() && sheet('lifted', paperNote()), ...becomes().map(laid)]
+  fill(place, kind === 'pair' ? kind : kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : [becomes(), desk.carries?.sheet]], () => kind === 'pair' ? sheet('compared', compared) : kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
+    : kind === 'own' ? [lifted() && sheet('lifted', lifted()), ...becomes().map(laid)]
       : kind === 'way' ? sheet('goes', trail()) : [])
   if (kind === 'way') place.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
 })

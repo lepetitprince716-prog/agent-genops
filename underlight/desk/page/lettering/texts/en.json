@@ -25,5 +25,7 @@
  "lettering.voice.tale": "Black letter",
  "lettering.voice.quiet": "Thin and quiet",
  "lettering.back_to_ours": "Back to our size",
- "lettering.change": "Change the words"
+ "lettering.change": "Change the words",
+ "lettering.no_fonts": "The typefaces for these words did not come.",
+ "lettering.fetch_again": "Go on fetching"
 }

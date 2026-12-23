@@ -25,7 +25,7 @@ A model that is missing: `get_ready` brings it if the gist says so. If nobody ca
 
 ## Changing it
 
-"Put the strength outside", "I never touch this", "always square", "in my own style", "enlarge at the end" are one call of `change_card` each. Read the card first with `read_card`. Tell them that it can be taken back.
+"Put the strength outside", "I never touch this", "always square", "in my own style", "enlarge at the end" are one call of `change_card` each. Read the card first with `read_card`. Tell them that it can be taken back. `put_card_away` keeps the card, and `take_card_out` brings it back.
 
 ## Giving it away
 

@@ -131,7 +131,7 @@ def told(call: Call, inside: dict[str, Any]) -> dict[str, Any]:
     return {
         "name": own["name"], "promise": own.get("promise", ""), "by": own.get("by", "") or own.get("from", {}).get("by", ""), "terms": own.get("terms", "") or own.get("from", {}).get("terms", ""), "page": own.get("from", {}).get("page", ""),
         "takes": main["card"].get("takes", {}), "steps": len(own.get("steps", ())) or len(own.get("then", ())) + 1,
-        "models": [{"file": model.file, "here": bool(model.here), "size": model.size, "bundle": model.bundle} for model in models],
+        "models": [needs.told(model, call.language) for model in models],
         "missing_nodes": sorted(kinds - definitions.keys()), "missing_cards": lacks,
         "packs": sorted({pack for one in inside["cards"].values() for pack in one["card"]["own"].get("needs", {}).get("packs", ())}),
     }
