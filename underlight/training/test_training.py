@@ -602,6 +602,7 @@ class Trained(Home):
         self.assertEqual((paused.resume_step, paused.resume_step % paused.save_every), (paused.step, 0))
         self.assertGreater(paused.lost, 0)
         self.assertIn(f"{paused.lost} steps are done again", running.sentence(self.call, paused))
+        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.01"
         running.train_run(self.call, self.training.id)
         done = self.until("done", "failed")
         self.assertEqual((done.state, [v.step for v in done.versions]), ("done", list(range(done.save_every, done.total + 1, done.save_every))))

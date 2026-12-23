@@ -122,7 +122,7 @@ class Run:
         print(f"run control is enabled. run directory: {self.folder}", flush=True)
         self.event("run_start", 0, run_dir=str(self.folder), manifest="manifest.json")
         self.tell()
-        time.sleep(1)
+        time.sleep(min(1, 50 * PACE))
         length = self.total
         if self.s.get("resume"):
             # Like the real one: begins the look it was in again, counts from zero, and trains the looks that are left.

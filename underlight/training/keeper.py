@@ -27,7 +27,7 @@ from . import card, measured, recipes, state, trainers
 from .files import Lock, read_json, write_json
 from .trainers import Plan, Seen, about, handing, hearing
 
-_TICK = 1.0
+_TICK = 0.2 if card.practising() else 1.0
 _QUIET_FOR = 5 if card.practising() else 120
 _TO_SAVE = 150
 # Somebody waits for the card, and a trainer that only stops after a look at all pictures may take long.
