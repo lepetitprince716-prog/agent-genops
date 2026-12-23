@@ -3,10 +3,11 @@ import { api } from '/scripts/api.js'
 import { ask, say } from './hub.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
+import { ruled } from './pencil.js'
 import { front, isInner, markOf, sheetAt, sheets, standing } from './table.js'
 
 const page = document.documentElement
-const STEP = 250, FADE = 240, KEPT = 20, SAME = .02, PRESSED = 140, ARRIVES = 8000, FINE = 640, ROOM = 110, CAPTION = 36
+const STEP = 250, FADE = 240, KEPT = 20, SAME = .02, PRESSED = 140, ARRIVES = 8000, FINE = 640, ROOM = 110
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const worn = () => page.hasAttribute('data-underlight-sheet')
 
@@ -25,7 +26,7 @@ function paperOn({ node, element }) {
   let its = papers.get(node)
   if (!its) {
     const box = Object.assign(document.createElement('div'), { className: 'ul-developing' })
-    box.innerHTML = '<div class="view"><canvas></canvas><canvas></canvas><canvas class="line"></canvas><img class="before" alt="" draggable="false"><div class="run"><svg><path/></svg></div></div>'
+    box.innerHTML = '<div class="view"><canvas></canvas><canvas></canvas><canvas class="line"></canvas><img class="before" alt="" draggable="false"><div class="run"><svg><path/><path/></svg></div></div>'
     const view = box.firstChild, [one, other, line] = view.children
     papers.set(node, its = { node, box, view, sides: [one, other], line, before: view.querySelector('.before'), run: view.querySelector('.run'), top: 0, due: 0, wanted: null, shape: 0, leaving: 0 })
   }
@@ -37,33 +38,31 @@ const picturesOf = element => [...element?.querySelectorAll('[data-media-region]
 const addressOf = image => image?.dataset.fullSrc ?? image?.src ?? ''
 const alike = (one, other) => one && other && Math.abs(one / other - 1) <= SAME
 
-/** Where the picture lies on its sheet, in the sheet's own pixels. */
-function roomOn({ node, element }) {
-  const whole = element.getBoundingClientRect(), zoom = whole.width / element.offsetWidth || 1
-  const inside = ({ left, top, right, bottom }) => [left - whole.left, top - whole.top, right - whole.left, bottom - whole.top].map(at => at / zoom)
-  const image = picturesOf(element)[0], paper = image ?? element.querySelector('[data-underlight-picture]')
-  if (paper?.getBoundingClientRect().height > 1) return { box: inside(paper.getBoundingClientRect()), fills: image && getComputedStyle(image).objectFit === 'cover' }
-  const rows = [...element.querySelectorAll(node.subgraph ? '.lg-slot, [data-testid=node-widget]' : '.lg-node-header, [data-part=node-slots]')].filter(row => row.checkVisibility())
-  const foot = element.querySelector('[data-testid=subgraph-enter-button]')
-  const top = Math.max(30, ...rows.map(row => inside(row.getBoundingClientRect())[3])) + 10
-  const bottom = node.subgraph ? (foot ? inside(foot.getBoundingClientRect())[1] : element.offsetHeight) - 10 : element.offsetHeight - CAPTION
-  return { box: [8, top, element.offsetWidth - 8, bottom] }
+/** Where the picture lies on its sheet, in the sheet's own pixels, measured from the element that lies over it. */
+function roomOn({ node, element, box: own }) {
+  const from = own.offsetParent.getBoundingClientRect(), zoom = from.width / own.offsetParent.offsetWidth || 1
+  const inside = ({ left, top, right, bottom }) => [left - from.left, top - from.top, right - from.left, bottom - from.top].map(at => at / zoom)
+  if (!node.subgraph) return inside((picturesOf(element)[0]?.parentElement ?? own.offsetParent).getBoundingClientRect())
+  const rows = [...element.querySelectorAll('.lg-slot, [data-testid=node-widget]')].filter(row => row.checkVisibility()), foot = element.querySelector('[data-testid=subgraph-enter-button]')
+  const top = Math.max(0, ...rows.map(row => inside(row.getBoundingClientRect())[3])) + 12
+  return [0, top, own.offsetParent.offsetWidth, (foot?.checkVisibility() ? inside(foot.getBoundingClientRect())[1] : own.offsetParent.offsetHeight) - 12]
 }
 
 function lay(its, shape) {
-  const { box: [left, top, right, bottom], fills } = roomOn(its), wide = right - left, high = bottom - top
+  if (!its.box.offsetParent) return false
+  const [left, top, right, bottom] = roomOn(its), wide = right - left, high = bottom - top
   if (high < ROOM) return false
   if (shape) its.shape = shape
-  const across = !its.shape || fills ? wide : Math.min(wide, high * its.shape), down = !its.shape || fills ? high : across / its.shape
+  const fills = !its.shape || alike(its.shape, wide / high), across = fills ? wide : Math.min(wide, high * its.shape), down = fills ? high : across / its.shape
   const put = ({ style }, x, y, w, h) => Object.assign(style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
   put(its.box, left, top, wide, high)
   its.box.toggleAttribute('data-covers', Boolean(picturesOf(its.element).length))
   put(its.view, (wide - across) / 2, (high - down) / 2, across, down)
   if (its.across !== across) {
     its.across = across
-    let path = 'M5 6'
-    for (let x = 5, n = Math.max(2, Math.round(across / 90)), long = (across - 10) / n, i = 0; i < n; i++, x += long) path += `c${long / 3} ${i % 2 ? .9 : -.9} ${long * 2 / 3} ${i % 2 ? .9 : -.9} ${long} 0`
-    its.run.querySelector('path').setAttribute('d', path)
+    const [body, edge] = its.run.querySelectorAll('path'), bends = Math.max(2, Math.round(across / 90)), long = (across - 8) / bends
+    body.setAttribute('d', 'M4 6.5' + Array.from({ length: bends }, (_, i) => `c${long / 3} ${i % 2 ? .9 : -.9} ${long * 2 / 3} ${i % 2 ? .9 : -.9} ${long} 0`).join(''))
+    edge.setAttribute('d', ruled([1, 6.5], [across - 1, 6.5], { width: 8, seed: 21 }))
   }
   return true
 }

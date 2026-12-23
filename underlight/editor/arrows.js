@@ -1,21 +1,22 @@
 import { app } from '/scripts/app.js'
 import { api } from '/scripts/api.js'
 import { follow } from './moment.js'
+import { HEAD } from './plan.js'
 import { elementOf, isInner, markOf, standing } from './table.js'
 import { clear, traced, way } from './ways.js'
 
 const NS = 'http://www.w3.org/2000/svg', page = document.documentElement
 const HIDDEN = -1, PANELS = ['-10', '-20']
-const STACK = 10, PEGS = 21
+const STACK = 10
 /** What an arrow stands for when several things go the same way: a colour, and the types it is for. */
 const KINDS = { picture: ['VIDEO', 'IMAGE', 'LATENT', 'MASK'], words: ['CONDITIONING', 'STRING'], numbers: [] }
-const COLOURS = { picture: 'var(--ul-picture)', words: 'var(--ul-words)', numbers: 'var(--ul-model)' }
+const COLOURS = { picture: 'var(--ul-arrow)', words: 'var(--ul-words)', numbers: 'var(--ul-model)' }
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./drawing.css', import.meta.url) }))
 
 const layer = document.createElementNS(NS, 'svg')
 layer.setAttribute('class', 'ul-arrows')
-layer.innerHTML = `<defs><filter id="ul-wax" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.5" result="g"/><feComposite in="d" in2="g" operator="in"/></filter><filter id="ul-wax-long" filterUnits="userSpaceOnUse" x="-10" y="-6" width="4000" height="26"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.5" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs>`
+layer.innerHTML = `<defs><filter id="ul-wax" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 4.5" result="g"/><feComposite in="d" in2="g" operator="in"/></filter></defs>`
 /** Arrows in a free gutter lie above the shadows of the sheets, the others below the sheets. */
 const under = document.createElementNS(NS, 'svg')
 under.setAttribute('class', 'ul-arrows under')
@@ -46,8 +47,8 @@ function wipe() {
 }
 
 function boxOf(node, element) {
-  const [left, down] = node.pos, top = down - window.LiteGraph.NODE_TITLE_HEIGHT
-  return { left, top: top - PEGS, right: left + element.offsetWidth, bottom: top + element.offsetHeight, edges: node.subgraph ? STACK : 0, element }
+  const [left, down] = node.pos
+  return { left, top: down - HEAD, right: left + element.offsetWidth, bottom: down - window.LiteGraph.NODE_TITLE_HEIGHT + element.offsetHeight, edges: node.subgraph ? STACK : 0, element }
 }
 
 function panelOf(node) {
