@@ -153,9 +153,9 @@ def how_long(
     before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     kept = holding.carried(before, chosen, choice, True) if before else {}
     given = drawing.for_another(chosen, choice, {"settings": settings})["settings"]
-    wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, drawn=[kept])
+    wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, chosen.known(call, choice), [kept])
     told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"}))) if not chosen.page else {}  # another computer draws those
-    return Answer({**told, "quick": 0 < told.get("seconds", 0) <= AT_ONCE, "at_once": wants_at_once(call)})
+    return Answer({**told, "quick": is_quick(call, chosen, choice, wanted), "at_once": wants_at_once(call)})
 
 
 def _on_what_lies_there(lay: Callable[[], Laid]) -> Laid:
@@ -231,11 +231,17 @@ _one_by_one: dict[str, threading.Lock] = {}
 
 
 def wants_at_once(call: Call) -> bool:
-    return bool(settings.read(call).get("cards", {}).get("at_once"))
+    """Until the person chooses, letting go is enough."""
+    return bool(settings.read(call).get("cards", {}).get("at_once", True))
+
+
+def is_quick(call: Call, card: shelf.Card, choice: shelf.Choice, wanted: dict[str, Any], size: tuple[int, int] = (0, 0)) -> bool:
+    """Whether this very computer has drawn this card fast enough. What another one like it took is no proof."""
+    return not card.page and 0 < timing.at_best(call, card, choice, wanted, size) <= AT_ONCE
 
 
 def draw_soon(call: Call, sheet: str, card: str) -> None:
-    """Letting go draws, when the person wants it so and this computer is quick. Several quick turns are one picture."""
+    """Letting go draws, unless the person wants the button and where this computer is quick. Several quick turns are one picture."""
     if not wants_at_once(call):
         return
     if waiting := _soon.pop(sheet, None):
@@ -251,8 +257,9 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
         try:
             if not _give_up(call, sheet):
                 return
-            before = holding.before(sheets.read(call, sheet), its)
-            if turned.rests(sheet, 0) or before is None or not {*before.turned} - {*turned.WORDS} or not _is_quick(call, its, before):
+            paper = sheets.read(call, sheet)
+            before = holding.before(paper, its)
+            if turned.rests(sheet, 0) or before is None or not {*before.turned} - {*turned.WORDS} or not _is_quick(call, paper, its, before):
                 return
             if lay_drawn(call, sheet, its, before):
                 return
@@ -264,9 +271,10 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
     threading.Thread(target=_clear_away, args=(call, sheet, _begun[sheet]), name="underlight at once", daemon=True).start()
 
 
-def _is_quick(call: Call, card: shelf.Card, before: holding.Before) -> bool:
+def _is_quick(call: Call, paper: sheets.Sheet, card: shelf.Card, before: holding.Before) -> bool:
     choice = card.choice(before.model or before.choice.id)
-    return not card.page and 0 < timing.expected(call, card, choice, card.settings(holding.carried(before, card, choice, True), choice)) <= AT_ONCE
+    wanted = card.settings(holding.carried(before, card, choice, True), choice, card.known(call, choice), [before.settings])
+    return is_quick(call, card, choice, wanted, timing.size_of_source(paper, before.version))
 
 
 def _give_up(call: Call, sheet: str) -> bool:

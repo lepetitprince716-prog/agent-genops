@@ -10,6 +10,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `holding.py` | what a new version takes over from the one before, and what the person holds |
 | `trying.py` | several values side by side, going on with one |
 | `turning.py` | turning values without drawing, giving them back, drawing when the hand lets go |
+| `knobs.py` | what can be turned on a sheet, in one description for the page and the editor |
 | `laying.py`, `on_the_canvas.py` | the graph as ComfyUI runs it and as its editor shows it |
 | `from_editor.py` | a run from the editor becomes the next version of its sheet |
 | `takes.py`, `wearing.py` | what a card works on besides words, and what a picture wears |
@@ -70,7 +71,11 @@ A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `s
 - `tried` are the values somebody has looked at. Any other word ComfyUI knows for this input works too.
 - What a graph does not follow has no dial. A model made for CFG 1 has a `cfg` only where somebody saw what it does above 1. ComfyUI leaves the second reading out at 1, so it costs nothing until it is turned, and `timing.py` counts a step twice above it. A sampler with its own fixed steps gets a node that turns one number into them, as `moss/steps.py` does.
 - `"inside": true` keeps a dial off the outside of a card until an AI or the person asks for it by name.
-- A number is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
+- `"five": [0, 0.3, 0.6, 0.9, 1.2]` are the values somebody looked at side by side. Without them five at even distances are drawn. The tested value is always one of the five.
+- The words at the ends of its ruler are the texts `card.<id>.ends.<model>.<dial>.low` and `.high`, because CFG does something else to each model. Leave them out where nobody looked.
+- A choice may say how far a style goes on it: `"strength": {"low": 0, "high": 1.2, "step": 0.05, "five": [0, 0.3, 0.6, 0.9, 1.2]}`, which is also what counts without it. The recommended strength is the one its maker names.
+- `step` is what a ruler snaps to. A number that somebody types or an AI names stays as it is within the range, and whole where the steps are whole.
+- A number outside is brought to the nearest this model draws well, a size in its proportion, and the answer says so (`brought_to`). One that stands in ComfyUI's own field and was drawn stays as it is until somebody turns it.
 
 A control whose `options` hold values, such as `shape`, is only a name for them: `"wide": {"width": 1216, "height": 832}`. `only_for` names the models that have it; two controls of one name give two models their own values for the same word. What is kept with a version are always the values. A word that was taken away stays in the choice under `once`, so that older sheets keep what they were drawn with.
 

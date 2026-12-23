@@ -13,7 +13,6 @@ from . import draft_wall, drawing, holding, laying, shelf, takes, timing, wearin
 from .dials import with_facts
 
 MOST = 5
-_STRENGTHS = (0.0, 0.3, 0.6, 0.9, 1.2)
 _SHEET = "Empty means the sheet last worked on."
 
 
@@ -173,21 +172,26 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
     """For each picture what sets it apart."""
     card, choice, before = ground.card, ground.before.choice, ground.before
     wanted = values if isinstance(values, list) else [values]
+    setting = "shape" if setting == "size" and not any(control.id == "size" for control in card.own_controls(choice)) else setting
     dial = choice.dial(setting) or card.own_dial(setting)
     preset = next((control for control in card.presets(choice) if control.id == setting), None)
+    own = next((control for control in card.own_controls(choice) if control.id == setting and control.kind == "choice"), None)
     if setting == "seed" and "seed" in before.drew:
         facts = [{"seed": value} for value in wanted or [secrets.randbelow(2**48) for _ in range(MOST)]]
     elif setting in ("strength", "styles") and not dial:
         worn = [one for one in before.settings.get("styles") or [] if "strength" in one]
-        named = [one for one in worn if style.lower() in str(one["name"]).lower()]
+        named = [one for one in worn if one["name"] == style] or [one for one in worn if style.lower() in str(one["name"]).lower()]
         if len(named) != 1:
             raise Trouble("strength_of_which", count=len(worn))
-        facts = [{"strength": wearing.STRENGTH.fitted(value), "style": named[0]["name"]} for value in wanted or _STRENGTHS]
+        name, now = named[0]["name"], named[0]["strength"]
+        facts = [{"strength": wearing.STRENGTH.fitted(value), "style": name} for value in wanted or choice.strength.spread(wearing.known(call, name)[1], now)]
     elif preset:
         facts = [card.spelled_out({setting: value}, choice) for value in wanted or preset.options]
     elif dial and setting not in shelf.SIZE:
         known = card.known(call, choice).get(setting, ())
-        facts = [{setting: dial.fitted(value, known)} for value in wanted or dial.spread(card.settings({}, choice)[setting])]
+        facts = [{setting: dial.fitted(value, known)} for value in wanted or dial.spread(card.settings({}, choice)[setting], before.settings.get(setting))]
+    elif own:
+        facts = [{setting: card.settings({setting: value}, choice)[setting]} for value in wanted or [*own.options][:MOST]]
     else:
         raise _elsewhere(call, ground, setting)
     if setting == "seed":

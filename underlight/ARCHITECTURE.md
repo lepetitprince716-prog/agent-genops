@@ -99,11 +99,22 @@ Each door needs three things and has them under the same names. `editor/live.js`
 | `heed(act)` | `act(values)` now and whenever a value changed, whoever changed it. Returns a function that ends it |
 | `layOut(['cfg', 'steps'])` | exactly these lie on the sheet to be turned. Without names those of the card come back |
 
+`knobs_of(sheet, card, model)`, for the page and the editor, says what can be turned on the sheet in front, in the order it is shown. Both ask it when a sheet, a version, a model or a style comes, and after letting go:
+
+```json
+{"knobs": [{"id": "cfg", "kind": "number", "name": "CFG", "low": 1, "high": 3, "step": 0.1, "tested": 1, "ends": ["softer", "harder"], "usual": true}],
+ "takes": {"seconds": 1.7, "five": 8, "quick": true, "at_once": true}}
+```
+
+`kind` is `number`, `choice` (`tried`, `all`, and `words` where a value has a name for people), `size` (`width`, `height`, `shapes`), `switch` or `seed`. A worn style is `{"id": "strength", "style": <file>, "title": <its name>}`; it is turned as `styles`, and a `size` as `width` and `height`. `usual` lie outside while `Sheet.outside` is `null`: five at most, and the seed, which always lies there. `tested` and `ends` are missing where nobody knows them. `step` is for the ruler; a typed number is kept as it was typed, within the range. `takes.seconds` is missing where nobody drew this here or on such a card; `at_once` says that letting go draws.
+
+Beside `values`, `turn`, `heed` and `layOut` each door has `knobs()`, `giveBack(names)`, `tryFive(id, style, values)`, `pickOne(number)` and `putBefore()`. `values` are given only by somebody who wants five of their own. `desk/page/knobs/` draws from these and nothing else.
+
 An AI uses `turn_values(settings, why, rulers, prompt)`; `read_sheet`, `look` and `wait` tell it `turned_and_not_drawn_yet` in one line. `wait` with nothing being drawn ends when the person has turned something and let go for 0.7 s.
 
 On the server: `turn_by_hand` and the websocket message `turned` (`sheet`, `version`, `turned`, `outside`, `turns`, `still`, `hand`). `turns` only grows, so news with a smaller number is old. A page takes no news for a value its own hand is on.
 
-With `draw_at_once(on)` letting go draws, where the picture takes 5 s or less here. The next turn stops that drawing, and a picture stopped like this leaves nothing in the stack.
+Letting go draws by itself where this computer has drawn the card in 5 s or less, until the person chooses with `draw_at_once`. The next turn stops that drawing, and a picture stopped like this leaves nothing in the stack.
 
 ## Drawing
 
@@ -147,7 +158,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work" | "turned", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame. While one of several pictures is drawn, `progress` and `preview` carry `place`, its number from 1: ComfyUI takes them in an order of its own.
 
 `at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once it has been quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
 

@@ -59,7 +59,8 @@ class Choice:
     `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
     turned into words for the model. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
-    most this model draws well. `once` are words that stood for values on sheets of earlier days, by setting.
+    most this model draws well. `strength` is how far a style is worth turning on it. `once` are words that stood for values on sheets of
+    earlier days, by setting.
     """
 
     id: str
@@ -72,7 +73,8 @@ class Choice:
     lead: str = ""
     dials: tuple[Dial, ...] = ()
     pixels: tuple[int, ...] = ()
-    once: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
+    strength: Dial = Dial("strength", 0, 1.2, 0.05, five=(0, 0.3, 0.6, 0.9, 1.2))
+    once:dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
 
     def dial(self, name: str) -> Dial | None:
         return next((dial for dial in self.dials if dial.id == name), None)
@@ -403,6 +405,10 @@ def _fitting(control: Control, value: Any) -> Any:
     return value
 
 
+def _dial(data: dict[str, Any]) -> Dial:
+    return Dial(**{**data, "tried": tuple(data.get("tried", ())), "five": tuple(data.get("five", ()))})
+
+
 def _read(path: Path) -> Card:
     return from_json(json.loads(path.read_text(encoding="utf-8")), path.parent)
 
@@ -410,7 +416,10 @@ def _read(path: Path) -> Card:
 def from_json(data: dict[str, Any], folder: Path) -> Card:
     data = dict(data)
     controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ())), "above": tuple(c.get("above", ()))}) for c in data.pop("controls"))
-    choices = tuple(Choice(**{**c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(Dial(**{**dial, "tried": tuple(dial.get("tried", ()))}) for dial in c.get("dials", ()))}) for c in data.pop("choices"))
+    choices = tuple(Choice(**{
+        **c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(map(_dial, c.get("dials", ()))),
+        **({"strength": _dial({"id": "strength", **c["strength"]})} if "strength" in c else {}),
+    }) for c in data.pop("choices"))
     words = folder / "wishes.json"
     wishes = {language: tuple(said) for language, said in json.loads(words.read_text(encoding="utf-8")).items()} if words.is_file() else {}
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven

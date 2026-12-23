@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 _WARDROBE = ("styles", "base")
 NAMES = (*_WARDROBE, beginning.NAME)
 STRENGTH = Dial("strength", -2, 2, 0.01)
+"""What ComfyUI takes. What is worth turning is `Choice.strength`."""
 Worn = dict[str, Any]
 Graph = dict[str, Any]
 
@@ -26,6 +27,9 @@ class Wardrobe(Protocol):
 
     def put_on(self, graph: Graph, worn: Worn) -> Graph:
         """The graph with its loaders in place."""
+
+    def known(self, call: Call, style: str) -> tuple[str, float | None]:
+        """What people call this style, and the strength its maker names."""
 
 
 _wardrobe: Wardrobe | None = None
@@ -47,6 +51,10 @@ def fitted(call: Call, choice: Choice, settings: dict[str, Any], given: dict[str
 
 def said(call: Call, words: str, settings: dict[str, Any], sheet: str) -> str:
     return _wardrobe.said(call, words, _hung(settings), sheet) if _wardrobe else words
+
+
+def known(call: Call, style: str) -> tuple[str, float | None]:
+    return _wardrobe.known(call, style) if _wardrobe else (style, None)
 
 
 def put_on(graph: Graph, settings: dict[str, Any]) -> Graph:

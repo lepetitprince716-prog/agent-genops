@@ -254,7 +254,7 @@ class Waiting(TwoHands):
 
     def finished(self):
         sheet = self.first()
-        sheets.change(self.page, sheet, "v1", state="done", seconds=1)
+        sheets.change(self.page, sheet, "v1", state="done", seconds=40)
         return sheet
 
     def test_wait_with_nothing_to_wait_for_ends_when_the_hand_lets_go(self):
@@ -309,7 +309,7 @@ class AtOnce(TwoHands):
         self.started.side_effect = lambda call, graph, sheet, version, *_: self.running.update({version: mock.Mock(sheet=sheet, version=version)})
         self.sheet = self.first()
         self.finish()
-        self.during(mock.patch.object(turning.timing, "expected", side_effect=lambda *_, **__: self.seconds))
+        self.during(mock.patch.object(turning.timing, "at_best", side_effect=lambda *_, **__: self.seconds))
         self.during(mock.patch.object(turning, "_QUIET", 0.05))
         self.seconds = 2
         settings.change(self.page, "cards", at_once=True)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 from functools import lru_cache
+from itertools import islice
 from math import prod
 from statistics import median
 from typing import TYPE_CHECKING, Any
@@ -53,17 +54,30 @@ def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str,
     return several if any(one != settings for one in several) else [settings]
 
 
-def own(call: Call, card: Card, choice: Choice) -> float:
-    """Seconds this computer usually took for one picture with the tested values, or 0 when it has not drawn one yet."""
-    took = [
-        version.seconds / work(card, choice, _each(card, choice, version)) / more(version.settings, _size(paper, version))
+def _took(call: Call, card: Card, choice: Choice) -> list[float]:
+    """Seconds this computer took for each of the last five pictures, as if they had been drawn with the tested values."""
+    took = (
+        version.seconds / work(card, choice, _each(card, choice, version)) / more(version.settings, size_of_source(paper, version))
         for paper in sheets.recent(call, _SEEN) for version in reversed(paper.versions)
         if version.state == "done" and version.seconds and (version.card, version.choice) == (card.id, choice.id)
-    ]
-    return median(took[:5]) if took else 0
+    )
+    return [*islice(took, 5)]
 
 
-def _size(paper: sheets.Sheet, version: sheets.Version) -> tuple[int, int]:
+def own(call: Call, card: Card, choice: Choice) -> float:
+    """Seconds this computer usually takes for one picture with the tested values, or 0 when it has not drawn one yet."""
+    return median(_took(call, card, choice) or [0])
+
+
+def at_best(call: Call, card: Card, choice: Choice, settings: dict[str, Any], size: tuple[int, int] = (0, 0)) -> float:
+    """Seconds for one picture with these settings once the model is loaded, or 0 when this computer has not drawn one yet. The first of
+    a day contains the loading, so the fastest one counts."""
+    if (all_steps := card.timed(call, settings)) is not None:
+        return all_steps
+    return min(_took(call, card, choice) or [0]) * work(card, choice, [settings]) * more(settings, size)
+
+
+def size_of_source(paper: sheets.Sheet, version: sheets.Version) -> tuple[int, int]:
     """Of the picture a version was made from."""
     before = next((one for one in paper.versions if one.id == version.source), version)
     return before.width, before.height

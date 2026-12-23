@@ -1,0 +1,105 @@
+"""What can be turned on the sheet in front, in one description for the page and for ComfyUI's editor."""
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, operation, sheets, texts
+from . import drawing, holding, shelf, timing, trying, turning, wearing
+from .dials import SIZE, Dial
+
+OUTSIDE = 5
+"""So many rulers and lists can be seen and turned at once. A size counts as one, each worn style as one, the seed not at all."""
+
+
+@operation(doors=("page",))
+def knobs_of(
+    call: Call,
+    sheet: Annotated[str, "Which sheet. Empty: one that nothing was drawn on yet."] = "",
+    card: Annotated[str, "Whose values. Empty: the card that drew last."] = "",
+    model: Annotated[str, "Empty: the one that would draw next."] = "",
+) -> Answer:
+    """What can be turned here, in the order it is shown, and how long a picture takes."""
+    paper = sheets.read(call, sheet) if sheet else None
+    its = shelf.card(card or holding.card_of(paper, False))
+    before = holding.before(paper, its)
+    choice = its.choice(model) if model else drawing.chosen_for(call, its, {"model": "", "prompt": "", "idea": before.idea if before else ""}, before)
+    kept = holding.carried(before, its, choice, True) if before else {}
+    known = its.known(call, choice)
+    settings = its.settings(kept, choice, known, [kept])
+    return Answer({"knobs": _in_order(call, its, choice, settings, known),"takes": _takes(call, its, choice, settings, _made_from(paper, before))})
+
+
+def _in_order(call: Call, card: shelf.Card, choice: shelf.Choice, settings: Mapping[str, Any], known: Mapping[str, Iterable[str]]) -> list[dict[str, Any]]:
+    """Rulers first, those of the styles before all others, then the size and the lists. What lies outside is chosen in the order of the card."""
+    tested = card.tested(choice)
+    controls = card.own_controls(choice)
+    styles = [_style(call, card, choice, worn) for worn in settings.get("styles") or () if "strength" in worn]
+    sizes = [_size(call, card, choice, tested)] if choice.dial("width") else []
+    own = [_control(call, card, choice, control) for control in controls if control.kind in ("number", "choice")]
+    dials = [_dial(call, card, choice, dial, tested[dial.id], known) for dial in choice.dials if dial.id not in SIZE]
+    inside = {dial.id for dial in choice.dials if dial.inside}
+    first = [knob for knob in [*styles, *sizes, *own, *dials] if knob["id"] not in inside][:OUTSIDE]
+    rest = [_control(call, card, choice, control) for control in controls if control.kind == "switch"]
+    rest += [_models(call, card, choice)] if len(card.choices) > 1 else []
+    seed = [{"id": "seed", "kind": "seed", "name": shelf.dial_name(call, card, "seed")}] if any(control.kind == "seed" for control in controls) else []
+    numbers, lists = ([knob for knob in [*own, *dials] if (knob["kind"] == "number") is wanted] for wanted in (True, False))
+    return [{**knob, "usual": knob in first or knob in seed} for knob in [*styles, *numbers, *sizes, *lists, *rest, *seed]]
+
+
+def _style(call: Call, card: shelf.Card, choice: shelf.Choice, worn: Mapping[str, Any]) -> dict[str, Any]:
+    title, best = wearing.known(call, worn["name"])
+    reach = choice.strength
+    return {
+        "id": "strength", "kind": "number", "name": "LoRA", "style": worn["name"], "title": title,
+        "low": reach.low, "high": max(reach.high, best or 0), "step": reach.step, **({"tested": best} if best else {}), **_ends(call, card, choice, "strength"),
+    }
+
+
+def _dial(call: Call, card: shelf.Card, choice: shelf.Choice, dial: Dial, tested: Any, known: Mapping[str, Iterable[str]]) -> dict[str, Any]:
+    its = {"id": dial.id, "kind": "number" if dial.is_number else "choice", "name": shelf.dial_name(call, card, dial.id), "tested": tested}
+    if dial.is_number:
+        return {**its, "low": dial.low, "high": dial.high, "step": dial.step, **_ends(call, card, choice, dial.id)}
+    return {**its, "tried": [*dial.tried], "all": [*known[dial.id]]}
+
+
+def _control(call: Call, card: shelf.Card, choice: shelf.Choice, control: shelf.Control) -> dict[str, Any]:
+    its = {"id": control.id, "kind": control.kind, "name": call.say(f"card.{card.id}.{control.id}"), **({} if control.default is None else {"tested": control.default})}
+    if control.kind == "number":
+        return {**its, "low": control.low, "high": control.high, "step": control.step, **_ends(call, card, choice, control.id)}
+    if control.kind == "choice":
+        return {**its, "tried": [*control.options], "all": [*control.options], "words": {option: call.say(f"card.{card.id}.{control.id}.{option}") for option in control.options}}
+    return its
+
+
+def _size(call: Call, card: shelf.Card, choice: shelf.Choice, tested: Mapping[str, Any]) -> dict[str, Any]:
+    sides = {name: {"low": dial.low, "high": dial.high, "step": dial.step, "tested": tested[name]} for name in SIZE if (dial := choice.dial(name))}
+    shapes = [
+        {"id": option, "name": call.say(f"card.{card.id}.{control.id}.{option}"), **values}
+        for control in card.presets(choice) for option, values in control.options.items() if values.keys() == {*SIZE}
+    ]
+    return {"id": "size", "kind": "size", "name": call.say("cards.dial.size"), **sides, "shapes": shapes}
+
+
+def _models(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str, Any]:
+    names = {other.id: call.say(f"card.{card.id}.model.{other.id}") for other in card.choices}
+    return {"id": "model", "kind": "choice", "name": call.say("cards.dial.model"), "tried": [*names], "all": [*names], "words": names}
+
+
+def _ends(call: Call, card: shelf.Card, choice: shelf.Choice, dial: str) -> dict[str, list[str]]:
+    keys = [f"card.{card.id}.ends.{choice.id}.{dial}.{end}" for end in ("low", "high")]
+    return {"ends": [call.say(key) for key in keys]} if all(map(texts.has, keys)) else {}
+
+
+def _made_from(paper: sheets.Sheet | None, before: holding.Before | None) -> tuple[int, int]:
+    return timing.size_of_source(paper, before.version) if paper and before else (0, 0)
+
+
+def _takes(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], size: tuple[int, int]) -> dict[str, Any]:
+    if card.page:
+        return {"quick": False, "at_once": False}  # another computer draws those
+    each = [settings] * shelf.in_one_go(card, choice, settings)
+    seconds = timing.expected(call, card, choice, *each, size=size)
+    five = timing.expected(call, card, choice, *[settings] * trying.MOST, size=size) if card.gives == "picture" else 0
+    quick = turning.is_quick(call, card, choice, settings, size)
+    return {**({"seconds": seconds} if seconds else {}), **({"five": five} if five else {}), "quick": quick, "at_once": quick and turning.wants_at_once(call)}

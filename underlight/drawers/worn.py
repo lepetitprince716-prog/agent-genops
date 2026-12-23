@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from ..cards import shelf, wearing
@@ -51,6 +52,10 @@ class Wardrobe:
 
     def put_on(self, graph: wearing.Graph, worn: wearing.Worn) -> wearing.Graph:
         return put_on(graph, worn.get("styles", ()), worn.get("base", ""))
+
+    def known(self, call: Call, style: str) -> tuple[str, float | None]:
+        thing = library(call).find(call, "style", style)
+        return (thing.title, thing.facts.strength) if thing else (Path(style.replace("\\", "/")).stem, None)
 
     def _styles(self, given: Any) -> list[dict[str, Any]]:
         """An AI may name a style by its id alone, or by the name ComfyUI has for it."""

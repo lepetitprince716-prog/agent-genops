@@ -513,7 +513,7 @@ class Several(GoingOn):
 
     def test_a_value_that_is_not_shown_is_named(self):
         sheet = self.first(model="anima")
-        with mock.patch.object(shelf.dials.Dial, "spread", lambda dial, tested: [*dial.tried][:4]):
+        with mock.patch.object(shelf.dials.Dial, "spread", lambda dial, *known: [*dial.tried][:4]):
             self.assertEqual(trying.try_values(self.chat, "sampler", [], sheet).result["not_shown"], ["res_multistep"])
 
     def test_what_cannot_be_tried_is_said(self):

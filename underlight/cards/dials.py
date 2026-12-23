@@ -13,8 +13,9 @@ SIZE = ("width", "height")
 
 @dataclass(frozen=True)
 class Dial:
-    """`low`, `high` and `step` are what this model was seen to draw well with. `tried` are the values of a choice that are worth
-    seeing side by side; any other that ComfyUI knows is taken too. The tested value stands in the graph and nowhere else.
+    """`low` and `high` are what this model was seen to draw well with, `step` is what a ruler snaps to and `five` are the values
+    somebody looked at side by side. `tried` are the values of a choice that are worth seeing so; any other that ComfyUI knows is
+    taken too. The tested value stands in the graph and nowhere else.
     One that is `inside` lies outside only when somebody asks for it by name."""
 
     id: str
@@ -23,6 +24,7 @@ class Dial:
     step: float = 0
     tried: tuple[str, ...] = ()
     inside: bool = False
+    five: tuple[float, ...] = ()
 
     @property
     def is_number(self) -> bool:
@@ -33,9 +35,12 @@ class Dial:
         return self._number(value) if self.is_number else self._one_of(value, [*known] or [*self.tried])
 
     def _number(self, value: Any) -> float | int:
-        number = as_number(self.id, value)
-        steps = round((min(max(number, self.low), self.high) - self.low) / self.step)
-        return whole(round(self.low + steps * self.step, 4))
+        """As it was said. Only a parameter that counts whole things keeps to its steps."""
+        number = min(max(as_number(self.id, value), self.low), self.high)
+        return self._on_a_step(number) if float(self.step).is_integer() else whole(round(number, 4))
+
+    def _on_a_step(self, number: float) -> float | int:
+        return whole(round(self.low + round((number - self.low) / self.step) * self.step, 4))
 
     def _one_of(self, value: Any, known: list[str]) -> str:
         if value in known:
@@ -45,13 +50,21 @@ class Dial:
             raise Trouble("not_a_choice", argument=self.id, given=value, choices=", ".join(dict.fromkeys([*near(wanted, known), *self.tried])))
         return wanted
 
-    def spread(self, tested: Any) -> list[Any]:
-        """Five values worth seeing: the ends, the tested one, and what lies between them."""
+    def spread(self, tested: Any = None, now: Any = None) -> list[Any]:
+        """Five values worth seeing: those somebody looked at, else five at even distances. The tested one is always among them, and so is
+        `now` unless it lies so close to the tested one that nobody could tell the two pictures apart."""
         if not self.is_number:
-            return [*dict.fromkeys([*([tested] if tested in self.tried else []), *self.tried])][:5]
-        tested = float(tested)
-        wanted = (self.low, (self.low + tested) / 2, tested, (tested + self.high) / 2, self.high)
-        return [*dict.fromkeys(self.fitted(value) for value in wanted)]
+            return [*dict.fromkeys([*(value for value in (tested, now) if value in self.tried or value is not None and value == now), *self.tried])][:5]
+        places = [*self.five] or [self._on_a_step(self.low + (self.high - self.low) * share / 4) for share in range(5)]
+        apart = (self.high - self.low) / 10
+        kept: list[float] = []
+        for value in (tested, now):
+            if value is None or any(abs(value - other) < apart - 1e-9 for other in kept):
+                continue
+            free = [place for place in places if place not in kept]
+            places[places.index(min(free, key=lambda place: abs(place - value)))] = value
+            kept.append(value)
+        return sorted({whole(float(place)) for place in places})
 
 
 def with_facts(settings: dict[str, Any], facts: Mapping[str, Any]) -> dict[str, Any]:
