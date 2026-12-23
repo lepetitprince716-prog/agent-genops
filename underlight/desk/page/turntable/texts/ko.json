@@ -7,6 +7,8 @@
  "solid.hand.lamp": "조명",
  "solid.poses": "포즈",
  "solid.straight": "원래",
+ "solid.flaw.arm": "겨드랑이가 조금 찢어질 수 있어요",
+ "solid.flaw.coat": "긴 외투는 찢어질 수 있어요",
  "solid.saved": "저장했어요: {file}",
  "solid.reveal": "폴더 열기",
  "solid.glb": "색 포함, Blender와 게임용",

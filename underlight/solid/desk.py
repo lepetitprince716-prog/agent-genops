@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from ..cards import Taken, kind
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, saving, settings, sheets
-from .keeping import kept, on, path_of
+from .keeping import in_pose, kept, on, path_of, pose_of
 
 CARD = "make_it_solid"
 _LONGEST = (0.5, 2000.0)
@@ -88,10 +88,8 @@ def see_solid(
     from .drawing import around, shown, stand
 
     paper, wanted, piece = on(call, sheet, version)
-    file = piece.file
-    can = [*poses(kept(file))]
-    if pose and pose != "straight":
-        file = _posed(call, file, pose)
+    can = [*poses(kept(piece.file))]
+    file = in_pose(piece.file, pose, _name(paper), paper.id)
     try:
         picture = shown(file, stand(file, float(turn))) if turn else around(file)
     except ValueError:
@@ -102,7 +100,7 @@ def see_solid(
     Image.fromarray(picture).save(path, quality=86)
     seen = "front and its right side above, behind and its left side below" if not turn else f"from {turn} degrees"
     return Answer({
-        "sheet": paper.id, "version": wanted.id, "you_see": seen, **_measured(piece.facts), **({"poses": can} if can else {}),
+        "sheet": paper.id, "version": wanted.id, "you_see": seen, **_measured(_in_it(piece, file)), **({"poses": can} if can else {}),
         "pictures": [{"path": f"/view?filename={path.name}&subfolder=underlight/seen&type=output&at={time.time_ns():x}"}],
     }, Next("open_desk", {"sheet": paper.id}, call.say("solid.next.show")))
 
@@ -117,15 +115,17 @@ def save_solid(
     pose: Annotated[str, "For one with bones: the pose it is saved in, as see_solid names them. Empty: as it was made."] = "",
 ) -> Answer:
     """Save a 3D model as one file where the person finds it."""
-    from .form import facts, stl
+    from .form import stl
 
     paper, wanted, piece = on(call, sheet, version)
     chosen = folder or settings.read(call).get("saving", {}).get("folder", "")
     target = Path(chosen).expanduser() if chosen else saving.pictures_folder()
     if not target.is_absolute():
         raise Trouble("folder_unclear", given=folder)
+    file = in_pose(piece.file, pose, _name(paper), paper.id)
+    pose = pose_of(file)[1]
     name = saving.name_from(f"{paper.title} {call.say(f'stage.pose.{pose}')}") if pose else _name(paper)
-    body = _for_programs(piece.file, _name(paper), pose) if kind == "glb" else stl(kept(_posed(call, piece.file, pose) if pose else piece.file))
+    body = _for_programs(piece.file, _name(paper), pose) if kind == "glb" else stl(kept(file))
     try:
         target.mkdir(parents=not chosen, exist_ok=True)
         saved = saving.write_new(target, name, f".{kind}", body)
@@ -135,7 +135,7 @@ def save_solid(
     from ..export import desk as export
 
     export.can_be_shown(saved)
-    return Answer({"file": str(saved), "megabytes": round(len(body) / 1e6, 1), **_measured({**(piece.facts or facts(kept(piece.file))), **({"centimetres": _tall(call, piece.file, pose)} if pose else {})})})
+    return Answer({"file": str(saved), "megabytes": round(len(body) / 1e6, 1), **_measured(_in_it(piece, file))})
 
 
 @operation(doors=("page",))
@@ -152,7 +152,7 @@ def draw_from_here(
     from ..stage import opened, read_stage
 
     paper, wanted, piece = on(call, sheet, version)
-    file = _posed(call, piece.file, pose) if pose else piece.file
+    file = in_pose(piece.file, pose, _name(paper), paper.id)
     stage = read_stage({"size": size, "things": [{"name": _name(paper), "shape": "solid", "of": file, "at": [0, 0]}], "camera": camera, "lamp": lamp})
     return Answer({**opened(call, stage), "title": paper.title})
 
@@ -174,7 +174,7 @@ def open_solid_in_blender(
             _came_back(call, paper.id, wanted.id, file)
         file.parent.mkdir(parents=True, exist_ok=True)
         given = file.with_suffix(".glb")
-        given.write_bytes(_for_programs(piece.file, _name(paper), pose))
+        given.write_bytes(_for_programs(piece.file, _name(paper), pose_of(in_pose(piece.file, pose, _name(paper), paper.id))[1]))
         into_blender(given, file)
         given.unlink(missing_ok=True)
         _seen_there(file)
@@ -226,19 +226,14 @@ def _for_programs(of: str, name: str, pose: str) -> bytes:
 
     if not pose:
         return named(path_of(of).read_bytes(), name)
-    return told(bending(kept(of), turns(_one_of(poses(kept(of)), pose))), name)
+    return told(bending(kept(of), turns(poses(kept(of))[pose])), name)
 
 
-def _one_of(can: dict[str, Any], pose: str) -> Any:
-    if pose not in can:
-        raise Trouble("not_a_choice", argument="pose", given=pose, choices=", ".join(can) or "none, it has no bones")
-    return can[pose]
+def _in_it(piece: sheets.Piece, file: str) -> dict[str, Any]:
+    """Its facts, with the size it has in the pose of this file."""
+    from .form import centimetres, facts
 
-
-def _tall(call: Call, of: str, pose: str) -> list[float]:
-    from .form import centimetres
-
-    return centimetres(kept(_posed(call, of, pose)))
+    return {**(piece.facts or facts(kept(piece.file))), **({} if file == piece.file else {"centimetres": centimetres(kept(file))})}
 
 
 def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Version:
@@ -264,19 +259,6 @@ def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Versi
     idea = paper.version(source).idea
     pieces = (sheets.Piece(_below(call, cover)), sheets.Piece(file, "model", facts(solid)))
     return sheets.add(call, sheet, card="", choice="", idea=idea, settings={}, touched=("blender",), source=source, state="done", picture=pieces[0].file, pieces=pieces, width=picture.width, height=picture.height)
-
-
-def _posed(call: Call, file: str, pose: str) -> str:
-    """The thing frozen in a pose, kept beside its file."""
-    from .bones import poses, turns
-    from .form import posed
-    from .glb import write
-
-    target = path_of(file).with_name(f"{Path(file).stem}.{pose}.glb")
-    if not target.is_file():
-        solid = kept(file)
-        write(replace(posed(solid, turns(_one_of(poses(solid), pose))), bones=(), held=None, held_by=None, rests=None), target, pose)
-    return _below(call, target)
 
 
 def _measured(facts: dict[str, Any]) -> dict[str, Any]:

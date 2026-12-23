@@ -7,6 +7,8 @@
  "solid.hand.lamp": "Move the lamp",
  "solid.poses": "Poses",
  "solid.straight": "As made",
+ "solid.flaw.arm": "The armpit may tear a little",
+ "solid.flaw.coat": "A long coat may tear",
  "solid.saved": "Saved: {file}",
  "solid.reveal": "Show in folder",
  "solid.glb": "with colours, for Blender and games",

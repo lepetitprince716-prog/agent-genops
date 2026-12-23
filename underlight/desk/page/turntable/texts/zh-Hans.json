@@ -7,6 +7,8 @@
  "solid.hand.lamp": "移灯",
  "solid.poses": "姿势",
  "solid.straight": "原样",
+ "solid.flaw.arm": "腋下可能裂一点",
+ "solid.flaw.coat": "长外套可能裂开",
  "solid.saved": "存好了：{file}",
  "solid.reveal": "打开文件夹",
  "solid.glb": "带颜色，给 Blender 和游戏",

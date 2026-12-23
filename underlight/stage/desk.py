@@ -9,7 +9,7 @@ from typing import Annotated, Any
 from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..models import offered, suits
-from ..solid import file_of
+from ..solid import file_of, in_pose
 from . import blending, posing, scene, ways
 from .scene import Stage
 
@@ -131,7 +131,12 @@ def _named_by_sheet(call: Call, stage: dict[str, Any]) -> dict[str, Any]:
     things = stage.get("things")
     if not isinstance(things, list):
         return stage
-    return {**stage, "things": [{**one, "of": file_of(call, str(one["of"]))} if isinstance(one, dict) and one.get("of") else one for one in things]}
+
+    def filed(one: dict[str, Any]) -> dict[str, Any]:
+        file = file_of(call, of := str(one["of"]))
+        return {**one, "of": in_pose(file, one["pose"], str(one.get("name", "")), "" if of == file else of) if one.get("pose") else file}
+
+    return {**stage, "things": [filed(one) if isinstance(one, dict) and one.get("of") else one for one in things]}
 
 
 def _new(call: Call, begins: str = "") -> Stage:

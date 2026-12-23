@@ -8,6 +8,7 @@
  "trouble.stage_not_read": "{where}을(를) 읽을 수 없습니다: {given}. 자리는 [0.5, -1.2]처럼 미터 목록으로, 나머지는 숫자나 이름으로 씁니다.",
  "trouble.stage_newer": "이 무대는 더 새로운 Underlight가 쓴 것입니다(형식 {given}, 여기서는 {known}까지 읽습니다). 업데이트하면 열 수 있습니다.",
  "trouble.stage_unknown_word": "{where}에는 {given}이(가) 없습니다. 가장 가까운 것: {nearest}.",
+ "trouble.stage_not_for_it": "{name}은(는) 무대의 사람이 아니라서 {given}은(는) 효과가 없습니다. 쓸 수 있는 것: {works}.",
  "trouble.stage_no_such_thing": "무대에 {given}(이)라는 것은 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.stage_too_full": "{count}개는 너무 많습니다. {most}개까지 놓을 수 있습니다.",
  "trouble.no_blender": "이 컴퓨터에는 Blender가 없습니다. 무료이며, 설치하면 무대를 거기서 열 수 있습니다.",

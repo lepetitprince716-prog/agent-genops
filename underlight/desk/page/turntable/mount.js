@@ -10,6 +10,8 @@ import { turntable } from './turntable.js'
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('turntable.css', import.meta.url).href }))
 
 const SIZES = { wide: [1216, 832], tall: [832, 1216] }, SIDES = ['wide', 'high', 'deep'], TOLD = 5000
+/** Poses in which the skin of a made figure often shows a fault. */
+const FLAWS = { wave: 'arm', reach_up: 'arm', crouch: 'coat' }
 
 export const solidOf = version => version?.state === 'done' ? version.pieces?.find(piece => piece.kind === 'model' && /\.glb$/i.test(piece.file)) : null
 
@@ -79,9 +81,11 @@ export function solidOn(version) {
 
   const changedThere = () => h('div', { class: 'there' }, h('span', {}, say('solid.blender_changed')), h('button', { type: 'button', class: 'key low', onclick: async event => { const key = event.currentTarget; key.disabled = true; await ask_('bring_solid_from_blender', { sheet: which.sheet }); key.disabled = false } }, say('solid.blender_bring')))
 
-  const below = h('div', { class: 'below' }), over = h('div', { class: 'saver' })
+  const below = h('div', { class: 'below' }), over = h('div', { class: 'saver' }), flaw = h('p', { class: 'flaw', role: 'status' })
+  table.element.append(flaw)
   function lay() {
     saver.setAttribute('aria-expanded', String(saving))
+    flaw.textContent = FLAWS[pose] ? say(`solid.flaw.${FLAWS[pose]}`) : ''
     over.replaceChildren(...saving ? [ways()] : [])
     below.replaceChildren(...[
       given?.in_blender === 'changed' && changedThere(), given && Object.keys(given.poses).length > 0 && poses(), centimetres().length === 3 && measure(),

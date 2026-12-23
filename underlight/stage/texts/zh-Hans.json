@@ -8,6 +8,7 @@
  "trouble.stage_not_read": "{where} 读不懂：{given}。位置写成米数的列表，例如 [0.5, -1.2]，其余写数字或名字。",
  "trouble.stage_newer": "这个场景是更新的 Underlight 写的（格式 {given}，这里认得到 {known}）。更新之后就能打开。",
  "trouble.stage_unknown_word": "{where} 里没有 {given}。最接近的：{nearest}。",
+ "trouble.stage_not_for_it": "{name} 不是场景里的人，{given} 对它没有用。能用的：{works}。",
  "trouble.stage_no_such_thing": "场景里没有叫 {given} 的东西。最接近的：{nearest}。",
  "trouble.stage_too_full": "{count} 件太多了，场景里最多放 {most} 件。",
  "trouble.no_blender": "这台电脑上没有 Blender。它是免费的，装好之后场景就能在里面打开。",

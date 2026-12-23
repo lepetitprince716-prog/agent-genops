@@ -1,9 +1,11 @@
 """Finds a solid thing by the name of its file and keeps the last few open."""
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ..hub import Call, Repair, Trouble, places, sheets
 
@@ -51,6 +53,60 @@ def size_of(of: str) -> tuple[float, float, float]:
     size = kept(of).size
     times = max(1.0, 1.0 / float(size.max()))
     return tuple(round(max(float(value) * times, 0.02), 3) for value in size)
+
+
+def pose_of(of: str) -> tuple[str, str]:
+    """The thing as it was made, and the pose this file is frozen in, or nothing."""
+    frozen = _FROZEN.fullmatch(of)
+    return (frozen[1] + ".glb", frozen[2]) if frozen else (of, "")
+
+
+_FROZEN = re.compile(r"(.+)\.([a-z_]+)-[0-9a-f]{4}\.glb")
+
+
+def in_pose(of: str, pose: str, name: str = "", sheet: str = "") -> str:
+    """The file of the thing frozen in a pose, kept beside its own. `straight` is as it was made. `name` and `sheet` are for the words when it cannot."""
+    made, now = pose_of(of)
+    pose = str(pose or "").strip().replace(" ", "_").replace("-", "_").lower()
+    if pose == now:
+        return of
+    if pose in ("", "straight"):
+        return made
+    from .bones import marked, poses, turns
+    from .form import posed
+    from .glb import write
+
+    solid = kept(made)
+    can = poses(solid)
+    if not can:
+        raise Trouble("no_joints_here", *([Repair("make", {"card": "give_it_bones", "sheet": sheet.partition("/")[0]})] if sheet else []), name=name or Path(made).stem)
+    if pose not in can:
+        raise Trouble("not_a_choice", argument="pose", given=pose[:40], choices=", ".join(["straight", *can]))
+    file = f"{made.removesuffix('.glb')}.{pose}-{marked(solid, pose)}.glb"
+    target = path_of(made).with_name(Path(file).name)
+    if not target.is_file():
+        write(replace(posed(solid, turns(can[pose])), bones=(), held=None, held_by=None, rests=None), target, pose)
+    return file
+
+
+def stands(of: str, given: dict[str, Any], before: tuple[str, tuple[float, float, float]] | None = None) -> tuple[str, tuple[float, float, float]]:
+    """The file and the size of a thing on a stage. `given` may hold a `pose`, and a `size` of one number: how long its longest side is as it was made.
+    `before` is how it stood there: in another pose it stays as large as it was."""
+    made, now = pose_of(of)
+    same = before is not None and pose_of(before[0])[0] == made
+    if "pose" in given:
+        file = in_pose(before[0] if same and not now else of, given["pose"], str(given.get("name", "")))
+    else:
+        file = before[0] if same and not now else of
+    like, size = before if same else (made, size_of(made)) if "pose" in given else (file, size_of(file))
+    if file != like:
+        times = size[1] / max(float(kept(like).size[1]), 1e-9)
+        size = tuple(round(max(float(value) * times, 0.02), 3) for value in kept(file).size)
+    longest = given.get("size")
+    if isinstance(longest, (int, float)):
+        rest = max(size) if file == made else size[1] / max(float(kept(file).size[1]), 1e-9) * float(kept(made).size.max())
+        size = tuple(round(value * longest / rest, 3) for value in size)
+    return file, size
 
 
 def skin_of(of: str, size: tuple[float, float, float]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

@@ -8,6 +8,7 @@
  "trouble.stage_not_read": "{where} could not be read: {given}. Places are lists of metres such as [0.5, -1.2], everything else is a number or a name.",
  "trouble.stage_newer": "This stage was written by a newer Underlight (form {given}, this one knows {known}). Update the pack to open it.",
  "trouble.stage_unknown_word": "{where} has no {given}. Closest: {nearest}.",
+ "trouble.stage_not_for_it": "{name} is no person of the stage, so {given} does nothing there. What works: {works}.",
  "trouble.stage_no_such_thing": "Nothing on the stage is called {given}. Closest: {nearest}.",
  "trouble.stage_too_full": "{count} things are more than this stage holds. It holds {most}.",
  "trouble.no_blender": "Blender is not on this computer. It is free; once it is installed, the stage opens there.",

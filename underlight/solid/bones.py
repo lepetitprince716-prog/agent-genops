@@ -1,6 +1,8 @@
 """Bones that bend. The poses are those of the grey people on the stage, so whoever is posed there can be one's own figure."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import replace
 from functools import lru_cache
@@ -35,16 +37,29 @@ def bends(solid: Solid) -> bool:
     return {"Hips", *(f"{side}{limb}" for side in ("Left", "Right") for limb in _LIMBS)} <= {*roles(solid)} if solid.bones else False
 
 
+_SQUAT = {"leg": [95, 22, 10], "knee": [115, 0], "foot": [-20, 0], "arm": [78, 28, -51], "elbow": [41, 0], "hand": [4, 0]}
+_GENTLER: dict[str, dict[str, list[float]]] = {
+    "wave": {"right_arm": [33, 62, 44], "right_elbow": [93, 0]},
+    "crouch": {"hips": [22, 0, 0], "waist": [14, 0, 0], "chest": [6, 0, 0], "neck": [-14, 0, 0], "head": [-14, 0, 0], **{f"{side}_{limb}": turns for side in ("left", "right") for limb, turns in _SQUAT.items()}},
+}
+"""Where the stage's own pose asks more than a made skin can do: an upper arm above the shoulder tears the armpit, and thick knees swallow hands that lie between them."""
+
+
 @lru_cache(maxsize=None)
 def _figure(pose: str) -> Any:
     from ..stage.setting import figure_in
 
-    return figure_in(pose)
+    return figure_in(pose, _GENTLER.get(pose))
 
 
 def poses(solid: Solid) -> dict[str, dict[str, list[float]]]:
     """For every pose the turn of each bone that moves, nine numbers row by row, in the space of the thing."""
     return {pose: {name: [round(float(value), 5) for value in turn.ravel()] for name, turn in _turned(solid, pose).items()} for pose in SHOWN} if bends(solid) else {}
+
+
+def marked(solid: Solid, pose: str) -> str:
+    """A few letters that change when the pose does, for the name of a file that is frozen in it."""
+    return hashlib.sha256(json.dumps(poses(solid)[pose], sort_keys=True).encode()).hexdigest()[:4]
 
 
 def turns(given: dict[str, list[float]]) -> dict[str, np.ndarray]:

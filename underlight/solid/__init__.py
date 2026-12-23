@@ -1,5 +1,5 @@
 from . import desk
-from .keeping import file_of, kept, size_of, skin_of
+from .keeping import file_of, in_pose, kept, pose_of, size_of, skin_of, stands
 
 
 def nodes() -> list:
@@ -8,4 +8,4 @@ def nodes() -> list:
     return [OnTheWay, LikePicture, KeepSolid, OpenSolid]
 
 
-__all__ = ["desk", "file_of", "kept", "nodes", "size_of", "skin_of"]
+__all__ = ["desk", "file_of", "in_pose", "kept", "nodes", "pose_of", "size_of", "skin_of", "stands"]

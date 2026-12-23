@@ -13,9 +13,12 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.hub import Trouble
+from underlight.hub import Trouble, sheets
+from underlight.hub.call import Call
+from underlight.hub.places import Places
 from underlight.solid import bones, desk, drawing, form, glb, keeping, likeness, made
 from underlight.stage import blending, scene
+from underlight.stage import desk as stage_desk
 from underlight.stage.setting import figure_in
 
 
@@ -263,7 +266,84 @@ class OnTheWay(unittest.TestCase):
         self.assertLess(high[len(high) // 4], high[-len(high) // 8], "the stairs go down to the right")
 
 
+class Posed(unittest.TestCase):
+    """A figure with joints on a sheet, and a jug without on another."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        output = mock.patch.object(keeping, "_output", return_value=self.folder)
+        output.start()
+        self.addCleanup(output.stop)
+        self.call = Call("en", "chat", Places(self.folder / "pack", self.folder, self.folder / "user", self.folder / "input", self.folder, {}), mock.Mock())
+        self.diver, self.jug = self.on_a_sheet("diver", form.sized(person(), 18)), self.on_a_sheet("jug", form.standing(form.with_looks(made.jug()), 24))
+
+    def on_a_sheet(self, name: str, solid: glb.Solid) -> str:
+        glb.write(solid, self.folder / f"{name}.glb", name)
+        paper = sheets.new(self.call, name)
+        sheets.add(self.call, paper.id, card="make_it_solid", choice="", idea=name, settings={}, state="done", picture=f"{name}.png", pieces=(sheets.Piece(f"{name}.png"), sheets.Piece(f"{name}.glb", "model", form.facts(solid))), width=64, height=64)
+        return paper.id
+
+    def staged(self, *things: dict, **more: object) -> dict:
+        return stage_desk.set_stage(self.call, {"size": [256, 256], "things": [*things]}, **more).result
+
+    def test_a_pose_asked_for_in_the_chat_stands_on_the_stage(self) -> None:
+        there = self.staged({"name": "diver", "of": self.diver, "pose": "wave"})
+        thing = there["stage"]["things"][0]
+        self.assertEqual(thing["pose"], "wave")
+        wanted = form.posed(keeping.kept("diver.glb"), bones.turns(bones.poses(keeping.kept("diver.glb"))["wave"]))
+        np.testing.assert_allclose(np.array(thing["size"]) / thing["size"][1], wanted.size / wanted.size[1], atol=0.02)
+        self.assertEqual(scene.read(there["stage"]).told(), there["stage"], "what was written down reads back the same")
+
+    def test_another_pose_keeps_the_place_and_how_large_it_is(self) -> None:
+        first = self.staged({"name": "diver", "of": self.diver, "size": 1.8, "at": [1, 0.5], "turn": 40})
+        tall = keeping.kept("diver.glb")
+        for pose in ("sit", "crouch", "straight"):
+            there = self.staged({"name": "diver", "pose": pose}, sheet=first["sheet"])["stage"]["things"][0]
+            self.assertEqual((there["at"], there["turn"], there.get("pose", "straight")), ([1, 0.5], 40, pose))
+            now = keeping.kept(there["of"]).size[1] / tall.size[1]
+            self.assertAlmostEqual(there["size"][1], 1.8 * now, 2)
+        self.assertEqual(there["of"], first["stage"]["things"][0]["of"])
+        np.testing.assert_allclose(there["size"][:2], first["stage"]["things"][0]["size"][:2], atol=0.003)
+        moved = self.staged({"name": "diver", "of": self.diver, "pose": "sit"}, sheet=first["sheet"])
+        self.assertEqual(self.staged({"name": "diver", "of": self.diver, "at": [0, 0]}, sheet=moved["sheet"])["stage"]["things"][0]["pose"], "sit")
+
+    def test_a_size_is_that_of_the_figure_standing(self) -> None:
+        sitting = self.staged({"name": "diver", "of": self.diver, "pose": "sit", "size": 1.8})["stage"]["things"][0]
+        self.assertLess(sitting["size"][1], 1.6)
+
+    def test_what_cannot_be_done_is_said_and_what_can(self) -> None:
+        for given, code, known in (
+            ({"name": "diver", "of": self.diver, "pose": "waving"}, "not_a_choice", "wave"),
+            ({"name": "jug", "of": self.jug, "pose": "wave"}, "no_joints_here", self.jug),
+            ({"name": "diver", "of": self.diver, "joints": {"left_arm": [90, 0, 0]}}, "stage_not_for_it", "pose"),
+            ({"name": "crate", "shape": "box", "pose": "sit"}, "stage_not_for_it", "size"),
+            ({"name": "crate", "shape": "box", "looks_at": "camera"}, "stage_not_for_it", "size"),
+        ):
+            with self.subTest(given), self.assertRaises(Trouble) as said:
+                self.staged(given)
+            told = said.exception.told("en")
+            self.assertEqual(told["code"], code)
+            self.assertIn(known, json.dumps(told))
+
+    def test_the_size_told_is_that_of_the_pose(self) -> None:
+        seen = desk.see_solid(self.call, self.diver, pose="crouch").result["size"]
+        self.assertEqual(seen, desk.save_solid(self.call, self.diver, folder=str(self.folder / "saved"), pose="crouch").result["size"])
+        self.assertNotEqual(seen, desk.see_solid(self.call, self.diver).result["size"])
+
+
 class Bones(unittest.TestCase):
+    def test_poses_spare_what_a_made_skin_cannot_do(self) -> None:
+        her = person()
+        numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(her.bones)}
+        waves, crouches = (form.posed(her, bones.turns(bones.poses(her)[pose])).points for pose in ("wave", "crouch"))
+        self.assertLess(waves[numbers["RightForeArm"], 1], waves[numbers["RightArm"], 1], "an elbow above the shoulder tears the armpit")
+        self.assertAlmostEqual(crouches[numbers["LeftFoot"], 1], crouches[numbers["RightFoot"], 1], 2)
+        for side in ("Left", "Right"):
+            knee, hand, wrist = (crouches[numbers[side + limb]] for limb in ("Leg", "Hand", "ForeArm"))
+            self.assertGreater(np.linalg.norm(hand - knee), 0.1 * her.size[1], side)
+
     def test_a_figure_takes_the_poses_of_the_stage(self) -> None:
         her = person()
         self.assertTrue(bones.bends(her))
@@ -271,7 +351,7 @@ class Bones(unittest.TestCase):
         self.assertEqual([*given], [*bones.SHOWN])
         after = form.posed(her, bones.turns(given["wave"])).points
         numbers = {bone.name.split(":")[1]: number for number, bone in enumerate(her.bones)}
-        wanted = figure_in("wave").places
+        wanted = bones._figure("wave").places
         for one, two, joints in (("RightArm", "RightForeArm", ("right_arm", "right_elbow")), ("RightForeArm", "RightHand", ("right_elbow", "right_hand")), ("LeftUpLeg", "LeftLeg", ("left_leg", "left_knee"))):
             way, meant = after[numbers[two]] - after[numbers[one]], wanted[joints[1]] - wanted[joints[0]]
             self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999, one)
@@ -287,7 +367,7 @@ class Bones(unittest.TestCase):
             held_by[numbers[f"{side}Hand"], 0] = numbers[f"{side}ForeArm"]
         without = replace(her, bones=tuple(replace(her.bones[number], before=now.get(her.bones[number].before, -1)) for number in left), rests=her.rests[left], held_by=np.vectorize(now.get)(held_by))
         after = form.posed(without, bones.turns(bones.poses(without)["wave"])).points
-        wanted = figure_in("wave").places
+        wanted = bones._figure("wave").places
         way, meant = after[numbers["RightHand"]] - after[numbers["RightForeArm"]], wanted["right_hand"] - wanted["right_elbow"]
         self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999)
 

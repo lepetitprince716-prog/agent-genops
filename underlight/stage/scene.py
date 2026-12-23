@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Trouble, near
-from ..solid import size_of as solid_size
+from ..solid import pose_of, stands
 from .words import DIRECTIONS
 
 FORMAT = 1
@@ -179,6 +179,7 @@ def _picture(value: Any) -> tuple[int, int]:
 
 _PLAIN = ("name", "shape", "at", "turn", "on", "up", "size", "window", "of", "build", "height", "pose", "joints")
 _WISHES = ("faces", "looks_at", "left_hand_on", "right_hand_on", "left_foot_on", "right_foot_on")
+_PEOPLE = ("build", "height", "pose", "joints", *_WISHES[1:])
 
 
 def _thing(given: Any, known: dict[str, Thing]) -> tuple[str, Thing, dict[str, Any]]:
@@ -192,8 +193,12 @@ def _thing(given: Any, known: dict[str, Thing]) -> tuple[str, Thing, dict[str, A
     shape = "solid" if of and not given.get("shape") else shape
     if shape not in (*SHAPES, "figure", "solid"):
         raise Trouble("not_a_choice", argument=f"{name}.shape", given=shape, choices=", ".join([*SHAPES, "figure", "solid"]))
+    if none := [word for word in _PEOPLE if word in given and not (shape == "figure" or word == "pose" and shape == "solid")]:
+        raise Trouble("stage_not_for_it", name=name, given=", ".join(none), works=", ".join(["at", "turn", "faces", "on", "up", "size", *(["pose"] if shape == "solid" else [])]))
     if shape == "solid":
-        thing = old if old and old.of == of else Thing(name=name, shape=shape, of=of, size=solid_size(of))
+        before = old if old and old.shape == "solid" else None
+        file, size = stands(of, given, (before.of, before.size) if before else None)
+        thing = replace(before or Thing(name=name, shape=shape), of=file, size=size)
     else:
         thing = old if old and old.shape == shape else Thing(name=name, shape=shape, size=SHAPES.get(shape, (0, 0, 0)))
     if "at" in given:
@@ -214,7 +219,7 @@ def _thing(given: Any, known: dict[str, Thing]) -> tuple[str, Thing, dict[str, A
         thing = replace(thing, build=build, pose=pose, height=number(given.get("height", thing.height), f"{name}.height", 0.6, 2.4), joints={**joints, **_joints(given.get("joints", {}), name)})
     else:
         size = given.get("size", thing.size)
-        size = [round(value * size / max(thing.size), 3) for value in thing.size] if shape == "solid" and isinstance(size, (int, float)) else [size] * 3 if isinstance(size, (int, float)) else [*size, size[0]] if isinstance(size, (list, tuple)) and len(size) == 2 else size
+        size = thing.size if shape == "solid" and isinstance(size, (int, float)) else [size] * 3 if isinstance(size, (int, float)) else [*size, size[0]] if isinstance(size, (list, tuple)) and len(size) == 2 else size
         window = given.get("window", thing.window)
         thing = replace(thing, size=numbers(size, f"{name}.size", 3, 0.02, REACH), window=numbers(window, f"{name}.window", 3, 0, REACH) if window and shape == "wall" else None)
     return name, thing, {**{wish: given[wish] for wish in _WISHES if wish in given}, **({"settle": True} if "on" in given and "at" not in given and (not old or old.on != thing.on) else {})}
@@ -261,7 +266,7 @@ def _told(thing: Thing) -> dict[str, Any]:
         told["up"] = _short(thing.up)
     if thing.person:
         return {**told, "build": thing.build, "height": _short(thing.height), "pose": thing.pose, **({"joints": thing.joints} if thing.joints else {})}
-    return {**told, **({"of": thing.of} if thing.of else {}), "size": _short(thing.size), **({"window": _short(thing.window)} if thing.window else {})}
+    return {**told, **({"of": thing.of} if thing.of else {}), **({"pose": pose} if (pose := pose_of(thing.of)[1]) else {}), "size": _short(thing.size), **({"window": _short(thing.window)} if thing.window else {})}
 
 
 def _short(value: Any) -> Any:

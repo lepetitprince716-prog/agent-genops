@@ -621,7 +621,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   const looks = new ResizeObserver(() => { arrange(); later() })
   looks.observe(set)
   looks.observe($('.room'))
-  hint.textContent = say(begun ? 'stage.hint.pose' : 'stage.hint')
+  hint.textContent = say(begun ? 'stage.hint.pose' : now.things.some(({ shape }) => shape === 'solid') ? 'stage.hint.grey' : 'stage.hint')
   hint.hidden = Boolean(now.held?.length)
   host.leave = () => { if (!gone) { gone = true; if (saving) save(); drawn?.away() } }
   host.said = () => ({ stage: now, words: written.value.trim(), model: lower.chosen().model })

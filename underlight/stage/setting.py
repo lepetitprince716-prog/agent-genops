@@ -50,9 +50,9 @@ def _figure(build: str, height: float, turns: tuple) -> Figure:
     return Figure(build, height, {name: list(turn) for name, turn in turns})
 
 
-def figure_in(pose: str) -> Figure:
-    """Somebody in one of the poses, for a figure that is not of ours."""
-    return figure_of(Thing(name="", shape="figure", pose=pose))
+def figure_in(pose: str, joints: dict[str, list[float]] | None = None) -> Figure:
+    """Somebody in one of the poses, for a figure that is not of ours. `joints` are turns of its own."""
+    return figure_of(Thing(name="", shape="figure", pose=pose, joints=joints or {}))
 
 
 def figure_of(thing: Thing) -> Figure:
