@@ -18,8 +18,8 @@ BEST = 10
 def find_things(
     call: Call,
     what: Annotated[Literal["style", "base", "picture"], "Styles (LoRA files), base models, or pictures made on this computer."],
-    words: Annotated[str, "What to look for, in any language. Leave empty for the ones used last."] = "",
-    model: Annotated[str, "Styles for this model: an id from list_cards, or a base model's name. Leave empty for the sheet last worked on."] = "",
+    words: Annotated[str, "What to look for, in any language. Empty: the ones used last."] = "",
+    model: Annotated[str, "Styles for this model: an id from list_cards, or a base model's name. Empty: the sheet last worked on."] = "",
     after: Annotated[int, "Skip this many, to see more."] = 0,
 ) -> Answer:
     """Find what is on the person's computer: ten at a time, the best first. Put a style on with make: settings={"styles": [{"id": ..., "strength": ...}]}; its trigger words are added by themselves."""

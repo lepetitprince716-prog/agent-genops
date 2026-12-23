@@ -148,7 +148,7 @@ def _facts(call: Call, ground: Ground, setting: str, values: list[Any], style: s
     if setting == "seed" and "seed" in before.drew:
         facts = [{"seed": value} for value in wanted or [secrets.randbelow(2**48) for _ in range(MOST)]]
     elif setting in ("strength", "styles") and not dial:
-        worn = before.settings.get("styles") or []
+        worn = [one for one in before.settings.get("styles") or [] if "strength" in one]
         named = [one for one in worn if style.lower() in str(one["name"]).lower()]
         if len(named) != 1:
             raise Trouble("strength_of_which", count=len(worn))

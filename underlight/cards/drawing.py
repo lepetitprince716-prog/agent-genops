@@ -134,14 +134,15 @@ def _settings(
 
 
 def _strength(own: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
-    """The strength of the one style a picture wears, without naming the style."""
+    """The strength of the one style a picture wears, without naming the style. One that is only words has none."""
     if "strength" not in own:
         return own
-    worn = own.get("styles") or kept.get("styles") or []
-    if len(worn) != 1:
-        raise Trouble("strength_of_which", count=len(worn))
-    one = worn[0] if isinstance(worn[0], dict) else {"id": worn[0]}
-    return {**{name: value for name, value in own.items() if name != "strength"}, "styles": [{**one, "strength": own["strength"]}]}
+    worn = [one if isinstance(one, dict) else {"id": one} for one in own.get("styles") or kept.get("styles") or []]
+    files = [number for number, one in enumerate(worn) if "name" not in one or "strength" in one]
+    if len(files) != 1:
+        raise Trouble("strength_of_which", count=len(files))
+    worn[files[0]] = {**worn[files[0]], "strength": own["strength"]}
+    return {**{name: value for name, value in own.items() if name != "strength"}, "styles": worn}
 
 
 def _ask_first(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, set_to: dict[str, Any], among: Iterable[str]) -> None:

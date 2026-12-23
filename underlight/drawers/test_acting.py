@@ -147,7 +147,9 @@ class Wearing(Shelf):
         self.assertEqual(version.prompt, "a tram, sketch, graphite (medium), monochrome, rnwndw")
         self.assertEqual(version.settings["styles"][0], {"name": "anima-pencil", "trigger": "sketch, graphite (medium), monochrome"})
         self.assertEqual([node["inputs"]["lora_name"] for node in self.start.call_args.args[1].values() if node["class_type"] == "LoraLoaderModelOnly"], [str(Path("ink/rain.safetensors"))])
-        off = self.make(sheet=told["sheet"], prompt=version.prompt).result
+        self.make(sheet=told["sheet"], prompt=version.prompt, settings={"strength": 0.4})
+        self.assertEqual([style.get("strength") for style in sheets.read(self.page, told["sheet"]).version().settings["styles"]], [None, 0.4])
+        off = self.make(sheet=told["sheet"], prompt=version.prompt, settings={"styles": []}).result
         version = sheets.read(self.page, off["sheet"]).version()
         self.assertEqual((version.prompt, "styles" in version.settings), (untouched.prompt, False))
         self.assertEqual({node["class_type"] for node in self.start.call_args.args[1].values()}, {node["class_type"] for node in plain.values()})
@@ -159,7 +161,7 @@ class Wearing(Shelf):
         self.assertEqual(read(), "monochrome, a tram, sketch, graphite (medium), monochrome")
         self.make(sheet=told["sheet"], prompt="monochrome, a tram, sketch, charcoal", settings=wear)
         self.assertEqual(read(), "monochrome, a tram, sketch, charcoal")
-        self.make(sheet=told["sheet"], prompt=read())
+        self.make(sheet=told["sheet"], prompt=read(), settings={"styles": []})
         self.assertEqual(read(), "monochrome, a tram, charcoal")
 
     def test_a_style_that_is_only_words_is_found_in_any_language_and_only_for_its_model(self):

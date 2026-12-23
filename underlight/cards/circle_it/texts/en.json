@@ -3,7 +3,6 @@
  "card.circle_it.promise": "Circle one place and say what should be there. Only that place changes.",
  "card.circle_it.model.anima": "Any picture (Anima)",
  "card.circle_it.mark": "The place",
- "card.circle_it.denoise": "Denoising strength",
  "card.circle_it.part.redraw": "Redraw the place",
  "card.circle_it.seed": "Another try",
  "card.circle_it.words": "What should be there",

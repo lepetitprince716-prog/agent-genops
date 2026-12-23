@@ -105,8 +105,7 @@
       "simple",
       "sgm_uniform",
       "beta",
-      "normal",
-      "kl_optimal"
+      "normal"
      ]
     }
    ]
@@ -199,8 +198,7 @@
       "simple",
       "sgm_uniform",
       "beta",
-      "normal",
-      "kl_optimal"
+      "normal"
      ]
     }
    ]

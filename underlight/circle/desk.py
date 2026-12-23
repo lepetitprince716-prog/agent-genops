@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     import numpy as np
     from PIL import Image
 
-_SHEET = "Its sheet. Empty: the one last worked on."
+_SHEET = "Its sheet. Empty: the last one."
 _VERSION = "The version the place is on. Empty: the one on top."
 _TOO_MUCH = 0.8
 

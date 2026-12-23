@@ -3,7 +3,6 @@
  "card.circle_it.promise": "一か所を丸で囲んで、どうしたいか言うだけ。変わるのはそこだけです。",
  "card.circle_it.model.anima": "どんな絵でも（Anima）",
  "card.circle_it.mark": "囲んだところ",
- "card.circle_it.denoise": "ノイズ除去強度",
  "card.circle_it.part.redraw": "ここを描き直す",
  "card.circle_it.seed": "もう一枚",
  "card.circle_it.words": "ここをどうしたいか",

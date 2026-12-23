@@ -13,7 +13,7 @@ _STATES = {"": "repaired", "start": "changed, the next start will show", "restar
 
 
 @operation(offline=True)
-def check_computer(call: Call, report: Annotated[bool, "Also write a short report without names or folders, which the person can paste into a forum or give to another AI."] = False) -> Answer:
+def check_computer(call: Call, report: Annotated[bool, "Also write a short report without names or folders, to paste into a forum or give to another AI."] = False) -> Answer:
     """Look at the computer, ComfyUI, its node packs, the model files and the last picture, and say what is wrong, worst first. Call it when something fails or looks wrong, also while ComfyUI is closed."""
     began = time.monotonic()
     around = Around(call)

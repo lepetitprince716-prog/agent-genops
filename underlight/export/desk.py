@@ -24,11 +24,11 @@ _saved: list[Path] = []
 @operation(writes=True, offline=True)
 def save_as(
     call: Call,
-    sheet: Annotated[str, "Which sheet. Leave empty for the one last worked on."] = "",
-    version: Annotated[str, "Which version. Leave empty for the one on top."] = "",
+    sheet: Annotated[str, "Empty: the last one."] = "",
+    version: Annotated[str, "Empty: the one on top."] = "",
     place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, a3, b2. layers is a PSD."] = "mine",
     folder: Annotated[str, "Only when the person names one: its full path. It is remembered. Otherwise their Pictures folder."] = "",
-    number: Annotated[int, "One picture of a version that holds several."] = 0,
+    number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
     """Save one file where the person finds it, cut and prepared for where it goes. Never replaces a file."""
     goes = _known(place)
@@ -63,7 +63,7 @@ def show_save(
     sheet: Annotated[str, "Which sheet."],
     version: Annotated[str, "Which version."] = "",
     place: Annotated[str, "Where it goes. Empty takes the place used last."] = "",
-    number: Annotated[int, "One picture of a version that holds several."] = 0,
+    number: Annotated[int, "One of several pictures."] = 0,
     at: Annotated[list[float], "Where the person put the frame: along and down, each from 0 to 1."] = [],  # noqa: B006
 ) -> Answer:
     """What will be saved, before it is saved: the picture with the part that goes out, its size, and how sharp it is there."""

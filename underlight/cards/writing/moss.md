@@ -21,4 +21,8 @@ Ignored or useless:
 What cost us pictures:
 - Hands with three things to do grew a third hand. Finger counts do not help; an action does.
 - Streets, platforms and shops fill up with invented signs. Say that walls and fronts are bare, or give the one sign its words. A picture that needs no words needs no sign.
-- Quick breaks small lettering more often. Use careful when words matter.
+- 10 steps break small lettering more often than 15.
+
+What to turn (one drawing, one seed, each value looked at):
+- `cfg`: 2 is loose and painterly, 3 even, 4.5 to 6 brings more of what the words name, stiffer, flatter and seen from the front.
+- `steps`: 10 to draft, 15 to keep; 20 and 30 move small things and add little.

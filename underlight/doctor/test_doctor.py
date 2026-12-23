@@ -262,7 +262,7 @@ class Silent(unittest.TestCase):
         return [found.trouble.code for found in silent.faults(graph, file_of)]
 
     def test_our_own_graphs_are_without_fault(self):
-        for name in ("anima", "krea2", "moss", "moss-quick"):
+        for name in ("anima", "krea2", "moss"):
             graph = _card(name)
             self.assertEqual(self.codes(graph), [], name)
             self.assertTrue(all(drawing.family for drawing in drawings(graph)), name)

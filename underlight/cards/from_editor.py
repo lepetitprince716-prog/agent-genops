@@ -6,6 +6,7 @@ import threading
 import time
 import uuid
 from dataclasses import replace
+from itertools import count
 from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts
@@ -102,7 +103,8 @@ def read_back(card: shelf.Card, graph: dict[str, Any], mark: dict[str, Any]) -> 
             read.update({control.id: fits[0]} if fits else {})
     settings = {**card.spelled_out(mark.get("settings", {}), choice), **card.spelled_out(read, choice)}
     if settings.get("styles"):
-        settings["styles"] = [{**style, "strength": _strength(graph, running.get(f"style_{number}", ""), style)} for number, style in enumerate(settings["styles"], 1)]
+        numbers = count(1)
+        settings["styles"] = [{**style, "strength": _strength(graph, running.get(f"style_{next(numbers)}", ""), style)} if "strength" in style else style for style in settings["styles"]]
     settings |= takes.read_back(card.takes, found)
     return str(found.get("prompt", "")), settings
 
