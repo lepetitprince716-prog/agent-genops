@@ -78,7 +78,7 @@ def _from_desk(told: dict[str, Any], texts: dict[str, str]) -> Memory:
 
 def of_block(told: dict[str, Any]) -> Memory:
     settings = dict(told.get("settings") or {})
-    styles = tuple({"name": str(one["name"]), "strength": one.get("strength", 1)} for one in settings.pop("styles", None) or [])
+    styles = tuple({"name": str(one["name"]), **({"strength": one["strength"]} if "strength" in one else {})} for one in settings.pop("styles", None) or [])
     return Memory(
         made_by="desk", idea=_text(told.get("idea")), words=_text(told.get("words")), written_by=_text(told.get("written_by")), added=_text(told.get("added")),
         base=str(settings.pop("base", "")), styles=styles, seed=settings.pop("seed", None), settings=settings,

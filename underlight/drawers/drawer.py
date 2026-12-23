@@ -62,7 +62,7 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
         known = thing.memory or Memory()
         return Answer({
             **_picture(thing, False), "idea": known.idea, "words": known.words, "negative": known.negative, "written_by": known.written_by, "settings": known.settings,
-            "seed": known.seed, "touched": known.touched, "base": _name(call, "base", known.base), "styles": [{"name": _name(call, "style", style["name"]), "strength": style.get("strength", 1), "here": bool(library(call).find(call, "style", style["name"]))} for style in known.styles],
+            "seed": known.seed, "touched": known.touched, "base": _name(call, "base", known.base), "styles": [{"name": _name(call, "style", style["name"]), "strength": style.get("strength"), "here": bool(library(call).find(call, "style", style["name"]))} for style in known.styles],
             "again": bool(known.card or known.made_by == "comfyui"), "how": sharing.told(call, known, thing), "file": thing.file,
         })
     facts, file = thing.facts, thing.file
@@ -70,7 +70,7 @@ def about_thing(call: Call, id: Annotated[str, "Which one."]) -> Answer:
     ways = choices_of(family)
     return Answer({
         "id": file.id, "choice": ways[0][1].id if ways else "", "what": file.kind, "name": thing.title, "file": file.name, "bytes": file.size, "made_for": facts.made_for or (family.name if family else ""), "maker": facts.maker,
-        "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
+        "triggers": facts.triggers, "triggers_sure": facts.triggers_sure, "strength": facts.strength, "page": facts.page, "mark": facts.mark, "only_words": bool(thing.words_for), "used": library(call).used(file.name), "sheets": away.used_by(call, thing)[:5],
     })
 
 

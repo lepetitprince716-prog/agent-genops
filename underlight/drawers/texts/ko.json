@@ -30,6 +30,8 @@
  "trouble.still_in_use.use_thing": "그래도 치워 두기",
  "trouble.drawing_now": "지금 그리는 중입니다. 끝날 때까지 파일을 옮기지 않습니다.",
  "trouble.drawing_now.use_thing": "다시 해 보기",
+ "drawers.only_words": "프롬프트에 들어가는 말",
+ "trouble.only_words": "“{name}”은(는) 말뿐이라 치울 파일이 없습니다.",
  "trouble.only_a_link": "{name}은(는) 다른 곳에 있는 파일로 가는 링크일 뿐입니다. 치우려면 직접 옮기세요.",
  "trouble.only_a_link.show_in_folder": "폴더 열기",
  "trouble.place_is_taken": "원래 자리에 다른 {name}이(가) 있습니다. 아무것도 바꾸지 않았습니다.",

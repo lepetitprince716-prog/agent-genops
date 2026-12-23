@@ -10,6 +10,7 @@ from underlight.cards import drawing, shelf, wearing
 from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, worn
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
+from underlight.drawers.word_styles import word_styles
 from underlight.hub import jobs, operations, sheets
 from underlight.hub.troubles import Trouble
 
@@ -135,6 +136,38 @@ class Wearing(Shelf):
         again = self.make(sheet=told["sheet"], prompt=version.prompt).result
         self.assertEqual(sheets.read(self.page, again["sheet"]).version().prompt, "a tram")
 
+    def test_a_style_that_is_only_words_is_worn_and_taken_off_like_any_other(self):
+        first = self.make().result
+        plain, untouched = self.start.call_args.args[1], sheets.read(self.page, first["sheet"]).version()
+        told = self.make(sheet=first["sheet"], settings={"styles": [{"name": "anima-pencil", "strength": 1}, self.id("rain")]}).result
+        version = sheets.read(self.page, told["sheet"]).version()
+        self.assertEqual(version.prompt, "a tram, sketch, graphite (medium), monochrome, rnwndw")
+        self.assertEqual(version.settings["styles"][0], {"name": "anima-pencil", "trigger": "sketch, graphite (medium), monochrome"})
+        self.assertEqual([node["inputs"]["lora_name"] for node in self.start.call_args.args[1].values() if node["class_type"] == "LoraLoaderModelOnly"], [str(Path("ink/rain.safetensors"))])
+        off = self.make(sheet=told["sheet"], prompt=version.prompt).result
+        version = sheets.read(self.page, off["sheet"]).version()
+        self.assertEqual((version.prompt, "styles" in version.settings), (untouched.prompt, False))
+        self.assertEqual({node["class_type"] for node in self.start.call_args.args[1].values()}, {node["class_type"] for node in plain.values()})
+
+    def test_the_words_of_a_style_may_be_changed_and_still_go_with_it(self):
+        wear = {"styles": ["anima-pencil"]}
+        told = self.make(prompt="monochrome, a tram", settings=wear).result
+        read = lambda: sheets.read(self.page, told["sheet"]).version().prompt
+        self.assertEqual(read(), "monochrome, a tram, sketch, graphite (medium), monochrome")
+        self.make(sheet=told["sheet"], prompt="monochrome, a tram, sketch, charcoal", settings=wear)
+        self.assertEqual(read(), "monochrome, a tram, sketch, charcoal")
+        self.make(sheet=told["sheet"], prompt=read())
+        self.assertEqual(read(), "monochrome, a tram, charcoal")
+
+    def test_a_style_that_is_only_words_is_found_in_any_language_and_only_for_its_model(self):
+        for language, words in ("en", "watercolour"), ("zh-Hans", "\u6c34\u5f69"):
+            found = finding.find_things(self.call("chat", language), "style", words, model="anima")
+            self.assertEqual((found.result["found"][0]["id"], found.next.given["settings"]), ("anima-watercolour", {"styles": [{"id": "anima-watercolour"}]}))
+        self.assertEqual(finding.find_things(self.chat, "style", "watercolour", model="krea2").result["found"], [])
+        with self.assertRaises(Trouble) as raised:
+            acting.use_thing(self.page, "anima-watercolour", "put_away")
+        self.assertEqual(raised.exception.code, "only_words")
+
     def test_a_style_for_another_model_stops_before_anything_is_drawn(self):
         with self.assertRaises(Trouble) as raised:
             self.make(settings={"styles": [self.id("rain"), self.id("fog")]})
@@ -191,7 +224,8 @@ class Drawer(Shelf):
             self.style(name, family)
         self.look("style")
         found = drawer.open_drawer(self.page, "style", model="anima", worn=["c.safetensors"]).result
-        self.assertEqual([(one["name"], one["worn"], one["state"], one["needs"]) for one in found["items"]], [("c", True, "fits", "Anima"), ("b", False, "fits", "Anima"), ("a", False, "other", "Krea 2")])
+        words = [(thing.title, False, "fits", "Anima") for thing in word_styles(self.page)]
+        self.assertEqual([(one["name"], one["worn"], one["state"], one["needs"]) for one in found["items"]], [("c", True, "fits", "Anima"), ("b", False, "fits", "Anima"), *words, ("a", False, "other", "Krea 2")])
         self.assertEqual({one["state"] for one in drawer.open_drawer(self.page, "style", model="-").result["items"]}, {"unsure"})
 
     def test_files_are_opened_several_at_once(self):
@@ -219,7 +253,7 @@ class Drawer(Shelf):
         with mock.patch.object(facts.header, "read", side_effect=AssertionError("read again")) as read:
             found = drawer.open_drawer(self.page, "style").result
         read.assert_not_called()
-        self.assertEqual((len(found["items"]), found["total"], found["unread"]), (60, 1200, 0))
+        self.assertEqual((len(found["items"]), found["total"], found["unread"]), (60, 1200 + len(word_styles(self.page)), 0))
 
 
 class ForAnyone(Pictures):

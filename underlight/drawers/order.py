@@ -12,6 +12,7 @@ from .files import same
 from .fit import Fit
 from .hand import Hand, choices_of, painter
 from .library import Library, Thing
+from .word_styles import word_styles
 
 _STATES = {"fits": 0, "unsure": 1, "other": 2}
 Shown = Callable[[Thing], bool]
@@ -39,6 +40,8 @@ class Base:
 def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Style], int]:
     """Worn ones first, then those that fit, then the rest. Among equals the better answer to the words, then the last used, those with a picture, the newest."""
     things, unread = lib.look(call, "style", patience)
+    # A node of the graph loads files only; the desk also knows styles that are words.
+    things = [*things, *(style for style in word_styles(call) if hand.card and hand.fit(lib, style).state == "fits")]
     wanted = search.words(words)
     worn = {same(style["name"]): style.get("strength", 1.0) for style in hand.styles}
     found = []

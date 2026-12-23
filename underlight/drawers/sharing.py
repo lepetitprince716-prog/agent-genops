@@ -13,6 +13,7 @@ from .files import WEIGHTS
 from .gallery import SHARED, Picture
 from .library import library
 from .memory import Memory
+from .worn import only_words
 
 _LETTERS = "bcdfghjkmnpqrstvwxz23456789"
 _LARGEST = 200_000_000
@@ -87,7 +88,9 @@ def told(call: Call, memory: Memory, picture: Picture) -> str:
     styles = []
     for style in memory.styles:
         name = _public_name(call, "style", style["name"])
-        styles.append(f"{name or call.say('drawers.private_style')} {style.get('strength', 1):g}")
+        styles.append(name or call.say("drawers.private_style"))
+        if not only_words(style):
+            styles[-1] += f" {style.get('strength', 1):g}"
         if not name and (thing := library(call).find(call, "style", style["name"])):
             for word in thing.facts.triggers:
                 words = words.replace(word, "")
@@ -111,7 +114,7 @@ def _public_name(call: Call, kind: Any, name: str) -> str:
     if any(known["name"] == file for known in catalogue()["files"].values()):
         return file.rsplit(".", 1)[0]
     thing = library(call).find(call, kind, name)
-    return thing.title if thing and thing.facts.page else ""
+    return thing.title if thing and (thing.facts.page or thing.words_for) else ""
 
 
 def _without_names(call: Call, text: str) -> str:

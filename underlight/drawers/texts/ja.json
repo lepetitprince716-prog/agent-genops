@@ -30,6 +30,8 @@
  "trouble.still_in_use.use_thing": "それでも片づける",
  "trouble.drawing_now": "いま描いている途中です。終わるまでファイルは動かしません。",
  "trouble.drawing_now.use_thing": "もう一度試す",
+ "drawers.only_words": "プロンプトに入ることば",
+ "trouble.only_words": "「{name}」はことばだけなので、しまうファイルはありません。",
  "trouble.only_a_link": "{name} は別の場所にあるファイルへのリンクです。片づけるときは手で移してください。",
  "trouble.only_a_link.show_in_folder": "フォルダーを開く",
  "trouble.place_is_taken": "元の場所に別の {name} があります。何も変えていません。",

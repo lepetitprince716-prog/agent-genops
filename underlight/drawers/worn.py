@@ -34,16 +34,18 @@ class Wardrobe:
             fit = hand.fit(lib, thing)
             if fit.state == "other":
                 raise Trouble("style_does_not_fit", Repair("make", without), style=thing.title, needs=fit.needs or {"text": "drawers.another_model"}, model=hand.kind)
-            styles.append({"name": thing.file.name, "strength": strength(one.get("strength"), thing), "trigger": trigger(thing)})
+            styles.append({"name": thing.file.name, **({} if thing.words_for else {"strength": strength(one.get("strength"), thing)}), "trigger": trigger(thing)})
         return {**fitted, **({"styles": styles} if styles else {})}
 
     def said(self, call: Call, words: str, worn: wearing.Worn, sheet: str) -> str:
         now = [style["trigger"] for style in worn.get("styles", ()) if style.get("trigger")]
-        for style in _before(call, sheet):
+        before = _before(call, sheet)
+        for style in before:
             if (word := style.get("trigger")) and word not in now:
-                words = words.removesuffix(f", {word}")
+                words = without(words, word, only_words(style))
+        changed = {style["trigger"] for style in before if only_words(style) and _some(words, style["trigger"])}
         for word in now:
-            if plain(word) not in plain(words):
+            if plain(word) not in plain(words) and word not in changed:
                 words = f"{words}, {word}"
         return words
 
@@ -87,7 +89,7 @@ def put_on(graph: dict[str, Any], styles: Any, base: str = "") -> dict[str, Any]
             graph[loader]["inputs"][_LOADERS[graph[loader]["class_type"]]] = base
         end: list[Any] = [loader, 0]
         added = {}
-        for number, style in enumerate(styles, 1):
+        for number, style in enumerate((style for style in styles if not only_words(style)), 1):
             name = f"style_{number}" if len(loaders) == 1 else f"style_{number}_{loader}"
             added[name] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": end, "lora_name": style["name"], "strength_model": style["strength"]}}
             end = [name, 0]
@@ -95,6 +97,27 @@ def put_on(graph: dict[str, Any], styles: Any, base: str = "") -> dict[str, Any]
             node["inputs"] = {port: end if value == [loader, 0] else value for port, value in node["inputs"].items()}
         graph.update(added)
     return graph
+
+
+def only_words(style: dict[str, Any]) -> bool:
+    return "strength" not in style
+
+
+def without(words: str, added: str, piece_by_piece: bool) -> str:
+    """The prompt as it was before a style brought its words. The person may have changed some of a style that is only words."""
+    items, own = words.split(", "), added.split(", ")
+    for start in range(len(items) - len(own), 0, -1):
+        if items[start : start + len(own)] == own:
+            return ", ".join(items[:start] + items[start + len(own) :])
+    if piece_by_piece:
+        for item in own:
+            if item in items[1:]:
+                del items[len(items) - 1 - items[::-1].index(item)]
+    return ", ".join(items)
+
+
+def _some(words: str, added: str) -> bool:
+    return bool({*words.split(", ")} & {*added.split(", ")})
 
 
 def strength(given: Any, thing: Thing) -> float:

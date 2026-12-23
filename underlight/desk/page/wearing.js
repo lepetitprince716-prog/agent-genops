@@ -1,5 +1,5 @@
 import { h } from './dom.js'
-import { say } from './server.js'
+import { known, say } from './server.js'
 import { desk, drawnFromWords, show, top } from './state.js'
 import { lift } from './actions.js'
 import { openDrawers } from './drawers/drawers.js'
@@ -9,12 +9,14 @@ const worn = name => desk.touched[name] ?? drawnFromWords(top())?.settings[name]
 
 const fileName = path => path.split(/[\\/]/).at(-1).replace(/\.[^.]+$/, '')
 
+const titleOf = style => known(`models.for.${style.name}`) ? say(`models.for.${style.name}`) : fileName(style.name)
+
 /** What the picture wears besides the settings of its card, only while it wears something. */
 export function wears() {
-  return [['style', 'styles', (worn('styles') ?? []).map(style => style.name)], ['base', 'base', [worn('base')].filter(Boolean)]]
+  return [['style', 'styles', (worn('styles') ?? []).map(titleOf)], ['base', 'base', [worn('base')].filter(Boolean).map(fileName)]]
     .filter(([, , names]) => names.length && desk.offers.has('open_drawer'))
     .map(([on, setting, names]) => h('div', { class: `row wears ${setting in desk.touched ? 'yours' : ''}` },
-      h('span', {}, say(`drawers.${on}`)), h('button', { type: 'button', onclick: () => drawers(on) }, names.map(fileName).join('\n'))))
+      h('span', {}, say(`drawers.${on}`)), h('button', { type: 'button', onclick: () => drawers(on) }, names.join('\n'))))
 }
 
 function change(settings, model) {

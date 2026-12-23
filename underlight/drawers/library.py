@@ -14,7 +14,7 @@ from . import facts as reading
 from . import files, search, store
 from .blocks import Blocks
 from .facts import Facts
-from .families import Family, nearest
+from .families import Family, families, nearest
 from .files import File, Kind, same
 from .fit import Fit, measure, measure_kind
 
@@ -26,13 +26,15 @@ READERS = 8
 
 @dataclass(frozen=True)
 class Thing:
-    """A file with what is known about it. `read` is False until its first bytes have been opened."""
+    """A file with what is known about it. `read` is False until its first bytes have been opened.
+    `words_for`: a style without a file, only words for this kind of base model."""
 
     file: File
     facts: Facts = Facts()
     sizes: str = ""
     read: bool = False
     fields: tuple[tuple[int, str], ...] = field(default=(), repr=False)
+    words_for: str = ""
 
     @property
     def title(self) -> str:
@@ -75,17 +77,24 @@ class Library:
     def find(self, call: Call, kind: Kind, wanted: str) -> Thing | None:
         """One file by its id, or by the name ComfyUI's loader has for it."""
         things, _ = self.look(call, kind, 5)
+        if kind == "style":
+            from .word_styles import word_styles
+
+            things = [*things, *word_styles(call)]
         return next((thing for thing in things if thing.file.id == wanted or same(thing.file.name) == same(wanted)), None)
 
     def blocks(self, thing: Thing) -> Blocks:
         return self._blocks.get(thing.sizes, {})
 
     def family(self, thing: Thing) -> Family | None:
-        return nearest(self.blocks(thing))
+        return families()[thing.words_for] if thing.words_for else nearest(self.blocks(thing))
 
     def fit(self, style: Thing, base: Thing | Family | None) -> Fit:
         if base is None or not style.read:
             return Fit("unsure")
+        if style.words_for:
+            made_for, known = self.family(style), base if isinstance(base, Family) else self.family(base)
+            return Fit("unsure" if known is None else "fits" if known is made_for else "other", made_for.name)
         if isinstance(base, Thing) and not base.sizes:
             return Fit("unsure")
         key = (style.sizes, base.id if isinstance(base, Family) else base.sizes)
@@ -105,7 +114,7 @@ class Library:
 
     def change(self, thing: Thing, **known: object) -> Thing:
         """Add to what is known about a file, for example what its page says."""
-        changed = _dressed(replace(thing, facts=replace(thing.facts, **known)))
+        changed = dressed(replace(thing, facts=replace(thing.facts, **known)))
         self._keep([changed])
         return changed
 
@@ -122,7 +131,7 @@ class Library:
     def _recall(self, file: File) -> tuple[str, Thing] | None:
         if file.id not in self._known and (kept := self._stored.pop(str(file.path), None)):
             stamp, sizes, told = kept
-            self._known[file.id] = (stamp, _dressed(Thing(file, reading.again(json.loads(told)), sizes, True)))
+            self._known[file.id] = (stamp, dressed(Thing(file, reading.again(json.loads(told)), sizes, True)))
         return self._known.get(file.id)
 
     def _read(self, kind: Kind, unread: list[File]) -> None:
@@ -145,7 +154,7 @@ class Library:
             sizes = self._sizes[same] = hashlib.sha1(written.encode()).hexdigest()[:16]
             self._blocks[sizes] = blocks
             self.store.keep("sizes", [(sizes, written)])
-        return _dressed(Thing(file, told, sizes, True))
+        return dressed(Thing(file, told, sizes, True))
 
     def _keep(self, things: Iterable[Thing]) -> None:
         things = list(things)
@@ -173,10 +182,10 @@ def close_all() -> None:
 
 
 def _nameless(file: File) -> Thing:
-    return _dressed(Thing(file))
+    return dressed(Thing(file))
 
 
-def _dressed(thing: Thing) -> Thing:
+def dressed(thing: Thing) -> Thing:
     told, name = thing.facts, Path(thing.file.name)
     fields = (
         (3, f"{told.title} {name.stem}"), (3, " ".join(told.triggers)), (2, " ".join(told.words)), (1, f"{told.made_for} {told.maker}"), (1, " ".join(name.parts[:-1])),

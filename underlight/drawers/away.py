@@ -20,6 +20,8 @@ _lock = threading.Lock()
 
 def put_away(call: Call, thing: Thing | Picture, anyway: bool = False) -> dict[str, Any]:
     """Move a file and everything that belongs to it into a folder beside its own, on the same drive, where ComfyUI does not look."""
+    if isinstance(thing, Thing) and thing.words_for:
+        raise Trouble("only_words", name=thing.title)
     path, root, paths, what = _what(call, thing)
     id = thing.id if isinstance(thing, Picture) else thing.file.id
     once_more = {"id": id, "do": "put_away", **({"anyway": True} if anyway else {})}

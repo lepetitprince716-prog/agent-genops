@@ -30,6 +30,8 @@
  "trouble.still_in_use.use_thing": "Put it away all the same",
  "trouble.drawing_now": "Something is being drawn. Files stay where they are until it is done.",
  "trouble.drawing_now.use_thing": "Try again",
+ "drawers.only_words": "These words go into the prompt",
+ "trouble.only_words": "“{name}” is only words, so there is no file to put away.",
  "trouble.only_a_link": "{name} is only a link to a file somewhere else. Move it by hand if you want it gone.",
  "trouble.only_a_link.show_in_folder": "Show the folder",
  "trouble.place_is_taken": "There is another {name} in the old place now. Nothing was changed.",

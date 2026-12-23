@@ -26,14 +26,14 @@ function style(item, { act, given, state, wear, choose, back, drawWith }) {
     h('h2', {}, item.name),
     !fits && h('p', {}, say('drawers.needs', { model: item.needs || say('drawers.another_model') })),
     !fits && given.drawWith && item.choice && h('button', { type: 'button', class: 'main', onclick: () => drawWith({ model: item.choice, base: '', styles: [{ name: item.file, strength: item.strength ?? 1 }] }) }, say('drawers.draw_with.model', { model: item.needs })),
-    fits && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say('drawers.strength')), strength, shown),
+    fits && !item.only_words && h('div', { class: 'strong' }, h('label', { for: 'strength' }, say('drawers.strength')), strength, shown),
     (fits || worn) && h('div', { class: 'acts' }, given.choose
       ? h('button', { type: 'button', class: 'main', onclick: () => choose({ file: item.file, strength: Number(strength.value) }) }, say('drawers.choose'))
       : given.wear && (worn
         ? h('button', { type: 'button', class: 'main', onclick: () => { wear(item, null); item.worn = false; back() } }, say('drawers.take_off'))
         : h('button', { type: 'button', class: 'main', onclick: () => { wear(item, Number(strength.value)); item.worn = true; back() } }, say('drawers.put_on')))),
-    item.triggers.length > 0 && part(say(item.triggers_sure ? 'drawers.trigger' : 'drawers.trigger.maybe'), h('p', {}, item.triggers.join('\n')), fits && given.wear && h('p', { class: 'soft' }, say('drawers.trigger.added'))),
-    ...file(item, act, given)
+    item.triggers.length > 0 && part(say(item.only_words ? 'drawers.only_words' : item.triggers_sure ? 'drawers.trigger' : 'drawers.trigger.maybe'), h('p', {}, item.triggers.join('\n')), fits && given.wear && !item.only_words && h('p', { class: 'soft' }, say('drawers.trigger.added'))),
+    ...(item.only_words ? [] : file(item, act, given))
   ]
 }
 
@@ -64,7 +64,7 @@ function picture(item, { act, given, choose, note }) {
     h('p', {}, say('drawers.share.clean')), item.how && h('p', {}, say('drawers.share.lines')), item.how && h('pre', { tabindex: '0' }, item.how),
     h('div', { class: 'acts' }, h('button', { type: 'button', class: 'main', onclick: () => share(false) }, say('drawers.share.plain')), item.how && h('button', { type: 'button', onclick: () => share(true) }, say('drawers.share.with')))
   ].filter(Boolean))
-  const made = [item.base, ...item.styles.map(style => `${style.name} ${style.strength}`)].filter(Boolean)
+  const made = [item.base, ...item.styles.map(style => [style.name, style.strength].filter(Boolean).join(' '))].filter(Boolean)
   return [
     given.choose && h('button', { type: 'button', class: 'main', onclick: () => choose({ file: item.file }) }, say('drawers.choose')),
     !given.choose && h('div', { class: 'acts' },

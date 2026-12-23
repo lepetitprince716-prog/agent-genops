@@ -30,6 +30,8 @@
  "trouble.still_in_use.use_thing": "还是收起来",
  "trouble.drawing_now": "正在画图。画完之前文件都不动。",
  "trouble.drawing_now.use_thing": "再试一次",
+ "drawers.only_words": "会加进提示词的话",
+ "trouble.only_words": "“{name}”只是几个词，没有文件可以收起来。",
  "trouble.only_a_link": "{name} 只是一个链接，真正的文件在别处。想拿走的话请手动移动。",
  "trouble.only_a_link.show_in_folder": "打开文件夹",
  "trouble.place_is_taken": "原来的地方现在有另一个 {name}。什么都没有动。",
