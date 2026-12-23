@@ -316,7 +316,8 @@
      {
       "tooltip": "Areas that were found before. Empty finds them.",
       "default": "",
-      "multiline": false
+      "multiline": false,
+      "advanced": true
      }
     ],
     "colours": [
@@ -338,21 +339,14 @@
     "ground": [
      "BOOLEAN",
      {
-      "tooltip": "Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Only for a picture that was drawn anew.",
+      "tooltip": "Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Works with `like`.",
       "default": true
-     }
-    ],
-    "redrawn": [
-     "BOOLEAN",
-     {
-      "tooltip": "The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together.",
-      "default": false
      }
     ],
     "like": [
      "IMAGE",
      {
-      "tooltip": "The picture the colours should come from. A colour it does not have is exchanged for one it has. Only for a picture that was drawn anew, and not beside a palette."
+      "tooltip": "The picture that a model which edits pictures took its colours from. Such a model draws every line anew, so its own closed lines say what belongs together, and a colour this picture does not have is exchanged for one it has."
      }
     ]
    }
@@ -368,7 +362,6 @@
    "optional": [
     "coloured",
     "ground",
-    "redrawn",
     "like"
    ]
   },

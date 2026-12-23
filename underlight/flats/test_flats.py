@@ -403,12 +403,13 @@ class Redrawn(unittest.TestCase):
         self.add(self.box(100, 300, 300, 500), orange * 0.55)
         self.add(self.box(100, 500, 300, 700), violet)
         self.add(self.box(300, 300, 400, 500), skin)
+        self.add(self.box(120, 120, 150, 180), np.ones(3, np.float32))
         areas, guide = areas_redrawn(self.marks, self.guide, ground=False, like=like)
         painted = areas.picture((600, 800))
         light, dark = painted[200, 200], painted[200, 400]
         self.assertLess(min(np.abs(light - violet).max(), np.abs(light - lilac).max()), 0.02)
         self.assertGreater(np.abs(light - dark).max(), 0.2)
-        for at, colour in (((200, 600), violet), ((350, 400), skin), ((550, 100), SKY)):
+        for at, colour in (((200, 600), violet), ((350, 400), skin), ((135, 150), np.ones(3)), ((550, 100), SKY)):
             self.assertLess(np.abs(painted[at] - colour).max(), 0.02)
         self.assertLess(np.abs(guide[200, 200] - light).max(), 0.05)
 

@@ -14,14 +14,15 @@ _KEPT_APART = 0.8
 _PUSH = 3
 _FARTHER = 0.15
 _ROUNDS = 12
+_LITTLE = 0.04
 
 
 def matched(colours: np.ndarray, sizes: np.ndarray, like: np.ndarray, stays: np.ndarray) -> np.ndarray:
-    """The same colours, with each that the other picture does not have exchanged for one it has. What differed goes on to differ. Skin and what `stays` remain."""
+    """The same colours, with each that the other picture does not have exchanged for one it has. What differed goes on to differ. Skin, the white of eyes and teeth, and what `stays` remain."""
     seen, there = oklab(colours[None])[0] * _WEIGHT, _colours_of(like)
     known = oklab(there[None])[0] * _WEIGHT
     away = np.linalg.norm(seen[:, None] - known, axis=2)
-    moves = (away.min(1) > _THERE) & ~_like_skin(seen / _WEIGHT) & ~stays
+    moves = (away.min(1) > _THERE) & ~_like_skin(seen / _WEIGHT) & ~(_white(seen / _WEIGHT) & (sizes < _LITTLE * sizes.sum())) & ~stays
     if not moves.any():
         return colours
     weight = np.sqrt(sizes / sizes.sum())
@@ -53,3 +54,7 @@ def _colours_of(picture: np.ndarray) -> np.ndarray:
 def _like_skin(seen: np.ndarray) -> np.ndarray:
     strength, hue = np.hypot(seen[:, 1], seen[:, 2]), np.degrees(np.arctan2(seen[:, 2], seen[:, 1]))
     return (seen[:, 0] > 0.55) & (strength > 0.025) & (strength < 0.11) & (hue > 20) & (hue < 80)
+
+
+def _white(seen: np.ndarray) -> np.ndarray:
+    return (seen[:, 0] > 0.93) & (np.hypot(seen[:, 1], seen[:, 2]) < 0.03)

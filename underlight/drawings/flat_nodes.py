@@ -31,17 +31,16 @@ class LayFlats(io.ComfyNode):
                 io.Image.Input("coloured", optional=True, tooltip="The drawing as a model coloured it."),
                 io.Boolean.Input("shadow", default=False, tooltip="Show the shadows of the coloured picture too. The PSD has them either way."),
                 io.String.Input("palette", default="", tooltip="Use only these colours, such as #c23a2e #f4e9d8. Empty uses those of the coloured picture."),
-                io.String.Input("areas", default="", tooltip="Areas that were found before. Empty finds them."),
+                io.String.Input("areas", default="", advanced=True, tooltip="Areas that were found before. Empty finds them."),
                 io.String.Input("colours", default="{}", tooltip='{"3": "#c23a2e"} paints area 3. {"#ffffff": "#f4e9d8"} changes every area of that colour.'),
-                io.Boolean.Input("ground", default=True, optional=True, tooltip="Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Only for a picture that was drawn anew."),
-                io.Boolean.Input("redrawn", default=False, optional=True, tooltip="The model drew the whole picture anew, as models that edit a picture do. Its own closed lines say which colour belongs together."),
-                io.Image.Input("like", optional=True, tooltip="The picture the colours should come from. A colour it does not have is exchanged for one it has. Only for a picture that was drawn anew, and not beside a palette."),
+                io.Boolean.Input("ground", default=True, optional=True, tooltip="Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often. Works with `like`."),
+                io.Image.Input("like", optional=True, tooltip="The picture that a model which edits pictures took its colours from. Such a model draws every line anew, so its own closed lines say what belongs together, and a colour this picture does not have is exchanged for one it has."),
             ],
             outputs=[LaidType.Output("flats", display_name="flats"), io.Image.Output("picture", display_name="picture")],
         )
 
     @classmethod
-    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True, redrawn: bool = False, like: torch.Tensor | None = None) -> io.NodeOutput:
+    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None, ground: bool = True, like: torch.Tensor | None = None) -> io.NodeOutput:
         guide = _colours(coloured)
         only = np.stack([of_hex(colour) for colour in palette.lower().split()]) / 255 if palette.strip() else None
         if areas:
@@ -49,7 +48,7 @@ class LayFlats(io.ComfyNode):
             found, shade = kept.read(path.with_name(path.name.removesuffix(kept.AREAS) + ".png"))
         else:
             shade = None
-            if guide is not None and redrawn:
+            if guide is not None and like is not None:
                 found, guide = areas_redrawn(drawing.marks, guide, only, ground, _colours(like))
             else:
                 found = find_areas(drawing.marks, guide, only)
