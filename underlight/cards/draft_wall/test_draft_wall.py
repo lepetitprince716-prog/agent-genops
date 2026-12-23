@@ -129,6 +129,24 @@ class Wall(Desk):
             trying.try_values(self.chat, "steps", sheet=sheet)
         self.assertEqual(caught.exception.code, "one_of_them_first")
 
+    def test_a_tool_for_one_picture_waits_until_one_is_picked(self):
+        sheet = self.wall()
+        with self.assertRaises(Trouble) as caught:
+            drawing.make(self.chat, "a red hat", prompt="a red hat", card="circle_it", sheet=sheet)
+        self.assertEqual((caught.exception.code, caught.exception.repairs[0].do), ("one_of_them_first", "pick_one"))
+
+    def test_an_ai_reads_the_beginning_of_each_and_all_of_one(self):
+        long = "a gull on a pier " * 12
+        sheet = self.wall(f"{long}\na boat")
+        told = sheets.settings_of(self.top(sheet))
+        self.assertIn("2: a boat", told)
+        self.assertLess(len(told), 500)
+
+    def test_the_time_is_that_of_the_whole_wall(self):
+        card = shelf.card(CARD)
+        self.assertEqual([shelf.in_one_go(card, card.choice("anima"), its) for its in ({}, {"count": 16})], [32, 16])
+        self.assertEqual(shelf.in_one_go(shelf.card("text_to_picture"), shelf.card("text_to_picture").choice("anima")), 1)
+
     def test_a_style_brings_its_words_to_every_line(self):
         with mock.patch.object(drawing.wearing, "said", side_effect=lambda call, words, worn, sheet: f"ink, {words}"):
             drawing.make(self.page, "x", prompt="a\nb", card=CARD, model="anima")

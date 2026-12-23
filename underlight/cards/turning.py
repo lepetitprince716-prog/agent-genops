@@ -144,7 +144,7 @@ def how_long(
     kept = holding.carried(before, chosen, choice, True) if before else {}
     given = drawing.for_another(chosen, choice, {"settings": settings})["settings"]
     wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, drawn=[kept])
-    told = timing.told(call, chosen, choice, *[wanted] * pictures)
+    told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"})))
     return Answer({**told, "quick": 0 < told.get("seconds", 0) <= AT_ONCE, "at_once": wants_at_once(call)})
 
 

@@ -1,6 +1,6 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, nameOf, pictureAt } from './state.js'
+import { desk, isWall, nameOf, pictureAt } from './state.js'
 import { putOnTop } from './actions.js'
 import { icon } from './icons.js'
 import { writes } from './taking.js'
@@ -38,6 +38,7 @@ const bare = words => words.trim().replace(/[。.,，、]$/, '')
 function did(version, before) {
   const card = desk.cards.find(card => card.id === version.card)
   if (!version.card) return desk.sheet.versions.some(other => !other.card && other.source === version.id) ? say('desk.whole_photo') : say('desk.title.yours')
+  if (version.settings.begins?.numbers.length === 1 && isWall(before)) return say('card.draft_wall.number', { number: version.settings.begins.numbers[0] })
   if (!before || !card) return version.idea || card?.name || ''
   if (version.idea !== before.idea && writes(card)) {
     const added = version.idea.startsWith(bare(before.idea)) ? version.idea.slice(bare(before.idea).length).replace(/^[\s。.,，、]+/, '') : ''

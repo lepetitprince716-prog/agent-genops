@@ -158,7 +158,7 @@ def ground(call: Call, sheet: str) -> Ground:
     if before is None:
         raise Trouble("nothing_to_vary", sheet=paper.title)
     card = shelf.card(before.version.card)
-    if card.id == draft_wall.CARD:
+    if shelf.is_wall(before.version):
         raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
     return Ground(paper, card, before, takes.take(call, card.takes, paper, before.drew))
 

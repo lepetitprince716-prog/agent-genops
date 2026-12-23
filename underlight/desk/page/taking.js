@@ -1,4 +1,4 @@
-import { desk, nameOf, onlyWords, show, top, view } from './state.js'
+import { desk, isWall, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
@@ -60,7 +60,7 @@ export function take(id) {
   if (takes(card, 'file')) return choosePicture()
   if (takes(card, 'stage')) return setUp(...(top()?.settings.stage ? [desk.sheet.id, top().id] : []))
   if (onlyWords(card)) return newSheet(card)
-  if (!top()?.picture || top().state !== 'done') return lie(id)
+  if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
   lay(card)
 }
 
@@ -90,7 +90,7 @@ export const save = () => hold('savingOn', nameOf(desk.sheet.id, top().id) + top
 let waited = ''
 view(() => {
   const card = held(), version = top()
-  const ready = Boolean(card && version?.picture && version.state === 'done' && !comesFirst(card))
+  const ready = Boolean(card && version?.picture && version.state === 'done' && !isWall(version) && !comesFirst(card))
   if (card && !ready) waited = card.id
   else if (ready && waited === card.id) { waited = ''; queueMicrotask(() => lay(card)) }
   else if (!card) waited = ''

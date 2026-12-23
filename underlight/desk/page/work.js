@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, drawnFromWords, model, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, isWall, model, onlyWords, show, top, turnedSince, view } from './state.js'
 import { drawsAtOnce, isBusy, turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, reply, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -17,6 +17,7 @@ import { others, question } from './guest.js'
 import { isOwn, paperNote } from './own.js'
 import { lackKey, lacking, lackRow } from './lack.js'
 import { size } from './tasks.js'
+import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
 
 const form = $('work')
 
@@ -44,8 +45,8 @@ function fit(text) {
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
-const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, body, rows, paperPlace, offerPlace, lackPlace, say_, foot, ways)
+const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
+$('notes').after(head, idea.place, before, body, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
 form.onsubmit = event => { event.preventDefault(); press().go?.() }
 
 const isDrawing = () => ['waiting', 'drawing'].includes(top()?.state)
@@ -73,6 +74,7 @@ function press() {
   const version = top(), begun = drawnFromWords(version), card = held(), asked = question()
   if (desk.bringing || !desk.card) return {}
   if (asked && !card) return { says: say('desk.tell'), go: () => reply(asked, { words: desk.next.trim() }), off: !desk.next.trim() }
+  if (card && isWall(version)) return { says: say('card.draft_wall.first'), off: true }
   if (card) {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
@@ -83,11 +85,13 @@ function press() {
   if (lack) return { says: getting(lack), go: () => lack.bytes || desk.words.trim() ? fetchFirst(lack.model, wanted()) : idea.text.focus() }
   if (!version) return { says: say('desk.draw'), go: () => desk.words.trim() ? draw() : idea.text.focus() }
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
+  const wall = isWall(version) && wallPress()
+  if (wall?.go) return wall
   const ahead = desk.next.trim() && changer() && lacking(kindOf(changer()))
   if (ahead) return { says: ahead.bytes ? getting(ahead) : say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
-  if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
+  if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
-  return version.state === 'done' && 'seed' in version.settings ? { says: say('desk.again'), go: again } : {}
+  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say('desk.again'), go: again } : {}
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
@@ -138,7 +142,7 @@ view(() => {
   else delete form.dataset.lamp
 
   const shown = ['made', 'dials'].includes(kind) || kind === 'asked' && classes.contains('tall')
-  const shows = { idea: kind === 'rest' || Boolean(begun && begun === version && shown), next: ['made', 'offered', 'asked', 'coming'].includes(kind) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && Boolean(version?.picture) && writes(comesFirst(card) ?? card) }
+  const shows = { idea: kind === 'rest' || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && Boolean(version?.picture) && writes(comesFirst(card) ?? card)) }
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
@@ -152,6 +156,8 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
   fill(offerPlace, better && [spoken(), better], () => better ? offer(better, said) : [])
+  const oneLine = kind === 'made' && fromOneLine(version)
+  fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape))
   fill(lackPlace, lack?.bytes && [spoken(), lackKey(lack), kind, shape.id], () => lack?.bytes ? lackRow(lack, () => kind === 'rest' ? wanted() : forCard(shape)) : [])
@@ -159,7 +165,7 @@ view(() => {
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), written = desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
-  body.hidden = !(shown && (written || desk.prompt !== null) && (who || kind === 'dials'))
+  body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials'))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   fill(body, [spoken(), body.hidden, version?.id, who, mine, yours], () => body.hidden ? [] : [
     h('label', { class: 'quiet', for: 'prompt' }, mine ? say('desk.wrote_yourself') : say('desk.wrote', { who })), prompt
@@ -180,12 +186,12 @@ view(() => {
   key.classList.toggle('low', Boolean(better))
   say_.hidden = !(shows.next || kind === 'dials' || kind === 'made' || kind === 'asked')
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), desk.quick, desk.atOnce, begun?.turned, kind === 'dials' && [time(), desk.touched, desk.model, Boolean(desk.letGo)]], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? underRulers(begun) : [kind === 'made' && begun && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !desk.words.trim(), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })

@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 LARGEST = 700_000
 """Bytes. A chat program refuses a tool's answer above 1 MB, and base64 adds a third."""
 _LONGEST_SIDE = 1024
+_SMALL, _MANY, _GAP = 320, 12, 3
 _WORDS = (
     "ANCHOR APPLE BRIDGE BUTTON CANDLE CASTLE CHERRY CLOUD COMPASS COPPER DOLPHIN DRUM FALCON FEATHER FOREST GARDEN GINGER HAMMER HARBOR "
     "HONEY ISLAND JACKET KETTLE LADDER LANTERN LEMON MAGNET MARBLE MEADOW MIRROR ORANGE PAPER PEPPER PIANO PLANET POCKET RABBIT RIVER "
@@ -70,15 +71,34 @@ def of_card(here: places.Places, card: str, which: str, language: str) -> Path |
 
 def shown(call: Call, sheet: str, version: str, width: str = "", part: str = "", number: str = "") -> tuple[bytes, str]:
     """The picture as it is, or reduced to a width, or one part of it."""
+    if width and not number and not part and _whole("width", width) <= _SMALL and len(there := _there(call, sheet, version)) >= _MANY:
+        image = _contact_sheet([_opened(path_of(call, sheet, version, n)) for n in there[:_MANY]], _whole("width", width))
+        return _webp(image), "image/webp"
     path = path_of(call, sheet, version, _whole("number", number))
     if not width and not part:
         return path.read_bytes(), mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     image = _cut(_opened(path), part)
     if width:
         image.thumbnail((limit := max(_whole("width", width), 16), limit * 4))
+    return _webp(image), "image/webp"
+
+
+def _webp(image: Image) -> bytes:
     out = io.BytesIO()
     image.save(out, "WEBP", quality=88)
-    return out.getvalue(), "image/webp"
+    return out.getvalue()
+
+
+def _contact_sheet(images: list[Image], width: int) -> Image:
+    """In small, a wall of many pictures is seen as one."""
+    from PIL import Image, ImageOps
+
+    wide = (width - 3 * _GAP) // 4
+    high = round(wide * images[0].height / images[0].width)
+    sheet = Image.new("RGB", (4 * wide + 3 * _GAP, 3 * high + 2 * _GAP), "white")
+    for n, image in enumerate(images):
+        sheet.paste(ImageOps.fit(image, (wide, high)), (n % 4 * (wide + _GAP), n // 4 * (high + _GAP)))
+    return sheet
 
 
 def for_ai(call: Call, sheet: str, version: str, beside: str = "", part: str = "", number: str = "") -> tuple[bytes, str]:

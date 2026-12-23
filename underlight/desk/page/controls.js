@@ -96,5 +96,5 @@ function pick(name, choices, value, change, id) {
   return h('span', { class: `pick ${id}` }, h('select', { id: `dial-${id}`, 'aria-label': name, onchange: event => change(event.target.value) }, ...Object.entries(choices).map(([choice, words]) => h('option', { value: choice, selected: choice === value }, words))), icon('more'))
 }
 
-const five = dial => top()?.state === 'done' && top().card === desk.card.id &&
+const five = dial => top()?.state === 'done' && top().card === desk.card.id && desk.card.gives !== 'drafts' &&
   h('button', { type: 'button', class: 'five', disabled: !canTry(), 'aria-label': `${dial.name}: ${say('desk.try_five')}`, onclick: () => tryFive(dial.id) }, say('desk.try_five'))

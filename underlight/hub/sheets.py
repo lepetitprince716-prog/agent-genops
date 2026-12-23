@@ -25,6 +25,7 @@ _KINDS: dict[Kind, tuple[str, ...]] = {
     "model": (".glb", ".gltf", ".obj", ".ply", ".stl", ".fbx", ".vrm", ".usdz", ".spz", ".splat"),
     "sound": (".wav", ".mp3", ".flac", ".opus", ".ogg"),
 }
+_GLANCE = 70
 _lock = threading.RLock()
 _by_hand = Talk()
 
@@ -143,13 +144,22 @@ def settings_of(version: Version) -> str:
     """Its values, what sets each of several pictures apart, what the person holds, and what the next one starts with instead."""
     held = held_by(version)
     going = version.state in ("waiting", "drawing")
-    several = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
+    several = [f"{number}: {_apart(piece)}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
     back = [_said(name, value) for name, value in version.given_back.items()]
     parts = [values_of(version), *(["Picture " + "; ".join(several)] if several else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"The next one has {', '.join(back)}"] if back else [])]
     return ". ".join(part for part in parts if part)
 
 
+def _apart(piece: Piece) -> str:
+    """What sets it apart. The words of one of many are told whole when it is looked at alone."""
+    if words := str(piece.facts.get("prompt", "")):
+        return words if len(words) <= _GLANCE else f"{words[:_GLANCE].rsplit(' ', 1)[0]} ..."
+    return ", ".join(_said(name, value) for name, value in piece.facts.items() if isinstance(value, (int, float, str)))
+
+
 def _said(name: str, value: Any) -> str:
+    if name == "begins" and isinstance(value, dict):
+        return f"begins from picture {', '.join(map(str, value['numbers']))} of {value['version']}, denoise {value['denoise']}"
     if name == "styles" and isinstance(value, list):
         return ", ".join(f"style {_file_name(style.get('name'))} {style.get('strength', '')}".strip() for style in value)
     if isinstance(value, (list, dict)):

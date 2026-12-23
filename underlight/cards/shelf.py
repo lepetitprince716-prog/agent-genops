@@ -308,6 +308,12 @@ def card(wanted: str) -> Card:
     return cards()[wanted]
 
 
+def is_wall(version: Version) -> bool:
+    """Many pictures of which nobody has picked one yet."""
+    card = cards().get(version.card)
+    return card is not None and card.gives == "drafts" and len(version.pieces) > 1
+
+
 def told(call: Call, card: Card) -> dict[str, Any]:
     """Everything about a card in the reader's language, with the dials and the writing card of each model."""
 
@@ -325,7 +331,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         return {"id": control.id, "name": say(control.id), "kind": control.kind, **stands_for, **reach, **options, **only}
 
     def model(choice: Choice) -> dict[str, Any]:
-        return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice), **_turned(call, card, choice), "writing": choice.advice}
+        return {"id": choice.id, "name": say(f"model.{choice.id}"), **timing.told(call, card, choice, *[{}] * in_one_go(card, choice)), **_turned(call, card, choice), "writing": choice.advice}
 
     return {
         "id": card.id, **({"own": True} if card.is_own else {}), "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
@@ -334,6 +340,11 @@ def told(call: Call, card: Card) -> dict[str, Any]:
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
     }
+
+
+def in_one_go(card: Card, choice: Choice, settings: Mapping[str, Any] = {}) -> int:
+    """How many pictures one press makes."""
+    return max(1, len(card.several("", card.settings({**settings, "seed": 0}, choice)))) if card.gives == "drafts" else 1
 
 
 def _turned(call: Call, card: Card, choice: Choice) -> dict[str, Any]:

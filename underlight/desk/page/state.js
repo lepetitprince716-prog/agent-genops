@@ -35,6 +35,9 @@ export function drawnFromWords(version) {
   return version ?? null
 }
 
+/** Whether this version is a wall of drafts, with nobody chosen yet. */
+export const isWall = version => version?.pieces?.length > 1 && desk.cards.find(card => card.id === version.card)?.gives === 'drafts'
+
 /** What was turned on a version since it was drawn, by whom and why. */
 export const turnedSince = version => version?.turned ?? {}
 

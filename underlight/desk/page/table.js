@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, nameOf, pictureAt, show, top, view } from './state.js'
+import { desk, drawnFromWords, isWall, nameOf, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
@@ -17,6 +17,7 @@ import { partsOver } from './finish/parts.js'
 import { closer, closeUp, isClose, isLarger, largerOver } from './finish/larger.js'
 import { act } from './sign.js'
 import { askedBy, question, questionKey } from './guest.js'
+import { wallOf } from './wall/wall.js'
 import { cardOf, hold, liesBeside, save, take, takes, toolOn } from './taking.js'
 
 const WIDE = 1216 / 832
@@ -33,7 +34,8 @@ view(() => {
   table.hidden = desk.firstStart
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' ? toolOn() : ''
-  const ratio = coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : ((desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const wall = !tool && !coming && isWall(version)
+  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : ((desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
@@ -41,7 +43,7 @@ view(() => {
   body.toggle('circling', liesBeside(tool))
   body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (drawing(version)) follow(version)
@@ -105,6 +107,8 @@ function seen(version, name) {
   }
   if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
   if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
+  const from = version.settings.begins
+  if (from) return h('div', { class: 'view soft' }, h('img', { class: 'growing', alt: '', src: `${pictureAt(nameOf(desk.sheet.id, from.version), from.files[0].replace(/ \[output\]$/, ''), 640)}&number=${from.numbers[0]}` }))
   const before = [...desk.sheet.versions].reverse().find(other => other.picture && (!version.source || other.id === version.source))
   return h('div', { class: `view ${before ? 'soft' : 'none'}` }, h('img', { class: 'growing', alt: '', ...(before ? { src: pictureAt(nameOf(desk.sheet.id, before.id), before.picture, 640) } : { hidden: true }) }))
 }

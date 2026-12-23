@@ -56,6 +56,8 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
     if call.door != "page":
         given = _heeding(before, given)
+    if paper and paper.now and takes.needs_sheet(chosen.takes) and shelf.is_wall(paper.version()):
+        raise Trouble("one_of_them_first", Repair("pick_one", {"sheet": paper.id, "number": 1}), sheet=paper.title)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
     choice = chosen_for(call, chosen, given, before, _meant(chosen, paper, thing) if paper and thing.kept else None)
     same = before is not None and before.choice.id == choice.id

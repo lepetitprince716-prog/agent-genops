@@ -52,6 +52,17 @@ def noise(width, height):
 
 
 class Looking(Table):
+    def test_a_wall_of_many_pictures_is_small_one_sheet_of_them(self):
+        colours = [(20 * n, 200 - 10 * n, 90) for n in range(12)]
+        sheet = self.drawn(*(Image.new("RGB", (60, 90), colour) for colour in colours))
+        small = Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "320")[0])).convert("RGB")
+        self.assertGreater(small.width, small.height * 0.8)
+        for (across, down), colour in (((20, 20), colours[0]), ((small.width - 20, small.height - 20), colours[11])):
+            self.assertLess(max(abs(one - other) for one, other in zip(small.getpixel((across, down)), colour)), 9)
+        large = Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "640")[0]))
+        self.assertEqual(large.size, (60, 90))
+        self.assertEqual(Image.open(io.BytesIO(pictures.shown(self.call, sheet, "v1", "320", number="2")[0])).size, (60, 90))
+
     def test_a_card_shows_itself_in_the_language_of_the_page(self):
         here = self.call.places
         folder = here.data / "cards" / "mine"
