@@ -33,11 +33,11 @@
     "title": "card.stage",
     "at": [
      0,
-     60
+     120
     ],
     "size": [
      330,
-     420
+     220
     ],
     "names": {
      "stage.grey": "grey",
@@ -48,7 +48,8 @@
      "stage.width": "width",
      "stage.height": "height"
     },
-    "show": []
+    "show": [],
+    "fold": true
    },
    "draw": {
     "parts": [
@@ -82,9 +83,10 @@
      "IMAGE": "result",
      "images": "result",
      "words": "words",
-     "image": "depth",
      "width": "width",
-     "height": "height"
+     "height": "height",
+     "follow_bodies.image": "bodies",
+     "follow_depth.image": "depth"
     },
     "inside": {
      "read": {
@@ -128,7 +130,8 @@
       ],
       "names": {
        "follow_depth.MODEL": "follows",
-       "image": "depth"
+       "follow_bodies.image": "bodies",
+       "follow_depth.image": "depth"
       },
       "show": [
        {
@@ -155,7 +158,9 @@
        "draw.LATENT": "undeveloped",
        "positive": "words",
        "negative": "avoid",
-       "model": "follows"
+       "model": "follows",
+       "width": "width",
+       "height": "height"
       }
      },
      "develop": {

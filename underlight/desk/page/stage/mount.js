@@ -1,7 +1,7 @@
 import { h } from '../dom.js'
 import { act, lift, sendOrKeep } from '../actions.js'
 import { ask, say } from '../server.js'
-import { desk, show, view } from '../state.js'
+import { desk, show, top, view } from '../state.js'
 import { stage } from './stage.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('page.css', import.meta.url).href }))
@@ -56,10 +56,11 @@ function putAway() {
   show()
 }
 
-/** What the person's AI set meanwhile comes onto the stage at once. */
+/** What the person's AI set meanwhile comes onto the stage at once, and a picture that begins takes its place. */
 let asked = ''
 view(async () => {
   if (!element || desk.sheet?.id !== sheet) return
+  if (['waiting', 'drawing'].includes(top()?.state)) return putAway()
   const newest = desk.sheet.versions.findLast(version => version.settings.stage), now = newest && JSON.stringify(newest.settings.stage)
   if (!now || now === written || now === asked || newest.touched.includes('stage') && !newest.touched.includes('blender')) return
   asked = now

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-from comfy_api.latest import io
+from comfy_api.latest import io, ui
 
 from ..hub import places
 from . import photo, pictures, scene
@@ -32,7 +32,7 @@ class SetTheStage(io.ComfyNode):
     def execute(cls, stage: str) -> io.NodeOutput:
         set_up = scene.read(stage or "{}")
         made = [_tensor(draw(set_up)) for draw in (pictures.grey, pictures.depth, pictures.bodies, pictures.regions, pictures.skeletons)]
-        return io.NodeOutput(*made, *set_up.size)
+        return io.NodeOutput(*made, *set_up.size, ui=ui.PreviewImage(made[0], cls=cls))
 
 
 class TakePose(io.ComfyNode):

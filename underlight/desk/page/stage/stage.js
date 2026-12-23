@@ -150,7 +150,8 @@ export function stage({ given, words = '', strength = null, models = null, say, 
       element.hidden = !spot || spot[0] < -2 || spot[0] > 102 || spot[1] < -2 || spot[1] > 102
       if (!element.hidden) Object.assign(element.style, { left: `${spot[0]}%`, top: `${spot[1]}%` })
     }
-    dots.forEach(dot => put(dot, person && busy?.kind !== 'move' ? at(handle(here, dot.dataset.joint)) : null))
+    const shown = person && busy?.kind !== 'move' && largeEnough(here)
+    dots.forEach(dot => put(dot, shown && !(dot.dataset.joint === 'hips' && setting.sits(here.thing)) ? at(handle(here, dot.dataset.joint)) : null))
     const ring = $('.ring')
     if (!here) { ring.setAttribute('d', ''); knob.hidden = true; return }
     const wide = person ? 0.36 : Math.max(here.thing.size[0], here.thing.size[2]) / 2 + 0.16, low = person ? groundOf(here) : here.foot[1]
@@ -159,8 +160,11 @@ export function stage({ given, words = '', strength = null, models = null, say, 
     put(knob, at([here.foot[0] + here.frame[2] * wide, low + 0.005, here.foot[2] + here.frame[8] * wide]))
   }
 
+  /** From far away the joints lie on top of each other, and one could only take the wrong one. */
+  const largeEnough = here => seeing.zoom * here.thing.height / Math.max(seeing.spot(joint(here, 'chest'))[2], 0.1) * set.clientHeight / now.size[1] > 150
+
   const groundOf = here => { let low = Infinity; for (let n = 1; n < here.figure.points.length; n += 3) low = Math.min(low, here.figure.points[n]); return low + here.foot[1] }
-  const handle = (here, name) => name === 'head' ? outside(here, add(here.figure.places.head, turn(here.figure.frames.head, [0, 0.045 * here.thing.height, 0]))) : joint(here, name)
+  const handle = (here, name) => name === 'head' ? outside(here, add(here.figure.places.head, turn(here.figure.frames.head, [0, 0.045 * here.thing.height, 0]))) : joint(here, name === 'chest' ? 'neck' : name)
 
   // hands on the stage
 
@@ -194,7 +198,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
   function begin(what) {
     if (!what.still) remember()
     busy = what
-    set.classList.add('busy', what.kind)
+    set.classList.add('busy')
   }
 
   set.addEventListener('pointermove', event => {
@@ -218,7 +222,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
     if (!busy || busy.id !== undefined && busy.id !== event.pointerId) return
     const was = busy
     busy = null
-    set.classList.remove('busy', was.kind)
+    set.classList.remove('busy')
     if (was.still) pick(was.name ?? was.tapped)
     later()
   }
@@ -282,7 +286,7 @@ export function stage({ given, words = '', strength = null, models = null, say, 
       return keepJoints(Object.fromEntries(['neck', 'head'].map((bone, n) => [bone, [round(clamp(was[n][0] + a / 2, -45, 45), 1), was[n][1] ?? 0, round(clamp((was[n][2] ?? 0) + b / 2, -55, 55), 1)]])))
     }
     if (limb === 'chest') {
-      const root = figure.places.waist, by = shortest(unit(less(figure.places.chest, root)), unit(less(to, root)), 55)
+      const root = figure.places.waist, by = shortest(unit(less(figure.places.neck, root)), unit(less(to, root)), 55)
       return keepJoints({ waist: turnOf(join(back(figure.frames.hips), by, figure.frames.waist), 'waist', '') })
     }
     const off = less(to, figure.places.hips), turns = {}

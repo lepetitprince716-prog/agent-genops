@@ -51,7 +51,7 @@ view(() => {
   const lying = envelopes(), leaf = desk.cards.some(card => card.id === 'own')
   const { spare, ...measures } = measure(lying, lying.length + Number(leaf))
   for (const [name, value] of Object.entries(measures)) bags.style.setProperty(name, value)
-  document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning)
+  document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning && !document.body.classList.contains('tooled'))
   document.body.classList.toggle('opened', Boolean(desk.open))
   document.body.classList.toggle('held', Boolean(desk.open || desk.turning || desk.connecting || document.body.classList.contains('tooled')))
   fill(bags, [spoken(), desk.open, Boolean(desk.sheet), narrow.matches, spare, lying.map(({ cards }) => cards.map(card => [card.id, card.name, card.pictures]))], () => [

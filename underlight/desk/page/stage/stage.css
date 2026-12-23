@@ -1,4 +1,8 @@
-:host { height: 100% }
+:host { height: 100%; color: var(--here, var(--ink, #1F2D33)); --on-key: #17242A }
+button { color: var(--on-key) }
+.ruler .name, .choice button, button.who { color: inherit }
+.ruler .way { background: currentcolor }
+.ruler input:hover { background: rgb(127 160 160 / .22) }
 .room { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 8px; container-type: inline-size }
 header { display: flex; align-items: center; gap: 6px }
 h2 { font: 400 22px/32px Marker, var(--body, system-ui, sans-serif); white-space: nowrap; margin-inline-end: 10px }
@@ -57,9 +61,9 @@ section { height: 100%; display: grid; align-content: space-between; gap: 4px 20
 .row { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap }
 .choice { display: flex; align-items: center; gap: 2px }
 .choice > span { font-weight: 600; margin-inline-end: 6px }
-.choice output { font-variant-numeric: tabular-nums; color: var(--ink-soft, #4B5E65); margin-inline-start: 4px }
+.choice output { font-variant-numeric: tabular-nums; opacity: .8; margin-inline-start: 4px }
 .choice button { background: none; padding: 0 11px; min-height: 36px }
-.choice button[aria-pressed=true] { background: var(--ink, #1F2D33); color: #FFFFFF }
+.choice button[aria-pressed=true] { background: var(--on-key); color: #FFFFFF }
 section.yours .choice button[aria-pressed=true], .choice.yours button[aria-pressed=true] { background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00); font-weight: 600 }
 .paper i { display: block; width: 22px; height: 15px; border: 2px solid currentcolor; border-radius: 1px }
 .paper.square i { width: 17px; height: 17px }
