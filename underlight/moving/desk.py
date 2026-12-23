@@ -75,7 +75,23 @@ def _weighs(settings: dict[str, Any]) -> float:
 def time_to_move(call: Call, card: Annotated[str, "Which card."], model: Annotated[str, "Which of its models."], settings: Annotated[dict[str, Any], "What it would be made with."] = {}) -> Answer:
     """The seconds a clip takes on this computer, 0 while nobody knows."""
     its = shelf.card(card)
-    return Answer({"seconds": timing.expected(call, its, its.choice(model), settings)})
+    choice = its.choice(model)
+    return Answer({"seconds": timing.expected(call, its, choice, settings) or _by_the_draft(call, its, choice, settings)})
+
+
+_LOADING = 0.75
+"""The share of a draft that is not its steps: both models come from the disk, words are read, pictures are developed."""
+
+
+def _by_the_draft(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any]) -> float:
+    """A way that was never taken here, by how often its models look at the film beside a draft that was. The small model is another one."""
+    move = shelf.card(MOVE)
+    draft = move.choice("draft")
+    if choice.model != draft.model or not (known := timing.expected(call, move, draft, {})):
+        return 0
+    steps, longer = float({**card.tested(choice), **settings}.get("steps") or 4), _weighs({**card.tested(choice), **settings})
+    looks = {"draft": steps, "lively": 0.4 * steps * 2 + 3, "careful": steps * 2}[choice.id]  # with a CFG above 1 a model looks twice
+    return round(known * (_LOADING + (1 - _LOADING) * looks / 4 * longer), 1)
 
 
 @operation(writes=True, offline=True)

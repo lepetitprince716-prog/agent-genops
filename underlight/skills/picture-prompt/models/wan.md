@@ -1,6 +1,6 @@
 # Writing for Wan 2.2, a picture that begins to move
 
-The model sees the first picture, so nothing in it has to be described again. The words say what happens from now on. Sources: the guide of its makers for the form, reports of people who use it for its strengths and weaknesses. All of it is untested here until our own comparison is done.
+The model sees the first picture, so nothing in it has to be described again. The words say what happens from now on. Sources: the guide of its makers for the form, reports of people who use it for its strengths and weaknesses. Tried here so far: the quick way on two drawings and a photograph. Hair, a coat, a gull's wings, waves and a dog's ears moved as asked, and the drawings stayed drawings.
 
 Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 
@@ -15,6 +15,6 @@ Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 - The clip has no sound.
 
 Settings:
-- The quick way with four steps moves least and is there first. When too little happens, the way with a careful beginning is the next step, not more words.
+- The quick way with four steps comes first. When too little happens, take the way with a careful beginning, not more words.
 - A loop returns to the first picture, so ask for what comes back by itself: breathing, waves, flicker, falling snow. A thing that goes away cannot loop.
 - More than five seconds are not possible in one piece; the model was made for five.

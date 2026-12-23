@@ -2,7 +2,7 @@ import { $, h } from '../dom.js'
 import { ask, hear, say, speak, spoken, told } from '../server.js'
 import { desk, nameOf, onlyWords, show, top, view } from '../state.js'
 import { act as send, repair } from '../actions.js'
-import { hold } from '../taking.js'
+import { hold, toolOn } from '../taking.js'
 import { set } from '../dials.js'
 import { pick, pickedFor } from '../moved/moved.js'
 import { openDrawer } from '../drawer.js'
@@ -111,7 +111,7 @@ view(() => {
   follow()
   const { steps, keep = [], brought } = isHere() ? desk.running : {}
   const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && desk.carries
-  const could = !steps && !document.body.classList.contains('tooled') && keep.length + Boolean(brought) > 1 && keep.length && top()?.state === 'done' && !refused.has(desk.sheet.id)
+  const could = !steps && !document.body.classList.contains('tooled') && !toolOn() && !desk.connecting && keep.length + Boolean(brought) > 1 && keep.length && top()?.state === 'done' && !refused.has(desk.sheet.id)
   const mine = inHand(), beside = document.body.classList.contains('own') && document.body.classList.contains('flanked')
   if (mine || desk.gone && desk.gone.on !== lies()) desk.gone = null
   const kind = steps ? 'steps' : carried ? beside ? '' : 'carried' : mine ? 'mine' : desk.gone ? 'gone' : could ? 'could' : ''

@@ -6,7 +6,7 @@
  "trouble.poses_missing.list_cards": "看看怎麼給",
  "trouble.wrong_poses": "一排可以放 2 到 {most} 張，現在是 {given} 張。",
  "trouble.wrong_poses.list_cards": "看看怎麼給",
- "trouble.clip_only_begins": "小的那個短片模型只認得開頭。首尾相接要用大的。",
+ "trouble.clip_only_begins": "小的那個短片模型只認得開頭。要循環就用大的。",
  "trouble.clip_only_begins.make": "換大的來畫",
  "trouble.clip_memory_full": "電腦的記憶體快用完了，趕在當機之前先停了下來。短一點、小一點的用得少，關掉別的程式也有用。",
  "trouble.clip_memory_full.make": "先畫 2 秒，480p",

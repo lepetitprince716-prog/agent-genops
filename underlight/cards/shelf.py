@@ -22,7 +22,7 @@ _LARGEST_SEED = 2**53 - 1
 """A browser reads a larger number as another one."""
 ENVELOPES = ("draw", "line", "colour", "change", "move", "solid", "use")
 """Where the cards lie on the page, in this order. Their names are `desk.envelope.<id>`."""
-PICTURES = ("from", "to", "good")
+PICTURES = ("from", "to", "good", "moves")
 ControlKind = Literal["choice", "number", "switch", "seed", "words", "style"]
 
 
@@ -101,7 +101,7 @@ class Card:
     wishes: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def pictures(self) -> list[str]:
-        """What its folder shows of it: `to` is what it made, `from` what that was made of, `good` several things it does well, where there is such a thing."""
+        """What its folder shows of it: `to` is what it made, `from` what that was made of, `good` several things it does well and `moves` the result as it moves, where there is such a thing."""
         return [which for which in PICTURES if (self.folder / f"{which}.webp").is_file()]
 
     page = ""

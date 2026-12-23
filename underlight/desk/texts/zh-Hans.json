@@ -18,6 +18,8 @@
  "desk.my_ai": "我的 AI",
  "desk.copied": "已复制。粘贴到你和 AI 的聊天里。",
  "desk.answer": "把它的回答贴在这里",
+ "desk.copy.picture": "再把画也复制过去",
+ "desk.copy.picture.done": "画也复制好了，再粘贴一次",
  "desk.copy.by_hand": "把这段话复制到你和 AI 的聊天里。",
  "desk.wrote": "{who} 写给模型看的英文",
  "desk.new_sheet": "新的一张",

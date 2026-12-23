@@ -22,6 +22,7 @@ import { lackKey, lacking, lackRow } from './lack.js'
 import { size } from './tasks.js'
 import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
 import { isYours, outside } from './outside.js'
+import { pictures } from './pictures_for_ai.js'
 
 const form = $('work')
 
@@ -293,6 +294,7 @@ function connect() {
     desk.offers.has('list_ai') && h('div', {}, h('h2', {}, say('desk.title.hands')), h('p', { class: 'quiet' }, say('desk.hands')), h('div', { class: 'programs' }, ...others().map(program => act('plug', program.name, { class: program.connected ? 'ai' : '', onclick: () => openDrawer('ai', program.connected ? '' : program.id) })), act('more', say('desk.ai.any'), { onclick: () => openDrawer('ai') }))),
     h('div', {}, h('h2', {}, say('desk.title.chats')), h('p', { class: 'quiet' }, say(desk.letterOut ? desk.letterText ? 'desk.copy.by_hand' : 'desk.copied' : 'desk.chats')),
       desk.letterText && h('textarea', { id: 'letter', class: 'letter', readOnly: true, rows: 3, onfocus: event => event.target.select() }, desk.letterText),
+      desk.letterOut && pictures(desk.speaks?.pictures?.() ?? []),
       h('button', { type: 'button', class: 'key', disabled: !hasWords(), onclick: () => copyLetter() }, say('desk.copy')), place, go)
   ]
 }

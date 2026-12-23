@@ -33,7 +33,7 @@ class Wall(shelf.Card):
 
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         written = lines(given["prompt"])
-        if len(written) >= FEW or call.door != "chat":
+        if len(written) >= FEW or call.door == "page":
             return None
         paper = sheets.read(call, given["sheet"]) if given["sheet"] else None
         before = holding.before(paper, self)

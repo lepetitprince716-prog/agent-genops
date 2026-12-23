@@ -18,6 +18,8 @@
  "desk.my_ai": "My AI",
  "desk.copied": "Copied. Paste it into the chat with your AI.",
  "desk.answer": "Paste its answer here",
+ "desk.copy.picture": "Then copy the picture too",
+ "desk.copy.picture.done": "Copied, paste it as well",
  "desk.copy.by_hand": "Copy these words into the chat with your AI.",
  "desk.wrote": "What {who} wrote for the model",
  "desk.new_sheet": "New sheet",

@@ -29,7 +29,7 @@
  "card.between_two.size.480p": "480p",
  "card.between_two.size.576p": "576p",
  "card.between_two.size.720p": "720p",
- "card.between_two.loop": "首尾相接",
+ "card.between_two.loop": "可以循环",
  "card.between_two.seed": "再来一段",
  "card.between_two.card.read": "读懂这句话",
  "card.between_two.card.begin": "起点",

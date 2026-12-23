@@ -199,6 +199,10 @@ class Letters(Desk):
         for part in ("PROMPT:", "ADDED:", "BY:", "SHAPE:"):
             self.assertIn(part, text)
 
+    def test_a_letter_about_a_picture_says_that_the_picture_comes_along(self):
+        said = lambda card: "comes along as a picture" in self.do("write_letter", idea="snow falls", card=card)["letter"]
+        self.assertEqual((said("make_it_move"), said(CARD)), (True, False))
+
     def test_answers_as_chats_write_them(self):
         card = shelf.card(CARD)
         plain = letter.parsed("PROMPT: a fox,\nat night: rain\nADDED: 雨\nBY: ChatGPT\nSHAPE: tall", card)

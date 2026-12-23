@@ -28,7 +28,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 |---|---|
 | `card.json` | `envelope` is one of `draw line colour change move solid use`, `place` its order in there |
 | `texts/` | `card.<id>.name`: what one gets, two to five words, the same on the page, in the chat and in the editor, and it has to work on a button. `card.<id>.line`: one sentence that is true. `card.<id>.example`: what somebody would say to it |
-| `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. `good.webp`, if there is one, shows several things the card does well once somebody holds it over a picture. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
+| `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. `good.webp`, if there is one, shows several things the card does well once somebody holds it over a picture. `moves.webp`, 480 x 360, is `to` in motion for a card that makes clips; `to` stays the still one, for the envelope and for people who want no movement. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
 | `wishes.json` | 8 to 20 everyday words for each language |
 | `test_wishes.json` | ten things somebody would say, for each language, none of them in `wishes.json` |
 

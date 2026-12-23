@@ -43,7 +43,7 @@
  "card.words_to_clip.size.480p": "480p",
  "card.words_to_clip.size.576p": "576p",
  "card.words_to_clip.size.720p": "720p",
- "card.words_to_clip.loop": "首尾相接",
+ "card.words_to_clip.loop": "可以循環",
  "card.words_to_clip.seed": "再來一段",
  "card.words_to_clip.card.read": "讀懂這句話",
  "card.words_to_clip.card.begin": "起點",

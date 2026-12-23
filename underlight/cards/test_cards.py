@@ -85,7 +85,7 @@ class Shelf(unittest.TestCase):
                 if language != "en":
                     self.assertNotEqual(line, texts.load("en")[f"card.{card.id}.line"], f"{card.id} {language}")
 
-    NOT_DRAWN_YET = {"change_by_words", "draft_wall", "make_it_move", "between_two", "words_to_clip", "give_it_bones"}
+    NOT_DRAWN_YET = {"change_by_words", "draft_wall", "between_two", "words_to_clip", "give_it_bones"}
     """Cards that wait for a picture of their own. A name leaves this list with its picture."""
 
     def test_every_card_shows_what_it_made_and_of_what(self):
@@ -96,8 +96,8 @@ class Shelf(unittest.TestCase):
             self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
             for path in folder.glob("*.webp"):
                 with Image.open(path) as image:
-                    self.assertEqual((image.format, image.size), ("WEBP", (720, 540)), path)
-                which, _, language = path.stem.partition(".")
+                    which, _, language = path.stem.partition(".")
+                    self.assertEqual((image.format, image.size, getattr(image, "n_frames", 1) > 1), ("WEBP", (480, 360) if which == "moves" else (720, 540), which == "moves"), path)
                 self.assertIn(which, shelf.PICTURES, path)
                 self.assertIn(language, ("", *texts.LANGUAGES), path)
 
@@ -152,9 +152,10 @@ class Listing(Desk):
 
 class Making(Desk):
     def test_an_ai_that_sends_no_words_gets_the_writing_card_and_nothing_is_drawn(self):
-        answer = drawing.make(self.call("chat"), "a cat", model="moss")
-        self.assertIn("MOSS-Image", answer.result["writing"])
-        self.assertEqual((answer.next.do, answer.next.given["idea"], answer.next.given["model"]), ("make", "a cat", "moss"))
+        for door in ("chat", "shell"):
+            answer = drawing.make(self.call(door), "a cat", model="moss")
+            self.assertIn("MOSS-Image", answer.result["writing"])
+            self.assertEqual((answer.next.do, answer.next.given["idea"], answer.next.given["model"]), ("make", "a cat", "moss"))
         self.started.assert_not_called()
         self.assertEqual(sheets.recent(self.call("chat")), [])
 

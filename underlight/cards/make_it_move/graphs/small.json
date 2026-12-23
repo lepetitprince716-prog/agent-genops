@@ -14,9 +14,6 @@
    "size": [
     "begin.size"
    ],
-   "loop": [
-    "begin.loop"
-   ],
    "steps": [
     "lay.steps"
    ],
@@ -233,16 +230,16 @@
       "label": "size"
      },
      {
-      "control": "loop",
-      "label": "loop"
-     },
-     {
       "control": "steps",
       "label": "dial.steps"
      },
      {
       "control": "cfg",
       "label": "dial.cfg"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
      },
      {
       "control": "seed",

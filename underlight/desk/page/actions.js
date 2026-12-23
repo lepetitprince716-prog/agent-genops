@@ -25,11 +25,19 @@ export function lay(sheet, known = desk.heard[sheet?.id]) {
   arrives ? settle(async () => { change(); await null }) : change()
 }
 
+/** What was written under a picture and not sent waits with its sheet. */
+const unsaid = new Map()
+
 export async function lift(id, { stay = false } = {}) {
   if (!stay) desk.unsent = desk.letterOut = false
   const known = desk.heard[id]
-  const sheet = await act('read_sheet', { sheet: id })
-  if (sheet) lay(sheet, known)
+  const sheet = await act('read_sheet', { sheet: id }), from = desk.sheet?.id
+  if (!sheet) return
+  if (!stay && id !== from) {
+    unsaid.set(from, desk.next)
+    desk.next = unsaid.get(id) ?? ''
+  }
+  lay(sheet, known)
 }
 
 /** `words` go along onto the empty sheet. */
@@ -81,7 +89,8 @@ export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, she
 
 /** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
 export async function sendOrKeep(name, given, told = false) {
-  if (await send(name, given) || desk.trouble?.code !== 'model_missing') return
+  const drawn = await send(name, given)
+  if (drawn || desk.trouble?.code !== 'model_missing') return drawn
   const first = told && desk.trouble.repairs.find(repair => repair.do === 'get_ready')
   if (first) return fetchFirst(first.with.model, given, name)
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)

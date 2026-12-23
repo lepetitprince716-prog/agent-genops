@@ -26,5 +26,5 @@ export function keepOver(version, name, width, card, away) {
       h('div', { class: 'start' }, button(say('desk.save'), save)))
   }
   draw()
-  return { beside, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: away })), ...film(version, width)) }
+  return { beside, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: away })), film(version, width)[0]) }
 }

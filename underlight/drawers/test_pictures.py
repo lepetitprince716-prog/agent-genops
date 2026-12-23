@@ -203,6 +203,10 @@ class ForTheAi(Pictures):
         self.drawn()
         self.assertIn("下雨天的电车", json.dumps(self.found(self.chat), ensure_ascii=False))
 
+    def test_a_picture_without_words_is_known_by_the_name_of_its_sheet(self):
+        self.drawn(card="", choice="", idea="", prompt="", written_by="", settings={})
+        self.assertEqual(self.found(self.chat)[0]["title"], "a tram")
+
     def test_ten_at_a_time_and_how_many_more(self):
         for number in range(13):
             made_up.picture(self.root / "output" / f"p{number}.png", {"prompt": json.dumps(GRAPH)})

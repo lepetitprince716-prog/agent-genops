@@ -31,9 +31,13 @@ Everything can be had with ComfyUI's own nodes too: `WanImageToVideo` or `WanFir
 
 A Wan of two layers and one LoRA key, saved under the names of the real files, lets the whole way run on the processor in a minute: page, chat, editor, stop, keep a frame. The clip is coloured noise, everything around it is real.
 
+## Time
+
+`draft` has the seconds of one clip on an RTX 5080 with both models coming from the disk: worked out from a run of three clips in 160 s, two model turns of 13.5 s each. A way nobody took on this computer is told by its draft, see `_by_the_draft` in `desk.py`.
+
 ## What bites
 
-- The first model decides what moves. By the reports of others a few-step LoRA on it makes clips stand still, and on the second one it costs little. That is the reason for `lively` beside `draft`; it is not measured here yet.
+- The first model decides what moves. By the reports of others a few-step LoRA on it makes clips stand still, and on the second one it costs little. That is the reason for `lively` beside `draft`. Three clips made with `draft` moved well, so the difference is still open.
 - The second model goes on at exactly the noise the first one stopped at, also when the two have different numbers of steps.
 - ComfyUI's film nodes shrink a picture without smoothing, which breaks thin lines. `Where the clip begins` does it itself.
 - ComfyUI looks for a stop once a step, and a step of a clip can take a minute. `guard.stops_between_blocks` looks in every layer.

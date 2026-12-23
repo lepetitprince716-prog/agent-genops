@@ -11,6 +11,7 @@ const NAMES = ['draw', 'line', 'colour', 'change', 'move', 'solid', 'use']
 const bags = $('bags'), spread = $('spread')
 const narrow = matchMedia('(max-width: 560px)')
 narrow.addEventListener('change', show)
+const stillness = matchMedia('(prefers-reduced-motion: reduce)')
 
 const ON_FRONT = 6
 /** The front has room for so many names. Whoever made many cards of their own finds the rest inside. */
@@ -89,11 +90,11 @@ export const laid = card => h('button', { type: 'button', class: `card ${shown(c
 export const offer = (card, words) => h('button', { type: 'button', class: 'card offer', 'data-lamp': '.8', 'data-card': card.id, onclick: () => accept(card, words()) }, pair(card), h('h3', {}, nameOn(card)), h('p', {}, card.line), cost(card), h('span', { class: 'key' }, nameOn(card)))
 
 export function pair(card) {
-  const from = shown(card, 'from'), to = shown(card)
+  const from = shown(card, 'from'), to = !stillness.matches && shown(card, 'moves') || shown(card)
   if (!to) return null
   return h('div', { class: 'pair', 'aria-hidden': 'true' },
     from ? h('img', { src: from, alt: '' }) : card.example ? h('span', { class: 'mini' }, card.example) : h('span'),
-    arrow(), h('div', { class: 'out' }, to && h('img', { src: to, alt: '' }), card.envelope === 'move' && h('i', { class: 'plays' }, icon('play'))))
+    arrow(), h('div', { class: 'out' }, to && h('img', { src: to, alt: '' }), card.envelope === 'move' && to === shown(card) && h('i', { class: 'plays' }, icon('play'))))
 }
 
 /** What stands between the person and the result: a step before it, a download, or the seconds it took when it was measured here. */

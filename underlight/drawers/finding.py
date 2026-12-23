@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from ..hub import Answer, Call, Next, operation, settings
+from ..hub import Answer, Call, Next, Trouble, operation, settings, sheets
 from . import order, search
 from .gallery import Picture, gallery
 from .hand import of_sheet
@@ -72,10 +72,18 @@ def _picture(call: Call, picture: Picture) -> dict[str, Any]:
     if not may_tell(call, picture):
         return {**made, "words": "kept on this computer until the person allows it"}
     return {
-        **made, **({"sheet": f"{known.sheet} {known.version}"} if known.sheet else {}), **({"idea": known.idea[:160]} if known.idea else {}),
+        **made, **({"sheet": f"{known.sheet} {known.version}", **({} if known.idea else _title(call, known.sheet))} if known.sheet else {}), **({"idea": known.idea[:160]} if known.idea else {}),
         **({"words": known.words[:240]} if known.words and known.words != known.idea else {}), **({"model": known.choice or known.base} if known.choice or known.base else {}),
         **({"styles": [style["name"] for style in known.styles]} if known.styles else {}),
     }
+
+
+def _title(call: Call, sheet: str) -> dict[str, str]:
+    """A picture that was brought in has no words of its own, but the person knows its sheet by a name."""
+    try:
+        return {"title": sheets.read(call, sheet).title}
+    except Trouble:
+        return {}
 
 
 def may_tell(call: Call, picture: Picture) -> bool:

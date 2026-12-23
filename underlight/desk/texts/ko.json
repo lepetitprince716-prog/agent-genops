@@ -18,6 +18,8 @@
  "desk.my_ai": "내 AI",
  "desk.copied": "복사했습니다. AI와의 채팅에 붙여 넣으세요.",
  "desk.answer": "답을 여기에 붙여 넣기",
+ "desk.copy.picture": "그림도 복사해서 건네기",
+ "desk.copy.picture.done": "그림도 복사했어요. 한 번 더 붙여 넣으세요",
  "desk.copy.by_hand": "이 글을 AI와의 채팅에 복사하세요.",
  "desk.wrote": "{who}가 모델에게 쓴 영어 글",
  "desk.new_sheet": "새 종이",

@@ -35,7 +35,12 @@
   {
    "id": "loop",
    "kind": "switch",
-   "default": false
+   "default": false,
+   "only_for": [
+    "draft",
+    "lively",
+    "careful"
+   ]
   },
   {
    "id": "seed",
@@ -48,6 +53,9 @@
    "graph": "draft.json",
    "model": "wan22-picture",
    "writing": "wan",
+   "seconds": {
+    "RTX 5080": 95
+   },
    "smallest_card": 12,
    "dials": [
     {

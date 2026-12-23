@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from ..cards import shelf
 from ..hub import Answer, Call, guests, jobs, operation, settings, sheets, tasks, texts
-from ..models import broken_off, files, index, missing, suits, to_fetch
+from ..models import broken_off, files, fit, index, missing, suits, to_fetch
 from . import waiting
 
 FIRST_CARD = "text_to_picture"
@@ -81,7 +81,7 @@ def _cards(call: Call) -> list[dict[str, Any]]:
 
 def _card(call: Call, card: shelf.Card, lacks: dict[str, int], fetch: dict[str, int]) -> dict[str, Any]:
     told = shelf.told(call, card)
-    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads, "lacks": lacks.get(choice.model, 0), "fetch": fetch.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
+    told["models"] = [{**model, "loads": choice.model, **({"fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": lacks.get(choice.model, 0), "fetch": fetch.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
     return {**told, **({"page": card.page} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
 
 

@@ -3,8 +3,9 @@ import { say } from '../server.js'
 import { desk, filmOf, nameOf, pictureAt, show } from '../state.js'
 import { sendOrKeep } from '../actions.js'
 import { act } from '../sign.js'
-import { arrow } from '../icons.js'
-import { choices } from './choices.js'
+import { arrow, icon } from '../icons.js'
+import { field } from '../knobs/ruler.js'
+import { back, choices } from './choices.js'
 
 const MOST = 8, USUAL = 2
 const inside = (file, type) => { const parts = file.replace(/ \[\w+\]$/, '').split('/'), name = parts.pop(); return `/view?${new URLSearchParams({ filename: name, subfolder: parts.join('/'), type: / \[output\]$/.test(file) ? 'output' : type })}` }
@@ -50,12 +51,13 @@ export function rowOver(version, name, width, card, away) {
   }
 
   function gap(its) {
-    const number = h('input', { type: 'number', min: '1', max: '5', step: '0.5', value: String(its.seconds), 'aria-label': say('clip.between'), onchange: () => {
-      its.seconds = Math.min(5, Math.max(1, number.valueAsNumber || USUAL))
-      its.mine = true
-      changed()
-    } })
-    return h('div', { class: `gap ${its.mine ? 'yours' : ''}` }, arrow(), h('label', {}, number, h('span', { class: 'quiet' }, say('clip.unit'))))
+    const knob = { name: say('clip.between'), low: 1, high: 5, step: .5 }
+    const turn = to => { its.seconds = Math.min(knob.high, Math.max(knob.low, to)); its.mine = true; number.write(its.seconds); number.input.value = its.seconds; gap.classList.add('knob-held'); choosing.time() }
+    const number = field({ knob, typed: turn, nudge: steps => turn(its.seconds + steps * knob.step) })
+    const by = steps => h('button', { type: 'button', class: 'step', 'aria-label': say(steps < 0 ? 'clip.shorter' : 'clip.longer'), onclick: () => turn(its.seconds + steps * knob.step) }, icon(steps < 0 ? 'less' : 'plus'))
+    number.write(its.seconds)
+    const gap = h('div', { class: `gap knob ${its.mine ? 'knob-held' : ''}` }, arrow(), h('div', { class: 'knob-top' }, by(-1), number.element, by(1)), h('span', { class: 'quiet' }, say('clip.unit')))
+    return gap
   }
 
   function lie() {
@@ -69,9 +71,7 @@ export function rowOver(version, name, width, card, away) {
     ...[...here(), ...others()].map(one => h('button', { type: 'button', 'aria-label': say('clip.add'), onclick: () => add({ ...one }) }, h('img', { src: one.src, alt: '', loading: 'lazy' }))), chosen)
 
   const poses = () => row.map(({ given, seconds }) => ({ ...given, seconds }))
-  const more = () => [tray]
-  more.settings = () => ({ poses: poses() })
   lie()
-  choosing = choices(card, made, { hint: say('clip.row_hint'), more, ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id, settings: { ...given.settings, poses: poses() } }, true) })
-  return { beside: choosing.place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: away })), strip) }
+  choosing = choices(card, made, { hint: say('clip.row_hint'), more: () => [tray], own: () => ({ poses: poses() }), pictures: () => row.map(({ src }) => src), ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id }, true) })
+  return { beside: choosing.place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: () => back(away) })), strip) }
 }

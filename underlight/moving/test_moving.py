@@ -157,6 +157,21 @@ class Moving(Desk):
         self.assertGreater(longer, 1.5)
         self.assertGreater(larger, 1.9)
 
+    def test_a_way_never_taken_here_is_told_by_the_draft(self):
+        first = self.moved()
+        sheets.change(self.call(), self.sheet, first.id, state="done", seconds=50, picture="v1.png")
+        said = lambda model, card=desk.MOVE, **settings: desk.time_to_move(self.call(), card, model, settings).result["seconds"]
+        self.assertAlmostEqual(said("draft"), 50, delta=1)
+        self.assertTrue(50 < said("lively") < said("careful"))
+        self.assertGreater(said("careful", seconds=5), said("careful"))
+        self.assertGreater(said("draft", desk.BETWEEN, poses=[{"seconds": 5}, {}]), said("draft", desk.BETWEEN, poses=[{"seconds": 1}, {}]))
+        self.assertEqual(said("small"), 0)
+
+    def test_the_small_model_offers_no_loop(self):
+        with self.assertRaises(Trouble) as caught:
+            self.moved(model="small", settings={"loop": True})
+        self.assertEqual(caught.exception.code, "dial_not_here")
+
     def test_an_ai_is_told_how_to_write_for_it(self):
         answer = drawing.make(self.call("chat"), "snow falls", card=desk.MOVE, sheet=self.sheet)
         self.assertIn("One subject, one action", answer.result["writing"])

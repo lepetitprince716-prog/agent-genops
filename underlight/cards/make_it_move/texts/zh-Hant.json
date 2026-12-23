@@ -33,7 +33,7 @@
  "card.make_it_move.size.480p": "480p",
  "card.make_it_move.size.576p": "576p",
  "card.make_it_move.size.720p": "720p",
- "card.make_it_move.loop": "首尾相接",
+ "card.make_it_move.loop": "可以循環",
  "card.make_it_move.seed": "再來一段",
  "card.make_it_move.card.read": "讀懂這句話",
  "card.make_it_move.card.begin": "起點",

@@ -5,12 +5,13 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import drawing, shelf
+from ..cards import drawing, shelf, takes
 from ..hub import Answer, Call, Trouble, operation
 from ..models import suits
 
 _LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
 _ASKED = "PROMPT: the finished words for the model"
+_PICTURE = "\nWhat it begins with comes along as a picture. If you see none in this chat, ask me for it before you write.\n"
 _LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+)[\s*_]*[:：][\s*_]*(.*)$")
 
 
@@ -27,7 +28,7 @@ def write_letter(
     told = shelf.told(replace(call, language="en"), chosen)
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
-        idea=idea.strip(), card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(), choice.advice.strip()))),
+        idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(), choice.advice.strip()))),
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
     return Answer({"letter": letter.strip() + "\n"})

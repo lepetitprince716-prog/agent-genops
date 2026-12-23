@@ -7,7 +7,6 @@ import { icon } from '../icons.js'
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('clip.css', import.meta.url).href }))
 
 const address = file => `/view?${new URLSearchParams({ filename: file.split('/').at(-1), subfolder: file.split('/').slice(0, -1).join('/'), type: 'output' })}`
-export const seconds = count => say('clip.seconds', { count: Number(count.toFixed(1)) })
 
 let now = null
 
@@ -22,18 +21,23 @@ export function film(version, width) {
   const piece = filmOf(version), still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const { rate = 16, frames = 0 } = piece.facts
   const video = h('video', { src: address(piece.file), poster: pictureAt(nameOf(desk.sheet.id, version.id), version.picture, width), loop: true, muted: true, playsinline: true, preload: 'auto', 'aria-label': version.idea })
-  const start = h('button', { type: 'button', class: 'start-film', 'aria-label': say('clip.play'), onclick: toggle }, icon('play'))
+  const start = h('button', { type: 'button', class: 'start-film', onclick: toggle })
   const line = h('div', { class: 'reel', role: 'slider', tabindex: '0', 'aria-label': say('clip.time'), 'aria-valuemin': '0', onkeydown: keys }, h('span', { class: 'drawn', 'data-pen': 'lead' }), h('i'))
   const told = h('span', { class: 'quiet at' })
   const count = () => frames || Math.max(1, Math.round((video.duration || 1) * rate))
   let at = 0, wanted = !still, held = false
+
+  function sign() {
+    start.replaceChildren(icon(video.paused ? 'play' : 'pause'))
+    start.setAttribute('aria-label', say(video.paused ? 'clip.play' : 'clip.pause'))
+  }
 
   const frame = () => Math.min(count() - 1, Math.max(0, Math.floor(video.currentTime * rate + .01)))
 
   function lie() {
     const last = count() - 1, share = held || video.paused ? at / (last || 1) : Math.min(1, video.currentTime / ((last || 1) / rate))
     line.style.setProperty('--at', share.toFixed(4))
-    told.textContent = seconds(at / rate)
+    told.textContent = say('clip.seconds', { count: (at / rate).toFixed(video.paused ? 2 : 1) })
     line.setAttribute('aria-valuenow', at)
     line.setAttribute('aria-valuetext', told.textContent)
   }
@@ -66,25 +70,27 @@ export function film(version, width) {
     if (event.button) return
     line.setPointerCapture(event.pointerId)
     held = true
+    wanted = false
     video.pause()
     go(under(event))
   }
   line.onpointermove = event => { if (held) go(under(event)) }
-  line.onpointerup = line.onpointercancel = () => { held = false; if (wanted) video.play().catch(() => {}) }
+  line.onpointerup = line.onpointercancel = () => { held = false }
 
   video.onclick = toggle
-  video.onplay = video.onpause = () => { start.hidden = !video.paused; if (video.paused && !held) lie() }
+  video.onplay = video.onpause = () => { sign(); if (video.paused && !held) lie() }
+  sign()
   video.onloadedmetadata = () => {
     line.setAttribute('aria-valuemax', count() - 1)
     line.append(...Array.from({ length: count() }, (_, place) => h('b', { class: place % rate ? '' : 'whole', style: `left:${place / (count() - 1 || 1) * 100}%` }, place % rate === 0 && place ? String(place / rate) : '')))
     lie()
     run()
   }
-  new IntersectionObserver(([seen]) => { if (seen.isIntersecting && wanted) video.play().catch(() => { start.hidden = false }); else video.pause() }, { threshold: .4 }).observe(video)
+  new IntersectionObserver(([seen]) => { if (seen.isIntersecting && wanted) video.play().catch(() => {}); else video.pause() }, { threshold: .4 }).observe(video)
 
   now = { frame: () => at, pause: () => { wanted = false; video.pause() } }
   return [
-    h('div', { class: 'view film' }, video, start),
-    h('div', { class: 'film-line' }, h('button', { type: 'button', class: 'step', 'aria-label': say('clip.before'), onclick: () => step(-1) }, icon('step')), line, h('button', { type: 'button', class: 'step on', 'aria-label': say('clip.after'), onclick: () => step(1) }, icon('step')), told)
+    h('div', { class: 'view film' }, video),
+    h('div', { class: 'film-line' }, start, line, h('div', { class: 'by-one' }, h('button', { type: 'button', class: 'step', 'aria-label': say('clip.before'), onclick: () => step(-1) }, icon('step')), told, h('button', { type: 'button', class: 'step on', 'aria-label': say('clip.after'), onclick: () => step(1) }, icon('step'))))
   ]
 }
