@@ -201,7 +201,7 @@ view(() => {
   const [noteKey, note] = kind === 'made' && wallNote(version) || []
   fill(wallPlace, note && [spoken(), version.id, noteKey], () => note ? note() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
-  fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape)) || [] : [])
+  fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? [kind === 'hand' && h('div', { class: 'lack' }, lackAct()), lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape))] : [])
   const theirs = kind === 'rest' ? called() : null
   before.hidden = kind !== 'hand' && kind !== 'tool' && !theirs
   if (theirs || kind === 'hand' && drawsAgain(card)) castOf()
@@ -294,7 +294,7 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 function tops(kind, card, tool, version, begun, fetches) {
   const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
-  if (kind === 'hand') return [...heading(card.name, away, say, fetches && lackAct()).children]
+  if (kind === 'hand') return [...heading(card.name, away, say).children]
   if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say).children] : []
   if (!['made', 'dials'].includes(kind)) return []
   return [

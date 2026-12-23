@@ -33,7 +33,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
       <div class="view"><div class="set" tabindex="0" role="application"><canvas></canvas>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="ring"/></svg><button type="button" class="turner" tabindex="-1" hidden></button>
         ${HANDLES.map(name => `<button type="button" class="joint" data-joint="${name}" tabindex="-1" hidden></button>`).join('')}
-        <div class="strengths" aria-hidden="true" hidden></div><p class="hint" role="status"></p></div></div>
+        <div class="strengths" aria-hidden="true" hidden></div></div><p class="hint" role="status"></p></div>
       <div class="panel"></div>
       <textarea id="prompt" lang="en" rows="2" spellcheck="false" hidden></textarea>
       <label class="slip"><textarea id="words" rows="1" maxlength="600"></textarea></label>
@@ -95,7 +95,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     if (back) changeCamera(back)
   }
 
-  const tell = key => { hint.hidden = !key; hint.textContent = key ? say(key) : '' }
+  const tell = key => { hint.hidden = !key; hint.textContent = key ? say(key) : ''; placeHint() }
 
   function undo() {
     const before = past.pop()
@@ -173,9 +173,17 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     lower.show({ stage: now, picked: named(picked), standing, starts })
   }
 
+  /** What to do lies over the picture: above a person's head where there is room for it, else at the bottom. It may be wider than a small picture. */
+  function placeHint(here) {
+    if (hint.hidden) return
+    const frame = set.getBoundingClientRect(), view = $('.view').getBoundingClientRect(), high = here && seeing.spot(add(here.foot, [0, here.thing.height * 1.03, 0]))[1] * frame.height > hint.offsetHeight + 20
+    hint.style.top = `${high ? frame.top - view.top + 14 : frame.bottom - view.top - hint.offsetHeight - 14}px`
+  }
+
   /** The dots on the joints and the ring on the floor. */
   function place() {
     const here = one(picked), person = here?.figure
+    placeHint(begun && person && here)
     const at = spot => { const [x, y, far] = seeing.spot(spot); return far > 0.1 ? [x * 100, y * 100] : null }
     const put = (element, spot) => {
       element.hidden = !spot || spot[0] < -2 || spot[0] > 102 || spot[1] < -2 || spot[1] > 102
@@ -194,10 +202,6 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const points = Array.from({ length: 49 }, (_, n) => at([here.foot[0] + Math.sin(n / 24 * Math.PI) * wide, low + 0.005, here.foot[2] + Math.cos(n / 24 * Math.PI) * wide]))
     ring.setAttribute('d', points.map((point, n) => point ? `${n && points[n - 1] ? 'L' : 'M'}${point[0]} ${point[1]}` : '').join(''))
     put(knob, at([here.foot[0] + here.frame[2] * wide, low + 0.005, here.foot[2] + here.frame[8] * wide]))
-    if (begun && person && !hint.hidden) {
-      const [, brow] = seeing.spot(add(here.foot, [0, here.thing.height * 1.03, 0]))
-      hint.classList.toggle('high', brow * set.clientHeight > hint.offsetHeight + 20)
-    }
   }
 
   /** From far away the joints lie on top of each other, and one could only take the wrong one. */
@@ -588,6 +592,9 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const fits = (wide, high) => high < 120 ? 0 : Math.min(wide, high * shape)
     const beside = box.width > 620 && box.height > 600 && fits(box.width - 340, box.height - 168) > fits(box.width, box.height - 398)
     $('.room').classList.toggle('beside', beside)
+    // on a phone how it is drawn goes by with the other values
+    const how = $('.how'), place = $(box.width > 640 ? '.foot' : '.panel')
+    if (how.parentElement !== place) place === $('.foot') ? place.prepend(how) : place.append(how)
   }
   const looks = new ResizeObserver(() => { arrange(); later() })
   looks.observe(set)

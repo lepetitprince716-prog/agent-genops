@@ -42,7 +42,7 @@ async function rules({ card, words, touched = Boolean(words) }) {
     const what = text(one).slice(0, 24) || one.getAttribute('aria-label') || one.className
     if (![...(one.closest('li') ?? one).querySelectorAll('svg.ring-line')].some(seen)) told.push(`mark: "${what}" has no ring`)
     const small = one.querySelector('img, b[style], canvas'), mark = one.querySelector('svg.ring-line')
-    if (small && mark && text(one) && box(mark).height > box(small).height) told.push(`mark: "${what}" is ringed with its picture, not by its name`)
+    if (small && mark && text(one) && box(mark).top < box(small).top + box(small).height / 2) told.push(`mark: "${what}" is ringed with its picture, not by its name`)
     const other = [...one.parentElement.children].find(two => two !== one && two.matches('[aria-pressed=false], [aria-checked=false]'))
     if (paint(one).a > .05 && !(other && getComputedStyle(other).backgroundColor === getComputedStyle(one).backgroundColor)) told.push(`mark: "${what}" lies on ${getComputedStyle(one).backgroundColor}`)
   }
