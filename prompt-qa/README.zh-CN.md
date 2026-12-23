@@ -2,9 +2,12 @@
 
 # 提示词与成图检查
 
-两个 agent skill，管出图前后两步。**image-prompt** 按模型家族能读懂的写法写提示词，出图前用
-`prompt_lint.py` 按该家族的规则查一遍。**image-qa** 把成图放上审图页，你在页面上点出要重画的部分，它把这些部分
-送回 ComfyUI 重绘。
+两个 agent skill，给通过 API 使用的 ComfyUI，比如服务器上的那台。**prompt-check** 用 `prompt_lint.py` 在出图前把
+写好的提示词按模型家族的规则查一遍。**image-qa** 把成图放上审图页，你在页面上点出要重画的部分，它把这些部分送回
+ComfyUI 重绘。
+
+提示词本身用 [picture-prompt](../underlight/skills/picture-prompt/SKILL.md) 来写。用 [Underlight 画桌](../underlight/)的话，
+「圈一处改」这张卡就能重画圈出来的地方，两个 skill 都不需要。
 
 <p>
   <picture>
@@ -18,7 +21,7 @@
 图里这次检查用的命令：
 
 ```bash
-python3 skills/image-prompt/scripts/prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
+python3 skills/prompt-check/scripts/prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
     --model qwen_image_fp8_e4m3fn.safetensors
 ```
 
@@ -29,13 +32,13 @@ skill 里的模型家族表，也用它的 PNG 读取和 ComfyUI 客户端。
 
 | 你用的是 | 这样装 |
 |---|---|
-| Claude Code（底层模型换成 DeepSeek 也一样），或其它从文件夹加载 skill 的 agent | 把 `skills/image-prompt/`、`skills/image-qa/` 和 `../comfyui/skills/comfyui/` 并排复制进 agent 的 skills 文件夹，比如项目里的 `.claude/skills/` |
-| pi | `pi --skill prompt-qa/skills/image-prompt --skill prompt-qa/skills/image-qa --skill comfyui/skills/comfyui` |
+| Claude Code（底层模型换成 DeepSeek 也一样），或其它从文件夹加载 skill 的 agent | 把 `skills/prompt-check/`、`skills/image-qa/` 和 `../comfyui/skills/comfyui/` 并排复制进 agent 的 skills 文件夹，比如项目里的 `.claude/skills/` |
+| pi | `pi --skill prompt-qa/skills/prompt-check --skill prompt-qa/skills/image-qa --skill comfyui/skills/comfyui` |
 
-## image-prompt
+## prompt-check
 
-skill 先从模型文件名认出家族，定下五件事（时刻、光、镜头、画风、颜色）并用一行给用户看，再按家族的写法写
-提示词、过 lint、出一张图。加 `--workflow F` 时，lint 通过后会打印出这一张图的 `comfy.py run` 命令。
+脚本从模型文件名认出家族，按这个家族的规则检查提示词。加 `--workflow F` 时，通过后会打印出这一张图的
+`comfy.py run` 命令。
 
 | lint 查什么 | 例子 |
 |---|---|
@@ -51,9 +54,8 @@ skill 先从模型文件名认出家族，定下五件事（时刻、光、镜�
 [`presets.json`](../comfyui/skills/comfyui/data/presets.json) 的 `prompt` 字段里，已对照 ComfyUI 源码里的
 文本编码器核过。
 
-[`families.md`](skills/image-prompt/references/families.md) 专讲我们最常写的四个家族：MOSS-Image、Krea 2、
-Anima 和 SDXL 一系（SDXL、Illustrious、NoobAI、Pony）。每家吃什么写法、我们自己出图时发现了什么，以及同一个画面
-分别怎么写。
+[`families.md`](skills/prompt-check/references/families.md) 讲 SDXL 一系读 tag 的模型（SDXL、Illustrious、NoobAI、
+Pony），每家附一段提示词；还讲同一个模型换个版本、换个设置，读法会怎么变。
 
 ## image-qa
 

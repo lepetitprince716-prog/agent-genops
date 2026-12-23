@@ -41,7 +41,7 @@ same seed and puts them on one contact sheet; the user picks by eye.
 ## Order to tune
 
 1. Model and size from `preset`. Render one image: `comfy.py run F --count 1`.
-2. Prompt: wording fixes more than settings do (image-prompt skill).
+2. Prompt: wording fixes more than settings do (picture-prompt skill).
 3. cfg: three values around the preset, `comfy.py sweep F --vary cfg=4,5,6`.
 4. steps: `--vary steps=20,28,36` with the chosen cfg.
 5. Sampler and scheduler: only when the image has a problem the steps above did not fix; try the

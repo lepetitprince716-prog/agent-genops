@@ -2,7 +2,7 @@ name: prompt-qa
 
 on:
   push:
-    branches: [main]
+    branches: [main, underlight]
     paths:
       - "prompt-qa/**"
       - "!prompt-qa/visual-2afc-eye/**"

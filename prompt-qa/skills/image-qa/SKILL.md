@@ -1,6 +1,6 @@
 ---
 name: image-qa
-description: Put generated pictures on a review sheet where the user clicks the parts that need a repaint (a broken hand or foot, a face, anything), then repaint those parts with each picture's own ComfyUI workflow. Flags broken renders (one flat color). A model that can see images may add notes to the sheet; the user decides. Use after rendering people, when the user asks to check or fix hands, feet or other parts, or before showing renders to anyone.
+description: Puts many finished ComfyUI pictures on one review sheet where the user clicks the parts that need a repaint (a broken hand or foot, a face, anything), then repaints those parts with each picture's own workflow through comfy.py. Flags broken renders (one flat color). Use it after a batch rendered through the API, when the user asks to check or fix hands, feet or other parts of PNG files, or before showing renders to anyone. Not in the Underlight desk, where the person marks the place on the sheet and the card circle_it changes it.
 license: Apache-2.0
 ---
 

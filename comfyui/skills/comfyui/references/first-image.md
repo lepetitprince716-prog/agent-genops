@@ -37,7 +37,7 @@ When the user has opened ComfyUI, run `comfy.py doctor`. Go on once it prints OK
 The easy way is ComfyUI's own template for the build the user picked:
 
 1. The user opens the Comfy menu (the Comfy logo at the top of the left sidebar), Browse
-   Templates, searches for the build's name, for example `Anima` or `Z-Image Turbo`, and opens its
+   Templates, searches for the build's name, for example `Anima` or `MOSS-Image`, and opens its
    text-to-image template. ComfyUI lists the files it is missing.
 2. Before anything is downloaded, compare that list with the files `pick.py` printed.
    - The same file names: download them from the list. The desktop app saves each one in the
@@ -65,7 +65,7 @@ ask them to paste it and run `comfy.py explain "<the error text>"`.
    download folder; ask the user to move it into the folder you work in, or to tell you its path.
 2. Run `comfy.py doctor --workflow <that file>` and fix each FAIL with its NEXT line. A NEXT line
    that downloads or renders waits for the user's yes.
-3. Ask what picture they want. Write the prompt with the image-prompt skill if it is installed,
+3. Ask what picture they want. Write the prompt with the picture-prompt skill if it is installed,
    then run `comfy.py run <that file> --prompt "..." --count 1` and give the user the image path.
 
 ## After the first picture

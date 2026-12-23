@@ -2,7 +2,7 @@ name: comfyui
 
 on:
   push:
-    branches: [main]
+    branches: [main, underlight]
     paths:
       - "comfyui/**"
       - "!comfyui/workbench/**"

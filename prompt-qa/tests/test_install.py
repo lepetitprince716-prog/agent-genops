@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 COMFYUI_SKILL = ROOT.parent / "comfyui" / "skills" / "comfyui"
-SCRIPTS = (("image-prompt", "prompt_lint.py"), ("image-qa", "qa.py"))
+SCRIPTS = (("prompt-check", "prompt_lint.py"), ("image-qa", "qa.py"))
 IGNORE = shutil.ignore_patterns("__pycache__")
 
 

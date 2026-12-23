@@ -2,10 +2,13 @@ English | [中文](README.zh-CN.md)
 
 # Prompts and picture checks
 
-Two agent skills for the steps around a render. **image-prompt** writes the prompt in the form its
-model family reads and checks it with `prompt_lint.py` before anything is rendered. **image-qa**
-puts the finished pictures on a review sheet where you click what needs a repaint, and sends those
-parts back to ComfyUI.
+Two agent skills for ComfyUI driven through its API, for example on a server. **prompt-check** runs
+`prompt_lint.py` over a finished prompt before anything is rendered. **image-qa** puts the finished
+pictures on a review sheet where you click what needs a repaint, and sends those parts back to ComfyUI.
+
+The prompt itself is written with [picture-prompt](../underlight/skills/picture-prompt/SKILL.md). In
+the [Underlight desk](../underlight/) the card "Circle it" repaints a marked place, so nobody needs
+either skill there.
 
 <p>
   <picture>
@@ -19,7 +22,7 @@ parts back to ComfyUI.
 The command behind this check:
 
 ```bash
-python3 skills/image-prompt/scripts/prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
+python3 skills/prompt-check/scripts/prompt_lint.py "masterpiece, best quality, 1girl, (red scarf:1.3), standing in the rain, no umbrella" \
     --model qwen_image_fp8_e4m3fn.safetensors
 ```
 
@@ -31,15 +34,13 @@ ComfyUI client.
 
 | You use | Do this |
 |---|---|
-| Claude Code (also with DeepSeek as the model), or another agent that loads skills from a folder | copy `skills/image-prompt/`, `skills/image-qa/` and `../comfyui/skills/comfyui/` side by side into the agent's skills folder, for example `.claude/skills/` in your project |
-| pi | `pi --skill prompt-qa/skills/image-prompt --skill prompt-qa/skills/image-qa --skill comfyui/skills/comfyui` |
+| Claude Code (also with DeepSeek as the model), or another agent that loads skills from a folder | copy `skills/prompt-check/`, `skills/image-qa/` and `../comfyui/skills/comfyui/` side by side into the agent's skills folder, for example `.claude/skills/` in your project |
+| pi | `pi --skill prompt-qa/skills/prompt-check --skill prompt-qa/skills/image-qa --skill comfyui/skills/comfyui` |
 
-## image-prompt
+## prompt-check
 
-The skill finds the model family from the model file name, makes five picture decisions (moment,
-light, camera, style, colour) and shows them in one line, writes the prompt in the family's form,
-lints it, and renders one image. `--workflow F` makes a passing lint print the `comfy.py run`
-command for that image.
+The script finds the model family from the model file name and checks the prompt against it.
+`--workflow F` makes a passing check print the `comfy.py run` command for one image.
 
 | The lint checks | For example |
 |---|---|
@@ -55,9 +56,9 @@ What each family reads (form, whether weights work, quality tags) comes from the
 the comfyui skill's [`presets.json`](../comfyui/skills/comfyui/data/presets.json), checked against
 the text encoders in ComfyUI's source.
 
-[`families.md`](skills/image-prompt/references/families.md) covers the four families we write for
-most, MOSS-Image, Krea 2, Anima and the SDXL line (SDXL, Illustrious, NoobAI, Pony): what each one
-reads, what we found in our own renders, and the same picture written for each.
+[`families.md`](skills/prompt-check/references/families.md) covers the tag models of the SDXL line
+(SDXL, Illustrious, NoobAI, Pony) with a prompt for each, and what a version or a setting changes about
+how a model reads.
 
 ## image-qa
 
