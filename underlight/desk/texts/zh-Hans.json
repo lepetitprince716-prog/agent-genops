@@ -34,7 +34,7 @@
  "desk.of": "{total} 里的 {done}",
  "desk.comma": "，",
  "desk.like.drawing": "动漫插画",
- "desk.like.painterly": "手绘水彩",
+ "desk.like.painterly": "手绘",
  "desk.like.photograph": "照片",
  "desk.first.reading": "正在看你的电脑",
  "desk.first.start": "开始画",
@@ -108,5 +108,6 @@
  "desk.answer_broken": "ComfyUI 开着，但它回了一个错误。检查一下这台电脑，就知道哪里不对。",
  "desk.take_back": "撤销",
  "desk.own_values": "自己定的",
- "desk.reach": "{low} 到 {high}，每格 {step}"
+ "desk.reach": "{low} 到 {high}，每格 {step}",
+ "desk.title.yours": "你的画"
 }

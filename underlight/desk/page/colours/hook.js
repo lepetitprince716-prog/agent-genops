@@ -4,25 +4,17 @@ import { desk, show } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { colours } from './colours.js'
 
-const FLATS = 'flat_colours', LINES = 'picture_to_lines'
-const clear = version => version.pieces.findIndex(piece => piece.file.endsWith('.clear.png'))
+const FLATS = 'flat_colours'
 
-/** What lies under the colours: a drawing has its marks beside it, with nothing behind them. */
-export function drawingTools(version, name) {
-  if (clear(version) < 0) return desk.linesOn === name ? [h('span', { class: 'which' }, say('colours.lines.which')), ...['drawn', 'photo'].map(kind => h('button', { type: 'button', class: 'main', onclick: () => makeLines(version, kind) }, say(`colours.lines.${kind}`)))]
-    : [desk.offers.has('colour_areas') && h('button', { type: 'button', onclick: () => { desk.linesOn = name; show() } }, say('colours.lines'))]
-  return [h('button', { type: 'button', id: 'open-colours', onclick: () => holdColours(name + version.picture) }, say(version.card === FLATS ? 'colours.change' : 'colours.open'))]
-}
+/** The same drawing for other programs: see-through, in layers, as strokes. */
+export const moreFiles = version => version.pieces.filter(piece => piece.kind === 'other').map(({ file }) => {
+  const [, folder, name] = file.match(/^(?:(.*)\/)?([^/]+)$/)
+  return h('a', { class: 'button', href: `/view?${new URLSearchParams({ filename: name, subfolder: folder ?? '', type: 'output' })}`, download: name }, name.endsWith('.clear.png') ? say('colours.clear') : name.split('.').at(-1).toUpperCase())
+})
 
-const makeLines = (version, model) => sendOrKeep('draw', { idea: version.idea || desk.sheet.title, card: LINES, model, sheet: desk.sheet.id, settings: { picture: version.id } })
-
-async function holdColours(on) {
+function holdColours(on) {
   desk.coloursOn = on
   show()
-  await null
-  if (on) $('table').scrollIntoView({ block: 'start' })
-  const place = on ? document.querySelector('.coloured .on-top > *')?.shadowRoot.querySelector('.stage') : document.getElementById('open-colours')
-  place?.focus({ preventScroll: true })
 }
 
 export function coloursOver(version) {

@@ -1,6 +1,6 @@
 import { $, fill, h, settle } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, show, top, view } from './state.js'
+import { desk, drawnFromWords, onlyWords, show, top, view } from './state.js'
 import { arrow, icon } from './icons.js'
 import { comesFirst, take } from './taking.js'
 import { size } from './tasks.js'
@@ -25,13 +25,14 @@ const tracks = rows => `${Array(rows).fill('minmax(10px, 1fr) auto').join(' var(
 
 function measure(lying, places) {
   const names = lying.map(({ cards }) => cards.reduce((sum, card) => sum + long(card.name) + .6, 0))
-  const widest = lying.map(({ name, cards }) => Math.max(long(name) * 1.5, ...cards.map(card => long(card.name))))
-  const rows = Math.ceil(lying.length / 3), spare = [...names.keys()].sort((one, other) => names[other] - names[one]).slice(0, rows * 3 - lying.length)
+  const longest = lying.map(({ name, cards }) => Math.max(long(name) * 1.5, ...cards.map(card => long(nameOn(card)))))
+  const cells = desk.sheet ? lying.length : places, rows = Math.ceil(cells / 3), spare = [...names.keys()].sort((one, other) => names[other] - names[one]).slice(0, rows * 3 - cells)
   const across = places > 4 ? Math.ceil(places / 2) : places
   return {
-    '--cols': names.map((sum, place) => `${Math.max(.3 + .022 * sum + .045 * (lying[place].cards.length > 2 ? sum * .55 : sum), widest[place] * .15, .8).toFixed(2)}fr`).join(' '),
+    '--cols-pane': names.map((sum, place) => `${Math.max(sum / 3.3, longest[place]).toFixed(2)}fr`).join(' '),
+    '--cols': names.map((sum, place) => `${Math.max(.3 + .022 * sum + .045 * (lying[place].cards.length > 2 ? sum * .55 : sum), longest[place] * .15, .8).toFixed(2)}fr`).join(' '),
     '--tabs': lying.map(({ name }) => `${(long(name) + .8).toFixed(2)}fr`).join(' '),
-    '--across': across, '--down': tracks(Math.ceil(places / across)), '--thirds': tracks(Math.ceil((desk.sheet ? lying.length : places) / 3)), spare: desk.sheet ? spare : []
+    '--across': across, '--down': tracks(Math.ceil(places / across)), '--thirds': tracks(rows), spare
   }
 }
 
@@ -52,7 +53,7 @@ view(() => {
   for (const [name, value] of Object.entries(measures)) bags.style.setProperty(name, value)
   document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning)
   document.body.classList.toggle('opened', Boolean(desk.open))
-  document.body.classList.toggle('held', Boolean(desk.open || desk.turning || desk.connecting))
+  document.body.classList.toggle('held', Boolean(desk.open || desk.turning || desk.connecting || document.body.classList.contains('tooled')))
   fill(bags, [spoken(), desk.open, Boolean(desk.sheet), narrow.matches, spare, lying.map(({ cards }) => cards.map(card => [card.id, card.name, card.pictures]))], () => [
     ...lying.map((envelope, place) => h('div', { class: `bag ${envelope.id} ${desk.open === envelope.id ? 'open' : ''} ${spare.includes(place) ? 'wide' : ''}`, role: 'group', 'aria-label': envelope.name },
       h('span', { class: 'peek', 'aria-hidden': 'true' }, ...peek(envelope)),
@@ -72,8 +73,19 @@ function lie(lying) {
   spread.dataset.n = many
   spread.style.setProperty('--n', Math.max(1, Math.min(many, 4)))
   if (mine) return heap(spread)
-  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'}`, 'data-card': card.id, onclick: () => take(card.id) }, pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))))
+  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(laid))
 }
+
+const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'}`, 'data-card': card.id, onclick: () => take(card.id) }, pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))
+
+/** A picture that was brought in has no words yet. What it can become lies beside it. */
+view(() => {
+  const beside = $('beside'), version = top(), own = Boolean(version?.state === 'done' && !drawnFromWords(version))
+  const next = own ? ['line', 'colour', 'change', 'use'].flatMap(id => desk.cards.filter(card => card.envelope === id && card.id !== desk.circle && !onlyWords(card) && shown(card))).slice(0, 3) : []
+  beside.hidden = !next.length || !document.body.classList.contains('tall')
+  document.body.classList.toggle('own', !beside.hidden)
+  fill(beside, beside.hidden ? '' : [spoken(), next, version.id], () => beside.hidden ? [] : next.map(laid))
+})
 
 export function pair(card) {
   const from = shown(card, 'from'), to = shown(card)

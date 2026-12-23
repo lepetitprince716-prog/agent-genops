@@ -1,23 +1,12 @@
-import { $, h } from '../dom.js'
 import { act, sendOrKeep } from '../actions.js'
 import { say, spoken } from '../server.js'
 import { desk, nameOf, pictureAt, show } from '../state.js'
 import { size } from '../tasks.js'
 import { lettering } from './lettering.js'
 
-const here = (version, name) => name + version.picture
-
-export function letterButton(version, name) {
-  if (!desk.lettering) return null
-  const said = version.card !== desk.lettering ? 'open' : version.settings.poster?.shown.length > 1 ? 'choose' : 'change'
-  return h('button', { type: 'button', id: 'letter-it', onclick: () => put(here(version, name)) }, say(`lettering.${said}`))
-}
-
-async function put(on) {
+function put(on) {
   desk.lettersOn = on
   show()
-  await null
-  on ? $('table').scrollIntoView({ block: 'start' }) : $('letter-it')?.focus()
 }
 
 export function lettersOver(version, name, width) {

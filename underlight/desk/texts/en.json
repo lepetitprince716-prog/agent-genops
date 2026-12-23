@@ -73,7 +73,7 @@
  "desk.envelope.use": "Use it",
  "desk.own.name": "My picture",
  "desk.own.line": "Photo, scan or PSD. Paper and table are cut away.",
- "desk.title.bring": "Put my own picture here",
+ "desk.title.bring": "My own picture",
  "desk.title.this_one": "How this one came about",
  "desk.title.others": "Other pictures",
  "desk.title.hands": "An AI that can do things",
@@ -108,5 +108,6 @@
  "desk.answer_broken": "ComfyUI is running, but it answered with an error. The check says what is wrong.",
  "desk.take_back": "Undo",
  "desk.own_values": "My own",
- "desk.reach": "{low} to {high}, in steps of {step}"
+ "desk.reach": "{low} to {high}, in steps of {step}",
+ "desk.title.yours": "Your picture"
 }

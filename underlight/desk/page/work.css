@@ -1,5 +1,6 @@
 .words { flex: none; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px }
 .top { display: flex; align-items: center; gap: 16px }
+.top:has(> .contents:empty):not(:has(> :not(.contents, [hidden]))) { display: none }
 .top .acts { flex: none }
 .words textarea { display: block; border: 0; background: none; resize: none; width: 100%; padding: 0; field-sizing: content; scrollbar-width: thin }
 .words textarea:focus-visible { outline: none }
@@ -37,6 +38,7 @@
 .ring-line path { fill: none; stroke: var(--mark); stroke-width: 2.2; stroke-linecap: round; filter: url(#lead) }
 .opt:not(:has(:checked), [aria-pressed=true]) > .pen { display: none }
 .several, .shapes { display: flex; flex-wrap: wrap; gap: 4px }
+.shapes span { text-transform: capitalize }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .words .several .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 
@@ -146,7 +148,7 @@ option { background: var(--lit); color: var(--ink) }
   .say .key { min-width: 136px; min-height: 56px; font-size: 19px; margin-left: auto }
   .top.lack .short { flex: 1 0 100% }
   .lack .acts { margin: 0 auto 0 0 }
-  .tall .words { max-width: 620px; width: 100%; justify-self: center }
+  .tall:not(.opened) .words { align-self: start }
   .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: stretch; --lines: 4; max-height: var(--h) }
   .opened .say .slip { min-height: 0 }
   .opened .words .say { margin-top: auto }

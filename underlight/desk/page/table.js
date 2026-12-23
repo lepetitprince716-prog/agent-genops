@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, nameOf, pictureAt, show, top, view } from './state.js'
+import { desk, drawnFromWords, nameOf, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
@@ -66,7 +66,7 @@ function picture(version, name) {
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
   const mover = desk.cards.find(card => card.envelope === 'move' && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
   return h('section', { class: 'sheet picture pegged' }, paper(),
-    h('div', { class: 'head' }, h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
+    h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
       circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       mover && act('move', mover.name, { onclick: () => take(mover.id) })

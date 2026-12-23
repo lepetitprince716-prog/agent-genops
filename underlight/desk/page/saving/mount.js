@@ -1,18 +1,11 @@
-import { $, h } from '../dom.js'
 import { act, sendOrKeep } from '../actions.js'
 import { say, spoken } from '../server.js'
 import { desk, show } from '../state.js'
 import { saving } from './saving.js'
 
-const here = (version, name) => name + version.picture
-
-export const saveButton = (version, name) => h('button', { type: 'button', id: 'save-it', onclick: () => put(here(version, name)) }, say('desk.save'))
-
-async function put(on) {
+function put(on) {
   desk.savingOn = on
   show()
-  await null
-  on ? $('table').scrollIntoView({ block: 'start' }) : $('save-it')?.focus()
 }
 
 export function savingOver(version, picture) {

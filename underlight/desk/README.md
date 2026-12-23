@@ -1,6 +1,6 @@
 # desk
 
-The page at `/underlight/`: a light table with one sheet on it, the person's yellow slip beside it, and everything else at rest. Plain modules, no build step, nothing from the internet.
+The page at `/underlight/`: sheets of paper on a table with one lamp, and seven envelopes with cards at its edge. Plain modules, no build step, nothing from the internet.
 
 | File | Does |
 |---|---|
@@ -10,7 +10,12 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 | `letter.py`, `letter.md` | what is copied for an AI that cannot reach the desk, and how its answer is read |
 | `page/state.js` | what the server last said, and what the person has not sent yet |
 | `page/actions.js` | everything a click does |
-| `page/table.js`, `work.js`, `others.js`, `sheets.js` | the lit sheet; the slip and its settings; earlier words; the other sheets |
+| `page/table.js` | the picture, its head, and the tool that lies on it |
+| `page/work.js` | the sheet with the words: what was said, the prompt, the slip, the one button that says what happens |
+| `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
+| `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
+| `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
+| `page/light.js`, `pens.js`, `icons.js` | the one lamp, lines drawn by hand, signs |
 | `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; the rows that show it |
 | `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
 | `page/first.js`, `drawer.js`, `tasks.js` | first start; models, computer and AI programs; downloads |
@@ -18,10 +23,11 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 ## Adding something
 
 - `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`. Its photo shows a drawing by Gustave Caillebotte, CC0, Cleveland Museum of Art.
-- A card's controls are drawn from `card.json`. A card that takes a `mark` gets the slip of tracing paper in `page/slip/`.
+- A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `taking.js` and in `withTool` in `table.js`. Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
+- The sheet with `data-lamp` (0 to 1) lies on the lamp; there is one at a time. What is drawn by hand carries `data-pen`, and `data-facts` where a size is not enough.
 - A button appears only while the server offers its operation (`desk.offers`).
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
-- Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
+- Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`, `desk.envelope.*`, the name of a card) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use, and `letters.txt` beside it for the test. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
 
 ## What bites
 
@@ -30,5 +36,7 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 - `choose()` does not go through `act()`: a success there takes the trouble on the page away.
 - A version that is drawn again keeps its name, so its file is part of the picture's address. Use `pictureAt`.
 - A changed place belongs to the words of the picture it was changed on: `drawnFromWords`.
-- Questions and troubles lie in `#notes`, outside `#table`: the table is a layer of its own, and nothing inside it can cover the slip.
+- Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it.
+- Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.
+- `#stage` has a size container, so `cqh` inside a tool means the room for the picture. `--high-enough` tells the lamp and the colours how high it may be.
 - Firefox has no `field-sizing`; `fit()` in `work.js` does it there.

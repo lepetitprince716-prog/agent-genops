@@ -47,10 +47,7 @@ export function take(id) {
   putAway()
   if (takes(card, 'file')) return choosePicture()
   if (takes(card, 'stage')) return setUp(...(top()?.settings.stage ? [desk.sheet.id, top().id] : []))
-  if (onlyWords(card)) {
-    newSheet(card)
-    return void queueMicrotask(() => document.getElementById('words')?.focus())
-  }
+  if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done') return lie(id)
   lay(card)
 }

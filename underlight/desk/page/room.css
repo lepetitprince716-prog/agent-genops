@@ -46,7 +46,7 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px }
 
 /* one lamp under one sheet. `--on` says how much a sheet lies on it, light.js the rest */
-.lamp { position: absolute; z-index: -1; border-radius: 3px; background: #FFFFFF; box-shadow: var(--halo); opacity: var(--glow-by, 0); pointer-events: none; transition: opacity .3s, left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out }
+.lamp { position: absolute; z-index: -1; border-radius: 3px; box-shadow: var(--halo); opacity: var(--glow-by, 0); pointer-events: none; transition: opacity .3s, left .35s ease-out, top .35s ease-out, width .35s ease-out, height .35s ease-out }
 .sheet {
   position: relative; isolation: isolate; border-radius: 3px; min-width: 0; color: var(--here); transition: --on .3s;
   --leaf: color-mix(in srgb, var(--lit) calc(var(--on) * 100%), var(--sheet)); --here: color-mix(in srgb, var(--ink) calc(var(--on) * 100%), var(--text)); --quiet: color-mix(in srgb, var(--ink-soft) calc(var(--on) * 100%), var(--soft));
@@ -57,6 +57,7 @@ h1, h2, h3, .title { font-family: Marker, var(--body); font-weight: 400 }
 .sheet[data-lamp] { --focus: #2F6FD6 }
 .sheet::before { content: ''; position: absolute; inset: 0; z-index: -3; border-radius: 3px; opacity: calc(1 - var(--on)); box-shadow: 0 1px 3px var(--shadow), calc(var(--dx, 0) * var(--cast)) calc(var(--dy, .5) * var(--cast) + 8px) 30px 0 var(--shadow) }
 .paper { position: absolute; inset: 0; z-index: -1; border-radius: 3px; background-color: var(--leaf) }
+.pegged[data-lamp]::after { content: ''; position: absolute; inset: 0 0 auto; height: 8px; z-index: -2; border-radius: 3px; background: #FFFFFF; opacity: var(--power, 0) }
 .pegged > .paper {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='9'%3E%3Crect width='34' height='9' rx='4.5'/%3E%3C/svg%3E") calc(50% - var(--peg)) -4px / 34px 9px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='5' cy='5' r='5'/%3E%3C/svg%3E") 50% -4px / 10px 10px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='9'%3E%3Crect width='34' height='9' rx='4.5'/%3E%3C/svg%3E") calc(50% + var(--peg)) -4px / 34px 9px no-repeat, linear-gradient(#000 0 0);
   mask-composite: exclude

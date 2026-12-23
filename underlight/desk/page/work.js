@@ -88,8 +88,9 @@ view(() => {
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
+  if (desk.writing && kind === 'rest') { desk.writing = false; idea.text.focus({ preventScroll: true }) }
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
-  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun === version, Object.keys(desk.touched).length, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
+  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
   before.hidden = kind !== 'hand' && kind !== 'tool'
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
 
@@ -108,7 +109,7 @@ view(() => {
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
-  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(says), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && tune(), button()])
+  fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && begun && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
   fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
@@ -133,7 +134,7 @@ function tops(kind, card, tool, version, begun) {
   if (!['made', 'dials'].includes(kind)) return []
   return [
     begun !== version && version?.idea && h('span', { class: 'said' }, version.idea),
-    kind === 'made' ? [tune(), undo()] : h('div', { class: 'acts' },
+    kind === 'made' ? [begun && tune(), undo()] : h('div', { class: 'acts' },
       undo(),
       act('back', say('cards.give_back_all'), { onclick: () => { desk.turning = false; if (Object.keys(desk.touched).length || desk.model) giveBack([...Object.keys(desk.touched), 'model']); show() } }),
       act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }))

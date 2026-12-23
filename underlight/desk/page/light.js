@@ -18,6 +18,7 @@ function shine() {
   Object.assign(lamp.style, { left: `${at.left - about.left}px`, top: `${at.top - about.top}px`, width: `${at.width}px`, height: `${at.height}px` })
   document.body.style.setProperty('--lamp-x', `${across}px`)
   document.body.style.setProperty('--lamp-y', `${down}px`)
+  lit.style.setProperty('--power', power)
   for (const sheet of sheets) {
     const box = sheet.getBoundingClientRect(), set = (name, value) => sheet.style.setProperty(name, value)
     const beside = Math.max(at.left - box.right, box.left - at.right, 0), below = Math.max(at.top - box.bottom, box.top - at.bottom, 0)

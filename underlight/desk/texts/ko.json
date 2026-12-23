@@ -108,5 +108,6 @@
  "desk.answer_broken": "ComfyUI는 켜져 있지만 오류로 답했어요. 이 컴퓨터를 점검하면 원인을 알 수 있어요.",
  "desk.take_back": "되돌리기",
  "desk.own_values": "직접 정함",
- "desk.reach": "{low}~{high}, {step} 단위"
+ "desk.reach": "{low}~{high}, {step} 단위",
+ "desk.title.yours": "내 그림"
 }

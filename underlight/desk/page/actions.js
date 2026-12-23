@@ -33,11 +33,8 @@ export async function lift(id) {
 export function newSheet(card = desk.card) {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
-  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false })
+  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false, writing: true })
   lay(null)
-  if (desk.card === card) return
-  Object.assign(desk, { card, touched: {}, model: '' })
-  show()
 }
 
 const wanted = () => ({ idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' })
