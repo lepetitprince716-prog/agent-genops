@@ -1,5 +1,5 @@
 import { $ } from './dom.js'
-import { ask, hear, listen, offered, speak } from './server.js'
+import { ask, hear, listen, offered, speak, spoken } from './server.js'
 import { desk, followTop, nameOf, rest, show } from './state.js'
 import { flip, lay, lift } from './actions.js'
 import './top.js'
@@ -78,7 +78,7 @@ hear('settings', ({ settings }) => {
   if (settings.models?.base !== desk.base) { desk.base = settings.models?.base; learnCards() }
   desk.waiting = chosen.waiting ?? null
   desk.depth = chosen.depth ?? desk.depth
-  if (chosen.language && desk.opened && chosen.language !== desk.language && !location.search.includes('language=')) return open()
+  if (chosen.language && desk.opened && chosen.language !== spoken() && !location.search.includes('language=')) return open()
   show()
 })
 

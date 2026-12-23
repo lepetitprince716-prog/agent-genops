@@ -34,7 +34,8 @@ view(() => {
   stack.classList.toggle('coloured', coloured)
   stack.classList.toggle('lamped', lamped)
   stack.classList.toggle('lettered', lettered)
-  fill(stack, [spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, lettered, coloured, desk.linesOn, coloured ? 0 : version?.pieces.length, Boolean(desk.circle), desk.light, desk.lettering], () => [
+  // a slip in another language would be a new one, without what is drawn on it
+  fill(stack, [slipped || spoken(), name, older, version?.state, version?.picture, version?.trouble, isGone(version, name), slipped, lamped, lettered, coloured, desk.linesOn, coloured ? 0 : version?.pieces.length, Boolean(desk.circle), desk.light, desk.lettering], () => [
     ...Array.from({ length: older }, (_, place) => h('div', { class: `sheet under-${older - place}` })),
     h('div', { class: `sheet on-top ${version?.state ?? ''}` }, ...(slipped ? [slipOver(version, name)] : lamped ? [lampOver(version, name)] : lettered ? [lettersOver(version, name, widest())] : coloured ? [coloursOver(version)] : [picture(version, name), foot(version, name)])),
     h('div', { class: 'pegs', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'))
@@ -114,7 +115,7 @@ export function timeLeft(seconds) {
 function troubled(trouble) {
   const repairs = trouble.repairs.filter(offered => desk.offers.has(offered.do))
   const page = URL.parse(trouble.facts?.page ?? '')
-  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), h('div', { class: 'choices' },
+  return [h('p', {}, trouble.say), page?.protocol === 'https:' && h('a', { href: page.href, target: '_blank', rel: 'noreferrer' }, page.hostname), (repairs.length > 0 || trouble.lies) && h('div', { class: 'choices' },
     ...repairs.map((offered, place) => h('button', { type: 'button', class: place ? '' : 'main', onclick: () => repair(trouble, offered, openDrawer) }, offered.say)),
     !repairs.length && trouble.lies && h('button', { type: 'button', class: 'main', onclick: redraw }, say('desk.redraw')))]
 }

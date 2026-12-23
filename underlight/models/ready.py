@@ -76,7 +76,7 @@ def plan(call: Call, wanted: list[str]) -> Plan:
 
 def told_size(size: float) -> str:
     """How large a download is, for the person and the AI. Without it an AI makes one up."""
-    return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
+    return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
 
 
 def _facts(call: Call, model: str = "") -> dict[str, Any] | None:

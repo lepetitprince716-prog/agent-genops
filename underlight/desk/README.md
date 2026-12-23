@@ -23,7 +23,9 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 
 ## What bites
 
-- Troubles are stored in the language they happened in. `told()` in `server.js` words them again.
+- Troubles are stored in the language they happened in. `told()` in `server.js` words them again. A fact that is itself a text, such as the name of a style, has to travel as `{"text": key}`, or it stays behind in the old language.
+- What is laid on a slip lives only in the page, so the slip keeps its language until it is taken off.
+- `choose()` does not go through `act()`: a success there takes the trouble on the page away.
 - A version that is drawn again keeps its name, so its file is part of the picture's address. Use `pictureAt`.
 - A changed place belongs to the words of the picture it was changed on: `drawnFromWords`.
 - Questions and troubles lie in `#notes`, outside `#table`: the table is a layer of its own, and nothing inside it can cover the slip.

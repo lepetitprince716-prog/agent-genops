@@ -1,5 +1,5 @@
 import { $, fill, h } from './dom.js'
-import { say } from './server.js'
+import { say, spoken } from './server.js'
 import { desk, view } from './state.js'
 import { choose } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -9,7 +9,7 @@ const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體
 
 view(() => {
   document.body.dataset.depth = desk.depth
-  fill($('top'), [desk.language, desk.depth, desk.sheet?.id, desk.firstStart, [...desk.offers].length], () => [
+  fill($('top'), [spoken(), desk.language, desk.depth, desk.sheet?.id, desk.firstStart, [...desk.offers].length], () => [
     h('h1', {}, 'Underlight Sketchiii'),
     h('div', { class: 'switches' },
       !desk.firstStart && h('div', { class: 'depths', role: 'group', 'aria-label': say('desk.depth') },

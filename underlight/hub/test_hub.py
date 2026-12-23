@@ -59,9 +59,13 @@ class Texts(unittest.TestCase):
             self.assertEqual(texts.nearest(tag), language)
 
 
-class Words(unittest.TestCase):
+class Facts(unittest.TestCase):
+    def test_a_whole_number_is_said_whole(self):
+        self.assertEqual([texts.worded("en", number) for number in (4343871.0, 3.5, "3.0")], [4343871, 3.5, "3.0"])
+        self.assertNotIn(".", str(texts.worded("en", 4343871.0)))
+
     def test_a_fact_that_is_a_text_is_told_in_the_readers_language(self):
-        kept = Trouble("our_fault", operation={"text": "desk.draw"}, detail="x").told("en")
+        kept = Trouble("our_fault", operation="draw", detail={"text": "desk.draw"}).told("en")
         self.assertIn(texts.load("en")["desk.draw"], kept["say"])
         self.assertIn(texts.load("ja")["desk.draw"], Trouble.again(kept).told("ja")["say"])
 

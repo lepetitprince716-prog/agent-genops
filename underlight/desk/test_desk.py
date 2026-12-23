@@ -124,6 +124,10 @@ class Opening(Desk):
             self.do("choose", begun=True)
             self.assertFalse(self.do("open_page")["first_start"])
 
+    def test_the_page_knows_which_model_reads_only_english(self):
+        card = next(card for card in self.do("open_page")["cards"] if card["id"] == CARD)
+        self.assertEqual({model["loads"]: list(model["reads"]) for model in card["models"]}, {"anima-turbo": ["en"], "moss": [], "krea2-turbo": []})
+
     def test_a_choice_leaves_the_others_alone(self):
         self.do("choose", language="ko")
         self.do("choose", depth="more")

@@ -67,7 +67,7 @@ A trouble names what happened, carries the facts, and lists operations that repa
 
 What ComfyUI itself reports, when it refuses a graph and when a node fails, arrives as a `jobs.Failure` with the exception, the node, the trace and the graph. A function marked `@jobs.explains` may turn one it knows into a `Trouble` with a repair.
 
-A trouble kept on a sheet carries its `code` and `facts`, so whoever shows it words it in the reader's language. `sheet` messages on the websocket carry the words of the moment it happened.
+A fact that is itself a text travels as `{"text": key, ...its facts}`. A trouble kept on a sheet carries its `code` and `facts`, so whoever shows it words it in the reader's language. `sheet` messages on the websocket carry the words of the moment it happened.
 
 ## Texts
 

@@ -33,4 +33,4 @@ Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy`
 - A file from another ComfyUI on the same drive becomes a hard link and takes no space. The two names are then one file: a program that writes into it changes both.
 - Most Civitai files need a login even when their page opens without one. The check tells you.
 - `missing` compares sizes only, so it is quick. The hash is read once after a download, and in `check_model_files(call, hashes=True)`.
-- With `UNDERLIGHT_DEV=1`, `UNDERLIGHT_PRETEND` describes another computer: `{"card_gb": 8, "memory_gb": 16, "model_folders": []}`. An empty `model_folders` hides other installations.
+- With `UNDERLIGHT_DEV=1`, `UNDERLIGHT_PRETEND` describes another computer: `{"card_gb": 8, "memory_gb": 16, "model_folders": []}`. An empty `model_folders` hides other installations, a `card_gb` of 0 is a computer without a card, and `free_gb` is the room on every disk. `UNDERLIGHT_PRACTICE_MODELS` names another list to use instead of `models.json`, for example one with small files on a local server.

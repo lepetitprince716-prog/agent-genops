@@ -12,7 +12,7 @@
  "cards.time.own": "這台電腦上約 {seconds} 秒",
  "cards.time.like": "約 {seconds} 秒，在另一張 {card} 上測得",
  "cards.time.unknown": "{size} GB 顯示記憶體放得下。要多久，畫完第一張就知道。",
- "trouble.words_not_read": "{model}只讀得懂英文。",
+ "trouble.words_not_read": "{model} 只讀得懂英文。",
  "trouble.words_not_read.write_letter": "讓我的 AI 來寫",
  "trouble.words_not_read.make": "用讀得懂我的語言的模型畫",
  "trouble.model_too_large": "{model} 還沒下載，下載了也跑不動。{why}",

@@ -36,7 +36,9 @@ def say(language: str, key: str, **facts: Any) -> str:
 
 
 def worded(language: str, fact: Any) -> Any:
-    """A fact that is itself a text travels as `{"text": key, ...its facts}`, so that whoever shows it later can do so in another language."""
+    """A fact that is itself a text travels as `{"text": key, ...its facts}`, so that whoever shows it later can do so in another language. A whole number is said whole."""
+    if isinstance(fact, float) and fact.is_integer():
+        return int(fact)
     return say(language, **{"key" if name == "text" else name: value for name, value in fact.items()}) if isinstance(fact, dict) and "text" in fact else fact
 
 

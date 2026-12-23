@@ -193,9 +193,20 @@ export async function reply(question, yes) {
 }
 
 export async function choose(chosen) {
+  if (chosen.language) {
+    // an address may name a language, and what the person chooses here is worth more
+    const address = new URL(location)
+    address.searchParams.delete('language')
+    history.replaceState(null, '', address)
+  }
   Object.assign(desk, chosen)
   show()
-  await act('choose', chosen)
+  // not through act(), which takes a trouble away: how the page looks repairs nothing
+  const answer = await ask('choose', chosen)
+  if (answer.ok) return
+  if (answer.closed) desk.closed = true
+  else desk.trouble = { ...answer.trouble, tried: 'choose', given: chosen }
+  show()
 }
 
 export const progressOf = version => desk.progress[nameOf(desk.sheet.id, version.id)]

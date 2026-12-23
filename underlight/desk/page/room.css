@@ -25,6 +25,7 @@ body {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 body.opening > * { visibility: hidden }
+:lang(ko) { word-break: keep-all }
 :lang(zh-Hans) body, :lang(zh-Hant) body, :lang(ja) body, :lang(ko) body { line-height: 1.7 }
 
 #side { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column }
