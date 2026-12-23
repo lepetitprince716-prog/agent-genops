@@ -35,7 +35,7 @@ class MorePaper(io.ComfyNode):
                 io.Image.Input("picture"),
                 *(io.Int.Input(side, default=0, min=0, max=_MOST, tooltip="Pixels of new paper on this side.") for side in ("left", "top", "right", "bottom")),
             ],
-            outputs=[io.Image.Output("paper", display_name="picture"), cutting.Cut.Output("cut", display_name="cut")],
+            outputs=[io.Image.Output("paper", display_name="paper"), cutting.Cut.Output("cut", display_name="cut")],
             hidden=[io.Hidden.prompt, io.Hidden.unique_id],
         )
 
@@ -79,7 +79,7 @@ class RingByRing(io.ComfyNode):
                 io.Float.Input("look", default=0.5, min=0.0, max=1.0, step=0.05, tooltip="How closely the second pass keeps to the first."),
                 io.Int.Input("edge", default=6, min=0, max=64, tooltip="Pixels over which the new meets the old. They lie in the new part."),
             ],
-            outputs=[io.Image.Output("result", display_name="picture")],
+            outputs=[io.Image.Output("result", display_name="result")],
         )
 
     @classmethod

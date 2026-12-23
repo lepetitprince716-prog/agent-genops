@@ -76,11 +76,10 @@
      500
     ],
     "names": {
-     "STRING": "words",
      "words": "words",
      "picture": "picture",
-     "IMAGE": "result",
-     "UNDERLIGHT_CUT": "where"
+     "result": "result",
+     "cut": "where"
     },
     "inside": {
      "paper": {
@@ -98,8 +97,8 @@
       ],
       "names": {
        "picture": "picture",
-       "paper.paper": "larger",
-       "UNDERLIGHT_CUT": "where"
+       "paper": "larger",
+       "cut": "where"
       }
      },
      "read": {
@@ -145,8 +144,7 @@
        "cut": "where",
        "positive": "words",
        "negative": "avoid",
-       "vae": "vae",
-       "draw.result": "result"
+       "result": "result"
       }
      }
     },

@@ -5126,7 +5126,7 @@
    false
   ],
   "output_name": [
-   "picture",
+   "paper",
    "cut"
   ],
   "output_tooltips": [
@@ -5358,7 +5358,7 @@
    false
   ],
   "output_name": [
-   "picture"
+   "result"
   ],
   "output_tooltips": [
    null
