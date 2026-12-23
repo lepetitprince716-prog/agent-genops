@@ -51,7 +51,7 @@ const measured = new ResizeObserver(() => shown && spread())
 
 /** As many columns as leave the pictures largest. When they would get too small to tell apart, the sheet is longer than the table instead. */
 function spread() {
-  const { room, grid, frames, ratio } = shown, count = frames.filter(frame => !frame.hidden).length, width = room.clientWidth, height = room.clientHeight, under = 20
+  const { room, grid, lying: count, ratio } = shown, width = room.clientWidth, height = room.clientHeight, under = 20
   if (!width) return
   const sizes = Array.from({ length: count }, (_, at) => at + 1).map(columns => ({ columns, wide: Math.min((width - GAP * (columns + 1)) / columns, ((height - 14) / Math.ceil(count / columns) - GAP - under) * ratio) }))
   let best = sizes.reduce((one, other) => other.wide > one.wide ? other : one)
@@ -86,7 +86,8 @@ function develop(version) {
   come.textContent = going ? word('coming', { done: there, count: version.pieces.length }) : word('point')
   left.hidden = run.hidden = !going
   sheet.classList.toggle('developing', going)
-  spread()
+  const lying = frames.filter(frame => !frame.hidden).length
+  if (lying !== shown.lying) shown.lying = lying, spread()
 }
 
 function look(at) {

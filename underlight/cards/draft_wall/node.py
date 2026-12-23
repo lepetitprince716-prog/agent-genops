@@ -33,7 +33,7 @@ class Drafts(io.ComfyNode):
                 io.Sigmas.Input("sigmas"),
                 io.Latent.Input("paper", tooltip="The size of one draft."),
                 io.String.Input("words", multiline=True, tooltip="One picture on each line."),
-                io.Int.Input("count", default=MOST, min=1, max=MOST, tooltip="With fewer lines than this, they are drawn again with other seeds."),
+                io.Int.Input("count", default=MOST, min=1, max=MOST, tooltip="With fewer lines than this, they are drawn again with other seeds. More lines are left out."),
                 io.Float.Input("cfg", default=1.0, min=1.0, max=30.0, step=0.1),
                 io.Int.Input("seed", default=0, min=0, max=2**53 - 1, control_after_generate=True, tooltip="Of the first draft. Each one after it has the next."),
                 io.String.Input("begins", default="", multiline=True, tooltip="Pictures in the output folder that the drafts begin from, one on each line. Empty: from nothing."),

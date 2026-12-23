@@ -17,12 +17,12 @@ class Lines(unittest.TestCase):
     def test_numbers_and_empty_lines_of_an_ai_are_no_part_of_the_words(self):
         self.assertEqual(lines("1. a gull\n\n2) two boats\n- a pier\n```\n 12: fog \n3 boys on a wall\n1girl, rain"), ["a gull", "two boats", "a pier", "fog", "3 boys on a wall", "1girl, rain"])
 
-    def test_fewer_lines_go_round_with_other_seeds_and_more_are_all_drawn(self):
+    def test_fewer_lines_go_round_with_other_seeds_and_no_more_are_drawn_than_asked_for(self):
         wall = drafts("a\nb\nc", 7, 100)
         self.assertEqual([draft.words for draft in wall], ["a", "b", "c", "a", "b", "c", "a"])
         self.assertEqual([draft.seed for draft in wall], [*range(100, 107)])
-        self.assertEqual(len(drafts("\n".join(map(str, range(20, 40))), 16, 0)), 20)
-        self.assertEqual(len(drafts("\n".join(f"picture {n}" for n in range(50)), 16, 0)), 32)
+        self.assertEqual(len(drafts("\n".join(map(str, range(20, 40))), 16, 0)), 16)
+        self.assertEqual(len(drafts("\n".join(f"picture {n}" for n in range(50)), 50, 0)), 32)
 
     def test_every_line_meets_every_picture(self):
         for words, pictures in (("a", 2), ("a\nb", 2), ("a\nb", 3), ("a\nb\nc", 3), ("a\nb\nc", 2)):
@@ -69,6 +69,19 @@ class Wall(Desk):
         self.assertIn("Write 16 different pictures", answer.result["writing"])
         self.assertIn("Writing for Anima", answer.result["writing"])
         self.assertEqual((answer.next.do, answer.next.given["card"], answer.next.given["settings"]), ("make", CARD, {"count": 16}))
+
+    def test_an_ai_that_writes_more_gets_them_all_but_not_past_the_number_of_the_person(self):
+        words = "\n".join(f"picture {n}" for n in range(9))
+        given = {"card": CARD, "model": "anima", "settings": {"count": 6}}
+        made = drawing.make(self.chat, "a harbour", prompt=words, **given).result
+        self.assertEqual((len(self.top(made["sheet"]).pieces) or len(self.started.call_args.args[6]), self.top(made["sheet"]).settings["count"]), (9, 9))
+        held = drawing.make(self.chat, "a harbour", prompt=words, asked_for=["count"], **given).result
+        self.assertEqual((len(self.started.call_args.args[6]), self.top(held["sheet"]).settings["count"]), (6, 6))
+
+    def test_the_person_turns_a_wall_of_many_lines_down_to_fewer(self):
+        sheet = self.wall("a\nb\nc\nd\ne\nf", count=6)
+        drawing.make(self.page, sheet=sheet, settings={"count": 4})
+        self.assertEqual([fact["prompt"] for fact in self.started.call_args.args[6]], ["a", "b", "c", "d"])
 
     def test_the_number_the_person_named_is_theirs(self):
         made = drawing.make(self.chat, "a harbour", prompt="a\nb\nc\nd", card=CARD, model="anima", settings={"count": 16}, asked_for=["count"]).result

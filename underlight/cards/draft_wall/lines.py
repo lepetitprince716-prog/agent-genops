@@ -24,12 +24,12 @@ def lines(words: str) -> list[str]:
 
 
 def drafts(words: str, count: int, seed: int, pictures: int = 0, denoise: float = 1.0) -> list[Draft]:
-    """More lines than asked for are all drawn. Fewer go round again, each time with another seed.
+    """Fewer lines than pictures go round again, each time with another seed.
 
     With pictures to begin from, every line meets every picture before a pair comes back, and then with a little more or less denoise.
     """
-    said = lines(words)[:MOST] or [""]
-    count = min(max(count, len(said)), MOST)
+    count = min(max(count, 1), MOST)
+    said = lines(words)[:count] or [""]
     if not pictures:
         return [Draft(said[place % len(said)], seed + place) for place in range(count)]
     in_step = len(said) % pictures == 0

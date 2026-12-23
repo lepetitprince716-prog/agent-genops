@@ -7,7 +7,7 @@ from typing import Any
 from ...hub import Answer, Call, Next, Repair, Trouble, sheets
 from ...hub.table import goes_on
 from .. import beginning, drawing, holding, shelf
-from ..dials import SIZE
+from ..dials import SIZE, as_number
 from .lines import MOST, drafts, lines
 
 CARD = "draft_wall"
@@ -52,7 +52,7 @@ class Wall(shelf.Card):
         )
 
     def asked(self, call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
-        settings = dict(given["settings"])
+        settings = {**given["settings"], **self._room_for(call, paper, given)}
         if liked := settings.pop(LIKE, None):
             its = _liked(call, paper, {**given, "settings": {LIKE: liked}})
             wrote = given["prompt"] and given["prompt"] != its["whole"]
@@ -61,6 +61,13 @@ class Wall(shelf.Card):
         if before and given["prompt"] and given["prompt"] != before.version.prompt:
             settings.setdefault(beginning.NAME, None)
         return {**given, "settings": settings}
+
+    def _room_for(self, call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dict[str, int]:
+        """An AI that writes more lines than asked for gets them all, unless the person said how many."""
+        written, before, asked = len(lines(given["prompt"])), holding.before(paper, self), given["settings"].get("count")
+        held = "count" in given["asked_for"] or before is not None and "count" in before.held or call.door == "page" and asked is not None
+        count = asked or (before.settings["count"] if before else 0)
+        return {"count": min(written, MOST)} if count and not held and written > as_number("count", count) else {}
 
     def each(self, words: str) -> list[str]:
         return lines(words) or [words]
