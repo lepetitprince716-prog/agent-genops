@@ -9,6 +9,7 @@
  "card.make_it_move.part.picture": "움직이기 시작할 그림",
  "card.make_it_move.part.begin": "그림 뒤에 빈 필름 잇기",
  "card.make_it_move.part.alone": "영상 모델",
+ "card.make_it_move.how": "It takes the picture on top of the sheet. Look at that picture first and find one thing in it that can really move. settings.seconds 2 to 5, size 480p, 576p or 720p, loop true for something that goes round. draft is there first: show it, then make lively or careful with the same words and the seed of the draft. After wait, look shows six moments of the clip: compare the first and the last for the same face, the same lines and colours, and say honestly when it stood still. To go on where it ended: do_more(what=\"keep_frame\"), then this card again with the next action. A wish with several actions is several clips. save_as with place gif or webp gives something to post. It is no hand-made animation, and clips are silent.",
  "card.make_it_move.words": "무슨 일이 일어나는지",
  "card.make_it_move.picture": "내 그림",
  "card.make_it_move.avoid": "원하지 않는 것",

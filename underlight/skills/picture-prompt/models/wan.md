@@ -4,7 +4,7 @@ The model sees the first picture, so nothing in it has to be described again. Th
 
 Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 
-- One subject, one action, at most one move of the camera. A clip is two to five seconds: what a person does in one breath fits, a story does not. When the wish holds more, say so, take the first step now and offer the next from the last picture (`keep_frame`, then this card again).
+- One subject, one action, at most one move of the camera. A clip is two to five seconds: what a person does in one breath fits, a story does not. When the wish holds more, say so, take the first step now and offer the next one, which begins with the last picture of this clip.
 - Name the subject by what one sees of it, so that the right thing moves.
 - Say how it moves: which way, how fast, how far, in what order. "The steam drifts to the left and thins out" moves; "steam" may stand still.
 - Give what is around it something of its own to do: air, water, light, cloth. It fills the seconds in which the subject rests.
@@ -15,6 +15,6 @@ Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 - The clip has no sound.
 
 Settings:
-- `draft` moves least and is there first. When too little happens, `lively` is the next step, not more words.
-- `loop` returns to the first picture, so ask for what comes back by itself: breathing, waves, flicker, falling snow. A thing that goes away cannot loop.
-- `seconds` beyond 5 is not possible in one piece; the model was made for 5.
+- The quick way with four steps moves least and is there first. When too little happens, the way with a careful beginning is the next step, not more words.
+- A loop returns to the first picture, so ask for what comes back by itself: breathing, waves, flicker, falling snow. A thing that goes away cannot loop.
+- More than five seconds are not possible in one piece; the model was made for five.

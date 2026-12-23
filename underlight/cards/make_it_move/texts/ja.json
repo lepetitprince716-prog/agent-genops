@@ -9,6 +9,7 @@
  "card.make_it_move.part.picture": "動き出す絵",
  "card.make_it_move.part.begin": "絵の後ろに空のフィルムをつなぐ",
  "card.make_it_move.part.alone": "動画モデル",
+ "card.make_it_move.how": "It takes the picture on top of the sheet. Look at that picture first and find one thing in it that can really move. settings.seconds 2 to 5, size 480p, 576p or 720p, loop true for something that goes round. draft is there first: show it, then make lively or careful with the same words and the seed of the draft. After wait, look shows six moments of the clip: compare the first and the last for the same face, the same lines and colours, and say honestly when it stood still. To go on where it ended: do_more(what=\"keep_frame\"), then this card again with the next action. A wish with several actions is several clips. save_as with place gif or webp gives something to post. It is no hand-made animation, and clips are silent.",
  "card.make_it_move.words": "何が起きるか",
  "card.make_it_move.picture": "あなたの絵",
  "card.make_it_move.avoid": "避けたいもの",

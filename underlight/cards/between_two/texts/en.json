@@ -5,6 +5,7 @@
  "card.between_two.doing": "is joining pictures",
  "card.between_two.poses": "Pictures in a row",
  "card.between_two.part.begin": "From one picture to the next",
+ "card.between_two.how": "settings.poses: two to eight pictures in their order, each with the seconds until the next: [{{\"version\": \"v1\", \"seconds\": 2}}, {{\"version\": \"v3\"}}]. A picture of another sheet has \"sheet\" too. Look at them first: the same person in the same place, seen from the same side, joins best; far apart they melt into each other. If a pose is missing, make it from the first picture with change_by_words. The prompt says how one gets from the first to the last, in order. loop true returns to the first.",
  "card.between_two.words": "What happens",
  "card.between_two.picture": "Your picture",
  "card.between_two.avoid": "not wanted",

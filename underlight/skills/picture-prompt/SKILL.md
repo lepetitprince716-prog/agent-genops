@@ -45,6 +45,7 @@ Read the card of the model in `models/` before the first word. It says which lan
 - [One marked place, with Anima](models/anima_place.md): when only that place of a picture is drawn anew
 - [One marked place, with MOSS-Image Edit](models/moss_place.md): when it is changed by an instruction
 - [A whole picture, with MOSS-Image Edit](models/moss_change.md), [FLUX.2 klein](models/klein_change.md) or [Qwen-Image 2.1](models/qwen_change.md): another place, season, hour or medium, by an instruction
+- [A picture that begins to move, with Wan 2.2](models/wan.md): short clips from a finished picture
 - [The colours of a drawing, with Anima](models/anima_colours.md): when it colours lines that are there already
 
 No card for this model? Newer models read whole sentences. The anime models of the SDXL family (Illustrious, NoobAI, Pony) read short tags separated by commas. If you can look things up, read what its maker wrote about prompts. Say that you are working without a card.
