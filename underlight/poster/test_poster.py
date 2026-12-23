@@ -152,7 +152,13 @@ class PosterTest(unittest.TestCase):
 
     def test_a_browser_that_is_slow_to_go_does_not_hold_up_the_finished_page(self) -> None:
         folder, gone, really = self.work / f"slow-{os.getpid()}", threading.Event(), subprocess.Popen.wait
-        with mock.patch.object(subprocess.Popen, "wait", lambda process: gone.wait() and really(process)), mock.patch.object(browser, "_PATIENCE", 0.2):
+
+        def wait(process: subprocess.Popen, timeout: float | None = None) -> int:
+            if folder.name in str(process.args):
+                gone.wait()
+            return really(process, timeout)
+
+        with mock.patch.object(subprocess.Popen, "wait", wait), mock.patch.object(browser, "_PATIENCE", 0.2):
             page = render("<style>body{background:#00f}</style>", 20, 10, work_dir=folder, transparent=False)
             np.testing.assert_allclose(page[5, 10, :3], [0, 0, 1], atol=0.01)
             self.assertEqual(len(list(folder.iterdir())), 1)
