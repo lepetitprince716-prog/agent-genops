@@ -12,9 +12,11 @@ import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
 import { staged } from './stage/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
+import { partsOver } from './finish/parts.js'
+import { closer, closeUp, isClose, isLarger, largerOver } from './finish/larger.js'
 import { act } from './sign.js'
 import { askedBy, question, questionKey } from './guest.js'
-import { hold, save, take, takes, toolOn } from './taking.js'
+import { cardOf, hold, liesBeside, save, take, takes, toolOn } from './taking.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -34,11 +36,11 @@ view(() => {
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
-  body.toggle('tooled', Boolean(tool) && tool !== 'slipOn')
-  body.toggle('circling', tool === 'slipOn')
+  body.toggle('tooled', Boolean(tool) && !liesBeside(tool))
+  body.toggle('circling', liesBeside(tool))
   body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (drawing(version)) follow(version)
@@ -55,9 +57,10 @@ function withTool(tool, version, name) {
   const over = {
     staged,
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
+    partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
-  if (tool === 'slipOn') return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
+  if (liesBeside(tool)) return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
   return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
 }
 
@@ -73,12 +76,12 @@ function onItsWay(coming) {
 function picture(version, name) {
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
   const mover = desk.cards.find(card => card.envelope === 'move' && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
-  const drawnOver = isOver(version) && !isGone(version, name)
+  const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name)
   return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
       version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
-      mover && act('move', mover.name, { onclick: () => take(mover.id) })
+      large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : mover && act('move', mover.name, { onclick: () => take(mover.id) })
     ] : []))),
     seen(version, name), drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
@@ -93,7 +96,7 @@ function seen(version, name) {
       onload: event => { measured[name + version.picture] = event.target.naturalWidth / event.target.naturalHeight; show() },
       onerror: () => { gone.add(name + version.picture); show() }
     }))
-    return h('div', { class: 'view' }, isOver(version) ? over(version, whole, widest()) : whole)
+    return h('div', { class: 'view' }, isLarger(version) && isClose(version) ? closeUp(version, name) : isOver(version) ? over(version, whole, widest()) : whole)
   }
   if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
   if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
@@ -122,6 +125,12 @@ const slipOver = (version, name) => {
   })
   besideSlip = laid.words
   return laid
+}
+
+/** What a tool shows beside the picture lies on the sheet with the words. */
+function besides({ picture, beside }) {
+  besideSlip = beside
+  return picture
 }
 
 function lampOver(version, name) {

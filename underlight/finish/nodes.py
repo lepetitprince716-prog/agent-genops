@@ -99,7 +99,8 @@ class PutAllBack(io.ComfyNode):
         picture = whole.picture
         for piece, cut in zip(pieces, cuts, strict=True):
             picture = cutting.PutBack.execute(piece[:1], replace(cut, picture=picture), edge[0], True).args[0]
-        return io.NodeOutput(picture, whole)
+        told = {"text": "finish.done_one"} if len(cuts) == 1 else {"text": "finish.done", "count": len(cuts)}
+        return io.NodeOutput(picture, whole, ui={"underlight_facts": [{"moved": told}]})
 
 
 class Detail(io.ComfyNode):

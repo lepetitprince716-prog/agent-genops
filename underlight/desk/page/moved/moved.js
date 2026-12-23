@@ -17,9 +17,8 @@ const inWords = fact => fact?.text ? say(fact.text, fact) : fact
 
 const seen = new Set()
 
-/** The picture before lies over the new one, up to a line one can pull. The first time the line runs across by itself: what moves under it is what changed. */
-export function over(version, picture, width) {
-  const old = before(version), place = h('div', { class: 'over' })
+/** A line that is pulled across `place`. How far it stands is `--at` there, from 0 to 1; a touch sends it to the other side. */
+export function line(place) {
   const grip = h('button', { type: 'button', class: 'grip', role: 'slider', 'aria-label': say('moved.before'), 'aria-valuemin': '0', 'aria-valuemax': '100', onkeydown: event => {
     const step = { ArrowLeft: -.05, ArrowDown: -.05, ArrowRight: .05, ArrowUp: .05, Home: -1, End: 1 }[event.key]
     if (step) { event.preventDefault(); to(at + step) }
@@ -40,9 +39,15 @@ export function over(version, picture, width) {
     grip.onpointermove = move => { pulled ||= Math.abs(move.clientX - from) > 3; if (pulled) to(began + (move.clientX - from) / width) }
     grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; if (!pulled) { place.classList.add('glides'); to(at > .5 ? 0 : 1); setTimeout(() => place.classList.remove('glides'), 500) } }
   }
+  to(0)
+  return grip
+}
+
+/** The picture before lies over the new one, up to a line one can pull. The first time the line runs across by itself: what moves under it is what changed. */
+export function over(version, picture, width) {
+  const old = before(version), place = h('div', { class: 'over' }), grip = line(place)
   const image = h('img', { class: 'old', alt: '', draggable: 'false', src: pictureAt(nameOf(desk.sheet.id, old.id), old.picture, width) })
   place.append(picture, image, grip)
-  to(0)
   const key = nameOf(desk.sheet.id, version.id) + version.picture
   if (!seen.has(key)) {
     seen.add(key)

@@ -1,0 +1,21 @@
+{
+ "parts.looking": "絵を見ています",
+ "parts.mark.face": "顔を囲む",
+ "parts.mark.hand": "手を囲む",
+ "parts.face": "顔",
+ "parts.hand": "手",
+ "parts.count.face": "顔 {on} / {count}",
+ "parts.count.hand": "手 {on} / {count}",
+ "parts.none": "顔が見つかりません。絵の上で囲んでください。",
+ "parts.hands": "手はたいてい良くなりますが、いつもとは限りません。元の絵は残ります。",
+ "parts.keeps": "元に近い",
+ "parts.new": "大きく変わる",
+ "parts.draw": "描き直す",
+ "parts.seconds": "約 {count} 秒",
+ "parts.minutes": "約 {count} 分",
+ "larger.fills": "{paper} いっぱいに印刷できます",
+ "larger.screen": "画面向き。印刷では小さめ",
+ "larger.too_large": "大きすぎてメモリに入りません",
+ "larger.real_size": "原寸で見る",
+ "larger.whole": "全体を見る"
+}

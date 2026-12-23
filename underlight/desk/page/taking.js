@@ -17,7 +17,13 @@ export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_l
 /** What has to be done before this card can take the picture on the table. */
 export const comesFirst = card => takes(card, 'areas') && top()?.picture && !isDrawing(top()) ? linesCard() : null
 
-const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn' }
+const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn' }
+
+/** Some leave the picture where it is and lie beside it with what one chooses. */
+export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn'].includes(tool)
+
+/** The card a tool belongs to. */
+export const cardOf = tool => desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
 
 export const held = () => desk.cards.find(card => card.id === desk.hand) ?? null
 

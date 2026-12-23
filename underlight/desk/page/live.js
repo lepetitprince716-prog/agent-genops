@@ -4,7 +4,7 @@ import { desk, drawnFromWords, followTop, listenToHand, show, top, turnedSince }
 import { act, lift } from './actions.js'
 import { dials, valueOf } from './dials.js'
 
-const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'savingOn']
+const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'partsOn', 'largerOn', 'savingOn']
 const acts = new Set(), steps = []
 
 const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }

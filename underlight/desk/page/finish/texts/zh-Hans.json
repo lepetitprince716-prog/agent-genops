@@ -1,0 +1,21 @@
+{
+ "parts.looking": "正在看这张图",
+ "parts.mark.face": "圈一张脸",
+ "parts.mark.hand": "圈一只手",
+ "parts.face": "脸",
+ "parts.hand": "手",
+ "parts.count.face": "脸 {on} / {count}",
+ "parts.count.hand": "手 {on} / {count}",
+ "parts.none": "这里没找到脸，可以在图上自己圈。",
+ "parts.hands": "手多半会变好，不是每次都行。原来的图还留着。",
+ "parts.keeps": "更像原来",
+ "parts.new": "改得更多",
+ "parts.draw": "重画这些",
+ "parts.seconds": "大约 {count} 秒",
+ "parts.minutes": "大约 {count} 分钟",
+ "larger.fills": "够印满 {paper}",
+ "larger.screen": "屏幕上看够了，印出来不大",
+ "larger.too_large": "太大，内存放不下",
+ "larger.real_size": "看原大",
+ "larger.whole": "看整张"
+}

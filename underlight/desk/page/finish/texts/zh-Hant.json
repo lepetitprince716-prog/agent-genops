@@ -1,0 +1,21 @@
+{
+ "parts.looking": "正在看這張圖",
+ "parts.mark.face": "圈一張臉",
+ "parts.mark.hand": "圈一隻手",
+ "parts.face": "臉",
+ "parts.hand": "手",
+ "parts.count.face": "臉 {on} / {count}",
+ "parts.count.hand": "手 {on} / {count}",
+ "parts.none": "這裡沒找到臉，可以在圖上自己圈。",
+ "parts.hands": "手多半會變好，不是每次都行。原本的圖還留著。",
+ "parts.keeps": "更像原來",
+ "parts.new": "改得更多",
+ "parts.draw": "重畫這些",
+ "parts.seconds": "大約 {count} 秒",
+ "parts.minutes": "大約 {count} 分鐘",
+ "larger.fills": "夠印滿 {paper}",
+ "larger.screen": "螢幕上看夠了，印出來不大",
+ "larger.too_large": "太大，記憶體放不下",
+ "larger.real_size": "看原大",
+ "larger.whole": "看整張"
+}

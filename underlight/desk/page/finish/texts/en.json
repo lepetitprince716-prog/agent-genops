@@ -1,0 +1,21 @@
+{
+ "parts.looking": "Looking at the picture",
+ "parts.mark.face": "Circle a face",
+ "parts.mark.hand": "Circle a hand",
+ "parts.face": "Face",
+ "parts.hand": "Hand",
+ "parts.count.face": "Faces {on} of {count}",
+ "parts.count.hand": "Hands {on} of {count}",
+ "parts.none": "No face found here. Circle one on the picture.",
+ "parts.hands": "Hands often get better, not always. The old picture stays.",
+ "parts.keeps": "stays closer",
+ "parts.new": "changes more",
+ "parts.draw": "Draw them again",
+ "parts.seconds": "about {count} s",
+ "parts.minutes": "about {count} min",
+ "larger.fills": "fills {paper} in print",
+ "larger.screen": "for screens, small in print",
+ "larger.too_large": "more than memory holds",
+ "larger.real_size": "Real size",
+ "larger.whole": "Whole picture"
+}

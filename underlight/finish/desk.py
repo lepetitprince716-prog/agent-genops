@@ -48,12 +48,6 @@ def find_parts(
     return Answer(told, Next("make", {"card": CARD, "sheet": paper.id, "settings": {"picture": found.id, "places": [place.told() for place in chosen or seen]}}, call.say("finish.next.make")) if seen else None)
 
 
-@operation(doors=("page",))
-def name_parts(call: Call, places: Annotated[list[dict[str, Any]], "The chosen places."]) -> Answer:
-    """The places in words, such as "2 faces, 1 hand"."""
-    return Answer({"words": _in_words(call, places)})
-
-
 def _in_words(call: Call, given: Any) -> str:
     from . import places
 

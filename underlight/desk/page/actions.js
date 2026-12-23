@@ -50,7 +50,7 @@ async function send(name, given) {
   if (drawn) {
     desk.unsent = desk.letterOut = desk.turning = desk.connecting = false
     desk.next = desk.hand = ''
-    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.savingOn = ''
+    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.partsOn = desk.largerOn = desk.savingOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
   }
@@ -163,7 +163,7 @@ export async function fetchFirst(model, given) {
 
 async function keepForLater(name, given) {
   const kept = await act('draw_when_ready', { do: name, given })
-  if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
+  if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.partsOn = desk.largerOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
   show()
 }
 

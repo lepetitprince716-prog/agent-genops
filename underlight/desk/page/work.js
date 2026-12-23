@@ -8,7 +8,7 @@ import { controls } from './controls.js'
 import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { accept, comesFirst, held, toolOn, writes } from './taking.js'
+import { accept, cardOf, comesFirst, held, liesBeside, toolOn, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { choicesOf, pickedFor } from './moved/moved.js'
@@ -150,7 +150,7 @@ view(() => {
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape))
   fill(lackPlace, lack?.bytes && [spoken(), lackKey(lack), kind, shape.id], () => lack?.bytes ? lackRow(lack, () => kind === 'rest' ? wanted() : forCard(shape)) : [])
   before.hidden = kind !== 'hand' && kind !== 'tool'
-  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), written = desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = !(shown && (written || desk.prompt !== null) && (who || kind === 'dials'))
@@ -197,8 +197,6 @@ const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'c
 head.append(headRest)
 say_.append(sayRest)
 
-const toolCard = tool => desk.cards.find(card => Object.values(card.takes).includes({ slipOn: 'mark', lampOn: 'lamps', lettersOn: 'poster', coloursOn: 'areas' }[tool]))
-
 const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: takeBack })
 
 function tops(kind, card, tool, version, begun) {
@@ -206,7 +204,7 @@ function tops(kind, card, tool, version, begun) {
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name)), tune()]
   if (kind === 'hand') return [h('h2', {}, card.name), h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))]
   if (tool === 'slipOn' && kind === 'tool') return h('h2', {}, say('desk.title.inside'))
-  if (kind === 'tool') return h('h2', {}, toolCard(tool)?.name ?? say('desk.save'))
+  if (kind === 'tool') return h('h2', {}, cardOf(tool)?.name ?? say('desk.save'))
   if (!['made', 'dials'].includes(kind)) return []
   return [
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),

@@ -2,6 +2,8 @@
  "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: age, beard, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
  "finish.next.make": "고른 곳을 다시 그려요.",
+ "finish.done_one": "한 곳을 다시 그렸어요. 나머지는 그대로예요.",
+ "finish.done": "{count}곳을 다시 그렸어요. 나머지는 그대로예요.",
  "finish.and": ", ",
  "finish.face": "얼굴 {count}개",
  "finish.faces": "얼굴 {count}개",
