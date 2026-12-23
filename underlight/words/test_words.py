@@ -98,7 +98,7 @@ class Reading(unittest.TestCase):
 
     def test_a_longer_word_goes_before_the_one_inside_it(self):
         self.assertIn(("男朋友", "boyfriend"), known_words("后面她男朋友累成狗"))
-        self.assertIn(("后面", "behind"), known_words("小美在前面自拍，后面她男朋友累成狗"))
+        self.assertIn(("后面", "in the background"), known_words("小美在前面自拍，后面她男朋友累成狗"))
         self.assertIn(("ガン見", "staring hard"), known_words("柴犬がガン見"))
         self.assertIn(("JK", "girl in a school uniform"), known_words("寝落ちしたJK"))
 
@@ -142,6 +142,12 @@ class English(unittest.TestCase):
     def test_lettering_comes_through_letter_for_letter(self):
         for answer in (' A poster with the words "Good morning"\n', " A poster\n", ' A poster with the words "早安"\n'):
             self.assertEqual(self.said("一张海报写着「早安」", answer)[0], 'A poster with the words "早安"' if '"' in answer else 'A poster, with the words "早安"')
+
+    def test_lettering_without_marks_comes_through_too_and_only_once(self):
+        for words, answer in (("牌子上写着营业中", 'A sign with the words "Open" reads, "营业中"'), ("牌子上写着营业中", 'A sign that says "营业中"'), ("営業中と書かれた看板", 'A sign that says "Open"'), ("영업중이라고 적힌 간판", "A sign")):
+            said = self.said(words, f" {answer}\n")[0]
+            self.assertEqual(len(LETTERING.findall(said)), 1, said)
+            self.assertIn(LETTERING.search(words)[0], said)
 
     def test_numbers_and_names_have_to_be_there(self):
         for words, bad, good in (("3 只猫", "Cats", "Three cats"), ("Mia 在画画", "A girl drawing a picture", "Mia is drawing a picture"), ("12 个苹果", "Apples", "12 apples")):
@@ -200,6 +206,7 @@ class English(unittest.TestCase):
         self.assertEqual((said, len(asked)), ("A Shiba Inu sleeps beside somebody", 2))
         self.assertEqual(unsure("隣で柴犬が寝ている", "safe, A Shiba Inu sleeps beside a gun"), ["gun"])
         self.assertEqual(unsure("我家老王在阳台", "My father on the balcony"), ["father"])
+        self.assertEqual(unsure("大叔靠着门睡着了", "A middle-aged man asleep leaning on the door"), [])
         self.assertEqual(unsure("一只黑猫蹲在古井边", "A black cat crouches beside an old well"), [])
 
     def test_what_is_missing_is_never_put_into_the_picture(self):

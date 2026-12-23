@@ -9,7 +9,7 @@ from functools import lru_cache
 from .mending import articles, is_light, mended, redescribed, undescribed
 from .places import is_absent, placed
 from .others import from_another
-from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, lost_names, names, perhaps_foreign, things, without_laughter
+from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, lost_names, names, of_one_sign, perhaps_foreign, things, without_laughter
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
@@ -210,6 +210,10 @@ def _lettered(words: str, english: str) -> str:
     put = _QUOTED.sub(lambda its: f'"{next(given, its[1])}"', english) if wanted else english
     if wanted:  # a word of the sentence itself it took for lettering
         put = _TOO_MUCH.sub(lambda its: its[0] if its[1] in wanted else "", put)
+    for one in {*wanted}:  # said twice, it is written twice
+        first, mark, rest = put.partition(f'"{one}"')
+        if wanted.count(one) == 1:
+            put = first + mark + re.sub(rf',? *(?:(?:that )?(?:reads?|says?|saying|reading|with the words?),? )?"{re.escape(one)}"', "", rest)
     left = [*given]
     return put + "".join(f', with the words "{one}"' for one in left)
 
@@ -226,7 +230,7 @@ def _counts(words: str, plain: str) -> bool:
     return all(number in said or said & {str(int(number)), *_COUNTED.get(str(int(number)), ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
 
 
-_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside"}
+_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside", "next", "background", "foreground"}
 _ALIKE = {word: group[0] for group in map(str.split, (
     "small little tiny mini", "large big huge giant enormous gigantic massive", "fat chubby plump overweight", "old elderly ancient aged antique", "stairs staircase steps stairway", "dusk evening sunset twilight sunsets",
     "dawn daybreak sunrise morning", "fog mist misty foggy haze hazy", "sleeping asleep sleepy napping nap doze dozing snoring sleep slept", "wet soaked soaking drenched", "holding hold held carrying carries",
@@ -265,7 +269,7 @@ def invented(words: str, english: str) -> list[str]:
     """Things in the English that no word of the sentence stands for, in a language we have a list of. The encoder heard them wrong: it made a gun of `ガン見`."""
     if language(words) == "other":
         return []
-    asked = {part[:4] for _, its in known_words(words) for part in _parts_of(its)}
+    asked = {part[:4] for its in [*(its for _, its in known_words(words)), of_one_sign(words)] for part in _parts_of(its)}
     found = []
     for word in re.findall("[a-z]+", LETTERING.sub(" ", english).lower()):
         thing = next((one for one in (word, word.removesuffix("s")) if one in things()), "")

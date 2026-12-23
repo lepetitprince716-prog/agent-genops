@@ -145,7 +145,7 @@ def _known_in(words: str, its: Language) -> list[tuple[str, str]]:
     return [*found.items()]
 
 
-_BEGINS_WITH = {"前面": "in front", "后面": "behind", "旁边": "beside", "左边": "on the left", "右边": "on the right", "远处": "in the distance", "中间": "in the middle"}
+_BEGINS_WITH = {"前面": "in the foreground", "后面": "in the background", "旁边": "beside", "左边": "on the left", "右边": "on the right", "远处": "in the distance", "中间": "in the middle"}
 _WHERE_FIRST = re.compile(rf"(?:^|[，。、；,\s])(?:在)?({'|'.join(_BEGINS_WITH)})")
 """`后面她男朋友累成狗`: where somebody is stands before them, and belongs to no thing."""
 
@@ -182,7 +182,11 @@ def _before() -> dict[str, str]:
     return json.loads((HERE / "before.json").read_text(encoding="utf-8"))
 
 
-_NO_THINGS = frozenset("one two three four five six seven eight nine ten many some several covered floor character sign word words style person people somebody nobody restaurant counter side top".split())
+_NO_THINGS = frozenset("one two three four five six seven eight nine ten many some several covered floor character sign word words style person people somebody nobody restaurant counter side top "
+    "around above below between beyond beside bedside alone together lost built perched reflected collapsed concentrated countless happily lazily lazy quietly secretly silently silent slowly anxious bored brave blurred blurry bald clear cool cover dejected delicate damp dense "
+    "desolate disappointed distant drunk excited fantastic fierce gentle graduation grumpy happy heavy hidden high low hungry kind lovely lush luxurious majestic magnificent mighty milk mischievous naughty nervous nostalgic overcast plain precious proud relaxed realistic romantic "
+    "rough sacred scared serious silly simple solemn sparse strange surprised terrified troubled tan translucent ugly wistful dreamy dreamlike epic face field home inside kind".split()
+)
 
 
 @lru_cache(maxsize=1)
@@ -190,6 +194,16 @@ def things() -> frozenset[str]:
     """What can be seen, by one English word of our lists."""
     english = (its.split(",")[0] for each in ("zh", "ja", "ko") for its in _known(each)[1].values())
     return frozenset(its for its in english if re.fullmatch("[a-z]{3,}", its) and not its.endswith("ing") and not is_light(its)) - _NO_THINGS
+
+
+def of_one_sign(words: str) -> str:
+    """The English of single signs. In `known/` they would be found inside longer words; here they only excuse a thing in an answer."""
+    return " ".join(english for signs, english in _one_sign().items() if {*signs} & {*without_lettering(words)})
+
+
+@lru_cache(maxsize=1)
+def _one_sign() -> dict[str, str]:
+    return json.loads((HERE / "one_sign.json").read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)

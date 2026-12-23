@@ -7,6 +7,7 @@ Anima and its relatives read only English. Somebody who writes in another langua
 | `reading.py` | in which language somebody wrote, what is lettering, which words of it are known |
 | `known/<language>.json` | everyday words for pictures with their English |
 | `before.json` | signs that describe the known word right behind them, such as `胖` in `胖橘猫` |
+| `one_sign.json` | what a single sign may stand for, so that a door in the English of `靠着门` is not taken for an invention |
 | `places.py` | makes one of a thing and the word for where it is, `雪の上` on the snow, and sets the English right where it says under; `우산 없이` becomes no umbrella, which is never put back into an answer |
 | `mending.py` | puts what an answer left out back: a describing word before its thing, a time or a deed at the end |
 | `signs.py` | letters that shall stand in the picture itself; `WRITES` says which model writes which script right, a drawn and counted fact, one line for each model |

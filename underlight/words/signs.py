@@ -19,7 +19,7 @@ _HAN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
 
 
 def signs(words: str) -> list[str]:
-    return [next(filter(None, found.groups())).strip() for found in LETTERING.finditer(words) if found[0][0] not in _TITLES or WRITTEN_THERE.search(words[:found.start()]) or ABOUT_A_SIGN.match(words[found.end():])]
+    return [*dict.fromkeys(next(filter(None, found.groups())).strip() for found in LETTERING.finditer(words) if found[0][0] not in _TITLES or WRITTEN_THERE.search(words[:found.start()]) or ABOUT_A_SIGN.match(words[found.end():]))]
 
 
 def unwritten(writing: str, words: str) -> list[str]:
