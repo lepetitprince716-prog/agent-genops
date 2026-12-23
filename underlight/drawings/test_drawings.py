@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import sys
@@ -156,6 +157,7 @@ class Files(unittest.TestCase):
         self.assertEqual(shadow.shadow.shape, (90, 120, 3))
         self.assertEqual(names, [("Flats", "normal"), ("Shadow", "multiply"), ("Light", "screen"), ("Lines", "normal")])
 
+    @unittest.skipUnless(importlib.util.find_spec("av"), "PyAV reads 16 bits, and ComfyUI brings it")
     def test_sixteen_bits_stay_sixteen(self) -> None:
         rng = np.random.default_rng(1)
         values = (np.asarray(house(), np.uint16) * 257 - rng.integers(0, 200, (400, 400, 3))).clip(0, 65535).astype(np.uint16)

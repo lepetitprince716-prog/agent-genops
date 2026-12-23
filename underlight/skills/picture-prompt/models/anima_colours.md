@@ -11,4 +11,4 @@ The model sees the lines and paints between them. Your words say what each thing
 - Plain colour names work best: `navy blue`, `ochre`, `pale green`. Hex codes and names of paints do not.
 - Two things of one kind need a place: `the left figure in a deep blue cloak, the right figure in a crimson robe`.
 - No words for light, shading, brush or paper. The result becomes flat areas anyway.
-- 30 to 70 words are enough. A wrong single area is repaired faster with `colour_areas` than with another try.
+- 30 to 70 words are enough. A wrong single area is put right faster by changing that area afterwards than by another try.
