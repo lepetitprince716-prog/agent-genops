@@ -15,17 +15,11 @@
  "colours.words": "也可以说出颜色，让模型来铺",
  "colours.go": "上色",
  "colours.strength": "跟线强度",
- "colours.open": "上色",
- "colours.change": "改颜色",
- "colours.lines": "变成线稿",
- "colours.lines.drawn": "画",
- "colours.lines.photo": "照片",
  "colours.bring": "拿一张画或图片进来",
  "colours.drop": "在这里松手。纸上的画会从纸上取下来。",
  "colours.bringing": "正在放到桌上",
  "colours.close": "补缺口",
  "colours.close_how": "在线断开的地方画一笔",
  "colours.leaks": "线上有缺口，颜色流到外面去了",
- "colours.still": "还有别的缺口，再补一笔",
- "colours.lines.which": "原图是"
+ "colours.still": "还有别的缺口，再补一笔"
 }

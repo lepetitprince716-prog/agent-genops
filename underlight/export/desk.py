@@ -81,10 +81,14 @@ def show_save(
     wanted = paper.version(version)
     if goes.id in DRAWN and not _own(call, wanted, goes.id):
         goes = places()["mine"]
-    told: dict[str, Any] = {"colours": wanted.card == "flat_colours",
-        "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
+    told: dict[str, Any] = {
+        "colours": wanted.card == "flat_colours", "place": goes.id, "kind": goes.kind, "places": [_shape(places()[name]) for name in (*SHOWN, *(name for name in DRAWN if _own(call, wanted, name)))], "folder": known.get("folder") or str(saving.pictures_folder()),
         "enlarge": ENLARGE if _can_enlarge() else "",
     }
+    if place and goes.id in DRAWN:
+        lines = _own(call, wanted, "clear")
+        seen = _jpeg(_small(_on_white(_opened(str(lines), lines.stat().st_mtime_ns, lines.stat().st_size))), 88)
+        return Answer({**told, "picture": "data:image/jpeg;base64," + base64.b64encode(seen).decode(), "window": None, "only_places": False})
     if not place or goes.target is None:
         return Answer({**told, "picture": "", "window": None, "only_places": not place})
     if at:

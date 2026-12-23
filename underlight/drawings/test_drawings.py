@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import base64
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -140,7 +142,7 @@ class OnTheDesk(unittest.TestCase):
         self.assertEqual(told.exception.code, "wrong_line")
 
     def test_the_layers_are_there_however_soon_they_are_saved(self) -> None:
-        from underlight.export.desk import save_as
+        from underlight.export.desk import save_as, show_save
 
         paper = self.bring(house())
         with mock.patch.object(desk, "_layers"):
@@ -149,6 +151,10 @@ class OnTheDesk(unittest.TestCase):
         saved = Path(save_as(self.call, paper.id, place="layers", folder=str(self.root)).result["file"])
         self.assertEqual([layer.name for layer in read_psd(saved).layers], ["Flats", "Lines"])
         self.assertNotIn("red", saved.name)
+        shown = show_save(self.call, paper.id, place="clear").result
+        self.assertEqual([place["id"] for place in shown["places"]][-1], "clear")
+        lines = Image.open(io.BytesIO(base64.b64decode(shown["picture"].split(",")[1])))
+        self.assertGreater(min(lines.getpixel((5, 5))), 250)
         clear = Path(save_as(self.call, paper.id, place="clear", folder=str(self.root)).result["file"])
         self.assertEqual(Image.open(clear).mode, "RGBA")
         with self.assertRaises(Trouble):
