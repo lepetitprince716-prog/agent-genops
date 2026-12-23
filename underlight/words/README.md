@@ -6,6 +6,7 @@ Anima and its relatives read only English. Somebody who writes in Chinese, Japan
 |---|---|
 | `reading.py` | in which language somebody wrote, what is lettering, which words of it are known |
 | `known/<language>.json` | everyday words for pictures with their English |
+| `names.py`, `names.json` | names of people and how they are read: surnames and signs of Chinese names, common Japanese and Korean names |
 | `shots.json` | the examples the encoder is shown, in the language of the sentence |
 | `english.py` | asks, looks at the answer, asks in another way, or gives up with `NotUnderstood` |
 | `node.py` | `UnderlightInEnglish`, the node in the drawing |
@@ -17,7 +18,7 @@ Anima and its relatives read only English. Somebody who writes in Chinese, Japan
 
 What an AI writes is never translated. A model that reads the sentence itself gets the sentence. A sentence that is mostly English keeps its English, and only the rest is put into it.
 
-An answer is used when it is not empty, endless, repeated or a copy of an example, has no foreign letters, and still has the numbers and the Latin names of the sentence. What stands in quotation marks is put back letter for letter. Of several answers the one that lost the fewest known words wins.
+An answer is used when it is not empty, endless, repeated or a copy of an example, has no foreign letters, and still has the numbers and the Latin names of the sentence. What stands in quotation marks is put back letter for letter. A name is read by `names.py` and has to come through whole. Of several answers the one that lost the fewest known words wins.
 
 ## Adding words
 
@@ -29,4 +30,5 @@ The encoder is small and invents what it does not know: without the list, bubble
 - An entry that comes through is searched by its first four letters, so `bookstore` counts for `bookshop`.
 - ComfyUI hands the same objects to every node that saves. A copy in `as_drawn` would leave the sentence in the picture.
 - The node never comes from ComfyUI's cache, or the sheet would never hear of the English.
-- On an RTX 5080 the sentences of a set of sixty pictures cost about a second each at most. On a processor alone one takes 5 to 30 seconds.
+- A guest from the examples, such as the penguin, is caught by `_GUESTS`. A new example that brings another thing along needs it there.
+- On an RTX 5080 a sentence costs about a second, on a processor alone 5 to 30 seconds. One that is asked for again costs that much more.

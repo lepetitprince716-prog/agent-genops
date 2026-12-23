@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import re
 from functools import lru_cache
-from itertools import groupby
 from pathlib import Path
 from typing import Literal
+
+from .names import names_in
 
 Language = Literal["zh", "ja", "ko"]
 HERE = Path(__file__).resolve().parent
@@ -51,14 +52,30 @@ def known_words(words: str) -> list[tuple[str, str]]:
     return _known_in(without_lettering(words), language(words))
 
 
-def _known_in(text: str, its: Language) -> list[tuple[str, str]]:
-    found: list[tuple[str, str]] = []
-    pattern, english = _known(its)
-    for match in pattern.finditer(text.translate(_TRADITIONAL) if its == "zh" else text):
-        said = text[match.start():match.end()]
-        if said not in (word for word, _ in found):
-            found.append((said, english[match[0]]))
-    return found
+def names(words: str) -> list[tuple[str, str]]:
+    its = language(words)
+    text = _simplified(without_lettering(words), its)
+    return [(without_lettering(words)[at:at + len(name)], english) for at, name, english in _names_in(text, its)]
+
+
+def _known_in(words: str, its: Language) -> list[tuple[str, str]]:
+    text, english = _simplified(words, its), _known(its)[1]
+    people = {at: (name, its_english) for at, name, its_english in _names_in(text, its)}
+    for at, (name, _) in people.items():
+        text = text[:at] + " " * len(name) + text[at + len(name):]
+    places = {match.start(): (match[0], english[match[0]]) for match in _known(its)[0].finditer(text)} | people
+    found = {words[at:at + len(word)]: its_english for at, (word, its_english) in sorted(places.items())}
+    return [*found.items()]
+
+
+def _names_in(text: str, its: Language) -> list[tuple[int, str, str]]:
+    """A word that is at least as long and begins at the same place is no name: a prince is not Mr Wang."""
+    pattern = _known(its)[0]
+    return [found for found in names_in(text, its) if not (word := pattern.match(text, found[0])) or len(word[0]) < len(found[1])]
+
+
+def _simplified(text: str, its: Language) -> str:
+    return text.translate(_TRADITIONAL) if its == "zh" else text
 
 
 @lru_cache(maxsize=None)

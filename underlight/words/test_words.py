@@ -5,7 +5,7 @@ from pathlib import Path
 from underlight.words import BY, NODE, PLAIN, is_foreign, language
 from underlight.words.arriving import as_drawn
 from underlight.words.english import NotUnderstood, goes_on, in_english
-from underlight.words.reading import known_words
+from underlight.words.reading import known_words, names
 
 HERE = Path(__file__).parent
 
@@ -42,8 +42,19 @@ class Reading(unittest.TestCase):
         self.assertEqual(known_words("비밀 용기 산업"), [])
 
     def test_one_sign_in_a_japanese_name_or_a_longer_word_is_not_that_word(self):
-        self.assertEqual(known_words("千夏が列車を待つ"), [("待つ", "waiting")])
+        self.assertEqual(known_words("千夏が列車を待つ"), [("千夏", "Chinatsu"), ("列車", "train"), ("待つ", "waiting")])
         self.assertEqual(known_words("夏の海"), [("夏", "summer"), ("海", "sea")])
+
+    def test_names_of_people_are_read_and_not_guessed(self):
+        for words, people in {
+            "陈默修一台旧收音机": ["Chen Mo"], "陳默在喝茶": ["Chen Mo"], "王小美在海边": ["Wang Xiaomei"], "猫和张晓明": ["Zhang Xiaoming"], "小红和小明在下棋": ["Xiaohong", "Xiaoming"],
+            "田中千夏さんと猫": ["Tanaka Chinatsu"], "小林君が走る": ["Kobayashi"], "ハルカとミク": ["Haruka", "Miku"], "김민수가 비 오는 날": ["Kim Minsu"], "수진이가 고양이와": ["Sujin"],
+        }.items():
+            self.assertEqual([english for _, english in names(words)], people, words)
+
+    def test_a_word_that_looks_like_a_name_is_none(self):
+        for words in ("王子和公主", "孙女", "朱红色的门", "韩国的街道", "高明的医生", "胡萝卜", "小红花", "小雨", "夏の海", "スイカ", "지우개", "서울"):
+            self.assertEqual(names(words), [], words)
 
     def test_every_list_is_in_plain_english(self):
         for language_ in ("zh", "ja", "ko"):
@@ -88,6 +99,9 @@ class English(unittest.TestCase):
         self.assertEqual((said, len(asked)), ("An otter wearing a scarf", 2))
         self.assertIn("Idea: 戴 scarf 的水獭\n", asked[1])
         self.assertEqual(self.said("戴围巾的水獭", " An otter\n", " A thing\n")[0], "An otter")
+
+    def test_a_name_has_to_come_through_whole(self):
+        self.assertEqual(self.said("陈默在喝茶", " Chen Mei is drinking tea\n", " Chen Mo is drinking tea\n")[0], "Chen Mo is drinking tea")
 
     def test_another_form_of_a_word_is_the_same_word(self):
         for words, answer in {"坐在屋顶上": "Someone sits on a roof", "骑马的人": "Someone rides a horse", "奔跑的狗": "A dog runs", "挥手": "Someone waves", "游泳": "Someone swims", "小狗": "Puppies", "书店": "A bookstore"}.items():

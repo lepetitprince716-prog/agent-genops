@@ -6,7 +6,7 @@ import re
 from collections.abc import Callable
 from functools import lru_cache
 
-from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, known_words, language, lettering
+from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, known_words, language, lettering, names
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
@@ -69,12 +69,13 @@ def _pieces(line: str, ask: Ask) -> str:
 def _whole(words: str, ask: Ask) -> str:
     words = words.strip()
     alone = known_words(words)
+    people = {english for _, english in names(words)}
     tries: list[tuple[int, str]] = []
     lost = alone
     for way in (_as_it_is, _with_english_words_in_it, _clause_by_clause):
         if (answer := way(words, lost, ask)) is None or (english := _usable(words, answer)) is None:
             continue
-        lost, strayed = _lost(alone, english), _strayed(alone, english, language(words))
+        lost, strayed = _lost(alone, english, people), _strayed(alone, english)
         if not lost and not strayed:
             return english
         tries.append((len(lost) + len(strayed), english))
@@ -180,21 +181,19 @@ def _counts(words: str, plain: str) -> bool:
 _SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "large", "small", "old", "people"}
 
 
-def _lost(known: Known, english: str) -> Known:
-    """Known words of which nothing arrived. A bookstore is a bookshop, and who sits is sitting."""
+def _lost(known: Known, english: str, people: set[str]) -> Known:
+    """Known words of which nothing arrived, and names that are not whole. A bookstore is a bookshop, and who sits is sitting."""
     said = {word[:4] for word in _parts_of(english)}
-    return [(word, its) for word, its in known if (parts := _parts_of(its)) and not {part[:4] for part in parts} & said]
+    return [(word, its) for word, its in known if (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said)]
 
 
-def _strayed(known: Known, english: str, its: str) -> set[str]:
+_GUESTS = {"penguin", "astronaut", "cat", "fox", "shiba", "puppy", "shrine", "maiden", "torii", "tofu", "sword", "umbrella", "keyboard", "qipao", "hanbok", "yukata", "library", "bamboo"}
+
+
+def _strayed(known: Known, english: str) -> set[str]:
     """Things out of the examples that nobody asked for. A penguin likes to come along."""
     asked = {part[:4] for _, one in known for part in _parts_of(one)}
-    return ({word[:4] for word in _parts_of(english)} & _in_examples(its)) - asked
-
-
-@lru_cache(maxsize=None)
-def _in_examples(its: str) -> frozenset[str]:
-    return frozenset(part[:4] for idea, _ in _shots(its) for _, english in known_words(idea) for part in _parts_of(english))
+    return {guest for guest in _parts_of(english) if guest in _GUESTS and guest[:4] not in asked}
 
 
 def _parts_of(english: str) -> set[str]:
