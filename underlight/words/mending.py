@@ -38,8 +38,15 @@ def mended(words: str, english: str, known: Known, lost: Known) -> str:
         if thing and (put := _put_before(english, its, thing)):
             english = put
         elif its not in left:
-            left.append(its)
+            left.append(" ".join([*_describing(words, word, known), its]))
+    left = [one for one in left if not any(other.startswith(f"{one} ") for other in left)]
     return articles(", ".join([english.rstrip(" ,"), *left[:_AT_MOST]]))
+
+
+def _describing(words: str, word: str, known: Known) -> list[str]:
+    """What stands right before a thing and describes it goes along with it."""
+    before = words[:max(words.find(word), 0)].rstrip()
+    return [its for other, its in known if before.endswith(other) and describes(its) and not describes(word)][:1]
 
 
 def _described(words: str, word: str, known: Known) -> str:

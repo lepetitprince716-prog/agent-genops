@@ -22,9 +22,10 @@ _COUNTED = {"1": ("one", "a", "an"), "2": ("two", "pair", "couple"), "3": ("thre
 _QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']")
 
 
+_TOO_MUCH = re.compile(r",? with the words? \"([^\"]*)\"")
 _YOUNG = re.compile(r"\b(a |the |)(?!(?:wo)?man|mother|father|parent|couple|sister|brother|her|his|it|friend)([a-z]+)'s baby\b", re.I)
 """A dragon's baby is drawn as a human one."""
-_OVER = re.compile(r"(\bhold(?:s|ing)? (?:an|the|his|her|its) umbrella) (?:to|for) ", re.I)
+_OVER = re.compile(r"(\bhold(?:s|ing)? (?:an|the|his|her|its) umbrella) (?:to|for) (?:(?:soak|shelter|cover|protect|shield|keep) (?=an? |the |his |her |its ))?", re.I)
 
 
 _PEOPLE = {"girl", "boy", "woman", "man", "child", "baby", "mother", "father", "grandmother", "grandfather", "sister", "brother", "student", "teacher", "doctor", "nurse", "chef", "waiter", "officer", "firefighter", "worker", "princess", "prince", "king", "queen", "knight", "witch", "wizard", "samurai", "soldier", "robot", "youngest", "granddaughter", "grandson", "friend"}
@@ -180,6 +181,8 @@ def _lettered(words: str, english: str) -> str:
     wanted = lettering(words)
     given = iter(wanted)
     put = _QUOTED.sub(lambda its: f'"{next(given, its[1])}"', english) if wanted else english
+    if wanted:  # a word of the sentence itself it took for lettering
+        put = _TOO_MUCH.sub(lambda its: its[0] if its[1] in wanted else "", put)
     left = [*given]
     return put + "".join(f', with the words "{one}"' for one in left)
 
@@ -212,9 +215,14 @@ def _lost(known: Known, english: str, people: set[str]) -> Known:
     """Known words of which nothing arrived, and names that are not whole. A bookstore is a bookshop, and who sits is sitting."""
     also = " ".join(_IS_ALSO[word] for word in re.findall("[a-z]+", english.lower()) if word in _IS_ALSO)
     said = {word[:4] for word in _parts_of(f"{english} {also}")}
-    return [(word, its) for word, its in known if (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said)]
+    return [(word, its) for word, its in known if not (its == "with the words" and '"' in english) and (its not in english if its in people else (parts := _parts_of(its)) and not {part[:4] for part in parts} & said or _day_missing(its, english))]
 
 
+def _day_missing(its: str, english: str) -> bool:
+    return bool(day := _DAY.search(its)) and day[0] not in english
+
+
+_DAY = re.compile(r"\b[A-Z][a-z]+day\b")
 _GUESTS = {"penguin", "astronaut", "cat", "fox", "shiba", "puppy", "shrine", "maiden", "torii", "tofu", "sword", "umbrella", "keyboard", "qipao", "hanbok", "yukata", "library", "bamboo"}
 
 

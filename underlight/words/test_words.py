@@ -130,6 +130,13 @@ class English(unittest.TestCase):
         said, asked = self.said("清晨，穿雨衣的猫在小雨里", " A cat in a raincoat\n")
         self.assertEqual((said, len(asked)), ("A cat in a raincoat, early morning, light rain", 1))
 
+    def test_small_slips_of_the_encoder_are_set_right(self):
+        for words, answer, good in (
+            ("给橘猫撑伞", "Holding an umbrella to soak an orange cat", "Holding an umbrella over an orange cat"), ("黒板に「本日」と書いてある", 'A blackboard reads "Today" with the words "ある"', 'A blackboard reads "本日"'),
+            ("周一早上的地铁", "A subway in the morning", "A subway in the morning, Monday morning"), ("빨간 목도리를 한 강아지", "A puppy", "A puppy, red scarf"),
+        ):
+            self.assertEqual(self.said(words, f" {answer}\n")[0], good)
+
     def test_people_who_each_do_something_are_put_into_english_one_after_the_other(self):
         said, asked = self.said("爷爷在下棋，妈妈在唱歌", " Grandfather is playing Chinese chess\n", " Mother is singing\n")
         self.assertEqual((said, len(asked)), ("Grandfather is playing Chinese chess, mother is singing", 2))
