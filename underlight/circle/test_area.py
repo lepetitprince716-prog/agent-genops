@@ -192,6 +192,13 @@ class Reaches(unittest.TestCase):
         self.assertEqual(found.share[200:].max(), 0)
         self.assertFalse(self.found().goes_on)
 
+    def test_what_is_told_holds_no_numpy_number_which_would_end_comfyui(self):
+        cases = {"inside": {"marked": area_of(400, 500, (140, 70, 340, 275))}, "beyond": {}, "everything": {"new": 1 - self.old}, "goes_on": {"marked": area_of(400, 500, (200, 100, 215, 115))}}
+        for case, given in cases.items():
+            told = self.found(**given).told()
+            self.assertEqual(told["text"], f"circle.reach.{case}")
+            self.assertLessEqual({type(value) for value in told.values()}, {str, int})
+
     def test_a_large_picture_is_measured_small_and_changed_to_the_same_edge(self):
         large = {name: np.kron(value, np.ones((3, 3, 1) if value.ndim == 3 else (3, 3), value.dtype)) for name, value in (("old", self.old), ("new", self.new), ("marked", self.mark), ("kept", self.nothing))}
         share = self.found(**large, edge=36).share
