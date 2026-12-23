@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -10,13 +11,14 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, tasks
+from ..machine import computer
 from ..models import catalogue, missing
 from . import card, state, trainers, words
 from .files import link, write, write_json
 from .recipes import Recipe
 
 ACTIVE = ("starting", "training", "waiting")
-_ROOM = 4_000_000_000
+ROOM = 4_000_000_000
 
 
 @operation(writes=True, offline=True)
@@ -45,7 +47,7 @@ def train_run(
 def standing(call: Call, job: state.Training) -> Answer:
     """How far the training is, in numbers and in one sentence."""
     run = job.run
-    told: dict[str, Any] = {"training": job.id, "name": job.name, "state": run.state, "step": run.step, "of": run.total, "versions": [v.id for v in run.versions], "say": _sentence(call, run)}
+    told: dict[str, Any] = {"training": job.id, "name": job.name, "state": run.state, "step": run.step, "of": run.total, "versions": [v.id for v in run.versions], "say": sentence(call, run)}
     if run.state == "training" and run.seconds_per_step:
         told["minutes_left"] = round((run.total - run.step) * run.seconds_per_step / 60, 1)
     if run.state == "failed":
@@ -57,7 +59,7 @@ def standing(call: Call, job: state.Training) -> Answer:
     return Answer(told, Next("train_status", {"training": job.id, "wait": True}, call.say("training.next.training")))
 
 
-def _sentence(call: Call, run: state.Run) -> str:
+def sentence(call: Call, run: state.Run) -> str:
     if run.state == "waiting":
         return call.say(f"training.run.waiting.{run.why}", who=call.say("training.someone") if run.who in ("", "?") else run.who)
     if run.state == "paused":
@@ -82,7 +84,7 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     if job.run is None:
         job = _prepare(job, recipe, place)
     # Written anew at every start: the models or the trainer may lie somewhere else by now.
-    write_json(place / "run" / "plan.json", asdict(plan_for(call, recipe, folder, job.trigger or job.id, job.run)))
+    write_json(place / "run" / "plan.json", asdict(plan_for(call, recipe, folder, job.trigger or job.id, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))))
     state.change_run(place, state="paused", trouble=None)
     _launch(call, place)
     job = _until(place, lambda run: run.state != "paused", 15)
@@ -97,8 +99,8 @@ def _ready(call: Call, recipe: Recipe, place: Path) -> Path:
         raise Trouble("training_model_missing", Repair("get_ready", {"model": recipe.bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
     if card.is_taken(call.places.data):
         raise Trouble("training_card_taken")
-    if shutil.disk_usage(place).free < _ROOM:
-        raise Trouble("training_disk_full", needs=str(round(_ROOM / 1e9)))
+    if shutil.disk_usage(place).free < ROOM:
+        raise Trouble("training_disk_full", needs=str(round(ROOM / 1e9)))
     return folder
 
 
@@ -113,15 +115,43 @@ def _prepare(job: state.Training, recipe: Recipe, place: Path) -> state.Training
             link(place / "pictures" / picture.file, file)
         write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
     steps, apart = recipe.steps(len(job.kept_pictures))
-    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, state="paused", why="new")))
+    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=card_name(), state="paused", why="new")))
 
 
-def plan_for(call: Call, recipe: Recipe, folder: Path, title: str, run: state.Run, device: Literal["cuda", "cpu"] = "cuda") -> trainers.Plan:
+def card_name() -> str:
+    return "RTX 5080" if card.practising() else computer().card.removeprefix("NVIDIA ").removeprefix("GeForce ")
+
+
+def seconds_per_step(call: Call, recipe: Recipe, card_gb: int) -> tuple[float, bool]:
+    """How long one step takes, and whether this computer measured it itself. Another card's time is not told: 0."""
+    here = card_name()
+    for job in state.recent(call):
+        if job.run and job.run.seconds_per_step and (job.recipe["id"], job.run.card_gb, job.run.card) == (recipe.id, card_gb, here):
+            return job.run.seconds_per_step, True
+    known = recipe.cards[str(card_gb)].get("seconds", {})
+    return next((seconds for name, seconds in known.items() if here.endswith(name)), 0), False
+
+
+def _shows(recipe: Recipe, aim: str, card_gb: int, trigger: str) -> list[dict[str, Any]]:
+    side = recipe.cards[str(card_gb)].get("shows")
+    if not side or not recipe.shows:
+        return []
+    idea = next(idea for idea in ideas(aim) if idea["id"] == recipe.shows["idea"])
+    drawn = {name: value for name, value in recipe.shows.items() if name != "idea"}
+    return [{"prompt": words.finished(idea[recipe.words["form"]], recipe.words["form"], trigger), "width": side, "height": side, "seed": idea["seed"], **drawn}]
+
+
+def ideas(aim: str) -> list[dict[str, Any]]:
+    """What is drawn to see whether something was learnt. None of it is in the person's pictures."""
+    return json.loads(Path(__file__).with_name("ideas.json").read_text(encoding="utf-8"))[aim]
+
+
+def plan_for(call: Call, recipe: Recipe, folder: Path, title: str, run: state.Run, shows: list[dict[str, Any]] | None = None, device: Literal["cuda", "cpu"] = "cuda") -> trainers.Plan:
     practice, chosen = folder == trainers.PRACTICE, recipe.cards[str(run.card_gb)]
     files = {key: _model_path(call, catalogue()["files"][file]["name"], practice) for key, file in recipe.files.items()} or {"model": str(folder / "model")}
     return trainers.Plan(
         recipe=recipe.told(), python=sys.executable if practice else str(trainers.python_of(folder)), source=str(folder if practice else folder / "source"), files=files, title=title,
-        total=run.total, save_every=run.save_every, settings={**recipe.settings, **chosen.get("settings", {})}, resolution=chosen["resolution"], device=device, practice=practice,
+        total=run.total, save_every=run.save_every, settings={**recipe.settings, **chosen.get("settings", {})}, resolution=chosen["resolution"], shows=shows or [], device=device, practice=practice,
     )
 
 
@@ -180,7 +210,7 @@ def _follow(call: Call, job: state.Training) -> None:
     def follow(progress: tasks.Progress) -> dict[str, Any]:
         while (now := state.load(place)).run.state in ACTIVE:
             try:
-                progress.at(now.run.step, state=now.run.state, say=_sentence(call, now.run))
+                progress.at(now.run.step, state=now.run.state, say=sentence(call, now.run))
             except tasks.Stopped:
                 order(place, "pause")
                 raise

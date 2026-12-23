@@ -11,7 +11,7 @@ from typing import Annotated, Any
 
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..files import write_json
-from . import HERE, environment, home, is_installed, pins, python_of, wanted
+from . import HERE, download_bytes, environment, home, is_installed, pins, python_of, wanted
 from .fetching import fetch, fetch_source
 
 _LONGEST_INSIDE = 145
@@ -23,7 +23,7 @@ def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
     pin = wanted(name)
-    return {"name": name, "download": _gigabytes(_download_bytes(pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin["licence"]}
+    return {"name": name, "download": _gigabytes(download_bytes(pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin["licence"]}
 
 
 @operation(writes=True, asks=_asks)
@@ -39,7 +39,7 @@ def get_trainer(
     running = _fetching(name)
     if running is None:
         root = _place_for(call, folder, pin)
-        running = tasks.start(call, "training_trainer", lambda progress: _install(root, name, pin, progress), total=_download_bytes(pin), name=name)
+        running = tasks.start(call, "training_trainer", lambda progress: _install(root, name, pin, progress), total=download_bytes(pin), name=name)
     return Answer({"name": name, "task": running.id}, Next("wait", {"id": running.id}, call.say("training.next.fetching")))
 
 
@@ -61,10 +61,6 @@ def remove_trainer(call: Call, name: Annotated[str, "sd-scripts, moss-thin-core 
 
 def _fetching(name: str) -> tasks.Task | None:
     return next((task for task in tasks.recent("training_trainer") if task.state == "running" and task.facts["name"] == name), None)
-
-
-def _download_bytes(pin: dict[str, Any]) -> int:
-    return sum(file["bytes"] for file in pin["files"]) + pin.get("packages_bytes", 0) + pin.get("source", {}).get("bytes", 0)
 
 
 def _disk_bytes(pin: dict[str, Any]) -> int:

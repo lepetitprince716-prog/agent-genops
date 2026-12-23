@@ -15,11 +15,19 @@ _A_HANDFUL = 6
 _WIDTH = 768
 
 
-@operation(writes=True)
+def _asks(call: Call, training: str = "", describer: bool = False, **_: Any) -> dict[str, Any] | None:
+    """A training begun on the page: nobody has asked the person yet whether an AI may look."""
+    job = state.read(call, training)
+    return None if describer or job.may_be_seen is not None or not job.looked_over else {"name": job.name, "count": len(job.kept_pictures)}
+
+
+@operation(writes=True, asks=_asks)
 def train_words(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
     write: Annotated[dict[str, str], 'Descriptions by picture number, for example {"4": "1girl, red coat, ..."}. Follow the guide in the answer.'] = {},
+    means: Annotated[dict[str, str], 'What you wrote, once more in the language the person speaks, by picture number: one short line each, so that they can check it. Leave it out when they speak English.'] = {},
+    shared: Annotated[str, "Once, with your first descriptions: what all these pictures have in common and you therefore never write, in the person's language and at most twelve words, for example: thick ink lines, flat colours, dotted shadows."] = "",
     show: Annotated[list[int], "Show these pictures with their descriptions again, to read or correct them."] = [],
     describer: Annotated[bool, "Let the small describer on this computer write all that are missing. Use it only when you cannot or may not see the pictures; it knows less than you."] = False,
     written_by: Annotated[str, "Your name."] = "",
@@ -31,21 +39,29 @@ def train_words(
     if not job.looked_over:
         raise Trouble("training_not_looked_over", Repair("train_check", {"training": job.id}), name=job.name)
     if (write or describer) and job.run:
-        raise Trouble("training_already_trained", Repair("train_pictures"), name=job.name)
+        raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
     place, form = state.folder(call, job.id), job.recipe["words"]["form"]
     if describer:
         return _by_itself(call, job, place)
+    if call.agreed and not job.may_be_seen:
+        job = state.change(place, lambda now: replace(now, may_be_seen=True))
+    if shared:
+        job = state.change(place, lambda now: replace(now, shared=" ".join(shared.split())[:120]))
     refused = []
     if write:
         good, refused = _sorted_out(call, job, write)
-        by = "person" if call.door == "page" else written_by or "AI"
-        job = state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=good[p.number], written_by=by) if p.number in good else p for p in now.pictures)))
-    blank = [p for p in job.kept_pictures if not p.words]
+        said = {int(number): " ".join(str(line).split())[:300] for number, line in means.items() if str(number).isdigit()}
+        by = written_by or "AI"
+        job = state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=good[p.number], written_by=by, means=said.get(p.number, ""), wish="") if p.number in good else p for p in now.pictures)))
+    blank = [p for p in job.kept_pictures if not p.words or p.wish]
     result: dict[str, Any] = {"training": job.id, "described": len(job.kept_pictures) - len(blank), "left": len(blank)}
     if refused:
         result["not_taken"] = refused
     if not write and not show:
         result["guide"] = words.guide(job.recipe["words"]["guide"])
+    if wishes := [{"number": p.number, "the_person_says": p.wish, "it_was": p.words} for p in job.kept_pictures if p.wish]:
+        result["to_correct"] = wishes
+        blank.sort(key=lambda p: not p.wish)
     again = [job.picture(entry["number"]) for entry in refused]
     chosen = [job.picture(number) for number in show] or [*again, *(p for p in blank if p not in again)][:_A_HANDFUL]
     if chosen and may_show(call, job):
@@ -56,7 +72,7 @@ def train_words(
     if blank and not may_show(call, job):
         return Answer(result, Next("train_words", {"training": job.id, "describer": True}, call.say("training.next.describer")))
     if blank:
-        return Answer(result, Next("train_words", {"training": job.id, "write": {str(p.number): "..." for p in chosen if not p.words}}, call.say("training.next.write")))
+        return Answer(result, Next("train_words", {"training": job.id, "write": {str(p.number): "..." for p in chosen if p in blank}}, call.say("training.next.write")))
     result["notes"] = notes(call, job, form)
     result["trigger"] = job.trigger
     return Answer(result, Next("train_run", {"training": job.id}, call.say("training.next.train")))
@@ -74,7 +90,7 @@ def notes(call: Call, job: state.Training, form: words.Form) -> list[str]:
 
 
 def _sorted_out(call: Call, job: state.Training, write: dict[str, Any]) -> tuple[dict[int, str], list[dict[str, Any]]]:
-    """What the person writes is always taken. An AI's text that would teach the wrong thing goes back with the reason."""
+    """A text that would teach the wrong thing goes back with the reason."""
     form, good, refused = job.recipe["words"]["form"], {}, []
     for given, text in write.items():
         if not str(given).isdigit() or not isinstance(text, str):
@@ -82,7 +98,7 @@ def _sorted_out(call: Call, job: state.Training, write: dict[str, Any]) -> tuple
         number = job.picture(int(given)).number
         text = words.tidy(text, form)
         wrong = words.faults(text, form, job.aim, job.trigger)
-        if text and (call.door == "page" or not wrong):
+        if text and not wrong:
             good[number] = text
         else:
             why = [call.say(f"training.words.{code}", words=meant) for code, meant in wrong or [("short", "0")]]
@@ -106,13 +122,12 @@ def _by_itself(call: Call, job: state.Training, place: Path) -> Answer:
         python, model = trainers.describer(call)
         blank = [p for p in job.kept_pictures if not p.words]
         running = tasks.start(call, "training_words", lambda progress: _describe(place, blank, python, model, progress), total=len(blank), unit="steps", training=job.id, name=job.name)
-    ended = tasks.wait(running.id, 35)
+    ended = tasks.wait(running.id, 0 if call.door == "page" else 35)
     if ended.trouble:
         raise Trouble.again(ended.trouble)
-    if ended.state == "running":
+    if ended.state != "done":
         return Answer({"training": job.id, "described": ended.done, "of": ended.total}, Next("train_status", {"training": job.id}, call.say("training.next.describing")))
     return Answer({"training": job.id, "described": ended.done}, Next("train_words", {"training": job.id, "show": [p.number for p in job.kept_pictures[:_A_HANDFUL]]}, call.say("training.next.read_some")))
-
 
 
 def describing(training: str) -> tasks.Task | None:

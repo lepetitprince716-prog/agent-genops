@@ -27,6 +27,7 @@ class Plan:
     save_every: int
     settings: dict[str, Any]
     resolution: int
+    shows: list[dict[str, Any]] = field(default_factory=list)
     device: Literal["cuda", "cpu"] = "cuda"
     practice: bool = False
 
@@ -45,7 +46,9 @@ class Seen:
     phase: Literal["starting", "training"] = "starting"
     step: int = 0
     seconds_per_step: float = 0
+    loss: float = 0
     versions: tuple[tuple[int, str], ...] = ()
+    samples: tuple[tuple[int, str], ...] = ()
     resume: str = ""
     resume_step: int = 0
     ended: Literal["", "finished", "stopped", "failed"] = ""
@@ -95,10 +98,14 @@ def wanted(name: str) -> dict[str, Any]:
     return known[name]
 
 
+def download_bytes(pin: dict[str, Any]) -> int:
+    return sum(file["bytes"] for file in pin["files"]) + pin.get("packages_bytes", 0) + pin.get("source", {}).get("bytes", 0)
+
+
 def needed(call: Call, name: str) -> Path:
     """The folder of this trainer, or the offer to fetch it."""
     if not is_installed(call, name):
-        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name)
+        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name, size=f"{download_bytes(wanted(name)) / 1e9:.1f}")
     return home(call) / name
 
 

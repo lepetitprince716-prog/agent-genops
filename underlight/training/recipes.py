@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -17,7 +17,10 @@ _CARD_GB = 0.92 * 1024
 
 @dataclass(frozen=True)
 class Recipe:
-    """One file of `recipes/`. `settings` and `data` go to the trainer in its own words, so nothing here knows a model by name."""
+    """One file of `recipes/`. `settings` and `data` go to the trainer in its own words, so nothing here knows a model by name.
+
+    `shows` is how the trainer draws a test picture on the way, for the card sizes that name its `shows` side in pixels.
+    """
 
     id: str
     version: int
@@ -42,6 +45,7 @@ class Recipe:
     cards: dict[str, dict[str, Any]]
     settings: dict[str, Any]
     data: dict[str, Any]
+    shows: dict[str, Any] = field(default_factory=dict)
 
     @property
     def smallest_card(self) -> int:

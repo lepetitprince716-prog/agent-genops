@@ -122,16 +122,22 @@ class Keeper:
         for step, path in seen.versions:
             # Pausing saves one more in between, which nobody needs to compare.
             if step % self.plan.save_every == 0:
-                known[step] = state.Version(f"v{step // self.plan.save_every}", step, Path(path).relative_to(self.place).as_posix())
+                known[step] = state.Version(f"v{step // self.plan.save_every}", step, self._inside(path))
+        samples = {sample.step: sample.file for sample in now.samples} | {step: self._inside(path) for step, path in seen.samples}
         fresh = {
             "versions": tuple(known[step] for step in sorted(known)),
             "state": "training" if seen.phase == "training" else now.state,
             "step": max(seen.step, now.resume_step),
             "seconds_per_step": round(seen.seconds_per_step, 3) or now.seconds_per_step,
+            "loss": round(seen.loss, 4) or now.loss,
+            "samples": tuple(state.Sample(step, path) for step, path in sorted(samples.items())),
             **({"resume": seen.resume, "resume_step": seen.resume_step} if seen.resume else {}),
         }
         if any(getattr(now, name) != value for name, value in fresh.items()):
             state.change_run(self.place, **fresh)
+
+    def _inside(self, path: str) -> str:
+        return Path(path).relative_to(self.place).as_posix()
 
     def _order(self) -> str:
         order = read_json(self.place / "run" / "order.json") or {}

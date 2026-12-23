@@ -18,7 +18,10 @@ Stage = Literal["check", "describe", "train", "compare", "keep", "kept"]
 
 @dataclass(frozen=True)
 class Picture:
-    """A copy made for training. `source` is where it came from and never leaves this computer."""
+    """A copy made for training. `source` is where it came from and never leaves this computer.
+
+    `words` is what the model reads, `means` the same in the person's language, `wish` a correction in that language that an AI has not taken up yet.
+    """
 
     number: int
     file: str
@@ -27,14 +30,23 @@ class Picture:
     height: int
     changes: tuple[str, ...] = ()
     kept: bool = True
-    doubt: str = ""
     words: str = ""
     written_by: str = ""
+    means: str = ""
+    wish: str = ""
 
 
 @dataclass(frozen=True)
 class Version:
     id: str
+    step: int
+    file: str
+
+
+@dataclass(frozen=True)
+class Sample:
+    """What the model drew on the way, always from the same words and the same seed."""
+
     step: int
     file: str
 
@@ -52,7 +64,10 @@ class Run:
     resume: str = ""
     resume_step: int = 0
     versions: tuple[Version, ...] = ()
+    samples: tuple[Sample, ...] = ()
     seconds_per_step: float = 0
+    loss: float = 0
+    card: str = ""
     why: str = ""
     who: str = ""
     trouble: dict[str, Any] | None = None
@@ -72,8 +87,8 @@ class Comparison:
 
     @property
     def missing(self) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-        """Column by column, so that ComfyUI loads each version once."""
-        return [(row, column) for column in self.columns for row in self.rows if f"{row['id']}/{column['id']}" not in self.cells]
+        """Row by row: the person can judge the first idea while the others are still being drawn."""
+        return [(row, column) for row in self.rows for column in self.columns if f"{row['id']}/{column['id']}" not in self.cells]
 
     @property
     def answered(self) -> bool:
@@ -85,6 +100,11 @@ class Comparison:
 
 @dataclass(frozen=True)
 class Training:
+    """`may_be_seen`: whether an AI outside this computer may look at the pictures, None until the person was asked.
+
+    `shared` is what all pictures have in common, in the person's words: it stays out of the descriptions and so becomes the style.
+    """
+
     id: str
     name: str
     aim: Aim
@@ -93,7 +113,8 @@ class Training:
     pictures: tuple[Picture, ...] = ()
     refused: tuple[dict[str, str], ...] = ()
     looked_over: bool = False
-    may_be_seen: bool = False
+    may_be_seen: bool | None = None
+    shared: str = ""
     run: Run | None = None
     comparison: Comparison | None = None
     strengths: Comparison | None = None
@@ -138,6 +159,11 @@ def home(call: Call) -> Path:
 
 def folder(call: Call, training: str) -> Path:
     return home(call) / training
+
+
+def page(call: Call, training: str) -> dict[str, str]:
+    """Where the person can watch and take part, while ComfyUI runs."""
+    return {"page": f"{call.comfy.url}/underlight/training/#{training}"} if call.comfy and call.door != "page" else {}
 
 
 def new(call: Call, name: str, aim: Aim, recipe: dict[str, Any], trigger: str) -> Training:
@@ -197,7 +223,7 @@ def _of(data: dict[str, Any]) -> Training:
     pictures = tuple(Picture(**{**p, "changes": tuple(p["changes"])}) for p in data.pop("pictures"))
     run = data.pop("run")
     if run:
-        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"])})
+        run = Run(**{**run, "versions": tuple(Version(**v) for v in run["versions"]), "samples": tuple(Sample(**s) for s in run.get("samples", ()))})
     sheets = {name: sheet and Comparison(**{**sheet, "columns": tuple(sheet["columns"]), "rows": tuple(sheet["rows"])})
               for name in ("comparison", "strengths") for sheet in [data.pop(name)]}
     return Training(**{**data, "refused": tuple(data["refused"])}, pictures=pictures, run=run, **sheets)

@@ -16,6 +16,7 @@ from .recipes import Recipe, choose, recipes
 _AREA = 3_000_000
 _AT_MOST = 5000
 _PATIENCE = 35
+INCOMING = "incoming"
 
 
 def _asks(call: Call, folder: str, name: str, may_see: bool = True, training: str = "", **_: Any) -> dict[str, Any]:
@@ -42,17 +43,17 @@ def train_pictures(
     if training:
         job = state.read(call, training)
     else:
-        recipe = _recipe(call, aim, base)
+        recipe = recipe_for(call, aim, base)
         job = state.new(call, name, aim, recipe.told(), recipe.trigger(_word(name)))
     place = state.folder(call, job.id)
     known = {picture.source for picture in job.pictures}
     fresh = [source for source in sources if str(source) not in known]
     if job.run and fresh:
-        raise Trouble("training_already_trained", Repair("train_pictures", {"folder": folder, "name": name}), name=job.name)
-    state.change(place, lambda now: replace(now, may_be_seen=may_see and call.agreed or now.may_be_seen, looked_over=now.looked_over and not fresh))
+        raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
+    state.change(place, lambda now: replace(now, may_be_seen=may_see if call.agreed else now.may_be_seen, looked_over=now.looked_over and not fresh))
     task = tasks.start(call, "training_pictures", lambda progress: _gather(place, fresh, progress), total=len(fresh), unit="steps", training=job.id, name=job.name)
-    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id}
-    if tasks.wait(task.id, _PATIENCE).state == "running":
+    told = {"training": job.id, "name": job.name, "base": call.say(f"training.base.{job.recipe['base']}"), "licence": call.say(f"training.terms.{job.recipe['base']}"), "task": task.id, **state.page(call, job.id)}
+    if tasks.wait(task.id, 0 if call.door == "page" else _PATIENCE).state == "running":
         return Answer(told, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
     if (ended := tasks.read(task.id)).trouble:
         raise Trouble.again(ended.trouble)
@@ -61,7 +62,7 @@ def train_pictures(
     return Answer({**told, "pictures": len(after.pictures), "not_taken": refused}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
 
 
-def _recipe(call: Call, aim: state.Aim, base: str) -> Recipe:
+def recipe_for(call: Call, aim: state.Aim, base: str) -> Recipe:
     if base and base not in {recipe.base for recipe in recipes().values()}:
         raise Trouble("training_no_recipe", given=base, aim=aim, known=", ".join(r.base for r in recipes().values() if r.aim == aim))
     memory = card.memory()
@@ -117,6 +118,8 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
             if shutil.disk_usage(place).free < 50_000_000:
                 raise Trouble("training_disk_full", needs="1") from error
             refused.append({"source": str(source), "why": "broken"})
+        if source.is_relative_to(place.parent / INCOMING):
+            source.unlink(missing_ok=True)
         done += 1
         progress.at(done)
         if done % 50 == 0:

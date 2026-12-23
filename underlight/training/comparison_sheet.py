@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 
 from ..hub import Call
 from . import contact, imaging, looking_over, state
+from .comparing import verdict, version_name
 from .files import read_json
 
 _THE_SAME, _FROM_THE_SET = 0.02, 0.97
@@ -43,11 +44,12 @@ def lay(call: Call, job: state.Training, place: Path, which: str, sheet: state.C
 
 
 def notes(call: Call, place: Path, sheet: state.Comparison) -> list[str]:
-    """Two things a person overlooks. Neither says whether the style was learnt."""
+    """Two things a person overlooks. Neither says whether the style was learnt: that is for their eyes, so the first is dropped once they have seen it."""
     last, notes = sheet.columns[-1]["id"], []
     change = [_difference(place / "sheet" / sheet.cells[f"{row['id']}/without"], place / "sheet" / sheet.cells[f"{row['id']}/{last}"]) for row in sheet.rows]
-    if float(np.median(change)) < _THE_SAME:
-        notes.append(call.say("training.note.the_same", version=last))
+    seen = sheet.answered and verdict(sheet)[2] != "not_learnt"
+    if not seen and float(np.median(change)) < _THE_SAME:
+        notes.append(call.say("training.note.the_same", version=version_name(call, last)))
     job = state.load(place)
     known = read_json(place / "traits.json") or {}
     pictures = [picture for picture in job.kept_pictures if picture.file in known]

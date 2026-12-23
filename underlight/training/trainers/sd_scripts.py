@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,9 @@ def command(plan: Plan, place: Path, part: int, resume: str, step: int) -> Comma
         "run_control": True,
         "console_log_simple": True,
     }
+    if plan.shows:
+        write_json(here / "shows.json", plan.shows)
+        settings |= {"sample_prompts": _slashed(here / "shows.json"), "sample_every_n_steps": plan.save_every, "sample_at_first": not resume}
     if plan.device == "cpu":
         settings["optimizer_type"] = "AdamW"
     if resume:
@@ -72,7 +76,9 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
         phase="starting" if status["state"] == "starting" else "training",
         step=status["progress"]["global_step"],
         seconds_per_step=status["speed"]["sec_per_step"] or 0,
+        loss=status["loss"]["average"] or 0,
         versions=tuple(sorted(versions.items())),
+        samples=tuple(sorted((int(found[1]), str(path)) for path in (here / "sample").glob("*.png") if (found := re.match(rf"{_NAME}_(\d+)_", path.name)))),
         resume=resume,
         resume_step=kept.get("step", 0) if resume else 0,
         ended=ended,

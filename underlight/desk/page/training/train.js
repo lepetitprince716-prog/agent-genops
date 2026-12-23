@@ -1,0 +1,87 @@
+import { fill, h } from '../dom.js'
+import { say, spoken, told } from '../server.js'
+import { act, kept, pictureAt, school, show } from './state.js'
+import { main, paper, quiet, sheet } from './parts.js'
+import { recipe } from './recipe.js'
+
+const GOING = ['starting', 'training', 'waiting']
+
+export const edge = data => ({ fact: data.run ? say(`training.page.run.${data.run.state}`, { minutes: Math.max(1, Math.round(data.run.seconds_left / 60)) }) : '', pictures: (data.run?.samples ?? []).slice(0, 1).concat((data.run?.samples ?? []).slice(1).slice(-1)).map(sample => sampleAt(data, sample)) })
+
+const sampleAt = (data, sample) => `/underlight/training/${data.id}/sample/${sample.step}`
+
+export function draw(place, data) {
+  const { run, before, busy } = data
+  const fetching = busy && ['training_trainer', 'download'].includes(busy.kind) ? busy : null
+  fill(place, [spoken(), data.id, run?.state, run?.why, run?.samples.length, run?.versions.length, before, fetching?.kind, school.busy, school.recipe, school.numbers, data.stage], () => {
+    const going = GOING.includes(run?.state)
+    return sheet('train', {
+      foot: foot(data, going, fetching)
+    },
+    h('div', { class: 'learning' }, ...pictures(data, going)),
+    h('div', { class: 'ruler' }, h('div', { class: 'grown' }), run && h('div', { class: 'marks' }, ...marks(run))),
+    h('p', { class: 'large tells', role: 'status' }),
+    h('div', { class: 'more-of-it' },
+      run && quiet(say('training.page.numbers'), () => { school.numbers = !school.numbers; show() }), quiet(say('training.page.recipe'), () => recipe.open(data))),
+    school.numbers && run && h('p', { class: 'numbers' }),
+    school.recipe && recipe.table(data))
+  })
+  const share = run ? run.step / run.total : fetching ? fetching.done / fetching.total : 0
+  place.querySelector('.ruler').style.setProperty('--share', share)
+  place.querySelector('.ruler').classList.toggle('fetching', Boolean(fetching))
+  const sentence = place.querySelector('.tells'), words = saying(data, fetching)
+  if (sentence.textContent !== words) sentence.textContent = words
+  const numbers = place.querySelector('.numbers')
+  if (numbers) numbers.textContent = say('training.page.numbers.line', { step: run.step, total: run.total, seconds: run.seconds_per_step.toFixed(2), loss: run.loss.toFixed(4), side: run.resolution, card: run.card })
+}
+
+function saying({ run, before, stage }, fetching) {
+  if (fetching) return say('training.page.fetching', { done: gigabytes(fetching.done), total: gigabytes(fetching.total) })
+  if (school.busy === 'train_run' && run && GOING.includes(run.state)) return say('training.page.saving')
+  if (run?.state === 'failed') return told(run.trouble).say
+  if (run) return run.say
+  if (before?.trouble) return told(before.trouble).say
+  if (before?.needs.length) return say('training.page.needs', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) })
+  return before?.say ?? (stage === 'describe' ? say('training.page.words_first') : '')
+}
+
+const gigabytes = bytes => new Intl.NumberFormat(spoken(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / 1e9)
+
+/** Left what it looks like without the style, right what it draws now, from the same words. Before the first one: the person's pictures. */
+function pictures(data, going) {
+  const [first, ...later] = data.run?.samples ?? []
+  const newest = later.at(-1)
+  const own = h('figure', {}, h('div', { class: 'four' }, ...kept(data).slice(0, 9).map(picture => h('img', { src: pictureAt(data, picture, 256), alt: '' }))), h('figcaption', {}, say('training.page.your_pictures', { count: data.kept })))
+  const left = first ? h('figure', {}, h('img', { src: sampleAt(data, first), alt: '' }), h('figcaption', {}, say('training.page.first'))) : own
+  const waits = paper(h('p', {}, say(first || !data.run || !going ? 'training.page.will_appear' : 'training.page.no_samples')))
+  const right = newest ? h('figure', {}, h('img', { src: sampleAt(data, newest), alt: '' }), h('figcaption', {}, say('training.page.newest', { step: newest.step }))) : h('figure', {}, waits)
+  return [left, h('span', { class: 'arrow' }), right]
+}
+
+function marks(run) {
+  const whole = Math.round(run.total / run.save_every)
+  return Array.from({ length: whole }, (_, n) => h('span', { class: run.versions.some(version => version.step === (n + 1) * run.save_every) ? 'saved' : '' }, say('training.page.version', { number: n + 1 })))
+}
+
+function foot(data, going, fetching) {
+  const { run, before, id } = data
+  if (fetching) return [h('p'), quiet(say('training.page.stop_fetching'), () => act('stop', { id: fetching.task }))]
+  if (going) return [h('p', {}, say('training.page.leave')), main(say('training.page.pause'), () => act('train_run', { training: id, do: 'pause' }), school.busy === 'train_run')]
+  if (run?.state === 'done') return [h('p'), main(say('training.page.see'), () => { school.here = 'compare'; show() })]
+  if (run) return [
+    h('p'),
+    run.versions.length > 0 && quiet(say('training.page.enough'), async () => { if (await act('train_run', { training: id, do: 'finish' })) { school.here = 'compare'; show() } }),
+    main(say('training.page.go_on'), () => act('train_run', { training: id }), school.busy === 'train_run')
+  ]
+  if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
+  return [h('p', {}, say('training.page.stop_any_time')), main(say('training.page.train'), () => act('train_run', { training: id }), Boolean(school.busy) || !before || Boolean(before.trouble))]
+}
+
+/** One click for all that is missing: when the first has arrived, the next begins. */
+async function fetchAll(needs) {
+  for (const need of needs) {
+    if (!await act(need.do, need.with)) return
+    while (school.data.busy) await new Promise(done => setTimeout(done, 1000))
+    if (school.data.before?.needs.some(other => other.do === need.do)) return
+  }
+}

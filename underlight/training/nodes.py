@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import hashlib
-import random
 from pathlib import Path
 
 from comfy_api.latest import io
@@ -56,23 +54,11 @@ class PracticePicture(io.ComfyNode):
     def execute(cls, words: str, seed: int, width: int, height: int, training: str, version: str, strength: float) -> io.NodeOutput:
         import numpy as np
         import torch
-        from PIL import Image, ImageDraw, ImageFilter
+
+        from .practice.painting import paint
 
         learnt = strength * min(1, int(version.removeprefix("v")) / 5) if version and _file(training, version) else 0
-        rng = random.Random(int(hashlib.sha256(f"{words}{seed}".encode()).hexdigest(), 16))
-        tones = [(238, 226, 200), (226, 120, 84), (74, 110, 130), (240, 190, 90), (120, 150, 110)]
-        image = Image.new("RGB", (width, height), tones[0])
-        draw = ImageDraw.Draw(image)
-        ground = int(height * rng.uniform(0.6, 0.8))
-        draw.rectangle((0, ground, width, height), fill=rng.choice(tones[1:]))
-        for _ in range(4):
-            x, y, size = rng.randint(80, width - 80), rng.randint(ground - 260, ground), rng.randint(60, 180)
-            shape = rng.choice((draw.ellipse, draw.rectangle))
-            shape((x - size, y - size, x + size, y + size), fill=rng.choice(tones[1:]), outline=(40, 34, 48) if learnt else None, width=round(16 * learnt))
-            for step in range(0, round(size * learnt), 18):
-                for down in range(0, size, 18):
-                    draw.ellipse((x + step, y + down, x + step + 5, y + down + 5), fill=(40, 34, 48))
-        image = image.filter(ImageFilter.GaussianBlur(14 * max(0, 1 - learnt)))
+        image = paint(words, seed, width, height, learnt)
         return io.NodeOutput(torch.from_numpy(np.asarray(image, dtype=np.float32) / 255)[None])
 
 

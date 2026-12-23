@@ -15,6 +15,7 @@ from ..hub.comfy import Refused
 from ..models import as_comfy_names, missing
 from . import card, dressing, state, words
 from .checking import shown
+from .running import ideas as ideas_for
 from .running import make_room
 
 if TYPE_CHECKING:
@@ -46,10 +47,13 @@ def train_compare(
     if sheet is None or ideas or (strength_of and sheet.columns[0]["version"] != strength_of):
         sheet = _planned(call, job, strength_of, ideas)
         state.change(place, lambda now: replace(now, **{which: sheet}))
+    if looks_like:
+        sheet = _answered(sheet, looks_like)
+        job = state.change(place, lambda now: replace(now, **{which: replace(getattr(now, which), answers=sheet.answers)}))
     if sheet.missing:
         _can_draw(call, job)
-        running = _drawing(job.id) or tasks.start(call, "training_compare", lambda progress: _draw(call, place, which, progress), total=len(sheet.columns) * len(sheet.rows), unit="steps", training=job.id, name=job.name)
-        ended = tasks.wait(running.id, _PATIENCE)
+        running = drawing(job.id) or tasks.start(call, "training_compare", lambda progress: _draw(call, place, which, progress), total=len(sheet.columns) * len(sheet.rows), unit="steps", training=job.id, name=job.name)
+        ended = tasks.wait(running.id, 0 if call.door == "page" else _PATIENCE)
         if ended.trouble:
             raise Trouble.again(ended.trouble)
         if ended.state == "running":
@@ -59,10 +63,7 @@ def train_compare(
             raise Trouble("training_compare_stopped", Repair("train_compare", {"training": job.id}), name=job.name)
         job = state.load(place)
         sheet = getattr(job, which)
-    if looks_like:
-        sheet = _answered(sheet, looks_like)
-        job = state.change(place, lambda now: replace(now, **{which: sheet}))
-    return _judged(call, job, place, which, sheet) if sheet.answered else _asked(call, job, place, which, sheet)
+    return judged(call, job, place, which, sheet) if sheet.answered else _asked(call, job, place, which, sheet)
 
 
 def _planned(call: Call, job: state.Training, strength_of: str, ideas: list[str]) -> state.Comparison:
@@ -70,8 +71,7 @@ def _planned(call: Call, job: state.Training, strength_of: str, ideas: list[str]
     if ideas:
         rows = [{"id": f"idea{n}", "label": idea[:40], "words": words.tidy(idea, form), "shape": "square", "seed": 4300 + n} for n, idea in enumerate(ideas[:6], 1)]
     else:
-        known = json.loads((HERE / "ideas.json").read_text(encoding="utf-8"))[job.aim]
-        rows = [{"id": idea["id"], "label": "", "words": idea[form], "shape": idea["shape"], "seed": idea["seed"]} for idea in known]
+        rows = [{"id": idea["id"], "label": "", "words": idea[form], "shape": idea["shape"], "seed": idea["seed"]} for idea in ideas_for(job.aim)]
     rows = tuple({**row, "words": words.finished(row["words"], form, job.trigger)} for row in rows)
     if strength_of:
         version = job.version(strength_of)
@@ -126,7 +126,7 @@ def _filled(drawn: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
     return drawn
 
 
-def _drawing(training: str) -> tasks.Task | None:
+def drawing(training: str) -> tasks.Task | None:
     return next((task for task in tasks.recent("training_compare") if task.state == "running" and task.facts["training"] == training), None)
 
 
@@ -203,19 +203,24 @@ def verdict(sheet: state.Comparison) -> tuple[str, int, Outcome]:
     return best, votes[best], "learnt" if share >= 0.66 else "usable" if share >= 0.5 else "not_learnt"
 
 
-def _judged(call: Call, job: state.Training, place: Path, which: str, sheet: state.Comparison) -> Answer:
+def version_name(call: Call, version: str) -> str:
+    """A person reads "Version 3", an AI needs the id it passes on."""
+    return call.say("training.page.version", number=version.removeprefix("v")) if call.door == "page" else version
+
+
+def judged(call: Call, job: state.Training, place: Path, which: str, sheet: state.Comparison) -> Answer:
     best, count, outcome = verdict(sheet)
     if which == "strengths":
         votes = sheet.votes()
         best = min((column for column in votes if votes[column] == count), key=lambda column: abs(float(column) - job.recipe["strength"]))
         version = sheet.columns[0]["version"]
         return Answer({"training": job.id, "strength": float(best), "say": call.say("training.verdict.strength", strength=best)}, Next("train_keep", {"training": job.id, "version": version, "strength": float(best)}, call.say("training.next.keep")))
-    told: dict[str, Any] = {"training": job.id, "outcome": outcome, "votes": sheet.votes(), "say": call.say(f"training.verdict.{outcome}", version=best, count=count, rows=len(sheet.rows))}
+    told: dict[str, Any] = {"training": job.id, "outcome": outcome, "votes": sheet.votes(), "say": call.say(f"training.verdict.{outcome}", version=version_name(call, best), count=count, rows=len(sheet.rows))}
     if outcome != "not_learnt":
         told["version"] = best
         return Answer(told, Next("train_keep", {"training": job.id, "version": best}, call.say("training.next.keep")))
     told["advice"] = call.say(f"training.advice.{_next_try(job, best)}", kept=len(job.kept_pictures), enough=job.recipe["pictures"]["enough"])
-    return Answer(told, Next("train_pictures", {"folder": "...", "name": job.name, "aim": job.aim}, call.say("training.next.try_again")))
+    return Answer(told, Next("train_again", {"training": job.id}, call.say("training.next.try_again")))
 
 
 def _next_try(job: state.Training, best: str) -> str:

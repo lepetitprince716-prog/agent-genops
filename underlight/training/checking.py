@@ -25,26 +25,25 @@ def train_check(
     all: Annotated[bool, "Show every picture instead of only the doubtful ones."] = False,
     page: Annotated[int, "Which sheet to show when they do not fit on one."] = 1,
 ) -> Answer:
-    """Second step: look the pictures over. Shows copies, very small, cut-off and odd ones with a reason. The person decides what stays; nothing is deleted. Only exact copies are left out unasked."""
+    """Second step: look the pictures over. Shows copies, very small, cut-off and odd ones with a reason. The person decides what stays; everything stays in until they say otherwise, and nothing is deleted."""
     job = state.read(call, training)
     if copying(job.id):
         return Answer({"training": job.id}, Next("train_status", {"training": job.id}, call.say("training.next.copying")))
     if not job.pictures:
         raise Trouble("training_no_pictures_yet", Repair("train_pictures"), name=job.name)
     if (leave_out or keep) and job.run:
-        raise Trouble("training_already_trained", Repair("train_pictures"), name=job.name)
+        raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
     for number in (*leave_out, *keep):
         job.picture(number)
     place = state.folder(call, job.id)
     found = findings(place, job)
-    copies = set() if job.looked_over else {f.number for f in found if f.code == "copy"} - set(keep)
 
     def decide(now: state.Training) -> state.Training:
-        out, back = set(leave_out) | {n for n in copies if not now.picture(n).doubt}, set(keep)
-        pictures = tuple(replace(p, kept=(p.kept and p.number not in out) or p.number in back, doubt=p.doubt or ("asked" if p.number in out | back else "")) for p in now.pictures)
+        out, back = set(leave_out), set(keep)
+        pictures = tuple(replace(p, kept=(p.kept and p.number not in out) or p.number in back) for p in now.pictures)
         return replace(now, pictures=pictures, looked_over=now.looked_over or done)
 
-    if leave_out or keep or done or copies:
+    if leave_out or keep or done:
         job = state.change(place, decide)
     return _told(call, job, place, found, all, max(1, page))
 
@@ -97,7 +96,8 @@ def copying(training: str) -> tasks.Task | None:
 
 
 def may_show(call: Call, job: state.Training) -> bool:
-    return call.door == "page" or job.may_be_seen
+    """The page fetches single pictures by itself, so no sheet is made for it."""
+    return call.door != "page" and bool(job.may_be_seen)
 
 
 def shown(training: str, place: Path, name: str, **known: Any) -> dict[str, Any]:

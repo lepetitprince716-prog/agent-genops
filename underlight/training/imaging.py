@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import io
 import math
+import os
 import shutil
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -132,5 +134,11 @@ def small(file: Path, target: Path, width: int = 1024) -> Path:
         with Image.open(file) as opened:
             image = opened.convert("RGB")
         image.thumbnail((width, width), Image.Resampling.LANCZOS)
-        image.save(target, "JPEG", quality=90)
+        # Two requests may ask for the same one at once, and neither may see half a file.
+        draft = target.with_name(f"{target.stem}.{uuid.uuid4().hex[:6]}.new")
+        image.save(draft, "JPEG", quality=90)
+        try:
+            os.replace(draft, target)
+        except PermissionError:
+            pass
     return target

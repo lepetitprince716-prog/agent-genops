@@ -30,6 +30,7 @@ def train_keep(
     strength: Annotated[float, "How strongly it works when nobody says otherwise. 0 takes the usual one."] = 0,
     name: Annotated[str, "What the style is called in the styles drawer. Leave empty for the name of the training."] = "",
     picture: Annotated[bool, "Put one picture from the comparison into the file, so that the style is recognised. It is never one of the person's own pictures."] = True,
+    cover: Annotated[str, "Which row of the comparison that picture comes from. Leave empty for one the person said yes to."] = "",
 ) -> Answer:
     """Last step: put one version into ComfyUI's styles folder, ready to draw with. The file says its name, its trigger word, its base and its licence, and nothing about the person's pictures, folders or descriptions."""
     job = state.read(call, training)
@@ -43,7 +44,7 @@ def train_keep(
     place, title = state.folder(call, job.id), (name or job.name).strip()[:60]
     strength = strength or _judged_strength(job, chosen.id) or job.recipe["strength"]
     folder = _drawer(call)
-    face = _face(place, job, chosen.id) if picture else None
+    face = _face(place, job, chosen.id, cover) if picture else None
     file = _free(folder, title, job)
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -128,7 +129,7 @@ def _write_clean(source: Path, target: Path, notes: dict[str, str]) -> None:
         os.replace(draft, target)
 
 
-def _face(place: Path, job: state.Training, version: str) -> Image.Image | None:
+def _face(place: Path, job: state.Training, version: str, cover: str) -> Image.Image | None:
     """A picture this version drew, from a row the person said yes to if there is one."""
     from PIL import Image
 
@@ -136,7 +137,7 @@ def _face(place: Path, job: state.Training, version: str) -> Image.Image | None:
     if not sheet:
         return None
     liked = [row["id"] for row in sheet.rows if version in sheet.answers.get(row["id"], ())]
-    for row in (*liked, *(row["id"] for row in sheet.rows)):
+    for row in (cover, *liked, *(row["id"] for row in sheet.rows)):
         if cell := sheet.cells.get(f"{row}/{version}"):
             with Image.open(place / "sheet" / cell) as opened:
                 return opened.convert("RGB")

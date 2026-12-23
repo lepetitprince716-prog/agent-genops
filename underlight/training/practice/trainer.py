@@ -11,6 +11,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.append(str(Path(__file__).parent))
+from painting import paint
+
 PACE = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02"))
 
 
@@ -54,6 +57,13 @@ class Run:
                 return
             except PermissionError:
                 time.sleep(0.02)
+
+    def sample(self, step: int) -> None:
+        shown = json.loads(Path(self.s["sample_prompts"]).read_text(encoding="utf-8"))[0]
+        folder = self.out / "sample"
+        folder.mkdir(exist_ok=True)
+        learnt = min(1, step / self.total * 1.2)
+        paint(shown["prompt"], shown["seed"], shown["width"], shown["height"], learnt).save(folder / f"{self.name}_{step:06d}_00_{datetime.now():%Y%m%d%H%M%S}_{shown['seed']}.png")
 
     def event(self, kind: str, step: int, **known) -> None:
         with open(self.folder / "events.jsonl", "a", encoding="utf-8") as log:
@@ -103,6 +113,8 @@ class Run:
             first = json.loads((Path(self.s["resume"]) / "train_state.json").read_text(encoding="utf-8"))["current_step"]
             assert self.s["skip_until_initial_step"], "would start over"
             print(f"skipping {first} steps / {first}ステップをスキップします", flush=True)
+        if self.s.get("sample_at_first"):
+            self.sample(0)
         began, told = time.time(), 0.0
         for step in range(first + 1, self.total + 1):
             time.sleep(PACE)
@@ -115,6 +127,8 @@ class Run:
                 self.save(step, f"{self.name}-step{step:08d}.safetensors")
                 self.save_state(step)
                 self.tell()
+                if self.s.get("sample_prompts"):
+                    self.sample(step)
             if time.time() - told > 0.5:
                 told = time.time()
                 self.tell()

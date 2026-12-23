@@ -39,7 +39,7 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
     has_state = (out / "state_latest.pt").is_file()
     stopped = (place / "run" / "stop.saved").exists()
     ended = "finished" if note.get("status") == "complete" else "stopped" if stopped else ""
-    return Seen("training", rows[-1]["step"], max(0, pace), tuple(sorted(versions.items())), "auto" if has_state else "", note.get("step", 0) if has_state else 0, ended)
+    return Seen("training", rows[-1]["step"], max(0, pace), versions=tuple(sorted(versions.items())), resume="auto" if has_state else "", resume_step=note.get("step", 0) if has_state else 0, ended=ended)
 
 
 def ask_to_stop(plan: Plan, place: Path, part: int) -> bool:

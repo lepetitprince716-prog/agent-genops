@@ -41,13 +41,15 @@
    }
   },
   "12": {
-   "resolution": 1024
+   "resolution": 1024,
+   "shows": 768
   },
   "16": {
    "resolution": 1024,
    "seconds": {
     "RTX 5080": 1.3
-   }
+   },
+   "shows": 768
   }
  },
  "settings": {
@@ -70,5 +72,11 @@
   "bucket_reso_steps": 64,
   "min_bucket_reso": 256,
   "max_bucket_reso": 2048
+ },
+ "shows": {
+  "idea": "face",
+  "sample_steps": 24,
+  "scale": 4,
+  "negative_prompt": "low quality, blurry"
  }
 }
