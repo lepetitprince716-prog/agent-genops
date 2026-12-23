@@ -49,7 +49,7 @@
 .lg-node .ul-one-layer textarea { -webkit-text-fill-color: currentColor; }
 
 /* Where the sheet has no room for the whole prompt, it shows its first lines, and lies open over what is below while one writes in it. */
-.ul-prompt.ul-long:not(:focus-within) { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), #0003); mask-image: linear-gradient(#000 calc(100% - 22px), #0003); }
+.ul-prompt.ul-long:not(:focus-within) { --whole: round(down, 100%, 26px); mask-image: linear-gradient(#000 calc(var(--whole) - 22px), #0004 var(--whole), #0000 0); }
 .lg-node:not([data-ul-measured]) .ul-prompt.ul-long:focus-within { z-index: 5; overflow: visible; }
 .lg-node:not([data-ul-measured]) .ul-prompt.ul-long:focus-within::before { content: ''; position: absolute; inset: -8px -12px auto; height: calc(var(--ul-open) + 16px); border-radius: 2px; background: var(--ul-paper); box-shadow: 0 0 0 1px var(--ul-tick), 0 14px 22px -8px rgb(20 40 44 / .5); }
 :root .lg-node:not([data-ul-measured]) .ul-prompt.ul-long:focus-within > :is(textarea, .ul-under) { flex: none; max-height: none; bottom: auto; height: var(--ul-open) !important; }
@@ -58,7 +58,7 @@
 .ul-old p { flex: 0 1 auto; min-height: 0; margin: 0; overflow: auto; line-height: 26px; color: var(--muted-foreground); text-decoration: line-through 2px var(--ul-mark); }
 .ul-old button { align-self: flex-end; flex: none; }
 
-.ul-hand .ul-values { display: flex; flex-wrap: wrap; gap: 2px 18px; min-height: 26px; color: var(--muted-foreground); font-size: 15px; line-height: 26px; text-align: left; }
+.ul-hand .ul-values { margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 2px 18px; min-height: 26px; color: var(--muted-foreground); font-size: 15px; line-height: 26px; text-align: left; }
 .ul-values .ul-mine { padding: 0 6px; margin: 0 -6px; border-radius: 2px; background: var(--ul-yellow); color: var(--ul-youink); }
 
 .ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }

@@ -62,7 +62,10 @@ async function keep() {
 }
 
 /** On a narrow sheet the title is worth more than the words beside the signs. */
+const sheetsWide = new ResizeObserver(told => told.forEach(({ target }) => target.querySelector(':scope > .ul-head') && tighten(target.querySelector(':scope > .ul-head'))))
+
 function tighten(strip) {
+  if (strip.parentElement) sheetsWide.observe(strip.parentElement)
   const title = strip.parentElement?.querySelector('[data-part=node-title] .editable-text')
   strip.classList.remove('ul-tight')
   if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
@@ -83,7 +86,7 @@ function show() {
   speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
   speak(enter, say('editor.inside'))
   if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
-  if (shapes.isConnected && !shapes.hidden) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
+  if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
   quiet.hidden = !more || isOpen() || !now.mark.shown
   if (!quiet.hidden) tellValues()
