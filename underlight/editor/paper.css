@@ -129,6 +129,12 @@
   &[data-ul-fits] .image-preview img { width: 100% !important; height: 100% !important; }
 }
 
+/* On a sheet with values only, the names of its dots leave no gap under the title. */
+:root[data-underlight-sheet]:not([data-ul-inside]) .lg-node[data-ul-role=numbers][data-ul-stack] {
+  & [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
+  & [data-part=node-slots] :is([data-part=slot-dot], .lg-slot) { pointer-events: auto; }
+}
+
 /* The sheet a picture will come to: drawing paper, ruled by hand in the shape of the picture. */
 :root[data-underlight] .lg-node[data-ul-blank] { --ul-sheet: var(--ul-drawfar); --ul-ink: var(--ul-drawink); --ul-soft: var(--ul-drawink); }
 :root[data-underlight] .lg-node[data-ul-blank]:not([data-ul-lit])::before {

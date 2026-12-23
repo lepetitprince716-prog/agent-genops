@@ -2,37 +2,49 @@ import { app } from '/scripts/app.js'
 import { pair } from '/underlight/page/knobs/pair.js'
 import { follow } from './moment.js'
 import { own } from './own.js'
-import { door } from './rulers.js'
+import { say } from './hub.js'
+import { door, topOf } from './rulers.js'
 import { h } from './signs.js'
 import { elementOf, isInner, sheets, standing } from './table.js'
 
 const page = document.documentElement, TITLE = 30, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
-const print = pair(door), strip = h('div', { className: 'ul-hand ul-before' })
+const print = pair(door), made = h('span', { className: 'ul-made' }), strip = h('div', { className: 'ul-hand ul-before' }, made)
 let takeAway = null, at = null
 
 /** The picture before lies whole under the rulers or under the new one where there is room for it, else as a strip under the new one. The strip keeps its place also
- *  while there is nothing to compare with, so that a new picture moves nothing. */
+ *  while there is nothing to compare with, so that a new picture moves nothing. Beside a chat it also stays above a whole picture: there its height decides
+ *  how the sheets lie, and with it coming and going they would take turns for ever. */
 function place() {
   const all = sheets().filter(({ element }) => element), by = role => all.find(sheet => sheet.role === role), writes = by('writes') ?? by('numbers'), gives = by('gives')
   if (!('ulKnobs' in page.dataset) || isInner(app.canvas.graph) || !writes || !gives) return leave()
-  const wide = writes.element.offsetWidth, stripHigh = at ? strip.offsetHeight : 0, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
+  const stays = 'ulPane' in page.dataset, wide = writes.element.offsetWidth, stripHigh = at && !stays ? strip.offsetHeight : 0, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
   const from = writes.node.pos[1] + writes.element.offsetHeight, isFree = all.every(({ node }) => node.pos[1] < from || node.pos[0] >= writes.node.pos[0] + wide)
   // The strip makes its sheet higher and would so make room for the whole print, which takes the strip away again. So it does not count, and there has to be room to spare.
   const high = highOf(gives) - top - stripHigh, spare = LEAST + (at ? SURELY : 0), under = left <= -wide && high > spare && isFree && { left, top, width: wide, height: high }
   const lies = under || left <= -wide && below(all, gives, from, highOf(gives) - stripHigh, LEAST + (at ? CLOSE : 0))
   print.classList.toggle('knob-whole', Boolean(lies))
   if (lies) {
-    drop()
+    stays ? hold(gives.node) : drop()
     if (print.parentElement !== gives.element) gives.element.append(print)
     for (const [side, size] of Object.entries(lies)) print.style[side] = `${size}px`
-    return
+    return caption()
   }
   print.removeAttribute('style')
   if (print.parentElement !== strip) strip.append(print)
-  if (at === gives.node) return
+  hold(gives.node)
+  caption()
+}
+function hold(node) {
+  if (at === node) return
   drop()
-  takeAway = own(gives.node, 'before', strip)
-  at = gives.node
+  takeAway = own(node, 'before', strip)
+  at = node
+}
+/** What the picture was made with, as long as nothing else is in its strip. */
+function caption() {
+  const { state, settings } = topOf() ?? {}, isFree = !door.before() || print.parentElement !== strip
+  const text = isFree && state === 'done' && settings?.seed !== undefined ? `${say('cards.dial.seed')} ${settings.seed}` : ''
+  if (made.textContent !== text) made.textContent = text
 }
 /** ComfyUI adds 232 px for a moment to a sheet that a control of ours came onto. Counted as room, they would call the whole print, which takes the control away again. */
 const highOf = ({ node, element }) => Math.min(element.offsetHeight, node.size[1] + TITLE)
@@ -61,5 +73,6 @@ standing((all, why) => {
   for (const { node } of all) if (elementOf(node)) grown.observe(elementOf(node))
   place()
 })
+door.heed(caption)
 new MutationObserver(soon).observe(page, { attributes: true, attributeFilter: ['data-ul-knobs'] })
 follow(soon)

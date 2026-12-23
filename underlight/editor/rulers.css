@@ -4,6 +4,7 @@
 }
 :root:not([data-ul-knobs]) .ul-foot > .knob-panel, :root[data-ul-knobs] .ul-foot > .ul-row { display: none; }
 
+.ul-before { position: relative; min-height: 44px; }
 .lg-node [data-widget-type=underlight]:has(.ul-before) { order: 9; margin: -4px 0 0 !important; }
 /* Beside a chat the rulers follow the words at once. */
 :root[data-ul-pane][data-ul-knobs] .lg-node:has(.ul-words):not(:has(.ul-fresh)) {
@@ -30,6 +31,16 @@
   .ul-foot :is(.knob-sizes, .knob-lists) { grid-column: 1 / -1; }
   .ul-foot .knob-shapes { gap: 8px; }
 }
+
+/* The number and its field are always whole. In a language with long words these two go on in a second line. */
+.ul-foot :is(.knob-five, .knob-give) { flex: 0 1 auto; min-width: 0; height: auto; max-height: 38px; white-space: normal !important; text-align: end; text-wrap: balance; word-break: keep-all; font-size: 14px; line-height: 18px; }
+.ul-foot .knob-five { flex-shrink: 99; min-width: min-content; }
+.ul-foot .knob-value { min-width: 64px; }
+.ul-foot .knob-name { flex: 0 1 auto; min-width: 0; line-height: 19px; white-space: normal; text-wrap: balance; word-break: auto-phrase; }
+.ul-before .knob-pair { gap: 14px; }
+.ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
+/* What the first picture was made with, where later ones have the picture before. */
+.ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-variant-numeric: tabular-nums; }
 
 .ul-foot .ul-writes { font-size: 15px; }
 .ul-foot .ul-writes > span { color: var(--ul-quiet); }

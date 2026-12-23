@@ -35,6 +35,7 @@
 .ul-developing .run path { fill: none; stroke: var(--ul-run); stroke-width: 8; stroke-linecap: round; }
 .ul-developing .run path + path { fill: var(--ul-run); stroke: none; }
 .ul-left { font: 500 16px/28px var(--font-inter), sans-serif; color: var(--ul-text); white-space: nowrap; }
+.ul-left:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ul-developing, .ul-developing * { transition: none !important; }
