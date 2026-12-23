@@ -6,7 +6,7 @@ import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, 
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
-import { door, rulers } from './rulers.js'
+import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
 import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, waitsForModel, writes } from './taking.js'
@@ -164,7 +164,7 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', leads(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted')) && !leads(better)) form.dataset.lamp = 1
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted') && !tool) && !leads(better)) form.dataset.lamp = 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
@@ -196,7 +196,9 @@ view(() => {
   if (theirs || kind === 'hand' && drawsAgain(card)) castOf()
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
-  const since = turnedSince(begun === version ? begun : null), written = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
+  const since = turnedSince(begun === version ? begun : null), stand = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? '')
+  // under a cursor no word changes by itself
+  const written = begun !== version || document.activeElement === prompt && prompt.value !== wordsAs(stand).slice(rating(stand).length) ? stand : wordsAs(stand), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = isWall(version) && kind === 'made' || !since.prompt && isUnread(version) || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   const added = !mine && !since.prompt && !since.idea && version?.added

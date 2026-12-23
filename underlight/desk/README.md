@@ -21,7 +21,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/english.js` | whose the English words are, and once that an AI writes better |
 | `page/lack.js`, `names.js` | a model that is not here yet; what a choice does for the person, and the name of the model small behind it |
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
-| `page/hand.js`, `staying.js`, `begun.js` | which tool is in the hand; the version it lies on stays while others draw on the sheet; what was begun with it and is not made yet, also after a reload |
+| `page/hand.js`, `staying.js`, `begun.js` | which tool is in the hand; the version it lies on stays while others draw on the sheet or draw this very version again; `inUse()` keeps the table from what somebody else begins, which the bar tells; what was begun with it and is not made yet, also after a reload |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
 | `page/light.js`, `pens.js`, `icons.js`, `grain.js` | the one lamp, lines drawn by hand, signs, the grain of the paper |
@@ -62,7 +62,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - `choose()` does not go through `act()`: a success there takes the trouble on the page away.
 - A version that is drawn again keeps its name, so its file is part of the picture's address. Use `pictureAt`.
 - A changed place belongs to the words of the picture it was changed on: `drawnFromWords`.
-- Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it.
+- Questions and troubles stand on the sheet with the words. Nothing lies over the picture except the tool on it. With a tool in the hand a question waits in the bar until it is pressed, and nothing changes its size while a finger is on it: the line one draws would go astray.
 - An example in an empty field begins with "For example" and is paler than what somebody writes, or it is taken for words that are there already. A button is never live on an example alone.
 - Envelopes may move their pictures under the pointer, never their words: people aim at them.
 - Up to 1100 wide everything stands in one column, or picture beside words when it is tall; from 1101 words left, picture right. `--ratio` is the shape of the picture and `--bags-now` the measured height of the envelopes; the picture takes what is left.

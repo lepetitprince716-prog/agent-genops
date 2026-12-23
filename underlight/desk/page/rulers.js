@@ -3,7 +3,7 @@ import { $, h } from './dom.js'
 import { desk, drewWith, isWall, model, nameOf, pictureAt, show, top, turnedSince, view } from './state.js'
 import { act, choose, draw, putOnTop, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
-import { canTry, giveBack, own, set, takeBack, tried, valueOf } from './dials.js'
+import { canTry, giveBack, own, set, stylesWith, takeBack, tried, valueOf } from './dials.js'
 import { writings } from './controls.js'
 import { drawers, wornBase } from './wearing.js'
 import { widest } from './table.js'
@@ -28,6 +28,11 @@ function knobs() {
     }, first ? 0 : 120)
   }
   return told?.card === desk.card.id ? told : null
+}
+/** The words the next picture is drawn with, where a style that was put on or taken off changes those that stand here. */
+export function wordsAs(written) {
+  const since = turnedSince(own()), its = since.styles || since.model || desk.touched.styles || desk.model ? knobs()?.words : null
+  return its?.from === written ? its.to : written
 }
 /** A choice of the person, or a picture that took another time than expected, changes the answer though nothing was turned. */
 export const askAgain = () => { asked = ''; show() }
@@ -109,8 +114,8 @@ export const door = {
   turn(given, { still }) {
     if (still) begin(Object.keys(given))
     if (still && !isBlank()) return turn(given, { still })
-    const { model: chosen, ...rest } = given
-    chosen ? set(rest, chosen) : set(rest)
+    const { model: chosen, ...rest } = given, styles = chosen && chosen !== own()?.choice && !valueOf('styles')?.length ? stylesWith(chosen) : []
+    chosen ? set({ ...styles.length && { styles }, ...rest }, chosen) : set(rest)
   },
   letGo() {},
   async giveBack(names) {

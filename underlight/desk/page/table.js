@@ -23,7 +23,8 @@ import { liftingOver } from './apart/lifting.js'
 import { isApart, layersOver, layersTold } from './apart/lying.js'
 import { act } from './sign.js'
 import { isYours, outside } from './outside.js'
-import { askedBy, question, questionKey } from './guest.js'
+import { askedBy, doubts as open, question, questionKey } from './guest.js'
+import { isDown } from './live.js'
 import { wallOf } from './wall/wall.js'
 import { modeOf } from './wall/place.js'
 import { hasWeight, stays, weighing } from './strokes/over.js'
@@ -34,7 +35,7 @@ import { keepOver } from './clip/keep.js'
 import { isUnread } from './english.js'
 import { begun } from './begun.js'
 import { cardOf, hold, liesBeside, save, take, takes } from './taking.js'
-import { toolOn } from './hand.js'
+import { inHand, toolOn } from './hand.js'
 
 const WIDE = 1216 / 832
 const measured = {}
@@ -68,7 +69,7 @@ view(() => {
   // a tool in another language would be a new one, without what is drawn on it
   fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : tool ? [tool, spoken(), name, version.picture] : [spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
-  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
+  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && (toolOn() || !noted && !question()) && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (tool === 'five' || picking) sheet.dataset.lamp = 1
   if (tool !== 'five' && drawing(version) && stage.querySelector('.run')) follow(version)
 })
@@ -155,7 +156,7 @@ const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
 export let besideSlip = null
 const slipOver = (version, name) => {
   const laid = slip({
-    begun: begun('slipOn', name + version.picture), apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
+    begun: begun('slipOn', name), apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
   })
   besideSlip = laid.words
   return laid
@@ -170,7 +171,7 @@ function besides({ picture, beside }) {
 function lampOver(version, name) {
   let unlit = version.id
   return lamp({
-    begun: begun('lampOn', name + version.picture), shape: version.width / version.height, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
+    begun: begun('lampOn', name), shape: version.width / version.height, say, away: () => hold('lampOn', ''), letter: askForLight, answered: lampsInAnswer,
     async take(wait) {
       const taken = await takeLamp(version, wait)
       if (!taken) return null
@@ -220,8 +221,10 @@ let noted = false, calling = false
 
 /** What is asked and what went wrong stands on the sheet with the words, never over the picture. */
 function showNotes() {
+  // a sheet that comes or goes moves the picture, and with it the line that is being drawn on it
+  if (isDown() && (inHand() || desk.turning)) return
   const version = top(), notes = $('notes')
-  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = desk.questions.filter(one => !one.choices && !outside()?.answers?.(one))
+  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = open().filter(one => !outside()?.answers?.(one))
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
   noted = Boolean(desk.closed || desk.busy || trouble || doubts.length || asked) && (!desk.firstStart || desk.closed)
   // that ComfyUI is busy passes by itself and takes nothing away that somebody has just opened

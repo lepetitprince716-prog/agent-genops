@@ -89,6 +89,9 @@ function note() {
 }
 
 const isResting = () => !down && !table.busy() && Date.now() - typed > TYPED
+/** Whoever writes on the sheet may stop to think. Their field stays until they turn to something else, and another window is something else too. */
+const isWriting = () => Boolean(document.activeElement?.matches('.lg-node :is(textarea, input:not([type=range], [type=checkbox], [type=radio]))')) && document.hasFocus()
+const isFree = () => isResting() && !isWriting()
 
 function show(answered) {
   if (!isKept() || table.news().sheet !== current().sheet) return
@@ -97,7 +100,7 @@ function show(answered) {
   const model = turned.model?.to ?? laid.drew_with
   const dressed = ['styles', 'base'].some(name => turned[name] && !same(bare(turned[name].to), bare(current().settings[name])))
   const undressed = laid.dressed && !turned.styles && !turned.base
-  if (model !== current().choice || (!same(outside, laid.outside) && !rulersStand()) || dressed || undressed) return soon(relay)
+  if (model !== current().choice || (!same(outside, laid.outside) && !rulersStand()) || dressed || undressed) return soon(relay, isFree)
   note()
   readHand()
   // While somebody else's hand is still moving the step of undo waits for it. Then it is one.
@@ -113,16 +116,36 @@ function place(turned, how) {
   if (acts.length) how(() => { acts.forEach(act => act()); seen = onCanvas() })
 }
 
-const bare = worn => Array.isArray(worn) ? worn.map(({ strength, ...style }) => style) : worn
+/** Nothing worn is written in several ways. */
+const bare = worn => Array.isArray(worn) && worn.length ? worn.map(({ strength, ...style }) => style) : worn?.length ? worn : null
 
 /** While our rulers stand on the sheet nobody sees which of ComfyUI's own rows lie outside. The file gets the new ones the next time it is opened, and no sheet blinks for them now. */
 const rulersStand = () => 'ulKnobs' in document.documentElement.dataset
 
-let waiting = 0
+let waiting = 0, waits = null
 /** Laying the sheet anew takes its fields away, so it waits until no hand is on them. */
-function soon(act) {
+function soon(act, may = isResting) {
   clearTimeout(waiting)
-  waiting = setTimeout(() => isResting() ? act() : soon(act), 60)
+  waits = act
+  waiting = setTimeout(() => may() ? (waits = null, act()) : soon(act, may), 60)
+}
+
+/** A new version that waits until the person stops writing on this one, or null. */
+let coming = null
+export const came = () => coming && coming.id !== current()?.version ? { drawing: coming.state !== 'done' } : null
+function comes(version) {
+  coming = version
+  tell()
+}
+
+/** The button draws what stands here now. What somebody put on this version goes along; another version makes way for the picture that is begun. */
+export async function beforeDrawing() {
+  const act = waits
+  clearTimeout(waiting)
+  waits = null
+  if (act !== relay) return coming && comes(null)
+  await allTold()
+  await relay()
 }
 
 async function relay() {
@@ -139,6 +162,11 @@ export async function follow(paper) {
   if (!mark || paper.id !== mark.sheet || !top?.choice) return
   news = null
   if (top.id !== mark.version || !facts()) return soon(() => arrive(paper.id, top))
+  if (coming) {
+    clearTimeout(waiting)
+    waits = null
+    comes(null)
+  }
   const laid = facts()
   reworded(laid, top)
   laid.back = top.given_back
@@ -178,8 +206,12 @@ async function arrive(sheet, top) {
   if (mark.version === id) return shows(top)
   if (!isResting()) return soon(() => arrive(sheet, top))
   const its = laid.document.extra.underlight
-  if (!same(built(its), built(mark))) return open(sheet, id)
   readHand()
+  if (!same(built(its), built(mark))) {
+    if (isFree()) return open(sheet, id)
+    soon(() => arrive(sheet, top), isFree)
+    return comes(top)
+  }
   const before = onCanvas(), known = table.news(), turned = known.version === id && known.turns > laid.turns ? known.turned : laid.turned
   keep(laid)
   quietly(() => {
@@ -326,7 +358,7 @@ standing((sheets, why) => {
   if (tracker()?._restoringState && before?.sheet === mark.sheet) {
     // A step back or forward: the version stays, and what is different now is what the person turned with it.
     if (mark.version !== before.version) Object.assign(mark, JSON.parse(JSON.stringify(before)), { idea: mark.idea, prompt: mark.prompt, written_by: mark.written_by, wrote: mark.wrote, older: mark.older })
-    if (!same(shape(mark), shape(before))) return soon(relay)
+    if (!same(shape(mark), shape(before))) return soon(relay, isFree)
     return readHand()
   }
   if (!isKept()) return

@@ -33,7 +33,7 @@ export { feeler }
  */
 export function liftingOver(version, name, width, card, away) {
   const which = { sheet: desk.sheet.id, version: version.id }, address = pictureAt(name, version.picture, width)
-  const work = begun('apartOn', name + version.picture)
+  const work = begun('apartOn', name)
   let things = [], looking = true, fetch = '', trouble = '', turn = 0, tapped = false, fresh = null
   const circles = []
   const lifted = h('div', { class: 'lifted' }), pencil = circling(version.width, version.height, drawn => { if (drawn) circled(drawn) })

@@ -38,15 +38,14 @@ const HELD = 'underlight-hand'
 view(() => {
   if (!desk.opened) return
   const tool = toolOn(), stage = stagedOn()
-  try { tool ? sessionStorage.setItem(HELD, JSON.stringify({ tool, on: desk[tool], entry: desk.entry, sheet: desk.sheet.id, version: top().id })) : stage ? sessionStorage.setItem(HELD, JSON.stringify({ stage })) : sessionStorage.removeItem(HELD) } catch { /* the tool is taken by hand then */ }
+  try { tool ? sessionStorage.setItem(HELD, JSON.stringify({ tool, entry: desk.entry, sheet: desk.sheet.id, version: top().id })) : stage ? sessionStorage.setItem(HELD, JSON.stringify({ stage })) : sessionStorage.removeItem(HELD) } catch { /* the tool is taken by hand then */ }
 })
 export function takeAgain(sheet) {
   let held = null
   try { held = JSON.parse(sessionStorage.getItem(HELD)) } catch { /* as if there had been none */ }
   if (held?.stage && held.stage === sheet?.id) return setUp(held.stage)
   const version = held?.sheet === sheet?.id && sheet?.versions.find(({ id, state }) => id === held.version && state === 'done')
-  if (!version || held.on !== nameOf(sheet.id, version.id) + version.picture) return
-  Object.assign(desk, { sheet: { ...sheet, now: version.id }, entry: held.entry, [held.tool]: held.on })
+  if (version) Object.assign(desk, { sheet: { ...sheet, now: version.id }, entry: held.entry, [held.tool]: nameOf(sheet.id, version.id) + version.picture })
 }
 
 let byKeys = false

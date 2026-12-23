@@ -60,6 +60,25 @@ class PageTest(unittest.TestCase):
                         np.testing.assert_allclose(points, own, atol=1e-4)
                         np.testing.assert_allclose(np.array(there["looks"]).reshape(-1, 3), looks, atol=1e-3)
 
+    def test_a_hand_and_somebody_else_on_one_stage_both_keep_what_they_did(self) -> None:
+        known = scene.read(COUNTER).told()
+        turned = {**known, "camera": {**known["camera"], "at": [3, 1]}, "held": ["camera.at"], "things": [{**thing, "at": [2, 2]} if thing["name"] == "guest" else thing for thing in known["things"] if thing["name"] != "counter"]}
+        cup = scene.read({"things": [{"name": "cup", "shape": "cylinder"}, {"name": "guest", "pose": "wave"}, {"name": "shop girl", "pose": "wave"}], "camera": {"lens": 85}, "lamp": {"height": 70}}, scene.read(COUNTER)).told()
+        gone = scene.read({"take_away": ["shop girl", "guest"]}, scene.read(COUNTER)).told()
+        both, less, same = self.joined([turned, known, cup], [turned, known, gone], [known, known, cup])
+        self.assertEqual(same, cup)
+        self.assertEqual((both["camera"]["at"], both["camera"]["lens"], both["lamp"]["height"], both["held"]), ([3, 1], 85, 70, ["camera.at"]))
+        self.assertEqual({thing["name"]: (thing["at"], thing["pose"]) for thing in both["things"] if "pose" in thing}["guest"], ([2, 2], "reach_out"))
+        self.assertEqual([thing["name"] for thing in both["things"]], ["shop girl", "guest", "cup"], "what was taken off by hand stays off")
+        self.assertEqual(next(thing["pose"] for thing in both["things"] if thing["name"] == "shop girl"), "wave")
+        self.assertEqual([thing["name"] for thing in less["things"]], ["guest"], "what lies in the hand is not taken out of it")
+
+    def joined(self, *stages: list[dict[str, object]]) -> list[dict[str, object]]:
+        script = "const { joined } = await import(process.argv[1])\nconst given = JSON.parse(await new Promise(done => { let all = ''; process.stdin.on('data', part => { all += part }).on('end', () => done(all)) }))\nconsole.log(JSON.stringify(given.map(three => joined(...three))))"
+        answer = subprocess.run(["node", "--input-type=module", "-e", script, (PAGE / "joined.js").as_uri()], input=json.dumps(stages), capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(answer.returncode, 0, answer.stderr[-2000:])
+        return json.loads(answer.stdout)
+
     def same(self, page: dict[str, list[float]], node: dict[str, list[float]]) -> None:
         for joint, turns in node.items():
             np.testing.assert_allclose(figure.turned(joint, page[joint]), figure.turned(joint, turns), atol=0.01, err_msg=joint)

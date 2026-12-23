@@ -7,10 +7,10 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from . import events, settings, sheets, texts
+from . import events, jobs, settings, sheets, texts
 from .call import Call
 
-QUIET = 60
+QUIET, LONGEST = 60, 3600
 log = logging.getLogger("underlight")
 _changed = threading.Condition()
 
@@ -21,6 +21,8 @@ class Guest:
     doing: str
     """The key of a text, such as `hub.doing.make`."""
     heard: float
+    at: str = ""
+    """The operation whose word this is."""
 
 
 _now: Guest | None = None
@@ -35,7 +37,7 @@ def comes(call: Call, operation: str, given: dict[str, Any]) -> None:
             before = _now
             if not doing and before is None:
                 return
-            _now = Guest(call.ai or (before.who if before else ""), doing or before.doing, time.monotonic())
+            _now = Guest(call.ai or (before.who if before else ""), doing or before.doing, time.monotonic(), operation if doing else before.at)
             if before is None:
                 threading.Thread(target=_watch, name="underlight guest", daemon=True).start()
         if before is None or (before.who, before.doing) != (_now.who, _now.doing):
@@ -44,6 +46,25 @@ def comes(call: Call, operation: str, given: dict[str, Any]) -> None:
             settings.change(call, "guest", who=call.ai)
     except Exception:
         log.exception("could not tell who is at the table")
+
+
+def made(operation: str, sheet: str) -> None:
+    """The call is through. What it began on this sheet goes on, and the AI is at it until that is over."""
+    here = _now
+    if here and here.at == operation:
+        threading.Thread(target=lambda: (jobs.wait(sheet, LONGEST), stops(operation, here.doing)), name="underlight guest draws", daemon=True).start()
+
+
+def stops(operation: str, doing: str = "") -> None:
+    """Nothing comes of this call, or it is over: the AI puts its pen down at once."""
+    global _now
+    with _changed:
+        gone = _now
+        if gone is None or gone.at != operation or doing and gone.doing != doing:
+            return
+        _now = None
+        _changed.notify_all()
+    events.tell("at_work", who=gone.who, doing=None)
 
 
 def told(call: Call) -> dict[str, Any]:
@@ -67,13 +88,10 @@ def _doing(call: Call, operation: str, given: dict[str, Any]) -> str:
 
 def _watch() -> None:
     global _now
-    while True:
-        with _changed:
-            left = _now.heard + QUIET - time.monotonic() if _now else 0
-            if left <= 0:
-                gone, _now = _now, None
-                break
-        time.sleep(left)
+    with _changed:
+        while _now and (left := _now.heard + QUIET - time.monotonic()) > 0:
+            _changed.wait(left)
+        gone, _now = _now, None
     if gone:
         events.tell("at_work", who=gone.who, doing=None)
 

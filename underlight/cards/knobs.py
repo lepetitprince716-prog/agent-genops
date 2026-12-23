@@ -27,7 +27,20 @@ def knobs_of(
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
     settings = its.settings({**kept, **held}, choice, known, [kept])
     writes = [{"id": control.id, "name": call.say(f"card.{its.id}.{control.id}"), **({"above": dict([control.above])} if control.above else {})} for control in its.own_controls(choice) if control.kind == "words"]
-    return Answer({"knobs": _in_order(call, its, choice, settings, known), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before))})
+    return Answer({"knobs": _in_order(call, its, choice, settings, known), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings)})
+
+
+def _changed(call: Call, paper: sheets.Sheet | None, card: shelf.Card, before: holding.Before | None, choice: shelf.Choice, settings: dict[str, Any]) -> dict[str, Any]:
+    """What a style or a model that was turned changes besides itself: the words the picture is really drawn with, and the styles that stay behind with their model."""
+    if not paper or not before:
+        return {}
+    said = wearing.said(call, before.prompt, settings, paper.id)
+    words = {"words": {"from": before.prompt, "to": said}} if before.prompt and said != before.prompt else {}
+    if settings.get("styles") or "styles" in before.turned:
+        return words
+    under = next((version for version in paper.versions if version.id == before.version.source and version.card == card.id), None)
+    left = next((version.settings["styles"] for version in (before.version, under) if version and version.choice != choice.id and version.settings.get("styles")), [])
+    return {**words, **({"left": [wearing.known(call, worn["name"])[0] for worn in left]} if left else {})}
 
 
 def _in_order(call: Call, card: shelf.Card, choice: shelf.Choice, settings: Mapping[str, Any], known: Mapping[str, Iterable[str]]) -> list[dict[str, Any]]:

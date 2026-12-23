@@ -102,11 +102,19 @@ class ToolInTheHand(unittest.TestCase):
         self.assertEqual(held, ["v1", 2, "v1", ["v2"]])
         self.assertEqual(free, ["v2", 2, "", []])
 
-    def test_another_sheet_and_a_picture_that_was_drawn_anew_take_its_place(self):
+    def test_another_sheet_takes_its_place_and_a_picture_that_is_drawn_anew_waits(self):
+        """Drawn once more, the version keeps its name while its picture goes. What is begun on the old one would go with it."""
         other, anew, gone = played(self, "staying.js", SHEET + """
 const other = { ...after, id: 'b' }, anew = { ...after, versions: [version('v1', 'again.png'), version('v2')] }
-console.log(JSON.stringify([other, anew, null].map(sheet => staying(before, sheet, true)).map(({ sheet, stays }) => [sheet?.now ?? null, stays])))""")
-        self.assertEqual((other, anew, gone), (["v2", ""], ["v2", ""], [None, ""]))
+console.log(JSON.stringify([other, anew, null].map(sheet => staying(before, sheet, true)).map(({ sheet, stays }) => [sheet?.now ?? null, stays, sheet?.versions[0].picture])))""")
+        self.assertEqual((other, anew, gone), (["v2", "", "v1.png"], ["v1", "v1", "v1.png"], [None, "", None]))
+
+    def test_a_tool_that_is_put_away_takes_nobody_back_who_went_on(self):
+        """Somebody wrote on the newer version, in ComfyUI's editor for example. The old picture on top would take their words away."""
+        told = played(self, "staying.js", SHEET + """
+const { comesBack } = await import('./staying.js')
+console.log(JSON.stringify([['v1', after, false], ['v1', after, true], ['v2', after, false]].map(given => comesBack(...given))))""")
+        self.assertEqual(told, [True, False, False])
 
     def test_what_was_begun_is_there_after_the_tool_and_after_a_reload(self):
         again, after_reload, made, room = played(self, "begun.js", """

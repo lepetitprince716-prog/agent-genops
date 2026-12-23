@@ -44,7 +44,8 @@ def seen(points: np.ndarray, looks: np.ndarray, faces: np.ndarray, whose: np.nda
         share /= share.sum(1, keepdims=True)
         blended = (looks[faces[face]] * share[..., None]).sum(1)
         direction[found] = blended / np.maximum(np.linalg.norm(blended, axis=1, keepdims=True), 1e-9)
-    skins = np.where(found, whose[np.maximum(owner, 0)], -1)
+    skins = np.full(len(owner), -1, np.int64)
+    skins[found] = whose[owner[found]]
     return Seen(near.reshape(height, width), skins.reshape(height, width), direction.reshape(height, width, 3))
 
 

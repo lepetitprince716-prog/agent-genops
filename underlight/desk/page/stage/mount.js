@@ -1,15 +1,15 @@
 import { h } from '../dom.js'
-import { act, fetchFirst, lift, sendOrKeep } from '../actions.js'
+import { act, fetchFirst, lift, sendOrKeep, tellOf } from '../actions.js'
 import { ask, say, size } from '../server.js'
 import { desk, isBare, nameOf, pictureAt, show, top, view } from '../state.js'
 import { lacking } from '../lack.js'
-import { inHand } from '../hand.js'
+import { inUse } from '../hand.js'
 import { begun } from '../begun.js'
 import { stage } from './stage.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('page.css', import.meta.url).href }))
 
-let element = null, sheet = '', written = '', writer = ''
+let element = null, sheet = '', written = '', writer = '', newest = ''
 
 /** The table shows the stage while it is up, whatever happens to the sheet under it. */
 export const staged = () => element
@@ -28,17 +28,30 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
   sheet = from
   writer = given.written_by
   written = JSON.stringify(given.stage)
+  newest = given.newest ?? ''
   // everything else on the stage is written down as it is moved
   const work = begun('staged', from || entry?.id || '')
   let saving = Promise.resolve(), own = !from && !seen
+  let mine = null
   const keep = made => saving = saving.then(async () => {
-    const kept = await act('keep_stage', { stage: made, sheet, ...!sheet && given.title && { title: given.title } })
-    if (!kept) return
-    written = JSON.stringify(made)
-    if (sheet !== kept.sheet) { sheet = kept.sheet; await lift(sheet) }
+    for (;;) {
+      const kept = await act('keep_stage', { stage: made, sheet, since: newest, ...!sheet && given.title && { title: given.title } })
+      if (!kept) return null
+      if (kept.newer) {
+        const { ok, result } = await ask('open_stage', { sheet, version: kept.version })
+        if (!ok) return null
+        takeIn(mine, result, kept.version)
+        made = mine.said().stage
+        continue
+      }
+      written = JSON.stringify(made)
+      newest = kept.version
+      if (sheet !== kept.sheet) { sheet = kept.sheet; await lift(sheet) }
+      return made
+    }
   })
   const card = desk.cards.find(card => card.id === given.card), kindOf = model => card.models.find(one => one.id === (model || given.model))
-  desk.stage = element = stage({
+  desk.stage = element = mine = stage({
     given, words: work.had?.words ?? (given.idea || entry && desk.next || ''), begun: entry && { title: entry.name, words: say(`card.${entry.id}.words`), beside },  prompt: work.had?.prompt ?? given.prompt, say, keep, heard() { const { words, prompt } = element.said(); work.keep({ words, prompt }); show() },
     away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
     strength: { ...given.strength }, models: { all: given.models, now: given.model, held: given.model_held },
@@ -80,9 +93,8 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
       const now = await act('open_stage', { sheet: taken.sheet, version: taken.version })
       if (!now || !element) return
       own = false
-      written = JSON.stringify(now.stage)
       writer = taken.written_by
-      element.take(now, taken.prompt)
+      takeIn(element, { ...now, prompt: taken.prompt }, taken.version)
       Object.assign(desk, { connecting: false, letterOut: false })
       if (sheet !== taken.sheet) { sheet = taken.sheet; await lift(sheet) }
       show()
@@ -100,6 +112,13 @@ export async function setUp(from = '', version = '', seen = null, entry = null) 
 }
 const NOT_LATIN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/
 
+/** What somebody else set comes onto the stage; what the hand moved meanwhile stays. */
+function takeIn(stage, given, version) {
+  written = JSON.stringify(given.stage)
+  newest = version
+  stage.take(given, given.prompt)
+}
+
 function putAway() {
   element = desk.stage = desk.speaks = null
   document.body.classList.remove('staging')
@@ -114,20 +133,23 @@ view(async () => {
   element?.pressed()
   if (!element || desk.sheet?.id !== sheet) return
   if (['waiting', 'drawing'].includes(top()?.state)) return putAway()
-  const newest = desk.sheet.versions.findLast(stageOf), now = newest && JSON.stringify(newest.settings.stage)
-  if (!now || now === written || now === asked || newest.touched.includes('stage') && !newest.touched.includes('blender')) return
+  const last = desk.sheet.versions.findLast(stageOf), now = last && JSON.stringify(last.settings.stage)
+  if (!now || now === written || now === asked || last.id === newest || last.touched.includes('stage') && !last.touched.includes('blender')) return
   asked = now
-  const { ok, result } = await ask('open_stage', { sheet, version: newest.id })
-  if (ok && element) { written = JSON.stringify(result.stage); element.take(result, result.prompt) }
+  const { ok, result } = await ask('open_stage', { sheet, version: last.id })
+  if (ok && element && last.id !== newest) takeIn(element, result, last.id)
 })
 
-/** A stage that an AI sets up while nothing is in the hand stands on the table at once. */
-const IN_HAND = ['open', 'hand', 'turning', 'connecting', 'bringing', 'unsent', 'sending', 'firstStart'], JUST_NOW = 20000
+/** A stage that an AI sets up while the table is free stands there at once. */
+const JUST_NOW = 20000
 let coming = false
 export async function standsNew(its) {
   const newest = its.versions.at(-1)
   if (element || !isBare(newest) || newest.touched.includes('stage') || Date.now() - Date.parse(newest.made_at) > JUST_NOW) return
-  if (inHand() || IN_HAND.some(name => desk[name])) return
+  if (inUse()) {
+    if (its.id !== desk.sheet?.id) tellOf(nameOf(its.id, newest.id)), show()
+    return
+  }
   if (coming) return
   coming = true
   await lift(its.id)

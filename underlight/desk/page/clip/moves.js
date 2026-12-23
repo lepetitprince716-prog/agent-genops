@@ -11,7 +11,7 @@ import { begun } from '../begun.js'
 export function movesOver(version, name, width, card, away) {
   const made = filmOf(version) && version.card === card.id ? version : null, start = made && desk.sheet.versions.find(({ id }) => id === made.source)
   // a clip from words has no first picture on the sheet, so one can only go on from its end
-  const work = begun('movesOn', name + version.picture)
+  const work = begun('movesOn', name)
   let last = work.had?.own.last ?? Boolean(filmOf(version) && !made)
   const its = start ?? version, still = wide => pictureAt(nameOf(desk.sheet.id, its.id), its.picture, wide)
   const image = h('img', { alt: version.idea, src: still(width) })

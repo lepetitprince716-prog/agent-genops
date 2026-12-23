@@ -30,7 +30,7 @@ export function gradeOver(version, name, width, card, away) {
   const stageActs = h('div', { class: 'acts' })
   let first = null, known = null, said = { ...REST }, start = { ...REST }, painter = null, thumbs = null, source = null
   let place = '', onlyThere = false, circle = null, cube = null, amount = 1, lent = null, lending = false, saved = '', due = 0, closed = false, ready = false
-  const work = begun('gradeOn', name + version.picture)
+  const work = begun('gradeOn', name)
 
   const strip = tones(), wheels = discs(say, change => { Object.assign(said, change); turned() })
   const rulers = RULERS.map(id => {

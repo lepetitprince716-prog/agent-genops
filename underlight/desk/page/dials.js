@@ -37,6 +37,16 @@ export function valueOf(name) {
 /** The word that stands for the values as they are, if one does. */
 export const wordOf = preset => Object.entries(preset.stands_for).find(([, values]) => Object.entries(values).every(([name, value]) => valueOf(name) === value))?.[0]
 
+/** The styles of the last picture on the way here that was drawn with this model. Whoever comes back to it finds them on again. */
+export function stylesWith(chosen) {
+  const seen = new Set()
+  for (let one = own(); one && !seen.has(one.id); one = desk.sheet.versions.find(({ id }) => id === one.source)) {
+    seen.add(one.id)
+    if (one.card === desk.card.id && one.choice === chosen) return one.settings.styles ?? []
+  }
+  return []
+}
+
 export function set(values, model = desk.model) {
   const other = model !== desk.model
   Object.assign(desk, { touched: { ...desk.touched, ...values }, model, letGo: null, unsent: true })

@@ -120,7 +120,7 @@ export function panel(door) {
     return el('label', 'knob-choice', el('span', 'knob-quiet', knob.name), one.element)
   }
 
-  const stylesRow = () => button('knob-choice', () => door.openStyles(), el('span', 'knob-quiet', 'LoRA'), el('span', 'knob-chosen', say('desk.none')), sign('more'))
+  const stylesRow = left => button('knob-choice', () => door.openStyles(), el('span', 'knob-quiet', 'LoRA'), el('span', 'knob-chosen', left ? say('knobs.left', { styles: left.join(', ') }) : say('desk.none')), sign('more'))
 
   /** Everything there is, with its value. A touch puts it on the sheet, another one takes it back. */
   function openOthers(anchor) {
@@ -197,8 +197,8 @@ export function panel(door) {
     fill(sideRow, size && [lang, size.width, size.height], () => { sides = size ? sideFields(size) : []; return sides.length ? [sides[0].element, '×', sides[1].element] : [] })
     if (size) sides.forEach((one, place) => { one.write(now[SIDES[place]]?.value ?? 0); one.element.classList.toggle('knob-held', isHeld(size)) })
     sizes.hidden = !size
-    const bare = Boolean(door.openStyles) && (door.wearsStyles?.() ?? true) && !door.outside() && !knobs.some(knob => knob.style)
-    fill(lists, [lang, choices, choices.map(knob => [now[knob.id]?.value, isHeld(knob)]), bare, seed && now.seed.value, fiveTakes(SEED)], () => [...choices.map(choiceOf), bare && stylesRow(), seed && seedOf(seed)].filter(Boolean))
+    const left = told?.left, bare = Boolean(door.openStyles) && (door.wearsStyles?.() ?? true) && !door.outside() && !knobs.some(knob => knob.style)
+    fill(lists, [lang, choices, choices.map(knob => [now[knob.id]?.value, isHeld(knob)]), bare, left, seed && now.seed.value, fiveTakes(SEED)], () => [...choices.map(choiceOf), bare && stylesRow(left), seed && seedOf(seed)].filter(Boolean))
     lists.hidden = !lists.childElementCount
     const mine = knobs.filter(isHeld).map(keyOf)
     fill(others, [lang, mine, Boolean(door.undo?.())], othersRow)

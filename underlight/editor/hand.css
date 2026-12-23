@@ -121,4 +121,4 @@
 
 .ul-act { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: 15px; white-space: nowrap; }
 .ul-act svg { width: 18px; height: 18px; }
-.ul-head.ul-tight .ul-act span { display: none; }
+.ul-head.ul-tight .ul-act:not(.ul-came) span, .ul-head:has(.ul-came:not([hidden])) .ul-act:not(.ul-came) { display: none; }

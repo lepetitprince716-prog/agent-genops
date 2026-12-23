@@ -66,6 +66,8 @@ def set_stage(
     """Set up a scene in space before it is drawn: grey shapes, people in poses, a camera with a real lens, one lamp. Use it when it matters who stands where, from where one looks or where the light comes from. You see the grey picture at once; correct it until it is what they meant, then draw it with make(card=set_the_stage)."""
     paper = sheets.read(call, sheet) if sheet else None
     before = stage_of(paper) if paper else None
+    if before is None and not stage:
+        raise Trouble("stage_missing", Repair("set_stage", {**({"sheet": paper.id} if paper else {}), "stage": STARTS}))
     made = scene.read(_named_by_sheet(call, stage), before)
     if before and call.door == "chat":
         _ask_first(before, made, stage, asked_for, paper.id)
@@ -101,7 +103,7 @@ def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -
     tested = {one.id: card.settings({}, one)["strength"] for one in card.choices}
     near = offered(call, card.choices)
     return {
-        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if paper and stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
+        "stage": (stage or _new(call)).told(), "newest": newest.id if paper and (newest := _newest(paper)) else "", "starts": _starts(paper, stage) if paper and stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested[choice.id]) if drew else tested[choice.id], "held": bool(drew and "strength" in drew.held)},
         "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}"), "strength": tested[one.id]} for one in card.choices if one in near or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
@@ -111,11 +113,20 @@ def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -
 
 
 @operation(doors=("page",), writes=True)
-def keep_stage(call: Call, stage: Annotated[dict[str, Any], "The whole stage."], sheet: Annotated[str, "Which sheet. Empty starts one."] = "", title: Annotated[str, "What a new sheet is called."] = "") -> Answer:
+def keep_stage(
+    call: Call,
+    stage: Annotated[dict[str, Any], "The whole stage."],
+    sheet: Annotated[str, "Which sheet. Empty starts one."] = "",
+    title: Annotated[str, "What a new sheet is called."] = "",
+    since: Annotated[str, "The newest stage this page knows of. When there is another one by now nothing is written, and `newer` says so."] = "",
+) -> Answer:
     """Write down what the person moved. What an AI set stays a version of its own; the person's own is changed where it lies until something is drawn from it."""
     made = scene.read(stage, Stage())
     paper = sheets.read(call, sheet) if sheet else sheets.new(call, title or call.say(f"card.{CARD}.card.stage"))
     top = paper.version() if paper.now else None
+    newest = _newest(paper)
+    if since and newest and newest.id != since and newest.settings["stage"] != made.told():
+        return Answer({"sheet": paper.id, "version": newest.id, "newer": True})
     if top and top.settings.get("stage") == made.told():
         return Answer({"sheet": paper.id, "version": top.id})
     if top and _bare(top) and top.touched == ("stage",) and top.id not in {version.source for version in paper.versions}:
@@ -271,7 +282,11 @@ def _under(paper: sheets.Sheet) -> sheets.Version | None:
     if not paper.now:
         return None
     top = paper.version()
-    return top if top.settings.get("stage") else next((one for one in reversed(paper.versions) if one.settings.get("stage")), None)
+    return top if top.settings.get("stage") else _newest(paper)
+
+
+def _newest(paper: sheets.Sheet) -> sheets.Version | None:
+    return next((one for one in reversed(paper.versions) if one.settings.get("stage")), None)
 
 
 def _bare(version: sheets.Version) -> bool:

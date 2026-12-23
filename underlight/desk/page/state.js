@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', came: [], mine: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', paperOn: '', gradeOn: '', movesOn: '', rowOn: '', apartOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', entry: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', offered: null, prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false, stage: null, stays: '', wentOn: '', looksAt: '', came: [], mine: ''
 }
 
 const views = []

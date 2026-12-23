@@ -12,7 +12,7 @@ function put(on) {
 export function lettersOver(version, name, width) {
   let bare = version.id
   return lettering({
-    language: spoken(), say, size, away: () => put(''), begun: begun('lettersOn', name + version.picture),
+    language: spoken(), say, size, away: () => put(''), begun: begun('lettersOn', name),
     async take() {
       const taken = await act('take_letters', { sheet: desk.sheet.id, version: version.id })
       if (!taken) return null

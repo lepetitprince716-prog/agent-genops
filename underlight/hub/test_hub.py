@@ -243,13 +243,28 @@ class Guests(Bench):
         operations.run("look", {"sheet": "test"}, self.claude)
         guests.comes(self.claude, "make", {"sheet": paper.id})
         guests.comes(self.claude, "wait", {})
-        self.assertEqual(self.told, [("Claude", {"text": key}) for key in ("hub.doing.make", "hub.doing.look", "card.light.doing")])
+        self.assertEqual(self.told, [("Claude", {"text": "hub.doing.make"}), ("Claude", None), ("Claude", {"text": "hub.doing.look"}), ("Claude", {"text": "card.light.doing"})], "a call that was refused is over")
         self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": {"text": "card.light.doing"}})
         until = time.monotonic() + 10
-        while len(self.told) < 4 and time.monotonic() < until:
+        while len(self.told) < 5 and time.monotonic() < until:
             time.sleep(0.02)
-        self.assertEqual(self.told[3:], [("Claude", None)])
+        self.assertEqual(self.told[4:], [("Claude", None)])
         self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": None})
+
+    def test_a_drawing_that_is_over_ends_what_the_ai_does(self):
+        self.during(mock.patch.object(guests, "QUIET", 30))
+        going = threading.Event()
+        self.during(mock.patch.object(guests.jobs, "wait", lambda sheet, seconds: going.wait(10) and None))
+        guests.comes(self.claude, "draw_again", {"sheet": "k7fp"})
+        guests.made("draw_again", "k7fp")
+        guests.comes(self.claude, "wait", {})
+        time.sleep(0.1)
+        self.assertEqual(self.told, [("Claude", {"text": "hub.doing.draw_again"})])
+        going.set()
+        until = time.monotonic() + 10
+        while len(self.told) < 2 and time.monotonic() < until:
+            time.sleep(0.02)
+        self.assertEqual(self.told[1:], [("Claude", None)])
 
     def test_the_person_and_a_call_that_only_reads_are_no_guests(self):
         operations.run("look", {"sheet": "test"}, replace(self.call, door="page"))

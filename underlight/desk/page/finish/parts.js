@@ -32,7 +32,7 @@ export function withoutWords(version) {
  * `beside` is what lies on the sheet with the words: how many of which, by which model, how much is redrawn.
  */
 export function partsOver(version, name, width, card, away) {
-  const work = begun('partsOn', name + version.picture), bare = withoutWords(version)
+  const work = begun('partsOn', name), bare = withoutWords(version)
   let places = [], found = null, adds = 'face', way = null, much = null, last = null
   const rings = h('div', { class: 'rings' })
   const tools = Object.fromEntries(KINDS.map(kind => [kind, h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', onclick: () => { adds = kind; draw() } }, h('span', {}, say(`parts.mark.${kind}`)))]))

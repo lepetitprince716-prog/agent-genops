@@ -13,6 +13,10 @@ export function toolOn() {
 /** Whether somebody works on the table with a tool or on the stage: nothing takes its place then. */
 export const inHand = () => Boolean(toolOn() || desk.stage)
 
+const BEGUN = ['open', 'hand', 'turning', 'connecting', 'bringing', 'unsent', 'sending', 'firstStart']
+/** Whether the table is in use: a tool, an open envelope or drawer, values, or half a sentence. What somebody else begins elsewhere is told of then and takes no place. */
+export const inUse = () => inHand() || BEGUN.some(name => desk[name]) || Boolean(desk.next.trim()) || Boolean(document.querySelector('dialog[open]'))
+
 export function putAway() {
   desk.entry = ''
   for (const tool of ALL) desk[tool] = ''

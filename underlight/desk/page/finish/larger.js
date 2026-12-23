@@ -32,7 +32,7 @@ export function largerOver(version, name, width, card, away) {
     h('div', { class: 'view' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea })))
   const beside = h('div', { class: 'choosing' }), setting = card.settings.find(({ id }) => id === 'scale')
   const faces = desk.cards.find(({ takes }) => Object.values(takes).includes('places'))
-  const work = begun('largerOn', name + version.picture), keep = () => work.keep({ way, scale, much })
+  const work = begun('largerOn', name), keep = () => work.keep({ way, scale, much })
   let known = null, { way = null, scale = null, much = null } = work.had ?? {}
 
   function draw() {

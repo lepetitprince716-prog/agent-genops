@@ -56,6 +56,17 @@ class Knobs(GoingOn):
         self.assertEqual([(knob["style"], knob["title"], knob.get("tested")) for knob in told[:2]], [("ink.safetensors", "Ink", 0.85), ("oil.safetensors", "Oil", None)])
         self.assertEqual(self.ids(sheet, usual=True), ["strength", "strength", "cfg", "steps", "size", "seed"])
 
+    def test_a_style_that_goes_is_said_with_the_words_that_go_with_it(self):
+        sheet = self.wearing(("ink.safetensors", 0.8))
+        spoken = lambda call, words, settings, sheet: words + ", @ink" if settings.get("styles") else words
+        with mock.patch.object(wearing, "said", spoken):
+            prompt = self.top(sheet).prompt
+            self.assertEqual(self.told(sheet)["words"], {"from": prompt, "to": f"{prompt}, @ink"})
+            other = self.told(sheet, model="moss")
+            self.assertEqual((other["left"], "words" in other), (["Ink"], False))
+            self.by_hand(sheet, styles=[])
+            self.assertFalse({"left", "words"} & {*self.told(sheet)}, "taken off by hand it is not left behind")
+
     def test_a_strength_its_maker_names_lies_on_the_ruler(self):
         sheet = self.wearing(("ink.safetensors", 0.8))
         with mock.patch.object(wearing, "known", return_value=("Ink", 1.5)):

@@ -27,7 +27,7 @@ const lies = (paper, size) => {
 
 /** The picture on the table with a grip on every edge and corner. What is pulled is blank paper. */
 export function beyondOver(version, name, width, card, away) {
-  const size = [version.width, version.height], work = begun('paperOn', name + version.picture), keep = () => work.keep(touched || words ? { paper, touched, words } : null)
+  const size = [version.width, version.height], work = begun('paperOn', name), keep = () => work.keep(touched || words ? { paper, touched, words } : null)
   let known = null, paper = none(), touched = false, shape = '', scale = 0, pulling = false, words = ''
 
   const image = h('img', { src: pictureAt(name, version.picture, width), alt: version.idea, draggable: 'false' })

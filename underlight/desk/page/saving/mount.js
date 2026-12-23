@@ -11,7 +11,7 @@ function put(on) {
 }
 
 export function savingOver(version, picture) {
-  const which = { sheet: desk.sheet.id, version: version.id }, work = begun(`savingOn ${desk.entry}`, nameOf(which.sheet, which.version) + version.picture)
+  const which = { sheet: desk.sheet.id, version: version.id }, work = begun(`savingOn ${desk.entry}`, nameOf(which.sheet, which.version))
   let { had } = work
 
   async function look({ place, at }) {

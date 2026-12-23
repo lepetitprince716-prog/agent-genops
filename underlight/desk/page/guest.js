@@ -3,6 +3,7 @@ import { ask, hear, say } from './server.js'
 import { desk, nameOf, pictureAt, show, view } from './state.js'
 import { reply } from './actions.js'
 import { act } from './sign.js'
+import { inHand } from './hand.js'
 
 /** The AI at the table: which one, what it does now, and what it asks. */
 let programs = null
@@ -27,7 +28,16 @@ export function guest() {
   return isHere() ? say('desk.connected', { who }) : say('desk.connect')
 }
 
-export const question = () => desk.questions.find(asked => asked.choices) ?? null
+/** With a tool in the hand a question waits in the bar until it is looked at: laid on the table it would push the picture away under the hand. */
+const waits = asked => inHand() && desk.looksAt !== asked.id
+export const waiting = () => desk.questions.find(waits) ?? null
+export const question = () => desk.questions.find(asked => asked.choices && !waits(asked)) ?? null
+export const doubts = () => desk.questions.filter(asked => !asked.choices && !waits(asked))
+export const asks = asked => say('desk.does', { who: asked.who || desk.guest.who || say('desk.my_ai'), doing: { text: 'hub.doing.ask_person' } })
+export function lookAtQuestion({ id }) {
+  desk.looksAt = id
+  show()
+}
 
 const pictureOf = ({ sheet, version }) => {
   const paper = desk.heard[sheet] ?? (desk.sheet?.id === sheet ? desk.sheet : null), drawn = paper?.versions.find(other => other.id === version)

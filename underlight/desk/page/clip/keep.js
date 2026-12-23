@@ -12,7 +12,7 @@ const KINDS = ['mine', 'mp4', 'gif', 'webp']
 /** Where the clip goes decides what it is saved as. */
 export function keepOver(version, name, width, card, away) {
   const beside = h('div', { class: 'moves' })
-  const work = begun('keepsOn', name + version.picture)
+  const work = begun('keepsOn', name)
   let kind = work.had ?? 'mine'
 
   async function save() {

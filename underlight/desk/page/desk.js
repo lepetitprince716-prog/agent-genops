@@ -9,7 +9,7 @@ import './top.js'
 import './first.js'
 import './table.js'
 import { goesOn } from './going.js'
-import { inHand } from './hand.js'
+import { inUse } from './hand.js'
 import { take, takeAgain } from './taking.js'
 import './envelopes.js'
 import './beside.js'
@@ -95,15 +95,15 @@ hear('request', askQuestions)
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)
-  const begun = ['waiting', 'yours'].includes(newest?.state) && (desk.newest?.[sheet.id] !== newest.id)
+  const isNew = desk.newest?.[sheet.id] !== newest?.id, begun = isNew && ['waiting', 'yours'].includes(newest?.state)
   desk.newest = { ...desk.newest, [sheet.id]: newest?.id }
   desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
-  else if (begun && !desk.sending && (inHand() || desk.unsent || desk.hand || desk.next.trim())) { tellOf(nameOf(sheet.id, newest.id)); show() }
+  else if (begun && !desk.sending && inUse()) { tellOf(nameOf(sheet.id, newest.id)); show() }
   else if (begun && !desk.sending) lay(sheet)
   else if (!known || newest?.state === 'done') show()
-  standsNew(sheet)
+  if (isNew) standsNew(sheet)
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
 for (const kind of ['progress', 'preview']) hear(kind, told => {

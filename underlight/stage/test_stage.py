@@ -269,6 +269,24 @@ class DeskTest(unittest.TestCase):
         self.assertEqual((after["things"][2]["pose"], after["camera"]["lens"], after["held"]), ("wave", 24, ["guest", "camera.lens"]))
         self.assertEqual(desk.set_stage(self.chat, {"camera": {"height": 2}}, made["sheet"]).result["stage"]["camera"]["height"], 2)
 
+    def test_a_page_that_has_not_seen_the_newest_stage_writes_nothing_over_it(self) -> None:
+        made = desk.set_stage(self.chat, COUNTER).result
+        cup = desk.set_stage(self.chat, {"things": [{"name": "cup", "shape": "cylinder"}]}, made["sheet"]).result
+        self.assertEqual(desk.open_stage(self.page, made["sheet"]).result["newest"], "v2")
+        late = desk.keep_stage(self.page, {**made["stage"], "size": [512, 512]}, made["sheet"], since="v1").result
+        self.assertEqual(late, {"sheet": made["sheet"], "version": "v2", "newer": True})
+        self.assertEqual(sheets.read(self.page, made["sheet"]).now, "v2")
+        self.assertEqual(desk.keep_stage(self.page, {**cup["stage"], "size": [512, 512]}, made["sheet"], since="v2").result, {"sheet": made["sheet"], "version": "v3"})
+
+    def test_a_stage_with_nothing_on_it(self) -> None:
+        with self.assertRaises(Trouble) as raised:
+            desk.set_stage(self.chat, {})
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].do), ("stage_missing", "set_stage"))
+        self.assertTrue(operations.run("set_stage", raised.exception.repairs[0].given, self.chat)["ok"])
+        made = desk.set_stage(self.chat, COUNTER).result
+        self.assertEqual(desk.keep_stage(self.page, {**made["stage"], "things": []}, made["sheet"]).result["version"], "v2")
+        self.assertEqual(desk.see_stage(self.chat, made["sheet"]).result["you_see"], [])
+
     def test_a_stage_that_was_drawn_from_is_never_written_over(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
         sheets.add(self.chat, made["sheet"], card=desk.CARD, choice="anima", source="v1", state="done", settings={"stage": made["stage"]})

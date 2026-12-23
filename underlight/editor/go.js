@@ -7,6 +7,7 @@ import { follow, moment } from './moment.js'
 import { own } from './own.js'
 import { h } from './signs.js'
 import { heed, look, said } from './said.js'
+import { beforeDrawing } from './live.js'
 import { anotherSeed, facts, unchanged } from './sheet.js'
 import { front, markOf, sheets, standing } from './table.js'
 import { wayOut } from './slip.js'
@@ -51,6 +52,7 @@ async function draw() {
   starting = true
   show()
   try {
+    await beforeDrawing()
     return await app.queuePrompt(0)
   } finally {
     starting = false

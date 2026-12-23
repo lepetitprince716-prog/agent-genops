@@ -73,6 +73,13 @@ def takes(name: str, argument: str) -> bool:
 
 
 def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
+    said = _answered(name, given, call)
+    if call.door == "chat" and not said["ok"]:
+        guests.stops(name)
+    return said
+
+
+def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
     try:
         op = _known.get(name)
         if op is None or call.door not in op.doors:
@@ -87,9 +94,12 @@ def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}
+            guests.stops(name)
             answer = Answer(asked, Next("wait", {"id": request["id"]}, call.say("hub.next.person_decides")))
         else:
             answer = op.function(call, **parsed)
+            if call.door == "chat" and op.writes and isinstance(answer.result, dict) and answer.result.get("version"):
+                guests.made(name, answer.result["sheet"])
         following = answer.next and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
         return {"ok": True, "result": answer.result, "next": following}
     except Trouble as trouble:

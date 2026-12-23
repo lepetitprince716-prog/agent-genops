@@ -2,7 +2,7 @@ import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { made } from './begun.js'
-import { staying } from './staying.js'
+import { comesBack, staying } from './staying.js'
 import { desk, drawnFromWords, filmOf, followTop, isBare, isWall, model, mover, nameOf, onlyWords, rest, show, top, view } from './state.js'
 import { inHand, putAway, toolOn } from './hand.js'
 
@@ -56,7 +56,7 @@ view(async () => {
   const { id, now } = desk.sheet, its = desk.heard[id], own = desk.mine.startsWith(`${id}/`)
   if (own && !versionOf(desk.mine)) return
   settling = true
-  if (own && nameOf(id, its.now) === desk.mine) lay(its)
+  if (own && nameOf(id, its.now) === desk.mine || !comesBack(now, its, desk.wentOn === nameOf(id, its.now))) lay(its)
   else await putBack(id, now)
   settling = false
 })
@@ -111,7 +111,7 @@ export function wanted() {
 async function send(name, given) {
   desk.sending = true
   show()
-  const tool = toolOn(), on = tool && desk[tool]
+  const tool = toolOn(), on = tool && nameOf(desk.sheet.id, top().id)
   // most cards begin from what lies on top, and that is what the person sees
   if (tool && desk.stays && given.sheet === desk.sheet.id) await putBack(desk.sheet.id, desk.stays)
   const drawn = await act(name, given)

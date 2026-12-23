@@ -1,6 +1,6 @@
 import { hands } from './hands.js'
 import { ask, hear, listening } from './server.js'
-import { desk, drewWith, followTop, listenToHand, model, show, turnedSince } from './state.js'
+import { desk, drewWith, followTop, listenToHand, model, nameOf, show, turnedSince } from './state.js'
 import { act, lift } from './actions.js'
 import { dials, own, valueOf } from './dials.js'
 
@@ -8,6 +8,8 @@ const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 
 const acts = new Set(), steps = []
 
 let down = false
+/** Whether a finger or a button of the mouse is on the page. */
+export const isDown = () => down
 const table = hands({
   holds: () => down,
   changed() {
@@ -113,6 +115,7 @@ hear('turned', told => {
     if (its && told.turns >= (sheet.turns ?? 0)) { its.turned = told.turned; Object.assign(sheet, { outside: told.outside, turns: told.turns }) }
   }
   if (told.sheet === desk.sheet?.id && told.version === own()?.id) table.take(told)
+  if (told.hand && desk.stays && told.sheet === desk.sheet?.id && told.version !== desk.stays) desk.wentOn = nameOf(told.sheet, told.version)
 })
 
 /** Heed the finger, the step back and the moment this page is seen again. */
@@ -120,7 +123,7 @@ export function watch() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && listening()) readAgain() })
   document.addEventListener('resume', readAgain)
   addEventListener('pointerdown', () => { down = true }, true)
-  for (const event of ['pointerup', 'pointercancel', 'blur']) addEventListener(event, ({ target }) => { if (event !== 'blur' || target === window) { down = false; setTimeout(() => table.rest()) } }, true)
+  for (const event of ['pointerup', 'pointercancel', 'blur']) addEventListener(event, ({ target }) => { if (event !== 'blur' || target === window) { down = false; setTimeout(() => { table.rest(); show() }) } }, true)
   addEventListener('keydown', stepBack)
 }
 

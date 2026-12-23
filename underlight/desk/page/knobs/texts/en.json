@@ -10,6 +10,7 @@
  "knobs.all": "{count} more",
  "knobs.on": "on",
  "knobs.off": "off",
+ "knobs.left": "{styles} stays with the model before",
  "knobs.five_seeds": "Draw five with other seeds",
  "knobs.compare": "Compare with before",
  "knobs.other_words": "other words",

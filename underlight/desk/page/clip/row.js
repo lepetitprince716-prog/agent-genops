@@ -20,7 +20,7 @@ export function rowOver(version, name, width, card, away) {
     return { given, seconds, src: pose.file ? inside(pose.file, 'input') : pictureAt(nameOf(pose.sheet ?? desk.sheet.id, pose.version), its?.picture && !pose.sheet ? its.picture : its?.file ?? '', 640) }
   }
   const first = filmOf(version) && desk.sheet.versions.find(({ id, picture }) => id === version.source && picture) || version
-  const work = begun('rowOn', name + version.picture)
+  const work = begun('rowOn', name)
   let row = work.had?.row ?? (made ? made.settings.poses.map(again) : [seen(desk.sheet.id, first.id, first.picture)]), picked = -1, choosing = null
 
   const strip = h('div', { class: 'row-of' })

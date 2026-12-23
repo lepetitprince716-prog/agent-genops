@@ -6,6 +6,7 @@ import { layAgain } from './place.js'
 import { h, sign } from './signs.js'
 import { held, shapes } from './choices.js'
 import { heed, said } from './said.js'
+import * as live from './live.js'
 import { facts, widget } from './sheet.js'
 import { elementOf, front, markOf, sheets, standing } from './table.js'
 
@@ -47,6 +48,15 @@ function tellValues() {
 }
 
 const enter = act('inside', () => { const { node } = said(); app.canvas.openSubgraph(node.subgraph, node) })
+/** A version somebody else put on the sheet while one writes here. It comes by itself once the field is left, and a press leaves it. */
+const news = act('image', () => document.activeElement?.blur())
+news.classList.add('ul-came')
+function tellNews() {
+  const its = live.came()
+  news.hidden = !its
+  if (its) speak(news, say(its.drawing ? 'desk.came.drawing' : 'desk.came'))
+}
+
 /** Another picture in the place of the one that was given: the person's own files, by ComfyUI's own way of bringing one in. */
 const given = new WeakMap()
 const fileOf = node => elementOf(node)?.querySelector('[data-part=dropdown-upload] input')
@@ -148,6 +158,7 @@ standing((all, why) => {
   if (now) {
     own(now.node, 'values', values, { head: true })
     own(now.node, 'enter', enter, { head: true })
+    own(now.node, 'came', news, { head: true })
   }
   // A picture with a marked place belongs to its mark, so there another one begins on the page.
   for (const { node, role } of mark.settings?.mark ? [] : sheets()) if (role === 'given' && fileOf(node)) own(node, 'swap', swapOn(node), { head: true })
@@ -159,4 +170,5 @@ standing((all, why) => {
   show()
 })
 heed(show)
+live.heed(tellNews)
 follow(show)
