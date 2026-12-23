@@ -124,6 +124,12 @@ class OnTheDesk(unittest.TestCase):
             self.assertIn(value, said[0])
         self.assertIn(0.3, said[1])
 
+    def test_words_the_model_cannot_read_never_end_in_a_drawing_without_a_model(self) -> None:
+        paper = self.bring(house())
+        with self.assertRaises(Trouble) as caught:
+            making.make(self.call, "红色的房子", card="flat_colours", sheet=paper.id)
+        self.assertEqual((caught.exception.code, [repair.do for repair in caught.exception.repairs]), ("words_need_ai", ["write_letter"]))
+
     def test_the_colours_of_another_picture_become_the_palette(self) -> None:
         stripes = np.zeros((90, 90, 3), np.uint8)
         stripes[:30], stripes[30:60], stripes[60:] = (200, 40, 30), (30, 60, 160), (240, 230, 200)

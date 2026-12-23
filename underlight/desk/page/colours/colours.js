@@ -12,7 +12,7 @@ const SHOWN = 24
  * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength })` when a model is to
  * colour the drawing, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time.
  */
-export function colours({ shape, open, keep, words, away, say, idea = '', strength = 0.8 }) {
+export function colours({ shape, open, keep, words, away, say, idea = '', strength = 1 }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
@@ -26,7 +26,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
           <button type="button" id="more"></button><button type="button" id="pick" aria-pressed="false"></button><button type="button" id="undo" disabled></button>
           <span class="end"><button type="button" id="away"></button><button type="button" id="keep" disabled></button></span>
         </div>
-        <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200"></textarea><button id="go" disabled></button></div><div class="much"><span></span></div></form>
+        <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200"></textarea><button id="go" disabled></button></div></form>
       </div>
     </div>`
   const $ = id => root.querySelector(id)
@@ -34,11 +34,11 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('colours.stage'))
   chart.setAttribute('aria-label', say('colours.chart'))
-  for (const [id, key] of [['.mix span', 'mix'], ['#more', 'more'], ['#pick', 'pick'], ['#undo', 'undo'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go'], ['.much span', 'strength']]) $(id).textContent = say(`colours.${key}`)
+  for (const [id, key] of [['.mix span', 'mix'], ['#more', 'more'], ['#pick', 'pick'], ['#undo', 'undo'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
   let strict = strength
-  const much = ruler({ name: say('colours.strength'), ends: ['', ''], low: 0, high: 1, start: 0.8, turned: value => { strict = value } })
-  much.set(strength)
-  $('.much').append(much.element)
+  const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })
+  much.set(strength, 1)
+  $('.ask').append(much.element)
   idea_.value = idea
 
   let areas = null, now = '', order = [], filling = null, gone = false
