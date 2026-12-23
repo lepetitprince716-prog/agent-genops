@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -26,6 +27,20 @@ from .trainers import Plan, Seen, adapter, environment
 _TICK = 1.0
 _QUIET_FOR = 5 if card.practising() else 120
 _TO_SAVE = 150
+
+
+class Pace:
+    """Seconds a step by our own clock, test pictures and saving included. The trainer leaves its speed empty when its steps are short."""
+
+    def __init__(self) -> None:
+        self.first: tuple[int, float] | None = None
+
+    def at(self, step: int, now: float) -> float:
+        if self.first is None and step:
+            self.first = (step, now)
+        if self.first is None or now - self.first[1] < 20 or step - self.first[0] < 5:
+            return 0
+        return (now - self.first[1]) / (step - self.first[0])
 
 
 class Keeper:
@@ -78,10 +93,11 @@ class Keeper:
         with open(folder / "log.txt", "wb") as log:
             process = subprocess.Popen(command.words, cwd=command.folder, env=environment(**command.environment), stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=_with_us())
             with _Tied(process):
-                watch, looked, why, who = card.Watch(self.ours), 0.0, "", ""
+                watch, pace, looked, why, who = card.Watch(self.ours), Pace(), 0.0, "", ""
                 while process.poll() is None and not why:
                     time.sleep(_TICK)
-                    self._note(self.trainer.seen(self.plan, self.place, part))
+                    seen = self.trainer.seen(self.plan, self.place, part)
+                    self._note(replace(seen, seconds_per_step=seen.seconds_per_step or pace.at(seen.step, time.monotonic())))
                     if (order := self._order()) in ("pause", "aside"):
                         why = "person" if order == "pause" else "drawing"
                     elif self._drawing():

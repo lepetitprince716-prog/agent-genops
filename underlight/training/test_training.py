@@ -22,7 +22,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, comparing, dressing, imaging, keeping, looking_over, recipes, running, standing, state, trainers, words
+from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, words
 from underlight.training.files import Lock
 from underlight.training.trainers import Plan, fetching, installing, sd_scripts
 
@@ -187,6 +187,17 @@ class Trainer(Home):
         self.assertEqual(Path(seen.resume), here / "style-step00000005-state")
         self.assertEqual([step for step, _ in seen.versions], [5])
         self.assertAlmostEqual(seen.seconds_per_step, 5.389, 2)
+
+    def test_a_trainer_that_does_not_tell_its_speed_is_timed_from_outside(self):
+        place, here = self.real("stopped")
+        status = here / "style_run" / "status.json"
+        said = json.loads(status.read_text(encoding="utf-8"))
+        status.write_text(json.dumps({**said, "speed": {**said["speed"], "sec_per_step": None}}), encoding="utf-8")
+        self.assertEqual(sd_scripts.seen(None, place, 1).seconds_per_step, 0)
+        pace = keeper.Pace()
+        self.assertEqual([pace.at(step, now) for step, now in ((0, 100), (1, 130), (9, 141))], [0, 0, 0])
+        self.assertAlmostEqual(pace.at(31, 172), 1.4)
+        self.assertAlmostEqual(pace.at(101, 280), 1.5)
 
     def test_the_last_file_without_a_step_is_not_a_second_version(self):
         seen = sd_scripts.seen(None, self.real("finished")[0], 1)
