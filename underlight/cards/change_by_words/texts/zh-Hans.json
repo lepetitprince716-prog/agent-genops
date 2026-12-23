@@ -1,8 +1,8 @@
 {
  "card.change_by_words.name": "换背景",
- "card.change_by_words.line": "季节、天气、时间也能换，人和姿势留着。",
+ "card.change_by_words.line": "换地方、季节、天气、时间。整张重画，人和姿势留着。",
  "card.change_by_words.example": "把背景换成雪山",
- "card.change_by_words.note": "整张会重新画一遍。只动一小处的话，「圈一处改」更稳。",
+ "card.change_by_words.note": "只想动一小处？",
  "card.change_by_words.doing": "正在改这张图",
  "card.change_by_words.model.moss": "改得更大胆，也更慢（MOSS-Image Edit）",
  "card.change_by_words.model.qwen": "最听话（Qwen-Image 2.1，个人用可以，商用不行）",

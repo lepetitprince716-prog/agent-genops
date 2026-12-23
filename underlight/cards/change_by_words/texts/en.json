@@ -1,8 +1,8 @@
 {
  "card.change_by_words.name": "Background",
- "card.change_by_words.line": "Or season, weather, hour. People and poses stay.",
+ "card.change_by_words.line": "Another place, season or hour, drawn anew. People and poses stay.",
  "card.change_by_words.example": "Put the dog in the snowy mountains",
- "card.change_by_words.note": "The whole picture is drawn anew. For one small thing, \"Change a spot\" is surer.",
+ "card.change_by_words.note": "Only one small thing?",
  "card.change_by_words.doing": "is changing the picture",
  "card.change_by_words.model.moss": "Bolder and slower (MOSS-Image Edit)",
  "card.change_by_words.model.qwen": "Most exact (Qwen-Image 2.1, private use only)",

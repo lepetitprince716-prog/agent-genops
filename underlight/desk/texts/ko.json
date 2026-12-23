@@ -129,7 +129,7 @@
  "desk.lack.show": "받을 위치",
  "desk.lack.which": "어떤 파일인가요",
  "desk.lack.have": "이미 있어요",
- "desk.lack.put": "아직 못 찾았어요. {files} 파일을 다운로드 폴더나 {folder}에 넣고 다시 눌러 주세요.",
+ "desk.lack.put": "다운로드 폴더에도 {folder}에도 없어요. 둘 중 한 곳에 넣고 다시 눌러 주세요.",
  "desk.ai.any": "다른 AI",
  "desk.busy": "ComfyUI가 바빠요. 답이 오면 바로 이어집니다."
 }

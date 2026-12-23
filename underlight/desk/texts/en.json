@@ -129,7 +129,7 @@
  "desk.lack.show": "Download folder",
  "desk.lack.which": "Which files",
  "desk.lack.have": "I have it already",
- "desk.lack.put": "Not found yet. Put {files} into Downloads or {folder} and press again.",
+ "desk.lack.put": "Not in Downloads, nor in {folder}. Put the files into one of them and press again.",
  "desk.ai.any": "Another one",
  "desk.busy": "ComfyUI is busy. The page goes on as soon as it answers."
 }

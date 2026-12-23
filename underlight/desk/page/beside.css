@@ -15,6 +15,12 @@
 .offer:hover .key { filter: brightness(1.14) }
 .offered .say .key.low { min-width: 0; min-height: 0; padding-inline: 8px }
 
+#beside .offer { width: 100% }
+#beside .offer h3 { display: none }
+#beside .offer .key { min-height: 32px; margin: 2px 0 0; padding-block: 3px; font-size: 16px; line-height: 24px }
+#beside .offer ~ .card { opacity: .5 }
+#beside .offer ~ .card:is(:hover, :focus-visible) { opacity: 1 }
+
 /* the way */
 .goes { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; --thumb: 36px }
 .steps { position: relative; display: grid; gap: 5px; padding: 14px 14px 14px 16px }
@@ -61,6 +67,13 @@
 .words .programs .ai svg { color: #2F6FE0 }
 
 /* the words get what they need, the way scrolls in the rest */
+@media (min-width: 561px) and (max-width: 1100px) {
+  .tall .words .offer { order: 1; grid-template-columns: 1fr }
+  .tall .words .offer > :is(*, .cost.long) { grid-area: auto }
+  .tall .words .offer .key { margin: 8px 0 0 }
+  .own.flanked .words:has(#tasks:not([hidden])) { min-height: 330px }
+  .own.flanked #table:has(#tasks:not([hidden])) #beside > .card:nth-child(n + 3) { display: none }
+}
 @media (min-width: 561px) and (max-width: 1100px) { .tall.way:not(.opened) #table { grid-template-rows: minmax(0, max-content) minmax(min-content, 1fr) } .tall.way:not(.opened) .stage { height: 0; min-height: 100% } }
 @media (max-width: 1100px) {
   .way #beside { display: flex; flex-direction: column }

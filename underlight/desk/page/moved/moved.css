@@ -3,7 +3,11 @@
 .over .old { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0); pointer-events: none }
 .grip { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * 100%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; border-radius: 0 }
 .grip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 20.5px; width: 3px; background: #FFFFFF; box-shadow: 0 0 5px rgb(0 0 0 / .55) }
-.grip span { position: absolute; bottom: 14px; right: 22px; padding: 3px 12px 4px; border-radius: 3px 0 0 3px; background: #FFFFFF; color: #17242A; font-size: 15px; line-height: 23px; white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc(100% * (1 - min(var(--at) * 6, 1))) 0 }
+.grip span { position: absolute; bottom: 14px; right: 22px; display: flex; align-items: center; gap: 5px; padding: 4px 12px 5px 7px; border-radius: 3px 0 0 3px; background: #FFFFFF; color: #17242A; font-size: 15px; line-height: 23px; white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc(100% * (1 - min(var(--at) * 6, 1))) 0 }
+@media (hover: hover) { .grip:hover span { background: var(--you); color: var(--you-ink) } }
+.grip svg { width: 20px; height: 20px; flex: none }
+.over { touch-action: pan-y; cursor: ew-resize }
+.over.grading { cursor: auto }
 .grip:focus-visible { outline-offset: -3px }
 .glides .old { transition: clip-path .4s ease-out }
 .glides .grip { transition: left .4s ease-out }
@@ -17,11 +21,10 @@
 .what-moved p { text-wrap: pretty }
 @media (min-width: 561px) { .what-moved:not(:has(.may)) { flex-wrap: nowrap } }
 .what-moved > .act { flex: none }
-.may { align-items: center }
-.may > .quiet { margin-inline-end: 8px }
+.elsewhere { margin: 0; gap: 14px }
+.may { align-items: center; margin-inline-start: -7px }
 .may .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
-.opened .what-moved { display: none }
-.opened .with-words { --under: 0px }
+.opened :is(.what-moved, .grip) { display: none }
 @media (min-width: 761px) { .with-words { --under: 58px } }
 .tall .with-words { --under: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
 .tall .what-moved { padding-inline: 14px; align-content: center }
@@ -36,6 +39,8 @@
   .tall .stage:has(.with-words) { display: flex; justify-content: center }
   #table:has(.with-words) #beside { display: none }
   .what-moved { padding-inline: 12px }
+  .may { gap: 0 }
+  .may .opt { padding-inline: 6px }
 }
 .before .may { margin-inline-start: 0 }
 .before .line.quiet { font-size: 15px; line-height: 24px }
@@ -45,3 +50,5 @@
 .taken .with-words:not(:has(.may)) { --under: 0px }
 .example { display: flex; align-items: center; gap: 12px; margin: 0 }
 .example img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px }
+body.opened .with-words { --under: 0px }
+@media (max-width: 1100px) { body.opened .with-words { width: min(100cqw, 100cqh * var(--ratio)) } }

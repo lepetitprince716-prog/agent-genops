@@ -129,7 +129,7 @@
  "desk.lack.show": "下載到哪裡",
  "desk.lack.which": "是哪些檔案",
  "desk.lack.have": "我已經有了",
- "desk.lack.put": "還沒找到。把 {files} 放進「下載」或 {folder}，再按一次。",
+ "desk.lack.put": "「下載」和 {folder} 裡都沒找到。放進其中一個，再按一次。",
  "desk.ai.any": "其他 AI",
  "desk.busy": "ComfyUI 正忙，它一回答，這一頁就接著來。"
 }

@@ -9,11 +9,11 @@ import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { accept, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, toolOn, waitsForModel, writes } from './taking.js'
+import { cardOf, comesFirst, held, liesBeside, linesCard, take, takes, toolOn, waitsForModel, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { named } from './names.js'
-import { choicesOf, pickedFor } from './moved/moved.js'
+import { choicesOf, elsewhere, pickedFor } from './moved/moved.js'
 import { solidOf } from './turntable/mount.js'
 import { best } from './wish.js'
 import { others, question } from './guest.js'
@@ -115,13 +115,13 @@ const getting = lack => lack.bytes ? say('desk.get_first', { size: size(lack.byt
 const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: pickedFor(card) })
 const forCard = card => ({ card: card.id, sheet: desk.sheet.id, ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
 
-/** Enter takes a card only when the person has seen it lie there. */
+/** Enter draws. Where it would open a card or begin a download it goes to that button first, which says so; the next one presses it. */
 function enter() {
   const seen = found && document.querySelector('.offer')
   const card = kindNow === 'offered' || kindNow === 'rest' ? offered(true) : null
-  if (!card) return begin()
-  if (seen?.dataset.card === card.id) return accept(card, said())
-  show()
+  if (card) return seen?.dataset.card === card.id ? seen.focus() : show()
+  if (press().first && !key.disabled) return key.focus()
+  begin()
 }
 
 /** One button for good: made anew between press and release, it would swallow the press that ends the typing of a number. */
@@ -173,13 +173,16 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape)), fetches = Boolean(lack?.bytes && ['rest', 'hand'].includes(kind))
   fill(headRest, [fetches && lackKey(lack), spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under], () => tops(kind, card, tool, version, begun, fetches))
-  fill(offerPlace, better && [spoken(), better], () => better ? offer(better, said) : [])
+  // an own picture that stands upright has its cards beside it: there the one that fits comes first
+  const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
+  if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
+  fill(offerPlace, better && !aside && [spoken(), better], () => better && !aside ? offer(better, said) : [])
   const oneLine = kind === 'made' && fromOneLine(version)
   fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
   fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape)) || [] : [])
   before.hidden = kind !== 'hand' && kind !== 'tool'
-  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), written = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
@@ -226,7 +229,7 @@ view(() => {
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
 
-const wide = matchMedia('(min-width: 1101px)'), phone = matchMedia('(max-width: 560px)')
+const wide = matchMedia('(min-width: 1101px)'), phone = matchMedia('(max-width: 560px)'), beside = matchMedia('(min-width: 561px) and (max-width: 1100px)')
 new ResizeObserver(show).observe(form)
 let all = null
 

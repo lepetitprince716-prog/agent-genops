@@ -8,7 +8,7 @@ The card `cards/change_by_words/` gives a picture and an instruction to a model 
 | `nodes.py` | `Take over what may change`, and the two that let a second picture be there or not |
 | `desk.py` | `what_moved`, and what may be given as a second picture |
 | `../keep/moved.py` | the comparison both rest on |
-| `../desk/page/moved/` | the line one pulls between before and after, and the three choices below it |
+| `../desk/page/moved/` | the line one pulls between before and after, anywhere on the picture, and the three choices below it, which act on the finished picture |
 
 ## What may change
 

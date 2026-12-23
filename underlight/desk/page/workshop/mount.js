@@ -110,7 +110,7 @@ view(() => {
 view(() => {
   follow()
   const { steps, keep = [], brought } = isHere() ? desk.running : {}
-  const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && desk.carries
+  const carried = desk.carries?.sheet === desk.sheet?.id && desk.sheet && !desk.hand && !toolOn() && desk.carries
   const could = !steps && !document.body.classList.contains('tooled') && !toolOn() && !desk.connecting && keep.length > 1 && top()?.state === 'done' && !refused.has(desk.sheet.id)
   const mine = inHand(), beside = document.body.classList.contains('own') && document.body.classList.contains('flanked')
   if (mine || desk.gone && desk.gone.on !== lies()) desk.gone = null

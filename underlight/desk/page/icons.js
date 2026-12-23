@@ -10,6 +10,7 @@ const PATHS = {
   more: '<path d="m7 10 5 5 5-5"/>',
   tune: '<path d="M4 7h9"/><path d="M19 7h1"/><circle cx="16" cy="7" r="2.6"/><path d="M4 17h1"/><path d="M11 17h9"/><circle cx="8" cy="17" r="2.6"/>',
   inside: '<path d="m12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z"/><path d="M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 .6-.9"/><path d="M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 .6-.9"/>',
+  pull: '<path d="m8.5 7-5 5 5 5"/><path d="m15.5 7 5 5-5 5"/>',
   step: '<path d="m14.5 6-6 6 6 6"/>',
   less: '<path d="M6 12h12"/>',
   plus: '<path d="M6 12h12"/><path d="M12 6v12"/>',

@@ -129,7 +129,7 @@
  "desk.lack.show": "ダウンロード先",
  "desk.lack.which": "どのファイル？",
  "desk.lack.have": "もう持っている",
- "desk.lack.put": "まだ見つかりません。{files} を「ダウンロード」か {folder} に入れて、もう一度押してください。",
+ "desk.lack.put": "「ダウンロード」にも {folder} にも見つかりません。どちらかに入れて、もう一度押してください。",
  "desk.ai.any": "ほかの AI",
  "desk.busy": "ComfyUI が処理中です。応答があり次第、続けます。"
 }

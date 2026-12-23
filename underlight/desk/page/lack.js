@@ -32,11 +32,12 @@ export const lackAct = () => act('file', say('desk.lack.show'), { 'aria-expanded
 export function lackRow(lack, given) {
   const put = looked === lack.model
   return open && h('div', { class: 'lack' },
-    h('p', { class: 'quiet', role: 'status' }, put ? say('desk.lack.put', { files: lack.files.join(', '), folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free })),
+    h('p', { class: 'quiet', role: 'status' }, put ? say('desk.lack.put', { folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free })),
     act('check', say('desk.lack.have'), { onclick: async () => {
       const now = await learn(lack.model)
       if (now.files.length && now.bytes) { looked = lack.model; return show() }
       looked = ''
       fetchFirst(lack.model, given())
-    } }))
+    } }),
+    put && h('details', { class: 'files' }, h('summary', {}, say('desk.lack.which')), h('ul', {}, ...lack.files.map(file => h('li', {}, file)))))
 }

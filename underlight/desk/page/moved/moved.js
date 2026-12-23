@@ -1,8 +1,11 @@
 import { h } from '../dom.js'
 import { known, say } from '../server.js'
-import { desk, nameOf, pictureAt, show, top } from '../state.js'
+import { desk, nameOf, onlyWords, pictureAt, show, top } from '../state.js'
 import { drawWith, putOnTop } from '../actions.js'
 import { act } from '../sign.js'
+import { icon } from '../icons.js'
+import { best } from '../wish.js'
+import { accept, takes } from '../taking.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('moved.css', import.meta.url).href }))
 
@@ -18,12 +21,12 @@ const inWords = fact => fact?.text ? say(fact.text, fact) : fact
 
 const seen = new Set()
 
-/** A line that is pulled across `place`. How far it stands is `--at` there, from 0 to 1; a touch sends it to the other side. */
-export function line(place) {
+/** A line that is pulled across `place`. How far it stands is `--at` there, from 0 to 1; a touch sends it to the other side. With `anywhere` the whole place pulls it. */
+export function line(place, { anywhere = false } = {}) {
   const grip = h('button', { type: 'button', class: 'grip', role: 'slider', 'aria-label': say('moved.before'), 'aria-valuemin': '0', 'aria-valuemax': '100', onkeydown: event => {
     const step = { ArrowLeft: -.05, ArrowDown: -.05, ArrowRight: .05, ArrowUp: .05, Home: -1, End: 1 }[event.key]
     if (step) { event.preventDefault(); to(at + step) }
-  } }, h('span', {}, say('moved.before')))
+  } }, h('span', {}, icon('pull'), say('moved.before')))
   let at = 0
   const to = share => {
     at = Math.min(Math.max(share, 0), 1)
@@ -40,13 +43,33 @@ export function line(place) {
     grip.onpointermove = move => { pulled ||= Math.abs(move.clientX - from) > 3; if (pulled) to(began + (move.clientX - from) / width) }
     grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; if (!pulled) { place.classList.add('glides'); to(at > .5 ? 0 : 1); setTimeout(() => place.classList.remove('glides'), 500) } }
   }
+  if (anywhere) {
+    let pulled = false
+    place.addEventListener('pointerdown', event => {
+      pulled = false
+      if (event.button || grip.contains(event.target)) return
+      const from = event.clientX, follow = move => {
+        if (!pulled && Math.abs(move.clientX - from) < 5) return
+        if (!pulled) { pulled = true; place.setPointerCapture(event.pointerId); place.classList.remove('runs') }
+        const { left, width } = place.getBoundingClientRect()
+        to((move.clientX - left) / width)
+      }
+      const end = () => { place.removeEventListener('pointermove', follow); place.removeEventListener('pointerup', end); place.removeEventListener('pointercancel', end) }
+      place.addEventListener('pointermove', follow)
+      place.addEventListener('pointerup', end)
+      place.addEventListener('pointercancel', end)
+    })
+    // letting go is no click on the picture below
+    place.addEventListener('click', event => { if (pulled) { pulled = false; event.preventDefault(); event.stopPropagation() } }, true)
+    place.addEventListener('dragstart', event => event.preventDefault())
+  }
   to(0)
   return grip
 }
 
 /** The picture before lies over the new one, up to a line one can pull. The first time the line runs across by itself: what moves under it is what changed. */
 export function over(version, picture, width) {
-  const old = before(version), place = h('div', { class: 'over' }), grip = line(place)
+  const old = before(version), place = h('div', { class: 'over' }), grip = line(place, { anywhere: true })
   const image = h('img', { class: 'old', alt: '', draggable: 'false', src: pictureAt(nameOf(desk.sheet.id, old.id), old.picture, width) })
   place.append(picture, image, grip)
   const key = nameOf(desk.sheet.id, version.id) + version.picture
@@ -60,9 +83,9 @@ export function over(version, picture, width) {
 /** Under the picture: what became of the old one, and how much of it may be another. The same drawing is only laid over it anew, so this takes a moment. */
 export function told(version) {
   const card = cardOf(version), setting = card?.settings.find(setting => setting.id === 'may_change')
-  return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), !setting ? act('undo', say('moved.back'), { onclick: () => putOnTop(version.source) }) : allowed(setting, version.settings.may_change, may => {
+  return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), setting && allowed(setting, version.settings.may_change, may => {
     if (may !== version.settings.may_change && version === top()) drawWith(card, { idea: version.idea, settings: { may_change: may } })
-  }))
+  }, false), act('undo', say('moved.back'), { onclick: () => putOnTop(version.source) }))
 }
 
 const picked = {}
@@ -70,10 +93,15 @@ const picked = {}
 export const pickedFor = card => picked[card.id] ?? {}
 export const pick = (card, name, value) => { picked[card.id] = { ...pickedFor(card), [name]: value }; show() }
 
-/** What there is to know and to choose before anything is drawn with a card: its note, and the choices that are settings of their own. */
+/** Somebody writes under this card what another one does better. */
+export const elsewhere = card => { const other = known(`card.${card.id}.note`) && best(desk.next, desk.cards); return other && other !== card && !onlyWords(other) && !takes(other, 'file') ? other : null }
+
+const otherwise = (card, other) => other && h('div', { class: 'acts elsewhere' }, h('span', { class: 'quiet' }, say(`card.${card.id}.note`)), act('circle', other.name, { onclick: () => accept(other, desk.next.trim()) }))
+
+/** What there is to choose before anything is drawn with a card. How much may change is chosen when one sees it, under the picture. */
 export const choicesOf = card => [
-  known(`card.${card.id}.note`) && h('p', { class: 'line quiet' }, say(`card.${card.id}.note`)),
-  ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for).map(setting =>
+  otherwise(card, elsewhere(card)),
+  ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for && setting.id !== 'may_change').map(setting =>
     allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id))),
   Object.values(card.takes).includes('example') && example(card)
 ]
@@ -98,5 +126,5 @@ function choose(card) {
   file.click()
 }
 
-const allowed = (setting, now, choose) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, h('span', { class: 'quiet' }, setting.name),
+const allowed = (setting, now, choose, named = true) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, named && h('span', { class: 'quiet' }, setting.name),
   ...Object.entries(setting.options).map(([id, words]) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now), onclick: () => choose(id) }, words)))

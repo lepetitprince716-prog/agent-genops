@@ -55,7 +55,11 @@ function tell(key) {
   sign.textContent = key ? say(key) : ''
 }
 
-const files = event => [...event.dataTransfer?.types ?? []].includes('Files')
+/** A picture of the page itself that is dragged also calls itself a file. */
+let ours = false
+addEventListener('dragstart', () => { ours = true })
+addEventListener('dragend', () => { ours = false })
+const files = event => !ours && [...event.dataTransfer?.types ?? []].includes('Files')
 addEventListener('dragenter', event => { if (files(event)) { deep++; if (!desk.bringing) tell('colours.drop') } })
 addEventListener('dragleave', event => { if (files(event) && --deep <= 0) { deep = 0; tell('') } })
 addEventListener('dragover', event => { if (files(event)) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' } })

@@ -72,7 +72,7 @@
 .large .pair { margin: 0 auto; max-width: 560px; grid-template-columns: 1fr 44px 1fr }
 .where-room { justify-self: stretch; margin-block: 6px }
 @media (min-width: 561px) and (max-width: 1100px) { .where-room { display: none } }
-@media (max-width: 560px) { .where-room { margin-block: auto } .several .opt:has(small) { white-space: normal; height: auto; min-height: 40px; flex-wrap: wrap; gap: 0 7px; justify-content: flex-start } }
+@media (max-width: 560px) { .where-room { margin-block: auto } }
 .large .wax { width: 32px; height: 32px }
 .large .mini { font-size: 18px; line-height: 26px; padding: 12px }
 .good { width: min(100%, 420px); border-radius: 2px }
@@ -84,7 +84,7 @@
 .key small { font-size: 14px; font-weight: 400; line-height: 18px }
 .key small:empty { display: none }
 .opt small { font-size: 14px; color: var(--quiet) }
-.several .opt:has(small) { flex-direction: row; align-items: baseline; gap: 7px }
+.words .several .opt:has(small) { flex-flow: row wrap; align-items: baseline; justify-content: flex-start; gap: 0 7px; height: auto; min-height: 40px; padding-block: 7px; white-space: normal }
 
 /* something is missing, on its way, or asked */
 .lack { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 22px }
@@ -133,6 +133,7 @@
 .rest.opened .slip.first textarea { min-height: 34px }
 .tall .words { align-self: stretch; --lines: 4 }
 .tall .say { flex: 1; flex-direction: column; min-height: 0 }
+.tall .say > .line + .key.low { align-self: flex-start; min-height: 32px; padding-inline: 0 }
 .tall .top.wraps { flex-wrap: wrap }
 .dials .words { --lines: 3 }
 .dials .top.wraps { flex-wrap: wrap; gap: 6px 16px }
@@ -204,6 +205,13 @@
 .tall.taken .words > .before { grid-template-columns: minmax(0, 1fr) }
 .tall.taken .before > * { grid-area: auto; justify-self: start }
 .taken .words > .before { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding-block: 1px }
+@media (min-width: 561px) and (max-width: 1100px) {
+  .taken:not(.tall, .rest) .words > .before { display: flex; flex-wrap: wrap; gap: 10px 30px; & > * { flex: 0 0 100% } & > :is(.elsewhere, .example) { flex: 0 0 auto } }
+}
+/* on a low pane the choices roll, the picture stays one that can be seen */
+@media (min-width: 561px) and (max-width: 1100px) and (max-height: 799px) {
+  .taken:not(.tall, .rest) { & .stage { flex-shrink: 1000; min-height: 170px } & .picture { --head: 0px } & .head { display: none } & .words { flex: 0 1 auto; min-height: 0 } & .words > :not(.before) { flex: none } }
+}
 @media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
 @media (min-width: 1101px) { .taken .say .slip { min-height: 64px } }
 @media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }

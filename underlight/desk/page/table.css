@@ -23,6 +23,14 @@
 .frame p:first-of-type { font-size: 18px; line-height: 30px }
 .frame p:nth-of-type(2) { margin: 4px 0 14px }
 
+/* a narrow sheet keeps its three words and lets go of the title, then of the signs */
+.head { container: head / inline-size }
+@container head (max-width: 356px) { body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
+@container head (max-width: 430px) { :is(:lang(en), :lang(ja), :lang(ko)) body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: none; & ~ .acts { margin-inline: auto; gap: 20px } } }
+@container head (max-width: 312px) { .head .act svg { display: none } }
+@container head (max-width: 340px) { :lang(en) .head .act svg { display: none } }
+@container head (max-width: 200px) { body .head .acts { display: none } body:not(.taken) .head h2:has(~ .acts > :nth-child(3)) { display: block } }
+
 /* a tool on the picture brings its own controls along: `--tool` is their height */
 .with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
 .with-tool.lamped { --tool: 214px }
