@@ -254,13 +254,16 @@ export function trim() {
 
 /** ComfyUI gives a sheet with a picture more height a while after a control came onto it, and then nobody lays it again. */
 const AGAIN = 6, WITHIN = 3000
-let tries = [], pictures = new Map()
+let tries = [], pictures = new Map(), later = 0
 const isHigher = ({ target }) => target.isConnected && target.offsetHeight > pictures.get(target) + 2
 const grown = new ResizeObserver(all => {
   const now = performance.now()
   if (!all.some(isHigher)) return
   tries = tries.filter(at => now - at < WITHIN)
+  clearTimeout(later)
   if (tries.push(now) <= AGAIN) layAgain()
+  // On a busy computer all turns can be over before the sheet has its last height.
+  else later = setTimeout(layAgain, WITHIN)
 })
 /** The 232 px come and go when they like, also while nobody may lay the sheets. */
 const told = new MutationObserver(trim)
@@ -285,6 +288,7 @@ export function layAgain() {
 }
 
 export function letGo() {
+  clearTimeout(later)
   grown.disconnect()
   told.disconnect()
   page.querySelectorAll('.lg-node[data-ul-laid]').forEach(element => {

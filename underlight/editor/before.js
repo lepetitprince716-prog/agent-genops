@@ -9,7 +9,7 @@ import { elementOf, isInner, sheets, standing } from './table.js'
 
 const page = document.documentElement, TITLE = 30, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
 const print = pair(door), made = h('span', { className: 'ul-made' }), strip = h('div', { className: 'ul-hand ul-before' }, made)
-let takeAway = null, at = null
+let takeAway = null, at = null, shape = 0
 
 /** The picture before lies whole under the rulers or under the new one where there is room for it, else as a strip under the new one. The strip keeps its place also
  *  while there is nothing to compare with, so that a new picture moves nothing. Beside a chat it also stays above a whole picture: there its height decides
@@ -51,7 +51,10 @@ const highOf = ({ node, element }) => Math.min(element.offsetHeight, node.size[1
 
 /** The place under the new picture down to where the rulers end, and no higher than the picture itself needs. */
 function below(all, { node, element }, ends, high, spare) {
-  const width = element.offsetWidth, picture = element.querySelector('[data-media-region] img'), its = picture?.naturalWidth ? width * picture.naturalHeight / picture.naturalWidth + HEAD : Infinity
+  const width = element.offsetWidth, picture = element.querySelector('[data-media-region] img')
+  // A new picture says its shape only when it is there. Until then it is the shape of the one before.
+  if (picture?.naturalWidth) shape = picture.naturalHeight / picture.naturalWidth
+  const its = shape ? width * shape + HEAD : Infinity
   const top = high + CLOSE, height = Math.min(ends - node.pos[1] - top, its)
   return height > spare && all.every(({ node: other }) => other.pos[1] <= node.pos[1] || other.pos[0] + 1 < node.pos[0]) && { left: 0, top, width, height }
 }
@@ -76,3 +79,4 @@ standing((all, why) => {
 door.heed(caption)
 new MutationObserver(soon).observe(page, { attributes: true, attributeFilter: ['data-ul-knobs'] })
 follow(soon)
+document.addEventListener('load', ({ target }) => target.closest?.('.lg-node [data-media-region]') && soon(), true)
