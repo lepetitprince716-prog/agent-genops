@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import hashlib
+import re
+import shutil
 from typing import Annotated, Any
 
+from ..cards import Taken, kind, loadable
 from ..hub import Answer, Call, Next, Trouble, operation, sheets, texts
 from ..hub.pictures import path_of
 
@@ -35,6 +39,41 @@ def what_moved(
         "drawn_anew": f"{(moved.redrawn > 0.5).mean():.0%} of the picture", "other_light_or_colour": f"{(moved.recoloured > 0.5).mean():.0%}",
         "largest": [[round(share, 2) for share in place.box] for place in moved.changed[:4]],
     }, Next("look", {"sheet": paper.id, "version": after.id, "beside": before.id}, call.say("change.next.look")))
+
+
+@kind("example", as_given=True)
+def _example(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A second picture that shows how or who: a sheet by its number, `abcd/v2` for one of its versions, or a file. Without one there is none."""
+    if not given:
+        return Taken()
+    picture = _named(call, str(given).strip().strip('"'))
+    return Taken({name: picture}, {name: picture}, says="Image 1 is the picture to change. Image 2 only shows what is meant, nothing else of it is taken over.")
+
+
+def _named(call: Call, given: str) -> str:
+    """As ComfyUI names a file: inside its input folder, or with `[output]` behind it."""
+    if given.endswith((" [input]", " [output]")):
+        return given
+    sheet, _, version = given.partition("/")
+    if re.fullmatch(r"[a-z0-9]{4}", sheet) and (not version or re.fullmatch(r"v\d+", version)):
+        return loadable(call, sheet, version or sheets.read(call, sheet).now)
+    folder = call.places.input.resolve()
+    path = (folder / given).resolve()
+    if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
+        raise Trouble("no_example", given=given)
+    if not path.is_relative_to(folder):
+        kept = folder / "underlight" / f"example-{hashlib.sha256(path.read_bytes()).hexdigest()[:12]}{path.suffix.lower()}"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, kept)
+        path = kept
+    from PIL import Image
+
+    try:
+        with Image.open(path) as opened:
+            opened.verify()
+    except (OSError, ValueError, SyntaxError):
+        raise Trouble("not_a_picture", given=path.name) from None
+    return path.relative_to(folder).as_posix()
 
 
 def _said(redrawn: float, recoloured: float) -> str:

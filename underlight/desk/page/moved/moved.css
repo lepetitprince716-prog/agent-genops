@@ -43,3 +43,5 @@
 .taken .with-words { --under: 58px }
 .taken :is(.what-moved:not(:has(.may)), .glass) { display: none }
 .taken .with-words:not(:has(.may)) { --under: 0px }
+.example { display: flex; align-items: center; gap: 12px; margin: 0 }
+.example img { width: 56px; height: 56px; object-fit: cover; border-radius: 2px }

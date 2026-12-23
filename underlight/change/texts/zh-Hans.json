@@ -27,5 +27,6 @@
  "change.where.bottom_left": "左下",
  "change.where.bottom_middle": "下方",
  "change.where.bottom_right": "右下",
+ "trouble.no_example": "{given} 这里没有图。可以给一张画的编号，或者一个文件。",
  "trouble.nothing_before": "「{sheet}」还只有一张图，没有可以比的。"
 }

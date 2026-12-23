@@ -27,5 +27,6 @@
  "change.where.bottom_left": "왼쪽 아래",
  "change.where.bottom_middle": "아래쪽",
  "change.where.bottom_right": "오른쪽 아래",
+ "trouble.no_example": "{given}에 그림이 없어요. 시트 번호나 파일을 알려 주세요.",
  "trouble.nothing_before": "‘{sheet}’에는 아직 그림이 한 장뿐이라 비교할 것이 없어요."
 }

@@ -1,4 +1,5 @@
 {
  "moved.before": "前",
- "moved.back": "前の絵に戻す"
+ "moved.back": "前の絵に戻す",
+ "moved.no_example": "やめる"
 }

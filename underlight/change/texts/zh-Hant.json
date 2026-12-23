@@ -27,5 +27,6 @@
  "change.where.bottom_left": "左下",
  "change.where.bottom_middle": "下方",
  "change.where.bottom_right": "右下",
+ "trouble.no_example": "{given} 這裡沒有圖。可以給一張畫的編號，或者一個檔案。",
  "trouble.nothing_before": "「{sheet}」還只有一張圖，沒有可以比的。"
 }

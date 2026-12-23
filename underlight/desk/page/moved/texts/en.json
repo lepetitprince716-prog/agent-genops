@@ -1,4 +1,5 @@
 {
  "moved.before": "Before",
- "moved.back": "Back to the one before"
+ "moved.back": "Back to the one before",
+ "moved.no_example": "Without it"
 }

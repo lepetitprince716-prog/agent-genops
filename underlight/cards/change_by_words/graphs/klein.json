@@ -8,6 +8,9 @@
    "picture": [
     "picture.image"
    ],
+   "example": [
+    "example.picture"
+   ],
    "may_change": [
     "back.may_change"
    ],
@@ -41,6 +44,7 @@
    "draw": {
     "parts": [
      "words",
+     "example",
      "whole",
      "cut",
      "reader",
@@ -51,6 +55,7 @@
      "nothing",
      "seen",
      "understand",
+     "also",
      "unwanted",
      "size",
      "paper",
@@ -104,6 +109,7 @@
       "title": "card.read",
       "parts": [
        "words",
+       "example",
        "reader",
        "developer",
        "said",
@@ -111,6 +117,7 @@
        "nothing",
        "seen",
        "understand",
+       "also",
        "unwanted"
       ],
       "at": [
@@ -125,6 +132,8 @@
        "piece": "small",
        "images.image_0": "small",
        "images.image_1": "small",
+       "images.image_2": "second",
+       "example.IMAGE": "second",
        "pixels": "small",
        "CONDITIONING": "words",
        "VAE": "developer",
@@ -221,6 +230,7 @@
   "steps": {
    "picture": "part.picture",
    "words": "part.words",
+   "example": "part.example",
    "whole": "part.whole",
    "cut": "part.cut",
    "reader": "part.reader",
@@ -231,6 +241,7 @@
    "nothing": "part.nothing",
    "seen": "part.seen",
    "understand": "part.understand",
+   "also": "part.also",
    "unwanted": "part.unwanted",
    "size": "part.size",
    "paper": "part.paper",
@@ -254,6 +265,13 @@
   "class_type": "PrimitiveStringMultiline",
   "inputs": {
    "value": ""
+  }
+ },
+ "example": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
   }
  },
  "whole": {
@@ -357,6 +375,23 @@
    ]
   }
  },
+ "also": {
+  "class_type": "UnderlightLookAtExample",
+  "inputs": {
+   "conditioning": [
+    "understand",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "example": [
+    "example",
+    0
+   ]
+  }
+ },
  "unwanted": {
   "class_type": "ReferenceLatent",
   "inputs": {
@@ -401,7 +436,7 @@
     0
    ],
    "positive": [
-    "understand",
+    "also",
     0
    ],
    "negative": [

@@ -74,8 +74,29 @@ export const pick = (card, name, value) => { picked[card.id] = { ...pickedFor(ca
 export const choicesOf = card => [
   known(`card.${card.id}.note`) && h('p', { class: 'line quiet' }, say(`card.${card.id}.note`)),
   ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for).map(setting =>
-    allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id)))
+    allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => pick(card, setting.id, id))),
+  Object.values(card.takes).includes('example') && example(card)
 ]
+
+/** A second picture that shows how or who. It lies beside the words until it is taken off or something was drawn with it. */
+function example(card) {
+  const name = pickedFor(card).example, folder = name?.split('/').slice(0, -1).join('/') ?? ''
+  if (name) return h('div', { class: 'acts example' }, h('img', { src: `/view?${new URLSearchParams({ type: 'input', subfolder: folder, filename: name.split('/').at(-1) })}`, alt: say(`card.${card.id}.like`) }), act('back', say('moved.no_example'), { onclick: () => pick(card, 'example', undefined) }))
+  return h('div', { class: 'acts example' }, act('image', say(`card.${card.id}.like`), { onclick: () => choose(card) }))
+}
+
+function choose(card) {
+  const file = h('input', { type: 'file', accept: 'image/*', onchange: async () => {
+    const form = new FormData()
+    form.append('image', file.files[0])
+    form.append('subfolder', 'underlight')
+    const answer = await fetch('/upload/image', { method: 'POST', body: form }).catch(() => null)
+    if (!answer?.ok) return
+    const { name, subfolder } = await answer.json()
+    pick(card, 'example', `${subfolder}/${name}`)
+  } })
+  file.click()
+}
 
 const allowed = (setting, now, choose) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, h('span', { class: 'quiet' }, setting.name),
   ...Object.entries(setting.options).map(([id, words]) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now), onclick: () => choose(id) }, words)))

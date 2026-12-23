@@ -8,6 +8,9 @@
    "picture": [
     "picture.image"
    ],
+   "example": [
+    "example.picture"
+   ],
    "may_change": [
     "back.may_change"
    ],
@@ -38,6 +41,7 @@
    "draw": {
     "parts": [
      "words",
+     "example",
      "whole",
      "cut",
      "reader",
@@ -95,6 +99,7 @@
       "title": "card.read",
       "parts": [
        "words",
+       "example",
        "reader",
        "developer",
        "said",
@@ -112,6 +117,8 @@
        "piece": "small",
        "images.image_0": "small",
        "images.image_1": "small",
+       "images.image_2": "second",
+       "example.IMAGE": "second",
        "pixels": "small",
        "CONDITIONING": "words",
        "VAE": "developer",
@@ -202,6 +209,7 @@
   "steps": {
    "picture": "part.picture",
    "words": "part.words",
+   "example": "part.example",
    "whole": "part.whole",
    "cut": "part.cut",
    "reader": "part.reader",
@@ -229,6 +237,13 @@
   "class_type": "PrimitiveStringMultiline",
   "inputs": {
    "value": ""
+  }
+ },
+ "example": {
+  "class_type": "UnderlightExample",
+  "inputs": {
+   "picture": "",
+   "megapixels": 1.0
   }
  },
  "whole": {
@@ -303,6 +318,10 @@
    "resolution": 0,
    "images.image_1": [
     "cut",
+    0
+   ],
+   "images.image_2": [
+    "example",
     0
    ]
   }

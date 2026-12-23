@@ -27,5 +27,6 @@
  "change.where.bottom_left": "lower left",
  "change.where.bottom_middle": "the bottom",
  "change.where.bottom_right": "lower right",
+ "trouble.no_example": "There is no picture at {given}. It takes the number of a sheet, or a file.",
  "trouble.nothing_before": "“{sheet}” has only one picture so far, so there is nothing to compare it with."
 }

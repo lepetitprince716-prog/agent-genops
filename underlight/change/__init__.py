@@ -2,9 +2,9 @@ from . import desk
 
 
 def nodes() -> list:
-    from .nodes import TakeOver
+    from .nodes import Example, LookAtExample, TakeOver
 
-    return [TakeOver]
+    return [Example, LookAtExample, TakeOver]
 
 
 __all__ = ["desk", "nodes"]

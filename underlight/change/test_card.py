@@ -67,7 +67,22 @@ class Changing(unittest.TestCase):
         """Any other spelling is ignored without an error, and the model draws a picture of its own."""
         graph = CARD.graph(CARD.choice("qwen"), {}) if any(choice.id == "qwen" for choice in CARD.choices) else None
         if graph:
-            self.assertEqual(graph["understand"]["inputs"]["images.image_1"], ["cut", 0])
+            self.assertEqual([graph["understand"]["inputs"][f"images.image_{number}"] for number in (1, 2)], [["cut", 0], ["example", 0]])
+
+    def test_a_second_picture_shows_what_is_meant_and_goes_with_the_next_wish(self):
+        Image.new("RGB", (60, 40), "red").save(self.root / "input" / "dusk.png")
+        first = self.finish(self.make("in the colours of this one", settings={"example": "dusk.png"}))
+        self.assertIn("dusk.png", self.said())
+        self.assertIn("Image 2", next(value for value in self.said() if "in the colours" in str(value)))
+        self.assertEqual(self.finish(self.make("in the colours of this one")).settings["example"], "dusk.png")
+        self.assertNotIn("example", self.finish(self.make("now make it night")).settings)
+        self.assertEqual(self.finish(self.make("like the first", settings={"example": f"{self.sheet}/{first.id}"})).settings["example"], f"{first.id}.png [output]")
+        for given in ("nowhere.png", str(self.root / "output" / "v2.png")):
+            with self.assertRaises(Trouble) as raised:
+                self.make("like that", settings={"example": given})
+            self.assertEqual(raised.exception.code, "no_example")
+        self.call = self.at("terminal")
+        self.assertRegex(self.make("like that", prompt="like image 2", settings={"example": str(self.root / "output" / "v2.png")}).settings["example"], r"^underlight/example-\w{12}\.png$")
 
     def test_how_much_may_change_is_turned_without_drawing_anew(self):
         """The same seed, words and picture: ComfyUI still has the drawing and only lays it over the old one again."""
