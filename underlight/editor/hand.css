@@ -44,8 +44,7 @@
   & [data-part=widget-stepper]:is(:hover, :focus-visible) { opacity: 1; }
   /* Where a row is narrow, its plus and minus go before its name is cut. A number that ComfyUI rolls is a long one. */
   & [data-part=widget-number] { container-type: inline-size; }
-  @container (max-width: 230px) { & [data-part=widget-stepper] { display: none; } }
-  @container (max-width: 300px) { & [data-part=widget-stepper]:is([data-testid=value-control] ~ *, :has(~ [data-testid=value-control])) { display: none; } }
+  @container (max-width: 300px) { & [data-part=widget-stepper] { display: none; } }
 }
 
 .ul-hand { font: var(--type-word); color: var(--node-foreground); }

@@ -16,7 +16,7 @@ export const button = (name, act, ...inside) => {
   return element
 }
 
-const RESTS = 300, SAYS = 2600
+const RESTS = 300, SAYS = 2600, REACH = 12
 /** Where the line lies, how far the marks and the grip reach above it, and how strong it is drawn. */
 const TALL = { base: 30, tall: 17, small: 9, grip: [1, 38], line: 5.2 }, SLIM = { base: 14, tall: 8, small: 4, grip: [1, 19], line: 3.6 }
 const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -1e9, End: 1e9 }
@@ -167,7 +167,7 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = 
  * `five()`, if it can be tried at five places. `back()` lays the picture of `before` on top; without it touching that number turns to it.
  */
 export function ruler({ knob, say, turned, letGo, five, back, choose }) {
-  let its = { value: knob.tested ?? knob.low }, told = '', beyond = 0
+  let its = { value: knob.tested ?? knob.low }, told = '', offered = '', beyond = 0, room = 0
   const line = scale({
     knob,
     moved(value) { its = { ...its, value, held: true, by: '', why: '' }; line.was(last()); write(); label(); turned(value, { still: true }) },
@@ -188,7 +188,17 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
     number.write(its.value)
     why.textContent = why.title = its.why ? [its.by, its.why].filter(Boolean).join(say('knobs.colon')) : ''
     why.hidden = !its.why
-    if (try_) try_.hidden = Boolean(its.why) || its.five === false, try_.textContent = its.five ? say('knobs.try_five.long', { time: its.five }) : say('knobs.try_five')
+    if (try_) try_.hidden = Boolean(its.why) || its.five === false, offer()
+  }
+  /** The time is told where it fits beside the number. */
+  function offer() {
+    const state = JSON.stringify([its.five, room, say('knobs.try_five')])
+    if (state === offered) return
+    offered = state
+    try_.textContent = its.five ? say('knobs.try_five.long', { time: its.five }) : say('knobs.try_five')
+    if (!its.five || !room) return
+    const top = element.firstChild.getBoundingClientRect(), over = number.element.getBoundingClientRect().right - top.right
+    if (over * element.firstChild.offsetWidth / top.width > REACH + 1) try_.textContent = say('knobs.try_five')
   }
 
   /** Under the line stands what one can go back to, at its number. The ends and plain numbers fill what is free. */
@@ -210,8 +220,7 @@ export function ruler({ knob, say, turned, letGo, five, back, choose }) {
     standing(words.map(({ value, firm, element }) => ({ at: x(value), wide: element.offsetWidth, firm })), room).forEach((left, place) => left === null ? words[place].element.remove() : words[place].element.style.left = `${left.toFixed(1)}px`)
   }
   // asked for once, not at every move: in ComfyUI's page the answer costs more than the whole ruler
-  let room = 0
-  new ResizeObserver(() => { room = said.offsetWidth; label() }).observe(said)
+  new ResizeObserver(() => { room = said.offsetWidth; if (try_) offer(); label() }).observe(said)
   write()
 
   return {

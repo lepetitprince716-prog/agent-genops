@@ -11,7 +11,7 @@ import { sheets, standing } from './table.js'
 import { changedWords } from './yellow.js'
 
 /** The largest step at which the words have room, with how many lines they may take. */
-const FRESH = ['hint-wide', 'hint-low', 'hint-narrow', 'sentence-wide'], WRITTEN = { 'sentence-wide': 3, 'sentence-low': 4, line: 6 }, LINES = 6, OPEN = 260
+const FRESH = ['hint-wide', 'hint-low', 'hint-narrow', 'sentence-wide'], WRITTEN = { 'sentence-wide': 3, 'sentence-low': 4, line: 6 }, LINES = 6, OPEN = 260, AROUND = 48
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
 const read = reading(slipField)
@@ -48,7 +48,7 @@ shield(words)
 const tall = () => Math.max(slipField.scrollHeight, read.element.scrollHeight)
 const both = style => { for (const one of [slipField, read.element]) Object.assign(one.style, style) }
 
-/** A blank slip is as large as the sheet lets it be, a written one as high as its words. */
+/** A blank slip is as large as the sheet lets it be, a written one as high as its words. Alone on its sheet it may go on to the foot of it. */
 function fit(fresh) {
   both({ height: fresh ? '100%' : '0' })
   const room = fresh ? slipField.clientHeight : 0
@@ -56,7 +56,7 @@ function fit(fresh) {
   for (const role of fresh ? FRESH : Object.keys(WRITTEN)) {
     const [size, line] = sizeOf(role)
     both({ fontSize: `${size}px`, lineHeight: `${line}px` })
-    most = LINES * line
+    most = Math.max(LINES * line, its.prompt.hidden && its.old.hidden ? words.clientHeight - note.offsetHeight - AROUND : 0)
     if (tall() <= (fresh ? room : WRITTEN[role] * line) + 1) break
   }
   if (!fresh) both({ height: `${Math.min(tall(), most)}px` })
