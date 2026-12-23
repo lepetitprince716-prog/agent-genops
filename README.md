@@ -51,7 +51,7 @@ The desk and ComfyUI are free, and no picture costs anything. Your AI costs what
 
 ## Getting rid of it
 
-Open `Install.bat` again and choose "Take it out", or ask your AI to. Underlight's one folder is moved aside and its entries leave your AI programs. Pictures and models stay. If ComfyUI came with Underlight, its folder is the one you chose at the start.
+Open `Install.bat` again: it shows where Underlight is, and "Take it out" is right below. Or ask your AI to. Underlight's one folder is moved aside and its entries leave your AI programs. Pictures and models stay. If ComfyUI came with Underlight, its folder is the one you chose at the start.
 
 How it is built: [underlight/](underlight/).
 

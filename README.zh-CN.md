@@ -51,7 +51,7 @@ Claude、Codex、Cursor、Gemini CLI、Trae、CodeBuddy、Cherry Studio 等，�
 
 ## 不想要了
 
-再打开一次 `Install.bat`，选“撤出来”；或者叫你的 AI 来做。Underlight 只有一个文件夹，会被挪到一边，加在各个 AI 程序里的那一条也会去掉。图和模型都留着。如果 ComfyUI 是跟着 Underlight 一起装的，它就在你当初选的那个文件夹里。
+再打开一次 `Install.bat`，它会找到画桌在哪儿，点“撤出来”；或者叫你的 AI 来做。Underlight 只有一个文件夹，会被挪到一边，加在各个 AI 程序里的那一条也会去掉。图和模型都留着。如果 ComfyUI 是跟着 Underlight 一起装的，它就在你当初选的那个文件夹里。
 
 想知道它是怎么搭起来的，看 [underlight/](underlight/)。
 

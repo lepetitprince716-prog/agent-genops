@@ -107,6 +107,21 @@ class Placing(InAFolder):
         self.assertEqual("old", (before / "mark.txt").read_text())
         self.assertRegex(before.name, r"^underlight-sketchiii\.\d{4}-\d\d-\d\d\.disabled$")
 
+    @unittest.skipUnless(find_spec("psutil"), "needs psutil, which comes with ComfyUI")
+    def test_a_comfyui_that_runs_since_before_is_closed_first_and_its_own_address_is_told(self):
+        code = comfyui(self.home / "git", portable=False)
+        place = placing.comfyui_in(str(code))
+        pack(place.pack)
+        (place.pack / "setup").mkdir()
+        came = (place.pack / "setup").stat().st_ctime
+        for began, first in ((0, False), (came - 100, True), (came + 100, False)):
+            with mock.patch.object(starting, "began_at", return_value=began):
+                self.assertEqual(first, operations._began_before(place), began)
+        self.assertEqual("http://127.0.0.1:8188", operations._address(place))
+        (place.pack / ".state").mkdir()
+        (place.pack / ".state" / "last_start.json").write_text('{"url": "http://127.0.0.1:8189"}')
+        self.assertEqual("http://127.0.0.1:8189", operations._address(place))
+
     def test_the_same_one_again_changes_nothing(self):
         code = comfyui(self.home / "git", portable=False)
         source = pack(self.home / "source")

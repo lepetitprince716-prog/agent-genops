@@ -115,6 +115,12 @@ def _busy(last: places.LastStart | None) -> Started | None:
 
 def _nobody_else_runs(comfy: Path) -> None:
     """The ComfyUI we were put into may be open since before that. It takes us in at its next start."""
+    if began_at(comfy):
+        raise Trouble("restart_first", Repair("open_desk"), folder=str(comfy))
+
+
+def began_at(comfy: Path) -> float:
+    """When the ComfyUI in this folder was started, 0 when it does not run."""
     import psutil
 
     for process in psutil.process_iter(["name"]):
@@ -123,9 +129,10 @@ def _nobody_else_runs(comfy: Path) -> None:
         try:
             script = next((word for word in process.cmdline()[1:] if word.replace("\\", "/").endswith(_MAIN)), None)
             if script and Path(process.cwd(), script).resolve() == (comfy / _MAIN).resolve():
-                raise Trouble("restart_first", Repair("open_desk"), folder=str(comfy))
+                return process.create_time()
         except (psutil.Error, OSError):
             continue
+    return 0
 
 
 def _launch(call: Call, last: places.LastStart, line: tuple[str, ...], url: str) -> Started:

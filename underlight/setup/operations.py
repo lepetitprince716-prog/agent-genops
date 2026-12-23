@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import threading
 from dataclasses import replace
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -43,7 +44,7 @@ def add_to_comfyui(
         made = start_file.write(comfyui, call.say("setup.shortcut.about"), Path(shortcut_in) if shortcut_in else None)
         start_file.note(replace(call, places=_places(comfyui)), made)
     return Answer({
-        "folder": str(comfyui.pack), "older_one": str(before or ""), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else call.say("setup.then.restart", address="http://127.0.0.1:8188/underlight/"),
+        "folder": str(comfyui.pack), "older_one": str(before or ""), "close_first": _began_before(comfyui), "start_file": str(made[0]) if made else "", "then": call.say("setup.then.started", file=str(made[0])) if made else call.say("setup.then.restart", address=f"{_address(comfyui)}/underlight/"),
     })
 
 
@@ -67,6 +68,23 @@ def remove_underlight(call: Call) -> Answer:
 
 def _told(comfyui: placing.ComfyUI) -> dict[str, Any]:
     return {"folder": str(comfyui.root), "version": comfyui.version, "pack": str(comfyui.pack), "has_underlight": comfyui.pack.is_dir(), "too_old": placing.too_old(comfyui)}
+
+
+def _address(comfyui: placing.ComfyUI) -> str:
+    """Where it ran the last time. Another ComfyUI may sit on the usual port."""
+    try:
+        return places.read(comfyui.pack / ".state" / "last_start.json")["url"]
+    except (OSError, ValueError, KeyError):
+        return "http://127.0.0.1:8188"
+
+
+def _began_before(comfyui: placing.ComfyUI) -> bool:
+    """Whether this ComfyUI has run since before our files came, and so still works with others or none."""
+    if find_spec("psutil") is None:
+        return False
+    began = starting.began_at(comfyui.nodes.parent)
+    # A folder inside: Windows gives a name that comes back within seconds the age of the one before.
+    return bool(began) and began < (comfyui.pack / "setup").stat().st_ctime
 
 
 def _facts(call: Call) -> dict[str, Any]:

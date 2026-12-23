@@ -103,7 +103,10 @@ function Install-Into([string]$Folder) {
     if (-not $python) { Stop-With 'no_python' @{ folder = $Folder } }
     $added = Invoke-Pack $python $Pack 'add_to_comfyui' @{ folder = $Folder }
     $script:State.done = @{ python = $python; pack = $added.result.folder; then = $added.result.then; address = ''; can_start = $false }
-    if ($Start) { $script:State.done.address = Open-Desk $python $added.result.folder }
+    if ($Start) {
+        if ($added.result.close_first) { Stop-With 'close_first' }
+        $script:State.done.address = Open-Desk $python $added.result.folder
+    }
 }
 
 function Remove-From([string]$Folder) {

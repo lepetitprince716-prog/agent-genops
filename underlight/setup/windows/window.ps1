@@ -56,12 +56,9 @@ function Show-Choices {
     $TheRows.Children.Clear()
     $size = Say 'setup.new.size' @{ fetch = $Seen.fetch; disk = $Seen.disk; free = (Format-Size (Get-FreeBytes $script:Folder)) }
     if ($Seen.here -and $script:Folder -eq $Seen.folder) { $size = Say 'setup.new.going_on' @{ here = $Seen.here; fetch = $Seen.fetch } }
+    foreach ($one in $Seen.comfyui | Where-Object { $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into.has') (Say 'setup.into.again') $one.folder }
     Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched
-    foreach ($one in $Seen.comfyui) {
-        $key = 'setup.into.what'
-        if ($one.has_underlight) { $key = 'setup.into.again' }
-        Add-Row $one.folder (Say 'setup.into') (Say $key) $one.folder
-    }
+    foreach ($one in $Seen.comfyui | Where-Object { -not $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into') (Say 'setup.into.what') $one.folder }
     if ($script:Pointed) { Add-Row $script:Pointed (Say 'setup.into') (Say 'setup.into.what') $script:Pointed $true }
 }
 
@@ -219,6 +216,9 @@ $Clock.Add_Tick({
         elseif ($script:Page -eq 'look') {
             $script:Seen = $script:Now.done; $script:Folder = $Seen.folder
             $script:Page = 'where'
+            # Who opens this again has it somewhere, unless a download waits to go on.
+            $has = $Seen.comfyui | Where-Object { $_.has_underlight } | Select-Object -First 1
+            if ($has -and -not $Seen.here) { $script:Chosen = $has.folder }
             if ($Seen.trouble -and -not $Seen.comfyui) { $script:Now.trouble = $Seen.trouble; $script:Page = 'trouble'; $script:Seen = $null }
         }
         elseif ($script:Now.done.address) { $Window.Close(); return }
