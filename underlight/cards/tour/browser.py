@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -15,12 +14,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...poster.browser import find_browser
+from ...poster.browser import SYSTEM_FLAGS, find_browser
 
 WIDE, HIGH = 980, 1163
 """The pane beside a conversation, where the page is used most."""
 _FLAGS = ("--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--mute-audio", "--hide-scrollbars", "--remote-debugging-port=0")
-_ELSEWHERE = ("google-chrome", "chromium", "chromium-browser", "microsoft-edge")
 _KEPT = re.compile(r"^\w+://[^/]+(/api)?/settings(/|$)")
 _SETTINGS = {"Comfy.TutorialCompleted": True, "Comfy.VueNodes.Enabled": True, "Comfy.Locale": "en", "Comfy.Workflow.Persist": False, "Comfy.Workflow.ShowMissingModelsWarning": False, "Comfy.Workflow.ShowMissingNodesWarning": False}
 _DEEP = """
@@ -36,9 +34,7 @@ class PageFailed(RuntimeError):
 
 
 def program(wanted: str = "") -> str:
-    if given := wanted or os.environ.get("UNDERLIGHT_BROWSER", ""):
-        return given
-    return str(find_browser()) if os.name == "nt" else next(filter(None, map(shutil.which, _ELSEWHERE)), "") or str(find_browser())
+    return wanted or str(find_browser())
 
 
 class Browser:
@@ -47,7 +43,7 @@ class Browser:
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, daemon=True).start()
         self._program = subprocess.Popen(
-            [program(wanted), *_FLAGS, *(() if os.name == "nt" else ("--no-sandbox",)), f"--user-data-dir={self._profile}", "about:blank"],
+            [program(wanted), *_FLAGS, *SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         self._waiting: dict[int, asyncio.Future[Any]] = {}

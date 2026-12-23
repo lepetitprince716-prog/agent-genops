@@ -30,6 +30,10 @@ _CANDIDATES = (
     ("PROGRAMFILES(X86)", "Google/Chrome/Application/chrome.exe"),
     ("LOCALAPPDATA", "Google/Chrome/Application/chrome.exe"),
 )
+_ELSEWHERE = (
+    "google-chrome-stable", "google-chrome", "microsoft-edge-stable", "microsoft-edge", "chromium", "chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+)
 
 # The proxy address has nothing listening behind it, so traffic that request
 # interception cannot see (WebSocket, telemetry, popups) dies there as well.
@@ -60,6 +64,8 @@ _FLAGS = (
     "--do-not-de-elevate",
 )
 
+SYSTEM_FLAGS = () if os.name == "nt" else ("--no-sandbox", "--password-store=basic", "--disable-dev-shm-usage")
+"""For every start of the browser. Many systems and every container refuse it its sandbox; the pages are our own."""
 
 _FORGOTTEN = 3600.0
 _AT_EXIT = 5.0
@@ -79,14 +85,18 @@ class RenderError(RuntimeError):
 
 
 def find_browser() -> Path:
-    for variable, tail in _CANDIDATES:
+    """The one named in `UNDERLIGHT_BROWSER`, or one that is installed."""
+    if named := os.environ.get("UNDERLIGHT_BROWSER"):
+        return Path(named)
+    if os.name != "nt" and (found := next(filter(None, map(shutil.which, _ELSEWHERE)), None)):
+        return Path(found)
+    for variable, tail in _CANDIDATES if os.name == "nt" else ():
         root = os.environ.get(variable)
         if root and (path := Path(root) / tail).is_file():
             return path
     raise BrowserNotFound(
         "Microsoft Edge or Google Chrome is needed to set the lettering, and neither was found. "
-        "Edge normally comes with Windows; install or repair it from https://www.microsoft.com/edge "
-        "and try again."
+        "Edge normally comes with Windows; it can be installed or repaired from https://www.microsoft.com/edge."
     )
 
 
@@ -247,9 +257,10 @@ def open_page(
     browser: str | os.PathLike | None,
     timeout: float,
 ) -> Iterator[Page]:
-    if os.name != "nt":
-        raise RenderError("Lettering is drawn by a browser that is driven the Windows way. It does not work on this system yet.")
-    from .windows_job import CREATE_SUSPENDED, Job, inheritable
+    if os.name == "nt":
+        from .windows_job import start
+    else:
+        from .posix_group import start
 
     program = Path(browser) if browser else find_browser()
     if not program.is_file():
@@ -264,41 +275,22 @@ def open_page(
     profile = tempfile.mkdtemp(prefix="poster-", dir=work_dir)
     child_in, parent_out = os.pipe()
     parent_in, child_out = os.pipe()
-    handles = inheritable(child_in, child_out)
-    startup = subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles})
-    command = [
-        str(program),
-        *_FLAGS,
-        f"--remote-debugging-io-pipes={handles[0]},{handles[1]}",
-        f"--user-data-dir={profile}",
-        "about:blank",
-    ]
-    job = Job()
     expired = threading.Event()
+    process = family = watchdog = None
 
     def expire() -> None:
         expired.set()
-        job.kill()
+        family.kill()
 
-    watchdog = threading.Timer(timeout, expire)
-    watchdog.daemon = True
-    process = None
     try:
         with open(parent_out, "wb") as to_browser, open(parent_in, "rb") as from_browser:
             try:
-                process = subprocess.Popen(
-                    command,
-                    startupinfo=startup,
-                    close_fds=True,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=CREATE_SUSPENDED | subprocess.CREATE_NO_WINDOW,
-                )
+                process, family = start([str(program), *_FLAGS, *SYSTEM_FLAGS, f"--user-data-dir={profile}", "about:blank"], child_in, child_out)
             finally:
                 os.close(child_in)
                 os.close(child_out)
-            job.adopt(process)
+            watchdog = threading.Timer(timeout, expire)
+            watchdog.daemon = True
             watchdog.start()
             try:
                 page = Page(to_browser, from_browser, files)
@@ -314,14 +306,16 @@ def open_page(
                 raise
             finally:
                 # Buffered bytes for a dead browser must not surface as a second error.
-                job.kill()
+                family.kill()
                 try:
                     to_browser.close()
                 except OSError:
                     pass
     finally:
-        watchdog.cancel()
-        job.close()
+        if watchdog:
+            watchdog.cancel()
+        if family:
+            family.close()
         # Windows takes seconds to clear a killed browser away. The finished page does not wait for that, only the end of the program does.
         cleaner = threading.Thread(target=_clear_away, args=(process, profile), daemon=True)
         _cleaners.difference_update({one for one in _cleaners if not one.is_alive()})

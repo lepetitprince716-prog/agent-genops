@@ -9,6 +9,7 @@ Reads a picture, proposes three posters, and draws the letters. A model never dr
 | `desk.py`, `nodes.py`, `door.py`, `getting.py` | the card `lettering`: what a chat asks for, the nodes that set and save the letters, the fonts and how they come |
 | `../desk/page/lettering/lettering.js`, `mount.js` | the slip on the page: write, take one of three, change and drag a line |
 | `setting.py` | runs the typesetter in the installed Edge or Chrome without a window, and cuts the letters out |
+| `browser.py` | finds and drives that browser: `windows_job.py` on Windows, `posix_group.py` elsewhere. `UNDERLIGHT_BROWSER` names another one |
 | `faces.json` | the voices and the font files behind them, with size, SHA-256 and sources. `make_fonts.py` writes it |
 
 A **composition** is plain data: every line with its size and the place of its baseline, in thousandths of the picture's width. What the person sees, what is saved and what is printed are drawn from the same composition.

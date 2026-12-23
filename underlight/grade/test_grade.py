@@ -16,7 +16,7 @@ from underlight.circle.pixels import Pixels
 from underlight.flats.colour import oklab
 from underlight.grade import cube, numbers, pretend, rule
 from underlight.grade.work import Grade
-from underlight.poster import BrowserNotFound, find_browser
+from underlight.poster import SYSTEM_FLAGS, BrowserNotFound, find_browser
 
 PAGE = Path(__file__).resolve().parents[1] / "desk" / "page" / "grade"
 PICTURES = {name: made() for name, made in pretend.PICTURES.items()}
@@ -205,7 +205,7 @@ def on_the_graphics_card(picture: np.ndarray, place: np.ndarray, table: cube.Cub
         page = Path(folder) / "page.html"
         page.write_text(ON_THE_CARD % ((PAGE / "rule.js").read_text("utf-8").replace("export ", ""), json.dumps(given)), "utf-8")
         flags = ["--headless=new", "--no-first-run", "--disable-extensions", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--virtual-time-budget=60000", f"--user-data-dir={folder}/browser", "--dump-dom"]
-        told = subprocess.run([str(browser), *flags, page.as_uri()], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
+        told = subprocess.run([str(browser), *SYSTEM_FLAGS, *flags, page.as_uri()], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
     said = told.partition("SEEN")[2].partition(" END")[0]
     if not said or said.startswith("failed"):
         raise AssertionError(f"the browser drew nothing: {said or told[-400:]}")

@@ -15,7 +15,7 @@ Each card is tried three ways. The chat orders it as an AI does, and draws. The 
 Do it after you changed a card, updated ComfyUI or put in another graphics card.
 
 - Nothing is fetched. What has no models here is named with its size.
-- The browser is the one that draws posters. Elsewhere than on Windows name it with `--browser` or `UNDERLIGHT_BROWSER`. It has a profile of its own for the visit and leaves ComfyUI's settings alone.
+- The browser is the one that draws posters. Name another with `--browser` or `UNDERLIGHT_BROWSER`. It has a profile of its own for the visit and leaves ComfyUI's settings alone.
 - Broken off, the same call goes on behind the last visit that went well. `--anew` begins again.
 - It stops when somebody else draws, and never ends ComfyUI or frees its memory.
 - Its sheets, pictures and graphs leave the desk after each card and lie in `put away` beside the page.

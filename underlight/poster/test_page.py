@@ -1,11 +1,9 @@
 """The two slips of the page in a real browser, with what the server would answer put into their hands."""
 import json
-import os
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
-
 
 from underlight.poster import BrowserNotFound, find_browser, read_scene, voices
 from underlight.poster.browser import Viewport, open_page
@@ -26,7 +24,6 @@ DRAG = """
 """
 
 
-@unittest.skipUnless(os.name == "nt", "the pages are tried in a browser, and that works on Windows only")
 class Slips(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

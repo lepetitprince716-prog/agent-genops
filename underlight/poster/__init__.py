@@ -5,7 +5,7 @@ from importlib import import_module
 from typing import Any
 
 from . import desk, getting
-from .browser import BrowserNotFound, RenderError, RenderTimeout, find_browser
+from .browser import SYSTEM_FLAGS, BrowserNotFound, RenderError, RenderTimeout, find_browser
 from .desk import CARD, before_letters
 from .faces import Face, faces, missing_letters, script_of, speaking, voices
 
@@ -18,7 +18,7 @@ _LATER = {
     "lay_over": "setting", "letters": "setting", "propose": "setting", "reword": "setting",
 }
 __all__ = [
-    "CARD", "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "before_letters", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
+    "CARD", "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "SYSTEM_FLAGS", "before_letters", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
 ]
 
 

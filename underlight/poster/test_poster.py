@@ -15,6 +15,14 @@ import numpy as np
 
 from underlight.poster import BrowserNotFound, Face, RenderError, RenderTimeout, browser, faces, find_browser, laid, letters, missing_letters, propose, read_scene, render, render_pdf, reword, speaking, voices
 
+def _is_here() -> bool:
+    try:
+        return find_browser().is_file()
+    except BrowserNotFound:
+        return False
+
+
+NEEDS_A_BROWSER = unittest.skipUnless(os.name == "nt" or _is_here(), "no Edge or Chrome on this computer")
 CONCERT = "title: Night Concert\nline: Three trumpets and a piano\nwhen: Friday, 8 pm\nwhere: Kulturhaus"
 CHINESE = "title: 夜行列车\nline: 末班车之后，城市才开始说话\nwhen: 5月16日 19:30\nwhere: 上海西岸"
 
@@ -58,6 +66,9 @@ def block_font(characters: str) -> bytes:
 
 
 def browsers_using(folder: Path) -> int:
+    if os.name != "nt":
+        done = subprocess.run(["pgrep", "-f", "-c", folder.name], capture_output=True, text=True)
+        return int(done.stdout)
     script = (
         "@(Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and "
         f"$_.CommandLine -like '*{folder.name}*' -and $_.Name -match 'msedge|chrome' }}).Count"
@@ -77,7 +88,7 @@ def within(seconds: float, done) -> bool:
     return True
 
 
-@unittest.skipUnless(os.name == "nt", "the browser is driven the Windows way")
+@NEEDS_A_BROWSER
 class PosterTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -159,7 +170,7 @@ class PosterTest(unittest.TestCase):
         self.assertTrue(within(60, lambda: browsers_using(folder) == 0))
 
     def test_missing_browser_is_explained(self) -> None:
-        with mock.patch.dict(os.environ, {"PROGRAMFILES": "Z:/", "PROGRAMFILES(X86)": "Z:/", "LOCALAPPDATA": "Z:/"}):
+        with mock.patch.dict(os.environ, {"PROGRAMFILES": "Z:/", "PROGRAMFILES(X86)": "Z:/", "LOCALAPPDATA": "Z:/", "PATH": "", "UNDERLIGHT_BROWSER": ""}):
             with self.assertRaisesRegex(BrowserNotFound, "Edge or Google Chrome is needed"):
                 find_browser()
         with self.assertRaisesRegex(BrowserNotFound, "no browser at"):
@@ -190,7 +201,7 @@ def poster_picture(height: int, width: int, ground=(0.1, 0.16, 0.3)) -> tuple[np
     return picture, box
 
 
-@unittest.skipUnless(os.name == "nt", "the browser is driven the Windows way")
+@NEEDS_A_BROWSER
 class LetteringTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
