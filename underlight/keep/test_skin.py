@@ -59,6 +59,14 @@ class SkinComesBack(unittest.TestCase):
         for half in (face & right, face & ~right):
             self.assertLess(far(back, old, half)[0], 1.5)
 
+    def test_flat_colours_that_only_change_places_stay_clean(self):
+        """A drawn hand in another pose has more light and less shade, in the same two colours."""
+        y, x = np.mgrid[:300, :300] / 300
+        hand = (x - 0.5) ** 2 + (y - 0.5) ** 2 < 0.12
+        drawn = lambda edge: skin.rgb(np.where(hand[..., None], np.where(x[..., None] < edge, (91, 6, 12), (80, 12, 17)), (40, 5, -45)).astype(np.float32))
+        old, new = drawn(0.4), drawn(0.55)
+        np.testing.assert_array_equal(skin_back(old, new, [("hand", (0.15, 0.15, 0.85, 0.85))]).picture, new)
+
     def test_two_people_side_by_side_come_back_each_to_their_own(self):
         (one, face), (other, its) = portrait(TONES["dark"]), portrait(TONES["light"])
         old, left, right = np.hstack([one, other]), np.hstack([face, its * False]), np.hstack([face * False, its])

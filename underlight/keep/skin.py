@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter1d
 
 from .moved import Box
 
@@ -19,6 +19,7 @@ _LEAST = 6.0
 _NEARLY = 3
 _SAME = (25, 14, 14)
 _ODD = 7.0
+_FLAT = 0.75
 _MIDDLE = (20, 30, 40, 50, 60, 70, 80)
 _FROM_LINEAR = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]], np.float32) / np.array([[0.9505], [1], [1.089]], np.float32)
 _TO_LINEAR = np.linalg.inv(_FROM_LINEAR)
@@ -36,6 +37,7 @@ class Shift:
     where: tuple[slice, slice]
     skin: np.ndarray
     all_of_it: np.ndarray
+    tones: np.ndarray | None
 
 
 @dataclass(frozen=True)
@@ -71,15 +73,16 @@ def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]
             skin = core
         if skin.sum() < max(_ENOUGH, 0.004 * its.size):
             continue
-        by = _apart(before[skin], after[skin])
+        tones = _tones(before[inside & _near(before, tone, 34, 14)])
+        by = _apart(before[skin], after[skin], tones)
         same = skin & (np.abs(after - before - by) < _SAME).all(2)
         if same.sum() > skin.sum() / 2:
-            closer = _apart(before[same], after[same])
+            closer = _apart(before[same], after[same], tones)
             if np.abs(closer - by).max() < _NEARLY:
                 skin, by = same, closer
         all_of_it = (all_of_it | skin) & (np.abs(after - before - by) < _SAME).all(2)
-        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, all_of_it))
-    moving = [one for one in moved if abs(one.by[0]) <= most and np.hypot(*one.by[1:]) <= 1.5 * most]
+        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, all_of_it, tones))
+    moving = [one for one in moved if one.by.any() and abs(one.by[0]) <= most and np.hypot(*one.by[1:]) <= 1.5 * most]
     if not moving:
         return Skin(new, tuple(moved))
     picture, still = new, [one.by for one in moving]
@@ -115,6 +118,8 @@ def _shifted(old: np.ndarray | None, picture: np.ndarray, changed: np.ndarray, m
 
 def _by(old: np.ndarray, picture: np.ndarray, one: Shift, its: np.ndarray, rows: slice, columns: slice) -> np.ndarray:
     """A shadow does not move as far as the light beside it, and a red sleeve colours the wrist more than the fingers."""
+    if one.tones is not None:
+        return np.broadcast_to(its, (rows.stop - rows.start, columns.stop - columns.start, 3))
     high, wide = one.all_of_it.shape
     soft = max(_LEAST, _LOCAL * min((one.box[2] - one.box[0]) * old.shape[1], (one.box[3] - one.box[1]) * old.shape[0]))
     step = max(1, int(soft // 4))
@@ -138,12 +143,38 @@ def _nearness(box: Box, width: int, height: int, rows: slice, columns: slice) ->
 
 
 def left(old: np.ndarray, picture: np.ndarray, shift: Shift) -> np.ndarray:
-    return _apart(lab(old[shift.where])[shift.skin], lab(picture[shift.where])[shift.skin])
+    return _apart(lab(old[shift.where])[shift.skin], lab(picture[shift.where])[shift.skin], shift.tones)
 
 
-def _apart(before: np.ndarray, after: np.ndarray) -> np.ndarray:
-    """How far the skin moved. The median alone jumps from light to shadow where a face is half in both."""
-    return (np.percentile(after, _MIDDLE, 0) - np.percentile(before, _MIDDLE, 0)).mean(0)
+def _apart(before: np.ndarray, after: np.ndarray, tones: np.ndarray | None) -> np.ndarray:
+    """How far the middle of the skin moved. Where a face is half in light and half in shadow nothing lies in the middle, and it jumps from one to the other: there all of the skin counts."""
+    if tones is not None:
+        return np.array([_to_its_tones(own, new) for own, new in zip(tones, after.T)], np.float32)
+    was, now = np.percentile(before, _MIDDLE, 0), np.percentile(after, _MIDDLE, 0)
+    split = np.clip((max(one[4, 0] - one[2, 0] for one in (was, now)) - 7) / 3, 0, 1)
+    return (1 - split) * (now - was)[3] + split * (now - was).mean(0)
+
+
+def _tones(skin: np.ndarray) -> np.ndarray | None:
+    """Which steps of the three colours a drawn skin has, when it is a tone for the light and one for the shade with little between them. None for any other skin."""
+    many = np.convolve(np.histogram(skin[:, 0], 100, (0, 100))[0], (1, 1, 1), "same")
+    first = int(many.argmax())
+    second = many.copy()
+    second[max(0, first - 2) : first + 3] = 0
+    if many[first] + second.max() < _FLAT * len(skin):
+        return None
+    return np.stack([maximum_filter1d(np.clip(_steps(one) / 0.03, 0, 1), 3) for one in skin.T])
+
+
+def _to_its_tones(own: np.ndarray, new: np.ndarray) -> float:
+    """A drawn hand that turned has more light and less shade in the same two tones. The shift is the smallest that lays the new ones on tones it had."""
+    its, steps = _steps(new), np.arange(-40, 41)
+    covered = [(own * np.roll(its, -step)).sum() - 0.015 * abs(step) for step in steps]
+    return float(steps[int(np.argmax(covered))]) / 2
+
+
+def _steps(colour: np.ndarray) -> np.ndarray:
+    return gaussian_filter(np.histogram(colour, 560, (-140, 140))[0] / max(1, len(colour)), 1.0)
 
 
 def _around(box: Box, width: int, height: int) -> tuple[slice, slice]:

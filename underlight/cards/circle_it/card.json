@@ -50,9 +50,25 @@
     },
     {
      "id": "steps",
-     "low": 4,
+     "low": 8,
      "high": 16,
      "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ]
     }
    ]
   }

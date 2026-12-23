@@ -17,6 +17,12 @@
    "steps": [
     "draw.steps"
    ],
+   "sampler": [
+    "draw.sampler_name"
+   ],
+   "scheduler": [
+    "draw.scheduler"
+   ],
    "seed": [
     "draw.seed"
    ]
