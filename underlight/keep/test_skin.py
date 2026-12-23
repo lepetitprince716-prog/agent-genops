@@ -86,6 +86,41 @@ class SkinComesBack(unittest.TestCase):
         teeth[226:242, 125:175] = True
         self.assertLess(far(back, new, teeth).max(), 1)
 
+    def test_the_white_of_a_drawn_laugh_stays_white(self):
+        """Teeth lie as near to a pale drawn skin as its own shade does."""
+        y, x = np.mgrid[:300, :300] / 300
+        face, teeth = (x - 0.5) ** 2 + (y - 0.5) ** 2 < 0.12, (np.abs(x - 0.5) < 0.12) & (np.abs(y - 0.62) < 0.04)
+        for tone, by in (((95, 3.5, 8.8), (0, -1.5, 0)), ((91, 6, 12), (3, -2, -4))):
+            with self.subTest(tone):
+                colours = np.where(face[..., None], tone, (40, 5, -45)).astype(np.float32)
+                old = skin.rgb(colours)
+                mouth = face & (y > 0.5)
+                colours[mouth] += by
+                colours[teeth] = (99.5, 0, 1)
+                new = np.where(mouth[..., None], skin.rgb(colours), old)
+                back = skin_back(old, new, [("face", (0.15, 0.15, 0.85, 0.85))]).picture
+                self.assertLess(far(back, old, face & ~teeth).max(), 1)
+                self.assertLess(far(back, new, teeth).max(), 0.5)
+
+    def test_what_was_asked_for_on_the_skin_stays_and_the_skin_beside_it_comes_back(self):
+        old, face = portrait(TONES["light"])
+        y, x = (np.mgrid[:360, :300] + 0.5) / np.array([360, 300]).reshape(2, 1, 1)
+        cheeks = sum(np.exp(-(((x - across) / 0.07) ** 2) - ((y - 0.57) / 0.05) ** 2) for across in (0.35, 0.65))
+        lips = np.exp(-(((x - 0.5) / 0.1) ** 4) - ((y - 0.66) / 0.03) ** 4)
+        for name, where, by in (("blush", cheeks, (-3, 16, 4)), ("lipstick", lips, (-12, 26, 10))):
+            for drift in ((0, 0, 0), (5, 1, 2)):
+                with self.subTest(name, drift=drift):
+                    colours = skin.lab(old)
+                    colours[face] += drift
+                    without = colours.copy()
+                    colours += where[..., None] * np.array(by, np.float32)
+                    new = np.where((face & (np.abs(colours - skin.lab(old)).max(2) > 0.5))[..., None], skin.rgb(colours), old)
+                    back = skin_back(old, new, [("face", FACE)], beside=True).picture
+                    its = face & (where > 0.6)
+                    asked = np.median((colours - without)[its], 0)
+                    self.assertGreater(np.median((skin.lab(back) - skin.lab(old))[its], 0)[1], 0.8 * asked[1])
+                    self.assertLess(far(back, old, face & (where < 0.02)).max(), 1.5)
+
     def test_a_shift_too_large_for_a_mistake_stays(self):
         old, face = portrait(TONES["light"])
         for by, most in (((-25, 0, 0), 16), ((-10, 0, 0), 8), ((0, 9, 12), 8)):

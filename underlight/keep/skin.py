@@ -19,6 +19,7 @@ _LEAST = 6.0
 _NEARLY = 3
 _SAME = (25, 14, 14)
 _ODD = 7.0
+_CLOSE = (5, 3, 4)
 _FLAT = 0.75
 _MIDDLE = (20, 30, 40, 50, 60, 70, 80)
 _FROM_LINEAR = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]], np.float32) / np.array([[0.9505], [1], [1.089]], np.float32)
@@ -38,6 +39,8 @@ class Shift:
     skin: np.ndarray
     all_of_it: np.ndarray
     tones: np.ndarray | None
+    pale: tuple[float, float]
+    """The lightness of its lightest places in the new picture, and the least colour it has there. Whatever is lighter and has less colour is no skin: teeth, the white of an eye."""
 
 
 @dataclass(frozen=True)
@@ -46,9 +49,10 @@ class Skin:
     moved: tuple[Shift, ...]
 
 
-def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]], most: float = 16.0) -> Skin:
+def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]], most: float = 16.0, beside: bool = False) -> Skin:
     """Both are red, green and blue from 0 to 1 and of one size. `places` are the faces and hands of the old picture, as
-    shares of it. Only what differs between the two is touched. A shift larger than `most` was asked for and stays."""
+    shares of it. Only what differs between the two is touched. A shift larger than `most` was asked for and stays.
+    `beside` says that something was asked for on the skin, a blush or mud: then the skin that moved least tells what the model did by itself."""
     height, width = old.shape[:2]
     changed = (np.abs(new - old) > _CALM / 255).any(2)
     moved: list[Shift] = []
@@ -74,32 +78,36 @@ def skin_back(old: np.ndarray, new: np.ndarray, places: Iterable[tuple[str, Box]
         if skin.sum() < max(_ENOUGH, 0.004 * its.size):
             continue
         tones = _tones(before[inside & _near(before, tone, 34, 14)])
-        by = _apart(before[skin], after[skin], tones)
-        same = skin & (np.abs(after - before - by) < _SAME).all(2)
-        if same.sum() > skin.sum() / 2:
+        by = _least(before[skin], after[skin]) if beside else _apart(before[skin], after[skin], tones)
+        same = skin & (np.abs(after - before - by) < (_CLOSE if beside else _SAME)).all(2)
+        if beside or same.sum() > skin.sum() / 2:
             closer = _apart(before[same], after[same], tones)
             if np.abs(closer - by).max() < _NEARLY:
                 skin, by = same, closer
         all_of_it = (all_of_it | skin) & (np.abs(after - before - by) < _SAME).all(2)
-        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, all_of_it, tones))
+        its_new = before[skin] + by
+        pale = float(np.percentile(its_new[:, 0], 90)), float(np.percentile(np.hypot(its_new[:, 1], its_new[:, 2]), 10))
+        moved.append(Shift(part, box, np.median(before[skin], 0), by, int(skin.sum()), (rows, columns), skin, all_of_it, tones, pale))
     moving = [one for one in moved if one.by.any() and abs(one.by[0]) <= most and np.hypot(*one.by[1:]) <= 1.5 * most]
     if not moving:
         return Skin(new, tuple(moved))
+    area = tuple(slice(min(one.where[side].start for one in moving), max(one.where[side].stop for one in moving)) for side in (0, 1))
+    fades = np.clip(distance_transform_edt(changed)[area] / _EDGE, 0, 1)
+    skins = [fades * (1 - _white(lab(new[area]), one)) for one in moving]
     picture, still = new, [one.by for one in moving]
     for once in range(_ROUNDS):
-        picture = _shifted(old if once < _ROUNDS - 1 else None, picture, changed, moving, still)
+        picture = _shifted(None if beside or once == _ROUNDS - 1 else old, picture, area, skins, moving, still)
         still = [left(old, picture, one) for one in moving]
     return Skin(picture, tuple(moved))
 
 
-def _shifted(old: np.ndarray | None, picture: np.ndarray, changed: np.ndarray, moving: list[Shift], by: list[np.ndarray]) -> np.ndarray:
+def _shifted(old: np.ndarray | None, picture: np.ndarray, area: tuple[slice, slice], skins: list[np.ndarray], moving: list[Shift], by: list[np.ndarray]) -> np.ndarray:
     """All places at once: where a hand touches a face, each pixel takes from both as much as it is near to them. With `old` the shift may differ from cheek to chin."""
-    height, width = changed.shape
-    rows = slice(min(one.where[0].start for one in moving), max(one.where[0].stop for one in moving))
-    columns = slice(min(one.where[1].start for one in moving), max(one.where[1].stop for one in moving))
-    colours, fades = lab(picture[rows, columns]), np.clip(distance_transform_edt(changed)[rows, columns] / _EDGE, 0, 1)
-    whole, field, share = (np.zeros((*fades.shape, wide), np.float32) for wide in (1, 3, 1))
-    for one, its in zip(moving, by):
+    height, width = picture.shape[:2]
+    rows, columns = area
+    colours = lab(picture[area])
+    whole, field, share = (np.zeros((*colours.shape[:2], wide), np.float32) for wide in (1, 3, 1))
+    for one, its, skin in zip(moving, by, skins):
         now = one.was + its
         light = colours[..., 0] - now[0]
         apart = np.hypot(np.where(light > 0, light / 34, light / 24), np.hypot(colours[..., 1] - now[1], colours[..., 2] - now[2]) / 18)
@@ -108,8 +116,8 @@ def _shifted(old: np.ndarray | None, picture: np.ndarray, changed: np.ndarray, m
         weight = (near**4 * (alike + 0.02))[..., None]
         whole += weight
         field += weight * (its if old is None else _by(old, picture, one, its, rows, columns))
-        share = np.maximum(share, (alike * np.clip(near * 3, 0, 1))[..., None])
-    share = gaussian_filter(share[..., 0], max(width, height) / 500) * fades
+        share = np.maximum(share, (gaussian_filter(alike * np.clip(near * 3, 0, 1), max(width, height) / 500) * skin)[..., None])
+    share = share[..., 0]
     result = picture.copy()
     put = rgb(colours - share[..., None] * field / np.maximum(whole, 1e-6))
     result[rows, columns] = np.where((share > 0)[..., None], put, picture[rows, columns])
@@ -153,6 +161,18 @@ def _apart(before: np.ndarray, after: np.ndarray, tones: np.ndarray | None) -> n
     was, now = np.percentile(before, _MIDDLE, 0), np.percentile(after, _MIDDLE, 0)
     split = np.clip((max(one[4, 0] - one[2, 0] for one in (was, now)) - 7) / 3, 0, 1)
     return (1 - split) * (now - was)[3] + split * (now - was).mean(0)
+
+
+def _least(before: np.ndarray, after: np.ndarray) -> np.ndarray:
+    by = after - before
+    far = np.hypot(np.hypot(by[:, 0], by[:, 1]), by[:, 2])
+    return np.median(by[far <= np.percentile(far, 25)], 0)
+
+
+def _white(new: np.ndarray, one: Shift) -> np.ndarray:
+    light, colour = one.pale
+    lighter = np.clip((new[..., 0] - light) / (_CALM if one.tones is not None else _LEAST), 0, 1)
+    return lighter * np.clip(2.5 - 2.5 * np.hypot(new[..., 1], new[..., 2]) / max(colour, 1e-6), 0, 1)
 
 
 def _tones(skin: np.ndarray) -> np.ndarray | None:

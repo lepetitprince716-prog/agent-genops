@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter
 _NEARLY = 0.1
 _ALMOST = 0.05
 _NEAR = 3.0
+_BRIGHT, _LEAST = 0.4, 0.3
 _LONGEST_SIDE = 640
 _COARSEST = 8
 _ROUNDS = 24
@@ -18,11 +19,12 @@ def settled(old: np.ndarray, new: np.ndarray, share: np.ndarray) -> np.ndarray:
 
     Outside the area both should be the same picture, and what differs a little there is the model's colour shift.
     It is exact at the edge and as smooth as can be inside: a skin stretched over the edge.
-    Where the pictures differ much, something really changed, and nothing is measured.
+    Where the pictures differ much, something really changed, and nothing is measured. In the dark a little is much: hair nearly black on a dark coat.
     A model also tends to begin its own shade right at the edge of the mark, so the rim where it fades in is measured as well.
     """
     difference = old - new
     apart = np.abs(difference).max(2)
+    apart = apart / np.clip(gaussian_filter(np.maximum(old, new).max(2), _NEAR) / _BRIGHT, _LEAST, 1)
     known = np.where(share > 0, (share < 1) & (apart < _ALMOST), apart < _NEARLY)
     if not known.any():
         return np.zeros_like(new)

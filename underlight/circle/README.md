@@ -19,9 +19,9 @@ klein is the default, because it did more than twice as many wishes right as Ani
 
 In a person's own bare words, without an AI, the twelve came out right with klein 11 times in English and 9 times in Chinese, with MOSS once and twice, with Anima 4 times in English. One seed each.
 
-At a second seed klein did 41 of the 51, this time counted with the name of the model known. It gave five roses for three, a cup with two handles, put a new thing beside the marked empty place, and left hands nearly as they were.
+At a second seed klein did 41 of the 51, this time counted with the name of the model known and with longer words that listed what to keep. "Keep her pale skin, her freckles" covered a face with red spots. It gave five roses for three, a cup with two handles, put a new thing beside the marked empty place, and left hands nearly as they were.
 
-Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. `Keep the colour of the skin` (`../finish/skin.py`) puts it back as the last step: of 326 faces and hands on earlier pictures, 125 had moved by more than 1.5 steps of L* in the median and 18 did afterwards. Of those, most are a few pixels at the edge of a mark, faces half in shadow where the middle jumps from one side to the other, or a hand in another pose.
+Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. `Keep the colour of the skin` (`../finish/skin.py`) puts it back as the last step: of 326 faces and hands on earlier pictures, 125 had moved by more than 1.5 steps of L* in the median and 19 did afterwards. Of those, most are a few pixels at the edge of a mark, faces half in shadow where the middle jumps from one side to the other, or a hand in another pose.
 
 Through a window the hour changes the light of the whole room, and klein paints it so. Only the marked part of that is taken over, and a cat is half in the night. That wish belongs to the card that changes the whole picture.
 
@@ -78,7 +78,7 @@ place.append(laid, laid.words)
 
 - ComfyUI's own `SaveImage` cuts to 8 bits, and its loader is off by a little for JPEG and 16-bit pictures. `Save, the rest untouched` therefore reads the file again and writes only the changed pixels. It finds the file only when the picture comes straight from a loader.
 - The model draws a scene of its own when the mark fills the whole view. `around` 2 leaves it something to continue, and up to 3 where that costs no sharpness.
-- Colours that leave the model differ a little from those that went in. `meeting.settled` measures that outside the mark and leaves out places that really changed. It also measures the rim just inside, where a model likes to begin a shade of its own; without that a removed thing leaves a faint box on a plain wall.
+- Colours that leave the model differ a little from those that went in. `meeting.settled` measures that outside the mark and leaves out places that really changed. In the dark a small difference is already a real one: nearly black hair on a dark coat was once taken for a shade, and left the coat brown where the hair had been. It also measures the rim just inside, where a model likes to begin a shade of its own; without that a removed thing leaves a faint box on a plain wall.
 - `Redraw the place` turns the denoise and, with it, how closely the filler looks at the old picture inside the mark. A lower denoise alone gives double lines and another person. A new thing comes only at 1, where the place is hidden from the filler. Even 0.65 does not promise the same person; a small mark does.
 - At 1 the filler sees the outer four pixels of the mark. With none it draws past the mark and a ball is cut off flat; with eight or twelve red hair stays red when it should turn black.
 - A mark in the exact shape of the thing does not help the filler: a sweater cut out to the pixel still came back in two colours. So there is no model here that finds shapes.

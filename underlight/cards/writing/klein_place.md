@@ -9,11 +9,11 @@ Form: an instruction, two short sentences. First what changes and into what. The
 - One thing added, 4 of 7: a small sailboat became two, a carrot did not come at all.
 - Lettering: "Change the words on the wooden sign to ..." gave the words in the same hand on the same board. Only one sign was tried.
 - Another colour took hold of a neighbour once: with the grey hoodie the green coat beside it turned orange. Mark the neighbour out.
-- Hands that are drawn wrong stayed as they were or got worse, 0 of 3. Say so.
+- Hands that are drawn wrong stayed as they were or got worse, 0 of 3 at each of two seeds, and no other card of this pack mends them reliably. Say so before anything is drawn.
 
 A window: do not change the hour or the weather behind it with this card, 0 of 4. The model changes the light in the room as well, and rightly, but only the marked part of that is taken over, so a cat was half in the night. Take change_by_words for it.
 
-A face: the person stays, whether the whole face is marked or only the mouth. Skin comes back a little lighter than it was, in dark and in light faces alike. Marking only the mouth keeps the rest untouched.
+A face: the person stays, whether the whole face is marked or only the mouth. The model makes skin a little lighter, in dark and in light faces alike; the card puts its colour back, and leaves what the wish names: light, make-up, a blush, mud. Never name freckles, wrinkles, pale skin or a beard under "Keep": with "keep her pale skin, her freckles" two models covered the face with red spots, and with "Keep the same person" it stayed clear. Marking only the mouth keeps the rest untouched.
 
 The mark says what is meant. Half of a jumper is enough, and the whole jumper changes, up to twice the length of the mark beyond it. Take-away needs the whole thing marked.
 

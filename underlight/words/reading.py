@@ -210,4 +210,5 @@ def _one_sign() -> dict[str, str]:
 def everyday_words() -> frozenset[str]:
     """English words that are no names, as far as our own lists use them."""
     texts = (path.read_text(encoding="utf-8") for path in (HERE / "known").glob("*.json"))
-    return frozenset({"a", "an", "the", "some", "many", "with", "its", "their", "there"} | {word for text in texts for word in re.findall(r"(?<![\w'])[a-z]+", text)})
+    small = "a an the some many with without its their there this that he him his she her they them you your make give let put take turn remove change".split()
+    return frozenset({*small} | {word for text in texts for word in re.findall(r"(?<![\w'])[a-z]+", text)})

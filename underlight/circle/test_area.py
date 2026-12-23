@@ -95,6 +95,17 @@ class Edges(unittest.TestCase):
         new[100:200, 60:240] = 0.9
         self.assertLess(np.abs(meeting.settled(old, new, area.soft(marked(300, 300, (80, 80, 220, 220)) > 0, 12))).max(), 0.001)
 
+    def test_dark_ends_of_what_is_taken_away_leave_no_stain(self):
+        """A red lock on a dark green coat: where it is nearly black it differs from the coat by less than the shade of a model, and yet it is no shade."""
+        coat = np.array([0.11, 0.15, 0.10], np.float32)
+        rows, columns = np.mgrid[:512, :512]
+        lock, light = ((np.abs(columns - 256) < 60) & (rows > low) & (rows < high) for low, high in ((150, 340), (150, 290)))
+        old = np.where(light[..., None], (0.45, 0.2, 0.08), np.where(lock[..., None], (0.12, 0.105, 0.06), coat)).astype(np.float32)
+        new = np.broadcast_to(coat, old.shape)
+        mark = marked(512, 512, (170, 130, 340, 360)) > 0
+        share = reach.found(old, new, mark, np.zeros_like(mark), 12).share
+        self.assertLess(np.abs(meeting.settled(old, new, share)[170:280, 210:302]).max(), 0.01)
+
 
 class Views(unittest.TestCase):
     def test_the_view_holds_the_mark_and_stays_in_the_picture(self):

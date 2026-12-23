@@ -2046,7 +2046,7 @@
   "output_matchtypes": null,
   "name": "UnderlightSkinBack",
   "display_name": "Keep the colour of the skin",
-  "description": "Finds the faces and hands of the picture before, and gives their skin back its colour where a model shifted it. When the words name light, make-up, sunburn, a mask or somebody else, the new skin stays.",
+  "description": "Finds the faces and hands of the picture before, and gives their skin back its colour where a model shifted it. When the words name light, make-up, sunburn, a mask or somebody else, the new skin stays. A blush or mud on it stays too, and the skin beside it comes back.",
   "python_module": "custom_nodes.underlight-sketchiii",
   "category": "Underlight",
   "output_node": false,

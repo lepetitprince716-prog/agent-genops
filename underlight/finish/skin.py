@@ -5,7 +5,7 @@ import torch
 from comfy_api.latest import io
 
 from .. import finish, keep
-from .asked import by_itself
+from .asked import Mistake, by_itself
 
 
 class SkinBack(io.ComfyNode):
@@ -17,7 +17,7 @@ class SkinBack(io.ComfyNode):
             node_id="UnderlightSkinBack",
             display_name="Keep the colour of the skin",
             category="Underlight",
-            description="Finds the faces and hands of the picture before, and gives their skin back its colour where a model shifted it. When the words name light, make-up, sunburn, a mask or somebody else, the new skin stays.",
+            description="Finds the faces and hands of the picture before, and gives their skin back its colour where a model shifted it. When the words name light, make-up, sunburn, a mask or somebody else, the new skin stays. A blush or mud on it stays too, and the skin beside it comes back.",
             is_input_list=True,
             inputs=[
                 io.Image.Input("picture"),
@@ -30,19 +30,19 @@ class SkinBack(io.ComfyNode):
     @classmethod
     def execute(cls, picture: list[torch.Tensor], before: list[torch.Tensor], words: list[str]) -> io.NodeOutput:
         new, old = picture[0], before[0][0, ..., :3].float().cpu().numpy()
-        most = by_itself("\n".join(words))
-        if not most or new.shape[1:3] != old.shape[:2]:
+        mistake = by_itself("\n".join(words))
+        if not mistake.most or new.shape[1:3] != old.shape[:2]:
             return io.NodeOutput(new)
         places = finish.people_in(old)
         if not places:
             return io.NodeOutput(new)
-        done = [_back(old, one, places, most) for one in new]
+        done = [_back(old, one, places, mistake) for one in new]
         return io.NodeOutput(torch.stack(done))
 
 
-def _back(old: np.ndarray, new: torch.Tensor, places: list[tuple[str, keep.Box]], most: float) -> torch.Tensor:
+def _back(old: np.ndarray, new: torch.Tensor, places: list[tuple[str, keep.Box]], mistake: Mistake) -> torch.Tensor:
     colours = new[..., :3].float().cpu().numpy()
-    kept = keep.skin_back(old, colours, places, most).picture
+    kept = keep.skin_back(old, colours, places, *mistake).picture
     result = new.clone()
     moved = torch.from_numpy((kept != colours).any(2)).to(new.device)
     result[..., :3][moved] = torch.from_numpy(kept).to(new)[moved]

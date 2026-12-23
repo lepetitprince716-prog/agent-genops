@@ -36,7 +36,7 @@ class Reading(unittest.TestCase):
     def test_latin_letters_may_be_another_language(self):
         for words in ("un gato negro duerme en el tejado", "faro en la tormenta", "Leuchtturm im Sturm", "une fille avec un parapluie rouge", "seorang gadis dengan payung merah di tengah hujan", "kırmızı şemsiyeli bir kız", "chat noir, toit, pleine lune", 'ein Schild mit "Achtung"'):
             self.assertTrue(perhaps_foreign(words), words)
-        for words in ("a red fox asleep in the snow", "1girl, solo, school uniform, sitting by the window", "Rem from Re:Zero", "dog", "cat sleeping", "", "a sign with \"una casa con jardín\"", "雨夜的橘猫"):
+        for words in ("a red fox asleep in the snow", "1girl, solo, school uniform, sitting by the window", "Rem from Re:Zero", "dog", "cat sleeping", "make him smile", "let them wink", "", "a sign with \"una casa con jardín\"", "雨夜的橘猫"):
             self.assertFalse(perhaps_foreign(words), words)
 
     def test_what_is_mostly_english_is_counted_in_words(self):
