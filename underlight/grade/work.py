@@ -11,7 +11,7 @@ import numpy as np
 from ..circle.pixels import Pixels
 from . import cube, numbers, rule
 
-_AT_ONCE = 1 << 17
+_AT_ONCE = 1 << 16
 _HANDS = max(2, min(12, (os.cpu_count() or 4) - 2))
 
 
