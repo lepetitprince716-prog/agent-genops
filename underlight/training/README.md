@@ -33,7 +33,7 @@ Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). 
 
 `get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. A second trainer takes the packages both share from the first.
 
-After a change to `trainers/python-3.12.txt` run `python underlight/training/trainers/renew.py`. It writes `wheels.json` anew. `source.own` in `pins.json` has room for a copy of our own.
+After a change to `trainers/python-3.12.txt` run `python underlight/training/trainers/renew.py`. It writes `wheels.json` anew.
 
 ## A new recipe
 

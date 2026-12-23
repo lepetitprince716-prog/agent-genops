@@ -18,7 +18,6 @@
    "home": "https://github.com/kohya-ss/sd-scripts",
    "source": {
     "url": "https://github.com/kohya-ss/sd-scripts/archive/88ff6b5391e89822d0463df8769591273d0d28b1.zip",
-    "own": "",
     "bytes": 6875284,
     "digest": "e134c926ca78e16d087b2dd05306e668a1fd453b5814eee1b0fa02393c885769"
    },
@@ -124,7 +123,6 @@
    "home": "https://github.com/lepetitprince716-prog/moss-thin-core",
    "source": {
     "url": "https://github.com/lepetitprince716-prog/moss-thin-core/archive/3e215c6e724d6762f58dbe62d41662d44eb79c8a.zip",
-    "own": "",
     "bytes": 227401,
     "digest": "90b1b1f6435a661d0e83e990ef7adb8c6a3e5677921449c499bf485b4218143c"
    },

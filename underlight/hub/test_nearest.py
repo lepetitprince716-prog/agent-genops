@@ -97,22 +97,22 @@ class Places(unittest.TestCase):
 
     @mock.patch.dict(nearest.NUMBERS, listen=0.4, trial=0.5)
     def test_a_line_that_is_slow_everywhere_arrives_and_goes_on_the_next_day(self):
-        body = BODY[:160_000]
+        body = BODY[:240_000]
         sha = hashlib.sha256(body).hexdigest()
 
         def stop_at(done, _doing):
-            if done > 60_000:
+            if nearest._compared and done > 8192:
                 raise InterruptedError
 
         places = [self.at(way, body) for way in ("far", "far_too", "far_as_well")]
         with self.assertRaises(InterruptedError):
             nearest.fetch(places, self.target, len(body), sha, stop_at)
         here = nearest.part_of(self.target).stat().st_size
-        self.assertGreater(here, 60_000)
-        nearest.fetch(places, self.target, len(body), sha, lambda done, doing: self.seen.append(done))
+        with mock.patch.object(nearest, "_Line", side_effect=nearest._Line) as opened:
+            nearest.fetch(places, self.target, len(body), sha, lambda done, doing: self.seen.append(done))
         self.assertEqual(self.target.read_bytes(), body)
         self.assertGreaterEqual(min(self.seen[1:]), here - 8192)
-        self.assertEqual(len(self.log("far_too")), 1, "a place that was no faster is not asked again at once")
+        self.assertEqual(opened.call_count, 1, "nobody was faster, so only one is asked again")
 
     def test_what_worked_comes_first_the_next_time_and_not_for_ever(self):
         self.fetch("gone", "good")
@@ -257,7 +257,7 @@ class Lists(unittest.TestCase):
             self.skipTest("only in the repository")
         addresses = [each for place in nearest._KNOWN["places"] for each in (place["for"], *place["also"])]
         engine, pins = (json.loads((root / name).read_text(encoding="utf-8")) for name in ("setup/engine.json", "training/trainers/pins.json"))
-        addresses += [address for part in (engine["archive"], engine["unpacker"]) for address in (*part["own"], part["url"], *part["also"])]
+        addresses += [address for part in (engine["archive"], engine["unpacker"]) for address in (part["url"], *part["also"])]
         addresses += [link(source) for file in catalogue()["files"].values() for source in file["sources"]]
         addresses += [offer["url"] for offer in json.loads((root / "packs/offers.json").read_text(encoding="utf-8"))]
         addresses += [found for found in re.findall(r'"(https://[^"]+/resolve/[^"]+)"', json.dumps(pins))]

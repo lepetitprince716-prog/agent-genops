@@ -24,7 +24,7 @@ $KnownPlaces = @{}
 [Net.ServicePointManager]::DefaultConnectionLimit = 32
 
 function Get-Places($Wanted, [string]$First) {
-    @($First) + @($Wanted.own) + @($Wanted.url) + @($Wanted.also) | Where-Object { $_ } | Select-Object -Unique
+    @($First) + @($Wanted.url) + @($Wanted.also) | Where-Object { $_ } | Select-Object -Unique
 }
 
 function Open-Line([string]$Url, [long]$From, [bool]$Direct) {

@@ -231,7 +231,7 @@ class Fetched(Home):
             box.writestr("sd-88ff/train.py", "print()")
         self.packed = packed.getvalue()
         self.pin = {"packages": "python-3.12.txt", "version": "1", "licence": "x", "files": [self.file("words.txt", b"words" * 9000)], "packages_bytes": 7000,
-                    "source": {"url": self.serve(self.packed), "own": "", "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
+                    "source": {"url": self.serve(self.packed), "bytes": len(self.packed), "digest": hashlib.sha256(b"train.py\0" + hashlib.sha256(b"print()").digest()).hexdigest()}}
         self.pins = {"trainers": {"small": self.pin}, "describer": {}, "uv": self.file("uv.whl", self.uv(), inside="uv.exe"), "python": self.file("20251007/p%2B1.tar.gz", b"python" * 10, version="3.12")}
         self.wheel = self.file("torch.whl", bytes(7000))
         self.ran = []

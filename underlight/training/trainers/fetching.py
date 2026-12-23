@@ -45,7 +45,7 @@ class Fetching:
 
 
 def places(pin: dict[str, Any]) -> list[str]:
-    return [address for address in (pin.get("own"), pin["url"], *pin.get("also", ())) if address]
+    return [pin["url"], *pin.get("also", ())]
 
 
 def _files(packed: Path) -> dict[str, bytes]:

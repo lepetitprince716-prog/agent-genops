@@ -167,8 +167,8 @@ try {
     [void](Get-From 'headers')
     Assert-Equal 'User-Agent: Mozilla/5.0 (file downloader), Connection: Close' (("$($asked[1])".Split('|') -notmatch '^(GET /headers/got.bin HTTP/1.1|Host: .*|)$') -join ', ') 'nobody is told who asks'
 
-    Assert-Equal 'https://b, https://c' ((Get-Places ([pscustomobject]@{ own = @('', ''); url = 'https://b'; also = @('https://c') })) -join ', ') 'an empty place of our own is skipped'
-    Assert-Equal 'https://a, https://b' ((Get-Places ([pscustomobject]@{ own = @('', 'https://a'); url = 'https://b'; also = @() })) -join ', ') 'and comes first once it is there'
+    Assert-Equal 'https://a, https://b, https://c' ((Get-Places ([pscustomobject]@{ url = 'https://b'; also = @('https://c', 'https://a') }) 'https://a') -join ', ') 'an address that was given comes first'
+    Assert-Equal 'https://b' ((Get-Places ([pscustomobject]@{ url = 'https://b' })) -join ', ') 'one place is enough'
     $Beside = Join-Path $Home1 'beside'; [void][IO.Directory]::CreateDirectory($Beside)
     [IO.File]::WriteAllBytes("$Beside\wrong.bin", (New-Object byte[] $bytes.Length)); [IO.File]::WriteAllBytes("$Beside\got [1] (1).bin", $bytes)
     Assert-Equal "$Beside\got [1] (1).bin" (Find-Loaded $wanted '') 'a file the person loaded is known under any name'
