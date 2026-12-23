@@ -1,5 +1,5 @@
 import { add, dot, less, times, turn, unit } from './math.js'
-import { inside, view, zoomOf } from './setting.js'
+import { inside, outside, view, zoomOf } from './setting.js'
 
 /** From a place in the picture into the stage and back. Places in the picture are shares, 0 to 1. */
 export class Seeing {
@@ -33,6 +33,17 @@ export class Seeing {
   facing(at, beside) {
     const way = this.way(at), { eye, ahead } = this.eyes
     return add(eye, times(way, dot(less(beside, eye), ahead) / dot(way, ahead)))
+  }
+
+  /** How much of the picture the box around a thing takes. */
+  share(one, setting) {
+    const { points } = one.figure ?? setting.shape(one.thing), across = [1, 0], down = [1, 0]
+    for (let n = 0; n < points.length; n += 3) {
+      const [x, y, far] = this.spot(outside(one, [points[n], points[n + 1], points[n + 2]]))
+      if (far < 0.05) return 1
+      for (const [side, at] of [[across, x], [down, y]]) { side[0] = Math.min(side[0], Math.max(at, 0)); side[1] = Math.max(side[1], Math.min(at, 1)) }
+    }
+    return Math.max(across[1] - across[0], 0) * Math.max(down[1] - down[0], 0)
   }
 
   /** The nearest thing under a place. */

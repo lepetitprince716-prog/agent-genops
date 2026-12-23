@@ -89,7 +89,8 @@ def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stag
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
         "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
-        "idea": drew.version.idea if drew else "",
+        "idea": drew.version.idea if drew else paper.version().idea if paper and paper.now else "",
+        "prompt": drew.version.prompt if drew and drew.version.written_by else "", "written_by": drew.version.written_by if drew else "",
     })
 
 

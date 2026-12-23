@@ -204,7 +204,7 @@ view(() => {
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
   fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
-  fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !desk.words.trim(), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
+  fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
 
 /** Where a picture takes a moment only, letting go of a ruler can be enough. */
@@ -271,14 +271,17 @@ function shapes() {
     h('input', { type: 'radio', name: 'shape', value: name, checked: name === now, onchange: () => set(shape.stands_for[name]) }), h('i', { style: `width:${width}px;height:${height}px` }), h('span', {}, shape.options[name]))))
 }
 
+/** A tool on the picture may have words of its own for the AI. */
+const hasWords = () => desk.speaks ? desk.speaks.said() : Boolean(desk.words.trim())
+
 function connect() {
   const answer = h('textarea', { id: 'answer', rows: 1, placeholder: say('desk.answer'), 'aria-label': say('desk.answer'), oninput: () => { go.hidden = !answer.value.trim(); place.classList.toggle('empty', !answer.value) } })
   const place = h('div', { class: 'slip empty', onclick: () => answer.focus() }, answer)
-  const go = h('button', { type: 'button', class: 'key', hidden: true, onclick: () => answered(answer.value) }, say('desk.draw'))
+  const go = h('button', { type: 'button', class: 'key', hidden: true, onclick: () => answered(answer.value) }, desk.speaks?.does ?? say('desk.draw'))
   return [
     desk.offers.has('list_ai') && h('div', {}, h('h2', {}, say('desk.title.hands')), h('p', { class: 'quiet' }, say('desk.hands')), h('div', { class: 'programs' }, ...others().map(program => act('plug', program.name, { class: program.connected ? 'ai' : '', onclick: () => openDrawer('ai', program.connected ? '' : program.id) })), act('more', say('desk.ai.any'), { onclick: () => openDrawer('ai') }))),
     h('div', {}, h('h2', {}, say('desk.title.chats')), h('p', { class: 'quiet' }, say(desk.letterOut ? desk.letterText ? 'desk.copy.by_hand' : 'desk.copied' : 'desk.chats')),
       desk.letterText && h('textarea', { id: 'letter', class: 'letter', readOnly: true, rows: 3, onfocus: event => event.target.select() }, desk.letterText),
-      h('button', { type: 'button', class: 'key', disabled: !desk.words.trim(), onclick: () => copyLetter() }, say('desk.copy')), place, go)
+      h('button', { type: 'button', class: 'key', disabled: !hasWords(), onclick: () => copyLetter() }, say('desk.copy')), place, go)
   ]
 }

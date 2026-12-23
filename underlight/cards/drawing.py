@@ -281,7 +281,7 @@ def _readable(call: Call, words: str, card: shelf.Card, choice: shelf.Choice, gi
     """A model that does not know the script draws something else entirely, so nothing is drawn."""
     if _reads(choice, words):
         return
-    model = called(choice.model) if choice.model else {"text": f"card.{card.id}.model.{choice.id}"}
+    model = called(choice.model) if choice.model and call.door != "page" else {"text": f"card.{card.id}.model.{choice.id}"}
     if call.door == "chat":
         raise Trouble("words_not_read", model=model)
     letter = (Repair("write_letter", {"idea": given["idea"], "card": card.id, "model": choice.id}),) if call.door == "page" else ()

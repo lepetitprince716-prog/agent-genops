@@ -6,7 +6,7 @@ from collections.abc import Iterator
 import numpy as np
 
 from .aiming import looks_from, view, zoom
-from .pictures import drawn, keypoints
+from .pictures import drawn, keypoints, lamp_way
 from .scene import Stage
 from .setting import Placed, placed
 
@@ -62,7 +62,25 @@ def in_prompt(stage: Stage) -> str:
 def lamp_in_words(stage: Stage) -> str:
     turn = (stage.lamp.comes_from - looks_from(stage.camera) + 180) % 360 - 180
     where = "from the front" if abs(turn) < 30 else "from behind, backlighting" if abs(turn) > 140 else f"from the {'right' if turn > 0 else 'left'}"
-    return f"{'low ' if stage.lamp.height < 28 else 'overhead ' if stage.lamp.height > 65 else ''}light {where}"
+    return f"{'low ' if stage.lamp.height < 28 else 'overhead ' if stage.lamp.height > 65 else ''}light {'through a window ' if _through_a_window(stage) else ''}{where}"
+
+
+def _through_a_window(stage: Stage) -> bool:
+    """Whether the lamp reaches somebody through an opening above the floor."""
+    standing = placed(stage).values()
+    way = lamp_way(stage)
+    for wall in standing:
+        if not wall.thing.window or wall.thing.window[2] < 0.1:
+            continue
+        wide, high, sill = wall.thing.window
+        for one in standing:
+            if one.figure:
+                from_, along = wall.back(one.joint("chest")), way @ wall.frame
+                far = -from_[2] / along[2] if abs(along[2]) > 1e-3 else 0
+                x, y, _ = from_ + along * far
+                if far > 0 and abs(x) < wide / 2 and sill < y < sill + high:
+                    return True
+    return False
 
 
 def _person(stage: Stage, one: Placed, known: tuple[np.ndarray, np.ndarray], rows: np.ndarray, height: int, wrong: list[str]) -> str:

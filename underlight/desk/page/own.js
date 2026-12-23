@@ -5,7 +5,7 @@ import { putOnTop } from './actions.js'
 import { act } from './sign.js'
 
 /** A picture that was brought in and has no words yet. */
-export const isOwn = version => Boolean(version?.state === 'done' && !version.card && !drawnFromWords(version))
+export const isOwn = version => Boolean(version?.state === 'done' && !version.card && !version.settings.stage && !drawnFromWords(version))
 
 /** The paper that was lifted out of a photo, and the photo: each leads to the other. */
 export function paperNote() {

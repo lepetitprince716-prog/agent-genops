@@ -95,7 +95,7 @@ option { background: var(--lit); color: var(--ink) }
 .give-back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
 .dial .give-back { margin-inline-end: auto }
 .give-back svg { width: 16px; height: 16px }
-.letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px }
+.letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px; max-height: 100px; overflow-y: auto }
 
 /* something is missing, on its way, or asked */
 .lack { flex-wrap: wrap }
@@ -118,6 +118,7 @@ option { background: var(--lit); color: var(--ink) }
 .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px }
 .ways > div { display: grid; gap: 6px; align-content: start; justify-items: start }
 .ways .slip { font-size: 17px; line-height: 26px; padding: 10px 12px; margin-top: 8px; width: 100% }
+.ways .slip textarea { max-height: 104px; overflow-y: auto }
 .ways .slip.empty::after { left: 10px; top: calc(10px + .1em) }
 .ways .key { margin-top: 6px }
 

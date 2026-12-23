@@ -10,7 +10,7 @@ import { lettersOver } from './lettering/mount.js'
 import { coloursOver } from './colours/hook.js'
 import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
-import { staged } from './stage/mount.js'
+import { setUp, staged, stageOf } from './stage/mount.js'
 import { solidOf, solidOn } from './turntable/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
 import { partsOver } from './finish/parts.js'
@@ -100,8 +100,8 @@ function picture(version, name) {
   return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say('desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
-      moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
-      large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : mover && act('move', mover.name, { onclick: () => take(moves ? version.card : mover.id) })
+      moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
+      large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : stageOf(version) ? act('solid', say('stage.open'), { onclick: () => setUp(desk.sheet.id, version.id) }) : mover && act('move', mover.name, { onclick: () => take(moves ? version.card : mover.id) })
     ] : []))),
     seen(version, name), drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))

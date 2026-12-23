@@ -58,7 +58,7 @@ export function take(id) {
   Object.assign(desk, { open: '', hand: '', turning: false, connecting: false, trouble: null })
   putAway()
   if (takes(card, 'file')) return choosePicture()
-  if (takes(card, 'stage')) return setUp(...(top()?.settings.stage ? [desk.sheet.id, top().id] : []))
+  if (takes(card, 'stage')) return setUp()
   if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
   lay(card)

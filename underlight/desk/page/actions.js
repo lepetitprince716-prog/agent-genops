@@ -96,6 +96,7 @@ export function redraw() {
 }
 
 export function answered(answer) {
+  if (desk.speaks) return desk.speaks.answered(answer)
   const { given, model: written_for } = desk.letterFor ?? { given: wanted(), model: model() }
   return sendOrKeep('take_answer', { ...given, answer, written_for })
 }
@@ -134,7 +135,7 @@ export async function keepLight(version, { lamps, background }) {
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {
-  const written = await act('write_letter', { idea: given.idea, card: given.card, model: wantedModel })
+  const written = await (desk.speaks?.letter() ?? act('write_letter', { idea: given.idea, card: given.card, model: wantedModel }))
   if (!written) return
   desk.letterText = null
   desk.connecting = true
@@ -151,13 +152,13 @@ export async function copyLetter(given = wanted(), wantedModel = model()) {
 }
 
 /** What is missing comes first. An idea that is there already is drawn when it has come. */
-export async function fetchFirst(model, given) {
+export async function fetchFirst(model, given, name = 'draw') {
   if (desk.sending) return
   desk.sending = true
   show()
   const begun = await act('get_ready', { model })
   desk.sending = false
-  if (begun && given?.idea) await keepForLater('draw', given)
+  if (begun && given?.idea) await keepForLater(name, given)
   show()
 }
 

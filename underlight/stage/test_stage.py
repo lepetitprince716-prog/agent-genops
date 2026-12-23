@@ -10,11 +10,11 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from underlight.cards import drawing, pretend
+from underlight.cards import drawing, pretend, shelf
 from underlight.hub import Trouble, jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
-from underlight.stage import desk, figure, photo, pictures, posing, scene, setting, telling
+from underlight.stage import desk, figure, letters, photo, pictures, posing, scene, setting, telling
 
 COUNTER = {
     "size": [608, 416],
@@ -244,6 +244,13 @@ class DeskTest(unittest.TestCase):
                 drawing.draw(self.page, {"idea": "a shop", "card": desk.CARD, "sheet": made["sheet"], "settings": {}})
                 self.assertIn(expected, sheets.read(self.chat, made["sheet"]).version().prompt)
 
+    def test_light_that_comes_through_a_window_is_said(self) -> None:
+        room = [{"name": "her", "shape": "figure"}, {"name": "side", "shape": "wall", "at": [-1.4, 0], "turn": 90, "window": [1.2, 1.2, 0.9]}]
+        for lamp, said in (({"comes_from": "left", "height": 12}, True), ({"comes_from": "left", "height": 70}, False), ({"comes_from": "right", "height": 12}, False)):
+            with self.subTest(lamp):
+                told = desk.set_stage(self.chat, {"things": room, "lamp": lamp}).result["say_in_prompt"]
+                self.assertEqual("through a window" in told, said, told)
+
     def test_a_pose_from_a_picture_goes_onto_the_stage(self) -> None:
         made = desk.set_stage(self.chat, COUNTER).result
         joints = scene.read({"things": [{"shape": "figure", "pose": "wave"}]}).things[0].turns
@@ -252,6 +259,34 @@ class DeskTest(unittest.TestCase):
             self.assertEqual((waiting.result, waiting.next.do, waiting.next.given["person"]), ({"ready": False}, "take_pose", "guest"))
             after = desk.take_pose(self.chat, "somebody.jpg", "guest", made["sheet"]).result["stage"]["things"][2]
         self.assertEqual((after["pose"], after["joints"]["right_arm"], after["at"]), ("stand", joints["right_arm"], [0.15, -0.75]))
+
+    def test_an_ai_that_can_only_chat_sets_the_stage(self) -> None:
+        letter = letters.write_stage_letter(self.page, "two at a counter", {}, "anima").result["letter"]
+        for word in ("two at a counter", "stage.things", "stage.camera", "Nothing stands on it yet", "STAGE:"):
+            self.assertIn(word, letter)
+        for word in ("do_more", "see_stage", "{idea}", "{how}"):
+            self.assertNotIn(word, letter)
+        answer = f"Here it is!\n**STAGE:**\n```json\n{json.dumps(COUNTER, indent=1)}\n```\n\n**PROMPT:** two people at a counter\nBY: a chat"
+        taken = letters.take_stage_answer(self.page, answer, "two at a counter").result
+        self.assertEqual((taken["prompt"], taken["written_by"]), ("two people at a counter", "a chat"))
+        stage = desk.stage_of(sheets.read(self.chat, taken["sheet"]))
+        self.assertEqual(stage.told(), scene.read(COUNTER).told())
+        changed = letters.take_stage_answer(self.page, 'STAGE: {“camera”: {“height”: 0.4}}', stage=stage.told(), sheet=taken["sheet"]).result
+        after = desk.stage_of(sheets.read(self.chat, changed["sheet"]))
+        self.assertEqual((after.camera.height, len(after.things), changed["version"]), (0.4, 3, "v2"))
+
+    def test_an_answer_without_a_stage_says_so(self) -> None:
+        for answer, code in (("I would love to help!", "answer_empty"), ("STAGE: {things: broken", "stage_not_read"), ("STAGE:\nBY: x", "answer_empty")):
+            with self.subTest(answer), self.assertRaises(Trouble) as raised:
+                letters.take_stage_answer(self.page, answer)
+            self.assertEqual(raised.exception.code, code)
+
+    def test_a_terminal_reads_its_own_names(self) -> None:
+        card = shelf.card(desk.CARD)
+        self.assertIn('do_more(what="set_stage"', shelf.told(self.chat, card)["how"])
+        how = shelf.told(call(self.folder, "shell"), card)["how"]
+        self.assertIn('First set the stage: set_stage {"stage": {...}, "idea": "..."}. You get', how)
+        self.assertNotIn("_more(", how)
 
     def test_a_sheet_without_a_stage_offers_one(self) -> None:
         paper = sheets.new(self.chat, "x")

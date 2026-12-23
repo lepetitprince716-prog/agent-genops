@@ -364,10 +364,15 @@ def told(call: Call, card: Card) -> dict[str, Any]:
     return {
         "id": card.id, **({"own": True} if card.is_own else {}), "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
         **({"example": say("example")} if written("example") else {}),
-        **({"how": how} if (how := card.how() or (say("how") if written("how") else "")) else {}),
+        **({"how": _as_called(call, how)} if (how := card.how() or (say("how") if written("how") else "")) else {}),
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
     }
+
+
+def _as_called(call: Call, how: str) -> str:
+    """A chat reaches most steps through `do_more` and `read_more`; a terminal has each of them under its own name."""
+    return how if call.door == "chat" else re.sub(r'(?:do|read)_more\(what="(\w+)"(?:, with=(\{[^()]*\}))?\)', lambda found: f"{found[1]} {found[2] or ''}".strip(), how)
 
 
 def in_one_go(card: Card, choice: Choice, settings: Mapping[str, Any] = {}) -> int:
