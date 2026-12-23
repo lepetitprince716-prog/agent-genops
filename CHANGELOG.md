@@ -2,6 +2,7 @@
 
 One line per change: what changed, the key number, the verdict.
 
+- 2026-12-22: the privacy guard no longer takes the four-part version in a Python wheel file name for an IPv4 address. Only the version of a complete wheel name is spared; private-range addresses are refused there too, and every other address is still found.
 - 2026-12-22: the privacy guard accepts WOFF2 web fonts, so a page can carry the small font its titles are lettered with. Every byte of the file must belong to the header, the table directory, the compressed data or at most 3 zero bytes of padding; metadata, private data, font collections and renamed files are refused.
 - 2026-12-22: the doc-links step of `./check changed` also checks the heading a link names, by GitHub's anchor rules, and reads every Markdown file, because a renamed heading breaks links in files that did not change. It finds the 8 dead links below and skips code blocks.
 - 2026-12-22: the README is a fifth shorter and opens on a picture; six module cards replace the module texts, and what the docs already cover (nine steps, dispatch tiers, reference setup, chapter table) is linked instead of repeated. `assets/build.py` is split into theme, exchange and pixels. The prompt-qa and hardware exchanges move to those modules' READMEs. Installing for agents other than Claude Code takes one `ln -s` line in place of a loop.
