@@ -43,7 +43,7 @@ const alike = (one, other) => one && other && Math.abs(one / other - 1) <= SAME
 function roomOn({ node, element, box: own }) {
   const from = own.offsetParent.getBoundingClientRect(), zoom = from.width / own.offsetParent.offsetWidth || 1
   const inside = ({ left, top, right, bottom }) => [left - from.left, top - from.top, right - from.left, bottom - from.top].map(at => at / zoom)
-  if (!node.subgraph) return inside((picturesOf(element)[0]?.parentElement ?? own.offsetParent).getBoundingClientRect())
+  if (!node.subgraph) return inside((picturesOf(element)[0]?.parentElement ?? element.querySelector('.ul-blank') ?? own.offsetParent).getBoundingClientRect())
   const rows = [...element.querySelectorAll('.lg-slot, [data-testid=node-widget]')].filter(row => row.checkVisibility()), foot = element.querySelector('[data-testid=subgraph-enter-button]')
   const top = Math.max(0, ...rows.map(row => inside(row.getBoundingClientRect())[3])) + 12
   return [0, top, own.offsetParent.offsetWidth, (foot?.checkVisibility() ? inside(foot.getBoundingClientRect())[1] : own.offsetParent.offsetHeight) - 12]
