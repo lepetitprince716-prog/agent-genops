@@ -44,8 +44,15 @@ let around = null
 /** What stands before and after the sentence in the prompt, such as "safe, ". Null when the prompt says it in other words. */
 function framed({ idea, prompt, by }) {
   if (!idea.trim() || !prompt.trim()) return around ?? [facts()?.lead ?? '', '']
-  const at = by ? -1 : prompt.indexOf(idea.trim())
-  return at < 0 ? null : [prompt.slice(0, at), prompt.slice(at + idea.trim().length)]
+  if (by) return null
+  const sentence = idea.trim(), known = [around, [facts()?.lead ?? '', '']].find(each => each && prompt.trim() === (each[0] + sentence + each[1]).trim())
+  if (known) return known
+  // "a" stands in "safe" too, so only whole words count
+  for (let at = prompt.indexOf(sentence); at >= 0; at = prompt.indexOf(sentence, at + 1)) {
+    const frame = [prompt.slice(0, at), prompt.slice(at + sentence.length)]
+    if (!/[\p{L}\p{N}]$/u.test(frame[0]) && !/^[\p{L}\p{N}]/u.test(frame[1])) return frame
+  }
+  return null
 }
 
 export function writeIdea(idea) {
@@ -117,7 +124,10 @@ export function look(anew = false) {
 let before = null
 function carry() {
   const now = said(), laid = facts()
-  if (now && laid && now.mark.idea === undefined) now.mark.idea = laid.document.extra.underlight.idea
+  if (now && laid && now.mark.idea === undefined) {
+    const { lead = '' } = laid
+    now.mark.idea = laid.document.extra.underlight.idea ?? (now.prompt.startsWith(lead) ? now.prompt.slice(lead.length) : now.prompt)
+  }
   if (now && before && now.mark.sheet === before.sheet && now.mark.version === before.version && now.mark.choice !== before.choice) {
     const { idea, by, wrote, older, own, prompt } = before
     Object.assign(now.mark, { idea, written_by: by, wrote, older })

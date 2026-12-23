@@ -48,6 +48,14 @@ class Hand(unittest.TestCase):
         self.assertEqual((typed["prompt"], longer["prompt"], longer["idea"]), ("safe, a cat", "safe, a cat in the rain", "a cat in the rain "))
         self.assertEqual((gone["prompt"], gone["older"]), ("", None))
 
+    def test_a_sentence_typed_letter_by_letter_never_lands_inside_another_word(self):
+        words = "a safe cat, as far as I see"
+        steps = ["mark.idea = ''; writeIdea('a')", *(f"writeIdea({words[:end]!r})" for end in range(2, len(words) + 1)), *(f"writeIdea({words[:end]!r})" for end in range(len(words) - 1, -1, -1))]
+        for told in self.said(*steps):
+            self.assertEqual(told["prompt"], f"safe, {told['idea'].strip()}" if told["idea"].strip() else "")
+        changed, = self.said("mark.idea = 'a'; box.value = 'safe, a, ink'; writeIdea('a dog')")
+        self.assertEqual(changed["prompt"], "safe, a dog, ink")
+
     def test_what_stands_around_the_sentence_stays_there(self):
         changed, emptied, again = self.said("mark.idea = 'a cat'; box.value = 'inked, a cat, rough paper'; writeIdea('a dog')", "writeIdea('')", "writeIdea('a bird')")
         self.assertEqual((changed["prompt"], again["prompt"]), ("inked, a dog, rough paper", "inked, a bird, rough paper"))

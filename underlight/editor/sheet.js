@@ -53,14 +53,14 @@ const free = () => facts()?.free ?? current()?.free ?? current()?.settings ?? {}
 /** A file somebody was given, or one whose sheet is gone from this desk. What its card and its model can do is known all the same. */
 async function fromElsewhere(mark) {
   const laid = await ask('lay_sheet', { sheet: mark.sheet, empty_for: mark.card, model: mark.choice })
-  laid.document.extra.underlight = { ...laid.document.extra.underlight, settings: mark.settings, shown: mark.shown }
+  laid.document.extra.underlight = { ...laid.document.extra.underlight, settings: mark.settings, shown: mark.shown, idea: mark.idea }
   return { ...laid, words: widget('prompt')?.widget.value ?? '', free: mark.settings, touched: [], as_drawn: Boolean(mark.shown) }
 }
 
 /** Called whenever a document of ours has been put on the canvas. */
 export async function dress() {
   const mark = current()
-  if (!facts()) await ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
+  if (!facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
   if (current() !== mark) return
   addChoices(mark)
   showPicture(mark.shown)
