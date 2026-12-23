@@ -10,7 +10,7 @@ Five rulers and a pull for the shadows, the midtones and the highlights. No mode
 | `work.py` | rule and table together, over a whole picture in strips |
 | `match.py` | the numbers that tidy a picture, or bring it close to another one |
 | `place.py` | a circled place as a share for every pixel, with its edge laid along what is drawn |
-| `clip.py` | a clip, frame by frame, with its sound copied as it is |
+| `clip.py` | a clip, every frame at its moment, through the rule worked out as a table; its sound is copied as it is |
 | `nodes.py`, `desk.py` | the nodes; what the page asks |
 | `../cards/grade/`, `../desk/page/grade/` | the card; the rulers, looks and discs on the page |
 
@@ -35,4 +35,6 @@ A `.cube` holds what the whole picture does. What was circled does not go into i
 - `match.py` turns the rule itself until it fits, so whatever changes in `rule.py` changes what is found.
 - A graded version starts from the picture before it, never from a graded one. Turning a ruler back and forth costs nothing.
 - `Keep the colours` writes its own file with 16 bits when the first one had them, and the first one's bytes when nothing was turned.
+- In a file with sound, nothing may be written before the picture stream is made. `clip.py` holds early sound back until then.
+- A table of 65 steps differs from the rule by less than one step of 255 for 999 of 1000 colours, and by up to nine for the strongest ones.
 - A browser keeps few WebGL drawings at a time. `Graded.close()` gives one back.

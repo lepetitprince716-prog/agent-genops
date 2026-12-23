@@ -5645,7 +5645,9 @@
     "exposure": [
      "FLOAT",
      {
+      "display_name": "exposure",
       "tooltip": "In stops: 1 is twice the light.",
+      "advanced": false,
       "default": 0.0,
       "min": -2,
       "max": 2,
@@ -5656,7 +5658,9 @@
     "contrast": [
      "FLOAT",
      {
+      "display_name": "contrast",
       "tooltip": "Below 0 it fades like paper in the sun.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5667,7 +5671,9 @@
     "warmth": [
      "FLOAT",
      {
+      "display_name": "warmth",
       "tooltip": "-1 is cold, 1 is warm. White takes the colour of the light.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5678,7 +5684,9 @@
     "tint": [
      "FLOAT",
      {
+      "display_name": "tint",
       "tooltip": "-1 is green, 1 is pink.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5689,7 +5697,9 @@
     "saturation": [
      "FLOAT",
      {
+      "display_name": "saturation",
       "tooltip": "-1 is without colour. Above 0, colours that are strong already move less.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5700,7 +5710,9 @@
     "shadows_hue": [
      "FLOAT",
      {
+      "display_name": "shadows: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -5711,7 +5723,9 @@
     "shadows_strength": [
      "FLOAT",
      {
+      "display_name": "shadows: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -5722,7 +5736,9 @@
     "midtones_hue": [
      "FLOAT",
      {
+      "display_name": "midtones: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -5733,7 +5749,9 @@
     "midtones_strength": [
      "FLOAT",
      {
+      "display_name": "midtones: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -5744,7 +5762,9 @@
     "highlights_hue": [
      "FLOAT",
      {
+      "display_name": "highlights: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -5755,7 +5775,9 @@
     "highlights_strength": [
      "FLOAT",
      {
+      "display_name": "highlights: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -5767,6 +5789,7 @@
      "STRING",
      {
       "tooltip": "A .cube file in the input folder. Empty for none.",
+      "advanced": true,
       "default": "",
       "multiline": false
      }
@@ -5774,6 +5797,8 @@
     "cube_amount": [
      "FLOAT",
      {
+      "display_name": "how much of the cube",
+      "advanced": true,
       "default": 1.0,
       "min": 0.0,
       "max": 1.0,
@@ -5944,7 +5969,9 @@
     "exposure": [
      "FLOAT",
      {
+      "display_name": "exposure",
       "tooltip": "In stops: 1 is twice the light.",
+      "advanced": false,
       "default": 0.0,
       "min": -2,
       "max": 2,
@@ -5955,7 +5982,9 @@
     "contrast": [
      "FLOAT",
      {
+      "display_name": "contrast",
       "tooltip": "Below 0 it fades like paper in the sun.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5966,7 +5995,9 @@
     "warmth": [
      "FLOAT",
      {
+      "display_name": "warmth",
       "tooltip": "-1 is cold, 1 is warm. White takes the colour of the light.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5977,7 +6008,9 @@
     "tint": [
      "FLOAT",
      {
+      "display_name": "tint",
       "tooltip": "-1 is green, 1 is pink.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5988,7 +6021,9 @@
     "saturation": [
      "FLOAT",
      {
+      "display_name": "saturation",
       "tooltip": "-1 is without colour. Above 0, colours that are strong already move less.",
+      "advanced": false,
       "default": 0.0,
       "min": -1,
       "max": 1,
@@ -5999,7 +6034,9 @@
     "shadows_hue": [
      "FLOAT",
      {
+      "display_name": "shadows: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -6010,7 +6047,9 @@
     "shadows_strength": [
      "FLOAT",
      {
+      "display_name": "shadows: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -6021,7 +6060,9 @@
     "midtones_hue": [
      "FLOAT",
      {
+      "display_name": "midtones: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -6032,7 +6073,9 @@
     "midtones_strength": [
      "FLOAT",
      {
+      "display_name": "midtones: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -6043,7 +6086,9 @@
     "highlights_hue": [
      "FLOAT",
      {
+      "display_name": "highlights: which colour",
       "tooltip": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 360,
@@ -6054,7 +6099,9 @@
     "highlights_strength": [
      "FLOAT",
      {
+      "display_name": "highlights: how much",
       "tooltip": "How much of that colour these tones take on.",
+      "advanced": true,
       "default": 0.0,
       "min": 0,
       "max": 1,
@@ -6066,6 +6113,7 @@
      "STRING",
      {
       "tooltip": "A .cube file in the input folder. Empty for none.",
+      "advanced": true,
       "default": "",
       "multiline": false
      }
@@ -6073,6 +6121,8 @@
     "cube_amount": [
      "FLOAT",
      {
+      "display_name": "how much of the cube",
+      "advanced": true,
       "default": 1.0,
       "min": 0.0,
       "max": 1.0,

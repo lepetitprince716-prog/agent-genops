@@ -11,5 +11,7 @@
  "trouble.clip_memory_full": "パソコンのメモリがほとんど残っていなかったので、固まる前に止めました。短く小さくすると少なくて済みます。ほかのソフトを閉じるのも効きます。",
  "trouble.clip_memory_full.make": "2 秒、480p で描く",
  "trouble.clip_card_full": "この長さと大きさは、このグラフィックボードのメモリに入りません。",
- "trouble.clip_card_full.make": "2 秒、480p で描く"
+ "trouble.clip_card_full.make": "2 秒、480p で描く",
+ "trouble.not_a_clip": "{given} は動画として開けません。MP4、MOV、WebM、MKV が使えます。",
+ "moving.next.brought": "動画を新しい紙に置きました。見てみてください。"
 }

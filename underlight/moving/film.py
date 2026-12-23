@@ -64,18 +64,31 @@ def strip(path: Path, count: int = 6) -> tuple[list[Image], list[str]]:
     return found, [f"{place / its.rate:.1f} s" for place in wanted]
 
 
+def upright(path: Path, near: int) -> Image:
+    """The first picture one can begin at before this one, at once also in a long film, and turned the way its camera was held."""
+    import av
+
+    with av.open(str(path)) as opened:
+        film = opened.streams.video[0]
+        if near and film.duration and film.frames:
+            opened.seek((film.start_time or 0) + film.duration * near // film.frames, stream=film)
+        frame = next(opened.decode(film), None)
+        if frame is None:
+            raise ValueError("there is no picture in this clip")
+        return frame.to_image().rotate(getattr(frame, "rotation", 0), expand=True)
+
+
 def without_words(path: Path) -> bytes:
-    """The same film without the graph and the words that are kept in our own, and with its table in front, so that it plays while it loads."""
+    """The same film, its sound too, without the graph and the words that are kept in our own, and with its table in front, so that it plays while it loads."""
     import av
 
     with tempfile.TemporaryDirectory() as folder:
         clean = Path(folder, "clip.mp4")
         with av.open(str(path)) as opened, av.open(str(clean), "w", options={"movflags": "faststart"}) as written:
-            film = opened.streams.video[0]
-            copied = written.add_stream_from_template(film)
-            for packet in opened.demux(film):
+            copied = {stream.index: written.add_stream_from_template(stream) for stream in (opened.streams.video[0], *opened.streams.audio)}
+            for packet in opened.demux(*(opened.streams[index] for index in copied)):
                 if packet.dts is not None:
-                    packet.stream = copied
+                    packet.stream = copied[packet.stream.index]
                     written.mux(packet)
         return clean.read_bytes()
 

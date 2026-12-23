@@ -11,5 +11,7 @@
  "trouble.clip_memory_full": "This computer's memory was nearly full, so the drawing was stopped before everything stood still. A shorter, smaller clip needs less. Closing other programs helps too.",
  "trouble.clip_memory_full.make": "Draw 2 seconds at 480p",
  "trouble.clip_card_full": "This clip does not fit into the memory of this graphics card.",
- "trouble.clip_card_full.make": "Draw 2 seconds at 480p"
+ "trouble.clip_card_full.make": "Draw 2 seconds at 480p",
+ "trouble.not_a_clip": "{given} is not a clip this computer can open. MP4, MOV, WebM and MKV work.",
+ "moving.next.brought": "The clip lies on its own sheet. Look at it."
 }

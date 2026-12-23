@@ -136,15 +136,16 @@ def _rulers() -> list[io.Float.Input]:
         "hue": "Which way, in degrees: 30 red, 80 amber, 140 green, 200 teal, 260 blue, 320 purple.", "strength": "How much of that colour these tones take on.",
     }
     return [
-        io.Float.Input(name, default=0.0, min=low, max=high, step=1.0 if name.endswith("_hue") else 0.01, display_mode=io.NumberDisplay.slider, tooltip=said.get(name) or said[name.rpartition("_")[2]])
+        io.Float.Input(name, default=0.0, min=low, max=high, step=1.0 if name.endswith("_hue") else 0.01, display_mode=io.NumberDisplay.slider, tooltip=said.get(name) or said[name.rpartition("_")[2]],
+            display_name=name.replace("_hue", ": which colour").replace("_strength", ": how much"), advanced="_" in name)
         for name, (low, high) in numbers.LIMITS.items()
     ]
 
 
 def _table() -> list[io.Input]:
     return [
-        io.String.Input("cube", default="", tooltip="A .cube file in the input folder. Empty for none."),
-        io.Float.Input("cube_amount", default=1.0, min=0.0, max=1.0, step=0.01, display_mode=io.NumberDisplay.slider),
+        io.String.Input("cube", default="", advanced=True, tooltip="A .cube file in the input folder. Empty for none."),
+        io.Float.Input("cube_amount", display_name="how much of the cube", advanced=True, default=1.0, min=0.0, max=1.0, step=0.01, display_mode=io.NumberDisplay.slider),
     ]
 
 

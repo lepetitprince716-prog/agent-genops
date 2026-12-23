@@ -11,5 +11,7 @@
  "trouble.clip_memory_full": "컴퓨터 메모리가 거의 다 차서 멈춰 버리기 전에 그리기를 중단했어요. 더 짧고 작게 하면 덜 써요. 다른 프로그램을 닫아도 도움이 돼요.",
  "trouble.clip_memory_full.make": "2초, 480p로 그리기",
  "trouble.clip_card_full": "이 영상은 이 그래픽카드 메모리에 다 들어가지 않아요.",
- "trouble.clip_card_full.make": "2초, 480p로 그리기"
+ "trouble.clip_card_full.make": "2초, 480p로 그리기",
+ "trouble.not_a_clip": "{given}은(는) 영상으로 열 수 없습니다. MP4, MOV, WebM, MKV를 쓸 수 있습니다.",
+ "moving.next.brought": "영상을 새 종이에 올려 두었습니다. 한번 살펴보세요."
 }

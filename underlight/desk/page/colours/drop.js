@@ -5,7 +5,7 @@ import { act, lay } from '../actions.js'
 import { widest } from '../table.js'
 
 /** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. */
-const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp,.json'
+const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp,.json,.mp4,.mov,.m4v,.webm,.mkv'
 const chosen = h('input', { type: 'file', accept: TAKEN, hidden: true, onchange: () => { bring(chosen.files[0]); chosen.value = '' } })
 const sign = h('p', { class: 'dropping', role: 'status', hidden: true })
 document.body.append(chosen, sign)

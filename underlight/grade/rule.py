@@ -38,7 +38,7 @@ def graded(colours: np.ndarray, given: Mapping[str, float]) -> np.ndarray:
     light = linear(colours).reshape(-1, 3)
     cones, cast = np.cbrt(np.maximum(light @ TO_LMS.T, 0)), _cast(said)
     white = _shown(_moved(np.ones((1, 3), np.float32), said, cast))
-    made = _within(_moved(cones, said, cast), cones @ TO_LAB.T, light.max(1, keepdims=True), max(1.0, float(white.max())))
+    made = _within(_moved(cones, said, cast), cones @ TO_LAB.T, _most(light), max(1.0, float(white.max())))
     return encoded(made).reshape(colours.shape)
 
 
@@ -92,15 +92,23 @@ def _shown(lab: np.ndarray) -> np.ndarray:
 
 def _within(made: np.ndarray, before: np.ndarray, most_before: np.ndarray, brightest: float) -> np.ndarray:
     """Back to what a screen can show. A colour that goes too far turns paler in its own hue, the softer the more room it had."""
-    far = np.flatnonzero(_shown(_paler(made, 1 / _KNEE)).min(1) < 0)
+    far = np.flatnonzero(_least(_shown(_paler(made, 1 / _KNEE))) < 0)
     if len(far):
         now, was = _filled(made[far]), _filled(before[far])
         made = made.copy()
         made[far] = _paler(made[far], _soft(now, np.maximum(was, _KNEE)) / np.maximum(now, 1e-6))
     seen = np.maximum(_shown(made), 0)
-    most = seen.max(1, keepdims=True)
+    most = _most(seen)
     lower = _soft(most / (1 + (1 - brightest**-4) * most**4) ** 0.25, np.maximum(most_before, 0.9))
     return np.clip(seen * (lower / np.maximum(most, 1e-6)), 0, 1)
+
+
+def _least(colours: np.ndarray) -> np.ndarray:
+    return np.minimum(np.minimum(colours[:, 0], colours[:, 1]), colours[:, 2])
+
+
+def _most(colours: np.ndarray) -> np.ndarray:
+    return np.maximum(np.maximum(colours[:, 0], colours[:, 1]), colours[:, 2])[:, None]
 
 
 def _paler(lab: np.ndarray, by: np.ndarray | float) -> np.ndarray:
@@ -109,12 +117,15 @@ def _paler(lab: np.ndarray, by: np.ndarray | float) -> np.ndarray:
 
 def _filled(lab: np.ndarray) -> np.ndarray:
     """How much of the way from grey to the edge of what a screen shows this colour has gone; 0 while it is far from there."""
-    low, high = np.zeros((len(lab), 1), np.float32), np.full((len(lab), 1), 1 / _KNEE, np.float32)
+    grey, toward = lab[:, :1] @ _FROM_LAB.T[:1], lab[:, 1:] @ _FROM_LAB.T[1:]
+    # on the way from grey to a colour each light is a cubic of how far one has gone
+    light = [((grey**3) @ row, (3 * grey**2 * toward) @ row, (3 * grey * toward**2) @ row, (toward**3) @ row) for row in _FROM_LMS]
+    low, high = np.zeros(len(lab), np.float32), np.full(len(lab), 1 / _KNEE, np.float32)
     for _ in range(_HALVINGS):
         middle = (low + high) / 2
-        fits = _shown(_paler(lab, middle)).min(1, keepdims=True) >= 0
+        fits = np.logical_and.reduce([((d * middle + c) * middle + b) * middle + a >= 0 for a, b, c, d in light])
         low, high = np.where(fits, middle, low), np.where(fits, high, middle)
-    return 1 / np.maximum(high, 1e-3)
+    return 1 / np.maximum(high, 1e-3)[:, None]
 
 
 def _soft(value: np.ndarray, knee: np.ndarray) -> np.ndarray:

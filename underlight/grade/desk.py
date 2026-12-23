@@ -84,9 +84,10 @@ def _picture(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 def _place(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     from ..circle import marks
 
-    if given:
-        marks.file(call, str(given))
-    return Taken({name: given or ""}, {name: given or ""})
+    if not given:
+        return Taken()
+    marks.file(call, str(given))
+    return Taken({name: given}, {name: given})
 
 
 @kind("cube_if_any", as_given=True)

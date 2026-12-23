@@ -82,8 +82,9 @@
     ],
     "size": [
      380,
-     360
+     250
     ],
+    "fold": true,
     "names": {
      "picture": "picture",
      "graded picture": "result",

@@ -67,15 +67,22 @@ def _colours(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
 @operation(writes=True)
 def bring_drawing(
     call: Call,
-    file: Annotated[str, "The full path of a scan, a phone photo or a PSD on this computer, or the name of a file in ComfyUI's input folder."],
+    file: Annotated[str, "The full path of a scan, a phone photo, a PSD or a video clip on this computer, or the name of a file in ComfyUI's input folder."],
     title: Annotated[str, "What to call the sheet, in the person's words. Empty takes the file's name."] = "",
     whole: Annotated[bool, "Keep the whole photo, with the table around the paper."] = False,
 ) -> Answer:
     """Put the person's own drawing on a new sheet. When it lies on paper, the paper is found, laid straight and taken away; the marks stay exactly as they were drawn, pencil as pencil. Any other picture comes as it is. The file itself is left alone."""
     from ..drawers import picture_file
+    from ..moving import brought
     from . import files
 
     path = _file(call, file)
+    if path.suffix.lower() in brought.SUFFIXES:
+        try:
+            sheet, clip = brought.lay_down(call, path, title)
+        except brought.NotAClip:
+            raise Trouble("not_a_clip", given=path.name) from None
+        return Answer({"sheet": sheet, "version": clip.id, "size": f"{clip.width}x{clip.height}", "drawing": False}, Next("look", {"sheet": sheet}, call.say("moving.next.brought")))
     try:
         came = files.picture(path)
     except (OSError, ValueError, SyntaxError):
