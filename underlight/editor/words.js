@@ -2,7 +2,7 @@ import { say } from './hub.js'
 import { h, sign } from './signs.js'
 import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said.js'
 import { own } from './own.js'
-import { layAgain } from './place.js'
+import { layAgain, sizing } from './place.js'
 import { note } from './slip.js'
 import { standing } from './table.js'
 import { changedWords } from './yellow.js'
@@ -55,6 +55,8 @@ function fit(fresh) {
 function fill(field, text) {
   if (field.value !== text) field.value = text
 }
+
+sizing.add(sheet => sheet.contains(slipField) && fit(its.slip.classList.contains('ul-fresh')))
 
 let needed = 0
 function show(now) {

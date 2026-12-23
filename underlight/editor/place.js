@@ -79,17 +79,23 @@ export function fit() {
   look(box, room, Math.min((room.right - room.left) / (box[2] - box[0]), (room.bottom - room.top) / (box[3] - box[1]), 1))
 }
 
+/** Called while a sheet has another width for a moment, by whoever sizes letters by it. Otherwise what a sheet needs would depend on how it lies now,
+ *  and two ways to lay it could take turns for ever. */
+export const sizing = new Set()
+
 /** What a sheet needs at this width, asked of the page itself. */
 function measure(element, wide, act) {
   const names = ['--node-width', '--node-height'], was = names.map(name => element.style.getPropertyValue(name))
   element.dataset.ulMeasured = ''
   element.style.setProperty(names[0], `${wide}px`)
   element.style.setProperty(names[1], '0px')
+  sizing.forEach(size => size(element))
   try {
     return act()
   } finally {
     names.forEach((name, index) => element.style.setProperty(name, was[index]))
     delete element.dataset.ulMeasured
+    sizing.forEach(size => size(element))
   }
 }
 
