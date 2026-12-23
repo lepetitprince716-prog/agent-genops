@@ -156,6 +156,14 @@ class Reaches(unittest.TestCase):
         found = self.found(marked=area_of(400, 500, (200, 110, 280, 170)))
         self.assertGreater(found.share[84:225, 200:280].min(), 0.95)
 
+    def test_a_new_thing_that_stands_half_outside_the_mark_comes_whole(self):
+        old = np.zeros((400, 500, 3), np.float32)
+        old[:200], old[200:] = (0.9, 0.8, 0.2), (0.3, 0.2, 0.1)
+        apple = area_of(400, 500, (180, 130, 300, 300))
+        new = np.where(apple[..., None], np.float32((0.8, 0.05, 0.1)), old)
+        found = self.found(old=old, new=new, marked=area_of(400, 500, (230, 90, 330, 190)))
+        self.assertGreater(found.share[134:296, 184:296].min(), 0.95)
+
     def test_what_was_marked_out_stays_wherever_the_change_goes(self):
         hand = area_of(400, 500, (260, 150, 320, 200))
         found = self.found(marked=self.mark & ~hand, kept=hand)

@@ -88,7 +88,7 @@ def _meant(old: np.ndarray, new: np.ndarray, changed: np.ndarray, marked: np.nda
 
     Changed pixels are sorted into kinds by what they were together with what they became. A kind counts when about as much
     of it lies inside the mark as is usual for what changed there, so that a small mark on a large jumper is enough,
-    or when it was of the same tint before: the folds of the jumper, in the shadow.
+    or when it was of the same tint before, or is now: the folds of the jumper in the shadow, a new apple that stands half outside the mark.
     A thin rest beside it is only the border, where the colours mix, and goes with it.
     """
     inside = marked[changed]
@@ -100,9 +100,10 @@ def _meant(old: np.ndarray, new: np.ndarray, changed: np.ndarray, marked: np.nda
     every = np.maximum(np.bincount(kinds, minlength=_KINDS), 1)
     usual = (within / every * within).sum() / within.sum()
     counts = within / every > _AS_USUAL * usual
-    tints = (middles[:, :3] + 0.02) / (middles[:, :3] + 0.02).sum(1, keepdims=True)
     main = counts & (within / within.sum() > _MAIN)
-    counts |= np.linalg.norm(tints[:, None] - tints[None, main], axis=2).min(1, initial=1) < _SAME_TINT
+    for colours in (middles[:, :3], middles[:, 3:]):
+        tints = (colours + 0.02) / (colours + 0.02).sum(1, keepdims=True)
+        counts = counts | (np.linalg.norm(tints[:, None] - tints[None, main], axis=2).min(1, initial=1) < _SAME_TINT)
     votes, all_votes = np.zeros(changed.shape, np.float32), changed.astype(np.float32)
     votes[changed] = counts[kinds]
     beside = changed & (gaussian_filter(votes, _SMOOTH) <= 0.5 * gaussian_filter(all_votes, _SMOOTH))
