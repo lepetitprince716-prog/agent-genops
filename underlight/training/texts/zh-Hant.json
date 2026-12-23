@@ -265,9 +265,9 @@
  "training.page.words.writing": "正在寫",
  "training.page.words.use": "描述就這樣",
  "training.page.words_first": "先幫每張圖寫好描述。",
- "training.page.before.own": "在這台電腦上量過的時間。學的時候最多佔 {disk} GB 硬碟。",
- "training.page.before.like": "這是另一張 {card} 上量的時間，學上幾步就知道這台要多久。學的時候最多佔 {disk} GB 硬碟。",
- "training.page.before.unknown": "你的 {card} 還沒人量過要多久。先學幾步就能告訴你，嫌久可以停。學的時候最多占 {disk} GB 硬碟。",
+ "training.page.before.own": "在這台電腦上量過的時間。學的時候最多佔 {disk} GB 硬碟。",
+ "training.page.before.like": "這是另一張 {card} 上量的時間，學上幾步就知道這台要多久。學的時候最多佔 {disk} GB 硬碟。",
+ "training.page.before.unknown": "你的 {card} 還沒人量過要多久。先學幾步就能告訴你，嫌久可以停。學的時候最多占 {disk} GB 硬碟。",
  "training.page.run.starting": "準備中",
  "training.page.run.training": "還要 {minutes} 分鐘",
  "training.page.run.waiting": "先讓一讓",
@@ -509,5 +509,7 @@
  "trouble.training_settings_unknown": "{file} 是給這裡不認識的訓練器寫的設定。認識的有：{known}。",
  "trouble.training_settings_unreadable": "{file} 裡的設定讀不出來：{detail}",
  "ask.train_connect": "讓 {name} 來訓練嗎？它在 {folder}，會用自己的 Python 執行那裡的 {programs}。",
- "trouble.training_connection_not_found.train_connect": "換一個資料夾"
+ "trouble.training_connection_not_found.train_connect": "換一個資料夾",
+ "training.page.saving.try": "正在停下，馬上把顯示卡還給你。",
+ "training.tried.minutes": "整個訓練大約 {minutes} 分鐘。佔多少顯示記憶體沒能測到。"
 }

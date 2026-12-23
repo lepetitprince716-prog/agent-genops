@@ -265,9 +265,9 @@
  "training.page.words.writing": "正在写",
  "training.page.words.use": "描述就这样",
  "training.page.words_first": "先给每张图写好描述。",
- "training.page.before.own": "在这台电脑上量过的时间。学的时候最多占 {disk} GB 硬盘。",
- "training.page.before.like": "这是另一块 {card} 上量的时间，学上几步就知道这台要多久。学的时候最多占 {disk} GB 硬盘。",
- "training.page.before.unknown": "你的 {card} 还没人量过要多久。先学几步就能告诉你，嫌久可以停。学的时候最多占 {disk} GB 硬盘。",
+ "training.page.before.own": "在这台电脑上量过的时间。学的时候最多占 {disk} GB 硬盘。",
+ "training.page.before.like": "这是另一块 {card} 上量的时间，学上几步就知道这台要多久。学的时候最多占 {disk} GB 硬盘。",
+ "training.page.before.unknown": "你的 {card} 还没人量过要多久。先学几步就能告诉你，嫌久可以停。学的时候最多占 {disk} GB 硬盘。",
  "training.page.run.starting": "准备中",
  "training.page.run.training": "还要 {minutes} 分钟",
  "training.page.run.waiting": "先让一让",
@@ -509,5 +509,7 @@
  "trouble.training_settings_unknown": "{file} 是给这里不认识的训练器写的设置。认识的有：{known}。",
  "trouble.training_settings_unreadable": "{file} 里的设置读不出来：{detail}",
  "ask.train_connect": "让 {name} 来训练吗？它在 {folder}，会用自己的 Python 运行那里的 {programs}。",
- "trouble.training_connection_not_found.train_connect": "换一个文件夹"
+ "trouble.training_connection_not_found.train_connect": "换一个文件夹",
+ "training.page.saving.try": "正在停下，马上把显卡还给你。",
+ "training.tried.minutes": "整个训练大约 {minutes} 分钟。占多少显存没能测到。"
 }

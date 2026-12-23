@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import io
 import json
@@ -442,6 +443,28 @@ class Trained(Home):
         self.assertEqual((raised.exception.code, raised.exception.repairs[0].given), ("training_out_of_memory", {"training": self.training.id}))
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
         self.assertEqual(self.tried().result["eased"], [])
+
+    def test_the_page_follows_a_try_collects_what_it_found_and_can_end_it(self):
+        from underlight.training import on_the_page
+
+        page = replace(self.call, door="page")
+        shown = lambda: on_the_page.open_training(page, self.training.id).result["tried"]
+        self.assertIsNone(shown())
+        trying.train_try(page, self.training.id)
+        self.assertEqual(shown()["state"], "running")
+        on_the_page.stop_trying(page, self.training.id)
+        self.assertIsNone(shown())
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
+        for ends in ("failed", "done"):
+            trying.train_try(page, self.training.id)
+            end = time.monotonic() + 120
+            while shown()["state"] == "running" and time.monotonic() < end:
+                time.sleep(0.2)
+            self.assertEqual(shown()["state"], "ended")
+            with contextlib.suppress(Trouble):
+                trying.train_try(page, self.training.id)
+            self.assertEqual(shown()["state"], ends)
+            os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
 
     def test_a_full_card_goes_down_the_ladder_and_says_so(self):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "2"

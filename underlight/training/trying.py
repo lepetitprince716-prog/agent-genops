@@ -28,7 +28,7 @@ def train_try(
     running.described(job)
     now = state.load(there).run if (there / "job.json").is_file() else None
     if now is None and job.tried and not again:
-        return _told(call, job)
+        return told(call, job)
     if now is None or now.state == "paused":
         _begin(call, job, place, there)
     now = running.until(there, lambda run: run.state not in running.ACTIVE, 0 if call.door == "page" else 35).run
@@ -40,7 +40,7 @@ def train_try(
         raise Trouble.again(now.trouble)
     job = state.change(place, lambda old: replace(old, tried=_found(there, now)))
     shutil.rmtree(there, ignore_errors=True)
-    return _told(call, job)
+    return told(call, job)
 
 
 def _begin(call: Call, job: state.Training, place: Path, there: Path) -> None:
@@ -63,14 +63,14 @@ def _found(there: Path, run: state.Run) -> dict[str, Any]:
     return {"seconds": run.seconds_per_step, "mib": run.mib, "eased": list(run.eased), "rung": run.rung, "pairs": pairs, "empty": empty}
 
 
-def _told(call: Call, job: state.Training) -> Answer:
+def told(call: Call, job: state.Training) -> Answer:
     found, who = job.tried, ways.first(call, job)
     now = ways.values_of(job, who.name)
     steps, _ = Recipe(**job.recipe).steps(job.a_look, now)
     minutes, gb = max(1, round(steps * found["seconds"] / 60)), round(found["mib"] / 1024, 1)
     expected = who.bases[job.recipe["base"]].pairs.get(now.get("network", "lora"), 0)
     odd = not card.practising() and (found["empty"] > 0 or expected not in (0, found["pairs"]))
-    say = [call.say("training.tried", minutes=minutes, gb=gb), running.eased(call, state.Run(1, 1, 1, eased=tuple(found["eased"])))]
+    say = [call.say("training.tried" if gb else "training.tried.minutes", minutes=minutes, gb=gb), running.eased(call, state.Run(1, 1, 1, eased=tuple(found["eased"])))]
     if odd:
         say.append(call.say("training.tried.odd", pairs=found["pairs"], expected=expected or "?", empty=found["empty"]))
     return Answer(

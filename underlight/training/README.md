@@ -21,6 +21,10 @@ Teaches a model a style, or a character of your own, from pictures you may use. 
 
 Descriptions are the text the model learns with, so they stand in English in every language and can be changed there; what they mean may stand below. Somebody who writes a correction in another language gets it kept as a wish, and their AI turns it into words for the model, also an AI that may not see the pictures. Until then the old line counts, and the page says so. Who writes can be changed at any time.
 
+The step Train has one main button. Its line says who trains and for how long (`before.who`); `who.js` opens the others from `train_ways` as strips of paper, `recipe.js` the seven rulers and, below them, every setting with its reason. No script knows a trainer: names, sizes, minutes and reasons all come in the answers. Before the first step `open_training` also tells how a try stands (`tried`); when it says `ended`, the page asks `train_try` once more, which collects what was found. What is missing is fetched with one press that names the size, and the training begins after it.
+
+`guides/watching.md` tells an AI how to judge versions. It comes with `train_status` and `train_compare`.
+
 A question an AI has for the person is shown here as well as on the desk, and can be answered in either place.
 
 `on_the_page.py` holds what only the page needs.

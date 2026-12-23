@@ -509,5 +509,7 @@
  "trouble.training_settings_unknown": "{file}의 설정은 여기서 모르는 학습 프로그램용이에요. 아는 것: {known}.",
  "trouble.training_settings_unreadable": "{file}의 설정을 읽을 수 없어요: {detail}",
  "ask.train_connect": "{name}에 학습을 맡길까요? {folder}에 있으며, 전용 Python으로 그곳의 {programs}을(를) 실행합니다.",
- "trouble.training_connection_not_found.train_connect": "올바른 폴더 알려 주기"
+ "trouble.training_connection_not_found.train_connect": "올바른 폴더 알려 주기",
+ "training.page.saving.try": "시험을 끝내고 있습니다. 곧 카드가 빕니다.",
+ "training.tried.minutes": "전체 학습에 약 {minutes}분 걸립니다. 카드를 얼마나 쓰는지는 재지 못했습니다."
 }

@@ -127,7 +127,8 @@ class About:
 
     @property
     def ours(self) -> bool:
-        return Path(self.place).parent == HERE
+        # The pack may lie behind a link, and the keeper is started from where it really is.
+        return bool(self.place) and Path(self.place).resolve().parent == HERE.resolve()
 
 
 _OTHERWISE = {"with": "key"}

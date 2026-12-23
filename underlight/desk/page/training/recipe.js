@@ -51,7 +51,7 @@ function knob(data, row) {
   const name = say(`training.knob.${row.name}`)
   let now = row.value
   return ruler({
-    knob: { id: row.name, name, title: row.is === row.name ? '' : row.is, low: row.least, high: row.most, step: row.step, grows: grows(row), tested: row.shipped }, say,
+    knob: { id: row.name, name, title: row.is === row.name ? '' : row.is, low: row.least, high: row.most, step: row.step || undefined, grows: grows(row), tested: row.shipped }, say,
     turned: value => { now = value },
     letGo: () => change(data, { [row.name]: now })
   })

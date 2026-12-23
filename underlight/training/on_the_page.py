@@ -10,8 +10,8 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..models import missing
-from . import card, checking, choosing, comparing, describing, running, state, ways, words
-from .files import link
+from . import card, checking, choosing, comparing, describing, running, state, trainers, trying, ways, words
+from .files import link, read_json
 from .recipes import Recipe, choose, recipes
 from .trainers import about
 
@@ -27,7 +27,8 @@ def open_training(
     jobs = state.recent(call)
     job = None if blank else next((job for job in jobs if job.id == training), None) or (state.read(call, training) if training else jobs[0] if jobs else None)
     busy = _busy(job) if job else None
-    mark = f"{job.changed_at} {(state.folder(call, job.id) / 'job.json').stat().st_mtime_ns} {job.run and job.run.state} {busy}" if job else "blank"
+    tried = _tried(call, job) if job else None
+    mark = f"{job.changed_at} {(state.folder(call, job.id) / 'job.json').stat().st_mtime_ns} {job.run and job.run.state} {busy} {tried}" if job else "blank"
     if known and known == mark:
         return Answer({"same": True})
     told: dict[str, Any] = {"mark": mark, "language": settings.language(call), **running.rehearsed(call, job), "others": [{"id": other.id, "name": other.name, "stage": other.stage, "at": other.changed_at} for other in jobs]}
@@ -43,7 +44,7 @@ def open_training(
         "doubts": [{"number": f.number, "code": f.code, "like": f.like, "why": call.say(f"training.found.{f.code}", like=f.like)} for f in _findings(place, job) if f.number in there and (not f.like or f.like in there)],
         "refused": [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in job.refused],
         "may_be_seen": job.may_be_seen, "shared": job.shared, "shared_means": job.shared_means, "describer": job.recipe["words"]["form"] == "tags", "notes": describing.notes(call, job, job.recipe["words"]["form"]),
-        "run": _run(call, job), "before": _before(call, job) if job.stage == "train" else None,
+        "run": _run(call, job), "before": _before(call, job) if job.stage == "train" else None, "tried": tried,
         "comparison": _comparison(call, job, place, "comparison"), "strengths": _comparison(call, job, place, "strengths"),
         "base": call.say(f"training.base.{job.recipe['base']}"), "terms": call.say(f"training.terms.{job.recipe['base']}"),
         "in_drawer": job.kept and {**job.kept, "wear": job.kept["file"].replace("/", os.sep), "choice": job.recipe["draws_with"].get("choice", "")},
@@ -217,6 +218,32 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
         needs.append({"do": "get_trainer", "with": {"name": folder}, "bytes": trainers.download_bytes(call, trainers.wanted(folder))})
     how = "unknown" if not way.seconds else "own" if way.tested == "here" else "like"
     return {"needs": needs, "trouble": None, "who": who, "say": call.say(f"training.page.before.{how}", card=ways.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
+
+
+def _tried(call: Call, job: state.Training) -> dict[str, Any] | None:
+    """The try before the training. `ended`: it is over and `train_try` has to be asked once more for what it found."""
+    if job.run or job.stage != "train":
+        return None
+    there = state.folder(call, job.id) / running.TRY
+    if (there / "job.json").is_file() and (run := state.load(there).run).state != "paused":
+        if run.state not in running.ACTIVE:
+            return {"state": "ended"}
+        measuring = run.state == "training" and run.step
+        return {"state": "running", "step": run.step, "total": run.total, "say": call.say("training.page.trying", step=run.step, total=run.total) if measuring else call.say("training.page.trying.starts") if run.state != "waiting" else running.sentence(call, run)}
+    if failed := read_json(there / "failed.json"):
+        return {"state": "failed", "trouble": failed["run"]["trouble"]}
+    return {"state": "done", "say": _snug(trying.told(call, job).result["say"])} if job.tried else None
+
+
+@operation(doors=("page",), writes=True, offline=True)
+def stop_trying(call: Call, training: Annotated[str, "Which training."]) -> Answer:
+    """End the try. Nothing of it was to be kept."""
+    job = state.read(call, training)
+    there = state.folder(call, job.id) / running.TRY
+    if (there / "job.json").is_file() and state.load(there).run.state in running.ACTIVE:
+        running.order(there, "pause")
+        running.until(there, lambda run: run.state not in running.ACTIVE, 40)
+    return Answer({"training": job.id})
 
 
 def _comparison(call: Call, job: state.Training, place: Path, which: str) -> dict[str, Any] | None:

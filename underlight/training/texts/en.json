@@ -265,9 +265,9 @@
  "training.page.words.writing": "Being written",
  "training.page.words.use": "Go on with these",
  "training.page.words_first": "Every picture needs its line first.",
- "training.page.before.own": "Measured on this computer. Up to {disk} GB of disk while it learns.",
- "training.page.before.like": "Measured on another {card}. After the first steps you see the time of this computer. Up to {disk} GB of disk while it learns.",
- "training.page.before.unknown": "Nobody has measured this on your {card} yet. The first steps tell you the time, and you can stop then. Up to {disk} GB of disk while it learns.",
+ "training.page.before.own": "Measured on this computer. Up to {disk} GB of disk while it learns.",
+ "training.page.before.like": "Measured on another {card}. After the first steps you see the time of this computer. Up to {disk} GB of disk while it learns.",
+ "training.page.before.unknown": "Nobody has measured this on your {card} yet. The first steps tell you the time, and you can stop then. Up to {disk} GB of disk while it learns.",
  "training.page.run.starting": "starting",
  "training.page.run.training": "{minutes} min left",
  "training.page.run.waiting": "stepped aside",
@@ -509,5 +509,7 @@
  "trouble.training_settings_unknown": "The settings in {file} are written for a trainer that is not known here. Known: {known}.",
  "trouble.training_settings_unreadable": "The settings in {file} cannot be read: {detail}",
  "ask.train_connect": "Let {name} train? It lies in {folder} and runs {programs} there, with its own Python.",
- "trouble.training_connection_not_found.train_connect": "Name the right folder"
+ "trouble.training_connection_not_found.train_connect": "Name the right folder",
+ "training.page.saving.try": "Ending the try. Then the card is yours.",
+ "training.tried.minutes": "About {minutes} minutes for the whole training. How much of the card it needs could not be measured."
 }

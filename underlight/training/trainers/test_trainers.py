@@ -440,6 +440,13 @@ class Described(unittest.TestCase):
             self.assertEqual(ways._cannot(mock.Mock(recipe={"base": base}, id="x"), every[name], None, name).code, why)
         self.assertTrue(all(not told.fetch and not told.tried for name, told in every.items() if any(base.cannot for base in told.bases.values())))
 
+    @unittest.skipIf(os.name == "nt", "a link needs special rights there")
+    def test_a_pack_behind_a_link_still_knows_its_own(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "pack").symlink_to(HERE, target_is_directory=True)
+            self.assertTrue(about.read(str(Path(folder) / "pack" / "sd_scripts")).ours)
+        self.assertFalse(about.parse(self.told()).ours)
+
     def test_what_nobody_understands_is_refused_with_its_place(self):
         for more, says in (({"colour": 1}, "colour"), ({"runs": [{"does": "train", "words": ["rm", "-r"]}]}, "runs 1"), ({"writes": {"../a.toml": {}}}, "writes"), ({"folder": "both"}, "folder"), ({"systems": "windows"}, "systems"),
                            ({"houses": [{"name": "x"}]}, "houses 1"), ({"place": "C:/"}, "place"), ({"stops": {"touch": "C:/x"}}, "stops")):

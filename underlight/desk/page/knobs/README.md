@@ -38,7 +38,7 @@ Not every door has these: `key()` gives the one button that draws, and the panel
 
 `five(version)`: `{ knob, ratio, look: { x, y }, value, drawing, pictures: [{ number, value, src, drawing, share, preview }] }`, in the order they hang. `value` is that of the picture before. `look` is the place to begin with, 0 to 1, or nothing for the middle. `number` counts as the server does. `src` is there when a picture is finished; `drawing`, `share` and `preview` belong to the one that is being drawn. `hang(door, version)` asks for it at every `heed`.
 
-`ruler({ knob, say, turned, letGo, five, back, choose })` gives `{ element, set({ value, drawn, before, held, by, why, five }), busy() }`. Whoever needs only one ruler takes only that.
+`ruler({ knob, say, turned, letGo, five, back, choose })` gives `{ element, set({ value, drawn, before, held, by, why, five }), busy() }`. Whoever needs only one ruler takes only that. A `knob` with `grows` gives every factor the same room: for 1 to 200, or 1e-6 to 1e-3.
 
 Colours: `--knob-paper`, `-text`, `-quiet`, `-mark`, `-tick`, `-yellow`, `-youink`, `-key`, set by the door on anything around it. `-key` is the colour of the button, its letters are `-paper`. `-run` is the wax line of what is being drawn.
 
