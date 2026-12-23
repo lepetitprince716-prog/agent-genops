@@ -1,6 +1,7 @@
 {
  "drawings.next.drawing": "見てください。線は白地にのっていて、紙は消えています。足りないものがあれば、一つ前の版が元のファイルです。色をつけるなら flat_colours か colour_areas を使います。",
  "drawings.next.picture": "紙に描いた絵とは見えなかったので、そのまま置きました。見てください。",
+ "drawings.next.whole": "写真をそのまま置きました。見てください。",
  "drawings.next.look": "色が正しい場所にあるか見てください。",
  "drawings.next.colour": "番号は絵の上にあります。一度にいくつでも変えられ、書かなかった色はそのままです。",
  "trouble.not_a_drawing": "この絵には、下に色を敷ける線がありません。先に線を起こせます。",

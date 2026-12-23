@@ -2,6 +2,7 @@
  "card.flat_colours.name": "Base colours",
  "card.flat_colours.line": "One even colour for each part. Touch a part to change it.",
  "card.flat_colours.example": "Red scarf, grey hair, green jacket",
+ "card.flat_colours.doing": "is laying the colours",
  "card.flat_colours.kind": "Colours from",
  "card.flat_colours.model.words": "Words (Anima)",
  "card.flat_colours.model.chart": "The colour chart",

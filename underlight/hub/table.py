@@ -123,10 +123,39 @@ def list_requests(call: Call) -> Answer:
     return Answer({"requests": [request.told(call) for request in requests.waiting()]})
 
 
+@operation(doors=("chat", "shell"), writes=True)
+def ask_person(
+    call: Call,
+    question: Annotated[str, "One short question, in the person's language."],
+    choices: Annotated[list[dict], 'Up to four answers to take with one touch: {"words": "Upright", "sheet": "k7dq", "version": "v3"}. With a sheet its picture stands above the words. The person may also write something else.'] = [],
+) -> Answer:
+    """Ask the person something on their desk, best with pictures to choose from. Only when the answer changes what you do next."""
+    offered = [{name: str(choice.get(name) or "") for name in ("words", "sheet", "version")} for choice in choices[:4]]
+    for choice in offered:
+        if choice["sheet"]:
+            paper = sheets.read(call, choice["sheet"])
+            choice["version"] = paper.version(choice["version"]).id
+    request = requests.file(call, "ask_person", {"question": question, "choices": offered}, {"question": question}, offered)
+    return Answer({"asked": request.id}, Next("wait", {"id": request.id}, call.say("hub.next.person_chooses")))
+
+
 @operation(doors=("page",), writes=True)
-def answer_request(call: Call, id: Annotated[str, "The question."], yes: Annotated[bool, "What the person pressed."]) -> Answer:
-    """The person's yes or no. A yes does what was asked."""
-    settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)), call.places)
+def answer_request(
+    call: Call,
+    id: Annotated[str, "The question."],
+    yes: Annotated[bool, "What the person pressed."] = False,
+    choice: Annotated[int, "Which of the choices, from 1."] = 0,
+    words: Annotated[str, "What the person wrote instead."] = "",
+) -> Answer:
+    """The person's yes or no, what they chose, or what they wrote. A yes does what was asked."""
+    choices = requests.read(id).choices
+    if choices is None:
+        settled = requests.answer(id, yes, lambda asked: operations.run(asked.do, asked.given, replace(call, agreed=True)), call.places)
+        return Answer({"request": settled.told(call)})
+    if choice and not 1 <= choice <= len(choices):
+        raise Trouble("not_a_choice", argument="choice", given=choice, choices=", ".join(str(number + 1) for number in range(len(choices))))
+    said = {"chose": choice, **{name: value for name, value in choices[choice - 1].items() if value}} if choice else {"wrote": words}
+    settled = requests.answer(id, bool(choice or words.strip()), lambda asked: {"ok": True, "result": said, "next": None}, call.places)
     return Answer({"request": settled.told(call)})
 
 
@@ -159,6 +188,8 @@ def _changed(before: sheets.Version, now: sheets.Version) -> str:
 
 
 def _answered(call: Call, request: requests.Request) -> Answer:
+    if request.state == "no" and request.choices is not None:
+        return Answer({"person_said": "nothing", "say": call.say("hub.said_nothing")})
     if request.state == "no":
         return Answer({"person_said": "no", "say": call.say("hub.said_no")})
     if request.state != "yes" or request.answer is None:
@@ -167,6 +198,8 @@ def _answered(call: Call, request: requests.Request) -> Answer:
         raise Trouble.again(request.answer["trouble"])
     following = request.answer["next"]
     back = {"say": call.say("setup.back")} if request.answer["result"].get("restarted") else {}
+    if request.choices is not None:
+        return Answer({"person_said": request.answer["result"]})
     return Answer({"person_said": "yes", **request.answer["result"], **back}, following and Next(following["do"], following["with"], following["say"]))
 
 

@@ -118,6 +118,13 @@ def _renamed(kept: Any, listed: dict[str, str]) -> Any:
     return listed.get(re.split(r"[\\/]", kept)[-1], kept) if isinstance(kept, str) else kept
 
 
+@jobs.renews
+def _with_todays_files(call: Call, version: sheets.Version, kept: Any) -> Any:
+    card = shelf.cards().get(version.card)
+    choice = next((choice for choice in card.choices if choice.id == version.choice), None) if card else None
+    return _renamed(kept, listed_now(call, choice.model)) if choice else kept
+
+
 def _plain(graph: dict[str, Any]) -> dict[str, Any]:
     """What ComfyUI computes from. Titles and its own notes to itself are left out."""
     return {id: (node["class_type"], {name: value for name, value in node["inputs"].items() if name != "underlight_again"}) for id, node in graph.items()}

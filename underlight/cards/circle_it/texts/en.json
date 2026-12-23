@@ -2,6 +2,7 @@
  "card.circle_it.name": "Change a spot",
  "card.circle_it.line": "Remove, add, replace. The rest stays.",
  "card.circle_it.example": "Take the biscuits away",
+ "card.circle_it.doing": "is changing one spot",
  "card.circle_it.model.anima": "Fills the place (Anima Inpainting)",
  "card.circle_it.mark": "The place",
  "card.circle_it.part.redraw": "Redraw the place",

@@ -59,6 +59,7 @@ def bring_drawing(
     call: Call,
     file: Annotated[str, "The full path of a scan, a phone photo or a PSD on this computer, or the name of a file in ComfyUI's input folder."],
     title: Annotated[str, "What to call the sheet, in the person's words. Empty takes the file's name."] = "",
+    whole: Annotated[bool, "Keep the whole photo, with the table around the paper."] = False,
 ) -> Answer:
     """Put the person's own drawing on a new sheet. When it lies on paper, the paper is found, laid straight and taken away; the marks stay exactly as they were drawn, pencil as pencil. Any other picture comes as it is. The file itself is left alone."""
     from . import files
@@ -76,14 +77,14 @@ def bring_drawing(
     else:
         files.write(target, came.marks[..., :3], came)
     first = _laid_down(call, paper.id, target, came, ())
-    drawn = files.drawing(target)
+    drawn = None if whole else files.drawing(target)
     told = {"sheet": paper.id, "version": first.id, "size": "%dx%d" % came.size, "drawing": drawn is not None}
     if drawn is None:
-        return Answer(told, Next("look", {"sheet": paper.id}, call.say("drawings.next.picture")))
+        return Answer(told, Next("look", {"sheet": paper.id}, call.say("drawings.next.whole" if whole else "drawings.next.picture")))
     lifted = target.with_name(f"drawing-{paper.id}.png")
     files.keep(lifted, drawn)
     second = _laid_down(call, paper.id, lifted, drawn, (_piece(call, files.clear_beside(lifted)),), source=first.id)
-    return Answer({**told, "version": second.id, "size": "%dx%d" % drawn.size}, Next("look", {"sheet": paper.id}, call.say("drawings.next.drawing")))
+    return Answer({**told, "version": second.id, "photo": first.id, "size": "%dx%d" % drawn.size}, Next("look", {"sheet": paper.id}, call.say("drawings.next.drawing")))
 
 
 @operation(writes=True)

@@ -75,6 +75,14 @@ class OnTheDesk(unittest.TestCase):
         self.assertGreater(int(line[2]), int(line[0]) + 90)
         self.assertEqual(np.asarray(Image.open(self.path(first)).convert("RGB")).tolist(), np.asarray(house()).tolist())
 
+    def test_the_whole_photo_stays_when_it_is_wanted(self) -> None:
+        house().save(self.root / "input" / "mine.png")
+        lifted, whole = (desk.bring_drawing(self.call, "mine.png", whole=whole).result for whole in (False, True))
+        self.assertEqual((lifted["version"], lifted["photo"]), ("v2", "v1"))
+        self.assertEqual((whole["version"], "photo" in whole), ("v1", False))
+        paper = sheets.read(self.call, whole["sheet"])
+        self.assertEqual(np.asarray(Image.open(self.path(paper.version())).convert("RGB")).tolist(), np.asarray(house()).tolist())
+
     def test_a_picture_that_is_no_drawing_stays_as_it_is(self) -> None:
         down, across = np.mgrid[0:200, 0:300]
         photo = np.stack([across * 0.8, down * 1.2, 255 - across * 0.5], -1).clip(0, 255).astype(np.uint8)

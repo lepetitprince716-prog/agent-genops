@@ -52,5 +52,15 @@
  "trouble.unknown_task": "That task is gone. Closing ComfyUI ends every task; start it again.",
  "trouble.unknown_version": "“{sheet}” has no version {given}. It has: {known}.",
  "trouble.wrong_argument": "{argument} should be a {wanted}, not {given}.",
- "trouble.wrong_part": "{given} is not a part of a picture. Write left,top,right,bottom between 0 and 1, for example 0.4,0.1,0.7,0.5."
+ "trouble.wrong_part": "{given} is not a part of a picture. Write left,top,right,bottom between 0 and 1, for example 0.4,0.1,0.7,0.5.",
+ "ask.ask_person": "{question}",
+ "hub.next.person_chooses": "The person answers on the desk page.",
+ "hub.said_nothing": "They put the question aside. Do what seems best to you and say which way you took.",
+ "hub.doing.make": "is drawing",
+ "hub.doing.look": "is looking at it",
+ "hub.doing.ask_person": "is asking you",
+ "hub.doing.try_values": "is trying five values",
+ "hub.doing.draw_again": "is drawing it again",
+ "hub.doing.colour_areas": "is colouring",
+ "hub.doing.list_cards": "is reading the cards"
 }

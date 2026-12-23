@@ -13,7 +13,7 @@ Door = Literal["chat", "page", "shell"]
 
 @dataclass(frozen=True)
 class Call:
-    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait."""
+    """One call to an operation: who asks, in which language, what they can reach, and how many seconds they will wait. `ai` is the name of the AI program behind a chat."""
 
     language: str
     door: Door
@@ -21,6 +21,7 @@ class Call:
     comfy: Comfy | None
     agreed: bool = False
     patience: float = 45
+    ai: str = ""
 
     def say(self, key: str, **facts: object) -> str:
         return texts.say(self.language, key, **facts)

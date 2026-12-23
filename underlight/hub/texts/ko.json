@@ -52,5 +52,15 @@
  "trouble.unknown_task": "그 작업은 이제 없습니다. ComfyUI를 끄면 작업도 끝납니다. 다시 시작해 주세요.",
  "trouble.unknown_version": "“{sheet}”에는 {given} 버전이 없습니다. 있는 것: {known}.",
  "trouble.wrong_argument": "{argument} 항목에는 {wanted} 값이 와야 합니다. 받은 값: {given}.",
- "trouble.wrong_part": "{given}로는 부분을 정할 수 없습니다. 왼쪽,위,오른쪽,아래를 0에서 1 사이 숫자로 적어 주세요. 예: 0.4,0.1,0.7,0.5."
+ "trouble.wrong_part": "{given}로는 부분을 정할 수 없습니다. 왼쪽,위,오른쪽,아래를 0에서 1 사이 숫자로 적어 주세요. 예: 0.4,0.1,0.7,0.5.",
+ "ask.ask_person": "{question}",
+ "hub.next.person_chooses": "본인이 책상 페이지에서 답합니다.",
+ "hub.said_nothing": "질문을 미뤄 두었습니다. 좋다고 생각하는 쪽으로 하고, 무엇을 골랐는지 알려 주세요.",
+ "hub.doing.make": "그리는 중",
+ "hub.doing.look": "그림을 보는 중",
+ "hub.doing.ask_person": "답을 기다리는 중",
+ "hub.doing.try_values": "다섯 값을 시험하는 중",
+ "hub.doing.draw_again": "다시 그리는 중",
+ "hub.doing.colour_areas": "색을 채우는 중",
+ "hub.doing.list_cards": "카드를 보는 중"
 }

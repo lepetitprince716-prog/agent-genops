@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
-from . import requests
+from . import guests, requests
 from .call import Answer, Call, Door, Next
 from .troubles import Repair, Trouble
 
@@ -74,6 +74,8 @@ def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         if not isinstance(given, dict):
             raise Trouble("wrong_argument", argument=name, wanted="object", given=str(given)[:80])
         parsed = _parse(op, given)
+        if call.door == "chat":
+            guests.comes(call, name, parsed)
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             request = requests.file(call, name, parsed, facts).told(call)
             asked = {"asked": request["id"], "question": request["question"], "for_person": request["for_person"]}

@@ -1,6 +1,7 @@
 {
  "drawings.next.drawing": "看一下。筆跡現在在白底上，紙已經去掉。缺了什麼的話，前一版就是原檔。對方想上色時，用 flat_colours 或 colour_areas。",
  "drawings.next.picture": "沒認出紙上的畫，所以圖保持原樣。看一下。",
+ "drawings.next.whole": "整張照片原樣放在桌上了。看一下。",
  "drawings.next.look": "看看顏色是不是都在該在的地方。",
  "drawings.next.colour": "圖上寫著編號。一次可以改很多顏色，沒提到的保持不變。",
  "trouble.not_a_drawing": "這張圖沒有能在下面鋪色的線。可以先把線描出來。",

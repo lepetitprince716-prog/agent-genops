@@ -256,6 +256,18 @@ class Canvas(Desk):
         said = json.dumps(kept)
         self.assertEqual(said.count(json.dumps(f"mine\\{name}")), said.count(name))
 
+    def test_drawn_again_the_model_is_loaded_from_where_it_lies_now(self):
+        name = "anima-turbo-v1.2b.safetensors"
+        with mock.patch("underlight.models.folders.names_in_comfy", return_value={name: f"before\\{name}"}):
+            sheet, graph, document = self.draw(model="anima")
+        jobs.keep(self.page, graph, sheet, "v1", canvas=document)
+        with mock.patch("underlight.models.folders.names_in_comfy", return_value={name: f"now\\{name}"}), mock.patch.object(jobs, "_submit") as sent:
+            jobs.again(self.page, sheet, "v1")
+        job, canvas = sent.call_args.args
+        for said in (json.dumps(job.graph), json.dumps(canvas)):
+            self.assertNotIn("before", said)
+            self.assertIn(json.dumps(f"now\\{name}"), said)
+
     def test_a_run_from_the_editor_becomes_the_next_version(self):
         sheet, graph, document = self.draw(model="anima", prompt="1girl, a cat", written_by="Someone")
         graph, mark = self.as_sent(document, graph)

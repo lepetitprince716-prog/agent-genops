@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import shelf
-from ..hub import Answer, Call, jobs, operation, settings, sheets, tasks, texts
+from ..hub import Answer, Call, guests, jobs, operation, settings, sheets, tasks, texts
 from ..models import broken_off, files, index, missing, suits
 from . import waiting
 
@@ -39,6 +39,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
         "sheet": on_table and on_table.told(),
         "drawing": [_progress(job) for paper in known if (job := jobs.of(paper.id))],
         "waiting": waiting.kept(call),
+        "guest": guests.told(call),
         "tasks": [task.told() for task in (*(task for task in tasks.recent() if task.state == "running"), *broken_off(call))],
     })
 

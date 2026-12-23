@@ -2,6 +2,7 @@
  "card.flat_colours.name": "铺底色",
  "card.flat_colours.line": "每一块先铺平一种颜色，点哪块换哪块。",
  "card.flat_colours.example": "红围巾，灰头发，绿外套",
+ "card.flat_colours.doing": "正在铺底色",
  "card.flat_colours.kind": "颜色从哪来",
  "card.flat_colours.model.words": "用文字说（Anima）",
  "card.flat_colours.model.chart": "色表",

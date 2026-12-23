@@ -1,6 +1,7 @@
 {
  "card.picture_to_lines.name": "線画にする",
  "card.picture_to_lines.line": "写真も下書きも完成した絵も、きれいな黒い線に。",
+ "card.picture_to_lines.doing": "線を起こしています",
  "card.picture_to_lines.kind": "元の絵",
  "card.picture_to_lines.model.drawn": "描いた絵",
  "card.picture_to_lines.model.photo": "写真",

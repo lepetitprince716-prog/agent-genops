@@ -81,7 +81,7 @@ A version holds everything a card made as `pieces`, in the order they are counte
 
 ## Drawing
 
-`jobs.start(call, graph, sheet, version)` queues a graph and follows it by the messages on ComfyUI's websocket. The queue and the history decide: they are read at every reconnection and whenever the messages stop, so an end nobody heard is still found. The graph is kept, and `draw_again` runs it once more into the same version. After ComfyUI was closed in the middle, the version fails with `drawing_lost` and that repair. `stop` takes only our own jobs out, waiting or running.
+`jobs.start(call, graph, sheet, version)` queues a graph and follows it by the messages on ComfyUI's websocket. The queue and the history decide: they are read at every reconnection and whenever the messages stop, so an end nobody heard is still found. The graph is kept, and `draw_again` runs it once more into the same version, brought up to date by the functions marked `@jobs.renews`. After ComfyUI was closed in the middle, the version fails with `drawing_lost` and that repair. `stop` takes only our own jobs out, waiting or running.
 
 ## Cards
 
@@ -116,7 +116,11 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
 | `/underlight/?card=<card>#<sheet>` | the same with this card in hand, for example `circle_it` with its slip on the picture. The page takes the card out of the address when it has it |
 
-`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
+`?language=` overrides the browser's language. ComfyUI's websocket carries messages of type `underlight`: `{"kind": "sheet" | "progress" | "task" | "request" | "settings" | "preview" | "at_work", ...}`. `preview` says that `/underlight/preview/<sheet>` has a new frame.
+
+`at_work` says which AI is at the table: `{"who": "Claude", "doing": {"text": "card.light.doing"}}`, and `doing: null` once it has been quiet for a minute (`hub/guests.py`). A new operation or card gets its word by the text `hub.doing.<operation>` or `card.<id>.doing`. `open_page` tells the same as `guest`, with the name of the AI that called last.
+
+A question of an AI (`ask_person`) is a request with `choices`: `[{"words", "sheet", "version"}]`. The page answers with `answer_request(id, choice=2)` or with `words`.
 
 Every address answers only when it is asked for by this computer's own name or number, and only to our own page: a wrong `Host` or `Origin` gets 403. A program that already runs as the person can do what the person can.
 

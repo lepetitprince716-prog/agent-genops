@@ -52,5 +52,15 @@
  "trouble.unknown_task": "這個工作已經沒有了。ComfyUI 一關，工作就都停了，重新開始就行。",
  "trouble.unknown_version": "「{sheet}」沒有 {given} 這一版。有的是：{known}。",
  "trouble.wrong_argument": "{argument} 要的是 {wanted}，不是 {given}。",
- "trouble.wrong_part": "{given} 框不出一塊畫面。照左,上,右,下寫四個 0 到 1 的數字，例如 0.4,0.1,0.7,0.5。"
+ "trouble.wrong_part": "{given} 框不出一塊畫面。照左,上,右,下寫四個 0 到 1 的數字，例如 0.4,0.1,0.7,0.5。",
+ "ask.ask_person": "{question}",
+ "hub.next.person_chooses": "對方會在畫桌頁面上回答。",
+ "hub.said_nothing": "對方先不回答。照你覺得最好的去做，並說清楚選了哪一種。",
+ "hub.doing.make": "正在畫",
+ "hub.doing.look": "正在看畫",
+ "hub.doing.ask_person": "在等你選",
+ "hub.doing.try_values": "正在試五種數值",
+ "hub.doing.draw_again": "正在重畫",
+ "hub.doing.colour_areas": "正在填顏色",
+ "hub.doing.list_cards": "正在翻卡片"
 }

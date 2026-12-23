@@ -52,5 +52,15 @@
  "trouble.unknown_task": "その作業はもうありません。ComfyUI を閉じると作業は終わります。もう一度始めてください。",
  "trouble.unknown_version": "「{sheet}」に {given} という版はありません。あるもの：{known}。",
  "trouble.wrong_argument": "{argument} は {wanted} です。{given} は使えません。",
- "trouble.wrong_part": "{given} では範囲が決まりません。左,上,右,下を 0 から 1 の数で書いてください。例：0.4,0.1,0.7,0.5。"
+ "trouble.wrong_part": "{given} では範囲が決まりません。左,上,右,下を 0 から 1 の数で書いてください。例：0.4,0.1,0.7,0.5。",
+ "ask.ask_person": "{question}",
+ "hub.next.person_chooses": "デスクのページで本人が答えます。",
+ "hub.said_nothing": "質問は脇に置かれました。よいと思う方で進め、どちらにしたか伝えてください。",
+ "hub.doing.make": "描いています",
+ "hub.doing.look": "絵を見ています",
+ "hub.doing.ask_person": "返事を待っています",
+ "hub.doing.try_values": "五つの値を試しています",
+ "hub.doing.draw_again": "描き直しています",
+ "hub.doing.colour_areas": "色を塗っています",
+ "hub.doing.list_cards": "カードを見ています"
 }

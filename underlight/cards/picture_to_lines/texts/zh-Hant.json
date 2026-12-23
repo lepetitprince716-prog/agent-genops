@@ -1,6 +1,7 @@
 {
  "card.picture_to_lines.name": "變成線稿",
  "card.picture_to_lines.line": "照片、草圖、畫好的圖，都能變成乾淨的黑線。",
+ "card.picture_to_lines.doing": "正在描線",
  "card.picture_to_lines.kind": "這張圖是",
  "card.picture_to_lines.model.drawn": "畫出來的",
  "card.picture_to_lines.model.photo": "拍出來的照片",

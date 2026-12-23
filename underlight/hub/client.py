@@ -20,6 +20,7 @@ class Desk:
 
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language = door, texts.nearest(language)
+        self.ai = ""
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
         if name == "wait" and str(given.get("id") or "").startswith("r-"):
@@ -53,7 +54,7 @@ class Desk:
             return operations.run(name, given, self._call(door, comfy, patience))
         try:
             return comfy.post(
-                f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience)}
+                f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90, headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai)}
             )
         except (OSError, http.client.HTTPException, ValueError):
             trouble = Trouble("comfy_went_away", Repair("open_desk"))
@@ -63,7 +64,7 @@ class Desk:
 
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
-        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience)
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai)
 
 
 def plain(answer: dict[str, Any], door: Door = "shell") -> str:

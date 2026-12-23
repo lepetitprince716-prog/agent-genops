@@ -196,6 +196,14 @@ class Chat(unittest.TestCase):
         self.call(1, "get_ready")
         self.assertIn("asked: r-1", self.reply(1)["result"]["content"][0]["text"])
 
+    def test_a_question_with_choices_is_asked_on_the_desk_and_in_no_window(self):
+        self.begin(CLAUDE_CODE)
+        self.desk.do = lambda name, given, patience=45: {"ok": True, "result": {"asked": "r-9"}, "next": {"do": "wait", "with": {"id": "r-9"}, "say": ""}}
+        self.call(1, "do_more", {"what": "ask_person", "with": {"question": "Which?", "choices": [{"words": "a"}]}})
+        self.assertIn('NEXT: wait(id="r-9")', self.reply(1)["result"]["content"][0]["text"])
+        self.assertFalse([line for line in self.lines if line.get("method") == "elicitation/create"])
+        self.assertEqual(self.desk.ai, "Claude")
+
     def test_a_stateless_client(self):
         meta = {"io.modelcontextprotocol/protocolVersion": STATELESS[0], "io.modelcontextprotocol/clientInfo": {"name": "new"}, "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}}
         self.say("server/discover", "d", params={"_meta": meta})

@@ -152,13 +152,14 @@ class McpDoor:
         if state := params.get("requestState"):
             return self._told(name, name, self._after_question(str(state), params.get("inputResponses"), going))
         tool, (name, given) = name, toolbox.meant(name, given)
+        self._desk.ai = client.name
         if operations.takes(name, "written_by") and not given.get("written_by"):
             given = {**given, "written_by": client.name}
         if tool == "read_more":
             answer, more = toolbox.read(name, given, self._desk.do)
         else:
             answer, more = self._patiently(name, given, going), ""
-            if client.shows_questions and answer["ok"] and "asked" in answer["result"]:
+            if client.shows_questions and answer["ok"] and "for_person" in answer["result"]:
                 if client.stateless:
                     asked = answer["result"]
                     return {"resultType": "input_required", "inputRequests": {"yes": {"method": "elicitation/create", "params": _window(asked["for_person"])}}, "requestState": asked["asked"]}

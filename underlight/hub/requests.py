@@ -22,7 +22,10 @@ _asked: dict[str, Request] = {}
 
 @dataclass(frozen=True)
 class Request:
-    """Something an AI wants to do that only the person may allow. The page asks; a yes runs the operation."""
+    """Something an AI wants to do that only the person may allow: the page asks, and a yes runs the operation.
+
+    With `choices` it is a question of the AI itself: `[{"words", "sheet", "version"}]`, each with a picture where it names one. Nothing runs then; what the person took is the answer.
+    """
 
     id: str
     do: str
@@ -31,6 +34,8 @@ class Request:
     state: Literal["asked", "doing", "yes", "no"] = "asked"
     answer: dict[str, Any] | None = None
     made_at: str = ""
+    choices: list[dict[str, str]] | None = None
+    who: str = ""
 
     def told(self, call: Call) -> dict[str, Any]:
         return {**asdict(self), "question": call.say(f"ask.{self.do}", **self.facts), "for_person": self.for_person(call)}
@@ -40,13 +45,13 @@ class Request:
         return texts.say(settings.language(call), f"ask.{self.do}", **self.facts)
 
 
-def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any]) -> Request:
+def file(call: Call, do: str, given: dict[str, Any], facts: dict[str, Any], choices: list[dict[str, str]] | None = None) -> Request:
     """Asked again, a question stays the same one and tells what is true now."""
     with _changed:
         known = next((request for request in waiting() if request.do == do and _the_same(request, given, facts)), None)
         if known and (known.given, known.facts) == (given, facts):
             return known
-        request = replace(known, given={**known.given, **given}, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp())
+        request = replace(known, given={**known.given, **given}, facts=facts) if known else Request(id=f"r-{secrets.token_hex(3)}", do=do, given=given, facts=facts, made_at=stamp(), choices=choices, who=call.ai)
         _set(request)
     return request
 

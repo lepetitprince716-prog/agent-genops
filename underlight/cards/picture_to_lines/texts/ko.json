@@ -1,6 +1,7 @@
 {
  "card.picture_to_lines.name": "선화로 바꾸기",
  "card.picture_to_lines.line": "사진도 스케치도 다 그린 그림도 깔끔한 검은 선이 됩니다.",
+ "card.picture_to_lines.doing": "선을 뜨는 중",
  "card.picture_to_lines.kind": "원본",
  "card.picture_to_lines.model.drawn": "그린 그림",
  "card.picture_to_lines.model.photo": "사진",

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
-from underlight.hub import jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
+from underlight.hub import guests, jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
 from underlight.hub.call import Answer, Call, Next
 from underlight.hub.client import plain
 from underlight.hub.troubles import Repair, Trouble
@@ -183,6 +183,70 @@ class Operations(Bench):
     def test_a_closed_comfyui_offers_to_open_it(self):
         trouble = operations.run("fetch", {"size": 1}, Call("ja", "chat", self.call.places, None))["trouble"]
         self.assertEqual((trouble["code"], trouble["repairs"][0]["do"]), ("comfy_not_running", "open_desk"))
+
+
+class Asking(Bench):
+    """An AI asks the person something, with pictures to choose from."""
+
+    def ask(self, **given):
+        answer = operations.run("ask_person", {"question": "Which {one}?", **given}, replace(self.call, ai="Claude"))
+        self.assertTrue(answer["ok"], answer)
+        return answer["result"]["asked"]
+
+    def answer(self, asked, **given):
+        return operations.run("answer_request", {"id": asked, **given}, replace(self.call, door="page"))
+
+    def test_the_choice_of_the_person_is_the_answer(self):
+        paper = sheets.new(self.call, "a poster")
+        version = sheets.add(self.call, paper.id, card="c", choice="d")
+        asked = self.ask(choices=[{"words": "Upright", "sheet": paper.id}, {"words": "Small on top"}])
+        page = next(one for one in operations.run("list_requests", {}, replace(self.call, door="page"))["result"]["requests"] if one["id"] == asked)
+        self.assertEqual((page["question"], page["who"], page["choices"]), ("Which {one}?", "Claude", [{"words": "Upright", "sheet": paper.id, "version": version.id}, {"words": "Small on top", "sheet": "", "version": ""}]))
+        self.assertEqual(self.answer(asked, choice=3)["trouble"]["code"], "not_a_choice")
+        self.assertTrue(self.answer(asked, choice=1)["ok"])
+        self.assertEqual(table.wait(self.call, asked).result["person_said"], {"chose": 1, "words": "Upright", "sheet": paper.id, "version": version.id})
+        self.assertEqual(self.answer(asked, choice=2)["trouble"]["code"], "already_answered")
+
+    def test_the_person_may_write_something_else_or_nothing(self):
+        asked = self.ask(question="Which?", choices=[{"words": "one"}])
+        self.answer(asked, words="neither, blue")
+        self.assertEqual(table.wait(self.call, asked).result["person_said"], {"wrote": "neither, blue"})
+        asked = self.ask(question="And now?")
+        self.answer(asked, yes=False)
+        self.assertEqual(table.wait(self.call, asked).result["person_said"], "nothing")
+
+    def test_a_picture_that_is_not_there_is_not_offered(self):
+        self.assertFalse(operations.run("ask_person", {"question": "Which?", "choices": [{"words": "a", "sheet": "zzzz"}]}, self.call)["ok"])
+
+
+class Guests(Bench):
+    def setUp(self):
+        super().setUp()
+        self.told = []
+        self.during(mock.patch.object(guests, "_now", None))
+        self.during(mock.patch.object(guests.events, "tell", lambda kind, **facts: self.told.append((facts["who"], facts["doing"])) if kind == "at_work" else None))
+        self.during(mock.patch.object(guests, "QUIET", 0.3))
+        self.claude = replace(self.call, ai="Claude")
+
+    def test_an_ai_is_at_work_until_it_is_quiet(self):
+        paper = sheets.new(self.call, "a fox")
+        sheets.add(self.call, paper.id, card="light", choice="lamp")
+        operations.run("make", {"idea": "a fox", "card": "no such card"}, self.claude)
+        operations.run("look", {"sheet": "test"}, self.claude)
+        guests.comes(self.claude, "make", {"sheet": paper.id})
+        guests.comes(self.claude, "wait", {})
+        self.assertEqual(self.told, [("Claude", {"text": key}) for key in ("hub.doing.make", "hub.doing.look", "card.light.doing")])
+        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": {"text": "card.light.doing"}})
+        until = time.monotonic() + 10
+        while len(self.told) < 4 and time.monotonic() < until:
+            time.sleep(0.02)
+        self.assertEqual(self.told[3:], [("Claude", None)])
+        self.assertEqual(guests.told(self.call), {"who": "Claude", "doing": None})
+
+    def test_the_person_and_a_call_that_only_reads_are_no_guests(self):
+        operations.run("look", {"sheet": "test"}, replace(self.call, door="page"))
+        operations.run("list_models", {}, self.claude)
+        self.assertEqual(self.told, [])
 
 
 class Opening(Bench):

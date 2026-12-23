@@ -82,6 +82,15 @@ def signs(name: str, function: Callable[[str, sheets.Version], Any]) -> None:
     _signers[name] = function
 
 
+_renewers: list[Callable[[Call, sheets.Version, Any], Any]] = []
+
+
+def renews(function: Callable[[Call, sheets.Version, Any], Any]) -> Callable[[Call, sheets.Version, Any], Any]:
+    """Offer a function that brings a graph or a document from another day up to today, before it is drawn again. Model files may have moved since."""
+    _renewers.append(function)
+    return function
+
+
 def explained(call: Call, failure: Failure) -> Trouble:
     for function in _explainers:
         try:
@@ -133,12 +142,15 @@ def follow(call: Call, prompt: str, graph: dict[str, Any], sheet: str, version: 
 
 def again(call: Call, sheet: str, version: str) -> None:
     """Draw a version once more in its own place, with the graph it had."""
+    paper = sheets.read(call, sheet)
     try:
         kept = places.read(_kept(call, sheet, version))
     except (OSError, ValueError):
-        raise Trouble("nothing_to_repeat", sheet=sheets.read(call, sheet).title) from None
+        raise Trouble("nothing_to_repeat", sheet=paper.title) from None
     facts, saves = tuple(kept["facts"]), tuple(kept.get("saves", ()))
     sheets.change(call, sheet, version, state="waiting", picture="", pieces=_places(facts) if saves else (), seconds=0, trouble=None)
+    for function in _renewers:
+        kept |= {what: function(call, paper.version(version), kept[what]) for what in ("graph", "canvas")}
     graph = kept["graph"]
     linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
     # ComfyUI skips a node whose inputs did not change, and would name the file that is gone. It ignores inputs it does not know.

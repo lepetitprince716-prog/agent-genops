@@ -1,6 +1,7 @@
 {
  "drawings.next.drawing": "Look at it. The marks stand on white now; the paper is gone. If anything of the drawing is missing, the version before is the file as it came. Colour it with flat_colours or colour_areas when the person wants that.",
  "drawings.next.picture": "No drawing on paper was found, so the picture is as it came. Look at it.",
+ "drawings.next.whole": "The whole photo lies on the sheet as it came. Look at it.",
  "drawings.next.look": "Look whether the colours sit where they should.",
  "drawings.next.colour": "The numbers are on the picture. Set as many colours as you like in one call; colours not named stay.",
  "trouble.not_a_drawing": "This is a picture without lines of its own to colour under. Its lines can be drawn first.",
