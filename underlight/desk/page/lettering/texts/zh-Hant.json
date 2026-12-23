@@ -5,7 +5,7 @@
  "lettering.where": "在哪裡",
  "lettering.by": "是誰",
  "lettering.first": "先寫標題。會出現三張海報，邊寫邊變。",
- "lettering.fonts": "正在從 GitHub 下載這些字要用的字型，{size}。字型免費，下載後就留在這台電腦上。",
+ "lettering.fonts": "正在下載這些字要用的字型，{size}。字型免費，下載後就留在這台電腦上。",
  "lettering.too_long": "標題太長，在這張圖上放不大。少幾個字就可以。",
  "lettering.take": "選第 {number} 張",
  "lettering.more": "再來三張",

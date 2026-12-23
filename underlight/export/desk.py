@@ -37,10 +37,10 @@ def save_as(
     sheet: Annotated[str, "Empty: the last one."] = "",
     version: Annotated[str, "Empty: the one on top."] = "",
     place: Annotated[str, "mine keeps words and settings inside. The others leave them out: web, phone, square, story, banner, a4, 30x40cm. layers: a PSD. A clip: gif, webp."] = "mine",
-    folder: Annotated[str, "Only when the person names one: its full path. It is remembered. Otherwise their Pictures folder."] = "",
+    folder: Annotated[str, "Only one the person names: its full path. It is remembered. Else their Pictures folder."] = "",
     number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
-    """Save one file where the person finds it, cut and prepared for where it goes. Never replaces a file."""
+    """Save one file where the person finds it, cut and prepared for its place. Never replaces a file."""
     paper = sheets.read(call, sheet)
     wanted = paper.version(version)
     clip = None if number else clip_of(call, wanted)

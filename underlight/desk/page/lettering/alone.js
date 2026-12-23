@@ -1,18 +1,20 @@
 import { compose, ranked } from './compose.js'
 import { show } from './draw.js'
-import { HERE, HERE_VOICES, css, learn, load, needed, stackOf } from './type.js'
-import { read } from './words.js'
+import { HERE, HERE_VOICES, faceFor, learn, load, needed, stackOf } from './type.js'
+import { read, scriptOf } from './words.js'
 
 /** Runs in the browser without a window that sets the final letters. `asked` is written by `poster/setting.py`. */
 const asked = JSON.parse(document.getElementById('asked').textContent)
 learn(asked.faces)
-if (asked.voice === HERE) asked.voices = { ...asked.voices, ...HERE_VOICES }
 
 async function propose() {
   const words = typeof asked.words === 'string' ? read(asked.words) : asked.words
   const voices = asked.voice ? [asked.voice] : Object.keys(asked.voices).filter(name => asked.voices[name].mood)
-  const faces = needed(words, voices, asked.language)
-  await Promise.all(faces.map(load))
+  const script = scriptOf(Object.values(words).join(''), asked.language)
+  const fetched = asked.voice !== HERE && faceFor('plain', script) && voices.some(name => faceFor(name, script))
+  if (!fetched) Object.assign(asked, { voice: '', voices: HERE_VOICES })
+  const loaded = Promise.all(needed(words, fetched ? voices : [HERE], asked.language).map(load))
+  if (!await loaded.then(() => true, error => { if (fetched) throw error })) return { no_typeface: true }
   if (!asked.tries) return { words, compositions: compose({ ...asked, words }) }
   const found = asked.tries.flatMap((one, part) => ranked({ ...asked, ...one, words, bare: !one.sheet, count: 1 }).map(({ cost, ...composition }) => ({ part, cost: cost + one.cost, composition })))
   return { best: found.sort((a, b) => a.cost - b.cost)[0] ?? null }

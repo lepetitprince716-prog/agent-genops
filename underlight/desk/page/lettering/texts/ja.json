@@ -5,7 +5,7 @@
  "lettering.where": "場所",
  "lettering.by": "だれが",
  "lettering.first": "タイトルを書くと、ポスターが三枚出てきて、書くそばから変わります。",
- "lettering.fonts": "この文字に使う書体を GitHub から取り寄せています（{size}）。無料の書体で、このパソコンに残ります。",
+ "lettering.fonts": "この文字に使う書体を取り寄せています（{size}）。無料の書体で、このパソコンに残ります。",
  "lettering.too_long": "タイトルが長くて、この絵では大きく入りません。少し短くすると収まります。",
  "lettering.take": "{number} 枚目を選ぶ",
  "lettering.more": "別の三枚",

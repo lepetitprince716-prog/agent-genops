@@ -5,7 +5,7 @@
  "lettering.where": "어디서",
  "lettering.by": "누가",
  "lettering.first": "제목을 쓰면 포스터 세 장이 나와 쓰는 대로 바뀝니다.",
- "lettering.fonts": "이 글자에 쓸 글꼴을 GitHub에서 받는 중입니다({size}). 무료 글꼴이고 이 컴퓨터에 남습니다.",
+ "lettering.fonts": "이 글자에 쓸 글꼴을 받는 중입니다({size}). 무료 글꼴이고 이 컴퓨터에 남습니다.",
  "lettering.too_long": "제목이 길어서 이 그림에 크게 들어가지 않습니다. 조금 줄이면 들어갑니다.",
  "lettering.take": "{number}번 포스터 고르기",
  "lettering.more": "다른 세 장",

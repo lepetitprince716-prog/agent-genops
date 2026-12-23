@@ -20,6 +20,8 @@ class Taken:
     size: tuple[int, int] = (0, 0)
     says: str = ""
     choice: str = ""
+    tells: dict[str, Any] = field(default_factory=dict)
+    """What whoever asked for the drawing should know about what was taken, beside the answer."""
 
 
 Kind = Callable[[Call, Any, str, Any], Taken]
@@ -84,7 +86,7 @@ def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: d
     for name, what in takes.items():
         if what in _kinds and (paper or what in _anywhere):
             one = _kinds[what](call, replace(paper, now=all_of_it.source) if what in _in_picture else paper, name, given.get(name))
-            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says, one.choice or all_of_it.choice)
+            all_of_it = Taken({**all_of_it.kept, **one.kept}, {**all_of_it.values, **one.values}, one.source or all_of_it.source, one.size if one.source else all_of_it.size, one.says or all_of_it.says, one.choice or all_of_it.choice, {**all_of_it.tells, **one.tells})
     return all_of_it
 
 

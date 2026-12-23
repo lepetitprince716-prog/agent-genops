@@ -22,21 +22,41 @@ def absent(call: Call, script: str, voices: Iterable[str] = ()) -> list[Face]:
     return sorted((face for face in speaking(script, voices) if not face.ready(folder(call))), key=lambda face: (face.voice != "plain", face.bytes))
 
 
-def here(call: Call, script: str, voices: Iterable[str] = ()) -> None:
-    """Come back when the typefaces are here, or tell how far they are. A poster that is set already needs those of its own voices only."""
-    voices = {*voices}
-    if voices and not voices - {*OF_THIS_COMPUTER} or not absent(call, script, voices):
+def here(call: Call, script: str, voices: Iterable[str]) -> None:
+    """Come back when the typefaces of these voices are here. When somebody has them fetched already, wait for them or tell how far they are. Otherwise nothing is fetched: the size is told, and a way to get them."""
+    if not {*voices} - {*OF_THIS_COMPUTER} or not absent(call, script, voices):
         return
-    task = tasks.wait(_begin(call, script).id, min(call.patience, 40) - 5)
+    if (going := _on_the_way(script)) is None:
+        raise wanted(call, script)
+    task = tasks.wait(going.id, min(call.patience, 40) - 5)
     if task.state == "running":
         raise Trouble("fonts_on_the_way", Repair("wait", {"id": task.id}), done=told_size(task.done), total=told_size(task.total))
     if task.trouble:
         raise Trouble.again(task.trouble)
 
 
-@operation(writes=True, doors=("page",))
+def wanted(call: Call, script: str) -> Trouble:
+    return Trouble("fonts_wanted", Repair("get_fonts", {"script": script}), size=size_of(call, script))
+
+
+def size_of(call: Call, script: str) -> str:
+    """How much there is to fetch for a script. Nothing when all of it is here."""
+    left = sum(face.bytes for face in absent(call, script))
+    return told_size(left) if left else ""
+
+
+def _on_the_way(script: str) -> tasks.Task | None:
+    return going if script in _going and (going := tasks.read(_going[script])).state == "running" else None
+
+
+def _asks(call: Call, script: str) -> dict[str, Any] | None:
+    size = size_of(call, script)
+    return {"size": size} if size and not _on_the_way(script) else None
+
+
+@operation(writes=True, asks=_asks)
 def get_fonts(call: Call, script: Annotated[Literal["latin", "hans", "hant", "ja", "ko"], "The script the words are written in."]) -> Answer:
-    """Fetch the free typefaces one script needs."""
+    """Fetch more typefaces for posters in one script. They are free. The person is asked first and sees the size; without them words are set in a typeface this computer has."""
     if not absent(call, script):
         return Answer({"ready": True})
     task = _begin(call, script)
@@ -45,15 +65,15 @@ def get_fonts(call: Call, script: Annotated[Literal["latin", "hans", "hant", "ja
 
 def _begin(call: Call, script: str) -> tasks.Task:
     with _starting:
-        if script in _going and (going := tasks.read(_going[script])).state == "running":
+        if going := _on_the_way(script):
             return going
-        wanted = absent(call, script)
-        task = tasks.start(call, "fonts", lambda progress: _work(call, script, wanted, progress), total=sum(face.bytes for face in wanted), said={"text": "poster.fetching"}, script=script)
+        left = absent(call, script)
+        task = tasks.start(call, "fonts", lambda progress: _work(call, script, left, progress), total=sum(face.bytes for face in left), said={"text": "poster.fetching"}, script=script)
         _going[script] = task.id
         return task
 
 
-def _work(call: Call, script: str, wanted: list[Face], progress: tasks.Progress) -> dict[str, Any]:
+def _work(call: Call, script: str, left: list[Face], progress: tasks.Progress) -> dict[str, Any]:
     past = here = 0
 
     def arrived(done: int, _doing: str) -> None:
@@ -64,7 +84,7 @@ def _work(call: Call, script: str, wanted: list[Face], progress: tasks.Progress)
     def note(sentence: str, host: str) -> None:
         progress.at(here, said={"text": sentence, "name": {"text": "poster.fetching"}, "place": host}, doing=call.say(sentence, name=call.say("poster.fetching"), place=host))
 
-    for face in wanted:
+    for face in left:
         target = face.path(folder(call))
         try:
             fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, note)

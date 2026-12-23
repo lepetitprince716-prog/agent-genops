@@ -22,6 +22,10 @@ _MODULES = ("alone.js", "compose.js", "draw.js", "ground.js", "type.js", "words.
 Composition = Mapping[str, Any]
 
 
+class NoTypeface(ValueError):
+    """Neither a fetched typeface nor one of this computer can write these words."""
+
+
 @dataclass(frozen=True)
 class Letters:
     """The ink of one text, cut out of the canvas at `x`, `y`. `ink` is one flat colour and `cover` says where it lies, from 0 to 255."""
@@ -42,12 +46,12 @@ def propose(
     picture: np.ndarray, words: str | Mapping[str, str], fonts: Path, *, keep_clear: Sequence[Box] = (), look: str = "", voice: str = "", language: str = "", count: int = 3,
     scene: dict[str, Any] | None = None, timeout: float = 60, work_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Set the words on a float picture in several ways, the best first. Nothing is drawn yet."""
+    """Set the words on a float picture in several ways, the best first. Nothing is drawn yet. Until typefaces for the script are fetched, one that the system brings along is used."""
     asked = {
         "scene": scene or read_scene(picture, keep_clear), "words": words, "voices": voices(), "look": look, "voice": voice, "language": language, "count": count,
     }
     with _asked(asked, (1000, 1000), fonts, {}, timeout, work_dir) as page:
-        return page.evaluate(READY)["compositions"]
+        return _spoken(page.evaluate(READY))["compositions"]
 
 
 def propose_for(
@@ -56,8 +60,14 @@ def propose_for(
     """The best poster among several parts of a picture, each `{scene, like, sheet}` as `ranked` in `compose.js` takes them with a `cost` of its own, and the number of its part."""
     asked = {"tries": list(tries), "words": words, "voices": voices(), "voice": voice, "language": language}
     with _asked(asked, (1000, 1000), fonts, {}, timeout, work_dir) as page:
-        found = page.evaluate(READY)["best"]
+        found = _spoken(page.evaluate(READY))["best"]
     return (found["part"], found["composition"]) if found else None
+
+
+def _spoken(answer: dict[str, Any]) -> dict[str, Any]:
+    if answer.get("no_typeface"):
+        raise NoTypeface("This computer has no typeface that can write these words. Get typefaces for them on the desk, or write them in another script.")
+    return answer
 
 
 def letters(

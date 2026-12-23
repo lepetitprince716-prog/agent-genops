@@ -5,7 +5,7 @@
  "lettering.where": "Where",
  "lettering.by": "Who",
  "lettering.first": "Write the title. Three posters come up and follow what you write.",
- "lettering.fonts": "Fetching the typefaces for these words from GitHub, {size}. They are free and stay on this computer.",
+ "lettering.fonts": "Fetching the typefaces for these words, {size}. They are free and stay on this computer.",
  "lettering.too_long": "This title is too long to be large on this picture. A few words less and it fits.",
  "lettering.take": "Take poster {number}",
  "lettering.more": "Three others",

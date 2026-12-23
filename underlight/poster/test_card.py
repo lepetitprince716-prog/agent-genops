@@ -2,7 +2,9 @@ import copy
 import json
 import sys
 import tempfile
+import threading
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -11,7 +13,7 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas
 from underlight.circle import bringing
-from underlight.hub import jobs, places, sheets, tasks
+from underlight.hub import jobs, operations, places, sheets, tasks
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import DownloadStopped
@@ -113,26 +115,69 @@ class Getting(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.call = Call("en", "chat", places.Places(places.PACK, self.root, self.root / "user", self.root, self.root, {}), None, patience=15)
+        self.at = lambda door, **more: Call("en", door, places.Places(places.PACK, self.root, self.root / "user", self.root / "input", self.root / "output", {}), mock.Mock(), patience=15, **more)
+        self.call = self.at("chat")
+        getting._going.clear()
+        patch = mock.patch.object(getting, "fetch_file", side_effect=self.fetch)
+        self.fetched = patch.start()
+        self.addCleanup(patch.stop)
 
-    def test_the_typefaces_of_one_script_are_fetched_and_no_others(self):
-        def fetch(file, target, report, note):
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("wb") as out:
-                out.truncate(file["bytes"])
+    def fetch(self, file, target, report, note):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("wb") as out:
+            out.truncate(file["bytes"])
 
-        with mock.patch.object(getting, "fetch_file", side_effect=fetch) as fetched:
-            getting.here(self.call, "ko")
-            getting.here(self.call, "ko")
+    def after(self, answer):
+        """Let what was begun come to its end."""
+        return tasks.wait(answer["result"]["task"], 20)
+
+    def test_the_typefaces_of_one_script_are_fetched_after_a_yes_and_no_others(self):
+        asked = operations.run("get_fonts", {"script": "ko"}, self.call)
+        self.assertEqual(self.fetched.call_count, 0, asked)
+        self.assertIn(getting.size_of(self.call, "ko"), json.dumps(asked))
+        self.assertEqual(self.after(operations.run("get_fonts", {"script": "ko"}, self.at("page"))).state, "done")
+        getting.here(self.call, "ko", ["loud"])
         self.assertEqual(getting.absent(self.call, "ko"), [])
         self.assertTrue(getting.absent(self.call, "ja"))
-        names = [call.args[0]["name"] for call in fetched.call_args_list]
+        names = [call.args[0]["name"] for call in self.fetched.call_args_list]
         self.assertEqual(sorted(names), sorted({face.file for face in faces() if {"ko", "latin"} & {*face.scripts}}))
 
+    def test_a_poster_from_a_chat_asks_for_no_byte(self):
+        """Also with a voice that is named, and with a poster that was set elsewhere."""
+        self.call.comfy.get.side_effect = lambda path: {kind: NODES[kind]} if (kind := path.removeprefix("/object_info/")) in NODES else {"devices": [{"name": "none"}]}
+        for name in ("input", "output"):
+            (self.root / name).mkdir()
+        Image.new("RGB", (301, 200), "#203050").save(self.root / "input" / "mine.png")
+        sheet = bringing.bring_picture(self.call, "mine.png", "our dog").result["sheet"]
+        here = {**poster(voice="here"), "script": "hans"}
+        here["blocks"][0]["voice"] = "here"
+        make = lambda **given: operations.run("make", {"idea": "a market", "card": "lettering", "sheet": sheet, "settings": {"poster": given}}, self.call)
+        with mock.patch.object(jobs, "start"), mock.patch.object(setting, "propose", return_value=[here]) as proposed:
+            made = make(words="夜市")
+            self.assertTrue(made["ok"], made)
+            self.assertIn(getting.size_of(self.call, "hans"), made["result"]["more_typefaces"])
+            for given in ({"words": "夜市", "voice": "loud"}, {"words": "夜市", "shown": [{**poster(), "script": "hans"}]}):
+                told = make(**given)["trouble"]
+                self.assertEqual((told["code"], told["facts"]["size"], told["repairs"][0]["do"]), ("fonts_wanted", getting.size_of(self.call, "hans"), "get_fonts"))
+            proposed.side_effect = setting.NoTypeface
+            self.assertEqual(make(words="夜市")["trouble"]["code"], "fonts_wanted")
+        self.assertEqual(self.fetched.call_count, 0)
+
+    def test_who_comes_while_they_are_on_their_way_waits_for_them(self):
+        go = threading.Event()
+        self.fetched.side_effect = lambda *given: (go.wait(20), self.fetch(*given))
+        begun = operations.run("get_fonts", {"script": "ko"}, self.at("page"))
+        with self.assertRaises(Trouble) as raised:
+            getting.here(replace(self.call, patience=5.1), "ko", ["loud"])
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].do), ("fonts_on_the_way", "wait"))
+        go.set()
+        self.after(begun)
+        getting.here(self.call, "ko", ["loud"])
+
     def test_no_connection_is_told_and_can_be_tried_again(self):
-        with mock.patch.object(getting, "fetch_file", side_effect=DownloadStopped(0, False)), self.assertRaises(Trouble) as raised:
-            getting.here(self.call, "latin")
-        self.assertEqual((raised.exception.code, raised.exception.repairs[0].do), ("fonts_unreachable", "get_fonts"))
+        self.fetched.side_effect = DownloadStopped(0, False)
+        task = self.after(operations.run("get_fonts", {"script": "latin"}, self.at("page")))
+        self.assertEqual((task.trouble["code"], task.trouble["repairs"][0]["do"]), ("fonts_unreachable", "get_fonts"))
 
 
 if __name__ == "__main__":

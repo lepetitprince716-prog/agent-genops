@@ -1,5 +1,9 @@
 {
  "poster.fetching": "書体",
+ "ask.get_fonts": "ポスター用の書体を追加でダウンロードしますか。{size}。無料の書体で、このパソコンに残ります。",
+ "poster.more": "Set in what this computer has. More typefaces made for posters can be fetched for this script, {size}, free. Tell the person the size; if they want them: do_more(what=\"get_fonts\", with={{\"script\": \"{script}\"}}), then set the words again.",
+ "trouble.fonts_wanted": "この文字に使う書体が、まだこのパソコンにありません。この文字の書体は全部で {size}、無料です。",
+ "trouble.fonts_wanted.get_fonts": "ダウンロードする、{size}",
  "trouble.browser_missing": "文字は Microsoft Edge か Google Chrome が描きますが、このパソコンにはどちらもありません。どちらかを入れればすぐ使えます。",
  "trouble.fonts_on_the_way": "この文字に使う書体を取り寄せています。{total} のうち {done} まで届きました。",
  "trouble.fonts_on_the_way.wait": "届くまで待つ",

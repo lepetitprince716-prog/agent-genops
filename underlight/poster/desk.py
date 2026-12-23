@@ -50,8 +50,10 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         poster = _picked(paper, given)
     else:
         poster = _proposed(call, paper, given)
-    getting.here(call, poster["shown"][0]["script"], {block["voice"] for block in poster["shown"][0]["blocks"]})
-    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)})
+    script = poster["shown"][0]["script"]
+    getting.here(call, script, {block["voice"] for one in poster["shown"] for block in one["blocks"]})
+    more = {} if given.get("shown") or not (size := getting.size_of(call, script)) else {"more_typefaces": call.say("poster.more", script=script, size=size)}
+    return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells=more)
 
 
 def _picked(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any]:
@@ -70,15 +72,19 @@ def _proposed(call: Call, paper: sheets.Sheet, given: Mapping[str, Any]) -> dict
     for name, known in (("look", compositions.LOOKS), ("voice", voices())):
         if given.get(name) and given[name] not in known:
             raise Trouble("not_a_choice", argument=name, given=given[name], choices=", ".join(known))
-    getting.here(call, script_of(words, call.language), [given["voice"]] if given.get("voice") else ())
+    script = script_of(words, call.language)
+    if given.get("voice"):
+        getting.here(call, script, [given["voice"]])
     version = before_letters(paper, paper.version(str(given["version"])) if given.get("version") else on_top(paper))
     picture = _shares(path_of(call, paper.id, version.id))
-    from .setting import propose
+    from .setting import NoTypeface, propose
 
     try:
         shown = propose(picture, words, getting.folder(call), keep_clear=_boxes(given.get("keep_clear")), look=given.get("look", ""), voice=given.get("voice", ""), language=call.language)
     except BrowserNotFound:
         raise Trouble("browser_missing") from None
+    except NoTypeface:
+        raise getting.wanted(call, script) from None
     if not shown:
         raise Trouble("words_too_long", longest=max(words.splitlines(), key=len)[:60])
     return {"words": words, "shown": compositions.read(shown)}

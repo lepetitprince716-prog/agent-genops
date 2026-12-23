@@ -230,6 +230,15 @@ class LetteringTest(unittest.TestCase):
                     np.testing.assert_array_equal(bare[:height, :width], whole)
                     np.testing.assert_array_equal(result[top + 8:bottom - 8, left + 8:right - 8], whole[top + 8:bottom - 8, left + 8:right - 8])
 
+    def test_without_fetched_typefaces_words_stand_in_one_of_this_computer(self) -> None:
+        nowhere = self.work / "nothing"
+        nowhere.mkdir()
+        for voice in ("", "here", "loud"):
+            found = propose(np.full((900, 600, 3), 0.6, np.float32), CONCERT, nowhere, voice=voice, work_dir=self.work)
+            self.assertEqual(({one["voice"] for one in found}, bool(found)), ({"here"}, True), voice)
+        title, *_ = letters(found[0], nowhere, 1.0, work_dir=self.work)
+        self.assertGreater(title.cover.max(), 250)
+
     def test_a_place_somebody_named_stays_clear(self) -> None:
         picture = np.full((600, 400, 3), 0.9, np.float32)
         for one in self.propose(picture, "title: Moon", keep_clear=[(0, 0, 1, 0.5)]):
