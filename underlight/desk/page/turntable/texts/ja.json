@@ -8,7 +8,7 @@
  "solid.poses": "ポーズ",
  "solid.straight": "元のまま",
  "solid.flaw.arm": "脇が少し裂けることも",
- "solid.flaw.coat": "長い上着は裂けることも",
+ "solid.flaw.coat": "上着の裾が裂けることも",
  "solid.saved": "保存しました：{file}",
  "solid.reveal": "フォルダーを開く",
  "solid.glb": "色つき。Blender やゲームに",
