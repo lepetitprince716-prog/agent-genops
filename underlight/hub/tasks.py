@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import errno
 import logging
 import secrets
 import threading
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
 from typing import Any, Literal
 
 from . import events
@@ -97,10 +99,19 @@ def _run(call: Call, task: str, work: Callable[[Progress], dict[str, Any] | None
         _set(replace(_tasks[task], state="failed", trouble=trouble.told(call.language)))
     except Exception as error:
         log.exception("%s failed", _tasks[task].kind)
-        trouble = Trouble("our_fault", operation=_tasks[task].kind, detail=f"{type(error).__name__}: {error}")
+        trouble = _of_the_disk(error) or Trouble("our_fault", operation=_tasks[task].kind, detail=f"{type(error).__name__}: {error}")
         _set(replace(_tasks[task], state="failed", trouble=trouble.told(call.language)))
     finally:
         _stopping.discard(task)
+
+
+def _of_the_disk(error: Exception) -> Trouble | None:
+    if isinstance(error, OSError) and error.errno == errno.ENOSPC:
+        return Trouble("drive_full")
+    if isinstance(error, PermissionError) and error.filename:
+        path = Path(error.filename)
+        return Trouble("file_held", file=path.name, folder=str(path.parent))
+    return None
 
 
 def _set(task: Task) -> None:

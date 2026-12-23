@@ -73,7 +73,7 @@ class Places(unittest.TestCase):
         lost.assert_not_called()
 
     def test_a_place_that_falls_silent_in_the_middle_is_left_while_its_line_is_open(self):
-        with mock.patch.dict(nearest.NUMBERS, hush=0.4), mock.patch.object(nearest._Load, "_lost") as lost:
+        with mock.patch.dict(nearest.NUMBERS, hush=2), mock.patch.object(nearest._Load, "_lost") as lost:
             self.fetch("falls_silent", "good")
         self.assertRight()
         lost.assert_not_called()
@@ -176,6 +176,18 @@ class Places(unittest.TestCase):
     def test_a_wrong_file_under_the_right_name_is_not_taken(self):
         self.target.write_bytes(bytes(len(BODY)))
         self.fetch("good")
+        self.assertRight()
+
+    def test_a_part_that_a_scanner_reads_is_waited_for(self):
+        real, refused = open, [PermissionError(13, "in use"), PermissionError(13, "in use")]
+
+        def opening(*given):
+            if refused:
+                raise refused.pop()
+            return real(*given)
+
+        with mock.patch.object(nearest, "open", opening, create=True):
+            self.fetch("good")
         self.assertRight()
 
     def test_no_place_is_told_who_asks(self):

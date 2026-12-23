@@ -62,6 +62,7 @@
  "setup.trouble.folder_long": "このフォルダーはパスが長すぎて、中に置けないファイルがあります。ドライブの上のほうに近い場所を選んでください。",
  "setup.trouble.folder_not_empty": "{folder} にはもう別のものが入っています。空のフォルダーか新しいフォルダーを選んでください。",
  "setup.trouble.folder_full": "このドライブの空きは {free} です。{needs} 必要です。別のドライブを選ぶか、空きを増やしてください。",
+ "setup.trouble.file_held": "{file} をほかのプログラムが使っているか、Windows が {folder} への書き込みを許可していません。できた分は残っています。そのプログラムを閉じて、もう一度試してください。",
  "setup.trouble.folder_refused": "Windows がこのフォルダーへの書き込みを許可しませんでした。{detail}",
  "setup.trouble.download_failed": "{file} はどこからもダウンロードできませんでした。届いた分は残っています。あとでもう一度試すか、ブラウザーでダウンロードして {folder} に入れてください。Install がそこから使います：{address}",
  "setup.trouble.download_failed.link": "ブラウザーでダウンロードする",

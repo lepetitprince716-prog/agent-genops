@@ -62,6 +62,7 @@
  "setup.trouble.folder_long": "这个文件夹的路径太长，里面有些文件会放不下。请选离盘符近一些的地方。",
  "setup.trouble.folder_not_empty": "{folder} 里已经有别的东西了。请选一个空的或新的文件夹。",
  "setup.trouble.folder_full": "这个盘还空着 {free}，需要 {needs}。换个盘，或者先腾点地方。",
+ "setup.trouble.file_held": "{file} 正被别的程序占用，或者 Windows 不让往 {folder} 里写。已经做好的都留着。关掉那个程序，再试一次。",
  "setup.trouble.folder_refused": "Windows 不让写这个文件夹：{detail}",
  "setup.trouble.download_failed": "{file} 从哪儿都没能下载下来，已经下好的部分留着。过会儿再试，或者用浏览器下载，放进 {folder}，Install 会直接拿来用：{address}",
  "setup.trouble.download_failed.link": "用浏览器下载",

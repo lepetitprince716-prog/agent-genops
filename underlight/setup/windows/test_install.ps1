@@ -149,6 +149,11 @@ try {
     Assert-Equal 'none' (Get-From 'whole') 'a place that sends the whole again'
     Assert-Equal $wanted.sha256 (Get-Hash $got) 'gives the right file'
 
+    $held = [IO.File]::Open("$got.part", 'OpenOrCreate', 'Write', 'None')
+    Assert-Equal 'file_held' (Get-From 'good') 'a part that another program has open is told'
+    $held.Dispose()
+    Assert-Equal 'none' (Get-From 'good') 'and loaded when it is free'
+
     Assert-Equal 'download_damaged' (Get-From 'last_byte', 'last_byte') 'a file that is not the pinned one'
     Assert-Equal 'False False' "$(Test-Path $got) $(Test-Path "$got.part")" 'is not kept'
     $Near.crawl_for = 1; $Near.crawl = 1000000

@@ -406,6 +406,11 @@ class Tasks(Bench):
         self.assertEqual((done.state, done.done, done.result, done.facts), ("done", 10, {"kept": 1}, {"file": "a"}))
 
     def test_what_comes_after_a_task_is_told_by_whoever_waits_for_it(self):
+        for error, code in ((PermissionError(13, "no", "D:/there/a.part"), "file_held"), (OSError(28, "no"), "drive_full"), (OSError(5, "no"), "our_fault")):
+            def work(_progress, error=error):
+                raise error
+
+            self.assertEqual(tasks.wait(tasks.start(self.call, "download", work).id, 5).trouble["code"], code)
         task = tasks.start(self.call, "fit_pack", lambda progress: {"pack": "a", "next": Next("restart_comfyui", {}, "Restart it.")})
         answer = operations.run("wait", {"id": task.id}, replace(self.call, door="chat", comfy=mock.Mock()))
         self.assertEqual((answer["result"]["pack"], "next" in answer["result"], answer["next"]), ("a", False, {"do": "restart_comfyui", "with": {}, "say": "Restart it."}))

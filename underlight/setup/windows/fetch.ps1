@@ -230,6 +230,12 @@ function Receive-File([string[]]$Places, [string]$Part, [long]$Bytes) {
     }
 }
 
+# A scanner may hold a new file for a moment.
+function Move-Part([string]$Part, [string]$Whole) {
+    foreach ($pause in 0.2, 0.5, 1, 2, 4) { try { [IO.File]::Move($Part, $Whole); return } catch { Start-Sleep -Milliseconds (1000 * $pause) } }
+    try { [IO.File]::Move($Part, $Whole) } catch { Write-Log "$_"; Stop-With 'file_held' @{ file = (Split-Path $Part -Leaf); folder = (Split-Path $Part) } }
+}
+
 function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
     $whole = Join-Path $Folder $Wanted.file
     $part = "$whole.part"
@@ -242,6 +248,7 @@ function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
             $why = $_.Exception.GetBaseException()
             Write-Log $why.Message
             if ($why.HResult -in -2147024784, -2147024857) { Stop-With 'folder_full' @{ free = (Format-Size (Get-FreeBytes $Folder)); needs = "$($script:Engine.free_gb) GB" } }
+            if ($why.HResult -in -2147024864, -2147024891) { Stop-With 'file_held' @{ file = "$($Wanted.file).part"; folder = $Folder } }
             throw
         }
         if (-not $load.full) {
@@ -251,7 +258,7 @@ function Get-Wanted($Wanted, [string[]]$Places, [string]$Folder) {
             continue
         }
         Start-Step 'check'
-        if (Test-Whole $part $Wanted -Tell) { [IO.File]::Move($part, $whole); return $whole }
+        if (Test-Whole $part $Wanted -Tell) { Move-Part $part $whole; return $whole }
         Write-Log "not the right file, thrown away; it came from $($load.givers -join ', ')"
         [IO.File]::Delete($part)
         $damaged = $true

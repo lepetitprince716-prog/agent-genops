@@ -29,6 +29,8 @@
  "trouble.drawing_failed.check_computer": "パソコンを確認",
  "trouble.drawing_lost": "「{sheet}」を描いている途中で ComfyUI が閉じました。",
  "trouble.drawing_lost.draw_again": "もう一度描く",
+ "trouble.drive_full": "ディスクがいっぱいです。できた分は残っています。空きを作って、もう一度試してください。",
+ "trouble.file_held": "{file} をほかのプログラムが使っているか、Windows が {folder} への書き込みを許可していません。できた分は残っています。そのプログラムを閉じて、もう一度試してください。",
  "trouble.folder_unclear": "{given} だけでは場所がわかりません。フォルダーの完全なパスを書いてください。",
  "trouble.graph_refused": "ComfyUI がこの絵の指示を受け付けませんでした：{detail}",
  "trouble.graph_refused.check_computer": "パソコンを確認",

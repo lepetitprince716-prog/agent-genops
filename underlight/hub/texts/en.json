@@ -29,6 +29,8 @@
  "trouble.drawing_failed.check_computer": "Check the computer",
  "trouble.drawing_lost": "ComfyUI closed before “{sheet}” was finished.",
  "trouble.drawing_lost.draw_again": "Draw it again",
+ "trouble.drive_full": "The drive is full. Everything finished so far is kept. Make some room, then try again.",
+ "trouble.file_held": "{file} is held open by another program, or Windows protects {folder}. Everything finished so far is kept. Close that program, then try again.",
  "trouble.folder_unclear": "{given} does not say where the folder is. Give its full path.",
  "trouble.graph_refused": "ComfyUI did not accept this drawing: {detail}",
  "trouble.graph_refused.check_computer": "Check the computer",

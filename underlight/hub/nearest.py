@@ -485,11 +485,15 @@ def part_of(target: Path) -> Path:
 
 
 def settle(part: Path, target: Path) -> None:
-    """Give the finished file its name. A scanner may hold a new file for a moment."""
+    """Give the finished file its name."""
+    _when_free(lambda: os.replace(part, target))
+
+
+def _when_free(act: Callable[[], Any]) -> Any:
+    """A scanner may hold a file for a moment."""
     for pause in (0.2, 0.5, 1, 2, 4, None):
         try:
-            os.replace(part, target)
-            return
+            return act()
         except PermissionError:
             if pause is None:
                 raise
@@ -520,7 +524,7 @@ def size_of(part: BinaryIO) -> int:
 @contextmanager
 def held(path: Path, ask: Callable[[], None]) -> Iterator[BinaryIO]:
     """Open the part for one download only. The lock is the system's, so it is gone when the program is, however it ended."""
-    file = open(path, "r+b" if path.exists() else "w+b")
+    file = _when_free(lambda: open(path, "r+b" if path.exists() else "w+b"))
     try:
         while not _locked(file):
             ask()

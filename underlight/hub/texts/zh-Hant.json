@@ -29,6 +29,8 @@
  "trouble.drawing_failed.check_computer": "檢查電腦",
  "trouble.drawing_lost": "「{sheet}」還沒畫完，ComfyUI 就關掉了。",
  "trouble.drawing_lost.draw_again": "再畫一次",
+ "trouble.drive_full": "磁碟滿了。已經做好的都會留著。請騰出一些空間，再試一次。",
+ "trouble.file_held": "{file} 正被別的程式占用，或者 Windows 不允許寫入 {folder}。已經做好的都會留著。請關閉那個程式，再試一次。",
  "trouble.folder_unclear": "{given} 看不出在哪裡。請寫完整的資料夾路徑。",
  "trouble.graph_refused": "ComfyUI 沒有接受這次的圖：{detail}",
  "trouble.graph_refused.check_computer": "檢查電腦",
