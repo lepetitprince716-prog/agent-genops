@@ -227,7 +227,7 @@ export function lamp({ shape, take, shine, keep, away, say }) {
   $('#before').oncontextmenu = event => event.preventDefault()
 
   $('.lamps').onchange = event => hold(Number(event.target.value))
-  $('#second').onclick = () => { if (lamps.length) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
+  $('#second').onclick = () => { if (lamps.length === 1) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
   $('#off').onclick = () => { lamps.splice(held, 1); given = given.toSpliced(held, 1); hold(0); changed() }
   $('#background').onchange = changed
   $('#away').onclick = () => away()
