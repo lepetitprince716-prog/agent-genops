@@ -12,7 +12,6 @@ from typing import Any
 from ..hub import Call, Repair, Trouble, jobs, sheets
 from ..hub.pictures import path_of
 from ..models import as_comfy_names, missing, told_size
-from . import photo
 
 RULE = 1
 _GRAPH = Path(__file__).parent / "graphs" / "pose.json"
@@ -21,6 +20,8 @@ _asked: dict[str, str] = {}
 
 def taken(call: Call, picture: str) -> dict[str, Any] | None:
     """The pose as `photo.Pose` tells it, or None when it is still being read."""
+    from . import photo
+
     path = _path(call, picture)
     key = hashlib.sha256(path.read_bytes() + str(RULE).encode()).hexdigest()[:24]
     kept, until = photo.file_of(call.places.data, key), time.monotonic() + min(call.patience, 25)
@@ -48,7 +49,7 @@ def _path(call: Call, picture: str) -> Path:
     folder = call.places.input.resolve()
     path = (folder / picture.strip().strip('"')).resolve()
     if not path.is_file() or call.door == "page" and not path.is_relative_to(folder):
-        raise Trouble("no_such_picture", Repair("take_pose"), given=picture)
+        raise Trouble("no_such_picture", given=picture)
     return path
 
 
