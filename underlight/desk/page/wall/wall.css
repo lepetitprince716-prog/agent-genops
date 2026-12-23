@@ -122,7 +122,7 @@
 @media (max-width: 720px) {
   .ended { flex: 1; width: 100% }
   .stayed { grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content; gap: 16px; padding: 8px 14px 0; overflow-y: auto; scrollbar-width: none }
-  .stayed .whole-one { justify-self: center; width: min(100%, 52cqh * var(--shape)) }
+  .stayed .whole-one { justify-self: center; width: min(100%, 44cqh * var(--shape)) }
   .beside-it { overflow: visible; gap: 16px }
   .beside-it .choices { position: sticky; bottom: 0; padding: 10px 0 14px; background: var(--leaf) }
 }
