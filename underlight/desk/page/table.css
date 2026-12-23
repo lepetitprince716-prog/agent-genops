@@ -182,11 +182,11 @@
 .dials { --below: 44px }
 .dials .words { padding-block: 12px 14px }
 .paired { --below: 0px }
-.dials #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
-.dials .bag { grid-area: auto; display: block; height: 46px }
-.dials :is(.peek, .names), .dials .bag::before { display: none }
-.dials .front { height: 46px; margin: 0; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
-.dials .front b { font-size: 18px; line-height: 27px }
+:is(.dials, .circling:has(.grades)) #bags { height: 46px; min-height: 0; flex: none; grid-template-rows: 46px }
+:is(.dials, .circling:has(.grades)) .bag { grid-area: auto; display: block; height: 46px }
+:is(.dials, .circling:has(.grades)) :is(.peek, .names), :is(.dials, .circling:has(.grades)) .bag::before { display: none }
+:is(.dials, .circling:has(.grades)) .front { height: 46px; margin: 0; min-height: 0; padding: 9px 0 0; clip-path: none; background: var(--bag-side); border-radius: 3px 3px 0 0 }
+:is(.dials, .circling:has(.grades)) .front b { font-size: 18px; line-height: 27px }
 @media (min-width: 681px) and (max-width: 1100px) {
   .dials #table { --h: calc(100dvh - var(--high) - var(--bags-now, 46px) - var(--gap)) }
   .dials .picture { width: min(100cqw, (100cqh - var(--head) - var(--below)) * var(--ratio)) }
