@@ -71,6 +71,10 @@
 .proposal h3 { font-size: 21px }
 .proposal .terms, .go p { color: var(--ink-soft); font-size: 15px }
 .proposal > p { margin-inline: auto }
+.along { border: 0; padding: 0; margin: 14px 0 0 }
+.along legend { padding: 0; color: var(--ink) }
+.along input { color-scheme: light; accent-color: var(--ink); width: 18px; height: 18px; margin: 0; align-self: center }
+.along label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 5px 0; cursor: pointer }
 .go { flex: none; display: grid; gap: 8px; justify-items: center }
 .go .main { font-size: 18px; min-height: 52px; padding-inline: 28px }
 .later { background: none; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px }
