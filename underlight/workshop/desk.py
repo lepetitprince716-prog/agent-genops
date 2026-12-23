@@ -41,7 +41,7 @@ def make_card(
     workflow: Annotated[str, "Its number, w-... from read_workflow. Empty: the one read last."] = "",
     promise: Annotated[str, "One plain sentence in their language: what goes in and what comes out."] = "",
     outside: Annotated[list[str], "The settings people really turn, five at most, by their ids. Width and height count as one: size. Empty: the most telling ones."] = [],
-    envelope: Annotated[str, "Where it lies: draw, lines, colour, edit, move, solid or finish. Empty: by what it takes and gives."] = "",
+    envelope: Annotated[str, "Where it lies: draw, line, colour, change, move, solid or use. Empty: by what it takes and gives."] = "",
     writing: Annotated[str, "Two or three lines for the AI that writes for it: how these words want to be written, from what the workflow shows."] = "",
 ) -> Answer:
     """Make a card of a workflow that was read. From then on it is used like any other card, with make."""

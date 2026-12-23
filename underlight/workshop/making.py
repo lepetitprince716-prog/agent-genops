@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, replace
 from typing import Any
 
+from ..cards import shelf
 from ..hub import Trouble, near
 from . import needs, stages
 from .knobs import Knob, seeds
@@ -17,7 +18,6 @@ MOST = 5
 _WORTH_SHOWING = 40
 _SIZE = ("width", "height")
 _SHAPES = {"wide": 1.5, "square": 1.0, "tall": 2 / 3, "16:9": 16 / 9, "9:16": 9 / 16}
-ENVELOPES = ("draw", "lines", "colour", "edit", "move", "solid", "finish")
 
 
 def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: list[str], called: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -36,7 +36,7 @@ def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: 
     graph = {part[node]: _node(work, node, part) for node in work.graph}
     laid = _sheet(work, part, chosen, bind, files)
     card = {
-        "id": id, "envelope": envelope if envelope in ENVELOPES else _envelope(work, takes), "takes": takes, "gives": work.gives,
+        "id": id, "envelope": envelope if envelope in shelf.ENVELOPES else _envelope(work, takes), "takes": takes, "gives": work.gives,
         "controls": controls(chosen, bool(rolled)),
         "choices": [{"id": "own", "graph": "graph.json", "model": "", "writing": "own" if words else "", "dials": dials(chosen)}],
         "own": {
@@ -128,7 +128,7 @@ def _envelope(work: Work, takes: dict[str, str]) -> str:
         return "solid"
     if "picture" not in takes:
         return "draw"
-    return "edit" if work.wiring.samplers and "idea" in takes else "finish"
+    return "change" if work.wiring.samplers and "idea" in takes else "use"
 
 
 def _saving(work: Work) -> tuple[dict[str, Any], Work]:
