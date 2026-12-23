@@ -58,7 +58,7 @@ def _how(stage: Stage, one: Placed, standing: dict[str, Placed]) -> str:
     wide, high, deep = one.thing.size
     lifted = one.foot[1] > 0.4 and not one.thing.on
     if one.thing.shape == "stairs":
-        return _stairs(stage, one)
+        return _stairs(stage, one, any(other.thing.shape == "wall" for other in standing.values()))
     if one.thing.shape not in ("box", "table") or not (lifted and high < 0.15) and (max(wide, deep) < _LARGE or max(wide, deep) < _LONG * min(wide, deep)):
         return ""
     place = f"hangs {'high up ' if one.foot[1] > 1.2 else ''}{'on the wall' if _before_a_wall(one, standing) else 'above the ground'}" if lifted and high < 0.15 else "stands"
@@ -81,7 +81,7 @@ def _way(stage: Stage, one: Placed, half: tuple[float, float]) -> str:
     return f"at an angle, its {'left' if near < far else 'right'} end nearer to us"
 
 
-def _stairs(stage: Stage, one: Placed) -> str:
+def _stairs(stage: Stage, one: Placed, indoors: bool) -> str:
     wide, high, deep = one.thing.size
     foot, top = _spots(stage, one.out(np.array([[0, 0, deep / 2], [0, high, -deep / 2]])))
     turned = _turned(stage, one)
@@ -95,7 +95,7 @@ def _stairs(stage: Stage, one: Placed) -> str:
     if 70 < abs(turned) < 110:
         return f"is seen from the side, rising to the {to}"
     rises = f"rising from the {'lower ' if top[1] < foot[1] else 'upper '}{'left' if to == 'right' else 'right'} to the {'upper' if top[1] < foot[1] else 'lower'} {to}"
-    return f"stands free on open ground, {rises}, nothing beside it"
+    return f"stands at an angle, {rises}" if indoors else f"stands free on open ground, {rises}, nothing beside it"
 
 
 def _where(stage: Stage, one: Placed) -> str:
@@ -109,7 +109,7 @@ def _wall(stage: Stage, one: Placed, clear: bool) -> str:
     turned = (one.thing.turn - looks_from(stage.camera) + 90) % 180 - 90
     middle = _spots(stage, one.middle[None])[0]
     if abs(turned) < 50:
-        return f"at the back is bare{has}{', the floor before it is empty' if clear else ''}"
+        return f"{'' if 'back' in one.thing.name.casefold() else 'at the back '}is bare{has}{', the floor before it is empty' if clear else ''}"
     return f"runs along the {'left' if middle[0] < 0.5 else 'right'} side{has}"
 
 

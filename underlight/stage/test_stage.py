@@ -135,6 +135,9 @@ class SceneTest(unittest.TestCase):
         for turn, words in ((0, "The train stands straight across the picture"), (35, "its left end nearer to us"), (-35, "its right end nearer to us"), (90, "narrow end towards us")):
             with self.subTest(turn):
                 self.assertIn(words, said({"name": "train", "shape": "box", "size": [9, 2.8, 1.4], "turn": turn}))
+        room = telling.in_prompt(scene.read({"things": [{"name": "back wall", "shape": "wall", "at": [0, -2.5], "size": [6, 3, 0.1]}, {**steps, "turn": -35}], "camera": {"shows": "everything", "from": 0, "height": 1.8}}))
+        self.assertIn("The back wall is bare", room)
+        self.assertIn("stands at an angle, rising from the lower left to the upper right.", room, "steps in a house stand on no open ground")
         self.assertIn("with one window in it", said({"shape": "wall", "window": [1, 1, 0.9]}))
         self.assertEqual(said({"shape": "box"}), "from above, light from the left", "a box nobody named may be anything")
 
