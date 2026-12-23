@@ -6,14 +6,13 @@ from pathlib import Path
 from typing import Literal, get_args
 
 import numpy as np
-from scipy import ndimage as ndi
 
 from .contours import calm_surface, clean_contours, find_contours, resize, working_shape
-from .paper import disc, lift_marks
-from .ridge import Scale
+from .paper import lift_marks
 from .sheet import find_sheet, looks_like_paper, rim, straighten
 from .strokes import recover_strokes
 from .tone import drop_tone
+from .weigh import weigh
 
 Kind = Literal["drawn", "photo", "manga"]
 Method = Literal["network", "classic"]
@@ -53,14 +52,6 @@ def _contours(rgb: np.ndarray, weights: Path, side: float, calm: bool) -> np.nda
     return contour_darkness(small, weights / CONTOUR_WEIGHTS)
 
 
-def _weigh(line: np.ndarray, weight: float) -> np.ndarray:
-    change = 2 * weight - 1
-    if change <= 0:
-        return line ** (1 - 2 * change)
-    thick = ndi.maximum_filter(line, footprint=disc(Scale.of(line.shape).px(1.4)))
-    return line + change * (thick - line)
-
-
 def trace(picture: np.ndarray, kind: Kind, detail: float = 0.5, weight: float = 0.5,
           weights: str | Path | None = None) -> np.ndarray:
     """Line coverage of a picture, HxW in 0..1.
@@ -81,7 +72,7 @@ def trace(picture: np.ndarray, kind: Kind, detail: float = 0.5, weight: float = 
         line = clean_contours(_contours(rgb, Path(weights), 1024 * 2 ** (detail - 0.5), calm=True), rgb.shape[:2], detail)
     else:
         line = find_contours(rgb, detail)
-    return np.clip(_weigh(line, weight), 0, 1).astype(np.float32)
+    return weigh(np.clip(line, 0, 1).astype(np.float32), weight)
 
 
 @dataclass(frozen=True)

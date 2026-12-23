@@ -3,7 +3,7 @@ import os
 from comfy_api.latest import ComfyExtension
 from nodes import NODE_CLASS_MAPPINGS
 
-from . import beyond, cards, change, circle, dev, drawers, drawings, finish, light, moss, moving, poster, solid, stage, training, words, workshop
+from . import beyond, cards, change, circle, dev, drawers, drawings, finish, ink, light, moss, moving, poster, solid, stage, training, words, workshop
 
 
 class Nodes(ComfyExtension):
@@ -14,5 +14,5 @@ class Nodes(ComfyExtension):
         cards.ready()
 
     async def get_node_list(self) -> list:
-        ours = (beyond, cards, change, circle, drawers, drawings, finish, light, moss, moving, poster, solid, stage, training, words, *([dev] if os.environ.get("UNDERLIGHT_DEV") else []))
+        ours = (beyond, cards, change, circle, drawers, drawings, finish, ink, light, moss, moving, poster, solid, stage, training, words, *([dev] if os.environ.get("UNDERLIGHT_DEV") else []))
         return [node for part in ours for node in part.nodes() if node.define_schema().node_id not in NODE_CLASS_MAPPINGS]

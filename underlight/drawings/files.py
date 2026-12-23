@@ -9,19 +9,21 @@ import numpy as np
 from PIL import Image, ImageCms
 
 from ..circle import pixels
-from ..trace import from_paper, trace
+from ..trace import from_paper, ink, trace, weigh
 
-CLEAR = ".clear.png"
+CLEAR, OWN = ".clear.png", ".own.png"
 
 
 @dataclass(frozen=True)
 class Drawing:
-    """`marks` is straight-alpha RGBA from 0 to 1. `deep` says that the file had 16 bits per colour. `profile` is empty for sRGB."""
+    """`marks` is straight-alpha RGBA from 0 to 1. `deep` says that the file had 16 bits per colour. `profile` is empty for sRGB.
+    `own` is how much ink lay where before the lines were made thicker or thinner."""
 
     marks: np.ndarray
     deep: bool = False
     dots: tuple[float, float] | None = None
     profile: bytes = b""
+    own: np.ndarray | None = None
 
     @property
     def on_white(self) -> np.ndarray:
@@ -67,16 +69,29 @@ def drawing(path: Path) -> Drawing | None:
 
 def inked(path: Path, kind: str, detail: float, weight: float) -> Drawing:
     """Clean ink drawn after the picture."""
-    from ..trace import ink
-
     found = picture(path)
-    return Drawing(ink(trace(found.on_white, kind, detail, weight)), found.deep, found.dots)
+    return in_ink(trace(found.on_white, kind, detail), weight, found)
+
+
+def in_ink(cover: np.ndarray, weight: float, like: Drawing | None = None) -> Drawing:
+    """Black lines with nothing behind them, thicker or thinner than they were drawn."""
+    marks = ink(weigh(cover, weight))
+    own = None if weight == 0.5 else cover
+    return replace(like, marks=marks, profile=b"", own=own) if like else Drawing(marks, own=own)
+
+
+def own_cover(path: Path) -> np.ndarray:
+    """The lines of this file as wide as they were drawn first."""
+    found = path.with_name(path.stem + OWN)
+    return pixels.read(found).shares()[..., 0] if found.is_file() else picture(clear_beside(path)).marks[..., 3]
 
 
 def keep(path: Path, drawn: Drawing, texts: dict[str, str] | None = None) -> None:
     """On white paper at `path`, and see-through beside it."""
     write(path, drawn.on_white, drawn, texts)
     write(clear_beside(path), drawn.marks, drawn)
+    if drawn.own is not None:
+        write(path.with_name(path.stem + OWN), np.repeat(drawn.own[..., None], 3, 2), drawn)
 
 
 def write(path: Path, colours: np.ndarray, like: Drawing, texts: dict[str, str] | None = None) -> None:

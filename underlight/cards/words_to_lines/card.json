@@ -1,0 +1,141 @@
+{
+ "id": "words_to_lines",
+ "envelope": "line",
+ "place": 2,
+ "takes": {
+  "idea": "words"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "hand",
+   "kind": "choice",
+   "default": "pen",
+   "options": {
+    "pencil": {
+     "hand": "pencil"
+    },
+    "pen": {
+     "hand": "pen"
+    },
+    "brush": {
+     "hand": "brush"
+    },
+    "even": {
+     "hand": "even"
+    },
+    "one": {
+     "hand": "one"
+    }
+   }
+  },
+  {
+   "id": "weight",
+   "kind": "number",
+   "default": 0.5,
+   "low": 0,
+   "high": 1,
+   "step": 0.05
+  },
+  {
+   "id": "shape",
+   "kind": "choice",
+   "options": {
+    "wide": {
+     "width": 1216,
+     "height": 832
+    },
+    "square": {
+     "width": 1024,
+     "height": 1024
+    },
+    "tall": {
+     "width": 832,
+     "height": 1216
+    },
+    "16:9": {
+     "width": 1280,
+     "height": 720
+    },
+    "9:16": {
+     "width": 720,
+     "height": 1280
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "anima-turbo",
+   "writing": "anima_lines",
+   "reads": [
+    "en"
+   ],
+   "smallest_card": 8,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1,
+     "high": 2,
+     "step": 0.05,
+     "inside": true
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ],
+     "inside": true
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ],
+     "inside": true
+    },
+    {
+     "id": "shift",
+     "low": 1,
+     "high": 5,
+     "step": 0.5,
+     "inside": true
+    }
+   ]
+  }
+ ]
+}

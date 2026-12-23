@@ -61,8 +61,8 @@ def clip_of(call: Call, version: sheets.Version) -> Path | None:
 
 
 def of_card(here: places.Places, card: str, which: str, language: str) -> Path | None:
-    """What a card shows of itself, `from` or `to`, or `to` as it `moves`. One with letters in it lies there once more for other languages: `to.ja.webp`."""
-    if not re.fullmatch(r"\w+", card) or which not in ("from", "to", "good", "moves"):
+    """What a card shows of itself, `from` or `to`, or `to` as it `moves`, or `samples` of what can be chosen on it. One with letters in it lies there once more for other languages: `to.ja.webp`."""
+    if not re.fullmatch(r"\w+", card) or which not in ("from", "to", "good", "moves", "samples"):
         return None
     names = [f"{which}.{language}.webp", *([] if language.startswith("zh") else [f"{which}.en.webp"]), f"{which}.webp"]
     folders = [root / card for root in (places.PACK / "cards", places.PACK / "desk", places.PACK / "dev", here.data / "cards")]

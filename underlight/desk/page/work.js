@@ -20,6 +20,7 @@ import { others, question } from './guest.js'
 import { isOwn, paperNote } from './own.js'
 import { lackAct, lackKey, lacking, lackRow } from './lack.js'
 import { size } from './tasks.js'
+import { samples } from './strokes/samples.js'
 import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
 import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
@@ -51,8 +52,8 @@ function fit(text) {
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
-const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
+const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
+$('notes').after(head, idea.place, before, hands, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
 const begin = () => { const { go, off } = press(); if (!off) go?.() }
 form.onsubmit = event => { event.preventDefault(); begin() }
 
@@ -218,6 +219,7 @@ view(() => {
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
 
+  fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
   fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'

@@ -25,6 +25,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `stage` | grey shapes, people in poses, a camera and a lamp, set up before a picture is drawn; also in Blender |
 | `workshop` | cards a person made: of a workflow they found, or of what they just did |
 | `drawings` | takes a drawing off its paper, lines from a picture, flat colours under lines |
+| `ink` | a line drawing from words, in one of five hands, and lines made thicker or thinner afterwards |
 | `canvas` | turns a card into a laid-out graph for ComfyUI's editor |
 | `editor` | what loads inside ComfyUI's own page. ComfyUI imports every `.js` file in it |
 | `desk` | the page |

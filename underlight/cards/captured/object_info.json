@@ -5378,5 +5378,197 @@
   "search_aliases": null,
   "essentials_category": null,
   "has_intermediate_output": false
+ },
+ "UnderlightHand": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "forceInput": true,
+      "multiline": false
+     }
+    ],
+    "hand": [
+     "COMBO",
+     {
+      "default": "pen",
+      "multiselect": false,
+      "options": [
+       "pencil",
+       "pen",
+       "brush",
+       "even",
+       "one"
+      ]
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words",
+    "hand"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "STRING"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "words"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightHand",
+  "display_name": "In this hand",
+  "description": "Puts in front of the words how the drawing is made: in pencil, with a fine pen, a brush, an even line, or one line only.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightInk": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "hand": [
+     "COMBO",
+     {
+      "default": "pen",
+      "multiselect": false,
+      "options": [
+       "pencil",
+       "pen",
+       "brush",
+       "even",
+       "one"
+      ]
+     }
+    ],
+    "weight": [
+     "FLOAT",
+     {
+      "tooltip": "How thick the lines are. 0.5 leaves them as they were drawn.",
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "hand",
+    "weight"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "UNDERLIGHT_DRAWING"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "drawing"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightInk",
+  "display_name": "Only the ink",
+  "description": "Takes the paper and every grey wash from a drawn line drawing and leaves the lines, twice as large.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightSaveLines": {
+  "input": {
+   "required": {
+    "drawing": [
+     "UNDERLIGHT_DRAWING",
+     {}
+    ],
+    "strokes": [
+     "BOOLEAN",
+     {
+      "default": true
+     }
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "drawing",
+    "strokes",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightSaveLines",
+  "display_name": "Save lines",
+  "description": "On white paper, see-through, and as strokes for a vector program.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }
