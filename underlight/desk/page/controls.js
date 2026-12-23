@@ -11,7 +11,7 @@ const SIZE = ['width', 'height']
 /** The values of the card that draws from words: what changes the picture most comes first, as rulers. */
 export function controls() {
   const card = desk.card, outside = desk.sheet?.outside, lies = ({ id }) => !outside || outside.includes(id), turned = dials().filter(dial => !SIZE.includes(dial.id) && lies(dial))
-  const seed = card.settings.some(setting => setting.kind === 'seed') && { id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
+  const seed = card.settings.some(setting => setting.kind === 'seed') && valueOf('seed') !== undefined && { id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
   return [
     ...turned.filter(dial => !dial.tried).map(ruler),
     dials().some(dial => dial.id === 'width' && lies(dial)) && row(say('cards.dial.size'), SIZE, size(), reach(SIZE)),

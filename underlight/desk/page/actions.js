@@ -167,10 +167,15 @@ async function keepForLater(name, given) {
   show()
 }
 
+/** The model a repair offered is not the person's choice until something was drawn with it. */
+let modelBefore = null
+
 export async function forget() {
   await act('forget_waiting')
   desk.unsent = true
   desk.waiting = null
+  if (modelBefore !== null) desk.model = modelBefore
+  modelBefore = null
   show()
 }
 
@@ -202,8 +207,8 @@ export async function repair(trouble, repair, openDrawer) {
   if (repair.do === 'list_packs') return openDrawer('packs')
   if (repair.do === 'write_letter') { desk.trouble = null; return copyLetter(trouble.given, repair.with.model) }
   if (repair.do === 'make') {
-    if (repair.with.card === desk.card.id) desk.model = repair.with.model
     desk.unsent = true
+    modelBefore = desk.model
     return sendOrKeep('draw', { ...repair.with, settings: changed(repair.with.settings) })
   }
   const done = await act(repair.do, repair.with)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .. import machine
 from ..hub import Call, Repair, Trouble, jobs, near
-from ..models import told_size
+from ..models import called, told_size
 from . import known_messages, model_files, silent
 from .around import Around
 
@@ -49,7 +49,7 @@ def not_in_list(around: Around, failure: jobs.Failure, found: re.Match) -> Troub
     if bundle := model_files.bundle_with(name):
         if any(path.name == name for path in around.files):
             return None
-        return Trouble("model_missing", Repair("get_ready", {"model": bundle}), model=bundle, files=name, size=told_size(model_files.by_name()[name]["bytes"]))
+        return Trouble("model_missing", Repair("get_ready", {"model": bundle}), model=called(bundle), files=name, size=told_size(model_files.by_name()[name]["bytes"]))
     known = [path.name for path in around.files]
     return Trouble("file_not_here", file=name, nearest=", ".join(near(name, known)[:2]) or "-")
 

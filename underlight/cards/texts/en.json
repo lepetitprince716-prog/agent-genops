@@ -9,7 +9,7 @@
  "trouble.comfyui_lacks": "This ComfyUI ({version}) is too old for drawing this: it does not have {node} yet. Update ComfyUI the way you always do; in the portable one that is update_comfyui.bat in the folder update.",
  "trouble.pack_missing": "This is done by {pack}, a small add-on made by others. It is tried in a second ComfyUI first, and can be taken back.",
  "trouble.pack_missing.add_pack": "Add it",
- "trouble.model_missing": "The model this needs for drawing is not on this computer yet: {files}. The download is {size}.",
+ "trouble.model_missing": "{model} is not on this computer yet. The download is {size}.",
  "trouble.model_missing.get_ready": "Download it",
  "cards.next.write": "Nothing is drawn yet. Write the words for the model as its card says, then draw.",
  "cards.time.own": "About {seconds} s on this computer",

@@ -170,6 +170,19 @@ await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, pictur
 console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
         self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
 
+    def test_a_picture_finished_while_its_sheet_was_still_asked_for_arrives_too(self):
+        said = self.played("""
+await opens('abcd', 'v1')
+const real = globalThis.answer
+globalThis.answer = async (name, given) => { await new Promise(done => setTimeout(done, name === 'lay_sheet' ? 200 : 0)); return real(name, given) }
+const next = { ...top, id: 'v2', state: 'waiting' }, told = (turns, version) => live.follow({ id: 'abcd', now: 'v2', turns, versions: [top, version] })
+await told(2, next)
+await new Promise(done => setTimeout(done, 100))
+await told(3, { ...next, state: 'done', picture: 'underlight/two.png' })
+await new Promise(done => setTimeout(done, 800))
+console.log(JSON.stringify([app.graph.extra.underlight.version, app.graph.extra.underlight.shown?.filename]))""")
+        self.assertEqual(said, ["v2", "two.png"])
+
 
 if __name__ == "__main__":
     unittest.main()

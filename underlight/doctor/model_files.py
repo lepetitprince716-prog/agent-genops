@@ -13,7 +13,7 @@ from typing import Any
 
 from ..hub import Next, Repair, Trouble, operations, places
 from ..machine import shown
-from ..models import catalogue, only_the_newest, told_size
+from ..models import called, catalogue, only_the_newest, told_size
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
@@ -62,7 +62,7 @@ def needed(around: Around) -> Iterator[Wrong]:
         for file, path in renamed:
             yield mendable("model_has_another_name", weight, path.name, file=path.name, right=file["name"])
         if not renamed:
-            yield Wrong(Trouble("model_missing", Repair("get_ready", {"model": bundle}), model=bundle, files=", ".join(f["name"] for f in files), size=told_size(sum(f["bytes"] for f in files))), weight, bundle)
+            yield Wrong(Trouble("model_missing", Repair("get_ready", {"model": bundle}), model=called(bundle), files=", ".join(f["name"] for f in files), size=told_size(sum(f["bytes"] for f in files))), weight, bundle)
 
 
 @mends("model_cut_short", "model_is_no_model", "other_cut_short", "other_is_no_model", "model_unreadable", asks=True)

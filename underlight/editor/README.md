@@ -166,6 +166,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - `z-index: -1` inside of a sheet lies between its paper and its shadow only for `::before` and `::after` of `.lg-node`; everything ComfyUI draws stands in a box of its own above both.
 - ComfyUI shows a dot in the tab of every file that was never saved. On the tab of our sheet in front `settle.js` hides it until something is changed (`[data-testid=workflow-dirty-indicator]`).
 - ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.
+- ComfyUI's collection of templates, which it opens for a new user, stays away from a tab that was opened for a sheet: `Comfy.TutorialCompleted` is set in the page's memory (`underlight.js`), never in the person's settings. Without that name the collection opens once and is closed by hand.
 - ComfyUI restores the tabs of last time after `setup`. A sheet opened before `workflow.tabsRestored` lands under them.
 - ComfyUI rolls a new seed right after a run. Then the sheet no longer says what made its picture, so a sheet opens with that switched off. Run without a change rolls one beforehand.
 - When the person switches back to the old nodes, a sheet still works and keeps its colours, wires and words. The peg holes, the lettering, the yellow marks and the glow need the new ones.

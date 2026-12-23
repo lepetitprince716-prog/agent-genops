@@ -9,7 +9,7 @@
  "trouble.comfyui_lacks": "この ComfyUI（{version}）は古く、絵を描くのに必要な {node} がまだありません。いつもの方法で ComfyUI を更新してください。ポータブル版なら update フォルダーの update_comfyui.bat です。",
  "trouble.pack_missing": "これは {pack} という、ほかの人が作った小さな追加機能で行います。先に別の ComfyUI で試してから入れ、いつでも外せます。",
  "trouble.pack_missing.add_pack": "追加する",
- "trouble.model_missing": "絵を描くためのモデルが、まだこのパソコンにありません：{files}（{size}）。",
+ "trouble.model_missing": "{model} はまだこのパソコンにありません（{size}）。",
  "trouble.model_missing.get_ready": "ダウンロードする",
  "cards.next.write": "まだ描いていません。この説明に沿ってモデル向けのことばを書いてから描いてください。",
  "cards.time.own": "このパソコンで約 {seconds} 秒",

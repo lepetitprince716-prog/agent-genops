@@ -40,6 +40,12 @@ async function skin() {
   return skinFromPicture(image, { dark: true })
 }
 
+/** Who comes for a sheet does not want ComfyUI's collection of templates over it. In this page's memory only: opened by itself, ComfyUI still shows them once. */
+function skipFirstSteps() {
+  const held = values()
+  if (held && new URLSearchParams(location.search).has('underlight')) held['Comfy.TutorialCompleted'] = true
+}
+
 let turn = 0
 async function dress() {
   const mine = ++turn, ours = Boolean(sheet.current()), shown = sheet.current()?.shown
@@ -60,6 +66,7 @@ standing((sheets, why) => {
 
 app.registerExtension({
   name: 'Underlight.Sketchiii',
+  init: skipFirstSteps,
   async beforeConfigureGraph(document) {
     borrowNewNodes(Boolean(document?.extra?.underlight))
   },

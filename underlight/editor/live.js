@@ -173,12 +173,15 @@ function shows(top) {
 const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
 
 /** A new version that is built like the one in front is taken over where it lies, value by value; what the person turned meanwhile stays theirs. */
-async function arrive(sheet, { id }) {
-  const mark = current()
-  if (mark?.sheet !== sheet || mark.version === id) return
+async function arrive(sheet, top) {
+  const mark = current(), { id } = top
+  if (mark?.sheet !== sheet) return
+  if (mark.version === id) return shows(top)
   const laid = await ask('lay_sheet', { sheet, version: id })
-  if (current() !== mark || mark.version === id) return
-  if (!isResting()) return soon(() => arrive(sheet, { id }))
+  if (current() !== mark) return
+  // a quick picture is finished while its sheet is still being asked for
+  if (mark.version === id) return shows(top)
+  if (!isResting()) return soon(() => arrive(sheet, top))
   const its = laid.document.extra.underlight
   if (!same(built(its), built(mark))) return open(sheet, id)
   readHand()

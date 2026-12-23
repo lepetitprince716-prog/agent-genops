@@ -141,14 +141,15 @@ view(() => {
   if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || classes.contains('noted')) && !better) form.dataset.lamp = 1
   else delete form.dataset.lamp
 
+  const blank = kind === 'rest' || kind === 'dials' && !version
   const shown = ['made', 'dials'].includes(kind) || kind === 'asked' && classes.contains('tall')
-  const shows = { idea: kind === 'rest' || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && Boolean(version?.picture) && writes(comesFirst(card) ?? card)) }
+  const shows = { idea: blank || Boolean(begun && begun === version && shown), next: !(card && isWall(version)) && (['made', 'offered', 'asked', 'coming'].includes(kind) || kind === 'dials' && Boolean(desk.next.trim()) || kind === 'hand' && Boolean(version?.picture) && writes(comesFirst(card) ?? card)) }
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
 
   idea.place.hidden = !shows.idea
-  if (shows.idea) idea.show(desk.words, kind === 'rest' ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? desk.card.example : say('desk.blank') : say('desk.title.words'), kind === 'rest' ? 'slip first' : 'said')
-  const inside = kind === 'rest' ? null : head
+  if (shows.idea) idea.show(desk.words, blank ? desk.card !== desk.cards.find(onlyWords) && desk.card.example ? desk.card.example : say('desk.blank') : say('desk.title.words'), blank ? 'slip first' : 'said')
+  const inside = blank ? null : head
   if (inside && idea.place.parentElement !== head) head.prepend(idea.place)
   if (!inside && idea.place.parentElement === head) head.after(idea.place)
 
@@ -214,14 +215,17 @@ const giveAll = () => (Object.keys(desk.touched).length > 0 || desk.model) && ac
 const underRulers = begun => [h('div', { class: 'all' }, undo(), giveAll(), !desk.quick && time() && h('p', { class: 'quiet' }, time())), begun && desk.quick && whenToDraw(), button()]
 const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: takeBack })
 
+const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name
+
 function tops(kind, card, tool, version, begun) {
   const away = () => { desk.hand = desk.kind = ''; show() }
-  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name)), tune()]
+  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), tune()]
   if (kind === 'hand') return [h('h2', {}, card.name), h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))]
   if (tool === 'slipOn' && kind === 'tool') return h('h2', {}, say('desk.title.inside'))
   if (kind === 'tool') return h('h2', {}, cardOf(tool)?.name ?? say('desk.save'))
   if (!['made', 'dials'].includes(kind)) return []
   return [
+    !version && h('h2', {}, h('label', { for: 'words' }, title())),
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),
     kind === 'made' ? [begun && tune(), undo()] : h('div', { class: 'acts' },
       act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }),

@@ -241,7 +241,7 @@ def _brought(card: shelf.Card, choice: shelf.Choice, asked: dict[str, Any], set_
 
 
 def not_here(choice: shelf.Choice, absent: list[dict[str, Any]]) -> Trouble:
-    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
+    return Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=called(choice.model), files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:
