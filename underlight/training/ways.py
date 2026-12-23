@@ -71,7 +71,7 @@ def train_ways(
 
 def told(call: Call, job: state.Training, way: Way) -> dict[str, Any]:
     recipe = Recipe(**job.recipe)
-    steps = job.run.total if job.run else recipe.steps(max(1, len(job.kept_pictures)), values_of(job, way.about.name, card_size(job) or recipe.smallest_card))[0]
+    steps = job.run.total if job.run else recipe.steps(job.a_look, values_of(job, way.about.name, card_size(job) or recipe.smallest_card))[0]
     return {
         "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
         "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=f"{way.bytes / 1e9:.1f}"),
@@ -187,7 +187,7 @@ def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, sho
     files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in recipe.files.items() if role in told.bases[recipe.base].files}
     return trainers.Plan(
         about=told.place, trainer=told.name, version=copy.version, house=copy.house, base=recipe.base, python=str(copy.python or ""), source=str(copy.source), files=files, title=job.trigger or job.id,
-        values=now, total=run.total, save_every=run.save_every, look=one_look(max(1, len(job.kept_pictures)), now), pictures=str(state.folder(call, job.id) / "run" / "pictures"),
+        values=now, total=run.total, save_every=run.save_every, look=one_look(job.a_look, now), pictures=str(state.folder(call, job.id) / "run" / "pictures"),
         keys=recipe.keys(told.name), environment=copy.environment, shows=shows or [], ladder=recipe.ladder, ours=copy.ours, practice=copy.practice,
     )
 

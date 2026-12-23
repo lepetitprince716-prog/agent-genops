@@ -21,7 +21,10 @@ def label(call: Call, row: dict[str, Any]) -> str:
 def head(call: Call, job: state.Training, column: dict[str, Any], which: str) -> str:
     if which == "strengths":
         return call.say("training.sheet.strength", strength=column["id"])
-    return call.say("training.sheet.version", version=column["id"], step=job.version(column["version"]).step) if column["version"] else call.say("training.sheet.without")
+    if not column["version"]:
+        return call.say("training.sheet.without")
+    version = job.version(column["version"])
+    return f"{version.id}, {version.name}" if version.name else call.say("training.sheet.version", version=version.id, step=version.step)
 
 
 def lay(call: Call, job: state.Training, place: Path, which: str, sheet: state.Comparison) -> str:
@@ -54,7 +57,7 @@ def notes(call: Call, place: Path, sheet: state.Comparison) -> list[str]:
     known = read_json(place / "traits.json") or {}
     pictures = [picture for picture in job.kept_pictures if picture.file in known]
     copies = []
-    for row in sheet.rows:
+    for row in sheet.rows if pictures else ():
         best, alike = looking_over.nearest(imaging.traits(place / "sheet" / sheet.cells[f"{row['id']}/{last}"]), [known[p.file] for p in pictures])
         if alike > _FROM_THE_SET:
             copies.append(call.say("training.note.copy", idea=label(call, row), number=pictures[best].number))

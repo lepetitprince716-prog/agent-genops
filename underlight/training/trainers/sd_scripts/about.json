@@ -226,7 +226,21 @@
   "states": "style-step{step}-state",
   "states_whole": "random_states_*",
   "samples": "sample/style_{step}_*.png",
-  "ended": "model saved."
+  "ended": "model saved.",
+  "layers": "^lora_unet_.+\\.lora_down\\.weight$"
+ },
+ "installs": ["torch>=2.8 torchvision", "-r requirements.txt"],
+ "also": {
+  "epoch": "looks",
+  "epochs": "looks",
+  "max_train_epochs": "looks",
+  "save_every_n_epochs": "save_after_looks",
+  "train_batch_size": "batch",
+  "max_resolution": "resolution",
+  "unet_lr": "learning_rate",
+  "optimizer": "optimizer",
+  "LoRA_type": "network",
+  "caption_dropout_rate": "leave_out_words"
  },
  "goes_on": {"with": "resume", "counts_from": "zero", "hands": "whole"},
  "fetch": {

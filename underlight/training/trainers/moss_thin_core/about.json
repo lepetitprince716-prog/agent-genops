@@ -47,7 +47,8 @@
   "checkpointing": "moss.json:train.grad_checkpointing",
   "blocks_out": {"to": "moss.json:train.blocks_to_swap", "unless": [0]}
  },
- "reports": {"versions": "style_u{step}.safetensors"},
+ "reports": {"versions": "style_u{step}.safetensors", "layers": "^diffusion_model\\.layers\\.\\d+\\.proj\\..+\\.lora_A\\.weight$"},
+ "installs": [".[cache]"],
  "folder": "one",
  "goes_on": {"counts_from": "by_itself"},
  "fetch": {

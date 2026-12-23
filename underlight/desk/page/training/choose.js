@@ -4,6 +4,8 @@ import { act, kept, pictureAt, school, show, start } from './state.js'
 import { choice, main, paper, quiet, sheet, slip } from './parts.js'
 
 const PICTURES = /\.(png|jpe?g|webp|bmp|gif|tiff?|avif)$/i
+/** What people who trained before have lying beside their pictures. */
+const BESIDE = /(\.(txt|caption)|(^|\/)metadata\.jsonl)$/i
 const AT_ONCE = 4
 const SHOWN = 40
 const SHOWN_NARROW = 15
@@ -76,7 +78,7 @@ async function drop(event) {
 }
 
 async function inside(entry) {
-  if (entry.isFile) return [await new Promise((found, lost) => entry.file(found, lost))]
+  if (entry.isFile) return [await new Promise((found, lost) => entry.file(file => found(Object.assign(file, { inside: entry.fullPath })), lost))]
   const reader = entry.createReader(), found = []
   for (let some; (some = await new Promise((read, lost) => reader.readEntries(read, lost))).length;) found.push(...some)
   return (await Promise.all(found.map(inside))).flat()
@@ -90,7 +92,7 @@ function take(all, folder = '') {
   }
   school.dropped?.urls.forEach(URL.revokeObjectURL)
   school.trouble = null
-  school.dropped = { key: `${files.length} ${files[0].name} ${files.at(-1).name} ${files.at(-1).size}`, files, others: all.length - files.length, urls: files.slice(0, SHOWN).map(file => URL.createObjectURL(file)) }
+  school.dropped = { key: `${files.length} ${files[0].name} ${files.at(-1).name} ${files.at(-1).size}`, files, beside: all.filter(file => BESIDE.test(file.name)), others: all.filter(file => !PICTURES.test(file.name) && !BESIDE.test(file.name)).length, urls: files.slice(0, SHOWN).map(file => URL.createObjectURL(file)) }
   school.name ||= folder
   school.data.id ? hand() : show()
 }
@@ -98,14 +100,14 @@ function take(all, folder = '') {
 async function hand() {
   const { dropped, name, aim, data } = school
   const batch = Array.from(crypto.getRandomValues(new Uint8Array(8)), value => value.toString(16).padStart(2, '0')).join('')
-  const waiting = [...dropped.files]
+  const waiting = [...dropped.beside, ...dropped.files]
   dropped.sent = 0
   show()
   const carry = async () => {
     for (let file; (file = waiting.shift());) {
-      const answer = await fetch(`/underlight/training/incoming/${batch}?${new URLSearchParams({ name: file.name })}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: file })
+      const answer = await fetch(`/underlight/training/incoming/${batch}?${new URLSearchParams({ name: file.name, folder: (file.inside ?? file.webkitRelativePath).split('/').at(-2) ?? '' })}`, { method: 'POST', headers: { 'X-Underlight': '1' }, body: file })
       if (!answer.ok) throw new Error(String(answer.status))
-      dropped.sent++
+      if (!BESIDE.test(file.name)) dropped.sent++
       show()
     }
   }

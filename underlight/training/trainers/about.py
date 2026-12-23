@@ -44,7 +44,7 @@ class Base:
 
 @dataclass(frozen=True)
 class Reports:
-    """Names of files are seen from the folder of the start. `states_whole`: what lies in a kept state once it is complete."""
+    """Names of files are seen from the folder of the start. `states_whole`: what lies in a kept state once it is complete. `layers`: how a layer is called in a finished file."""
 
     bar: str = ""
     loss: str = ""
@@ -54,6 +54,7 @@ class Reports:
     states_whole: str = ""
     samples: str = ""
     ended: str = ""
+    layers: str = ""
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ class Tried:
 
 @dataclass(frozen=True)
 class About:
-    """`apart`: why we do not start it, although it is known. Then it says nothing about how."""
+    """`apart`: why we do not start it, although it is known. Then it says nothing about how. `installs`: what `pip install` is told inside its folder on an empty Linux computer, one start of pip after the other. `also`: other names for our words in old settings files."""
 
     name: str
     home: str
@@ -108,6 +109,8 @@ class About:
     stops: Stops | None = None
     goes_on: GoesOn | None = None
     fetch: dict[str, Any] | None = None
+    installs: list[str] = field(default_factory=list)
+    also: dict[str, str] = field(default_factory=dict)
     tried: list[Tried] = field(default_factory=list)
     apart: Literal["", "holds_queue"] = ""
     place: str = ""

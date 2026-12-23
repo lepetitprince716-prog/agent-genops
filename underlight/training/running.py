@@ -136,11 +136,12 @@ def _prepare(job: state.Training, recipe: Recipe, trainer: str, place: Path) -> 
     if not size:
         raise Trouble("training_card_too_small", base=recipe.base, needs=recipe.smallest_card, has=round(memory.total / 1024) if memory else 0)
     for picture in job.kept_pictures:
-        file = place / "run" / "pictures" / picture.file
-        if not file.exists():
-            link(place / "pictures" / picture.file, file)
-        write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
-    steps, apart = recipe.steps(len(job.kept_pictures), ways.values_of(job, trainer, size))
+        for again in range(job.turns(picture)):
+            file = place / "run" / "pictures" / (f"{Path(picture.file).stem}-{again + 1}{Path(picture.file).suffix}" if again else picture.file)
+            if not file.exists():
+                link(place / "pictures" / picture.file, file)
+            write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
+    steps, apart = recipe.steps(job.a_look, ways.values_of(job, trainer, size))
     return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=ways.card_name(), rehearsal=card.practising(), state="paused", why="new")))
 
 

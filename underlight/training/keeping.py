@@ -14,12 +14,12 @@ from typing import TYPE_CHECKING, Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from . import state
 from .files import write_json
+from .layers import LONGEST_HEADER
 
 if TYPE_CHECKING:
     from PIL import Image
 
 _FOLDER = "underlight"
-_LONGEST_HEADER = 100_000_000
 
 
 @operation(writes=True, offline=True)
@@ -51,7 +51,7 @@ def train_keep(
     file = _free(folder, title, job)
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        _write_clean(place / chosen.file, file, _notes(job, title, strength, face))
+        write_clean(place / chosen.file, file, _notes(job, title, strength, face))
         # The note other programs look for beside a style: its word and its strength.
         write_json(file.with_suffix(".json"), {"description": title, "sd version": job.recipe["base"], "activation text": job.trigger, "preferred weight": strength})
         if face:
@@ -108,21 +108,22 @@ def _notes(job: state.Training, title: str, strength: float, face: Image.Image |
     notes = {
         "modelspec.sai_model_spec": "1.0.0", "modelspec.title": title, "modelspec.architecture": f"{base}/lora", "ss_base_model_version": base,
         "modelspec.trigger_phrase": job.trigger, "modelspec.usage_hint": f"strength {strength:g}", "modelspec.license": job.recipe["licence"],
-        "underlight.recipe": f"{job.recipe['id']} {job.recipe['version']}", "underlight.pictures": str(len(job.kept_pictures)),
+        "underlight.recipe": f"{job.recipe['id']} {job.recipe['version']}", "underlight.pictures": str(len(job.kept_pictures) or ""),
     }
     if face:
         notes["modelspec.thumbnail"] = "data:image/jpeg;base64," + base64.b64encode(_jpeg(face, 256)).decode()
     return {key: value for key, value in notes.items() if value}
 
 
-def _write_clean(source: Path, target: Path, notes: dict[str, str]) -> None:
-    """The same weights byte for byte under a header of our own. The trainer's header holds its date, its settings and the name of the run."""
+def write_clean(source: Path, target: Path, notes: dict[str, str], names: dict[str, str] | None = None) -> None:
+    """The same weights byte for byte under a header of our own, with other `names` for the layers if they are given. The trainer's header holds its date, its settings and the name of the run."""
     with open(source, "rb") as given:
         length, = struct.unpack("<Q", given.read(8))
-        if not 2 <= length < _LONGEST_HEADER:
+        if not 2 <= length < LONGEST_HEADER:
             raise OSError("not a style file")
         tensors = json.loads(given.read(length))
         tensors.pop("__metadata__", None)
+        tensors = {(names or {}).get(name, name): layer for name, layer in tensors.items()}
         header = json.dumps({"__metadata__": notes, **tensors}, ensure_ascii=False, separators=(",", ":")).encode()
         header += b" " * (-len(header) % 8)
         draft = target.with_name(target.name + ".new")

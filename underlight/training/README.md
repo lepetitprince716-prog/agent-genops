@@ -37,6 +37,14 @@ Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). 
 
 After a change to `trainers/python-3.12.txt` run `python underlight/training/trainers/renew.py`. It writes `wheels.json` anew.
 
+## Out and back
+
+`train_take_out` writes a training into a folder for a computer with Linux and nothing but a terminal: pictures, descriptions, the settings of one trainer, `README.txt` and `start.sh`. Paths in the settings are seen from the folder; `start.sh` puts the full ones into `result/` and starts the trainer from there. It says what is missing, asks once, and the training goes on when the terminal is closed. What a trainer needs on an empty computer stands as `installs` in its `about.json`; without it, `start.sh` asks for a copy that is there already (`TRAINER=/folder`).
+
+`train_bring_back` takes finished files of any trainer. `layers.py` reads the base from the names and widths of the layers, `layers.json` holds what each base looks like. Names that ComfyUI passes over in silence are put right, the numbers stay byte for byte, and what the trainer noted in the file is left behind. Only `.safetensors`: opening the older kinds can run a program.
+
+Descriptions beside pictures (`.txt`, `.caption`, `metadata.jsonl`) come in as the person's own, and `10_name` folders with their repeats (`beside.py`). `train_recipe` takes the path of an old settings file as `like`; `trainers/old_settings.py` reads the rules of `about.json` backwards, and `also` there names what else such files call our words.
+
 ## A new recipe
 
 Add a file to `recipes/`. It names the base, how descriptions are written, and `values` in our words (`words_of_training.json`). `cards` holds what a size of card changes, `ladder` what is given up one after the other when the memory of the card does not do, `own` what one trainer needs besides. Files, terms and what the comparison draws with stand once per base in `bases.json`. `state` stays `trial` until a person has looked at a comparison and said yes; `source` says where the numbers come from.

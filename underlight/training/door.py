@@ -7,7 +7,7 @@ from typing import Any
 from aiohttp import web
 
 from ..hub.http_door import PAGE, ours
-from . import formats, imaging
+from . import beside, formats, imaging
 from .choosing import INCOMING
 
 _LARGEST = 400_000_000
@@ -30,9 +30,9 @@ def open_door(server: Any, home: Path) -> None:
     @ours
     async def incoming(request: web.Request) -> web.StreamResponse:
         batch, name = request.match_info["batch"], Path(request.query.get("name", "")).name
-        if request.headers.get("X-Underlight") != "1" or not batch.isalnum() or Path(name).suffix.lower() not in formats.SUFFIXES:
+        if request.headers.get("X-Underlight") != "1" or not batch.isalnum() or Path(name).suffix.lower() not in formats.SUFFIXES | set(beside.SUFFIXES) and name != beside.LIST:
             raise web.HTTPForbidden()
-        folder = home / INCOMING / batch
+        folder = home / INCOMING / batch / Path(request.query.get("folder", "")).name
         folder.mkdir(parents=True, exist_ok=True)
         target = next(path for n in range(1, 10000) if not (path := folder / (name if n == 1 else f"{Path(name).stem} {n}{Path(name).suffix}")).exists())
         size = 0

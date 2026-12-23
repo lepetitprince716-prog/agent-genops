@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import card, formats, state
+from . import beside, card, formats, state
 from .files import read_json, write_json
 from .recipes import Recipe, choose, recipes
 
@@ -35,8 +35,9 @@ def train_pictures(
     base: Annotated[str, "The model it is made for: anima (drawings), illustrious (drawings), krea2 (photographs and materials), moss (anything). Empty takes the first that this graphics card can train."] = "",
     may_see: Annotated[bool, "true: you look at the pictures and describe them. If you run in the cloud they are sent to you, and the person is asked about that. false: a small describer on this computer does it and you never see them."] = True,
     training: Annotated[str, "Add the pictures to this training instead of starting a new one."] = "",
+    trigger: Annotated[str, "The word that calls the style, if descriptions that lie beside the pictures begin with one already. It is taken off them and put before every one again."] = "",
 ) -> Answer:
-    """First of six steps to a style of the person's own (a LoRA): copy their pictures into a new training. Their own files stay as they are. The person confirms that the pictures are theirs or that they may use them."""
+    """First of six steps to a style of the person's own (a LoRA): copy their pictures into a new training. Descriptions that lie beside them (.txt, .caption, metadata.jsonl) and folders like 10_name with their repeats are taken over. Their own files stay as they are. The person confirms that the pictures are theirs or that they may use them."""
     sources = list(_pictures_in(_folder(folder)))
     if not sources:
         raise Trouble("training_no_pictures", folder=folder)
@@ -46,7 +47,7 @@ def train_pictures(
         job = state.read(call, training)
     else:
         recipe = recipe_for(call, aim, base)
-        job = state.new(call, name, aim, recipe.told(), recipe.trigger(_word(name)))
+        job = state.new(call, name, aim, recipe.told(), trigger.strip() or recipe.trigger(_word(name)))
     place = state.folder(call, job.id)
     known = {picture.source for picture in job.pictures}
     fresh = [source for source in sources if str(source) not in known]
@@ -61,6 +62,8 @@ def train_pictures(
         raise Trouble.again(ended.trouble)
     after = state.load(place)
     refused = [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in after.refused]
+    if theirs := [picture.words for picture in after.pictures if picture.written_by == "person"]:
+        told |= {"descriptions_taken_over": len(theirs), **({"all_begin_with": start, "ask": call.say("training.beside.trigger", word=start)} if (start := beside.common_start(theirs)) and not trigger else {})}
     return Answer({**told, "pictures": len(after.pictures), "not_taken": refused}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
 
 
@@ -93,6 +96,13 @@ def _folder(given: str) -> Path:
     return path
 
 
+def file_at(given: str) -> Path:
+    path = Path(given.strip().strip('"')).expanduser()
+    if not path.is_absolute() or not path.is_file():
+        raise Trouble("training_no_such_file", given=given)
+    return path
+
+
 def _pictures_in(path: Path) -> Iterator[Path]:
     if path.is_file():
         yield from [path] if path.suffix.lower() in formats.SUFFIXES else []
@@ -106,8 +116,9 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
     pictures = place / "pictures"
     pictures.mkdir(exist_ok=True)
     traits = read_json(place / "traits.json") or {}
+    job = state.load(place)
     fresh, refused, done = [], [], 0
-    number = max((p.number for p in state.load(place).pictures), default=0)
+    number = max((p.number for p in job.pictures), default=0)
 
     def keep() -> None:
         write_json(place / "traits.json", traits)
@@ -120,7 +131,7 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
             made = imaging.prepare(source, pictures / f"{number + 1:04d}", _AREA)
             traits[made.file] = imaging.traits(pictures / made.file)
             number += 1
-            fresh.append(state.Picture(number, made.file, str(source), made.width, made.height, made.changes))
+            fresh.append(state.Picture(number, made.file, str(source), made.width, made.height, made.changes, repeats=beside.repeats_of(source), **beside.as_theirs(beside.words_of(source), job.recipe["words"]["form"], job.trigger)))
         except imaging.Unreadable as why:
             refused.append({"source": str(source), "why": why.args[0]})
         except OSError as error:
@@ -134,4 +145,6 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
         if done % 50 == 0:
             keep()
     keep()
+    for batch in {place.parent / INCOMING / source.relative_to(place.parent / INCOMING).parts[0] for source in sources if source.is_relative_to(place.parent / INCOMING)}:
+        shutil.rmtree(batch, ignore_errors=True)
     return {"pictures": number}

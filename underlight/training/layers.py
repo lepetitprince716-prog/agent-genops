@@ -1,0 +1,121 @@
+"""What a finished file is, told from the names and sizes of its layers alone. Nothing in it is opened that could run."""
+from __future__ import annotations
+
+import json
+import re
+import struct
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+LONGEST_HEADER = 100_000_000
+_PART = re.compile(r"\.(lora_(?:down|up|A|B)(?:\.default)?\.weight|lora\.(?:down|up)\.weight|alpha|dora_scale|(?:hada|lokr|oft|boft|glora)_[\w.]+|diff|diff_b)$")
+_KINDS = (("lora_", "lora"), ("lora.", "lora"), ("hada_", "loha"), ("lokr_", "lokr"), ("oft_", "oft"))
+_INWARDS = re.compile(r"^(lora_down|lora_A|lora\.down|hada_w1_b)")
+_ROOTS = re.compile(r"^(lora_unet_|lora_transformer_|lycoris_|base_model\.model\.|model\.diffusion_model\.|diffusion_model\.|pipe\.(?:dit|unet)\.|transformer\.(?!blocks_)|unet\.|net\.)")
+_LOADS = ("lora_", "lycoris_", "diffusion_model.")
+_READER = re.compile(r"^(lora_te|text_encoder|te\d?[._]|lora_prior_te|conditioner\.)")
+_STEP_FOLDER = re.compile(r"^(?:global_)?(?:step|epoch)_?(\d+)$", re.I)
+_STEP = re.compile(r"(?:step|_s|_u)[-_]?(\d+)|[-_](\d{6,})$", re.I)
+
+
+class Unfit(ValueError):
+    """Why a file is no style we can take: a text `training.back.<why>`."""
+
+
+@dataclass(frozen=True)
+class Layers:
+    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `names`: what a layer is called in the file, and as ComfyUI finds it."""
+
+    base: str
+    base_name: str
+    network: str
+    rank: int
+    count: int
+    reader: bool
+    step: int
+    names: dict[str, str]
+
+
+@lru_cache(maxsize=None)
+def _bases() -> list[dict[str, Any]]:
+    return json.loads(Path(__file__).with_name("layers.json").read_text(encoding="utf-8"))["bases"]
+
+
+def name_of(base: str) -> str:
+    return next((one["is"] for one in _bases() if one["base"] == base), base)
+
+
+def any_is(found: Layers, pattern: str) -> bool:
+    return any(re.search(pattern, name) for name in found.names)
+
+
+def header(path: Path) -> tuple[dict[str, Any], dict[str, str]]:
+    """The layers and the notes of a file that is whole."""
+    if path.suffix.lower() != ".safetensors":
+        raise Unfit("could_run" if path.suffix.lower() in (".ckpt", ".pt", ".pth", ".bin", ".pkl") else "other_kind")
+    size = path.stat().st_size
+    try:
+        with open(path, "rb") as file:
+            length, = struct.unpack("<Q", file.read(8))
+            if not 2 <= length <= min(LONGEST_HEADER, size - 8):
+                raise ValueError
+            told = json.loads(file.read(length))
+        notes = told.pop("__metadata__", None) or {}
+        whole = 8 + length + max((layer["data_offsets"][1] for layer in told.values()), default=0)
+    except (struct.error, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise Unfit("damaged") from error
+    if whole != size:
+        raise Unfit("damaged")
+    return told, notes
+
+
+def read(path: Path) -> Layers:
+    told, notes = header(path)
+    split = {name: (name[:part.start()], part[1]) for name in told if (part := _PART.search(name))}
+    kinds = Counter(kind for _, part in split.values() for start, kind in _KINDS if part.startswith(start))
+    if not kinds or len(split) < len(told) / 2:
+        raise Unfit("no_style")
+    drawing = {name: layer for name, (layer, _) in split.items() if not _READER.match(layer)}
+    plain = {layer: _ROOTS.sub("", layer).replace(".", "_") for layer in set(drawing.values())}
+    inwards = {plain[layer]: told[name]["shape"] for name, layer in drawing.items() if _INWARDS.match(split[name][1])}
+    base = _base(set(plain.values()), inwards)
+    ranks = Counter(shape[0] for shape in inwards.values() if shape)
+    names = {name: _loaded(name, base["as"]) if name in drawing else name for name in told} if base else {}
+    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), _step(path, notes), names)
+
+
+def _base(layers: set[str], inwards: dict[str, list[int]]) -> dict[str, Any] | None:
+    found = []
+    for base in _bases():
+        hits = sum(bool(re.search(base["marks"], layer)) for layer in layers)
+        where, width = base.get("width", ("$^", 0))
+        if hits * 4 >= len(layers) and hits and all(shape[1] == width for layer, shape in inwards.items() if re.search(where, layer)):
+            found.append((hits, base))
+    return max(found, key=lambda one: one[0])[1] if found else None
+
+
+def _loaded(name: str, root: str) -> str:
+    """Some trainers write names that ComfyUI passes over without a word."""
+    if name.startswith(_LOADS):
+        return name
+    layer, part = name[:_PART.search(name).start()], _PART.search(name)[0]
+    layer = _ROOTS.sub("", layer)
+    return f"{root}{layer.replace('.', '_') if root.endswith('_') else layer}{part}"
+
+
+def _step(path: Path, notes: dict[str, str]) -> int:
+    """0 when neither the name, the folder nor the notes tell."""
+    if found := _STEP_FOLDER.match(path.parent.name):
+        return int(found[1])
+    if found := _STEP.search(path.stem):
+        return int(found[1] or found[2])
+    told = notes.get("ss_steps") or next((value for name, value in notes.items() if name.endswith("_step")), "")
+    if not told and notes.get("training_info"):
+        try:
+            told = json.loads(notes["training_info"]).get("step", "")
+        except (ValueError, AttributeError):
+            told = ""
+    return int(told) if str(told).isdigit() else 0

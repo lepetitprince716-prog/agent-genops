@@ -220,11 +220,15 @@ def judged(call: Call, job: state.Training, place: Path, which: str, sheet: stat
         told["version"] = best
         return Answer(told, Next("train_keep", {"training": job.id, "version": best, "name": job.name}, call.say("training.next.keep")))
     told["advice"] = call.say(f"training.advice.{next_try(job)}", kept=len(job.kept_pictures), enough=job.recipe["pictures"]["enough"])
+    if not job.kept_pictures:
+        return Answer(told, Next("train_bring_back", {"training": job.id, "files": ["..."]}, call.say("training.advice.brought")))
     return Answer(told, Next("train_again", {"training": job.id}, call.say("training.next.try_again")))
 
 
 def next_try(job: state.Training) -> str:
     """One change at a time, the likeliest cause first."""
+    if not job.kept_pictures:
+        return "brought"
     if len(job.kept_pictures) < job.recipe["pictures"]["enough"]:
         return "more_pictures"
     if any(picture.written_by == "describer" for picture in job.kept_pictures):

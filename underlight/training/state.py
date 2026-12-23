@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import secrets
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
@@ -20,7 +21,7 @@ Stage = Literal["check", "describe", "train", "compare", "keep", "kept"]
 class Picture:
     """A copy made for training. `source` is where it came from and never leaves this computer.
 
-    `words` is what the model reads, `means` the same in the person's language, `wish` a correction in that language that an AI has not taken up yet.
+    `repeats` is how often it is looked at for every look at one that counts once. `words` is what the model reads, `means` the same in the person's language, `wish` a correction in that language that an AI has not taken up yet.
     """
 
     number: int
@@ -34,13 +35,17 @@ class Picture:
     written_by: str = ""
     means: str = ""
     wish: str = ""
+    repeats: int = 1
 
 
 @dataclass(frozen=True)
 class Version:
+    """`name` is what the person's own file was called, for one that was trained elsewhere."""
+
     id: str
     step: int
     file: str
+    name: str = ""
 
 
 @dataclass(frozen=True)
@@ -139,6 +144,15 @@ class Training:
     @property
     def kept_pictures(self) -> tuple[Picture, ...]:
         return tuple(picture for picture in self.pictures if picture.kept)
+
+    def turns(self, picture: Picture) -> int:
+        """How often this one is looked at in one look at all. Only what differs between pictures counts."""
+        return picture.repeats // math.gcd(*(kept.repeats for kept in self.kept_pictures))
+
+    @property
+    def a_look(self) -> int:
+        """How many pictures one look at all of them takes, at least 1."""
+        return max(1, sum(map(self.turns, self.kept_pictures)))
 
     @property
     def stage(self) -> Stage:
