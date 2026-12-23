@@ -31,6 +31,8 @@ unittest.main(module=None, testLoader=Loader())
 """
 # These take minutes and run beside their part instead of in it.
 APART = ("cards/tour",)
+# The longest begin first, and two computers get as much of them each.
+LONGEST = ("desk", "cards", "training", "canvas/cwc", "drawings", "poster")
 
 
 def suites(part: str) -> list[tuple[str, Path, list[str]]]:
@@ -44,6 +46,10 @@ def suites(part: str) -> list[tuple[str, Path, list[str]]]:
         if tests or (name == part and not runners):
             found.append((name, HERE.parent, ["-c", WATCHED, str(LIMIT), *(".".join(path.relative_to(HERE.parent).with_suffix("").parts) for path in tests or [HERE / part])]))
     return found
+
+
+def longest_first(found: list[tuple[str, Path, list[str]]]) -> list[tuple[str, Path, list[str]]]:
+    return sorted(found, key=lambda suite: LONGEST.index(suite[0]) if suite[0] in LONGEST else len(LONGEST))
 
 
 def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
@@ -79,7 +85,7 @@ def main() -> int:
     parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
-        for name, seconds, good, text in pool.map(run, [suite for part in parts for suite in suites(part)][asked.share]):
+        for name, seconds, good, text in pool.map(run, longest_first([suite for part in parts for suite in suites(part)])[asked.share]):
             print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)
             if not good:
                 failed.append(name)
