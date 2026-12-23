@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..cards import on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, places, sheets
-from . import carried, gist, making, running, steps, work
-from .own_card import FOLDER, OwnCard, look_again
+from ..hub import Answer, Call, Next, Repair, Trouble, events, near, operation, places, sheets
+from . import carried, changing, gist, making, needs, running, steps, work
+from .own_card import FOLDER, OwnCard, look_again, plainly
 
 _CARD = "The id of the card. Empty: the one made last."
 _NAME = "card.{}.name"
@@ -84,6 +84,99 @@ def _step_said(call: Call, step: dict[str, Any]) -> str:
     return f"{call.say(_NAME.format(step['card']))}: {words[:80]}{asks}"
 
 
+@operation()
+def read_card(call: Call, card: Annotated[str, _CARD] = "") -> Answer:
+    """A card of the person's own in full, before it is changed: what stands outside, every setting inside with its value and reach, its steps, its models, and where it comes from."""
+    its = _own(call, card)
+    draft = changing.Draft(call, its)
+    told = {"card": its.id, "name": its.own["name"], "promise": its.own.get("promise", ""), "envelope": its.envelope, "outside": _outside(its), "changes_that_can_be_taken_back": len([*(draft.folder / "before").glob("*.json")])}
+    if its.steps:
+        told["steps"] = [f"{number}. {_step_said(call, step)}; {', '.join(f'{name} {value}' for name, value in step['settings'].items() if not isinstance(value, (dict, list)))}" for number, step in enumerate(its.steps, 1)]
+    if draft.graph:
+        told["inside"] = [f"{knob['id']}: {str(knob['value'])[:60]}" + (f", {knob['low']:g} to {knob['high']:g}" if knob["kind"] == "number" else "") + (f" ({its.own['called'][knob['id']]['of']})" if its.own["called"].get(knob["id"], {}).get("of") else "") for knob in its.own["inside"]]
+        told["models"] = [f"{model.file}: {'here' if model.here else 'missing'}" for model in needs.models(*its.known_nodes(call))]
+    if source := {name: value for name, value in its.own.get("from", {}).items() if name != "said"}:
+        told["from"] = source
+    return Answer(told, Next("change_card", {"card": its.id}, call.say("workshop.next.change")))
+
+
+@operation(writes=True)
+def change_card(
+    call: Call,
+    card: Annotated[str, _CARD] = "",
+    outside: Annotated[list[str], "Settings to put on the outside, by their ids from read_card. Five at most stand there; size counts as one."] = [],
+    inside: Annotated[list[str], "Settings the person never turns: they go inside and keep their value."] = [],
+    always: Annotated[dict[str, Any], 'A value for good: {"shape": "square"}, {"steps": 12}. It goes inside with it, unless it is named in outside too: then it is what the card starts with.'] = {},
+    models: Annotated[dict[str, str], "Another file in the place of one, both by name: the way out when nobody can get a model. Tell the person."] = {},
+    styles: Annotated[list[dict[str, Any]], 'Styles it wears every time, [{"id": "...", "strength": 0.8}], found with find_things. [{"id": "none"}] takes them off.'] = [],
+    then: Annotated[dict[str, Any], 'A step at the end: {"card": "...", "settings": {...}, "words": "..."}, such as enlarging.'] = {},
+    drop_step: Annotated[int, "The number of a step to leave out for good."] = 0,
+    called: Annotated[dict[str, str], 'Other names: {"name": "...", "promise": "...", "steps": "..."}. A setting keeps its real name unless the person wants another.'] = {},
+    envelope: Annotated[str, "Another envelope."] = "",
+    writing: Annotated[str, "New lines for the AI that writes for it."] = "",
+) -> Answer:
+    """Change a card of the person's own by what they say about it. Every change can be taken back with undo_change. Older sheets stay as they are."""
+    its = _own(call, card)
+    draft = changing.Draft(call, its)
+    if outside or inside or always:
+        changing.put(draft, outside, inside, always)
+    if models:
+        changing.stand_in(draft, models)
+    if styles:
+        changing.each_time(draft, [] if styles == [{"id": "none"}] else styles)
+    if drop_step:
+        changing.drop_step(draft, drop_step)
+    if then:
+        changing.add_step(draft, str(then.get("card", "")), dict(then.get("settings") or {}), str(then.get("words", "")))
+    for name, said in called.items():
+        if name in ("name", "promise"):
+            draft.own[name] = said.strip()
+        else:
+            draft.own.setdefault("called", {}).setdefault(name, {"is": name})["said"] = said.strip()
+    if envelope:
+        if envelope not in shelf.ENVELOPES:
+            raise Trouble("not_a_choice", argument="envelope", given=envelope, choices=", ".join(shelf.ENVELOPES))
+        draft.card["envelope"] = envelope
+    if writing:
+        draft.own["writing"] = writing.strip()
+    draft.keep()
+    return _changed(call, its.id)
+
+
+@operation(writes=True)
+def undo_change(call: Call, card: Annotated[str, _CARD] = "") -> Answer:
+    """Take the last change of a card back. Once more takes back the one before it."""
+    its = _own(call, card)
+    if not changing.Draft(call, its).take_back():
+        raise Trouble("nothing_to_take_back", card=its.own["name"])
+    return _changed(call, its.id)
+
+
+def _changed(call: Call, id: str) -> Answer:
+    look_again()
+    events.tell("cards", card=id)
+    its = shelf.card(id)
+    told = {"card": id, "name": its.own["name"], "outside": _outside(its), **({"steps": [_step_said(call, step) for step in its.steps]} if its.steps else {})}
+    return Answer(told, Next("make", {"card": id, **({"prompt": "..."} if "idea" in its.takes else {})}, call.say("workshop.next.use")))
+
+
+def _outside(card: OwnCard) -> list[str]:
+    """What stands there with the value the card starts with."""
+    tested = card.tested(card.choices[0])
+    return [*(f"{dial.id} {tested[dial.id]}" for dial in card.choices[0].dials), *(f"{control.id} {control.default}" for control in card.own_controls() if control.kind != "seed")]
+
+
+def _own(call: Call, card: str) -> OwnCard:
+    own = {id: each for id, each in shelf.cards().items() if isinstance(each, OwnCard)}
+    if not own:
+        raise Trouble("no_own_card", Repair("read_workflow", {"file": "..."}))
+    if not card:
+        return max(own.values(), key=lambda each: (call.places.data / FOLDER / each.id / "card.json").stat().st_mtime)
+    if card not in own:
+        raise Trouble("not_an_own_card" if card in shelf.cards() else "unknown_card", given=card, nearest=", ".join(near(card, own)))
+    return own[card]
+
+
 @operation(writes=True)
 def skip_step(call: Call, sheet: Annotated[str, "Empty: the last one."] = "") -> Answer:
     """A card that runs several steps waits for a hand, or could not do one: leave this step out and go on with the next."""
@@ -128,20 +221,6 @@ def keep(call: Call, id: str, card: dict[str, Any], graph: dict[str, Any] | None
     places.write(folder / "card.json", plainly(card))
     look_again()
     events.tell("cards", card=id)
-
-
-def plainly(data: Any, deep: int = 3) -> str:
-    """JSON one reads at a glance: a line for each thing, short lists beside each other."""
-    def written(value: Any, level: int) -> str:
-        short = json.dumps(value, ensure_ascii=False)
-        if not isinstance(value, (dict, list)) or not value or level >= deep or len(short) <= 110 and level > 0:
-            return short
-        pad = " " * (level + 1)
-        inside = [f"{pad}{json.dumps(name, ensure_ascii=False)}: {written(each, level + 1)}" for name, each in value.items()] if isinstance(value, dict) else [f"{pad}{written(each, level + 1)}" for each in value]
-        ends = "{}" if isinstance(value, dict) else "[]"
-        return f"{ends[0]}\n" + ",\n".join(inside) + f"\n{' ' * level}{ends[1]}"
-
-    return written(data, 0) + "\n"
 
 
 def free_id(name: str) -> str:

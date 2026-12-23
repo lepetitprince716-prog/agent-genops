@@ -65,5 +65,14 @@
  "workshop.steps.stuck": "Step {number} of {of} could not begin.",
  "workshop.steps.done": "Every step is done. The same steps for another idea: make(card=\"{card}\").",
  "trouble.no_steps_yet": "Nothing was drawn on \"{sheet}\" yet, so there are no steps to keep.",
- "trouble.no_step_waits": "No step is waiting on \"{sheet}\"."
+ "trouble.no_step_waits": "No step is waiting on \"{sheet}\".",
+ "workshop.next.change": "Change what they asked for, and nothing else.",
+ "trouble.steps_inside_steps": "\"{card}\" cannot be a step of itself.",
+ "trouble.no_such_step": "There is no step {given} that could be left out. This card has {count}.",
+ "trouble.no_such_model_in_it": "\"{card}\" does not use a file called {given}.",
+ "trouble.no_file_in_steps": "\"{card}\" is made of several cards and has no model file of its own. Change the card that uses the file.",
+ "trouble.nothing_to_take_back": "\"{card}\" is as it was made. There is no change to take back.",
+ "trouble.no_own_card": "There is no card of your own yet.",
+ "trouble.no_own_card.read_workflow": "Read a workflow",
+ "trouble.not_an_own_card": "{given} came with the desk and stays as it is. A card made of what you do with it can be changed: keep the steps on a sheet as a card."
 }

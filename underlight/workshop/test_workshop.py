@@ -338,5 +338,80 @@ class Steps(Bench):
             desk.skip_step(self.chat, sheet)
 
 
+class Changing(Bench):
+    def setUp(self):
+        super().setUp()
+        self.card = self.made(outside=["size", "cfg", "steps"]).id
+
+    def change(self, **given):
+        return desk.change_card(self.chat, self.card, **given).result
+
+    def graph(self, **settings):
+        card = shelf.card(self.card)
+        return card.graph(card.choices[0], card.settings({"seed": 7, **settings}, card.choices[0]))
+
+    def test_a_setting_comes_out_and_moves_only_what_it_belongs_to(self):
+        self.assertIn("lora_strength 0.6", self.change(outside=["lora_strength"])["outside"])
+        before, after = self.graph(), self.graph(lora_strength=0.3)
+        self.assertEqual([(name, port) for name in after for port, value in after[name]["inputs"].items() if before[name]["inputs"][port] != value], [("lora_loader_model_only", "strength_model")])
+        shown = [item["control"] for item in shelf.card(self.card).recipe(shelf.card(self.card).choices[0])["cards"]["draw"]["show"]]
+        self.assertEqual(shown, ["prompt", "width", "height", "cfg", "steps", "lora_strength", "seed"])
+
+    def test_a_setting_nobody_turns_goes_inside_and_keeps_its_value(self):
+        self.assertNotIn("cfg", " ".join(self.change(inside=["cfg"])["outside"]))
+        self.assertEqual(self.graph()["ksampler"]["inputs"]["cfg"], 7)
+        self.assertIn("cfg: 7, 1 to 15", " ".join(desk.read_card(self.chat, self.card).result["inside"]))
+
+    def test_always_square_is_square_and_can_no_longer_be_turned(self):
+        self.change(always={"shape": "square"})
+        paper = self.graph()["empty_latent_image"]["inputs"]
+        self.assertEqual(paper["width"], paper["height"])
+        with self.assertRaises(Trouble):
+            drawing.make(self.chat, prompt="a heron", card=self.card, settings={"width": 900})
+
+    def test_a_value_named_in_both_is_where_the_card_starts(self):
+        self.assertIn("steps 12", self.change(always={"steps": 12}, outside=["steps"])["outside"])
+
+    def test_every_change_is_taken_back_one_after_the_other(self):
+        first = desk.read_card(self.chat, self.card).result
+        self.change(outside=["lora_strength"])
+        second = desk.read_card(self.chat, self.card).result
+        self.change(always={"shape": "square"}, called={"name": "Square birds"})
+        self.assertEqual(self.chat.say(f"card.{self.card}.name"), "Square birds")
+        for before in (second, first):
+            desk.undo_change(self.chat, self.card)
+            self.assertEqual({**desk.read_card(self.chat, self.card).result, "changes_that_can_be_taken_back": 0}, {**before, "changes_that_can_be_taken_back": 0})
+        with self.assertRaises(Trouble):
+            desk.undo_change(self.chat, self.card)
+
+    def test_another_model_stands_in_for_one_that_nobody_has(self):
+        self.nodes["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"] = [["other-v1.safetensors"]]
+        with self.assertRaises(Trouble) as told:
+            drawing.make(self.chat, prompt="a heron", card=self.card)
+        self.assertEqual(told.exception.repairs[0].do, "change_card")
+        self.change(models={"paper-v2.safetensors": "other-v1.safetensors"})
+        self.assertTrue(drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"])
+        self.assertEqual(desk.read_card(self.chat, self.card).result["models"][0], "other-v1.safetensors: here")
+
+    def test_a_step_at_the_end_follows_by_itself(self):
+        read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]
+        enlarges = desk.make_card(self.chat, name="Bigger", workflow=read, outside=["upscale"]).result["card"]
+        self.change(then={"card": enlarges, "settings": {"upscale": 3}})
+        sheet = drawing.make(self.chat, prompt="a heron", card=self.card).result["sheet"]
+        self.where.output.mkdir()
+        Image.new("RGB", (9, 6)).save(self.where.output / "a.png")
+        sheets.change(self.chat, sheet, "v1", state="done", picture="a.png", pieces=(sheets.Piece("a.png"),), width=9, height=6)
+        running.hear(self.chat, sheet, "v1")
+        self.assertEqual([(v.card, v.settings.get("upscale")) for v in sheets.read(self.chat, sheet).versions], [(self.card, None), (enlarges, 3)])
+        self.change(drop_step=2)
+        self.assertEqual(shelf.card(self.card).steps, ())
+
+    def test_what_came_with_the_desk_is_not_changed(self):
+        for card, code in (("circle_it", "not_an_own_card"), ("nothing", "unknown_card")):
+            with self.assertRaises(Trouble) as told:
+                desk.change_card(self.chat, card, inside=["cfg"])
+            self.assertEqual(told.exception.code, code)
+
+
 if __name__ == "__main__":
     unittest.main()

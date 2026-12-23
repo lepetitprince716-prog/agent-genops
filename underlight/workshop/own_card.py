@@ -4,12 +4,13 @@ from __future__ import annotations
 import json
 import logging
 import time
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from ..cards import shelf
-from ..hub import Call, Repair, Trouble, texts
+from ..hub import Answer, Call, Repair, Trouble, texts
 from ..hub.places import Places
 from . import needs
 
@@ -33,6 +34,8 @@ class OwnCard(shelf.Card):
     """`own` is what no card of ours has: its names in the person's words, where it comes from, what lies inside."""
 
     own: dict[str, Any] = field(default_factory=dict)
+    steps: tuple[dict[str, Any], ...] = ()
+    """What it does one after the other, when that is more than its own drawing."""
 
     @property
     def is_own(self) -> bool:
@@ -40,7 +43,7 @@ class OwnCard(shelf.Card):
 
     def ready(self, call: Call, choice: shelf.Choice) -> None:
         """Nothing is drawn while a node or a file is missing. It is said what, and how it comes."""
-        graph, definitions = self._known(call)
+        graph, definitions = self.known_nodes(call)
         if strangers := sorted({node["class_type"] for node in graph.values()} - definitions.keys()):
             packs = needs.packs(None, graph, definitions, tuple(strangers))
             repairs = [Repair("add_pack", {"pack": pack.offer}) for pack in packs if pack.offer]
@@ -51,6 +54,20 @@ class OwnCard(shelf.Card):
                 raise Trouble("own_card_lacks_model", Repair("get_ready", {"model": model.bundle}), card=self.own["name"], file=model.file, size=model.size)
             raise Trouble("own_card_lacks_file", Repair("change_card", {"card": self.id, "models": {model.file: model.like[0] if model.like else "..."}}), card=self.own["name"], file=model.file, folder=model.folder or "models", like=", ".join(model.like) or "-")
 
+    def settings(self, given: Mapping[str, Any], choice: shelf.Choice, *more: Any, **named: Any) -> dict[str, Any]:
+        """A card may wear a style of its own. Whoever names styles, or none, has the say."""
+        return super().settings({**self.own.get("wears", {}), **given}, choice, *more, **named)
+
+    def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
+        from . import running, steps
+
+        return steps.draw(self, call, given, held) if self.steps and not running.one_step.get() else None
+
+    def timed(self, call: Call, *each: dict[str, Any]) -> float | None:
+        from . import running, steps
+
+        return steps.timed(self, call, each[0] if each else {}) if self.steps and not running.one_step.get() else None
+
     def in_comfy(self, call: Call, choice: shelf.Choice, graph: dict[str, Any]) -> dict[str, Any]:
         definitions = needs.installed(call, {node["class_type"] for node in graph.values()})
         return needs.renamed(graph, needs.models(graph, definitions))
@@ -58,7 +75,7 @@ class OwnCard(shelf.Card):
     def described(self, graph: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
         return described(graph, definitions)
 
-    def _known(self, call: Call) -> tuple[dict[str, Any], dict[str, Any]]:
+    def known_nodes(self, call: Call) -> tuple[dict[str, Any], dict[str, Any]]:
         graph = {name: node for name, node in self._file(self.choices[0]).items() if name != "_sheet"}
         return graph, needs.installed(call, {node["class_type"] for node in graph.values()})
 
@@ -120,6 +137,20 @@ def _stage(stage: dict[str, str], language: str) -> str:
         return plain(stage["said"])
     kind, _, number = stage["usual"].partition(" ")
     return " ".join(filter(None, (texts.load(language)[f"workshop.stage.{kind}"], number)))
+
+
+def plainly(data: Any, deep: int = 3) -> str:
+    """JSON one reads at a glance: a line for each thing, short lists beside each other."""
+    def written(value: Any, level: int) -> str:
+        short = json.dumps(value, ensure_ascii=False)
+        if not isinstance(value, (dict, list)) or not value or level >= deep or len(short) <= 110 and level > 0:
+            return short
+        pad = " " * (level + 1)
+        inside = [f"{pad}{json.dumps(name, ensure_ascii=False)}: {written(each, level + 1)}" for name, each in value.items()] if isinstance(value, dict) else [f"{pad}{written(each, level + 1)}" for each in value]
+        ends = "{}" if isinstance(value, dict) else "[]"
+        return f"{ends[0]}\n" + ",\n".join(inside) + f"\n{' ' * level}{ends[1]}"
+
+    return written(data, 0) + "\n"
 
 
 def plain(words: str) -> str:
@@ -184,7 +215,8 @@ def read(data: dict[str, Any], path: Path) -> OwnCard:
     data = {name: value for name, value in data.items() if name != "own"}
     card = shelf.from_json(data, path.parent)
     choices = tuple(OwnChoice(**{**vars(choice), "how": _how(own)}) for choice in card.choices)
-    return OwnCard(**{**vars(card), "id": path.parent.name, "choices": choices}, own=own)
+    steps = ({"card": path.parent.name, "model": "own", "settings": {}}, *own["then"]) if own.get("then") else ()
+    return OwnCard(**{**vars(card), "id": path.parent.name, "choices": choices}, own=own, steps=steps)
 
 
 def _how(own: dict[str, Any]) -> str:

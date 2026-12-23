@@ -57,7 +57,6 @@ def _for_another(what: str | None, value: Any) -> Any:
 class OwnSteps(OwnCard):
     """Outside it is the card of its first step, with the settings that step had. The others follow by themselves."""
 
-    steps: tuple[dict[str, Any], ...] = ()
     first: shelf.Card | None = None
 
     def _file(self, choice: shelf.Choice) -> dict[str, Any]:
@@ -68,11 +67,7 @@ class OwnSteps(OwnCard):
         return {**first, **{name: value for name, value in self.steps[0]["settings"].items() if name in first}}
 
     def ready(self, call: Call, choice: shelf.Choice) -> None:
-        """Nobody waits for the third step to hear that its model is missing."""
-        for card, its, _ in self._each():
-            card.ready(call, its)
-            if its.model and (absent := missing(call, its.model)):
-                raise drawing.not_here(its, absent)
+        ready(self, call)
 
     def in_comfy(self, call: Call, choice: shelf.Choice, graph: dict[str, Any]) -> dict[str, Any]:
         return self.first.in_comfy(call, self.first.choice(self.steps[0]["model"]), graph)
@@ -86,43 +81,69 @@ class OwnSteps(OwnCard):
         known = self.first.words(language) if isinstance(self.first, OwnCard) else {key: text for key, text in texts.load(language).items() if key.startswith(first)}
         model = known.get(f"{first}model.{self.steps[0]['model']}", "")
         title = texts.load(language)["workshop.knob.title"]
-        mine = {"name": plain(self.own["name"]), "promise": plain(self.own.get("promise") or self.own["name"]), "line": plain(self.own.get("promise") or self.own["name"]), "model.own": model, "title": title}
+        later = {name: f"{_dial(setting, language)} ({_name(self.steps[int(number) - 1]['card'], language)})" for name in self.own.get("out", ()) for setting, _, number in [name.rpartition("_")]}
+        mine = {**later, "name": plain(self.own["name"]), "promise": plain(self.own.get("promise") or self.own["name"]), "line": plain(self.own.get("promise") or self.own["name"]), "model.own": model, "title": title}
         return {**{f"card.{self.id}.{key.removeprefix(first)}": text for key, text in known.items()}, **{f"card.{self.id}.{key}": text for key, text in mine.items()}}
-
-    def _each(self) -> list[tuple[shelf.Card, shelf.Choice, dict[str, Any]]]:
-        return [(card, card.choice(step["model"]), step) for step in self.steps for card in [shelf.card(step["card"])]]
-
-    def timed(self, call: Call, *each: dict[str, Any]) -> float:
-        """All steps together. Nothing is said when one of them never ran here."""
-        settings = each[0] if each else {}
-        seconds = [timing.expected(call, card, choice, {**step["settings"], **(settings if step is self.steps[0] else {})}) for card, choice, step in self._each()]
-        return round(sum(seconds), 1) if all(seconds) else 0
-
-    def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer:
-        self.ready(call, self.choices[0])
-        first, mine = self.steps[0], self._split(given["settings"])
-        paper = sheets.read(call, given["sheet"]) if given["sheet"] or takes.needs_sheet(self.first.takes) else None
-        words = {} if given["idea"] or given["prompt"] or not paper else {name: first.get(name, "") for name in ("idea", "prompt", "written_by", "added")}
-        said = [*given["asked_for"], *(given["settings"] if call.door == "page" else ())]
-        asked = {**given, **words, "card": first["card"], "model": first["model"], "sheet": paper.id if paper else "", "asked_for": [], "settings": {**first["settings"], **mine.get(0, {})}}
-        answer = drawing.draw(call, asked, [name for name in dict.fromkeys([*(held or ()), *said]) if name not in _NOT_FIRST])
-        if "sheet" not in answer.result:  # an AI has not written yet, so it gets the card to write by
-            again = {name: value for name, value in answer.next.given.items() if name not in ("model", "settings")}
-            return replace(answer, next=replace(answer.next, given={**again, "card": self.id, **({"settings": given["settings"]} if given["settings"] else {})}))
-        running.begin(call, answer.result["sheet"], self.id, answer.result["version"], {str(number): settings for number, settings in mine.items() if number})
-        by_hand = [step.get("idea", "") for step in self.steps if step.get("hand")]
-        return Answer({**answer.result, "card": self.id, "steps": len(self.steps), **({"then_asks_for_a_place": by_hand} if by_hand else {})}, answer.next)
-
-    def _split(self, settings: dict[str, Any]) -> dict[int, dict[str, Any]]:
-        """Settings by the step they belong to. `title` is what the step says that sets letters."""
-        parts: dict[int, dict[str, Any]] = {0: {name: value for name, value in settings.items() if name not in _NOT_FIRST}}
-        for number, step in enumerate(self.steps):
-            if "title" in settings and "poster" in step["settings"]:
-                parts.setdefault(number, {})["poster"] = {**step["settings"]["poster"], "words": str(settings["title"])}
-        return parts
 
 
 _NOT_FIRST = ("title",)
+
+
+def _dial(setting: str, language: str) -> str:
+    return texts.load(language).get(f"cards.dial.{setting}", setting)
+
+
+def _name(card: str, language: str) -> str:
+    return texts.load(language).get(f"card.{card}.name", card)
+
+
+def _each(card: OwnCard) -> list[tuple[shelf.Card, shelf.Choice, dict[str, Any]]]:
+    return [(its, its.choice(step["model"]), step) for step in card.steps for its in [shelf.card(step["card"])]]
+
+
+def timed(card: OwnCard, call: Call, settings: Mapping[str, Any]) -> float:
+    """All steps together. Nothing is said when one of them never ran here."""
+    with running.alone():
+        seconds = [timing.expected(call, its, choice, {**step["settings"], **(settings if step is card.steps[0] else {})}) for its, choice, step in _each(card)]
+    return round(sum(seconds), 1) if all(seconds) else 0
+
+
+def ready(card: OwnCard, call: Call) -> None:
+    """Nobody waits for the third step to hear that its model is missing."""
+    for its, choice, _ in _each(card):
+        its.ready(call, choice)
+        if choice.model and (absent := missing(call, choice.model)):
+            raise drawing.not_here(choice, absent)
+
+
+def draw(card: OwnCard, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer:
+    with running.alone():
+        ready(card, call)
+        first, mine = card.steps[0], _split(card, given["settings"])
+        paper = sheets.read(call, given["sheet"]) if given["sheet"] or takes.needs_sheet(card.takes) else None
+        words = {} if given["idea"] or given["prompt"] or not paper else {name: first[name] for name in ("idea", "prompt", "written_by", "added") if name in first}
+        said = [*given["asked_for"], *(given["settings"] if call.door == "page" else ())]
+        asked = {**given, **words, "card": first["card"], "model": first["model"], "sheet": paper.id if paper else "", "asked_for": [], "settings": {**first["settings"], **mine.get(0, {})}}
+        answer = drawing.draw(call, asked, [name for name in dict.fromkeys([*(held or ()), *said]) if name in mine.get(0, {}) or name in first["settings"]])
+        if "sheet" not in answer.result:  # an AI has not written yet, so it gets the card to write by
+            again = {name: value for name, value in answer.next.given.items() if name not in ("model", "settings")}
+            return replace(answer, next=replace(answer.next, given={**again, "card": card.id, **({"settings": given["settings"]} if given["settings"] else {})}))
+        running.begin(call, answer.result["sheet"], card.id, answer.result["version"], {str(number): settings for number, settings in mine.items() if number})
+    by_hand = [step.get("idea", "") for step in card.steps if step.get("hand")]
+    return Answer({**answer.result, "card": card.id, "steps": len(card.steps), **({"then_asks_for_a_place": by_hand} if by_hand else {})}, answer.next)
+
+
+def _split(card: OwnCard, settings: dict[str, Any]) -> dict[int, dict[str, Any]]:
+    """Settings by the step they belong to. `title` is what the step says that sets letters, and `denoise_2` belongs to the second step."""
+    later = {name: (number, setting) for name in card.own.get("out", ()) for setting, _, number in [name.rpartition("_")]}
+    parts: dict[int, dict[str, Any]] = {0: {name: value for name, value in settings.items() if name not in _NOT_FIRST and name not in later}}
+    for name, (number, setting) in later.items():
+        if name in settings:
+            parts.setdefault(int(number) - 1, {})[setting] = settings[name]
+    for number, step in enumerate(card.steps):
+        if "title" in settings and "poster" in step["settings"]:
+            parts.setdefault(number, {})["poster"] = {**step["settings"]["poster"], "words": str(settings["title"])}
+    return parts
 
 
 def of_file(data: dict[str, Any], folder: Path, known: Mapping[str, shelf.Card]) -> OwnSteps:
@@ -130,11 +151,26 @@ def of_file(data: dict[str, Any], folder: Path, known: Mapping[str, shelf.Card])
     own = data["own"]
     steps = tuple(own["steps"])
     first = known[steps[0]["card"]]
-    choice, kept = first.choice(steps[0]["model"]), steps[0]["settings"]
+    choice, kept, hidden = first.choice(steps[0]["model"]), steps[0]["settings"], {*own.get("hidden", ())}
     title = next((step["settings"]["poster"]["words"] for step in steps if "poster" in step["settings"]), None)
-    controls = (*(replace(control, default=kept.get(control.id, control.default), only_for=("own",) if control.only_for and choice.id in control.only_for else control.only_for) for control in first.controls), *([shelf.Control("title", "words", title)] if title is not None else []))
-    mine = OwnChoice(**{**{name: getattr(choice, name) for name in shelf.Choice.__dataclass_fields__}, "id": "own", "how": choice.advice, "seconds": {}})
+    controls = [replace(control, default=kept.get(control.id, control.default), only_for=("own",) if choice.id in control.only_for else control.only_for) for control in first.controls if control.id not in hidden and not {*first.real_names(control.id, choice)} & hidden]
+    controls += [shelf.Control("title", "words", title)] if title is not None and "title" not in hidden else []
+    controls += [_later(steps, name, known) for name in own.get("out", ())]
+    mine = OwnChoice(**{**{name: getattr(choice, name) for name in shelf.Choice.__dataclass_fields__}, "id": "own", "how": choice.advice, "seconds": {}, "dials": tuple(dial for dial in choice.dials if dial.id not in hidden)})
     return OwnSteps(
-        folder.name, data["envelope"], {name: what for name, what in first.takes.items() if what not in ("areas", "colours")}, known[steps[-1]["card"]].gives, controls, (mine,), folder,
+        folder.name, data["envelope"], {name: what for name, what in first.takes.items() if what not in ("areas", "colours")}, known[steps[-1]["card"]].gives, tuple(controls), (mine,), folder,
         own=own, steps=steps, first=first,
     )
+
+
+def _later(steps: tuple[dict[str, Any], ...], name: str, known: Mapping[str, shelf.Card]) -> shelf.Control:
+    """A number of a later step on the outside. It is a control of the card, because the first step's model does not have it."""
+    setting, _, number = name.rpartition("_")
+    step = steps[int(number) - 1]
+    card = known[step["card"]]
+    choice = card.choice(step["model"])
+    dial = choice.dial(setting) or card.own_dial(setting)
+    value = step["settings"].get(setting, card.tested(choice).get(setting))
+    if dial is None:
+        return shelf.Control(name, "switch", bool(value))
+    return shelf.Control(name, "number", value, low=dial.low, high=dial.high, step=dial.step) if dial.is_number else shelf.Control(name, "choice", value, options={option: {name: option} for option in dial.tried})

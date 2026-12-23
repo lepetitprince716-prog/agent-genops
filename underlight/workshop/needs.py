@@ -108,6 +108,11 @@ def _bare(name: str) -> str:
     return re.sub(r"[^a-z0-9.]", "", plain(name).lower())
 
 
+def options(definitions: Definitions, kind: str, port: str) -> list[str] | None:
+    said = next((group[port] for group in (definitions.get(kind, {}).get("input") or {}).values() if isinstance(group, dict) and port in group), None)
+    return _options(said)
+
+
 def _options(said: Any) -> list[str] | None:
     """The list of files a node offers. None when it is no list, so that a plain text with a dot in it is left alone."""
     if not said:

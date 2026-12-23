@@ -65,5 +65,14 @@
  "workshop.steps.stuck": "第 {number} 步（共 {of} 步）沒能開始。",
  "workshop.steps.done": "每一步都做完了。換個想法再來一遍：make(card=\"{card}\")。",
  "trouble.no_steps_yet": "「{sheet}」上還什麼都沒畫，沒有步驟可留。",
- "trouble.no_step_waits": "「{sheet}」上沒有在等的步驟。"
+ "trouble.no_step_waits": "「{sheet}」上沒有在等的步驟。",
+ "workshop.next.change": "只改對方要改的，其他不動。",
+ "trouble.steps_inside_steps": "「{card}」不能當自己的一步。",
+ "trouble.no_such_step": "沒有可以去掉的第 {given} 步。這張卡片一共 {count} 步。",
+ "trouble.no_such_model_in_it": "「{card}」沒有用到叫 {given} 的檔案。",
+ "trouble.no_file_in_steps": "「{card}」由幾張卡片連成，自己沒有模型檔案。請改用到這個檔案的那張卡片。",
+ "trouble.nothing_to_take_back": "「{card}」還是剛做好的樣子，沒有可復原的變更。",
+ "trouble.no_own_card": "還沒有自己的卡片。",
+ "trouble.no_own_card.read_workflow": "讀一個工作流程",
+ "trouble.not_an_own_card": "{given} 是內建的卡片，不改它。用它畫一張，再把步驟留成自己的卡片，那張就能改。"
 }

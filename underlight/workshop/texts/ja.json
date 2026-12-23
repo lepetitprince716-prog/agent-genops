@@ -65,5 +65,14 @@
  "workshop.steps.stuck": "{of} 手順のうち {number} つ目を始められませんでした。",
  "workshop.steps.done": "すべての手順が終わりました。別の題材で繰り返すなら make(card=\"{card}\")。",
  "trouble.no_steps_yet": "「{sheet}」ではまだ何も描いていないので、残せる手順がありません。",
- "trouble.no_step_waits": "「{sheet}」には待っている手順がありません。"
+ "trouble.no_step_waits": "「{sheet}」には待っている手順がありません。",
+ "workshop.next.change": "頼まれたところだけを変えます。",
+ "trouble.steps_inside_steps": "「{card}」を自分自身の手順にはできません。",
+ "trouble.no_such_step": "省ける手順 {given} はありません。このカードは {count} 手順です。",
+ "trouble.no_such_model_in_it": "「{card}」は {given} というファイルを使っていません。",
+ "trouble.no_file_in_steps": "「{card}」はいくつかのカードをつないだもので、自分のモデルファイルはありません。そのファイルを使うカードを変えてください。",
+ "trouble.nothing_to_take_back": "「{card}」は作ったときのままです。取り消す変更はありません。",
+ "trouble.no_own_card": "自分のカードはまだありません。",
+ "trouble.no_own_card.read_workflow": "ワークフローを読み込む",
+ "trouble.not_an_own_card": "{given} は最初から付いているカードで、変えられません。これで描いた手順を自分のカードにすれば、そちらは変えられます。"
 }

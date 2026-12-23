@@ -10,7 +10,7 @@ from typing import Any
 from ..cards import shelf
 from ..hub import Trouble, near
 from . import needs, stages
-from .knobs import Knob
+from .knobs import Knob, kept
 from .wiring import Place, Wiring
 from .work import Work
 
@@ -42,7 +42,7 @@ def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: 
         "own": {
             "format": 1, "kind": "workflow", "name": name, "promise": promise, "from": {key: value for key, value in asdict(work.source).items() if value},
             "called": {**{knob.id: {"is": knob.base, **({"of": knob.of} if knob.of else {})} for knob in work.knobs}, **{key: {"said": value} for key, value in called.items()}},
-            "inside": [_kept(knob, part) for knob in left], "parts": laid.pop("titles"), "stages": laid.pop("stages"),
+            "inside": [kept(replace(knob, to=tuple(_moved(place, part) for place in knob.to), options=tuple(_tried(knob)) if knob.kind == "choice" else ())) for knob in left], "parts": laid.pop("titles"), "stages": laid.pop("stages"),
             "needs": {"nodes": sorted({node["class_type"] for node in graph.values() if not _is_core(work, node["class_type"])}), "packs": list(work.needs.here)},
             "came_as": {part[node]: node for node in work.graph},
         },
@@ -55,7 +55,7 @@ def pick(known: list[Knob], wanted: list[str]) -> list[Knob]:
     if not wanted:
         wanted = []
         for knob in known:
-            if knob.worth >= _WORTH_SHOWING and knob.id not in wanted and _count(wanted) + (knob.id not in _SIZE or not {*_SIZE} & {*wanted}) <= MOST:
+            if knob.worth >= _WORTH_SHOWING and knob.id not in wanted and count(wanted) + (knob.id not in _SIZE or not {*_SIZE} & {*wanted}) <= MOST:
                 wanted += [each for each in _SIZE if any(one.id == each for one in known)] if knob.id in _SIZE else [knob.id]
     names = [each for name in wanted for each in (_SIZE if name in ("size", *_SIZE) else (name,)) if each != "seed"]
     by_id = {knob.id: knob for knob in known}
@@ -63,12 +63,12 @@ def pick(known: list[Knob], wanted: list[str]) -> list[Knob]:
         if name not in by_id:
             raise Trouble("no_such_knob", given=name, nearest=", ".join(near(name, by_id)) if by_id else "-")
     names = [*dict.fromkeys(names)]
-    if _count(names) > MOST:
-        raise Trouble("too_many_knobs", most=MOST, given=_count(names))
+    if count(names) > MOST:
+        raise Trouble("too_many_knobs", most=MOST, given=count(names))
     return [by_id[name] for name in names]
 
 
-def _count(names: Iterable[str]) -> int:
+def count(names: Iterable[str]) -> int:
     return len({"size" if name in _SIZE else name for name in names})
 
 
@@ -101,12 +101,6 @@ def _shapes(width: Knob, height: Knob) -> dict[str, dict[str, int]]:
         return int(min(max(start + round((length - start) / step) * step, start), knob.high))
 
     return {name: {"width": side((pixels * ratio) ** 0.5, width), "height": side((pixels / ratio) ** 0.5, height)} for name, ratio in _SHAPES.items()}
-
-
-def _kept(knob: Knob, part: dict[str, str]) -> dict[str, Any]:
-    """A setting that stays inside, with everything it takes to put it out later. The long lists of files stay with ComfyUI."""
-    kept = {name: value for name, value in asdict(knob).items() if value not in ("", (), 0) and name not in ("worth", "of", "options")}
-    return {**kept, "value": knob.value, "to": [_moved(place, part) for place in knob.to], **({"options": _tried(knob)} if knob.kind == "choice" else {})}
 
 
 def _takes(work: Work, words: bool) -> tuple[dict[str, str], dict[str, Place]]:
@@ -152,13 +146,13 @@ def _saving(work: Work) -> tuple[dict[str, Any], Work]:
 
 def _names(wiring: Wiring) -> dict[str, str]:
     """A readable name for every part. The numbers of the workflow stay in `came_as`."""
-    count: dict[str, int] = {}
+    used: dict[str, int] = {}
     named = {}
     for node in sorted(wiring.graph, key=lambda name: (wiring.depth[name], [int(each) if each.isdigit() else 0 for each in name.split(":")], name)):
         plain = re.sub(r"[^a-z0-9]+", "_", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", wiring.graph[node]["class_type"]).lower()).strip("_") or "part"
         plain = plain if not plain.isdigit() else f"part_{plain}"
-        count[plain] = count.get(plain, 0) + 1
-        named[node] = plain if count[plain] == 1 else f"{plain}_{count[plain]}"
+        used[plain] = used.get(plain, 0) + 1
+        named[node] = plain if used[plain] == 1 else f"{plain}_{used[plain]}"
     return named
 
 

@@ -44,6 +44,16 @@ class Knob:
     worth: int = 0
 
 
+def kept(knob: Knob) -> dict[str, Any]:
+    """A setting that stays inside a card, with everything it takes to put it out later. Long lists of files stay with ComfyUI."""
+    known = {"id": knob.id, "base": knob.base, "kind": knob.kind, "value": knob.value, "to": list(knob.to)}
+    return {**known, **({"low": knob.low, "high": knob.high, "step": knob.step} if knob.kind == "number" else {}), **({"options": list(knob.options[:5])} if knob.options else {})}
+
+
+def of_kept(told: dict[str, Any]) -> Knob:
+    return Knob(**{**told, "to": tuple(told["to"]), "options": tuple(told.get("options", ()))})
+
+
 def find(wiring: Wiring) -> list[Knob]:
     steers = {part: sampler for sampler in reversed(wiring.samplers) for part in wiring.steered_by(sampler)}
     turn = {sampler: number for number, sampler in enumerate(wiring.samplers)}

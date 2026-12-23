@@ -65,5 +65,14 @@
  "workshop.steps.stuck": "第 {number} 步（共 {of} 步）没能开始。",
  "workshop.steps.done": "每一步都做完了。换个想法再来一遍：make(card=\"{card}\")。",
  "trouble.no_steps_yet": "「{sheet}」上还什么都没画，没有步骤可留。",
- "trouble.no_step_waits": "「{sheet}」上没有在等的步骤。"
+ "trouble.no_step_waits": "「{sheet}」上没有在等的步骤。",
+ "workshop.next.change": "只改对方要改的，别的不动。",
+ "trouble.steps_inside_steps": "「{card}」不能当自己的一步。",
+ "trouble.no_such_step": "没有可以去掉的第 {given} 步。这张卡一共 {count} 步。",
+ "trouble.no_such_model_in_it": "「{card}」没有用到叫 {given} 的文件。",
+ "trouble.no_file_in_steps": "「{card}」由几张卡连成，自己没有模型文件。请改用到这个文件的那张卡。",
+ "trouble.nothing_to_take_back": "「{card}」还是刚做好的样子，没有可撤回的改动。",
+ "trouble.no_own_card": "还没有自己的卡。",
+ "trouble.no_own_card.read_workflow": "读一个工作流",
+ "trouble.not_an_own_card": "{given} 是自带的卡，不改它。用它画一张，再把步骤留成自己的卡，那张就能改。"
 }

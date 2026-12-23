@@ -4,6 +4,9 @@ from __future__ import annotations
 import json
 import logging
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -15,6 +18,17 @@ log = logging.getLogger("underlight")
 BY_HAND = {"mark"}
 """What belongs to one picture only and has to be done again for the next."""
 _turn = threading.RLock()
+one_step: ContextVar[bool] = ContextVar("one_step", default=False)
+"""Set while a card draws one of its steps, so that it does not begin all of them again."""
+
+
+@contextmanager
+def alone() -> Iterator[None]:
+    before = one_step.set(True)
+    try:
+        yield
+    finally:
+        one_step.reset(before)
 
 
 def begin(call: Call, sheet: str, card: str, version: str, more: dict[str, dict[str, Any]]) -> None:
@@ -93,7 +107,8 @@ def _go(call: Call, sheet: str, run: dict[str, Any]) -> None:
         return
     jobs.expect(sheet, True)
     try:
-        answer = drawing.draw(call, {"idea": step.get("idea", ""), "prompt": step.get("prompt", ""), "added": step.get("added", ""), "written_by": step.get("written_by", ""), "card": step["card"], "model": step["model"], "settings": {**step["settings"], **more}, "sheet": sheet}, ())
+        with alone():
+            answer = drawing.draw(call, {"idea": step.get("idea", ""), "prompt": step.get("prompt", ""), "added": step.get("added", ""), "written_by": step.get("written_by", ""), "card": step["card"], "model": step["model"], "settings": {**step["settings"], **more}, "sheet": sheet}, ())
         _keep(call, sheet, {**run, "version": answer.result["version"]})
         _tell(call, sheet, told(call, sheet), call.say("workshop.steps.going", number=run["at"] + 1, of=len(card.steps)))
     except Exception as error:
