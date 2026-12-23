@@ -242,6 +242,61 @@ class Page(Home):
         again = tuning.train_recipe(self.page, self.job().id, {row["called"]: row["value"] for row in rows}).result["rows"]
         self.assertEqual({row["name"]: row["value"] for row in again if row["ruler"]}, {row["name"]: row["value"] for row in rows})
 
+    def test_whoever_counts_in_steps_gets_exactly_so_many(self):
+        for pictures in (40, 47):
+            for name, gap in (("steps", {}), ("max_train_steps", {}), ("steps", {"save_every": 250})):
+                told = tuning.train_recipe(self.page, self.job(pictures).id, {name: 1500, **gap}).result
+                self.assertEqual((told["steps"], 1500 % told["save_every"]), (1500, 0), (pictures, name))
+                self.assertEqual(told["save_every"], gap.get("save_every", told["save_every"]))
+                self.assertEqual("1500".join(told["sum_around_steps"]), told["sum"])
+        job = self.job(40)
+        tuning.train_recipe(self.page, job.id, {"steps": 1500, "batch": 2})
+        rows = {row["name"]: row for row in tuning.train_recipe(self.page, job.id).result["rows"]}
+        self.assertEqual((rows["steps"]["value"], rows["looks"]["value"], rows["batch"]["value"]), (1500, 75, 2))
+        rows = {row["name"]: row for row in tuning.train_recipe(self.page, job.id, {"steps": None, "batch": None}).result["rows"]}
+        self.assertEqual((rows["steps"]["value"], rows["looks"]["value"], rows["save_after_looks"]["value"]), (960, 24, 4))
+        for wrong in ({"steps": 0.5}, {"steps": 90000}, {"steps": "many"}, {"save_every": -3}):
+            with self.assertRaises(Trouble) as raised:
+                tuning.train_recipe(self.page, job.id, wrong)
+            self.assertEqual(raised.exception.code, "training_setting_range", wrong)
+
+    def test_yellow_is_what_the_person_turned(self):
+        job = self.job(40)
+        yellow = lambda call, **change: {row["name"] for row in tuning.train_recipe(call, job.id, change).result["rows"] if row["yours"]}
+        self.assertEqual(yellow(self.page, rank=16), {"rank"}, "alpha only goes with it")
+        self.assertEqual(yellow(self.page, steps=1500), {"rank", "steps"})
+        self.assertEqual(yellow(self.page, looks=20), {"rank", "looks"})
+        self.assertEqual(yellow(self.chat, rank=8), {"looks"}, "an AI has set it anew")
+        self.assertEqual(yellow(self.page, looks=None), set())
+
+    def test_only_what_the_trainer_takes_for_this_model_is_offered(self):
+        told = tuning.train_recipe(self.page, self.job().id).result
+        self.assertLessEqual({"min_snr", "noise_offset"}, set(told["not_here"]))
+        self.assertFalse(set(told["not_here"]) & set(told["more"]))
+        self.assertIn("leave_out_words", told["more"])
+        rows = {row["name"]: row for row in told["rows"]}
+        self.assertNotIn("dora", rows["network"]["choices"])
+        self.assertNotIn("came", rows["optimizer"]["choices"])
+
+    def test_a_settings_file_is_handed_over_on_the_page(self):
+        job = self.job(40)
+        mine = """network_module = "networks.lora_anima"\nnetwork_dim = 16\nnetwork_alpha = 8\nmax_train_steps = 1500\nsave_every_n_steps = 250\ntrain_batch_size = 2\nresolution = "512,768"\nclip_skip = 2\nkeep_tokens = 1\ndataset_config = "D:/x/list.toml"\n"""
+        told = on_the_page.train_like(self.page, job.id, {"mine.toml": mine}).result
+        rows = {row["name"]: row for row in told["rows"]}
+        self.assertEqual((told["steps"], told["save_every"], rows["rank"]["value"], rows["alpha"]["value"], rows["rank"]["yours"]), (1500, 250, 16, 8, True))
+        said = "\n".join(told["said"])
+        for words in ("mine.toml", "clip_skip, keep_tokens", "list.toml", "resolution 512, 768 → 640"):
+            self.assertIn(words, said)
+        self.assertFalse([path for path in state.home(self.page).iterdir() if path.name.startswith("like-")])
+        listed = "[[datasets]]\nbatch_size = 4\n[[datasets.subsets]]\nimage_dir = 'D:/x'\nnum_repeats = 1\n"
+        both = on_the_page.train_like(self.page, job.id, {"list.toml": listed, "mine.toml": mine}).result
+        self.assertNotIn("list.toml", "\n".join(both["said"]))
+        for files, code in (({"list.toml": listed}, "training_settings_pictures"), ({"a.toml": "colour = 2"}, "training_settings_unknown"), ({"a.toml": "= ="}, "training_settings_unreadable")):
+            with self.assertRaises(Trouble) as raised:
+                on_the_page.train_like(self.page, job.id, files)
+            self.assertEqual(raised.exception.code, code)
+            self.assertNotIn(str(self.base), raised.exception.told("en")["say"])
+
     def test_only_what_the_person_took_is_theirs(self):
         job = self.job()
         for call, theirs in ((self.chat, False), (self.page, True)):

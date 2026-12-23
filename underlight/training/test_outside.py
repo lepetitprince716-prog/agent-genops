@@ -371,6 +371,16 @@ class Before(Home):
         told, like, _ = self.old("network_dim = 8\nmax_train_epochs = 10\nmax_train_steps = 1600\n")
         self.assertEqual((told["steps"], like["did_not_count"]), (200, {"max_train_steps": 1600}))
 
+    def test_the_length_in_steps_stays_what_it_was(self):
+        for pictures, gap in ((40, "save_every_n_steps = 250\n"), (47, "save_every_n_steps = 250\n"), (47, ""), (1300, "")):
+            told, like, _ = self.old(f"network_dim = 16\nmax_train_steps = 1500\ntrain_batch_size = 2\n{gap}", recipe="anima-style", pictures=min(pictures, 47), job=self.many(pictures) if pictures > 47 else None)
+            self.assertEqual((told["steps"], like["steps_then"], like.get("changed")), (1500, 1500, None), pictures)
+            self.assertEqual(told["save_every"], 250 if gap else told["save_every"])
+
+    def many(self, pictures):
+        job = self.job(1)
+        return state.save(state.folder(self.call, job.id), replace(job, pictures=tuple(replace(job.pictures[0], number=number) for number in range(1, pictures + 1))))
+
     def test_repeats_of_the_old_list_or_of_the_folders_belong_to_an_old_epoch(self):
         listed = "[[datasets]]\nbatch_size = 1\n[[datasets.subsets]]\nimage_dir = 'D:/x'\nnum_repeats = 10\n"
         told, like, _ = self.old('network_dim = 8\nmax_train_epochs = 10\nsave_every_n_epochs = 2\ndataset_config = "D:/x/listed.toml"\n', listed=listed)

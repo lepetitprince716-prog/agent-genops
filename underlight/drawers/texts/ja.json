@@ -40,6 +40,8 @@
  "trouble.cannot_move.use_thing": "もう一度試す",
  "trouble.nothing_put_away": "{given} という番号の片づけたものはありません。",
  "drawers.style": "画風",
+ "drawers.teach": "自分の画風を教える",
+ "drawers.teach.from": "手持ちの絵から、画風やキャラクターを学びます",
  "drawers.base": "ベースモデル",
  "drawers.picture": "絵",
  "drawers.pack": "追加機能",

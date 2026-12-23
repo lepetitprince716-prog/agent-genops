@@ -161,6 +161,8 @@ class Run:
 
 
 if __name__ == "__main__":
+    if os.environ.get("UNDERLIGHT_PRACTICE_SILENT"):
+        sys.exit(1)
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     assert sys.argv[1] == "--config_file"

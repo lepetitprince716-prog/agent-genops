@@ -65,6 +65,7 @@ class Run:
 
     `eased` is what was given up, in our words, because the memory of the card did not do, `rung` how far down the recipe's ladder that went.
     `lost` are steps that have to be done again because the trainer could not save when it was ended. `mib` is the most it held on the card.
+    `failed_at` is the step it last failed at: twice at the same one, and going on helps nobody.
     """
 
     total: int
@@ -88,6 +89,12 @@ class Run:
     rung: int = 0
     lost: int = 0
     mib: int = 0
+    failed_at: int = -1
+
+    @property
+    def learnt(self) -> bool:
+        """Something was kept that belongs to this trainer and these values, so that both stay as they are."""
+        return bool(self.versions or self.resume)
 
 
 @dataclass(frozen=True)
@@ -120,6 +127,7 @@ class Training:
     """`may_be_seen`: whether an AI outside this computer may look at the pictures, None until the person was asked.
 
     `values` are the person's own, in our words, over those of the recipe. `hands`: the trainer they took and the folder it lies in, None for the best one.
+    `turned`: which of the values the person turned with their own hand.
     `tried` is what a try of a few steps found with these values and these hands.
     `shared` is what all pictures have in common, `shared_means` the same in the person's language: it stays out of the descriptions and so becomes the style.
     """
@@ -141,6 +149,7 @@ class Training:
     chosen: str = ""
     kept: dict[str, Any] | None = None
     values: dict[str, Any] = field(default_factory=dict)
+    turned: tuple[str, ...] = ()
     hands: dict[str, str] | None = None
     tried: dict[str, Any] | None = None
     made_at: str = ""

@@ -15,13 +15,13 @@ const sampleAt = (data, sample) => `/underlight/training/${data.id}/sample/${sam
 export function draw(place, data) {
   const { run, before, busy, tried } = data, alone = !run && Boolean(school.open)
   const fetching = busy && ['training_trainer', 'download'].includes(busy.kind) ? busy : null
-  fill(place, [spoken(), data.id, run?.state, run?.why, run?.samples.length, run?.versions.length, before?.needs, before?.trouble, Boolean(before), tried?.state, fetching?.kind, school.busy, school.open, school.numbers, school.wrote, data.stage], () => {
+  fill(place, [spoken(), data.id, run?.state, run?.trouble, Boolean(run?.step), run?.why, run?.samples.length, run?.versions.length, before?.needs, before?.trouble, Boolean(before), tried?.state, fetching?.kind, school.busy, school.open, school.numbers, school.wrote, data.stage], () => {
     const going = GOING.includes(run?.state)
     return sheet('train', {
       foot: foot(data, going, fetching)
     },
     !alone && h('div', { class: 'learning' }, ...pictures(data, going)),
-    h('div', { class: 'ruler', hidden: alone && !fetching && tried?.state !== 'running' }, h('div', { class: 'grown' }), run && h('div', { class: 'marks' }, ...marks(run))),
+    h('div', { class: 'ruler', hidden: alone && !fetching && tried?.state !== 'running' }, h('div', { class: 'grown' }), run && h('div', { class: `marks ${run.total / run.save_every > 6 ? 'many' : ''}` }, ...marks(run))),
     h('div', { class: 'who-trains' }),
     h('div', { class: 'ways' }),
     h('p', { class: `${before && !run ? '' : 'large '}tells`, role: 'status' }),
@@ -75,7 +75,7 @@ function pictures(data, going) {
 
 function marks(run) {
   const whole = Math.round(run.total / run.save_every)
-  return Array.from({ length: whole }, (_, n) => h('span', { class: run.versions.some(version => version.step === (n + 1) * run.save_every) ? 'saved' : '' }, say('training.page.version', { number: n + 1 })))
+  return Array.from({ length: whole }, (_, n) => h('span', { class: run.versions.some(version => version.step === (n + 1) * run.save_every) ? 'saved' : '' }, h('span', { class: 'long' }, say('training.page.version', { number: n + 1 })), h('span', { class: 'short' }, String(n + 1))))
 }
 
 function foot(data, going, fetching) {
@@ -84,16 +84,17 @@ function foot(data, going, fetching) {
   if (going) return [h('p', {}, say('training.page.leave')), main(say('training.page.pause'), () => act('train_run', { training: id, do: 'pause' }), school.busy === 'train_run')]
   if (run?.state === 'done') return [h('p'), main(say('training.page.see'), () => { school.here = 'compare'; show() })]
   const repairs = wrong(data)?.repairs ?? [], [first] = repairs, helps = first && first.do !== 'train_run'
-  const others = repairs.slice(helps ? 1 : 0).filter(repair => repair.do !== 'train_run').map(repair => quiet(repair.say, () => school.mend(repair)))
+  const others = repairs.slice(helps ? 1 : 0).filter(repair => repair.do !== 'train_run' && !(repair.do === 'train_ways' && who.free(data))).map(repair => quiet(repair.say, () => school.mend(repair)))
   // Going on is only offered where it can end otherwise than the last time.
   const begin = () => { school.open = ''; act('train_run', { training: id }) }
   const again = !helps || repairs.some(repair => ['train_run', 'train_try'].includes(repair.do))
+  const on = repairs.find(repair => repair.do === 'train_run')?.say ?? say(run?.step || run?.state === 'failed' ? 'training.page.go_on' : 'training.page.from_start')
   if (run) return [
     h('p'),
     ...others,
     run.versions.length > 0 && quiet(say('training.page.enough'), async () => { if (await act('train_run', { training: id, do: 'finish' })) { school.here = 'compare'; show() } }),
-    again && (helps ? quiet : main)(say('training.page.go_on'), () => act('train_run', { training: id }), school.busy === 'train_run'),
-    helps && main(first.say, () => school.mend(first), Boolean(school.busy))
+    again && (helps ? quiet : main)(on, () => act('train_run', { training: id }), school.busy === 'train_run'),
+    helps && !(first.do === 'train_ways' && school.open === 'who') && main(first.say, () => school.mend(first), Boolean(school.busy))
   ]
   if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
   if (before?.trouble) return [h('p'), ...told(before.trouble).repairs.map(repair => main(repair.say, () => school.mend(repair)))]

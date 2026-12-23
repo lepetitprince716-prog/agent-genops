@@ -47,6 +47,7 @@ class Plan:
     ladder: list[dict[str, Any]] = field(default_factory=list)
     ours: bool = False
     practice: bool = False
+    name: str = ""
     here: str = ""
     run: str = ""
     part: int = 0

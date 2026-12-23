@@ -398,10 +398,10 @@ class Heard(Place):
         from underlight.hub import texts
         from underlight.training import keeper
 
-        for kind in [*hearing._KINDS, "training_failed"]:
+        for kind in [*hearing._KINDS, "training_failed", "training_silent"]:
             repair = keeper._REPAIRS.get(kind, "train_run")
             self.assertTrue(texts.has(f"trouble.{kind}") and texts.has(f"trouble.{kind}.{repair}"), kind)
-        for kind in ({*hearing._KINDS, "training_failed"} - set(keeper._REPAIRS)) | {"training_card_held", "training_out_of_memory_anyway"}:
+        for kind in ({*hearing._KINDS, "training_failed"} - set(keeper._REPAIRS)) | {"training_card_held", "training_out_of_memory_anyway", "training_silent", "training_silent_again", "training_failed_again"}:
             self.assertTrue(texts.has(f"trouble.{kind}.train_run") and texts.has(f"trouble.{kind}.train_try"), kind)
 
     def test_trouble_comes_back_in_kinds(self):
@@ -418,6 +418,7 @@ class Heard(Place):
             ("something else", "training_failed"),
         ):
             self.assertEqual(hearing.wrong(f"loading\n{said}\nsteps:  10%| | 3/30 [00:01<00:02]\n")[0], kind, said)
+        self.assertEqual(hearing.wrong("\n\r\n")[0], "training_silent")
         self.assertEqual(hearing._loss("avr_loss=0.1]\ravr_loss=nan]", "avr_loss=([0-9.]+)"), (0.1, True))
 
 

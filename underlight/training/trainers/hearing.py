@@ -138,4 +138,4 @@ def wrong(said: str) -> tuple[str, str, str]:
         for kind, shape in _KINDS.items():
             if found := re.search(shape, line, re.I):
                 return kind, found[0][:300], ends
-    return "training_failed", (lines[-1] if lines else "-")[:300], ends
+    return ("training_failed", lines[-1][:300], ends) if lines else ("training_silent", "", "")

@@ -6,11 +6,13 @@ import { quiet } from './parts.js'
 const key = way => `${way.trainer} ${way.folder}`
 const isTaken = (way, who) => Boolean(who) && key(way) === key(who)
 
+/** Once something was learnt, the hands are taken. */
+export const free = data => !data.run || data.run.afresh
+
 /** Who trains and how long it takes, in one line. The others come only when somebody asks for them. */
 export function line(place, data) {
   const { who } = data.before ?? {}
-  // once it learns, the hands are taken
-  place.hidden = !data.before || Boolean(data.run) && school.open !== 'who'
+  place.hidden = !data.before || !free(data) && school.open !== 'who'
   fill(place, [spoken(), data.id, who, school.open], () => [
     who && h('p', { class: 'large' }, who.minutes ? say('training.page.who', who) : say('training.page.who.unmeasured', who)),
     quiet(say(school.open === 'who' ? 'desk.close' : who ? 'training.page.who.others' : 'training.page.who.see'), () => open(data))])

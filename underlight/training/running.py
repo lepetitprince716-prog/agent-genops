@@ -74,10 +74,11 @@ def eased(call: Call, run: state.Run) -> str:
 
 
 def _stands(call: Call, run: state.Run) -> str:
+    anew = not run.learnt and run.why != "new"
     if run.state == "waiting":
-        return call.say(f"training.run.waiting.{run.why}{'.lost' if run.lost else ''}", who=call.say("training.someone") if run.who in ("", "?") else run.who, saved=run.resume_step, lost=run.lost)
+        return call.say(f"training.run.waiting.{run.why}{'' if not run.lost else '.anew' if anew else '.lost'}", who=call.say("training.someone") if run.who in ("", "?") else run.who, saved=run.resume_step, lost=run.lost)
     if run.state == "paused":
-        return call.say(f"training.run.paused.{'lost' if run.lost else run.why or 'person'}", step=run.step, saved=run.resume_step, lost=run.lost)
+        return call.say(f"training.run.paused.{'anew' if anew else 'lost' if run.lost else run.why or 'person'}", step=run.step, saved=run.resume_step, lost=run.lost)
     if run.state == "training":
         minutes = (run.total - run.step) * run.seconds_per_step / 60
         return call.say("training.run.training", minutes=max(1, round(minutes))) if minutes else call.say("training.run.measuring")
@@ -123,10 +124,22 @@ def ready(call: Call, job: state.Training, place: Path) -> ways.Way:
     if folder := ways.folder_of(job, way):
         trainers.needed(call, folder)
     if card.is_taken(call.places.data):
-        raise Trouble("training_card_taken")
+        raise _taken(call, job)
     if shutil.disk_usage(place).free < ROOM:
         raise Trouble("training_disk_full", needs=str(round(ROOM / 1e9)))
     return way
+
+
+def _taken(call: Call, job: state.Training) -> Trouble:
+    """Who has the card. What another ComfyUI on this computer trains is nothing this one can lead to."""
+    for other in state.recent(call):
+        there = state.folder(call, other.id) / state.TRY
+        run = state.load(there).run if (there / "job.json").is_file() else other.run
+        if other.id != job.id and run and run.state in ("starting", "training"):
+            minutes = round((run.total - run.step) * run.seconds_per_step / 60)
+            left = {"text": "training.card.minutes", "minutes": max(1, minutes)} if run.step and run.seconds_per_step else {"text": "training.card.soon"}
+            return Trouble("training_card_taken", Repair("train_status", {"training": other.id}), name=other.name, left=left)
+    return Trouble("training_card_taken_elsewhere")
 
 
 def bundle_of(job: state.Training, way: ways.Way) -> str:

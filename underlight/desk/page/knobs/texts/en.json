@@ -1,11 +1,11 @@
 {
  "knobs.last": "Before {value}",
- "knobs.tested": "Tested {value}",
+ "knobs.tested": "Suggested {value}",
  "knobs.reach": "{low} to {high}",
  "knobs.colon": ": ",
  "knobs.try_five": "Try five",
  "knobs.try_five.long": "Try five, {time}",
- "knobs.tested.word": "tested",
+ "knobs.tested.word": "suggested",
  "knobs.others": "Other settings",
  "knobs.all": "{count} more",
  "knobs.on": "on",

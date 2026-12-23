@@ -85,6 +85,7 @@ school.mend = async repair => {
   school.away = JSON.stringify(school.data.trouble)
   if (repair.do === 'check_computer') return void (location.href = '/underlight/')
   if (repair.do === 'train_again') return again()
+  if (repair.do in LEADS && repair.with.training && repair.with.training !== school.data.id) return start(repair.with.training)
   if (repair.do === 'train_ways') { Object.assign(school, { here: 'train', open: '' }); return void see(school.data) }
   if (repair.do in LEADS && repair.do !== 'train_run') { school.here = LEADS[repair.do]; return show() }
   await act(repair.do, repair.with)

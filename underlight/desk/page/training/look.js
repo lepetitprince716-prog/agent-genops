@@ -26,7 +26,7 @@ export function draw(place, data) {
     },
     data.refused.length > 0 && h('p', { class: 'soft refused' }, sentences(say('training.page.refused'), data.refused.slice(0, 3).map(refused => `${refused.file} · ${refused.why}`).join(' '), data.refused.length > 3 && `+${data.refused.length - 3}`)),
     reasons.size > 0 && h('div', { class: 'doubts' },
-      h('div', { class: 'ask' }, h('p', { class: 'large' }, say('training.page.look.doubts', { count: reasons.size })), copies.length > 1 && !fixed && h('button', { type: 'button', onclick: () => act('train_check', { training: data.id, leave_out: copies }) }, say('training.page.look.copies', { count: copies.length }))),
+      h('div', { class: 'ask' }, h('p', { class: 'large' }, say(reasons.size > 1 ? 'training.page.look.doubts' : 'training.page.look.doubt', { count: reasons.size })), copies.length > 1 && !fixed && h('button', { type: 'button', onclick: () => act('train_check', { training: data.id, leave_out: copies }) }, say('training.page.look.copies', { count: copies.length }))),
       ...[...reasons].map(([number, found]) => doubt(data, known, known.get(number), found, fixed))),
     reasons.size > 0 && h('p', { class: 'large' }, say('training.page.look.rest', { count: data.pictures.length - reasons.size })),
     h('div', { class: 'tiles' }, ...data.pictures.filter(picture => !reasons.has(picture.number)).map(picture => tile(data, picture, fixed))))

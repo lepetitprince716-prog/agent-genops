@@ -4,7 +4,7 @@
  "aim": "style",
  "base": "anima",
  "state": "trial",
- "source": "Settings of one passed run with 47 pictures and 1,316 steps on a 16 GB card, trained with an earlier version of the same trainer.",
+ "source": "Settings of one passed run with 40 pictures and 960 steps on a 16 GB card, and of an earlier one with 47 pictures and 1,316 steps.",
  "words": {
   "guide": "tags-style",
   "form": "tags",

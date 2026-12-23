@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import tempfile
 from dataclasses import replace
 from functools import lru_cache
 from itertools import count
@@ -11,7 +12,7 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..models import missing
-from . import card, checking, choosing, comparing, describing, running, state, trainers, trying, ways, words
+from . import card, checking, choosing, comparing, describing, running, state, trainers, trying, tuning, ways, words
 from .files import link, read_json
 from .recipes import Recipe, choose, recipes
 from .trainers import about
@@ -67,6 +68,43 @@ def train_dropped(
     job = state.read(call, training) if training else None
     choosing.clear_away(folder.parent)
     return choosing.train_pictures(call, str(folder), job.name if job else name.strip() or call.say("training.page.unnamed"), job.aim if job else aim, training=training)
+
+
+@operation(doors=("page",), writes=True, offline=True)
+def train_like(
+    call: Call,
+    training: Annotated[str, "Which training."],
+    files: Annotated[dict[str, str], "Name and text of each settings file the person handed over: a browser does not tell where they lie."],
+) -> Answer:
+    """Take over the values of an earlier training. With the settings may come the list of the pictures they name."""
+    refused: list[Trouble] = []
+    with tempfile.TemporaryDirectory(dir=state.home(call), prefix="like-", ignore_cleanup_errors=True) as folder:
+        for name, text in files.items():
+            (Path(folder) / Path(name).name).write_text(text, encoding="utf-8")
+        for name in files:
+            try:
+                told = tuning.train_recipe(call, training, like=str(Path(folder) / Path(name).name)).result
+            except Trouble as trouble:
+                refused.append(trouble)
+            else:
+                return Answer({**told, "said": _taken_over(call, Path(name).name, told)})
+    raise next((trouble for trouble in refused if trouble.code != "training_settings_pictures"), refused[0]) if refused else Trouble("training_no_such_file", given="-")
+
+
+def _taken_over(call: Call, file: str, told: dict[str, Any]) -> list[str]:
+    """What became of the file, in lines a person reads. Names are those of the trainer that is going to train."""
+    like, called = told["like"], {row["name"]: row["is"] for row in told["rows"]}
+    name = lambda word: called.get(word, word)
+    now = {row["name"]: row["value"] for row in told["rows"]}
+    lines = {
+        "changed": [f"{name(word)} {given} → {now.get(word)}" for word, given in like.get("changed", {}).items()],
+        "refused": [f"{name(word)} {given}" for word, given in like["not_taken"].items()],
+        "strange": [word.split(".")[-1] for word in like["no_counterpart"]],
+        "idle": [f"{word} {given}" for word, given in like.get("did_not_count", {}).items()],
+        "gone": like.get("not_there", []),
+        "off": [name(word) for word in like.get("off", [])],
+    }
+    return [call.say("training.like.taken", file=file, count=len(like["taken"])), *(call.say(f"training.like.{kind}", what=", ".join(what)) for kind, what in lines.items() if what)]
 
 
 @operation(doors=("page",), writes=True)
@@ -198,7 +236,7 @@ def _run(call: Call, job: state.Training) -> dict[str, Any] | None:
     return {
         "state": run.state, "why": run.why, "step": run.step, "total": run.total, "save_every": run.save_every, "say": _snug(running.sentence(call, run)), "seconds_left": round(left),
         "samples": [{"step": s.step, "file": Path(s.file).name} for s in run.samples], "versions": [{"id": v.id, "step": v.step} for v in run.versions],
-        "seconds_per_step": run.seconds_per_step, "loss": run.loss, "resolution": ways.values_of(job, "").get("resolution"), "card": run.card, "trouble": run.trouble if run.state == "failed" else None,
+        "seconds_per_step": run.seconds_per_step, "loss": run.loss, "resolution": ways.values_of(job, "").get("resolution"), "card": run.card, "trouble": run.trouble if run.state == "failed" else None, "afresh": run.state == "failed" and not run.learnt,
     }
 
 
@@ -216,7 +254,7 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
     pace = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) if card.practising() else way.seconds
     who = {"trainer": way.about.name, "name": way.name, "folder": way.folder, "yours": (job.hands or {}).get("by") == "person", "minutes": max(1, round(steps * pace / 60)) if pace else None}
     if card.practising():
-        return {"needs": [], "trouble": None, "who": who, "say": call.say("training.page.before.rehearsal")}
+        return {"needs": [], "trouble": None, "who": who, "say": call.say("training.page.before.rehearsal", name=way.name)}
     if way.copy is None:
         needs.append({"do": "get_trainer", "with": {"name": way.about.name}, "bytes": way.bytes})
     if (bundle := running.bundle_of(job, way)) and (absent := missing(call, bundle)):

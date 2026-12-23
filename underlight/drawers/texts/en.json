@@ -40,6 +40,8 @@
  "trouble.cannot_move.use_thing": "Try again",
  "trouble.nothing_put_away": "Nothing with the id {given} is put away.",
  "drawers.style": "Styles",
+ "drawers.teach": "Teach it yours",
+ "drawers.teach.from": "A style or a character, learnt from your pictures",
  "drawers.base": "Base models",
  "drawers.picture": "Pictures",
  "drawers.pack": "Add-ons",

@@ -24,7 +24,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, words
+from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, tuning, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -457,6 +457,64 @@ class Trained(Home):
         running.train_run(self.call, self.training.id)
         done = self.until("done", "failed")
         self.assertEqual((done.state, done.part, done.eased), ("done", 1, ({"blocks_out": 10},)))
+
+    def test_a_trainer_that_ends_without_a_word_is_tried_once_more_and_then_another_one_helps(self):
+        os.environ["UNDERLIGHT_PRACTICE_SILENT"] = "1"
+        for code, ways_out in (("training_silent", ["train_run", "train_ways"]), ("training_silent_again", ["train_ways", "train_run"])):
+            running.train_run(self.call, self.training.id)
+            trouble = self.until("failed").trouble
+            self.assertEqual((trouble["code"], [repair["do"] for repair in trouble["repairs"]]), (code, ways_out))
+            self.assertNotIn(str(self.place), trouble["say"])
+            self.assertIn("log.txt", trouble["details"])
+        from underlight.training import on_the_page
+
+        self.assertTrue(on_the_page.open_training(self.call, self.training.id).result["run"]["afresh"], "the other trainers stay in reach")
+        tuning.train_recipe(self.call, self.training.id, {"rank": 8})
+        with self.assertRaises(Trouble):
+            self.tried()
+        with self.assertRaises(Trouble) as raised:
+            self.tried()
+        self.assertEqual((raised.exception.code, [repair.do for repair in raised.exception.repairs]), ("training_silent_again", ["train_ways", "train_try"]))
+
+    def test_a_rehearsal_starts_nobodys_own_program(self):
+        from underlight.training import on_the_page
+
+        folder = self.base / "mine"
+        (folder / "library").mkdir(parents=True)
+        for name in ("sdxl_train_network.py", "anima_train_network.py", "train_network.py"):
+            (folder / name).write_text("import pathlib; pathlib.Path(__file__).with_name('started').touch()\n", encoding="utf-8")
+        mine = replace(running.ways.copies.stand_in(running.ways.about.everyone()), folder=folder, source=folder, house="mine", version="1", practice=False)
+        with mock.patch.object(running.ways.copies, "known", lambda *_: [mine]):
+            state.change(self.place, lambda now: replace(now, hands={"trainer": "sd-scripts", "folder": str(folder), "by": "person"}))
+            way = running.ways.chosen(self.call, state.load(self.place))
+            told = running.ways.told(self.call, state.load(self.place), way)
+            self.assertEqual((way.folder, told["minutes"], told["tested_says"]), (str(folder), None, self.call.say("training.way.rehearsal")))
+            self.assertIn("mine 1", on_the_page._before(self.call, state.load(self.place))["say"])
+            running.train_run(self.call, self.training.id)
+            self.until("done")
+        self.assertTrue(json.loads((self.place / "run" / "plan.json").read_text(encoding="utf-8"))["practice"])
+        self.assertFalse((folder / "started").exists())
+
+    def test_whoever_has_the_card_is_named_and_led_to(self):
+        os.environ["UNDERLIGHT_PRACTICE_PACE"] = "0.2"
+        other = self.job(3, name="Second")
+        running.train_run(self.call, self.training.id)
+        self.until("training", step=2)
+        with self.assertRaises(Trouble) as raised:
+            running.train_run(self.call, other.id)
+        self.assertEqual((raised.exception.code, raised.exception.facts["name"]), ("training_card_taken", self.training.name))
+        self.assertEqual([(repair.do, repair.given) for repair in raised.exception.repairs], [("train_status", {"training": self.training.id})])
+        self.assertIn("min left", raised.exception.told("en")["say"])
+        with mock.patch.object(state, "recent", lambda call: []), self.assertRaises(Trouble) as raised:
+            running.train_run(self.call, other.id)
+        self.assertEqual(raised.exception.code, "training_card_taken_elsewhere")
+
+    def test_what_was_paused_before_anything_was_kept_begins_from_the_start(self):
+        for run, words in ((state.Run(100, 50, 16, state="paused", why="person", part=1), "from the start"), (state.Run(100, 50, 16, state="waiting", why="game", who="Blender", lost=3, part=1), "from the start"),
+                           (state.Run(100, 50, 16, state="paused", why="cut_off", part=1), "from the start"), (state.Run(100, 50, 16, state="paused", why="person", step=50, resume_step=50, resume="x", part=1), "step 50")):
+            said = running.sentence(self.call, run)
+            self.assertIn(words, said)
+            self.assertNotIn("step 0", said)
 
     def test_a_try_that_fails_says_why_and_the_next_one_begins_anew(self):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"

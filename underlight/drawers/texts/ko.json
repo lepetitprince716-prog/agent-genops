@@ -40,6 +40,8 @@
  "trouble.cannot_move.use_thing": "다시 해 보기",
  "trouble.nothing_put_away": "치워 둔 것 중에 {given} 번호가 없습니다.",
  "drawers.style": "화풍",
+ "drawers.teach": "내 화풍 가르치기",
+ "drawers.teach.from": "내 그림에서 화풍이나 캐릭터를 배웁니다",
  "drawers.base": "베이스 모델",
  "drawers.picture": "그림",
  "drawers.pack": "추가 기능",

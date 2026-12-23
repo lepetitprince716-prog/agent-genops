@@ -46,6 +46,7 @@ function drawer(host, given, offers) {
   let asked = 0, timer = 0
   const mine = again = on => { if (on === state.on) load() }
 
+  const teach = !given.choose && offers.has('open_training') ? () => { location.href = '/underlight/training/' } : null
   const nav = h('nav', {})
   const search = h('input', { type: 'search', autocomplete: 'off', spellcheck: false, oninput: () => { clearTimeout(timer); timer = setTimeout(() => { state.words = search.value.trim(); begin() }, 160) } })
   const place = h('main', { tabindex: '-1' })
@@ -91,7 +92,7 @@ function drawer(host, given, offers) {
     const kept = after ? [...state.items.slice(0, after), ...items] : items
     const changed = JSON.stringify([kept, unread]) !== JSON.stringify([state.items, state.unread])
     Object.assign(state, { items: kept, total, unread, hand, tellAi: tell_ai })
-    if (changed || !after) tiles(place, state, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away })
+    if (changed || !after) tiles(place, state, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away, teach })
     if (unread) follow()
   }
 
@@ -123,7 +124,7 @@ function drawer(host, given, offers) {
     const id = state.one?.id
     state.one = null
     search.hidden = false
-    tiles(place, state, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away })
+    tiles(place, state, { pick, more: () => load(state.items.length), node: !!given.choose, allow, away, teach })
     place.scrollTop = left
     place.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true })
     if (state.unread) load()

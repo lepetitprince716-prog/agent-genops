@@ -6,20 +6,24 @@ export const face = (item, width) => `/underlight/drawers/face/${item.id}?width=
 const groupOf = { style: item => item.worn ? 'worn' : item.state, base: item => item.way }
 
 /** One drawer full of pictures, with a heading wherever another group begins. */
-export function tiles(place, state, { pick, more, node, allow, away }) {
+export function tiles(place, state, { pick, more, node, allow, away, teach }) {
   const picture = state.on === 'picture'
-  let group = ''
+  let group = '', own = teach && state.on === 'style' && (!state.words || !state.items.length) && teaching(teach)
   const parts = state.items.flatMap(item => {
     const title = picture ? item.begins && when(item.made) : heading(state, groupOf[state.on](item), node)
     const begins = title && title !== group
     if (title) group = title
-    return [begins && h('h3', {}, title), picture ? painting(item, pick) : tile(item, state.on, pick)].filter(Boolean)
+    // Beside the styles somebody could take, never among those that are worn.
+    const first = begins && !item.worn && own
+    if (first) own = null
+    return [begins && h('h3', {}, title), first, picture ? painting(item, pick) : tile(item, state.on, pick)].filter(Boolean)
   })
+  if (own) parts.push(own)
   const end = h('div', { class: 'end' },
     state.unread > 0 && h('p', { class: 'soft', role: 'status' }, say('drawers.reading', { count: state.unread })),
     picture && !node && state.items.length > 0 && h('label', {}, h('input', { type: 'checkbox', checked: state.tellAi, onchange: event => allow(event.target.checked) }), say('drawers.tell_ai')),
     !node && h('button', { type: 'button', class: 'quiet', onclick: away }, say('drawers.away')))
-  const none = !parts.length && !state.unread && h('p', { class: 'soft' }, state.words ? say('drawers.none.words', { words: state.words }) : say('drawers.none'))
+  const none = !state.items.length && !state.unread && h('p', { class: 'soft' }, state.words ? say('drawers.none.words', { words: state.words }) : say('drawers.none'))
   place.replaceChildren(...[none, h('div', { class: picture ? 'sittings' : state.on === 'base' ? 'tiles wide' : 'tiles' }, ...parts), end].filter(Boolean))
   if (state.items.length < state.total) {
     const watcher = new IntersectionObserver(([seen]) => { if (seen.isIntersecting) { watcher.disconnect(); more() } }, { root: place, rootMargin: '1200px' })
@@ -39,6 +43,14 @@ function tile(item, on, pick) {
   return h('button', { type: 'button', class: 'tile', 'data-id': item.id, onclick: () => pick(item) },
     h('span', { class: item.face ? 'face' : 'face bare' }, item.face ? h('img', { src: face(item, 480), alt: '', loading: 'lazy', decoding: 'async', onerror: event => event.target.replaceWith(say('drawers.no_picture')) }) : say('drawers.no_picture')),
     h('span', {}, h('span', { class: 'name' }, item.name), below && h('span', { class: 'soft' }, below)))
+}
+
+const PEN = '<svg viewBox="10 -2 160 200" aria-hidden="true"><path class="drawn" d="M27 151c9-17 22-31 33-29 11 3-9 26 1 28 11 2 17-24 28-22 8 2-3 17 5 20 7 2 14-7 20-13"/><path class="wood" d="M108 121l5-20 13 10z"/><path class="tip" d="M108 121l2-8 5 4z"/><path class="stem" d="M113 101l28-48 14 9-29 49z"/><path class="edge" d="M118 104l29-47"/></svg>'
+
+function teaching(teach) {
+  const face = h('span', { class: 'face own' })
+  face.innerHTML = PEN
+  return h('button', { type: 'button', class: 'tile', 'data-id': 'teach', onclick: teach }, face, h('span', {}, h('span', { class: 'name' }, say('drawers.teach')), h('span', { class: 'soft' }, say('drawers.teach.from'))))
 }
 
 const painting = (item, pick) => h('button', { type: 'button', class: 'tile', 'data-id': item.id, style: `--shape: ${Math.min(Math.max(item.width / item.height || 1, 0.5), 2.4)}`, onclick: () => pick(item) },

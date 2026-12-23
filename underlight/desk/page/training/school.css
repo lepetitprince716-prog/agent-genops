@@ -153,8 +153,9 @@ fieldset { border: 0; padding: 0; display: grid; gap: 14px }
 .ruler::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; border-radius: 5px; background: rgb(47 111 214 / .14) }
 .grown { position: absolute; inset: 0 0 auto; height: 10px; border-radius: 5px; background: var(--pencil); transform-origin: left; clip-path: inset(0 calc((1 - var(--share, 0)) * 100%) 0 0 round 5px); transition: clip-path 1.4s linear }
 .marks { display: flex }
-.marks span { flex: 1; text-align: end; font-size: 14px; color: var(--lit-soft); padding: 8px 0 0; border-inline-end: 1.5px solid #9DB3B0; padding-inline-end: 8px }
+.marks > span { flex: 1; text-align: end; font-size: 14px; color: var(--lit-soft); padding: 8px 0 0; border-inline-end: 1.5px solid #9DB3B0; padding-inline-end: 8px }
 .marks .saved { color: var(--ink); border-color: var(--pencil) }
+.marks .short { display: none }
 .tells { margin-top: 14px; min-height: 30px }
 .more-of-it { display: flex; flex-wrap: wrap; gap: 0 26px }
 .who-trains { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: 14px }
@@ -185,6 +186,11 @@ code, pre, .folder { font-family: Consolas, 'Cascadia Mono', monospace }
 .values .knob-top > .knob-value { grid-area: 1 / 2 / span 2 }
 .values:empty { display: none }
 .knob button[class^=knob], .knob button[class^=knob]:hover:not(:disabled) { background: none; border-radius: 0; padding: 0; min-height: 0 }
+.steps input { border: 0; border-radius: 3px; padding: 2px 8px; margin: -3px 2px; background: #FFFFFF; color: var(--ink); text-align: center; box-shadow: 0 0 0 1px #B4C8C4; box-sizing: content-box }
+.steps.yours input { background: var(--you); color: var(--you-ink); box-shadow: none }
+.values .knob-value input { min-width: 4.6ch }
+.came { display: grid; gap: 6px; justify-items: start; color: var(--lit-soft); line-height: 1.5 }
+.came:empty { display: none }
 .all { display: grid; gap: 8px; justify-items: start }
 .all select { color: var(--ink) }
 table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5 }
@@ -194,7 +200,7 @@ tbody th { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 14px; w
 td:nth-child(2), td:nth-child(3) { white-space: pre-line; overflow-wrap: break-word; min-width: 7em; font-variant-numeric: tabular-nums }
 td :is(input, select, textarea) { width: 6.5em; border: 0; border-radius: 3px; background: #FFFFFF; padding: 4px 8px; box-shadow: 0 0 0 1px #B4C8C4; margin: -4px 0 }
 tbody td select { width: auto }
-.yours td:nth-child(3) button { min-height: 0; padding: 2px 10px; margin: -2px 0 }
+.turned td:nth-child(3) button { min-height: 0; padding: 2px 10px; margin: -2px 0 }
 .yours td:nth-child(2) :is(input, select, textarea) { background: var(--you); box-shadow: none }
 
 .wide { padding-top: 4px; display: flex; flex-direction: column }
@@ -281,6 +287,8 @@ span.blank { flex: 1; width: 100% }
 }
 
 @media (max-width: 559px) {
+  .many .long { display: none }
+  .many .short { display: inline }
   .school { height: auto; min-height: 100dvh; overflow: visible; padding: 14px 12px 20px }
   #head { flex-wrap: wrap }
   #head h1 { order: 3; flex-basis: 100%; white-space: normal }

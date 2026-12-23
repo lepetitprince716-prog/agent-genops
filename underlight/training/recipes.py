@@ -71,8 +71,22 @@ class Recipe:
         """How many steps for this many pictures, and after how many to keep a version."""
         told = told or self.values
         parts = max(1, round(told["looks"] / told["save_after_looks"]))
-        apart = max(1, math.ceil(min(told["looks"] * look(pictures, told), self.most_steps) / parts))
+        # Looks that were counted from steps are not exact in the last digits.
+        apart = max(1, math.ceil(min(told["looks"] * look(pictures, told), self.most_steps) / parts - 1e-6))
         return apart * parts, apart
+
+    def in_looks(self, steps: int, pictures: int, told: dict[str, Any], save_every: int = 0) -> dict[str, float]:
+        """Exactly so many steps, said in looks. Without `save_every` the gap between two versions moves to the nearest that divides them."""
+        each = look(pictures, told)
+        least, most = math.ceil(values.WORDS["looks"].least * each), int(min(self.most_steps, values.WORDS["looks"].most * each))
+        for name, given, low, high in (("steps", steps, least, most), *([("save_every", save_every, 1, most)] if save_every else [])):
+            if isinstance(given, bool) or not isinstance(given, (int, float)) or not low <= given <= high:
+                raise Trouble("training_setting_range", name=name, least=str(low), most=str(high), given=str(given)[:20])
+        gap = values.WORDS["save_after_looks"]
+        wanted = steps / (save_every or told["save_after_looks"] * each)
+        near = [parts for parts in range(1, round(2 * wanted) + 1) if steps % parts == 0 and wanted / 1.7 <= parts <= wanted * 1.7]
+        parts = max(1, round(wanted)) if save_every or not near else min(near, key=lambda parts: abs(math.log(parts / wanted)))
+        return {"looks": shortened(steps / each, each), "save_after_looks": min(gap.most, max(gap.least, shortened(steps / parts / each, each)))}
 
     def trigger(self, word: str) -> str:
         return self.words["trigger"].format(word=word)
@@ -84,6 +98,13 @@ class Recipe:
 def look(pictures: int, told: dict[str, Any]) -> float:
     """How many steps it takes to look at every picture once."""
     return pictures / (told.get("batch", 1) * told.get("gather", 1))
+
+
+def shortened(looks: float, each: float) -> float:
+    """As few digits as still come to the same step."""
+    fine = 10 ** max(2, math.ceil(math.log10(each)))
+    looks = math.floor(looks * fine + 1e-6) / fine
+    return int(looks) if looks.is_integer() else looks
 
 
 @lru_cache(maxsize=None)

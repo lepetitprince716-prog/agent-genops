@@ -92,8 +92,8 @@ def told(call: Call, job: state.Training, way: Way, failed: bool = False) -> dic
     return {
         "trainer": way.about.name, "name": way.name, "folder": way.folder, "here": way.copy is not None, "bytes": way.bytes,
         "where": call.say("training.way.here") if way.copy else call.say("training.way.fetch", size=f"{way.bytes / 1e9:.1f}"),
-        "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds else None, "gb": round(way.mib / 1024, 1) or None,
-        "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else f"training.way.tested.{way.tested}"), "failed": failed,
+        "minutes": max(1, round(steps * way.seconds / 60)) if way.seconds and not card.practising() else None, "gb": round(way.mib / 1024, 1) or None,
+        "tested": way.tested, "tested_says": call.say("training.way.failed" if failed else "training.way.rehearsal" if card.practising() else f"training.way.tested.{way.tested}"), "failed": failed,
         "leaves_out": {word: call.say(f"training.why.{word}") for word in way.left_out}, "goes_without": goes_without(call, job, way),
     }
 
@@ -188,8 +188,10 @@ def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy |
 
 def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, name: str) -> Trouble | None:
     base, again = job.recipe["base"], Repair("train_ways", {"training": job.id})
+    if card.practising() and base not in (player := copies.stand_in(about.everyone()).about).bases:
+        return Trouble("training_trainer_lacks_base", again, name=player.name, base=base)
     if copy and copy.practice:
-        return None if base in told.bases else Trouble("training_trainer_lacks_base", again, name=name, base=base)
+        return None
     if _SYSTEM == "windows" and told.systems == ["linux"]:
         return Trouble("training_trainer_linux_only", again, name=name)
     if _SYSTEM not in told.systems:
@@ -208,7 +210,10 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
 
 
 def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, shows: list[dict[str, Any]] | None = None, strict: bool = True) -> trainers.Plan:
-    """What the keeper is handed. `strict`: every file of the base has to be there."""
+    """What the keeper is handed. `strict`: every file of the base has to be there. In a rehearsal the stand-in plays every trainer, so that nobody's own program is started."""
+    name = copy.name
+    if strict and card.practising():
+        copy = copies.stand_in(about.everyone())
     recipe, told = Recipe(**job.recipe), copy.about
     now = values_of(replace(job, run=run), told.name, run.card_gb)
     files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in bases()[recipe.base]["files"].items() if role in told.bases[recipe.base].files}
@@ -217,7 +222,7 @@ def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, sho
     return trainers.Plan(
         about=told.place, trainer=told.name, version=copy.version, house=copy.house, base=recipe.base, python=str(copy.python or ""), source=str(copy.source), files=files, title=job.trigger or job.id,
         values=now, total=run.total, save_every=run.save_every, look=one_look(job.a_look, now), pictures=str(state.folder(call, job.id) / "run" / "pictures"),
-        keys=recipe.keys(told.name), environment=copy.environment, shows=shows or [], ladder=recipe.ladder, ours=copy.ours, practice=copy.practice,
+        keys=recipe.keys(told.name), environment=copy.environment, shows=shows or [], ladder=recipe.ladder, ours=copy.ours, practice=copy.practice, name=name,
     )
 
 

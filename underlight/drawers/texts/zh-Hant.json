@@ -40,6 +40,8 @@
  "trouble.cannot_move.use_thing": "再試一次",
  "trouble.nothing_put_away": "收起來的東西裡沒有編號 {given}。",
  "drawers.style": "風格",
+ "drawers.teach": "教它畫成你的樣子",
+ "drawers.teach.from": "用你的圖片學一個畫風或角色",
  "drawers.base": "底模",
  "drawers.picture": "圖",
  "drawers.pack": "擴充",

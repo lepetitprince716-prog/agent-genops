@@ -88,8 +88,8 @@ def notes(call: Call, job: state.Training, form: words.Form) -> list[str]:
         found.append(call.say("training.words.openings", opening=shared[0], count=shared[1]))
     if (same := words.repeated(texts)) > 1:
         found.append(call.say("training.words.repeated", count=same))
-    if any(p.written_by == "describer" for p in job.kept_pictures):
-        found.append(call.say("training.words.by_describer"))
+    if (by := [p.written_by == "describer" for p in job.kept_pictures]) and any(by):
+        found.append(call.say("training.words.all_by_describer" if all(by) else "training.words.by_describer"))
     return found
 
 

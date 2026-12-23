@@ -5,7 +5,7 @@ const STAGES = { check: 'look', describe: 'words', train: 'train', compare: 'com
 export const stepOf = stage => STAGES[stage] ?? 'choose'
 
 /** `data` is what the server last said. `here` is the lit sheet, everything else what the person has not sent yet. */
-const UNSENT = { away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', open: '', recipe: null, recipeOf: '', table: false, added: [], ways: null, own: false, folder: '', looking: false, found: null, unable: false, wrote: false, writer: '', asking: false, writing: 0, copied: undefined, version: undefined, keepName: undefined, changing: false, strengths: false, lookingAgain: false }
+const UNSENT = { away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', open: '', recipe: null, recipeOf: '', came: null, table: false, added: [], ways: null, own: false, folder: '', looking: false, found: null, unable: false, wrote: false, writer: '', asking: false, writing: 0, copied: undefined, version: undefined, keepName: undefined, changing: false, strengths: false, lookingAgain: false }
 export const school = { data: { others: [], pictures: [] }, here: 'choose', trouble: null, questions: [], closed: false, busy: '', ...UNSENT }
 
 const views = []

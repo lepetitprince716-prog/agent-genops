@@ -47,6 +47,14 @@ main { overflow-y: auto; padding: 6px 32px 40px; scrollbar-width: thin; scrollba
 .tile:hover:not(:disabled) { background: none }
 .face { display: grid; place-items: center; aspect-ratio: 4 / 5; width: 100%; border-radius: 4px; background: var(--room); overflow: hidden; color: var(--soft); transition: filter .15s }
 .bare { background: #21323A }
+.own { background: var(--glass) }
+.own svg { width: 100%; height: 100% }
+.own path { stroke-linejoin: round; stroke-linecap: round }
+.drawn { fill: none; stroke: #2F6FD6; stroke-width: 4 }
+.stem { fill: #2F6FD6 }
+.edge { fill: none; stroke: #7FA9EE; stroke-width: 3 }
+.wood { fill: #E9CFA6 }
+.tip { fill: var(--ink) }
 .face img { width: 100%; height: 100%; object-fit: cover; display: block }
 .tile:hover .face { filter: brightness(1.12) }
 .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4 }

@@ -1,6 +1,6 @@
 {
- "looks": {"kind": "whole", "least": 1, "most": 200, "ruler": true},
- "save_after_looks": {"kind": "whole", "least": 1, "most": 50, "ruler": true},
+ "looks": {"kind": "number", "least": 1, "most": 200, "step": 1, "ruler": true},
+ "save_after_looks": {"kind": "number", "least": 1, "most": 50, "step": 1, "ruler": true},
  "resolution": {"kind": "whole", "least": 512, "most": 1536, "step": 64, "ruler": true},
  "batch": {"kind": "whole", "least": 1, "most": 16, "ruler": true, "plain": 1},
  "rank": {"kind": "whole", "least": 1, "most": 128, "ruler": true},

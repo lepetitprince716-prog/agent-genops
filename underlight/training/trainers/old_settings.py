@@ -11,6 +11,7 @@ from typing import Any
 
 from ...hub import Repair, Trouble
 from .. import values
+from ..recipes import shortened
 from .about import About
 
 _HOLE = re.compile(r"\{(\w+)\}")
@@ -72,11 +73,11 @@ def _parsed(file: Path) -> dict[str, Any]:
             raise ValueError("no settings in it")
         return told
     except (OSError, ValueError, ImportError) as error:
-        raise Trouble("training_settings_unreadable", file=str(file), detail=str(error)[:200]) from error
+        raise Trouble("training_settings_unreadable", file=file.name, detail=str(error)[:200]) from error
     except Exception as error:  # yaml has errors of its own
         if type(error).__module__.split(".")[0] != "yaml":
             raise
-        raise Trouble("training_settings_unreadable", file=str(file), detail=str(error)[:200]) from error
+        raise Trouble("training_settings_unreadable", file=file.name, detail=str(error)[:200]) from error
 
 
 def _toml(text: str) -> dict[str, Any]:
@@ -145,8 +146,8 @@ def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: 
     length = 0.0
     for word in _IN_STEPS:
         if number := _number(raw.get(word), 0):
-            raw[word] = number / each if word in steps else number * turns
-            length = length or raw[word] * each
+            looks = number / each if word in steps else number * turns
+            length, raw[word] = length or looks * each, shortened(looks, each)
     sizes = _get(original, "resolution")[1] or _get(original, "resolutions")[1]
     taken, refused, changed = _ours(raw, sizes)
     return Read(about.name, taken, refused, strange, changed, idle, not_there, unknown - raw.keys(), 0 if not_there and "looks" not in steps else round(length))
@@ -258,7 +259,7 @@ def _ours(raw: dict[str, Any], resolution: Any) -> tuple[dict[str, Any], dict[st
             said = _numbers(resolution if name == "resolution" and resolution is not None else given)
             value = _side(given) if name == "resolution" else max(_numbers(given), default=given)
             if name in _IN_STEPS:
-                value = min(max(1, round(value)), word.most)
+                value = min(max(word.least, value), word.most)
             value = int(value) if word.kind == "whole" and isinstance(value, float) and value.is_integer() else value
         elif word.kind == "choice":
             value = str(value).lower()

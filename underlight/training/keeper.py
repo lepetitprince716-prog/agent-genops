@@ -134,7 +134,7 @@ class Keeper:
                 trouble = Trouble("training_out_of_memory_anyway", Repair("train_ways", again.given), again, **trouble.facts, eased=given_up)
         # `told` leaves out what this process cannot do, and no operation is loaded here. Whoever shows it decides.
         ways_out = [{"do": repair.do, "with": repair.given} for repair in trouble.repairs]
-        state.change_run(self.place, state="failed", trouble=trouble.told("en") | {"repairs": ways_out})
+        state.change_run(self.place, state="failed", trouble=trouble.told("en") | {"repairs": ways_out}, failed_at=run.step)
         return "failed", ""
 
     def _run(self, command: trainers.Command, part: int, begins: int, log: Path) -> tuple[int, str, str]:
@@ -273,8 +273,13 @@ class Keeper:
     def _trouble(self, seen: Seen, log: Path, spilled: bool) -> Trouble:
         kind, line, last = hearing.wrong(f"{hearing.tail(log)}\n{seen.error}")
         kind = "training_out_of_memory" if spilled else kind
-        again = self._once_more()
-        return Trouble(kind, Repair(_REPAIRS[kind], again.given) if kind in _REPAIRS else again, name=f"{self.plan.house} {self.plan.version}".strip(), detail=line, last=last, log=str(log))
+        again, run = self._once_more(), state.load(self.place).run
+        ways_out = [Repair(_REPAIRS[kind], again.given)] if kind in _REPAIRS else [again]
+        if kind in ("training_failed", "training_silent") and not run.learnt:
+            ways_out.append(Repair("train_ways", again.given))
+            if run.step == run.failed_at:
+                kind, ways_out = f"{kind}_again", ways_out[::-1]
+        return Trouble(kind, *ways_out, name=self.plan.name, detail=line, last=last, log=str(log))
 
 
 def _apart() -> dict[str, Any]:

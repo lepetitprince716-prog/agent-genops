@@ -31,7 +31,7 @@ function blank(data) {
   const amount = count && say(`training.amount.${aim}.${count < fewest ? 'few' : count < enough ? 'some' : 'enough'}`, { kept: count, fewest, enough })
   return sheet('choose', {
     share: sending ? dropped.sent / count : null,
-    beside: [dropped && !sending && quiet(say('training.page.other_folder'), pick)],
+    beside: [dropped && !sending && quiet(say(byHand ? 'training.page.other_pictures' : 'training.page.other_folder'), pick)],
     foot: [
       h('p', {}, count ? say('training.page.yours') : ''),
       count ? main(say(sending ? 'training.page.sending' : 'training.page.use'), hand, sending) : main(say(byHand ? 'training.page.pick_pictures' : 'training.page.pick'), pick)

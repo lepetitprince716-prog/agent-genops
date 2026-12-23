@@ -8,7 +8,7 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from . import card, layers, running, state, ways
-from .files import write_json
+from .files import read_json, write_json
 from .recipes import Recipe
 
 _STEPS = 25
@@ -50,9 +50,10 @@ def _begin(call: Call, job: state.Training, place: Path, there: Path) -> None:
     size = Recipe(**job.recipe).card(memory.total) if (memory := card.memory()) else 0
     if not size:
         raise Trouble("training_card_too_small", base=job.recipe["base"], needs=Recipe(**job.recipe).smallest_card, has=round(memory.total / 1024) if memory else 0)
+    before = read_json(there / "failed.json") or {"run": {}}
     shutil.rmtree(there, ignore_errors=True)
     running.lay_out(job, place)
-    run = state.Run(_STEPS, _STEPS, size, state="paused", card=ways.card_name(), rehearsal=card.practising(), why="new")
+    run = state.Run(_STEPS, _STEPS, size, state="paused", card=ways.card_name(), rehearsal=card.practising(), why="new", failed_at=before["run"].get("failed_at", -1))
     there.mkdir(parents=True)
     state.save(there, replace(job, run=run, tried=None))
     write_json(there / "run" / "plan.json", asdict(ways.plan(call, replace(job, tried=None), way.copy, run)))

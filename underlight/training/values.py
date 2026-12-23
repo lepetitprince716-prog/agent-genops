@@ -14,13 +14,14 @@ _TUNES_ITSELF = ("prodigy", "automagic")
 
 @dataclass(frozen=True)
 class Word:
-    """`plain` is the value that asks for nothing special: a trainer that lacks the word then lacks nothing. `ruler`: one of the few on the page."""
+    """`plain` is the value that asks for nothing special: a trainer that lacks the word then lacks nothing. `ruler`: one of the few on the page.
+    `step`: a whole number is rounded to it, any other is only turned by it."""
 
     name: str
     kind: Literal["whole", "number", "choice", "switch", "texts"]
     least: float = 0
     most: float = 0
-    step: int = 1
+    step: int = 0
     choices: tuple[str, ...] = ()
     plain: Any = None
     ruler: bool = False
@@ -38,7 +39,7 @@ def checked(name: str, value: Any, optimizer: str = "") -> Any:
         most = 1 if name == "learning_rate" and optimizer in _TUNES_ITSELF else word.most
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not word.least <= value <= most:
             raise Trouble("training_setting_range", name=name, least=f"{word.least:g}", most=f"{most:g}", given=str(value)[:20])
-        return round(value / word.step) * word.step if word.kind == "whole" else value
+        return round(value / (word.step or 1)) * (word.step or 1) if word.kind == "whole" else value
     fits = {"choice": value in word.choices, "switch": isinstance(value, bool), "texts": isinstance(value, list) and all(isinstance(text, str) and "=" in text for text in value)}[word.kind]
     if not fits:
         raise Trouble("training_setting_choice", name=name, known={"choice": ", ".join(word.choices), "switch": "true, false", "texts": '["name=value"]'}[word.kind], given=str(value)[:40])
