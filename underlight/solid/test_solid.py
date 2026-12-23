@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import struct
 import sys
@@ -192,6 +193,8 @@ class Forms(unittest.TestCase):
             return glb.Solid(np.concatenate([part.points for part in parts]), np.concatenate([part.faces + first for part, first in zip(parts, count)]))
 
         self.assertEqual(form.facts(upright((-0.2, 0), (0.2, 0)))["legs"], 2)
+        # ComfyUI 0.49 ends itself when a node hands it a number of numpy's.
+        self.assertEqual(json.loads(json.dumps(form.facts(upright((-0.2, 0), (0.2, 0)))))["legs"], 2)
         self.assertEqual(form.facts(upright((-0.2, -0.2), (0.2, -0.2), (-0.2, 0.2), (0.2, 0.2)))["legs"], 4)
         self.assertEqual(form.facts(upright((0, 0)))["legs"], 1)
         self.assertEqual(form.facts(form.with_looks(made.jug()))["legs"], 0)

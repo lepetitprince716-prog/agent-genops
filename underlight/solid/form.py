@@ -97,7 +97,7 @@ def _cut(points: np.ndarray, faces: np.ndarray, level: float, least: float) -> i
     whose = connected_components(links, directed=False)[1]
     used = np.unique(through)
     flat, part = points[used][:, [0, 2]], whose[used]
-    return sum(float(np.ptp(flat[part == one], axis=0).max()) > least for one in np.unique(part))
+    return len([one for one in np.unique(part) if np.ptp(flat[part == one], axis=0).max() > least])
 
 
 def stl(solid: Solid) -> bytes:
