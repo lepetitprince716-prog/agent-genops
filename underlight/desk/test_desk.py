@@ -358,16 +358,36 @@ class Page(unittest.TestCase):
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual((done.returncode, done.stderr), (0, ""))
 
-    def played(self, code):
-        """What a scene with the page's own scripts says at its end."""
+    def played(self, code, instead={}):  # noqa: B006
+        """What a scene with the page's own scripts says at its end, with other scripts in the place of some."""
         with tempfile.TemporaryDirectory() as folder:
             for script in self.PAGE.glob("*.js"):
                 shutil.copy(script, folder)
+            for name, script in instead.items():
+                Path(folder, name).parent.mkdir(exist_ok=True)
+                Path(folder, name).write_text(script)
             Path(folder, "package.json").write_text('{"type": "module"}')
             Path(folder, "try.js").write_text(code)
             done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_card_that_needs_a_figure_asks_for_one_and_never_for_a_picture(self):
+        """Also on a paper whose drawing failed, and on an empty table."""
+        nothing = {"actions.js": "export const newSheet = 0, sendOrKeep = 0", "wish.js": "export const best = 0", "begun.js": "export const begun = 0", "colours/drop.js": "export const choosePicture = 0", "stage/mount.js": "export const setUp = 0, stagedOn = () => null, unfinished = 0"}
+        first = self.played("""
+            globalThis.addEventListener = () => {}
+            globalThis.document = { querySelector: () => null }
+            globalThis.location = { pathname: '', search: '' }
+            const { desk } = await import('./state.js'), { comesFirst } = await import('./taking.js')
+            const solid = { id: 'make', gives: 'model', takes: { picture: 'picture' } }, bones = { id: 'bones', gives: 'model', takes: { solid: 'solid' } }, light = { id: 'light', gives: 'picture', takes: { picture: 'picture' } }
+            desk.cards = [solid, bones, light]
+            const said = version => { desk.sheet = version && { id: 'a', now: 'v1', versions: [{ id: 'v1', settings: {}, pieces: [], ...version }] }; return [bones, light, solid].map(card => comesFirst(card)?.id ?? '') }
+            console.log(JSON.stringify([{ state: 'failed' }, null, { state: 'done', picture: 'a.png' }, { state: 'done', picture: 'a.png', pieces: [{ kind: 'model' }] }].map(said)))
+            process.exit(0)
+        """, nothing)
+        self.assertEqual(first, [["make", "", ""]] * 3 + [["", "", ""]])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_page_and_chat_say_a_size_alike_and_never_nothing_for_something(self):
