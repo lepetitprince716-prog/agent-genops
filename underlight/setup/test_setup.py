@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.hub import Trouble, places
+from underlight.hub.client import Desk
 from underlight.machine import ComfyInstall, ModelTotals, Unknown
 from underlight.setup import operations, placing, start_file, starting
 
@@ -336,6 +337,14 @@ class BrokenDown(InAFolder):
 
     def test_one_that_only_does_not_answer_is_left_alone(self):
         self.stays(self.engine("loading a large model"))
+
+    def test_the_desk_waits_for_one_that_is_only_busy(self):
+        self.engine("loading a large model")
+        self.assertIsNotNone(Desk("chat").running())
+
+    def test_the_desk_does_not_wait_for_one_that_broke_down(self):
+        self.engine(CRY)
+        self.assertIsNone(Desk("chat").running())
 
     def test_one_that_answers_slowly_is_left_alone_whatever_stands_in_its_window(self):
         self.stays(self.engine(CRY, wait=1.2))

@@ -43,9 +43,11 @@ class Desk:
         return self._do("page", "answer_request", {"id": request, "yes": yes}, LONGEST)
 
     def running(self) -> Comfy | None:
+        from ..setup import starting
+
         last = places.last_start()
         comfy = Comfy(last.url) if last else None
-        return comfy if comfy and comfy.has_underlight() else None
+        return comfy if comfy and comfy.has_underlight() and not starting.broken_down(last) else None
 
     def picture(self, path: str) -> tuple[bytes, str]:
         comfy = self.running()
