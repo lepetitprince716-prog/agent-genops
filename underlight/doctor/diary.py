@@ -87,8 +87,9 @@ def begin() -> None:
         start.before = run(before) if before.state == "up" else before.before
     write(start)
     _hear_who_comes(start)
-    threading.Thread(target=_follow, args=(start,), name="underlight start diary", daemon=True).start()
-    atexit.register(_ended, start)
+    follower = threading.Thread(target=_follow, args=(start,), name="underlight start diary", daemon=True)
+    follower.start()
+    atexit.register(_ended, start, follower)
 
 
 def _hear_who_comes(start: Start) -> None:
@@ -110,16 +111,25 @@ def _hear_who_comes(start: Start) -> None:
 def _follow(start: Start) -> None:
     while start.state == "starting":
         _look(start)
-        server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
-        if hasattr(server, "port"):
-            _hear(start)
-            start.state, start.loading, start.good = "up", "", list(packs(start.folders))
-            write(start)
+        _is_up(start)
         time.sleep(0.02)
 
 
-def _ended(start: Start) -> None:
-    if start.state == "starting":
+def _is_up(start: Start) -> bool:
+    server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
+    if not hasattr(server, "port"):
+        return False
+    _hear(start)
+    start.state, start.loading, start.good = "up", "", list(packs(start.folders))
+    write(start)
+    return True
+
+
+def _ended(start: Start, follower: threading.Thread) -> None:
+    # A ComfyUI that is closed right after it came up did start, even if the thread had no time to say so.
+    if start.state != "starting":
+        follower.join(2)
+    elif not _is_up(start):
         _look(start)
         start.state = "ended"
         write(start)

@@ -13,7 +13,7 @@ from underlight.doctor import aside, break_it, checks, computer, copy_known, exp
 from underlight.doctor.around import Around, Engine
 from underlight.doctor.faults import _card, _safetensors, _with_lora, broken
 from underlight.doctor.graphs import drawings
-from underlight.doctor.stage import Stage, computer as a_computer
+from underlight.doctor.stage import Stage, computer as a_computer, getting
 from underlight.hub import Call, Desk, Trouble, jobs, operations, places, requests, shell_door, texts
 
 HERE = Path(__file__).parent
@@ -109,7 +109,7 @@ class Repairing(Stage):
             self.assertEqual(self.do("repair", id="pack_twice:weather-nodes", undo=True)["trouble"]["code"], "nothing_to_put_back")
 
     def test_a_repair_that_fails_halfway_leaves_nothing_changed(self):
-        failing = SimpleNamespace(name="get_ready", doors={"page"}, offline=True, draws=False, asks=None, schema={"properties": {"model": {"type": "string"}}, "required": []}, function=mock.Mock(side_effect=Trouble("comfy_not_running")))
+        failing = getting(mock.Mock(side_effect=Trouble("comfy_not_running")), needed=())
         with broken("model_cut_short", self.bench), mock.patch.dict(operations._known, {"get_ready": failing}):
             path = self.bench.model()
             before = path.read_bytes()

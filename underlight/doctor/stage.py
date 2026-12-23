@@ -14,7 +14,6 @@ import time
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
 from .. import machine
@@ -129,7 +128,7 @@ class Stage(unittest.TestCase):
             self.during(mock.patch(f"{target}.{name}", value) if isinstance(target, str) else mock.patch.object(target, name, value))
         model_files.by_name.cache_clear()
         self.addCleanup(model_files.by_name.cache_clear)
-        self.during(mock.patch.dict(operations._known, {"get_ready": SimpleNamespace(name="get_ready", doors={"page", "chat", "shell"}, offline=True, draws=False, asks=None, function=self._fetch, schema={"properties": {"model": {"type": "string"}}, "required": ["model"]})}))
+        self.during(mock.patch.dict(operations._known, {"get_ready": getting(self._fetch)}))
         diary.write(diary.Start(state="up", folders=[str(self.root / "custom_nodes")], good=[ours.name]))
         self.call = self.closed = Call("en", "page", self.places, None)
         self.bench = Bench(self.call, self.root / "custom_nodes")
@@ -212,6 +211,11 @@ class _Folder:
 
     def __exit__(self, *_: object) -> None:
         self.kept.cleanup()
+
+
+def getting(function, needed=("model",)) -> operations.Operation:
+    """`get_ready` as the hub keeps it, with a download of the test's own."""
+    return operations.Operation("get_ready", "", function, {"properties": {"model": {"type": "string"}}, "required": [*needed]}, frozenset({"page", "chat", "shell"}), writes=False, offline=True, asks=None)
 
 
 def small_model(size: int) -> bytes:

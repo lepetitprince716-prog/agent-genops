@@ -93,6 +93,13 @@ class Starting(Stage):
             left = {path.name for path in self.bench.packs.iterdir()}
             self.assertEqual({"weather-nodes.disabled", "a-weather-nodes.disabled", "underlight-sketchiii"}, left)
 
+    def test_a_comfyui_that_is_closed_as_soon_as_it_is_up_did_start(self):
+        main = self.root / "main.py"
+        main.write_text(main.read_text(encoding="utf-8").replace("time.sleep(0.4)\n", ""), encoding="utf-8")
+        self.start()
+        self.assertEqual(diary.read().state, "up")
+        self.assertNotIn("start_broke_off", self.codes())
+
     def test_a_pack_that_ends_the_start_after_the_note_began_is_found_too(self):
         # Linux gives folders in no fixed order, so our note may begin before the pack that ends the start.
         (self.bench.packs / "z-nodes").mkdir()
