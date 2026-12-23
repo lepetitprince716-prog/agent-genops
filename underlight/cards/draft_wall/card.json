@@ -117,8 +117,8 @@
    "reads": [
     "en"
    ],
-   "seconds": {},
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 6.7,
    "lead": "safe, ",
    "pixels": [
     240000,
@@ -168,8 +168,8 @@
    "graph": "moss_fast.json",
    "model": "moss-turbo",
    "writing": "moss",
-   "seconds": {},
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 10.8,
    "pixels": [
     240000,
     900000
@@ -209,8 +209,6 @@
    "graph": "moss.json",
    "model": "moss",
    "writing": "moss",
-   "seconds": {},
-   "smallest_card": 8,
    "pixels": [
     240000,
     900000
@@ -247,8 +245,6 @@
    "graph": "krea2.json",
    "model": "krea2-turbo",
    "writing": "krea2",
-   "seconds": {},
-   "smallest_card": 8,
    "pixels": [
     240000,
     900000

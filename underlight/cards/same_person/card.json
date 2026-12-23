@@ -43,7 +43,7 @@
     "find-hands",
     "drawn-or-photo"
    ],
-   "smallest_card": 8,
+   "smallest_card": 16,
    "pixels": [
     600000,
     1700000

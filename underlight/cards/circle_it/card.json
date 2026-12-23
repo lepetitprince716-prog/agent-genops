@@ -44,7 +44,8 @@
    "seconds": {
     "RTX 5080": 2.6
    },
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 5.9,
    "lead": "safe, ",
    "gone": "safe, no humans, nothing here, the empty background goes on, scenery",
    "dials": [

@@ -107,7 +107,8 @@
    "graph": "moss_fast.json",
    "model": "moss-turbo",
    "writing": "lines",
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 10.6,
    "pixels": [
     600000,
     1700000
@@ -155,7 +156,7 @@
    "graph": "krea2.json",
    "model": "krea2-turbo",
    "writing": "lines",
-   "smallest_card": 8,
+   "smallest_card": 16,
    "pixels": [
     600000,
     1700000
@@ -222,7 +223,7 @@
    "reads": [
     "en"
    ],
-   "smallest_card": 8,
+   "smallest_card": 16,
    "pixels": [
     600000,
     1700000

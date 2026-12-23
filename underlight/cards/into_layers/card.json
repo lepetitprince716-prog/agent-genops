@@ -19,7 +19,6 @@
    "graph": "layers.json",
    "model": "into-layers",
    "writing": "",
-   "smallest_card": 8,
    "dials": [
     {
      "id": "steps",

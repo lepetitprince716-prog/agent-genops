@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 from typing import Any
 
+from ...models import told_size
 from . import notes
 from .given import CARDS
 
@@ -71,8 +72,7 @@ def _visit(out: Path, card: dict[str, Any], note: dict[str, Any], others: list[d
 def lacks(note: dict[str, Any]) -> str:
     if "lacks" not in note:
         return note["trouble"]["say"]
-    size = f"{note['lacks'] / 1e9:.1f} GB" if note["lacks"] >= 1e9 else f"{note['lacks'] / 1e6:.0f} MB"
-    return f"Not here yet: {size}"
+    return f"Not here yet: {told_size(note['lacks'])}"
 
 
 _WRONG = {"empty": "There is nothing on it.", "same_as_input": "It is the picture that was given, unchanged.", "stands_still": "Nothing moves in it."}

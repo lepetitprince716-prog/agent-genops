@@ -463,6 +463,40 @@ class Times(Desk):
             self.assertNotIn("seconds", self.model("moss"), other)
             self.assertIn("8 GB", self.model("moss")["time"])
 
+    def test_a_size_nobody_tried_is_never_said_to_fit(self):
+        self.comfy, claims = pretend.comfy("cpu"), texts.load("en")["cards.time.unknown"].split("{size}")[0]
+        said = lambda **known: timing.told(self.call("page"), CARD, replace(CARD.choice("moss"), seconds={}, **known))["time"]
+        self.assertNotIn("GB", said(smallest_card=0))
+        self.assertTrue(said(smallest_card=12).startswith(claims))
+        only_here = said(smallest_card=16, took_gb=9.6)
+        self.assertNotIn(claims, only_here)
+        for number in ("16 GB", "9.6 GB"):
+            self.assertIn(number, only_here)
+        self.assertNotIn("0 GB", said(smallest_card=16))
+        self.assertNotIn("memory", timing.told(self.call("page"), CARD, replace(CARD.choice("moss"), model="", seconds={}, smallest_card=0))["time"])
+
+    def test_no_card_claims_more_than_its_runs(self):
+        for card in shelf.cards().values():
+            for choice in card.choices:
+                with self.subTest(card=card.id, choice=choice.id):
+                    self.assertTrue(choice.smallest_card or not (choice.seconds or choice.took_gb), "what was measured was measured on a card")
+                    self.assertTrue(choice.model or not choice.smallest_card, "nothing without a model asks for graphics memory")
+                    self.assertLessEqual(choice.took_gb, 16)
+
+    @with_cards("flat_colours")
+    def test_the_value_an_ai_is_told_is_the_one_the_card_begins_with(self):
+        default = next(control.default for control in shelf.card("flat_colours").controls if control.id == "strength")
+        for language in texts.LANGUAGES:
+            told = texts.load(language)["card.flat_colours.how"].partition("settings.strength")[2].partition("settings.")[0]
+            self.assertIn(f". {default:g} is where", told, language)
+
+    def test_seconds_measured_with_two_places_are_not_told_as_those_of_one(self):
+        self.comfy = pretend.comfy("RTX 5080")
+        two = replace(CARD.choice("moss"), seconds={"RTX 5080": 4.8}, measured_with={"places": 2})
+        call = self.call("page")
+        self.assertEqual([timing.told(call, CARD, two, *each)["seconds"] for each in ((), ({},))], [4.8, 4.8])
+        self.assertEqual([timing.expected(call, CARD, two, {"places": [{}] * count}) for count in (1, 2, 4)], [2.4, 4.8, 9.6])
+
     def test_the_first_picture_here_replaces_the_measured_time(self):
         call = self.call("page")
         made = drawing.make(call, "a cat", model="moss").result

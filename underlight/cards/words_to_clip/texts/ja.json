@@ -66,7 +66,7 @@
  "card.words_to_clip.part.develop": "フィルムを現像する",
  "card.words_to_clip.part.save": "動画として保存",
  "card.words_to_clip.model.draft": "まず下見（Wan 2.2、4 ステップ）",
- "card.words_to_clip.model.lively": "大きく動く（Wan 2.2、出だしを丁寧に）",
+ "card.words_to_clip.model.lively": "出だしを丁寧に（Wan 2.2）",
  "card.words_to_clip.model.careful": "じっくり（Wan 2.2、20 ステップ）",
  "card.words_to_clip.model.draft-base": "まず下見、最初の絵は少しゆっくり（MOSS-Image Base + Wan 2.2、4 ステップ）",
  "card.words_to_clip.shape": "画面の形",

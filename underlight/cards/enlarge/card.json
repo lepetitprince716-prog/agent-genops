@@ -34,21 +34,23 @@
    "graph": "drawing.json",
    "model": "enlarge-lines",
    "writing": "",
-   "smallest_card": 4
+   "smallest_card": 16,
+   "took_gb": 8.1
   },
   {
    "id": "photo",
    "graph": "photo.json",
    "model": "enlarge",
    "writing": "",
-   "smallest_card": 8
+   "smallest_card": 16,
+   "took_gb": 8.1
   },
   {
    "id": "quick",
    "graph": "quick.json",
    "model": "enlarge-quick",
    "writing": "",
-   "smallest_card": 4
+   "smallest_card": 16
   }
  ]
 }

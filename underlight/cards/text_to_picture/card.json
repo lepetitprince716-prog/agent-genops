@@ -94,7 +94,7 @@
     "en"
    ],
    "seconds": {
-    "RTX 5080": 1.7
+    "RTX 5080": 2.0
    },
    "smallest_card": 8,
    "lead": "safe, ",
@@ -160,7 +160,7 @@
    "model": "moss-turbo",
    "writing": "moss",
    "seconds": {
-    "RTX 5080": 2.9
+    "RTX 5080": 2.7
    },
    "smallest_card": 8,
    "pixels": [

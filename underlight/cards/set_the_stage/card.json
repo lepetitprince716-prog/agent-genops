@@ -45,7 +45,8 @@
    "reads": [
     "en"
    ],
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 6.8,
    "lead": "safe, ",
    "dials": [
     {
@@ -82,7 +83,8 @@
    "model": "moss-turbo-stage",
    "writing": "moss",
    "when_here": true,
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 11,
    "dials": [
     {
      "id": "steps",
@@ -106,7 +108,8 @@
    "graph": "moss.json",
    "model": "moss-stage",
    "writing": "moss",
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 13,
    "dials": [
     {
      "id": "cfg",

@@ -19,8 +19,7 @@
    "id": "lamp",
    "graph": "light.json",
    "model": "depth",
-   "writing": "",
-   "smallest_card": 4
+   "writing": ""
   }
  ]
 }

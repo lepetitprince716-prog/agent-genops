@@ -66,7 +66,7 @@
  "card.words_to_clip.part.develop": "필름 현상",
  "card.words_to_clip.part.save": "영상 저장",
  "card.words_to_clip.model.draft": "먼저 초안 (Wan 2.2, 4스텝)",
- "card.words_to_clip.model.lively": "더 크게 움직임 (Wan 2.2, 시작을 꼼꼼히)",
+ "card.words_to_clip.model.lively": "시작을 꼼꼼히 (Wan 2.2)",
  "card.words_to_clip.model.careful": "꼼꼼히 (Wan 2.2, 20스텝)",
  "card.words_to_clip.model.draft-base": "먼저 초안, 첫 그림은 조금 느리게 (MOSS-Image Base + Wan 2.2, 4스텝)",
  "card.words_to_clip.shape": "화면 모양",

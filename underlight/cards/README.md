@@ -59,14 +59,16 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | Key | Meaning |
 |---|---|
 | `graph`, `model`, `writing` | the three from above |
-| `seconds` | measured time by the name of the graphics card. No other card is ever told this number |
+| `seconds` | measured time by the name of the graphics card, from a second run with the models already loaded. Never worked out from something else. No other card is ever told this number |
 | `reads` | the languages it reads. Left out: any. A sentence it cannot read is put into English first, see `words/`. The graph then needs its `UnderlightWords` and its text encoder |
 | `lead` | put before plain words of a person. The words of an AI go as they are |
 | `gone` | for a card with a mark: the words that only take away what is marked. For new paper: the words that stand in when the field stays empty |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |
 | `without` | files of the model, by their id in `models/models.json`, that only other cards load, such as those that find hands. The card draws when they are missing |
-| `smallest_card` | gigabytes of graphics memory it was tried with |
+| `smallest_card` | gigabytes of graphics memory of the smallest card it was run on, or was held to. Left out: nobody ran it, and nothing is said of a size |
+| `took_gb` | what it needed there at most. Above 12 GB the desk says both, and that nobody has tried a smaller card |
+| `measured_with` | the settings behind `seconds` where they were not the tested ones, such as `{"places": 2}` |
 | `when_here` | true for the better but larger one: it draws first for whoever has its files, and everybody else keeps the first choice |
 
 4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.
@@ -114,7 +116,7 @@ A new version keeps the values of the one before it as long as the model is the 
 
 - Anima ignores Chinese, Japanese and Korean and draws something else instead of failing. That is why `reads` exists. Letters to be drawn on a sign, in quotation marks, go through as they are.
 - With plain words Anima likes to undress people. `safe, ` in front helps, and turns "my cat" back into a cat.
-- `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower, and the desk says so.
+- `seconds` were measured on an RTX 5080. Holding its memory down to 8 GB says that a model fits, not how fast a real 8 GB card is. That one is slower, and the desk says so. MOSS for changing a picture took 13.1 s with 12 or 16 GB and 19.6 s held to 8 GB.
 
 This part alone draws a new picture from words, and a wall of 32 small ones to choose from.
 Along come the page and the chat with New picture.

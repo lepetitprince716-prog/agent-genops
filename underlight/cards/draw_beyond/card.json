@@ -22,7 +22,8 @@
    "reads": [
     "en"
    ],
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 7.3,
    "lead": "safe, ",
    "gone": "safe, the picture goes on in every direction, the same place, the same light, the same medium, scenery",
    "dials": [

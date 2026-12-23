@@ -53,10 +53,8 @@
    "graph": "draft.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "seconds": {
-    "RTX 5080": 95
-   },
-   "smallest_card": 12,
+   "smallest_card": 16,
+   "took_gb": 12.6,
    "dials": [
     {
      "id": "steps",
@@ -80,7 +78,6 @@
    "graph": "lively.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "smallest_card": 12,
    "dials": [
     {
      "id": "steps",
@@ -110,7 +107,6 @@
    "graph": "careful.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "smallest_card": 12,
    "dials": [
     {
      "id": "steps",
@@ -140,7 +136,6 @@
    "graph": "small.json",
    "model": "wan22-5b",
    "writing": "wan",
-   "smallest_card": 8,
    "dials": [
     {
      "id": "steps",

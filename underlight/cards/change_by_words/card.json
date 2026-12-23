@@ -36,7 +36,8 @@
    "graph": "klein.json",
    "model": "klein-4b",
    "writing": "klein_change",
-   "smallest_card": 8,
+   "smallest_card": 16,
+   "took_gb": 9.6,
    "dials": [
     {
      "id": "steps",
@@ -51,6 +52,9 @@
    "graph": "moss.json",
    "model": "moss-edit",
    "writing": "moss_change",
+   "seconds": {
+    "RTX 5080": 13.1
+   },
    "smallest_card": 8,
    "dials": [
     {
@@ -72,7 +76,8 @@
    "graph": "qwen.json",
    "model": "qwen21-turbo",
    "writing": "qwen_change",
-   "smallest_card": 8
+   "smallest_card": 16,
+   "took_gb": 12.9
   }
  ]
 }

@@ -40,7 +40,6 @@
    "graph": "draft.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "smallest_card": 12,
    "dials": [
     {
      "id": "steps",
@@ -64,7 +63,6 @@
    "graph": "lively.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "smallest_card": 12,
    "dials": [
     {
      "id": "steps",
@@ -94,7 +92,6 @@
    "graph": "careful.json",
    "model": "wan22-picture",
    "writing": "wan",
-   "smallest_card": 12,
    "dials": [
     {
      "id": "steps",

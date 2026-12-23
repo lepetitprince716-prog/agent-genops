@@ -8,13 +8,13 @@ Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 - Name the subject by what one sees of it, so that the right thing moves.
 - Say how it moves: which way, how fast, how far, in what order. "The steam drifts to the left and thins out" moves; "steam" may stand still.
 - Give what is around it something of its own to do: air, water, light, cloth. It fills the seconds in which the subject rests.
-- Camera: one of still, push in, pull back, pan left or right, tilt up or down, orbit. Without a word about it the camera wanders. "The camera stays still" holds it.
+- Camera: one of still, push in, pull back, pan left or right, tilt up or down, orbit. Without a word about it the camera wanders. "The camera stays still" helps and does not always hold: in one of the first clips it wandered all the same. Look at the clip before you say that it stands still.
 - Say how the picture is made (ink drawing, cel-shaded, oil, photograph). Without it a drawing may turn towards film.
 - It is strong at weather, light, smoke, water, hair, cloth and a turn of the head. Fingers, letters, walking feet and two people touching go wrong most often: say it before you try.
 - A small figure far away moves less well than one that fills the picture.
 - The clip has no sound.
 
 Settings:
-- The quick way with four steps comes first. When too little happens, take the way with a careful beginning, not more words.
+- The quick way with four steps comes first. When too little happens, more words do not help. The way with a careful beginning is the other one to try; whether it moves more has not been compared yet.
 - A loop returns to the first picture, so ask for what comes back by itself: breathing, waves, flicker, falling snow. A thing that goes away cannot loop.
 - More than five seconds are not possible in one piece; the model was made for five.

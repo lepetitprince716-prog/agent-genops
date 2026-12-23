@@ -54,8 +54,9 @@ def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
 def more(settings: dict[str, Any], size: tuple[int, int]) -> float:
     """Places are drawn one after the other, and enlarging takes as long as its result is large, beside 12 megapixels."""
     places, grown = settings.get("places"), settings.get("scale")
+    places = len(places) if isinstance(places, list) else places or 1
     own = prod(says(settings[name], size) for name, says in _lengths.items() if settings.get(name) and all(size))
-    return own * (len(places) if isinstance(places, list) and places else 1) * (grown**2 * prod(size) / _LARGE if isinstance(grown, (int, float)) and all(size) else 1)
+    return own * max(places, 1) * (grown**2 * prod(size) / _LARGE if isinstance(grown, (int, float)) and all(size) else 1)
 
 
 def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str, Any]]:
@@ -105,17 +106,32 @@ def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any], size
     if (all_steps := card.timed(call, *each)) is not None:
         return all_steps
     larger = more(each[0] if each else {}, size)
-    return round((own(call, card, choice) or measured(call, choice.seconds)[1]) * work(card, choice, each) * larger, 1)
+    return round((own(call, card, choice) or measured(call, choice.seconds)[1] / more(choice.measured_with, size)) * work(card, choice, each) * larger, 1)
 
 
 def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[str, Any]:
     """The time these values take, in a sentence that says where it is known from."""
-    seconds = expected(call, card, choice, *(each or ({},)))
-    if own(call, card, choice) or seconds and card.timed(call, *each) is not None:
+    here = own(call, card, choice)
+    seconds = expected(call, card, choice, *(one or ({} if here else choice.measured_with) for one in each or ({},)))
+    if here or seconds and card.timed(call, *each) is not None:
         return {"seconds": seconds, "time": call.say("cards.time.own", seconds=_plain(seconds))}
     if seconds:
         return {"seconds": seconds, "time": call.say("cards.time.like", seconds=_plain(seconds), card=measured(call, choice.seconds)[0])}
-    return {"time": call.say("cards.time.unknown", size=choice.smallest_card)}
+    return {"time": _tried(call, choice)}
+
+
+SMALL = 12
+"""Whoever has a card of this memory or less asks whether it fits. What was only run on a larger one says so."""
+
+
+def _tried(call: Call, choice: Choice) -> str:
+    if not choice.model:
+        return call.say("cards.time.first")
+    if not choice.smallest_card:
+        return call.say("cards.time.untried")
+    if choice.smallest_card <= SMALL:
+        return call.say("cards.time.unknown", size=choice.smallest_card)
+    return call.say("cards.time.large" if choice.took_gb else "cards.time.large.unmeasured", size=choice.smallest_card, **({"took": f"{choice.took_gb:g}"} if choice.took_gb else {}))
 
 
 def _plain(seconds: float) -> str:

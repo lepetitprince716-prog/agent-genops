@@ -31,14 +31,24 @@
    "graph": "clear.json",
    "model": "clear-faces",
    "writing": "",
-   "smallest_card": 8
+   "seconds": {
+    "RTX 5080": 2
+   },
+   "smallest_card": 16,
+   "took_gb": 5.6,
+   "measured_with": {"places": 2}
   },
   {
    "id": "redraw",
    "graph": "redraw.json",
    "model": "redraw-faces",
    "writing": "",
-   "smallest_card": 8,
+   "seconds": {
+    "RTX 5080": 4.8
+   },
+   "smallest_card": 16,
+   "took_gb": 6.8,
+   "measured_with": {"places": 2},
    "dials": [
     {
      "id": "denoise",

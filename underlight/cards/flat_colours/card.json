@@ -37,7 +37,11 @@
   },
   {
    "id": "seed",
-   "kind": "seed"
+   "kind": "seed",
+   "only_for": [
+    "words",
+    "picture"
+   ]
   }
  ],
  "choices": [
@@ -50,7 +54,7 @@
     "en"
    ],
    "lead": "safe, flat color, ",
-   "smallest_card": 8
+   "smallest_card": 16
   },
   {
    "id": "picture",
@@ -63,7 +67,8 @@
     "find-hands",
     "drawn-or-photo"
    ],
-   "smallest_card": 8
+   "smallest_card": 16,
+   "took_gb": 8.9
   },
   {
    "id": "chart",

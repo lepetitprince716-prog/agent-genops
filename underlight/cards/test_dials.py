@@ -57,6 +57,21 @@ class Dials(unittest.TestCase):
                 changed = [(before[name]["class_type"], port, value) for name, node in after.items() for port, value in node["inputs"].items() if before[name]["inputs"][port] != value]
                 self.assertEqual([(GOES_TO.get(kind, {}).get(port, port), value) for kind, port, value in changed], [(dial.id, wanted)], f"{card.id} {choice.id}")
 
+    def test_every_other_value_of_a_card_changes_the_job_too(self):
+        """A ruler, a switch or a word that turns nothing is worse than none."""
+        for card in shelf.cards().values():
+            for choice in card.choices if not card.page else ():
+                own = card.own_controls(choice)
+                begins = {**({"seed": 1} if any(control.kind == "seed" for control in own) else {}), **{control.above[0]: control.above[1] + 0.5 for control in own if control.above}}
+                for control in own:
+                    other = {"seed": lambda: 2, "switch": lambda: not control.default, "words": lambda: "hats", "choice": lambda: next(one for one in control.options if one != control.default), "number": lambda: control.low if control.default != control.low else control.high}.get(control.kind)
+                    if other is None:
+                        continue
+                    before, after = (card.graph(choice, card.settings({**begins, **turned}, choice)) for turned in ({}, {control.id: other()}))
+                    self.assertNotEqual(before, after, f"{card.id} {choice.id} {control.id}")
+                for control in card.presets(choice):
+                    self.assertGreater(len({json.dumps(card.graph(choice, card.settings({**begins, control.id: option}, choice)), sort_keys=True) for option in control.options}), 1, f"{card.id} {choice.id} {control.id}")
+
     def test_a_dial_says_its_range_and_never_its_tested_value(self):
         for card, choice in every():
             tested = card.tested(choice)

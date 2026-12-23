@@ -14,7 +14,6 @@ RUNS = ("good", "tight", "unknown")
 
 class Choice(Protocol):
     model: str
-    smallest_card: int
 
 
 C = TypeVar("C", bound=Choice)
@@ -78,8 +77,7 @@ def _picked(call: Call, choices: Sequence[C]) -> tuple[C, str]:
     known = [choice for choice in choices if choice.model]
     if not known or not choices[0].model:  # a card whose first way needs no model never waits for one
         return choices[0], "fits"
-    card = computer().card_gb
-    fits = {c.model: fit(call, c.model) for c in known if card is None or card >= c.smallest_card}
+    fits = {c.model: fit(call, c.model) for c in known}
     able = [c for c in known if fits.get(c.model) in RUNS] or [min(known, key=lambda c: _bytes(c.model))]
     base = chosen_base(call)
     base = standing_in(call, base) or base if base else ""

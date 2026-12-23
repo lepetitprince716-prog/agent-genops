@@ -66,7 +66,7 @@
  "card.words_to_clip.part.develop": "把胶片洗出来",
  "card.words_to_clip.part.save": "存成短片",
  "card.words_to_clip.model.draft": "先看草稿（Wan 2.2，4 步）",
- "card.words_to_clip.model.lively": "动得更开（Wan 2.2，开头细画）",
+ "card.words_to_clip.model.lively": "开头细画（Wan 2.2）",
  "card.words_to_clip.model.careful": "细细画（Wan 2.2，20 步）",
  "card.words_to_clip.model.draft-base": "先看草稿，第一张慢一些（MOSS-Image Base + Wan 2.2，4 步）",
  "card.words_to_clip.shape": "画幅",
