@@ -147,6 +147,14 @@ class Chat(unittest.TestCase):
         self.reply(1)
         self.assertEqual(self.desk.asked.count(("wait", {"id": "r-2"})), 1)
 
+    def test_waiting_for_what_failed_tells_the_trouble_and_its_repair(self):
+        self.begin(CLAUDE_CODE)
+        self.desk.do = lambda name, given, patience=45: {"ok": False, "trouble": {"code": "drawing_lost", "say": "It closed.", "repairs": [{"do": "draw_again", "with": {"sheet": "bbbb"}, "say": "Draw it again"}]}}
+        self.call(1, "wait", {"id": "bbbb"})
+        told = self.reply(1)["result"]
+        self.assertTrue(told["isError"])
+        self.assertIn('REPAIR: do_more(what="draw_again", with={"sheet": "bbbb"}) - Draw it again', told["content"][0]["text"])
+
     def test_the_client_names_the_writer_unless_the_ai_did(self):
         self.begin(CLAUDE_CODE)
         self.call(1, "make", {"idea": "a"})
