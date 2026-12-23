@@ -11,6 +11,7 @@ from .things import Found, Network, around
 _THIN = 0.012
 _DETAIL = 0.035
 _DEEP = 0.75
+_TINT = 0.08
 
 
 def laid(picture: np.ndarray, found: list[Found], holes: list[np.ndarray], painted: list[np.ndarray], network: Network) -> tuple[np.ndarray, list[np.ndarray]]:
@@ -52,12 +53,15 @@ def ground(picture: np.ndarray, filled: np.ndarray, beside: np.ndarray, unit: fl
 
 
 def shadow(picture: np.ndarray, filled: np.ndarray, cover: np.ndarray, hole: np.ndarray, unit: float) -> np.ndarray:
-    """How much of the light the thing takes from what lies around it. Smooth, and nothing where the painter kept the shadow."""
+    """How much of the light the thing takes from what lies around it. Smooth, and nothing where the painter kept the shadow.
+
+    A shadow takes the same share of red, green and blue. Ground of another colour is no shadow."""
     size = 3 * unit
     around = (hole & (cover < _THIN)).astype(np.float32)
     share = gaussian_filter(around, size)
-    left = gaussian_filter((picture.mean(-1) + 0.02) * around, size) / np.maximum(gaussian_filter((filled.mean(-1) + 0.02) * around, size), 1e-4)
-    dark = np.clip(1 - left, 0, _DEEP) * (share > 0.02)
+    each = np.stack([gaussian_filter((picture[..., one] + 0.02) * around, size) / np.maximum(gaussian_filter((filled[..., one] + 0.02) * around, size), 1e-4) for one in range(3)], -1)
+    apart = each.max(-1) - each.min(-1)
+    dark = np.clip(1 - each.mean(-1), 0, _DEEP) * (share > 0.02) * np.clip(1.5 - apart / _TINT, 0, 1)
     inner = np.clip(gaussian_filter(binary_erosion(hole, iterations=max(1, round(size))).astype(np.float32), size) * 1.6 - 0.3, 0, 1)
     dark *= np.clip((dark - 0.03) / 0.07, 0, 1) * inner
     return (dark * (cover < _THIN)).astype(np.float32)

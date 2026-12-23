@@ -81,6 +81,13 @@ class PartingTest(unittest.TestCase):
     def test_far_from_it_the_picture_keeps_its_bytes(self) -> None:
         self.assertTrue(np.array_equal(self.rest[~self.hole], self.picture[~self.hole]))
 
+    def test_ground_painted_in_another_colour_is_no_shadow(self) -> None:
+        cup = disc(200, 100, 100, 40)
+        hole, grey = parting.hole(cup), np.full((200, 200, 3), 0.5, np.float32)
+        painted = np.where(hole[..., None], np.float32([0.5, 0.5, 0.75]), grey)
+        self.assertEqual(parting.shadow(grey, painted, cup, hole, 1).max(), 0)
+        self.assertGreater(parting.shadow(grey, np.where(hole[..., None], 0.75, grey), cup, hole, 1).max(), 0.1)
+
     def test_its_shadow_goes_with_it(self) -> None:
         dark = disc(320, 175, 215, 40) * (1 - self.cover) * 0.4
         picture = np.clip(over(self.behind, (0, 0, 0), dark), 0, 1)
