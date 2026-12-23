@@ -78,7 +78,7 @@ option { background: var(--lit); color: var(--ink) }
 
 /* a card in the hand */
 .before .cost.long { grid-area: auto }
-.before { display: grid; gap: 10px; align-content: start; justify-items: start }
+.before { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; justify-items: start }
 .circling .before { justify-items: stretch }
 .before > .cost.long { grid-area: auto }
 .rest .before { flex: 1; align-content: space-evenly; justify-items: stretch }
@@ -233,3 +233,8 @@ option { background: var(--lit); color: var(--ink) }
   .say:has(.at-once) { flex-wrap: wrap }
   .say:has(.at-once) .slip { flex: 1 0 100% }
 }
+/* a card that asks for much: what one chooses scrolls, its button stays */
+.taken .words > .before { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding-block: 1px }
+@media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
+@media (min-width: 1101px) { .taken .say .slip { min-height: 64px } }
+@media (max-width: 560px) { .taken:not(.rest) .head { display: none } .taken:not(.rest) .picture { width: min(100cqw, 100cqh * var(--ratio)) } }

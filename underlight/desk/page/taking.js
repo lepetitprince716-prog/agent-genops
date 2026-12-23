@@ -77,9 +77,12 @@ function lie(id) {
   show()
 }
 
+/** The tool of a card that finds something in the picture itself cannot lie there before its model does. */
+export const waitsForModel = card => ['lamps', 'places'].some(what => takes(card, what)) && Boolean(card.models.find(model => model.id === card.model)?.lacks)
+
 function lay(card) {
   const tool = Object.entries(TOOLS).find(([what]) => takes(card, what))?.[1]
-  if (!tool || comesFirst(card)) return lie(card.id)
+  if (!tool || comesFirst(card) || waitsForModel(card)) return lie(card.id)
   desk.hand = ''
   return hold(tool, nameOf(desk.sheet.id, top().id) + top().picture)
 }
@@ -90,7 +93,7 @@ export const save = () => hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(de
 let waited = ''
 view(() => {
   const card = held(), version = top()
-  const ready = Boolean(card && version?.picture && version.state === 'done' && !isWall(version) && !comesFirst(card))
+  const ready = Boolean(card && version?.picture && version.state === 'done' && !isWall(version) && !comesFirst(card) && !waitsForModel(card))
   if (card && !ready) waited = card.id
   else if (ready && waited === card.id) { waited = ''; queueMicrotask(() => lay(card)) }
   else if (!card) waited = ''

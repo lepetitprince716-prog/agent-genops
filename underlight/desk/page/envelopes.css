@@ -151,3 +151,4 @@
 #spread .bare p { grid-area: 2 / 1 / 3 / 3 }
 #spread[data-n] .bare .cost { grid-area: 1 / 2 }
 #spread[data-n] .bare .cost.long { grid-area: 3 / 1 / 4 / 3 }
+@media (min-width: 1101px) { #spread[data-n]:not(.many) .card.bare { grid-template-columns: 1fr } #spread[data-n]:not(.many) .card.bare > * { grid-area: auto } }

@@ -8,7 +8,7 @@ import { controls, undrawnValues } from './controls.js'
 import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { accept, cardOf, comesFirst, held, liesBeside, take, toolOn, writes } from './taking.js'
+import { accept, cardOf, comesFirst, held, liesBeside, take, toolOn, waitsForModel, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { choicesOf, pickedFor } from './moved/moved.js'
@@ -80,20 +80,21 @@ function press() {
   if (card) {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
-    if (lack) return { says: getting(lack), go: () => fetchFirst(lack.model, forCard(doing)), off: !lack.bytes && writes(doing) && !desk.next.trim() }
-    return { says: doing === card && card.gives !== 'model' ? say('desk.draw') : doing.name, go: () => drawWith(doing, byHand(doing)), off: writes(doing) && !desk.next.trim() }
+    const does = doing === card && card.gives !== 'model' && !waitsForModel(card) ? say('desk.draw') : doing.name
+    if (lack) return { says: getting(lack) ?? does, go: () => fetchFirst(lack.model, !waitsForModel(doing) && forCard(doing)), off: !lack.bytes && writes(doing) && !desk.next.trim() }
+    return { says: does, go: () => drawWith(doing, byHand(doing)), off: writes(doing) && !desk.next.trim() }
   }
   const theirs = !desk.next.trim() && outside()?.press()
   if (theirs) return theirs
   if (isYours(version)) return {}
   const lack = version ? null : lacking(desk.card.models.find(one => one.id === model()))
-  if (lack) return { says: getting(lack), go: () => lack.bytes || desk.words.trim() ? fetchFirst(lack.model, wanted()) : idea.text.focus() }
+  if (lack) return { says: getting(lack) ?? say('desk.draw'), go: () => lack.bytes || desk.words.trim() ? fetchFirst(lack.model, wanted()) : idea.text.focus() }
   if (!version) return { says: say('desk.draw'), go: () => desk.words.trim() ? draw() : idea.text.focus() }
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
   const wall = isWall(version) && wallPress()
   if (wall?.go) return wall
   const ahead = desk.next.trim() && !mover(version) && changer() && lacking(kindOf(changer()))
-  if (ahead) return { says: ahead.bytes ? getting(ahead) : say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
+  if (ahead) return { says: getting(ahead) ?? say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
   if (desk.next.trim() && mover(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
@@ -102,7 +103,7 @@ function press() {
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
 /** Files that lie elsewhere on this computer need no download, so nobody has to hear of them. */
-const getting = lack => lack.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw')
+const getting = lack => lack.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : null
 const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: pickedFor(card) })
 const forCard = card => ({ card: card.id, sheet: desk.sheet.id, ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
 
@@ -167,7 +168,7 @@ view(() => {
   fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
   const lack = shape && lacking(kind === 'rest' ? shape.models.find(one => one.id === model()) : kindOf(shape))
-  fill(lackPlace, lack?.bytes && [spoken(), lackKey(lack), kind, shape.id], () => lack?.bytes ? lackRow(lack, () => kind === 'rest' ? wanted() : forCard(shape)) : [])
+  fill(lackPlace, lack?.bytes && [spoken(), lackKey(lack), kind, shape.id], () => lack?.bytes ? lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape)) : [])
   before.hidden = kind !== 'hand' && kind !== 'tool'
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 

@@ -19,7 +19,7 @@
 .opened .film-line { display: none }
 .opened .picture:has(.film-line) { --line: 0px }
 
-.moves { display: grid; gap: 12px }
+.moves { display: grid; gap: 12px ; grid-template-columns: minmax(0, 1fr) }
 .moves .hint { font-size: 15px; line-height: 22px }
 .moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; align-items: end }
 .moves .dial { max-width: none }
@@ -74,3 +74,5 @@
   .row-of { flex-wrap: wrap }
   .gap { min-width: 56px }
 }
+.moves .start { flex-wrap: wrap }
+.moves .start .key { margin-inline-start: auto }

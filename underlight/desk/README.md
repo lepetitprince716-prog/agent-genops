@@ -31,7 +31,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 ## Adding something
 
 - `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`. Its photo shows a drawing by Gustave Caillebotte, CC0, Cleveland Museum of Art.
-- A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `taking.js` and in `withTool` in `table.js`. Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
+- A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `taking.js` and in `withTool` in `table.js`. A tool that finds something in the picture itself lies in the hand until its model is there (`waitsForModel`). Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
 - The sheet with `data-lamp` (0 to 1) lies on the lamp; there is one at a time. What is drawn by hand carries `data-pen`, and `data-facts` where a size is not enough.
 - `best()` in `wish.js` looks at all cards. Whatever it finds is offered above the slip and taken only by a touch, or by Enter once the person has seen it. `accept()` in `taking.js` brings the words along where they are of use.
 - `kind` in `work.js` names what the words sheet shows now, and `press()` what its button does. A new state is one value of `kind`.
