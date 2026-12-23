@@ -154,6 +154,36 @@
  },
  "folder": "one",
  "goes_on": {"counts_from": "by_itself"},
+ "fetch": {
+  "version": "0.14.6",
+  "source": {
+   "url": "https://github.com/ostris/ai-toolkit/archive/6eb28f05499e115caab83de46e65756d60bd3c00.zip",
+   "bytes": 36221226,
+   "digest": "565f402b616a455f07217b86617c4cf5914f1d36fb21df8d4f15bc957e768e1e"
+  },
+  "python": "3.12",
+  "packages": "packages.txt",
+  "beside": [
+   {
+    "name": "diffusers",
+    "version": "0.39.0.dev0",
+    "inside": "src/diffusers",
+    "url": "https://github.com/huggingface/diffusers/archive/c943837899b16cbae2f619b8dd4f7bb6f07dd81a.zip",
+    "bytes": 13695514,
+    "digest": "42ca606e326c09326fbcf9da9c2a31e5760b84f80c8b0424a2ba1cec22bd378e"
+   },
+   {
+    "name": "lycoris-lora",
+    "version": "1.8.3",
+    "inside": "lycoris",
+    "url": "https://files.pythonhosted.org/packages/1a/ee/5bbb454b107bb6e47107edab90a4fcc13e9fe94c88c075647de642590461/lycoris_lora-1.8.3.tar.gz",
+    "bytes": 96496,
+    "digest": "432d4b0b3ebdf3753e1062afe987178b967abae563d048208edda97bf0085571"
+   }
+  ],
+  "disk_bytes": 4079103245,
+  "files": []
+ },
  "tried": [
   {
    "version": "0.14.6",

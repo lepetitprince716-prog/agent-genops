@@ -44,11 +44,11 @@ class Way:
         return "" if self.copy is None or self.copy.ours or self.copy.practice else str(self.copy.folder)
 
     @property
-    def place(self) -> tuple[int, int]:
-        """Measured here; tried and here; tried and to be fetched; here and only read; the rest. Of two that are equal, the one that needs less."""
+    def place(self) -> tuple[int, bool, int]:
+        """Measured here; tried and here; tried and to be fetched; here and only read; the rest. In each a whole training counts before a short one. Of two that are equal, the one that needs less."""
         here = self.copy is not None
         rank = 0 if self.tested == "here" and here else 3 if self.tested == "read" and here else 4 if self.tested == "read" else 1 if here else 2
-        return rank, self.mib or 1 << 20
+        return rank, self.tested == "short", self.mib or 1 << 20
 
 
 @operation(offline=True)
@@ -186,7 +186,7 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
     if why := told.why_not(base):
         return Trouble(why, again, name=name, base=base)
     if copy is None:
-        return None if told.fetch else Trouble("training_trainer_not_here", again, name=name, home=told.home)
+        return None if told.fetch and any(one.base == base for one in told.tried) else Trouble("training_trainer_not_here", again, name=name, home=told.home)
     if not copy.can(base):
         return Trouble("training_copy_too_old", again, name=name, base=base)
     if copy.python is None:

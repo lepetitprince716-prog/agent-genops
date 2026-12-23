@@ -124,7 +124,7 @@ def _make_python(call: Call, root: Path, folder: Path, pin: dict[str, Any], fetc
         fetching.progress.ask()
         borrow(packages, site(folder), file)
     if missing:
-        _unpack(uv, folder, arriving / "wheels", _listed(Path(pin["packages"]), missing, arriving), fetching.progress.ask)
+        _unpack(uv, folder, arriving / "wheels", _listed(missing, arriving), fetching.progress.ask)
     _lead_to(folder, pin)
     _run(folder, [str(python_of(folder)), "-c", "import torch, safetensors, transformers"], fetching.progress.ask)
     shutil.rmtree(arriving, ignore_errors=True)
@@ -142,16 +142,11 @@ def _unpack(uv: Path, folder: Path, there: Path, packages: Path, tick: Any) -> N
             time.sleep(3)
 
 
-def _listed(packages: Path, missing: dict[str, Any], arriving: Path) -> Path:
-    """The list again with only what has to be unpacked."""
-    names = {_same(file.split("-")[0]) for file in missing}
-    blocks = re.findall(r"(?ms)^[\w.-]+==.*?(?=^[\w.-]+==|\Z)", packages.read_text(encoding="utf-8"))
-    write(arriving / "packages.txt", "".join(block for block in blocks if _same(block.split("==")[0]) in names))
+def _listed(missing: dict[str, Any], arriving: Path) -> Path:
+    """The list for uv, with only what has to be unpacked."""
+    lines = ("{}=={}".format(*file.split("-")) + f" --hash=sha256:{wheel['sha256']}\n" for file, wheel in missing.items())
+    write(arriving / "packages.txt", "".join(lines))
     return arriving / "packages.txt"
-
-
-def _same(name: str) -> str:
-    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def _lead_to(folder: Path, pin: dict[str, Any]) -> None:

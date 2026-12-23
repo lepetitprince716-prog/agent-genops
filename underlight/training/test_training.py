@@ -249,7 +249,7 @@ class Fetched(Home):
         self.assertEqual(trainers.download_bytes(self.call, elsewhere) - trainers.download_bytes(self.call, other), self.wheel["bytes"], "another Python cannot use them")
         self.wheel["url"] = "https://example.invalid/"
         self.assertEqual(self.get("other").state, "done")
-        self.assertEqual(self.asked, "tiny.tool==1.0 \\\n    --hash=sha256:b\n")
+        self.assertEqual(self.asked, f"tiny_tool==1.0 --hash=sha256:{own['sha256']}\n")
         there = trainers.site(trainers.home(self.call) / "other")
         self.assertEqual({path.name for path in there.iterdir()}, {"torch.py", "torch-2.0.dist-info", "tiny_tool.py", "tiny_tool-1.0.dist-info"})
         self.assertFalse((there.parents[1] / "Scripts" / "torch.exe").exists())

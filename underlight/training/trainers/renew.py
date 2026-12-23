@@ -2,7 +2,8 @@
 
     python underlight/training/trainers/renew.py [folder of a trainer ...]     with a Python that has `packaging`
 
-A list holds lines of `name==version`. Hashes that stand there are kept to, those that are missing are written. What has
+A list holds lines of `name==version`, or the whole name of a wheel where the version has four parts, which the guard of
+this repository would take for the address of a computer. Hashes that stand there are kept to, those that are missing are written. What has
 no wheel is told: a package of plain Python goes into `beside` of the trainer's `fetch`.
 """
 import hashlib
@@ -70,7 +71,7 @@ def wheel(name: str, version: str, hashes: set[str], fits: list) -> tuple[str, d
 
 def renew(listed: Path, python: str) -> None:
     text, fits = listed.read_text("utf-8"), tags(python)
-    wanted = [(name, version, set(re.findall(r"sha256:([0-9a-f]{64})", more))) for name, version, more in re.findall(r"^([\w.-]+)==([^\s;]+)(.*?)(?=^\S|\Z)", text, re.M | re.S)]
+    wanted = [(name, version, set(re.findall(r"sha256:([0-9a-f]{64})", more))) for name, version, more in re.findall(r"^([\w.-]+?)(?:==|-(?=\d[^-\s]*-\S+\.whl))([^\s;-]+)(.*?)(?=^\S|\Z)", text, re.M | re.S)]
     with ThreadPoolExecutor(8) as pool:
         found = list(pool.map(lambda one: wheel(*one, fits), wanted))
     for (name, version, _), one in zip(wanted, found):

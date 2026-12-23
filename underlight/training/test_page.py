@@ -260,7 +260,8 @@ class Page(Home):
     def test_who_can_and_who_cannot_is_told_with_reasons(self):
         job = self.job()
         told = ways.train_ways(self.chat, job.id).result
-        self.assertEqual([(way["here"], way["tested"]) for way in told["ways"]], [(False, "whole")])
+        offered = [(way["here"], way["tested"]) for way in told["ways"]]
+        self.assertEqual((offered[0], set(offered[1:]) <= {(False, "whole"), (False, "short")}), ((False, "whole"), True), "only what ran on a card is offered to be fetched, and a whole training counts most")
         self.assertGreater(told["ways"][0]["bytes"], 1e9)
         self.assertTrue(told["cannot"] and any("anima" in one["why"] for one in told["cannot"]) and all(one["why"] for one in told["cannot"]))
         with self.assertRaises(Trouble) as raised:

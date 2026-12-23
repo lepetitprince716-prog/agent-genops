@@ -180,6 +180,39 @@
  },
  "stops": {"touch": "{here}/.pause_requested", "waits": "epoch"},
  "goes_on": {"with": "--resume", "counts_from": "there"},
+ "fetch": {
+  "version": "9.9.8",
+  "source": {
+   "url": "https://github.com/shootthesound/Fizgig/archive/a5a13caba2598d8b2cd8ae8d6b5fcb8cd363b803.zip",
+   "bytes": 32233303,
+   "digest": "f672a441a9170c81da51a6a6c73b0f1c3358684a086ac9c0123ffebec7243ecf"
+  },
+  "python": "3.12",
+  "packages": "packages.txt",
+  "paths": [
+   "src"
+  ],
+  "beside": [
+   {
+    "name": "hqq",
+    "version": "0.2.8.post1",
+    "inside": "hqq",
+    "url": "https://files.pythonhosted.org/packages/7b/ed/2d7008137d46c3b978c40d1ea06010ef1f7d0357e4b7795d23aaca3b3132/hqq-0.2.8.post1.tar.gz",
+    "bytes": 58368,
+    "digest": "a141c5b9bc64e4c74eb29a300dc1510c306d84cab4af92a5bf690cd3d378c508"
+   },
+   {
+    "name": "proxy-tools",
+    "version": "0.1.0",
+    "inside": "proxy_tools",
+    "url": "https://files.pythonhosted.org/packages/f2/cf/77d3e19b7fabd03895caca7857ef51e4c409e0ca6b37ee6e9f7daa50b642/proxy_tools-0.1.0.tar.gz",
+    "bytes": 2978,
+    "digest": "e367c1615f0449173de9b5b4fc55310b8821c318de51f7401ad4a103e9369eb0"
+   }
+  ],
+  "disk_bytes": 4381755261,
+  "files": []
+ },
  "tried": [
   {"version": "9.9.8", "house": "Fizgig", "base": "anima", "card": "RTX 5080", "gb": 16, "resolution": 1024, "steps": 80, "seconds": 0.88, "mib": 6481, "whole": false, "date": "2026-12-23"}
  ]
