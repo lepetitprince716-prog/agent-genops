@@ -20,6 +20,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `cards` | what the desk can do, one folder per card, and the operations that draw |
 | `circle` | changes one marked place of a picture and keeps every other pixel |
 | `light` | one or two lamps over a picture: only light and shade change |
+| `solid` | a drawn thing as a 3D model: turned on the page, saved for Blender or a printer, with bones, on the stage |
 | `stage` | grey shapes, people in poses, a camera and a lamp, set up before a picture is drawn; also in Blender |
 | `workshop` | cards a person made: of a workflow they found, or of what they just did |
 | `drawings` | takes a drawing off its paper, lines from a picture, flat colours under lines |
@@ -138,7 +139,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | `GET /underlight/operations` | the operations this door offers |
 | `GET /underlight/picture/<sheet>/<version>?width=&part=&number=` | the picture, reduced or in part |
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
-| `GET /underlight/card/<id>/from`, `/to` | what a card shows of itself, in the reader's language where it has letters in it |
+| `GET /underlight/card/<id>/from`, `/to`, `/good` | what a card shows of itself, in the reader's language where it has letters in it |
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
 | `GET /underlight/addon/<id>/<file>` | what an add-on brings for the page, while it is on |
 | `GET /underlight/texts/<language>` | all texts of one language |

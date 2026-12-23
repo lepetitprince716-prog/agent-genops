@@ -34,7 +34,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 }
 ```
 
-Metres and degrees. x goes right, z comes towards the first viewer, `at` is `[x, z]`, `size` is `[width, height, depth]`. A turn of 0 looks along z, 90 along x. `lens` is in millimetres for a picture whose long side is 36 mm. `held` is what the person moved by hand.
+A thing with `"of": "k7dq"` is the 3D model of that sheet (`solid/`). Metres and degrees. x goes right, z comes towards the first viewer, `at` is `[x, z]`, `size` is `[width, height, depth]`. A turn of 0 looks along z, 90 along x. `lens` is in millimetres for a picture whose long side is 36 mm. `held` is what the person moved by hand.
 
 Reading also takes wishes, and writes down what they come to: `on` without `at`, `faces`, `looks_at`, `left_hand_on` and the like for people; `from`, `distance`, `behind`, `shows` for the camera; directions in words. The full list for an AI is `card.set_the_stage.how`.
 
