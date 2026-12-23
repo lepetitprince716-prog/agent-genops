@@ -14,23 +14,24 @@ SCRIPTS = ("latin", "hans", "hant", "ja", "ko")
 
 @dataclass(frozen=True)
 class Face:
-    """One font file. The Latin ones lie in `fonts/`; the others are fetched when somebody first writes in their script."""
+    """One font file. It is fetched when somebody first needs it. `weight` sets a variable font, 0 leaves it as it is."""
 
     id: str
     voice: str
     scripts: tuple[str, ...]
     file: str
     name: str
-    bytes: int = 0
-    sha256: str = ""
-    sources: tuple[dict[str, str], ...] = ()
+    bytes: int
+    sha256: str
+    sources: tuple[dict[str, str], ...]
+    weight: int = 0
 
     def path(self, folder: Path) -> Path:
-        return folder / self.file if self.sources else HERE / "fonts" / self.file
+        return folder / self.file
 
     def ready(self, folder: Path) -> bool:
         path = self.path(folder)
-        return path.is_file() and (not self.sources or path.stat().st_size == self.bytes)
+        return path.is_file() and path.stat().st_size == self.bytes
 
 
 @lru_cache(maxsize=1)
@@ -44,13 +45,13 @@ def voices() -> dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def faces() -> tuple[Face, ...]:
-    return tuple(Face(**{**face, "scripts": tuple(face["scripts"]), "sources": tuple(face.get("sources", ()))}) for face in _list()["faces"])
+    return tuple(Face(**{**face, "scripts": tuple(face["scripts"]), "sources": tuple(face["sources"])}) for face in _list()["faces"])
 
 
 def speaking(script: str, wanted: Iterable[str] = ()) -> list[Face]:
-    """What these voices need for a script, the small texts' face included."""
+    """What these voices need for a script, with the Latin letters beside it and the face of the small texts."""
     names = {*wanted, "plain"} if wanted else set(voices())
-    return [face for face in faces() if face.voice in names and script in face.scripts]
+    return [face for face in faces() if face.voice in names and {script, "latin"} & {*face.scripts}]
 
 
 def missing_letters(path: Path, text: str) -> str:

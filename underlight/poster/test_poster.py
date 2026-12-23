@@ -198,6 +198,12 @@ class LetteringTest(unittest.TestCase):
         cls.work = Path(holder.name)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
+        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", ""))
+        for face in faces():
+            face.path(cls.fonts).write_bytes(letters)
+        ready = mock.patch.object(Face, "ready", lambda face, folder: face.path(folder).is_file())
+        ready.start()
+        cls.addClassCleanup(ready.stop)
 
     def propose(self, picture: np.ndarray, words: str, **options):
         return propose(picture, words, self.fonts, work_dir=self.work, **options)
@@ -238,12 +244,9 @@ class LetteringTest(unittest.TestCase):
         self.assertLess(between(large), between(small) / 4)
 
     def test_a_script_uses_its_own_face_and_its_own_direction(self) -> None:
-        for face in speaking("hans"):
-            face.path(self.fonts).write_bytes(block_font(CHINESE.replace("\n", "")))
         picture, _ = poster_picture(720, 480)
-        with mock.patch.object(Face, "ready", lambda face, folder: face.path(folder).is_file()):
-            one = self.propose(picture, CHINESE, look="tower", count=1)[0]
-            piece = self.set(picture, one)[0]
+        one = self.propose(picture, CHINESE, look="tower", count=1)[0]
+        piece = self.set(picture, one)[0]
         title = one["blocks"][0]
         self.assertEqual((title["way"], "".join(row["text"] for row in title["rows"])), ("down", "夜行列车"))
         ink = (piece.cover > 200).sum() / ((title["rows"][0]["size"] * 0.48 * 0.8) ** 2)
@@ -288,14 +291,12 @@ class FacesTest(unittest.TestCase):
     def test_every_face_has_its_source_and_every_voice_its_latin_letters(self) -> None:
         for face in faces():
             with self.subTest(face=face.id):
-                if face.sources:
-                    self.assertRegex(face.sha256, "^[0-9a-f]{64}$")
-                    self.assertTrue(all(source["url"].startswith("https://") for source in face.sources))
-                    self.assertLess(face.bytes, 20_000_000)
-                else:
-                    self.assertTrue(face.path(Path()).is_file())
+                self.assertRegex(face.sha256, "^[0-9a-f]{64}$")
+                self.assertTrue(all(source["url"].startswith("https://") for source in face.sources))
+                self.assertLess(face.bytes, 20_000_000)
         for voice in voices():
             self.assertTrue(any(face.voice == voice and "latin" in face.scripts for face in faces()))
+        self.assertLess(sum(face.bytes for face in speaking("latin")), 4_000_000)
 
     def test_missing_letters_are_named(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

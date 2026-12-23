@@ -74,8 +74,21 @@
    "scripts": [
     "latin"
    ],
-   "file": "loud.woff2",
-   "name": "SofiaSansExtraCondensed"
+   "file": "SofiaSansExtraCondensed[wght].ttf",
+   "weight": 900,
+   "name": "Sofia Sans Extra Condensed",
+   "bytes": 345304,
+   "sha256": "69b42c883ad334def49b044fffa5391358f6b1a668259f18fdcdc0bfe854fc45",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf"
+    }
+   ]
   },
   {
    "id": "loud-hans",
@@ -147,8 +160,21 @@
    "scripts": [
     "latin"
    ],
-   "file": "tin.woff2",
-   "name": "WDXLLubrifontSC"
+   "file": "SmoochSans[wght].ttf",
+   "weight": 700,
+   "name": "Smooch Sans Thin",
+   "bytes": 92880,
+   "sha256": "6d82f480d71365d9c6c4f96ad1f3cab44053ea3f0b63650b1e0e539d915aff49",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/smoochsans/SmoochSans%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/smoochsans/SmoochSans%5Bwght%5D.ttf"
+    }
+   ]
   },
   {
    "id": "tin-hans",
@@ -238,10 +264,23 @@
    "id": "round-latin",
    "voice": "round",
    "scripts": [
-    "latin"
+    "latin",
+    "ko"
    ],
-   "file": "round.woff2",
-   "name": "BagelFatOne"
+   "file": "BagelFatOne-Regular.ttf",
+   "name": "Bagel Fat One",
+   "bytes": 1585984,
+   "sha256": "9286944032c5a9b20ad70940105417beae14013e0b4f5fc292425afdc4330245",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
+    }
+   ]
   },
   {
    "id": "round-hans",
@@ -307,34 +346,25 @@
    ]
   },
   {
-   "id": "round-ko",
-   "voice": "round",
-   "scripts": [
-    "ko"
-   ],
-   "file": "BagelFatOne-Regular.ttf",
-   "name": "Bagel Fat One",
-   "bytes": 1585984,
-   "sha256": "9286944032c5a9b20ad70940105417beae14013e0b4f5fc292425afdc4330245",
-   "sources": [
-    {
-     "host": "github",
-     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
-    },
-    {
-     "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/bagelfatone/BagelFatOne-Regular.ttf"
-    }
-   ]
-  },
-  {
    "id": "book-latin",
    "voice": "book",
    "scripts": [
     "latin"
    ],
-   "file": "book.woff2",
-   "name": "IMFeGPrm28P.ttf"
+   "file": "IMFeGPrm28P.ttf",
+   "name": "IM FELL Great Primer",
+   "bytes": 216552,
+   "sha256": "5c6de386acb87550ded558f701d288ec1ce7ffa9ec4b160ae06ee3728a1784b2",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/imfellgreatprimer/IMFeGPrm28P.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/imfellgreatprimer/IMFeGPrm28P.ttf"
+    }
+   ]
   },
   {
    "id": "book-hans",
@@ -426,8 +456,20 @@
    "scripts": [
     "latin"
    ],
-   "file": "cut.woff2",
-   "name": "LondrinaSolid"
+   "file": "LondrinaSolid-Black.ttf",
+   "name": "Londrina Solid Black",
+   "bytes": 93408,
+   "sha256": "8c63a15e3fa34e0b362abeb903944a2bd45e71b1efa122486c0a47e295eae06f",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/londrinasolid/LondrinaSolid-Black.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/londrinasolid/LondrinaSolid-Black.ttf"
+    }
+   ]
   },
   {
    "id": "cut-hans",
@@ -498,8 +540,21 @@
    "scripts": [
     "latin"
    ],
-   "file": "tale.woff2",
-   "name": "GrenzeGotisch"
+   "file": "GrenzeGotisch[wght].ttf",
+   "weight": 700,
+   "name": "Grenze Gotisch",
+   "bytes": 193492,
+   "sha256": "701b299d8dc002a2b4bea2ff0f1272c0e4081a2835914354804565c410d0c637",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf"
+    }
+   ]
   },
   {
    "id": "tale-ja",
@@ -528,8 +583,20 @@
    "scripts": [
     "latin"
    ],
-   "file": "quiet.woff2",
-   "name": "Federo"
+   "file": "Federo-Regular.ttf",
+   "name": "Federo",
+   "bytes": 145056,
+   "sha256": "5284628c38309ec5046a6bf231e038eaf84c46df03602690607af56cac2b9bc7",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/federo/Federo-Regular.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/federo/Federo-Regular.ttf"
+    }
+   ]
   },
   {
    "id": "quiet-hans",
@@ -560,8 +627,21 @@
    "scripts": [
     "latin"
    ],
-   "file": "plain.woff2",
-   "name": "FamiljenGrotesk"
+   "file": "FamiljenGrotesk[wght].ttf",
+   "weight": 540,
+   "name": "Familjen Grotesk",
+   "bytes": 90048,
+   "sha256": "2d25fc41321a04561fab20a90fc8bc9ed4d1c0743fe8ba76cc51cd3632138b80",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/familjengrotesk/FamiljenGrotesk%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/familjengrotesk/FamiljenGrotesk%5Bwght%5D.ttf"
+    }
+   ]
   },
   {
    "id": "plain-hans",

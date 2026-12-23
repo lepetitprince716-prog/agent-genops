@@ -1,4 +1,4 @@
-import { FEATURES, css, fillRow, measure, stackOf } from './type.js'
+import { FEATURES, css, fillRow, measure, stackOf, weightOf } from './type.js'
 import { scriptOf } from './words.js'
 
 const px = value => `${Math.round(value * 1000) / 1000}px`
@@ -15,6 +15,7 @@ export function show(place, composition, language = '') {
     holder.style.cssText = `position:absolute; inset:0; color:${block.ink}; pointer-events:none`
     const stack = stackOf(block.voice, script)
     holder.style.fontFamily = css(stack)
+    holder.style.fontWeight = weightOf(stack)
     holder.append(...block.rows.map(row => {
       const line = document.createElement('span')
       const { rise, fall } = measure(row.text, stack, block.way === 'down' ? 'down' : 'across', block.loud)

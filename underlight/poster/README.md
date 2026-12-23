@@ -21,6 +21,6 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 
 ## What bites
 
-- The Latin letters lie in the pack, cut down and renamed. Chinese, Japanese and Korean fonts are 1 to 18 MB and are fetched when somebody first writes in that script. Until then `propose` uses the voices that are there.
+- No font lies in the pack. They are 0.1 to 18 MB each and are fetched when somebody first writes in a script. Until then `propose` uses the voices that are there, and without any it raises.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.

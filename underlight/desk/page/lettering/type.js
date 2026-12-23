@@ -1,6 +1,6 @@
 import { scriptOf } from './words.js'
 
-/** Faces are given by the server: `{ id, voice, script, url, weight }`. A voice speaks several scripts; Latin letters and figures always come from its Latin face. */
+/** Faces are given by the server: `{ id, voice, scripts, url, weight }`. A voice speaks several scripts; Latin letters and figures always come from its Latin face. */
 const known = new Map()
 const loading = new Map()
 
@@ -18,9 +18,12 @@ export function stackOf(voice, script) {
 
 export const css = stack => stack.map(face => `"${family(face.id)}"`).join(', ')
 
+/** Every face is announced for all weights, so this only moves the axis of a variable one and nothing is thickened. */
+export const weightOf = stack => stack[0]?.weight || 400
+
 export function load(face) {
   if (!loading.has(face.id)) {
-    const font = new FontFace(family(face.id), `url("${face.url}")`)
+    const font = new FontFace(family(face.id), `url("${face.url}")`, { weight: '1 1000' })
     document.fonts.add(font)
     loading.set(face.id, font.load().catch(error => { loading.delete(face.id); document.fonts.delete(font); throw error }))
   }
@@ -88,11 +91,12 @@ export function measure(text, stack, way = 'across', loud = false) {
   if (sizes.has(key)) return sizes.get(key)
   if (!ruler.isConnected) document.body.append(ruler)
   ruler.style.fontFamily = name
+  ruler.style.fontWeight = weightOf(stack)
   ruler.style.writingMode = way === 'down' ? 'vertical-rl' : 'horizontal-tb'
   fillRow(ruler, text, loud, way)
   const box = ruler.getBoundingClientRect()
   const zoom = ruler.offsetHeight ? (way === 'down' ? box.width / ruler.offsetWidth : box.height / ruler.offsetHeight) || 1 : 1
-  pen.font = `1000px ${name}`
+  pen.font = `${weightOf(stack)} 1000px ${name}`
   const ink = pen.measureText(text)
   const said = {
     long: (way === 'down' ? box.height : box.width) / zoom / 1000, up: ink.actualBoundingBoxAscent / 1000, down: Math.max(0, ink.actualBoundingBoxDescent) / 1000,
