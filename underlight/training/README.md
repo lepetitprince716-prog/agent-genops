@@ -29,6 +29,8 @@ A question an AI has for the person is shown here as well as on the desk, and ca
 
 One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
 
+One start of a trainer may be several programs, one after the other: some prepare the pictures first. When the memory of the card is full before the first version is kept, the keeper takes the next step of the recipe's `ladder` that this copy knows, begins again, and `run.eased` holds what was given up. Windows does not let a card run full, it puts the rest into main memory and everything becomes ten times slower; more than 1.5 GB there, beside the blocks that were put there on purpose, counts as full. A card that somebody else already held is not eased, it is told who. What else goes wrong comes back in kinds (`hearing.py`), each with a way out and the last lines of the log. A trainer that cannot save when it is asked goes on from its last kept state, and the answer says how many steps are done again.
+
 Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes stand under `fetch` in the `about.json` of each, what all of them share in `trainers/pins.json`, the Python packages in `trainers/wheels.json`. A trainer the person has already is used where it lies: it runs with its own Python, and nothing is installed into it or written into its folder.
 
 `get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. A second trainer takes the packages both share from the first.
@@ -59,7 +61,7 @@ Add a folder to `trainers/` with an `about.json`: what the trainer is called and
 
 ## Rehearsing
 
-`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. The describer on this computer has a stand-in too, whose words say that nobody looked. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
+`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step, `UNDERLIGHT_PRACTICE_FULL=2` lets the first two starts end with a full card, `UNDERLIGHT_PRACTICE_GUEST=<name>` puts somebody else on it, `UNDERLIGHT_PRACTICE_OLD=1` makes a trainer that takes no orders. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. The describer on this computer has a stand-in too, whose words say that nobody looked. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
 
 For a real training on the card, with ComfyUI running:
 

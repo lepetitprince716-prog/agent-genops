@@ -1,6 +1,7 @@
 """What data cannot say of sd-scripts. From 0.13.0 on it keeps files on how it stands and takes orders; before that its log has to do."""
 from __future__ import annotations
 
+import math
 import os
 import time
 from dataclasses import replace
@@ -48,9 +49,9 @@ def seen(plan: Plan, place: Path, part: int) -> Seen:
         # Its files are written every few seconds, its bar at every step.
         step=min(max(heard.step, begins + status["progress"]["global_step"]), plan.total),
         seconds_per_step=status["speed"]["sec_per_step"] or heard.seconds_per_step,
-        loss=status["loss"]["average"] or heard.loss,
+        loss=loss if (loss := status["loss"]["average"]) and math.isfinite(loss) else heard.loss,
         resume=resume, resume_step=begins + kept.get("step", 0) if resume else 0,
-        ended=_ENDED.get(status["state"], ""), error=heard.error or _said(status["error"]),
+        ended=_ENDED.get(status["state"], ""), error=heard.error or _said(status["error"]) or ("not a number" if loss and not math.isfinite(loss) else ""),
     )
 
 

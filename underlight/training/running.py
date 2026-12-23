@@ -64,14 +64,27 @@ def rehearsed(call: Call, job: state.Training | None = None) -> dict[str, str]:
 
 
 def sentence(call: Call, run: state.Run) -> str:
+    """Where it stands, and what was given up because the card was too small."""
+    return " ".join(filter(None, (_stands(call, run), eased(call, run) if run.state != "failed" else "")))
+
+
+def eased(call: Call, run: state.Run) -> str:
+    told: dict[str, Any] = {}
+    for change in run.eased:
+        told |= change
+    what = [call.say(f"training.eased.{name}", value=value) for name, value in told.items() if name != "gather"]
+    return call.say("training.eased", what=call.say("training.eased.and").join(what)) if what else ""
+
+
+def _stands(call: Call, run: state.Run) -> str:
     if run.state == "waiting":
         return call.say(f"training.run.waiting.{run.why}", who=call.say("training.someone") if run.who in ("", "?") else run.who)
     if run.state == "paused":
-        return call.say(f"training.run.paused.{run.why or 'person'}", step=run.step, saved=run.resume_step)
+        return call.say(f"training.run.paused.{'lost' if run.lost else run.why or 'person'}", step=run.step, saved=run.resume_step, lost=run.lost)
     if run.state == "training":
         minutes = (run.total - run.step) * run.seconds_per_step / 60
         return call.say("training.run.training", minutes=max(1, round(minutes))) if minutes else call.say("training.run.measuring")
-    return call.say(f"training.run.{run.state}")
+    return call.say(f"training.run.{'preparing' if run.state == 'starting' and run.why == 'preparing' else run.state}")
 
 
 def _start(call: Call, job: state.Training, place: Path) -> Answer:
@@ -153,7 +166,7 @@ def _launch(call: Call, place: Path) -> None:
     """A process of its own that outlives this one, ComfyUI and the chat."""
     (place / "run").mkdir(exist_ok=True)
     order(place, "")
-    command = [sys.executable, "-B", "-s", str(Path(__file__).with_name("keeper.py")), str(place), call.comfy.url if call.comfy else ""]
+    command = [sys.executable, "-B", "-s", str(Path(__file__).with_name("keeper.py")), str(place), call.comfy.url if call.comfy else "", str(call.places.data)]
     log = open(place / "run" / "keeper.txt", "ab")
     known = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": place, "env": {**os.environ, "PYTHONUTF8": "1"}}
     if os.name == "nt":

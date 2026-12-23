@@ -421,5 +421,13 @@
  "trouble.training_card_held.train_run": "이어 하기",
  "trouble.training_file_missing.train_run": "이어 하기",
  "trouble.training_not_a_number.train_again": "한 번 더",
- "trouble.training_no_pictures_found.train_check": "그림 보기"
+ "trouble.training_no_pictures_found.train_check": "그림 보기",
+ "trouble.training_out_of_memory.details": "{last}\n{log}",
+ "trouble.training_main_memory_full.details": "{last}\n{log}",
+ "trouble.training_not_a_number.details": "{last}\n{log}",
+ "trouble.training_file_missing.details": "{last}\n{log}",
+ "trouble.training_word_unknown.details": "{last}\n{log}",
+ "trouble.training_base_unreadable.details": "{last}\n{log}",
+ "trouble.training_no_pictures_found.details": "{last}\n{log}",
+ "trouble.training_python_broken.details": "{last}\n{log}"
 }

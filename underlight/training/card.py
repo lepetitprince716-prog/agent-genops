@@ -3,7 +3,9 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from .files import Lock, is_held
@@ -53,9 +55,8 @@ def _lock_path(data: Path) -> Path:
 class Watch:
     """Sees a program begin to work the card hard. What was already busy when the watch began does not count."""
 
-    def __init__(self, ours: Path) -> None:
-        """`ours` is the folder all programs of the trainers live in."""
-        self._counters = _Counters() if os.name == "nt" and not practising() else None
+    def __init__(self, ours: Callable[[], set[int]] = set) -> None:
+        """`ours` tells the numbers of the trainer's own processes: its Python may begin another one that lies anywhere."""
         self._ours = ours
         self._known = {pid for pid, share in self._shares().items() if share > 20}
 
@@ -64,17 +65,70 @@ class Watch:
         for pid, share in self._shares().items():
             if share > 25 and pid > 4 and pid not in self._known:
                 program = _program(pid)
-                if program is None:
-                    return "?"
-                if program.stem.lower() not in _QUIET and not program.is_relative_to(self._ours):
-                    return program.stem
+                if (program is None or program.stem.lower() not in _QUIET) and pid not in self._ours():
+                    return program.stem if program else "?"
         return ""
 
     def still_there(self, name: str) -> bool:
         return any(share > 10 and (program.stem if (program := _program(pid)) else "?") == name for pid, share in self._shares().items())
 
     def _shares(self) -> dict[int, float]:
-        return self._counters.shares() if self._counters else {}
+        shares: dict[int, float] = {}
+        for pid, engine, share in _read(r"\GPU Engine(*)\Utilization Percentage"):
+            if "engtype_3D" in engine or "engtype_Compute" in engine or "engtype_Cuda" in engine:
+                shares[pid] = max(shares.get(pid, 0), share)
+        return shares
+
+
+@dataclass(frozen=True)
+class Held:
+    """Megabytes. `spilled` is what Windows put into main memory because the card was full: the driver does not fail then, it becomes ten times slower."""
+
+    on_card: int = 0
+    spilled: int = 0
+
+
+def held(pids: set[int]) -> Held:
+    if os.name != "nt" or practising():
+        return Held(sum(size for pid, _, size in _others() if pid in pids))
+    on_card, spilled = (round(sum(size for pid, _, size in _read(rf"\GPU Process Memory(*)\{kind} Usage") if pid in pids) / 2**20) for kind in ("Dedicated", "Shared"))
+    return Held(min(on_card, now.total - now.free) if (now := memory()) else on_card, spilled)
+
+
+def biggest_guest() -> tuple[str, int]:
+    """Before we begin: how many megabytes others hold, and which of them most likely the most."""
+    if practising():
+        return os.environ.get("UNDERLIGHT_PRACTICE_GUEST", ""), 9000 if os.environ.get("UNDERLIGHT_PRACTICE_GUEST") else 0
+    now = memory()
+    if now is None:
+        return "", 0
+    used, sizes = now.total - now.free, {}
+    for pid, _, size in _read(r"\GPU Process Memory(*)\Dedicated Usage") if os.name == "nt" else _others():
+        sizes[pid] = sizes.get(pid, 0) + (size / 2**20 if os.name == "nt" else size)
+    # For programs that draw windows Windows sometimes counts more than the card has.
+    likely = sorted((pid for pid in sizes if sizes[pid] <= used), key=lambda pid: -sizes[pid])
+    return next((program.stem for pid in likely if (program := _program(pid))), "?"), used
+
+
+def _others() -> list[tuple[int, str, float]]:
+    """What the driver tells of programs that calculate on the card. On Windows it tells no sizes."""
+    if practising():
+        return []
+    try:
+        ran = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,used_memory", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=10, creationflags=_NO_WINDOW)
+        return [(int(pid), "", float(size)) for pid, size in (line.split(",") for line in ran.stdout.splitlines() if line.count(",") == 1) if size.strip().isdigit()]
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def _read(path: str) -> list[tuple[int, str, float]]:
+    """The process, the rest of the name and the figure, for each line of a counter of Windows."""
+    return _counter(path).read() if os.name == "nt" and not practising() else []
+
+
+@lru_cache(maxsize=None)
+def _counter(path: str) -> _Counter:
+    return _Counter(path)
 
 
 if os.name == "nt":
@@ -90,35 +144,40 @@ if os.name == "nt":
     _MORE_DATA = 0x800007D2
     _DOUBLE = 0x200
 
-    class _Counters:
-        """The figures Task Manager shows under GPU, by process. The first reading is always empty."""
+    class _Counter:
+        """Figures Task Manager shows under GPU, by process. The first reading is always empty."""
 
-        def __init__(self) -> None:
+        def __init__(self, path: str) -> None:
             self._pdh = ctypes.WinDLL("pdh")
             self._query, self._counter = wintypes.HANDLE(), wintypes.HANDLE()
             self._pdh.PdhOpenQueryW(None, 0, ctypes.byref(self._query))
-            self._works = self._pdh.PdhAddEnglishCounterW(self._query, r"\GPU Engine(*)\Utilization Percentage", 0, ctypes.byref(self._counter)) == 0
+            self._works = self._pdh.PdhAddEnglishCounterW(self._query, path, 0, ctypes.byref(self._counter)) == 0
             if self._works:
                 self._pdh.PdhCollectQueryData(self._query)
                 ctypes.windll.kernel32.Sleep(500)
 
-        def shares(self) -> dict[int, float]:
+        def read(self) -> list[tuple[int, str, float]]:
             if not self._works or self._pdh.PdhCollectQueryData(self._query):
-                return {}
+                return []
             size, count = wintypes.DWORD(0), wintypes.DWORD(0)
             ask = self._pdh.PdhGetFormattedCounterArrayW
             if ask(self._counter, _DOUBLE, ctypes.byref(size), ctypes.byref(count), None) & 0xFFFFFFFF != _MORE_DATA:
-                return {}
+                return []
             room = ctypes.create_string_buffer(size.value)
             items = ctypes.cast(room, ctypes.POINTER(_Item))
             if ask(self._counter, _DOUBLE, ctypes.byref(size), ctypes.byref(count), items):
-                return {}
-            shares: dict[int, float] = {}
-            for item in items[: count.value]:
-                pid, _, engine = item.name.removeprefix("pid_").partition("_")
-                if item.value.status == 0 and pid.isdigit() and ("engtype_3D" in engine or "engtype_Compute" in engine or "engtype_Cuda" in engine):
-                    shares[int(pid)] = max(shares.get(int(pid), 0), item.value.number)
-            return shares
+                return []
+            named = ((item.name.removeprefix("pid_").partition("_"), item.value) for item in items[: count.value])
+            return [(int(pid), rest, value.number) for (pid, _, rest), value in named if value.status == 0 and pid.isdigit()]
+
+    def in_job(handle: int) -> set[int]:
+        """The processes of a job: the trainer and whatever it began."""
+        class List(ctypes.Structure):
+            _fields_ = [("assigned", wintypes.DWORD), ("count", wintypes.DWORD), ("pids", ctypes.c_size_t * 256)]
+
+        found = List()
+        ctypes.windll.kernel32.QueryInformationJobObject(wintypes.HANDLE(handle), 3, ctypes.byref(found), ctypes.sizeof(found), None)
+        return set(found.pids[: found.count])
 
     def _program(pid: int) -> Path | None:
         kernel = ctypes.windll.kernel32
@@ -132,7 +191,8 @@ if os.name == "nt":
         finally:
             kernel.CloseHandle(wintypes.HANDLE(handle))
 else:
-    _Counters = None
-
     def _program(pid: int) -> Path | None:
-        return None
+        try:
+            return Path(os.readlink(f"/proc/{pid}/exe"))
+        except OSError:
+            return None

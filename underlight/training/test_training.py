@@ -379,6 +379,58 @@ class Trained(Home):
         self.assertFalse(card.is_taken(self.place.parent))
         self.assertEqual(self.until("done").part, 2)
 
+    def test_a_full_card_goes_down_the_ladder_and_says_so(self):
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "2"
+        state.save(self.place, replace(self.training, values={"batch": 2}))
+        running.train_run(self.call, self.training.id)
+        done = self.until("done", "failed")
+        self.assertEqual((done.state, done.part, done.step), ("done", 3, done.total))
+        self.assertEqual(done.eased, ({"batch": 1, "gather": 2}, {"blocks_out": 10}))
+        said = running.standing(self.call, state.load(self.place)).result["say"]
+        self.assertIn("10 parts of the model wait in main memory", said)
+        self.assertNotIn("gather", said)
+
+    def test_a_ladder_that_ends_is_a_trouble_with_a_way_out(self):
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
+        running.train_run(self.call, self.training.id)
+        failed = self.until("failed", "done")
+        self.assertEqual((failed.trouble["code"], failed.trouble["repairs"][0]["do"]), ("training_out_of_memory", "train_ways"))
+        self.assertIn("out of memory", failed.trouble["details"])
+        self.assertEqual([list(change)[0] for change in failed.eased], ["blocks_out", "blocks_out", "resolution", "resolution", "resolution"])
+
+    def test_a_card_somebody_else_holds_is_not_the_ladders_business(self):
+        os.environ.update(UNDERLIGHT_PRACTICE_FULL="99", UNDERLIGHT_PRACTICE_GUEST="SomeGame")
+        running.train_run(self.call, self.training.id)
+        failed = self.until("failed", "done")
+        self.assertEqual((failed.trouble["code"], failed.eased), ("training_card_held", ()))
+        self.assertIn("SomeGame", failed.trouble["say"])
+
+    def test_a_trainer_that_cannot_save_when_asked_goes_on_from_its_last_state_and_says_what_is_lost(self):
+        os.environ["UNDERLIGHT_PRACTICE_OLD"] = "1"
+        running.train_run(self.call, self.training.id)
+        first = self.until("training", step=state.load(self.place).run.save_every + 15)
+        running.train_run(self.call, self.training.id, do="pause")
+        paused = self.until("paused")
+        self.assertEqual((paused.resume_step, paused.step), (first.save_every, first.save_every))
+        self.assertGreater(paused.lost, 0)
+        self.assertIn(f"{paused.lost} steps are done again", running.sentence(self.call, paused))
+        running.train_run(self.call, self.training.id)
+        done = self.until("done", "failed")
+        self.assertEqual((done.state, [v.step for v in done.versions]), ("done", list(range(done.save_every, done.total + 1, done.save_every))))
+
+    def test_pictures_are_prepared_before_the_training_begins(self):
+        told = about.everyone()["sd-scripts"]
+        runs = [{"does": "prepare", "words": ["{python}", "-c", "print('prepared'); import time; time.sleep(2)"]}, *told.runs]
+        folder = self.base / "with preparation"
+        folder.mkdir()
+        (folder / "about.json").write_text(json.dumps({**json.loads((Path(told.place) / "about.json").read_text(encoding="utf-8")), "runs": runs}), encoding="utf-8")
+        plan = running.ways.plan
+        with mock.patch.object(running.ways, "plan", lambda *given, **more: replace(plan(*given, **more), about=str(folder))):
+            running.train_run(self.call, self.training.id)
+        self.assertEqual(running.sentence(self.call, self.until("starting")), self.call.say("training.run.preparing"))
+        self.assertEqual(self.until("done", "failed").state, "done")
+        self.assertIn("prepared", (self.place / "run" / "part1" / "log.txt").read_text(encoding="utf-8"))
+
     def test_a_keeper_that_vanished_is_told_as_cut_off(self):
         run = state.Run(100, 50, 16, state="training", step=40, resume_step=0)
         state.save(self.place, replace(self.training, run=run))

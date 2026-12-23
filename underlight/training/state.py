@@ -55,7 +55,8 @@ class Sample:
 class Run:
     """`part` counts the trainer's starts: every pause ends one part and going on begins the next.
 
-    `eased` is what was given up, in our words, because the memory of the card did not do. `mib` is the most it held on the card.
+    `eased` is what was given up, in our words, because the memory of the card did not do, `rung` how far down the recipe's ladder that went.
+    `lost` are steps that have to be done again because the trainer could not save when it was ended. `mib` is the most it held on the card.
     """
 
     total: int
@@ -76,6 +77,8 @@ class Run:
     who: str = ""
     trouble: dict[str, Any] | None = None
     eased: tuple[dict[str, Any], ...] = ()
+    rung: int = 0
+    lost: int = 0
     mib: int = 0
 
 

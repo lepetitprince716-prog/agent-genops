@@ -259,6 +259,14 @@ class Heard(Place):
             (here / name).write_text("") if here.mkdir(exist_ok=True) is None else None
         self.assertEqual([number for number, _ in hearing._numbered(here, "x_e{epoch}.bin", 7.5)], [30, 90])
 
+    def test_every_kind_of_trouble_has_words_and_a_way_out(self):
+        from underlight.hub import texts
+        from underlight.training import keeper
+
+        for kind in [*hearing._KINDS, "training_failed"]:
+            repair = keeper._REPAIRS.get(kind, "train_run")
+            self.assertTrue(texts.has(f"trouble.{kind}") and texts.has(f"trouble.{kind}.{repair}"), kind)
+
     def test_trouble_comes_back_in_kinds(self):
         for said, kind in (
             ("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20 MiB", "training_out_of_memory"),

@@ -41,6 +41,8 @@ class Run:
         self.folder = self.out / f"{self.name}_run"
         (self.folder / "commands" / "done").mkdir(parents=True)
         self.total, self.began = settings["max_train_steps"], time.time()
+        # Copies from before 0.13 write no status and take no orders.
+        self.old = bool(os.environ.get("UNDERLIGHT_PRACTICE_OLD"))
         self.id = f"{datetime.now():%Y%m%d-%H%M%S}-{os.getpid()}"
         self.status = {"schema_version": 1, "run_id": self.id, "pid": os.getpid(), "state": "starting", "started_at": self.began, "updated_at": self.began,
                        "progress": {"global_step": 0, "max_train_steps": self.total, "epoch": 0, "num_train_epochs": 1}, "loss": {"current": None, "average": None},
@@ -49,6 +51,8 @@ class Run:
 
     def tell(self, **known) -> None:
         self.status.update(known, updated_at=time.time())
+        if self.old:
+            return
         draft = self.folder / "status.json.tmp"
         draft.write_text(json.dumps(self.status, indent=2), encoding="utf-8")
         for _ in range(50):
@@ -94,6 +98,8 @@ class Run:
         return str(path)
 
     def stop_asked(self, step: int) -> bool:
+        if self.old:
+            return False
         for command in sorted((self.folder / "commands").glob("*.json")):
             asked = json.loads(command.read_text(encoding="utf-8"))
             result = {"checkpoint": self.save(step, f"{self.name}-step{step:08d}.safetensors"), "state": self.save_state(step)}
@@ -101,6 +107,13 @@ class Run:
             command.replace(command.with_suffix(".taken"))
             return True
         return False
+
+    def lacks_memory(self) -> None:
+        """So many starts end the way a card that is too small ends them."""
+        if int(self.out.name.removeprefix("part") or 0) <= int(os.environ.get("UNDERLIGHT_PRACTICE_FULL", "0")):
+            print("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 8.00 GiB of which 0 bytes is free.", flush=True)
+            self.tell(state="failed", error={"type": "OutOfMemoryError", "message": "CUDA out of memory."})
+            sys.exit(1)
 
     def train(self) -> None:
         data = read_toml(Path(self.s["dataset_config"]))
@@ -118,6 +131,7 @@ class Run:
             length -= json.loads((Path(self.s["resume"]) / "train_state.json").read_text(encoding="utf-8"))["current_step"] // look * look
         if self.s.get("sample_at_first"):
             self.sample(0)
+        self.lacks_memory()
         began, told = time.time(), 0.0
         for step in range(1, length + 1):
             time.sleep(PACE)

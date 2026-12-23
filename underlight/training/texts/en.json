@@ -421,5 +421,13 @@
  "trouble.training_card_held.train_run": "Go on",
  "trouble.training_file_missing.train_run": "Go on",
  "trouble.training_not_a_number.train_again": "Another attempt",
- "trouble.training_no_pictures_found.train_check": "Look at the pictures"
+ "trouble.training_no_pictures_found.train_check": "Look at the pictures",
+ "trouble.training_out_of_memory.details": "{last}\n{log}",
+ "trouble.training_main_memory_full.details": "{last}\n{log}",
+ "trouble.training_not_a_number.details": "{last}\n{log}",
+ "trouble.training_file_missing.details": "{last}\n{log}",
+ "trouble.training_word_unknown.details": "{last}\n{log}",
+ "trouble.training_base_unreadable.details": "{last}\n{log}",
+ "trouble.training_no_pictures_found.details": "{last}\n{log}",
+ "trouble.training_python_broken.details": "{last}\n{log}"
 }

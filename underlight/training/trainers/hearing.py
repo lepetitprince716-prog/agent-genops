@@ -49,12 +49,12 @@ def hear(plan: Plan, place: Path, part: int) -> Seen:
     for number, path in _numbered(here, says.versions, plan.look):
         if whole(path):
             versions[min(begins + number, plan.total)] = str(path)
-    if ended and says.last and plan.total not in versions and whole(here / says.last):
+    if says.last and (ended or not says.ended) and plan.total not in versions and whole(here / says.last):
         versions[plan.total] = str(here / says.last)
     kept = [(number, path) for number, path in _numbered(here, says.states, plan.look) if not says.states_whole or any(path.glob(says.states_whole))]
     kept_step, kept_path = max(kept, default=(0, ""))
     samples = tuple(sorted((begins + number, str(path)) for number, path in _numbered(here, says.samples, plan.look)))
-    step = max([step, *(number for number, _ in kept)] + ([plan.total - begins] if ended else []))
+    step = max([step, *(number for number, _ in kept)] + ([plan.total - begins] if ended or plan.total in versions else []))
     return Seen(
         "training" if step or seconds else "starting", min(begins + step, plan.total), seconds, loss, tuple(sorted(versions.items())), samples,
         str(kept_path), begins + kept_step if kept_path else 0, ended, "not a number" if broken else "",
