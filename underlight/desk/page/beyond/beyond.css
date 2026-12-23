@@ -33,7 +33,7 @@
 
 @media (max-width: 560px) {
   #table:has(.papered) > .stage { flex: 1 1 0; height: auto }
-  #table:has(.papered) > .words { flex: none }
+  #table:has(.papered) > .words { flex: 0 1 auto }
 }
 
 .choosing .shapes .opt { height: 60px; justify-content: flex-end }

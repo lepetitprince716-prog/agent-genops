@@ -38,6 +38,9 @@ const first = () => {
   return version.card === CARD && version.settings.cast?.length ? version.settings.cast.map(key) : [nameOf(desk.sheet.id, version.id)]
 }
 
+/** Whoever may come: everybody with a name, and those in this picture, who have none yet. */
+const around = () => [...new Set([...known.map(one => one.name), ...mine.out])]
+
 /** Who will be in the picture: whoever was laid down by hand, and whoever is named, but nobody who was sent out. */
 export function inIt() {
   const { figures, out } = mine, called = named(words()).filter(name => !out.includes(name))
@@ -115,15 +118,15 @@ function standing(one, inside) {
   const field = inside && h('input', { type: 'text', class: `name ${on ? '' : 'empty'}`, maxLength: 24, value: on ? one : '', placeholder: say('cast.name'), 'aria-label': `${say('cast.name')}, ${called}`, autocomplete: 'off', spellcheck: false,
     onchange: event => name(one, event.target), onkeydown: event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); event.target.blur() } } })
   return h('div', { class: `figure ${inside ? 'comes' : 'stays'} ${its.cut ? 'cut' : ''}` },
-    h('button', { type: 'button', class: 'body', 'aria-pressed': String(inside), 'aria-label': say(inside ? 'cast.step_out' : 'cast.step_in', { name: called }), onclick: () => inside ? stepOut(one) : stepIn(one) }, its.figure ? h('img', { src: its.figure, alt: '', draggable: 'false' }) : h('i', { class: 'nobody' }, its.gone && icon('image'))),
-    field || h('span', { class: 'name' }, one))
+    h('label', { class: `body ${mine.figures ? 'yours' : ''}` }, h('input', { type: 'checkbox', checked: inside, 'aria-label': say(inside ? 'cast.step_out' : 'cast.step_in', { name: called }), onchange: () => inside ? stepOut(one) : stepIn(one) }), its.figure ? h('img', { src: its.figure, alt: '', draggable: 'false' }) : h('i', { class: 'nobody' }, its.gone && icon('image'))),
+    field || h('span', { class: 'name' }, on ? one : ''))
 }
 
 const row = h('div', { class: 'cast' })
 /** Those who come stand in front, the others wait beside them. */
 export function castOf() {
-  const now = inIt(), waiting = known.map(one => one.name).filter(one => !now.includes(one)), looks = [...now, ...waiting].map(one => figureOf(one))
-  fill(row, [now, waiting, looks, left?.says, left?.back?.name, document.documentElement.lang], () => [
+  const now = inIt(), waiting = around().filter(one => !now.includes(one)), looks = [...now, ...waiting].map(one => figureOf(one))
+  fill(row, [now, waiting, Boolean(mine.figures), looks, left?.says, left?.back?.name, document.documentElement.lang], () => [
     h('div', { class: 'stand' }, ...now.map(one => standing(one, true)), now.length < MOST && h('button', { type: 'button', class: 'more', onclick: () => upload() }, icon('image'), h('span', {}, say('cast.more')))),
     waiting.length > 0 && h('div', { class: 'others' }, ...waiting.map(one => standing(one, false))),
     left && h('div', { class: 'left', role: 'status' }, left.back ? act('undo', say('cast.back', left.back), { onclick: async () => { const { back } = left; left = null; if (await tell('keep_person', { name: back.name, picture: back.picture, signs: back.signs })) people() } }) : h('p', {}, left.says))

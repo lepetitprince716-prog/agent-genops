@@ -13,7 +13,8 @@ export const choice = (words, { chosen = false, yours = false, ...given }, ...be
 
 /** A tool with a root of its own takes the look in with this link, and its rings with `penned`. */
 export const look = `<link rel="stylesheet" href="/underlight/fonts/roles.css"><link rel="stylesheet" href="${css}">`
-export { penned }
+/** `act` is every button that is not the main one: a sign and its words, on no ground of its own. */
+export { act, penned }
 
 const heard = (field, show) => {
   const value = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')

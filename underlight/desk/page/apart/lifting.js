@@ -37,20 +37,20 @@ export function liftingOver(version, name, width, card, away) {
   const work = begun('apartOn', name)
   let things = [], looking = true, fetch = '', trouble = '', turn = 0, tapped = false, fresh = null
   const circles = []
-  const lifted = h('div', { class: 'lifted' }), pencil = circling(version.width, version.height, drawn => { if (drawn) circled(drawn) })
+  const lifted = h('div', { class: 'things-up' }), pencil = circling(version.width, version.height, drawn => { if (drawn) circled(drawn) })
   pencil.element.setAttribute('aria-label', say('apart.circle'))
   const view = h('div', { class: 'view lifting' }, h('img', { src: address, alt: version.idea, draggable: 'false' }), lifted, pencil.element)
   const picture = h('div', { class: 'parts' }, h('div', { class: 'head' }, h('span', { class: 'line quiet' }, say('apart.circle'))), view)
   const beside = h('div', { class: 'choosing apart' })
   const on = () => things.filter(thing => thing.on)
 
-  const keep = () => looking || work.keep(things.map(({ on, mine, ...thing }) => ({ ...told(thing), on, mine })))
+  const keep = () => looking || work.keep(things.map(({ on, mine, set, ...thing }) => ({ ...told(thing), on, mine, set })))
   function draw() {
     keep()
     queueMicrotask(() => drawPens())
     view.classList.toggle('looks', looking)
     const above = things.filter(thing => thing.on).reverse()
-    lifted.replaceChildren(...above.map(({ cover }) => h('div', { class: 'thing' }, h('img', { src: address, alt: '', draggable: 'false', style: `mask-image: url("${cover}"); -webkit-mask-image: url("${cover}")` }))),
+    lifted.replaceChildren(...above.map(({ cover }) => h('div', { class: 'thing-up' }, h('img', { src: address, alt: '', draggable: 'false', style: `mask-image: url("${cover}"); -webkit-mask-image: url("${cover}")` }))),
       ...above.map(thing => thing.tag = h('span', { class: `tag ${thing.mine ? 'mine' : ''} ${thing.box[1] < .08 ? 'low' : ''}`, style: `left: ${(thing.box[0] + thing.box[2]) * 50}%; top: ${thing.box[1] * 100}%` }, thing.name)))
     beside.replaceChildren(...[
       looking && h('p', { class: 'line quiet', role: 'status' }, say('apart.looking')),
@@ -60,8 +60,16 @@ export function liftingOver(version, name, width, card, away) {
   }
 
   const row = thing => h('li', { class: thing.on ? '' : 'off' },
-    h('button', { type: 'button', class: 'face', 'aria-pressed': String(thing.on), 'aria-label': thing.name, onclick: () => { thing.on = !thing.on; draw() } }, h('img', { src: address, alt: '', style: shown(thing) })),
-    h('span', { class: 'named', 'data-pen': 'ring' }, h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); keep(); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } })))
+    h('label', { class: thing.set ? 'takes-it yours' : 'takes-it' }, h('input', { type: 'checkbox', checked: thing.on, 'aria-label': thing.name, onchange: () => turned(thing) }), h('span', { class: 'face' }, h('img', { src: address, alt: '', style: shown(thing) }))),
+    h('input', { type: 'text', value: thing.name, maxlength: 60, 'aria-label': say('apart.name'), class: thing.mine ? 'mine' : '', ...wholeAtFirst(thing), oninput: event => { Object.assign(thing, { name: event.target.value, mine: true }); keep(); event.target.classList.add('mine'); if (thing.on) { thing.tag.textContent = thing.name; thing.tag.classList.add('mine') } } }))
+
+  const turned = thing => { Object.assign(thing, { on: !thing.on, set: true }); draw() }
+
+  /** A name nobody gave goes as a whole when somebody begins to write. */
+  function wholeAtFirst(thing) {
+    let first = false
+    return { onpointerdown: event => { first = !thing.mine && document.activeElement !== event.target }, onclick: event => { if (first) event.target.select(); first = false } }
+  }
 
   /** The thing itself, as large as its small window lets it be. */
   function shown({ box: [left, top, right, bottom], cover }) {
@@ -97,14 +105,14 @@ export function liftingOver(version, name, width, card, away) {
       const before = things.length ? things : work.had ?? []
       things = answer.result.things.map(thing => {
         const old = before.find(other => other.mark ? other.mark === thing.mark : other.box.join() === thing.box.join())
-        return { ...thing, name: old?.name ?? (thing.mark ? '' : thing.name), on: old?.on ?? true, mine: old?.mine ?? Boolean(thing.mark), solid: feeler(thing.cover) }
+        return { ...thing, name: old?.name ?? (thing.mark ? '' : thing.name), on: old?.on ?? true, set: old?.set ?? false, mine: old?.mine ?? Boolean(thing.mark), solid: feeler(thing.cover) }
       })
       fresh = null
       for (const thing of things.filter(({ name }) => !name)) { thing.name = free(); fresh ??= thing }
       looking = false
       if (circles.length) return lift()
       draw()
-      return beside.querySelectorAll('.things input')[things.indexOf(fresh)]?.select()
+      return beside.querySelectorAll('.things input[type=text]')[things.indexOf(fresh)]?.select()
     }
   }
 
@@ -139,8 +147,7 @@ export function liftingOver(version, name, width, card, away) {
     pencil.element.dispatchEvent(new PointerEvent('pointercancel', { pointerId: event.pointerId }))
     tapped = false
     if (!thing) return
-    thing.on = !thing.on
-    draw()
+    turned(thing)
   }, true)
 
   const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, sheet: desk.sheet.id, settings: { picture: version.id, things: on().map(told) } }, true)

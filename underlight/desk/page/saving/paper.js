@@ -11,13 +11,14 @@ const element = (tag, given = {}, ...inside) => {
 
 /** One of several, ringed by hand. Its name lies on yellow from the moment the person takes one. */
 export const choice = (...inside) => { const made = element('label', { className: 'opt' }, ...inside); made.dataset.pen = 'ring'; return made }
-export const mine = ({ target }) => target.closest('[role=radiogroup]').classList.add('yours')
+/** `hands` keeps which groups the person chose from, so that they are yellow again when the tool is taken again. */
+export const mine = ({ target }, hands) => { target.closest('[role=radiogroup]').classList.add('yours'); hands.add(target.name) }
 
 /**
  * What one wants to hold, how large, and who prints it. Returns the element with the choices and `scene`, the print in its true size beside a
  * door or a pencil. `turn(place)` is called when something else is wanted, `show(seen)` takes what `show_save` answered.
  */
-export function paper({ things, say, language, turn }) {
+export function paper({ things, say, language, turn, hands }) {
   const number = (value, digits = 1) => value.toLocaleString(language, { maximumFractionDigits: digits, useGrouping: false })
   let thing = things[0], place = thing.sizes[0].place, way = thing.ways[0], unit = 'cm', seen = null
   const kinds = element('div', { className: 'things', role: 'radiogroup', ariaLabel: say('saving.hold') })
@@ -38,7 +39,7 @@ export function paper({ things, say, language, turn }) {
     return field
   }
 
-  const radio = (group, value, checked, act, ...inside) => choice(element('input', { type: 'radio', name: group, value, checked, onchange: event => { mine(event); act() } }), ...inside)
+  const radio = (group, value, checked, act, ...inside) => choice(element('input', { type: 'radio', name: group, value, checked, onchange: event => { mine(event, hands); act() } }), ...inside)
   const said = () => `${place}${way === 'press' ? '' : ` ${way}`}`
   const ask = () => turn(said())
 
@@ -58,6 +59,7 @@ export function paper({ things, say, language, turn }) {
   const called = size => /in$/.test(size.place) ? `${measure(size, INCH)} in` : /\d(cm|mm)$/.test(size.place) ? `${measure(size)} cm` : size.place === 'postcard' ? `${measure(size)} cm` : size.place.replace(/_.*/, '').toUpperCase()
 
   function lay() {
+    for (const [group, name] of [[kinds, 'thing'], [sizes, 'size'], [ways, 'way']]) group.classList.toggle('yours', hands.has(name))
     kinds.replaceChildren(...things.map(one => radio('thing', one.id, one === thing, () => { thing = one; place = one.sizes[0].place; way = one.ways[0]; own.hidden = true; lay(); ask() }, element('i', { className: one.id }), element('span', {}, say(`saving.thing.${one.id}`)))))
     sizes.replaceChildren(
       ...thing.sizes.map(size => radio('size', size.place, !own.hidden ? false : size.place === place, () => { place = size.place; own.hidden = true; ask() }, element('span', { title: `${measure(size)} cm, ${measure(size, INCH)} in` }, called(size)))),

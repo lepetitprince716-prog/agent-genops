@@ -26,5 +26,7 @@
  "lettering.back_to_ours": "元の大きさに戻す",
  "lettering.change": "文字を直す",
  "lettering.no_fonts": "このパソコンには、この文字を書ける書体がありません。",
- "lettering.more_fonts": "書体を増やす、{size}"
+ "lettering.more_fonts": "書体を増やす、{size}",
+ "lettering.pick": "好きな一枚を選んでください。あとから直せます。",
+ "lettering.first_one": "一枚目にする"
 }

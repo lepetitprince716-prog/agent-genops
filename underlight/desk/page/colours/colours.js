@@ -2,7 +2,7 @@ import { slim as ruler } from '../knobs/slim.js'
 import { Areas } from './areas.js'
 import { coloursOf } from './palette.js'
 import { beside } from './beside.js'
-import { choice, fits, heading, look, penned, written } from '../tool/tool.js'
+import { act, choice, fits, heading, look, penned, written } from '../tool/tool.js'
 
 const css = new URL('colours.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
@@ -30,9 +30,9 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
         <div class="chart" role="radiogroup"></div>
         <div class="tools">
           <label class="mix"><input type="color" id="mix"><span></span></label>
-          <input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="undo" disabled>↶</button>
+          <input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden>
         </div>
-        <form class="ask" id="ask"><label for="idea"></label><label class="slip"><textarea id="idea" rows="1" maxlength="1200"></textarea></label></form>
+        <form class="ask" id="ask"><label class="slip"><textarea id="idea" rows="1" maxlength="1200"></textarea></label></form>
         <div class="foot"><button type="button" id="keep" class="key" disabled></button><button id="go" form="ask" class="key" disabled></button></div>
       </div>
     </div>`
@@ -40,6 +40,7 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
   const stage = $('.stage'), chart = $('.chart'), told = $('.told'), mix = $('#mix'), idea_ = $('#idea')
   stage.style.setProperty('--shape', shape)
   $('.bench').prepend(heading(name, () => leave(), say))
+  $('.tools').append(act('undo', say('colours.undo'), { id: 'undo', disabled: true }))
   $('#picture').before(...['pick', 'from', 'close'].map(id => choice('', { id })))
   penned(root)
   const other_ = like && beside({ ...like, say, told: (key, given) => tell(key, given) })
@@ -53,9 +54,9 @@ export function colours({ begun, shape, open, close, keep, words, away, name, sa
   }
   fits(host, $('.top'), told, $('.hand'), ...like && shape > WIDE ? [other_.element] : [])
   stage.setAttribute('aria-label', say('colours.stage'))
-  Object.assign($('#undo'), { title: say('colours.undo'), ariaLabel: say('colours.undo') })
+  Object.assign(idea_, { placeholder: say('colours.words'), ariaLabel: say('colours.words') })
   chart.setAttribute('aria-label', say('colours.chart'))
-  for (const [id, key] of [['.mix span', 'mix'], ['#pick span', 'pick'], ['#from span', 'from'], ['#close span', 'close'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
+  for (const [id, key] of [['.mix span', 'mix'], ['#pick span', 'pick'], ['#from span', 'from'], ['#close span', 'close'], ['#keep', 'keep'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
   let strict = strength
   if (strength !== null) {
     const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })

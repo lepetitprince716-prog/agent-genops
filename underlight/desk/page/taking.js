@@ -2,8 +2,9 @@ import { desk, filmOf, isWall, nameOf, onlyWords, show, top, view } from './stat
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
-import { setUp, stagedOn } from './stage/mount.js'
+import { setUp, stagedOn, unfinished } from './stage/mount.js'
 import { putAway, toolOn, TOOLS } from './hand.js'
+import { begun } from './begun.js'
 
 export const takes = (card, what) => Object.values(card.takes).includes(what)
 
@@ -62,13 +63,24 @@ export async function hold(tool, on) {
   if (place) place.focus({ preventScroll: true })
 }
 
+/** What was written for a card in the hand waits with it. What lay on the desk before comes back there. */
+let lay_there = ''
+const wordsOf = id => begun(`words ${id}`, top() ? nameOf(desk.sheet.id, top().id) : '')
+export function putDown() {
+  if (!desk.hand) return
+  wordsOf(desk.hand).keep(desk.next.trim() ? desk.next : null)
+  Object.assign(desk, { next: lay_there, hand: '', kind: '' })
+  lay_there = ''
+}
+
 export function take(id) {
   const card = desk.cards.find(card => card.id === id)
   if (!card) return
-  Object.assign(desk, { open: '', hand: '', turning: false, connecting: false, trouble: null })
+  putDown()
+  Object.assign(desk, { open: '', hand: '', stage: null, turning: false, connecting: false, trouble: null })
   putAway()
   if (takes(card, 'file') && !card.own) return choosePicture()
-  if (takes(card, 'stage')) return setUp('', '', null, card.begins ? card : null)
+  if (takes(card, 'stage')) return setUp(unfinished(card), '', null, card.begins ? card : null)
   if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
   lay(card)
@@ -76,6 +88,7 @@ export function take(id) {
 
 /** Takes the card that was offered for these words, and brings them along wherever they are still of use. */
 export function accept(card, words) {
+  putDown()
   if (onlyWords(card)) return void newSheet(card, words)
   const later = takes(card, 'file') && !card.own && best(words, desk.cards.filter(other => other !== card))
   desk.next = later || writes(card) && (card.own || !takes(card, 'file')) ? words : ''
@@ -84,6 +97,8 @@ export function accept(card, words) {
 
 function lie(id) {
   desk.hand = id
+  lay_there = desk.next
+  if (writes(desk.cards.find(card => card.id === id)) && !desk.next.trim()) desk.next = wordsOf(id).had ?? ''
   show()
 }
 

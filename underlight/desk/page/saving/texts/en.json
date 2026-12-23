@@ -39,5 +39,6 @@
  "saving.gets.photo": "{size} ({inches}). A JPG in just this size, without bleed.",
  "saving.gets.sheet": "{size} ({inches}). A PDF of the sheet, the whole picture on it. Print at 100 %.",
  "saving.beside_door": "The print beside a door, in true proportion",
- "saving.beside_pencil": "The print beside a new pencil, in true proportion"
+ "saving.beside_pencil": "The print beside a new pencil, in true proportion",
+ "saving.cut": "The dark part is cut off. Drag to choose which"
 }

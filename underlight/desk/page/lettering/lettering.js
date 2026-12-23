@@ -1,5 +1,5 @@
 import { slim as ruler } from '../knobs/slim.js'
-import { choice, heading, look, penned } from '../tool/tool.js'
+import { act, choice, heading, look, penned } from '../tool/tool.js'
 import { compose, retold, reworded, saying } from './compose.js'
 import { show } from './draw.js'
 import { HERE, HERE_VOICES, css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
@@ -34,12 +34,12 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
       <div class="wall"></div>
       <div class="stage" hidden><div class="poster"></div></div>
       <div class="hand" hidden></div>
-      <div class="foot"><button type="button" id="back" hidden></button><button type="button" id="faces" hidden></button><button type="button" id="more" hidden></button><button id="done" class="key" hidden></button></div>
+      <div class="foot"><button id="done" class="key"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
   $('.bench').prepend(heading(name, () => { gone = true; away() }, say))
   penned(root)
-  for (const id of ['back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
+  $('#done').before(act('quarters', say('lettering.back'), { id: 'back', hidden: true }), act('save', '', { id: 'faces', hidden: true }), act('pictures', say('lettering.more'), { id: 'more', hidden: true }))
 
   let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], ways = [], from = 0, one = null, base = null, before = null, byHand = false, voiceByHand = false, chosen = -1, gone = false, turn = 0, heard = () => {}
   const fetching = new Map()
@@ -102,7 +102,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   function offer(script) {
     const missing = absent(script), about = { size: size([...new Map(missing.map(({ file, bytes }) => [file, bytes])).values()].reduce((sum, bytes) => sum + bytes, 0)) }
     $('#faces').hidden = !missing.length || fetching.has(script)
-    $('#faces').textContent = say('lettering.more_fonts', about)
+    $('#faces span').textContent = say('lettering.more_fonts', about)
     $('#faces').onclick = async () => {
       const how = say('lettering.fonts', about)
       tell(how, 0)
@@ -130,7 +130,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     if (kept.length) found = [...kept, ...found.filter(({ look, voice }) => !kept.some(way => way.look === look && way.voice === voice))]
     if (before) found = [before, ...found.filter(({ look, voice }) => look !== before.look || voice !== before.voice)]
     from = 0
-    if (!fetching.size) tell(found.length ? '' : say('lettering.too_long'))
+    if (!fetching.size) tell(say(found.length ? 'lettering.pick' : 'lettering.too_long'))
     lay()
   }
 
@@ -155,8 +155,10 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const three = found.slice(from, from + 3)
     const single = one !== null
     $('.slip').hidden = $('.wall').hidden = single
-    $('.stage').hidden = $('.hand').hidden = $('#back').hidden = $('#done').hidden = !single
+    $('.stage').hidden = $('.hand').hidden = $('#back').hidden = !single
     $('#more').hidden = single || found.length < 4
+    $('#done').textContent = say(single ? 'lettering.done' : 'lettering.first_one')
+    $('#done').disabled = !single && !three.length
     if (single) return stand()
     const bare = { canvas: [1000, scene.tall], at: [0, 0], tall: scene.tall, paper: '', blocks: [] }
     $('.wall').replaceChildren(...(three.length ? three : [bare]).map((composition, place) => {
@@ -169,17 +171,21 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     seat()
   }
 
-  /** Three in a row, or a large one with the others beside it when a row would leave most of the height empty. */
+  /** Three in a row, or a large one with the others beside or under it when a row would leave most of the height empty. */
   function seat() {
     const wall = $('.wall'), frames = [...wall.querySelectorAll('.card .frame')]
-    if (frames.length < 3 || !wall.clientWidth) return wall.classList.remove('led')
+    if (frames.length < 3 || !wall.clientWidth) return wall.classList.remove('led', 'under')
     const [wide, high] = [wall.clientWidth, wall.clientHeight - 12], ratios = frames.map(frame => Number(frame.style.getPropertyValue('--ratio'))), beside = Math.max(...ratios.slice(1))
-    const row = Math.min((wide - 40) / 3 / Math.max(...ratios), high), led = Math.min(high, (wide - 20 + 10 * beside) / (ratios[0] + beside / 2))
-    wall.classList.toggle('led', led > row * 1.3)
-    wall.style.setProperty('--led', `${led}px`)
+    const row = Math.min((wide - 40) / 3 / Math.max(...ratios), high), equal = Math.min(high, (wide - 20 + 10 * beside) / (ratios[0] + beside / 2)), small = (equal - 20) / 2 * beside * (equal < high ? .85 : 1), led = Math.min(high, (wide - 20 - small) / ratios[0])
+    const low = Math.min(...ratios.slice(1)), half = (Math.min(wide, (high - 20 + 10 / low) / (1 / ratios[0] + .5 / low)) - 20) / 2 * .85, under = Math.min(wide / ratios[0], high - 20 - half / low), below = under > led
+    wall.classList.toggle('led', Math.max(led, under) > row * 1.3)
+    wall.classList.toggle('under', below)
+    wall.style.setProperty('--led', `${below ? under : led}px`)
+    wall.style.setProperty('--half', `${below ? half : small}px`)
   }
 
   function pick(composition) {
+    if (!fetching.size) tell('')
     one = structuredClone(composition)
     if (composition !== before) byHand = voiceByHand = false
     chosen = one.blocks.findIndex(block => block.role === 'title')
@@ -280,6 +286,13 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     base.blocks = base.blocks.map(block => block.rows.length ? block : old?.blocks.find(other => other.role === block.role) ?? block)
   }
 
+  /** Letters to show a typeface with: a whole word, or the first two of a script that has no gaps. A piece of a word would look like a mistake. */
+  function sampleOf(title) {
+    const letters = [...title.replace(/\s/g, '')].filter(isTall), said = title.split(/\s+/).filter(Boolean)
+    if (isTall(title)) return letters.slice(0, letters.length > 4 ? 2 : 4).join('')
+    return said.find(word => word.length > 1 && word.length < 9) ?? [...said[0] ?? ''].slice(0, 8).join('')
+  }
+
   const titleOf = () => one.blocks.find(block => block.role === 'title')?.words ?? words.title
 
   function hold(number, focus = false) {
@@ -318,12 +331,12 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const type = element('div', { className: 'type' })
     type.setAttribute('role', 'group')
     type.setAttribute('aria-label', say('lettering.voice'))
-    const way = element('button', { type: 'button', className: 'turn', onclick: () => turned(at()) })
+    const way = act('pen', '', { class: 'turn', onclick: () => turned(at()) })
     let shown = ''
     /** Every typeface is shown with the title's own letters, and only those that have them. */
     function sampled() {
-      const title = titleOf(), letters = [...title.replace(/\s/g, '')], sample = (isTall(title) ? letters.filter(isTall).slice(0, 2) : letters.slice(0, 4)).join(''), now = one.blocks[at()]
-      way.textContent = say(now.way === 'across' ? 'lettering.down' : 'lettering.across')
+      const sample = sampleOf(titleOf()), now = one.blocks[at()]
+      way.querySelector('span').textContent = say(now.way === 'across' ? 'lettering.down' : 'lettering.across')
       way.hidden = !isTall(now.words) && now.way === 'across'
       const wanted = [sample, one.script, one.voice].join()
       if (wanted === shown) return
@@ -390,7 +403,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('.away').click() })
   $('form').onsubmit = event => {
     event.preventDefault()
-    if (!one) return
+    if (!one) { const first = found[from]; return void (first && pick(first)) }
     const blocks = one.blocks.filter(block => block.rows.length)
     if (blocks.length) keep({ words: written(words), shown: [{ ...one, blocks }] })
   }

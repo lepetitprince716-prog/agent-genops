@@ -26,5 +26,7 @@
  "lettering.back_to_ours": "처음 크기로 돌리기",
  "lettering.change": "글자 고치기",
  "lettering.no_fonts": "이 컴퓨터에는 이 글자를 쓸 수 있는 글꼴이 없습니다.",
- "lettering.more_fonts": "글꼴 더 받기, {size}"
+ "lettering.more_fonts": "글꼴 더 받기, {size}",
+ "lettering.pick": "마음에 드는 한 장을 누르세요. 그다음에도 고칠 수 있어요.",
+ "lettering.first_one": "첫 번째로 할게요"
 }

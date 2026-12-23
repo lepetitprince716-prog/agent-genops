@@ -35,6 +35,7 @@ class Slips(unittest.TestCase):
     def seen(self, script, **files):
         """What `script` finds out in a page of 700 by 800."""
         parts = {str(path.relative_to(PAGE)).replace("\\", "/"): path for path in [*(PAGE / name for name in ("dom.js", "sign.js", "icons.js", "pens.js")), *(path for folder in ("lettering", "saving", "knobs", "tool") for path in (PAGE / folder).glob("*.*"))] if path.suffix in (".js", ".css") and path.name != "mount.js"}
+        parts |= {f"underlight/fonts/{name}": PAGE.parents[1] / "fonts" / name for name in ("speaks.js", "roles.css")}
         html = '<!doctype html><meta charset="utf-8"><style>body{margin:0}#place{height:800px;width:700px}</style><div id="place"></div>'
         # The browser's folder is cleared in the background, and on a busy computer after this test. TemporaryDirectory of Python 3.10 never gives up on it.
         folder = tempfile.mkdtemp()
@@ -161,7 +162,7 @@ class Slips(unittest.TestCase):
           return {{ meanwhile, samples, yours, boxes, same, kept, wide: document.documentElement.scrollWidth, frame: [frame.width, frame.height] }}
         """, **{"lettering/font.ttf": letters, "font.ttf": letters})
         self.assertEqual((found["meanwhile"], found["yours"]), ("Night", False))
-        self.assertEqual(found["samples"], ["Nigh" * 3, "周五" * 3])
+        self.assertEqual(found["samples"], ["Night" * 3, "周五" * 3], "a typeface is shown with a whole word, or with two letters of a script without gaps")
         self.assertTrue(found["same"], "the field a person types in was replaced")
         self.assertEqual(found["wide"], 700)
         title = found["kept"]["shown"][0]["blocks"][0]

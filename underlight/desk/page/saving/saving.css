@@ -21,7 +21,8 @@
 
 .printing .stage { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px }
 .printing .stage:has(.cut[hidden]) { grid-template-columns: minmax(0, 1fr) }
-.printing .view img { max-width: calc(40cqw - 40px); max-height: calc(100cqh - 32px) }
+.printing .view img { max-width: calc(40cqw - 40px); max-height: calc(100cqh - 112px) }
+.says { position: absolute; inset: calc(100% + 18px) -12px auto; text-align: center; text-wrap: balance; color: var(--quiet) }
 .scene { position: relative; align-self: stretch; justify-self: stretch; overflow: hidden; border-radius: 3px; background: radial-gradient(circle at 34% 28%, #FBFDFB, #E3ECE8 60%, #C9D7D3) }
 .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .print { position: absolute; overflow: hidden; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 36 42 / .45), 0 5px 14px rgb(20 36 42 / .3) }

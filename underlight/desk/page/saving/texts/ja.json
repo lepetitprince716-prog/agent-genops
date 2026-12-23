@@ -39,5 +39,6 @@
  "saving.gets.photo": "{size}（{inches}）。ちょうどこの大きさの JPG、塗り足しなし。",
  "saving.gets.sheet": "{size}（{inches}）。絵の全体が紙に収まった PDF。100% で印刷します。",
  "saving.beside_door": "ドアの横に掛けた実際の比率",
- "saving.beside_pencil": "新しい鉛筆と並べた実際の比率"
+ "saving.beside_pencil": "新しい鉛筆と並べた実際の比率",
+ "saving.cut": "暗い部分は切れます。ドラッグで動かせます"
 }

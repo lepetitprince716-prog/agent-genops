@@ -26,5 +26,7 @@
  "lettering.back_to_ours": "回到原来的字号",
  "lettering.change": "改字",
  "lettering.no_fonts": "这台电脑上还没有能写这些字的字体。",
- "lettering.more_fonts": "再取几款字体，{size}"
+ "lettering.more_fonts": "再取几款字体，{size}",
+ "lettering.pick": "喜欢哪张就点哪张，点开还能改。",
+ "lettering.first_one": "就用第一张"
 }

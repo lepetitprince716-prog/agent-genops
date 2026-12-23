@@ -2,7 +2,7 @@ import { $, fill, h, settle } from './dom.js'
 import { say, size, spoken } from './server.js'
 import { desk, show, top, view } from './state.js'
 import { arrow, icon } from './icons.js'
-import { accept, comesFirst, take } from './taking.js'
+import { accept, comesFirst, putDown, take } from './taking.js'
 import { heap } from './sheets.js'
 
 const SIGNS = { draw: 'pen', line: 'pen', colour: 'circle', change: 'circle', move: 'play', solid: 'solid', use: 'save' }
@@ -113,6 +113,7 @@ addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return
   const last = ['menu', 'open', 'turning', 'connecting', 'hand'].find(name => desk[name])
   if (!last) { desk.refused = desk.sheet ? desk.next : desk.words; return show() }
+  if (last === 'hand') putDown()
   desk[last] = typeof desk[last] === 'string' ? '' : false
   desk.letterOut = false
   show()

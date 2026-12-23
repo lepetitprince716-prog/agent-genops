@@ -1,6 +1,6 @@
 import { Lit, readForms } from './shade.js'
 import { slim as ruler } from '../knobs/slim.js'
-import { fits, heading, look as hand, penned, written as asWritten } from '../tool/tool.js'
+import { act, fits, heading, look as hand, penned, written as asWritten } from '../tool/tool.js'
 
 const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
@@ -31,16 +31,14 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
       <div class="hand">
         <div class="lamps">
           <label class="which opt" data-pen="ring"><input type="radio" name="which" value="0" checked><span></span></label><label class="which opt" data-pen="ring" hidden><input type="radio" name="which" value="1"><span></span></label>
-          <button type="button" id="second"></button><button type="button" id="off" hidden></button>
-          <button type="button" id="before"></button>
         </div>
         <div class="turned">
           <div class="rulers"></div>
-          <div class="foot"><label class="far"><input type="checkbox" id="background"><span></span></label><button type="button" id="ai"></button><button id="keep" class="key"></button></div>
+          <div class="foot"><label class="far"><input type="checkbox" id="background"><span></span></label><button id="keep" class="key"></button></div>
         </div>
         <div class="asked" hidden>
           <label class="asks"></label><label class="slip"><textarea id="wish" rows="2"></textarea></label><textarea id="answer" rows="2" hidden></textarea>
-          <div class="foot"><button type="button" id="back"></button><button type="button" id="copy" class="key"></button></div>
+          <div class="foot"><button type="button" id="copy" class="key"></button></div>
         </div>
       </div>
     </form>`
@@ -48,13 +46,15 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   const stage = $('.stage'), canvas = $('canvas'), still = $('img'), glyphs = $$('.lamp'), told = $('.told')
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('lamp.stage'))
-  for (const [id, key] of [['#off', 'off'], ['#ai', 'ai'], ['#copy', 'copy'], ['#back', 'by_myself'], ['#before', 'before'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
+  $('.lamps').append(act('plus', say('lamp.two'), { id: 'second' }), act('less', say('lamp.off'), { id: 'off', hidden: true }), act('pull', say('lamp.before'), { id: 'before' }))
+  $('.far').after(act('plug', say('lamp.ai'), { id: 'ai' }))
+  $('#copy').before(act('pen', say('lamp.by_myself'), { id: 'back' }))
+  for (const [id, key] of [['#copy', 'copy'], ['#keep', 'keep'], ['.far span', 'background']]) $(id).textContent = say(`lamp.${key}`)
   $$('.which span').forEach((label, n) => { label.textContent = say(['lamp.one', 'lamp.two'][n]) })
   $('.bench').prepend(heading(name, () => away(), say))
   penned(root)
   asWritten($('#wish'))
   fits(host, $('.top'), $('.hand'))
-  $('#second').textContent = `+ ${say('lamp.two')}`
   $('#ai').hidden = !letter
   glyphs.forEach((glyph, n) => glyph.setAttribute('aria-label', say(['lamp.one', 'lamp.two'][n])))
   const rulers = Object.fromEntries(Object.entries(HELD).map(([name, [low, high, ends]]) => [name, ruler({
@@ -105,7 +105,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   }
 
   function keepBegun() {
-    if (as_it_was) begun.keep(written() === as_it_was ? null : { ...now(), given, wish: $('#wish').value })
+    if (as_it_was) begun.keep(written() === as_it_was ? null : { ...now(), given, wish: $('#wish').value, far: $('.far').classList.contains('yours') })
   }
 
   function paint() {
@@ -147,6 +147,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
       given = begun.had.given
       touched = true
       $('#background').checked = begun.had.background
+      $('.far').classList.toggle('yours', Boolean(begun.had.far))
       $('#wish').value = begun.had.wish
       $('#copy').disabled = !begun.had.wish.trim()
     }

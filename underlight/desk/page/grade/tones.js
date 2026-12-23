@@ -31,18 +31,19 @@ export function tones() {
   return { element: strip, show }
 }
 
-/** One disc of colours for each third of the tones. Pulled toward a colour, these tones take it on; the middle is nothing. */
+/** One disc of colours for each third of the tones. Pulled toward a colour, these tones take it on; the middle is nothing. `set(said, start)`: away from `start` it is the person's, and yellow. */
 export function discs(say, turned) {
   const made = TONES.map(tone => {
     const dot = h('i'), disc = h('div', { class: 'disc', tabindex: '0', role: 'slider', 'aria-label': say('grade.disc', { tone: say(`grade.${tone}`) }), 'aria-valuemin': '0', 'aria-valuemax': '100' }, dot)
-    const name = h('button', { type: 'button', class: 'tone-name', title: say('grade.back'), onclick: () => move(0, 0) }, say(`grade.${tone}`))
-    let x = 0, y = 0
+    const name = h('button', { type: 'button', class: 'tone-name', title: say('grade.back'), onclick: () => move(...given) }, say(`grade.${tone}`))
+    let x = 0, y = 0, given = [0, 0]
 
     function lie(from) {
       const strength = Math.hypot(x, y), hue = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360
       dot.style.cssText = `--x: ${x}; --y: ${-y}`
-      disc.classList.toggle('pulled', strength > .004)
-      name.disabled = strength <= .004
+      const mine = Math.hypot(x - given[0], y - given[1]) > .012
+      disc.classList.toggle('pulled', mine)
+      name.disabled = !mine
       disc.setAttribute('aria-valuenow', Math.round(strength * 100))
       disc.setAttribute('aria-valuetext', strength > .004 ? `${Math.round(hue)}°, ${Math.round(strength * 100)} %` : '0')
       if (from) turned({ [`${tone}_hue`]: Math.round(hue) % 360, [`${tone}_strength`]: Math.round(strength * 100) / 100 })
@@ -63,19 +64,20 @@ export function discs(say, turned) {
       disc.onpointermove = one => onDot ? move(was[0] + (one.clientX - from) / reach, was[1] - (one.clientY - down) / reach) : to(one)
       disc.onpointerup = disc.onpointercancel = () => { disc.onpointermove = null }
     }
-    disc.ondblclick = () => move(0, 0)
+    disc.ondblclick = () => move(...given)
     disc.onkeydown = event => {
       const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key]
       if (way) move(x + way[0] * .04, y + way[1] * .04)
-      else if (['Home', 'Delete', 'Backspace'].includes(event.key)) move(0, 0)
+      else if (['Home', 'Delete', 'Backspace'].includes(event.key)) move(...given)
       else return
       event.preventDefault()
     }
-    return { element: h('div', { class: 'tone' }, disc, name), set(said) {
-      const strength = said[`${tone}_strength`] ?? 0, turn = (said[`${tone}_hue`] ?? 0) * Math.PI / 180
-      ;[x, y] = [strength * Math.cos(turn), strength * Math.sin(turn)]
+    return { element: h('div', { class: 'tone' }, disc, name), set(said, start) {
+      const at = one => { const strength = one[`${tone}_strength`] ?? 0, turn = (one[`${tone}_hue`] ?? 0) * Math.PI / 180; return [strength * Math.cos(turn), strength * Math.sin(turn)] }
+      given = at(start)
+      ;[x, y] = at(said)
       lie(false)
     } }
   })
-  return { elements: made.map(one => one.element), set: said => made.forEach(one => one.set(said)) }
+  return { elements: made.map(one => one.element), set: (said, start) => made.forEach(one => one.set(said, start)) }
 }

@@ -478,6 +478,22 @@ class Page(unittest.TestCase):
     """
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_new_picture_moves_onto_the_table_but_never_over_a_tool_in_the_hand(self):
+        code = self.ROOM + """
+            let moves = 0
+            document.hidden = false
+            document.startViewTransition = change => { moves++; change(); return { ready: Promise.resolve() } }
+            actions.lay(paper('one'))
+            const free = moves
+            desk.gradeOn = 'one/v1a.png'
+            const more = paper('one')
+            more.versions.push({ ...more.versions[0], id: 'v2' })
+            actions.lay(more)
+            console.log(JSON.stringify([free, moves, desk.sheet.versions.length]))
+        """
+        self.assertEqual(self.played(code), [1, 1, 2])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
         code = self.ROOM + """
             answers.read_sheet = () => ({ ok: true, result: paper('a') })

@@ -2,7 +2,9 @@
 .stand { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 9px; padding: 4px 2px 2px }
 .others { display: flex; max-width: 100%; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 8px 2px 2px; scrollbar-width: thin }
 .figure { flex: none; display: grid; justify-items: center; gap: 4px }
-.figure .body { display: grid; place-items: end center; max-height: 156px; min-width: 64px; padding: 0; border-radius: 3px; cursor: pointer; transition: translate .2s ease-out }
+.figure .body { position: relative; display: grid; place-items: end center; max-height: 156px; min-width: 64px; padding: 0; border-radius: 3px; cursor: pointer; transition: translate .2s ease-out }
+.body > input { position: absolute; left: 0; bottom: 0; z-index: 1; background-color: var(--leaf) }
+.stays img { opacity: .55 }
 .figure img { display: block; max-height: 150px; max-width: 106px; border-radius: 2px }
 .figure.cut img { filter: drop-shadow(0 2px 2px rgb(23 36 42 / .35)) }
 .figure:not(.cut) img { padding: 4px 4px 12px; background: #FFFFFF; box-shadow: 0 1px 5px rgb(0 0 0 / .4) }

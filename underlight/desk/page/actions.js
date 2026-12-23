@@ -112,13 +112,14 @@ export function wanted() {
 async function send(name, given) {
   desk.sending = true
   show()
-  const tool = toolOn(), on = tool && nameOf(desk.sheet.id, top().id)
+  const tool = toolOn(), { hand } = desk, on = (tool || hand && top()) && nameOf(desk.sheet.id, top().id)
   // most cards begin from what lies on top, and that is what the person sees
   if (tool && desk.stays && given.sheet === desk.sheet.id) await putBack(desk.sheet.id, desk.stays)
   const drawn = await act(name, given)
   desk.sending = false
   if (drawn) {
     if (tool) made(tool, on)
+    if (hand) made(`words ${hand}`, on || '')
     desk.unsent = desk.letterOut = desk.connecting = false
     desk.next = desk.hand = ''
     putAway()

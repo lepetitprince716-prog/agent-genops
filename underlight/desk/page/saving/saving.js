@@ -1,5 +1,5 @@
 import { choice, mine, paper } from './paper.js'
-import { heading, look as hand, penned } from '../tool/tool.js'
+import { act, heading, look as hand, penned } from '../tool/tool.js'
 
 const sheet = new URL('saving.css', import.meta.url).href
 const element = (tag, given = {}, ...inside) => {
@@ -14,22 +14,26 @@ const between = value => Math.min(1, Math.max(0, value))
  *
  * `picture` is its address and `ratio` its width by its height. `look({ place, at })` answers what the operation `show_save` does: at once with the places when no place is given, later with what one place does to the picture. `keep({ place, folder })` what `save_as` does; no answer means that
  * a trouble was told elsewhere. `reveal(file)` opens its folder, `enlarge(card)` makes the picture bigger, `away()` puts this away. `name` is what it is called on the envelope.
+ * `hands` are the groups the person chose from before; `look` hears them too.
  * With `printing` only what can be held in the hand is offered, with the print in its true size beside it.
  */
-export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name, say, language, printing = false }) {
+export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name, say, language, printing = false, hands = [] }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
     ${hand}<link rel="stylesheet" href="${sheet}">
     <form class="bench">
-      <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i></div></div>
-      <div class="told" role="status"><p></p><button type="button" id="enlarge" hidden></button></div>
+      <div class="stage"><div class="cut"><div class="view" tabindex="-1"><img alt="" draggable="false"><div class="window" hidden></div></div><i class="marks" hidden></i><p class="says" hidden></p></div></div>
+      <div class="told" role="status"><p></p></div>
       <div class="places" role="radiogroup"></div>
       <label class="folder"><span></span><input spellcheck="false" autocomplete="off"></label>
-      <div class="foot"><p class="kept" role="status"></p><button type="button" id="reveal" hidden></button><button id="keep" class="key"></button></div>
+      <div class="foot"><p class="kept" role="status"></p><button id="keep" class="key"></button></div>
     </form>`
   const $ = id => root.querySelector(id)
-  for (const id of ['keep', 'reveal', 'enlarge']) $(`#${id}`).textContent = say(`saving.${id}`)
+  $('#keep').textContent = say('saving.keep')
+  $('.told').append(act('plus', say('saving.enlarge'), { id: 'enlarge', hidden: true }))
+  $('.kept').after(act('file', say('saving.reveal'), { id: 'reveal', hidden: true }))
+  $('.says').textContent = say('saving.cut')
   $('.bench').prepend(heading(name, away, say))
   penned(root)
   $('.folder span').textContent = say('saving.folder')
@@ -37,6 +41,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   $('.view').setAttribute('aria-label', say('saving.move'))
   const image = $('img'), frame = $('.window'), view = $('.view')
   const number = value => value.toLocaleString(language, { maximumFractionDigits: 1, useGrouping: false })
+  hands = new Set(hands)
   let now = null, asked = 0, prints = null
 
   async function turn(place, at) {
@@ -45,7 +50,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     kept()
     $('#keep').disabled = !place
     if (place && !at) $('.told p').textContent = printing ? '' : say('saving.looking', { place: say(`export.place.${place}`) })
-    const seen = await look({ place, at })
+    const seen = await look({ place, at, hands: [...hands] })
     if (mine !== asked) return
     if (seen?.only_places) {
       now = seen
@@ -64,7 +69,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   }
 
   function print() {
-    prints = paper({ things: now.things, say, language, turn })
+    prints = paper({ things: now.things, say, language, turn, hands })
     $('.places').replaceWith(prints.choices)
     $('.stage').append(prints.scene)
     $('.bench').classList.add('printing')
@@ -72,7 +77,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
   }
 
   function lay() {
-    if (!prints && !$('.places').children.length) $('.places').append(...now.places.map(tile))
+    if (!prints && !$('.places').children.length) { $('.places').append(...now.places.map(tile)); $('.places').classList.toggle('yours', hands.has('place')) }
     if (!prints) choose(now.place)
     const source = now.picture || picture
     if (image.src !== source) image.src = source
@@ -83,6 +88,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     const free = now.room?.some(room => room > 0.01)
     view.classList.toggle('free', Boolean(free))
     view.tabIndex = free ? 0 : -1
+    $('.says').hidden = !prints || !free
     if (document.activeElement !== host || root.activeElement !== $('.folder input')) $('.folder input').value = last(now.folder)
     if (!now.only_places) $('.told p').textContent = sentences().join(/^(zh|ja)/.test(language) ? '' : ' ')
     $('#enlarge').hidden = !(now.soft && now.enlarge)
@@ -117,7 +123,7 @@ export function saving({ picture, ratio, look, keep, reveal, enlarge, away, name
     shape.style.aspectRatio = wide ? `${wide} / ${high}` : String(ratio)
     if (kind === 'paper') shape.style.height = `${{ a4: 58, a3: 76 }[id] ?? 96}%`
     shape.classList.toggle('lying', wide ? wide > high : ratio > 1)
-    return choice(element('input', { type: 'radio', name: 'place', value: id, onchange: event => { mine(event); turn(id) } }), element('span', { className: 'shape' }, shape), element('span', {}, say(`export.place.${id}`)))
+    return choice(element('input', { type: 'radio', name: 'place', value: id, onchange: event => { mine(event, hands); turn(id) } }), element('span', { className: 'shape' }, shape), element('span', {}, say(`export.place.${id}`)))
   }
 
   function kept(file = '') {

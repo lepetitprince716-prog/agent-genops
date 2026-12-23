@@ -59,7 +59,7 @@ export function gradeOver(version, name, width, card, away) {
     said = { ...full(next) }
     start = { ...full(from) }
     for (const ruler of rulers) ruler.show()
-    wheels.set(said)
+    wheels.set(said, start)
     turned()
   }
 
@@ -74,9 +74,10 @@ export function gradeOver(version, name, width, card, away) {
   const choices = () => [{ id: 'as_was', name: say('grade.as_was'), said: REST }, { id: 'tidy', name: say('grade.tidy'), said: full(known.tidy) }, ...looks, ...lent ? [{ id: 'like', name: say('grade.like'), said: full(lent.said) }] : []]
   const row = h('div', { class: 'looks', role: 'group', 'aria-label': say('card.grade.look') })
 
+  /** The ring stays at the look one began with, however far the rulers went from there. */
   function pressed() {
-    for (const button of row.querySelectorAll('.look[data-id]')) button.setAttribute('aria-pressed', String(!cube && same(said, button.its))), button.classList.toggle('yours', mine)
-    for (const button of row.querySelectorAll('.look[data-id=as_was]')) button.setAttribute('aria-pressed', String(rests(said) && !cube))
+    const all = [...row.querySelectorAll('.look[data-id]')], from = !cube && all.find(button => same(start, button.its))
+    for (const button of all) button.setAttribute('aria-pressed', String(button === from)), button.classList.toggle('yours', mine)
     key.disabled = rests(said) && !cube && !known?.graded
     more.replaceChildren(...further())
     drawPens()

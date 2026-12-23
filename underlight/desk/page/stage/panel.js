@@ -1,3 +1,4 @@
+import { act as quiet } from '../sign.js'
 import { slim as ruler } from '../knobs/slim.js'
 import { plan } from './plan.js'
 import { around } from './math.js'
@@ -5,6 +6,8 @@ import { looksFrom } from './setting.js'
 
 const SIZES = { wide: [1216, 832], square: [1024, 1024], tall: [832, 1216] }
 const AROUND = ['front', 'front_right', 'right', 'back_right', 'back', 'back_left', 'left', 'front_left']
+/** How somebody stands who was just put there. What differs from it was chosen. */
+const NEW = { build: 'woman', pose: 'at_ease' }
 const OPEN = { none: null, window: [1.2, 1.2, 0.9], door: [0.9, 2.05, 0] }
 
 /** What lies under the stage: the camera and the lamp while nothing is picked, else what is picked. `how` holds what the stage itself does not show, how it is drawn. */
@@ -66,7 +69,7 @@ export function panel({ element, how, given, say, strength, models, beside, pict
   const kinds = models?.all.length > 1 && h('div', { class: 'choice kinds', role: 'group', 'aria-label': say('stage.kind') }, ...models.all.map(({ id, name }) => option({ 'data-model': id, text: name.replace(/\s*[（(].*$/, ''), title: name, act: () => { model = model === id ? '' : id; choose(); if (strict === null) strictly?.set(now() === models.now ? strength.value : tested(), tested()); changed() } })))
   const choose = () => { chosen([...kinds.children], ({ model: id }) => id === now()); kinds.classList.toggle('yours', Boolean(model)) }
   const shapes = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.size') }, h('span', { text: say('stage.size') }), ...Object.entries(SIZES).map(([name, size]) => option({ class: `paper ${name}`, 'data-size': size.join(' '), 'aria-label': say(`stage.size.${name}`), title: `${size[0]} × ${size[1]}`, act: () => { remember(); change({ size }, 'size') } }, h('i'))), h('output'))
-  const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element)), h('div', { class: 'row' }, shapes, ...more.map(({ say: words, act }) => h('button', { class: 'done', text: words, act }))))
+  const scene = h('section', { class: 'scene' }, above, h('div', { class: 'rulers' }, ...camera.map(one => one.element)), h('div', { class: 'row' }, shapes, ...more.map(({ say: words, act }) => quiet('solid', words, { class: 'last', onclick: act }))))
   how.append(...[kinds, strictly?.element].filter(Boolean))
 
   // somebody
@@ -91,17 +94,17 @@ export function panel({ element, how, given, say, strength, models, beside, pict
   const height = measure('height', 0.8, 2.1, 'm', 2, (stage, thing) => thing?.height, value => changeThing(name(), { height: value }), mine)
   const file = h('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp', hidden: true })
   file.onchange = () => { const [chosen] = file.files; if (chosen) fromPicture(file.name_, chosen); file.value = '' }
-  const label = () => h('button', { class: 'who', act: () => giveBack([name()]) }), done = () => h('button', { class: 'done', text: say('stage.done'), act: () => pick('') })
-  const [who, what] = [label(), label()], away = () => h('button', { text: say('stage.take_away'), act: () => takeAway() })
-  const person = h('section', { class: 'person' }, h('div', { class: 'row' }, who, builds, height.element, h('button', { text: say('stage.look_past'), act: () => lookPast(name()) }), away(), done()), poses, file)
+  const label = () => h('button', { class: 'who', act: () => giveBack([name()]) }, h('span')), toScene = () => quiet('tune', say('stage.scene'), { class: 'last', onclick: () => pick('') })
+  const [who, what] = [label(), label()], away = () => quiet('close', say('stage.take_away'), { onclick: () => takeAway() })
+  const person = h('section', { class: 'person' }, h('div', { class: 'row' }, who, builds, height.element, quiet('image', say('stage.look_past'), { onclick: () => lookPast(name()) }), away(), toScene()), poses, file)
 
   // a thing
   const size = n => value => { const next = [...shown.picked.size]; next[n] = value; if (shown.picked.shape === 'ball') next.fill(value); if (shown.picked.shape === 'cylinder' && n === 0) next[2] = value; changeThing(name(), { size: next }) }
   const sizes = [['wide', 0], ['high', 1], ['deep', 2]].map(([key, n]) => measure(key, 0.05, 6, 'm', 2, (stage, thing) => thing?.size?.[n], size(n), mine))
   const up = measure('up', 0, 3, 'm', 2, (stage, thing) => thing && (thing.up ?? 0), value => changeThing(name(), { up: value }), mine)
   const opening = h('div', { class: 'choice', role: 'group', 'aria-label': say('stage.opening') }, ...Object.keys(OPEN).map(kind => option({ 'data-open': kind, text: say(`stage.opening.${kind}`), act: () => { remember(); changeThing(name(), { window: OPEN[kind] }) } })))
-  const through = h('button', { text: say('stage.light_through'), act: () => lightThrough(name()) })
-  const thing = h('section', { class: 'thing' }, h('div', { class: 'row' }, what, opening, through, away(), done()), h('div', { class: 'rulers' }, ...sizes.map(one => one.element), up.element))
+  const through = quiet('light', say('stage.light_through'), { onclick: () => lightThrough(name()) })
+  const thing = h('section', { class: 'thing' }, h('div', { class: 'row' }, what, opening, through, away(), toScene()), h('div', { class: 'rulers' }, ...sizes.map(one => one.element), up.element))
   person.hidden = thing.hidden = true
   element.append(scene, person, thing)
 
@@ -126,11 +129,13 @@ export function panel({ element, how, given, say, strength, models, beside, pict
       shapes.classList.toggle('yours', held.includes('size'))
       return
     }
-    for (const part of [person, thing]) part.classList.toggle('mine', held.includes(picked.name))
     const mine = held.includes(picked.name), an_ais = mine && Boolean(state.starts[picked.name])
-    for (const tag of [who, what]) { tag.textContent = picked.name; tag.disabled = !an_ais; tag.classList.toggle('yours', mine); tag.classList.toggle('back', an_ais); tag.title = an_ais ? say('stage.give_back') : '' }
+    for (const tag of [who, what]) { tag.firstChild.textContent = picked.name; tag.disabled = !an_ais; tag.classList.toggle('back', an_ais); tag.title = an_ais ? say('stage.give_back') : '' }
     if (somebody) {
+      const first = state.starts[picked.name] ?? NEW
       height.show(state)
+      builds.classList.toggle('yours', mine && picked.build !== first.build)
+      poses.classList.toggle('yours', mine && picked.pose !== first.pose)
       chosen([...builds.children], ({ build }) => build === picked.build)
       const options = [...poses.querySelectorAll(':has(canvas)')]
       chosen(options, ({ pose }) => pose === picked.pose)
@@ -142,6 +147,7 @@ export function panel({ element, how, given, say, strength, models, beside, pict
     sizes[2].element.hidden = picked.shape === 'ball' || picked.shape === 'cylinder'
     opening.hidden = picked.shape !== 'wall'
     through.hidden = !picked.window
+    opening.classList.toggle('yours', mine)
     chosen([...opening.children], ({ open }) => open === (!picked.window ? 'none' : picked.window[2] < 0.1 ? 'door' : 'window'))
   }
 

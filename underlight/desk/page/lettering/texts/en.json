@@ -26,5 +26,7 @@
  "lettering.back_to_ours": "Back to our size",
  "lettering.change": "Change the words",
  "lettering.no_fonts": "This computer has no typeface that can write these words.",
- "lettering.more_fonts": "Get more typefaces, {size}"
+ "lettering.more_fonts": "Get more typefaces, {size}",
+ "lettering.pick": "Touch the one you like. You can still change everything on it.",
+ "lettering.first_one": "Take the first one"
 }

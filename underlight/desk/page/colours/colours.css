@@ -2,6 +2,9 @@
 * { box-sizing: border-box; margin: 0; min-width: 0 }
 [hidden] { display: none !important }
 
+.bench:not(.like) { display: grid; grid-template-rows: auto 1fr auto auto; height: 100% }
+.bench:not(.like) > .stage { align-self: center }
+
 /* A tall drawing stays whole beside its colours: `--high-enough` is the room the desk gives it. */
 .stage { position: relative; width: min(100%, var(--high-enough, max(100dvh - 424px, 300px)) * var(--shape, 1)); margin-inline: auto; aspect-ratio: var(--shape, 1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #FFFFFF; border-radius: 2px }
 .stage.picking { cursor: crosshair }
@@ -23,11 +26,12 @@
 .chart #more:hover { background: #C9DDD7 }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px }
 
-:where(button:not(.act, .opt, .key), .mix) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
-:where(button:not(.act, .opt, .key):hover:not(:disabled), .mix:hover) { background: #C9DDD7 }
+:where(button:not(.act, .opt, .key)) { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
+:where(button:not(.act, .opt, .key):hover:not(:disabled)) { background: #C9DDD7 }
 button:disabled { opacity: .5; cursor: default }
 .tools .opt { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
-.mix { position: relative; display: flex; align-items: center; gap: 10px }
+.mix { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline-end: 8px; cursor: pointer }
+.mix:hover span { text-decoration: underline 2px; text-underline-offset: 6px }
 .mix::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: var(--colour); box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
 .mix input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
 .mix:has(:focus-visible) { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
@@ -35,7 +39,6 @@ button:disabled { opacity: .5; cursor: default }
 :focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
 
 .ask { display: grid; gap: 2px 8px; grid-template-columns: 1fr auto; align-items: center; padding-top: 2px }
-.ask > label:not(.slip) { color: var(--ink-soft, #4B5E65) }
 .ask > .slip { grid-column: 1 / -1; grid-row: 2 }
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 150px) 3.2em; align-items: center; column-gap: 8px; min-height: 32px; color: var(--ink-soft, #4B5E65) }
 .ruler .name { min-height: 28px; padding: 0 8px; margin-inline-start: -8px; background: none; color: inherit; opacity: 1 }
@@ -92,7 +95,7 @@ button:disabled { opacity: .5; cursor: default }
   .mine { grid-template-columns: repeat(6, 1fr) }
 }
 @container (max-width: 480px) {
-  :where(button:not(.act, .opt, .key)), .mix { padding: 0 11px }
+  :where(button:not(.act, .opt, .key)) { padding: 0 11px }
   .tools .opt { padding: 4px 9px }
   .chart { gap: 7px }
   .chart button { width: 32px; height: 32px }

@@ -3,10 +3,10 @@
 .lifting.looks > img { animation: looked-at 2.4s ease-in-out infinite alternate }
 @keyframes looked-at { to { filter: brightness(.72) saturate(.7) } }
 .lifting .circling-on { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; outline-offset: -3px }
-.lifted { position: absolute; inset: 0 }
-.thing { position: absolute; inset: 0; translate: 0 -5px; filter: drop-shadow(0 0 1px rgb(255 255 255 / .9)) drop-shadow(0 7px 7px rgb(0 0 0 / .55)); animation: lifts .35s ease-out backwards }
+.things-up { position: absolute; inset: 0 }
+.thing-up { position: absolute; inset: 0; translate: 0 -5px; filter: drop-shadow(0 0 1px rgb(255 255 255 / .9)) drop-shadow(0 7px 7px rgb(0 0 0 / .55)); animation: lifts .35s ease-out backwards }
 @keyframes lifts { from { translate: 0 0; filter: none } }
-.view .thing img { position: absolute; inset: 0; width: 100%; height: 100%; mask-size: 100% 100%; -webkit-mask-size: 100% 100% }
+.view .thing-up img { position: absolute; inset: 0; width: 100%; height: 100%; mask-size: 100% 100%; -webkit-mask-size: 100% 100% }
 .tag { position: absolute; translate: -50% calc(-100% - 10px); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 10px 3px; border-radius: 3px; background: #FFFFFF; color: #17242A; font: var(--type-small); font-weight: 600 }
 .tag.low { translate: -50% 10px }
 .tag.mine { background: var(--you); color: var(--you-ink) }
@@ -14,15 +14,13 @@
 
 .things { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px }
 .things li { display: flex; align-items: center; gap: 8px; flex: 0 1 230px; min-width: 0 }
+.takes-it { display: flex; align-items: center; gap: 8px; cursor: pointer }
 .things .face { position: relative; flex: none; width: 44px; height: 44px; overflow: hidden }
 .things .face img { position: absolute; max-width: none; mask-size: 100% 100%; -webkit-mask-size: 100% 100% }
-.things .off { opacity: .45 }
-.things .named { position: relative; flex: 0 1 auto; min-width: 0 }
-.things .named > .pen { z-index: 1 }
-.things .off .pen { display: none }
-.things input { position: relative; field-sizing: content; min-width: 72px; max-width: 100%; height: 36px; border: 0; border-radius: 3px; padding: 0 8px; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)); font: var(--type-word); color: inherit }
-.things input.mine { background: var(--you); color: var(--you-ink) }
-.things :is(input, .face):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px }
+.things .off :is(.face, input[type=text]) { opacity: .45 }
+.things input[type=text] { field-sizing: content; min-width: 72px; max-width: 100%; height: 36px; border: 0; border-radius: 3px; padding: 0 8px; background: color-mix(in srgb, var(--mark) 11%, var(--leaf)); font: var(--type-word); color: inherit }
+.things input[type=text].mine { background: var(--you); color: var(--you-ink) }
+.things input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px }
 
 .lying { position: relative; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none }
 .lying > a { display: block; height: 100% }
@@ -44,4 +42,4 @@
 .breathes .layer { animation: breathes 1.6s ease-in-out }
 @keyframes breathes { 35% { transform: translateY(-9px); filter: drop-shadow(0 12px 10px rgb(0 0 0 / .55)) } }
 .of-layers .acts { margin-inline-start: auto }
-@media (prefers-reduced-motion: reduce) { .lifting.looks > img, .thing, .breathes .layer { animation: none } }
+@media (prefers-reduced-motion: reduce) { .lifting.looks > img, .thing-up, .breathes .layer { animation: none } }

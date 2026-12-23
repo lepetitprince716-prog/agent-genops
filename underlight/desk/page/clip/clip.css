@@ -80,9 +80,9 @@
   .tall:not(.dials) #table:has(.film-line) { display: flex; flex: none }
   .tall:not(.dials) .picture:has(.film-line) { width: calc(100vw - 2 * var(--side-gap)) }
   .tall .picture:has(.film-line) .head .act:nth-child(3) { display: inline-flex }
-  :is(.held, .circling):has(.moves) #table, :is(.held, .circling):has(.moves) .stage { flex: none }
-  .circling:has(.moves) .stage { container-type: inline-size }
-  .circling:has(.moves) .picture { width: 100cqw }
+  .held:not(.circling):has(.moves) :is(#table, .stage) { flex: none }
+  .circling:has(.row-of) .stage { flex: none; min-height: 0; container-type: inline-size }
+  .circling:has(.row-of) .picture { width: 100cqw }
   .film-line { padding: 0 8px; gap: 2px }
   .by-one .at { min-width: 3.7em; font: var(--type-scale) }
   .under-words { flex-wrap: wrap }

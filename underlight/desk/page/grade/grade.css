@@ -84,7 +84,4 @@
   .numbers-of { grid-template-columns: max-content max-content minmax(44px, 1fr) max-content 2.8em; column-gap: 5px }
   .grades .ruler input { padding: 0 2px }
   .table, .table .ruler { width: 100% }
-  .circling:has(.grades) #table { flex: none }
-  .circling:has(.grades) #table > .stage { position: sticky; top: 0; z-index: 2; flex: none; height: auto; container-type: inline-size }
-  .circling .picture:has(.grading) { width: min(100cqw, 42dvh * var(--ratio)) }
 }

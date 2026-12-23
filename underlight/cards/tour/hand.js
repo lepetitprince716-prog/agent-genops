@@ -36,7 +36,7 @@ async function rules({ card, words, touched = Boolean(words) }) {
   }
 
   // one mark for what is chosen
-  const chosen = [...all('[aria-pressed=true], [aria-checked=true]'), ...all('input[type=radio]:checked').map(one => one.closest('label') ?? one)].filter(one => seen(one) && within(one) && !one.matches('.spot, .swatch, .letters, .figure .body'))
+  const chosen = [...all('[aria-pressed=true], [aria-checked=true]'), ...all('input[type=radio]:checked').map(one => one.closest('label') ?? one)].filter(one => seen(one) && within(one) && !one.matches('.spot, .swatch, .letters'))
   const paint = one => { const said = getComputedStyle(one).backgroundColor, [r, g, b, a = 1] = said.match(/[\d.]+/g).map(Number), by = said.startsWith('color') ? 255 : 1; return { r: r * by, g: g * by, b: b * by, a } }
   for (const one of chosen) {
     const what = text(one).slice(0, 24) || one.getAttribute('aria-label') || one.className
@@ -79,13 +79,23 @@ async function rules({ card, words, touched = Boolean(words) }) {
   }
   for (const one of all('input, p, span, a').filter(seen)) if (/^([A-Z]:\\|\/(home|Users)\/)/.test(one.value ?? text(one))) told.push(`path: ${nameOf(one)} shows where the computer keeps its files`)
 
+  // the way out and the button are there together, without rolling
+  const never = say('desk.never_mind'), leaves = !plain && all('button, a').find(one => seen(one) && text(one) === never), shows = one => {
+    const at = box(one), x = at.x + at.width / 2, y = at.y + at.height / 2
+    let top = document.elementFromPoint(x, y)
+    for (let next; top?.shadowRoot && (next = top.shadowRoot.elementFromPoint(x, y)) && next !== top;) top = next
+    return at.top >= 0 && at.bottom <= innerHeight && one.contains(top)
+  }
+  if (leaves && !shows(leaves)) told.push('way out: one has to roll to it')
+  if (key && !shows(key)) told.push('button: one has to roll to it')
+
   // the one button, bottom right
   if (key && sheet) {
     key.scrollIntoView({ block: 'nearest' })
     const at = box(key), edge = box(sheet)
     if (edge.right - at.right > 36) told.push(`button: ${round(edge.right - at.right)} from the right edge`)
     for (const slip of all('textarea').filter(one => seen(one) && sheetOf(one) === sheet)) if (at.top < box(slip).bottom - 2) told.push(`button: beside or over the words, ${round(box(slip).bottom - at.top)}`)
-    const low = all('button, input, textarea, label').filter(one => seen(one) && one !== key && sheetOf(one) === sheet && box(one).top > at.bottom - 2)
+    const low = all('button, input, textarea, label').filter(one => seen(one) && one !== key && sheetOf(one) === sheet && box(one).top > at.bottom - 2 && shows(one))
     if (low.length) told.push(`button: ${low.length} controls lie under it, "${text(low[0]).slice(0, 20)}"`)
     const mid = document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2)
     if (mid && !key.contains(mid) && mid !== key.getRootNode().host) told.push(`button: ${nameOf(mid)} lies over it`)

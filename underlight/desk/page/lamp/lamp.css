@@ -25,12 +25,15 @@
 .told.beside { left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); bottom: auto; transform: translate(calc(var(--x) * -100%), 32px); font-weight: 600 }
 .told.beside.above { transform: translate(calc(var(--x) * -100%), calc(-100% - 32px)) }
 
+/* the sheet reaches the envelopes; what is left over lies above and below the picture */
+.bench { display: grid; grid-template-rows: auto 1fr auto; height: 100% }
+.bench > .stage { align-self: center; width: 100% }
 .hand, .turned, .asked { display: grid; gap: 6px }
 .top { padding-bottom: 8px }
 .hand { padding-top: 10px; grid-template: auto 1fr / 100% }
 .turned, .asked { grid-area: 2 / 1 }
 .asking .turned { visibility: hidden }
-.lamps, .foot { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap }
+.lamps, .foot { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap }
 #before { margin-inline-start: auto; touch-action: none; user-select: none; -webkit-user-select: none }
 .which { height: 40px; min-width: 0; padding: 4px 14px; justify-content: center }
 

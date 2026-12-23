@@ -1,6 +1,3 @@
-/* the stage takes the room of the envelopes; closing it brings them back */
-.staging #bags { display: none }
-.staging #table { padding-bottom: var(--gap) }
 .staging .stage .with-tool.spread { width: min(100cqw, 1240px); max-width: none }
 @media (max-width: 560px) {
   .staging:not(.noted, .connect) .stage .with-tool.spread { height: max(100cqh, 740px) }

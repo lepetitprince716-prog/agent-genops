@@ -7,7 +7,7 @@ import { Places, walked } from './places.js'
 import { Seeing } from './seeing.js'
 import { HAND, Setting, aroundCamera, inside, joint, looksFrom, outside } from './setting.js'
 import { shelf } from './shelf.js'
-import { heading, look, penned, written as asWritten } from '../tool/tool.js'
+import { act, heading, look, penned, written as asWritten } from '../tool/tool.js'
 
 const css = name => new URL(name, import.meta.url).href
 const HANDLES = ['head', 'chest', 'hips', ...['left', 'right'].flatMap(side => ['elbow', 'hand', 'knee', 'foot'].map(limb => `${side}_${limb}`))]
@@ -41,8 +41,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     </form>`
   const $ = id => root.querySelector(id)
   $('.room').classList.toggle('one', Boolean(begun))
-  const button_ = id => Object.assign(document.createElement('button'), { type: 'button', id, textContent: say(`stage.${id.replace('-', '_')}`) })
-  $('.room').prepend(heading(title, () => leave(), say, button_('all-back'), button_('undo')))
+  $('.room').prepend(heading(title, () => leave(), say, act('pull', say('stage.all_back'), { id: 'all-back' }), act('undo', say('stage.undo'), { id: 'undo' })))
   $('.top h2').after($('.shelf'))
   $('.away').id = 'put-away'
   $('#all-back').hidden = true
@@ -166,9 +165,11 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     if (!width) return
     const scale = Math.min(devicePixelRatio, 1.5), wide = Math.round(width * scale), high = Math.round(height * scale)
     if (canvas.width !== wide || canvas.height !== high) Object.assign(canvas, { width: wide, height: high })
-    drawn.draw(now, visible, picked)
+    const own = Boolean(now.held?.includes(picked))
+    set.classList.toggle('own', own)
+    drawn.draw(now, visible, picked, { own })
     place()
-    $('#all-back').hidden = !now.held?.length
+    $('#all-back').hidden = !(begun ? now.held?.some(name => name in starts) : now.held?.length)
     lower.show({ stage: now, picked: named(picked), standing, starts })
   }
 
@@ -193,6 +194,10 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
     const points = Array.from({ length: 49 }, (_, n) => at([here.foot[0] + Math.sin(n / 24 * Math.PI) * wide, low + 0.005, here.foot[2] + Math.cos(n / 24 * Math.PI) * wide]))
     ring.setAttribute('d', points.map((point, n) => point ? `${n && points[n - 1] ? 'L' : 'M'}${point[0]} ${point[1]}` : '').join(''))
     put(knob, at([here.foot[0] + here.frame[2] * wide, low + 0.005, here.foot[2] + here.frame[8] * wide]))
+    if (begun && person && !hint.hidden) {
+      const [, brow] = seeing.spot(add(here.foot, [0, here.thing.height * 1.03, 0]))
+      hint.classList.toggle('high', brow * set.clientHeight > hint.offsetHeight + 20)
+    }
   }
 
   /** From far away the joints lie on top of each other, and one could only take the wrong one. */

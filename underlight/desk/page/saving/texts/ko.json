@@ -39,5 +39,6 @@
  "saving.gets.photo": "{size} ({inches}). 딱 이 크기의 JPG, 도련 없음.",
  "saving.gets.sheet": "{size} ({inches}). 그림 전체가 종이에 담긴 PDF. 100%로 인쇄하세요.",
  "saving.beside_door": "문 옆에 건 실제 비율",
- "saving.beside_pencil": "새 연필 옆에 둔 실제 비율"
+ "saving.beside_pencil": "새 연필 옆에 둔 실제 비율",
+ "saving.cut": "어두운 부분은 잘려요. 끌어서 옮길 수 있어요"
 }

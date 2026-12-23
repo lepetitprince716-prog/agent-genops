@@ -12,7 +12,7 @@ Beside an installed pack the same is `python custom_nodes/<this pack>/cards/tour
 
 Each card is tried three ways. The chat orders it as an AI does, and draws. The page is opened in a browser, 980 x 1163: envelope, card, the tool of the card, its button. The editor opens the drawn sheet and queues it. What the page and the editor send stops before ComfyUI and is held against the job of the chat, field by field. Only the seed may differ, the name of the sheet, and the words the desk puts around what a person writes.
 
-Before the button is pressed the page is held against `hand.js`: one lit sheet with the card's name, one way out and one button at the bottom right, one ring for what is chosen, no yellow before a hand touched it, the whole sentence on its slip, nothing under the envelopes. A tool that has a reason of its own to do otherwise stands there with it.
+Before the button is pressed the page is held against `hand.js`: one lit sheet with the card's name, one way out and one button at the bottom right, both on the screen without rolling, one ring for what is chosen, no yellow before a hand touched it, the whole sentence on its slip, nothing under the envelopes. A tool that has a reason of its own to do otherwise stands there with it.
 
 Do it after you changed a card, updated ComfyUI or put in another graphics card.
 

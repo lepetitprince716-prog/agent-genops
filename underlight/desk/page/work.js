@@ -9,7 +9,7 @@ import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers, wordsAs } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, waitsForModel, writes } from './taking.js'
+import { canLie, cardOf, comesFirst, held, liesBeside, linesCard, putDown, take, takes, waitsForModel, writes } from './taking.js'
 import { toolOn } from './hand.js'
 import { besideSlip, leave } from './table.js'
 import { act } from './sign.js'
@@ -284,7 +284,7 @@ const undo = () => desk.letGo && act('undo', say('desk.take_back'), { onclick: t
 const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name
 
 function tops(kind, card, tool, version, begun, fetches) {
-  const away = () => { desk.hand = desk.kind = ''; show() }
+  const away = () => { putDown(); show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, fetches && lackAct(), tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
   if (kind === 'hand') return [...heading(card.name, away, say, fetches && lackAct()).children]
   if (kind === 'tool') return liesBeside(tool) ? [...heading(cardOf(tool).name, leave, say).children] : []

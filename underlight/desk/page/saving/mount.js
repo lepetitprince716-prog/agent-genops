@@ -14,15 +14,15 @@ export function savingOver(version, picture) {
   const which = { sheet: desk.sheet.id, version: version.id }, work = begun(`savingOn ${desk.entry}`, nameOf(which.sheet, which.version))
   let { had } = work
 
-  async function look({ place, at }) {
+  async function look({ place, at, hands }) {
     if (place && had) { at ??= place === had.place ? had.at : undefined; had = null }
-    if (place) work.keep({ place, at })
+    if (place) work.keep({ place, at, hands })
     const seen = await act('show_save', { ...which, place, ...at && { at } })
     return seen?.only_places && had && (seen.places ?? []).concat(seen.things ?? []).some(({ id }) => id === had.place) ? { ...seen, place: had.place } : seen
   }
   return saving({
     picture, ratio: version.width / version.height || 1, say, language: spoken(), away: () => put(''), name: cardOf('savingOn')?.name ?? say('desk.save'), printing: desk.entry === 'to_print',
-    look,
+    look, hands: had?.hands ?? [],
     keep: given => act('save_as', { ...which, ...given }),
     reveal: file => act('show_saved', { file }),
     async enlarge(card) {
