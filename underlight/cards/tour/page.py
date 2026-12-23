@@ -23,12 +23,16 @@ class PageDoor:
     def __init__(self, desk: Desk, browser: Browser) -> None:
         self.desk, self.browser = desk, browser
 
-    def visit(self, card: dict[str, Any], gets: Given, known: dict[str, str], name: str) -> dict[str, Any]:
-        """Everything up to the button, on a sheet of its own that begins like the one the chat draws on. Returns what the button sent."""
+    def visit(self, card: dict[str, Any], gets: Given, known: dict[str, str], name: str, draws: bool = False) -> dict[str, Any]:
+        """Everything up to the button, on a sheet of its own that begins like the one the chat draws on. Returns what the button sent. With `draws` it goes through and the drawn version comes back too."""
         sent: list[tuple[str, dict[str, Any]]] = []
         sheet = self.desk.twin(known["sheet"]) if "sheet" in known else ""
 
+        begun = {version["id"] for version in self.desk.sheet(sheet)["versions"]} if sheet else set()
+
         def held(step: str) -> Any:
+            if draws and step != "save_as":  # a file would go to where the person last saved one
+                return lambda body: sent.append((step, body))
             return lambda body: sent.append((step, body)) or {"ok": False, "trouble": {"code": "held", "say": "", "facts": {}, "repairs": []}}
 
         self.browser.answers(**{step: held(step) for step in _STEPS})
@@ -55,13 +59,19 @@ class PageDoor:
                 time.sleep(0.05)
             if not sent:
                 raise PageFailed("the button sent nothing")
+            if draws and sent[0][0] != "save_as":
+                sheet = sheet or self.browser.until("return location.hash.slice(1)", what="the sheet")
         except PageFailed as failed:
             self.browser.shot(self.desk.out / "pictures" / f"{name}-page.png")
             raise Failed({"code": "page_stopped", "say": f"The page stopped at {at}. {self.browser.js(_SAYS)}".strip(), "detail": "\n".join([str(failed), *self.browser.said])}) from None
         finally:
             self.browser.answers()
         step, body = sent[0]
-        return {"step": step, "sent": body, "said": self.browser.said}
+        found = {"step": step, "sent": body, "said": self.browser.said}
+        if draws and step != "save_as":
+            version = self.desk.comes(self.desk.keep_apart(sheet), begun)
+            found |= {"first": version["seconds"], "pictures": self.desk.pieces(version, f"{name}-page-drawn")}
+        return found
 
     def _do(self, step: list[Any], known: dict[str, str]) -> None:
         kind, selector, *more = step

@@ -62,6 +62,7 @@ def _visit(out: Path, card: dict[str, Any], note: dict[str, Any], others: list[d
     if any(one["door"] == "page" for one in others):
         figures.append(_figure(f"pictures/{'-'.join(filter(None, (note['card'], note['choice'])))}-page.png", "given", "The page before its button is pressed"))
     figures += [_figure(file, "", "") for file in (*note.get("pictures", ()), *note.get("next_pictures", ()))]
+    figures += [_figure(file, "", f"Drawn from the {one['door']}") for one in others for file in one.get("pictures", ())]
     return f'<section>{"".join(said)}<div class="row">{"".join(figures)}</div></section>'
 
 

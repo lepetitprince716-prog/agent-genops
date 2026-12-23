@@ -15,10 +15,11 @@ class EditorDoor:
     def __init__(self, desk: Desk, browser: Browser) -> None:
         self.desk, self.browser = desk, browser
 
-    def visit(self, sheet: str, name: str) -> dict[str, Any]:
-        """The graph the editor would run."""
+    def visit(self, sheet: str, name: str, draws: bool = False) -> dict[str, Any]:
+        """The graph the editor would run. With `draws` it runs, and what came of it is there too."""
+        begun = {version["id"] for version in self.desk.sheet(sheet)["versions"]}
         sent: list[dict[str, Any]] = []
-        self.browser.answers(prompt=lambda body: sent.append(body) or {"prompt_id": "tour", "number": 0, "node_errors": {}})
+        self.browser.answers(prompt=lambda body: sent.append(body) or (None if draws else {"prompt_id": "tour", "number": 0, "node_errors": {}}))
         try:
             self.browser.open(f"{self.desk.comfy.url}/?underlight={sheet}")
             self.browser.until(_READY, sheet, seconds=90, what="the sheet in the editor")
@@ -32,4 +33,8 @@ class EditorDoor:
             raise Failed({"code": "editor_stopped", "say": "The editor did not queue the sheet.", "detail": "\n".join([str(failed), *self.browser.said])}) from None
         finally:
             self.browser.answers()
-        return {"graph": sent[0]["prompt"], "said": self.browser.said}
+        found = {"graph": sent[0]["prompt"], "said": self.browser.said}
+        if draws:
+            version = self.desk.comes(sheet, begun)
+            found |= {"first": version["seconds"], "pictures": self.desk.pieces(version, f"{name}-editor-drawn")}
+        return found

@@ -14,6 +14,7 @@ from ...hub.call import Call
 from ...hub.comfy import Comfy, Refused
 
 _LOOKS = 0.25
+_ARRIVES, _LONGEST = 60, 3600
 
 
 class PersonDraws(Exception):
@@ -61,6 +62,18 @@ class Desk:
     def sheet(self, id: str) -> dict[str, Any]:
         return self.do("read_sheet", sheet=id)
 
+    def comes(self, sheet: str, before: set[str]) -> dict[str, Any]:
+        """The version another door puts on a sheet, once it is drawn."""
+        until, version = time.monotonic() + _LONGEST, None
+        while time.monotonic() < until and (version is None or version["state"] in ("waiting", "drawing")):
+            time.sleep(_LOOKS)
+            version = next((one for one in reversed(self.sheet(sheet)["versions"]) if one["id"] not in before), None)
+            if version is None and time.monotonic() > until - _LONGEST + _ARRIVES:
+                break
+        if version is None or version["state"] != "done":
+            raise Failed((version or {}).get("trouble") or {"code": "not_drawn", "say": "It was sent and never drawn.", "sheet": sheet})
+        return version
+
     def keep_apart(self, sheet: str) -> str:
         """Written down at once, so that a tour that was ended hard finds its sheets again."""
         self.mine.add(sheet)
@@ -88,7 +101,7 @@ class Desk:
         extra = entry[3] if len(entry) > 3 else {}
         note = (((extra.get("extra_pnginfo") or {}).get("workflow") or {}).get("extra") or {}).get("underlight") or {}
         # What a card looks at before it draws has no sheet. It is asked for by the tour or by the open page.
-        return extra.get("client_id") == jobs.CLIENT and note.get("sheet", "") in {"", *self.mine}
+        return note["sheet"] in self.mine if note.get("sheet") else extra.get("client_id") == jobs.CLIENT
 
     def __enter__(self) -> Desk:
         if self._has_card:

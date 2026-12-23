@@ -5,6 +5,7 @@ python -m underlight.cards.tour                 all cards, each with the choice 
 python -m underlight.cards.tour enlarge light   only these
 python -m underlight.cards.tour --all           every choice whose models are here
 python -m underlight.cards.tour --doors chat    without a browser
+python -m underlight.cards.tour --each          the page and the editor draw too
 ```
 
 Beside an installed pack the same is `python custom_nodes/<this pack>/cards/tour`. ComfyUI has to run. It leaves `output/underlight/tour/index.html`, with the picture each card was given beside what came of it, and `tour.jsonl`, a line for each visit. At the end of the page stand `seconds` and `smallest_card` the way `card.json` takes them.

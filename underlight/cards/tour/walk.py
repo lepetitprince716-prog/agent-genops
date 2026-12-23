@@ -54,6 +54,7 @@ def _asked() -> argparse.Namespace:
     ask.add_argument("--all", action="store_true", help="every choice whose models are here, not only the one that is offered first")
     ask.add_argument("--anew", action="store_true", help="also what was visited before")
     ask.add_argument("--doors", nargs="+", choices=DOORS, default=DOORS, help="the page and the editor send their job as far as the queue, where it is compared with the one of the chat, which draws")
+    ask.add_argument("--each", action="store_true", help="the page and the editor draw too")
     ask.add_argument("--browser", default="", help="the browser for the page and the editor, when none is found by itself")
     ask.add_argument("--out", type=Path, help="where the notes and pictures go; else output/underlight/tour in ComfyUI")
     return ask.parse_args()
@@ -83,7 +84,7 @@ def _walk(desk: Desk, asked: argparse.Namespace) -> int:
             if model and model["lacks"]:
                 told = [{"door": "chat", "state": "missing", "lacks": model["fetch"] or model["lacks"]}]
             else:
-                told = _visit(desk, chat, browser, card, name, wanted)
+                told = _visit(desk, chat, browser, card, name, wanted, asked.each)
             for note in told:
                 note = {**head, **note}
                 notes.write(desk.out, note)
@@ -97,7 +98,7 @@ def _walk(desk: Desk, asked: argparse.Namespace) -> int:
     return 1 if red else 0
 
 
-def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, Any], choice: str, doors: list[str]) -> Iterator[dict[str, Any]]:
+def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, Any], choice: str, doors: list[str], each: bool) -> Iterator[dict[str, Any]]:
     """The page goes first, while nothing has been drawn on the sheet that both begin with."""
     gets = given.of(card["id"])
     name = "-".join(filter(None, (card["id"], choice)))
@@ -111,7 +112,7 @@ def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, 
     if browser and "page" in doors:
         page = {"door": "page", "state": "done"}
         try:
-            page |= PageDoor(desk, browser).visit(card, gets, ground[2], name)
+            page |= PageDoor(desk, browser).visit(card, gets, ground[2], name, each)
             if (begins := page["sent"].get("model")) and begins != choice:
                 page["begins_with"] = begins
             if not gets.do:
@@ -126,9 +127,9 @@ def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, 
         yield page | (same.told(desk, mine, job) if mine and job else {})
     if browser and mine and "editor" in doors:
         try:
-            its = EditorDoor(desk, browser).visit(note["sheet"], name)
             on_top = same.kept(desk, note["sheet"], desk.sheet(note["sheet"])["now"])
-            yield {"door": "editor", "state": "done", "said": its["said"], **same.told(desk, on_top, its)}
+            its = EditorDoor(desk, browser).visit(note["sheet"], name, each)
+            yield {"door": "editor", "state": "done", **same.told(desk, on_top, its), **{key: value for key, value in its.items() if key != "graph"}}
         except Failed as failed:
             yield {"door": "editor", **_failed(failed)}
 
