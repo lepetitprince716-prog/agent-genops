@@ -2,7 +2,7 @@
  "lamp.first": "Drag the lamp",
  "lamp.feeling": "Feeling where the picture bulges and where it falls back. A few seconds.",
  "lamp.second": "Add a lamp",
- "lamp.off": "Put this lamp away",
+ "lamp.off": "Remove lamp",
  "lamp.one": "Lamp 1",
  "lamp.two": "Lamp 2",
  "lamp.front": "Distance",
@@ -18,7 +18,7 @@
  "lamp.hard.high": "hard",
  "lamp.background": "Light the far distance too",
  "lamp.before": "As it was",
- "lamp.away": "Put away",
+ "lamp.away": "Cancel",
  "lamp.keep": "Keep this light",
  "lamp.stage": "The picture with the lamp over it. With the keyboard: arrows move the lamp, Page Up and Page Down bring it nearer or push it behind.",
  "lamp.slow": "This browser shows the light a moment after you let go."

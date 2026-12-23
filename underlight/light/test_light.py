@@ -72,6 +72,15 @@ class LightTest(unittest.TestCase):
         sky = (ring > 1.04) & (np.mgrid[0:240, 0:240][0] < 190)
         self.assertLess(np.abs(change[sky]).max(), 2 / 255)
 
+    def test_what_the_model_says_inside_the_sky_does_not_stain_it(self) -> None:
+        down, across = np.mgrid[0:240, 0:240]
+        nonsense = np.where(self.depth > 5, 1 + 0.8 * np.sin(across / 17) * np.cos(down / 23), self.depth).astype(np.float32)
+        doubt = np.where(self.depth > 5, 0.65 + 0.5 * np.sin(across / 3.2), 0).clip(0, 1).astype(np.float32)
+        found = forms(self.picture, nonsense, doubt)
+        sky = (self.depth > 5) & (np.hypot(down / 240 - 0.5, across / 240 - 0.5) > 0.3) & (down < 195)
+        self.assertLess(found.near[sky].max(), 0.02)
+        self.assertGreater(found.near[90:150, 90:150].min(), 0.98)
+
     def test_the_wall_behind_a_thing_does_not_glow_around_it(self) -> None:
         depth = np.where(np.hypot(*(np.mgrid[0:240, 0:240] / 240 - 0.5)) < 0.28, 1.0, 1.4).astype(np.float32)
         rim = np.hypot(*np.moveaxis(forms(self.picture, depth).rim, -1, 0))

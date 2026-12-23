@@ -9,11 +9,13 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filte
 from ..keep import smooth, without_strokes
 
 LONGEST = 1536
-RULE = 4
+RULE = 7
 """Raise it whenever `forms` gives something else for the same picture, or the kept ones stay in use."""
 _VIEW = 0.9
 _JUMP = 0.025
 _RIM = 0.009
+_SKY = 0.6
+"""As sure as this is sure enough: where there is no sky the model says nearly 0."""
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,12 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
     guide = without_strokes(_sized(picture, size), 2 * max(1, round(max(size) / 500)) + 1)
     deep = np.log(np.maximum(_sized(depth, size), 1e-3 * float(np.median(depth)) + 1e-6))
     side = max(size)
+    open_ = None if sky is None else _one_answer(np.clip(_sized(sky, size) / _SKY, 0, 1), _with_depth(guide, deep, 0.05), side)
+    if open_ is not None and not 0.02 < (open_ > 0.5).mean() < 0.98:
+        open_ = None
+    if open_ is not None:
+        ground = open_ < 0.5
+        deep = np.where(ground, deep, np.quantile(deep[ground], 0.99) + 0.4).astype(np.float32)
     deep = _to_the_outline(deep, guide, side)
 
     jump, middle = _jumps(deep, 2 * round(side * 0.006) + 1)
@@ -55,12 +63,25 @@ def forms(picture: np.ndarray, depth: np.ndarray, sky: np.ndarray | None = None)
 
     limit = _far_from(deep)
     near = 1 - _step(limit - 0.08, limit + 0.08, deep) if limit is not None else np.ones_like(deep)
-    if sky is not None:
-        near = near * (1 - _step(0.3, 0.6, _sized(sky, size)))
+    if open_ is not None:
+        near = near * (1 - open_) * _in_reach(deep, ground)
+    if limit is not None or open_ is not None:
+        near = _one_answer(near, _with_depth(guide, deep), side)
     level = np.exp(np.median(deep[near > 0.5] if (near > 0.5).any() else deep))
     stands = np.clip(_VIEW * (1 - np.exp(deep) / level), -1.6, 0.6)
     told = smooth(np.stack([stands, near], -1).astype(np.float32), np.where(torn > 0.5, 0.02, 1.0).astype(np.float32), _with_depth(guide, deep), side * 0.003)
     return Forms(lean.astype(np.float32), told[..., 0], np.clip((told[..., 1] - 0.03) / 0.94, 0, 1), _rim(behind, jump, deep, middle, side))
+
+
+def _one_answer(share: np.ndarray, guide: np.ndarray, side: int) -> np.ndarray:
+    """What looks like one area gets one answer. The model wavers inside water and evening skies, and its doubt would be seen as stains."""
+    return _step(0.3, 0.7, smooth(share[..., None].astype(np.float32), np.ones_like(share, np.float32), guide, side * 0.05)[..., 0])
+
+
+def _in_reach(deep: np.ndarray, ground: np.ndarray) -> np.ndarray:
+    """Out of doors no wall stops the light, and it ends some way behind what is nearest. In a room the back wall may be as far."""
+    nearest = float(np.quantile(deep[ground], 0.25))
+    return 1 - _step(nearest + 0.45, nearest + 0.95, deep)
 
 
 def _to_the_outline(deep: np.ndarray, guide: np.ndarray, side: int) -> np.ndarray:

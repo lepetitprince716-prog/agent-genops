@@ -15,6 +15,10 @@ One or two lamps, moved by hand or placed by an AI with the same six numbers. On
 
 `shade.py` and `desk/page/lamp/shade.js` say the same, one for the finished picture and one for the graphics card while the lamp moves. Change both. `test_light.py` lights one picture with both and compares them; it needs Edge or Chrome and is skipped without.
 
+## What it cannot do
+
+It adds light and shade; it does not take away light that is painted in. A noon picture does not become night, and shadows that lie in the picture stay where they are. The lamp casts none of its own.
+
 ## What bites
 
 - `forms.RULE` goes up whenever `forms` answers differently, or the kept ones stay in use.
@@ -22,3 +26,5 @@ One or two lamps, moved by hand or placed by an AI with the same six numbers. On
 - Lit versions start from the picture without lamps, never from a lit one.
 - What is far away is found by its outline: nearly all of it is a jump in depth, and it does not reach the lower edge. A room has no such place and is lit to its back wall.
 - A rim belongs on the nearer side of an outline only. On the wall behind it is a halo.
+- The depth model answers nonsense where it sees sky, and wavers inside water and evening light. The sky is put behind everything, and `_one_answer` lets an area between two drawn edges decide as a whole.
+- Out of doors the lamp ends a little behind what is nearest. In a room it reaches the back wall.

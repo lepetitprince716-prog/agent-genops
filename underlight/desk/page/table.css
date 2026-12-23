@@ -20,12 +20,14 @@
 .on-top { position: relative; display: grid; grid-template-rows: auto minmax(var(--foot), auto); padding: var(--head) var(--side) 0; animation: settle .22s ease-out }
 .slipped { --foot: 124px }
 .slipped .on-top { display: block; padding-bottom: 14px }
-.lamped { --foot: 206px; --room-y: 50px }
+.lamped { --foot: 222px; --room-y: 50px }
 .lamped .on-top { display: block; padding-bottom: 12px }
 .lettered { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
 .lettered .on-top { display: block; height: 100%; padding-bottom: 14px }
 .under-1 { transform: rotate(-2.1deg); cursor: pointer }
 .under-2 { transform: rotate(-4.2deg); cursor: pointer }
+.lamped .under-1 { transform: rotate(-.8deg) }
+.lamped .under-2 { transform: rotate(-1.6deg) }
 @keyframes settle { from { transform: translateY(-14px) rotate(1.2deg) } }
 
 .pegs { position: absolute; left: calc(50% - 130px); top: 14px; width: 260px; height: 20px; display: flex; justify-content: space-between; align-items: center; pointer-events: none }

@@ -6,8 +6,8 @@
 export function ruler({ name, back, ends, low, high, turned }) {
   const element = document.createElement('div')
   element.className = 'ruler'
-  element.innerHTML = '<button type="button" class="name"></button><span class="line"><span class="end"></span><span class="track" role="slider" tabindex="0"><i class="dot"></i><i class="way"></i><i class="knob"></i></span><span class="end"></span></span><input inputmode="decimal" autocomplete="off">'
-  const [title, line, number] = element.children, [left, track, right] = line.children
+  element.innerHTML = '<button type="button" class="name"></button><span class="line"><span class="track" role="slider" tabindex="0"><i class="dot"></i><i class="way"></i><i class="knob"></i></span><span class="end"></span><span class="end"></span></span><input inputmode="decimal" autocomplete="off">'
+  const [title, line, number] = element.children, [track, left, right] = line.children
   title.textContent = name
   ;[left, right].forEach((end, n) => { end.textContent = ends?.[n] ?? ''; end.hidden = !ends })
   track.setAttribute('aria-label', name)
