@@ -1,5 +1,6 @@
 import json
 import tempfile
+import threading
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -9,7 +10,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight import canvas
-from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing
+from underlight.cards import drawing, from_editor, laying, on_the_canvas, pretend, shelf, takes, timing, turning
 from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, places, settings, sheets, texts
 from underlight.hub.call import Call
@@ -141,10 +142,21 @@ class Writing(unittest.TestCase):
             self.assertTrue(12 <= len(choice.advice.splitlines()) <= 30, f"{choice.id}: {len(choice.advice.splitlines())} lines")
 
 
+def hands_off():
+    """A turned value draws a little later. What still waits or works would write into a folder that is going."""
+    while turning._soon:
+        _, timer = turning._soon.popitem()
+        timer.cancel()
+        timer.join()
+    for late in [one for one in threading.enumerate() if one.name == "underlight at once"]:
+        late.join()
+
+
 class Desk(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
+        self.addCleanup(hands_off)
         self.root = Path(folder.name)
         self.comfy = pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync")
         started = mock.patch.object(jobs, "start")
