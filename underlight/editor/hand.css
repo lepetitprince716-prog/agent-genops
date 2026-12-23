@@ -5,3 +5,69 @@
 }
 .underlight-slip p { margin: 0; }
 .underlight-slip button { border: 0; border-radius: 4px; padding: 6px 12px; background: var(--ul-litink); color: var(--ul-lit); font: inherit; cursor: pointer; }
+
+/* What one writes, chooses and presses. Everything stands on the paper of its sheet and takes the colours of that paper. */
+.lg-node:has(> * .ul-hand) [data-widget-name^=ul_] { display: block !important; margin: 0 24px !important; min-width: 0; }
+.lg-node [data-widget-name^=ul_] > [data-part=row-slot], .lg-node [data-widget-name^=ul_] > [data-testid=growable-region-handle] { display: none; }
+/* The place where lines end stays, its name goes, and the words begin beside it. */
+.lg-node:has(> * .ul-words) [data-part=node-slots] { order: -2; }
+.lg-node:has(> * .ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
+.lg-node [data-widget-name=ul_words] { margin-top: -28px !important; flex: 1 1 auto !important; height: auto !important; min-height: 150px; order: -1; position: relative; }
+.lg-node [data-widget-name=ul_words] > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
+.lg-node [data-widget-name=ul_words] > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lg-node [data-widget-name=ul_go] { order: 9; }
+
+.ul-hand, .ul-act { --ul-key: color-mix(in srgb, var(--node-foreground) 88%, var(--node)); font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
+.ul-hand [hidden], .ul-act[hidden] { display: none !important; }
+.ul-hand button, .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ul-hand :focus-visible, .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
+.ul-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+.lg-node .ul-hand textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font-family: inherit; resize: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; overflow-wrap: break-word; box-shadow: none; }
+
+.ul-slip { position: relative; flex: none; padding: 18px 22px 20px; border-radius: 2px; background: var(--ul-you); color: var(--ul-youink); box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); }
+.ul-slip.ul-fresh { flex: 1; min-height: 0; padding: 20px 26px 24px; }
+.ul-slip:focus-within { outline: 2px solid var(--ul-youink); outline-offset: -7px; }
+.lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; }
+.ul-fresh:has(textarea:placeholder-shown:not(:focus))::before { content: ''; position: absolute; left: 20px; top: 26px; width: 3px; height: 38px; border-radius: 2px; background: var(--ul-youink); }
+
+.ul-note { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 15px; }
+.ul-note p { flex: 1 1 100%; margin: 0; }
+.ul-note button { min-height: 28px; border-bottom: 2px solid var(--ul-you); font-weight: 500; }
+
+.ul-prompt { position: relative; flex: 0 1 auto; min-height: 78px; display: flex; }
+.lg-node .ul-prompt textarea, .ul-under { font-size: 16px; line-height: 26px; letter-spacing: 0; word-spacing: 0; tab-size: 8; white-space: pre-wrap; overflow-wrap: break-word; scrollbar-width: none; }
+.lg-node .ul-prompt textarea { position: relative; max-height: 100%; -webkit-text-fill-color: transparent; caret-color: var(--node-foreground); }
+.lg-node .ul-prompt textarea::selection { background: color-mix(in srgb, var(--ul-picture) 35%, transparent); }
+.ul-under { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ul-under mark { border-radius: 2px; background: var(--ul-you); color: var(--ul-youink); box-shadow: 0 0 0 2px var(--ul-you); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ul-one-layer .ul-under { visibility: hidden; }
+.lg-node .ul-one-layer textarea { -webkit-text-fill-color: currentColor; }
+
+.ul-old { flex: 0 1 auto; min-height: 60px; display: flex; flex-direction: column; gap: 10px; }
+.ul-old p { flex: 0 1 auto; min-height: 0; margin: 0; overflow: auto; line-height: 26px; color: var(--muted-foreground); text-decoration: line-through 2px var(--node-foreground); }
+.ul-old button { align-self: flex-end; flex: none; }
+
+.ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
+.ul-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.ul-shapes { display: flex; flex: 0 1 auto; margin-left: -10px; }
+.ul-hand .ul-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 0 auto; min-width: 60px; height: 60px; padding: 0 9px 5px; font-size: 15px; line-height: 20px; color: var(--muted-foreground); white-space: nowrap; }
+.ul-opt i { margin: auto 0; border: 2px solid currentColor; box-sizing: border-box; }
+.ul-opt > :not(.ul-ring) { position: relative; }
+.ul-hand .ul-pick { color: var(--node-foreground); }
+.ul-hand .ul-pick.ul-you { color: var(--ul-youink); }
+.ul-ring { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ul-ring path { fill: none; stroke: var(--node-foreground); stroke-width: 2.2; stroke-linecap: round; filter: url(#ul-lead); }
+.ul-you > .ul-ring path { fill: var(--ul-you); stroke: var(--ul-you); stroke-width: 3; }
+
+.ul-hand .ul-key { flex: none; min-width: 128px; max-width: 60%; min-height: 56px; margin-left: auto; padding: 6px 18px; border-radius: 4px; background: var(--ul-key); color: var(--node); font-size: 19px; font-weight: 500; line-height: 24px; text-wrap: balance; }
+.ul-hand .ul-key:hover { background: var(--node-foreground); }
+.ul-hand .ul-key[aria-busy=true] { opacity: .6; }
+.ul-hand .ul-key.ul-getting { background: linear-gradient(90deg, var(--ul-key) calc(var(--ul-share) * 1%), color-mix(in srgb, var(--ul-key) 72%, var(--node)) 0); }
+
+.ul-short span, .ul-short small { display: block; }
+.ul-short span { color: color-mix(in srgb, var(--ul-wrong) 82%, var(--node-foreground)); }
+.ul-short small { font-size: 15px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+
+.ul-act { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: 15px; white-space: nowrap; }
+.ul-act svg { width: 18px; height: 18px; }
+.ul-head.ul-tight .ul-act span { display: none; }

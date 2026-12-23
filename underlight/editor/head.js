@@ -1,0 +1,83 @@
+import { app } from '/scripts/app.js'
+import { ask, say } from './hub.js'
+import { moment, follow } from './moment.js'
+import { own } from './own.js'
+import { h, sign } from './pencil.js'
+import { heed, said } from './said.js'
+import { front, markOf, sheets, standing } from './table.js'
+
+const OWN = 'underlight.own'
+const act = (name, onclick) => h('button', { type: 'button', className: 'ul-act', onclick }, sign(name), h('span'))
+const speak = (button, text) => { if (button.title !== text) button.title = button.ariaLabel = button.lastChild.textContent = text }
+
+/** Whether the values stand open on the sheet one writes on. Remembered in this browser; in a narrow window beside a chat they are open from the start. */
+let opened = localStorage.getItem(OWN)
+const isOpen = () => opened === null ? 'ulPane' in document.documentElement.dataset : opened === '1'
+
+const values = act('tune', () => {
+  opened = isOpen() ? '0' : '1'
+  localStorage.setItem(OWN, opened)
+  show()
+})
+const enter = act('inside', () => { const { node } = said(); app.canvas.openSubgraph(node.subgraph, node) })
+const save = act('save', keep)
+const circle = act('circle', () => window.open(`/underlight/?circle#${markOf(front()).sheet}`, 'underlight'))
+
+let saved = null
+async function keep() {
+  const { sheet, version } = markOf(front())
+  if (saved?.version === version) return ask('show_saved', { file: saved.file }).catch(() => {})
+  save.disabled = true
+  try {
+    saved = { ...await ask('save_as', { sheet, version }), version }
+  } catch (error) {
+    app.extensionManager.toast.add({ severity: 'warn', summary: error.message, life: 8000 })
+  }
+  save.disabled = false
+  show()
+}
+
+/** On a narrow sheet the title is worth more than the words beside the signs. */
+function tighten(strip) {
+  const title = strip.parentElement?.querySelector('[data-part=node-title] .editable-text')
+  strip.classList.remove('ul-tight')
+  if (title) strip.classList.toggle('ul-tight', title.offsetWidth + strip.offsetWidth + 40 > strip.parentElement.offsetWidth)
+}
+
+const cover = document.head.appendChild(document.createElement('style'))
+
+function show() {
+  const now = said()
+  cover.textContent = ''
+  if (!now || !document.documentElement.dataset.underlight) return
+  const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
+  const rest = `${node} [data-testid=node-widget]:not([data-widget-name^=ul_])`
+  const more = now.node.widgets.some(({ name }) => !name.startsWith('ul_') && name !== now.box.name)
+  values.hidden = !more
+  enter.hidden = !now.node.subgraph
+  values.ariaExpanded = isOpen()
+  speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
+  speak(enter, say('editor.inside'))
+  if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
+  if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
+  const done = moment().phase !== 'drawing' && Boolean(now.mark.shown && now.mark.sheet)
+  save.hidden = circle.hidden = !done
+  speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('editor.save'))
+  speak(circle, say('editor.circle'))
+  for (const strip of new Set([enter, circle].map(button => button.parentElement))) if (strip) tighten(strip)
+}
+
+standing((all, why) => {
+  const now = said()
+  if (why === 'left' || !now || !document.documentElement.dataset.underlight) return show()
+  own(now.node, 'values', values, { head: true })
+  own(now.node, 'enter', enter, { head: true })
+  const gives = sheets().find(({ role }) => role === 'gives')
+  if (gives) {
+    own(gives.node, 'save', save, { head: true })
+    own(gives.node, 'circle', circle, { head: true })
+  }
+  show()
+})
+heed(show)
+follow(show)

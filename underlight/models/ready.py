@@ -105,6 +105,19 @@ def get_ready(call: Call, model: Annotated[str, "Which model or style, by its id
     return Answer(*_begin(call, [model, *(name for name in rest if name != model)] if model in rest else [model]))
 
 
+@operation(doors=("page",))
+def what_is_missing(call: Call, model: Annotated[str, "Which model, by its id."]) -> Answer:
+    """The files of a model that are not on this computer: how much there is to download, where it goes and what is free there."""
+    planned = plan(call, [model])
+    if not planned.items:
+        return Answer({"files": []})
+    going = _running((model,))
+    return Answer({
+        "files": [item.file["name"] for item in planned.items], "size": told_size(planned.download), "folder": shown(planned.folder),
+        "free": told_size(free(planned.folder)), "task": going.id if going else "",
+    })
+
+
 @operation(doors=("page", "shell"))
 def list_models(call: Call) -> Answer:
     """All models and styles: what each is for, its size, its terms, whether it fits this computer, and whether it is here."""

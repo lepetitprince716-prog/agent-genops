@@ -66,7 +66,10 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     prompt, settings = read_back(card, graph, mark)
     said = prompt or takes.in_words(call, card.takes, settings)
     before = _before(call, mark)
-    if before and before.prompt == prompt and (prompt or not said):
+    if mark.get("idea") and prompt and mark.get("prompt") == prompt:  # else somebody wrote into ComfyUI's own field
+        by, same = mark.get("written_by", ""), before is not None and before.idea == mark["idea"]
+        words = {"idea": mark["idea"], "prompt": prompt, "written_by": by, "wrote": mark.get("wrote", ""), "added": before.added if before and same and by else ""}
+    elif before and before.prompt == prompt and (prompt or not said):
         words = {"idea": before.idea, "prompt": prompt, "written_by": before.written_by, "added": before.added}
     else:
         words = {"idea": said, "prompt": prompt}
@@ -74,7 +77,7 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
     was = {**card.spelled_out({**before.settings, **before.given_back} if before else mark.get("settings", {}), choice), "model": before.choice if before else choice.id}
     changed = [name for name, value in {**settings, "model": choice.id}.items() if name != "seed" and was.get(name, value) != value]
     touched = tuple(name for name in holding.names(card, choice, [*(before.touched if before else ()), *changed]) if name in settings or name == "model")
-    paper = mark["sheet"] if before else sheets.new(call, said).id
+    paper = mark["sheet"] if before else sheets.new(call, words["idea"], mark.get("sheet", "")).id
     version = sheets.add(call, paper, card=card.id, choice=choice.id, settings=settings, touched=touched, source=_source(card, before), **words)
     return version, paper
 

@@ -1,0 +1,97 @@
+import { say } from './hub.js'
+import { h, sign } from './pencil.js'
+import { heed, look, said, step, useOlder, writeIdea, writePrompt } from './said.js'
+import { own } from './own.js'
+import { note } from './slip.js'
+import { standing } from './table.js'
+import { changedWords } from './yellow.js'
+
+const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]]
+
+export const slipField = h('textarea', { spellcheck: false, rows: 1 })
+const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
+const under = h('div', { className: 'ul-under', ariaHidden: true })
+const old = h('p', { lang: 'en' })
+const use = h('button', { type: 'button', className: 'ul-act', onclick: useOlder })
+const its = {
+  slip: h('div', { className: 'ul-slip' }, slipField),
+  prompt: h('div', { className: 'ul-prompt' }, under, prompt),
+  old: h('div', { className: 'ul-old' }, old, use),
+}
+export const words = h('div', { className: 'ul-hand ul-words' }, its.slip, note, its.prompt, its.old)
+
+slipField.addEventListener('input', () => writeIdea(slipField.value))
+prompt.addEventListener('input', () => writePrompt(prompt.value))
+prompt.addEventListener('scroll', () => { under.scrollTop = prompt.scrollTop })
+for (const field of [slipField, prompt]) field.addEventListener('change', step)
+
+/** ComfyUI moves sheets, deletes them and runs on keys. While somebody writes, all of that belongs to the text. */
+export function shield(element) {
+  for (const event of ['keydown', 'keyup', 'keypress', 'copy', 'cut', 'paste', 'pointerdown', 'pointermove', 'pointerup', 'mousedown', 'dblclick', 'contextmenu']) {
+    element.addEventListener(event, told => { if (!(told.key === 'Enter' && (told.ctrlKey || told.metaKey)) && told.button !== 1) told.stopPropagation() })
+  }
+  element.addEventListener('wheel', told => {
+    const field = told.target.closest('textarea, .ul-old p')
+    if (field && field.scrollHeight > field.clientHeight + 1 && !told.ctrlKey) told.stopPropagation()
+  })
+}
+shield(words)
+
+/** A blank slip is as large as the sheet lets it be, a written one as high as its words. */
+function fit(fresh) {
+  slipField.style.height = fresh ? '100%' : '0'
+  const room = fresh ? slipField.clientHeight : 0
+  for (const [size, line, lines] of fresh ? FRESH : WRITTEN) {
+    Object.assign(slipField.style, { fontSize: `${size}px`, lineHeight: `${line}px` })
+    const high = fresh ? room : lines * line
+    if (slipField.scrollHeight <= high + 1) break
+  }
+  if (!fresh) slipField.style.height = `${Math.min(slipField.scrollHeight, 6 * 26)}px`
+}
+
+function fill(field, text) {
+  if (field.value !== text) field.value = text
+}
+
+function show(now) {
+  if (!now) return
+  const { mark, idea, older, by } = now
+  const open = !older && now.prompt.trim() !== '' && (Boolean(by) || (mark.shown && now.prompt !== idea.trim()) || Boolean(now.wrote))
+  const fresh = !open && !older && !mark.shown
+  fill(slipField, idea)
+  slipField.placeholder = say('editor.write_here')
+  slipField.ariaLabel = say('editor.idea')
+  its.slip.classList.toggle('ul-fresh', fresh)
+  its.prompt.hidden = !open
+  its.old.hidden = !older
+  if (older) {
+    old.textContent = older.prompt
+    use.replaceChildren(sign('again'), say('editor.use_older'))
+  }
+  if (open) {
+    fill(prompt, now.prompt)
+    prompt.ariaLabel = say('editor.prompt')
+    under.replaceChildren(...changedWords(now.wrote || now.prompt, now.prompt).map(([text, changed]) => changed ? h('mark', {}, text) : text), '\n')
+  }
+  fit(fresh)
+  if (!open) return
+  prompt.style.height = '0'
+  prompt.style.height = `${prompt.scrollHeight}px`
+  its.prompt.classList.toggle('ul-one-layer', under.scrollHeight !== prompt.scrollHeight)
+}
+
+heed(show)
+new ResizeObserver(() => show(said())).observe(words)
+
+/** The field of ComfyUI's own is covered only on a sheet where ours stands. Without this rule it is back. */
+const cover = document.head.appendChild(document.createElement('style'))
+
+standing((sheets, why) => {
+  cover.textContent = ''
+  const now = said()
+  if (why === 'left' || !now || !document.documentElement.dataset.underlight) return
+  own(now.node, 'ul_words', words, { grow: true })
+  const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
+  cover.textContent = `${node} [data-widget-name=ul_words] { order: -1; } ${node} [data-widget-name="${CSS.escape(now.box.name)}"] { display: none; }`
+  look(true)
+})

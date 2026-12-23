@@ -13,10 +13,10 @@ export const current = () => markOf(app.graph)
 
 const root = () => app.graph.rootGraph ?? app.graph
 const hosts = () => root().nodes.filter(node => node.properties?.underlight)
-const facts = () => laidOut.get(`${current()?.sheet} ${current()?.version}`)
+export const facts = () => laidOut.get(`${current()?.sheet} ${current()?.version}`)
 
 /** The field a person changes, by the name the recipe gives it. A card of one part shows the part's own field. */
-function widget(name) {
+export function widget(name) {
   const [part, field] = current()?.recipe.bind?.[name]?.[0].split('.') ?? []
   for (const node of hosts()) {
     const found = node.widgets?.find(each => each.name === name || (each.name === field && node.properties.underlight === part))
@@ -143,13 +143,16 @@ function askForReader() {
   ])
 }
 
+/** Whether words and settings are still those the sheet was laid with. */
+export function unchanged() {
+  const now = values(), laid = facts()
+  return Boolean(laid) && now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
+}
+
 /** A finished sheet run again without a change would only give the same picture back, so it gets another try. */
 export function beforeRun() {
   const its = widget('seed'), laid = facts()
-  if (!its || !laid) return
-  const now = values()
-  const same = now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
-  if (same && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
+  if (its && unchanged() && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
 }
 
 /** The sheet changed on the server: drawn from here, from the page or from a chat. */

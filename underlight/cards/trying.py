@@ -54,7 +54,7 @@ def try_values(
         settings={**ground.thing.kept, **before.settings}, touched=_held(before), source=ground.thing.source,
     )
     seconds = timing.expected(call, card, choice, before.settings, len(facts))
-    jobs.start(call, graph, ground.paper.id, version.id, seconds, shown.of(ground.paper.id, version.id), facts, saves)
+    jobs.start(call, graph, ground.paper.id, version.id, seconds, shown.of(ground.paper.id, version), facts, saves)
     told = {"sheet": ground.paper.id, "version": version.id, "values": {str(number): plainly(fact) for number, fact in enumerate(facts, 1)}, **({"expected_seconds": seconds} if seconds else {})}
     return Answer(told, Next("wait", {"id": ground.paper.id}, call.say("cards.next.wait")))
 
@@ -86,7 +86,7 @@ def pick_one(
         touched=tuple(name for name in held if name in settings or name == "model"), source=many.id,
         state="done", picture=piece.file, pieces=(sheets.Piece(piece.file, piece.kind),), **_measured(call, piece.file),
     )
-    jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked.id))
+    jobs.keep(call, laid.graph, paper.id, picked.id, timing.expected(call, card, choice, settings), laid.of(paper.id, picked))
     return Answer({"sheet": paper.id, "version": picked.id, "settings": sheets.settings_of(picked)}, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
 
 

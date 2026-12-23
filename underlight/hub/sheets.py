@@ -38,6 +38,7 @@ class Piece:
 @dataclass(frozen=True)
 class Version:
     """One try on a sheet. `idea` is what the person said; `prompt` is what the model read, and `written_by` wrote it.
+    `wrote` is that prompt before the person changed words in it by hand.
 
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
     `touched` names what the person holds. `given_back` is what they let go of since: the values the next version starts with.
@@ -49,6 +50,7 @@ class Version:
     idea: str = ""
     prompt: str = ""
     written_by: str = ""
+    wrote: str = ""
     added: str = ""
     settings: dict[str, Any] = field(default_factory=dict)
     touched: tuple[str, ...] = ()
@@ -139,12 +141,18 @@ def stamp() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def new(call: Call, title: str) -> Sheet:
-    folder = _folder(call)
+def new(call: Call, title: str, name: str = "") -> Sheet:
     with _lock:
-        while (folder / f"{(code := ''.join(secrets.choice(_LETTERS) for _ in range(4)))}.json").exists():
-            pass
-        return _keep(call, Sheet(id=code, title=title.strip()[:80], made_at=stamp()))
+        return _keep(call, Sheet(id=free_name(call, name), title=title.strip()[:80], made_at=stamp()))
+
+
+def free_name(call: Call, wanted: str = "") -> str:
+    """The wanted name when it looks like one of ours and no sheet has it, else a new one."""
+    folder = _folder(call)
+    name = wanted if len(wanted) == 4 and set(wanted) <= set(_LETTERS) else ""
+    while not name or (folder / f"{name}.json").exists():
+        name = "".join(secrets.choice(_LETTERS) for _ in range(4))
+    return name
 
 
 def read(call: Call, sheet: str = "") -> Sheet:

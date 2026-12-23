@@ -7,7 +7,7 @@ from unicodedata import east_asian_width
 from urllib.parse import quote
 
 from .. import canvas
-from ..hub import Call, Trouble
+from ..hub import Call, Trouble, sheets
 from ..machine import Unknown, comfyui_version
 from ..models import as_comfy_names
 from .shelf import Card, Choice
@@ -29,9 +29,9 @@ class Laid:
     graph: dict[str, Any]
     document: dict[str, Any]
 
-    def of(self, sheet: str, version: str) -> dict[str, Any]:
-        """The document with a note of the version it shows, so that a run from the editor finds its way back."""
-        self.document["extra"]["underlight"] |= {"sheet": sheet, "version": version}
+    def of(self, sheet: str, version: sheets.Version) -> dict[str, Any]:
+        """The document with a note of the version it shows, so that a run from the editor finds its way back, and of who wrote its words."""
+        self.document["extra"]["underlight"] |= {"sheet": sheet, "version": version.id, "idea": version.idea, "prompt": version.prompt, "written_by": version.written_by, "wrote": version.wrote, "older": None}
         return self.document
 
 

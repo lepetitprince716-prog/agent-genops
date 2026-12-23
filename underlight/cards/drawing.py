@@ -75,7 +75,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         settings={**thing.kept, **set_to}, touched=hold, source=thing.source,
     )
     seconds = timing.expected(call, chosen, choice, set_to)
-    jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version.id))
+    jobs.start(call, laid.graph, paper.id, version.id, seconds, laid.of(paper.id, version))
     told = {"sheet": paper.id, "version": version.id, **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to)}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 

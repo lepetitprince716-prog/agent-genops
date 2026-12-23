@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import re
+import secrets
 from dataclasses import replace
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, jobs, operation, sheets
-from ..models import listed_now
+from ..hub import Answer, Call, Trouble, jobs, operation, sheets
+from ..models import listed_now, suits
 from . import drawing, holding, laying, shelf, takes
 
 _REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_calls"}
@@ -16,14 +17,15 @@ _REMADE = {"shape", "how_much", "redraw", "back", "steps", "stepper", "fewer_cal
 @operation(doors=("page",))
 def lay_sheet(
     call: Call,
-    sheet: Annotated[str, "Which sheet. Empty takes the last one."] = "",
+    sheet: Annotated[str, "Which sheet. Empty takes the last one, new an empty one that is written down with its first picture."] = "",
     version: Annotated[str, "Which of its versions. Empty takes the one on top."] = "",
     model: Annotated[str, "Lay it for another kind of picture."] = "",
     settings: Annotated[dict[str, Any], "Settings that differ from the version's."] = {},
     words: Annotated[str, "Words that differ from the version's."] = "",
+    empty_for: Annotated[str, "Which card a new sheet is for."] = holding.STARTING_CARD,
 ) -> Answer:
     """One version of a sheet as a document for ComfyUI's editor, with its finished picture on it."""
-    paper = sheets.read(call, sheet)
+    paper = _paper(call, sheet, version, empty_for)
     drawn = paper.version(version)
     card = shelf.card(drawn.card)
     choice = card.choice(model or drawn.choice)
@@ -39,12 +41,26 @@ def lay_sheet(
     if not changed and (altered := _altered(call, drawn, laid, shown, listed_now(call, choice.model))):
         laid = altered
     return Answer({
-        "document": laid.of(paper.id, drawn.id), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
+        "document": laid.of(paper.id, drawn if wanted.prompt == drawn.prompt else replace(drawn, idea=wanted.prompt, prompt=wanted.prompt, written_by="", wrote="")), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
         "drawing": bool(jobs.on(paper.id)), "touched": _touched(card, choice, drawn, wanted),
-        "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads} for c in card.choices],
+        "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads, "model": c.model} for c in card.choices],
+        "lead": choice.lead,
         "dials": [dial.id for dial in choice.dials],
         "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
     })
+
+
+def _paper(call: Call, sheet: str, version: str, card: str) -> sheets.Sheet:
+    """A sheet without a picture lies nowhere but in the editor, so the desk may not know it."""
+    try:
+        if sheet != "new":
+            return sheets.read(call, sheet)
+    except Trouble as trouble:
+        if version or trouble.code not in ("unknown_sheet", "desk_is_empty"):
+            raise
+    chosen = shelf.card(card)
+    seeds = {control.id: secrets.randbelow(2**48) for control in chosen.controls if control.kind == "seed"}
+    return sheets.Sheet(id=sheets.free_name(call, sheet), title=call.say(f"card.{card}.name"), versions=(sheets.Version(id="", card=card, choice=suits(call, chosen.choices).id, settings=seeds),))
 
 
 def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, wanted: sheets.Version) -> list[str]:

@@ -241,6 +241,28 @@ class Canvas(Desk):
         version, _ = from_editor.keep(self.page, graph, mark)
         self.assertEqual((version.idea, version.prompt, version.written_by), ("a dog", "a dog", ""))
 
+    def test_a_run_from_the_editor_tells_the_sentence_from_the_prompt(self):
+        sheet, graph, document = self.draw(model="anima", prompt="1girl, cat ears, red hair", written_by="Someone")
+        graph, mark = self.as_sent(document, graph)
+        self.assertEqual((mark["idea"], mark["written_by"], mark["wrote"]), ("a cat", "Someone", ""))
+        words = next(id for id, name in mark["parts"].items() if name == "words")
+        graph[words]["inputs"]["value"] = changed = "1girl, cat ears, blue hair"
+        version, _ = from_editor.keep(self.page, graph, {**mark, "prompt": changed, "wrote": "1girl, cat ears, red hair"})
+        self.assertEqual((version.idea, version.prompt, version.written_by, version.wrote), ("a cat", changed, "Someone", "1girl, cat ears, red hair"))
+        again = on_the_canvas.lay_sheet(self.page, sheet).result["document"]["extra"]["underlight"]
+        self.assertEqual((again["idea"], again["prompt"], again["wrote"]), ("a cat", changed, "1girl, cat ears, red hair"))
+
+    def test_an_empty_sheet_is_written_down_with_its_first_run(self):
+        laid = on_the_canvas.lay_sheet(self.page, "new").result
+        self.assertEqual((sheets.recent(self.page), laid["version"], laid["words"]), ([], "", ""))
+        self.assertEqual(on_the_canvas.lay_sheet(self.page, laid["sheet"]).result["sheet"], laid["sheet"])
+        mark = {**laid["document"]["extra"]["underlight"], "idea": "a cat", "prompt": "safe, a cat"}
+        graph = {id: {"class_type": "", "inputs": {"value": "safe, a cat"} if name == "words" else {}} for id, name in mark["parts"].items()}
+        version, paper = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((paper, version.id, version.idea, version.prompt), (laid["sheet"], "v1", "a cat", "safe, a cat"))
+        version, paper = from_editor.keep(self.page, graph, mark)
+        self.assertEqual((paper, version.id), (laid["sheet"], "v2"))
+
     def test_a_sheet_from_another_computer_starts_a_new_one(self):
         _, graph, document = self.draw(model="moss")
         graph, mark = self.as_sent(document, graph)
