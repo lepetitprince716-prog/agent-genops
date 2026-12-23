@@ -58,7 +58,7 @@ Exit status: `0` clean, `1` findings, `2` usage or internal error. Locations loo
 | Rule id | Catches |
 | --- | --- |
 | `lan_ip` | private, CGNAT (100.64/10) and link-local IPv4; IPv6 unique-local and link-local |
-| `ipv4_address` | any other dotted quad; documentation ranges pass |
+| `ipv4_address` | any other dotted quad; documentation ranges pass, and so does a four-part version in a complete Python wheel file name (`<name>-<version>-<python tag>-<abi tag>-<platform tag>.whl`, with or without a build tag) |
 | `home_path` | `/Users/<name>`, `/home/<name>`, `~<name>/`; placeholders (`you`, `user`, `me`, `example`, `runner`, `shared`) pass |
 | `windows_user_path` | `X:\Users\<name>`; `Public`, `Default` and placeholders pass |
 | `email` | any address except noreply, `@example.com/org/net` and `git@github.com` |
@@ -89,7 +89,7 @@ Your own patterns (names, handles, machine names) live outside the repository in
 }
 ```
 
-`version` is required and `note` is free text that is ignored; any other unknown key is an error, so a typo cannot silently drop rules. `flags` is optional (`i` only). `suffixes` optionally limits a rule to file types such as `[".md"]`. Before a line is matched, every `allow_literals` entry (as a whole token, so `0.0.0.0` never hides a longer address) and every `allow_patterns` match is replaced by spaces. Fix a false positive by adding an entry there, not by weakening the public rules.
+`version` is required and `note` is free text that is ignored; any other unknown key is an error, so a typo cannot silently drop rules. `flags` is optional (`i` only). `suffixes` optionally limits a rule to file types such as `[".md"]`. `except` optionally spares text from that one rule: a pattern with exactly one group, and only what the group matches is spared. Before a line is matched, every `allow_literals` entry (as a whole token, so `0.0.0.0` never hides a longer address) and every `allow_patterns` match is replaced by spaces. Fix a false positive by adding an entry there, not by weakening the public rules.
 
 ### Limits
 
@@ -184,7 +184,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 | 规则 id | 拦截内容 |
 | --- | --- |
 | `lan_ip` | 私有、CGNAT（100.64/10）和链路本地的 IPv4；IPv6 唯一本地和链路本地地址 |
-| `ipv4_address` | 其他任何点分 IPv4；文档专用网段放行 |
+| `ipv4_address` | 其他任何点分 IPv4；文档专用网段放行，完整的 Python wheel 文件名（`<name>-<version>-<python tag>-<abi tag>-<platform tag>.whl`，可带构建号）里的四段版本号也放行 |
 | `home_path` | `/Users/<name>`、`/home/<name>`、`~<name>/`；`you`、`user`、`me`、`example`、`runner`、`shared` 这类占位名放行 |
 | `windows_user_path` | `X:\Users\<name>`；`Public`、`Default` 和占位名放行 |
 | `email` | 所有邮箱，noreply、`@example.com/org/net` 和 `git@github.com` 除外 |
@@ -204,7 +204,7 @@ CI 在每次推送和每个 pull request 时运行 `--no-private --tracked --his
 
 你自己的规则（姓名、账号、机器名）放在仓库之外的 `~/.config/agent-genops/private_rules.json`，也可以用环境变量 `AGENT_GENOPS_PRIVATE_RULES` 指向别的文件。格式与 `tools/privacy_rules.json` 相同，各个列表接在公开规则后面。stderr 上会有一行告诉你加载了多少条私有规则。设了 `AGENT_GENOPS_REQUIRE_PRIVATE=1`，文件不存在就报错退出（退出码 2）。上面英文部分有一个完整的示例。
 
-`version` 必填，`note` 是会被忽略的备注；其余未知的键一律报错，免得拼错键名悄悄丢掉规则。`flags` 可省略（只支持 `i`）；`suffixes` 可以把一条规则限定在某些文件类型上，例如 `[".md"]`。每行匹配之前，`allow_literals` 里的每一项（按整词匹配，所以 `0.0.0.0` 不会遮住更长的地址）和 `allow_patterns` 的每处命中，都会被替换成等长的空格。遇到误报，往这两处加条目，不要去削弱公开规则。
+`version` 必填，`note` 是会被忽略的备注；其余未知的键一律报错，免得拼错键名悄悄丢掉规则。`flags` 可省略（只支持 `i`）；`suffixes` 可以把一条规则限定在某些文件类型上，例如 `[".md"]`。`except` 可以让一段文字不受这一条规则约束：写一个恰好带一个分组的正则，只有分组匹配到的部分放行。每行匹配之前，`allow_literals` 里的每一项（按整词匹配，所以 `0.0.0.0` 不会遮住更长的地址）和 `allow_patterns` 的每处命中，都会被替换成等长的空格。遇到误报，往这两处加条目，不要去削弱公开规则。
 
 #### 局限
 
