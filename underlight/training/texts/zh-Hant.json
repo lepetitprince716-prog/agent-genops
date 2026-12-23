@@ -283,7 +283,6 @@
  "training.page.numbers": "訓練程式的數字",
  "training.page.numbers.line": "第 {step} 步，共 {total} 步 · 每步 {seconds} 秒 · 平均 loss {loss} · {side} 像素 · {card}",
  "training.page.recipe": "自己調",
- "training.page.recipe.sum": "{pictures} 張圖，每張看 {looks} 次，一共 {steps} 步，每 {save_every} 步存一版。",
  "training.page.recipe.this": "這次",
  "training.page.recipe.shipped": "試成過的",
  "training.page.recipe.back": "全部改回去",
@@ -511,5 +510,9 @@
  "ask.train_connect": "讓 {name} 來訓練嗎？它在 {folder}，會用自己的 Python 執行那裡的 {programs}。",
  "trouble.training_connection_not_found.train_connect": "換一個資料夾",
  "training.page.saving.try": "正在停下，馬上把顯示卡還給你。",
- "training.tried.minutes": "整個訓練大約 {minutes} 分鐘。佔多少顯示記憶體沒能測到。"
+ "training.tried.minutes": "整個訓練大約 {minutes} 分鐘。佔多少顯示記憶體沒能測到。",
+ "training.sum": "{pictures} 張圖，每張看 {looks} 遍，一共 {steps} 步。每 {apart} 遍存一版，也就是 {save_every} 步。",
+ "training.sum.looks": "{pictures} 張圖，每張看 {looks} 遍。每 {apart} 遍存一版。",
+ "training.sum.rounded": "間隔取了整，好讓最後一版正好是學完的樣子。",
+ "training.sum.most": "最多學 {most} 步，再多不會學。"
 }

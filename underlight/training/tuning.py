@@ -6,8 +6,8 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Repair, Trouble, operation
 from . import choosing, state, ways
-from .recipes import Recipe
-from .trainers import about, old_settings
+from .recipes import Recipe, look
+from .trainers import about, old_settings, whole_looks
 from .trainers.about import About
 from .values import WORDS, Word, with_changes
 
@@ -35,14 +35,14 @@ def train_recipe(
     if old:
         change = {**old.taken, **change}
     if change:
-        job = _changed(call, job, values=with_changes(shipped, job.values, {_KNOWN_AS.get(name, name): value for name, value in change.items()}))
+        job = _changed(call, job, values=with_changes(shipped, job.values, {_ours(name, who): value for name, value in change.items()}))
     now = ways.values_of(job, who.name, size)
     steps, apart = recipe.steps(job.a_look, now)
     came = {"like": {"written_for": old.trainer, "taken": old.taken, "not_taken": old.refused, "no_counterpart": sorted(old.strange)[:60]}} if old else {}
     return Answer({
         **came,
         "training": job.id, "trainer": who.name, "folder": (job.hands or {}).get("folder", ""), "chosen": job.hands is not None,
-        "rows": [_row(call, name, now[name], shipped.get(name), who, may_change) for name in WORDS if name in now], "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
+        "rows": [_row(call, name, now[name], shipped.get(name), who, may_change) for name in WORDS if name in now], "steps": steps, "save_every": apart, "sum": _sum(call, job, recipe, who, now), "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
         "more": {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now},
     })
 
@@ -64,24 +64,63 @@ def _hands(call: Call, job: state.Training, trainer: str, folder: str) -> dict[s
         ways.known(call, trainer)
         hands = {"trainer": trainer, "folder": ""}
     ways.chosen(call, replace(job, hands=hands))
-    return hands
+    return {**hands, "by": "person" if call.door == "page" else "ai"}
+
+
+def _sum(call: Call, job: state.Training, recipe: Recipe, trainer: About, now: dict[str, Any]) -> str:
+    """What the trainer will really do, which is not always what the values ask for: the last version has to be the finished one."""
+    steps, save_every = recipe.steps(job.a_look, now)
+    a_look = look(job.a_look, now)
+    whole = whole_looks(trainer, steps, save_every, a_look)
+    looks, apart = whole or (round(steps / a_look, 1), round(save_every / a_look, 1))
+    said = call.say("training.sum.looks" if whole else "training.sum", pictures=len(job.kept_pictures), looks=f"{looks:g}", apart=f"{apart:g}", steps=steps, save_every=save_every)
+    if now["looks"] * a_look > recipe.most_steps:
+        said += call.say("training.sum.most", most=recipe.most_steps)
+    elif abs(apart - now["save_after_looks"]) >= 0.05:
+        said += call.say("training.sum.rounded")
+    return said
 
 
 # Words other trainers use for some of ours.
-_KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
+_KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "max_train_epochs": "looks", "train_batch_size": "batch", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
 
 
 def _row(call: Call, name: str, value: Any, shipped: Any, trainer: About, may_change: bool) -> dict[str, Any]:
     allowed = {} if not may_change else _allowed(WORDS[name])
-    return {"name": name, "is": _name_of(name, trainer), "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
+    called = _name_of(name, trainer)
+    return {"name": name, "is": called or name, "called": called, "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
 
 
 def _allowed(word: Word) -> dict[str, Any]:
     return {"least": word.least, "most": word.most, "step": word.step if word.kind == "whole" else 0} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
 
 
+def _ours(name: str, trainer: About) -> str:
+    """Our word for what somebody calls it in the words of the trainer. The gap between versions counts in steps in some, so that one is only taken by the names above."""
+    return name if name in WORDS else _KNOWN_AS.get(name) or next((word for word in WORDS if word != "save_after_looks" and _name_of(word, trainer) == name), name)
+
+
 def _name_of(name: str, trainer: About) -> str:
-    """As this trainer calls it, because that is what people look up."""
+    """As this trainer calls it, because that is what people look up. Empty when it has no word for it."""
     rule = trainer.words.get(name)
     target = rule if isinstance(rule, str) else rule.get("to") if isinstance(rule, dict) else None
-    return name if not isinstance(target, str) or target.endswith("[]") else target.split(":")[-1].split(".")[-1].lstrip("-")
+    if isinstance(target, str):
+        return "" if target.endswith("[]") else _last(target)
+    if found := _holds(trainer.writes, f"{{{name}}}"):
+        return _last(found)
+    if also := [word for word, ours in trainer.also.items() if ours == name]:
+        return also[-1]
+    return _last(_holds(trainer.writes, "{save_every}")) if name == "save_after_looks" else ""
+
+
+def _last(target: str) -> str:
+    return target.split(":")[-1].split(".")[-1].lstrip("-")
+
+
+def _holds(told: Any, hole: str, under: str = "") -> str:
+    """The name under which a trainer's files carry this value."""
+    if isinstance(told, dict):
+        return next((found for name, one in told.items() if (found := _holds(one, hole, name))), "")
+    if isinstance(told, list):
+        return next((found for one in told if (found := _holds(one, hole, under))), "")
+    return under if told == hole else ""

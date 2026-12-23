@@ -209,6 +209,26 @@ class Page(Home):
         with self.assertRaises(Trouble):
             tuning.train_recipe(self.chat, job.id, trainer="nobody")
 
+    def test_the_sentence_over_the_rulers_counts_what_the_trainer_will_do(self):
+        job = self.job(47)
+        said = lambda **more: tuning.train_recipe(self.page, job.id, more).result["sum"]
+        self.assertEqual(said(looks=24, save_after_looks=4), self.page.say("training.sum", pictures=47, looks=24, apart=4, steps=1128, save_every=188))
+        self.assertEqual(said(looks=18), self.page.say("training.sum", pictures=47, looks=18, apart=4.5, steps=848, save_every=212) + self.page.say("training.sum.rounded"))
+        self.assertTrue(said(looks=200).endswith(self.page.say("training.sum.most", most=4000)))
+
+    def test_the_seven_rulers_carry_the_word_of_the_trainer(self):
+        rows = [row for row in tuning.train_recipe(self.page, self.job().id).result["rows"] if row["ruler"]]
+        self.assertEqual({row["name"]: row["called"] for row in rows}, {
+            "looks": "max_train_epochs", "save_after_looks": "save_every_n_epochs", "resolution": "resolution", "batch": "batch_size", "rank": "network_dim", "alpha": "network_alpha", "learning_rate": "learning_rate"})
+        again = tuning.train_recipe(self.page, self.job().id, {row["called"]: row["value"] for row in rows}).result["rows"]
+        self.assertEqual({row["name"]: row["value"] for row in again if row["ruler"]}, {row["name"]: row["value"] for row in rows})
+
+    def test_only_what_the_person_took_is_theirs(self):
+        job = self.job()
+        for call, theirs in ((self.chat, False), (self.page, True)):
+            tuning.train_recipe(call, job.id, trainer="sd-scripts")
+            self.assertEqual(on_the_page._before(self.page, state.read(self.page, job.id))["who"]["yours"], theirs)
+
     def test_after_a_failure_that_kept_nothing_values_may_change_again(self):
         job = self.job()
         state.save(state.folder(self.call, job.id), replace(job, run=state.Run(100, 50, 16, state="failed", part=2)))

@@ -266,7 +266,10 @@ class Keeper:
     def _trouble(self, seen: Seen, log: Path, spilled: bool) -> Trouble:
         kind, line, last = hearing.wrong(f"{hearing.tail(log)}\n{seen.error}")
         kind = "training_out_of_memory" if spilled else kind
-        return Trouble(kind, Repair(_REPAIRS.get(kind, "train_run"), {"training": state.load(self.place).id}), name=f"{self.plan.house} {self.plan.version}".strip(), detail=line, last=last, log=str(log))
+        given = {"training": state.load(self.place).id}
+        # With other programs closed the same training may fit.
+        ways_out = [Repair(_REPAIRS.get(kind, "train_run"), given), *([Repair("train_run", given)] if kind == "training_out_of_memory" else [])]
+        return Trouble(kind, *ways_out, name=f"{self.plan.house} {self.plan.version}".strip(), detail=line, last=last, log=str(log))
 
 
 def _apart() -> dict[str, Any]:

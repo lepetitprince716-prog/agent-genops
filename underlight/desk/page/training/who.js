@@ -37,11 +37,11 @@ const take = (data, way) => act('train_recipe', { training: data.id, trainer: wa
 export function strips(place, data) {
   const ways = school.open === 'who' ? school.ways : null
   place.hidden = school.open !== 'who'
-  fill(place, [spoken(), data.id, school.open, ways, data.before?.who, school.found, school.own, school.looking, school.unable, school.busy === 'train_recipe'], () => {
+  fill(place, [spoken(), data.id, school.open, ways, data.before?.who, school.found, school.own, school.looking, school.unable, data.run?.state, data.tried?.state, school.busy === 'train_recipe'], () => {
     if (place.hidden) return []
     if (!ways) return [h('p', { class: 'soft', role: 'status' }, say('training.page.way.asking'))]
     return [
-      ...ways.ways.map(way => strip(data, way)),
+      ...inOrder(ways.ways, data.before?.who).map(way => strip(data, way)),
       own(data),
       ways.cannot.length > 0 && h('div', { class: 'unable' },
         quiet(say(school.unable ? 'training.page.way.cannot.close' : 'training.page.way.cannot', { count: ways.cannot.length }), () => { school.unable = !school.unable; show() }),
@@ -50,10 +50,13 @@ export function strips(place, data) {
   })
 }
 
+/** What nobody chose lies first. What the person took stays where it was tapped. */
+const inOrder = (ways, who) => who?.yours ? ways : [...ways].sort((one, other) => isTaken(other, who) - isTaken(one, who))
+
 function strip(data, way) {
-  const taken = isTaken(way, data.before?.who), lacks = Object.entries(way.leaves_out)
-  return h('div', { class: `way ${taken ? 'taken' : ''}` },
-    h('button', { type: 'button', 'aria-pressed': String(taken), disabled: school.busy === 'train_recipe', onclick: () => taken || take(data, way) },
+  const taken = isTaken(way, data.before?.who), yours = taken && data.before.who.yours, failed = data.run?.state === 'failed' || data.tried?.state === 'failed', lacks = Object.entries(way.leaves_out)
+  return h('div', { class: `way ${taken ? 'taken' : ''} ${yours ? 'yours' : ''}` },
+    h('button', { type: 'button', 'aria-pressed': String(taken), disabled: school.busy === 'train_recipe', onclick: () => yours && !failed || take(data, way) },
       h('span', { class: 'word' }, way.name),
       h('span', {}, way.where),
       h('span', {}, way.minutes ? say('training.page.way.minutes', way) : way.tested_says),

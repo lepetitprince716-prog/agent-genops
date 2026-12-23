@@ -283,7 +283,6 @@
  "training.page.numbers": "学習プログラムの数字",
  "training.page.numbers.line": "{step} / {total} ステップ · 1 ステップ {seconds} 秒 · 平均 loss {loss} · {side} px · {card}",
  "training.page.recipe": "自分で調整",
- "training.page.recipe.sum": "絵 {pictures} 枚を {looks} 回ずつ見て {steps} ステップ。{save_every} ステップごとに版を残します。",
  "training.page.recipe.this": "今回",
  "training.page.recipe.shipped": "うまくいった値",
  "training.page.recipe.back": "すべて元に戻す",
@@ -511,5 +510,9 @@
  "ask.train_connect": "{name} に学習を任せますか？ {folder} にあり、専用の Python でそこの {programs} を実行します。",
  "trouble.training_connection_not_found.train_connect": "正しいフォルダーを指定する",
  "training.page.saving.try": "お試しを終えています。すぐにカードが空きます。",
- "training.tried.minutes": "学習全体でおよそ {minutes} 分です。カードの使用量は計れませんでした。"
+ "training.tried.minutes": "学習全体でおよそ {minutes} 分です。カードの使用量は計れませんでした。",
+ "training.sum": "絵 {pictures} 枚を {looks} 回ずつ見て {steps} ステップ。{apart} 回ごと、つまり {save_every} ステップごとに版を残します。",
+ "training.sum.looks": "絵 {pictures} 枚を {looks} 回ずつ見ます。{apart} 回ごとに版を残します。",
+ "training.sum.rounded": "最後の版がちょうど学び終わりになるよう、間隔を丸めました。",
+ "training.sum.most": "学ぶのは最大 {most} ステップまでです。"
 }

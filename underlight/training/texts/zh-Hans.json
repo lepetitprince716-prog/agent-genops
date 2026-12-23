@@ -283,7 +283,6 @@
  "training.page.numbers": "训练程序的数字",
  "training.page.numbers.line": "第 {step} 步，共 {total} 步 · 每步 {seconds} 秒 · 平均 loss {loss} · {side} 像素 · {card}",
  "training.page.recipe": "自己调",
- "training.page.recipe.sum": "{pictures} 张图，每张看 {looks} 遍，一共 {steps} 步，每 {save_every} 步存一版。",
  "training.page.recipe.this": "这次",
  "training.page.recipe.shipped": "试成过的",
  "training.page.recipe.back": "全部改回去",
@@ -511,5 +510,9 @@
  "ask.train_connect": "让 {name} 来训练吗？它在 {folder}，会用自己的 Python 运行那里的 {programs}。",
  "trouble.training_connection_not_found.train_connect": "换一个文件夹",
  "training.page.saving.try": "正在停下，马上把显卡还给你。",
- "training.tried.minutes": "整个训练大约 {minutes} 分钟。占多少显存没能测到。"
+ "training.tried.minutes": "整个训练大约 {minutes} 分钟。占多少显存没能测到。",
+ "training.sum": "{pictures} 张图，每张看 {looks} 遍，一共 {steps} 步。每 {apart} 遍存一版，也就是 {save_every} 步。",
+ "training.sum.looks": "{pictures} 张图，每张看 {looks} 遍。每 {apart} 遍存一版。",
+ "training.sum.rounded": "间隔取了整，好让最后一版正好是学完的样子。",
+ "training.sum.most": "最多学 {most} 步，再多不会学。"
 }

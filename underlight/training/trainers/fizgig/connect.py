@@ -14,10 +14,14 @@ _BAR = re.compile(r"steps:[^\r\n]*?\|\s*(\d+)/(\d+)\s*\[")
 _WORTH_WAITING = 25
 
 
-def looks(plan: Plan) -> tuple[int, int]:
+def counts(total: int, save_every: int, look: float) -> tuple[int, int]:
     """How many looks in all, and after how many a version is kept."""
-    all_of_them = max(1, round(plan.total / plan.look))
-    return all_of_them, max(1, round(all_of_them * plan.save_every / plan.total))
+    all_of_them = max(1, round(total / look))
+    return all_of_them, max(1, round(all_of_them * save_every / total))
+
+
+def looks(plan: Plan) -> tuple[int, int]:
+    return counts(plan.total, plan.save_every, plan.look)
 
 
 def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:

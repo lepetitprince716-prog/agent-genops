@@ -63,6 +63,27 @@ class Handed(Place):
                 self.assertEqual(case["shows"] and json.loads((Path(plan.here) / "shows.json").read_text(encoding="utf-8")), case["shows"])
                 self.assertEqual((handed.left_out, handed.lacks), ((), ()))
 
+    def test_every_trainer_is_handed_the_count_the_page_tells(self):
+        def every(told):
+            return [one for part in (told.values() if isinstance(told, dict) else told) for one in every(part)] if isinstance(told, (dict, list, tuple)) else [str(told)]
+
+        counted = set()
+        for recipe in recipes.recipes().values():
+            for name, told in about.everyone().items():
+                if recipe.base not in told.bases or told.why_not(recipe.base) or not told.runs:
+                    continue
+                for looks, apart in ((recipe.values["looks"], recipe.values["save_after_looks"]), (18, 4), (7, 4)):
+                    now = {**recipe.shipped(16, name), "looks": looks, "save_after_looks": apart}
+                    steps, save_every = recipe.steps(47, now)
+                    plan = trainers.begin(plan_of(self.place, recipe, name, 16, 47, values=now, total=steps, save_every=save_every), self.place, 1)
+                    Path(plan.here).mkdir(parents=True, exist_ok=True)
+                    handed = handing.hand(plan)
+                    said = trainers.whole_looks(told, steps, save_every, plan.look) or (steps, save_every)
+                    with self.subTest(trainer=name, recipe=recipe.id, looks=looks):
+                        self.assertLessEqual({str(number) for number in said}, set(every([handed.files, *(run["words"] for run in handed.runs)])))
+                    counted.add(name)
+        self.assertGreater(len(counted), 5)
+
     def test_what_is_written_reads_back_as_the_same_values(self):
         told = {"a": 5e-05, "b": True, "path": "C:/模型 \"a\"", "general": {"c": [1, 2]}, "datasets": [{"n": 1, "subsets": [{"dir": "x"}]}, {"n": 2}]}
         try:

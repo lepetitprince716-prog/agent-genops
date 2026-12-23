@@ -42,8 +42,7 @@ export function draw(place, data) {
     place.replaceChildren(h('p', { class: 'large sum' }), h('div', { class: 'values' }, ...[...made.knobs.values()].map(one => one.element)), h('div', { class: 'all' }))
   }
   for (const row of rows) made.knobs.get(row.name).set({ value: row.value, held: !same(row.value, row.shipped) })
-  const { steps, pictures, save_every } = recipe
-  place.querySelector('.sum').textContent = say('training.page.recipe.sum', { pictures, looks: recipe.rows.find(row => row.name === 'looks').value, steps, save_every })
+  place.querySelector('.sum').textContent = recipe.sum
   fill(place.querySelector('.all'), [spoken(), data.id, recipe, school.table, school.added], () => below(data))
 }
 
@@ -51,7 +50,7 @@ function knob(data, row) {
   const name = say(`training.knob.${row.name}`)
   let now = row.value
   return ruler({
-    knob: { id: row.name, name, title: row.is === row.name ? '' : row.is, low: row.least, high: row.most, step: row.step || undefined, grows: grows(row), tested: row.shipped }, say,
+    knob: { id: row.name, name, title: row.called, low: row.least, high: row.most, step: row.step || undefined, grows: grows(row), tested: row.shipped }, say,
     turned: value => { now = value },
     letGo: () => change(data, { [row.name]: now })
   })

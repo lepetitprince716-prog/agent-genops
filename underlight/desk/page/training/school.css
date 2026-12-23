@@ -161,10 +161,11 @@ fieldset { border: 0; padding: 0; display: grid; gap: 14px }
 .who-trains + .ways + .tells { margin-top: 0 }
 .ways { display: grid; gap: 10px; padding: 8px 0 22px }
 .way { background: #FFFFFF; border-radius: 2px; box-shadow: 0 1px 3px rgb(30 60 62 / .35) }
-.way.taken { background: var(--you); color: var(--you-ink) }
+.way.taken .word { font-weight: 700 }
+.way.yours { background: var(--you); color: var(--you-ink) }
 .inside .way > button { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: baseline; align-content: center; justify-items: start; text-align: start; width: 100%; min-height: 56px; padding: 10px 20px; background: none; color: inherit; border-radius: 2px }
 .inside .way > button:hover:not(:disabled) { background: none; box-shadow: 0 0 0 2px #A5BBB8 }
-.inside .way.taken > button:hover:not(:disabled) { box-shadow: none }
+.inside .way.yours > button:hover:not(:disabled) { box-shadow: none }
 .way .word { padding: 0 }
 .way .folder { grid-column: 1 / -1; font-size: 14px }
 .lacks { padding: 0 20px 14px; font-size: 15px; line-height: 1.5 }
@@ -179,6 +180,9 @@ code, pre, .folder { font-family: Consolas, 'Cascadia Mono', monospace }
 .numbers { font-variant-numeric: tabular-nums; color: var(--lit-soft) }
 .recipe { padding-top: 14px; display: grid; gap: 14px; --knob-paper: var(--lit); --knob-text: var(--ink); --knob-quiet: var(--lit-soft); --knob-mark: var(--ink); --knob-tick: #8CA3A1; --knob-yellow: var(--you); --knob-youink: var(--you-ink) }
 .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px 36px }
+.values .knob-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; height: 46px; line-height: 1.25; align-content: center }
+.values .knob-title { grid-row: 2; height: auto; line-height: 1.25 }
+.values .knob-top > .knob-value { grid-area: 1 / 2 / span 2 }
 .values:empty { display: none }
 .knob button[class^=knob], .knob button[class^=knob]:hover:not(:disabled) { background: none; border-radius: 0; padding: 0; min-height: 0 }
 .all { display: grid; gap: 8px; justify-items: start }

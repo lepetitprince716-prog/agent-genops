@@ -283,7 +283,6 @@
  "training.page.numbers": "학습 프로그램의 숫자",
  "training.page.numbers.line": "{total}단계 중 {step} · 단계마다 {seconds}초 · 평균 loss {loss} · {side}px · {card}",
  "training.page.recipe": "직접 조절",
- "training.page.recipe.sum": "그림 {pictures}장을 {looks}번씩 보아 {steps}단계. {save_every}단계마다 버전을 남깁니다.",
  "training.page.recipe.this": "이번",
  "training.page.recipe.shipped": "잘된 값",
  "training.page.recipe.back": "모두 되돌리기",
@@ -511,5 +510,9 @@
  "ask.train_connect": "{name}에 학습을 맡길까요? {folder}에 있으며, 전용 Python으로 그곳의 {programs}을(를) 실행합니다.",
  "trouble.training_connection_not_found.train_connect": "올바른 폴더 알려 주기",
  "training.page.saving.try": "시험을 끝내고 있습니다. 곧 카드가 빕니다.",
- "training.tried.minutes": "전체 학습에 약 {minutes}분 걸립니다. 카드를 얼마나 쓰는지는 재지 못했습니다."
+ "training.tried.minutes": "전체 학습에 약 {minutes}분 걸립니다. 카드를 얼마나 쓰는지는 재지 못했습니다.",
+ "training.sum": "그림 {pictures}장을 {looks}번씩 보아 {steps}단계. {apart}번마다, 곧 {save_every}단계마다 버전을 남깁니다.",
+ "training.sum.looks": "그림 {pictures}장을 {looks}번씩 봅니다. {apart}번마다 버전을 남깁니다.",
+ "training.sum.rounded": " 마지막 버전이 다 배운 상태가 되도록 간격을 맞췄습니다.",
+ "training.sum.most": " 최대 {most}단계까지만 배웁니다."
 }

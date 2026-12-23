@@ -283,7 +283,6 @@
  "training.page.numbers": "The trainer's numbers",
  "training.page.numbers.line": "Step {step} of {total} · {seconds} s a step · average loss {loss} · {side} px · {card}",
  "training.page.recipe": "Set it yourself",
- "training.page.recipe.sum": "{pictures} pictures, {looks} looks at each: {steps} steps, with a version kept every {save_every}.",
  "training.page.recipe.this": "This time",
  "training.page.recipe.shipped": "As tried",
  "training.page.recipe.back": "Take back all changes",
@@ -511,5 +510,9 @@
  "ask.train_connect": "Let {name} train? It lies in {folder} and runs {programs} there, with its own Python.",
  "trouble.training_connection_not_found.train_connect": "Name the right folder",
  "training.page.saving.try": "Ending the try. Then the card is yours.",
- "training.tried.minutes": "About {minutes} minutes for the whole training. How much of the card it needs could not be measured."
+ "training.tried.minutes": "About {minutes} minutes for the whole training. How much of the card it needs could not be measured.",
+ "training.sum": "{pictures} pictures, {looks} looks at each: {steps} steps. A version is kept every {apart} looks, which is {save_every} steps.",
+ "training.sum.looks": "{pictures} pictures, {looks} looks at each. A version is kept every {apart} looks.",
+ "training.sum.rounded": " The gap is rounded, so that the last version is the finished one.",
+ "training.sum.most": " It stops at {most} steps, more is not learnt."
 }

@@ -207,7 +207,7 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
         return {"needs": [], "say": "", "trouble": trouble.told(call.language)}
     steps, _ = recipe.steps(job.a_look, ways.values_of(job, way.about.name, size))
     pace = float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) if card.practising() else way.seconds
-    who = {"trainer": way.about.name, "name": way.name, "folder": way.folder, "minutes": max(1, round(steps * pace / 60)) if pace else None}
+    who = {"trainer": way.about.name, "name": way.name, "folder": way.folder, "yours": (job.hands or {}).get("by") == "person", "minutes": max(1, round(steps * pace / 60)) if pace else None}
     if card.practising():
         return {"needs": [], "trouble": None, "who": who, "say": call.say("training.page.before.rehearsal")}
     if way.copy is None:

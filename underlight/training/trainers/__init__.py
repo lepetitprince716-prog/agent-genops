@@ -82,10 +82,16 @@ from . import about, handing, hearing  # noqa: E402  they build what stands abov
 
 
 def connect(told: about.About) -> ModuleType | None:
-    """The part of one of our trainers that data cannot say: any of prepare(plan, files), leaves_out(plan), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part)."""
+    """The part of one of our trainers that data cannot say: any of counts(total, save_every, look), prepare(plan, files), leaves_out(plan), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part)."""
     if told.ours and (Path(told.place) / "connect.py").is_file():
         return importlib.import_module(f"{__name__}.{Path(told.place).name}.connect")
     return None
+
+
+def whole_looks(told: about.About, total: int, save_every: int, look: float) -> tuple[int, int] | None:
+    """The looks in all and between two versions, for a trainer that counts in whole looks and not in steps."""
+    hands = connect(told)
+    return hands.counts(total, save_every, look) if hasattr(hands, "counts") else None
 
 
 def begin(plan: Plan, place: Path, part: int, resume: str = "", begins: int = 0) -> Plan:
