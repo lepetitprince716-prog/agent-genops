@@ -77,7 +77,7 @@ export function solidOn(version) {
           given?.blender && desk.offers.has('open_solid_in_blender') && way('Blender', say('solid.blender'), toBlender)
         ].filter(Boolean))
 
-  const changedThere = () => h('div', { class: 'there' }, h('span', {}, say('solid.blender_changed')), h('button', { type: 'button', class: 'key low', onclick: () => ask_('bring_solid_from_blender', { sheet: which.sheet }) }, say('solid.blender_bring')))
+  const changedThere = () => h('div', { class: 'there' }, h('span', {}, say('solid.blender_changed')), h('button', { type: 'button', class: 'key low', onclick: async event => { const key = event.currentTarget; key.disabled = true; await ask_('bring_solid_from_blender', { sheet: which.sheet }); key.disabled = false } }, say('solid.blender_bring')))
 
   const below = h('div', { class: 'below' }), over = h('div', { class: 'saver' })
   function lay() {
@@ -85,7 +85,7 @@ export function solidOn(version) {
     over.replaceChildren(...saving ? [ways()] : [])
     below.replaceChildren(...[
       given?.in_blender === 'changed' && changedThere(), given && Object.keys(given.poses).length > 0 && poses(), centimetres().length === 3 && measure(),
-      wrong ? h('span', { class: 'wrong', role: 'status' }, say('solid.range', { low: given.longest[0], high: given.longest[1] })) : hands()
+      wrong ? h('span', { class: 'limits', role: 'status' }, say('solid.range', { low: given.longest[0], high: given.longest[1] })) : hands()
     ].filter(Boolean))
     drawPens()
   }

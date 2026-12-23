@@ -16,7 +16,7 @@
 .below .number::-webkit-inner-spin-button { display: none }
 .below .opt { flex: none; height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
 .below .hands { display: flex; gap: 2px; margin-inline-start: auto }
-.below .wrong { margin-inline-start: auto }
+.below .limits { margin-inline-start: auto }
 .below .poses { flex: 1 0 100%; display: flex; gap: 2px; margin-inline: -12px; overflow-x: auto; scrollbar-width: none }
 .below .there { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .below:has(.poses, .there) { flex-wrap: wrap; align-content: center; row-gap: 2px }
@@ -39,8 +39,9 @@
   .opened .picture.solid { width: calc((var(--h) - var(--head)) * var(--ratio)) }
 }
 @media (max-width: 560px) {
-  .picture.solid, .picture.solid:has(.poses, .there) { width: 100cqw; --strip: auto }
+  .picture.solid, .picture.solid:has(.poses, .there), .picture.solid:has(.there):has(.poses) { width: 100cqw; --strip: auto }
   .solid .below { flex-wrap: wrap; padding: 8px 12px 10px }
   .below .poses { flex-wrap: wrap }
+  .saver .saves { flex-wrap: wrap }
   .below .measure { flex: 1 1 auto }
 }

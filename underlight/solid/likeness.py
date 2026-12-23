@@ -8,6 +8,7 @@ import numpy as np
 
 from .glb import Solid
 
+_BLACK = 6
 _SIDE = 72
 _PLACES = 24_000
 _FAR = 3.4
@@ -35,7 +36,8 @@ def like(solid: Solid, cut: np.ndarray, picture: np.ndarray | None = None) -> So
     if alike < _ALIKE:
         return replace(solid, shown=shown)
     shown |= {"turn": round(turn % 360, 1), "up": round(float(np.clip(up, _LOWEST, _HIGHEST)), 1)}
-    return replace(solid, shown=shown, skins={**solid.skins, "colour": _dyed(solid.skins["colour"], _seen(cloud, turn, up), known)})
+    dyed = _dyed(solid.skins["colour"], _seen(cloud, turn, up), known)
+    return replace(solid, shown=shown, skins={**solid.skins, "colour": _without_strangers(dyed, cut[cut.max(-1) > _BLACK])})
 
 
 def ground(picture: np.ndarray) -> list[float]:
@@ -49,7 +51,7 @@ def ground(picture: np.ndarray) -> list[float]:
 
 
 def _known(cut: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
-    there = cut.max(-1) > 6
+    there = cut.max(-1) > _BLACK
     if there.mean() < 0.002:
         return None
     rows, columns = np.flatnonzero(there.any(1)), np.flatnonzero(there.any(0))
@@ -127,6 +129,23 @@ def _dyed(skin: np.ndarray, seen: tuple[np.ndarray, np.ndarray], known: tuple[np
     return (np.clip(new, 0, 1) * 255).round().astype(np.uint8).reshape(skin.shape)
 
 
+def _without_strangers(skin: np.ndarray, known: np.ndarray) -> np.ndarray:
+    """Where the picture does not show it, the model leaves specks in tints nobody painted. Those go to the nearest tint of the picture, as bright as they were."""
+    from scipy.spatial import cKDTree
+
+    places, times = np.unique(np.round(known / 255 @ _APART / _GRAIN).astype(int), axis=0, return_counts=True)
+    tints = places[times >= max(3, len(known) * 0.004)] * _GRAIN
+    if not len(tints):
+        return skin
+    steps = (np.arange(64) + 0.5) / 64
+    every = np.stack(np.meshgrid(steps, steps, steps, indexing="ij"), -1).reshape(-1, 3)
+    far, which = cKDTree(tints).query(every @ _APART)
+    pulled = np.clip((far - _NEAR_ENOUGH) / np.maximum(far, 1e-9), 0, 1)[:, None] * (tints[which] - every @ _APART) * (0, 1, 1)
+    change = (pulled @ np.linalg.inv(_APART) * 255).astype(np.float32)
+    at = (skin // 4).astype(int)
+    return np.clip(skin + change[(at[..., 0] * 64 + at[..., 1]) * 64 + at[..., 2]], 0, 255).round().astype(np.uint8)
+
+
 def _softened(colour: np.ndarray, there: np.ndarray) -> np.ndarray:
     """Every place with its neighbours, because the two never lie on each other to the point."""
     whole, share = np.where(there[..., None], colour, 0), there.astype(float)
@@ -136,3 +155,7 @@ def _softened(colour: np.ndarray, there: np.ndarray) -> np.ndarray:
 
 
 _BRIGHT = np.array([0.299, 0.587, 0.114])
+_APART = np.array([[0.299 * 0.35, 1, 0.5], [0.587 * 0.35, -1, 0.5], [0.114 * 0.35, 0, -1]])
+"""Turns red, green, blue into brightness, which counts a third here, red against green, and yellow against blue."""
+_GRAIN = 0.025
+_NEAR_ENOUGH = 0.015

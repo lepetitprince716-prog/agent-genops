@@ -226,6 +226,14 @@ class Likeness(unittest.TestCase):
         self.assertLess(np.abs(tint(back) - true).mean(), np.abs(tint(faded) - true).mean() * 0.6)
         self.assertLess(np.abs(back @ likeness._BRIGHT - faded @ likeness._BRIGHT).mean(), 4)
 
+    def test_specks_in_a_tint_the_picture_has_nowhere_take_one_it_has(self) -> None:
+        cut = self.cut_out(40, 12)
+        specked = self.jug.skins["colour"].copy()
+        specked[::9, ::9] = (190, 90, 190)
+        back = likeness.like(replace(self.jug, skins={"colour": specked}), cut).skins["colour"].astype(int)
+        purple = back[::9, ::9]
+        self.assertLess((np.minimum(purple[:, :, 0], purple[:, :, 2]) - purple[:, :, 1]).mean(), 40, "it was 100")
+
     def test_a_picture_of_something_else_changes_nothing(self) -> None:
         other = np.zeros((300, 300, 3), np.uint8)
         other[140:160, 20:280] = (40, 200, 40)
