@@ -10,7 +10,7 @@ from ..cards import Taken, kind, loadable, on_top, shelf
 from ..hub import Answer, Call, Repair, Trouble, jobs, operation, sheets
 from ..hub.pictures import path_of
 from ..models import as_comfy_names, missing
-from . import lamps, store
+from . import lamps
 
 CARD = "light"
 _FEEL = ("picture", "depth_model", "depth", "forms")
@@ -67,7 +67,7 @@ def shine(
     import numpy as np
     from PIL import Image
 
-    from . import shade
+    from . import shade, store
     from .lamps import read
 
     path = path_of(call, sheet, version)
@@ -101,6 +101,8 @@ def _before_lamps(paper: sheets.Sheet, version: sheets.Version) -> sheets.Versio
 
 def _forms(call: Call, sheet: str, version: sheets.Version) -> str:
     """The name the forms are kept under, or nothing when they are not ready after as long as this caller waits."""
+    from . import store
+
     data, key = call.places.data, store.key_of(path_of(call, sheet, version.id))
     until = time.monotonic() + min(call.patience, 20)
     while not store.path_of(data, key).is_file():
