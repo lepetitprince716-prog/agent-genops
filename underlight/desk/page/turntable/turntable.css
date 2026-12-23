@@ -1,4 +1,5 @@
 .picture.solid { --strip: 60px; width: min(100cqw, (100cqh - var(--head) - var(--strip)) * var(--ratio)) }
+.picture.solid:has(.poses) { --strip: 98px }
 .solid .view { border-radius: 0; background: #9F9F9F }
 .turntable { position: absolute; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -4px }
 .turntable.held { cursor: grabbing }
@@ -6,19 +7,25 @@
 .turntable canvas { opacity: 0; transition: opacity .25s }
 .turntable.open canvas { opacity: 1 }
 .turntable.open img { opacity: 0; transition: opacity 0s .3s }
-.solid .below { height: var(--strip); padding: 0 18px; display: flex; align-items: center; gap: 8px 22px; color: var(--here) }
+.solid .below { height: var(--strip); padding: 0 18px; display: flex; align-items: center; gap: 8px 14px; color: var(--here); container-type: inline-size }
 .below .measure { display: flex; align-items: center; gap: 8px; white-space: nowrap }
 .below .number { width: 4.4em; border: 0; border-radius: 3px; background: none; padding: 2px 4px; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; appearance: textfield; box-shadow: 0 2px 0 var(--tick) }
 .below .number::-webkit-inner-spin-button { display: none }
 .below .quiet { margin-inline-start: 10px }
-.below .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
+.below .opt { flex: none; height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
 .below .hands { display: flex; gap: 2px; margin-inline-start: auto }
-.below .poses { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none }
-.below:has(.poses) .quiet { display: none }
+.below .poses { order: -1; flex: 1 0 100%; display: flex; gap: 2px; margin-inline: -12px; overflow-x: auto; scrollbar-width: none }
+.below:has(.poses) { flex-wrap: wrap; align-content: center; row-gap: 2px }
 .below .way { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 8px 14px; border-radius: 4px; background: color-mix(in srgb, var(--here) 9%, transparent); line-height: 20px }
 .below .way:hover { background: color-mix(in srgb, var(--here) 17%, transparent) }
 .below .way b { font-weight: 600; font-size: 17px }
 .below.saving { gap: 10px }
+@container (max-width: 480px) {
+  .below .measure .quiet { display: none }
+  .below .opt { padding-inline: 8px }
+  .below .measure { gap: 5px }
+  .below .number { width: 3.2em }
+}
 .opened .solid .below { display: none }
 .opened .picture.solid { width: min(100cqw, 100cqh * var(--ratio)) }
 @media (min-width: 1101px) {
@@ -26,7 +33,8 @@
   .opened .picture.solid { width: calc((var(--h) - var(--head)) * var(--ratio)) }
 }
 @media (max-width: 560px) {
-  .picture.solid { width: 100cqw; --strip: auto }
+  .picture.solid, .picture.solid:has(.poses) { width: 100cqw; --strip: auto }
   .solid .below { flex-wrap: wrap; padding: 8px 12px 10px }
+  .below .poses { flex-wrap: wrap }
   .below .way { flex-basis: 100% }
 }

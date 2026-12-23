@@ -8,7 +8,7 @@ const LENS = 60, BEGIN = { turn: 30, up: 10, near: 1 }, LAMP = { comes_from: -50
 const ONCE = 6500, SHARPEST = 2
 
 /**
- * A solid thing to turn under the hand. Returns `{ element, camera(size), lamp(), pose(turns), hand(which) }`; `size` is the shape of the picture that is to show the same.
+ * A solid thing to turn under the hand. Returns `{ element, camera(size), look({ turn, up, near }), lamp(), pose(turns), hand(which) }`; `size` is the shape of the picture that is to show the same.
  *
  * `file` is its GLB, `cover` the picture that stands there until it is open, or for good where a browser has no WebGL 2. `drags` is
  * what the hand moves: `turn` or `lamp`. `about` names it for somebody who does not see it.
@@ -137,5 +137,7 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
   gone.observe(document.body, { childList: true, subtree: true })
   fetchSolid(file).then(found => { solid = found; begin() }, () => {})
 
-  return { element, camera, lamp: shining, pose, hand: which => { drags = which; element.dataset.hand = which }, isPosed: () => Boolean(wanted && whole !== solid) }
+  const look = to => { halt(); at = { ...at, ...to }; later() }
+
+  return { element, camera, look, lamp: shining, pose, hand: which => { drags = which; element.dataset.hand = which }, isPosed: () => Boolean(wanted && whole !== solid) }
 }

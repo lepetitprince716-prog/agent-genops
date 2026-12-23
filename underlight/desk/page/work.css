@@ -85,6 +85,7 @@ option { background: var(--lit); color: var(--ink) }
 .large .pair { margin: 0 auto; max-width: 560px; grid-template-columns: 1fr 44px 1fr }
 .large .wax { width: 32px; height: 32px }
 .large .mini { font-size: 18px; line-height: 26px; padding: 12px }
+.good { width: min(100%, 420px); border-radius: 2px }
 .taken .line { font-size: 17px; line-height: 27px }
 .reach { font-size: 14px; color: var(--quiet); margin-inline-start: auto }
 .dial .reach { margin-inline-end: 12px }
