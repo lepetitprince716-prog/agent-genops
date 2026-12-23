@@ -84,6 +84,7 @@
      "picture": "picture",
      "frames": "result",
      "rate": "rate",
+     "frames a second": "rate",
      "shots": "film",
      "film": "film",
      "UNDERLIGHT_SHOTS": "film"
@@ -132,7 +133,20 @@
        "vae": "developer",
        "UNDERLIGHT_SHOTS": "blank",
        "FLOAT": "rate",
-       "picture": "picture"
+       "picture": "picture",
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "begin.film": "blank"
       }
      },
      "models": {
@@ -149,8 +163,12 @@
        290
       ],
       "names": {
-       "models.first_model": "model_first",
-       "models.second_model": "model_second"
+       "high noise model": "model_first",
+       "low noise model": "model_second",
+       "first": "model_first",
+       "second": "model_second",
+       "quick_first": "quick_first",
+       "quick_second": "quick_second"
       }
      },
      "lay": {
@@ -167,7 +185,20 @@
        320
       ],
       "names": {
-       "lay.shots": "laid",
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "shots": "blank",
+       "lay.film": "laid",
        "model": "model_first"
       }
      },
@@ -185,7 +216,20 @@
        320
       ],
       "names": {
-       "fill.shots": "film",
+       "steps": "dial.steps",
+       "cfg": "dial.cfg",
+       "sampler": "dial.sampler",
+       "scheduler": "dial.scheduler",
+       "seed": "dial.seed",
+       "hand_over": "hand_over",
+       "seconds": "seconds",
+       "size": "size",
+       "loop": "loop",
+       "poses": "row",
+       "film": "film",
+       "frames a second": "rate",
+       "shots": "laid",
+       "fill.film": "film",
        "model": "model_second"
       }
      },
@@ -251,7 +295,8 @@
     ],
     "names": {
      "frames": "result",
-     "rate": "rate"
+     "rate": "rate",
+     "filename_prefix": "file_name"
     },
     "picture": true
    }

@@ -20,12 +20,12 @@ def _start(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     version = paper.version(str(given)) if given else on_top(paper)
     while version.card == MOVE and version.source:
         version = paper.version(version.source)
-    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
+    return Taken({name: version.id}, {"picture": loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
 
 
 def _from_the_graph(found: dict[str, Any]) -> list[dict[str, Any]] | None:
     try:
-        return [{"file": pose.picture, "seconds": pose.seconds} for pose in measures.poses(found["poses"])]
+        return [{"file": pose.picture, "seconds": pose.seconds} for pose in measures.poses(found["row"])]
     except (KeyError, measures.NotPoses):
         return None
 
@@ -41,7 +41,7 @@ def _poses(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     except measures.NotPoses:
         raise Trouble("wrong_poses", Repair("list_cards", {"card": BETWEEN}), given=len(asked), most=measures.MOST_POSES) from None
     kept = [{**known, "seconds": pose.seconds} for pose, (_, _, known) in zip(row, found)]
-    return Taken({name: kept}, {name: json.dumps([asdict(pose) for pose in row], ensure_ascii=False)}, paper.now, found[0][1])
+    return Taken({name: kept}, {"row": json.dumps([asdict(pose) for pose in row], ensure_ascii=False)}, paper.now, found[0][1])
 
 
 def _picture(call: Call, paper: sheets.Sheet, given: dict[str, Any]) -> tuple[str, tuple[int, int], dict[str, Any]]:

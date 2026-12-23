@@ -305,4 +305,6 @@ class SaveClip(io.ComfyNode):
         known = {**({"prompt": cls.hidden.prompt} if cls.hidden.prompt else {}), **(cls.hidden.extra_pnginfo or {})}
         video.save_to(str(Path(folder) / clip), format=Types.VideoContainer.MP4, codec=Types.VideoCodec.H264, crf=12, metadata=json.loads(json.dumps(known)) or None)
         fact = {"frames": len(frames), "rate": rate}
-        return io.NodeOutput(video, ui={"images": [{"filename": file, "subfolder": inside, "type": "output"} for file in (cover, clip)], "animated": (False, True), "underlight_facts": [{}, fact]})
+        return io.NodeOutput(video, ui={
+            "images": [{"filename": clip, "subfolder": inside, "type": "output"}], "animated": (True,), "cover": [{"filename": cover, "subfolder": inside, "type": "output"}], "underlight_facts": [fact],
+        })

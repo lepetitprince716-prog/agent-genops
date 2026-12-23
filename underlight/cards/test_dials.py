@@ -62,7 +62,7 @@ class Dials(unittest.TestCase):
 
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
-            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", *card.takes)]
+            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", "row", *card.takes)]
             laid = {item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ())}
             its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
             outside = [*its_own, *(dial.id for dial in choice.dials if not dial.inside)][: 6 if choice.dial("width") else 5]

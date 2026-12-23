@@ -4,7 +4,7 @@
  "place": 1,
  "takes": {
   "idea": "words",
-  "picture": "start"
+  "start": "start"
  },
  "gives": "clip",
  "controls": [
