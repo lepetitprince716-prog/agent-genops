@@ -118,6 +118,9 @@
       ],
       "names": {
        "piece": "small",
+       "images.image_0": "small",
+       "images.image_1": "small",
+       "pixels": "small",
        "CONDITIONING": "words",
        "VAE": "developer",
        "LATENT": "paper",

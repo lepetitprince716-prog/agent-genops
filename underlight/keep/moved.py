@@ -19,7 +19,7 @@ SMALLEST = 0.002
 
 @dataclass(frozen=True)
 class Place:
-    """Somewhere the drawing is another one; box is (left, top, right, bottom) in shares of the picture, `share` how much of it that is."""
+    """Somewhere it is no longer the same; box is (left, top, right, bottom) in shares of the picture, `share` how much of it that is."""
 
     box: tuple[float, float, float, float]
     share: float
@@ -27,11 +27,13 @@ class Place:
 
 @dataclass(frozen=True)
 class Moved:
-    """Maps from 0 to 1, as large as the picture. `redrawn`: other lines and shapes. `recoloured`: another colour or light."""
+    """Maps from 0 to 1, as large as the picture. `redrawn`: other lines and shapes. `recoloured`: another colour or light.
+    `places` are where it was drawn anew, `changed` where it was either; the largest first."""
 
     redrawn: np.ndarray
     recoloured: np.ndarray
     places: tuple[Place, ...]
+    changed: tuple[Place, ...]
 
     def within(self, box: tuple[float, float, float, float]) -> tuple[float, float]:
         """How much of a box, given in shares of the picture, was drawn anew and how much has another colour."""
@@ -92,11 +94,11 @@ def moved(before: np.ndarray, after: np.ndarray) -> Moved:
     alike = _likeness(_run_of_lines(small), _run_of_lines(new))
     redrawn = 1 - _ramp(alike, *OTHER_DRAWING)
     recoloured = _ramp(_apart(small, new), *OTHER_COLOUR)
-    return Moved(np.clip(resize(redrawn, full), 0, 1), np.clip(resize(recoloured, full), 0, 1), _places(redrawn))
+    return Moved(np.clip(resize(redrawn, full), 0, 1), np.clip(resize(recoloured, full), 0, 1), _places(redrawn), _places(np.maximum(redrawn, recoloured)))
 
 
-def _places(redrawn: np.ndarray) -> tuple[Place, ...]:
-    labels, _ = label(uniform_filter(redrawn, 5) > 0.5)
+def _places(map: np.ndarray) -> tuple[Place, ...]:
+    labels, _ = label(uniform_filter(map, 5) > 0.5)
     found = []
     for index, (rows, columns) in enumerate(find_objects(labels), 1):
         share = float((labels[rows, columns] == index).mean() * (rows.stop - rows.start) * (columns.stop - columns.start) / labels.size)

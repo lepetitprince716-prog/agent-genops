@@ -2,6 +2,7 @@
  "card.change_by_words.name": "Background",
  "card.change_by_words.line": "Or season, weather, hour. People and poses stay.",
  "card.change_by_words.example": "Move her to the seaside",
+ "card.change_by_words.note": "The whole picture is drawn anew. For one small thing, \"Change a spot\" is surer.",
  "card.change_by_words.doing": "is changing the picture",
  "card.change_by_words.model.moss": "Drawings and photos (MOSS-Image Edit)",
  "card.change_by_words.model.qwen": "For trying out, not for paid work (Qwen-Image 2.1)",

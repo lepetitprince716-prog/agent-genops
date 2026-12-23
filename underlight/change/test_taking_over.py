@@ -33,6 +33,9 @@ class TakingOver(unittest.TestCase):
         self.assertLess(np.abs(taken.picture - self.red)[COAT].mean(), 0.02, "the coat is red to its hem")
         self.assertLess(np.abs(taken.picture - self.red)[~COAT].mean(), 0.01, "and no edge shows around it")
 
+    def test_another_coat_is_told_as_a_colour(self) -> None:
+        self.assertEqual(told(take_over(OLD, as_a_model_would(self.red), "what changed").moved), {"text": "change.shade", "where": {"text": "change.where.bottom_middle"}})
+
     def test_a_picture_that_came_back_as_it_was_is_the_old_one(self) -> None:
         taken = take_over(OLD, as_a_model_would(OLD), "what changed")
         np.testing.assert_array_equal(taken.picture, OLD)

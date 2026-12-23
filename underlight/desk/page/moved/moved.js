@@ -1,5 +1,5 @@
 import { h } from '../dom.js'
-import { say } from '../server.js'
+import { known, say } from '../server.js'
 import { desk, nameOf, pictureAt, show, top } from '../state.js'
 import { drawWith } from '../actions.js'
 
@@ -68,9 +68,12 @@ const picked = {}
 /** What the person chose for a card in the hand, beside its words. */
 export const pickedFor = card => picked[card.id] ?? {}
 
-/** The choices of a card that are settings of their own, before anything is drawn with it. */
-export const choicesOf = card => card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for).map(setting =>
-  allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => { picked[card.id] = { ...pickedFor(card), [setting.id]: id }; show() }))
+/** What there is to know and to choose before anything is drawn with a card: its note, and the choices that are settings of their own. */
+export const choicesOf = card => [
+  known(`card.${card.id}.note`) && h('p', { class: 'line quiet' }, say(`card.${card.id}.note`)),
+  ...card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for).map(setting =>
+    allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => { picked[card.id] = { ...pickedFor(card), [setting.id]: id }; show() }))
+]
 
 const allowed = (setting, now, choose) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, h('span', { class: 'quiet' }, setting.name),
   ...Object.entries(setting.options).map(([id, words]) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now), onclick: () => choose(id) }, words)))

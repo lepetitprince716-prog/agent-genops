@@ -223,8 +223,8 @@ function taken(card, version) {
   return [
     h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : card.line),
     !version?.picture && h('div', { class: 'large' }, pair(card)),
-    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, one.name))),
     ...version?.picture && !doing ? choicesOf(card) : [],
+    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, one.name))),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
   ]
 }

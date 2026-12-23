@@ -13,7 +13,8 @@ from .. import keep
 
 May = Literal["what changed", "light and colour", "everything"]
 MAY = get_args(May)
-_ALL_OF_IT = 0.8
+_ALL_OF_IT = 0.75
+_MUCH = 0.3
 _EDGE = 0.012
 _BORDER = 0.02
 _CALM = 0.06
@@ -97,18 +98,18 @@ def _sized(picture: np.ndarray, width: int, height: int) -> np.ndarray:
 def told(moved: keep.Moved) -> dict[str, Any]:
     """One plain sentence, as a text with facts, about what stayed and what did not."""
     redrawn, recoloured = float((moved.redrawn > 0.5).mean()), float((moved.recoloured > 0.5).mean())
-    if redrawn < 0.004 and recoloured < 0.004:
+    if not moved.changed:
         return {"text": "change.nothing"}
-    if redrawn > 0.7:
+    if redrawn > _ALL_OF_IT:
         return {"text": "change.all_of_it"}
-    if redrawn < 0.004 or not moved.places:
-        return {"text": "change.shade_of_all" if recoloured > 0.5 else "change.shade"}
-    return {"text": "change.here_and_shade" if recoloured > 0.5 else "change.here", "where": _where(moved)}
+    if recoloured > 0.5:
+        return {"text": "change.here_and_shade", "where": _where(moved.places)} if moved.places else {"text": "change.shade_of_all"}
+    return {"text": "change.here" if moved.places else "change.shade", "where": _where(moved.changed)}
 
 
-def _where(moved: keep.Moved) -> dict[str, Any]:
-    first, *more = moved.places
-    if first.share > 0.3:
+def _where(places: tuple[keep.Place, ...]) -> dict[str, Any]:
+    first, *more = places
+    if first.share > _MUCH:
         return {"text": "change.where.much"}
     second = next((place for place in more if place.share > first.share / 3 and _name(place) != _name(first)), None)
     return {"text": "change.where.two", "one": {"text": _name(first)}, "other": {"text": _name(second)}} if second else {"text": _name(first)}

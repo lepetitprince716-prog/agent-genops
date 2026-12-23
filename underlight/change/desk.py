@@ -32,7 +32,7 @@ def what_moved(
     return Answer({
         "sheet": paper.id, "compared": f"{before.id} with {after.id}", "moved": texts.worded(call.language, told(moved)), **({"places": found} if found else {}),
         "drawn_anew": f"{(moved.redrawn > 0.5).mean():.0%} of the picture", "other_light_or_colour": f"{(moved.recoloured > 0.5).mean():.0%}",
-        "largest": [[round(share, 2) for share in place.box] for place in moved.places[:4]],
+        "largest": [[round(share, 2) for share in place.box] for place in moved.changed[:4]],
     }, Next("look", {"sheet": paper.id, "version": after.id, "beside": before.id}, call.say("change.next.look")))
 
 

@@ -80,6 +80,7 @@ option { background: var(--lit); color: var(--ink) }
 .before .cost.long { grid-area: auto }
 .before { display: grid; gap: 10px; align-content: start; justify-items: start }
 .circling .before { justify-items: stretch }
+.before > .cost.long { grid-area: auto }
 .rest .before { flex: 1; align-content: space-evenly; justify-items: stretch }
 .large .pair { margin: 0 auto; max-width: 560px; grid-template-columns: 1fr 44px 1fr }
 .large .wax { width: 32px; height: 32px }

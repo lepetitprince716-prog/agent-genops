@@ -27,6 +27,15 @@
   .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
 }
 @media (max-width: 560px) {
-  .with-words, .tall .with-words { width: 100cqw }
+  .with-words { width: 100cqw }
+  .tall .with-words { width: min(100cqw, 44dvh * var(--ratio)) }
+  .tall #table:has(.with-words) { grid-template-columns: minmax(0, 1fr); justify-items: center }
+  .tall #table:has(.with-words) :is(.stage, .words) { grid-column: 1; width: 100% }
+  .tall .stage:has(.with-words) { display: flex; justify-content: center }
+  #table:has(.with-words) #beside { display: none }
   .what-moved { padding-inline: 12px }
 }
+.before .may { margin-inline-start: 0 }
+.before .line.quiet { font-size: 15px; line-height: 24px }
+.taken .what-moved .may { display: none }
+.taken .with-words { --under: 58px }
