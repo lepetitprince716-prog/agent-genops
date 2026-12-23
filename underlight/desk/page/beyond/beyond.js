@@ -123,15 +123,25 @@ export function beyondOver(version, name, width, card, away) {
 
   const option = its => {
     const ratio = its.either && size[1] > size[0] ? 1 / its.ratio : its.ratio, side = Math.sqrt(340 * ratio)
-    return h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(touched && shape === its.id), onclick: () => take(its) }, h('i', { style: `width:${side}px;height:${side / ratio}px` }), h('span', {}, say(`beyond.shape.${its.id}`)))
+    return h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(touched && !isStep() && shape === its.id), onclick: () => take(its) }, h('i', { style: `width:${side}px;height:${side / ratio}px` }), h('span', {}, say(`beyond.shape.${its.id}`)))
   }
+
+  /** Once more on every side, as far as the first time. */
+  function stepBack() {
+    const step = known.paper
+    paper = touched ? Object.fromEntries(SIDES.map(side => [side, paper[side] + step[side]])) : { ...step }
+    touched = true
+    settle()
+  }
+  const isStep = () => !touched || SIDES.every(side => paper[side] && paper[side] / known.paper[side] === paper.left / known.paper.left)
+  const back = () => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(isStep()), onclick: stepBack }, h('i', { class: 'farther' }), h('span', {}, say('beyond.step_back')))
 
   function draw() {
     fit()
     queueMicrotask(drawPens)
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('beyond.looking')))
     if (!slip.isConnected) beside.replaceChildren(slip, options, start_)
-    options.replaceChildren(...known.shapes.filter(one => one.outside).map(option))
+    options.replaceChildren(back(), ...known.shapes.filter(one => one.outside).map(option))
     start_.replaceChildren(...[known.clear && h('p', { class: 'line quiet' }, say('beyond.clear')), touched && act('undo', say('beyond.again'), { onclick: () => { touched = false; paper = none(); draw() } }), h('span', { class: 'quiet' }, takes(its())), button(say('desk.draw'), start, !ready(), its())].filter(Boolean))
   }
   const settle = () => { draw(); if (ready()) time() }

@@ -39,6 +39,8 @@
 }
 
 .choosing .shapes .opt { height: 60px; justify-content: flex-end }
+.choosing .farther { position: relative; width: 30px; height: 22px }
+.choosing .farther::after { content: ''; position: absolute; inset: 4px 7px; background: currentColor }
 .choosing .slip { min-height: 0 }
 .choosing > .slip, .choosing > .shapes, .choosing > .start { grid-column: 1 / -1 }
 
