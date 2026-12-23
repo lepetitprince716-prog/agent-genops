@@ -44,6 +44,7 @@ Read the card of the model in `models/` before the first word. It says which lan
 - [Krea 2](models/krea2.md): photographs, materials
 - [One marked place, with Anima](models/anima_place.md): when only that place of a picture is drawn anew
 - [One marked place, with MOSS-Image Edit](models/moss_place.md): when it is changed by an instruction
+- [What lies beyond the edge, with Anima](models/anima_beyond.md): when a picture gets larger and goes on around what is there
 - [A whole picture, with MOSS-Image Edit](models/moss_change.md), [FLUX.2 klein](models/klein_change.md) or [Qwen-Image 2.1](models/qwen_change.md): another place, season, hour or medium, by an instruction
 - [A picture that begins to move, with Wan 2.2](models/wan.md): a short clip from a finished picture, or [from words alone](models/wan_words.md)
 - [The colours of a drawing, with Anima](models/anima_colours.md): when it colours lines that are there already
