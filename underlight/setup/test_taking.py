@@ -97,6 +97,12 @@ class Taking(unittest.TestCase):
                     self.assertEqual("no page" in along, not piece.page)
                     self.assertEqual(command, f"`python cli.py take {part} --into <ComfyUI>`")
 
+    def test_the_test_of_a_tool_that_stays_home_stays_home(self):
+        self.take("setup", tests=True)
+        there = {file.name for file in (self.piece / "setup").glob("*.py")}
+        self.assertIn("test_setup.py", there)
+        self.assertEqual([name for name in there if name.startswith("test_") and (places.PACK / "setup" / name[5:]).exists() and name[5:] not in there], [])
+
     def test_the_links_of_a_readme_lead_somewhere(self):
         self.take("hub", "addons", tests=True)
         links = re.findall(r"\]\((?!#)([^)#]+)", (self.piece / "README.md").read_text("utf-8"))

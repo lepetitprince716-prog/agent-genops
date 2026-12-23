@@ -57,7 +57,8 @@ class Piece:
 
     def _takes(self, name: Path) -> bool:
         said, parts = name.as_posix(), name.parts
-        if "__pycache__" in parts or said.startswith(BUILDERS) or not self.tests and said.startswith(_NOT_NEEDED):
+        tested = name.with_name(name.name.removeprefix("test_")).as_posix()
+        if "__pycache__" in parts or said.startswith(BUILDERS) or tested.startswith(BUILDERS) or not self.tests and said.startswith(_NOT_NEEDED):
             return False
         if not self.tests and (name.name.startswith("test_") or "tests" in parts or "samples" in parts):
             return False
