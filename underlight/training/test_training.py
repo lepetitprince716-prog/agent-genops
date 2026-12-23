@@ -382,11 +382,11 @@ class Trained(Home):
             running.train_run(self.call, self.training.id, do="pause")
             self.until("paused", "done", "failed")
 
-    def until(self, *wanted, step=0):
+    def until(self, *wanted, step=0, why=None):
         end = time.monotonic() + 180
         while time.monotonic() < end:
             run = state.load(self.place).run
-            if run.state in wanted and run.step >= step:
+            if run.state in wanted and run.step >= step and why in (None, run.why):
                 return run
             time.sleep(0.1)
         self.fail(f"{run.state} at step {run.step}, wanted {wanted}: {(self.place / 'run' / 'keeper.txt').read_text(encoding='utf-8')[-500:]}")
@@ -491,7 +491,7 @@ class Trained(Home):
         plan = running.ways.plan
         with mock.patch.object(running.ways, "plan", lambda *given, **more: replace(plan(*given, **more), about=str(folder))):
             running.train_run(self.call, self.training.id)
-        self.assertEqual(running.sentence(self.call, self.until("starting")), self.call.say("training.run.preparing"))
+        self.assertEqual(running.sentence(self.call, self.until("starting", why="preparing")), self.call.say("training.run.preparing"))
         self.assertEqual(self.until("done", "failed").state, "done")
         self.assertIn("prepared", (self.place / "run" / "part1" / "log.txt").read_text(encoding="utf-8"))
 
