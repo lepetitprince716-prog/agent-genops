@@ -20,6 +20,7 @@ THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THR
 WATCHED = """
 import faulthandler, sys, unittest
 faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True)
+sys.path.insert(0, "")  # the Python that comes with ComfyUI's portable leaves the folder out
 class Loader(unittest.TestLoader):
     # A file that needs ComfyUI says so while it is imported. Named one by one, unittest would take that for a fault.
     def loadTestsFromName(self, name, module=None):
