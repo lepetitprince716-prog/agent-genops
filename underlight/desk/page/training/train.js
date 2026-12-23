@@ -86,6 +86,7 @@ function foot(data, going, fetching) {
   const repairs = wrong(data)?.repairs ?? [], [first] = repairs, helps = first && first.do !== 'train_run'
   const others = repairs.slice(helps ? 1 : 0).filter(repair => repair.do !== 'train_run').map(repair => quiet(repair.say, () => school.mend(repair)))
   // Going on is only offered where it can end otherwise than the last time.
+  const begin = () => { school.open = ''; act('train_run', { training: id }) }
   const again = !helps || repairs.some(repair => repair.do === 'train_run')
   if (run) return [
     h('p'),
@@ -97,8 +98,8 @@ function foot(data, going, fetching) {
   if (before?.needs.length) return [h('p', {}, say('training.page.needs.why')), main(say('training.page.fetch', { size: gigabytes(before.needs.reduce((sum, need) => sum + need.bytes, 0)) }), () => fetchAll(before.needs), Boolean(school.busy))]
   if (before?.trouble) return [h('p'), ...told(before.trouble).repairs.map(repair => main(repair.say, () => school.mend(repair)))]
   if (['running', 'ended'].includes(data.tried?.state)) return [h('p', {}, say('training.page.try.why')), main(say('training.page.stop_fetching'), () => act('stop_trying', { training: id }), Boolean(school.busy) || data.tried.state === 'ended')]
-  if (helps) return [h('p'), ...others, quiet(say('training.page.try'), () => act('train_try', { training: id })), main(first.say, () => school.mend(first), Boolean(school.busy))]
-  return [h('p', {}, say('training.page.stop_any_time')), before && quiet(say('training.page.try'), () => act('train_try', { training: id, again: data.tried?.state === 'done' })), main(say('training.page.train'), () => { school.open = ''; act('train_run', { training: id }) }, Boolean(school.busy) || !before)]
+  if (helps) return [h('p'), ...others, quiet(say('training.page.try'), () => act('train_try', { training: id })), again && quiet(say('training.page.train'), begin), main(first.say, () => school.mend(first), Boolean(school.busy))]
+  return [h('p', {}, say('training.page.stop_any_time')), before && quiet(say('training.page.try'), () => act('train_try', { training: id, again: data.tried?.state === 'done' })), main(say('training.page.train'), begin, Boolean(school.busy) || !before)]
 }
 
 /** One click for all that is missing: when the first has arrived, the next begins, and then the learning. */

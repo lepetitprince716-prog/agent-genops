@@ -5,7 +5,7 @@ from dataclasses import replace
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Repair, Trouble, operation
-from . import choosing, state, ways
+from . import choosing, running, state, ways
 from .recipes import Recipe, look
 from .trainers import about, old_settings, whole_looks
 from .trainers.about import About
@@ -49,7 +49,9 @@ def train_recipe(
 
 def _changed(call: Call, job: state.Training, **known: Any) -> state.Training:
     """What was tried or went wrong before counts for the old values only."""
-    return state.change(state.folder(call, job.id), lambda now: replace(now, run=None, tried=None, **known))
+    place = state.folder(call, job.id)
+    (place / running.TRY / "failed.json").unlink(missing_ok=True)
+    return state.change(place, lambda now: replace(now, run=None, tried=None, **known))
 
 
 def _hands(call: Call, job: state.Training, trainer: str, folder: str) -> dict[str, str] | None:

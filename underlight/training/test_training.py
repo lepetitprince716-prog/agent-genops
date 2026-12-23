@@ -445,7 +445,7 @@ class Trained(Home):
         self.assertEqual(self.tried().result["eased"], [])
 
     def test_the_page_follows_a_try_collects_what_it_found_and_can_end_it(self):
-        from underlight.training import on_the_page
+        from underlight.training import on_the_page, tuning
 
         page = replace(self.call, door="page")
         shown = lambda: on_the_page.open_training(page, self.training.id).result["tried"]
@@ -464,6 +464,8 @@ class Trained(Home):
             with contextlib.suppress(Trouble):
                 trying.train_try(page, self.training.id)
             self.assertEqual(shown()["state"], ends)
+            tuning.train_recipe(page, self.training.id, trainer="sd-scripts")
+            self.assertIsNone(shown(), "what a try told counts for the old choice only")
             os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
 
     def test_a_full_card_goes_down_the_ladder_and_says_so(self):
