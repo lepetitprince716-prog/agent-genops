@@ -242,5 +242,26 @@ class Shading(unittest.TestCase):
         self.assertEqual(stack(self.drawing.painted, self.layers, rgba).max(), 0)
 
 
+
+class OpenOutline(unittest.TestCase):
+    def test_an_animal_whose_outline_stays_open_does_not_take_the_colour_of_the_sky(self):
+        from scipy.ndimage import gaussian_filter
+        from underlight.flats.areas import find_areas
+
+        down, across = np.mgrid[0:600, 0:800]
+        body = ((across - 400) / 210) ** 2 + ((down - 300) / 130) ** 2
+        marks = np.zeros((600, 800, 4), np.float32)
+        marks[..., 3] = (np.abs(np.sqrt(body) - 1) < 0.012) & (across < 480)
+        guide = np.where((down > 330)[..., None], (0.70, 0.76, 0.38), (0.75, 0.87, 0.95)).astype(np.float32)
+        guide[230:330] = (0.70, 0.83, 0.86)
+        guide[290:330] = (0.70, 0.80, 0.62)
+        guide[body < 1] = (0.55, 0.22, 0.05)
+        guide[(body < 1) & (down > 350)] = (0.30, 0.16, 0.06)
+        guide = gaussian_filter(guide, (1.6, 1.6, 0))
+        painted = find_areas(marks, guide).picture((600, 800))
+        for (y, x), wanted in (((300, 400), (0.55, 0.22, 0.05)), ((60, 60), (0.75, 0.87, 0.95)), ((560, 60), (0.70, 0.76, 0.38))):
+            self.assertLess(np.abs(painted[y, x] - wanted).max(), 0.05)
+
+
 if __name__ == "__main__":
     unittest.main()

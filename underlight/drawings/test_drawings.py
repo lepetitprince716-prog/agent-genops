@@ -1,0 +1,185 @@
+from __future__ import annotations
+
+import json
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from underlight.cards import drawing as making
+from underlight.cards import shelf
+from underlight.circle import pixels
+from underlight.drawings import desk, files, kept, strokes_svg
+from underlight.drawings.laid import Laid
+from underlight.flats.areas import enlarged, find_areas
+from underlight.hub import Trouble, jobs, places, sheets
+from underlight.hub.call import Call
+from underlight.layers import read_psd
+from underlight.models import catalogue
+
+NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
+NODES |= json.loads((places.PACK / "cards" / "captured" / "object_info.json").read_text(encoding="utf-8"))
+BLUE = (40, 70, 200)
+
+
+def house(size: int = 400, paper: tuple[int, ...] = (238, 232, 220), ink: tuple[int, ...] = BLUE) -> Image.Image:
+    """A square house with a door, in blue crayon on yellowish paper."""
+    image = Image.new("RGB", (size * 4, size * 4), paper)
+    draw, unit = ImageDraw.Draw(image), size / 25
+    for box in ((5, 8, 20, 21), (10, 14, 14, 21)):
+        draw.rectangle([value * unit * 4 for value in box], outline=ink, width=round(unit * 2))
+    return image.resize((size, size), Image.Resampling.LANCZOS)
+
+
+class OnTheDesk(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        for name in ("input", "output"):
+            (self.root / name).mkdir()
+        self.comfy = mock.Mock()
+        self.comfy.get.side_effect = lambda path: {kind: NODES[kind]} if (kind := path.removeprefix("/object_info/")) in NODES else {"devices": [{"name": "none"}]}
+        self.call = Call("en", "page", places.Places(places.PACK, self.root, self.root / "user", self.root / "input", self.root / "output", {}), self.comfy)
+        self.addCleanup(self.layers_are_written)
+
+    def layers_are_written(self) -> None:
+        import threading
+
+        for thread in threading.enumerate():
+            if thread.name == "underlight layers":
+                thread.join(20)
+
+    def bring(self, image: Image.Image, name: str = "mine.png") -> sheets.Sheet:
+        image.save(self.root / "input" / name)
+        return sheets.read(self.call, desk.bring_drawing(self.call, name).result["sheet"])
+
+    def path(self, version: sheets.Version) -> Path:
+        return self.root / "output" / version.picture
+
+    def test_a_drawing_leaves_its_paper_and_keeps_its_colour(self) -> None:
+        paper = self.bring(house())
+        first, second = paper.versions
+        self.assertEqual((second.source, paper.now), (first.id, "v2"))
+        marks = pixels.read(files.clear_beside(self.path(second))).values
+        self.assertEqual(marks[60, 60, 3], 0)
+        line = marks[200, 80]
+        self.assertGreater(line[3], 200)
+        self.assertGreater(int(line[2]), int(line[0]) + 90)
+        self.assertEqual(np.asarray(Image.open(self.path(first)).convert("RGB")).tolist(), np.asarray(house()).tolist())
+
+    def test_a_picture_that_is_no_drawing_stays_as_it_is(self) -> None:
+        down, across = np.mgrid[0:200, 0:300]
+        photo = np.stack([across * 0.8, down * 1.2, 255 - across * 0.5], -1).clip(0, 255).astype(np.uint8)
+        paper = self.bring(Image.fromarray(photo))
+        self.assertEqual(len(paper.versions), 1)
+        self.assertEqual(pixels.read(self.path(paper.version())).values.tolist(), photo.tolist())
+        with self.assertRaises(Trouble) as told:
+            desk.open_colours(self.call, paper.id, "v1")
+        self.assertEqual((told.exception.code, told.exception.repairs[0].given["card"]), ("not_a_drawing", "picture_to_lines"))
+
+    def test_a_colour_is_set_by_number_then_by_colour_and_the_lines_stay(self) -> None:
+        paper = self.bring(house())
+        areas = desk.colour_areas(self.call, sheet=paper.id).result["areas"]
+        door = min(areas, key=lambda area: abs(area["at"][0] - 0.48) + abs(area["at"][1] - 0.7))["number"]
+        desk.colour_areas(self.call, {str(door): "#c23a2e", "#ffffff": "#F4E9D8"}, sheet=paper.id)
+        desk.colour_areas(self.call, {"#c23a2e": "#204060"}, sheet=paper.id)
+        self.layers_are_written()
+        coloured = sheets.read(self.call, paper.id).version()
+        picture = np.asarray(Image.open(self.path(coloured)).convert("RGB"))
+        self.assertEqual(picture[280, 192].tolist(), [0x20, 0x40, 0x60])
+        self.assertEqual(picture[160, 200].tolist(), [0xF4, 0xE9, 0xD8])
+        before = files.clear_beside(self.path(sheets.read(self.call, paper.id).version("v2"))).read_bytes()
+        self.assertEqual(files.clear_beside(self.path(coloured)).read_bytes(), before)
+        self.assertEqual([layer.name for layer in read_psd(self.path(coloured).with_suffix(".psd")).layers], ["Flats", "Lines"])
+        self.assertIn(self.path(coloured).with_suffix(".psd").name, [Path(piece.file).name for piece in coloured.pieces])
+
+    def test_what_cannot_be_coloured_is_said(self) -> None:
+        paper = self.bring(house())
+        for given, code in (({"77": "#ffffff"}, "unknown_area"), ({"1": "blue"}, "wrong_chart")):
+            with self.assertRaises(Trouble) as told:
+                desk.colour_areas(self.call, given, sheet=paper.id)
+            self.assertEqual(told.exception.code, code)
+
+    def test_the_page_reaches_only_the_input_folder(self) -> None:
+        house().save(self.root / "outside.png")
+        with self.assertRaises(Trouble):
+            desk.bring_drawing(self.call, str(self.root / "outside.png"))
+
+    def test_the_cards_send_the_lines_and_never_a_coloured_picture(self) -> None:
+        paper = self.bring(house())
+        desk.colour_areas(self.call, {"1": "#c23a2e"}, sheet=paper.id)
+        with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):
+            making.make(self.call, "a red house", card="flat_colours", model="words", sheet=paper.id, settings={"strength": 0.6, "palette": "#c23a2e #f4e9d8", "seed": 5})
+            making.make(self.call, "ink", card="picture_to_lines", model="photo", sheet=paper.id, settings={"picture": "v2", "detail": 0.3})
+        said = [[value for node in call.args[1].values() for value in node["inputs"].values()] for call in start.call_args_list]
+        for value in (f"underlight/drawing-{paper.id}.png [output]", 0.6, 5, "#c23a2e #f4e9d8"):
+            self.assertIn(value, said[0])
+        self.assertIn(0.3, said[1])
+
+    def test_the_colours_of_another_picture_become_the_palette(self) -> None:
+        stripes = np.zeros((90, 90, 3), np.uint8)
+        stripes[:30], stripes[30:60], stripes[60:] = (200, 40, 30), (30, 60, 160), (240, 230, 200)
+        other = self.bring(Image.fromarray(stripes), "stripes.png")
+        taken = desk._palette(self.call, other, "palette", other.id)
+        self.assertEqual(set(taken.values["palette"].split()), {"#c8281e", "#1e3ca0", "#f0e6c8"})
+
+
+class Files(unittest.TestCase):
+    def test_the_graph_loads_the_files_that_get_ready_downloads(self) -> None:
+        card = shelf.card("flat_colours")
+        loaded = {value for node in card.graph(card.choice("words"), {}).values() for value in node["inputs"].values() if isinstance(value, str) and value.endswith(".safetensors")}
+        self.assertEqual(loaded, {catalogue()["files"][file]["name"] for file in catalogue()["bundles"][card.choice("words").model]["files"]})
+
+    def test_flats_with_shadows_come_back_as_they_were_kept(self) -> None:
+        marks = np.zeros((90, 120, 4), np.float32)
+        marks[20:70, [30, 31, 80, 81], 3] = marks[[20, 21, 68, 69], 30:82, 3] = 1
+        guide = np.full((90, 120, 3), 0.9, np.float32)
+        guide[22:68, 32:80] = (0.7, 0.2, 0.1)
+        guide[50:68, 32:80] = (0.42, 0.12, 0.06)
+        from underlight.flats import shade
+
+        areas = find_areas(marks, guide)
+        laid = Laid(files.Drawing(marks), areas, shade(guide, areas.picture(), marks[..., 3]), True)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.png"
+            laid.save(path)
+            again, shadow = kept.read(path)
+            names = [(layer.name, layer.blend) for layer in read_psd(path.with_suffix(".psd")).layers]
+        self.assertEqual((again.labels.tolist(), again.colours[1:].tolist()), (areas.labels.tolist(), areas.colours[1:].tolist()))
+        self.assertEqual(shadow.shadow.shape, (90, 120, 3))
+        self.assertEqual(names, [("Flats", "normal"), ("Shadow", "multiply"), ("Light", "screen"), ("Lines", "normal")])
+
+    def test_sixteen_bits_stay_sixteen(self) -> None:
+        rng = np.random.default_rng(1)
+        values = (np.asarray(house(), np.uint16) * 257 - rng.integers(0, 200, (400, 400, 3))).clip(0, 65535).astype(np.uint16)
+        with tempfile.TemporaryDirectory() as folder:
+            path, target = Path(folder) / "deep.png", Path(folder) / "out.png"
+            pixels.write(path, pixels.Pixels(values))
+            files.keep(target, files.drawing(path))
+            self.assertEqual([pixels.read(one).values.dtype for one in (target, files.clear_beside(target))], [np.uint16] * 2)
+
+    def test_areas_grow_smoothly(self) -> None:
+        down, across = np.mgrid[0:60, 0:60]
+        large = enlarged((across > down).astype(np.int32) + 1, (600, 600))
+        down, across = np.mgrid[0:600, 0:600]
+        self.assertLess(((across > down) + 1 != large).mean(), 0.012)
+
+    def test_strokes_follow_the_middle_and_the_width_of_a_line(self) -> None:
+        cover = np.zeros((100, 200), np.float32)
+        cover[47:53, 20:180] = 1
+        drawn = strokes_svg.svg(cover)
+        self.assertEqual(drawn.count("<path"), 1)
+        x, y = map(float, re.search(r'd="M([\d.]+) ([\d.]+)', drawn).groups())
+        self.assertLess(abs(y - 49.5) + min(abs(x - 20), abs(x - 180)), 6)
+        self.assertLess(abs(float(re.search(r'stroke-width="([\d.]+)"', drawn)[1]) - 6), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

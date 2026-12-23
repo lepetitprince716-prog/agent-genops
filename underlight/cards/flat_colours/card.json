@@ -1,0 +1,50 @@
+{
+ "id": "flat_colours",
+ "envelope": "edit",
+ "takes": {
+  "idea": "words",
+  "drawing": "drawing",
+  "palette": "palette",
+  "areas": "areas",
+  "colours": "colours"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "strength",
+   "kind": "number",
+   "default": 1.0,
+   "low": 0,
+   "high": 1,
+   "step": 0.05
+  },
+  {
+   "id": "shadow",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "words",
+   "graph": "words.json",
+   "model": "colour-lines",
+   "writing": "anima_colours",
+   "reads": [
+    "en"
+   ],
+   "lead": "safe, flat color, ",
+   "smallest_card": 8
+  },
+  {
+   "id": "chart",
+   "graph": "chart.json",
+   "model": "",
+   "writing": ""
+  }
+ ]
+}

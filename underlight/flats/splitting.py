@@ -1,3 +1,5 @@
+import heapq
+
 import numpy as np
 from scipy import ndimage
 from scipy.sparse import coo_matrix
@@ -9,7 +11,9 @@ from .colour import oklab
 from .graph import compact, pairs, root
 
 _APART = 0.09
-_KINDS = 24
+_APART_LARGE = 0.055
+_LARGE = 0.01
+_KINDS = 40
 
 
 def split(
@@ -36,7 +40,7 @@ def split(
     surface = _surface(guide, labels, edge, size)
     kind = _materials(surface)
     parts = ndimage.median_filter(kind, 2 * int(round(1.5 * size)) + 1)
-    parts = _patches(labels, parts)
+    parts = _without_fringes(labels, _patches(labels, parts), size)
     return _join(labels, parts, surface, size)
 
 
@@ -84,7 +88,7 @@ def _materials(surface: np.ndarray) -> np.ndarray:
     leads: list[int] = []
     while len(leads) < _KINDS and left.max() > 1e-4 * len(points):
         leads.append(int(left.argmax()))
-        left[np.linalg.norm(colours - colours[leads[-1]], axis=1) < 0.6 * _APART] = 0
+        left[np.linalg.norm(colours - colours[leads[-1]], axis=1) < 0.4 * _APART] = 0
     away = np.linalg.norm(colours[:, None] - colours[leads], axis=2)
     return away.argmin(1).astype(np.uint8)[where.reshape(-1)].reshape(surface.shape[:2])
 
@@ -100,6 +104,26 @@ def _patches(labels: np.ndarray, kind: np.ndarray) -> np.ndarray:
     a, b = (np.concatenate(side) for side in zip(*links))
     graph = coo_matrix((np.ones(a.size, bool), (a, b)), (labels.size, labels.size))
     return connected_components(graph, directed=False)[1].reshape(height, width) + 1
+
+
+def _without_fringes(labels: np.ndarray, parts: np.ndarray, size: float) -> np.ndarray:
+    """A blurred edge gives a thin band of mixed colour. It would tie the two materials together, so each side takes its half."""
+    seam = np.zeros(labels.shape, bool)
+    down, across = parts[1:] != parts[:-1], parts[:, 1:] != parts[:, :-1]
+    seam[1:] |= down
+    seam[:-1] |= down
+    seam[:, 1:] |= across
+    seam[:, :-1] |= across
+    if not seam.any():
+        return parts
+    depth = np.zeros(int(parts.max()) + 1)
+    np.maximum.at(depth, parts.ravel(), ndimage.distance_transform_edt(~seam).ravel())
+    thin = (depth < 2.2 * size)[parts]
+    if not thin.any() or thin.all():
+        return parts
+    row, column = ndimage.distance_transform_edt(thin, return_distances=False, return_indices=True)
+    same = labels[row, column] == labels
+    return _patches(labels, np.where(thin & same, parts[row, column], parts))
 
 
 def _join(labels: np.ndarray, parts: np.ndarray, surface: np.ndarray, size: float) -> np.ndarray:
@@ -121,11 +145,12 @@ def _join(labels: np.ndarray, parts: np.ndarray, surface: np.ndarray, size: floa
     _, _, length = pairs(parts, np.ones_like(step), np.add)
     inside = owner[low] == owner[high]
     low, high, length = low[inside], high[inside], length[inside]
-    crisp = total[inside] / length
 
     parent = list(range(count))
-    order = np.argsort(crisp, kind="stable")
-    rows = list(zip(low[order].tolist(), high[order].tolist(), crisp[order].tolist()))
+    rows = list(zip(low.tolist(), high.tolist()))
+    around: list[dict[int, tuple[float, int]]] = [{} for _ in range(count)]
+    for (a, b), sharp, long in zip(rows, total[inside].tolist(), length.tolist()):
+        around[a][b] = around[b][a] = (sharp, long)
 
     def unite(a: int, b: int) -> None:
         whole = area[a] + area[b]
@@ -133,13 +158,30 @@ def _join(labels: np.ndarray, parts: np.ndarray, surface: np.ndarray, size: floa
         area[a] = whole
         parent[b] = a
 
-    for a, b, sharp in rows:
-        a, b = root(parent, a), root(parent, b)
-        if a == b:
+    def alike(a: int, b: int) -> bool:
+        apart, sharp = float(np.linalg.norm(tint[a] - tint[b])), around[a][b][0] / around[a][b][1]
+        if min(area[a], area[b]) > _LARGE * labels.size and sharp > 0.7 * apart:
+            return apart < _APART_LARGE
+        return apart < _APART or sharp < 0.6 * apart and apart < 1.4 * _APART
+
+    # The softest border goes first, and what two pieces share with a third is weighed together.
+    waiting = [(sharp / long, a, b) for (a, b), sharp, long in zip(rows, total[inside].tolist(), length.tolist())]
+    heapq.heapify(waiting)
+    while waiting:
+        soft, a, b = heapq.heappop(waiting)
+        if parent[a] != a or parent[b] != b or abs(around[a][b][0] / around[a][b][1] - soft) > 1e-9 or not alike(a, b):
             continue
-        apart = float(np.linalg.norm(tint[a] - tint[b]))
-        if apart < _APART or sharp < 0.6 * apart:
-            unite(a, b)
+        if len(around[a]) < len(around[b]):
+            a, b = b, a
+        unite(a, b)
+        del around[a][b]
+        for other, (sharp, long) in around[b].items():
+            if other == a:
+                continue
+            before = around[a].get(other, (0.0, 0))
+            around[a][other] = around[other][a] = joined = (before[0] + sharp, before[1] + long)
+            del around[other][b]
+            heapq.heappush(waiting, (joined[0] / joined[1], *sorted((a, other))))
     # Thin fringes come from blur along an edge, not from a painted shape.
     depth = np.zeros(count)
     merged = np.array([root(parent, node) for node in range(count)])
@@ -150,7 +192,7 @@ def _join(labels: np.ndarray, parts: np.ndarray, surface: np.ndarray, size: floa
     if seam.any():
         np.maximum.at(depth, whole.ravel(), ndimage.distance_transform_edt(~seam).ravel())
     small = (area < 40 * size**2) | (depth < 2.2 * size)
-    for a, b, _ in sorted(rows, key=lambda row: min(area[row[0]], area[row[1]])):
+    for a, b in sorted(rows, key=lambda row: min(area[row[0]], area[row[1]])):
         a, b = root(parent, a), root(parent, b)
         if a != b and (small[a] or small[b]):
             if small[a]:

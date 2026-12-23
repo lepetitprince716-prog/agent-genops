@@ -89,6 +89,9 @@ class Sheet:
 
 
 def kind_of(file: str) -> Kind:
+    """`.clear.png` is the picture beside it once more, with nothing behind it. Nobody needs to look at it twice."""
+    if file.lower().endswith(".clear.png"):
+        return "other"
     return next((kind for kind, endings in _KINDS.items() if file.lower().endswith(endings)), "other")
 
 

@@ -7,12 +7,12 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..trace.files import Drawing
-from ..trace.nodes import DrawingType, place, texts
+from ..flats.areas import find_areas, of_hex
+from ..flats.shading import shade as shade_of
 from . import chart, kept
-from .areas import find_areas
+from .files import Drawing
 from .laid import Laid, sized
-from .shading import shade as shade_of
+from .line_nodes import DrawingType, place, texts
 
 LaidType = io.Custom("UNDERLIGHT_FLATS")
 
@@ -29,6 +29,7 @@ class LayFlats(io.ComfyNode):
                 DrawingType.Input("drawing"),
                 io.Image.Input("coloured", optional=True, tooltip="The drawing as a model coloured it."),
                 io.Boolean.Input("shadow", default=False, tooltip="Show the shadows of the coloured picture too. The PSD has them either way."),
+                io.String.Input("palette", default="", tooltip="Use only these colours, such as #c23a2e #f4e9d8. Empty uses those of the coloured picture."),
                 io.String.Input("areas", default="", tooltip="Areas that were found before. Empty finds them."),
                 io.String.Input("colours", default="{}", tooltip='{"3": "#c23a2e"} paints area 3. {"#ffffff": "#f4e9d8"} changes every area of that colour.'),
             ],
@@ -36,12 +37,14 @@ class LayFlats(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, drawing: Drawing, shadow: bool, areas: str, colours: str, coloured: torch.Tensor | None = None) -> io.NodeOutput:
+    def execute(cls, drawing: Drawing, shadow: bool, palette: str, areas: str, colours: str, coloured: torch.Tensor | None = None) -> io.NodeOutput:
         guide = coloured[0, ..., :3].float().cpu().numpy() if coloured is not None else None
+        only = np.stack([of_hex(colour) for colour in palette.lower().split()]) / 255 if palette.strip() else None
         if areas:
-            found, shade = kept.read(Path(folder_paths.get_annotated_filepath(areas)))
+            path = Path(folder_paths.get_annotated_filepath(areas))
+            found, shade = kept.read(path.with_name(path.name.removesuffix(kept.AREAS) + ".png"))
         else:
-            found, shade = find_areas(drawing.marks, guide), None
+            found, shade = find_areas(drawing.marks, guide, only), None
             if guide is not None:
                 shape = found.labels.shape
                 shade = shade_of(sized(guide, shape), found.picture(), sized(drawing.marks[..., 3:].repeat(3, 2), shape)[..., 0])

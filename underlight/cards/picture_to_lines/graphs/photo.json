@@ -1,0 +1,119 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "detail": [
+    "trace.detail"
+   ],
+   "weight": [
+    "trace.weight"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": []
+   },
+   "trace": {
+    "parts": [
+     "trace"
+    ],
+    "title": "card.trace",
+    "at": [
+     420,
+     120
+    ],
+    "size": [
+     360,
+     240
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": [
+     {
+      "control": "detail",
+      "label": "detail"
+     },
+     {
+      "control": "weight",
+      "label": "weight"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     870,
+     0
+    ],
+    "names": {
+     "drawing": "drawing"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "trace": "part.trace",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "trace": {
+  "class_type": "UnderlightLines",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "kind": "photo",
+   "detail": 0.5,
+   "weight": 0.5
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveLines",
+  "inputs": {
+   "drawing": [
+    "trace",
+    0
+   ],
+   "strokes": true,
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

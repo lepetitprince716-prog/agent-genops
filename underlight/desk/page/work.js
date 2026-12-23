@@ -36,7 +36,7 @@ view(() => {
   const begun = drawnFromWords(version)
   const [group, before] = [version, begun].map(wanted => wanted ? groups(desk.sheet.versions).find(found => found.includes(wanted)) : [])
   const laid = fill(came, [spoken(), desk.sheet?.id, desk.depth, version, [...before, ...group].map(other => [other.id, other.picture])], () => version && [
-    version !== begun && [thumbs(desk.sheet, before), h('p', { class: 'said' }, h('span', {}, version.idea))],
+    version !== begun && [thumbs(desk.sheet, before), version.idea && h('p', { class: 'said' }, h('span', {}, version.idea))],
     added(version),
     desk.depth === 'more' && version.prompt !== version.idea && h('p', { class: 'read' }, version.prompt),
     group.length > 1 && thumbs(desk.sheet, group)

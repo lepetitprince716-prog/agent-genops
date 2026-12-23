@@ -1,0 +1,21 @@
+{
+ "card.picture_to_lines.name": "图变线稿",
+ "card.picture_to_lines.promise": "照着一张图或照片描出干净的墨线：白底、透明底，还有矢量软件能改的笔画。",
+ "card.picture_to_lines.kind": "这张图是",
+ "card.picture_to_lines.model.drawn": "画出来的",
+ "card.picture_to_lines.model.photo": "拍出来的照片",
+ "card.picture_to_lines.how": "No words are needed: idea is what the person said. It runs on the processor. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how many of the faint lines come along. weight 0 to 1: how thick and dark.",
+ "card.picture_to_lines.detail": "细节",
+ "card.picture_to_lines.weight": "线条粗细",
+ "card.picture_to_lines.picture": "原图",
+ "card.picture_to_lines.unused": "没用到",
+ "card.picture_to_lines.drawing": "线稿",
+ "card.picture_to_lines.result": "线稿",
+ "card.picture_to_lines.words": "文字",
+ "card.picture_to_lines.card.picture": "原图",
+ "card.picture_to_lines.card.trace": "描线",
+ "card.picture_to_lines.card.result": "线稿",
+ "card.picture_to_lines.part.picture": "原图",
+ "card.picture_to_lines.part.trace": "描线",
+ "card.picture_to_lines.part.save": "存成白底、透明底和笔画"
+}

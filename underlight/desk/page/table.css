@@ -24,6 +24,8 @@
 .lamped .on-top { display: block; padding-bottom: 12px }
 .lettered { --room-x: 28px; width: min(100cqw - 2 * var(--side), 1240px); height: calc(100cqh - var(--room-y)) }
 .lettered .on-top { display: block; height: 100%; padding-bottom: 14px }
+.coloured { --foot: 236px; --room-y: 50px }
+.coloured .on-top { display: block; padding-bottom: 12px }
 .under-1 { transform: rotate(-2.1deg); cursor: pointer }
 .under-2 { transform: rotate(-4.2deg); cursor: pointer }
 .lamped .under-1 { transform: rotate(-.8deg) }
@@ -45,10 +47,14 @@
 .sheet footer :is(button, .button) { white-space: nowrap; padding-inline: clamp(10px, 2cqw, 18px) }
 .sheet footer p { margin-inline-end: auto; font-variant-numeric: tabular-nums }
 .sheet footer a { margin-inline-start: auto }
+.sheet footer a + a { margin-inline-start: 0 }
 .sheet button, .sheet .button, .note button { background: #DCEAE6; color: var(--ink) }
 .sheet button:hover, .sheet .button:hover, .note button:hover { background: #C9DDD7 }
 .sheet .main, .note .main, .proposal .main { background: var(--ink); color: #FFFFFF }
 .sheet .main:hover, .note .main:hover, .proposal .main:hover:not(:disabled) { background: #34484F }
+
+.bring { align-self: flex-start; margin-top: 14px }
+.dropping { position: fixed; inset: auto 0 40px; margin: auto; width: max-content; max-width: calc(100vw - 32px); z-index: 5; padding: 16px 26px; border-radius: 6px; background: var(--you); color: var(--you-ink); font-size: 18px; font-weight: 600; text-align: center; pointer-events: none; box-shadow: 0 14px 40px rgb(0 0 0 / .5) }
 
 #notes { grid-area: 1 / 2; align-self: end; z-index: 2; padding: 0 20px 34px; display: grid; justify-items: center; gap: 14px; pointer-events: none }
 .first #notes { grid-area: 1 / 1 / 3 / 3 }
@@ -91,10 +97,12 @@
 .later:hover:not(:disabled) { background: none; color: var(--ink) }
 
 @media (max-width: 1000px) {
+  .bring { order: 2; margin: 0 }
   #table { container-type: inline-size; padding: 34px 0; border-radius: 18px }
   #notes { position: fixed; inset: auto 0 0; padding: 0 14px 14px }
   .stack { --room-x: 64px; --wide: min(100cqw - 2 * var(--side) - var(--room-x), 62dvh * var(--shape)) }
   .lettered { height: calc(100dvh - 92px) }
+  .coloured { --wide: min(100cqw - 2 * var(--side) - var(--room-x), max(100dvh - 450px, 300px) * var(--shape)) }
 }
 @media (max-width: 1000px) { #first { margin-top: 0 }  .said-so { overflow: visible } }
 @media (max-width: 760px) {

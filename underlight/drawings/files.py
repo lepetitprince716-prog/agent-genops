@@ -2,25 +2,26 @@
 from __future__ import annotations
 
 import io
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageCms
 
 from ..circle import pixels
-from .api import from_paper, trace
+from ..trace import from_paper, trace
 
 CLEAR = ".clear.png"
 
 
 @dataclass(frozen=True)
 class Drawing:
-    """`marks` is straight-alpha RGBA from 0 to 1. `deep` says that the file had 16 bits per colour."""
+    """`marks` is straight-alpha RGBA from 0 to 1. `deep` says that the file had 16 bits per colour. `profile` is empty for sRGB."""
 
     marks: np.ndarray
     deep: bool = False
     dots: tuple[float, float] | None = None
+    profile: bytes = b""
 
     @property
     def on_white(self) -> np.ndarray:
@@ -37,17 +38,17 @@ def clear_beside(path: Path) -> Path:
 
 
 def picture(path: Path) -> Drawing:
-    """Any picture file, in sRGB."""
+    """Any picture file, in sRGB when it has 8 bits. One with 16 keeps its own profile."""
     if path.suffix.lower() == ".psd":
         from ..layers import flatten, read_psd
 
         document = read_psd(path)
         return Drawing(flatten(document), dots=(document.dpi, document.dpi))
     found = pixels.read(path)
-    colours = _in_srgb(found)
+    colours, profile = _in_srgb(found)
     clear = found.values.shape[2] in (2, 4)
     alpha = found.values[..., -1:].astype(np.float32) / found.most if clear else np.ones(colours.shape[:2] + (1,), np.float32)
-    return Drawing(np.concatenate([colours, alpha], 2), found.most > 255, found.dots)
+    return Drawing(np.concatenate([colours, alpha], 2), found.most > 255, found.dots, profile)
 
 
 def drawing(path: Path) -> Drawing | None:
@@ -59,14 +60,14 @@ def drawing(path: Path) -> Drawing | None:
         return found
     rgb = found.on_white
     if (rgb.min(2) > 0.999).mean() > 0.3:
-        return Drawing(_off_white(rgb), found.deep, found.dots)
+        return replace(found, marks=_off_white(rgb))
     taken = from_paper(rgb)
-    return Drawing(taken.marks, found.deep, found.dots) if taken else None
+    return replace(found, marks=taken.marks) if taken else None
 
 
 def inked(path: Path, kind: str, detail: float, weight: float) -> Drawing:
     """Clean ink drawn after the picture."""
-    from .api import ink
+    from ..trace import ink
 
     found = picture(path)
     return Drawing(ink(trace(found.on_white, kind, detail, weight)), found.deep, found.dots)
@@ -81,7 +82,7 @@ def keep(path: Path, drawn: Drawing, texts: dict[str, str] | None = None) -> Non
 def write(path: Path, colours: np.ndarray, like: Drawing, texts: dict[str, str] | None = None) -> None:
     kind = np.uint16 if like.deep else np.uint8
     values = np.rint(np.clip(colours, 0, 1).astype(np.float64) * np.iinfo(kind).max).astype(kind)
-    pixels.write(path, pixels.Pixels(values, dots=like.dots, texts=texts or {}))
+    pixels.write(path, pixels.Pixels(values, profile=like.profile, dots=like.dots, texts=texts or {}))
 
 
 def _off_white(rgb: np.ndarray) -> np.ndarray:
@@ -91,14 +92,16 @@ def _off_white(rgb: np.ndarray) -> np.ndarray:
     return np.concatenate([colour.clip(0, 1), cover], 2).astype(np.float32)
 
 
-def _in_srgb(found: pixels.Pixels) -> np.ndarray:
-    if not found.profile or found.values.dtype != np.uint8 or found.values.shape[2] < 3:
-        return found.shares()
+def _in_srgb(found: pixels.Pixels) -> tuple[np.ndarray, bytes]:
+    if not found.profile or found.values.shape[2] < 3:
+        return found.shares(), b""
+    if found.most > 255:
+        return found.shares(), found.profile
     try:
         own = ImageCms.ImageCmsProfile(io.BytesIO(found.profile))
         if "sRGB" in ImageCms.getProfileDescription(own):
-            return found.shares()
+            return found.shares(), b""
         image = ImageCms.profileToProfile(Image.fromarray(found.values[..., :3]), own, ImageCms.createProfile("sRGB"), outputMode="RGB")
     except (ImageCms.PyCMSError, OSError):
-        return found.shares()
-    return np.asarray(image, np.float32) / 255
+        return found.shares(), b""
+    return np.asarray(image, np.float32) / 255, b""

@@ -1,0 +1,13 @@
+{
+ "drawings.next.drawing": "Look at it. The marks stand on white now; the paper is gone. If anything of the drawing is missing, the version before is the file as it came. Colour it with flat_colours or colour_areas when the person wants that.",
+ "drawings.next.picture": "No drawing on paper was found, so the picture is as it came. Look at it.",
+ "drawings.next.look": "Look whether the colours sit where they should.",
+ "drawings.next.colour": "The numbers are on the picture. Set as many colours as you like in one call; colours not named stay.",
+ "trouble.not_a_drawing": "This is a picture without lines of its own to colour under. Its lines can be drawn first.",
+ "trouble.not_a_drawing.make": "Draw its lines",
+ "trouble.unknown_area": "There is no area {given}. They are numbered from 1 to {count}.",
+ "trouble.unknown_area.colour_areas": "Show the numbers",
+ "trouble.wrong_chart.colour_areas": "Show the numbers",
+ "trouble.no_such_picture.bring_drawing": "Choose another file",
+ "trouble.wrong_chart": "Colours are written like {{\"3\": \"#c23a2e\"}}: the number of an area or its colour now, then the new colour. This does not fit: {given}."
+}

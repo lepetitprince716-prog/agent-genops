@@ -1,0 +1,21 @@
+{
+ "card.picture_to_lines.name": "그림을 선화로",
+ "card.picture_to_lines.promise": "그림이나 사진을 따라 흰 바탕에 깨끗한 펜선을 뜹니다. 투명 배경과 벡터 프로그램용 획도 함께 나와요.",
+ "card.picture_to_lines.kind": "원본",
+ "card.picture_to_lines.model.drawn": "그린 그림",
+ "card.picture_to_lines.model.photo": "사진",
+ "card.picture_to_lines.how": "No words are needed: idea is what the person said. It runs on the processor. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how many of the faint lines come along. weight 0 to 1: how thick and dark.",
+ "card.picture_to_lines.detail": "세부",
+ "card.picture_to_lines.weight": "선 굵기",
+ "card.picture_to_lines.picture": "원본 그림",
+ "card.picture_to_lines.unused": "쓰지 않음",
+ "card.picture_to_lines.drawing": "선화",
+ "card.picture_to_lines.result": "선화",
+ "card.picture_to_lines.words": "글",
+ "card.picture_to_lines.card.picture": "원본 그림",
+ "card.picture_to_lines.card.trace": "선 뜨기",
+ "card.picture_to_lines.card.result": "선화",
+ "card.picture_to_lines.part.picture": "원본 그림",
+ "card.picture_to_lines.part.trace": "선 뜨기",
+ "card.picture_to_lines.part.save": "흰 바탕, 투명, 획으로 저장"
+}

@@ -1,0 +1,18 @@
+# trace: lines from pictures, and marks from paper
+
+| Function | What it does |
+|---|---|
+| `from_paper(scan)` | a scan or a phone photo of a drawing: finds the sheet, lays it straight, crops it, evens the light and lifts the marks as they are. `None` when the picture is no drawing on paper |
+| `trace(picture, kind, detail, weight)` | clean ink drawn after a picture: `drawn`, `photo` or `manga` |
+| `lift(scan)` | only the last step of `from_paper`, for a sheet that lies straight already |
+| `ink(cover)` | lines as black marks with nothing behind them |
+
+Pictures are float RGB from 0 to 1. Nothing here needs a model or a graphics card; `net.py` can add a line network when its weights are there.
+
+## What bites
+
+- A dark shape on a sheet looks like a sheet on a dark table. `sheet.py` therefore asks that the paper is not much darker than what lies around it.
+- Lifting keeps pencil as pencil and blue as blue. Tracing draws new lines. A person's own drawing is lifted, never traced, unless they ask for ink.
+- Finding the sheet takes 1 to 3 s and lifting 1 to 4 s for 8 to 10 megapixels.
+
+`python underlight/check.py trace`

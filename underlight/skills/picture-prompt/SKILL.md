@@ -42,6 +42,7 @@ Read the card of the model in `models/` before the first word. It says which lan
 - [MOSS-Image](models/moss.md): nearly anything, lettering
 - [Krea 2](models/krea2.md): photographs, materials
 - [One marked place, with Anima](models/anima_place.md): when only that place of a picture is drawn anew
+- [The colours of a drawing, with Anima](models/anima_colours.md): when it colours lines that are there already
 
 No card for this model? Newer models read whole sentences. The anime models of the SDXL family (Illustrious, NoobAI, Pony) read short tags separated by commas. If you can look things up, read what its maker wrote about prompts. Say that you are working without a card.
 

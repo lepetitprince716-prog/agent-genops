@@ -1,0 +1,13 @@
+{
+ "drawings.next.drawing": "看一下。笔迹现在在白底上，纸已经去掉。缺了什么的话，前一版就是原文件。对方想上色时，用 flat_colours 或 colour_areas。",
+ "drawings.next.picture": "没认出纸上的画，所以图保持原样。看一下。",
+ "drawings.next.look": "看看颜色是不是都在该在的地方。",
+ "drawings.next.colour": "图上写着编号。一次可以改很多颜色，没提到的保持不变。",
+ "trouble.not_a_drawing": "这张图没有能在下面铺色的线。可以先把线描出来。",
+ "trouble.not_a_drawing.make": "描出线稿",
+ "trouble.unknown_area": "没有编号为 {given} 的色块。编号从 1 到 {count}。",
+ "trouble.unknown_area.colour_areas": "看编号",
+ "trouble.wrong_chart.colour_areas": "看编号",
+ "trouble.no_such_picture.bring_drawing": "换一个文件",
+ "trouble.wrong_chart": "颜色要写成 {{\"3\": \"#c23a2e\"}}：色块编号或它现在的颜色，再写新颜色。这一处不对：{given}。"
+}

@@ -1,0 +1,134 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "drawing": [
+    "picture.image"
+   ],
+   "areas": [
+    "flats.areas"
+   ],
+   "colours": [
+    "flats.colours"
+   ],
+   "shadow": [
+    "flats.shadow"
+   ],
+   "palette": [
+    "flats.palette"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": []
+   },
+   "flats": {
+    "parts": [
+     "take",
+     "flats"
+    ],
+    "title": "card.flats",
+    "at": [
+     420,
+     100
+    ],
+    "size": [
+     380,
+     300
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused",
+     "UNDERLIGHT_DRAWING": "drawing",
+     "UNDERLIGHT_FLATS": "result",
+     "STRING": "words"
+    },
+    "show": [
+     {
+      "control": "colours",
+      "label": "colours"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     0
+    ],
+    "names": {
+     "flats": "result"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "take": "part.take",
+   "flats": "part.flats",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "take": {
+  "class_type": "UnderlightTakeDrawing",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "marks": "own",
+   "megapixels": 1.0
+  }
+ },
+ "flats": {
+  "class_type": "UnderlightFlats",
+  "inputs": {
+   "drawing": [
+    "take",
+    0
+   ],
+   "shadow": false,
+   "palette": "",
+   "areas": "",
+   "colours": "{}"
+  }
+ },
+ "save": {
+  "class_type": "UnderlightSaveFlats",
+  "inputs": {
+   "flats": [
+    "flats",
+    0
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

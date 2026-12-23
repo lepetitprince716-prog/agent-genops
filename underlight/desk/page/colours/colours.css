@@ -1,0 +1,52 @@
+:host { display: block; color-scheme: light; container-type: inline-size; color: var(--ink, #1F2D33); font: 16px/1.4 var(--body, system-ui, sans-serif) }
+* { box-sizing: border-box; margin: 0; min-width: 0 }
+[hidden] { display: none !important }
+
+.stage { position: relative; aspect-ratio: var(--shape, 1); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; outline-offset: 4px; background: #FFFFFF; border-radius: 2px }
+.stage.picking { cursor: crosshair }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 2px; opacity: 0; transition: opacity .2s }
+.stage.open canvas { opacity: 1 }
+.told { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 16px; border-radius: 6px; background: var(--you, #FFD84A); color: var(--you-ink, #3A2C00); font-weight: 600; text-align: center; text-wrap: balance; pointer-events: none }
+
+.hand { display: grid; gap: 8px; padding-top: 10px }
+.chart { display: flex; gap: 8px; overflow-x: auto; padding: 5px 5px 8px; margin: -5px -5px -4px; scrollbar-width: thin }
+.chart button { flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; background: var(--colour); box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
+.chart button:hover:not(:disabled) { background: var(--colour); transform: scale(1.08) }
+.chart [aria-checked=true] { box-shadow: 0 0 0 2px var(--paper, #FBFDFB), 0 0 0 5px var(--ink, #1F2D33) }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px }
+
+button, .mix { font: inherit; color: inherit; border: 0; border-radius: 6px; min-height: 40px; padding: 0 14px; background: #DCEAE6; cursor: pointer }
+button:hover:not(:disabled), .mix:hover { background: #C9DDD7 }
+button:disabled { opacity: .5; cursor: default }
+button[aria-pressed=true] { background: var(--ink, #1F2D33); color: #FFFFFF }
+.mix { position: relative; display: flex; align-items: center; gap: 10px }
+.mix::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: var(--colour); box-shadow: inset 0 0 0 1px rgb(31 45 51 / .28) }
+.mix input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.mix:has(:focus-visible) { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+.end { display: flex; gap: 8px; margin-inline-start: auto }
+#keep, #go { background: var(--ink, #1F2D33); color: #FFFFFF; font-weight: 600; padding: 0 20px }
+#keep:hover:not(:disabled), #go:hover:not(:disabled) { background: #34484F }
+:focus-visible { outline: 3px solid var(--pencil, #2F6FD6); outline-offset: 2px }
+
+.ask { display: grid; gap: 2px 8px; grid-template-columns: 1fr auto; align-items: center; padding-top: 2px }
+.ask > label { font-size: 15px; color: var(--ink-soft, #4B5E65) }
+.line { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 8px; align-items: end }
+textarea { flex: 1; font: inherit; color: var(--you-ink, #3A2C00); background: var(--you, #FFD84A); border: 0; border-radius: 4px; padding: 9px 12px; min-height: 40px; max-height: 96px; resize: none }
+.much { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-soft, #4B5E65) }
+.ruler { display: grid; grid-template-columns: 0 110px 0 3em; align-items: center; min-height: 32px }
+.ruler input { width: 100%; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: none; border: 0; border-radius: 4px; text-align: end }
+.track { position: relative; height: 32px; cursor: pointer; touch-action: none; border-radius: 4px }
+.track::before { content: ''; position: absolute; inset: 15px 0 auto; height: 2px; border-radius: 1px; background: #9DB3B1 }
+.track i { position: absolute; top: 50%; border-radius: 50% }
+.dot { left: calc(var(--dot) * 100%); width: 8px; height: 8px; margin: -4px; background: #7C9794 }
+.way { left: calc(var(--begin) * 100%); width: calc(var(--long) * 100%); height: 4px; margin-top: -2px; border-radius: 2px !important; background: var(--ink, #1F2D33) }
+.knob { left: calc(var(--at) * 100%); width: 18px; height: 18px; margin: -9px; background: #FFFFFF; box-shadow: 0 0 0 2.5px var(--ink, #1F2D33) }
+
+@container (max-width: 480px) {
+  button, .mix { padding: 0 11px }
+  .ask { grid-template-columns: 1fr }
+  .much { grid-row: 3 }
+  .end { width: 100% }
+  #keep { flex: 1 }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

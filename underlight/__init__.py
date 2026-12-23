@@ -8,6 +8,7 @@ from . import (
     desk,
     doctor,
     drawers,
+    drawings,
     light,
     models,
     packs,

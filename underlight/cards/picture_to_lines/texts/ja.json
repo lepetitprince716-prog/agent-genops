@@ -1,0 +1,21 @@
+{
+ "card.picture_to_lines.name": "絵を線画に",
+ "card.picture_to_lines.promise": "絵や写真から白地にきれいなペン線を起こします。背景が透明なものと、ベクターソフトで直せる線も一緒に。",
+ "card.picture_to_lines.kind": "元の絵",
+ "card.picture_to_lines.model.drawn": "描いた絵",
+ "card.picture_to_lines.model.photo": "写真",
+ "card.picture_to_lines.how": "No words are needed: idea is what the person said. It runs on the processor. A pencil drawing on paper that should stay pencil is not for this card: use bring_drawing. detail 0 to 1: how many of the faint lines come along. weight 0 to 1: how thick and dark.",
+ "card.picture_to_lines.detail": "細かさ",
+ "card.picture_to_lines.weight": "線の太さ",
+ "card.picture_to_lines.picture": "元の絵",
+ "card.picture_to_lines.unused": "使いません",
+ "card.picture_to_lines.drawing": "線画",
+ "card.picture_to_lines.result": "線画",
+ "card.picture_to_lines.words": "ことば",
+ "card.picture_to_lines.card.picture": "元の絵",
+ "card.picture_to_lines.card.trace": "線を起こす",
+ "card.picture_to_lines.card.result": "線画",
+ "card.picture_to_lines.part.picture": "元の絵",
+ "card.picture_to_lines.part.trace": "線を起こす",
+ "card.picture_to_lines.part.save": "白地・透明・ストロークで保存"
+}

@@ -343,7 +343,7 @@
     "easy_memory_gb": 16
    },
    "files": [
-    "anima-base",
+    "anima-turbo",
     "qwen3-06b",
     "qwen-image-vae",
     "anima-lllite-anytest"

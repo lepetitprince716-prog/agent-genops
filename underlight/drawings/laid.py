@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ..trace import files
+from . import files
 from . import kept
-from .areas import Areas
-from .shading import Shade
+from ..flats.areas import Areas
+from ..flats.shading import Shade
 
 
 @dataclass(frozen=True)
@@ -38,19 +38,28 @@ class Laid:
         return body * (1 - cover) + self.drawing.marks[..., :3] * cover
 
     def save(self, path: Path, texts: dict[str, str] | None = None) -> list[Path]:
-        from ..layers import Layer, write_psd
-
+        """The picture and the PSD. What a later change of colour needs is laid beside them."""
         layers = self.layers()
         files.write(path, self.picture(layers), self.drawing, texts)
         files.write(files.clear_beside(path), self.drawing.marks, self.drawing)
+        kept.write(path, self.areas, self.shade, self.drawing.marks)
+        return [path, files.clear_beside(path), self.save_layers(path, layers)]
+
+    def save_layers(self, path: Path, layers: dict[str, np.ndarray] | None = None) -> Path:
+        from ..layers import Layer, write_psd
+
         solid = np.ones(self.drawing.marks.shape[:2] + (1,), np.float32)
         blends = {"Flats": "normal", "Shadow": "multiply", "Light": "screen"}
-        stack = [Layer(name, np.concatenate([pixels, solid], 2), blend=blends[name], visible=name == "Flats" or self.shaded) for name, pixels in layers.items()]
-        write_psd(path.with_suffix(".psd"), self.drawing.size, [*stack, Layer("Lines", self.drawing.marks)], dpi=(self.drawing.dots or (300,))[0])
-        return [path, files.clear_beside(path), path.with_suffix(".psd"), *kept.write(path, self.areas, self.shade)]
+        stack = [Layer(name, np.concatenate([pixels, solid], 2), blend=blends[name], visible=name == "Flats" or self.shaded) for name, pixels in (layers or self.layers()).items()]
+        target = path.with_suffix(".psd")
+        draft = target.with_name(target.name + ".new")
+        write_psd(draft, self.drawing.size, [*stack, Layer("Lines", self.drawing.marks)], dpi=(self.drawing.dots or (300,))[0], icc=self.drawing.profile or None)
+        draft.replace(target)
+        return target
 
 
 def sized(layer: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Smaller or larger. Whatever is smaller is averaged, so thin lines stay."""
     if layer.shape[:2] == shape:
         return layer
     image = Image.fromarray(np.rint(layer * 255).astype(np.uint8)).resize(shape[::-1], Image.Resampling.BILINEAR)

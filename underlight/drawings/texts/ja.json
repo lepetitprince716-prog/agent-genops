@@ -1,0 +1,13 @@
+{
+ "drawings.next.drawing": "見てください。線は白地にのっていて、紙は消えています。足りないものがあれば、一つ前の版が元のファイルです。色をつけるなら flat_colours か colour_areas を使います。",
+ "drawings.next.picture": "紙に描いた絵とは見えなかったので、そのまま置きました。見てください。",
+ "drawings.next.look": "色が正しい場所にあるか見てください。",
+ "drawings.next.colour": "番号は絵の上にあります。一度にいくつでも変えられ、書かなかった色はそのままです。",
+ "trouble.not_a_drawing": "この絵には、下に色を敷ける線がありません。先に線を起こせます。",
+ "trouble.not_a_drawing.make": "線を起こす",
+ "trouble.unknown_area": "{given} 番の場所はありません。番号は 1 から {count} までです。",
+ "trouble.unknown_area.colour_areas": "番号を見る",
+ "trouble.wrong_chart.colour_areas": "番号を見る",
+ "trouble.no_such_picture.bring_drawing": "別のファイルを選ぶ",
+ "trouble.wrong_chart": "色は {{\"3\": \"#c23a2e\"}} のように、場所の番号か今の色、次に新しい色を書きます。ここが合いません：{given}"
+}
