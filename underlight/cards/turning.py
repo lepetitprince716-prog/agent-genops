@@ -12,7 +12,7 @@ AT_ONCE = 5
 OUTSIDE = 5
 """So many rulers and lists can be seen and turned at once. A size counts as one, each worn style as one, the seed not at all."""
 _LAST = "Empty: the last one."
-_QUIET = 0.4
+_QUIET = 0.25
 _GIVES_WAY = 60
 Laid = TypeVar("Laid")
 

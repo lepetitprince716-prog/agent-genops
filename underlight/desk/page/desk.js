@@ -4,6 +4,7 @@ import { desk, followTop, nameOf, onlyWords, rest, show, view } from './state.js
 import { flip, lay, lift } from './actions.js'
 import { follow, watch } from './live.js'
 import { askAgain } from './rulers.js'
+import './grain.js'
 import './top.js'
 import './first.js'
 import './table.js'

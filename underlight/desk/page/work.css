@@ -32,7 +32,7 @@
   flex: 1; position: relative; display: flex; min-width: 0; padding: 12px 16px 14px; border-radius: 2px; font-size: 20px; line-height: 30px; color: var(--you-ink); background: var(--yours); transition: background-color .2s;
   box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); cursor: text
 }
-.slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: url(paper.svg) 80px 40px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
+.slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grain, url(paper.svg)) 80px 40px / 640px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
 .slip textarea { position: relative; padding-left: 5px; margin-left: -1px; max-height: 40dvh; align-self: stretch }
 .slip ::placeholder { color: color-mix(in srgb, currentColor 86%, transparent); opacity: 1 }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */

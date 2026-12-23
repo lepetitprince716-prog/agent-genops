@@ -28,6 +28,8 @@ export function scale({ knob, places, moved, rested, back, slim = false, zero = 
   const marks = el('div', 'knob-marks'), was = el('div', 'knob-was'), done = el('div', 'knob-done'), grip = el('div', 'knob-grip'), dot = el('div', 'knob-dot')
   const element = el('div', 'knob-scale', marks, was, done, grip, dot)
   Object.assign(element, { tabIndex: 0, role: 'slider', ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name, ariaValueMin: String(knob.low), ariaValueMax: String(knob.high) })
+  // ComfyUI zooms its table with every wheel, except over what is marked so and has the focus
+  element.dataset.captureWheel = 'true'
   let its = { value: knob.low }, wide = 0, held = false, waits = 0
   const x = value => places ? places.x(value) - places.from : (value - knob.low) / (knob.high - knob.low) * wide
   const at = given => places ? places.value(given + places.from) : knob.low + given / wide * (knob.high - knob.low)

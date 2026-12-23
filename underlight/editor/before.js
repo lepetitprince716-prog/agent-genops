@@ -6,7 +6,7 @@ import { door } from './rulers.js'
 import { h } from './signs.js'
 import { elementOf, isInner, sheets, standing } from './table.js'
 
-const page = document.documentElement, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
+const page = document.documentElement, TITLE = 30, LEAST = 180, APART = 28, CLOSE = 20, HEAD = 44, SURELY = 48
 const print = pair(door), strip = h('div', { className: 'ul-hand ul-before' })
 let takeAway = null, at = null
 
@@ -18,8 +18,8 @@ function place() {
   const wide = writes.element.offsetWidth, stripHigh = at ? strip.offsetHeight : 0, left = writes.node.pos[0] - gives.node.pos[0], top = writes.node.pos[1] + writes.element.offsetHeight + APART - gives.node.pos[1]
   const from = writes.node.pos[1] + writes.element.offsetHeight, isFree = all.every(({ node }) => node.pos[1] < from || node.pos[0] >= writes.node.pos[0] + wide)
   // The strip makes its sheet higher and would so make room for the whole print, which takes the strip away again. So it does not count, and there has to be room to spare.
-  const high = gives.element.offsetHeight - top - stripHigh, spare = LEAST + (at ? SURELY : 0), under = left <= -wide && high > spare && isFree && { left, top, width: wide, height: high }
-  const lies = under || left <= -wide && below(all, gives, from, gives.element.offsetHeight - stripHigh, LEAST + (at ? CLOSE : 0))
+  const high = highOf(gives) - top - stripHigh, spare = LEAST + (at ? SURELY : 0), under = left <= -wide && high > spare && isFree && { left, top, width: wide, height: high }
+  const lies = under || left <= -wide && below(all, gives, from, highOf(gives) - stripHigh, LEAST + (at ? CLOSE : 0))
   print.classList.toggle('knob-whole', Boolean(lies))
   if (lies) {
     drop()
@@ -34,6 +34,9 @@ function place() {
   takeAway = own(gives.node, 'before', strip)
   at = gives.node
 }
+/** ComfyUI adds 232 px for a moment to a sheet that a control of ours came onto. Counted as room, they would call the whole print, which takes the control away again. */
+const highOf = ({ node, element }) => Math.min(element.offsetHeight, node.size[1] + TITLE)
+
 /** The place under the new picture down to where the rulers end, and no higher than the picture itself needs. */
 function below(all, { node, element }, ends, high, spare) {
   const width = element.offsetWidth, picture = element.querySelector('[data-media-region] img'), its = picture?.naturalWidth ? width * picture.naturalHeight / picture.naturalWidth + HEAD : Infinity

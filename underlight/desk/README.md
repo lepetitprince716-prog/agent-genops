@@ -23,7 +23,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
-| `page/light.js`, `pens.js`, `icons.js` | the one lamp, lines drawn by hand, signs |
+| `page/light.js`, `pens.js`, `icons.js`, `grain.js` | the one lamp, lines drawn by hand, signs, the grain of the paper |
 | `page/live.js`, `hands.js` | what is turned on the sheet by a person or an AI before it is drawn; `hands.js` is used by ComfyUI's editor too |
 | `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; what one writes on a card, and what is turned and not drawn yet |
 | `page/knobs/`, `rulers.js` | everything that can be turned, the same as in ComfyUI's editor, and the page's side of it. `knobs/README.md` says what it needs |

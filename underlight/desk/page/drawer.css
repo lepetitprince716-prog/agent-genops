@@ -5,7 +5,7 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 .lit dialog::backdrop { background: rgb(24 50 56 / .35) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
 .inside { padding: 26px 30px 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
-.inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .2 }
+.inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .2 }
 .inside .head { height: auto; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px }
 .inside h2 { font-size: 26px; line-height: 36px }
 .inside h3 { font: 600 17px/26px var(--body) }
