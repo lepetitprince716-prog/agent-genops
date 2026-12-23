@@ -213,7 +213,7 @@ class Making(Desk):
             only = lambda call, model, known=None: [] if model == here else [{"name": model, "bytes": 1}]
             return mock.patch.object(drawing, "missing", side_effect=only), mock.patch.object(choosing, "missing", side_effect=only)
 
-        for patch in with_only("moss"):
+        for patch in (*with_only("moss"), mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64))):
             patch.start()
             self.addCleanup(patch.stop)
         self.assertEqual(sheets.read(call, drawing.make(call, "a cat", model="moss").result["sheet"]).version().choice, "moss")
