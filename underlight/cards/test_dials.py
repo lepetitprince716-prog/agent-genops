@@ -348,7 +348,7 @@ class Turning(GoingOn):
 
     def test_giving_back_reaches_what_is_held_below_a_changed_place(self):
         sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
-        sheets.add(self.page, sheet, card="circle_it", choice="moss", idea="a red door", prompt="a red door", settings={"seed": 1, "cfg": 4}, source="v1", state="done")
+        sheets.add(self.page, sheet, card="circle_it", choice="klein", idea="a red door", prompt="a red door", settings={"seed": 1, "cfg": 4}, source="v1", state="done")
         told = turning.give_back(self.chat, ["cfg"], sheet).result
         self.assertEqual((told["given_back"], told["now"], told["still_held"]), (["cfg"], {"cfg": 4}, []))
         self.make(sheet=sheet, card="text_to_picture", idea="x", prompt="y", settings={"cfg": 2})

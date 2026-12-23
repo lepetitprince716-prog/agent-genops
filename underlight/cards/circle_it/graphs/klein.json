@@ -12,13 +12,10 @@
     "mark.image"
    ],
    "steps": [
-    "draw.steps"
-   ],
-   "cfg": [
-    "draw.cfg"
+    "sigmas.steps"
    ],
    "seed": [
-    "draw.seed"
+    "noise.noise_seed"
    ]
   },
   "cards": {
@@ -64,16 +61,21 @@
     "parts": [
      "words",
      "cut",
-     "model",
-     "editor",
-     "structure",
      "reader",
      "developer",
      "said",
-     "understand",
+     "model",
+     "read",
      "nothing",
+     "seen",
+     "understand",
+     "unwanted",
      "size",
      "paper",
+     "guide",
+     "noise",
+     "sampler",
+     "sigmas",
      "draw",
      "develop",
      "back"
@@ -121,11 +123,14 @@
       "title": "card.read",
       "parts": [
        "words",
-       "said",
        "reader",
        "developer",
+       "said",
+       "read",
+       "nothing",
+       "seen",
        "understand",
-       "nothing"
+       "unwanted"
       ],
       "at": [
        0,
@@ -136,20 +141,24 @@
        360
       ],
       "names": {
-       "images.image_0": "cut",
-       "understand.CONDITIONING": "words",
+       "pixels": "cut",
+       "CONDITIONING": "words",
+       "VAE": "developer",
+       "LATENT": "start",
        "nothing.CONDITIONING": "avoid",
-       "VAE": "developer"
+       "unwanted.CONDITIONING": "avoid"
       }
      },
      "paint": {
       "title": "card.paint",
       "parts": [
        "model",
-       "editor",
-       "structure",
        "size",
        "paper",
+       "guide",
+       "noise",
+       "sampler",
+       "sigmas",
        "draw"
       ],
       "at": [
@@ -164,7 +173,8 @@
        "image": "cut",
        "positive": "words",
        "negative": "avoid",
-       "draw.LATENT": "undeveloped"
+       "draw.LATENT": "undeveloped",
+       "draw.output": "undeveloped"
       }
      },
      "back": {
@@ -193,10 +203,6 @@
      {
       "control": "prompt",
       "label": "words"
-     },
-     {
-      "control": "cfg",
-      "label": "dial.cfg"
      },
      {
       "control": "steps",
@@ -229,16 +235,21 @@
    "mark": "part.mark",
    "words": "part.words",
    "cut": "part.cut",
-   "model": "part.model",
-   "editor": "part.editor",
-   "structure": "part.structure",
    "reader": "part.reader",
    "developer": "part.developer",
    "said": "part.said",
-   "understand": "part.understand",
+   "model": "part.model",
+   "read": "part.read",
    "nothing": "part.nothing",
+   "seen": "part.seen",
+   "understand": "part.understand",
+   "unwanted": "part.unwanted",
    "size": "part.size",
    "paper": "part.paper",
+   "guide": "part.guide",
+   "noise": "part.noise",
+   "sampler": "part.sampler",
+   "sigmas": "part.pace",
    "draw": "part.draw",
    "develop": "part.develop",
    "back": "part.back_whole",
@@ -278,49 +289,18 @@
    "megapixels": 1.0
   }
  },
- "model": {
-  "class_type": "UNETLoader",
-  "inputs": {
-   "unet_name": "moss_image_sft_int8_convrot.safetensors",
-   "weight_dtype": "default"
-  }
- },
- "editor": {
-  "class_type": "LoraLoaderModelOnly",
-  "inputs": {
-   "model": [
-    "model",
-    0
-   ],
-   "lora_name": "moss_image_edit_lora_rank_64_bf16.safetensors",
-   "strength_model": 1.0
-  }
- },
- "structure": {
-  "class_type": "SkipLayerGuidanceDiTSimple",
-  "inputs": {
-   "model": [
-    "editor",
-    0
-   ],
-   "double_layers": "",
-   "single_layers": "22",
-   "start_percent": 0.0,
-   "end_percent": 1.0
-  }
- },
  "reader": {
   "class_type": "CLIPLoader",
   "inputs": {
-   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
-   "type": "moss_image",
+   "clip_name": "qwen_3_4b_fp4_flux2.safetensors",
+   "type": "flux2",
    "device": "default"
   }
  },
  "developer": {
   "class_type": "VAELoader",
   "inputs": {
-   "vae_name": "flux2-vae_small.safetensors"
+   "vae_name": "flux2-vae.safetensors"
   }
  },
  "said": {
@@ -332,20 +312,39 @@
    ]
   }
  },
- "understand": {
-  "class_type": "TextEncodeMOSSImageEdit",
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "read": {
+  "class_type": "CLIPTextEncode",
   "inputs": {
    "clip": [
     "reader",
     0
    ],
-   "prompt": [
+   "text": [
     "said",
     0
-   ],
-   "edit_format": "Moss-Image-Edit",
-   "image_strength": 1.0,
-   "images.image_0": [
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "read",
+    0
+   ]
+  }
+ },
+ "seen": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
     "cut",
     0
    ],
@@ -355,22 +354,28 @@
    ]
   }
  },
- "nothing": {
-  "class_type": "TextEncodeMOSSImageEdit",
+ "understand": {
+  "class_type": "ReferenceLatent",
   "inputs": {
-   "clip": [
-    "reader",
+   "conditioning": [
+    "read",
     0
    ],
-   "prompt": "",
-   "edit_format": "Moss-Image-Edit",
-   "image_strength": 1.0,
-   "images.image_0": [
-    "cut",
+   "latent": [
+    "seen",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "nothing",
     0
    ],
-   "vae": [
-    "developer",
+   "latent": [
+    "seen",
     0
    ]
   }
@@ -398,11 +403,11 @@
    "batch_size": 1
   }
  },
- "draw": {
-  "class_type": "KSampler",
+ "guide": {
+  "class_type": "CFGGuider",
   "inputs": {
    "model": [
-    "structure",
+    "model",
     0
    ],
    "positive": [
@@ -410,19 +415,61 @@
     0
    ],
    "negative": [
-    "nothing",
+    "unwanted",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sigmas": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": [
+    "size",
+    0
+   ],
+   "height": [
+    "size",
+    1
+   ]
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "sigmas": [
+    "sigmas",
     0
    ],
    "latent_image": [
     "paper",
     0
-   ],
-   "seed": 0,
-   "steps": 30,
-   "cfg": 4.0,
-   "sampler_name": "euler",
-   "scheduler": "normal",
-   "denoise": 1.0
+   ]
   }
  },
  "develop": {

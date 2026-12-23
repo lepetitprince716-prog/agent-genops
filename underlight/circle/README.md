@@ -2,22 +2,26 @@
 
 A person marks a place and says what should be there. The place is cut out with some of its surroundings, a model draws it anew, and the result goes back into the picture. Every pixel that was not meant keeps its bytes, also in 16-bit pictures and with transparency.
 
-Two models can do it. Anima Inpainting fills the marked place from words that describe it, and changes nothing outside the mark. MOSS-Image Edit follows an instruction ("Change her blue shirt to white. Everything else stays unchanged."), and there the mark only says what is meant: the shirt turns white to its last button, although only a part of it was circled.
+Two models can do it. FLUX.2 klein follows an instruction ("Change the colour of her blue shirt to white. Keep everything else unchanged."), and there the mark only says what is meant: the shirt turns white to its last button, although only a part of it was circled. Anima Inpainting fills the marked place from words that describe it, and changes nothing outside the mark.
 
-What stays and only looks different goes to MOSS, and what goes, comes or becomes another thing goes to Anima, because Anima draws a thing anew and MOSS holds on to what is there. Fifty-one wishes drawn once with each, counted at full size; right means that the wish is done and nothing else is harmed:
+klein is the default, because it did more than twice as many wishes right as Anima, reads any language and needs the same download as the card that changes the whole picture. Anima stays for another thing in the place of the one there. MOSS-Image Edit was a third choice and is gone: it was better only at windows, where neither is good enough. Fifty-one wishes drawn once with each, counted at full size with the names of the models hidden; right means that the wish is done and nothing else is harmed:
 
-| Wishes | Anima | MOSS |
-|---|---|---|
-| 13 colours and clothes | 1 | 8 |
-| 13 faces | 2 | 10 |
-| 4 views through a window | 0 | 2 |
-| 6 things to take away | 4 | 1 |
-| 12 things to add or replace | 9 | 4 |
-| 3 hands | 1 | 0 |
-| 51 with one model for all | 17 | 25 |
-| 51 with the model of the kind | 34 | |
+| Wishes | klein | MOSS | Anima |
+|---|---|---|---|
+| 13 colours and clothes | 12 | 6 | 1 |
+| 13 faces | 12 | 10 | 3 |
+| 4 views through a window | 0 | 2 | 0 |
+| 6 things to take away | 6 | 1 | 3 |
+| 12 things to add or replace | 6 | 4 | 7 |
+| 3 hands | 0 | 0 | 1 |
+| all 51 | 36 | 23 | 15 |
+| 12 of them nothing was tuned on | 9 | 5 | 3 |
 
-The rule was read from thirty-nine of them. On the other twelve it gave 8, MOSS alone 6 and Anima alone 5.
+In a person's own bare words, without an AI, the twelve came out right with klein 11 times in English and 9 times in Chinese, with MOSS once and twice, with Anima 4 times in English. One seed each.
+
+Skin inside the mark comes back lighter: measured on eight wishes with three people by 0 to 7 steps of L* with klein, by 0 to 14 with MOSS, by -3 to 7 with Anima. How to cure it is open.
+
+Through a window the hour changes the light of the whole room, and klein paints it so. Only the marked part of that is taken over, and a cat is half in the night. That wish belongs to the card that changes the whole picture.
 
 | File | Holds |
 |---|---|
@@ -54,7 +58,8 @@ To draw on beyond the edge of the picture:
 
 To take a thing away and keep what lies behind it:
 
-- Use Anima with the words in `gone` of `card.json` at denoise 1. Of six things it left no trace of four. Of the other two a part lay outside the mark: the newspaper was completed into a folded cloth, and the handle of the umbrella stayed. Mark the shadow and the reflection with the thing.
+- Use klein with "Remove the red bicycle. Keep everything else unchanged." Six of six were gone without a trace, the handle of the umbrella that lay outside the mark as well. The words in `gone` of `card.json` name no thing, because nobody has said what it is; those were not counted with klein yet.
+- Anima with its words in `gone` at denoise 1 is the second way. It left no trace of three of six; what lies outside the mark stays or is completed into something new. Mark the shadow and the reflection with the thing.
 - Do not use MOSS for it. Five of six stayed, took a neighbour along, or left a rectangle of another shade.
 
 ## The slip
@@ -64,7 +69,7 @@ import { slip } from './slip/slip.js'
 place.append(slip({ picture, words, say, ways, done: ({ drawing, words, model, denoise }) => …, away: () => … }))
 ```
 
-`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `gone` is true when the person pressed the button that only takes away: then the words come from `gone` of the model in `card.json`, because a filler has to hear what lies behind a thing and not its name. `ways` is what `ways_to_change` answers. `model` and `denoise` are null while the person leaves them alone, so that an AI that writes the words may still choose them. `slip/try.html?sheet=<id>` shows it alone.
+`drawing` goes to `mark_drawn`, which answers with the mark for `make`. `gone` is true when the person pressed the button that only takes away: then the words come from `gone` of the model in `card.json`, because a filler has to hear what lies behind a thing and not its name. A model without `gone` is not asked to; one that has it takes its place. `ways` is what `ways_to_change` answers. `model` and `denoise` are null while the person leaves them alone, so that an AI that writes the words may still choose them. `slip/try.html?sheet=<id>` shows it alone.
 
 ## What bites
 

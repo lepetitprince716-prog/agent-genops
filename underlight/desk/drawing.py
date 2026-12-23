@@ -4,6 +4,7 @@ from typing import Annotated, Any
 
 from ..cards import drawing, holding, shelf
 from ..hub import Answer, Call, operation, sheets
+from ..models import suits
 from ..words import BY
 
 
@@ -25,7 +26,8 @@ def draw(
     before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet}
     if gone:
-        choice = chosen.choice(model) if model else next(choice for choice in chosen.choices if choice.gone)
+        able = [choice for choice in chosen.choices if choice.gone]
+        choice = next((choice for choice in able if choice.id == model), None) or suits(call, able)
         return drawing.draw(call, {**given, "model": choice.id, "prompt": choice.gone}, (*settings, *(["model"] if model else [])))
     if anything:
         choice = drawing.chosen_for(call, chosen, {**given, "prompt": "anything"}, None)

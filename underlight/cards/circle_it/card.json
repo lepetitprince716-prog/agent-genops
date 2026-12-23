@@ -1,6 +1,7 @@
 {
  "id": "circle_it",
- "envelope": "change", "place": 1,
+ "envelope": "change",
+ "place": 1,
  "takes": {
   "idea": "words",
   "mark": "mark"
@@ -13,6 +14,22 @@
   }
  ],
  "choices": [
+  {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "klein_place",
+   "gone": "Remove the thing in the middle. Keep everything else unchanged.",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 2,
+     "high": 8,
+     "step": 1
+    }
+   ]
+  },
   {
    "id": "anima",
    "graph": "anima.json",
@@ -35,46 +52,6 @@
      "id": "steps",
      "low": 4,
      "high": 16,
-     "step": 1
-    },
-    {
-     "id": "sampler",
-     "tried": [
-      "euler",
-      "euler_ancestral",
-      "er_sde",
-      "dpmpp_2m",
-      "res_multistep"
-     ]
-    },
-    {
-     "id": "scheduler",
-     "tried": [
-      "simple",
-      "beta",
-      "normal"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "moss",
-   "graph": "moss.json",
-   "model": "moss-edit",
-   "writing": "moss_place",
-   "gone": "Remove the thing in the middle. Everything else stays unchanged.",
-   "smallest_card": 8,
-   "dials": [
-    {
-     "id": "cfg",
-     "low": 1.5,
-     "high": 6,
-     "step": 0.1
-    },
-    {
-     "id": "steps",
-     "low": 12,
-     "high": 40,
      "step": 1
     }
    ]

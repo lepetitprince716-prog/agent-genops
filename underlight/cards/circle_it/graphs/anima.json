@@ -17,12 +17,6 @@
    "steps": [
     "draw.steps"
    ],
-   "sampler": [
-    "draw.sampler_name"
-   ],
-   "scheduler": [
-    "draw.scheduler"
-   ],
    "seed": [
     "draw.seed"
    ]
@@ -212,14 +206,6 @@
      {
       "control": "steps",
       "label": "dial.steps"
-     },
-     {
-      "control": "sampler",
-      "label": "dial.sampler"
-     },
-     {
-      "control": "scheduler",
-      "label": "dial.scheduler"
      },
      {
       "control": "seed",

@@ -2,7 +2,7 @@
 
 The model sees the marked place and about as much again around it, cut out of the picture. Your words say what that cut-out shows afterwards. It never hears what was there before. What follows was seen in fifty-one wishes with this model, most of them drawn three times.
 
-What it is for: a thing that goes, comes or becomes another thing, and hands: 14 of 21 wishes came out right. For a thing that stays and only looks different, take the other model of this card: here 3 of 30 came out right, because the thing is drawn anew. The ball in its new colour was larger, the teapot another teapot.
+What it is for: another thing in the place of the one there. An apple for a bun, a mug for a glass, roses for a tulip and a croissant for toast all came out right, with the other model of this card only the apple. For everything else take the other model: of thirty wishes for another look four came out right here, because the thing is drawn anew. The ball in its new colour was larger, the teapot another teapot.
 
 - Describe, do not command: name the thing with its new colour, not the change.
 - Name what stays in the cut-out too: who it is, hair and eye colour, clothes, the ground. Look at the picture first; if you cannot see it, ask the person to show it to you.

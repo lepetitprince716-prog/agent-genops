@@ -145,7 +145,7 @@ export function slip({ picture, words = '', say, ways, done, away, apart = false
 
   function showWays() {
     press('#done', say('slip.done'), taken())
-    press('#gone', say('slip.gone'), offered.find(other => other.id === way) ?? offered.find(other => other.takes_away), say('slip.whole'))
+    press('#gone', say('slip.gone'), [taken(), ...offered].find(other => other?.takes_away), say('slip.whole'))
     $('.ways').hidden = offered.length < 2
     $('.turns').hidden = !taken()?.denoise
     for (const button of $$('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
