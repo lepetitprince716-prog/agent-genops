@@ -190,5 +190,7 @@
   .tall.dials .picture { width: min(100cqw, (100cqh - var(--below)) * var(--ratio)) }
   .tall.dials .head { display: none }
 }
+/* on a telephone the picture stays in view while the rulers go by under it */
+@media (max-width: 520px) { .dials:not(.tooled) .stage { position: sticky; top: 0; z-index: 2; padding-block: 4px; background: var(--ground) } }
 .paired #beside { display: grid; grid-template-rows: minmax(0, 1fr); max-height: 380px }
 .compared { overflow: hidden; height: 100% }
