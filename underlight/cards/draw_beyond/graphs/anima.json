@@ -341,7 +341,8 @@
    "megapixels": 1.0,
    "sharpen": 0.4,
    "look": 0.5,
-   "edge": 6
+   "edge": 6,
+   "same_grain": true
   }
  },
  "save": {

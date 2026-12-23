@@ -7,6 +7,7 @@ A person pulls an edge or a corner, blank paper appears, and the picture is draw
 | `papers.py` | how much larger: sides in pixels or parts, or a shape people need |
 | `rings.py` | how far the paper grows at a time, and what the model sees of it |
 | `painting.py` | the nodes |
+| `grain.py` | film grain and rough paper, which a model smooths away, go on into the new part |
 | `desk.py` | `lay_paper`, which shows the paper before anything is drawn, and the `paper` a card takes |
 | `../cards/draw_beyond/` | the card |
 | `../desk/page/beyond/` | the grips on the page, and the same shapes in JavaScript |

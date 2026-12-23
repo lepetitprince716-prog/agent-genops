@@ -48,7 +48,7 @@ class OldBytes(unittest.TestCase):
         prompt = {"load": {"class_type": "LoadImage", "inputs": {"image": "before.png [output]"}}, "paper": {"class_type": "UnderlightMorePaper", "inputs": {"picture": ["load", 0]}}}
         picture, _ = core.LoadImage().load_image("before.png [output]")
         paper, cut = type("MorePaper", (painting.MorePaper,), {"hidden": SimpleNamespace(prompt=prompt, unique_id="paper")}).execute(picture, *sides).args
-        given = {"seed": 1, "steps": 2, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "ring": 0.5, "megapixels": 0.25, "sharpen": 0.4, "look": 0.5, "edge": 6, **settings}
+        given = {"seed": 1, "steps": 2, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "ring": 0.5, "megapixels": 0.25, "sharpen": 0.4, "look": 0.5, "edge": 6, "same_grain": True, **settings}
         bar = mock.Mock()
         bar.update_absolute.side_effect = lambda done, preview: self.shown.append((done, preview[1].size))
         with mock.patch.object(painting._Painter, "__call__", paint), mock.patch.object(painting.comfy.utils, "ProgressBar", return_value=bar) as made:

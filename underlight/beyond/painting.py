@@ -16,7 +16,7 @@ from PIL import Image
 from ..circle import cutting
 from ..circle.area import GRID, Box
 from ..circle.origin import file_of
-from . import rings
+from . import grain, rings
 
 _MOST = 16384
 _SHOWN = 768
@@ -78,12 +78,13 @@ class RingByRing(io.ComfyNode):
                 io.Float.Input("sharpen", default=0.4, min=0.0, max=1.0, step=0.05, tooltip="The denoise of the second pass, where a ring was drawn small. 0 leaves it soft."),
                 io.Float.Input("look", default=0.5, min=0.0, max=1.0, step=0.05, tooltip="How closely the second pass keeps to the first."),
                 io.Int.Input("edge", default=6, min=0, max=64, tooltip="Pixels over which the new meets the old. They lie in the new part."),
+                io.Boolean.Input("same_grain", default=True, optional=True, tooltip="Film grain and rough paper go on into the new part."),
             ],
             outputs=[io.Image.Output("result", display_name="result")],
         )
 
     @classmethod
-    def execute(cls, picture, cut, model, filler, vae, positive, negative, seed, steps, cfg, sampler_name, scheduler, ring, megapixels, sharpen, look, edge) -> io.NodeOutput:
+    def execute(cls, picture, cut, model, filler, vae, positive, negative, seed, steps, cfg, sampler_name, scheduler, ring, megapixels, sharpen, look, edge, same_grain=False) -> io.NodeOutput:
         whole, old = Box(0, 0, picture.shape[2], picture.shape[1]), cut.old
         plan = rings.plan(old, whole, ring, round(megapixels * 2**20))
         tiles = plan.tiles if sharpen else []
@@ -110,6 +111,8 @@ class RingByRing(io.ComfyNode):
             _lay(paper, drawn, box)
             shown.finished(paper, box)
             rough[box.rows] = False
+        if same_grain:
+            paper = grain.carried_on(paper, cut.area)
         paper[old.rows] = _colours(picture)[old.rows]
         return io.NodeOutput(torch.from_numpy(paper)[None])
 

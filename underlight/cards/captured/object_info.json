@@ -5327,6 +5327,15 @@
       "max": 64
      }
     ]
+   },
+   "optional": {
+    "same_grain": [
+     "BOOLEAN",
+     {
+      "tooltip": "Film grain and rough paper go on into the new part.",
+      "default": true
+     }
+    ]
    }
   },
   "input_order": {
@@ -5348,6 +5357,9 @@
     "sharpen",
     "look",
     "edge"
+   ],
+   "optional": [
+    "same_grain"
    ]
   },
   "is_input_list": false,
