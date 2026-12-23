@@ -23,6 +23,8 @@ const sheets = Object.fromEntries(STEPS.map(step => {
 view(() => {
   const { data } = school
   const others = data.others.filter(other => other.id !== data.id)
+  $('rehearsal').hidden = !data.rehearsal
+  $('rehearsal').textContent = data.rehearsal ?? ''
   document.title = data.name ? `${data.name} · Underlight Sketchiii` : 'Underlight Sketchiii'
   fill($('head'), [spoken(), data.id, data.name, others], () => [
     h('a', { href: '/underlight/', class: 'back' }, say('training.page.desk')),

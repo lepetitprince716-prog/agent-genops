@@ -39,9 +39,12 @@ def train_keep(
     if not version and not (job.comparison and job.comparison.answered):
         raise Trouble("training_not_compared", Repair("train_compare", {"training": job.id}), name=job.name)
     from .comparing import verdict
+    from .running import rehearsed
 
     chosen = job.version(version or verdict(job.comparison)[0])
     place, title = state.folder(call, job.id), (name or job.name).strip()[:60]
+    if job.run.rehearsal:
+        return Answer({"training": job.id, "name": title, "kept": False, **rehearsed(call, job), "say": call.say("training.rehearsal.kept", name=title)})
     strength = strength or _judged_strength(job, chosen.id) or job.recipe["strength"]
     folder = _drawer(call)
     face = _face(place, job, chosen.id, cover) if picture else None

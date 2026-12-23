@@ -68,6 +68,7 @@ class Run:
     seconds_per_step: float = 0
     loss: float = 0
     card: str = ""
+    rehearsal: bool = False
     why: str = ""
     who: str = ""
     trouble: dict[str, Any] | None = None
@@ -102,7 +103,7 @@ class Comparison:
 class Training:
     """`may_be_seen`: whether an AI outside this computer may look at the pictures, None until the person was asked.
 
-    `shared` is what all pictures have in common, in the person's words: it stays out of the descriptions and so becomes the style.
+    `shared` is what all pictures have in common, `shared_means` the same in the person's language: it stays out of the descriptions and so becomes the style.
     """
 
     id: str
@@ -115,6 +116,7 @@ class Training:
     looked_over: bool = False
     may_be_seen: bool | None = None
     shared: str = ""
+    shared_means: str = ""
     run: Run | None = None
     comparison: Comparison | None = None
     strengths: Comparison | None = None

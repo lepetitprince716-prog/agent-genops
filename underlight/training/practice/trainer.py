@@ -75,7 +75,7 @@ class Run:
         rng = np.random.default_rng(step)
         layer = "lora_unet_blocks_0_self_attn_q_proj"
         save_file({f"{layer}.lora_down.weight": rng.normal(size=(32, 64)).astype(np.float32), f"{layer}.lora_up.weight": rng.normal(size=(64, 32)).astype(np.float32),
-                   f"{layer}.alpha": np.array(self.s["network_alpha"], dtype=np.float32)}, path, {"ss_output_name": self.name, "modelspec.title": self.s["metadata_title"], "modelspec.date": f"{datetime.now():%Y-%m-%dT%H:%M:%S}"})
+                   f"{layer}.alpha": np.array(self.s["network_alpha"], dtype=np.float32)}, path, {"ss_output_name": self.name, "modelspec.title": "Rehearsal: nothing was learnt", "underlight.rehearsal": "true", "modelspec.date": f"{datetime.now():%Y-%m-%dT%H:%M:%S}"})
         self.status["last_checkpoint"] = {"path": str(path), "step": step, "epoch": 1, "time": time.time()}
         self.event("checkpoint_saved", step, path=str(path))
         return str(path)

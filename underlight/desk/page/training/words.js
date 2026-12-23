@@ -22,7 +22,7 @@ export function draw(place, data) {
   const line = place.querySelector('.line')
   line.style.setProperty('--share', share)
   line.hidden = share === 1
-  fill(place.querySelector('.example'), [school.writer, school.copied, data.shared, data.notes, written.length > 0 && example(written)?.number, example(written)?.words, writing, data.may_be_seen], () => top(data, written))
+  fill(place.querySelector('.example'), [school.writer, school.copied, data.shared, data.shared_means, data.notes, written.length > 0 && example(written)?.number, example(written)?.words, writing, data.may_be_seen], () => top(data, written))
   const cards = place.querySelector('.written')
   const known = new Map([...cards.children].map(card => [card.dataset.number, card]))
   const wanted = all.map(picture => known.get(String(picture.number)) ?? h('figure', { 'data-number': String(picture.number) }))
@@ -58,7 +58,7 @@ function top(data, written) {
   const letter = data.may_be_seen && (!one || by_hand) && h('div', { class: 'to-ai' }, h('p', { class: 'large' }, say('training.page.words.tell_ai')), h('p', { class: 'letter', id: 'letter', tabindex: '0' }, sentence(data)), by_hand && h('p', {}, say('training.page.words.by_hand')))
   return [letter, one && h('div', { class: 'told' }, h('img', { src: pictureAt(data, one, 768), alt: '' }),
     h('div', {}, h('p', { class: 'soft' }, say('training.page.words.said')), h('p', { class: 'large' }, one.words), one.means && h('p', { class: 'soft' }, one.means)),
-    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: 'large' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), ...data.notes.map(note => h('p', { class: 'warn' }, note))))]
+    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: 'large' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), data.shared_means && h('p', { class: 'soft' }, data.shared_means), ...data.notes.map(note => h('p', { class: 'warn' }, note))))]
 }
 
 const sentence = data => say('training.page.words.letter', { name: data.name, id: data.id })

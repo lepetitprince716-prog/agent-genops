@@ -12,7 +12,7 @@ from PIL import Image
 from underlight.hub import tasks
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.training import card, checking, choosing, comparison_sheet, describing, on_the_page, running, state
+from underlight.training import card, checking, choosing, comparison_sheet, describing, keeping, on_the_page, running, standing, state
 from underlight.training.practice import painting
 from underlight.training.recipes import Recipe
 from underlight.training.test_training import Home, drawing
@@ -84,8 +84,9 @@ class Page(Home):
         self.assertEqual((waiting.wish, waiting.words), ("船是红色的", before))
         told = describing.train_words(self.chat, job.id).result
         self.assertEqual(told["to_correct"], [{"number": 2, "the_person_says": "船是红色的", "it_was": before}])
-        describing.train_words(self.chat, job.id, write={"2": "no humans, red boat, sea, day"}, means={"2": "红色的船"}, written_by="An AI")
+        describing.train_words(self.chat, job.id, write={"2": "no humans, red boat, sea, day"}, means={"2": "红色的船", "shared": "粗墨线"}, shared="thick ink lines", written_by="An AI")
         after = state.read(self.page, job.id).picture(2)
+        self.assertEqual((self.shown(job)["shared"], self.shown(job)["shared_means"]), ("thick ink lines", "粗墨线"))
         self.assertEqual((after.wish, after.words, after.means), ("", "no humans, red boat, sea, day", "红色的船"))
 
     def test_english_from_the_person_is_what_the_model_reads(self):
@@ -135,6 +136,26 @@ class Page(Home):
             self.assertEqual(running.seconds_per_step(self.page, recipe, 16), (2.5, True))
         with mock.patch.object(running, "card_name", lambda: "Another card"):
             self.assertEqual(running.seconds_per_step(self.page, recipe, 16), (0, False))
+
+
+    def test_a_rehearsal_says_so_everywhere_and_leaves_nothing_in_the_styles_folder(self):
+        job = self.finished()
+        run = replace(job.run, rehearsal=True, seconds_per_step=0.01)
+        columns = ({"id": "without", "version": "", "strength": 0}, {"id": "v1", "version": "v1", "strength": 1})
+        state.save(state.folder(self.call, job.id), replace(job, run=run, comparison=state.Comparison(columns, ({"id": "face", "label": ""},), {}, {"face": ["v1"]})))
+        kept = keeping.train_keep(self.chat, job.id)
+        self.assertEqual((kept.result["kept"], kept.next), (False, None))
+        self.assertFalse(list(self.base.rglob("loras/**/*.safetensors")))
+        said = [kept.result, standing.train_status(self.chat, job.id).result, self.shown(job), running.standing(self.chat, state.read(self.chat, job.id)).result]
+        self.assertEqual({told["rehearsal"] for told in said}, {self.call.say("training.rehearsal")})
+        self.assertFalse(running.seconds_per_step(self.page, Recipe(**job.recipe), 16)[1])
+        state.save(state.folder(self.call, job.id), replace(job, run=replace(run, state="paused"), comparison=None))
+        with self.assertRaises(Trouble) as raised:
+            running.train_run(self.page, job.id)
+        self.assertEqual(raised.exception.code, "training_was_rehearsal")
+        with mock.patch.dict(os.environ, {"UNDERLIGHT_PRACTICE": "1"}):
+            self.assertEqual(running.card_name(), "")
+            self.assertIn("rehearsal", self.shown(self.job()))
 
 
 class Tried(Home):

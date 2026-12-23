@@ -13,6 +13,16 @@ Teaches a model a style, or a character of your own, from pictures you may use. 
 
 `train_status` says where a training stands and what comes next.
 
+`train_again` begins one more attempt with the same pictures and words. A training that has run is never changed.
+
+## The page
+
+`/underlight/training/`, in `desk/page/training/`: one sheet for each step, all on one table, one of them lit. The page asks `open_training` every second and a half and draws only what changed; a click never falls between two drawings, because the lines that grow are changed in place. Each step is one file with `edge` (what its sheet says while it lies beside) and `draw`. `mount.js` is all the desk knows of it.
+
+Descriptions are the text the model learns with, so they stand in English in every language and can be changed there; what they mean may stand below. Somebody who writes a correction in another language gets it kept as a wish, and their AI turns it into words for the model.
+
+`on_the_page.py` holds what only the page needs. `train_recipe` shows every setting with its reason beside the value that was tried, and lets six of them be changed before the first step.
+
 ## Where things are
 
 One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
@@ -32,7 +42,19 @@ Add a module to `trainers/` with `command`, `seen` and `ask_to_stop`, and an ent
 - An exit code of 0 does not mean that the trainer finished. `seen` reads what it wrote.
 - Going on needs `skip_until_initial_step` beside `resume`; without it the whole length is trained again.
 - A stop sent before the first step is thrown away by the trainer. The keeper waits, then ends it.
-- `UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step.
+- Pictures on the way come from the trainer itself, for recipes with `shows` and cards with a size for them. Where nobody has tried whether they fit into the card, there is none, and the page waits for the comparison.
+- The time before a training is this computer's own once it has trained the same recipe on the same card. Before that it is told only if somebody measured that card.
 - The trainers are pinned for Windows. The keeper was only tried there.
+
+## Rehearsing
+
+`UNDERLIGHT_PRACTICE=1` walks the whole way with a stand-in for trainer and model, without a graphics card. `UNDERLIGHT_PRACTICE_PACE` is its seconds per step. The page and every answer say that it is a rehearsal, and nothing goes into the styles folder. `practice/painting.py <folder> 60 --odd` draws a set of pictures nobody else owns, with copies and odd ones among them.
+
+For a real training on the card, with ComfyUI running:
+
+    python underlight/training/practice/painting.py <folder> 60
+    python underlight/training/practice/walk.py http://127.0.0.1:8188 <folder>
+
+It fetches what is missing, describes the pictures truthfully, trains, draws the comparison, prints the time of every step, and says what to look at.
 
 Tests: `python underlight/check.py training`.

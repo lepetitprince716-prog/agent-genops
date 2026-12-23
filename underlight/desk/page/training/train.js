@@ -32,7 +32,7 @@ export function draw(place, data) {
   const sentence = place.querySelector('.tells'), words = saying(data, fetching)
   if (sentence.textContent !== words) sentence.textContent = words
   const numbers = place.querySelector('.numbers')
-  if (numbers) numbers.textContent = say('training.page.numbers.line', { step: run.step, total: run.total, seconds: run.seconds_per_step.toFixed(2), loss: run.loss.toFixed(4), side: run.resolution, card: run.card })
+  if (numbers) numbers.textContent = say(data.rehearsal ? 'training.page.numbers.rehearsal' : 'training.page.numbers.line', { step: run.step, total: run.total, seconds: run.seconds_per_step.toFixed(2), loss: run.loss.toFixed(4), side: run.resolution, card: run.card })
 }
 
 function saying({ run, before, stage }, fetching) {

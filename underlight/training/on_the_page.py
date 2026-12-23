@@ -29,7 +29,7 @@ def open_training(
     mark = f"{job.changed_at} {(state.folder(call, job.id) / 'job.json').stat().st_mtime_ns} {job.run and job.run.state} {busy}" if job else "blank"
     if known and known == mark:
         return Answer({"same": True})
-    told: dict[str, Any] = {"mark": mark, "language": settings.language(call), "others": [{"id": other.id, "name": other.name, "stage": other.stage} for other in jobs]}
+    told: dict[str, Any] = {"mark": mark, "language": settings.language(call), **running.rehearsed(call, job), "others": [{"id": other.id, "name": other.name, "stage": other.stage} for other in jobs]}
     if job is None:
         return Answer({**told, "cannot": _cannot(call), "wanted": {aim: next(recipe.pictures for recipe in recipes().values() if recipe.aim == aim) for aim in ("style", "character")}})
     place = state.folder(call, job.id)
@@ -41,7 +41,7 @@ def open_training(
         **told, "id": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "busy": busy, "trouble": _went_wrong(job), "pictures": pictures, "kept": kept, "amount": call.say(f"training.amount.{job.aim}.{amount}", kept=kept, **wanted),
         "doubts": [{"number": f.number, "code": f.code, "like": f.like, "why": call.say(f"training.found.{f.code}", like=f.like)} for f in _findings(place, job) if f.number in there and (not f.like or f.like in there)],
         "refused": [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in job.refused],
-        "may_be_seen": job.may_be_seen, "shared": job.shared, "describer": job.recipe["words"]["form"] == "tags", "notes": describing.notes(call, job, job.recipe["words"]["form"]),
+        "may_be_seen": job.may_be_seen, "shared": job.shared, "shared_means": job.shared_means, "describer": job.recipe["words"]["form"] == "tags", "notes": describing.notes(call, job, job.recipe["words"]["form"]),
         "run": _run(call, job), "before": _before(call, job) if job.stage == "train" else None,
         "comparison": _comparison(call, job, place, "comparison"), "strengths": _comparison(call, job, place, "strengths"),
         "base": call.say(f"training.base.{job.recipe['base']}"), "terms": call.say(f"training.terms.{job.recipe['base']}"),
@@ -110,7 +110,7 @@ def train_again(
         shutil.copyfile(here / "traits.json", there / "traits.json")
     same_form = recipe.words["form"] == old.recipe["words"]["form"]
     pictures = old.pictures if same_form else tuple(replace(p, words="", written_by="", means="", wish="") for p in old.pictures)
-    state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=old.may_be_seen, shared=old.shared))
+    state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=old.may_be_seen, shared=old.shared, shared_means=old.shared_means))
     return Answer({"training": job.id, "name": job.name, "pictures": len(job.pictures)}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
 
 
@@ -230,12 +230,13 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
     size = job.run.card_gb if job.run else _card_size(recipe)
     if not size:
         return {"needs": [], "say": "", "trouble": Trouble("training_card_too_small", base=recipe.base, needs=recipe.smallest_card, has=round(memory.total / 1024) if (memory := card.memory()) else 0).told(call.language)}
-    if not card.practising():
-        if not trainers.is_installed(call, recipe.trainer):
-            needs.append({"do": "get_trainer", "with": {"name": recipe.trainer}, "bytes": trainers.download_bytes(trainers.wanted(recipe.trainer))})
-        if recipe.bundle and (absent := missing(call, recipe.bundle)):
-            needs.append({"do": "get_ready", "with": {"model": recipe.bundle}, "bytes": sum(file["bytes"] for file in absent)})
     steps, _ = recipe.steps(len(job.kept_pictures))
+    if card.practising():
+        return {"needs": [], "trouble": None, "say": call.say("training.page.before.rehearsal", minutes=max(1, round(steps * float(os.environ.get("UNDERLIGHT_PRACTICE_PACE", "0.02")) / 60)))}
+    if not trainers.is_installed(call, recipe.trainer):
+        needs.append({"do": "get_trainer", "with": {"name": recipe.trainer}, "bytes": trainers.download_bytes(trainers.wanted(recipe.trainer))})
+    if recipe.bundle and (absent := missing(call, recipe.bundle)):
+        needs.append({"do": "get_ready", "with": {"model": recipe.bundle}, "bytes": sum(file["bytes"] for file in absent)})
     seconds, own = running.seconds_per_step(call, recipe, size)
     minutes = max(1, round(steps * seconds / 60))
     how = "own" if own else "like" if seconds else "unknown"

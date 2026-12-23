@@ -26,8 +26,8 @@ def train_words(
     call: Call,
     training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
     write: Annotated[dict[str, str], 'Descriptions by picture number, for example {"4": "1girl, red coat, ..."}. Follow the guide in the answer.'] = {},
-    means: Annotated[dict[str, str], 'What you wrote, once more in the language the person speaks, by picture number: one short line each, so that they can check it. Leave it out when they speak English.'] = {},
-    shared: Annotated[str, "Once, with your first descriptions: what all these pictures have in common and you therefore never write, in the person's language and at most twelve words, for example: thick ink lines, flat colours, dotted shadows."] = "",
+    means: Annotated[dict[str, str], 'What you wrote, once more in the language the person speaks, by picture number: one short line each, so that they can check it, and `shared` under the key "shared". Leave it out when they speak English.'] = {},
+    shared: Annotated[str, "Once, with your first descriptions: what all these pictures have in common and you therefore never write, in English and at most twelve words, for example: thick ink lines, flat colours, dotted shadows."] = "",
     show: Annotated[list[int], "Show these pictures with their descriptions again, to read or correct them."] = [],
     describer: Annotated[bool, "Let the small describer on this computer write all that are missing. Use it only when you cannot or may not see the pictures; it knows less than you."] = False,
     written_by: Annotated[str, "Your name."] = "",
@@ -46,7 +46,7 @@ def train_words(
     if call.agreed and not job.may_be_seen:
         job = state.change(place, lambda now: replace(now, may_be_seen=True))
     if shared:
-        job = state.change(place, lambda now: replace(now, shared=" ".join(shared.split())[:120]))
+        job = state.change(place, lambda now: replace(now, shared=" ".join(shared.split())[:120], shared_means=" ".join(str(means.get("shared", "")).split())[:120]))
     refused = []
     if write:
         good, refused = _sorted_out(call, job, write)

@@ -15,6 +15,9 @@
 .quiet { background: none; padding: 6px 0; min-height: 36px; color: var(--soft); white-space: nowrap }
 .quiet:hover:not(:disabled) { background: none; color: var(--text) }
 
+#rehearsal { flex: none; background: #F2DCCB; color: #4A2412; padding: 8px 16px; border-radius: 3px; line-height: 1.5 }
+#rehearsal[hidden] { display: none }
+
 #steps { flex: 1; min-height: 0; display: flex; gap: 12px }
 .sheet { position: relative; flex: 0 1 92px; border-radius: 4px; background: #2F4149; color: var(--text); display: flex; transition: flex-grow .4s ease, background .3s; box-shadow: 0 12px 26px rgb(4 12 14 / .45) }
 .sheet.coming { background: #1D2A2F; color: #8FA5A7; box-shadow: none }

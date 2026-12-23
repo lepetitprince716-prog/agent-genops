@@ -1,6 +1,6 @@
 import { fill, h } from '../dom.js'
 import { say, spoken } from '../server.js'
-import { act, drawnAt, school, show } from './state.js'
+import { act, drawnAt, school, show, start } from './state.js'
 import { choice, main, quiet, sheet, slip } from './parts.js'
 import { comparison } from './compare.js'
 
@@ -24,7 +24,7 @@ function keep(data, compared, version) {
   const cover = coverOf(data, version, school.cover)
   const strength = data.strengths?.verdict && data.strengths.columns[0].version === version ? data.strengths.verdict.strength : 0
   return sheet('keep', {
-    foot: [h('p', {}, data.terms), main(say('training.page.keep'), async () => {
+    foot: data.rehearsal ? [h('p', {}, say('training.rehearsal.kept', { name: data.name })), quiet(say('training.page.new'), () => start('', true))] : [h('p', {}, data.terms), main(say('training.page.keep'), async () => {
       const name = document.querySelector('#keep-name').value.trim()
       if (await act('train_keep', { training: data.id, version, name, cover: cover?.row ?? '', strength })) { school.changing = false; show() }
     }, Boolean(school.busy) || !version)]

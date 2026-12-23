@@ -47,7 +47,7 @@ def train_run(
 def standing(call: Call, job: state.Training) -> Answer:
     """How far the training is, in numbers and in one sentence."""
     run = job.run
-    told: dict[str, Any] = {"training": job.id, "name": job.name, "state": run.state, "step": run.step, "of": run.total, "versions": [v.id for v in run.versions], "say": sentence(call, run)}
+    told: dict[str, Any] = {"training": job.id, "name": job.name, "state": run.state, "step": run.step, "of": run.total, "versions": [v.id for v in run.versions], "say": sentence(call, run), **rehearsed(call, job)}
     if run.state == "training" and run.seconds_per_step:
         told["minutes_left"] = round((run.total - run.step) * run.seconds_per_step / 60, 1)
     if run.state == "failed":
@@ -57,6 +57,11 @@ def standing(call: Call, job: state.Training) -> Answer:
     if run.state == "paused":
         return Answer(told, Next("train_run", {"training": job.id}, call.say("training.next.go_on")))
     return Answer(told, Next("train_status", {"training": job.id, "wait": True}, call.say("training.next.training")))
+
+
+def rehearsed(call: Call, job: state.Training | None = None) -> dict[str, str]:
+    """One plain line for every answer as long as a stand-in takes the trainer's place, so that nobody takes it for a training."""
+    return {"rehearsal": call.say("training.rehearsal")} if card.practising() or job and job.run and job.run.rehearsal else {}
 
 
 def sentence(call: Call, run: state.Run) -> str:
@@ -74,6 +79,8 @@ def _start(call: Call, job: state.Training, place: Path) -> Answer:
     if job.stage in ("check", "describe"):
         step = {"check": "train_check", "describe": "train_words"}[job.stage]
         raise Trouble("training_not_ready", Repair(step, {"training": job.id}), name=job.name)
+    if job.run and job.run.rehearsal and not card.practising():
+        raise Trouble("training_was_rehearsal", Repair("train_again", {"training": job.id}), name=job.name)
     if job.run and job.run.state in ("training", "starting", "done"):
         return standing(call, job)
     if job.run and job.run.state == "waiting":
@@ -115,18 +122,19 @@ def _prepare(job: state.Training, recipe: Recipe, place: Path) -> state.Training
             link(place / "pictures" / picture.file, file)
         write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
     steps, apart = recipe.steps(len(job.kept_pictures))
-    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=card_name(), state="paused", why="new")))
+    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=card_name(), rehearsal=card.practising(), state="paused", why="new")))
 
 
 def card_name() -> str:
-    return "RTX 5080" if card.practising() else computer().card.removeprefix("NVIDIA ").removeprefix("GeForce ")
+    """Empty in a rehearsal: no card is at work there."""
+    return "" if card.practising() else computer().card.removeprefix("NVIDIA ").removeprefix("GeForce ")
 
 
 def seconds_per_step(call: Call, recipe: Recipe, card_gb: int) -> tuple[float, bool]:
     """How long one step takes, and whether this computer measured it itself. Another card's time is not told: 0."""
     here = card_name()
     for job in state.recent(call):
-        if job.run and job.run.seconds_per_step and (job.recipe["id"], job.run.card_gb, job.run.card) == (recipe.id, card_gb, here):
+        if job.run and job.run.seconds_per_step and not job.run.rehearsal and (job.recipe["id"], job.run.card_gb, job.run.card) == (recipe.id, card_gb, here):
             return job.run.seconds_per_step, True
     known = recipe.cards[str(card_gb)].get("seconds", {})
     return next((seconds for name, seconds in known.items() if here.endswith(name)), 0), False
