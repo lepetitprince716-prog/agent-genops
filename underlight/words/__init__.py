@@ -1,7 +1,7 @@
 from .arriving import BY, NODE, PLAIN, unread
+from .english import unsure
 from .reading import is_foreign, is_mostly_english, language, perhaps_foreign, surely_foreign
 from .signs import unwritten
-from .unsure import unsure
 
 
 def nodes() -> list:

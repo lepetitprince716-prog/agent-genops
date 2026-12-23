@@ -4,9 +4,8 @@ from pathlib import Path
 
 from underlight.words import BY, NODE, PLAIN, is_foreign, language, surely_foreign
 from underlight.words.arriving import as_drawn, lines, unread
-from underlight.words.english import NotUnderstood, goes_on, in_english
+from underlight.words.english import NotUnderstood, goes_on, in_english, unsure
 from underlight.words.reading import LETTERING, is_mostly_english, known_words, names, perhaps_foreign
-from underlight.words.unsure import unsure
 
 HERE = Path(__file__).parent
 
@@ -188,8 +187,9 @@ class English(unittest.TestCase):
     def test_people_who_each_do_something_are_put_into_english_one_after_the_other(self):
         said, asked = self.said("爷爷在下棋，妈妈在唱歌", " Grandfather is playing Chinese chess\n", " Mother is singing\n")
         self.assertEqual((said, len(asked)), ("Grandfather is playing Chinese chess, mother is singing", 2))
-        said, asked = self.said("할아버지는 장기 두고 할머니는 뒤에서 부채질해 줌", " Grandfather is playing Korean chess\n", " Grandmother is fanning with a hand fan from behind\n")
-        self.assertEqual((said, len(asked)), ("Grandfather is playing Korean chess, grandmother is fanning with a hand fan from behind", 2))
+        said, asked = self.said("할아버지는 장기 두고 할머니는 뒤에서 부채질해 줌", " Grandfather is playing Korean chess\n", " The grandmother fanned from behind\n")
+        self.assertEqual((said, len(asked)), ("Grandfather is playing Korean chess, the grandmother fanned from behind", 2))
+        self.assertEqual(len(self.said("はるとくんが泣いてて、お姉ちゃんが頭をなでてる", " Haruto is crying, and his older sister is stroking his head\n")[1]), 1, "said together it is clear whose head it is")
         self.assertEqual(len(self.said("여동생은 폰만 보고 있음", " A little sister is looking only at a phone\n")[1]), 1)
 
     def test_letters_without_a_known_word_are_not_made_into_a_picture(self):
@@ -216,6 +216,9 @@ class English(unittest.TestCase):
         self.assertEqual(self.said("우산 없이 멍때리는 알바생", " A young part-time clerk stares into space\n")[0], "A young part-time clerk stares into space")
         said, asked = self.said("没打伞的女孩", " A girl holding an umbrella\n", " A girl without an umbrella\n")
         self.assertEqual((said, len(asked)), ("A girl without an umbrella", 2))
+        for words, good in {"没打伞的女孩站在雨里": "A girl not holding an umbrella stands in the rain", "가방 없는 오소리잡이": "A badger hunter without a bag"}.items():
+            said, asked = self.said(words, f" {good}\n", " No bag\n")
+            self.assertEqual((said, len(asked)), (good, 1), words)
 
     def test_a_name_in_a_language_with_latin_letters_has_to_come_through(self):
         said, asked = self.said("mi abuela Lupita haciendo tortillas en la cocina", " Catalan\n", " a = b\n", " My grandmother making tortillas\n", " Grandmother Lupita making tortillas\n")

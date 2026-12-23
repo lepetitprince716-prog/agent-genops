@@ -11,7 +11,7 @@ Anima and its relatives read only English. Somebody who writes in another langua
 | `places.py` | makes one of a thing and the word for where it is, `雪の上` on the snow, and sets the English right where it says under; `우산 없이` becomes no umbrella, which is never put back into an answer |
 | `mending.py` | puts what an answer left out back: a describing word before its thing, a time or a deed at the end |
 | `signs.py` | letters that shall stand in the picture itself; `WRITES` says which model writes which script right, a drawn and counted fact, one line for each model |
-| `unsure.py` | for the page to name: the words of a sentence our lists do not know, and things in the English that the sentence does not speak of |
+| `unsure.py` | the words of a sentence our lists do not know, for the page to name. Where there are none, it names things in the English that the sentence does not speak of |
 | `others.py`, `others.json` | every language without a list of words: which one it is, examples in the language itself where we have some, and a list of words that the encoder writes for itself where we have none |
 | `names.py`, `names.json` | names of people and how they are read: surnames and signs of Chinese names, common Japanese and Korean names, and whoever is called ちゃん or くん in kana |
 | `shots.json` | the examples the encoder is shown, in the language of the sentence |

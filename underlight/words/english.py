@@ -10,6 +10,7 @@ from .mending import articles, is_light, mended, redescribed, undescribed
 from .places import is_absent, placed
 from .others import from_another
 from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, lost_names, names, of_one_sign, perhaps_foreign, things, without_laughter
+from .unsure import unknown
 
 Ask = Callable[[str, int], str]
 """Goes on writing after the words it is given, for so many tokens at most."""
@@ -138,7 +139,7 @@ def _clauses(words: str) -> list[str]:
 
 
 def _has_people(words: str) -> bool:
-    return any({*english.split()} & _PEOPLE for _, english in known_words(words)) or bool(names(words))
+    return any({*english.split()} & _PEOPLE for _, english in known_words(words))
 
 
 def _only_word(words: str) -> str:
@@ -244,7 +245,7 @@ def _counts(words: str, plain: str) -> bool:
     return all(number in said or said & {str(int(number)), *_COUNTED.get(str(int(number)), ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
 
 
-_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside", "next", "background", "foreground"}
+_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside", "next", "them", "background", "foreground"}
 _ALIKE = {word: group[0] for group in map(str.split, (
     "small little tiny mini", "large big huge giant enormous gigantic massive", "fat chubby plump overweight", "old elderly ancient aged antique", "stairs staircase steps stairway", "dusk evening sunset twilight sunsets",
     "dawn daybreak sunrise morning", "fog mist misty foggy haze hazy", "sleeping asleep sleepy napping nap doze dozing snoring sleep slept", "wet soaked soaking drenched", "holding hold held carrying carries",
@@ -275,13 +276,14 @@ _GUESTS = {"penguin", "astronaut", "cat", "fox", "shiba", "puppy", "shrine", "ma
 def _strayed(known: Known, english: str) -> set[str]:
     """Things out of the examples that nobody asked for, and things that were said to be missing. A penguin likes to come along."""
     asked = {part[:4] for _, one in known if not is_absent(one) for part in _parts_of(one)}
-    absent = set() if _DENIED.search(english) else {part[:4] for _, one in known if is_absent(one) for part in _parts_of(one.partition(" ")[2])}
-    return {part for part in _parts_of(english) if part[:4] not in asked and part in _GUESTS or part[:4] in absent - asked}
+    absent = {part[:4] for _, one in known if is_absent(one) for part in _parts_of(one.partition(" ")[2])} - asked
+    unwanted = set() if _DENIED.search(english) else absent
+    return {part for part in _parts_of(english) if part in _GUESTS and part[:4] not in asked | absent or part[:4] in unwanted}
 
 
 def invented(words: str, english: str) -> list[str]:
-    """Things in the English that no word of the sentence stands for, in a language we have a list of. The encoder heard them wrong: it made a gun of `ガン見`."""
-    if language(words) == "other":
+    """Things in the English that no word of the sentence stands for. The encoder heard them wrong: it made a gun of `ガン見`. Where a word is not in our lists, the thing may well be that word."""
+    if language(words) == "other" or unknown(words):
         return []
     asked = {part[:4] for its in [*(its for _, its in known_words(words)), of_one_sign(words)] for part in _parts_of(its)}
     found = []
@@ -293,10 +295,15 @@ def invented(words: str, english: str) -> list[str]:
     return found
 
 
+def unsure(words: str, english: str = "") -> list[str]:
+    """What the English may have wrong: words of the sentence that are not in our lists, or things that the sentence does not speak of."""
+    return unknown(words) or invented(words, english)[:3]
+
+
 def _parts_of(english: str) -> set[str]:
     return {_stem(_ALIKE.get(word, word)) for word in {*re.findall(r"[a-z]{3,}", english.lower().replace("-", ""))} - _SMALL}
 
 
 def _stem(word: str) -> str:
     """Sits and sitting, rides and riding."""
-    return re.sub(r"(?<=[a-z]{3})(?:es|ed|s|e)$", "", re.sub(r"(?<=[a-z]{2})(?:([bdgmnpt])\1|(?<=[a-z]{3}))ing$", r"\1", word))
+    return re.sub(r"(?<=[a-z]{3})(?:es|ed|s|e)$", "", re.sub(r"(?<=[a-z]{2})(?:([bdgmnpt])\1|(?<=[a-z]{3}))(?:ing|ed)$", r"\1", word))

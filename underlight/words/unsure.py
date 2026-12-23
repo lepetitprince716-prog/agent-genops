@@ -1,9 +1,8 @@
-"""Which words of a sentence the English may have wrong: the encoder invents where our lists know nothing."""
+"""Which words of a sentence our lists do not know. The encoder guesses them."""
 from __future__ import annotations
 
 import re
 
-from .english import invented
 from .reading import known_words, language, simplified, without_laughter, without_lettering
 
 _AT_MOST = 3
@@ -18,15 +17,14 @@ _FILLS = {
 _ENDING = re.compile("(?:이라고|라고|에게서?|한테서?|에서는?|으로|까지|부터|이랑|처럼|보다|마다|조차|이나|에는|이|가|을|를|은|는|에|의|와|과|도|로|랑|만|서|고|며|요)$")
 
 
-def unsure(sentence: str, english: str = "") -> list[str]:
-    """In the words of the person, and in English what the sentence does not speak of."""
+def unknown(sentence: str) -> list[str]:
     if (its := language(sentence)) == "other":
         return []
     said = without_laughter(without_lettering(sentence))
     left = simplified(said, its)
     for word, _ in sorted(known_words(sentence), key=lambda one: len(one[0]), reverse=True):
         left = left.replace(simplified(word, its), "\0" * len(word))
-    return [*dict.fromkeys([*_IN[its](left, said), *invented(sentence, english)])][:_AT_MOST]
+    return [*dict.fromkeys(_IN[its](left, said))][:_AT_MOST]
 
 
 def _chinese(left: str, said: str) -> list[str]:
