@@ -91,7 +91,7 @@ class BreakingServer:
             self.gate.wait()
             to.wfile.write(body[at:min(end, at + 65536)])
         if way == "falls_silent":
-            time.sleep(1)
+            time.sleep(8)  # longer than the tests wait for a sign
         if end < len(body):
             to.close_connection = True
             self.log.append(f"{way} hung up at {end}")

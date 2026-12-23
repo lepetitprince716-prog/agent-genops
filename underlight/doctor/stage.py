@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -118,9 +119,10 @@ class Stage(unittest.TestCase):
             "user": str(self.places.user), "input": str(self.places.input), "output": str(self.places.output), "models": {kind: [str(f) for f in found] for kind, found in kinds.items()},
         }), encoding="utf-8")
         self.models = self._small_models()
+        # Without psutil only what a start writes shows that it goes on, and a busy computer is silent for seconds.
         for target, name, value in (
             (places, "_LAST_START", note), (diary, "NOTE", ours / ".state" / "start.json"), (machine, "look", lambda **_: COMPUTER),
-            (try_start, "STUCK", 2), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
+            (try_start, "STUCK", 2 if find_spec("psutil") else 10), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
             ("underlight.models.model_list", "catalogue", lambda: self.models),
         ):
             self.during(mock.patch(f"{target}.{name}", value) if isinstance(target, str) else mock.patch.object(target, name, value))
