@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..hub import Next, Trouble, jobs, sheets
+from ..hub.comfy import Refused
 from . import diary
 from .around import Around
 from .checks import Wrong, check
@@ -116,7 +117,12 @@ def last_run(around: Around) -> Run | None:
 def _from_history(around: Around) -> Run | None:
     if not around.running:
         return None
-    for entry in around.call.running().get("/history?max_items=1", timeout=5).values():
+    try:
+        entries = around.call.running().get("/history?max_items=1", timeout=5)
+    except Refused:
+        # A node left something there that ComfyUI cannot write down, and it refuses the whole list until it is started again.
+        return None
+    for entry in entries.values():
         graph = entry["prompt"][2]
         said = dict((entry.get("status") or {}).get("messages") or [])
         at = max((told.get("timestamp", 0) for told in said.values()), default=0) / 1000

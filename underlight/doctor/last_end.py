@@ -25,7 +25,7 @@ from .process import process_began
 
 # What taskkill, the task manager, Ctrl+C, a closed window and our own buttons leave behind.
 _BY_HAND = {0, 1, 15, 130, 137, 143, 0xC000013A, 0xFFFFFFFF, -1, -2, -9, -15}
-_CRY = re.compile(r"^(?:Fatal Python error|Windows fatal exception): .*", re.M)
+_CRY = re.compile(r"(?:Fatal Python error|Windows fatal exception): .*")
 
 
 @dataclass(frozen=True)
@@ -57,6 +57,7 @@ def last_end(around: Around) -> Iterator[Wrong]:
     if not around.running:
         if window.broken_down(around.last):
             yield Wrong(Trouble("comfy_broke_and_stays", Repair("repair", {"id": "comfy_broke_and_stays"})), "shut")
+            return
         elif around.start.state == "up" and (began := process_began(around.start.pid)) and abs(began - around.start.began) < 300:
             yield Wrong(Trouble("comfy_is_silent", Repair("open_desk")), "watch")
     end = ended(around)

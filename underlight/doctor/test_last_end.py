@@ -14,6 +14,7 @@ from underlight.doctor.around import Around
 from underlight.doctor.faults import _card, _pack
 from underlight.doctor.stage import Stage
 from underlight.hub import places, sheets
+from underlight.hub.comfy import Refused
 from underlight.setup import starting
 
 CAPTURED = Path(__file__).with_name("samples").joinpath("card_full_then_aborted.log").read_text(encoding="utf-8")
@@ -132,6 +133,14 @@ class ByItself(Ending):
         at_work._went_well("Falls", None)
         self.assertEqual(self.ends(), {})
 
+    def test_a_list_of_pictures_that_comfyui_cannot_write_down_hides_nothing(self):
+        self.pack()
+        self.was_up()
+        note = diary.read()
+        diary.write(diary.Start(pid=os.getpid(), began=time.time(), state="up", folders=note.folders, before={"began": 1, "at_work": [], "broke": {"said": "TypeError: x", "node": "BadNumber", "pack": "number-nodes"}}))
+        with mock.patch.object(self.open(), "get", side_effect=Refused(500, "Server got itself in trouble")):
+            self.assertEqual(list(self.ends()), ["answer_ended_comfy"])
+
     def test_a_node_whose_answer_ended_comfyui_proves_itself_only_before_a_page(self):
         self.was_up(broke={"said": "TypeError: x", "node": "BadNumber", "pack": "number-nodes"})
         note = diary.read()
@@ -231,6 +240,11 @@ class FullCard(Ending):
         self.draws()
         self.assertIn("pack_changes_memory", self.codes())
 
+    def test_last_words_behind_an_open_progress_bar_are_heard(self):
+        self.was_up(("KSampler", ""))
+        self.window(f"got prompt\n{ERROR}\r 20%|##        | 4/20 [00:09<00:36,  2.29s/it]{self.cry()}", left=3)
+        self.assertEqual(list(self.ends()), ["card_full_ended"])
+
     def test_a_comfyui_that_ended_after_a_full_card_blames_the_card_and_no_pack(self):
         self.pack()
         self.was_up(("KSampler", "number-nodes"))
@@ -250,7 +264,7 @@ class FullCard(Ending):
         with mock.patch.object(starting, "broken_down", side_effect=lambda _: broken), mock.patch.object(starting, "end_broken") as end, mock.patch.object(starting, "begin") as begin:
             end.side_effect = lambda _: setattr(starting.broken_down, "side_effect", lambda _: None)
             told = self.ends()
-            self.assertEqual(next(iter(told)), "comfy_broke_and_stays")
+            self.assertEqual(list(told), ["comfy_broke_and_stays"])
             way = told["comfy_broke_and_stays"]["repairs"][0]
             answer = self.do(way["do"], **way["with"])
         self.assertTrue(answer["ok"], answer)

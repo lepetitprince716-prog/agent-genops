@@ -330,7 +330,7 @@ class BrokenDown(InAFolder):
     def test_one_that_broke_down_and_stays_is_told_and_ended_with_its_window(self):
         import psutil
 
-        last = self.engine(CRY)
+        last = self.engine(" 20%|##        | 4/20 [00:09<00:36,  2.29s/it]" + CRY)
         with self.assertRaises(Trouble) as told:
             starting.begin(None)
         self.assertEqual("comfy_broke_and_stays", told.exception.code)
@@ -366,6 +366,8 @@ class BrokenDown(InAFolder):
         self.stays(self.engine(CRY, wait=1.2))
 
     def test_the_cry_of_a_program_that_comfyui_started_is_not_its_own(self):
+        import psutil
+
         for cry in (
             CRY.replace("HOME", "C:\\tools\\worker.py").replace("prompt_worker", "main"),
             CRY.replace("HOME", "C:\\tools\\main.py"),
@@ -375,6 +377,10 @@ class BrokenDown(InAFolder):
         ):
             with self.subTest(cry):
                 self.stays(self.engine(cry))
+                # The next one writes into the same file.
+                self.end(psutil.Process(self.window.pid))
+                self.window.wait(20)
+                starting.log_file(places.last_start().places).unlink()
 
     def test_one_that_still_works_has_not_broken_down_whatever_stands_in_its_window(self):
         self.stays(self.engine(CRY, wait=-1))

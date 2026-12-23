@@ -22,7 +22,8 @@ _MUCH = 4_000_000
 _AT_REST = 0.1
 _COLOUR = re.compile(r"\x1b\[[\d;]*m")
 _OPENED, _LEFT = re.compile(rb"\A\[Underlight\] process (\d+)"), re.compile(r"^\[Underlight\] ended (-?\d+)\s*\Z", re.M)
-_BROKE = re.compile(r"^Fatal Python error: .*", re.M)
+# Not at the beginning of a line: a bar that shows the progress leaves its line open.
+_BROKE = re.compile(r"Fatal Python error: .*")
 _SPEAKS = re.compile(r"^(?:\[(?:DEBUG|DETAIL|INFO|WARNING|ERROR|CRITICAL)\]|got prompt|Prompt executed)", re.M)
 _FRAME = re.compile(r'^  File "([^"]+)", line \d+ in (\w+)', re.M)
 _OWN_THREADS = {"prompt_worker", "start_all", "run"}
