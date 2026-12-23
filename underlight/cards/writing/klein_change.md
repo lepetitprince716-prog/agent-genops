@@ -9,7 +9,7 @@ Form: English, one to four sentences. First what changes and into what, then "Ke
 - Another medium: name the technique and what one sees of it. The composition stays.
 - One change at a time.
 
-A second picture may show how or who: `settings` {"example": "k3fa"} with the number of a sheet, "k3fa/v2" for one of its versions, or a file. Write "image 1" for the picture to change and "image 2" for the other, and say what is taken from it. This is untested here; Qwen-Image 2.1 did six of six.
+A second picture may show how or who: `settings` {"example": "k3fa"} with the number of a sheet, "k3fa/v2" for one of its versions, or a file. Write "image 1" for the picture to change and "image 2" for the other, and say what is taken from it. Who, a place, a scarf, watercolour and line art came over, five of six. Only the colours of image 2 did not come alone: its girl was painted in too. Name the colours in words instead. Qwen-Image 2.1 did six of six.
 
 What went wrong, and what to say about it:
 - A colour spreads to a neighbour: the coat beside the jumper turned red too, although it was told to keep the girl. Name the neighbour with its colour, "her coat stays yellow".
