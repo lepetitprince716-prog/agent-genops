@@ -175,11 +175,18 @@ def parse(told: Any, place: str = "") -> About:
             raise Unfit(f'runs {number}: {{"does": "prepare" or "train", "words": [...]}} is needed')
         if run["words"][:1] != ["{python}"]:
             raise Unfit(f"runs {number}: the trainer's own Python comes first, written {{python}}")
+    for base in about.bases.values():
+        if not is_inside(base.program):
+            raise Unfit(f"{base.program}: seen from the folder of the trainer, and inside it")
     if not about.apart and (not about.runs or about.runs[-1]["does"] != "train"):
         raise Unfit("runs: the last one trains")
     if about.stops and not re.match(r"\{(here|run)\}/[^.]*[\w.-]+$", about.stops.touch):
         raise Unfit("stops.touch: a file below {here} or {run}")
     return _placed(about, place)
+
+
+def is_inside(path: str) -> bool:
+    return not Path(path).is_absolute() and ".." not in Path(path).parts and not re.search(r"[{:]", path)
 
 
 def _placed(about: About, place: str) -> About:

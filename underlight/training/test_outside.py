@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.hub.troubles import Trouble
-from underlight.training import bringing_back, card, choosing, comparing, keeping, layers, on_the_page, recipes, running, state, taking_out
+from underlight.training import bringing_back, card, choosing, comparing, keeping, layers, recipes, running, state, taking_out, tuning
 from underlight.training.test_training import Home, drawing, header_of
 from underlight.training.trainers import about, old_settings
 
@@ -270,7 +270,7 @@ class Beside(Home):
         old.write_text('[Net]\nnetwork_dim = 16\nnetwork_alpha = 8\nnetwork_module = "networks.lora_anima"\nnetwork_args = ["conv_dim=4", "oddity=3"]\n[Rest]\nlearning_rate = "1e-4"\noptimizer_type = "adamw8bit"\nlr_scheduler = "cosine"\nmax_train_steps = 200\nsave_every_n_steps = 50\n'
                        'dataset_config = "D:/gone/data.toml"\nmixed_precision = "bf16"\nmin_snr_gamma = 90\nmy_own_word = 1\n', encoding="utf-8")
         with mock.patch.object(card, "memory", lambda: card.Memory(16384, 15000)):
-            told = on_the_page.train_recipe(self.call, job.id, like=str(old)).result
+            told = tuning.train_recipe(self.call, job.id, like=str(old)).result
             values = {row["name"]: row["value"] for row in told["rows"]}
         self.assertEqual({name: values[name] for name in ("rank", "alpha", "learning_rate", "scheduler", "resolution", "batch", "looks", "save_after_looks")},
                          {"rank": 16, "alpha": 8, "learning_rate": 1e-4, "scheduler": "cosine", "resolution": 768, "batch": 2, "looks": 20, "save_after_looks": 5})

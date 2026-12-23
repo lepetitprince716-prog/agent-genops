@@ -13,7 +13,7 @@ from PIL import Image
 from underlight.hub import requests, tasks, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.training import card, checking, choosing, comparison_sheet, describing, keeping, measured, on_the_page, running, standing, state, ways
+from underlight.training import card, checking, choosing, comparison_sheet, connecting, describing, keeping, measured, on_the_page, running, standing, state, trying, tuning, ways
 from underlight.training.practice import painting
 from underlight.training.test_training import Home, drawing
 from underlight.training.trainers import about
@@ -160,7 +160,7 @@ class Page(Home):
 
     def test_another_attempt_keeps_pictures_and_words_and_leaves_the_first_alone(self):
         job = self.finished()
-        for change in (lambda: on_the_page.change_words(self.page, job.id, 1, "a boat"), lambda: checking.train_check(self.page, job.id, leave_out=[1]), lambda: on_the_page.train_recipe(self.page, job.id, {"looks": 20})):
+        for change in (lambda: on_the_page.change_words(self.page, job.id, 1, "a boat"), lambda: checking.train_check(self.page, job.id, leave_out=[1]), lambda: tuning.train_recipe(self.page, job.id, {"looks": 20})):
             with self.assertRaises(Trouble) as raised:
                 change()
             self.assertEqual(raised.exception.repairs[0].do, "train_again")
@@ -182,21 +182,65 @@ class Page(Home):
 
     def test_a_setting_can_be_changed_within_what_was_tried_and_given_back(self):
         job = self.job(10)
-        told = on_the_page.train_recipe(self.page, job.id, {"looks": 10, "resolution": 700}).result
+        told = tuning.train_recipe(self.page, job.id, {"looks": 10, "resolution": 700}).result
         rows = {row["name"]: row for row in told["rows"]}
         self.assertEqual((rows["looks"]["value"], rows["looks"]["shipped"], rows["resolution"]["value"], told["steps"]), (10, 24, 704, 100))
-        on_the_page.train_recipe(self.page, job.id, {"looks": 24})
+        tuning.train_recipe(self.page, job.id, {"looks": 24})
         for wrong in ({"looks": 4000}, {"optimizer": "SGD"}, {"learning_rate": "fast"}, {"learning_rate": float("nan")}):
             with self.assertRaises(Trouble):
-                on_the_page.train_recipe(self.page, job.id, wrong)
-        self.assertEqual({r["name"]: r["value"] for r in on_the_page.train_recipe(self.page, job.id).result["rows"]}["looks"], 24)
+                tuning.train_recipe(self.page, job.id, wrong)
+        self.assertEqual({r["name"]: r["value"] for r in tuning.train_recipe(self.page, job.id).result["rows"]}["looks"], 24)
+
+    def test_a_trainer_the_person_has_is_taken_with_its_folder_and_given_back(self):
+        job, mine = self.job(), self.base / "mine"
+        for file in ("anima_train_network.py", "train_network.py", "library/train_util.py", "networks/lora.py", "venv/Scripts/python.exe", "venv/bin/python"):
+            (mine / file).parent.mkdir(parents=True, exist_ok=True)
+            (mine / file).write_text("")
+        told = tuning.train_recipe(self.chat, job.id, folder=str(mine)).result
+        self.assertEqual((told["folder"], told["chosen"]), (str(mine), True))
+        way = ways.chosen(self.chat, state.read(self.chat, job.id))
+        self.assertEqual((way.copy.folder, way.tested, way.bytes), (mine, "whole", 0))
+        self.assertIn(str(mine), [way["folder"] for way in ways.train_ways(self.chat, job.id).result["ways"]], "it is remembered")
+        mine.rename(self.base / "gone")
+        with self.assertRaises(Trouble) as raised:
+            ways.chosen(self.chat, state.read(self.chat, job.id))
+        self.assertEqual(raised.exception.code, "training_trainer_gone")
+        self.assertFalse(tuning.train_recipe(self.chat, job.id, trainer="auto").result["chosen"])
+        with self.assertRaises(Trouble):
+            tuning.train_recipe(self.chat, job.id, trainer="nobody")
+
+    def test_after_a_failure_that_kept_nothing_values_may_change_again(self):
+        job = self.job()
+        state.save(state.folder(self.call, job.id), replace(job, run=state.Run(100, 50, 16, state="failed", part=2)))
+        self.assertEqual(tuning.train_recipe(self.chat, job.id, {"resolution": 768}).result["can_change"], True)
+        self.assertIsNone(state.read(self.chat, job.id).run)
+
+    def test_an_ai_connects_a_trainer_with_data_alone_and_the_person_sees_the_program(self):
+        example = connecting.train_connect(self.chat).result
+        self.assertIsNone(connecting._asks(self.chat))
+        mine = self.base / "other"
+        (mine / "src").mkdir(parents=True)
+        (mine / "src" / "teach.py").write_text("parser.add_argument('--rank')\nparser.add_argument('--steps')\n")
+        told = {"name": "Other", "home": "https://example.org", "licence": "MIT", "systems": ["windows", "linux"], "houses": [{"name": "Other", "marks": ["src/teach.py"], "pythons": ["venv"]}],
+                "bases": {"anima": {"program": "src/teach.py", "files": {"dit": "--dit"}}}, "knows": {"--": [{"argparse": ["{program}"]}]}, "writes": {}, "runs": [{"does": "train", "words": ["{python}", "{program}", "--steps", "{steps}"]}],
+                "words": {"rank": "--rank"}, "reports": {"last": "style.safetensors"}}
+        self.assertLessEqual(set(told), set(example["example"]) | {"folder", "stops", "goes_on", "needs"})
+        self.assertEqual(connecting._asks(self.chat, told, str(mine)), {"name": "Other", "programs": "src/teach.py", "folder": str(mine)})
+        self.assertEqual(connecting.train_connect(self.chat, told, str(mine)).result["bases"], ["anima"])
+        said = ways.train_ways(self.chat, self.job().id).result
+        self.assertTrue([one for one in said["cannot"] if "Other" in one["why"]], "it has no Python yet")
+        known = next(iter(about.everyone()))
+        for more, code in (({"name": known}, "known"), ({"runs": [{"does": "train", "words": ["{python}", "-c", "x"]}]}, "unfit"), ({"runs": [{"does": "train", "words": ["{python}", "../x.py"]}]}, "unfit"), ({"fetch": {"url": "x"}}, "unfit"), ({"x": 1}, "unfit")):
+            with self.assertRaises(Trouble) as raised:
+                connecting.train_connect(self.chat, {**told, **more}, str(mine))
+            self.assertEqual(raised.exception.code, f"training_connection_{code}")
 
     def test_every_setting_has_its_reason(self):
         from underlight.training.recipes import recipes
 
         for name, recipe in recipes().items():
             job = state.new(self.call, name, recipe.aim, recipe.told(), "@x")
-            for row in on_the_page.train_recipe(self.page, job.id).result["rows"]:
+            for row in tuning.train_recipe(self.page, job.id).result["rows"]:
                 self.assertFalse(row["why"].startswith("training."), f"{name} {row['name']}")
 
     def test_the_time_comes_from_this_computer_once_it_has_trained(self):

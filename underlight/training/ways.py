@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -106,7 +106,8 @@ def card_size(job: state.Training) -> int:
 
 
 def values_of(job: state.Training, trainer: str, size: int = 0) -> dict[str, Any]:
-    return values.together(Recipe(**job.recipe).shipped(size or card_size(job), trainer), job.values, *(job.run.eased if job.run else ()))
+    eased = job.run.eased if job.run else job.tried["eased"] if job.tried else ()
+    return values.together(Recipe(**job.recipe).shipped(size or card_size(job), trainer), job.values, *eased)
 
 
 def everyone(call: Call, job: state.Training, folder: str = "") -> list[Way]:
@@ -135,10 +136,14 @@ def chosen(call: Call, job: state.Training) -> Way:
 
 def first(call: Call, job: state.Training) -> about.About:
     """The trainer whose words are shown, also when none can do it yet."""
-    if job.hands:
-        return about.everyone(state.home(call))[job.hands["trainer"]]
-    ways = everyone(call, job)
-    return ways[0].about
+    return known(call, job.hands["trainer"]) if job.hands else everyone(call, job)[0].about
+
+
+def known(call: Call, trainer: str) -> about.About:
+    every = about.everyone(state.home(call))
+    if trainer not in every:
+        raise Trouble("training_unknown_trainer", given=trainer, known=", ".join(every))
+    return every[trainer]
 
 
 def folder_of(job: state.Training, way: Way) -> str:
@@ -153,14 +158,14 @@ def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy |
         return Way(told, copy, cannot=cannot)
     told_values, size = values_of(job, told.name), card_size(job)
     version = copy.version if copy else told.fetch["version"]
-    known = {"base": base, "card": card_name(), "gb": size, **measured.shape(told_values)}
-    own = measured.closest(measured.lines(state.home(call)), trainer=told.name, version=version, house=copy.house if copy else told.name, **known)
-    ours = None if own else measured.closest((asdict(one) for one in told.tried), base=base, card=known["card"], resolution=known["resolution"])
+    same = {"base": base, "card": card_name(), "gb": size, **measured.shape(told_values)}
+    own = measured.closest(measured.lines(state.home(call)), trainer=told.name, version=version, house=copy.house if copy else told.name, **same)
+    ours = None if own else measured.closest((asdict(one) for one in told.tried), base=base, card=same["card"], resolution=same["resolution"])
     line = own or ours or {}
     tried = "here" if own else "whole" if any(one.whole and one.base == base for one in told.tried) else "short" if any(one.base == base for one in told.tried) else "read"
     left_out, cannot = (), None
     if copy:
-        handed = handing.hand(plan(call, job, copy, state.Run(1, 1, size), strict=False))
+        handed = handing.hand(plan(call, job, copy, state.Run(1, 1, size), strict=False), look_only=True)
         left_out = handed.left_out
         if handed.lacks:
             cannot = Trouble("training_copy_lacks_word", Repair("train_ways", {"training": job.id}), name=name, word=handed.lacks[0].split(":")[-1])
@@ -192,7 +197,7 @@ def _cannot(job: state.Training, told: about.About, copy: copies.Copy | None, na
 def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, shows: list[dict[str, Any]] | None = None, strict: bool = True) -> trainers.Plan:
     """What the keeper is handed. `strict`: every file of the base has to be there."""
     recipe, told = Recipe(**job.recipe), copy.about
-    now = values.together(recipe.shipped(run.card_gb, told.name), job.values, *run.eased)
+    now = values_of(replace(job, run=run), told.name, run.card_gb)
     files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in bases()[recipe.base]["files"].items() if role in told.bases[recipe.base].files}
     if FOLDER in told.bases[recipe.base].files:
         files[FOLDER] = str(trainers.home(call) / bases()[recipe.base][FOLDER])

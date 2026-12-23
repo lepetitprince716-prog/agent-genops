@@ -33,7 +33,8 @@ def slashed(path: Path | str) -> str:
     return str(path).replace("\\", "/")
 
 
-def hand(plan: Plan) -> Handed:
+def hand(plan: Plan, look_only: bool = False) -> Handed:
+    """`look_only`: nobody is going to train with it, so nothing is written yet."""
     told = about.read(plan.about)
     base = told.bases[plan.base]
     holes = _holes(plan, told, base)
@@ -76,7 +77,7 @@ def hand(plan: Plan) -> Handed:
     from . import connect
 
     hands = connect(told)
-    if hasattr(hands, "prepare"):
+    if hasattr(hands, "prepare") and not look_only:
         files = hands.prepare(plan, files)
     lost = set()
     for target, places in {**told.knows, **base.knows}.items():
@@ -103,7 +104,7 @@ def filled(plan: Plan, value: Any) -> Any:
 
 def takes(plan: Plan, word: str, value: Any) -> bool:
     """Whether this copy would do something with the value."""
-    return word not in hand(replace(plan, values={**plan.values, word: value})).left_out
+    return word not in hand(replace(plan, values={**plan.values, word: value}), look_only=True).left_out
 
 
 def _holes(plan: Plan, told: about.About, base: about.Base) -> dict[str, Any]:

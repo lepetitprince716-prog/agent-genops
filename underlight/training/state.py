@@ -117,6 +117,7 @@ class Training:
     """`may_be_seen`: whether an AI outside this computer may look at the pictures, None until the person was asked.
 
     `values` are the person's own, in our words, over those of the recipe. `hands`: the trainer they took and the folder it lies in, None for the best one.
+    `tried` is what a try of a few steps found with these values and these hands.
     `shared` is what all pictures have in common, `shared_means` the same in the person's language: it stays out of the descriptions and so becomes the style.
     """
 
@@ -138,6 +139,7 @@ class Training:
     kept: dict[str, Any] | None = None
     values: dict[str, Any] = field(default_factory=dict)
     hands: dict[str, str] | None = None
+    tried: dict[str, Any] | None = None
     made_at: str = ""
     changed_at: str = ""
 

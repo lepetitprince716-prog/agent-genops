@@ -1,14 +1,13 @@
 """What a trainer says while it works, from its own log and the files it leaves."""
 from __future__ import annotations
 
-import json
 import re
-import struct
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ..files import read_json
+from ..layers import header
 from . import Seen, about
 
 if TYPE_CHECKING:
@@ -108,11 +107,8 @@ def whole(path: Path) -> bool:
 @lru_cache(maxsize=512)
 def _whole(path: Path, size: int, changed: int) -> bool:
     try:
-        with open(path, "rb") as file:
-            length, = struct.unpack("<Q", file.read(8))
-            tensors = json.loads(file.read(length)) if length < size else {}
-        return size == 8 + length + max((told["data_offsets"][1] for name, told in tensors.items() if name != "__metadata__"), default=-1)
-    except (OSError, ValueError, KeyError, struct.error):
+        return bool(header(path))
+    except (OSError, ValueError):
         return False
 
 

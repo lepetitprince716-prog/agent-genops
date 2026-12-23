@@ -18,6 +18,7 @@ from .recipes import Recipe, bases
 
 ACTIVE = ("starting", "training", "waiting")
 ROOM = 4_000_000_000
+TRY = Path("run/try")
 
 
 @operation(writes=True, offline=True)
@@ -35,7 +36,7 @@ def train_run(
         raise Trouble("training_not_started", Repair("train_run", {"training": job.id}), name=job.name)
     if job.run.state in ACTIVE:
         order(place, "pause")
-        job = _until(place, lambda run: run.state not in ACTIVE, 40)
+        job = until(place, lambda run: run.state not in ACTIVE, 40)
     if do == "finish" and job.run.state not in ACTIVE:
         if not job.run.versions:
             raise Trouble("training_nothing_learnt_yet", Repair("train_run", {"training": job.id}), name=job.name, step=job.run.save_every)
@@ -88,30 +89,34 @@ def _stands(call: Call, run: state.Run) -> str:
 
 
 def _start(call: Call, job: state.Training, place: Path) -> Answer:
-    if job.stage in ("check", "describe"):
-        step = {"check": "train_check", "describe": "train_words"}[job.stage]
-        raise Trouble("training_not_ready", Repair(step, {"training": job.id}), name=job.name)
+    described(job)
     if job.run and job.run.rehearsal and not card.practising():
         raise Trouble("training_was_rehearsal", Repair("train_again", {"training": job.id}), name=job.name)
     if job.run and job.run.state in ("training", "starting", "done"):
         return standing(call, job)
     if job.run and job.run.state == "waiting":
         order(place, "go")
-        return standing(call, _until(place, lambda run: run.state != "waiting", 20))
+        return standing(call, until(place, lambda run: run.state != "waiting", 20))
     recipe = Recipe(**job.recipe)
-    way = _ready(call, job, place)
+    way = ready(call, job, place)
     if job.run is None:
         job = _prepare(job, recipe, way.about.name, place)
     # Written anew at every start: the models or the trainer may lie somewhere else by now.
     write_json(place / "run" / "plan.json", asdict(ways.plan(call, job, way.copy, job.run, _shows(recipe, job.aim, job.run.card_gb, job.trigger))))
     state.change_run(place, state="paused", trouble=None)
-    _launch(call, place)
-    job = _until(place, lambda run: run.state != "paused", 15)
+    launch(call, place)
+    job = until(place, lambda run: run.state != "paused", 15)
     _follow(call, job)
     return standing(call, job)
 
 
-def _ready(call: Call, job: state.Training, place: Path) -> ways.Way:
+def described(job: state.Training) -> None:
+    if job.stage in ("check", "describe"):
+        step = {"check": "train_check", "describe": "train_words"}[job.stage]
+        raise Trouble("training_not_ready", Repair(step, {"training": job.id}), name=job.name)
+
+
+def ready(call: Call, job: state.Training, place: Path) -> ways.Way:
     """Everything that can be known to be wrong before the card is touched."""
     way = ways.chosen(call, job)
     if way.copy is None:
@@ -138,14 +143,22 @@ def _prepare(job: state.Training, recipe: Recipe, trainer: str, place: Path) -> 
     size = recipe.card(memory.total) if memory else 0
     if not size:
         raise Trouble("training_card_too_small", base=recipe.base, needs=recipe.smallest_card, has=round(memory.total / 1024) if memory else 0)
+    lay_out(job, place)
+    steps, apart = recipe.steps(job.a_look, ways.values_of(job, trainer, size))
+    # An attempt that kept nothing may have left its folders, so the parts go on counting. What a try gave up need not be found out again.
+    parts = max((int(path.name[4:]) for path in (place / "run").glob("part*")), default=0)
+    found = {"eased": tuple(job.tried["eased"]), "rung": job.tried["rung"]} if job.tried else {}
+    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, part=parts, card=ways.card_name(), rehearsal=card.practising(), state="paused", why="new", **found)))
+
+
+def lay_out(job: state.Training, place: Path) -> None:
+    """The pictures with their descriptions, the way every trainer reads them."""
     for picture in job.kept_pictures:
         for again in range(job.turns(picture)):
             file = place / "run" / "pictures" / (f"{Path(picture.file).stem}-{again + 1}{Path(picture.file).suffix}" if again else picture.file)
             if not file.exists():
                 link(place / "pictures" / picture.file, file)
-            write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
-    steps, apart = recipe.steps(job.a_look, ways.values_of(job, trainer, size))
-    return state.change(place, lambda now: replace(now, run=state.Run(total=steps, save_every=apart, card_gb=size, card=ways.card_name(), rehearsal=card.practising(), state="paused", why="new")))
+            write(file.with_suffix(".txt"), words.finished(picture.words, job.recipe["words"]["form"], job.trigger))
 
 
 def _shows(recipe: Recipe, aim: str, card_gb: int, trigger: str) -> list[dict[str, Any]]:
@@ -166,7 +179,7 @@ def order(place: Path, do: str, who: str = "") -> None:
     write_json(place / "run" / "order.json", {"do": do, "who": who, "at": time.time()})
 
 
-def _launch(call: Call, place: Path) -> None:
+def launch(call: Call, place: Path) -> None:
     """A process of its own that outlives this one, ComfyUI and the chat."""
     (place / "run").mkdir(exist_ok=True)
     order(place, "")
@@ -184,7 +197,7 @@ def _launch(call: Call, place: Path) -> None:
     log.close()
 
 
-def _until(place: Path, ready: Any, seconds: float) -> state.Training:
+def until(place: Path, ready: Any, seconds: float) -> state.Training:
     until = time.monotonic() + seconds
     while not ready((job := state.load(place)).run) and time.monotonic() < until:
         time.sleep(0.3)
@@ -195,7 +208,7 @@ def wait(call: Call, job: state.Training, seconds: float) -> state.Training:
     """Until something changes that a person would want to hear, or the time is over."""
     _follow(call, job)
     before = (job.run.state, len(job.run.versions))
-    return _until(state.folder(call, job.id), lambda run: (run.state, len(run.versions)) != before, seconds)
+    return until(state.folder(call, job.id), lambda run: (run.state, len(run.versions)) != before, seconds)
 
 
 def _follow(call: Call, job: state.Training) -> None:
@@ -225,8 +238,10 @@ def _follow(call: Call, job: state.Training) -> None:
 def make_room(call: Call) -> None:
     """The person draws: a training on the card saves and lets go first."""
     for job in state.recent(call)[:3]:
+        place = state.folder(call, job.id)
+        if (place / TRY / "job.json").is_file() and state.load(place / TRY).run.state in ("starting", "training"):
+            place, job = place / TRY, state.load(place / TRY)
         if job.run and job.run.state in ("starting", "training"):
-            place = state.folder(call, job.id)
             order(place, "aside")
-            if _until(place, lambda run: run.state not in ("starting", "training"), 35).run.state in ("starting", "training"):
+            if until(place, lambda run: run.state not in ("starting", "training"), 35).run.state in ("starting", "training"):
                 raise Trouble("training_has_the_card", Repair("train_run", {"training": job.id, "do": "pause"}), name=job.name)

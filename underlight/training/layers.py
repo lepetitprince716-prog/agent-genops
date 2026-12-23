@@ -87,6 +87,22 @@ def read(path: Path) -> Layers:
     return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), _step(path, notes), names)
 
 
+def pairs(path: Path) -> tuple[int, int]:
+    """How many layers were trained, and in how many of them a part is still nothing but zeros: those learnt nothing."""
+    told, _ = header(path)
+    found: dict[str, bool] = {}
+    with open(path, "rb") as file:
+        begins = 8 + struct.unpack("<Q", file.read(8))[0]
+        for name, one in told.items():
+            if part := _PART.search(name):
+                start, end = one["data_offsets"]
+                file.seek(begins + start)
+                numbers = file.read(end - start)
+                layer = name[:part.start()]
+                found[layer] = found.get(layer, False) or part[1] != "alpha" and numbers.count(0) == len(numbers)
+    return len(found), sum(found.values())
+
+
 def _base(layers: set[str], inwards: dict[str, list[int]]) -> dict[str, Any] | None:
     found = []
     for base in _bases():

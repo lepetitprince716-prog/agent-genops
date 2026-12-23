@@ -12,7 +12,8 @@ from unittest import mock
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.hub.troubles import Trouble
-from underlight.training import measured, recipes, running, state, trainers, values, ways
+from underlight.training import measured, recipes, running, trainers, values, ways
+from underlight.training.layers import pairs
 from underlight.training.practice.trainer import read_toml
 from underlight.training.trainers import Plan, about, copies, finding, handing, hearing, knowing
 from underlight.training.trainers.sd_scripts import connect as sd_scripts
@@ -394,6 +395,21 @@ def style_file(path: Path) -> None:
 
     head = json.dumps({"a": {"dtype": "F32", "shape": [4], "data_offsets": [0, 16]}}).encode()
     path.write_bytes(struct.pack("<Q", len(head)) + head + bytes(16))
+
+
+class Read(Place):
+    def test_layers_are_counted_in_every_way_of_naming_and_the_untouched_ones_are_found(self):
+        import struct
+
+        names = {"lora_unet_a.lora_down.weight": 1, "lora_unet_a.lora_up.weight": 1, "lora_unet_a.alpha": 0, "diffusion_model.b.lora_A.weight": 1, "diffusion_model.b.lora_B.weight": 0, "c.d.hada_w1_a": 1, "c.d.diff_b": 1}
+        head, body = {"__metadata__": {"a.alpha": "1"}}, b""
+        for name, full in names.items():
+            head[name] = {"dtype": "F32", "shape": [1], "data_offsets": [len(body), len(body) + 4]}
+            body += bytes([full] * 4)
+        packed = json.dumps(head).encode()
+        file = self.base / "x.safetensors"
+        file.write_bytes(struct.pack("<Q", len(packed)) + packed + body)
+        self.assertEqual(pairs(file), (3, 1))
 
 
 class Described(unittest.TestCase):

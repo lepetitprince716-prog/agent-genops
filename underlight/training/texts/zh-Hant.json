@@ -503,5 +503,7 @@
  "trouble.training_too_many_files": "一共 {count} 個檔案，一次最多 {most} 個。",
  "trouble.training_nothing_to_bring": "{file} 收不了。{why}",
  "trouble.training_settings_unknown": "{file} 是給這裡不認識的訓練器寫的設定。認識的有：{known}。",
- "trouble.training_settings_unreadable": "{file} 裡的設定讀不出來：{detail}"
+ "trouble.training_settings_unreadable": "{file} 裡的設定讀不出來：{detail}",
+ "ask.train_connect": "讓 {name} 來訓練嗎？它在 {folder}，會用自己的 Python 執行那裡的 {programs}。",
+ "trouble.training_connection_not_found.train_connect": "換一個資料夾"
 }

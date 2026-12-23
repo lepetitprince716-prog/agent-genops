@@ -503,5 +503,7 @@
  "trouble.training_too_many_files": "ファイルが {count} 個あります。一度に取り込めるのは {most} 個までです。",
  "trouble.training_nothing_to_bring": "{file} は取り込めません。{why}",
  "trouble.training_settings_unknown": "{file} の設定は、ここで知らない学習プログラム用です。知っているもの：{known}。",
- "trouble.training_settings_unreadable": "{file} の設定を読み込めません：{detail}"
+ "trouble.training_settings_unreadable": "{file} の設定を読み込めません：{detail}",
+ "ask.train_connect": "{name} に学習を任せますか？ {folder} にあり、専用の Python でそこの {programs} を実行します。",
+ "trouble.training_connection_not_found.train_connect": "正しいフォルダーを指定する"
 }

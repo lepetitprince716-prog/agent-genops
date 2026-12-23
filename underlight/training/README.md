@@ -23,7 +23,16 @@ Descriptions are the text the model learns with, so they stand in English in eve
 
 A question an AI has for the person is shown here as well as on the desk, and can be answered in either place.
 
-`on_the_page.py` holds what only the page needs. `train_recipe` shows every setting with its reason beside the value that was tried, in our words, and lets each of them be changed before the first step.
+`on_the_page.py` holds what only the page needs.
+
+## Who trains, and how
+
+Nobody has to choose: `train_run` takes the first way.
+
+- `train_ways` tells who can do this training on this computer, best first, with minutes where somebody measured them, and who cannot and why. `look` names a folder with a trainer the person has already.
+- `train_try` lets it learn for 25 steps in `run/try/` and keeps nothing: seconds, memory, what was given up for it, and whether the file has as many pairs of layers as it should and none of them empty. The training begins with what the try found out.
+- `train_recipe` shows every setting with its reason beside the value of the recipe, in our words, and changes them, or takes another trainer. It is open until something was learnt.
+- `train_connect` connects a trainer that is not known here with one `about.json`, data only. Called with nothing it answers with an example. The person is asked and sees which program runs, from which folder. It is kept in `training/connections/`.
 
 ## Where things are
 

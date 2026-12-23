@@ -503,5 +503,7 @@
  "trouble.training_too_many_files": "These are {count} files. At most {most} go at once.",
  "trouble.training_nothing_to_bring": "{file} cannot be taken. {why}",
  "trouble.training_settings_unknown": "The settings in {file} are written for a trainer that is not known here. Known: {known}.",
- "trouble.training_settings_unreadable": "The settings in {file} cannot be read: {detail}"
+ "trouble.training_settings_unreadable": "The settings in {file} cannot be read: {detail}",
+ "ask.train_connect": "Let {name} train? It lies in {folder} and runs {programs} there, with its own Python.",
+ "trouble.training_connection_not_found.train_connect": "Name the right folder"
 }

@@ -1,0 +1,87 @@
+"""Who trains, and with which values, before the first step."""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import Annotated, Any
+
+from ..hub import Answer, Call, Repair, Trouble, operation
+from . import choosing, state, ways
+from .recipes import Recipe
+from .trainers import about, old_settings
+from .trainers.about import About
+from .values import WORDS, Word, with_changes
+
+
+@operation(writes=True, offline=True)
+def train_recipe(
+    call: Call,
+    training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
+    change: Annotated[dict[str, Any], 'New values by name, for example {"looks": 20}. null gives one back to the recipe. Only before something was learnt.'] = {},
+    trainer: Annotated[str, "Who is to train, as train_ways names it under `trainer`. auto: the best one, as without a choice."] = "",
+    folder: Annotated[str, "Where the person's own copy of a trainer lies. Leave empty for the one fetched by us."] = "",
+    like: Annotated[str, "Full path of a settings file from an earlier training (.toml, .json, .yaml). Its values are taken over, and what has no counterpart here is listed."] = "",
+) -> Answer:
+    """Every setting of a training with its reason, beside the values of the recipe as it is shipped, and change some of them or the trainer. Nothing here has to be touched: change one thing at a time, and only for a reason."""
+    job = state.read(call, training)
+    may_change = job.run is None or job.run.state == "failed" and not job.run.versions and not job.run.resume
+    if (change or trainer or folder or like) and not may_change:
+        raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
+    if trainer or folder:
+        job = _changed(call, job, hands=_hands(call, job, trainer, folder))
+    who, recipe = ways.first(call, job), Recipe(**job.recipe)
+    size = ways.card_size(job) or recipe.smallest_card
+    shipped = recipe.shipped(size, who.name)
+    old = old_settings.read(choosing.file_at(like), about.everyone(state.home(call)), job.a_look) if like else None
+    if old:
+        change = {**old.taken, **change}
+    if change:
+        job = _changed(call, job, values=with_changes(shipped, job.values, {_KNOWN_AS.get(name, name): value for name, value in change.items()}))
+    now = ways.values_of(job, who.name, size)
+    steps, apart = recipe.steps(job.a_look, now)
+    came = {"like": {"written_for": old.trainer, "taken": old.taken, "not_taken": old.refused, "no_counterpart": sorted(old.strange)[:60]}} if old else {}
+    return Answer({
+        **came,
+        "training": job.id, "trainer": who.name, "folder": (job.hands or {}).get("folder", ""), "chosen": job.hands is not None,
+        "rows": [_row(call, name, now[name], shipped.get(name), who, may_change) for name in WORDS if name in now], "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
+        "more": {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now},
+    })
+
+
+def _changed(call: Call, job: state.Training, **known: Any) -> state.Training:
+    """What was tried or went wrong before counts for the old values only."""
+    return state.change(state.folder(call, job.id), lambda now: replace(now, run=None, tried=None, **known))
+
+
+def _hands(call: Call, job: state.Training, trainer: str, folder: str) -> dict[str, str] | None:
+    if folder:
+        found = [copy for copy in ways.name_folder(call, folder) if trainer in ("", "auto", copy.about.name)]
+        if not found:
+            raise Trouble("training_no_trainer_there", Repair("train_ways", {"training": job.id}), given=folder)
+        hands = {"trainer": found[0].about.name, "folder": str(found[0].folder)}
+    elif trainer == "auto":
+        return None
+    else:
+        ways.known(call, trainer)
+        hands = {"trainer": trainer, "folder": ""}
+    ways.chosen(call, replace(job, hands=hands))
+    return hands
+
+
+# Words other trainers use for some of ours.
+_KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
+
+
+def _row(call: Call, name: str, value: Any, shipped: Any, trainer: About, may_change: bool) -> dict[str, Any]:
+    allowed = {} if not may_change else _allowed(WORDS[name])
+    return {"name": name, "is": _name_of(name, trainer), "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
+
+
+def _allowed(word: Word) -> dict[str, Any]:
+    return {"least": word.least, "most": word.most, "step": word.step if word.kind == "whole" else 0} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
+
+
+def _name_of(name: str, trainer: About) -> str:
+    """As this trainer calls it, because that is what people look up."""
+    rule = trainer.words.get(name)
+    target = rule if isinstance(rule, str) else rule.get("to") if isinstance(rule, dict) else None
+    return name if not isinstance(target, str) or target.endswith("[]") else target.split(":")[-1].split(".")[-1].lstrip("-")

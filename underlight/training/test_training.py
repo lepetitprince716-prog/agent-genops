@@ -22,7 +22,7 @@ from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
 from underlight.models.breaking_server import BreakingServer
-from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, words
+from underlight.training import card, comparing, dressing, imaging, keeper, keeping, looking_over, recipes, running, standing, state, trainers, trying, words
 from underlight.training.files import Lock
 from underlight.training.trainers import about, fetching, installing
 
@@ -342,7 +342,7 @@ class Trained(Home):
         self.addCleanup(self.leave)
 
     def leave(self):
-        if state.load(self.place).run.state in running.ACTIVE:
+        if (run := state.load(self.place).run) and run.state in running.ACTIVE:
             running.train_run(self.call, self.training.id, do="pause")
             self.until("paused", "done", "failed")
 
@@ -380,6 +380,33 @@ class Trained(Home):
         self.assertFalse(card.is_taken(self.place.parent))
         self.assertEqual(self.until("done").part, 2)
 
+    def tried(self, **more):
+        end = time.monotonic() + 120
+        while (told := trying.train_try(self.call, self.training.id, **more)).next.do == "train_try" and time.monotonic() < end:
+            more = {}
+        return told
+
+    def test_a_try_measures_keeps_nothing_and_the_training_begins_with_what_it_found(self):
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "1"
+        told = self.tried()
+        self.assertEqual((told.next.do, told.result["eased"], told.result["pairs"], told.result["empty"], told.result["good"]), ("train_run", [{"blocks_out": 10}], 1, 0, True))
+        self.assertGreater(told.result["minutes"], 0)
+        self.assertEqual(list((self.place / "run").glob("**/*.safetensors")), [])
+        self.assertIsNone(state.load(self.place).run)
+        self.assertEqual(trying.train_try(self.call, self.training.id).result, told.result, "asked again it only tells")
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
+        running.train_run(self.call, self.training.id)
+        done = self.until("done", "failed")
+        self.assertEqual((done.state, done.part, done.eased), ("done", 1, ({"blocks_out": 10},)))
+
+    def test_a_try_that_fails_says_why_and_the_next_one_begins_anew(self):
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "99"
+        with self.assertRaises(Trouble) as raised:
+            self.tried()
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].given), ("training_out_of_memory", {"training": self.training.id}))
+        os.environ["UNDERLIGHT_PRACTICE_FULL"] = "0"
+        self.assertEqual(self.tried().result["eased"], [])
+
     def test_a_full_card_goes_down_the_ladder_and_says_so(self):
         os.environ["UNDERLIGHT_PRACTICE_FULL"] = "2"
         state.save(self.place, replace(self.training, values={"batch": 2}))
@@ -407,12 +434,12 @@ class Trained(Home):
         self.assertIn("SomeGame", failed.trouble["say"])
 
     def test_a_trainer_that_cannot_save_when_asked_goes_on_from_its_last_state_and_says_what_is_lost(self):
-        os.environ["UNDERLIGHT_PRACTICE_OLD"] = "1"
+        os.environ.update(UNDERLIGHT_PRACTICE_OLD="1", UNDERLIGHT_PRACTICE_PACE="0.05")
         running.train_run(self.call, self.training.id)
-        first = self.until("training", step=state.load(self.place).run.save_every + 15)
+        self.until("training", step=state.load(self.place).run.save_every + 15)
         running.train_run(self.call, self.training.id, do="pause")
         paused = self.until("paused")
-        self.assertEqual((paused.resume_step, paused.step), (first.save_every, first.save_every))
+        self.assertEqual((paused.resume_step, paused.resume_step % paused.save_every), (paused.step, 0))
         self.assertGreater(paused.lost, 0)
         self.assertIn(f"{paused.lost} steps are done again", running.sentence(self.call, paused))
         running.train_run(self.call, self.training.id)

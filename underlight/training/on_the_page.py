@@ -10,11 +10,10 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ..models import missing
-from . import card, checking, choosing, comparing, describing, running, state, trainers, ways, words
+from . import card, checking, choosing, comparing, describing, running, state, ways, words
 from .files import link
 from .recipes import Recipe, choose, recipes
-from .trainers import about, old_settings
-from .values import WORDS, Word, with_changes
+from .trainers import about
 
 
 @operation(doors=("page",), offline=True)
@@ -134,54 +133,6 @@ def _wants_better_words(old: state.Training) -> bool:
     """What the last comparison advised is what the next attempt begins with."""
     sheet = old.comparison
     return bool(sheet and sheet.answered and comparing.verdict(sheet)[2] == "not_learnt" and comparing.next_try(old) == "words")
-
-
-@operation(doors=("page", "shell"), writes=True)
-def train_recipe(
-    call: Call,
-    training: Annotated[str, "Which training. Leave empty for the one last worked on."] = "",
-    change: Annotated[dict[str, Any], 'New values by name, for example {"looks": 20}. Only before the first step.'] = {},
-    like: Annotated[str, "Full path of a settings file from an earlier training (.toml, .json, .yaml). Its values are taken over, and what has no counterpart here is listed."] = "",
-) -> Answer:
-    """Every setting of a training with its reason, beside the values of the recipe as it is shipped, and change some of them."""
-    job = state.read(call, training)
-    if (change or like) and job.run:
-        raise Trouble("training_already_trained", Repair("train_again", {"training": job.id}), name=job.name)
-    recipe, trainer = Recipe(**job.recipe), ways.first(call, job)
-    size = ways.card_size(job) or recipe.smallest_card
-    shipped = recipe.shipped(size, trainer.name)
-    old = old_settings.read(choosing.file_at(like), about.everyone(state.home(call)), job.a_look) if like else None
-    if old:
-        change = {**old.taken, **change}
-    if change:
-        mine = with_changes(shipped, job.values, {_KNOWN_AS.get(name, name): value for name, value in change.items()})
-        job = state.change(state.folder(call, job.id), lambda now: replace(now, values=mine))
-    now = ways.values_of(job, trainer.name, size)
-    rows = [_row(call, name, now[name], shipped.get(name), trainer, job.run is None) for name in WORDS if name in now]
-    steps, apart = recipe.steps(job.a_look, now)
-    more = {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now}
-    came = {"like": {"written_for": old.trainer, "taken": old.taken, "not_taken": old.refused, "no_counterpart": sorted(old.strange)[:60]}} if old else {}
-    return Answer({**came, "training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": job.run is None, "more": more})
-
-
-# Words other trainers use for some of ours.
-_KNOWN_AS = {"epochs": "looks", "save_every_n_epochs": "save_after_looks", "batch_size": "batch", "together": "batch", "network_dim": "rank", "network_alpha": "alpha", "optimizer_type": "optimizer", "lr_scheduler": "scheduler", "gradient_accumulation_steps": "gather"}
-
-
-def _row(call: Call, name: str, value: Any, shipped: Any, trainer: about.About, open_: bool) -> dict[str, Any]:
-    allowed = {} if not open_ else _allowed(WORDS[name])
-    return {"name": name, "is": _name_of(name, trainer), "value": value, "shipped": shipped, "why": call.say(f"training.why.{name}"), "ruler": WORDS[name].ruler, **allowed}
-
-
-def _allowed(word: Word) -> dict[str, Any]:
-    return {"least": word.least, "most": word.most, "step": word.step if word.kind == "whole" else 0} if word.kind in ("whole", "number") else {"choices": list(word.choices)} if word.kind == "choice" else {"kind": word.kind}
-
-
-def _name_of(name: str, trainer: about.About) -> str:
-    """As this trainer calls it, because that is what people look up."""
-    rule = trainer.words.get(name)
-    target = rule if isinstance(rule, str) else rule.get("to") if isinstance(rule, dict) else None
-    return name if not isinstance(target, str) or target.endswith("[]") else target.split(":")[-1].split(".")[-1].lstrip("-")
 
 
 def _cannot(call: Call) -> dict[str, Any] | None:
