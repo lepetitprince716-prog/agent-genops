@@ -12,22 +12,24 @@ def give_back(
     settings: Annotated[list[str], "Names of settings the person lets go of. Empty: everything they hold."] = [],
     sheet: Annotated[str, "Empty means the sheet last worked on."] = "",
 ) -> Answer:
-    """The person no longer minds about a setting they held: it goes back to what it was before they took it, and may be turned again. Nothing is drawn."""
+    """The person no longer minds about a setting they held: it stays as it was drawn, and may be turned again. Nothing is drawn."""
     paper = sheets.read(call, sheet)
     drew = holding.of_every_card(paper)
     given_back: list[str] = []
     still_held: list[str] = []
-    next_time: dict[str, Any] = {}
+    now: dict[str, Any] = {}
+    tested: dict[str, Any] = {}
     for (card, its), wanted in zip(drew, _wanted(drew, settings)):
         free = [name for name in its.held if not settings or name in wanted]
-        back = {name: holding.start_of(paper, card, its.version, name) for name in free if name in its.settings and name not in ("model", "seed")}
         held = tuple(name for name in its.held if name not in free)
         if free:
-            sheets.change(call, paper.id, its.version.id, touched=held, given_back={**its.version.given_back, **back})
+            sheets.change(call, paper.id, its.version.id, touched=held, given_back={name: value for name, value in its.version.given_back.items() if name not in free})
         given_back += free
         still_held += held
-        next_time = {**back, **next_time}
-    told = {"sheet": paper.id, "given_back": sheets.plainly_named(given_back), "next_time": next_time, "still_held": sheets.plainly_named(still_held)}
+        drawn = card.tested(its.choice)
+        now = {**{name: its.drew[name] for name in free if name in its.drew}, **now}
+        tested = {**{name: drawn[name] for name in free if name in drawn}, **tested}
+    told = {"sheet": paper.id, "given_back": sheets.plainly_named(given_back), "now": now, "tested": tested, "still_held": sheets.plainly_named(still_held)}
     return Answer(told, Next("make", {"sheet": paper.id}, call.say("cards.next.go_on")))
 
 

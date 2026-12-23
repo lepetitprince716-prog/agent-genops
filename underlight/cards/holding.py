@@ -66,19 +66,6 @@ def carried(before: Before, card: Card, choice: Choice, same_place: bool) -> dic
     return {name: value for name, value in before.settings.items() if name in kept and name != "seed"}
 
 
-def start_of(paper: sheets.Sheet, card: Card, version: sheets.Version, name: str) -> Any:
-    """What a setting was before the person took it, or its tested value when nobody else ever set it."""
-    choice = card.choice(version.choice)
-    tested = {**card.settings({}, choice), "styles": [], "base": ""}
-    until = [one.id for one in paper.versions].index(version.id)
-    for older in reversed(paper.versions[: until + 1]):
-        if older.card == card.id and older.choice == version.choice and name not in names(card, choice, older.touched):
-            settings = {**card.spelled_out(older.settings, choice), **older.given_back}
-            if name in settings:
-                return settings[name]
-    return tested.get(name)
-
-
 def card_of(paper: sheets.Sheet | None, new_words: bool) -> str:
     """The card a sheet goes on with when nobody names one: what drew the version on top, or for new words the last one that draws from words alone."""
     from .shelf import cards

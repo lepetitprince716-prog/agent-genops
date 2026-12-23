@@ -47,7 +47,7 @@ def lay_sheet(
         document["extra"]["underlight"]["free"] = free
     return Answer({
         "document": document, "free": free, "as_drawn": _as_drawn(before, drawn, wanted), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
-        "drawing": bool(jobs.on(paper.id)), "touched": _touched(card, choice, drawn, wanted, free),
+        "drawing": bool(jobs.on(paper.id)), "held": drawn.touched, "touched": _touched(card, choice, drawn, wanted, free),
         "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads, "model": c.model} for c in card.choices],
         "lead": choice.lead,
         "dials": [dial.id for dial in choice.dials],

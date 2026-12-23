@@ -32,8 +32,6 @@ def draw(
             return drawing.draw(call, given, before.held)
         if exactly:
             given |= {"model": choice.id, "settings": {**before.drew, **settings}}
-        else:
-            given["settings"] = _turned(call, sheet, chosen, before, settings)
         given = drawing.for_another(chosen, choice, {**given, "model": given["model"] or choice.id})
     return drawing.draw(call, given, (*settings, *(["model"] if model else [])))
 
@@ -50,16 +48,9 @@ def try_five(
     ground = trying.ground(call, sheet)
     card, before = ground.card, ground.before
     choice = before.choice
-    turned = {name: value for name, value in _turned(call, sheet, card, before, settings).items() if name not in card.takes}
+    turned = {name: value for name, value in settings.items() if name not in card.takes}
     set_to = card.settings({**before.settings, **card.spelled_out(turned, choice)}, choice, card.known(call, choice), [before.settings])
     set_to |= wearing.fitted(call, choice, set_to, {"idea": before.version.idea, "card": card.id, "model": choice.id, "settings": settings, "sheet": sheet})
     held = holding.names(card, choice, [*settings, *(["model"] if model else [])])
     return trying.several(call, replace(ground, before=replace(before, settings=set_to, held=held)), setting)
 
-
-def _turned(call: Call, sheet: str, card: shelf.Card, before: holding.Before, settings: dict[str, Any]) -> dict[str, Any]:
-    """What the page holds, and for what it no longer holds the value from before the person took it."""
-    held = holding.names(card, before.choice, settings)
-    let_go = [name for name in before.held if name not in held and name not in ("model", "seed") and name in before.drew and name not in before.version.given_back]
-    paper = sheets.read(call, sheet)
-    return {**{name: holding.start_of(paper, card, before.version, name) for name in let_go}, **settings}

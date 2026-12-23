@@ -183,9 +183,10 @@ export async function follow(paper) {
     laidOut.set(`${mark.sheet} ${mark.version}`, laid)
     refresh()
   } else {
-    const was = free()
-    const given = facts()?.touched.filter(name => name in top.given_back && !top.touched.includes(name) && widget(name)?.widget.value === was[name]) ?? []
-    if (given.length) await letGo(name => given.includes(name))
+    const was = free(), laid = facts()
+    if (!laid || JSON.stringify(laid.held) === JSON.stringify(top.touched)) return
+    laid.held = top.touched
+    await letGo(name => !top.touched.includes(name) && (name === 'model' ? mark.choice === top.choice : widget(name)?.widget.value === was[name]))
   }
   if (top.state === 'done' && top.picture && current().shown?.filename !== top.picture.split('/').pop()) {
     const [filename, ...folders] = top.picture.split('/').reverse()

@@ -40,15 +40,21 @@ export function typed(dial, value) {
 
 const fitted = (dial, value) => Number((dial.low + Math.round((Math.min(Math.max(value, dial.low), dial.high) - dial.low) / dial.step) * dial.step).toFixed(4))
 
-/** The person lets go of settings. An AI on the same sheet hears of it at once. */
+/** Whether something was turned that is not drawn yet. */
+const undrawn = () => {
+  const version = own()
+  return !version || Boolean(desk.model && desk.model !== version.choice) || Object.entries(desk.touched).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(version.settings[name]))
+}
+
+/** The person lets go of settings: what was drawn stays as it is, what was only turned goes back to it. An AI on the same sheet hears of it at once. */
 export async function giveBack(names) {
   const version = top()
-  desk.letGo = { touched: desk.touched, model: desk.model }
+  desk.letGo = undrawn() ? { touched: desk.touched, model: desk.model } : null
   desk.brought = {}
   desk.touched = Object.fromEntries(Object.entries(desk.touched).filter(([name]) => !names.includes(name)))
   if (names.includes('model')) desk.model = ''
   const told = version && version === own() ? version.touched.filter(name => names.includes(name)) : []
-  desk.unsent = true
+  desk.unsent = undrawn() || desk.words !== own().idea
   show()
   if (told.length) await act('give_back', { sheet: desk.sheet.id, settings: told })
 }
@@ -57,7 +63,7 @@ export async function giveBack(names) {
 export const takeBack = () => set(desk.letGo.touched, desk.letGo.model)
 
 /** Turned, with the words as they were. */
-export const isTurned = () => Boolean(own()) && desk.unsent && desk.words === own().idea
+export const isTurned = () => Boolean(own()) && desk.unsent && undrawn() && desk.words === own().idea
 
 let asked = '', soon
 /** Nothing is said about a graphics card that never ran it. */

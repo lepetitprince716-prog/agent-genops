@@ -90,7 +90,7 @@ globalThis.answer = (name, { sheet, version, model = 'anima', settings = {}, wor
   const free = { ...VALUES[model], ...top.given_back }, now = { ...free, ...settings }
   const underlight = { sheet, version, choice: model, settings: now, recipe: { bind: Object.fromEntries(['prompt', ...Object.keys(now)].map(each => [each, [`draw.${each}`]])) } }
   const touched = [...top.touched, ...Object.keys(settings).filter(each => settings[each] !== free[each])]
-  return { sheet, version, title: 'a boat', words, free, touched, as_drawn: model === 'anima', dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
+  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
 }
 const kind = async model => { sheet.refresh(); await app.graph.nodes[0].widgets.find(each => each.name === 'underlight_kind').callback(model); await sheet.dress() }
 Object.defineProperty(globalThis, 'steps', { get: () => sheet.widget('steps').widget.value })
@@ -122,14 +122,16 @@ class Turned(unittest.TestCase):
         said = self.played("await sheet.open('abcd'); sheet.put({ steps: 12 }); await sheet.giveBack(); console.log(JSON.stringify([asked.map(([name]) => name), steps, yellow]))")
         self.assertEqual(said, [["lay_sheet", "lay_sheet"], 8, []])
 
-    def test_what_was_given_back_in_the_chat_changes_in_the_field(self):
+    def test_what_was_given_back_in_the_chat_is_no_longer_yellow(self):
         said = self.played("""
-top.touched = ['steps']; top.given_back = { steps: 14 }
+top.touched = ['steps', 'seed']
 await sheet.open('abcd', 'v1')
-top.touched = []; top.given_back = { steps: 8 }
+sheet.refresh()
+const before = yellow
+top.touched = ['seed']
 await sheet.follow({ id: 'abcd', now: 'v1', versions: [top] })
-console.log(JSON.stringify([steps, yellow]))""")
-        self.assertEqual(said, [8, []])
+console.log(JSON.stringify([before, steps, yellow]))""")
+        self.assertEqual(said, [["steps", "seed"], 8, ["seed"]])
 
 
 if __name__ == "__main__":

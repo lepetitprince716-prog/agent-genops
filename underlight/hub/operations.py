@@ -126,7 +126,7 @@ def _field(hint: Any, default: Any) -> dict[str, Any]:
 
 def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
     fields = op.schema["properties"]
-    given = {f"{name}s" if name not in fields and fields.get(f"{name}s", {}).get("type") == "array" else name: value for name, value in given.items()}
+    given = dict(_as_named(fields, name, value) for name, value in given.items())
     for name in given:
         if name not in fields:
             raise Trouble("unknown_argument", operation=op.name, given=name, nearest=", ".join(near(name, fields)))
@@ -134,6 +134,16 @@ def _parse(op: Operation, given: dict[str, Any]) -> dict[str, Any]:
         if given.get(name) in (None, ""):
             raise Trouble("argument_missing", operation=op.name, argument=name)
     return {name: _value(name, fields[name], value) for name, value in given.items() if value is not None}
+
+
+def _as_named(fields: dict[str, Any], name: str, value: Any) -> tuple[str, Any]:
+    """One for a list of them, or a list of one for the one: an AI remembers `setting` and `settings` as the same."""
+    if name in fields:
+        return name, value
+    if fields.get(f"{name}s", {}).get("type") == "array":
+        return f"{name}s", value
+    one = name.removesuffix("s")
+    return (one, value[0] if isinstance(value, list) and len(value) == 1 else value) if one in fields else (name, value)
 
 
 def _value(name: str, field: dict[str, Any], value: Any) -> Any:

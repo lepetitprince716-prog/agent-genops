@@ -43,8 +43,8 @@ class Version:
     `wrote` is that prompt before the person changed words in it by hand.
 
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
-    `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what a setting goes back to
-    when the person lets go of it, and what they set after a picture that they picked was drawn.
+    `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what the person set after
+    a picture that they picked later was drawn.
     """
 
     id: str

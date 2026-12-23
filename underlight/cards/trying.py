@@ -105,11 +105,11 @@ def _fitted(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[s
 
 
 def _set_since(call: Call, card: shelf.Card, choice: shelf.Choice, settings: dict[str, Any], now: holding.Before | None, chosen: Iterable[str]) -> dict[str, Any]:
-    """What the person set or let go of while the pictures lay there. The picked one was drawn without it, the next one has it."""
+    """What the person set while the pictures lay there. The picked one was drawn without it, the next one has it."""
     if now is None:
         return {}
     kept = holding.carried(now, card, choice, True)
-    since = {name: value for name, value in kept.items() if name not in chosen and (name in now.held or name in now.version.given_back)}
+    since = {name: value for name, value in kept.items() if name not in chosen and name in now.held}
     then = _fitted(call, card, choice, {**settings, **since}, now.settings)
     return {name: then.get(name) for name in since if then.get(name) != settings.get(name)}
 

@@ -63,6 +63,8 @@ export function followTop() {
   desk.known = held(version, card)
   const { model = '', ...touched } = desk.known.held
   Object.assign(desk, { touched, model })
+  // the person set something after the picture that they picked was drawn
+  desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name))
 }
 
 const held = (version, card) => ({ sheet: desk.sheet?.id, held: { ...spelled(version, card), ...version?.touched.includes('model') && { model: version.choice } } })

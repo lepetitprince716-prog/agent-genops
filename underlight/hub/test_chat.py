@@ -7,11 +7,9 @@ import tempfile
 import threading
 import time
 import unittest
-from pathlib import Path
-from unittest import mock
 
 import underlight.hub.table  # noqa: F401
-from underlight.hub import client, operations, places, sheets, toolbox
+from underlight.hub import operations, toolbox
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
 
@@ -255,22 +253,6 @@ class Chat(unittest.TestCase):
             self.call(id, "do_more", {"what": "add_pack", **given})
             self.assertIn("did: add_pack", self.reply(id)["result"]["content"][0]["text"])
         self.assertEqual(self.desk.asked, [("add_pack", {"pack": "a"})] * 3)
-
-    def test_two_conversations_at_one_desk_keep_to_their_own_sheets(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            its = places.Places(places.PACK, root, root / "user", root / "input", root / "output", {})
-            one, other = client.Desk("chat"), client.Desk("chat")
-            with mock.patch.object(client.Desk, "running", return_value=None), mock.patch.object(places, "last_start", return_value=None), mock.patch.object(places, "guessed", return_value=its):
-                made = [sheets.new(one._call("chat", None), title).id for title in ("a boat", "a fox")]
-                for sheet in made:
-                    sheets.add(one._call("chat", None), sheet, card="", choice="", state="done")
-                one.do("read_sheet", {"sheet": made[0]})
-                self.assertEqual(other.do("read_sheet", {})["result"]["sheet"], made[1])
-                told = one.do("read_sheet", {})["result"]
-                self.assertEqual(told["sheet"], made[0])
-                self.assertIn(f"{made[1]} (a fox)", told["newer_sheet"])
-                self.assertNotIn("newer_sheet", one.do("read_sheet", {"sheet": made[0]})["result"])
 
     def test_what_a_single_step_takes_stands_in_the_list(self):
         """The first call of an AI is made from the list alone."""

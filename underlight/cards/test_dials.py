@@ -203,23 +203,20 @@ class Turning(GoingOn):
         self.assertEqual((top.settings["width"], top.settings["steps"], top.touched), (832, 12, ("steps",)))
         self.assertNotIn("cfg", top.settings)
 
-    def test_giving_back_goes_to_the_last_value_that_was_not_theirs(self):
+    def test_what_is_given_back_stays_as_drawn_and_may_be_turned(self):
         sheet = self.first(settings={"cfg": 2.5})
         self.make(sheet=sheet, settings={"cfg": 4, "steps": 20}, asked_for=["cfg", "steps"])
         self.make(sheet=sheet, settings={"cfg": 5}, asked_for=["cfg"])
         told = turning.give_back(self.chat, ["cfg"], sheet).result
-        self.assertEqual((told["next_time"], told["still_held"]), ({"cfg": 2.5}, ["steps"]))
-        self.assertIn("The next one has cfg 2.5", sheets.settings_of(self.top(sheet)))
+        self.assertEqual((told["now"], told["tested"], told["still_held"]), ({"cfg": 5}, {"cfg": 3}, ["steps"]))
+        self.make(sheet=sheet)
+        self.assertEqual((self.top(sheet).settings["cfg"], self.top(sheet).touched), (5, ("steps",)))
         self.make(sheet=sheet, settings={"cfg": 3})
         self.assertEqual(self.top(sheet).settings["cfg"], 3)
         turning.give_back(self.chat, [], sheet)
         self.assertEqual(self.top(sheet).touched, ())
         self.make(sheet=sheet)
-        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).given_back), (15, {}))
-
-    def test_what_nobody_else_ever_set_goes_back_to_the_tested_value(self):
-        sheet = self.first(settings={"cfg": 5}, asked_for=["cfg"])
-        self.assertEqual(turning.give_back(self.page, [], sheet).result["next_time"], {"cfg": 3})
+        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).touched), (20, ()))
 
     def test_a_dial_of_another_model_is_said_with_a_way_there(self):
         sheet = self.first(model="anima")
@@ -309,7 +306,7 @@ class Turning(GoingOn):
         sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
         sheets.add(self.page, sheet, card="circle_it", choice="moss", idea="a red door", prompt="a red door", settings={"seed": 1, "cfg": 4}, source="v1", state="done")
         told = turning.give_back(self.chat, ["cfg"], sheet).result
-        self.assertEqual((told["given_back"], told["next_time"], told["still_held"]), (["cfg"], {"cfg": 3}, []))
+        self.assertEqual((told["given_back"], told["now"], told["still_held"]), (["cfg"], {"cfg": 4}, []))
         self.make(sheet=sheet, card="text_to_picture", idea="x", prompt="y", settings={"cfg": 2})
         self.assertEqual(self.top(sheet).settings["cfg"], 2)
 
@@ -327,6 +324,7 @@ class Turning(GoingOn):
         sheet = self.first(settings={"cfg": 4}, asked_for=["cfg"])
         answer = operations.run("give_back", {"setting": "cfg", "sheet": sheet}, self.chat)
         self.assertEqual(answer["result"]["given_back"], ["cfg"])
+        self.assertTrue(operations.run("try_values", {"settings": ["cfg"], "values": "[2, 3]", "sheet": sheet}, self.chat)["ok"])
         self.assertTrue(operations.run("make", {"settings": {"cfg": 5}, "sheet": sheet, "asked_for": "cfg"}, self.chat)["ok"])
 
     def test_a_refusal_offers_to_ask_or_to_let_go(self):
@@ -440,7 +438,16 @@ class Several(GoingOn):
         self.laid_out("steps", [12, 16, 20], sheet)
         turning.give_back(self.chat, ["cfg"], sheet)
         top = self.picked(1, sheet)
-        self.assertEqual((top.settings["cfg"], top.given_back, top.touched), (5, {"cfg": 3}, ("steps",)))
+        self.assertEqual((top.settings["cfg"], top.given_back, top.touched), (5, {}, ("steps",)))
+
+    def test_what_was_set_since_and_never_drawn_is_let_go_of_too(self):
+        sheet = self.first()
+        self.laid_out("steps", [12, 16, 20], sheet)
+        self.make(sheet=sheet, settings={"cfg": 5}, asked_for=["cfg"])
+        self.picked(3, sheet)
+        self.assertEqual(turning.give_back(self.chat, ["cfg"], sheet).result["now"], {"cfg": 3})
+        self.make(sheet=sheet, idea="x", prompt="y")
+        self.assertEqual(self.top(sheet).settings["cfg"], 3)
 
     def test_pictures_are_counted_from_one(self):
         sheet = self.first()
