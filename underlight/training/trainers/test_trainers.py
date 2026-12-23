@@ -251,6 +251,9 @@ class Found(Place):
             self.text("disk/AI Training/start.cmd", "@echo off\n" + text)
             self.text("disk/AI Training/a.bat", f'cd another_kohya_ss\n"{other}" x.py')
             self.assertEqual(self.found()[folder].python, venv, text)
+        self.text("disk/AI Training/kohya_ss/gui.ps1", 'Get-Content list.txt | Foreach-Object { $_ -split " " }')
+        with mock.patch.dict(os.environ, {"_": str(other)}):
+            self.assertEqual(self.found()[folder].python, venv)
 
     def test_a_program_that_runs_now_shows_its_folder_and_its_python(self):
         folder, python = self.house("../deep/er/and/deeper", "kohya_ss", None), self.python("elsewhere/venv")

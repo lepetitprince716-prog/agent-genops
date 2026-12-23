@@ -146,7 +146,7 @@ def _text(file: Path) -> str:
 
 
 def _named_in(text: str, here: Path) -> Path | None:
-    known = {"~dp0": f"{here}/", "cd": str(here), "psscriptroot": str(here), **{name.lower(): value for name, value in os.environ.items()}}
+    known = {"~dp0": f"{here}/", "cd": str(here), "psscriptroot": str(here), **{name.lower(): value for name, value in os.environ.items() if name != "_"}}  # In PowerShell $_ is something else.
 
     def filled(word: str) -> str:
         return re.sub(r"%~dp0|%(\w+)%|\$(?:env:)?\{?(\w+)\}?", lambda hit: known.get((hit[1] or hit[2] or "~dp0").lower(), hit[0]), word)
