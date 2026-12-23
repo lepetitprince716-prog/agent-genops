@@ -97,7 +97,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size, b
 
   /** More typefaces are one press away and never come by themselves. */
   function offer(script) {
-    const missing = absent(script), about = { size: size(missing.reduce((sum, face) => sum + face.bytes, 0)) }
+    const missing = absent(script), about = { size: size([...new Map(missing.map(({ file, bytes }) => [file, bytes])).values()].reduce((sum, bytes) => sum + bytes, 0)) }
     $('#faces').hidden = !missing.length || fetching.has(script)
     $('#faces').textContent = say('lettering.more_fonts', about)
     $('#faces').onclick = async () => {

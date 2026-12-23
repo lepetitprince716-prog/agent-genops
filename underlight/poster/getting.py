@@ -19,7 +19,8 @@ def folder(call: Call) -> Path:
 
 def absent(call: Call, script: str, voices: Iterable[str] = ()) -> list[Face]:
     """What this script still needs, or only these voices of it, the plain face first, because every poster has small words."""
-    return sorted((face for face in speaking(script, voices) if not face.ready(folder(call))), key=lambda face: (face.voice != "plain", face.bytes))
+    files = {face.file: face for face in speaking(script, voices) if not face.ready(folder(call))}  # one file may speak with two voices
+    return sorted(files.values(), key=lambda face: (face.voice != "plain", face.bytes))
 
 
 def here(call: Call, script: str, voices: Iterable[str]) -> None:

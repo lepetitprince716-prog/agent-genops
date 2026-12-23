@@ -159,6 +159,9 @@ class Getting(unittest.TestCase):
         asked = operations.run("get_fonts", {"script": "ko"}, self.call)
         self.assertEqual(self.fetched.call_count, 0, asked)
         self.assertIn(getting.size_of(self.call, "ko"), json.dumps(asked))
+        for script in ("latin", "hans", "hant", "ja", "ko"):
+            files = [face.file for face in getting.absent(self.call, script)]
+            self.assertEqual(len(files), len({*files}), f"{script}: a file that speaks with two voices comes once")
         self.assertEqual(self.after(operations.run("get_fonts", {"script": "ko"}, self.at("page"))).state, "done")
         getting.here(self.call, "ko", ["loud"])
         self.assertEqual(getting.absent(self.call, "ko"), [])
