@@ -247,6 +247,7 @@ class Turning(GoingOn):
 
 
 CHOICE = shelf.card("text_to_picture").choice("moss")
+CHOICE_TESTED = shelf.card("text_to_picture").tested(CHOICE)
 
 
 class Several(GoingOn):
@@ -275,6 +276,19 @@ class Several(GoingOn):
             for save, fact in zip(saves, facts):
                 self.make(sheet=self.first(model=model), settings={**self.top(sheet).settings, **fact})
                 self.assertEqual(unrolled(graph, save), unrolled(self.started.call_args.args[1], None), f"{setting} {fact}")
+
+    def test_a_setting_that_is_younger_than_the_sheet_is_tried_and_kept_too(self):
+        sheet = self.first()
+        old = {name: value for name, value in self.top(sheet).settings.items() if name in ("width", "height", "seed")}
+        sheets.change(self.page, sheet, "v1", settings=old)
+        told = trying.try_values(self.chat, "steps", [], sheet).result
+        facts, saves = self.started.call_args.args[6:8]
+        self.assertEqual(len(set(saves)), len(facts))
+        self.assertEqual(self.top(sheet).settings, {**CHOICE_TESTED, **old})
+        sheets.change(self.page, sheet, told["version"], settings=old, state="done", pieces=tuple(sheets.Piece("c.png", facts=fact) for fact in facts))
+        with mock.patch.object(jobs, "keep"), mock.patch.object(trying, "path_of"), mock.patch.object(trying, "_measured", return_value={}):
+            trying.pick_one(self.chat, 1, sheet)
+        self.assertEqual(self.top(sheet).settings["steps"], facts[0]["steps"])
 
     def test_the_strength_of_a_style_is_tried_like_any_other_number(self):
         style = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["model", 0], "lora_name": "a", "strength_model": 1}}

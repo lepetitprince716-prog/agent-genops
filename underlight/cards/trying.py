@@ -76,7 +76,7 @@ def pick_one(
     facts = {name: value for name, value in piece.facts.items() if isinstance(value, (int, float, str))}
     card = shelf.card(many.card)
     choice = card.choice(many.choice)
-    settings = with_facts(card.spelled_out(many.settings, choice), facts)
+    settings = with_facts({**card.tested(choice), **card.spelled_out(many.settings, choice)}, facts)
     held = holding.names(card, choice, [*many.touched, *(name for name in facts if name not in ("seed", "style", "prompt"))])
     prompt = str(facts.get("prompt", many.prompt))
     taken = takes.take(call, card.takes, paper, settings)

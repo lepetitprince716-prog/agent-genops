@@ -32,7 +32,8 @@ def before(paper: sheets.Sheet | None, card: Card) -> Before | None:
     for version in _back(paper):
         choice = card.like(version) if version.card == card.id else None
         if choice:
-            drew = card.spelled_out(version.settings, choice)
+            # A version from before the card had a setting was drawn with its tested value.
+            drew = {**card.tested(choice), **card.spelled_out(version.settings, choice)}
             return Before(version, choice, drew, {**drew, **version.given_back}, names(card, choice, version.touched), version.id == paper.now)
     return None
 
