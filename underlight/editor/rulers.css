@@ -22,6 +22,8 @@
   --knob-paper: var(--ul-lit); --knob-text: var(--ul-litink); --knob-quiet: var(--ul-litsoft); --knob-mark: var(--ul-graphite); --knob-tick: var(--ul-ticklit);
   --knob-yellow: var(--ul-you); --knob-youink: var(--ul-youink); --knob-key: var(--ul-litink); --knob-run: var(--ul-run);
 }
+/* Beside a chat a sheet reaches nearly to the lower edge of the window. */
+:root[data-ul-pane] .ul-tried { box-shadow: 0 24px 0 var(--ul-ground); }
 .ul-tried > .knob-five-up { width: 100%; max-width: 1180px; box-sizing: border-box; padding: 20px 22px 18px; border-radius: 3px; background: var(--ul-grain, none), var(--ul-lit); background-blend-mode: soft-light, normal; box-shadow: var(--ul-halo); }
 
 .lg-node .knob-number:not(.knob-seed) input { text-overflow: clip; }
