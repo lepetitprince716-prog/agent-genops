@@ -1,6 +1,6 @@
 # Writing for Wan 2.2, a picture that begins to move
 
-The model sees the first picture, so nothing in it has to be described again. The words say what happens from now on. Sources: the Wan 2.2 guide of its makers for the form, our own runs for the rest. What is marked "untested" is a guess.
+The model sees the first picture, so nothing in it has to be described again. The words say what happens from now on. Sources: the guide of its makers for the form, reports of people who use it for its strengths and weaknesses. All of it is untested here until our own comparison is done.
 
 Form: 40 to 90 words of English prose, present tense. It reads Chinese as well.
 

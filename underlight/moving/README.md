@@ -33,7 +33,7 @@ A Wan of two layers and one LoRA key, saved under the names of the real files, l
 
 ## What bites
 
-- The first model decides what moves. A few-step LoRA on it makes clips stand still; on the second one it costs little. That is the difference between `draft` and `lively`.
+- The first model decides what moves. By the reports of others a few-step LoRA on it makes clips stand still, and on the second one it costs little. That is the reason for `lively` beside `draft`; it is not measured here yet.
 - The second model goes on at exactly the noise the first one stopped at, also when the two have different numbers of steps.
 - ComfyUI's film nodes shrink a picture without smoothing, which breaks thin lines. `Where the clip begins` does it itself.
 - ComfyUI looks for a stop once a step, and a step of a clip can take a minute. `guard.stops_between_blocks` looks in every layer.
