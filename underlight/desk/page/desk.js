@@ -87,9 +87,9 @@ hear('sheet', ({ sheet }) => {
   else if (!known || newest?.state === 'done') show()
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
-hear('progress', ({ sheet, version, share }) => {
+hear('progress', ({ sheet, version, share, doing }) => {
   const name = nameOf(sheet, version)
-  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share }
+  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share, ...doing && { doing } }
   show()
 })
 hear('preview', ({ sheet, version, number }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number }; show() })

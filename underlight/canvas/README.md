@@ -37,6 +37,7 @@ The sheet runs the same graph, value for value. It only looks different.
 | `inside` | cards of the same form inside this one, in order. Each level can have its own |
 | `fold` | make a card of one node a closed card too, so that only its `show` is visible |
 | `steps` | titles for the parts inside, by part |
+| `weighs` | seconds or so that the long parts take, by part. While it is being made, the page names the part at work and sees a long end coming |
 
 Every `label`, `title` and `names` value is a key for `say`. A graph without `cards` gets the usual ones: what goes in, the work, what comes out.
 

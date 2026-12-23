@@ -114,7 +114,7 @@ def _packed(picture: np.ndarray) -> bytes:
 
 
 def read(source: Path | bytes, pictures: bool = True) -> Solid:
-    """Everything in the file as one thing. Of several materials the pictures of the largest count."""
+    """Everything in the file as one thing with one skin."""
     raw = source if isinstance(source, bytes) else source.read_bytes()
     try:
         document, data = _parts(raw)
@@ -169,11 +169,14 @@ class _Reading:
             order += [(child, stands[number]) for child in node.get("children", [])]
         if not parts:
             raise NotRead("no surface in it")
-        largest = max(parts, key=lambda part: self.document["accessors"][part[0]["attributes"]["POSITION"]]["count"])[0]
-        solid = _joined([self._part(part, stand, bound) for part, stand, bound in parts])
-        if skin:
-            solid = self._with_bones(solid, skin, stands)
-        return replace(solid, skins=self._pictures(largest) if pictures else {})
+        made = [self._part(part, stand, bound) for part, stand, bound in parts]
+        skins: dict[str, np.ndarray] = {}
+        if pictures:
+            worn = [part.get("material", -1) for part, *_ in parts]
+            each = {material: self._pictures(material) for material in dict.fromkeys(worn)}
+            made, skins = (made, each[worn[0]]) if len(each) == 1 else _on_one_skin(made, worn, each)
+        solid = _joined(made)
+        return replace(self._with_bones(solid, skin, stands) if skin else solid, skins=skins)
 
     def _roots(self) -> list[int]:
         scenes = self.document.get("scenes")
@@ -196,7 +199,7 @@ class _Reading:
         )
 
     def _with_bones(self, solid: Solid, skin: dict[str, Any], stands: list[np.ndarray]) -> Solid:
-        """Bones hang on bones here. What a program put between two of them is worked into the lower one."""
+        """Bones hang on bones here. What a program put between two of them is worked into the lower one, and the way they stand in the file is how they rest."""
         joints, nodes = skin["joints"], self.document["nodes"]
         above = {child: number for number, node in enumerate(nodes) for child in node.get("children", [])}
         rests = self.values(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1).astype(np.float64) if "inverseBindMatrices" in skin else np.linalg.inv([stands[joint] for joint in joints])
@@ -207,14 +210,17 @@ class _Reading:
                 before = above.get(before, -1)
             own = np.linalg.inv(stands[before]) @ stands[joint] if before >= 0 else stands[joint]
             bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), _turn_of(own[:3, :3])))
-        return replace(solid, bones=tuple(bones), rests=rests)
+        stood = np.array([stands[joint] for joint in joints])
+        if np.abs(stood @ rests - np.eye(4)).max() > 1e-5:
+            solid = blended(solid, stood @ rests)
+        return replace(solid, bones=tuple(bones), rests=np.linalg.inv(stood))
 
-    def _pictures(self, part: dict[str, Any]) -> dict[str, np.ndarray]:
+    def _pictures(self, number: int) -> dict[str, np.ndarray]:
         from PIL import Image
 
-        if "material" not in part:
+        if number < 0:
             return {}
-        material = self.document["materials"][part["material"]]
+        material = self.document["materials"][number]
         surface = material.get("pbrMetallicRoughness", {})
         found = {}
         for which, told in (("colour", surface.get("baseColorTexture")), ("shine", surface.get("metallicRoughnessTexture")), ("bumps", material.get("normalTexture"))):
@@ -227,6 +233,41 @@ class _Reading:
         if "colour" not in found and "baseColorFactor" in surface:
             found["colour"] = np.tile((np.clip(np.array(surface["baseColorFactor"][:3]), 0, 1) ** (1 / 2.2) * 255).round().astype(np.uint8), (4, 4, 1))
         return found
+
+
+def blended(solid: Solid, moves: np.ndarray) -> Solid:
+    """The skin after each bone was moved, every point by the share the bones have in it."""
+    share = solid.held / np.maximum(solid.held.sum(1, keepdims=True), 1e-9)
+    mixed = (moves[solid.held_by] * share[..., None, None]).sum(1)
+    points = np.einsum("nij,nj->ni", mixed[:, :3, :3], solid.points) + mixed[:, :3, 3]
+    return replace(solid, points=points, looks=None if solid.looks is None else _unit(np.einsum("nij,nj->ni", mixed[:, :3, :3], solid.looks)))
+
+
+_BLANK = {"colour": (205, 205, 205), "bumps": (128, 128, 255), "shine": (0, 230, 0)}
+
+
+def _on_one_skin(parts: list[Solid], worn: list[int], each: dict[int, dict[str, np.ndarray]]) -> tuple[list[Solid], dict[str, np.ndarray]]:
+    """Several materials side by side in one set of pictures, the largest kept as it is."""
+    from PIL import Image
+
+    side = max((max(picture.shape[:2]) for pictures in each.values() for picture in pictures.values()), default=16)
+    columns = int(np.ceil(np.sqrt(len(each))))
+    side = min(side, 4096 // columns)
+    skins = {}
+    for which in dict.fromkeys(which for pictures in each.values() for which in pictures):
+        whole = np.full((columns * side, columns * side, 3), _BLANK[which], np.uint8)
+        for number, pictures in enumerate(each.values()):
+            if which in pictures:
+                row, column = divmod(number, columns)
+                whole[row * side : (row + 1) * side, column * side : (column + 1) * side] = np.asarray(Image.fromarray(pictures[which]).resize((side, side), Image.LANCZOS))
+        skins[which] = whole
+    order = [*each]
+    made = []
+    for part, material in zip(parts, worn):
+        row, column = divmod(order.index(material), columns)
+        spots = np.full((len(part.points), 2), 0.5, np.float32) if part.spots is None else part.spots % 1.0 if (part.spots.min() < 0 or part.spots.max() > 1) else part.spots
+        made.append(replace(part, spots=((np.clip(spots, 0.5 / side, 1 - 0.5 / side) + (column, row)) / columns).astype(np.float32)))
+    return made, skins
 
 
 def _joined(parts: list[Solid]) -> Solid:

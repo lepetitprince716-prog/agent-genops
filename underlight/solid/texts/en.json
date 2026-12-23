@@ -8,6 +8,8 @@
  "trouble.no_solid_here.make": "Make it 3D first",
  "trouble.nothing_solid": "Nothing in this picture stood out as one thing, so there is no form. A picture with one whole object on a plain ground works best.",
  "trouble.nothing_solid.make": "Try once more",
+ "trouble.solid_too_large": "The graphics card ran out of memory at this resolution. A step coarser needs much less.",
+ "trouble.solid_too_large.make": "Make it one step coarser",
  "trouble.solid_size": "The longest side can be {low} to {high} cm.",
  "trouble.no_blender_file.open_solid_in_blender": "Open it there",
  "trouble.cannot_save.save_solid": "Save it in ComfyUI's folder"

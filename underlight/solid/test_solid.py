@@ -17,6 +17,17 @@ from underlight.stage import blending, scene
 from underlight.stage.setting import figure_in
 
 
+ADDS = """
+import bpy
+bpy.ops.mesh.primitive_cube_add(size=0.1, location=(0.3, 0, 0.05))
+green = bpy.data.materials.new("green")
+green.use_nodes = True
+green.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.02, 0.6, 0.05, 1)
+bpy.context.object.data.materials.append(green)
+bpy.ops.wm.save_mainfile()
+"""
+
+
 def ball(high: int = 24, around: int = 32) -> glb.Solid:
     """Closed, but cut open along one seam for its colours, as every coloured thing is."""
     down, turn = np.meshgrid(np.linspace(0, np.pi, high), np.linspace(0, 2 * np.pi, around + 1), indexing="ij")
@@ -104,6 +115,23 @@ class Files(unittest.TestCase):
         np.testing.assert_allclose(back.size, self.jug.size, atol=1e-5)
         self.assertEqual(len(back.faces), len(self.jug.faces))
         self.assertIn("colour", back.skins)
+
+    def test_what_was_added_in_blender_keeps_its_own_colour(self) -> None:
+        if not blending.find():
+            self.skipTest("Blender is not on this computer")
+        from underlight.solid.desk import into_blender, out_of_blender
+
+        into_blender(self.folder / "jug.glb", self.folder / "jug.blend")
+        script = self.folder / "add.py"
+        script.write_text(ADDS, encoding="utf-8")
+        blending.run([str(self.folder / "jug.blend"), "--python", str(script)])
+        out_of_blender(self.folder / "jug.blend", self.folder / "back.glb")
+        back = glb.read(self.folder / "back.glb")
+        glb.write(form.with_looks(back), self.folder / "again.glb")
+        self.assertAlmostEqual(back.points[:, 0].max(), 0.35, 3)
+        seen = drawing.shown("again.glb", size=(256, 256)).astype(int)
+        self.assertGreater((seen[..., 1] - seen[..., [0, 2]].max(-1) > 60).mean(), 0.01, "the green box")
+        self.assertGreater((seen[..., 2] - seen[..., 0] > 40).mean(), 0.02, "the blue stripes")
 
 
 class Forms(unittest.TestCase):

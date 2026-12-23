@@ -1,6 +1,7 @@
 {
  "solid.about": "{name}、3Dモデル。矢印キーで回し、＋と－で近づいたり離れたりします。",
  "solid.draw_from_here": "この向きから描く",
+ "solid.again": "もう一度作る",
  "solid.longest": "一番長い辺",
  "solid.hand": "マウスで動かすもの",
  "solid.hand.turn": "回す",

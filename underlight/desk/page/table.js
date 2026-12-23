@@ -159,13 +159,13 @@ function lampOver(version, name) {
 
 /** The picture grows without the sheet being laid again. */
 function follow(version) {
-  const { share = 0, since = Date.now(), began = 0, expected = 0, preview } = progressOf(version) ?? {}
+  const { share = 0, since = Date.now(), began = 0, expected = 0, preview, doing } = progressOf(version) ?? {}
   const seconds = (Date.now() - since) / 1000
   const left = share - began > .08 ? seconds * (1 - share) / (share - began) : expected * (1 - began) - seconds
   const run = stage.querySelector('.run')
   run.style.setProperty('--share', share)
   run.setAttribute('aria-valuenow', Math.round(share * 100))
-  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : timeLeft(left)
+  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : [doing && say(doing), timeLeft(left)].filter(Boolean).join('  ')
   const growing = stage.querySelector('.growing')
   if (growing && preview && growing.dataset.number !== String(preview)) {
     growing.dataset.number = preview

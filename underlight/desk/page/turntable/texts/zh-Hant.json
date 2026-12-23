@@ -1,6 +1,7 @@
 {
  "solid.about": "{name}，3D 模型。方向鍵轉動，加號和減號拉近拉遠。",
  "solid.draw_from_here": "從這一面畫",
+ "solid.again": "再做一次",
  "solid.longest": "最長邊",
  "solid.hand": "滑鼠拖動的是",
  "solid.hand.turn": "轉它",

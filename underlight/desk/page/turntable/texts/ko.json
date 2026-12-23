@@ -1,6 +1,7 @@
 {
  "solid.about": "{name}, 3D 모델. 화살표 키로 돌리고 +와 -로 가까이, 멀리.",
  "solid.draw_from_here": "이 방향에서 그리기",
+ "solid.again": "다시 만들기",
  "solid.longest": "가장 긴 변",
  "solid.hand": "마우스로 움직일 것",
  "solid.hand.turn": "돌리기",

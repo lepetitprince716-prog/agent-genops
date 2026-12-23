@@ -344,6 +344,21 @@
    "creases": "part.creases",
    "dressed": "part.dressed",
    "save": "part.save"
+  },
+  "weighs": {
+   "cut": 3,
+   "rough": 8,
+   "form": 20,
+   "finer": 40,
+   "raw": 12,
+   "colour": 15,
+   "paint": 8,
+   "closed": 40,
+   "light": 12,
+   "skin": 8,
+   "painted": 6,
+   "creases": 6,
+   "save": 10
   }
  },
  "picture": {

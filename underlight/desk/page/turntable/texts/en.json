@@ -1,6 +1,7 @@
 {
  "solid.about": "{name}, a 3D model. Arrow keys turn it, plus and minus go nearer and farther.",
  "solid.draw_from_here": "Draw from this side",
+ "solid.again": "Try once more",
  "solid.longest": "Longest side",
  "solid.hand": "What the mouse moves",
  "solid.hand.turn": "Turn it",

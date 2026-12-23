@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from .glb import Solid, turned
+from .glb import Solid, blended, turned
 
 
 def standing(solid: Solid, centimetres: float) -> Solid:
@@ -104,12 +104,8 @@ def posed(solid: Solid, turns: dict[str, np.ndarray]) -> Solid:
             stand[:3, :3] = stand[:3, :3] @ around.T @ turns[bone.name] @ around
         stands.append(stand)
     moves = np.array(stands) @ solid.rests
-    share = solid.held / np.maximum(solid.held.sum(1, keepdims=True), 1e-9)
-    blended = (moves[solid.held_by] * share[..., None, None]).sum(1)
-    points = np.einsum("nij,nj->ni", blended[:, :3, :3], solid.points) + blended[:, :3, 3]
-    points[:, 1] -= points[:, 1].min()
-    looks = None if solid.looks is None else np.einsum("nij,nj->ni", blended[:, :3, :3], solid.looks)
-    return replace(solid, points=points, looks=looks if looks is None else looks / np.maximum(np.linalg.norm(looks, axis=1, keepdims=True), 1e-12))
+    bent = blended(solid, moves)
+    return replace(bent, points=bent.points - (0, bent.points[:, 1].min(), 0))
 
 
 __all__ = ["facts", "openings", "pieces", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]

@@ -40,6 +40,8 @@ class Job:
     began: float = 0
     share: float = 0
     steps: dict[str, tuple[float, float]] = field(default_factory=dict)
+    weights: dict[str, float] = field(default_factory=dict)
+    parts: dict[str, str] = field(default_factory=dict)
     blocked: Failure | None = None
     away: bool = False
     """It is drawn on another computer, and ComfyUI knows nothing of it."""
@@ -184,7 +186,7 @@ def follow(call: Call, prompt: str, graph: dict[str, Any], sheet: str, version: 
     """Take charge of a job that ComfyUI's editor queued itself. It has to be in ComfyUI's queue or history by now."""
     keep(call, graph, sheet, version, expected, canvas)
     with _changed:
-        _running[prompt] = Job(prompt, call, sheet, version, graph, expected, accepted=True)
+        _running[prompt] = _known_parts(Job(prompt, call, sheet, version, graph, expected, accepted=True), canvas)
     _remember(call)
     reconcile()
 
@@ -260,10 +262,10 @@ def hear(message: dict[str, Any]) -> None:
     if kind == "execution_start":
         _draws(job)
     elif kind == "progress_state":
-        steps = {**job.steps, **{name: (node["value"], node["max"]) for name, node in data["nodes"].items() if node.get("max", 0) > 1}}
-        share = sum(value for value, _ in steps.values()) / (sum(whole for _, whole in steps.values()) or 1)
+        steps = {**job.steps, **{name: (node["value"], node["max"]) for name, node in data["nodes"].items() if node.get("max", 0) > 1 or name in job.weights}}
+        share = _share(job, steps)
         job = _set(job, steps=steps, share=max(job.share, share))
-        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0)
+        events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0, **_doing(job, data["nodes"]))
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
     elif kind == "executed" and job.saves.count(str(data.get("node"))) == 1:
@@ -277,6 +279,27 @@ def arrived(prompt: str, place: int, file: str) -> None:
     job = _running.get(prompt)
     if job and place < len(job.saves):
         _arrives(job, place, [file])
+
+
+def _share(job: Job, steps: dict[str, tuple[float, float]]) -> float:
+    """How far it is, in steps. A part whose recipe weighs it counts as so many, and is there from the beginning, so that a long end is seen coming."""
+    each = {name: (value / (whole or 1) * job.weights[name], job.weights[name]) if name in job.weights else (value, whole) for name, (value, whole) in steps.items()}
+    coming = sum(weight for name, weight in job.weights.items() if name not in steps)
+    return sum(value for value, _ in each.values()) / (sum(whole for _, whole in each.values()) + coming or 1)
+
+
+def _doing(job: Job, nodes: dict[str, Any]) -> dict[str, Any]:
+    """The part that is at work now, by the key of its name. A quick one is over before it could be read."""
+    now = next((name for name, node in reversed(nodes.items()) if node.get("state") == "running" and name in job.weights), "")
+    return {"doing": job.parts[now]} if now in job.parts else {}
+
+
+def _known_parts(job: Job, canvas: dict[str, Any] | None) -> Job:
+    """What the recipe of the card says about its parts: their names, and how long those take that take long."""
+    note = (canvas or {}).get("extra", {}).get("underlight", {})
+    recipe, parts = note.get("recipe") or {}, note.get("parts") or {}
+    weighs = recipe.get("weighs") or {}
+    return replace(job, weights={id: weighs[name] for id, name in parts.items() if name in weighs}, parts={id: f"card.{note.get('card')}.part.{name}" for id, name in parts.items() if name in weighs})
 
 
 def see(prompt: str, picture: bytes, kind: str) -> None:
@@ -333,6 +356,7 @@ def lost_trouble(paper: sheets.Sheet, version: str) -> Trouble:
 
 
 def _submit(job: Job, canvas: dict[str, Any] | None) -> None:
+    job = _known_parts(job, canvas)
     extra: dict[str, Any] = {"preview_method": "auto"}
     if inside := {**({"workflow": canvas} if canvas else {}), **_signed(job)}:
         extra["extra_pnginfo"] = inside

@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..cards import Taken, kind
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets
+from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, saving, settings, sheets
 from .keeping import kept, on, path_of
 
 CARD = "make_it_solid"
@@ -19,6 +20,19 @@ def _solid(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     while version.settings.get(name):
         _, version, piece = on(call, paper.id, version.settings[name])
     return Taken({name: version.id}, {name: piece.file}, version.id, (version.width, version.height))
+
+
+@jobs.explains
+def _why_nothing_came(call: Call, failure: jobs.Failure) -> Trouble | None:
+    kinds = {node["class_type"]: node for node in failure.graph.values()}
+    if "Trellis2UpsampleStage" not in kinds:
+        return None
+    again = {"card": CARD, "sheet": jobs.sheet_of(failure)}
+    if re.search(r"nothing_solid|can't be empty|no (occupied|active) |empty (mesh|voxel|structure)", failure.message, re.I):
+        return Trouble("nothing_solid", Repair("make", again))
+    if "OutOfMemory" in failure.kind and kinds["Trellis2UpsampleStage"]["inputs"]["target_resolution"] > 1024:
+        return Trouble("solid_too_large", Repair("make", {**again, "settings": {"detail": 1024}}))
+    return None
 
 
 @operation(doors=("page",))
@@ -183,10 +197,14 @@ def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Versi
     from PIL import Image
 
     from .drawing import shown
-    from .form import facts
+    from .form import facts, with_looks
+    from .glb import read, write
 
     target = _free(call, sheet)
-    out_of_blender(saved, target)
+    given = target.with_suffix(".told.glb")
+    out_of_blender(saved, given)
+    write(with_looks(read(given)), target, _name(sheets.read(call, sheet)))
+    given.unlink(missing_ok=True)
     file = _below(call, target)
     solid, cover = kept(file), target.with_suffix(".png")
     picture = Image.fromarray(shown(file))

@@ -12,6 +12,7 @@ import { accept, cardOf, comesFirst, held, liesBeside, toolOn, writes } from './
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { choicesOf, pickedFor } from './moved/moved.js'
+import { solidOf } from './turntable/mount.js'
 import { best } from './wish.js'
 import { others, question } from './guest.js'
 import { isOwn, paperNote } from './own.js'
@@ -79,7 +80,7 @@ function press() {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
     if (lack) return { says: getting(lack), go: () => fetchFirst(lack.model, forCard(doing)), off: !lack.bytes && writes(doing) && !desk.next.trim() }
-    return { says: doing === card ? say('desk.draw') : doing.name, go: () => drawWith(doing, byHand(doing)), off: writes(doing) && !desk.next.trim() }
+    return { says: doing === card && card.gives !== 'model' ? say('desk.draw') : doing.name, go: () => drawWith(doing, byHand(doing)), off: writes(doing) && !desk.next.trim() }
   }
   const lack = version ? null : lacking(desk.card.models.find(one => one.id === model()))
   if (lack) return { says: getting(lack), go: () => lack.bytes || desk.words.trim() ? fetchFirst(lack.model, wanted()) : idea.text.focus() }
@@ -91,7 +92,7 @@ function press() {
   if (ahead) return { says: ahead.bytes ? getting(ahead) : say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
-  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say('desk.again'), go: again } : {}
+  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say(solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
