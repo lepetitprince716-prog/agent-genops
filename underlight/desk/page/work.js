@@ -133,7 +133,7 @@ function tops(kind, card, tool, version, begun) {
   if (kind === 'tool') return h('h2', {}, toolCard(tool)?.name ?? say('desk.save'))
   if (!['made', 'dials'].includes(kind)) return []
   return [
-    begun !== version && version?.idea && h('span', { class: 'said' }, version.idea),
+    begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),
     kind === 'made' ? [begun && tune(), undo()] : h('div', { class: 'acts' },
       undo(),
       act('back', say('cards.give_back_all'), { onclick: () => { desk.turning = false; if (Object.keys(desk.touched).length || desk.model) giveBack([...Object.keys(desk.touched), 'model']); show() } }),
