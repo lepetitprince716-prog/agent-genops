@@ -1,6 +1,6 @@
 ---
 name: underlight
-description: "Makes, changes, looks at and keeps pictures on the person's own computer with Underlight, a desk inside ComfyUI. Use it whenever the person wants a picture made, redrawn, corrected, enlarged or saved here, says desk, sheet, Underlight, ComfyUI or 'on my computer', wants ComfyUI to do something new, asks for a node pack or how a training is doing, or when a picture, a download or ComfyUI itself went wrong. Triggers: draw me, make a picture, change this picture, move the light, add a node pack, it does not start; 画一张, 出图, 改图, 重画, 保存图片, 节点包, 报错; 畫一張, 生圖, 改圖, 存圖, 節點套件, 出錯; 描いて, 画像を作って, 直して, 保存して, エラー; 그려줘, 그림 만들어줘, 고쳐줘, 저장해줘, 오류."
+description: "Makes, changes, looks at and keeps pictures on the person's own computer with Underlight, a desk inside ComfyUI. Use it whenever the person wants a picture made, redrawn, corrected, enlarged or saved here, says desk, sheet, Underlight, ComfyUI or 'on my computer', wants ComfyUI to do something new, asks for a node pack or how a training is doing, or when a picture, a download or ComfyUI itself went wrong. Not for a ComfyUI without the desk that is driven through its API, such as one on a server. Triggers: draw me, make a picture, change this picture, move the light, add a node pack, it does not start; 画一张, 出图, 改图, 重画, 保存图片, 节点包, 报错; 畫一張, 生圖, 改圖, 存圖, 節點套件, 出錯; 描いて, 画像を作って, 直して, 保存して, エラー; 그려줘, 그림 만들어줘, 고쳐줘, 저장해줘, 오류."
 license: Apache-2.0
 ---
 

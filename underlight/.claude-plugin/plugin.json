@@ -1,0 +1,12 @@
+{
+  "name": "underlight-sketchiii",
+  "version": "0.1.0",
+  "description": "Pictures on your own computer: you bring the idea, your AI writes the words and works the desk, ComfyUI draws. Three skills: the desk itself, turning an idea into a prompt for any picture model, and training a style of your own.",
+  "author": {
+    "name": "lepetitprince716-prog"
+  },
+  "homepage": "https://github.com/lepetitprince716-prog/agent-genops",
+  "repository": "https://github.com/lepetitprince716-prog/agent-genops",
+  "license": "Apache-2.0",
+  "keywords": ["comfyui", "pictures", "drawing", "prompts", "lora", "image-generation"]
+}

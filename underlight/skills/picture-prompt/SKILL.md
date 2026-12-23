@@ -1,6 +1,6 @@
 ---
 name: picture-prompt
-description: "Turns a person's idea into the words an image model draws from: a new picture, a change to a picture, or a short clip. Read it before you write or improve any prompt for a picture model (Anima, MOSS-Image, Krea 2, Illustrious, Qwen-Image, FLUX, Wan and others), and when a picture came out different from what was meant. Works in any chat, without tools. Triggers: draw, picture, illustration, photo, wallpaper, avatar, prompt; 画一张, 出图, 提示词, 改图, 头像, 壁纸; 畫一張, 生圖, 提示詞, 改圖, 桌布; 描いて, イラスト, 画像生成, プロンプト, 壁紙; 그려줘, 그림, 일러스트, 프롬프트, 배경화면."
+description: "Turns a person's idea into the words an image model draws from: a new picture, a change to a picture, or a short clip. Read it before you write or improve any prompt for a picture model (Anima, MOSS-Image, Krea 2, Illustrious, Qwen-Image, FLUX, Wan and others), and when a picture came out different from what was meant. Works in any chat, without tools. It does not draw, and it does not run checks on a finished prompt. Triggers: draw, picture, illustration, photo, wallpaper, avatar, prompt; 画一张, 出图, 提示词, 改图, 头像, 壁纸; 畫一張, 生圖, 提示詞, 改圖, 桌布; 描いて, イラスト, 画像生成, プロンプト, 壁紙; 그려줘, 그림, 일러스트, 프롬프트, 배경화면."
 license: Apache-2.0
 ---
 

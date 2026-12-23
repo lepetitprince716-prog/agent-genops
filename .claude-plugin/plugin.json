@@ -1,7 +1,7 @@
 {
   "name": "agent-genops",
-  "version": "0.2.0",
-  "description": "Agent skills for local image generation in four modules: ComfyUI upkeep and tuning (comfyui), prompts and picture checks (image-prompt, image-qa), models that fit a computer (model-picker), and development, LoRA training and research (agent-genops, lora-training).",
+  "version": "0.3.0",
+  "description": "Agent skills for running image models through ComfyUI on a server or several machines: upkeep and tuning (comfyui), models that fit a computer (model-picker), a prompt check (prompt-check), a review sheet with repaints (image-qa) and the working method (agent-genops). Drawing on one's own computer, writing prompts and training a style are in the plugin underlight-sketchiii.",
   "author": {
     "name": "lepetitprince716-prog"
   },
@@ -14,5 +14,5 @@
     "./prompt-qa/skills",
     "./hardware/skills"
   ],
-  "keywords": ["comfyui", "image-generation", "agents", "skills", "prompts", "lora", "deepseek", "novelai", "midjourney", "civitai"]
+  "keywords": ["comfyui", "image-generation", "agents", "skills", "prompts", "model-picker", "deepseek", "novelai", "civitai"]
 }

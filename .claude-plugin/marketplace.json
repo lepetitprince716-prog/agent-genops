@@ -3,17 +3,22 @@
   "owner": {
     "name": "lepetitprince716-prog"
   },
-  "description": "Agent skills for local image generation: ComfyUI upkeep, prompts, picture checks, model picks and LoRA training.",
+  "description": "Pictures on your own computer with ComfyUI and the AI you already use, and a toolbox for people who run image models with agents.",
   "plugins": [
+    {
+      "name": "underlight-sketchiii",
+      "source": "./underlight",
+      "description": "For everybody who wants to draw: the skills for Underlight Sketchiii, a desk for pictures in ComfyUI. Your AI sets it up with you, writes the prompts and trains a style of your own."
+    },
     {
       "name": "agent-genops",
       "source": "./",
-      "description": "Every skill: comfyui, image-prompt, image-qa, model-picker, agent-genops and lora-training."
+      "description": "The toolbox, for ComfyUI on servers and several machines: comfyui, model-picker, prompt-check, image-qa and the agent-genops method."
     },
     {
       "name": "genops-comfyui",
       "source": "./comfyui",
-      "description": "Check, run, tune and fix a ComfyUI server: exact next commands, known errors and fixes, tested settings per model family."
+      "description": "Only the comfyui skill of the toolbox: check, run, tune and fix a ComfyUI server with exact next commands, known errors and tested settings per model family."
     }
   ]
 }
