@@ -286,6 +286,15 @@ class Places(unittest.TestCase):
         self.assertEqual(ends, ["here"] * 6)
         self.assertFalse(nearest.part_of(self.target).exists())
 
+    def test_a_part_that_is_renamed_while_it_is_opened_is_begun_anew(self):
+        with mock.patch.object(Path, "exists", return_value=True), nearest.held(nearest.part_of(self.target), lambda: None) as part:
+            self.assertEqual(part.read(), b"")
+
+    def test_a_part_that_is_there_keeps_what_it_holds(self):
+        nearest.part_of(self.target).write_bytes(b"half")
+        with nearest.held(nearest.part_of(self.target), lambda: None) as part:
+            self.assertEqual(part.read(), b"half")
+
     def test_a_wrong_file_under_the_right_name_is_not_taken(self):
         self.target.write_bytes(bytes(len(BODY)))
         self.fetch("good")
@@ -294,10 +303,10 @@ class Places(unittest.TestCase):
     def test_a_part_that_a_scanner_reads_is_waited_for(self):
         real, refused = open, [PermissionError(13, "in use"), PermissionError(13, "in use")]
 
-        def opening(*given):
+        def opening(*given, **more):
             if refused:
                 raise refused.pop()
-            return real(*given)
+            return real(*given, **more)
 
         with mock.patch.object(nearest, "open", opening, create=True):
             self.fetch("good")

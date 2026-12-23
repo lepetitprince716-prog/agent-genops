@@ -599,10 +599,15 @@ def size_of(part: BinaryIO) -> int:
     return os.fstat(part.fileno()).st_size
 
 
+def _there_or_new(path: str, flags: int) -> int:
+    # In one step: another program may rename the part between a look and the opening.
+    return os.open(path, flags | os.O_CREAT, 0o666)
+
+
 @contextmanager
 def held(path: Path, ask: Callable[[], None]) -> Iterator[BinaryIO]:
     """Open the part for one download only. The lock is the system's, so it is gone when the program is, however it ended."""
-    while not _locked(file := _when_free(lambda: open(path, "r+b" if path.exists() else "w+b"))):
+    while not _locked(file := _when_free(lambda: open(path, "r+b", opener=_there_or_new))):
         # Whoever waits with the file open keeps the other from giving it its name.
         file.close()
         ask()
