@@ -43,6 +43,7 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(errors="backslashreplace")
     parts = sys.argv[1:] or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:

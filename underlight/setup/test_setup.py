@@ -134,7 +134,11 @@ class StartFile(InAFolder):
     @unittest.skipUnless(sys.platform == "win32", "shortcuts are a Windows thing")
     def test_the_shortcut_leads_to_the_start_file(self):
         start, link = start_file.write(self.found, "打开画桌", self.links)
-        script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:LINK); $s.TargetPath; $s.Description"
+        # Explorer's own reader. The one of WScript.Shell loses letters that the system's old code page lacks.
+        script = (
+            "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $folder = (New-Object -ComObject Shell.Application).NameSpace((Split-Path $env:LINK)); "
+            "$s = $folder.ParseName((Split-Path -Leaf $env:LINK)).GetLink; $s.Path; $s.Description"
+        )
         said = subprocess.run(["powershell", "-NoProfile", "-Command", script], env={**os.environ, "LINK": str(link)}, capture_output=True).stdout.decode("utf-8").splitlines()
         self.assertEqual([str(start), "打开画桌"], said)
 
