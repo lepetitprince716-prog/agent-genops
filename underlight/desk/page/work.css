@@ -7,12 +7,21 @@
 .said { position: relative; background: var(--yours); color: var(--you-ink); padding: 3px 12px 4px; border-radius: 2px; font-size: 16px; line-height: 25px; box-shadow: 0 1px 2px rgb(20 40 44 / .3); min-width: 0; white-space: pre-line }
 .said textarea { width: auto; min-width: 2em; max-width: 100%; max-height: 125px }
 .said:has(textarea:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px }
-.told { display: grid; gap: 1px }
+.told { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px }
 .told .quiet { font-size: 14px; line-height: 20px }
-.by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px }
 .words .prompt { line-height: 23px; color: var(--here); overflow: hidden; max-height: calc(var(--lines, 3) * 23px); overflow-wrap: anywhere; border-radius: 2px }
 .words .prompt:focus { max-height: 40dvh; overflow-y: auto; outline: 0; box-shadow: -6px 0 0 var(--slip-empty), 6px 0 0 var(--slip-empty); background: var(--slip-empty); color: var(--slip-empty-ink) }
 .words .prompt.longer:not(:focus) { mask-image: linear-gradient(#000 calc(100% - 23px), rgb(0 0 0 / .35)) }
+.words .whole .prompt { max-height: 40dvh; overflow-y: auto }
+.told > .top { gap: 12px }
+.told .acts { gap: 0 }
+.told .act { min-height: 24px; font-size: 14px; line-height: 20px }
+.told .act svg { width: 15px; height: 15px }
+.less svg { rotate: 180deg }
+.added { line-height: 22px; text-wrap: pretty }
+.folded { display: flex; align-items: center; gap: 12px; white-space: nowrap }
+.folded > .quiet { flex: none }
+.glimpse { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 24px; color: var(--here) }
 .words .prompt.changed { background: var(--yours); color: var(--you-ink); box-shadow: -6px 0 0 var(--yours), 6px 0 0 var(--yours) }
 
 .say { display: flex; gap: 14px; align-items: stretch }
@@ -23,7 +32,7 @@
 }
 .slip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: url(paper.svg) 80px 40px; mix-blend-mode: soft-light; opacity: .5; pointer-events: none }
 .slip textarea { position: relative; padding-left: 5px; margin-left: -1px; max-height: 40dvh; align-self: stretch }
-.slip ::placeholder { color: inherit; opacity: 1 }
+.slip ::placeholder { color: color-mix(in srgb, currentColor 72%, transparent); opacity: 1 }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */
 .slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink) }
 .slip.empty::after { content: ''; position: absolute; left: 14px; top: calc(12px + .2em); width: 2.5px; height: 1.3em; border-radius: 2px; background: var(--you-ink); animation: caret 1.1s steps(1) infinite }
@@ -65,10 +74,17 @@
 .taken .line { font-size: 17px; line-height: 27px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px; max-height: 100px; overflow-y: auto }
 
+/* what the button fetches first, and what stands behind a choice */
+.key { flex-direction: column; line-height: 24px }
+.key small { font-size: 14px; font-weight: 400; line-height: 18px }
+.key small:empty { display: none }
+.opt small { font-size: 14px; color: var(--quiet) }
+.several .opt:has(small) { flex-direction: row; align-items: baseline; gap: 7px }
+
 /* something is missing, on its way, or asked */
-.lack { flex-wrap: wrap }
-.short { flex: 1; min-width: 12em; line-height: 24px; color: color-mix(in srgb, #A8281A calc(var(--marker) * 100%), var(--wrong)) }
-.short span { display: block; color: var(--quiet) }
+.lack { display: grid; gap: 4px }
+.lack .acts { margin: 0; flex-wrap: wrap; gap: 0 22px }
+.lack p { overflow-wrap: anywhere }
 .line { line-height: 23px; max-width: 44em; text-wrap: pretty }
 #notes, #tasks { display: grid; gap: 12px }
 :is(#notes, #tasks):empty { display: none }
@@ -91,7 +107,7 @@
 .ways .key { margin-top: 6px }
 
 /* nothing made yet: the words are the page */
-.rest .words { flex: 1; min-height: 250px; padding: 18px 24px 20px; gap: 14px; --title: 25px; --peg: 144px }
+.rest .words { flex: 1; min-height: 250px; padding: 18px 24px 20px; gap: 14px; --title: 25px; }
 .rest .top { min-height: 36px; padding-top: 4px }
 .rest .slip.first { font-size: 29px; line-height: 44px; padding: 16px 24px }
 .rest .slip.first::after { left: 22px; top: calc(16px + .1em) }
@@ -126,8 +142,6 @@
   .slip.empty::after { left: 16px; top: calc(14px + .13em) }
   .say .slip { flex: 1 0 100%; min-height: 148px }
   .say .key { min-width: 136px; min-height: 56px; font-size: 19px; margin-left: auto }
-  .top.lack .short { flex: 1 0 100% }
-  .lack .acts { margin: 0 auto 0 0 }
   .tall:not(.opened) .words { align-self: start }
   .opened .words, .opened:not(.rest) .words { display: flex; grid-area: 1 / 1; align-self: stretch; --lines: 4; max-height: var(--h) }
   .opened .say .slip { min-height: 0 }
@@ -149,7 +163,7 @@
   .slip.empty::after { left: 10px; top: calc(12px + .05em) }
   .key { min-width: 92px; min-height: 50px; padding: 0 12px; font-size: 17px }
   .held .words { margin-top: auto }
-  .rest .words { padding: 14px; gap: 10px; --peg: 100px; --title: 21px }
+  .rest .words { padding: 14px; gap: 10px; --title: 21px }
   .rest .slip.first { font-size: 22px; line-height: 34px; padding: 12px 16px }
   .rest .slip.first::after { left: 14px; top: calc(12px + .1em) }
   .rest .opt { min-width: 54px; padding-inline: 4px }

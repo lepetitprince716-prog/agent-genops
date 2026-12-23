@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..hub import Trouble
-from .faces import SCRIPTS, voices
+from .faces import OF_THIS_COMPUTER, SCRIPTS, voices
 
 LOOKS = ("open", "wall", "tower", "apart", "sheet", "behind")
 _INK = re.compile(r"#[0-9a-fA-F]{6}")
@@ -28,7 +28,7 @@ def _one(given: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("canvas is a width and a height")
     paper = str(given.get("paper", ""))
     return {
-        "look": _of(given["look"], LOOKS), "voice": _of(given["voice"], voices()), "script": _of(given["script"], SCRIPTS), "canvas": canvas,
+        "look": _of(given["look"], LOOKS), "voice": _of(given["voice"], (*voices(), *OF_THIS_COMPUTER)), "script": _of(given["script"], SCRIPTS), "canvas": canvas,
         "at": [_number(side, 0, 20_000) for side in given["at"]][:2], "tall": _number(given["tall"], 50, 20_000), "paper": _ink(paper) if paper else "",
         "blocks": [_block(block) for block in given["blocks"][:12]],
     }
@@ -36,7 +36,7 @@ def _one(given: Mapping[str, Any]) -> dict[str, Any]:
 
 def _block(given: Mapping[str, Any]) -> dict[str, Any]:
     known = {
-        "role": _of(given["role"], _ROLES), "words": str(given["words"])[:600], "voice": _of(given["voice"], voices()), "way": _of(given["way"], _WAYS),
+        "role": _of(given["role"], _ROLES), "words": str(given["words"])[:600], "voice": _of(given["voice"], (*voices(), *OF_THIS_COMPUTER)), "way": _of(given["way"], _WAYS),
         "align": _of(given["align"], ("left", "right")), "loud": bool(given.get("loud")), "ink": _ink(given["ink"]),
         "rows": [{"text": str(row["text"])[:300], **{name: _number(row[name], low, 20_000) for name, low in (("size", 1), ("x", -20_000), ("y", -20_000))}} for row in given["rows"][:40]],
     }

@@ -15,12 +15,20 @@ def draw(
     settings: Annotated[dict[str, Any], "Only what the person set by hand."] = {},
     sheet: Annotated[str, "Put it on this sheet. Empty starts a new one."] = "",
     exactly: Annotated[bool, "The very same picture again."] = False,
+    gone: Annotated[bool, "Only take away what is marked, in the words the card has for that."] = False,
+    anything: Annotated[bool, "The person has no idea yet: draw what the card has for that."] = False,
     once_more: Annotated[bool, "The picture on top once more, with everything it was drawn with and a new seed. What was turned since does not count."] = False,
 ) -> Answer:
     """Draw what the page shows: the settings of the version on top with the person's own over them. Words an AI wrote stay in use until the person changes the idea."""
     chosen = shelf.card(card)
     before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet}
+    if gone:
+        choice = chosen.choice(model) if model else next(choice for choice in chosen.choices if choice.gone)
+        return drawing.draw(call, {**given, "model": choice.id, "prompt": choice.gone}, (*settings, *(["model"] if model else [])))
+    if anything:
+        choice = drawing.chosen_for(call, chosen, {**given, "prompt": "anything"}, None)
+        return drawing.draw(call, {**given, "model": choice.id, "prompt": chosen.anything(choice)}, (*settings, *(["model"] if model else [])))
     if before:
         its = before.version
         choice = chosen.choice(model or before.choice.id)

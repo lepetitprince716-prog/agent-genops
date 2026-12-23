@@ -5,7 +5,7 @@ import { fetchFirst } from './actions.js'
 import { act } from './sign.js'
 
 const told = {}
-let looked = ''
+let looked = '', open = false
 
 async function learn(model) {
   told[model] ??= { waits: true }
@@ -23,16 +23,17 @@ export function lacking(model) {
   return known?.files?.length ? { ...known, model: model.loads } : null
 }
 
-export const lackKey = lack => lack && [lack.model, lack.bytes, lack.free, looked === lack.model]
+export const lackKey = lack => lack && [lack.model, lack.bytes, lack.free, looked === lack.model, open]
 
-/** What is missing, where it goes, and the way for somebody who has the file already. */
+/** The button says how much is missing. Here stands where it goes, for who asks, and the way for somebody who has the file already. */
 export function lackRow(lack, given) {
-  return h('div', { class: 'top lack' },
-    h('p', { class: 'short' }, say(lack.files.length > 1 ? 'desk.lack.files' : 'desk.lack.file', { count: lack.files.length }), h('span', {}, looked === lack.model ? say('desk.lack.put', { files: lack.files.join(', '), folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free }))),
-    h('div', { class: 'acts' }, act('file', say('desk.lack.have'), { onclick: async () => {
+  const put = looked === lack.model
+  return h('div', { class: 'lack' },
+    h('div', { class: 'acts' }, act('file', say('desk.lack.show'), { 'aria-expanded': String(open), onclick: () => { open = !open; show() } }), act('check', say('desk.lack.have'), { onclick: async () => {
       const now = await learn(lack.model)
       if (now.files.length && now.bytes) { looked = lack.model; return show() }
       looked = ''
       fetchFirst(lack.model, given())
-    } })))
+    } })),
+    (open || put) && h('p', { class: 'quiet', role: 'status' }, put ? say('desk.lack.put', { files: lack.files.join(', '), folder: lack.folder }) : say('desk.lack.where', { folder: lack.folder, free: lack.free })))
 }

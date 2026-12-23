@@ -83,7 +83,7 @@ class Slips(unittest.TestCase):
         self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
         self.assertLessEqual(found["tall"], 801)
 
-    def test_the_first_voice_that_is_here_sets_the_words_and_the_others_add_to_them(self):
+    def test_posters_stand_in_a_typeface_of_this_computer_and_more_come_only_when_asked_for(self):
         picture, _ = poster_picture(600, 400)
         faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": False, "bytes": 1} for voice in ("plain", "loud", "book")]
         taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": None, "picture": DOT}
@@ -98,19 +98,23 @@ class Slips(unittest.TestCase):
           await until(() => $('.slip textarea') && root.styleSheets.length); await rest()
           const field = $('.slip textarea')
           field.value = 'Night Light'; field.dispatchEvent(new Event('input', {{ bubbles: true }}))
-          await until(() => told)
-          told(.1, ['plain-latin']); await rest()
-          const none = cards()
+          const first = await until(cards); await rest()
+          const by_itself = Boolean(told), offered = $('#faces').textContent, voice = () => $('.wall .letters').style.fontFamily
+          const own = voice()
+          $('#faces').click(); await until(() => told)
+          const going = $('.told').classList.contains('going')
           told(.2, ['plain-latin', 'loud-latin'])
-          const first = await until(cards), going = $('.told').classList.contains('going')
+          await until(() => voice() !== own)
+          const better = voice()
           came(false); await rest()
-          return {{ none, first, going, said: $('.told').textContent, still: cards() }}
+          return {{ by_itself, first, offered, own, better, going, said: $('.told').textContent, still: cards(), again: !$('#faces').hidden }}
         """, **{"lettering/font.ttf": block_font("Night Light"), "font.ttf": block_font("Night Light")})
-        self.assertEqual((found["none"], found["going"], found["said"]), (0, True, ""))
-        self.assertGreater(found["first"], 0)
-        self.assertEqual(found["still"], found["first"])
+        self.assertEqual((found["by_itself"], found["offered"], found["going"], found["said"], found["again"]), (False, "lettering.more_fonts", True, "", True))
+        self.assertIn("letters-here", found["own"])
+        self.assertIn("letters-loud-latin", found["better"])
+        self.assertEqual((found["first"], found["still"]), (3, 3))
 
-    def test_typefaces_that_did_not_come_can_be_fetched_on(self):
+    def test_a_download_that_was_stopped_leaves_the_posters_and_can_go_on(self):
         picture, _ = poster_picture(600, 400)
         faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": False, "bytes": 1} for voice in ("plain", "loud")]
         taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": None, "picture": DOT}
@@ -123,13 +127,14 @@ class Slips(unittest.TestCase):
           await until(() => $('.slip textarea') && root.styleSheets.length); await new Promise(next => setTimeout(next, 200))
           const field = $('.slip textarea')
           field.value = 'Night Light'; field.dispatchEvent(new Event('input', {{ bubbles: true }}))
-          const again = await until(() => $('.told button'))
-          const said = $('.told').firstChild.textContent
-          again.click()
-          return {{ said, cards: await until(() => root.querySelectorAll('.wall .card').length), after: $('.told').textContent }}
+          const cards = () => root.querySelectorAll('.wall .card').length
+          await until(cards)
+          $('#faces').click(); await until(() => asked === 1 && !$('#faces').hidden)
+          const stopped = [cards(), $('.told').textContent]
+          $('#faces').click(); await until(() => asked === 2 && $('#faces').hidden)
+          return {{ stopped, cards: await until(cards) }}
         """, **{"lettering/font.ttf": block_font("Night Light"), "font.ttf": block_font("Night Light")})
-        self.assertEqual((found["said"], found["after"]), ("lettering.no_fonts", ""))
-        self.assertGreater(found["cards"], 0)
+        self.assertEqual((found["stopped"], found["cards"]), ([3, ""], 3))
 
     def test_a_title_typed_over_in_another_script_is_set_anew_and_lies_on_nothing(self):
         picture, _ = poster_picture(600, 400)
@@ -159,7 +164,7 @@ class Slips(unittest.TestCase):
           return {{ meanwhile, samples, yours, boxes, same, kept, wide: document.documentElement.scrollWidth, frame: [frame.width, frame.height] }}
         """, **{"lettering/font.ttf": letters, "font.ttf": letters})
         self.assertEqual((found["meanwhile"], found["yours"]), ("Night", False))
-        self.assertEqual(found["samples"], ["Nigh" * 2, "周五" * 2])
+        self.assertEqual(found["samples"], ["Nigh" * 3, "周五" * 3])
         self.assertTrue(found["same"], "the field a person types in was replaced")
         self.assertEqual(found["wide"], 700)
         title = found["kept"]["shown"][0]["blocks"][0]

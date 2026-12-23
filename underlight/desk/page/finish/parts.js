@@ -36,7 +36,7 @@ export function partsOver(version, name, width, card, away) {
       ...[!places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'line' }, say('parts.hands')),
         ways(found.ways, its, id => { way = id; much = null; draw() }),
         dial && ruler(dial, much, value => { much = value }, draw)].filter(Boolean),
-      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length)))
+      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length, its)))
   }
 
   function all(kind) {
@@ -81,7 +81,7 @@ export function partsOver(version, name, width, card, away) {
 
   const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
     picture: version.id, places: chosen().map(({ part, box }) => ({ part, box })), ...much !== null && { [strengthOf(card, taken()).id]: much }
-  } })
+  } }, true)
 
   draw()
   ask('find_parts', { sheet: desk.sheet.id, version: version.id }).then(async answer => {

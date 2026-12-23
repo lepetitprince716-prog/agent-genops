@@ -35,11 +35,11 @@ export function largerOver(version, name, width, card, away) {
     beside.replaceChildren(
       h('p', { class: 'sizes' }, h('span', { class: 'quiet' }, `${known.width} × ${known.height}`), h('span', { class: 'quiet', 'aria-hidden': 'true' }, '→'), h('strong', {}, `${size[0]} × ${size[1]}`), h('span', {}, tooLarge ? say('larger.too_large') : fills ? say('larger.fills', { paper: fills }) : say('larger.screen'))),
       ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value }, draw), sharp && ruler(sharp, much, value => { much = value }, draw)].filter(Boolean),
-      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge)))
+      h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge, its)))
   }
 
   const taken = () => known.ways.find(({ id, stands }) => way ? id === way : stands)
-  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: taken().id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale }, ...much !== null && { detail: much } } })
+  const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: taken().id, sheet: desk.sheet.id, settings: { picture: known.version, ...scale !== null && { scale }, ...much !== null && { detail: much } } }, true)
 
   draw()
   ask('ways_to_enlarge', { sheet: desk.sheet.id, version: version.id }).then(async answer => {

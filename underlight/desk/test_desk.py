@@ -237,6 +237,12 @@ class Letters(Desk):
         self.assertNotEqual(after.settings["seed"], before["seed"])
         self.assertEqual(after.touched, ())
 
+    def test_somebody_without_an_idea_gets_a_wall_of_all_kinds(self):
+        sheet = self.do("draw", idea="随便来一墙", card="draft_wall", anything=True)["sheet"]
+        top = self.top(sheet)
+        said = [line for line in top.prompt.splitlines() if line]
+        self.assertEqual((top.idea, len(said), len(set(said)), top.written_by, top.touched), ("随便来一墙", 32, 32, "", ()))
+
     def test_five_can_be_tried_from_what_was_only_turned(self):
         sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
         with mock.patch("underlight.cards.trying.missing", return_value=[]):

@@ -16,7 +16,6 @@
  "circle.reach.inside": "표시 밖은 아무것도 바뀌지 않았습니다.",
  "circle.reach.beyond": "변화가 표시를 넘어 그 물건의 끝까지 이어졌습니다. 표시 넓이의 {percent}%만큼 넓습니다.",
  "circle.reach.everything": "모델이 화면 전체를 다시 그려서 표시한 곳만 가져왔습니다.",
- "circle.way.fetch": "먼저 {size} 내려받기",
  "circle.which_model": "moss: 얼굴 전체의 표정, 큰 물건의 색 바꾸기, 머리카락, 창밖 풍경, 손에 든 물건 빼기. anima: 작은 것을 없애거나 더하거나 다른 것으로 바꾸기, 간판, 손. 더 맞는 쪽을 아직 내려받지 않았다면 크기를 알려 주고 다른 쪽도 제안하세요.",
  "circle.way.unknown": "걸리는 시간은 한 번 해 보면 알 수 있습니다",
  "circle.reach.goes_on": "그 물건이 모델이 본 범위보다 커서 일부만 바뀌었습니다. 더 넓게 표시해 주세요."

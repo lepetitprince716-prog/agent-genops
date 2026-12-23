@@ -322,7 +322,7 @@ def _letters(call: Call, composition: Mapping[str, Any], scale: float, picture: 
     from ..poster.scene import flat_figure
     from ..poster.setting import letters
 
-    getting.here(call, composition["script"])
+    getting.here(call, composition["script"], {block["voice"] for block in composition["blocks"]})
     figure = None
     if any(block.get("behind") for block in composition["blocks"]):
         figure = flat_figure(_part(_small(picture, 2000), part).astype(np.float32) / 255)

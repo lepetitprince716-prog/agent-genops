@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', movesOn: '', rowOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', movesOn: '', rowOn: '', keepsOn: '', savingOn: '', letterFor: null, speaks: null, words: '', next: '', under: '', reads: false, open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, unsent: false, letterOut: false
 }
 
 const views = []

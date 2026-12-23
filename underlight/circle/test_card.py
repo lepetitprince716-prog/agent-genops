@@ -9,7 +9,7 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas, shelf
 from underlight.circle import bringing, desk
-from underlight.hub import jobs, places, sheets
+from underlight.hub import jobs, operations, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import catalogue
@@ -72,11 +72,11 @@ class Circling(unittest.TestCase):
 
     def test_a_person_sees_which_models_can_change_the_place_and_what_each_costs(self):
         lora = {"name": "edit.safetensors", "bytes": 1.3e9}
-        with mock.patch.object(desk, "missing", side_effect=lambda call, model: [lora] if model == "moss-edit" else []):
+        with mock.patch.object(desk, "missing", side_effect=lambda call, model: [lora] if model == "moss-edit" else []), mock.patch.object(desk, "size_to_fetch", return_value="1.3 GB"):
             quick, careful = desk.ways_to_change(self.call).result["ways"]
         self.assertEqual((quick["id"], quick["here"], quick["denoise"], quick["stands"]), ("anima", True, True, True))
         self.assertEqual((careful["id"], careful["here"], careful["denoise"], careful["stands"]), ("moss", False, False, False))
-        self.assertIn("1.3 GB", careful["time"])
+        self.assertEqual((quick["fetch"], careful["fetch"], careful["time"]), ("", "1.3 GB", ""))
 
     def test_an_ai_hears_which_model_suits_which_wish_before_it_writes(self):
         self.call = self.at("chat")
@@ -92,6 +92,13 @@ class Circling(unittest.TestCase):
         with mock.patch.object(desk, "missing", return_value=[]):
             stands = [way["id"] for way in desk.ways_to_change(self.call, version=version.id).result["ways"] if way["stands"]]
         self.assertEqual(stands, ["moss"])
+
+    def test_what_is_marked_is_taken_away_in_words_the_model_reads(self):
+        for model in ("", "moss"):
+            made = operations.run("draw", {"idea": "去掉圈里的", "card": "circle_it", "model": model, "settings": {"mark": self.mark}, "sheet": self.sheet, "gone": True}, self.at("page"))
+            self.assertTrue(made["ok"], made)
+            version = sheets.read(self.call).version(made["result"]["version"])
+            self.assertEqual((version.idea, version.prompt, version.choice, "model" in version.touched), ("去掉圈里的", CARD.choice(version.choice).gone, model or "anima", bool(model)))
 
     def test_the_same_mark_again_starts_from_the_same_picture_and_a_new_one_from_the_top(self):
         first = self.finish(self.make())

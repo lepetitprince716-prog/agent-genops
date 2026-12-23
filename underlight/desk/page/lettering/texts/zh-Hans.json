@@ -11,7 +11,7 @@
  "lettering.more": "再来三张",
  "lettering.back": "换个排法",
  "lettering.done": "写好了",
- "lettering.away": "收起来",
+ "lettering.away": "算了",
  "lettering.size": "字号",
  "lettering.ink": "颜色",
  "lettering.voice": "字体",
@@ -26,6 +26,6 @@
  "lettering.voice.quiet": "纤细安静",
  "lettering.back_to_ours": "回到原来的字号",
  "lettering.change": "改字",
- "lettering.no_fonts": "这些字要用的字体没下完，字还摆不上去。",
- "lettering.fetch_again": "接着下"
+ "lettering.no_fonts": "这台电脑上还没有能写这些字的字体。",
+ "lettering.more_fonts": "再取几款字体，{size}"
 }

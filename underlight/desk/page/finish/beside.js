@@ -1,5 +1,6 @@
 import { h } from '../dom.js'
 import { say } from '../server.js'
+import { named } from '../names.js'
 import { ruler as oneRuler } from '../knobs/ruler.js'
 
 let worn = false
@@ -10,7 +11,7 @@ export function styled() {
 
 /** The models that can do it, as choices circled by hand. */
 export const ways = (known, now, choose) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
-  h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now?.id), onclick: () => choose(id) }, name)))
+  h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now?.id), onclick: () => choose(id) }, named(name))))
 
 /** The one number that says how much changes with this model: a setting of the card, or a dial of the model. */
 export function strengthOf(card, way) {
@@ -27,12 +28,12 @@ export function ruler(dial, held, set, done) {
   return h('div', { class: 'half' }, one.element)
 }
 
-/** What it costs before it begins: a download, or the seconds this computer needs. Nothing is said about one that never ran it. */
+/** The seconds this computer needs. Nothing is said about one that never ran it. */
 export function takes(way, times = 1) {
-  if (!way) return ''
-  if (way.fetch) return say('circle.way.fetch', { size: way.fetch })
+  if (!way || way.fetch) return ''
   const seconds = way.seconds * times
   return seconds ? say(seconds < 90 ? 'parts.seconds' : 'parts.minutes', { count: seconds < 90 ? Math.max(1, Math.round(seconds)) : Math.round(seconds / 60) }) : ''
 }
 
-export const button = (words, go, off) => h('button', { type: 'button', class: 'key', disabled: off, onclick: event => { event.currentTarget.disabled = true; go() } }, words)
+/** `way` is the model it begins with: what has to be fetched before stands on the button too. */
+export const button = (words, go, off, way) => h('button', { type: 'button', class: 'key', disabled: off, onclick: event => { event.currentTarget.disabled = true; go() } }, h('span', {}, words), h('small', {}, way?.fetch ? say('desk.get_first', { size: way.fetch }) : ''))

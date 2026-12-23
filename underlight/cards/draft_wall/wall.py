@@ -28,6 +28,9 @@ class Wall(shelf.Card):
     def how(self) -> str:
         return _advice(MOST, [])
 
+    def anything(self, choice: shelf.Choice) -> str:
+        return "\n".join(choice.lead + line for line in lines((self.folder / "anything.txt").read_text(encoding="utf-8")))
+
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         written = lines(given["prompt"])
         if len(written) >= FEW or call.door != "chat":

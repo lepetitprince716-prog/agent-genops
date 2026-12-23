@@ -9,7 +9,7 @@ from urllib.parse import quote
 from ..cards import Taken, kind, loadable, on_top, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
-from ..models import missing, suits, told_size
+from ..models import missing, size_to_fetch, suits
 
 if TYPE_CHECKING:
     import numpy as np
@@ -63,8 +63,8 @@ def _ways(call: Call, version: sheets.Version) -> list[dict[str, Any]]:
     told = []
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
-        time = call.say("circle.way.fetch", size=told_size(sum(file["bytes"] for file in absent))) if absent else known["time"] if known.get("seconds") else call.say("circle.way.unknown")
-        told.append({"id": choice.id, "name": known["name"], "time": time, "here": not absent, "stands": choice == stands, "denoise": "denoise" in card.recipe(choice)["bind"]})
+        time = "" if absent else known["time"] if known.get("seconds") else call.say("circle.way.unknown")
+        told.append({"id": choice.id, "name": known["name"], "time": time, "here": not absent, "fetch": size_to_fetch(call, choice.model) if absent else "", "takes_away": bool(choice.gone), "stands": choice == stands, "denoise": "denoise" in card.recipe(choice)["bind"]})
     return told
 
 

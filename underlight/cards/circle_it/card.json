@@ -23,6 +23,7 @@
    ],
    "smallest_card": 8,
    "lead": "safe, ",
+   "gone": "safe, no humans, nothing here, the empty background goes on, scenery",
    "dials": [
     {
      "id": "denoise",
@@ -61,6 +62,7 @@
    "graph": "moss.json",
    "model": "moss-edit",
    "writing": "moss_place",
+   "gone": "Remove the thing in the middle. Everything else stays unchanged.",
    "smallest_card": 8,
    "dials": [
     {

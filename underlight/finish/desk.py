@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 from ..cards import Taken, kind, loadable, not_here, on_top, shelf, timing
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
-from ..models import index, missing, suits, told_size
+from ..models import index, missing, size_to_fetch, suits
 
 if TYPE_CHECKING:
     import numpy as np
@@ -165,7 +165,7 @@ def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
         seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls(choice)}, size=size)
-        its = {"id": choice.id, "name": known["name"], "fetch": told_size(sum(file["bytes"] for file in absent)) if absent else "", "stands": choice == stands, "seconds": seconds}
+        its = {"id": choice.id, "name": known["name"], "fetch": size_to_fetch(call, choice.model) if absent else "", "stands": choice == stands, "seconds": seconds}
         told.append({**its, "dials": known.get("dials", [])} if call.door == "page" else {name: value for name, value in its.items() if value})
     return told
 

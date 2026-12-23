@@ -48,7 +48,7 @@
  "trouble.unknown_operation": "沒有叫 {given} 的操作。最接近的：{nearest}。",
  "trouble.unknown_picture": "這裡沒有第 {given} 張圖。「{sheet}」一共 {count} 張。",
  "trouble.unknown_request": "這個問題已經沒有了。ComfyUI 一關，問題就清掉了，重新問一次。",
- "trouble.unknown_sheet": "桌上沒有這張畫。最近的幾張：{known}。",
+ "trouble.unknown_sheet": "桌上沒有這張畫了。最近的幾張：{known}",
  "trouble.unknown_task": "這個工作已經沒有了。ComfyUI 一關，工作就都停了，重新開始就行。",
  "trouble.unknown_version": "「{sheet}」沒有 {given} 這一版。有的是：{known}。",
  "trouble.wrong_argument": "{argument} 要的是 {wanted}，不是 {given}。",

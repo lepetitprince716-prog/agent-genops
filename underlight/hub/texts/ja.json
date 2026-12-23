@@ -48,7 +48,7 @@
  "trouble.unknown_operation": "{given} という操作はありません。近いもの：{nearest}。",
  "trouble.unknown_picture": "{given} 番の画像はありません。「{sheet}」は全部で {count} 枚です。",
  "trouble.unknown_request": "その確認はもうありません。ComfyUI を閉じると消えます。もう一度聞いてください。",
- "trouble.unknown_sheet": "その絵は机の上にありません。最近のもの：{known}。",
+ "trouble.unknown_sheet": "その絵はもう机の上にありません。最近のもの：{known}",
  "trouble.unknown_task": "その作業はもうありません。ComfyUI を閉じると作業は終わります。もう一度始めてください。",
  "trouble.unknown_version": "「{sheet}」に {given} という版はありません。あるもの：{known}。",
  "trouble.wrong_argument": "{argument} は {wanted} です。{given} は使えません。",

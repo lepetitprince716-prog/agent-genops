@@ -15,7 +15,7 @@ from . import kept
 from .model_list import bundle, called, catalogue, files
 from .choosing import RUNS, fit, fit_said
 from .fetch import Stopped, fetch, part_of, take_over
-from .folders import elsewhere, free, home, index, look_up, missing, volume
+from .folders import elsewhere, free, home, index, look_up, missing, to_fetch, volume
 
 SPARE = 3 * 10**9
 _going: dict[tuple[str, ...], str] = {}
@@ -78,6 +78,12 @@ def plan(call: Call, wanted: list[str]) -> Plan:
 def told_size(size: float) -> str:
     """How large a download is, for the person and the AI. Without it an AI makes one up."""
     return f"{round(size / 1e9, 1):g} GB" if size >= 1e9 else f"{size / 1e6:.0f} MB"
+
+
+def size_to_fetch(call: Call, model: str) -> str:
+    """How much of a model has to be downloaded, in words. Nothing when every file lies on this computer, wherever that is."""
+    left = to_fetch(call, [model], index(call, {file["folder"] for file in files(model)}))[model] if model else 0
+    return told_size(left) if left else ""
 
 
 def _facts(call: Call, model: str = "") -> dict[str, Any] | None:

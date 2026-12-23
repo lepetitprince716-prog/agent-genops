@@ -16,7 +16,6 @@
  "circle.reach.inside": "标记之外没有任何改动。",
  "circle.reach.beyond": "改动越过标记，一直到这样东西的边缘：多出标记面积的 {percent}%。",
  "circle.reach.everything": "模型把整个画面都重画了，所以只取了标记的地方。",
- "circle.way.fetch": "要先下载 {size}",
  "circle.which_model": "moss：整张脸的表情、大件东西换颜色、头发、窗外的景色、从手里拿走东西。anima：小东西的去掉、添上或换成别的，招牌，手。如果更合适的那个还没下载，把大小告诉对方，同时提供另一个。",
  "circle.way.unknown": "要多久，改完第一次就知道",
  "circle.reach.goes_on": "这样东西比模型看到的范围还大，所以只改了一部分。把它多圈一些。"

@@ -26,6 +26,6 @@
  "lettering.voice.quiet": "가늘고 조용한",
  "lettering.back_to_ours": "처음 크기로 돌리기",
  "lettering.change": "글자 고치기",
- "lettering.no_fonts": "이 글자의 글꼴을 아직 다 받지 못했습니다.",
- "lettering.fetch_again": "이어서 받기"
+ "lettering.no_fonts": "이 컴퓨터에는 이 글자를 쓸 수 있는 글꼴이 없습니다.",
+ "lettering.more_fonts": "글꼴 더 받기, {size}"
 }

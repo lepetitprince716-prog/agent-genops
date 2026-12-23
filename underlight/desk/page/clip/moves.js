@@ -19,7 +19,7 @@ export function movesOver(version, name, width, card, away) {
 
   const { place } = choices(card, made, { hint: say('clip.hint'), more, async go(given) {
     if (last && !await ask('keep_frame', { sheet: desk.sheet.id, version: version.id, at: 'last' })) return
-    await sendOrKeep('draw', { ...given, sheet: desk.sheet.id, settings: given.settings })
+    await sendOrKeep('draw', { ...given, sheet: desk.sheet.id, settings: given.settings }, true)
   } })
   return { beside: place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: away })), h('div', { class: 'view' }, image)) }
 }

@@ -58,7 +58,7 @@ class Choice:
 
     `seconds` are measured, by the name of the graphics card. `smallest_card` is the memory in GB it was shown to fit in.
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
-    turned into words for the model. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
+    turned into words for the model, and `gone` says to take away what is marked. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
     most this model draws well. `strength` is how far a style is worth turning on it. `once` are words that stood for values on sheets of
     earlier days, by setting.
     """
@@ -71,6 +71,7 @@ class Choice:
     smallest_card: int = 8
     reads: tuple[str, ...] = ()
     lead: str = ""
+    gone: str = ""
     dials: tuple[Dial, ...] = ()
     pixels: tuple[int, ...] = ()
     strength: Dial = Dial("strength", 0, 1.2, 0.05, five=(0, 0.3, 0.6, 0.9, 1.2))
@@ -108,6 +109,10 @@ class Card:
 
     is_own = False
     """Whether the person made it. Such a card does a few things in its own way."""
+
+    def anything(self, choice: Choice) -> str:
+        """Words for somebody who has no idea yet, or nothing when this card needs one."""
+        return ""
 
     def ready(self, call: Call, choice: Choice) -> None:
         """Raise a Trouble when something it needs beside the bundle of its model is not here."""

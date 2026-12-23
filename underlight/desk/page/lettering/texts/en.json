@@ -11,7 +11,7 @@
  "lettering.more": "Three others",
  "lettering.back": "Another layout",
  "lettering.done": "Done",
- "lettering.away": "Close",
+ "lettering.away": "Never mind",
  "lettering.size": "Size",
  "lettering.ink": "Colour",
  "lettering.voice": "Typeface",
@@ -26,6 +26,6 @@
  "lettering.voice.quiet": "Thin and quiet",
  "lettering.back_to_ours": "Back to our size",
  "lettering.change": "Change the words",
- "lettering.no_fonts": "The typefaces for these words did not come.",
- "lettering.fetch_again": "Go on fetching"
+ "lettering.no_fonts": "This computer has no typeface that can write these words.",
+ "lettering.more_fonts": "Get more typefaces, {size}"
 }

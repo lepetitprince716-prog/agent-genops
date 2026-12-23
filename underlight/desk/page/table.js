@@ -59,7 +59,7 @@ view(() => {
 const paper = () => h('div', { class: 'paper' })
 
 function blank() {
-  return h('section', { class: 'sheet blank pegged' }, paper(), h('div', { class: 'frame', 'data-pen': 'frame' },
+  return h('section', { class: 'sheet blank' }, paper(), h('div', { class: 'frame', 'data-pen': 'frame' },
     h('p', {}, say('desk.blank.paper')), h('p', {}, say('desk.blank.drop')), act('image', say('desk.blank.pick'), { onclick: choosePicture })))
 }
 
@@ -71,13 +71,13 @@ function withTool(tool, version, name) {
     ...Object.fromEntries(Object.entries({ movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
-  if (liesBeside(tool)) return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
+  if (liesBeside(tool)) return h('section', { class: 'sheet picture on-top slipped' }, over[tool](), paper())
   return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
 }
 
 /** One's own picture lies there at once, from the file the browser has. What the browser cannot show is named. */
 function onItsWay(coming) {
-  return h('section', { class: 'sheet picture pegged' }, paper(),
+  return h('section', { class: 'sheet picture' }, paper(),
     h('div', { class: 'head' }, h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, h('span', { class: 'quiet', role: 'status' }, say('desk.arriving')))),
     h('div', { class: 'view' }, coming.unseen ? h('div', { class: 'told-so' }, h('p', {}, coming.title)) : h('img', { src: coming.address, alt: coming.title,
       onload: event => { coming.ratio = event.target.naturalWidth / event.target.naturalHeight; show() }, onerror: () => { coming.unseen = true; show() } })),
@@ -87,19 +87,19 @@ function onItsWay(coming) {
 /** Nothing is drawn by itself here: what the person does next stands where the picture will be. */
 function waits() {
   const its = outside()?.paper().make() ?? [h('p', {}, say('addons.off_now')), act('more', say('drawers.pack'), { onclick: () => openDrawer('packs') })]
-  return h('section', { class: 'sheet picture pegged waits' }, paper(), h('div', { class: 'head' }), h('div', { class: 'view none' }, h('div', { class: 'frame', 'data-pen': 'frame' }, its)))
+  return h('section', { class: 'sheet picture waits' }, paper(), h('div', { class: 'head' }), h('div', { class: 'view none' }, h('div', { class: 'frame', 'data-pen': 'frame' }, its)))
 }
 
 function picture(version, name) {
   if (isYours(version)) return waits()
   if (solidOf(version) && !isGone(version, name)) {
     const { head, view, below } = solidOn(version)
-    return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
+    return h('section', { class: 'sheet picture solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
   }
   const done = version.state === 'done' && !isGone(version, name)
   const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start')), circle = desk.cards.find(card => card.id === desk.circle)
   const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version)
-  return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
+  return h('section', { class: `sheet picture ${drawnOver ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say(stageOf(version) ? 'stage.title' : 'desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
       moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),

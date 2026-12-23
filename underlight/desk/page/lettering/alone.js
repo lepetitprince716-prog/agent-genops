@@ -1,11 +1,12 @@
 import { compose, ranked } from './compose.js'
 import { show } from './draw.js'
-import { css, learn, load, needed, stackOf } from './type.js'
+import { HERE, HERE_VOICES, css, learn, load, needed, stackOf } from './type.js'
 import { read } from './words.js'
 
 /** Runs in the browser without a window that sets the final letters. `asked` is written by `poster/setting.py`. */
 const asked = JSON.parse(document.getElementById('asked').textContent)
 learn(asked.faces)
+if (asked.voice === HERE) asked.voices = { ...asked.voices, ...HERE_VOICES }
 
 async function propose() {
   const words = typeof asked.words === 'string' ? read(asked.words) : asked.words

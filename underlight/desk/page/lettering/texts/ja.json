@@ -11,7 +11,7 @@
  "lettering.more": "別の三枚",
  "lettering.back": "別のレイアウト",
  "lettering.done": "できた",
- "lettering.away": "やめる",
+ "lettering.away": "やめておく",
  "lettering.size": "大きさ",
  "lettering.ink": "色",
  "lettering.voice": "書体",
@@ -26,6 +26,6 @@
  "lettering.voice.quiet": "細くて静かな",
  "lettering.back_to_ours": "元の大きさに戻す",
  "lettering.change": "文字を直す",
- "lettering.no_fonts": "この文字の書体がまだそろっていません。",
- "lettering.fetch_again": "続きから取る"
+ "lettering.no_fonts": "このパソコンには、この文字を書ける書体がありません。",
+ "lettering.more_fonts": "書体を増やす、{size}"
 }

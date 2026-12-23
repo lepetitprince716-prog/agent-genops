@@ -21,7 +21,8 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
   root.innerHTML = `
     <link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <div class="bench">
-      <div class="stage" tabindex="0" role="application"><canvas></canvas><p class="told" role="status" hidden></p></div>
+      <div class="stage" tabindex="0" role="application"><canvas></canvas></div>
+      <p class="told" role="status" hidden></p>
       <div class="hand">
         <div class="chart" role="radiogroup"></div>
         <div class="tools">

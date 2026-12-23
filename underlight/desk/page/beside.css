@@ -57,7 +57,6 @@
 .asks-you .answers.pictured { max-width: 720px }
 .note > p b { font: 400 18px/25px Marker, var(--body); margin-inline-end: 12px }
 
-.lack .short { flex: 1 1 14em }
 .words .programs { display: flex; flex-wrap: wrap; gap: 4px 22px }
 .words .programs .ai svg { color: #2F6FE0 }
 
@@ -119,5 +118,4 @@
   .lifted img { display: none }
   :lang(en) .own .head h2 { display: none }
   .words .from img { width: 48px; height: 48px }
-  .lack .short { flex: 1 1 9em; font-size: 14px; line-height: 20px }
 }

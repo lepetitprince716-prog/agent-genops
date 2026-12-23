@@ -48,7 +48,7 @@
  "trouble.unknown_operation": "There is no operation called {given}. Closest: {nearest}.",
  "trouble.unknown_picture": "There is no picture number {given} here. “{sheet}” holds {count}.",
  "trouble.unknown_request": "That question is gone. Closing ComfyUI clears them; ask again.",
- "trouble.unknown_sheet": "That sheet is not on the desk. The last ones: {known}.",
+ "trouble.unknown_sheet": "That sheet is not on the desk any more. The last ones: {known}.",
  "trouble.unknown_task": "That task is gone. Closing ComfyUI ends every task; start it again.",
  "trouble.unknown_version": "“{sheet}” has no version {given}. It has: {known}.",
  "trouble.wrong_argument": "{argument} should be a {wanted}, not {given}.",

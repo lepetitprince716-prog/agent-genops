@@ -5,14 +5,28 @@ const known = new Map()
 const loading = new Map()
 
 export const learn = faces => faces.forEach(face => known.set(face.id, face))
+
+/** Typefaces every computer has already, bold and plain, by the names its system gives them. With them a poster stands before anything is fetched. */
+const SYSTEM = {
+  latin: [['Bahnschrift Bold', 'Segoe UI Bold', 'HelveticaNeue-Bold', 'Arial Bold', 'Arial-BoldMT', 'NotoSans-Bold', 'DejaVu Sans Bold', 'LiberationSans-Bold'], ['Segoe UI', 'HelveticaNeue', 'Arial', 'ArialMT', 'NotoSans-Regular', 'DejaVu Sans', 'LiberationSans']],
+  hans: [['Microsoft YaHei Bold', 'Microsoft YaHei UI Bold', 'PingFangSC-Semibold', 'NotoSansCJKsc-Bold', 'SourceHanSansSC-Bold', 'WenQuanYiMicroHei'], ['Microsoft YaHei', 'Microsoft YaHei UI', 'PingFangSC-Regular', 'NotoSansCJKsc-Regular', 'SourceHanSansSC-Regular', 'WenQuanYiMicroHei']],
+  hant: [['Microsoft JhengHei Bold', 'Microsoft JhengHei UI Bold', 'PingFangTC-Semibold', 'NotoSansCJKtc-Bold'], ['Microsoft JhengHei', 'Microsoft JhengHei UI', 'PingFangTC-Regular', 'NotoSansCJKtc-Regular']],
+  ja: [['Yu Gothic Bold', 'YuGothic-Bold', 'Meiryo Bold', 'HiraginoSans-W7', 'NotoSansCJKjp-Bold'], ['Yu Gothic Medium', 'YuGothic-Medium', 'Meiryo', 'HiraginoSans-W4', 'NotoSansCJKjp-Regular']],
+  ko: [['Malgun Gothic Bold', 'AppleSDGothicNeo-Bold', 'NotoSansCJKkr-Bold'], ['Malgun Gothic', 'AppleSDGothicNeo-Regular', 'NotoSansCJKkr-Regular']]
+}
+export const HERE = 'here', HERE_PLAIN = 'here_plain'
+export const HERE_VOICES = { [HERE]: { weight: 0.8, mood: { graphic: 0.5, dark: 0.5, colour: 0.5, busy: 0.6 } }, [HERE_PLAIN]: { weight: 0.5 } }
+export const plainOf = voice => voice === HERE ? HERE_PLAIN : 'plain'
+export const isPlain = voice => ['plain', HERE_PLAIN].includes(voice)
+learn(Object.entries(SYSTEM).flatMap(([script, both]) => both.map((names, at) => ({ id: `${[HERE, HERE_PLAIN][at]}-${script}`, voice: [HERE, HERE_PLAIN][at], scripts: [script], names }))))
 export const faceFor = (voice, script) => [...known.values()].find(face => face.voice === voice && face.scripts.includes(script))
 
 export const family = id => `letters-${id}`
 
 /** Latin first: the figures of a Chinese face are rarely as good as those of its Latin neighbour. */
 export function stackOf(voice, script) {
-  const latin = faceFor(voice, 'latin') ?? faceFor('plain', 'latin')
-  const own = script === 'latin' ? null : faceFor(voice, script) ?? faceFor('plain', script)
+  const plain = plainOf(voice), latin = faceFor(voice, 'latin') ?? faceFor(plain, 'latin')
+  const own = script === 'latin' ? null : faceFor(voice, script) ?? faceFor(plain, script)
   return [latin, own].filter(Boolean)
 }
 
@@ -23,7 +37,7 @@ export const weightOf = stack => stack[0]?.weight || 400
 
 export function load(face) {
   if (!loading.has(face.id)) {
-    const font = new FontFace(family(face.id), `url("${face.url}")`, { weight: '1 1000' })
+    const font = new FontFace(family(face.id), face.names ? face.names.map(name => `local("${name}")`).join(', ') : `url("${face.url}")`, { weight: '1 1000' })
     document.fonts.add(font)
     loading.set(face.id, font.load().catch(error => { loading.delete(face.id); document.fonts.delete(font); throw error }))
   }
@@ -33,7 +47,7 @@ export function load(face) {
 export const needed = (words, voices, language) => {
   const text = Object.values(words).join('')
   const script = scriptOf(text, language)
-  return [...new Set(['plain', ...voices].flatMap(voice => stackOf(voice, script)))]
+  return [...new Set(voices.flatMap(voice => [plainOf(voice), voice]).flatMap(voice => stackOf(voice, script)))]
 }
 
 const FEATURES = '"palt", "kern"'

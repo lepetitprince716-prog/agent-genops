@@ -6,7 +6,7 @@ import { openDrawer } from './drawer.js'
 import { size } from './tasks.js'
 
 const LIKES = ['drawing', 'painterly', 'photograph']
-const place = h('main', { id: 'first', class: 'sheet pegged', 'data-lamp': '1' })
+const place = h('main', { id: 'first', class: 'sheet', 'data-lamp': '1' })
 $('table').before(place)
 
 let liked = []

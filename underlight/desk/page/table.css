@@ -26,7 +26,7 @@
 .with-tool { padding: 14px 18px 16px; --focus: #2F6FD6; width: min(100cqw, (100cqh - var(--tool, 0px) - 30px) * var(--ratio) + 36px) }
 .with-tool.lamped { --tool: 214px }
 .with-tool:is(.lamped, .coloured) { --high-enough: calc(100cqh - var(--tool) - 30px); width: max(min(100cqw, 640px), min(100cqw, (100cqh - var(--tool) - 30px) * var(--ratio) + 36px)) }
-.with-tool.coloured { --tool: 206px; min-width: min(100cqw, 736px) }
+.with-tool.coloured { --tool: 242px; min-width: min(100cqw, 736px) }
 .sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
 
@@ -129,16 +129,34 @@
   :is(.dials, .connect, .taken, .circling) .picture { width: min(100cqw, (100cqh - var(--head)) * var(--ratio)) }
   .with-tool { padding: 8px 10px 10px; width: 100cqw }
   .with-tool.lamped { --tool: 330px }
-  .with-tool.coloured { --tool: 320px }
+  .with-tool.coloured { --tool: 356px }
   .tall #table { grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto auto }
   .tall .stage { grid-row: 1 }
-  .tall .picture { width: 204px; --peg: 58px }
+  .tall .picture { width: 204px; }
   .tall .head { padding-inline: 10px }
   .tall .head .acts { gap: 12px }
   .tall .head .act:nth-child(3), .own .head .act:first-child { display: none }
   .frame { inset: 26px }
   .likes { flex-direction: column; align-items: center }
   .likes label { flex: none; width: min(100%, 260px) }
+}
+
+/* a wide picture in a pane is as high as the pane is wide; what is left over lets the pictures look farther out of the envelopes */
+@media (min-width: 561px) and (max-width: 1100px) {
+  body:not(.tall, .rest, .opened, .tooled, .dials, .first) {
+    & #table { flex: 0 1 auto }
+    & .stage { flex: 0 1 auto; height: calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head) + var(--below-it, 0px)) }
+    &:has(.with-words) { --below-it: 58px }
+    & #bags { flex: 1 0 auto; grid-template-rows: minmax(22px, 1fr) auto }
+  }
+}
+@media (max-width: 560px) {
+  :is(.taken:not(.rest), .circling):not(.dials, .connect, .tall) {
+    & .stage { flex: 0 1 auto; height: calc((100vw - 2 * var(--side-gap)) / var(--ratio) + var(--head)) }
+    & .words { flex: 1 0 auto; margin-top: 0 }
+    & .words > :is(.foot, .say) { margin-top: auto }
+  }
+  .taken:not(.rest, .tall) .stage { height: calc((100vw - 2 * var(--side-gap)) / var(--ratio)) }
 }
 
 .five .knob-five-title { font-family: Marker, var(--body); font-weight: 400 }

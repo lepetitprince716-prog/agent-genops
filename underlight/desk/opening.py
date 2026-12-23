@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from ..cards import shelf
 from ..hub import Answer, Call, guests, jobs, operation, settings, sheets, tasks, texts
-from ..models import broken_off, files, index, missing, suits
+from ..models import broken_off, files, index, missing, suits, to_fetch
 from . import waiting
 
 FIRST_CARD = "text_to_picture"
@@ -74,13 +74,14 @@ def _cards(call: Call) -> list[dict[str, Any]]:
     needed = {choice.model: files(choice.model) for card in shelf.cards().values() for choice in card.choices if choice.model}
     known = index(call, {file["folder"] for wanted in needed.values() for file in wanted})
     lacks = {model: sum(file["bytes"] for file in missing(call, model, known)) for model in needed}
-    told = [*(_card(call, card, lacks) for card in shelf.cards().values()), _own(call)]
+    fetch = to_fetch(call, needed, known)
+    told = [*(_card(call, card, lacks, fetch) for card in shelf.cards().values()), _own(call)]
     return sorted(told, key=lambda card: (shelf.ENVELOPES.index(card["envelope"]), card["place"]))
 
 
-def _card(call: Call, card: shelf.Card, lacks: dict[str, int]) -> dict[str, Any]:
+def _card(call: Call, card: shelf.Card, lacks: dict[str, int], fetch: dict[str, int]) -> dict[str, Any]:
     told = shelf.told(call, card)
-    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads, "lacks": lacks.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
+    told["models"] = [{**model, "loads": choice.model, "reads": choice.reads, "lacks": lacks.get(choice.model, 0), "fetch": fetch.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
     return {**told, **({"page": card.page} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
 
 

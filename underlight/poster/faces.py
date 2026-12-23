@@ -43,6 +43,10 @@ def voices() -> dict[str, Any]:
     return _list()["voices"]
 
 
+OF_THIS_COMPUTER = ("here", "here_plain")
+"""The voices whose typefaces the system brings along. `type.js` names them; nothing is ever fetched for them."""
+
+
 @lru_cache(maxsize=1)
 def faces() -> tuple[Face, ...]:
     return tuple(Face(**{**face, "scripts": tuple(face["scripts"]), "sources": tuple(face["sources"])}) for face in _list()["faces"])

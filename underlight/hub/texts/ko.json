@@ -48,7 +48,7 @@
  "trouble.unknown_operation": "{given} 작업은 없습니다. 가장 가까운 것: {nearest}.",
  "trouble.unknown_picture": "{given}번 그림은 없습니다. “{sheet}”에는 모두 {count}장이 있습니다.",
  "trouble.unknown_request": "그 질문은 이제 없습니다. ComfyUI를 끄면 지워집니다. 다시 물어봐 주세요.",
- "trouble.unknown_sheet": "그 그림은 책상에 없습니다. 최근 그림: {known}.",
+ "trouble.unknown_sheet": "그 그림은 이제 책상에 없습니다. 최근 그림: {known}",
  "trouble.unknown_task": "그 작업은 이제 없습니다. ComfyUI를 끄면 작업도 끝납니다. 다시 시작해 주세요.",
  "trouble.unknown_version": "“{sheet}”에는 {given} 버전이 없습니다. 있는 것: {known}.",
  "trouble.wrong_argument": "{argument} 항목에는 {wanted} 값이 와야 합니다. 받은 값: {given}.",

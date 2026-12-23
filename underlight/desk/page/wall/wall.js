@@ -28,7 +28,7 @@ export function wallOf(version) {
   const come = h('span', { class: 'quiet', role: 'status' }), left = h('span', { class: 'quiet left' })
   const run = h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') })
   const room = h('div', { class: 'room' }, grid, loupe)
-  const sheet = h('section', { class: 'sheet picture wall pegged', onclick: event => event.target.closest('.draft, .loupe') || let_go() }, h('div', { class: 'paper' }), h('div', { class: 'head' }, come, left), room, run)
+  const sheet = h('section', { class: 'sheet picture wall', onclick: event => event.target.closest('.draft, .loupe') || let_go() }, h('div', { class: 'paper' }), h('div', { class: 'head' }, come, left), room, run)
   shown = { name, count, frames, grid, room, loupe, come, left, run, sheet, at: -1, taken: false, columns: 0, ratio: version.width ? version.width / version.height : valueOf('width') / valueOf('height') || 1 }
   measured.disconnect()
   measured.observe(room)

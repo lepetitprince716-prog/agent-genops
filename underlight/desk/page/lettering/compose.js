@@ -1,5 +1,5 @@
 import { broken, isTall, pieces, scriptOf } from './words.js'
-import { capOf, measure, stackOf } from './type.js'
+import { HERE, capOf, isPlain, measure, plainOf, stackOf } from './type.js'
 import { Ground } from './ground.js'
 
 /**
@@ -22,7 +22,8 @@ export function ranked({ scene, words, voices, language = '', look = '', voice =
   if (!words.title) return []
   const script = scriptOf(Object.values(words).join(''), language)
   const speaks = name => stackOf(name, script).some(face => face.voice === name && (script === 'latin' || face.scripts.includes(script)))
-  const wanted = (voice ? [voice] : Object.keys(voices)).filter(name => voices[name].mood || voice).filter(name => voice || speaks(name))
+  const all = (voice ? [voice] : Object.keys(voices)).filter(name => voices[name].mood || voice).filter(name => voice || speaks(name))
+  const wanted = all.length > 1 ? all.filter(name => name !== HERE) : all
   const page = { scene, words, script, voices, sheet, u: Math.sqrt(W * scene.tall) / 100 }
   const found = []
   for (const name of sheet ? ['sheet'] : look ? [look] : looks.filter(name => !bare || name !== 'sheet')) {
@@ -115,7 +116,7 @@ const moved = ({ block }, x, y) => ({ ...block, rows: block.rows.map(({ box, ...
 
 /** One of the small texts, broken where it has to be. */
 function small(page, role, size, wide, align, strong) {
-  const voice = strong ? page.voice : page.weight < 0.45 ? page.voice : 'plain'
+  const voice = strong ? page.voice : page.weight < 0.45 ? page.voice : plainOf(page.voice)
   const stack = stackOf(voice, page.script)
   const width = text => measure(text, stack).long * size
   const lines = page.words[role].split('\n').flatMap(line => {
@@ -348,7 +349,7 @@ function climbing(page, set, size, side, area) {
 /** Columns from right to left: the title, then what it is about, then when and where at its foot. */
 function hanging(page, set, size, side, end, area) {
   const tiny = Math.max(smallest(page) * 1.05, Math.min(size * 0.24, 3.6 * page.u)), pitch = size * 1.12, thin = tiny * 1.7
-  const text = page.weight < 0.45 ? page.voice : 'plain', stack = stackOf(text, page.script)
+  const text = page.weight < 0.45 ? page.voice : plainOf(page.voice), stack = stackOf(text, page.script)
   const columnsOf = role => page.words[role].split('\n').map(line => ({ role, text: line, long: measure(line, stack, 'down').long * tiny }))
   const first = page.words.line ? columnsOf('line') : [], last = ['when', 'where', 'by'].filter(role => page.words[role]).flatMap(columnsOf)
   const longest = Math.max(...set.lines.map(line => line.long)) * size
@@ -399,7 +400,7 @@ export function reworded(page, was, { number, words, voice = was.voice, byHand }
     ...was, script, voice, blocks: was.blocks.map((block, n) => {
       if (!block.rows.length || !other && n !== number) return block
       const small = n === number || block.role === 'title' ? share : 1
-      return retold({ ...was, script }, { ...block, voice: block.voice === 'plain' ? 'plain' : voice, rows: block.rows.map(row => ({ ...row, size: row.size * small })) }, all[block.role])
+      return retold({ ...was, script }, { ...block, voice: isPlain(block.voice) ? plainOf(voice) : voice, rows: block.rows.map(row => ({ ...row, size: row.size * small })) }, all[block.role])
     })
   })
   const same = like(1), most = judged(page, was) + WORSE

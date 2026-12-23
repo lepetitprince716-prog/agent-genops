@@ -6,6 +6,7 @@ import { accept, comesFirst, take } from './taking.js'
 import { size } from './tasks.js'
 import { heap } from './sheets.js'
 
+const SIGNS = { draw: 'pen', line: 'pen', colour: 'circle', change: 'circle', move: 'play', solid: 'solid', use: 'save' }
 const NAMES = ['draw', 'line', 'colour', 'change', 'move', 'solid', 'use']
 const bags = $('bags'), spread = $('spread')
 const narrow = matchMedia('(max-width: 560px)')
@@ -43,10 +44,11 @@ function measure(lying, places) {
 const shown = (card, which = 'to') => card?.pictures?.[which]
 
 function peek(envelope) {
+  const plain = () => h('i', { class: 'face' }, icon(SIGNS[envelope.id]))
   const picture = (card, place) => shown(card) && h('img', { class: place, src: shown(card), alt: '', onerror: event => event.target.remove() })
-  if (envelope.id === 'draw' && desk.sheet) return [h('i', { class: 'back' }), h('i', { class: 'face' }, icon('pen'))]
+  if (envelope.id === 'draw' && desk.sheet) return [h('i', { class: 'back' }), plain()]
   const [first, second] = envelope.cards.filter(card => shown(card))
-  return [picture(second, 'back') || h('i', { class: 'back' }), picture(first, 'face')]
+  return [picture(second, 'back') || h('i', { class: 'back' }), picture(first, 'face') || plain()]
 }
 
 view(() => {
@@ -98,8 +100,8 @@ export function pair(card) {
 export function cost(card) {
   const model = card.models.find(model => model.id === card.model), before = comesFirst(card)
   if (before) return h('div', { class: 'cost long' }, say('desk.first_this', { card: before.name }))
-  if (model?.lacks) return h('div', { class: 'cost long' }, h('span', { class: 'act' }, icon('save'), say('desk.lacks', { size: size(model.lacks) })))
-  if (!model?.seconds) return null
+  if (model?.fetch) return h('div', { class: 'cost long' }, h('span', { class: 'act' }, icon('save'), say('desk.lacks', { size: size(model.fetch) })))
+  if (model?.lacks || !model?.seconds) return null
   return h('div', { class: 'cost' }, model.seconds < 60 ? say('desk.about.seconds', { count: Math.max(1, Math.round(model.seconds)) }) : say('desk.about.minutes', { count: Math.round(model.seconds / 60) }))
 }
 

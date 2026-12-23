@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
 from ..models import DownloadStopped, fetch_file, told_size
-from .faces import Face, speaking
+from .faces import OF_THIS_COMPUTER, Face, speaking
 
 _starting = threading.Lock()
 _going: dict[str, str] = {}
@@ -24,7 +24,8 @@ def absent(call: Call, script: str, voices: Iterable[str] = ()) -> list[Face]:
 
 def here(call: Call, script: str, voices: Iterable[str] = ()) -> None:
     """Come back when the typefaces are here, or tell how far they are. A poster that is set already needs those of its own voices only."""
-    if not absent(call, script, voices):
+    voices = {*voices}
+    if voices and not voices - {*OF_THIS_COMPUTER} or not absent(call, script, voices):
         return
     task = tasks.wait(_begin(call, script).id, min(call.patience, 40) - 5)
     if task.state == "running":

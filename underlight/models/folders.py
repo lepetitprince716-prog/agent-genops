@@ -108,6 +108,13 @@ def elsewhere(call: Call, wanted: list[dict[str, Any]]) -> dict[str, Path]:
     return found
 
 
+def to_fetch(call: Call, bundles: Iterable[str], known: Index) -> dict[str, int]:
+    """The bytes to download for each of these models. A file that lies elsewhere on this computer is only taken from there."""
+    absent = {bundle: missing(call, bundle, known) for bundle in bundles}
+    lying = elsewhere(call, list({file["id"]: file for wanted in absent.values() for file in wanted}.values()))
+    return {bundle: sum(file["bytes"] for file in wanted if file["id"] not in lying) for bundle, wanted in absent.items()}
+
+
 def free(folder: Path) -> int:
     return free_bytes(_existing(folder))
 

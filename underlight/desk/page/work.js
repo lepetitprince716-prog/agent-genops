@@ -1,17 +1,18 @@
 import { $, fill, h } from './dom.js'
-import { say, spoken } from './server.js'
+import { known, say, spoken } from './server.js'
 import { desk, drawnFromWords, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { turn } from './live.js'
-import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, reply, stop, wanted } from './actions.js'
+import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
 import { door, rulers } from './rulers.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { accept, cardOf, comesFirst, held, liesBeside, take, toolOn, waitsForModel, writes } from './taking.js'
+import { accept, cardOf, comesFirst, held, liesBeside, linesCard, take, takes, toolOn, waitsForModel, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
+import { named } from './names.js'
 import { choicesOf, pickedFor } from './moved/moved.js'
 import { solidOf } from './turntable/mount.js'
 import { best } from './wish.js'
@@ -50,7 +51,8 @@ const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.
 const next = slip('next', 'next', enter)
 const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
 $('notes').after(head, idea.place, before, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
-form.onsubmit = event => { event.preventDefault(); press().go?.() }
+const begin = () => { const { go, off } = press(); if (!off) go?.() }
+form.onsubmit = event => { event.preventDefault(); begin() }
 
 const isDrawing = () => ['waiting', 'drawing'].includes(top()?.state)
 
@@ -82,20 +84,22 @@ function press() {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
     const doing = comesFirst(card) ?? card, lack = lacking(kindOf(doing))
     const does = doing === card && card.gives !== 'model' && !waitsForModel(card) ? say('desk.draw') : doing.name
-    if (lack) return { says: getting(lack) ?? does, go: () => fetchFirst(lack.model, !waitsForModel(doing) && forCard(doing)), off: !lack.bytes && writes(doing) && !desk.next.trim() }
+    if (lack) return { says: does, first: getting(lack), go: () => fetchFirst(lack.model, !waitsForModel(doing) && forCard(doing)), off: writes(doing) && !desk.next.trim() }
     return { says: does, go: () => drawWith(doing, byHand(doing)), off: writes(doing) && !desk.next.trim() }
   }
   const theirs = !desk.next.trim() && outside()?.press()
   if (theirs) return theirs
   if (isYours(version)) return {}
   const lack = version ? null : lacking(desk.card.models.find(one => one.id === model()))
-  if (lack) return { says: getting(lack) ?? say('desk.draw'), go: () => lack.bytes || desk.words.trim() ? fetchFirst(lack.model, wanted()) : idea.text.focus() }
-  if (!version) return { says: say('desk.draw'), go: () => desk.words.trim() ? draw() : idea.text.focus() }
+  if (!version) {
+    const free = !desk.words.trim() && known(`card.${desk.card.id}.anything`) ? say(`card.${desk.card.id}.anything`) : '', given = { ...wanted(), ...free && { idea: free, anything: true } }
+    return { says: free || say('desk.draw'), first: lack && getting(lack), go: () => lack ? fetchFirst(lack.model, given) : free ? sendOrKeep('draw', given) : draw(), off: !given.idea }
+  }
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
   const wall = isWall(version) && wallPress()
   if (wall?.go) return wall
   const ahead = desk.next.trim() && !mover(version) && changer() && lacking(kindOf(changer()))
-  if (ahead) return { says: getting(ahead) ?? say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
+  if (ahead) return { says: say('desk.change_it'), first: getting(ahead), go: () => fetchFirst(ahead.model, forCard(changer())) }
   if (desk.next.trim() && mover(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
@@ -104,7 +108,7 @@ function press() {
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
 /** Files that lie elsewhere on this computer need no download, so nobody has to hear of them. */
-const getting = lack => lack.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : null
+const getting = lack => lack.bytes ? say('desk.get_first', { size: size(lack.bytes) }) : ''
 const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: desk.kind ?? '', settings: pickedFor(card) })
 const forCard = card => ({ card: card.id, sheet: desk.sheet.id, ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
 
@@ -112,14 +116,15 @@ const forCard = card => ({ card: card.id, sheet: desk.sheet.id, ...byHand(card),
 function enter() {
   const seen = found && document.querySelector('.offer')
   const card = kindNow === 'offered' || kindNow === 'rest' ? offered(true) : null
-  if (!card) return press().go?.()
+  if (!card) return begin()
   if (seen?.dataset.card === card.id) return accept(card, said())
   show()
 }
 
 /** One button for good: made anew between press and release, it would swallow the press that ends the typing of a number. */
-const key = h('button', { type: 'button', class: 'key', onclick: () => press().go?.() })
-const button = () => key.textContent && key
+const keySays = h('span'), keyFirst = h('small')
+const key = h('button', { type: 'button', class: 'key', onclick: begin }, keySays, keyFirst)
+const button = () => keySays.textContent && key
 door.button = key
 let kindNow = ''
 
@@ -146,7 +151,6 @@ view(() => {
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
   classes.toggle('offered', Boolean(better))
-  form.classList.toggle('pegged', kind === 'rest')
   if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted')) && !better) form.dataset.lamp = 1
   else delete form.dataset.lamp
 
@@ -164,7 +168,7 @@ view(() => {
 
   if (desk.writing && kind === 'rest') { desk.writing = false; idea.text.focus({ preventScroll: true }) }
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
-  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
+  fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, desk.model, begun?.turned, Boolean(desk.letGo), desk.sheet?.id, desk.under], () => tops(kind, card, tool, version, begun))
   fill(offerPlace, better && [spoken(), better], () => better ? offer(better, said) : [])
   const oneLine = kind === 'made' && fromOneLine(version)
   fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
@@ -178,23 +182,32 @@ view(() => {
   body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   const added = !mine && !since.prompt && !since.idea && version?.added
-  fill(body, [spoken(), body.hidden, version?.id, who, mine, yours, added], () => body.hidden ? [] : [
-    h('p', { class: 'by' }, h('label', { class: 'quiet', for: 'prompt' }, mine ? say('desk.wrote_yourself') : say('desk.wrote', { who })), added && h('span', {}, added)), prompt
-  ])
-  if (!body.hidden) {
+  const folded = !desk.reads && !wide.matches && !classes.contains('tall') && desk.prompt === null
+  fill(body, [spoken(), body.hidden, version?.id, who, mine, yours, added, desk.reads, folded && written], () => {
+    if (body.hidden) return []
+    const from = mine ? say('desk.wrote_yourself') : say('desk.wrote', { who }), whole = on => () => { desk.reads = on; show() }
+    all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
+    return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, written), all)
+      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), h('div', { class: 'acts' }, all)), prompt]]
+  })
+  body.classList.toggle('whole', desk.reads)
+  if (!body.hidden && !folded) {
     if (prompt.value !== written) prompt.value = written
     prompt.readOnly = !yours
     prompt.classList.toggle('changed', desk.prompt !== null)
     fit(prompt)
-    prompt.classList.toggle('longer', prompt.scrollHeight > prompt.clientHeight + 2)
+    const longer = prompt.scrollHeight > prompt.clientHeight + 2
+    prompt.classList.toggle('longer', longer && !desk.reads)
+    all.hidden = !longer && !desk.reads
   }
   const its = ['rest', 'made', 'dials'].includes(kind) && outside(), about = its && its.about()
   beyond.hidden = !about
   fill(beyond, about && [spoken(), about.key], () => about ? about.make() : [])
   rows.hidden = kind !== 'dials'
 
-  const { says = '', off } = press()
-  if (key.textContent !== says) key.textContent = says
+  const { says = '', first, off } = press()
+  if (keySays.textContent !== says) keySays.textContent = says
+  if (keyFirst.textContent !== (first || '')) keyFirst.textContent = first || ''
   key.disabled = Boolean(off || desk.sending)
   key.classList.toggle('low', Boolean(better))
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
@@ -204,15 +217,18 @@ view(() => {
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, Boolean(says), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), howMany(set), button()] : [version ? act('image', say(card.id === linesCard()?.id ? 'desk.mine.photo' : takes(card, 'areas') ? 'desk.mine.lines' : 'desk.mine.picture'), { onclick: choosePicture }) : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !hasWords(), Boolean(desk.speaks), desk.offers.has('list_ai'), others()], () => ways.hidden ? [] : connect())
 })
 
+const wide = matchMedia('(min-width: 1101px)')
+let all = null
+
 /** The very words the model gets, open and in English. Whoever writes in them holds them. */
 const prompt = h('textarea', { id: 'prompt', class: 'prompt', name: 'prompt', lang: 'en', rows: 1, spellcheck: false,
   oninput: event => { desk.prompt = event.target.value; if (desk.prompt.trim()) turn({ prompt: desk.prompt }); else show() },
-  onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); press().go?.() } }, onblur: event => { event.target.scrollTop = 0; if (!event.target.value.trim()) { desk.prompt = null; show() } } })
+  onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() } }, onblur: event => { event.target.scrollTop = 0; if (!event.target.value.trim()) { desk.prompt = null; show() } } })
 
 const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'contents' })
 head.append(headRest)
@@ -224,7 +240,7 @@ const title = () => desk.card === desk.cards.find(onlyWords) ? say('desk.title.w
 
 function tops(kind, card, tool, version, begun) {
   const away = () => { desk.hand = desk.kind = ''; show() }
-  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), tune()]
+  if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, title())), h('div', { class: 'acts' }, tune(), desk.under && act('back', say('desk.never_mind'), { onclick: () => lift(desk.under) }))]
   if (kind === 'hand') return [h('h2', {}, card.name), h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))]
   if (tool === 'slipOn' && kind === 'tool') return h('h2', {}, say('desk.title.inside'))
   if (kind === 'tool') return h('h2', {}, cardOf(tool)?.name ?? say('desk.save'))
@@ -244,11 +260,11 @@ function taken(card, version) {
   const kinds = (doing ?? card).models
   if (version?.picture && !kinds.some(({ id }) => id === desk.kind)) desk.kind = kinds.length > 1 ? kinds[0].id : ''
   return [
-    h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : card.line),
+    h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : version?.picture && waitsForModel(card) && known(`card.${card.id}.waits`) ? say(`card.${card.id}.waits`) : card.line),
     !version?.picture && h('div', { class: 'large' }, pair(card)),
     ...version?.picture && !doing ? choicesOf(card) : [],
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
-    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, one.name))),
+    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, named(one.name)))),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
   ]
 }

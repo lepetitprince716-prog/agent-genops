@@ -72,6 +72,6 @@ export function rowOver(version, name, width, card, away) {
   const more = () => [tray]
   more.settings = () => ({ poses: poses() })
   lie()
-  choosing = choices(card, made, { hint: say('clip.row_hint'), more, ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id, settings: { ...given.settings, poses: poses() } }) })
+  choosing = choices(card, made, { hint: say('clip.row_hint'), more, ready: () => row.length > 1, go: given => sendOrKeep('draw', { ...given, sheet: desk.sheet.id, settings: { ...given.settings, poses: poses() } }, true) })
   return { beside: choosing.place, picture: h('div', { class: 'parts' }, h('div', { class: 'head' }, act('back', say('desk.never_mind'), { class: 'away', onclick: away })), strip) }
 }

@@ -36,7 +36,7 @@ export async function lift(id, { stay = false } = {}) {
 export function newSheet(card = desk.card, words = '') {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
-  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false, writing: true, carried: words })
+  Object.assign(desk, { card, under: desk.sheet?.id ?? desk.under, hand: '', next: '', open: '', turning: false, writing: true, carried: words })
   lay(null)
 }
 
@@ -79,9 +79,11 @@ export async function goOn() {
 /** A card with a picture in the hand. What it works on is the picture on top. */
 export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet.id, settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
 
-/** While a model is on its way, an idea for it needs no second question. */
-export async function sendOrKeep(name, given) {
+/** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
+export async function sendOrKeep(name, given, told = false) {
   if (await send(name, given) || desk.trouble?.code !== 'model_missing') return
+  const first = told && desk.trouble.repairs.find(repair => repair.do === 'get_ready')
+  if (first) return fetchFirst(first.with.model, given, name)
   if (Object.values(desk.tasks).some(task => task.state === 'running')) await keepForLater(name, given)
 }
 
@@ -104,9 +106,9 @@ export function answered(answer) {
 export const waysToChange = async version => (await ask('ways_to_change', { sheet: desk.sheet.id, version: version.id })).result?.ways
 
 /** What the slip of tracing paper gives back: a drawing over the picture, what should be there, and the model and the denoise if they chose them. */
-export async function changePlace(version, { drawing, words, model, denoise }) {
+export async function changePlace(version, { drawing, words, model, denoise, gone }) {
   const marked = await act('mark_drawn', { sheet: desk.sheet.id, version: version.id, drawing })
-  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, ...model && { model }, sheet: desk.sheet.id, settings: { mark: marked.mark, ...denoise && { denoise } } })
+  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, ...gone && { gone }, ...model && { model }, sheet: desk.sheet.id, settings: { mark: marked.mark, ...denoise && { denoise } } }, true)
 }
 
 /** The lamp is held over the picture without lamps, also when a lit one lies on top. */

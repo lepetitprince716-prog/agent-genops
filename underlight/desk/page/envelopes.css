@@ -1,7 +1,8 @@
 /* a bag is three rows of one grid: what looks out of it, its front, and the space to the next */
 #bags { flex: none; display: grid; grid-template-columns: var(--cols-pane); grid-template-rows: 22px auto; gap: 0 9px; margin-top: var(--gap); min-height: var(--bags); position: relative; z-index: 3 }
 .bag { grid-row: span 2; position: relative; display: grid; grid-template-rows: subgrid; min-width: 0; isolation: isolate; transition: translate .15s }
-.bag:hover { translate: 0 -4px }
+.peek { transition: translate .15s }
+.bag:hover:not(.open) .peek { translate: 0 -5px }
 .bag::before { content: ''; grid-row: 2; grid-column: 1; z-index: -1; border-radius: 3px 3px 0 0; background: var(--bag-in); box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
 .peek { grid-area: 1 / 1; position: relative; margin: 0 7px -40px }
 .peek img, .peek i { position: absolute; border-radius: 2px; box-shadow: 0 1px 4px rgb(0 10 14 / .5) }
