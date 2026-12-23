@@ -42,4 +42,6 @@ place.append(slip({ picture, words, say, done: ({ drawing, words, how_much }) =>
 - ComfyUI's own `SaveImage` cuts to 8 bits, and its loader is off by a little for JPEG and 16-bit pictures. `Save, the rest untouched` therefore reads the file again and writes only the changed pixels. It finds the file only when the picture comes straight from a loader.
 - The model draws a scene of its own when the mark fills the whole view. `around` 2 leaves it something to continue, and up to 3 where that costs no sharpness.
 - Colours that leave the model differ a little from those that went in. `meeting.settled` measures that outside the mark and leaves out places that really changed. It also measures the rim just inside, where a model likes to begin a shade of its own; without that a removed thing leaves a faint box on a plain wall.
-- Anything below `replace` begins from the old picture, so the old colour stays.
+- `How much may change` sets three numbers that belong together. A face stays the same person only while the filler still sees the old picture inside the mark; a new thing comes only when it does not. A lower denoise alone gives double lines and still another person.
+- With `replace` the filler sees the outer twelve pixels of the mark, where the new picture fades in. Without that it draws past the mark and the ball is cut off flat.
+- A mark in the exact shape of the thing does not help this model: a sweater cut out to the pixel still came back in two colours. So there is no model here that finds shapes.

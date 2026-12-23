@@ -13,6 +13,7 @@ from . import area as places
 from . import meeting, pixels
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
+_EDGE = 12
 
 
 @dataclass(frozen=True)
@@ -60,9 +61,14 @@ class CutOutPlace(io.ComfyNode):
 
 
 class HowMuch(io.ComfyNode):
-    """Three words instead of a number that says nothing."""
+    """Three words instead of three numbers that belong together.
 
-    STRENGTHS = {"touch_up": 0.35, "change": 0.65, "replace": 1.0}
+    A person stays the same person only while the model that fills the place still sees the old picture there.
+    To put something else there it must not see it at all. It does see the rim where the new picture fades in,
+    so that what it draws ends inside the mark instead of being cut off by it.
+    """
+
+    WORDS = {"touch_up": (0.65, 0.3, True), "change": (0.8, 0.15, True), "replace": (1.0, 1.0, False)}
 
     @classmethod
     def define_schema(cls) -> io.Schema:
@@ -70,13 +76,19 @@ class HowMuch(io.ComfyNode):
             node_id="UnderlightHowMuch",
             display_name="How much may change",
             category="Underlight",
-            inputs=[io.Combo.Input("how_much", options=list(cls.STRENGTHS), default="replace")],
-            outputs=[io.Float.Output("strength", display_name="strength")],
+            inputs=[io.Mask.Input("place"), io.Combo.Input("how_much", options=list(cls.WORDS), default="replace")],
+            outputs=[
+                io.Float.Output("strength", display_name="strength"),
+                io.Float.Output("look", display_name="how closely to look"),
+                io.Mask.Output("hidden_place", display_name="what is hidden"),
+            ],
         )
 
     @classmethod
-    def execute(cls, how_much: str) -> io.NodeOutput:
-        return io.NodeOutput(cls.STRENGTHS[how_much])
+    def execute(cls, place: torch.Tensor, how_much: str) -> io.NodeOutput:
+        strength, look, sees = cls.WORDS[how_much]
+        hidden = np.zeros(place.shape, np.float32) if sees else np.stack([places.soft(one > 0.5, _EDGE) >= 1 for one in place.cpu().numpy()]).astype(np.float32)
+        return io.NodeOutput(strength, look, torch.from_numpy(hidden).to(place))
 
 
 class PutBack(io.ComfyNode):
@@ -89,7 +101,7 @@ class PutBack(io.ComfyNode):
             inputs=[
                 io.Image.Input("piece"),
                 Cut.Input("cut"),
-                io.Int.Input("edge", default=12, min=0, max=256, tooltip="How many pixels the change takes to fade in. The fade lies inside the mark."),
+                io.Int.Input("edge", default=_EDGE, min=0, max=256, tooltip="How many pixels the change takes to fade in. The fade lies inside the mark."),
                 io.Boolean.Input("same_colours", default=True, tooltip="Take out the slight colour shift a model leaves everywhere."),
             ],
             outputs=[io.Image.Output("picture", display_name="picture")],

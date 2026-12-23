@@ -106,5 +106,22 @@ class NothingElseChanges(Bench):
         self.assertLessEqual(np.abs(after - (240, 225, 190)).max(), 1)
 
 
+class HowMuch(unittest.TestCase):
+    PLACE = torch.from_numpy(marked(200, 200, (50, 0, 150, 100)))[None]
+
+    def hidden(self, how_much):
+        return cutting.HowMuch.execute(self.PLACE, how_much).args[2][0].numpy() > 0
+
+    def test_whoever_shall_stay_the_same_is_seen(self):
+        self.assertFalse(self.hidden("touch_up").any())
+        self.assertFalse(self.hidden("change").any())
+
+    def test_what_shall_go_is_hidden_up_to_the_rim(self):
+        hidden = self.hidden("replace")
+        self.assertTrue(hidden[0:80, 70:130].all())
+        self.assertFalse((hidden & ~(self.PLACE[0].numpy() > 0)).any())
+        self.assertFalse(hidden[:, 50:60].any())
+
+
 if __name__ == "__main__":
     unittest.main()

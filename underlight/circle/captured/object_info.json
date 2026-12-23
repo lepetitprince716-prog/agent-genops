@@ -656,6 +656,10 @@
  "UnderlightHowMuch": {
   "input": {
    "required": {
+    "place": [
+     "MASK",
+     {}
+    ],
     "how_much": [
      "COMBO",
      {
@@ -672,20 +676,29 @@
   },
   "input_order": {
    "required": [
+    "place",
     "how_much"
    ]
   },
   "is_input_list": false,
   "output": [
-   "FLOAT"
+   "FLOAT",
+   "FLOAT",
+   "MASK"
   ],
   "output_is_list": [
+   false,
+   false,
    false
   ],
   "output_name": [
-   "strength"
+   "strength",
+   "how closely to look",
+   "what is hidden"
   ],
   "output_tooltips": [
+   null,
+   null,
    null
   ],
   "output_matchtypes": null,
