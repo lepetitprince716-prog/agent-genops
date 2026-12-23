@@ -63,7 +63,7 @@ class TheClick(NovelAI):
         self.do("turn_by_hand", sheet=sheet, settings={"steps": 14})
         self.lay("chat", sheet=sheet, prompt=WORDS + ", rain", asked_for=["steps"])
         self.assertEqual(self.trouble("try_values", "chat", sheet=sheet, setting="steps", values=["10", "20"])["code"], "only_by_hand")
-        self.assertEqual(self.trouble("try_five", sheet=sheet, setting="seed")["code"], "only_by_hand")
+        self.assertEqual(self.trouble("try_values", sheet=sheet, setting="seed")["code"], "only_by_hand")
         self.assertEqual(self.trouble("draw_again", "chat", sheet=sheet)["code"], "nothing_to_repeat")
         self.do("draw", idea="a paper boat", card="novelai", sheet=sheet, once_more=True)
         threading.Event().wait(0.5)
