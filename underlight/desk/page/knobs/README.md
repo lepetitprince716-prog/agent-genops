@@ -6,6 +6,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 |---|---|
 | `ruler.js` | one value: the scale, the number to write over, the words at their numbers |
 | `slim.js` | the same ruler in one low row, for the lamp, the letters, the colours and the stage |
+| `several.js` | what a card has one or more of, such as its lamps: which one is in the hand, one more, one less, and its rulers in low rows |
 | `panel.js`, `list.js` | all rows of a sheet, the other parameters, giving back, when to draw; a list that opens at what was touched |
 | `hang.js` | five values as one strip under the ruler |
 | `pair.js` | the picture before, to compare with |
@@ -19,7 +20,7 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 |---|---|
 | `say(key, facts)` | a text |
 | `knobs()` | the last answer of `knobs_of`, or `null` |
-| `values()`, `turn(values, { still })`, `heed(act)`, `layOut(names)` | as in `ARCHITECTURE.md`. `values().styles` holds the worn styles with their strengths. `heed` also calls when `knobs()`, `before()`, `five()` or `isDrawing()` has changed |
+| `values()`, `turn(values, { still })`, `heed(act)`, `layOut(names)` | as in `ARCHITECTURE.md`. `values().styles` holds the worn styles with their strengths, `values().lamps` the lamps. A door that leaves such a list out shows no rulers for it. `heed` also calls when `knobs()`, `before()`, `five()` or `isDrawing()` has changed |
 | `letGo()` | a turn has ended: one step back, and asking `knobs_of` again |
 | `giveBack(names)` | the AI may turn these again |
 | `before()` | the picture under the one on top: `{ picture, was: { cfg: 3, seed: 4107, styles: [...] } }`, `was` with only what is different, or `null` |

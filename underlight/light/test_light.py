@@ -14,7 +14,8 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight import cards
-from underlight.cards import first_part, from_editor, posters, shelf
+from underlight.cards import first_part, from_editor, knobs, posters, pretend, shelf, turning
+from underlight.cards.test_dials import GoingOn
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
@@ -195,6 +196,47 @@ class EditorTest(unittest.TestCase):
             version, _ = from_editor.keep(call, graph, mark)
         self.assertEqual(version.settings["lamps"], lamps.told((Lamp(x=0.9, front=-0.5, warm=-0.8),)))
         self.assertEqual((version.idea, version.prompt), ("from behind on the right, high, cold, soft", ""))
+
+
+class RulersTest(GoingOn):
+    ONE, OTHER = {"x": 0.12, "y": 0.15, "front": 0.4, "strength": 0.7, "warm": 0.5, "hard": 0.2}, {"x": 0.9, "y": 0.2, "front": -0.5, "strength": 0.7, "warm": -0.4, "hard": 0.3}
+
+    def setUp(self) -> None:
+        super().setUp()
+        nodes = mock.patch.dict(pretend.NODES, json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8")))
+        nodes.start()
+        self.addCleanup(nodes.stop)
+
+    def lit(self) -> str:
+        sheet = self.first(model="anima")
+        self.page.places.output.mkdir(exist_ok=True)
+        Image.new("RGB", (832, 1216)).save(self.page.places.output / "a.png")
+        sheets.change(self.page, sheet, self.top(sheet).id, state="done", picture="a.png", width=832, height=1216)
+        self.make(sheet=sheet, card="light", model="", settings={"lamps": [self.ONE], "background": True})
+        return sheet
+
+    def by_hand(self, sheet: str, **values: object) -> dict:
+        return turning.turn_by_hand(self.page, sheet, values).result["turned"]
+
+    def test_the_rulers_are_those_of_both_lamps_by_the_names_of_the_page(self) -> None:
+        told = knobs.knobs_of(self.page, card="light").result
+        self.assertEqual([(knob["at"], knob["id"]) for knob in told["knobs"] if knob.get("of") == "lamps"], [(at, name) for at in (0, 1) for name in lamps.NAMES])
+        self.assertEqual([place["name"] for place in told["places"]["lamps"]], ["Lamp 1", "Lamp 2"])
+        self.assertEqual(told["places"]["lamps"][1]["begins"], self.OTHER)
+        self.assertNotIn("places", knobs.knobs_of(self.page, card="text_to_picture").result)
+
+    def test_a_lamp_that_is_turned_or_hung_beside_it_is_in_the_next_picture(self) -> None:
+        sheet = self.lit()
+        turned = self.by_hand(sheet, lamps=[{**self.ONE, "warm": -0.63}, self.OTHER])
+        self.assertEqual((turned["lamps"]["was"], turned["lamps"]["to"][0]["warm"]), ([self.ONE], -0.63))
+        self.make(sheet=sheet, card="light", model="")
+        self.assertEqual((self.top(sheet).settings["lamps"], self.top(sheet).settings["background"]), ([{**self.ONE, "warm": -0.63}, self.OTHER], True))
+        self.assertIn(-0.63, [value for node in self.started.call_args.args[1].values() for value in node["inputs"].values()])
+
+    def test_a_second_lamp_without_strength_is_none_and_what_is_no_lamp_is_refused(self) -> None:
+        sheet = self.lit()
+        self.assertEqual(self.by_hand(sheet, lamps=[{**self.ONE, "hard": 0.5}, {**self.OTHER, "strength": 0}])["lamps"]["to"], [{**self.ONE, "hard": 0.5}])
+        self.assertEqual(self.refused(lambda: self.by_hand(sheet, lamps="bright")).code, "wrong_lamps")
 
 
 class MissingModelTest(unittest.TestCase):

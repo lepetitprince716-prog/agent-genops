@@ -33,12 +33,13 @@ _kinds: dict[str, Kind] = {}
 _back: dict[str, Callable[[dict[str, Any]], Any]] = {}
 _words: dict[str, Callable[[Call, Any], str]] = {}
 _as_given: set[str] = set()
+_fits: dict[str, Callable[[Any], Any]] = {}
 _in_picture: set[str] = set()
 _on_purpose: set[str] = set()
 _anywhere: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose: bool = False, anywhere: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose: bool = False, anywhere: bool = False, back: Callable[[dict[str, Any]], Any] | None = None, words: Callable[[Call, Any], str] | None = None, fits: Callable[[Any], Any] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
@@ -46,6 +47,7 @@ def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose
     `on_purpose`: it is only there when somebody gave it for this one drawing, so no model leaves it out without a word.
     `anywhere`: it can also begin an empty sheet; then the function gets no sheet.
     `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
+    `fits`: brings a value that is turned before anything is drawn to what the card can do, or raises a Trouble.
     `words`: says that value in the person's language, for a version that comes from the editor of a card without a prompt.
     """
 
@@ -63,6 +65,8 @@ def kind(name: str, as_given: bool = False, in_picture: bool = False, on_purpose
             _back[name] = back
         if words:
             _words[name] = words
+        if fits:
+            _fits[name] = fits
         return function
 
     return register
@@ -79,6 +83,11 @@ def given_on_purpose(takes: dict[str, str]) -> set[str]:
 def read_back(takes: dict[str, str], found: dict[str, Any]) -> dict[str, Any]:
     made = {name: _back[what](found) for name, what in takes.items() if what in _back}
     return {**{name: found[name] for name, what in takes.items() if what in _as_given and name in found}, **{name: value for name, value in made.items() if value is not None}}
+
+
+def fitted(takes: dict[str, str], given: dict[str, Any]) -> dict[str, Any]:
+    """What of this the card takes, as it keeps it."""
+    return {name: _fits[takes[name]](value) if takes[name] in _fits else value for name, value in given.items() if name in takes}
 
 
 def in_words(call: Call, takes: dict[str, str], settings: dict[str, Any]) -> str:

@@ -2,13 +2,14 @@ import { listRow, openList } from './list.js'
 import { drawn, ringed, sign } from './pencil.js'
 import { plain, same, worded } from './places.js'
 import { button, el, field, ruler } from './ruler.js'
+import { several } from './several.js'
 
 const MOST = 5, LONG = 30, TOO_LONG = 180, SAYS = 2600, SHOWN = 3
 const SIDES = ['width', 'height']
 const SEED = { id: 'seed', low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }
 
 /** The names a knob is turned and laid out by. */
-const names = ({ id, style }) => id === 'size' ? SIDES : style ? ['styles'] : [id]
+const names = ({ id, style, of }) => of ? [of] : id === 'size' ? SIDES : style ? ['styles'] : [id]
 const keyOf = ({ id, style = '' }) => `${id} ${style}`
 /** A name in Latin letters keeps its distance from the characters behind it. */
 const spaced = name => /\w$/.test(name) ? `${name} ` : name
@@ -21,7 +22,8 @@ export const aboutTime = (say, seconds) => seconds < 90 ? say('desk.about.second
 export function panel(door) {
   const { say } = door
   const rulers = el('div', 'knob-rulers'), extra = el('div', 'knob-extra'), shapes = el('div', 'knob-shapes-place'), sideRow = el('div', 'knob-sides'), sizes = el('div', 'knob-sizes', shapes, sideRow), lists = el('div', 'knob-lists'), others = el('div', 'knob-others'), when = el('div', 'knob-when'), foot = el('div', 'knob-foot', when)
-  const element = el('div', 'knob-panel', el('div', 'knob-sheet', rulers, extra, sizes, lists, others, foot))
+  const lamps = several({ door, pick, turn: (values, still) => door.turn(values, { still }), letGo: () => door.letGo() })
+  const element = el('div', 'knob-panel', el('div', 'knob-sheet', lamps.element, rulers, extra, sizes, lists, others, foot))
   const made = new Map()
   let known = '', now = {}, knobs = []
 
@@ -36,7 +38,9 @@ export function panel(door) {
   const given = (knob, value) => knob.style ? { styles: now.styles.value.map(style => style.name === knob.style ? { ...style, strength: value } : style) } : { [knob.id]: value }
   const turn = (values, still = false) => { door.turn(values, { still }); if (!still) door.letGo() }
   const lies = knob => names(knob).some(name => now[name]?.outside) || now[knob.id]?.outside
-  const outside = () => knobs.filter(knob => knob.id === 'seed' || (door.outside() ? lies(knob) : knob.usual))
+  /** What a card has several of has its own place and always lies there. */
+  const single = () => knobs.filter(knob => !knob.of)
+  const outside = () => single().filter(knob => knob.id === 'seed' || (door.outside() ? lies(knob) : knob.usual))
 
   /** When only this value is different, the picture itself comes back. Else just the value. */
   const goBack = (knob, value) => Object.keys(door.before()?.was ?? {}).length === 1 ? door.putBefore() : turn(given(knob, value))
@@ -128,7 +132,7 @@ export function panel(door) {
       const out = outside().filter(knob => knob.id !== 'seed'), seed = knobs.find(knob => knob.id === 'seed'), five = seed ? fiveTakes(seed) : false
       const lay = names_ => { door.layOut(names_); setTimeout(again) }
       return [
-        ...knobs.filter(knob => knob.id !== 'seed').map(knob => listRow({ name: knob.title ? `${knob.name} ${knob.title}` : knob.name, value: saidOf(knob), on: out.includes(knob), act() {
+        ...single().filter(knob => knob.id !== 'seed').map(knob => listRow({ name: knob.title ? `${knob.name} ${knob.title}` : knob.name, value: saidOf(knob), on: out.includes(knob), act() {
           let next = out.includes(knob) ? out.filter(other => other !== knob) : [...out, knob]
           if (next.length > MOST) next.splice(next.findLastIndex(other => other !== knob && !isHeld(other)), 1)
           lay([...new Set(next.flatMap(names))])
@@ -147,15 +151,18 @@ export function panel(door) {
     return [opens, gives]
   }
 
+  /** A word with a ring around it while it is the one. */
+  function pick(on, name, act, seed) {
+    const choice = button('knob-pick', act, el('span', '', name))
+    choice.ariaPressed = String(on)
+    if (on) requestAnimationFrame(() => choice.prepend(drawn(`<path d="${ringed(choice.offsetWidth, choice.offsetHeight, seed)}"/>`, 'knob-ring')))
+    return choice
+  }
+
   function whenRow() {
     const { quick, at_once, seconds } = door.knobs()?.takes ?? {}
     if (!quick) return seconds ? [el('span', 'knob-quiet', aboutTime(say, seconds))] : []
-    return [[true, 'cards.at_once'], [false, 'cards.at_once.not']].map(([on, key]) => {
-      const is = Boolean(at_once) === on, choice = button('knob-pick', () => door.drawAtOnce(on), el('span', '', say(key)))
-      choice.ariaPressed = String(is)
-      if (is) requestAnimationFrame(() => choice.prepend(drawn(`<path d="${ringed(choice.offsetWidth, choice.offsetHeight, on ? 29 : 46)}"/>`, 'knob-ring')))
-      return choice
-    })
+    return [[true, 'cards.at_once'], [false, 'cards.at_once.not']].map(([on, key]) => pick(Boolean(at_once) === on, say(key), () => door.drawAtOnce(on), on ? 29 : 46))
   }
 
   /** A row is made anew only when what it shows has changed, and never while somebody writes in it. */
@@ -181,6 +188,8 @@ export function panel(door) {
     const lang = document.documentElement.lang, out = outside(), numbers = out.filter(knob => knob.kind === 'number')
     const wanted = numbers.map(knob => ({ knob, its: rulerOf(knob) })), order = JSON.stringify(numbers.map(knob => [keyOf(knob), made.get(keyOf(knob)).told]))
     if (order !== known) known = order, rulers.replaceChildren(...wanted.map(({ its }) => its.element))
+    rulers.hidden = !numbers.length
+    lamps.show()
     // an AI gives one reason for all it turned, and it stands once
     const reasons = new Set()
     for (const { knob, its } of wanted) {
@@ -204,7 +213,7 @@ export function panel(door) {
     fill(others, [lang, mine, Boolean(door.undo?.())], othersRow)
     fill(when, [lang, door.knobs()?.takes], whenRow)
     foot.hidden = !key && !when.childElementCount
-    if (wanted.some(({ its }) => its.busy())) return
+    if (lamps.busy() || wanted.some(({ its }) => its.busy())) return
     // a row that comes or goes would move the ruler away from under the hand
     const more = door.extra?.() ?? []
     extra.hidden = !more.length

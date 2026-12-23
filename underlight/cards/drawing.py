@@ -124,7 +124,7 @@ def _own_words(card: shelf.Card, choice: shelf.Choice) -> str:
 def _place_of(before: holding.Before | None, card: shelf.Card, idea: str) -> dict[str, Any]:
     """The mark or the lamps of the version on top go on until somebody gives others. So does the picture it was made of, until the person wants something else: that begins with what lies there now."""
     another = before is not None and any(choice.writing for choice in card.choices) and idea not in ("", before.version.idea)
-    return {name: before.drew[name] for name, what in card.takes.items() if what != "words" and name in before.drew and not (what in ("picture", "traced", "example") and another)} if before and before.on_top else {}
+    return {name: before.settings[name] for name, what in card.takes.items() if what != "words" and name in before.settings and not (what in ("picture", "traced", "example") and another)} if before and before.on_top else {}
 
 
 def _heeding(before: holding.Before | None, given: dict[str, Any]) -> dict[str, Any]:
@@ -176,7 +176,7 @@ def _settings(
     call: Call, card: shelf.Card, choice: shelf.Choice, given: dict[str, Any], before: holding.Before | None, thing: takes.Taken, held: Iterable[str] | None
 ) -> tuple[dict[str, Any], tuple[str, ...]]:
     """Every value the next version is drawn with, and what of it the person holds."""
-    same_place = before is not None and thing.kept.items() <= before.drew.items()
+    same_place = before is not None and thing.kept.items() <= before.settings.items()
     kept = holding.carried(before, card, choice, same_place) if before else {}
     if before and not given["idea"].startswith(before.version.idea):
         kept.pop(beginning.NAME, None)  # another idea begins on blank paper

@@ -229,7 +229,7 @@ class Doors(unittest.TestCase):
     @classmethod
     def in_the_editor(cls, turns, by="person"):
         with tempfile.TemporaryDirectory() as folder:
-            for part, files in (("editor", ("sheet.js", "live.js", "table.js")), ("desk/page", ("hands.js",))):
+            for part, files in (("editor", ("sheet.js", "live.js", "lamps.js", "table.js")), ("desk/page", ("hands.js",))):
                 (Path(folder) / Path(part).name).mkdir()
                 for file in files:
                     shutil.copy(places.PACK / part / file, Path(folder) / Path(part).name)

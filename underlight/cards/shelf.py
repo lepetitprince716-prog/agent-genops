@@ -138,6 +138,10 @@ class Card:
         """What ComfyUI says about the nodes, for the one who lays the sheet."""
         return definitions
 
+    def knobs(self, call: Call) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
+        """Rulers for something it takes that is a list, such as its lamps: each knob says `of` which list and `at` which place. Then the names of the places, by list."""
+        return [], {}
+
     def painter(self, choice: Choice) -> str:
         """The file that paints, when no bundle of the model list says it."""
         return ""

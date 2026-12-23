@@ -36,7 +36,7 @@ class Knobs(GoingOn):
             shelf.cards.cache_clear()
             self.addCleanup(shelf.cards.cache_clear)
             for card, choice in every():
-                told = self.told(card=card.id, model=choice.id)["knobs"]
+                told = [knob for knob in self.told(card=card.id, model=choice.id)["knobs"] if "of" not in knob]
                 self.assertEqual({knob["id"] for knob in told if knob["kind"] not in ("size", "seed")} - {"model"}, {dial.id for dial in choice.dials if dial.id not in shelf.SIZE} | {control.id for control in card.own_controls(choice) if control.kind in ("number", "choice", "switch")}, card.id)
                 for knob in told:
                     self.assertTrue(knob["name"], knob)

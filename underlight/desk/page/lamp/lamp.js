@@ -4,13 +4,12 @@ import { act, fits, heading, look as hand, penned, written as asWritten } from '
 
 const css = new URL('lamp.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const HELD = { front: [-1, 1, true], strength: [0, 1, true], warm: [-1, 1, true], hard: [0, 1, true] }
-const SECOND = { x: 0.9, y: 0.2, front: -0.5, strength: 0.7, warm: -0.4, hard: 0.3 }
 const REACH = [-0.3, 1.3]
 
 /**
  * A lamp to hold over a picture. Returns an element to put where the picture was.
  *
- * `take(wait)` answers `{ picture, width, height, forms, lamps, background }`: the address of the picture without lamps, its own
+ * `take(wait)` answers `{ picture, width, height, forms, lamps, background, second }`: the address of the picture without lamps, its own
  * size, and the lamps it was lit with before. `forms` is empty while they are still being felt; it is asked to wait then. No answer
  * puts the lamp away. `shine({ lamps, background })` gives the address of a lit picture, for a browser that cannot draw it.
  * `letter(wish)` answers what the person's AI has to know, `answered(text)` the lamps in what it wrote back; without them nothing is said of an AI.
@@ -63,7 +62,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   $('.rulers').append(...Object.values(rulers).map(one => one.element))
 
   const written = () => JSON.stringify([now(), $('#wish').value])
-  let lamps = [], given = [], as_it_was = '', held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
+  let lamps = [], given = [], second = null, as_it_was = '', held = 0, lit = null, due = 0, dragging = null, gone = false, before = false, ready = false, asking = 0
 
   const background = () => $('#background').checked
   const now = () => ({ lamps: lamps.map(one => ({ ...one })), background: background() })
@@ -140,6 +139,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
     if (!answer) return away()
     lamps = answer.lamps.map(one => ({ ...one }))
     given = answer.lamps
+    second = answer.second
     $('#background').checked = answer.background
     as_it_was = written()
     if (begun.had) {
@@ -263,7 +263,7 @@ export function lamp({ shape, take, shine, keep, away, name, say, letter, answer
   $('#before').oncontextmenu = event => event.preventDefault()
 
   $('.lamps').onchange = event => hold(Number(event.target.value))
-  $('#second').onclick = () => { if (lamps.length === 1) { lamps.push({ ...SECOND }); given = [given[0], SECOND]; hold(1); changed() } }
+  $('#second').onclick = () => { if (lamps.length === 1) { lamps.push({ ...second }); given = [given[0], second]; hold(1); changed() } }
   $('#off').onclick = () => { lamps.splice(held, 1); given = given.toSpliced(held, 1); hold(0); changed() }
   $('#background').onchange = () => { $('.far').classList.add('yours'); changed() }
 

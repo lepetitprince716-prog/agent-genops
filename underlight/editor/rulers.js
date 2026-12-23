@@ -3,6 +3,7 @@ import { holdBefore } from './developing.js'
 import { foot, key, wordless } from './go.js'
 import { openValues } from './head.js'
 import { ask, hear, language, say } from './hub.js'
+import { lampRows } from './lamps.js'
 import { allTold, heed, layOut, outside, turn, values } from './live.js'
 import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
@@ -49,7 +50,7 @@ let resting = 0
 const askSoon = () => { clearTimeout(resting); resting = setTimeout(askKnobs, RESTS) }
 
 /** Only what has a field in this file can be turned here, or it would change nothing. */
-const isHere = knob => knob.id === 'size' ? SIDES.every(side => fields(side).length) : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
+const isHere = knob => knob.id === 'size' ? SIDES.every(side => fields(side).length) : knob.of ? values()[knob.of] !== undefined : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
 let here = {}
 function knobs() {
   const mark = current()
@@ -107,7 +108,7 @@ function compared() {
   const names = Object.keys({ ...other.settings, ...version.settings }).filter(name => !NOT_COMPARED.includes(name) && (values()[name] || told?.knobs.some(({ id }) => id === name)))
   const was = Object.fromEntries(names.filter(name => JSON.stringify(version.settings[name]) !== JSON.stringify(other.settings[name])).map(name => [name, other.settings[name]]))
   if (version.choice !== other.choice) was.model = other.choice
-  if (version.prompt !== other.prompt) was.idea = other.idea
+  if (version.prompt !== other.prompt && fields('prompt').length) was.idea = other.idea
   return { version: other.id, picture: pictureAt(other.id, other.picture, { width: 640 }), was }
 }
 
@@ -173,7 +174,7 @@ function stand() {
   const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
   if (stands === 'ulKnobs' in page.dataset && (!stands || (stoodFor[0] === told && stoodFor[1] === now.node))) return
   stoodFor = [told, now?.node]
-  const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
+  const names = stands ? [...knobs().knobs.flatMap(({ id, of }) => of ? lampRows() : id === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
   const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []
   const text = away.map(([node, name]) => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"] [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`).join('\n')

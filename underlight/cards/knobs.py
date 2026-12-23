@@ -27,8 +27,12 @@ def knobs_of(
     known = its.known(call, choice)
     held = {name: value for name, value in drawing.for_another(its, choice, {"settings": settings})["settings"].items() if name not in its.takes}
     settings = its.settings({**kept, **held}, choice, known, [kept])
+    taken, places = its.knobs(call)
     writes = [{"id": control.id, "name": call.say(f"card.{its.id}.{control.id}"), **({"above": dict([control.above])} if control.above else {})} for control in its.own_controls(choice) if control.kind == "words"]
-    return Answer({"knobs": _in_order(call, its, choice, settings, known), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings)})
+    single = _in_order(call, its, choice, settings, known)
+    if taken:
+        single = [{**knob, "usual": True} if knob["kind"] == "switch" else knob for knob in single]  # nothing else of the card stands beside them
+    return Answer({"knobs": [*taken, *single], **({"places": places} if places else {}), "writes": writes, "takes": _takes(call, its, choice, settings, _made_from(paper, before)), **_changed(call, paper, its, before, choice, settings)})
 
 
 def _changed(call: Call, paper: sheets.Sheet | None, card: shelf.Card, before: holding.Before | None, choice: shelf.Choice, settings: dict[str, Any]) -> dict[str, Any]:

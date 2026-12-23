@@ -28,6 +28,7 @@
 | `trouble.js` | a missing model, a download, a picture that failed: one line above the button, with its repair |
 | `slip.js`, `yellow.js` | a note under the slip with ways out, the letter for an AI and its answer, and yellow for what the person changed |
 | `live.js` | what the person or an AI turns, before it is drawn: `values`, `turn`, `heed`, `layOut`; a new version joins with it. Laying a sheet anew takes the cursor away, so it waits until the field is left; `came()` tells the head that something waits, and `beforeDrawing()` takes it along |
+| `lamps.js` | the twelve rows of the light card as one or two lamps, and back |
 | `rulers.js`, `rulers.css` | what one turns: the door of `/underlight/page/knobs/` to a sheet in ComfyUI. Its panel stands at the foot in place of ComfyUI's rows |
 | `before.js` | the picture before, under the rulers where there is room, else as a strip under the new one |
 | `tried.js` | five values of one setting as a strip over the whole table while they are the newest version |

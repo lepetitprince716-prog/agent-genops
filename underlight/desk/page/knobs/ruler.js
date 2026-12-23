@@ -23,7 +23,7 @@ const KEYS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 
 
 /** The scale alone: a pencil line with its marks, the grip, the dot, and the hand on them. `places` says where a value lies; without it the range fills the whole width.
  *  `moved(value)` comes at every move, `rested()` once when the hand is off, `back()` instead of the dot for a double click. `zero` is where the strong line begins. */
-export function scale({ knob, places, moved, rested, back, slim = false, zero = knob.low }) {
+export function scale({ knob, places, moved, rested, back, slim = false, zero = knob.low < 0 && knob.high > 0 ? 0 : knob.low }) {
   const made = slim ? SLIM : TALL, BASE = made.base
   const marks = el('div', 'knob-marks'), was = el('div', 'knob-was'), done = el('div', 'knob-done'), grip = el('div', 'knob-grip'), dot = el('div', 'knob-dot')
   const element = el('div', 'knob-scale', marks, was, done, grip, dot)

@@ -88,6 +88,7 @@ class Live(unittest.TestCase):
             place = Path(folder)
             place.joinpath("live.js").write_text((HERE / "live.js").read_text(encoding="utf-8").replace("/scripts/", "./").replace("/underlight/page/hands.js", "./hands.js"), encoding="utf-8")
             shutil.copy(PAGE / "hands.js", place)
+            shutil.copy(HERE / "lamps.js", place)
             for name, code in STAND_INS.items():
                 place.joinpath(name).write_text(code, encoding="utf-8")
             place.joinpath("package.json").write_text('{"type": "module"}')

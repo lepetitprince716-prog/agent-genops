@@ -5,7 +5,7 @@ from collections.abc import Callable
 from typing import Annotated, Any, TypeVar
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, settings, sheets, turned
-from . import drawing, holding, shelf, timing, wearing
+from . import drawing, holding, shelf, takes, timing, wearing
 
 AT_ONCE = 5
 """Seconds a picture may take for letting go of a ruler to be enough."""
@@ -170,7 +170,7 @@ def _fitted(call: Call, sheet: str, card: shelf.Card, choice: shelf.Choice, befo
     kept, lists = holding.carried(before, card, choice, True), {dial.id for dial in choice.dials if not dial.is_number}
     known = card.known(call, choice) if lists & {*own} else {name: [kept[name]] for name in lists & {*kept}}  # what lies there was taken already
     set_to = card.settings({**kept, **own}, choice, known, [before.settings, *([{**before.settings, **own}] if exactly else [])])
-    set_to |= {name: value for name, value in own.items() if name in card.takes}
+    set_to |= takes.fitted(card.takes, own)
     set_to |= wearing.fitted(call, choice, {name: own[name] for name in wearing.NAMES if name in own}, {"idea": before.idea, "sheet": sheet, "card": card.id, "model": choice.id, "settings": given})
     names = {*own, *(shelf.SIZE if {*shelf.SIZE} & {*own} else ())}
     return {name: set_to.get(name, own.get(name)) for name in set_to | own if name in names}

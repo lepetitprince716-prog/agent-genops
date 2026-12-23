@@ -43,6 +43,7 @@
 .ul-before .knob-pair { gap: 14px; }
 .ul-before .knob-pair .knob-pair-back { font-family: var(--values); }
 .ul-before .knob-pair .knob-pair-hold { flex: 1 0 auto; }
+.ul-before .knob-pair .knob-pair-back { min-width: 0; }
 /* What the first picture was made with, where later ones have the picture before. */
 .ul-made { position: absolute; inset: 0 16px 0 auto; display: grid; place-items: center; color: var(--ul-quiet); font-family: var(--values); font-variant-numeric: tabular-nums; }
 

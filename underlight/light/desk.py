@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, first_part, kind, loadable, on_top
+from ..cards import Taken, first_part, kind, loadable, on_top, shelf
 from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets
 from . import lamps
 
@@ -31,12 +31,24 @@ def _said(call: Call, kept: list[dict[str, float]]) -> str:
     return lamps.in_words(call, lamps.read(kept))
 
 
-@kind("lamps", back=_from_the_graph, words=_said)
+@kind("lamps", back=_from_the_graph, words=_said, fits=lambda given: lamps.told(lamps.read(given)))
 def _lamps(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     if not given:
         raise Trouble("lamps_missing", Repair("list_cards", {"card": CARD}))
     read = lamps.read(given)
     return Taken({name: lamps.told(read)}, lamps.to_node(read))
+
+
+@shelf.kind(takes="lamps")
+class Lighting(shelf.Card):
+    def knobs(self, call: Call) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
+        """The same rulers as on the lamp of the page, and where it hangs, which is dragged there."""
+        def one(name: str, place: int) -> dict[str, Any]:
+            low, high = lamps.LIMITS[name]
+            return {"id": name, "kind": "number", "of": "lamps", "at": place, "name": call.say(f"lamp.{name}"), "low": 0.05 if place and name == "strength" else low, "high": high, "step": 0.05, "ends": [call.say(f"lamp.{name}.{end}") for end in ("low", "high")], "usual": True}
+
+        named = [{"name": call.say("lamp.one")}, {"name": call.say("lamp.two"), "begins": lamps.told([lamps.NEXT])[0], "away": call.say("lamp.off")}]
+        return [one(name, place) for place in range(len(named)) for name in lamps.NAMES], {"lamps": named}
 
 
 @operation(doors=("page",))
@@ -50,6 +62,7 @@ def take_lamp(call: Call, sheet: Annotated[str, "Which sheet."], version: Annota
     return Answer({
         "version": picture.id, "file": picture.picture, "forms": f"/underlight/forms/{key}" if key else "",
         "lamps": shone.get("lamps") or lamps.told([lamps.Lamp()]), "background": bool(shone.get("background")),
+        "second": lamps.told([lamps.NEXT])[0],
     })
 
 

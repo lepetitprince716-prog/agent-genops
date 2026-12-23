@@ -2,6 +2,7 @@ import { app } from '/scripts/app.js'
 import { api } from '/scripts/api.js'
 import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
+import { inRows, lampsHere } from './lamps.js'
 import { showPicture } from './moment.js'
 import { current, facts, fields, keep, open, refresh, strengths, unwritten, valueOf, widget, wordFor, worn } from './sheet.js'
 import { front, quietly, standing } from './table.js'
@@ -38,11 +39,14 @@ function onCanvas() {
   const mark = current(), now = Object.fromEntries(names().map(name => [name, valueOf(name)]))
   const prompt = String(fields('prompt')[0]?.value ?? '')
   if (mark.settings.styles?.length) now.styles = worn()
+  const lamps = lampsHere()
+  if (lamps) now.lamps = lamps
   return { ...now, prompt, idea: mark.idea ?? prompt }
 }
 
 function set(name, value) {
   if (name === 'styles') return strengths().forEach((its, place) => its.forEach(field => value[place]?.name === current().settings.styles[place].name && turnField(field, value[place].strength)))
+  if (name === 'lamps') return Object.entries(inRows(value)).forEach(([row, to]) => fields(row).forEach(field => turnField(field, to)))
   for (const field of fields(name)) turnField(field, wordFor(name, value))
 }
 

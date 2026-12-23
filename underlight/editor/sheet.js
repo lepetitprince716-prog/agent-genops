@@ -1,5 +1,6 @@
 import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
+import { lampsHere } from './lamps.js'
 import { notByHand, readAgain, turn } from './live.js'
 import { showPicture } from './moment.js'
 import { closeSlip, copyLetter, note, showSlip } from './slip.js'
@@ -89,6 +90,8 @@ function values() {
   for (const name of onSheet()) settings[name] = valueOf(name)
   for (const name of Object.keys(unwritten())) if (fields(name)[0].value) settings[name] = fields(name)[0].value
   if (settings.styles?.length) settings.styles = worn()
+  const lamps = lampsHere()
+  if (lamps) settings.lamps = lamps
   return { words: widget('prompt')?.widget.value ?? facts()?.words ?? '', model: current().choice, settings }
 }
 

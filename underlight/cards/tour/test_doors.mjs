@@ -45,7 +45,7 @@ async function visited({ level, laid, sheet, turns, by }, number) {
   const folder = join(from, String(number))
   mkdirSync(folder)
   for (const [name, code] of Object.entries(STAND_INS)) writeFileSync(join(folder, name), code)
-  for (const file of ['editor/sheet.js', 'editor/live.js', 'editor/table.js', 'page/hands.js']) {
+  for (const file of ['editor/sheet.js', 'editor/live.js', 'editor/lamps.js', 'editor/table.js', 'page/hands.js']) {
     const name = file.split('/')[1]
     cpSync(join(from, file), join(folder, name))
     writeFileSync(join(folder, name), readFileSync(join(folder, name), 'utf8').replaceAll('/scripts/', './').replaceAll('/underlight/page/', './'))

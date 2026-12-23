@@ -29,6 +29,8 @@ class Lamp:
 
 
 NAMES = tuple(field.name for field in fields(Lamp))
+NEXT = Lamp(x=0.9, y=0.2, front=-0.5, strength=0.7, warm=-0.4, hard=0.3)
+"""Where a second one begins."""
 OFF = Lamp(x=0.95, y=0.2, front=-0.5, strength=0.0, warm=-0.3, hard=0.3)
 
 
@@ -38,7 +40,12 @@ def read(given: Any) -> tuple[Lamp, ...]:
         given = [given]
     if not isinstance(given, list) or not 1 <= len(given) <= 2:
         raise Trouble("wrong_lamps", given=str(given)[:120])
-    return tuple(_one(lamp) for lamp in given)
+    return _lit(*(_one(lamp) for lamp in given))
+
+
+def _lit(first: Lamp, second: Lamp = OFF) -> tuple[Lamp, ...]:
+    """A second one without strength is none, whoever says so."""
+    return (first, second) if second.strength > 0 else (first,)
 
 
 def _one(given: Any) -> Lamp:
@@ -57,8 +64,7 @@ def to_node(lamps: tuple[Lamp, ...]) -> dict[str, float]:
 
 
 def from_node(values: dict[str, Any]) -> tuple[Lamp, ...]:
-    first, second = (Lamp(**{name: float(values[before + name]) for name in NAMES}) for before in ("", SECOND))
-    return (first, second) if second.strength > 0 else (first,)
+    return _lit(*(Lamp(**{name: float(values[before + name]) for name in NAMES}) for before in ("", SECOND)))
 
 
 def in_words(call: Call, lamps: tuple[Lamp, ...]) -> str:

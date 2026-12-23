@@ -12,9 +12,9 @@
 .lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
 
 /* The place where lines end stays, its name goes, and the words begin beside it. */
-.lg-node:has(.ul-words) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
-.lg-node:has(.ul-words) [data-part=slot-dot] { pointer-events: auto; }
-.lg-node:has(.ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
+.lg-node:has(.ul-words, .knob-panel) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
+.lg-node:has(.ul-words, .knob-panel) [data-part=slot-dot] { pointer-events: auto; }
+.lg-node:has(.ul-words, .knob-panel) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
 
 /* The words fill the height the sheet has, whatever they need themselves. While the sheet is measured they say what they need. */
 .lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: 18px !important; margin-bottom: 10px !important; position: relative; }

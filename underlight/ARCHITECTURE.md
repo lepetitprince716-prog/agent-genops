@@ -130,7 +130,7 @@ Each door needs three things and has them under the same names. `editor/live.js`
  "takes": {"seconds": 1.7, "five": 8, "quick": true, "at_once": true}}
 ```
 
-`kind` is `number`, `choice` (`tried`, `all`, and `words` where a value has a name for people), `size` (`width`, `height`, `shapes`), `switch` or `seed`. A worn style is `{"id": "strength", "style": <file>, "title": <its name>}`; it is turned as `styles`, and a `size` as `width` and `height`. `usual` lie outside while `Sheet.outside` is `null`: five at most, and the seed, which always lies there. `tested` and `ends` are missing where nobody knows them. `step` is for the ruler; a typed number is kept as it was typed, within the range. `takes.seconds` is missing where nobody drew this here or on such a card; `at_once` says that letting go draws.
+`kind` is `number`, `choice` (`tried`, `all`, and `words` where a value has a name for people), `size` (`width`, `height`, `shapes`), `switch` or `seed`. A worn style is `{"id": "strength", "style": <file>, "title": <its name>}`; it is turned as `styles`, and a `size` as `width` and `height`. `usual` lie outside while `Sheet.outside` is `null`: five at most, and the seed, which always lies there. What a card takes as a list, such as its lamps, brings knobs with `of` (the setting that holds the list) and `at` (the place in it), and `places` beside `knobs` names those places: `{"lamps": [{"name": "Lamp 1"}, {"name": "Lamp 2", "begins": {...}, "away": "Remove lamp"}]}`. They always lie outside, count for none of the five, and are turned as the whole list. `tested` and `ends` are missing where nobody knows them. `step` is for the ruler; a typed number is kept as it was typed, within the range. `takes.seconds` is missing where nobody drew this here or on such a card; `at_once` says that letting go draws.
 
 Beside `values`, `turn`, `heed` and `layOut` each door has `knobs()`, `giveBack(names)`, `tryFive(id, style, values)`, `pickOne(number)` and `putBefore()`. `values` are given only by somebody who wants five of their own. `desk/page/knobs/` draws from these and nothing else.
 
@@ -154,7 +154,7 @@ cards/<id>/wishes.json    everyday words for what it does, in five languages
 cards/<id>/from.webp      what it was given, and to.webp what it made of it
 ```
 
-`takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. A card with such a kind always works on a sheet.
+`takes` names what a card works on, by kind: `{"idea": "words", "mark": "mark"}`. Each kind other than words has one function, marked `@cards.kind("mark")` in the part that knows it. It turns what the sheet keeps into values for the graph and says which version they come from. `fits=` checks such a value when it is turned before anything is drawn, and a `Card` registered with `@shelf.kind(takes="mark")` can bring rulers for it (`knobs`). A card with such a kind always works on a sheet.
 
 A node a card needs that ComfyUI lacks is a V3 node in its part, returned by that part's `nodes()` and listed in `nodes.py`.
 

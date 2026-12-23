@@ -1,11 +1,17 @@
 import { plain, worded } from './places.js'
 import { button, el } from './ruler.js'
+import { differentIn } from './several.js'
 
 /** What was different, in words: `LoRA 1.20`, `CFG 3.0`. */
 export function different(door) {
   const { say } = door, was = door.before()?.was ?? {}, knobs = door.knobs()?.knobs ?? [], now = door.values()
   const said = []
-  for (const knob of knobs) {
+  for (const list of new Set(knobs.map(knob => knob.of))) {
+    if (list && list in was) said.push(...differentIn(door.knobs(), list, was[list], now[list]?.was, {
+      whole: (name, there) => `${name} ${say(there ? 'knobs.on' : 'knobs.off')}`, value: (name, knob, value) => `${name} ${knob.name} ${worded(knob, value)}`
+    }))
+  }
+  for (const knob of knobs.filter(knob => !knob.of)) {
     if (knob.id === 'size' && ('width' in was || 'height' in was)) said.push(`${knob.name} ${['width', 'height'].map(side => was[side] ?? now[side]?.was).join(' × ')}`)
     else if (knob.style) {
       const its = was.styles?.find(style => style.name === knob.style), drawn = now.styles?.was?.find(style => style.name === knob.style)

@@ -112,7 +112,7 @@ class Turned(unittest.TestCase):
             Path(folder, "package.json").write_text('{"type": "module"}')
             for name, code in STAGE.items():
                 Path(folder, name).write_text(code)
-            for name in ("sheet.js", "live.js"):
+            for name in ("sheet.js", "live.js", "lamps.js"):
                 Path(folder, name).write_text(CODE[name].replace("/scripts/", "./").replace("/underlight/page/", "./"), encoding="utf-8")
             shutil.copy(EDITOR.parent / "desk" / "page" / "hands.js", folder)
             Path(folder, "scene.js").write_text(SCENE + scene, encoding="utf-8")

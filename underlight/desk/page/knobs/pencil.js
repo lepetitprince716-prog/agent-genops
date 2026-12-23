@@ -36,6 +36,8 @@ export const drawn = (inside, kind = '') => {
 const SIGNS = {
   more: '<path d="m7 10 5 5 5-5"/>',
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  plus: '<path d="M6 12h12"/><path d="M12 6v12"/>',
+  less: '<path d="M6 12h12"/>',
   on: '<path d="m5 12.500 4.500 4.500L19 7.500"/>'
 }
 export const sign = name => {
