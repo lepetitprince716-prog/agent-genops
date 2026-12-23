@@ -72,9 +72,13 @@ export const worn = () => strengths().map(([field], place) => ({ ...current().se
 /** The settings that stand on the sheet as fields. A sheet from before the dials has words for them instead. */
 const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => fields(name).length)
 
+/** What one may write beside the prompt and did not, such as what should not be there. No version speaks of it as long as it is empty. */
+export const unwritten = () => Object.fromEntries(Object.keys(current().recipe.bind ?? {}).filter(name => name !== 'prompt' && !(name in current().settings) && fields(name)[0]?.type === 'customtext').map(name => [name, '']))
+
 function values() {
   const settings = { ...current().settings }
   for (const name of onSheet()) settings[name] = fields(name)[0].value
+  for (const name of Object.keys(unwritten())) if (fields(name)[0].value) settings[name] = fields(name)[0].value
   if (settings.styles?.length) settings.styles = worn()
   return { words: widget('prompt')?.widget.value ?? '', model: current().choice, settings }
 }

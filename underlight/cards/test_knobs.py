@@ -81,6 +81,10 @@ class Knobs(GoingOn):
         self.assertEqual({shape["id"]: (shape["width"], shape["height"]) for shape in size["shapes"]}["tall"], (832, 1216))
         self.assertEqual((size["width"]["tested"], size["height"]["high"]), (1216, 1536))
 
+    def test_what_is_written_on_a_card_stands_apart_with_the_value_above_which_it_counts(self):
+        self.assertEqual(self.told(card="text_to_picture", model="moss-turbo")["writes"], [{"id": "negative", "name": "What should not be there", "above": {"cfg": 1}}])
+        self.assertEqual(self.told(card="text_to_picture", model="krea2")["writes"], [])
+
     def test_the_words_at_the_ends_are_those_of_card_model_and_dial(self):
         words = {f"card.text_to_picture.ends.anima.cfg.{end}": word for end, word in (("low", "softer"), ("high", "harder"))}
         with mock.patch.dict(texts.load("en"), words):

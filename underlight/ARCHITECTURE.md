@@ -104,6 +104,7 @@ Each door needs three things and has them under the same names. `editor/live.js`
 
 ```json
 {"knobs": [{"id": "cfg", "kind": "number", "name": "CFG", "low": 1, "high": 3, "step": 0.1, "tested": 1, "ends": ["softer", "harder"], "usual": true}],
+ "writes": [{"id": "negative", "name": "What should not be there", "above": {"cfg": 1}}],
  "takes": {"seconds": 1.7, "five": 8, "quick": true, "at_once": true}}
 ```
 

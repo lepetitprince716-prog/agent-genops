@@ -23,7 +23,7 @@
 .ul-tried > .knob-five-up { width: 100%; max-width: 1180px; box-sizing: border-box; padding: 20px 22px 18px; border-radius: 3px; background: var(--ul-grain, none), var(--ul-lit); background-blend-mode: soft-light, normal; box-shadow: var(--ul-halo); }
 
 /* A digit in ComfyUI's letters is a little wider than the `ch` the fields are measured in. */
-:is(.lg-node, .ul-tried) :is(.knob-value, .knob-number) input { box-sizing: content-box; padding-inline-end: .08em !important; }
+:is(.lg-node, .ul-tried) :is(.knob-value, .knob-number) input { box-sizing: content-box; padding-inline-end: .2em !important; }
 .lg-node .knob-number:not(.knob-seed) input { text-overflow: clip; }
 
 /* On a sheet 560 wide the shapes with their numbers, the lists, and what stands at the foot are a row each, or the shapes lie on each other. */
@@ -31,3 +31,9 @@
   .ul-foot :is(.knob-sizes, .knob-lists) { grid-column: 1 / -1; }
   .ul-foot .knob-shapes { gap: 8px; }
 }
+
+.ul-foot .ul-writes { display: grid; gap: 4px; font-size: 15px; }
+.ul-foot .ul-writes > span { color: var(--ul-quiet); }
+.lg-node .ul-foot .ul-writes textarea { field-sizing: content; min-height: 32px !important; max-height: 82px; padding: 4px 10px; border-radius: 2px; line-height: 24px; background: color-mix(in srgb, var(--ul-mark) 11%, var(--ul-paper)); }
+.lg-node .ul-foot .ul-mine textarea { background: var(--ul-yellow); color: var(--ul-youink); }
+:is(.lg-node, .ul-tried) :is(.knob-seed, .knob-range .knob-number) input { field-sizing: content; width: auto !important; min-width: 2ch; max-width: 9ch; }

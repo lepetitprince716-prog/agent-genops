@@ -8,6 +8,7 @@ import { follow, moment } from './moment.js'
 import { layAgain } from './place.js'
 import { said, step } from './said.js'
 import { current, facts, fields, giveBack, lay } from './sheet.js'
+import { h } from './signs.js'
 import { sheets, standing } from './table.js'
 
 const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120, HIDDEN = 100, RESTS = 150
@@ -130,7 +131,22 @@ export const door = {
     tell()
     await ask('draw_at_once', { on })
   },
-  key: () => key
+  key: () => key,
+  extra: () => (knobs()?.writes ?? []).filter(({ id, above = {} }) => fields(id).length && Object.entries(above).every(([name, least]) => values()[name]?.value > least)).map(written)
+}
+
+const writings = new Map()
+/** What one writes besides the prompt, in one line that grows with it. */
+function written({ id, name }) {
+  if (!writings.has(id)) {
+    const field = h('textarea', { rows: 1, spellcheck: false, onchange: () => { turn({ [id]: field.value }); step() } })
+    writings.set(id, h('label', { className: 'ul-writes' }, h('span'), field))
+  }
+  const row = writings.get(id), [label, field] = row.children, its = values()[id]
+  label.textContent = name
+  row.classList.toggle('ul-mine', Boolean(its?.held && its.value))
+  if (document.activeElement !== field && field.value !== its?.value) field.value = its?.value ?? ''
+  return row
 }
 
 let rows = null, stoodFor = []
@@ -141,7 +157,7 @@ function stand() {
   const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
   if (stands === 'ulKnobs' in page.dataset && (!stands || (stoodFor[0] === told && stoodFor[1] === now.node))) return
   stoodFor = [told, now.node]
-  const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model'] : []
+  const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model', ...knobs().writes.map(({ id }) => id)] : []
   const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
   const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []
   const text = away.map(([node, name]) => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"] [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`).join('\n')

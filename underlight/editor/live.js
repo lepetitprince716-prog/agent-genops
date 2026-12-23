@@ -3,7 +3,7 @@ import { api } from '/scripts/api.js'
 import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
 import { showPicture } from './moment.js'
-import { current, facts, fields, keep, open, refresh, strengths, widget, worn } from './sheet.js'
+import { current, facts, fields, keep, open, refresh, strengths, unwritten, widget, worn } from './sheet.js'
 import { front, quietly, standing } from './table.js'
 
 const PERSON = 'person', WORDS = ['idea', 'prompt'], TYPED = 700, LOOK = 250
@@ -32,7 +32,7 @@ let last = null
 const isKept = () => Boolean(current()?.version && facts()?.on_top) && current() === last
 
 /** The names of the values of this sheet that are one number, word or switch. */
-const names = () => Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && plain(current().settings[name]) && fields(name).length)
+const names = () => [...Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && plain(current().settings[name]) && fields(name).length), ...Object.keys(unwritten())]
 
 function onCanvas() {
   const mark = current(), now = Object.fromEntries(names().map(name => [name, fields(name)[0].value]))
@@ -53,7 +53,7 @@ function turnField(field, value) {
 }
 
 /** What the sheet starts with when nothing is turned. */
-const start = () => ({ ...facts().document.extra.underlight.settings, ...facts().back, idea: facts().document.extra.underlight.idea, prompt: facts().words })
+const start = () => ({ ...unwritten(), ...facts().document.extra.underlight.settings, ...facts().back, idea: facts().document.extra.underlight.idea, prompt: facts().words })
 
 /** The words with everything the sheet notes about them. An idea nobody has written for the model yet is its own prompt, and the old prompt is struck out. */
 function words(turned) {
