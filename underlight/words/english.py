@@ -7,6 +7,7 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from .mending import articles, is_light, mended, redescribed, undescribed
+from .places import placed
 from .reading import FOREIGN, HERE, LETTERING, everyday_words, is_foreign, is_mostly_english, is_noise, known_words, language, lettering, names, without_laughter
 
 Ask = Callable[[str, int], str]
@@ -83,7 +84,7 @@ def _whole(words: str, ask: Ask) -> str:
     for way in _ways(words):
         if (answer := way(words, lost, ask)) is None or (english := _usable(words, answer)) is None:
             continue
-        english = redescribed(english, undescribed(english, alone))
+        english = placed(redescribed(english, undescribed(english, alone)), alone)
         lost, strayed = _lost(alone, english, people), _strayed(alone, english)
         if not strayed and all(is_light(its) for _, its in lost):
             return mended(words, english, alone, lost)
@@ -195,7 +196,7 @@ def _counts(words: str, plain: str) -> bool:
     return all(number in said or said & {*_COUNTED.get(number, ())} for number in re.findall(r"\d+", LETTERING.sub(" ", words)))
 
 
-_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who"}
+_SMALL = {"the", "with", "and", "from", "for", "its", "over", "under", "eyes", "hair", "people", "somebody", "who", "front", "behind", "beside"}
 _ALIKE = {word: group[0] for group in map(str.split, (
     "small little tiny mini", "large big huge giant enormous gigantic massive", "fat chubby plump overweight", "old elderly ancient aged antique", "stairs staircase steps stairway", "dusk evening sunset twilight sunsets",
     "dawn daybreak sunrise morning", "fog mist misty foggy haze hazy", "sleeping asleep sleepy napping nap doze dozing snoring sleep slept", "wet soaked soaking drenched", "holding hold held carrying carries",

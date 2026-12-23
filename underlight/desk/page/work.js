@@ -2,7 +2,7 @@ import { $, fill, h } from './dom.js'
 import { known, say, spoken } from './server.js'
 import { desk, drawnFromWords, filmOf, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { turn } from './live.js'
-import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
+import { again, answered, changer, choose, copyLetter, draw, drawNew, drawWith, fetchFirst, forget, goOn, lift, reply, sendOrKeep, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { undrawnValues } from './controls.js'
 import { isTurned, presets, set, takeBack, wordOf } from './dials.js'
@@ -25,7 +25,7 @@ import { samples } from './strokes/samples.js'
 import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
 import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
-import { from as whose, HERE, under } from './english.js'
+import { doubtKey, from as whose, HERE, isUnread, rating, under } from './english.js'
 
 const form = $('work')
 
@@ -53,8 +53,8 @@ function fit(text) {
 
 const idea = slip('words', 'words', enter, () => { desk.unsent = true; if (desk.words.trim()) turn({ idea: desk.words }) })
 const next = slip('next', 'next', enter)
-const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
-$('notes').after(head, idea.place, before, hands, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, foot, ways)
+const head = h('div', { class: 'top' }), body = h('div', { class: 'told' }), rows = h('div', { class: 'rows' }, rulers), offerPlace = h('div', { class: 'contents' }), lackPlace = h('div', { class: 'contents' }), paperPlace = h('div', { class: 'contents' }), wallPlace = h('div', { class: 'contents' }), beyond = h('div', { class: 'beyond' }), before = h('div', { class: 'before' }), hands = h('div', { class: 'contents' }), say_ = h('div', { class: 'say' }), anewPlace = h('div', { class: 'anew' }), foot = h('div', { class: 'foot' }), ways = h('div', { class: 'ways' })
+$('notes').after(head, idea.place, before, hands, body, beyond, rows, wallPlace, paperPlace, offerPlace, lackPlace, say_, anewPlace, foot, ways)
 const begin = () => { const { go, off } = press(); if (!off) go?.() }
 form.onsubmit = event => { event.preventDefault(); begin() }
 
@@ -119,10 +119,13 @@ const byHand = card => ({ idea: writes(card) ? desk.next.trim() : '', model: des
 const canBegin = card => Boolean(top()?.picture || drawsAgain(card) && inIt().length)
 const forCard = card => ({ card: card.id, sheet: desk.sheet?.id ?? '', ...byHand(card), idea: byHand(card).idea || (writes(card) ? '' : drawnFromWords(top())?.idea || desk.sheet.title) })
 
+/** On an empty table a card that works on a picture stands beside the button and never in its place: whoever describes a picture uses its words too. */
+const leads = card => Boolean(card && (top() || onlyWords(card)))
+
 /** Enter draws. Where it would open a card or begin a download it goes to that button first, which says so; the next one presses it. */
 function enter() {
   const seen = found && document.querySelector('.offer')
-  const card = kindNow === 'offered' || kindNow === 'rest' ? offered(true) : null
+  const wish = kindNow === 'offered' || kindNow === 'rest' ? offered(true) : null, card = leads(wish) && wish
   if (card) return seen?.dataset.card === card.id ? seen.focus() : show()
   if (press().first && !key.disabled) return key.focus()
   begin()
@@ -157,8 +160,8 @@ view(() => {
   classes.toggle('dials', kind === 'dials')
   classes.toggle('connect', kind === 'connect')
   classes.toggle('taken', kind === 'hand')
-  classes.toggle('offered', Boolean(better))
-  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted')) && !better) form.dataset.lamp = 1
+  classes.toggle('offered', leads(better))
+  if ((['rest', 'dials', 'connect', 'hand'].includes(kind) || kind === 'made' && isYours(version) || classes.contains('noted')) && !leads(better)) form.dataset.lamp = 1
   else delete form.dataset.lamp
 
   const blank = kind === 'rest' || kind === 'dials' && !version
@@ -180,7 +183,7 @@ view(() => {
   // an own picture that stands upright has its cards beside it: there the one that fits comes first
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
   if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
-  fill(offerPlace, better && !aside && [spoken(), better], () => better && !aside ? offer(better, said) : [])
+  fill(offerPlace, better && !aside && [spoken(), better], () => better && !aside ? offer(better, said, leads(better)) : [])
   const oneLine = kind === 'made' && fromOneLine(version)
   fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
@@ -191,20 +194,22 @@ view(() => {
   fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card), card && elsewhere(card)?.id, theirs, card && canBegin(card)], () => theirs ? [castOf()] : kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : liesBeside(tool) ? besideSlip : h('p', { class: 'line quiet' }, cardOf(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), written = outside()?.written?.() ?? desk.prompt ?? since.prompt?.to ?? (since.idea ? '' : version?.prompt ?? ''), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
-  body.hidden = isWall(version) && kind === 'made' || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
+  body.hidden = isWall(version) && kind === 'made' || !since.prompt && isUnread(version) || !(shown && (written || desk.prompt !== null) && (who || kind === 'dials' || isYours(version)))
   const mine = Boolean(since.prompt ? since.prompt.by === 'person' : desk.prompt !== null || version?.wrote || !who), yours = begun === version && !isDrawing()
   const added = !mine && !since.prompt && !since.idea && version?.added
   const folded = !desk.reads && who !== HERE && !wide.matches && (phone.matches || !classes.contains('tall')) && desk.prompt === null
-  fill(body, [spoken(), body.hidden, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && written], () => {
+  const lead = rating(written), rated = lead || rating(version?.prompt ?? ''), plain = written.slice(lead.length)
+  prompt.dataset.lead = lead
+  fill(body, [spoken(), body.hidden, !body.hidden && doubtKey(version, who), lead, rated, desk.sheet?.id, version?.id, who, mine, yours, added, desk.reads, folded && plain], () => {
     if (body.hidden) return []
     const from = whose(who, mine), whole = on => () => { desk.reads = on; show() }
     all = act('more', say(desk.reads ? 'desk.read_less' : 'desk.read_all'), { class: desk.reads ? 'less' : '', onclick: whole(!desk.reads) })
-    return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, written), all)
-      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
+    return [added && h('p', { class: 'added' }, added), folded ? h('div', { class: 'folded' }, h('span', { class: 'quiet' }, from), h('button', { type: 'button', class: 'glimpse', lang: 'en', onclick: whole(true) }, plain), all)
+      : [h('div', { class: 'top' }, h('label', { class: 'quiet', for: 'prompt' }, from), rated && ages(rated, lead, plain, yours), h('div', { class: 'acts' }, all)), prompt], under(version, who, mine)]
   })
   body.classList.toggle('whole', desk.reads)
   if (!body.hidden && !folded) {
-    if (prompt.value !== written) prompt.value = written
+    if (prompt.value !== plain) prompt.value = plain
     prompt.readOnly = !yours
     prompt.classList.toggle('changed', desk.prompt !== null)
     fit(prompt)
@@ -221,12 +226,16 @@ view(() => {
   if (keySays.textContent !== says) keySays.textContent = says
   if (keyFirst.textContent !== (first || '')) keyFirst.textContent = first || ''
   key.disabled = Boolean(off || desk.sending)
-  key.classList.toggle('low', Boolean(better))
+  key.classList.toggle('low', leads(better))
+  key.hidden = !says
   say_.hidden = !(shows.next || kind === 'made' || kind === 'asked' || kind === 'dials' && waits)
   next.place.hidden = !shows.next
   if (shows.next) next.show(desk.next, card ? card.example ? say('desk.example', card) : say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : filmOf(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), begun?.turned], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? [] : [kind === 'made' && begun && tune(), button()])
+  const anew = kind === 'made' && shows.next && !waits && Boolean(desk.next.trim()) && Boolean(version?.picture) && Boolean(begun) && !isDrawing()
+  anewPlace.hidden = !anew
+  fill(anewPlace, anew && [spoken()], () => anew ? [act('pen', say('desk.draw_new'), { onclick: drawNew })] : [])
 
   fill(hands, kind === 'rest' && !waits && [spoken(), desk.card.id, desk.touched], () => kind === 'rest' && !waits ? samples(set) : [])
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
@@ -241,8 +250,16 @@ let all = null
 
 /** The very words the model gets, open and in English. Whoever writes in them holds them. */
 const prompt = h('textarea', { id: 'prompt', class: 'prompt', name: 'prompt', lang: 'en', rows: 1, spellcheck: false,
-  oninput: event => { desk.prompt = event.target.value; if (desk.prompt.trim()) turn({ prompt: desk.prompt }); else show() },
+  oninput: event => { const words = event.target.value; word(words.trim() && event.target.dataset.lead + words) },
   onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); begin() } }, onblur: event => { event.target.scrollTop = 0; if (!event.target.value.trim()) { desk.prompt = null; show() } } })
+
+function word(words) {
+  desk.prompt = words
+  words ? turn({ prompt: words }) : show()
+}
+
+/** Whether the picture is for all ages: one touch takes it off and puts it back. */
+const ages = (rated, lead, plain, yours) => h('button', { type: 'button', class: 'opt ages', 'data-pen': 'ring', 'aria-pressed': String(Boolean(lead)), disabled: !yours, onclick: () => word(lead ? plain : rated + plain) }, say('words.all_ages'))
 
 const headRest = h('div', { class: 'contents' }), sayRest = h('div', { class: 'contents' })
 head.append(headRest)

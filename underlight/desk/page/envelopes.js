@@ -87,7 +87,7 @@ function lie(lying) {
 export const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'} ${desk.fresh === card.id ? 'fresh' : ''}`, 'data-card': card.id, onclick: () => take(card.id) }, card.own && h('i', { class: 'yours-sign' }), pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))
 
 /** A card that fits the words better than what lies there. One touch takes it; the words come along. */
-export const offer = (card, words) => h('button', { type: 'button', class: 'card offer', 'data-lamp': '.8', 'data-card': card.id, onclick: () => accept(card, words()) }, pair(card), h('h3', {}, nameOn(card)), h('p', {}, card.line), cost(card), h('span', { class: 'key' }, nameOn(card)))
+export const offer = (card, words, leads = true) => h('button', { type: 'button', class: leads ? 'card offer' : 'card offer hushed', 'data-lamp': leads && '.8', 'data-card': card.id, onclick: () => accept(card, words()) }, pair(card), h('h3', {}, nameOn(card)), h('p', {}, card.line), cost(card), leads && h('span', { class: 'key' }, nameOn(card)))
 
 export function pair(card) {
   const from = shown(card, 'from'), to = !stillness.matches && shown(card, 'moves') || shown(card)

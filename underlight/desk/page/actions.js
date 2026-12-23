@@ -1,7 +1,7 @@
 import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
-import { desk, drawnFromWords, filmOf, followTop, isWall, model, mover, nameOf, rest, show, top } from './state.js'
+import { desk, drawnFromWords, filmOf, followTop, isWall, model, mover, nameOf, onlyWords, rest, show, top } from './state.js'
 
 export async function act(name, given = {}) {
   const answer = await ask(name, given)
@@ -27,8 +27,11 @@ export function lay(sheet, known = desk.heard[sheet?.id]) {
 
 /** What was written under a picture and not sent waits with its sheet. */
 const unsaid = new Map()
+/** The same for the empty sheet. */
+let unwritten = ''
 
 export async function lift(id, { stay = false } = {}) {
+  if (!stay && !desk.sheet && desk.unsent) unwritten = desk.words.trim()
   if (!stay) desk.unsent = desk.letterOut = false
   const known = desk.heard[id]
   const sheet = await act('read_sheet', { sheet: id }), from = desk.sheet?.id
@@ -44,7 +47,8 @@ export async function lift(id, { stay = false } = {}) {
 export function newSheet(card = desk.card, words = '') {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
-  Object.assign(desk, { card, under: desk.sheet?.id ?? desk.under, hand: '', next: '', open: '', turning: false, writing: true, carried: words })
+  Object.assign(desk, { card, under: desk.sheet?.id ?? desk.under, hand: '', next: '', open: '', turning: false, writing: true, carried: words || unwritten })
+  unwritten = ''
   lay(null)
 }
 
@@ -86,6 +90,12 @@ export async function goOn() {
   if (card) return sendOrKeep('draw', { idea: next, card: card.id, sheet: desk.sheet.id, settings: {} })
   const before = desk.words.trim().replace(/[。.,，、]$/, ''), dense = /[\u3040-\u30ff\u4e00-\u9fff]/.test(before)
   await sendOrKeep('draw', { ...wanted(), idea: [before, next].filter(Boolean).join(dense ? '，' : ', ') })
+}
+
+/** The same words as a picture of their own, in the shape and with the model of this one. */
+export function drawNew() {
+  const card = desk.cards.find(onlyWords), same = card === desk.card
+  return sendOrKeep('draw', { idea: desk.next.trim(), card: card.id, model: same ? desk.model : '', settings: same ? desk.touched : {}, sheet: '' })
 }
 
 /** A card with a picture in the hand. What it works on is the picture on top. */
@@ -192,6 +202,17 @@ export async function forget() {
   desk.waiting = null
   if (modelBefore !== null) desk.model = modelBefore
   modelBefore = null
+  show()
+}
+
+/** A question that is closed leaves everything as it was before it. */
+export function dismiss() {
+  desk.trouble = null
+  if (modelBefore !== null) {
+    Object.assign(desk, { model: modelBefore, unsent: false })
+    modelBefore = null
+    followTop()
+  }
   show()
 }
 

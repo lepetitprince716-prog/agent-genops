@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 Known = list[tuple[str, str]]
+_PLACE = re.compile(r"^(?:on|under|in front of|in|behind|beside) (?:the )?")
 _DESCRIBING = frozenset(
     "white black red blue green yellow orange pink purple violet brown grey golden silver beige pale dark bright light colourful transparent emerald azure crimson "
     "wooden iron stone bronze metal glass paper cloth leather brick straw bamboo jade clay ice knitted porcelain rusty broken worn torn ragged cracked dusty dirty muddy clean shiny sparkling wet soaked dry "
@@ -11,7 +12,7 @@ _DESCRIBING = frozenset(
     "fluffy furry soft smooth curly withered blooming fallen floating flying burning glowing frozen stray wild sleepy tired exhausted angry sad happy shy lonely quiet peaceful noisy crowded lively deserted eerie "
     "mysterious magical cute beautiful pretty handsome elegant scary cozy warm cold hot dim gloomy steaming foggy rainy snowy starry snow-covered pure jet pitch navy sky deep fresh wine blood".split()
 )
-_TIMES = frozenset(
+TIMES = frozenset(
     "morning noon afternoon evening dusk dawn night midnight daybreak sunset sunrise spring summer autumn winter monday weekend "
     "rain drizzle rainstorm thunderstorm snow blizzard fog mist wind breeze storm sunlight moonlight starlight moon stars rainbow lightning backlight".split()
 )
@@ -26,7 +27,7 @@ def describes(english: str) -> bool:
 
 def is_light(english: str) -> bool:
     """What can be put back without asking again: it changes neither who is there nor what they do."""
-    return describes(english) or bool({*re.findall("[a-z]+", english.lower())} & _TIMES)
+    return describes(english) or bool({*re.findall("[a-z]+", english.lower())} & TIMES)
 
 
 def mended(words: str, english: str, known: Known, lost: Known) -> str:
@@ -45,7 +46,7 @@ def _described(words: str, word: str, known: Known) -> str:
     """The thing a describing word stands before."""
     after = words.find(word) + len(word)
     nearest = min(((words.find(other, after), its) for other, its in known if words.find(other, after) >= 0 and not describes(its)), default=None)
-    return nearest[1].split(",")[0] if nearest and nearest[0] - after <= 2 else ""
+    return thing_of(nearest[1].split(",")[0]) if nearest and nearest[0] - after <= 2 else ""
 
 
 def _put_before(english: str, describing: str, thing: str) -> str:
@@ -59,11 +60,16 @@ def _put_before(english: str, describing: str, thing: str) -> str:
     return ""
 
 
+def thing_of(english: str) -> str:
+    """Of `on the desk` the desk."""
+    return _PLACE.sub("", english)
+
+
 def undescribed(english: str, known: Known) -> Known:
     """Of `orange cat` only the cat arrived."""
     said, found = english.lower(), []
     for word, its in known:
-        first, *rest = its.split(",")[0].split()
+        first, *rest = thing_of(its.split(",")[0]).split()
         if len(rest) == 1 and first.lower() in _DESCRIBING and first.lower() not in said and re.search(rf"\b{re.escape(rest[0].lower())}", said):
             found.append((word, f"{first} {rest[0]}"))
     return found

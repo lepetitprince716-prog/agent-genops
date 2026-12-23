@@ -1,6 +1,9 @@
 {
  "words.here": "这台电脑译成的英文",
- "words.may_miss": "可能漏了一点",
+ "words.doing": "正在译成英文",
+ "words.unsure": "没把握：{words}",
+ "words.between": "、",
+ "words.all_ages": "全年龄",
  "words.better": "我的 AI 能写得更好",
  "trouble.words_not_understood": "这台电脑没读懂这句话。",
  "trouble.words_not_understood.write_letter": "让我的 AI 来写",

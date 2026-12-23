@@ -408,6 +408,58 @@ class Page(unittest.TestCase):
         """
         self.assertEqual(self.played(code), [["a fox at night", {"steps": 20, "cfg": 4}, "m"], ["a fox at night", {"steps": 20}, ""], ["a fox", {"cfg": 5}, ""], True])
 
+    ROOM = """
+            globalThis.document = { hidden: true, documentElement: { lang: 'zh-Hans' } }
+            globalThis.matchMedia = () => ({ matches: false })
+            globalThis.location = { pathname: '', search: '' }
+            globalThis.history = { replaceState() {} }
+            const asked = [], answers = {}
+            globalThis.fetch = async (path, { body }) => { const name = path.split('/').pop().split('?')[0]; asked.push([name, JSON.parse(body)]); return { json: async () => answers[name]?.() ?? { ok: true, result: {} } } }
+            const { desk, followTop } = await import('./state.js'), actions = await import('./actions.js')
+            const paper = (id, more = {}) => ({ id, now: 'v1', versions: [{ id: 'v1', card: 'c', choice: 'm', idea: '猫', prompt: 'safe, a cat', written_by: 'this computer', state: 'done', picture: 'a.png', settings: {}, touched: [], given_back: {}, ...more }] })
+            desk.cards = [desk.card = { id: 'c', settings: [], takes: { idea: 'words' }, model: 'm', models: [{ id: 'm', reads: ['en'] }, { id: 'other', reads: [] }] }]
+    """
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_words_on_an_empty_sheet_are_there_again_on_the_next_one(self):
+        code = self.ROOM + """
+            answers.read_sheet = () => ({ ok: true, result: paper('a') })
+            Object.assign(desk, { words: '雪地里的狐狸', unsent: true })
+            await actions.lift('a')
+            actions.newSheet()
+            const seen = [desk.words]
+            actions.newSheet()
+            console.log(JSON.stringify([...seen, desk.words]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), ["雪地里的狐狸", ""])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_words_under_a_picture_can_become_a_picture_of_their_own(self):
+        code = self.ROOM + """
+            Object.assign(answers, { draw: () => ({ ok: true, result: { sheet: 'b' } }), read_sheet: () => ({ ok: true, result: paper('b') }) })
+            desk.sheet = paper('a')
+            followTop()
+            desk.next = ' 雪地里的狐狸 '
+            await actions.drawNew()
+            console.log(JSON.stringify(asked.filter(([name]) => name === 'draw').map(([, { idea, card, sheet }]) => [idea, card, sheet])))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [["雪地里的狐狸", "c", ""]])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_only_words_the_model_cannot_read_count_as_unread(self):
+        code = self.ROOM + """
+            const { isUnread, rating } = await import('./english.js')
+            const one = more => isUnread(paper('a', { written_by: '', ...more }).versions[0])
+            console.log(JSON.stringify([
+              one({ prompt: 'safe, 雪地里的狐狸' }), one({ prompt: 'safe, a sign with the words "老王"' }), one({ prompt: '雪地里的狐狸', choice: 'other' }), one({ prompt: '雪地里的狐狸', wrote: true }),
+              rating('safe, a cat'), rating('a safe, a cat')
+            ]))
+            process.exit(0)
+        """
+        self.assertEqual(self.played(code), [True, False, False, False, "safe, ", ""])
+
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_finds_the_card_somebody_means(self):
         """The rule in the browser and the one that `cards/test_wishes.py` measures the words with say the same."""

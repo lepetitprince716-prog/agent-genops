@@ -104,6 +104,7 @@
  "desk.none": "不用",
  "desk.teach": "教它畫成你的樣子",
  "desk.change_it": "照著改",
+ "desk.draw_new": "畫成新的一張",
  "desk.redraw_all": "整張重畫",
  "desk.first_this": "先做「{card}」",
  "desk.lacks": "第一次先下載 {size}",

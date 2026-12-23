@@ -104,6 +104,7 @@
  "desk.none": "None",
  "desk.teach": "Teach your own",
  "desk.change_it": "Change it",
+ "desk.draw_new": "Draw it as a new picture",
  "desk.redraw_all": "Redraw it all",
  "desk.first_this": "First: {card}",
  "desk.lacks": "First, get {size}",

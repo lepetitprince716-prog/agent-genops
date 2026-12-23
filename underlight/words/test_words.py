@@ -36,7 +36,16 @@ class Reading(unittest.TestCase):
         self.assertEqual(known_words("下雨的晚上，龙猫"), [("下雨", "rain"), ("晚上", "night"), ("龙猫", "Totoro")])
 
     def test_traditional_chinese_finds_the_same_words(self):
-        self.assertEqual(known_words("雜貨店前的龍貓跳廣場舞"), [("雜貨店", "small grocery shop"), ("龍貓", "Totoro"), ("跳廣場舞", "dancing together in a public square")])
+        self.assertEqual(known_words("雜貨店前的龍貓跳廣場舞"), [("雜貨店前", "in front of the small grocery shop"), ("龍貓", "Totoro"), ("跳廣場舞", "dancing together in a public square")])
+
+    def test_where_a_thing_is_belongs_to_the_thing(self):
+        for words, place in {
+            "雪の上で眠る狐": ("雪の上", "on the snow"), "箱の中を見る": ("箱の中", "in the box"), "我在桌子下面": ("桌子下面", "under the table"), "一只蹲在水坑边的猫": ("水坑边", "beside the puddle"),
+            "집 앞에서": ("집 앞", "in front of the house"), "清水寺の前で": ("清水寺の前", "in front of Kiyomizu temple"),
+        }.items():
+            self.assertIn(place, known_words(words), words)
+        for words in ("小熊穿上衣服", "夏の前の朝", "狗跑下山", "晚上下雨后"):
+            self.assertFalse([its for _, its in known_words(words) if its.startswith(("on ", "in ", "under ", "behind "))], words)
 
     def test_one_syllable_of_korean_counts_only_as_a_word(self):
         self.assertEqual(known_words("비가 오고 용이 산에"), [("비가 오", "raining"), ("용", "dragon"), ("산", "mountain")])
@@ -66,6 +75,14 @@ class Reading(unittest.TestCase):
 
 
 class English(unittest.TestCase):
+    def test_a_thing_comes_back_to_the_place_where_it_was(self):
+        for words, given, wanted in (
+            ("白い狐が雪の上で眠っている", "A white fox sleeps under the snow", "A white fox sleeps on the snow"), ("一只黑猫蹲在古井边", "A black cat crouches in an old well", "A black cat crouches beside an old well"),
+            ("숲속 오두막 앞에서 기타를 치는 곰", "A bear playing the guitar in a wooden cabin in the forest", "A bear playing the guitar in front of a wooden cabin in the forest"),
+            ("机の上の猫", "A cat on a desk", "A cat on a desk"),
+        ):
+            self.assertEqual(self.said(words, given)[0], wanted)
+
     def said(self, words, *given):
         ask, asked = answers(*given)
         return in_english(words, ask), asked

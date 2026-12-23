@@ -220,5 +220,11 @@
  "皇冠": "crown", "团扇": "round silk fan", "玩具": "toy", "布娃娃": "rag doll", "娃娃": "doll", "毛线球": "ball of yarn", "足球": "football", "篮球": "basketball", "南瓜灯": "jack-o'-lantern", "除夕": "Chinese New Year's Eve", "元宵节": "Lantern Festival", "圣诞": "Christmas",
  "早晨": "morning", "午后": "afternoon", "半夜": "late at night", "天亮": "daybreak",
  "小灯": "small lamp", "分吃": "sharing", "上空": "above", "从城市上空": "above the city", "鼻子贴": "with the nose pressed against", "放飞": "letting fly up", "燃烧": "burning", "老大": "boss", "台风天": "typhoon weather", "抓紧": "holding on tight to", "两个": "two", "坐着": "sitting",
- "站着": "standing", "满桌": "all over the table", "第一次": "for the first time", "忘记": "forgetting", "等": "waiting"
+ "站着": "standing", "满桌": "all over the table", "第一次": "for the first time", "忘记": "forgetting", "等": "waiting",
+ "牵着水牛": "leading a water buffalo", "牵着牛": "leading an ox", "牵着马": "leading a horse", "牵着狗": "walking a dog", "牵着羊": "leading a goat", "牵着骆驼": "leading a camel", "大海螺": "big conch shell", "秃头": "bald", "老花镜": "reading glasses", "蒲扇": "palm-leaf fan", "摇着蒲扇": "waving a palm-leaf fan", "竹椅": "bamboo chair",
+ "缠住": "wrapping around", "劈下来": "striking down", "爬楼梯": "climbing the stairs", "满头大汗": "dripping with sweat", "游乐场": "amusement park", "杂草": "weeds", "杂草丛生": "overgrown with weeds", "古井边": "beside an old well", "井边": "beside a well", "雪山脚下": "at the foot of a snowy mountain", "塔下": "at the foot of a tower", "贴在耳边": "held to the ear",
+ "风吹起": "blown by the wind", "随风飘": "drifting in the wind", "飘扬": "fluttering", "一大堆": "big pile of", "包裹": "parcels", "挥舞": "swinging", "敲鼓": "beating a drum", "踢球": "kicking a ball", "捡": "picking up", "拾贝壳": "picking up seashells", "摘苹果": "picking apples", "摘葡萄": "picking grapes",
+ "采茶": "picking tea leaves", "擦窗": "cleaning a window", "切菜": "chopping vegetables", "烤面包": "baking bread", "劈柴": "chopping firewood", "捂着嘴": "covering the mouth", "挤在": "squeezed together", "比武": "sparring", "撑筏": "poling a raft", "翻书": "leafing through a book", "喂鱼": "feeding fish",
+ "迷路": "lost", "漂在": "floating", "悬在": "hanging in the air", "映在": "reflected", "洒在": "falling on", "照在": "shining on", "落在": "landing on", "结满": "heavy with", "篱笆": "fence", "水壶": "kettle", "热水瓶": "thermos flask", "搪瓷杯": "enamel mug",
+ "候车室": "waiting room", "渡口": "ferry landing", "缝衣": "sewing clothes", "缝一件": "sewing a", "缝着": "sewing", "拉着手": "holding hands", "背着手": "with hands clasped behind the back"
 }

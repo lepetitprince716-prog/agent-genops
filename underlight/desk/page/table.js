@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
 import { desk, drawnFromWords, filmOf, isWall, nameOf, onlyWords, pictureAt, show, top, view } from './state.js'
-import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
+import { askForLight, changePlace, dismiss, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { valueOf } from './dials.js'
 import { isStrip, strip } from './rulers.js'
@@ -30,6 +30,7 @@ import { film, keepFrame } from './clip/film.js'
 import { movesOver } from './clip/moves.js'
 import { rowOver } from './clip/row.js'
 import { keepOver } from './clip/keep.js'
+import { isUnread } from './english.js'
 import { cardOf, hold, liesBeside, save, take, takes, toolOn } from './taking.js'
 
 const WIDE = 1216 / 832
@@ -178,13 +179,15 @@ function lampOver(version, name) {
 
 /** The picture grows without the sheet being laid again. */
 function follow(version) {
-  const { share = 0, since = Date.now(), began = 0, expected = 0, preview, doing } = progressOf(version) ?? {}
+  const its = progressOf(version), unread = isUnread(version)
+  if (its && unread) its.since = Date.now()  // the seconds of a drawing begin when its words are read
+  const { share = 0, since = Date.now(), began = 0, expected = 0, preview, doing } = its ?? {}
   const seconds = (Date.now() - since) / 1000
   const left = share - began > .08 ? seconds * (1 - share) / (share - began) : expected * (1 - began) - seconds
   const run = stage.querySelector('.run')
   run.style.setProperty('--share', share)
   run.setAttribute('aria-valuenow', Math.round(share * 100))
-  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : [doing && say(doing), timeLeft(left)].filter(Boolean).join('  ')
+  stage.querySelector('.left').textContent = version.state === 'waiting' ? say('desk.in_line') : unread ? say('words.doing') : [doing && say(doing), timeLeft(left)].filter(Boolean).join('  ')
   const growing = stage.querySelector('.growing')
   if (growing && preview && growing.dataset.number !== String(preview)) {
     growing.dataset.number = preview
@@ -228,7 +231,7 @@ function showNotes() {
       h('button', { type: 'button', class: 'key', onclick: () => reply(question, { yes: true }) }, say('desk.yes')),
       h('button', { type: 'button', class: 'key low', onclick: () => reply(question, { yes: false }) }, say('desk.no'))))),
     asked && h('div', { class: 'asks-you', role: 'group' }, ...askedBy(asked)),
-    trouble && h('div', { class: 'note', role: 'alert' }, ...troubled(trouble), h('button', { type: 'button', class: 'key low', onclick: () => { desk.trouble = null; show() } }, say('desk.close')))
+    trouble && h('div', { class: 'note', role: 'alert' }, ...troubled(trouble), h('button', { type: 'button', class: 'key low', onclick: dismiss }, say('desk.close')))
   ])
 }
 

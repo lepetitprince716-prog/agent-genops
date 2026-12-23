@@ -132,3 +132,8 @@
   :lang(en) .own .head h2 { display: none }
   .words .from img { width: 48px; height: 48px }
 }
+.rest .words .offer.hushed { grid-template-columns: 146px 1fr; padding: 6px 0; background: none; box-shadow: none; color: var(--here) }
+.rest .words .offer.hushed .pair { grid-area: 1 / 1 / 4 / 2 }
+.rest .words .offer.hushed h3 { grid-area: 1 / 2; align-self: end }
+.rest .words .offer.hushed p { grid-area: 2 / 2; align-self: start; color: var(--quiet) }
+.rest .words .offer.hushed:hover { background: color-mix(in srgb, var(--here) 8%, transparent) }

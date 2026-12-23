@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from .names import names_in
+from .places import with_places
 
 Language = Literal["zh", "ja", "ko"]
 HERE = Path(__file__).resolve().parent
@@ -79,7 +80,7 @@ def _known_in(words: str, its: Language) -> list[tuple[str, str]]:
     places = {match.start(): (match[0], english[match[0]]) for match in _known(its)[0].finditer(text)} | people
     if its == "zh":
         places |= _one_sign_before(text, places)
-    found = {words[at:at + len(word)]: its_english for at, (word, its_english) in sorted(places.items())}
+    found = {words[at:at + len(word)]: its_english for at, (word, its_english) in sorted(with_places(text, its, places).items())}
     return [*found.items()]
 
 

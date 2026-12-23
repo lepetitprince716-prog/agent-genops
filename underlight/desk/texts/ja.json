@@ -104,6 +104,7 @@
  "desk.none": "なし",
  "desk.teach": "自分の画風を教える",
  "desk.change_it": "これで直す",
+ "desk.draw_new": "新しい一枚として描く",
  "desk.redraw_all": "全体を描き直す",
  "desk.first_this": "先に「{card}」",
  "desk.lacks": "初回に {size} 取得",
