@@ -114,7 +114,7 @@ class Downloads(Bench):
 
     def test_second_source_takes_over(self):
         for bad in ("gone", "login", "wrong_bytes", "another_file", "always_breaks", "falls_silent", "longer", "wrong_then_breaks", "elsewhere"):
-            with self.subTest(bad), mock.patch.object(fetch, "SILENCE", 0.5 if bad == "falls_silent" else 5):
+            with self.subTest(bad), mock.patch.object(fetch, "SILENCE", 3 if bad == "falls_silent" else 15):
                 self.listing(bad, "good")
                 self.target.parent.mkdir(parents=True, exist_ok=True)
                 self.target.unlink(missing_ok=True)

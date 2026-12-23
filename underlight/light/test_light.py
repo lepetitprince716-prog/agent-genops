@@ -210,7 +210,7 @@ class MissingModelTest(unittest.TestCase):
                 with mock.patch.object(desk, "missing", return_value=[{"name": "depth.safetensors", "bytes": 1_300_000_000}]):
                     answer = operations.run("take_lamp", {"sheet": paper.id}, call)
                 self.assertEqual(answer["trouble"]["code"], "model_missing", answer)
-                self.assertIn("depth.safetensors", answer["trouble"]["say"])
+                self.assertIn("Depth Anything 3", answer["trouble"]["say"], "people know a model by its name, not by its file")
                 self.assertEqual(answer["trouble"]["repairs"][0]["do"], "get_ready")
 
 
