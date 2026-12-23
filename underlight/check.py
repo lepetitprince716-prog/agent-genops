@@ -1,7 +1,9 @@
-"""Run the tests of every part at once: `python underlight/check.py [part ...]`.
+"""Run the tests of every part at once: `python underlight/check.py [--share 1/2] [part ...]`.
 
 A part's `test_*.py` files are found in its packages. A `tests` folder with a `__main__.py` brings its own runner.
+`--share 1/2` takes every second suite, so that two computers do the work of one.
 """
+import argparse
 import os
 import re
 import subprocess
@@ -44,12 +46,23 @@ def run(suite: tuple[str, Path, list[str]]) -> tuple[str, float, bool, str]:
     return name, time.monotonic() - began, code == 0 and not re.search(r"^Ran 0 tests", text, re.MULTILINE), text
 
 
+def share(text: str) -> slice:
+    mine, of = (int(number) for number in text.split("/"))
+    if not 1 <= mine <= of:
+        raise ValueError(text)
+    return slice(mine - 1, None, of)
+
+
 def main() -> int:
     sys.stdout.reconfigure(errors="backslashreplace")
-    parts = sys.argv[1:] or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
+    asked = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    asked.add_argument("parts", nargs="*", metavar="part")
+    asked.add_argument("--share", type=share, default=slice(None), metavar="1/2")
+    asked = asked.parse_args()
+    parts = asked.parts or sorted({p.relative_to(HERE).parts[0] for p in HERE.glob("*/**/test_*.py")})
     failed = []
     with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 2)) as pool:
-        for name, seconds, good, text in pool.map(run, [suite for part in parts for suite in suites(part)]):
+        for name, seconds, good, text in pool.map(run, [suite for part in parts for suite in suites(part)][asked.share]):
             print(f"{'ok  ' if good else 'FAIL'} {name:12} {seconds:5.1f} s  {(text.strip().splitlines() or [''])[-1]}", flush=True)
             if not good:
                 failed.append(name)

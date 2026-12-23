@@ -460,9 +460,12 @@ class FirstStart(Bench):
 
     def test_who_has_the_plain_moss_already_is_not_made_to_load_the_fast_one(self):
         for file in lists.files("moss"):
+            # Windows writes every zero of a file that is made longer, which here would be twelve gigabytes.
+            small = mock.patch.dict(file, bytes=10)
+            small.start()
+            self.addCleanup(small.stop)
             (self.models / file["folder"]).mkdir(parents=True, exist_ok=True)
-            with (self.models / file["folder"] / file["name"]).open("wb") as whole:
-                whole.truncate(file["bytes"])
+            (self.models / file["folder"] / file["name"]).write_bytes(bytes(file["bytes"]))
         found = self.proposed(["painterly"], 16, 64)
         self.assertEqual((found["base"]["id"], found["base"]["bytes_to_download"]), ("moss", 0))
         self.assertIn("paintings", found["base"]["why"])
