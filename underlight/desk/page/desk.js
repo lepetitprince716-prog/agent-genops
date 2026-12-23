@@ -10,6 +10,7 @@ import './table.js'
 import './sheets.js'
 import './tasks.js'
 import './drawer.js'
+import './training/mount.js'
 
 async function open() {
   const asked = new URLSearchParams(location.search).get('language')

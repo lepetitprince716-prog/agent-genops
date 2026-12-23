@@ -13,8 +13,8 @@ ALWAYS = "Underlight Sketchiii" + "".join(map(chr, range(0x20, 0x7F))) + "，。
 
 
 def letters() -> set[str]:
-    texts = [json.loads(path.read_text(encoding="utf-8")) for path in (HERE / "texts").glob("*.json")]
-    return set(ALWAYS) | {letter for known in texts for key, text in known.items() if key.startswith("desk.title.") for letter in text}
+    texts = [json.loads(path.read_text(encoding="utf-8")) for part in ("desk", "training") for path in (HERE.parent / part / "texts").glob("*.json")]
+    return set(ALWAYS) | {letter for known in texts for key, text in known.items() if ".title." in key for letter in text}
 
 
 if __name__ == "__main__":
