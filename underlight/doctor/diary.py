@@ -10,13 +10,15 @@ import threading
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import Callable, Literal, TypeVar
 
 _SAID = (
     re.compile(r"Cannot import (?P<path>.+?) module for custom nodes: (?P<said>.*)"),
     re.compile(r"Failed to execute startup-script: (?P<path>.+?) / (?P<said>.*)"),
     re.compile(r"Error while calling comfy_entrypoint in (?P<path>.+?): (?P<said>.*)"),
 )
+T = TypeVar("T")
+_writing = threading.Lock()
 NOTE = Path(__file__).resolve().parents[1] / ".state" / "start.json"
 
 
@@ -37,7 +39,7 @@ class Start:
 
 def read() -> Start | None:
     try:
-        return Start(**json.loads(NOTE.read_text(encoding="utf-8")))
+        return Start(**json.loads(_patiently(lambda: NOTE.read_text(encoding="utf-8"))))
     except (OSError, ValueError, TypeError):
         return None
 
@@ -69,6 +71,7 @@ def _follow(start: Start) -> None:
         _look(start)
         server = getattr(getattr(sys.modules.get("server"), "PromptServer", None), "instance", None)
         if hasattr(server, "port"):
+            _hear(start)
             start.state, start.loading, start.good = "up", "", list(packs(start.folders))
             write(start)
         time.sleep(0.02)
@@ -118,10 +121,22 @@ def _hear(start: Start) -> None:
 
 
 def write(start: Start) -> None:
-    try:
-        NOTE.parent.mkdir(exist_ok=True)
-        draft = NOTE.with_name(f"start.{os.getpid()}.new")
-        draft.write_text(json.dumps(asdict(start), ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(draft, NOTE)
-    except OSError:
-        pass
+    # The thread that follows the start and the end of the process may both write.
+    with _writing:
+        try:
+            NOTE.parent.mkdir(exist_ok=True)
+            draft = NOTE.with_name(f"start.{os.getpid()}.new")
+            draft.write_text(json.dumps(asdict(start), ensure_ascii=False, indent=1), encoding="utf-8")
+            _patiently(lambda: os.replace(draft, NOTE))
+        except OSError:
+            pass
+
+
+def _patiently(act: Callable[[], T]) -> T:
+    """Windows refuses a file for a moment while another program has it open."""
+    for _ in range(10):
+        try:
+            return act()
+        except PermissionError:
+            time.sleep(0.02)
+    return act()

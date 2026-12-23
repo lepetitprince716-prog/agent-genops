@@ -1,12 +1,16 @@
 import json
 import os
+import subprocess
+import sys
+import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from underlight.doctor import diary, silent, starting
 from underlight.doctor.faults import broken, faults
-from underlight.doctor.process import process_began
+from underlight.doctor.process import _age, process_began
 from underlight.doctor.stage import Stage
 
 SAMPLES = json.loads(Path(__file__).with_name("samples").joinpath("comfyui_0_49.json").read_text(encoding="utf-8"))
@@ -82,6 +86,43 @@ class Starting(Stage):
             left = {path.name for path in self.bench.packs.iterdir()}
             self.assertEqual({"weather-nodes.disabled", "a-weather-nodes.disabled", "underlight-sketchiii"}, left)
 
+    def test_a_pack_that_ends_the_start_after_the_note_began_is_found_too(self):
+        # Linux gives folders in no fixed order, so our note may begin before the pack that ends the start.
+        (self.bench.packs / "z-nodes").mkdir()
+        (self.bench.packs / "z-nodes" / "__init__.py").write_text("", encoding="utf-8")
+        (self.bench.packs / "z-nodes" / "prestartup_script.py").write_text("import os\n\nos._exit(3)\n", encoding="utf-8")
+        self.start()
+        self.assertIn("start_broke_off", self.codes())
+        answer = self.do("repair", id="start_broke_off")
+        self.assertEqual(answer["result"]["state"], "repaired", answer)
+        self.assertTrue((self.bench.packs / "z-nodes.disabled").is_dir())
+
+    def test_a_pack_that_fails_just_before_the_door_opens_is_noted(self):
+        folder = str(self.bench.packs)
+        log = SimpleNamespace(logs=[{"m": f"Cannot import {os.path.join(folder, 'weather-nodes')} module for custom nodes: No module named 'x'\n"}])
+        up = SimpleNamespace(PromptServer=SimpleNamespace(instance=SimpleNamespace(port=1)))
+        note = diary.Start(folders=[folder])
+        with mock.patch.dict(sys.modules, {"app.logger": log, "server": up}), mock.patch.object(diary, "_look"):
+            diary._follow(note)
+        self.assertEqual((diary.read().state, diary.read().failed), ("up", {"weather-nodes": "No module named 'x'"}))
+
+    def test_two_writers_never_spoil_the_note(self):
+        note = diary.Start(failed={str(n): "x" * 200 for n in range(50)})
+
+        def write() -> None:
+            for _ in range(40):
+                diary.write(note)
+
+        writers = [threading.Thread(target=write) for _ in range(4)]
+        for writer in writers:
+            writer.start()
+        for writer in writers:
+            writer.join()
+        note.state = "ended"
+        diary.write(note)
+        self.assertEqual(diary.read(), note)
+        self.assertEqual([path.name for path in diary.NOTE.parent.iterdir()], [diary.NOTE.name])
+
     def test_the_reason_is_told(self):
         with broken("pack_stops_start", self.bench):
             self.start()
@@ -115,8 +156,29 @@ class Starting(Stage):
         self.assertTrue((self.bench.packs / "slow-nodes").is_dir())
 
     def test_a_process_is_known_by_when_it_began(self):
-        self.assertLess(abs(time.time() - process_began(os.getpid())), 600)
+        began = time.time()
+        process = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE)
+        self.addCleanup(process.stdin.close)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        time.sleep(2)
+        self.assertLess(abs(process_began(process.pid) - began), 1)
+        process.kill()
+        process.wait()
+        self.assertIsNone(process_began(process.pid))
         self.assertIsNone(process_began(0))
+
+    def test_a_number_that_another_program_has_now_is_not_our_start(self):
+        diary.write(diary.Start(pid=os.getpid(), began=time.time() - 9000, since=time.time(), folders=[str(self.bench.packs)]))
+        self.assertIn("start_broke_off", self.codes())
+        with mock.patch.object(starting.os, "kill") as kill:
+            starting._close(os.getpid(), time.time() - 9000)
+        kill.assert_not_called()
+
+    def test_a_line_of_proc_is_read(self):
+        line = "4242 (python (3) x) {} 1 4242 4242 0 -1 4194304 100 0 0 0 5 1 0 0 20 0 1 0 12000 1000 50 18446744073709551615\n"
+        self.assertEqual(_age(line.format("S"), 150.0, 100), 30.0)
+        self.assertIsNone(_age(line.format("Z"), 150.0, 100))
 
 
 def _history(sample: dict, root: Path) -> dict:

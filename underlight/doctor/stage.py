@@ -40,19 +40,21 @@ known.add_argument("--whitelist-custom-nodes", nargs="+", default=[])
 known.add_argument("--quick-test-for-ci", action="store_true")
 known.add_argument("--disable-auto-launch", action="store_true")
 args = known.parse_args()
-packs = [Path(folder, name) for folder in folder_paths.get_folder_paths("custom_nodes") for name in os.listdir(folder)]
+packs = [Path(folder, name) for folder in folder_paths.get_folder_paths("custom_nodes") for name in sorted(os.listdir(folder))]
 packs = [p for p in packs if not p.name.endswith(".disabled") and not (args.disable_all_custom_nodes and p.name not in args.whitelist_custom_nodes)]
 
 
-def run(path, key):
+def run(path, key, kept=True):
     spec = importlib.util.spec_from_file_location(key, path)
-    module = sys.modules[key] = importlib.util.module_from_spec(spec)
+    module = importlib.util.module_from_spec(spec)
+    if kept:
+        sys.modules[key] = module
     spec.loader.exec_module(module)
 
 
 for pack in packs:
     if (pack / "prestartup_script.py").exists():
-        run(pack / "prestartup_script.py", str(pack / "prestartup_script"))
+        run(pack / "prestartup_script.py", str(pack / "prestartup_script"), kept=False)
 for pack in packs:
     try:
         run(pack / "__init__.py" if pack.is_dir() else pack, str(pack).replace(".", "_x_"))

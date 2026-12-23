@@ -27,7 +27,7 @@ def start(around: Around) -> Iterator[Wrong]:
     seen, packs = around.start, around.packs
     if around.last is None or seen is None:
         return
-    alive = _alive(seen.pid) and seen.state == "starting"
+    alive = seen.state == "starting" and _same(seen.pid, seen.began)
     if seen.state == "up":
         if fresh := [name for name in packs if name not in seen.good]:
             yield mendable("packs_not_tried", "stops", packs=", ".join(fresh))
@@ -42,7 +42,7 @@ def start(around: Around) -> Iterator[Wrong]:
 
 @check("port", "closed")
 def port(around: Around) -> Iterator[Wrong]:
-    if around.last is None or around.start and _alive(around.start.pid):
+    if around.last is None or around.start and _same(around.start.pid, around.start.began):
         return
     address = urlsplit(around.last.url)
     if _taken(address.hostname, address.port):
@@ -54,7 +54,7 @@ def let_it_start(around: Around, wrong: Wrong) -> Done:
     """Tries the start without the packs that stop it, finding them one by one, and puts them aside once it gets through."""
     until = time.monotonic() + LONGEST_REPAIR
     seen, packs, guilty = around.start, dict(around.packs), {}
-    if seen and seen.state == "starting" and _alive(seen.pid):
+    if seen and seen.state == "starting":
         _close(seen.pid, seen.began)
 
     def attempt(names: list[str]) -> Tried:
@@ -112,10 +112,14 @@ def _alive(pid: int) -> bool:
     return process_began(pid) is not None
 
 
-def _close(pid: int, noted: float) -> None:
+def _same(pid: int, noted: float) -> bool:
     # The number of a process that is gone may belong to another program by now; the time it began tells them apart.
     began = process_began(pid)
-    if began is None or not began <= noted + 1 or noted - began > 300:
+    return began is not None and (began == 0 or began <= noted + 1 and noted - began <= 300)
+
+
+def _close(pid: int, noted: float) -> None:
+    if not process_began(pid) or not _same(pid, noted):
         return
     os.kill(pid, 15)
     for _ in range(50):

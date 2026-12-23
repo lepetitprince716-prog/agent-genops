@@ -53,7 +53,7 @@ class Looking(Stage):
         with broken("model_missing", self.bench), broken("settings_damaged", self.bench), broken("pack_stops_start", self.bench):
             self.start()
             told = self.do("check_computer")
-        self.assertEqual([one["code"] for one in told["result"]["wrong"]], ["pack_stops_start", "model_missing", "settings_damaged"])
+        self.assertEqual([one["code"] for one in told["result"]["wrong"]], ["pack_stops_start", "model_missing", "settings_damaged"], told["result"]["fine"])
         self.assertEqual(told["next"]["with"], {"id": "pack_stops_start:weather-nodes"})
 
     def test_an_ai_reads_the_same_as_the_person(self):

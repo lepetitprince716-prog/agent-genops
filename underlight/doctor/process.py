@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 
 _STILL_ACTIVE = 259
 _SINCE_1601 = 11644473600
@@ -13,9 +14,13 @@ def process_began(pid: int) -> float | None:
     if os.name != "nt":
         try:
             os.kill(pid, 0)
-            return os.stat(f"/proc/{pid}").st_mtime if os.path.isdir(f"/proc/{pid}") else 0.0
+            if not os.path.isdir("/proc/self"):
+                return 0.0
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as stat, open("/proc/uptime", encoding="utf-8") as uptime:
+                age = _age(stat.read(), float(uptime.read().split()[0]), os.sysconf("SC_CLK_TCK"))
         except OSError:
             return None
+        return None if age is None else time.time() - age
     import ctypes
     from ctypes import wintypes
 
@@ -33,3 +38,10 @@ def process_began(pid: int) -> float | None:
         return ((times[0].dwHighDateTime << 32) + times[0].dwLowDateTime) / 1e7 - _SINCE_1601
     finally:
         kernel.CloseHandle(handle)
+
+
+def _age(stat: str, uptime: float, ticks: int) -> float | None:
+    """Seconds since a process began, from its line in /proc. None when it has ended and only its parent has not noticed."""
+    # The date of the folder /proc/<pid> is when somebody first looked, not when the process began.
+    state, *numbers = stat.rpartition(")")[2].split()
+    return None if state in "ZX" else uptime - int(numbers[18]) / ticks
