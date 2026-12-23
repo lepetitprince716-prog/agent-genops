@@ -76,7 +76,7 @@ def tried(comfyui: Path, part: str, port: int, with_tests: bool) -> list[str]:
             said = log.read_text("utf-8", "replace")
             if broken := [line for line in said.splitlines() if placing.PIECE in line and ("IMPORT FAILED" in line or "File " in line or "Error" in line)]:
                 wrong.append("\n".join(broken[:20]))
-        if with_tests and (missed := _own_tests(base / "tests" / "underlight", part)):
+        if with_tests and (missed := _own_tests(comfyui, base / "tests" / "underlight", part)):
             wrong.append(missed)
     return wrong
 
@@ -112,12 +112,12 @@ def _page(port: int) -> bytes:
         return answer.read()
 
 
-def _own_tests(piece: Path, part: str) -> str:
-    """The tests say `underlight`, so the piece they run in has that name."""
+def _own_tests(comfyui: Path, piece: Path, part: str) -> str:
+    """The tests say `underlight`, so the piece they run in has that name. With ComfyUI beside them those of its nodes run too."""
     Piece.of([part], tests=True).write(piece)
     if not [*(piece / part).rglob("test_*.py"), *(piece / part).glob("**/tests/__main__.py")]:
         return ""
-    done = subprocess.run([sys.executable, "-B", str(piece / "check.py"), part], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=_TESTS)
+    done = subprocess.run([sys.executable, "-B", str(piece / "check.py"), part], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=_TESTS, env={**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (str(comfyui), os.environ.get("PYTHONPATH"))))})
     return "" if done.returncode == 0 else (done.stdout + done.stderr)[-15000:]
 
 

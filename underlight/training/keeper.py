@@ -132,9 +132,7 @@ class Keeper:
             elif given_up := state.given_up(run.eased):
                 # With other programs closed the same training may fit all the same.
                 trouble = Trouble("training_out_of_memory_anyway", Repair("train_ways", again.given), again, **trouble.facts, eased=given_up)
-        # `told` leaves out what this process cannot do, and no operation is loaded here. Whoever shows it decides.
-        ways_out = [{"do": repair.do, "with": repair.given} for repair in trouble.repairs]
-        state.change_run(self.place, state="failed", trouble=trouble.told("en") | {"repairs": ways_out}, failed_at=run.step)
+        state.change_run(self.place, state="failed", trouble=trouble.told("en"), failed_at=run.step)
         return "failed", ""
 
     def _run(self, command: trainers.Command, part: int, begins: int, log: Path) -> tuple[int, str, str]:

@@ -17,7 +17,18 @@ HERE = Path(__file__).resolve().parent
 LIMIT = 480
 # Suites run side by side, so none of them may take every core for its arithmetic.
 THREADS = dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"), "2")
-WATCHED = "import faulthandler, sys, unittest; faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True); unittest.main(module=None)"
+WATCHED = """
+import faulthandler, sys, unittest
+faulthandler.dump_traceback_later(int(sys.argv.pop(1)), exit=True)
+class Loader(unittest.TestLoader):
+    # A file that needs ComfyUI says so while it is imported. Named one by one, unittest would take that for a fault.
+    def loadTestsFromName(self, name, module=None):
+        try:
+            return super().loadTestsFromName(name, module)
+        except unittest.SkipTest as why:
+            return self.suiteClass([type("Skipped", (unittest.TestCase,), {"test_file": unittest.skip(f"{name}: {why}")(lambda self: None)})("test_file")])
+unittest.main(module=None, testLoader=Loader())
+"""
 # These take minutes and run beside their part instead of in it.
 APART = ("cards/tour",)
 

@@ -10,7 +10,7 @@ from typing import Any
 from .. import canvas
 from ..cards import laying, shelf
 from ..hub import Call, Trouble, texts
-from ..models import catalogue, link, listed_now, told_size
+from ..models import catalogue, files, link, listed_now, told_size
 from . import needs
 from .carried import MARK
 from .clean import Cleaner
@@ -39,11 +39,11 @@ def one_of_ours(call: Call, card: shelf.Card, choice: shelf.Choice) -> dict[str,
         if node.get("type") == "LoadImage" and node.get("widgets_values", [None])[0] == "":
             node["widgets_values"][0] = _STAND_IN
     kinds = sorted({node["type"] for node in _nodes(document) if str(node.get("type", "")).startswith("Underlight")})
-    return with_needs(call, document, call.say(f"card.{card.id}.name"), call.say("workshop.given.ours", nodes=", ".join(kinds), page=_PAGE, part=card.part) if kinds else "")
+    return with_needs(call, document, call.say(f"card.{card.id}.name"), call.say("workshop.given.ours", nodes=", ".join(kinds), page=_PAGE, part=card.part) if kinds else "", choice.loads(files(choice.model)) if choice.model else [])
 
 
-def with_needs(call: Call, document: dict[str, Any], name: str, nodes: str) -> dict[str, Any]:
-    """What the workflow needs, named twice: on each node that loads a model, in the words ComfyUI's editor offers the download by, and on a note beside the sheet."""
+def with_needs(call: Call, document: dict[str, Any], name: str, nodes: str, silent: list[dict[str, Any]] = []) -> dict[str, Any]:
+    """What the workflow needs, named twice: on each node that loads a model, in the words ComfyUI's editor offers the download by, and on a note beside the sheet. `silent` are files a node finds by itself."""
     known, found = {file["name"]: file for file in catalogue()["files"].values()}, {}
     for node in _nodes(document):
         values = node.get("widgets_values")
@@ -51,7 +51,7 @@ def with_needs(call: Call, document: dict[str, Any], name: str, nodes: str) -> d
             if isinstance(value, str) and (file := known.get(value)):
                 found[value] = file
                 node.setdefault("properties", {}).setdefault("models", []).append({"name": value, "url": _way(file), "directory": file["folder"], "hash": file["sha256"], "hash_type": "SHA256"})
-    models = [f"- [{file['name']}]({_way(file)}) {told_size(file['bytes'])}: models/{file['folder']}" for file in found.values()]
+    models = [f"- [{file['name']}]({_way(file)}) {told_size(file['bytes'])}: models/{file['folder']}" for file in {**found, **{file["name"]: file for file in silent}}.values()]
     said = "\n\n".join(part for part in (f"**{name}**", nodes, "\n".join((call.say("workshop.given.models"), "", *models)) if models else "") if part)
     if nodes or models:
         document["nodes"].append(_note(document, said))

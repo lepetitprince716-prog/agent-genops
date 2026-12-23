@@ -570,9 +570,9 @@ class Giving(Bench):
                     named = {model["name"]: model for node in nodes for model in node["properties"].get("models", ())}
                     graph = card.graph(choice, {})
                     self.assertEqual(sorted(node["class_type"] for name, node in graph.items()), sorted(node["class_type"] for node in job.read(document, self.nodes).graph.values()))
-                    for file in models.files(choice.model) if choice.model else ():
+                    for file in choice.loads(models.files(choice.model)) if choice.model else ():
+                        self.assertIn(file["name"], note)
                         if any(file["name"] in node["inputs"].values() for node in graph.values()):
-                            self.assertIn(file["name"], note)
                             self.assertTrue(named[file["name"]]["url"].startswith("https://"))
                     self.assertIn(f"take {card.part} ", note)
                     self.assertNotIn(str(self.root), text)
