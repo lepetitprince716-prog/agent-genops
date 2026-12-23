@@ -26,8 +26,9 @@ def things_in_words(stage: Stage, shares: dict[str, float]) -> str:
         one, noun = seen[name], nouns[name]
         how = "" if one.figure or not noun else _wall(stage, one) if one.thing.shape == "wall" else _how(stage, one, standing)
         if how:
-            many = _many(noun) and one.thing.shape != "stairs"
-            lines.append(f"{_first(noun, noun in name)}{_where(stage, one)} {how if not many else re.sub(r'^(stand|hang|run|close)s', r'\1', how)}")
+            if _many(noun) and one.thing.shape != "stairs":
+                how = re.sub(r"^(stand|hang|run|close)s", r"\1", how)
+            lines.append(f"{_first(noun, noun in name)}{_where(stage, one)} {how}")
             told.add(name)
     for name, one in seen.items():
         under = next((other for other in seen if other.casefold() == one.thing.on.casefold()), "") if one.thing.on else ""
