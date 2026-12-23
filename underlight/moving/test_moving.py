@@ -11,6 +11,8 @@ from underlight.cards import drawing, pretend, shelf, timing
 from underlight.hub import jobs, pictures, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
+from underlight.machine import Computer
+from underlight.models import choosing
 from underlight.moving import desk, film, guard, measures
 
 try:
@@ -118,6 +120,9 @@ class Desk(unittest.TestCase):
         there = mock.patch.object(drawing, "missing", return_value=[])
         there.start()
         self.addCleanup(there.stop)
+        large = mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64))
+        large.start()
+        self.addCleanup(large.stop)
         self.sheet = sheets.new(self.call(), "the cat").id
         self.drawn("v1", 1216, 832)
 

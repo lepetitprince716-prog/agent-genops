@@ -221,7 +221,7 @@ class Making(Desk):
 
     def test_the_other_moss_is_offered_when_it_only_lacks_a_small_file(self):
         lacks = {"moss-turbo": 2, "moss": 1}
-        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"name": "a", "bytes": 1}] * lacks[model]), self.assertRaises(Trouble) as caught:
+        with mock.patch.object(choosing, "computer", lambda: Computer("a card", 16, 64)), mock.patch.object(drawing, "missing", side_effect=lambda call, model: [{"name": "a", "bytes": 1}] * lacks[model]), self.assertRaises(Trouble) as caught:
             drawing.make(self.call("page"), "a cat", model="moss-turbo")
         self.assertEqual([(repair.do, repair.given["model"]) for repair in caught.exception.repairs], [("get_ready", "moss-turbo"), ("make", "moss")])
 
