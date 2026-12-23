@@ -4949,5 +4949,434 @@
   "search_aliases": null,
   "essentials_category": null,
   "has_intermediate_output": false
+ },
+ "ModelPatchLoader": {
+  "input": {
+   "required": {
+    "name": [
+     [
+      "anima-lllite-any-test-like-v2.safetensors",
+      "anima-lllite-depth-1.safetensors",
+      "anima-lllite-inpainting-v2.safetensors",
+      "anima-lllite-pose-1.safetensors",
+      "anima_3dpose_6200.safetensors",
+      "anima_3dpose_outline_7000.safetensors"
+     ]
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "name"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "MODEL_PATCH"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "MODEL_PATCH"
+  ],
+  "name": "ModelPatchLoader",
+  "display_name": "Load Model Patch",
+  "description": "",
+  "python_module": "comfy_extras.nodes_model_patch",
+  "category": "model/loaders",
+  "output_node": false,
+  "has_intermediate_output": false,
+  "experimental": true,
+  "search_aliases": []
+ },
+ "UnderlightKeep": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "cut": [
+     "UNDERLIGHT_CUT",
+     {}
+    ],
+    "filename_prefix": [
+     "STRING",
+     {
+      "default": "underlight/sheet",
+      "multiline": false
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "extra_pnginfo": [
+     "EXTRA_PNGINFO"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "cut",
+    "filename_prefix"
+   ],
+   "hidden": [
+    "prompt",
+    "extra_pnginfo"
+   ]
+  },
+  "is_input_list": false,
+  "output": [],
+  "output_is_list": [],
+  "output_name": [],
+  "output_tooltips": [],
+  "output_matchtypes": null,
+  "name": "UnderlightKeep",
+  "display_name": "Save, the rest untouched",
+  "description": "Writes the change into the original file's own pixels. Everything else keeps its bytes, its 16 bits, its transparency and its colour profile.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightMorePaper": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "left": [
+     "INT",
+     {
+      "tooltip": "Pixels of new paper on this side.",
+      "default": 0,
+      "min": 0,
+      "max": 16384
+     }
+    ],
+    "top": [
+     "INT",
+     {
+      "tooltip": "Pixels of new paper on this side.",
+      "default": 0,
+      "min": 0,
+      "max": 16384
+     }
+    ],
+    "right": [
+     "INT",
+     {
+      "tooltip": "Pixels of new paper on this side.",
+      "default": 0,
+      "min": 0,
+      "max": 16384
+     }
+    ],
+    "bottom": [
+     "INT",
+     {
+      "tooltip": "Pixels of new paper on this side.",
+      "default": 0,
+      "min": 0,
+      "max": 16384
+     }
+    ]
+   },
+   "hidden": {
+    "prompt": [
+     "PROMPT"
+    ],
+    "unique_id": [
+     "UNIQUE_ID"
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "left",
+    "top",
+    "right",
+    "bottom"
+   ],
+   "hidden": [
+    "prompt",
+    "unique_id"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE",
+   "UNDERLIGHT_CUT"
+  ],
+  "output_is_list": [
+   false,
+   false
+  ],
+  "output_name": [
+   "picture",
+   "cut"
+  ],
+  "output_tooltips": [
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMorePaper",
+  "display_name": "Lay it on larger paper",
+  "description": "The picture lies on a larger sheet. What is new is still empty: mirrored at the edge, so that whatever is drawn there begins with the right colours.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightRingByRing": {
+  "input": {
+   "required": {
+    "picture": [
+     "IMAGE",
+     {}
+    ],
+    "cut": [
+     "UNDERLIGHT_CUT",
+     {}
+    ],
+    "model": [
+     "MODEL",
+     {}
+    ],
+    "filler": [
+     "MODEL_PATCH",
+     {}
+    ],
+    "vae": [
+     "VAE",
+     {}
+    ],
+    "positive": [
+     "CONDITIONING",
+     {}
+    ],
+    "negative": [
+     "CONDITIONING",
+     {}
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 9007199254740991
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 8,
+      "min": 1,
+      "max": 60
+     }
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 1.0,
+      "min": 1.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ],
+    "sampler_name": [
+     "COMBO",
+     {
+      "default": "euler",
+      "multiselect": false,
+      "options": [
+       "euler",
+       "euler_cfg_pp",
+       "euler_ancestral",
+       "euler_ancestral_cfg_pp",
+       "heun",
+       "heunpp2",
+       "exp_heun_2_x0",
+       "exp_heun_2_x0_sde",
+       "dpm_2",
+       "dpm_2_ancestral",
+       "lms",
+       "ab3",
+       "dpm_fast",
+       "dpm_adaptive",
+       "dpmpp_2s_ancestral",
+       "dpmpp_2s_ancestral_cfg_pp",
+       "dpmpp_sde",
+       "dpmpp_sde_gpu",
+       "dpmpp_2m",
+       "dpmpp_2m_cfg_pp",
+       "dpmpp_2m_sde",
+       "dpmpp_2m_sde_gpu",
+       "dpmpp_2m_sde_heun",
+       "dpmpp_2m_sde_heun_gpu",
+       "dpmpp_3m_sde",
+       "dpmpp_3m_sde_gpu",
+       "ddpm",
+       "lcm",
+       "ipndm",
+       "ipndm_v",
+       "deis",
+       "cfgpp_ud10_ab",
+       "res_multistep",
+       "res_multistep_cfg_pp",
+       "res_multistep_ancestral",
+       "res_multistep_ancestral_cfg_pp",
+       "gradient_estimation",
+       "gradient_estimation_cfg_pp",
+       "er_sde",
+       "seeds_2",
+       "seeds_3",
+       "sa_solver",
+       "sa_solver_pece",
+       "ddim",
+       "uni_pc",
+       "uni_pc_bh2"
+      ]
+     }
+    ],
+    "scheduler": [
+     "COMBO",
+     {
+      "default": "simple",
+      "multiselect": false,
+      "options": [
+       "simple",
+       "sgm_uniform",
+       "karras",
+       "exponential",
+       "ddim_uniform",
+       "beta",
+       "normal",
+       "linear_quadratic",
+       "kl_optimal"
+      ]
+     }
+    ],
+    "ring": [
+     "FLOAT",
+     {
+      "tooltip": "How much of what the model sees may be new at once. More goes faster, and things begin to come twice.",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 0.95,
+      "step": 0.05
+     }
+    ],
+    "megapixels": [
+     "FLOAT",
+     {
+      "tooltip": "The size this model draws best.",
+      "default": 1.0,
+      "min": 0.25,
+      "max": 4.0,
+      "step": 0.05
+     }
+    ],
+    "sharpen": [
+     "FLOAT",
+     {
+      "tooltip": "The denoise of the second pass, where a ring was drawn small. 0 leaves it soft.",
+      "default": 0.4,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+     }
+    ],
+    "look": [
+     "FLOAT",
+     {
+      "tooltip": "How closely the second pass keeps to the first.",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05
+     }
+    ],
+    "edge": [
+     "INT",
+     {
+      "tooltip": "Pixels over which the new meets the old. They lie in the new part.",
+      "default": 6,
+      "min": 0,
+      "max": 64
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "picture",
+    "cut",
+    "model",
+    "filler",
+    "vae",
+    "positive",
+    "negative",
+    "seed",
+    "steps",
+    "cfg",
+    "sampler_name",
+    "scheduler",
+    "ring",
+    "megapixels",
+    "sharpen",
+    "look",
+    "edge"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "picture"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightRingByRing",
+  "display_name": "Draw ring after ring",
+  "description": "Fills the empty paper around a picture from the inside out. What a ring drew small is gone over once more in full size. The old picture is not touched.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

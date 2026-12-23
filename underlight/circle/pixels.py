@@ -33,6 +33,15 @@ class Pixels:
         colours = self.values[..., :3] if self.values.shape[2] >= 3 else np.repeat(self.values[..., :1], 3, 2)
         return colours.astype(np.float32) / self.most
 
+    def on_paper(self, left: int, top: int, width: int, height: int) -> Pixels:
+        """These pixels on a larger sheet. What is new is solid."""
+        high, wide, channels = self.values.shape
+        values = np.zeros((height, width, channels), self.values.dtype)
+        if channels in (2, 4):
+            values[..., -1] = self.most
+        values[top : top + high, left : left + wide] = self.values
+        return replace(self, values=values)
+
     def with_change(self, changed: np.ndarray, colours: np.ndarray) -> Pixels:
         """These pixels, with new colours where `changed` is true. All others are not touched, and neither is any transparency."""
         values = self.values

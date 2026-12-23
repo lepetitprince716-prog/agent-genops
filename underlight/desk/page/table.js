@@ -16,6 +16,7 @@ import { solidOf, solidOn } from './turntable/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
 import { partsOver } from './finish/parts.js'
 import { grown, isLarger, largerOver, magnified } from './finish/larger.js'
+import { beyondOver, grownOver, grownRatio, grownTold, growing, isGrown } from './beyond/beyond.js'
 import { act } from './sign.js'
 import { isYours, outside } from './outside.js'
 import { askedBy, question, questionKey } from './guest.js'
@@ -44,7 +45,7 @@ view(() => {
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
   const wall = !tool && !coming && isWall(version)
-  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
@@ -74,11 +75,11 @@ function withTool(tool, version, name) {
   const over = {
     staged, five: () => strip(version),
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
-    partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))),
+    partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))), paperOn: () => besides(beyondOver(version, name, widest(), cardOf(tool), () => hold('paperOn', ''))),
     ...Object.fromEntries(Object.entries({ movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
-  if (liesBeside(tool)) return h('section', { class: 'sheet picture on-top slipped' }, over[tool](), paper())
+  if (liesBeside(tool)) return h('section', { class: `sheet picture on-top ${tool === 'paperOn' ? 'papered' : 'slipped'}` }, over[tool](), paper())
   return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
 }
 
@@ -105,14 +106,14 @@ function picture(version, name) {
   }
   const done = version.state === 'done' && !isGone(version, name)
   const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start')), circle = desk.cards.find(card => card.id === desk.circle)
-  const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version)
-  return h('section', { class: `sheet picture ${drawnOver || large ? 'with-words' : ''}` }, paper(),
+  const large = isLarger(version) && !isGone(version, name), further = done && isGrown(version), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version)
+  return h('section', { class: `sheet picture ${drawnOver || large || further ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say(stageOf(version) ? 'stage.title' : 'desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
       moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : stageOf(version) && !version.card ? null : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       large ? null : stageOf(version) ? act('solid', say('stage.open'), { onclick: () => setUp(desk.sheet.id, version.id) }) : mover && act('move', mover.name, { onclick: () => take(moves && takesPicture(version) ? version.card : mover.id) })
     ] : []))),
-    seen(version, name), h('div', { class: 'under' }), large ? grown(version) : drawnOver && saidOf(version),
+    seen(version, name), h('div', { class: 'under' }), large ? grown(version) : further ? grownTold(version) : drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
 }
 
@@ -125,10 +126,11 @@ function seen(version, name) {
       onload: event => { measured[name + version.picture] = event.target.naturalWidth / event.target.naturalHeight; show() },
       onerror: () => { gone.add(name + version.picture); show() }
     }))
-    return h('div', { class: 'view' }, isLarger(version) ? magnified(version, name, whole) : isOver(version) ? over(version, whole, widest()) : whole)
+    return h('div', { class: 'view' }, isLarger(version) ? magnified(version, name, whole) : isOver(version) ? over(version, whole, widest()) : isGrown(version) ? grownOver(version, whole) : whole)
   }
   if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
   if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
+  if (isGrown(version)) return growing(version)
   const from = version.settings.begins
   if (from) return h('div', { class: 'view soft' }, h('img', { class: 'growing', alt: '', src: `${pictureAt(nameOf(desk.sheet.id, from.version), from.files[0].replace(/ \[output\]$/, ''), 640)}&number=${from.numbers[0]}` }))
   const before = [...desk.sheet.versions].reverse().find(other => other.picture && (!version.source || other.id === version.source))
@@ -180,7 +182,7 @@ function follow(version) {
   if (growing && preview && growing.dataset.number !== String(preview)) {
     growing.dataset.number = preview
     growing.src = `/underlight/preview/${desk.sheet.id}?number=${preview}`
-    growing.onload = () => { growing.hidden = false; growing.parentElement.className = 'view soft' }
+    growing.onload = () => { growing.hidden = false; if (!growing.parentElement.matches('.grows')) growing.parentElement.className = 'view soft' }
   }
 }
 

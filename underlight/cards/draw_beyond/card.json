@@ -1,0 +1,56 @@
+{
+ "id": "draw_beyond",
+ "envelope": "change",
+ "place": 3,
+ "takes": {
+  "idea": "words",
+  "paper": "paper"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "anima",
+   "graph": "anima.json",
+   "model": "circle-it",
+   "writing": "anima_beyond",
+   "reads": [
+    "en"
+   ],
+   "smallest_card": 8,
+   "lead": "safe, ",
+   "gone": "safe, the picture goes on in every direction, the same place, the same light, the same medium, scenery",
+   "dials": [
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "beta",
+      "normal"
+     ]
+    }
+   ]
+  }
+ ]
+}

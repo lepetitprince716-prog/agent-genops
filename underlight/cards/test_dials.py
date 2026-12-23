@@ -14,12 +14,15 @@ from underlight.hub.troubles import Trouble
 EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.json").read_text(encoding="utf-8"))
 FAST = json.loads((Path(__file__).parent / "captured" / "before_the_fast_model.json").read_text(encoding="utf-8"))
 WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise", "shift")
+PAPER = ("left", "top", "right", "bottom")
+"""The sides of the new paper, which one take fills together."""
 GOES_TO = {
     "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"}, "Flux2Scheduler": {"steps": "steps"},
     "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightMossFastSteps": {"steps": "steps"}, "ModelSamplingAuraFlow": {"shift": "shift"}, "UnderlightRedraw": {"denoise": "denoise"},
     "UnderlightDrafts": {"cfg": "cfg"}, "KSamplerSelect": {"sampler_name": "sampler"}, "BasicScheduler": {"steps": "steps", "scheduler": "scheduler"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
     "UnderlightLayMovement": {"steps": "steps", "cfg": "cfg", "sampler": "sampler", "scheduler": "scheduler"},
+    "UnderlightRingByRing": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"},
 }
 
 
@@ -62,7 +65,7 @@ class Dials(unittest.TestCase):
 
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
-            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", "row", *card.takes)]
+            shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", "row", *PAPER, *card.takes)]
             laid = {item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ())}
             its_own = [control.id for control in card.own_controls(choice) if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
             outside = [*its_own, *(dial.id for dial in choice.dials if not dial.inside)][: 6 if choice.dial("width") else 5]
@@ -75,7 +78,7 @@ class Dials(unittest.TestCase):
     def test_a_dial_without_an_effect_is_not_there(self):
         """At a CFG of 1 the second pass is left out, so either it can be turned higher or it is not there. The first picture of a clip has no dials of its own."""
         for card, choice in every():
-            fixed = [node["inputs"]["cfg"] for name, node in card.graph(choice, {}).items() if not name.startswith("first_") and node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement") and isinstance(node["inputs"]["cfg"], (int, float))]
+            fixed = [node["inputs"]["cfg"] for name, node in card.graph(choice, {}).items() if not name.startswith("first_") and node["class_type"] in ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement", "UnderlightRingByRing") and isinstance(node["inputs"]["cfg"], (int, float))]
             dial = choice.dial("cfg")
             self.assertTrue(dial.high > 1 if dial else {*fixed} == {1.0}, f"{card.id} {choice.id}")
 

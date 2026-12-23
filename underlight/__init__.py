@@ -2,6 +2,7 @@ import sys
 
 from . import (
     addons,
+    beyond,
     canvas,
     cards,
     change,

@@ -20,13 +20,15 @@ _SEEN = 4
 
 @dataclass(frozen=True)
 class CutOut:
-    """What the way back needs: the whole picture, the marked area, what was marked out of it, where the cut-out lay, and the file it all came from."""
+    """What the way back needs: the whole picture, the marked area, what was marked out of it, where the cut-out lay, and the file it all came from.
+    `old` is where the picture of the file lies when the paper is larger than it."""
 
     picture: torch.Tensor
     area: np.ndarray
     kept: np.ndarray
     box: places.Box
     file: Path | None
+    old: places.Box | None = None
 
 
 Cut = io.Custom("UNDERLIGHT_CUT")
@@ -187,13 +189,16 @@ class KeepTheRest(io.ComfyNode):
     @classmethod
     def execute(cls, picture: torch.Tensor, cut: CutOut, filename_prefix: str) -> io.NodeOutput:
         before = cut.picture[0, ..., :3]
+        lies = cut.old or places.Box(0, 0, before.shape[1], before.shape[0])
         original = pixels.read(cut.file) if cut.file else None
-        if original is None or original.size != (before.shape[1], before.shape[0]):
-            original = pixels.Pixels(_bytes(before))
+        if original is None or original.size != (lies.width, lies.height):
+            original = pixels.Pixels(_bytes(before[lies.rows]))
+        if cut.old:
+            original = original.on_paper(lies.left, lies.top, before.shape[1], before.shape[0])
         original = replace(original, texts=_texts(cls.hidden))
         saved = []
         for image in picture[..., :3]:
-            changed = (image != before).any(-1).cpu().numpy()
+            changed = cut.area if cut.old else (image != before).any(-1).cpu().numpy()
             folder, name, count, subfolder, _ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory(), image.shape[1], image.shape[0])
             file = f"{name}_{count:05}_.png"
             pixels.write(Path(folder) / file, original.with_change(changed, image.float().cpu().numpy()))
