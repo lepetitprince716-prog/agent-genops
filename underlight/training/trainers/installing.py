@@ -13,7 +13,7 @@ from urllib.parse import unquote
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
 from ...models import told_size
 from ..files import write, write_json
-from . import HERE, about, download_bytes, environment, home, is_installed, lender, link, pins, python_of, trainers_to_fetch, wanted, wheels
+from . import HERE, about, branches, download_bytes, environment, home, is_installed, lender, link, pins, python_of, trainers_to_fetch, wanted, wheels
 from .fetching import Fetching
 
 _LONGEST_INSIDE = 145
@@ -99,9 +99,8 @@ def _install(call: Call, root: Path, name: str, pin: dict[str, Any], progress: t
         fetching.file(file, folder / file["to"])
     if "source" in pin:
         _make_python(call, root, folder, pin, fetching)
-    for snapshot in folder.glob("hub/models--*/snapshots/*"):
-        # Hugging Face's own programs find a snapshot by the name of its branch.
-        write(snapshot.parents[1] / "refs" / "main", snapshot.name)
+    for name_of_branch, snapshot in branches(pin).items():
+        write(folder / name_of_branch, snapshot)
     write_json(folder / "installed.json", {"name": name, "version": pin["version"]})
     return {"name": name, "folder": str(folder)}
 

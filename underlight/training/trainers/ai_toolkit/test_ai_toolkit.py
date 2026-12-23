@@ -58,6 +58,14 @@ class AiToolkit(Place):
         self.assertEqual((command.environment["HF_HUB_CACHE"], command.environment["AITK_JOB_ID"]), ("/ours/extra/hub", "underlight"))
         self.assertEqual(command.words[1:], ["run.py", handing.slashed(self.place / "run" / "all" / "config.yaml")])
 
+    def test_the_small_files_are_found_by_the_name_of_their_branch(self):
+        for name in ("moss-words", "sdxl-words"):
+            pin = trainers.wanted(name)
+            named = trainers.branches(pin)
+            self.assertEqual({file["to"].split("/snapshots/")[0] for file in pin["files"]}, {name.removesuffix("/refs/main") for name in named})
+            self.assertTrue(all(any(f"/snapshots/{told}/" in file["to"] for file in pin["files"]) for told in named.values()))
+        self.assertEqual(trainers.branches(trainers.wanted("anima-diffusers")), {})
+
     def test_the_other_two_bases_take_what_they_can_read(self):
         _, anima = self.handed(self.plan("anima-style"))
         self.assertEqual((anima["model"], anima["train"]["timestep_type"]), ({"arch": "anima", "name_or_path": "/ours/extra"}, "sigmoid"))

@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
+import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
@@ -161,6 +162,12 @@ def wanted(name: str) -> dict[str, Any]:
     if name not in known:
         raise Trouble("training_unknown_trainer", given=name, known=", ".join(known))
     return known[name]
+
+
+def branches(pin: dict[str, Any]) -> dict[str, str]:
+    """Hugging Face's own programs find a snapshot by the name of its branch: those small files with what stands in them."""
+    found = (re.match(r"(hub/models--[^/]+)/snapshots/([^/]+)/", file["to"]) for file in pin.get("files", ()))
+    return {f"{one[1]}/refs/main": one[2] for one in found if one}
 
 
 @lru_cache(maxsize=None)

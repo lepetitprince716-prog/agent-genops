@@ -29,7 +29,8 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         if train.get("lr_scheduler", "constant").startswith("constant"):
             steps = round(warmup * plan.total) if warmup < 1 else round(warmup)
             train |= {"lr_scheduler": "constant_with_warmup", "lr_scheduler_params": {"num_warmup_steps": steps}}
-    if plan.here:
+    # A training that is only written down, to be taken elsewhere, has no folder yet.
+    if plan.here and Path(plan.here).is_dir():
         _ready_to_ask(Path(plan.run) / "asks.db")
         _aside(Path(plan.here) / "style")
     return files

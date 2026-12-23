@@ -165,6 +165,16 @@ class Out(Home):
                             self.assertNotIn(own.replace("\\", "/"), text, file.name)
                         self.assertNotRegex(text, r"(?<![@\w])@\w+@", file.name)
 
+    def test_what_a_base_needs_besides_its_files_is_fetched_there_too(self):
+        job = self.job()
+        for trainer in ("ai-toolkit", "OneTrainer"):
+            out = Path(self.out(job, trainer=trainer)["folder"])
+            settings = "".join(file.read_text(encoding="utf-8") for file in (out / "settings").iterdir())
+            self.assertIn('"./models/anima-diffusers"', settings)
+            self.assertNotIn("{folder}", settings + (out / "start.sh").read_text(encoding="utf-8"))
+            self.assertIn("models/anima-diffusers/transformer/diffusion_pytorch_model.safetensors ", (out / "start.sh").read_text(encoding="utf-8"))
+        self.assertEqual([file.name for file in (out / "helper").iterdir()], ["run_onetrainer.py"])
+
     def test_the_largest_card_is_meant_unless_another_is_named(self):
         job = self.job()
         for gb, side in ((0, 1024), (8, 640)):

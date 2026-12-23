@@ -10,9 +10,9 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation
 from ..models import catalogue, link
-from . import state, values, ways, words
+from . import state, trainers, values, ways, words
 from .files import write
-from .recipes import Recipe, look
+from .recipes import Recipe, bases, look
 from .trainers import Plan, about, copies, handing
 
 NOTE = "training.json"
@@ -86,9 +86,10 @@ def _write(call: Call, job: state.Training, recipe: Recipe, told: about.About, o
     steps, apart = recipe.steps(count, now)
     source = copy.source if copy else out / "trainer"
     models = [catalogue()["files"][file] for role, file in recipe.files.items() if role in told.bases[recipe.base].files]
+    extra = bases()[recipe.base][ways.FOLDER] if ways.FOLDER in told.bases[recipe.base].files else ""
     plan = Plan(
         about=told.place, trainer=told.name, version="", house=house.name, base=recipe.base, python="python3", source=str(source), title=job.trigger or job.id, values=now, total=steps, save_every=apart,
-        files={role: str(out / "models" / catalogue()["files"][file]["name"]) for role, file in recipe.files.items() if role in told.bases[recipe.base].files},
+        files={role: str(out / "models" / catalogue()["files"][file]["name"]) for role, file in recipe.files.items() if role in told.bases[recipe.base].files} | ({ways.FOLDER: str(out / "models" / extra)} if extra else {}),
         look=look(count, now), pictures=str(out / "pictures"), keys=recipe.keys(told.name), environment=house.environment, here=str(out / "result"), run=str(out / "result"), part=1,
     )
     handed = handing.hand(plan)
@@ -113,10 +114,15 @@ def _write(call: Call, job: state.Training, recipe: Recipe, told: about.About, o
     runs = [seen(run["words"]) for run in handed.runs]
     if any(word.startswith("./helper") for run in runs for word in run):
         for file in Path(told.place).glob("*.py"):
-            if file.name != "connect.py":
+            if file.name not in ("connect.py", "__init__.py") and not file.name.startswith("test_"):
                 (out / "helper").mkdir(exist_ok=True)
                 write(out / "helper" / file.name, file.read_text(encoding="utf-8"))
     wanted = [(f"models/{file['name']}", file["bytes"], file.get("sha256") or "-", [link(source) for source in file["sources"]]) for file in models]
+    if extra:
+        pin = trainers.wanted(extra)
+        wanted += [(f"models/{extra}/{file['to']}", file["bytes"], file["sha256"], [file["url"], *file.get("also", ())]) for file in pin["files"]]
+        for name, snapshot in trainers.branches(pin).items():
+            write(out / "models" / extra / name, snapshot)
     if any("./model/" in text for text in files.values()):
         wanted += [(file["to"], file["bytes"], file.get("sha256") or "-", [file["url"], *file.get("also", ())]) for file in told.fetch["files"]]
     write(out / "start.sh", _start(call, told, plan, seen, runs, wanted))
