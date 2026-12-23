@@ -9,6 +9,7 @@ const SIGNS = {
   save: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
   circle: '<path d="M8.6 4.4C4.8 5.6 2.6 8.8 3 12.4c.5 4.6 4.9 7.7 9.8 7.2 4.900-.5 8.6-4.3 8.2-8.700C20.6 6.500 16 3.800 11.3 4.300c-2 .2-3.700.9-4.900 1.900"/>',
   again: '<path d="M4 11a8 8 0 1 1 2.300 6.600"/><path d="M4 4.500V11h6.500"/>',
+  swap: '<path d="M4 8h14"/><path d="m14 4 4 4-4 4"/><path d="M20 16H6"/><path d="m10 12-4 4 4 4"/>',
   folder: '<path d="M4 19V6a1.500 1.500 0 0 1 1.500-1.500h4l2.500 3h6.500A1.500 1.500 0 0 1 20 9v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
 }
 
@@ -33,8 +34,19 @@ const smooth = points => points.map(([x, y], i) => {
   return 'C' + [from[0] + (x - before[0]) / 6, from[1] + (y - before[1]) / 6, x - (after[0] - from[0]) / 6, y - (after[1] - from[1]) / 6, x, y].map(value => value.toFixed(1)).join(' ')
 }).join('')
 
+/** A choice has no size before its sheet is seen, and another one in each language, so its ring is drawn whenever that changes. */
+const sized = new ResizeObserver(all => all.forEach(({ target }) => {
+  target.querySelector(':scope > .ul-ring')?.remove()
+  if (target.offsetWidth) target.prepend(ring(target.offsetWidth, target.offsetHeight, Number(target.dataset.ulRing)))
+}))
+export function ringed(element, seed) {
+  element.dataset.ulRing = seed
+  sized.observe(element)
+  return element
+}
+
 /** A line around something `wide` and `high`, that ends a little beside where it began. */
-export function ring(wide, high, seed) {
+function ring(wide, high, seed) {
   const next = random(seed), points = [], turns = 13
   const bent = value => Math.sign(value) * Math.abs(value) ** .8
   for (let i = 0; i <= turns; i++) {

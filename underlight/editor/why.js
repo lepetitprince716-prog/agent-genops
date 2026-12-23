@@ -2,7 +2,7 @@ import { ask, hear, say } from './hub.js'
 import { heed, layOut } from './live.js'
 import { follow, moment } from './moment.js'
 import { own } from './own.js'
-import { h, ring } from './signs.js'
+import { h, ringed } from './signs.js'
 import { said } from './said.js'
 import { current, facts } from './sheet.js'
 import { standing } from './table.js'
@@ -43,8 +43,7 @@ function offer() {
   choice.hidden = !quick
   choice.replaceChildren(...[[true, 'cards.at_once'], [false, 'cards.at_once.not']].map(([on, key]) => {
     const button = h('button', { type: 'button', role: 'radio', className: on === atOnce ? 'ul-opt ul-pick' : 'ul-opt', ariaChecked: on === atOnce, onclick: () => { atOnce = on; offer(); ask('draw_at_once', { on }) } }, h('span', {}, say(key)))
-    if (on === atOnce) requestAnimationFrame(() => button.isConnected && button.prepend(ring(button.offsetWidth, button.offsetHeight, on ? 23 : 31)))
-    return button
+    return on === atOnce ? ringed(button, on ? 23 : 31) : button
   }))
   place.classList.toggle('ul-empty', !lines.childElementCount && usual.hidden && choice.hidden)
 }

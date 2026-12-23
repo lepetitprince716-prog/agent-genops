@@ -2,11 +2,12 @@ import { app } from '/scripts/app.js'
 import { ask, say } from './hub.js'
 import { moment, follow } from './moment.js'
 import { own } from './own.js'
+import { layAgain } from './place.js'
 import { h, sign } from './signs.js'
 import { held, shapes } from './choices.js'
 import { heed, said } from './said.js'
 import { facts, widget } from './sheet.js'
-import { front, markOf, sheets, standing } from './table.js'
+import { elementOf, front, markOf, sheets, standing } from './table.js'
 
 const OWN = 'underlight.own', CIRCLE = 'circle_it'
 const act = (name, onclick) => h('button', { type: 'button', className: 'ul-act', onclick }, sign(name), h('span'))
@@ -14,12 +15,15 @@ const speak = (button, text) => { if (button.title !== text) button.title = butt
 
 /** Whether the values stand open on the sheet one writes on. Remembered in this browser; in a narrow window beside a chat they are open from the start. */
 let opened = localStorage.getItem(OWN)
+/** Files, formats and names on the sheets that take or give a picture are nobody's daily business, so there they stay away until asked for. */
+const everything = () => opened === '1'
 const isOpen = () => opened === null ? 'ulPane' in document.documentElement.dataset : opened === '1'
 
 const values = act('tune', () => {
   opened = isOpen() ? '0' : '1'
   localStorage.setItem(OWN, opened)
   show()
+  layAgain()
 })
 /** The values of the picture in one quiet line, as long as they are put away. */
 export const quiet = h('button', { type: 'button', className: 'ul-values', hidden: true, onclick: () => values.click() })
@@ -35,6 +39,14 @@ function tellValues() {
 }
 
 const enter = act('inside', () => { const { node } = said(); app.canvas.openSubgraph(node.subgraph, node) })
+/** Another picture in the place of the one that was given: the person's own files, by ComfyUI's own way of bringing one in. */
+const given = new WeakMap()
+const fileOf = node => elementOf(node)?.querySelector('[data-part=dropdown-upload] input')
+function swapOn(node) {
+  if (!given.has(node)) given.set(node, act('swap', () => fileOf(node)?.click()))
+  return given.get(node)
+}
+
 const save = act('save', keep)
 const circle = act('circle', changeOnePlace)
 
@@ -77,6 +89,7 @@ function show() {
   const now = said()
   cover.textContent = ''
   if (!now || !document.documentElement.dataset.underlight) return
+  document.documentElement.toggleAttribute('data-ul-values', isOpen())
   const node = `:root[data-underlight-sheet] .lg-node[data-node-id="${now.node.id}"]`
   const rest = `${node} [data-testid=node-widget]:not([data-widget-type=underlight])`
   const more = now.node.widgets.some(({ name, type }) => type !== 'underlight' && name !== now.box.name)
@@ -86,6 +99,11 @@ function show() {
   speak(values, say(isOpen() ? 'editor.own.away' : 'editor.own'))
   speak(enter, say('editor.inside'))
   if (values.isConnected && more && !isOpen()) cover.textContent += `${rest} { display: none; }`
+  for (const { node, role } of sheets()) {
+    if (!['given', 'gives'].includes(role) || everything() || (role === 'given' && !fileOf(node))) continue
+    cover.textContent += ` :root[data-underlight-sheet] .lg-node[data-node-id="${node.id}"] [data-testid=node-widget]:not([data-widget-type=underlight]) { display: none; }`
+    if (given.has(node)) speak(given.get(node), say('editor.swap'))
+  }
   if (!shapes.hidden && now.node.widgets.some(({ name }) => name === 'go')) cover.textContent += ` ${node} :is([data-widget-name=shape], [data-widget-name=underlight_shape]) { display: none; }`
   if (now.node.widgets.some(({ name, disabled }) => name === 'underlight_give_back' && disabled)) cover.textContent += ` ${node} [data-widget-name=underlight_give_back] { display: none; }`
   if (enter.isConnected && now.node.subgraph) cover.textContent += ` ${node} [data-testid=subgraph-enter-button] { display: none; }`
@@ -95,7 +113,7 @@ function show() {
   save.hidden = circle.hidden = !done
   speak(save, saved?.version === now.mark.version ? say('editor.saved') : say('desk.save'))
   speak(circle, say(`card.${CIRCLE}.name`))
-  for (const strip of new Set([enter, circle].map(button => button.parentElement))) if (strip) tighten(strip)
+  for (const strip of new Set([enter, circle, ...sheets().map(({ node }) => given.get(node))].map(button => button?.parentElement))) if (strip) tighten(strip)
 }
 
 standing((all, why) => {
@@ -103,6 +121,8 @@ standing((all, why) => {
   if (why === 'left' || !now || !document.documentElement.dataset.underlight) return show()
   own(now.node, 'values', values, { head: true })
   own(now.node, 'enter', enter, { head: true })
+  // A picture with a marked place belongs to its mark, so there another one begins on the page.
+  for (const { node, role } of now.mark.settings?.mark ? [] : sheets()) if (role === 'given' && fileOf(node)) own(node, 'swap', swapOn(node), { head: true })
   const gives = sheets().find(({ role }) => role === 'gives')
   if (gives) {
     own(gives.node, 'save', save, { head: true })

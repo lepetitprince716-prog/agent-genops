@@ -22,7 +22,7 @@ function straight(to, x, y, gap) {
   const small = Math.min(1, Math.max(.6, long / 20))
   const shake = Math.sin(x * 12.9 + y * 78.2) * .9
   return {
-    x: x + across * away, y: y + down * away, end: [across * long, down * long], turn, plain: true,
+    x: x + across * away, y: y + down * away, end: [across * long, down * long], turn, plain: true, wide: 5 * small,
     shaft: `M0 0C${long * .3} ${shake} ${long * .7} ${-shake} ${long} 0`, head: `M${long - 10.5 * small} ${-9 * small}L${long} 0L${long - 9.5 * small} ${9.5 * small}`,
   }
 }

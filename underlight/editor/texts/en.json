@@ -15,6 +15,7 @@
  "editor.lacks.where": "They go to {folder}, where {free} are free.",
  "editor.own": "Settings",
  "editor.own.away": "Put away",
+ "editor.swap": "Change picture",
  "editor.inside": "Look inside",
  "editor.saved": "Show the file",
  "editor.steps": "{count} steps",

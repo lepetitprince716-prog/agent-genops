@@ -60,7 +60,7 @@ async function fromElsewhere(mark) {
 /** Called whenever a document of ours has been put on the canvas. */
 export async function dress() {
   const mark = current()
-  if (!facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
+  if (mark.card && !facts()) await (mark.version ? ask('lay_sheet', { sheet: mark.sheet, version: mark.version }).catch(() => fromElsewhere(mark)) : fromElsewhere(mark)).then(laid => laidOut.set(`${mark.sheet} ${mark.version}`, laid)).catch(() => {})
   if (current() !== mark) return
   addChoices(mark)
   showPicture(mark.shown)
@@ -174,6 +174,11 @@ export function unchanged() {
 
 /** A finished sheet run again without a change would only give the same picture back, so it gets another try. */
 export function beforeRun() {
-  const its = widget('seed'), laid = facts()
-  if (its && unchanged() && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) notByHand(() => quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) }))
+  if (unchanged() && facts().document.extra.underlight.shown && !facts().touched.includes('seed')) anotherSeed()
+}
+
+/** Another picture of the same, also where the person holds the number of this one. */
+export function anotherSeed() {
+  const its = widget('seed')
+  if (its) notByHand(() => quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) }))
 }

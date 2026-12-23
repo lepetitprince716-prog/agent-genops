@@ -6,6 +6,8 @@ export const HEAD = 52
 
 const GUTTER = 56, STACK = 24, CLOSE = 20, WRITES = 560
 const SCALES = [1, 0.95, 0.9, 0.85, 0.8]
+/** Narrower than this nobody writes under a picture. */
+const NARROW = 440
 const SMALLEST = { gives: 230, given: 110 }, NARROWEST = 210, GIVEN_IN_PANE = 200
 /** How strict: a picture as large as one wants to see it, still to be recognised, or whatever comes of it and over the edge if need be. */
 const GOOD = 1, SMALL = 0.45, ANY = 0
@@ -98,14 +100,18 @@ function under({ gives, given, words }, wide, high, strict) {
   const row = given.length ? givenRow(given, wide, high, strict) : []
   if (!row) return null
   const last = row.length ? Math.max(...row.map(([, its]) => its)) + CLOSE : 0
-  const need = sum(words.map(sheet => sheet.least(wide))) + stacked(words)
-  const above = gives.length && words.length ? CLOSE : 0
-  if (need + above + last > high && strict) return null
-  const pictures = gives.length ? column(gives, wide, Math.max(high - need - above - last, 0), CLOSE, strict) : new Map()
-  if (!pictures) return null
-  const taken = [...pictures.values()], edge = Math.max(0, ...taken.map(([its]) => its)), boxes = new Map()
-  // Both have the same edges, unless the picture is too narrow to write that way.
-  const same = !given.length && edge >= 440 ? edge : wide
+  const above = gives.length && words.length ? CLOSE : 0, boxes = new Map()
+  // Both have the same edges, unless the picture is too narrow to write that way. What is written needs more height there, which leaves the picture less.
+  let same = wide, pictures
+  for (let tries = 0; tries < 12; tries++) {
+    const need = sum(words.map(sheet => sheet.least(same))) + stacked(words)
+    if (need + above + last > high && strict) return null
+    pictures = gives.length ? column(gives, wide, Math.max(high - need - above - last, 0), CLOSE, strict) : new Map()
+    if (!pictures) return null
+    const edge = Math.max(0, ...[...pictures.values()].map(([its]) => its)), next = !given.length && edge >= NARROW ? Math.min(edge, same) : wide
+    if (next === same) break
+    same = next
+  }
   let top = 0
   for (const [sheet, [its, itsHigh]] of pictures) {
     boxes.set(sheet, [(wide - its) / 2, top, its, itsHigh])

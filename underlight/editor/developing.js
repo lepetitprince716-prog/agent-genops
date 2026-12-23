@@ -80,8 +80,10 @@ function paint(its, { image, share }, still = false) {
   brush.fillRect(0, 0, side.width, side.height)
   brush.globalAlpha = .5 + Math.min(1, t * 1.15) * .5
   brush.imageSmoothingQuality = 'high'
-  brush.filter = `blur(${(1 - t) ** 2 * .06 * side.width}px) saturate(${.6 + t * .4}) brightness(${1.2 - t * .2})`
-  brush.drawImage(image, 0, 0, side.width, side.height)
+  // The small picture is about 150 wide. A blur of half its dots keeps them from being seen when it is this large.
+  const blur = Math.max((1 - t) ** 2 * .06 * side.width, long * .5)
+  brush.filter = `blur(${blur}px) saturate(${.6 + t * .4}) brightness(${1.2 - t * .2})`
+  brush.drawImage(image, -blur, -blur, side.width + 2 * blur, side.height + 2 * blur)
   side.style.zIndex = 2
   under.style.zIndex = 1
   if (!still && !calm.matches) side.animate([{ opacity: 0 }, { opacity: 1 }], STEP)
@@ -171,6 +173,21 @@ function begin(run) {
   run.steps.clear()
   for (const { node } of sheets()) if (isInner(node.graph) && papers.has(node)) vanish(papers.get(node))
   lineArt().then(line => { run.line = line })
+  hold()
+}
+
+/** ComfyUI takes the picture before away as soon as it starts. A copy of it lies there until the first small one comes. */
+function hold() {
+  const place = !isInner(app.canvas.graph) && worn() && givesOf(sheets()), image = place && picturesOf(place.element)[0]
+  if (!image?.complete || !image.naturalWidth) return
+  const its = paperOn(place), side = its.sides[its.top ^= 1]
+  if (!lay(its, image.naturalWidth / image.naturalHeight)) return
+  appear(its)
+  Object.assign(side, { width: image.naturalWidth, height: image.naturalHeight })
+  side.getContext('2d').drawImage(image, 0, 0)
+  side.style.zIndex = 2
+  its.sides[its.top ^ 1].style.zIndex = 1
+  its.run.style.setProperty('--ul-at', 0)
 }
 
 async function take(graph, run, { preview, at, share }) {

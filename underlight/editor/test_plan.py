@@ -11,7 +11,7 @@ PANE = (728, 860)
 TRY = """
 import { plan } from './plan.js'
 console.log(JSON.stringify(JSON.parse(process.argv[2]).map(([sheets, [wide, high], beside]) => {
-  const { scale, boxes } = plan(sheets.map(({ least, wants, ...rest }) => ({ ...rest, least: () => least, wants: () => wants })), { wide, high }, beside)
+  const { scale, boxes } = plan(sheets.map(({ least, wants, ...rest }) => ({ ...rest, least: wide => (Array.isArray(least) ? least[wide < least[0] ? 1 : 2] : least), wants: () => wants })), { wide, high }, beside)
   return [scale, Object.fromEntries(boxes)]
 })))
 """
@@ -49,6 +49,11 @@ class Plan(unittest.TestCase):
                 for other, (x, y, w, h) in boxes.items():
                     self.assertTrue(other == name or left + wide <= x or x + w <= left or top + high <= y or y + h <= top, f"{name} and {other} in {room}")
         return plans
+
+    def test_what_is_written_under_a_picture_has_the_height_it_needs_when_it_gets_as_narrow_as_the_picture(self):
+        ((_, boxes),) = self.plans(([words("words", 1, least=[760, 540, 500]), picture("result", "gives", 2)], (948, 1100), True))
+        self.assertLess(boxes["words"][2], 760)
+        self.assertGreaterEqual(boxes["words"][3], 540)
 
     def assertShape(self, box, ratio):
         self.assertAlmostEqual((box[2] - 16) / (box[3] - 90), ratio, delta=0.02)

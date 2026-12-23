@@ -15,6 +15,7 @@
  "editor.lacks.where": "{folder}에 저장되고, 남은 공간은 {free}예요",
  "editor.own": "설정",
  "editor.own.away": "접어 두기",
+ "editor.swap": "그림 바꾸기",
  "editor.inside": "안쪽 보기",
  "editor.saved": "파일 보기",
  "editor.steps": "{count}스텝",

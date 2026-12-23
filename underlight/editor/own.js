@@ -2,7 +2,7 @@ import { layAgain } from './place.js'
 import { elementOf, sheets, standing } from './table.js'
 
 document.head.appendChild(document.createElement('style')).textContent =
-  '.lg-node > .ul-head { position: absolute; z-index: 30; right: 12px; top: 1px; height: 28px; display: flex; align-items: center; gap: 14px; pointer-events: auto; } .lg-node > .ul-over { position: absolute; z-index: 1; inset: 28px 0 0; pointer-events: none; } .lg-node[data-collapsed] > :is(.ul-head, .ul-over) { display: none; }'
+  '.lg-node > .ul-head { position: absolute; z-index: 30; right: 24px; top: 1px; height: 28px; display: flex; align-items: center; gap: 18px; pointer-events: auto; } .lg-node > .ul-over { position: absolute; z-index: 1; inset: 28px 0 0; pointer-events: none; } .lg-node[data-collapsed] > :is(.ul-head, .ul-over) { display: none; }'
 
 const watched = new ResizeObserver(layAgain)
 
@@ -35,13 +35,20 @@ const strips = new WeakMap()
 
 function intoStrip(node, name, element, place) {
   if (!strips.has(node)) strips.set(node, {})
-  const its = strips.get(node), strip = its[place] ??= Object.assign(document.createElement('div'), { className: place })
+  const its = strips.get(node), strip = its[place] ??= stripOf(place)
   const there = [...strip.children].find(each => each.dataset.ulName === name)
   element.dataset.ulName = name
   if (there && there !== element) there.replaceWith(element)
   else if (!there) strip.append(element)
   hang(node)
   return () => element.remove()
+}
+
+/** A press on a word of ours is no press on the sheet, or ComfyUI would select it and lay its tools over the head. */
+function stripOf(place) {
+  const strip = Object.assign(document.createElement('div'), { className: place })
+  for (const event of ['pointerdown', 'mousedown', 'pointerup', 'click', 'dblclick']) strip.addEventListener(event, told => told.stopPropagation())
+  return strip
 }
 
 function hang(node, on = elementOf(node)) {

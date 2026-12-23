@@ -100,7 +100,7 @@ function paint(canvas) {
 
 const kindOf = links => Object.keys(KINDS).find(kind => links.some(link => KINDS[kind].includes(link.type))) ?? 'numbers'
 
-function put(key, { x, y, turn, shaft, head }, colour, into, on) {
+function put(key, { x, y, turn, shaft, head, wide = 5 }, colour, into, on) {
   let its = drawn.get(key)
   if (!its) {
     const mark = document.createElementNS(NS, 'g')
@@ -114,6 +114,7 @@ function put(key, { x, y, turn, shaft, head }, colour, into, on) {
   its.said = said
   its.mark.setAttribute('transform', `translate(${x} ${y}) rotate(${turn})`)
   its.mark.style.setProperty('--ul-line', colour)
+  its.mark.style.setProperty('--ul-thick', `${wide}px`)
   for (const path of its.mark.children) path.setAttribute('d', shaft + head)
 }
 

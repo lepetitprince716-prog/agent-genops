@@ -329,10 +329,11 @@ standing((sheets, why) => {
 })
 const shape = ({ choice, recipe }) => [choice, Object.values(recipe.cards ?? {}).map(({ show }) => show)]
 
-/** ComfyUI's own menu puts a value outside too. */
+/** ComfyUI's own menu puts a value outside too. The file of a picture that goes in always lies there and is none of these. */
+const lying = () => names().filter(name => widget(name) && !/^Load/.test(widget(name).node.type))
 function laidOutByHand() {
   if (!isKept()) return
   const shown = Object.values(current().recipe.cards ?? {}).flatMap(({ show = [] }) => show.map(({ control }) => control)).filter(name => names().includes(name))
-  const lies = names().filter(name => widget(name))
+  const lies = lying()
   if (shown.length !== lies.length || shown.some(name => !lies.includes(name))) table.layOut([...shown.filter(name => lies.includes(name)), ...lies.filter(name => !shown.includes(name))])
 }

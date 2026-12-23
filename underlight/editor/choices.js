@@ -1,5 +1,5 @@
 import { say } from './hub.js'
-import { h, ring } from './signs.js'
+import { h, ringed } from './signs.js'
 import { heed, step, turn } from './said.js'
 import { facts, widget } from './sheet.js'
 import { markOf, front } from './table.js'
@@ -27,12 +27,6 @@ function choose(option) {
   step()
 }
 
-/** A choice has no size before its sheet is seen, and another one in each language. */
-const sized = new ResizeObserver(([{ target }]) => {
-  target.querySelector('.ul-ring')?.remove()
-  if (target.offsetWidth) target.prepend(ring(target.offsetWidth, target.offsetHeight, 11 + [...shapes.children].indexOf(target) * 17))
-})
-
 let drawn = ''
 function show(now) {
   const shape = now && offered()
@@ -53,8 +47,7 @@ function show(now) {
     button.className = i === at ? (mine ? 'ul-opt ul-pick ul-you' : 'ul-opt ul-pick') : 'ul-opt'
     return button
   }))
-  sized.disconnect()
-  if (shapes.children[at]) sized.observe(shapes.children[at])
+  if (shapes.children[at]) ringed(shapes.children[at], 11 + at * 17)
   if (hadFocus) shapes.children[Math.max(at, 0)].focus()
 }
 

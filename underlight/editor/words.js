@@ -49,6 +49,7 @@ function fit(fresh) {
     if (slipField.scrollHeight <= high + 1) break
   }
   if (!fresh) slipField.style.height = `${Math.min(slipField.scrollHeight, 6 * 26)}px`
+  its.slip.classList.toggle('ul-more', slipField.scrollHeight > slipField.clientHeight + 2)
 }
 
 function fill(field, text) {
@@ -83,6 +84,7 @@ function show(now) {
     its.prompt.classList.toggle('ul-one-layer', under.scrollHeight !== prompt.scrollHeight)
     const long = prompt.scrollHeight > its.prompt.clientHeight + 2
     its.prompt.classList.toggle('ul-long', long)
+    its.prompt.style.setProperty('--ul-whole', `${prompt.scrollHeight}px`)
     its.prompt.style.setProperty('--ul-open', `${Math.min(prompt.scrollHeight, OPEN)}px`)
   }
   const high = note.offsetHeight + (fresh ? 0 : slipField.scrollHeight + (open ? prompt.scrollHeight : 0) + (older ? old.scrollHeight + 38 : 0))

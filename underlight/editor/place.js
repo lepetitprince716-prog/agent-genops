@@ -33,7 +33,9 @@ function table(beside) {
   if (beside && free?.top === 0) return { left: 16, top: 44, right: innerWidth - 16, bottom: innerHeight - 16 }
   if (!free?.width || (free.top === 0 && !app.extensionManager.focusMode)) return { left: TABLE.left, top: TABLE.top, right: innerWidth - TABLE.right, bottom: innerHeight - TABLE.bottom }
   const bar = view?.checkVisibility() && view.getBoundingClientRect()
-  return { left: free.left + EDGE - 8, top: free.top + EDGE - 4, right: free.right - EDGE + 8, bottom: (bar?.top > innerHeight / 2 ? bar.top - 4 : free.bottom) - EDGE }
+  // Below the bar ComfyUI shows its progress and small notes for a moment. The sheets do not move for them.
+  const start = document.querySelector('[data-testid=actionbar-panel]')?.getBoundingClientRect(), top = start?.height && start.top < free.top ? Math.min(free.top, start.bottom + 4) : free.top
+  return { left: free.left + EDGE - 8, top: top + EDGE - 4, right: free.right - EDGE + 8, bottom: (bar?.top > innerHeight / 2 ? bar.top - 4 : free.bottom) - EDGE }
 }
 
 function look(box, room, scale) {

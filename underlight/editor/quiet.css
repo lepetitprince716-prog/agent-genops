@@ -12,6 +12,9 @@
 :root[data-underlight] [data-testid=queue-progress-overlay] { background: var(--ul-bar); }
 :root[data-underlight] [data-testid=queue-progress-overlay]:not(:hover) { max-height: 42px; }
 
+/* The pencil line on the picture and the button say what happens. ComfyUI's own line and slip would come down over the table and push the sheets away. */
+:root[data-underlight-sheet][data-ul-phase=drawing] [data-testid=queue-progress-overlay], :root[data-underlight-sheet] [data-testid=queue-notification-banner] { display: none; }
+
 /* On a sheet of ours only: what the bench does not need stays out of the picture. */
 :root[data-underlight-sheet] .minimap-main-container { display: none; }
 :root[data-underlight-sheet] .lg-node [data-widget-name=filename_prefix] { display: none; }

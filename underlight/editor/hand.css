@@ -12,19 +12,32 @@
 .lg-node [data-widget-type=underlight]:has(.ul-foot) { order: 9; }
 
 /* The place where lines end stays, its name goes, and the words begin beside it. */
-.lg-node:has(.ul-words) [data-part=node-slots] { order: -2; }
+.lg-node:has(.ul-words) [data-part=node-slots] { position: absolute; z-index: 2; top: 32px; left: 0; right: 0; margin: 0; pointer-events: none; }
+.lg-node:has(.ul-words) [data-part=slot-dot] { pointer-events: auto; }
 .lg-node:has(.ul-words) [data-part=node-slots] [data-part=slot-label] { visibility: hidden; }
 
 /* The words fill the height the sheet has, whatever they need themselves. While the sheet is measured they say what they need. */
-.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: -10px !important; margin-bottom: 10px !important; position: relative; }
+.lg-node [data-widget-type=underlight]:has(.ul-words) { order: -1; flex: 1 1 auto !important; min-height: 120px !important; margin-top: 18px !important; margin-bottom: 10px !important; position: relative; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div { position: absolute; inset: 0; display: flex !important; flex-direction: column; }
 .lg-node:not([data-ul-measured]) [data-widget-type=underlight]:has(.ul-words) > div > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lg-node .ul-hand textarea { min-height: 0 !important; }
 .lg-node[data-ul-measured] .ul-hand .ul-fresh textarea { height: 200px !important; }
-.lg-node[data-ul-measured] .ul-hand .ul-prompt textarea { height: 78px !important; }
+.lg-node[data-ul-measured] .ul-hand .ul-prompt textarea { height: min(78px, var(--ul-whole, 78px)) !important; }
 
-/* ComfyUI's own rows on the sheet one writes on, large enough to be read. */
-.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) :is(span, div, input, button, label) { font-size: 14px; }
+/* ComfyUI's own rows on the sheet one writes on: two beside each other where there is room, the name at the left, the number at the right. */
+.lg-node:has(.ul-words) [data-testid=node-widgets] { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); grid-template-rows: minmax(120px, 1fr); align-content: start; gap: 2px 32px; margin: 0 24px; }
+.lg-node:has(.ul-words) [data-widget-type=underlight] { grid-column: 1 / -1; margin-inline: 0 !important; }
+.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) { --node-widget-height: 28px; --input: transparent; --secondary: transparent; --component-node-widget-background: transparent; margin: 0 0 0 -12px; min-width: 0; }
+.lg-node:has(.ul-words) [data-testid=node-widget]:not([data-widget-type=underlight]) :is(span, div, input, button, label) { font-size: 15px; }
+.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > [data-part=widget-label] { order: -2; flex: 1 0 auto; max-width: 62%; margin-right: auto; padding-inline: 0; }
+.lg-node:has(.ul-words) [data-widget-name=underlight_kind] { grid-column: 1 / -1; }
+.lg-node:has(.ul-words) [data-widget-type=underlight]:has(.ul-why):not(:has(.ul-why p)) { grid-column: span 1 / -1; }
+.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > [data-testid=value-control] { order: -1; }
+.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) > div { margin-left: 0; }
+.lg-node:has(.ul-words) :is([data-part=widget-number], [data-part=widget-field]) { background: none; }
+.lg-node:has(.ul-words) [data-part=widget-stepper] { opacity: .55; }
+.lg-node:has(.ul-words) [data-part=widget-stepper]:is(:hover, :focus-visible) { opacity: 1; }
+.lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; font-weight: 500; }
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }
@@ -34,6 +47,9 @@
 .lg-node .ul-hand textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font-family: inherit; resize: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; overflow-wrap: break-word; box-shadow: none; }
 
 .ul-slip { position: relative; flex: none; padding: 18px 22px 20px; border-radius: 2px; background: var(--ul-grain, none), var(--ul-yellow, var(--ul-you)); background-blend-mode: soft-light, normal; color: var(--ul-youink); box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); }
+/* Words that go on below the edge of the slip fade there, so that no line is cut through. */
+.ul-slip textarea { mask-image: linear-gradient(#000 0 0); }
+.ul-slip.ul-more:not(:focus-within) textarea { mask-image: linear-gradient(#000 calc(100% - 30px), #0000); }
 .ul-slip.ul-fresh { flex: 1; min-height: 0; padding: 20px 26px 24px; }
 .ul-slip:focus-within { outline: 2px solid var(--ul-youink); outline-offset: -7px; }
 .lg-node .ul-slip textarea::placeholder { color: var(--ul-youink); opacity: 1; }
@@ -42,7 +58,7 @@
 .ul-note { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 15px; }
 .ul-note p { flex: 1 1 100%; margin: 0; }
 
-.ul-prompt { position: relative; flex: 0 1 auto; min-height: 78px; display: flex; }
+.ul-prompt { position: relative; flex: 0 1 auto; min-height: min(78px, var(--ul-whole, 78px)); display: flex; }
 :root .lg-node .ul-prompt > :is(textarea, .ul-under) { font-family: inherit; font-weight: 400; font-size: 16px; line-height: 26px; letter-spacing: 0; word-spacing: 0; tab-size: 8; white-space: pre-wrap; overflow-wrap: break-word; scrollbar-width: none; }
 .lg-node .ul-prompt textarea { position: relative; max-height: 100%; -webkit-text-fill-color: transparent; caret-color: var(--node-foreground); }
 .lg-node .ul-prompt textarea::selection { background: color-mix(in srgb, var(--ul-picture) 35%, transparent); }
@@ -62,12 +78,15 @@
 .ul-old button { align-self: flex-end; flex: none; }
 
 .ul-hand .ul-values { margin-bottom: 4px; display: flex; flex-wrap: wrap; gap: 2px 18px; min-height: 26px; color: var(--muted-foreground); font-size: 15px; line-height: 26px; text-align: left; }
+.ul-row > .ul-values { flex: 1 1 0; margin: 0; }
 .ul-values .ul-mine { padding: 0 6px; margin: 0 -6px; border-radius: 2px; background: var(--ul-yellow); color: var(--ul-youink); }
 
 .ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
 .lg-node [data-widget-type=underlight]:has(.ul-why) { order: 8; }
 .lg-node [data-widget-type=underlight]:has(.ul-empty) { display: none !important; }
-.ul-why { padding-top: 8px; font-size: 15px; }
+:root:not([data-ul-values]) .lg-node :is(.ul-at-once, .ul-usual) { display: none; }
+:root:not([data-ul-values]) .lg-node [data-widget-type=underlight]:has(.ul-why):not(:has(.ul-why p)) { display: none !important; }
+.ul-why { padding-top: 0; font-size: 15px; }
 .ul-why p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; }
 .ul-why b { font-weight: 500; font-variant-numeric: tabular-nums; }
 .ul-why span { color: var(--muted-foreground); }

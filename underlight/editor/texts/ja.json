@@ -15,6 +15,7 @@
  "editor.lacks.where": "保存先は {folder}、空きは {free} です",
  "editor.own": "設定",
  "editor.own.away": "しまう",
+ "editor.swap": "絵を変える",
  "editor.inside": "中を見る",
  "editor.saved": "ファイルを見る",
  "editor.steps": "{count} ステップ",

@@ -120,6 +120,9 @@
   &[data-ul-fits] .image-preview img { object-fit: cover; }
 }
 
+/* A picture with a hole in it says which place somebody circled. */
+:root[data-underlight-sheet]:not([data-ul-inside]) .lg-node[data-ul-role=given][data-ul-fits] .image-preview img { background: var(--ul-yellow); }
+
 /* The sheet a picture will come to: drawing paper, ruled by hand in the shape of the picture. */
 :root[data-underlight] .lg-node[data-ul-blank] { --ul-sheet: var(--ul-drawfar); --ul-ink: var(--ul-drawink); --ul-soft: var(--ul-drawink); }
 :root[data-underlight] .lg-node[data-ul-blank]:not([data-ul-lit])::before {
