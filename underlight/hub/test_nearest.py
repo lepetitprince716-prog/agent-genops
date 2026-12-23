@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import random
+import re
 import tempfile
 import threading
 import time
@@ -14,6 +15,7 @@ from unittest import mock
 
 from underlight.hub import nearest
 from underlight.models.breaking_server import BreakingServer
+from underlight.models.model_list import catalogue, link
 
 BODY = random.Random(11).randbytes(3_000_000)
 SHA = hashlib.sha256(BODY).hexdigest()
@@ -93,20 +95,20 @@ class Places(unittest.TestCase):
         self.fetch("crawls", "silent", body=body, size=len(body), proof=hashlib.sha256(body).hexdigest())
         self.assertEqual((self.moves, len(self.log("crawls"))), ([], 1))
 
-    @SOON
+    @mock.patch.dict(nearest.NUMBERS, listen=0.4, trial=0.5)
     def test_a_line_that_is_slow_everywhere_arrives_and_goes_on_the_next_day(self):
-        body = BODY[:400_000]
+        body = BODY[:160_000]
         sha = hashlib.sha256(body).hexdigest()
 
         def stop_at(done, _doing):
-            if done > 100_000:
+            if done > 60_000:
                 raise InterruptedError
 
         places = [self.at(way, body) for way in ("far", "far_too", "far_as_well")]
         with self.assertRaises(InterruptedError):
             nearest.fetch(places, self.target, len(body), sha, stop_at)
         here = nearest.part_of(self.target).stat().st_size
-        self.assertGreater(here, 100_000)
+        self.assertGreater(here, 60_000)
         nearest.fetch(places, self.target, len(body), sha, lambda done, doing: self.seen.append(done))
         self.assertEqual(self.target.read_bytes(), body)
         self.assertGreaterEqual(min(self.seen[1:]), here - 8192)
@@ -235,6 +237,20 @@ class Lists(unittest.TestCase):
         self.assertIn("https://mirror.sjtu.edu.cn/pypi-packages/8a/x.whl", nearest.also("https://files.pythonhosted.org/packages/8a/x.whl"))
         self.assertIn("https://gh-proxy.org/https://github.com/a/b/x.7z", nearest.also("https://github.com/a/b/x.7z"))
         self.assertEqual(nearest.also("https://example.org/x"), ["https://example.org/x"])
+
+    def test_the_privacy_page_names_every_place(self):
+        root = Path(nearest.__file__).parents[1]
+        page = root.parent / "PRIVACY.md"
+        if not page.is_file():
+            self.skipTest("only in the repository")
+        addresses = [each for place in nearest._KNOWN["places"] for each in (place["for"], *place["also"])]
+        engine, pins = (json.loads((root / name).read_text(encoding="utf-8")) for name in ("setup/engine.json", "training/trainers/pins.json"))
+        addresses += [address for part in (engine["archive"], engine["unpacker"]) for address in (*part["own"], part["url"], *part["also"])]
+        addresses += [link(source) for file in catalogue()["files"].values() for source in file["sources"]]
+        addresses += [offer["url"] for offer in json.loads((root / "packs/offers.json").read_text(encoding="utf-8"))]
+        addresses += [found for found in re.findall(r'"(https://[^"]+/resolve/[^"]+)"', json.dumps(pins))]
+        named = page.read_text(encoding="utf-8").split("## What Underlight Sketchiii asks")[1].split("## If something leaks")[0]
+        self.assertEqual({nearest._host(address) for address in addresses if address and nearest._host(address) not in named}, set())
 
     def test_all_places_speak_https(self):
         for place in json.loads(Path(nearest.__file__).with_suffix(".json").read_text("utf-8"))["places"]:

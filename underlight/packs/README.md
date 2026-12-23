@@ -4,7 +4,7 @@ Brings node packs made by others to a person with one click, and takes them back
 
 ## How a pack arrives
 
-1. `add_pack` fetches the archive named in `offers.json`, checks the hash of its files before one of them reaches the disk, and lays it into `user/underlight/packs/nodes/`. Python packages it needs lie unpacked beside it in `python/`. `pip` is never run.
+1. `add_pack` fetches the archive named in `offers.json` through `hub/nearest.py` (codeload.github.com or cdn.comfy.org, Python packages from files.pythonhosted.org, and their copies elsewhere), checks the hash of its files before one of them reaches the disk, and lays it into `user/underlight/packs/nodes/`. Python packages it needs lie unpacked beside it in `python/`. `pip` is never run.
 2. `fitting.py` opens the set in use and the new one side by side on the processor: does it start, do all nodes load, do the cards and the person's saved graphs still find what they use, does the page open without new errors, does the pack's proof run. When the graphics card has room, `drawing.py` draws small pictures too. What was broken before is not held against the new version.
 3. `sets.py` writes the new set down for the next start. A set is the exact version of every pack. Taking back points at another set, nothing is deleted.
 4. `at_start.py` runs before ComfyUI loads packs. It shows ComfyUI the folders of the chosen set, and notes that this set is being started. `settling.py` clears the note when ComfyUI answers. If the note is still there at the next start, the set before comes back by itself.
@@ -39,4 +39,4 @@ python packs/stories --comfyui <a copy> --work <new folder> untouched        eve
 - The number of steps is tied to other settings in some graphs. `trying.small` lowers it for `KSampler` only.
 - Some packs swallow their own import error and load without nodes. `nodes` in the offer is what notices it.
 - A port from the range for outgoing connections can answer the one who asks it. `free_port` stays below that range.
-- The registry answers for a version, not for a pack. A version can be withdrawn after it was added: the desk then asks the person whether to take it back.
+- `standing.py` asks api.comfy.org about the offered versions when somebody opens the list, once a day at most, and before each adding. The registry answers for a version, not for a pack. A version can be withdrawn after it was added: the desk then asks the person whether to take it back.

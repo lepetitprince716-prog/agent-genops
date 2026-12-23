@@ -29,7 +29,11 @@ A question an AI has for the person is shown here as well as on the desk, and ca
 
 One training is one folder, `user/underlight/training/<id>`, and `job.json` in it holds everything there is to know. `keeper.py` runs apart from ComfyUI, so a training goes on when ComfyUI is closed. It ends the trainer when you draw, start a game or pause, and goes on from the saved step. If the keeper is killed, the trainer ends with it.
 
-Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes are in `trainers/pins.json`.
+Trainers live in Python folders of their own (`get_trainer`, `remove_trainer`). Versions, sizes and hashes are in `trainers/pins.json`, the Python packages in `trainers/wheels.json`.
+
+`get_trainer` loads every file itself through `hub/nearest.py` and then lets `uv` put the packages together without the network, with `--require-hashes`. The files come from github.com, codeload.github.com, files.pythonhosted.org, download.pytorch.org, modelscope.cn and huggingface.co, or from the places `hub/nearest.json` names for them. Nothing else goes online, and nothing before the person said yes. A second trainer takes the packages both share from the first.
+
+After a change to `trainers/python-3.12.txt` run `python underlight/training/trainers/renew.py`. It writes `wheels.json` anew. `source.own` in `pins.json` has room for a copy of our own.
 
 ## A new recipe
 

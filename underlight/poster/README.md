@@ -27,6 +27,6 @@ Add a function to `BUILDERS` in `compose.js`. It returns many options, each with
 
 ## What bites
 
-- No font lies in the pack. They are 0.1 to 18 MB each. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. For an AI they are fetched when it first writes in a script: `propose` uses the voices that are there, and without any it raises.
+- No font lies in the pack. They are 0.1 to 18 MB each and come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. For an AI they are fetched when it first writes in a script: `propose` uses the voices that are there, and without any it raises.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.

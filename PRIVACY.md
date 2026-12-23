@@ -141,6 +141,40 @@ A false positive, checked on 1.10.1:
 - A secret that sits in an already pushed commit message cannot be allowed with a comment. Revoke
   it, then decide with the owner whether history is rewritten.
 
+## What Underlight Sketchiii asks the network for
+
+Drawing, pictures and words stay on the computer. The desk goes online only for the files below, and a
+plain request for a file is all it sends: no name, no account, no token, no cookie, and nothing that says
+it comes from Underlight. As with every download, a place sees the internet address that asks and the file asked for.
+
+Each file has a first place. While that one is slow, silent or out of reach, the others in its row are asked
+too, and the fastest gives the rest. Many are copies kept by universities, companies and volunteers. None of
+them is trusted: a file counts only when its SHA-256, or for archives of source code the hash of its contents,
+is the one written in this repository.
+
+| When | What | Places |
+| --- | --- | --- |
+| You press "Put it there" in the installer | ComfyUI, and on Windows 10 the unpacker 7zr | github.com, gh-proxy.org, gh-proxy.com |
+| You say yes to a model or a style | the model files | modelscope.cn, huggingface.co, hf-mirror.com, civitai.com, and for one small file github.com, gh-proxy.org, gh-proxy.com |
+| You say yes to a node pack | its archive | codeload.github.com, gh-proxy.org, gh-proxy.com, cdn.comfy.org |
+| | the Python packages it needs | files.pythonhosted.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
+| You open the list of node packs (once a day at most), or add one | whether a version is still in good standing | api.comfy.org |
+| You ask for lettering on a picture, or an AI writes some for you | the typefaces of that script | raw.githubusercontent.com, cdn.jsdelivr.net, gcore.jsdelivr.net, cdn.jsdmirror.com, gh-proxy.org |
+| You say yes to a trainer | the trainer | codeload.github.com, gh-proxy.org, gh-proxy.com |
+| | its Python | github.com, registry.npmmirror.com, gh-proxy.org, gh-proxy.com |
+| | its Python packages | files.pythonhosted.org, download.pytorch.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |
+| | the models and word lists it learns with | modelscope.cn, huggingface.co, hf-mirror.com |
+
+github.com, huggingface.co, modelscope.cn and civitai.com hand a file over from storage addresses of their
+own, and the desk follows them. The places are written in
+[`nearest.json`](underlight/hub/nearest.json) and beside each file in
+[`engine.json`](underlight/setup/engine.json), [`models.json`](underlight/models/models.json),
+[`offers.json`](underlight/packs/offers.json), [`faces.json`](underlight/poster/faces.json) and
+[`pins.json`](underlight/training/trainers/pins.json).
+
+What ComfyUI and node packs of your own ask for is up to them. What you write to an AI, and every picture
+it looks at, goes to the company behind that AI.
+
 ## If something leaks
 
 Assume a pushed secret is already copied. Revoke or rotate it first, then remove it from the
@@ -204,6 +238,37 @@ the same shape next time.
 - 工作区里的 `.betterleaksignore` 或 `.gitleaksignore` 和暂存区里的版本（`pre-commit`、`commit-msg`），或被推送提交里的版本（`pre-push`）不一致时，三个 hook 都会拒绝。要把 ignore 文件和需要它的改动一起暂存。hook 和 `./check changed` 自己仍然认工作区里的 ignore 文件和行内豁免。
 - 改动自己新加的豁免，在做裁决的地方不算数。pull request 上的 CI 和 `./check release` 的 ignore 文件都取自可信基线，候选自己的提交会关掉行内豁免再扫一遍。发布检查扫的是从远端当前分支（新分支则从可信基线）到候选的那些提交。维护者认可这样的命中时，给 `./check release` 逐条传 `--approve-exemption <提交>:<路径>:<规则>:<行号>`，清单里会列出来；`--verify-manifest` 时必须把同样的参数再传一遍。
 - 已经推送出去的提交信息里的密钥无法用注释放行。先吊销，再和仓库主人商量要不要改写历史。
+
+### Underlight Sketchiii 会向网上要什么
+
+画画在你的电脑上进行，图片和文字都留在本机。画桌只为下面这些文件上网，发出的只是一个普通的下载请求：
+没有名字，没有账号，没有令牌，没有 cookie，也不说明自己是 Underlight。和任何下载一样，对方能看到发出请求的
+网络地址，以及要的是哪个文件。
+
+每个文件都有首选的地方。它太慢、不出声或者连不上时，会同时问同一行里的其他地方，剩下的由最快的那个给。
+其中不少是大学、公司和志愿者保存的副本。我们不靠信任它们：只有 SHA-256（源代码压缩包则是里面内容的哈希）
+和本仓库写明的一致，文件才算数。
+
+| 什么时候 | 要什么 | 向哪里要 |
+| --- | --- | --- |
+| 在安装窗口里点“就放这儿” | ComfyUI；Windows 10 上还有解压工具 7zr | github.com、gh-proxy.org、gh-proxy.com |
+| 同意下载模型或画风 | 模型文件 | modelscope.cn、huggingface.co、hf-mirror.com、civitai.com；有一个小文件来自 github.com、gh-proxy.org、gh-proxy.com |
+| 同意添加节点包 | 节点包的压缩包 | codeload.github.com、gh-proxy.org、gh-proxy.com、cdn.comfy.org |
+| | 它要用的 Python 包 | files.pythonhosted.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
+| 打开节点包列表（一天最多一次），或者添加节点包 | 这个版本现在有没有问题 | api.comfy.org |
+| 要给图片加字，或者 AI 替你加字 | 那种文字的字体 | raw.githubusercontent.com、cdn.jsdelivr.net、gcore.jsdelivr.net、cdn.jsdmirror.com、gh-proxy.org |
+| 同意下载训练工具 | 训练工具 | codeload.github.com、gh-proxy.org、gh-proxy.com |
+| | 它的 Python | github.com、registry.npmmirror.com、gh-proxy.org、gh-proxy.com |
+| | 它的 Python 包 | files.pythonhosted.org、download.pytorch.org、repo.huaweicloud.com、mirrors.aliyun.com、mirror.sjtu.edu.cn |
+| | 训练用的模型和词表 | modelscope.cn、huggingface.co、hf-mirror.com |
+
+github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到它们自己的存储地址，画桌会跟过去。
+这些地方写在 [`nearest.json`](underlight/hub/nearest.json) 里，各个文件自己的地址写在
+[`engine.json`](underlight/setup/engine.json)、[`models.json`](underlight/models/models.json)、
+[`offers.json`](underlight/packs/offers.json)、[`faces.json`](underlight/poster/faces.json) 和
+[`pins.json`](underlight/training/trainers/pins.json) 里。
+
+ComfyUI 和你自己装的节点包会要什么，由它们决定。你写给 AI 的话和它看过的图片，会到提供这个 AI 的公司那里。
 
 ### 万一泄露了
 

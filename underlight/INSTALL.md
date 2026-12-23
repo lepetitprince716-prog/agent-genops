@@ -34,13 +34,15 @@ This changes nothing. The answer holds `card`, `trouble` (empty, or the reason w
 
 ## 4. Put it there
 
-A ComfyUI of its own in a new folder. This takes 5 to 40 minutes, depending on the connection, so run it in the background:
+A ComfyUI of its own in a new folder. With 2 MB/s it takes about 25 minutes, on a slow line hours, so run it in the background and tell the person how long it will be:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "INSTALLER" -New "D:\Underlight" -Start -Language en
 ```
 
 Progress is in `D:\Underlight\_setup\install.log`. If it stops, run the same line again: it goes on where it was.
+
+The archive comes from the fastest of several places. Did the person load it already, or is another way faster? Then add `-From "<path of the file>"`, or put the file beside `Install.bat` or into Downloads. Its name does not matter; its address is `archive.url` in `setup\engine.json`.
 
 Into a ComfyUI that is there already:
 
