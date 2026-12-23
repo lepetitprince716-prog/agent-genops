@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from ...hub import Answer, Call, Next, Repair, Trouble, sheets
-from ...hub.table import goes_on
+from ...hub import Answer, Call, Next, Repair, Trouble, operation, sheets
+from ...hub.table import goes_on, tells
 from .. import beginning, drawing, holding, shelf
 from ..dials import SIZE, as_number
-from .lines import MOST, drafts, lines
+from . import rating
+from .lines import MOST, Line, bracketed, drafts, lines, read, seen_otherwise
 
 CARD = "draft_wall"
-LIKE = "like"
-MOST_LIKED = 3
+LIKE, RATED = "like", "rated"
+"""`settings.like` holds numbers, or `rated` for those the person kept."""
 FEW = 4
 """An AI that sends fewer lines has not been asked yet: it would be one picture again and again."""
 BETWEEN = 0.8
@@ -25,8 +27,9 @@ SAME, UNTRIED, OTHERWISE = {"anima": 0.5}, 0.6, 0.8
 class Wall(shelf.Card):
     """Many small pictures of one idea. Its words are one picture on each line."""
 
-    def how(self) -> str:
-        return _advice(MOST, [])
+    def how(self, paper: sheets.Sheet | None = None) -> str:
+        wall = _wall_on(paper)
+        return _advice(wall.settings["count"], wall, rating.of(wall).like()) if wall and wall.rating else _advice(MOST)
 
     def anything(self, choice: shelf.Choice) -> str:
         return "\n".join(choice.lead + line for line in lines((self.folder / "anything.txt").read_text(encoding="utf-8")))
@@ -37,17 +40,22 @@ class Wall(shelf.Card):
             return None
         paper = sheets.read(call, given["sheet"]) if given["sheet"] else None
         before = holding.before(paper, self)
-        if before and not written and not given["idea"] and not given["settings"].get(LIKE):
+        wall, like = _wall_on(paper), given["settings"].get(LIKE)
+        rated = bool(wall and wall.rating) and not written and given["idea"] in ("", wall.idea)
+        if before and not written and not given["idea"] and not like and not rated:
             return None  # the same words once more
+        if rated and not like:
+            like = rating.of(wall).like()
+            given = {**given, "settings": {**given["settings"], **({LIKE: like} if like else {})}}
         if not (given["idea"] or written or paper):
             raise Trouble("argument_missing", operation="make", argument="idea")
         choice = drawing.chosen_for(call, self, given, before)
         asked_for = {**(before.settings if before else {}), **given["settings"]}
         count = self.settings({name: asked_for[name] for name in ("count",) if name in asked_for}, choice)["count"]
-        liked = lines(_liked(call, paper, given)["prompt"]) if given["settings"].get(LIKE) else []
+        liked = _liked(call, paper, given)["begins"]["numbers"] if like else []
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         return Answer(
-            {"drawn": False, **({"why": call.say("card.draft_wall.too_few", count=len(written), wanted=count)} if written else {}), "writing": _advice(count, liked) + "\n\n" + choice.advice},
+            {"drawn": False, **({"why": call.say("card.draft_wall.too_few", count=len(written), wanted=count)} if written else {}), "writing": _advice(count, wall if liked or rated else None, liked) + "\n\n" + choice.advice},
             Next("make", {**asked, "card": self.id, "model": choice.id, "prompt": "...\n...\n..."}, call.say("card.draft_wall.next.write", count=count)),
         )
 
@@ -55,10 +63,10 @@ class Wall(shelf.Card):
         settings = {**given["settings"], **self._room_for(call, paper, given)}
         if liked := settings.pop(LIKE, None):
             its = _liked(call, paper, {**given, "settings": {LIKE: liked}})
-            wrote = given["prompt"] and given["prompt"] != its["whole"]
+            wrote = given["prompt"] and self.plain(given["prompt"]) != its["whole"]
             return {**given, "settings": {**settings, beginning.NAME: its["begins"]}, **({} if wrote else {name: its[name] for name in ("idea", "prompt", "written_by", "added")})}
         before = holding.before(paper, self)
-        if before and given["prompt"] and given["prompt"] != before.version.prompt:
+        if before and given["prompt"] and self.plain(given["prompt"]) != before.version.prompt:
             settings.setdefault(beginning.NAME, None)
         return {**given, "settings": settings}
 
@@ -72,9 +80,18 @@ class Wall(shelf.Card):
     def each(self, words: str) -> list[str]:
         return lines(words) or [words]
 
-    def several(self, words: str, settings: Mapping[str, Any]) -> list[dict[str, Any]]:
+    def plain(self, prompt: str) -> str:
+        return "\n".join(lines(prompt))
+
+    def spread(self, words: str, settings: Mapping[str, Any]) -> list[str]:
+        said = self.each(words)
+        return said if len(said) > 1 or settings.get(beginning.NAME) else seen_otherwise(said[0])
+
+    def several(self, words: str, settings: Mapping[str, Any], written: str = "", paper: sheets.Sheet | None = None) -> list[dict[str, Any]]:
         begins = settings.get(beginning.NAME) or {"files": [], "denoise": 1}
-        return [{"prompt": draft.words, "seed": draft.seed} for draft in drafts(words, settings["count"], settings["seed"], len(begins["files"]), begins["denoise"])]
+        parts = _parts(lines(words), written, paper)
+        each = drafts(words, settings["count"], settings["seed"], len(begins["files"]), begins["denoise"])
+        return [{"prompt": draft.words, "seed": draft.seed, **({"parts": [*parts[draft.words]]} if parts.get(draft.words) else {})} for draft in each]
 
 
 def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, prompt: str = "", denoise: float = 0, written_by: str = "") -> Answer:
@@ -95,10 +112,45 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
     }, held)
 
 
+@operation(writes=True, offline=True)
+def rate_wall(
+    call: Call,
+    rating: Annotated[dict[str, Any], 'What the person said, and only that: {"best": 7, "kept": [2, 7], "want": [{"number": 7, "part": "light"}], "said": [{"number": 7, "at": [0.75, 0.2], "words": "this sky darker"}]}. The best one is a kept one, 0 takes it back. A part is moment, subject, view, light or manner. `at` is a place as shares of width and height, or missing.'],
+    sheet: Annotated[str, "Empty: the one last worked on."] = "",
+    version: Annotated[str, "Empty: its newest wall."] = "",
+) -> Answer:
+    """Write down what the person thinks of the small drafts of a wall: the best one, those to keep, what the next wall shall have of them, and what they said about one, in their own words. What is not named stays. Never your own opinion."""
+    paper = sheets.read(call, sheet)
+    wall = _wall_on(paper, version)
+    if wall is None:
+        raise Trouble("no_wall_yet", Repair("make", {"card": CARD}), sheet=paper.title)
+    now = _rated(call, paper, wall, rating)
+    if call.door == "page":
+        return Answer({"rating": now.rating})
+    return Answer({"sheet": paper.id, "version": wall.id, **_tells_rating(call, now)}, _then(call, paper, now, 0))
+
+
+def _rated(call: Call, paper: sheets.Sheet, wall: sheets.Version, given: Mapping[str, Any]) -> sheets.Version:
+    def written(its: sheets.Sheet) -> sheets.Sheet:
+        now = rating.changed(its.version(wall.id), given, paper.id, adds=call.door != "page")
+        return replace(its, versions=tuple(replace(version, rating=now) if version.id == wall.id else version for version in its.versions))
+
+    return sheets.update(call, paper.id, written).version(wall.id)
+
+
+@tells
+def _tells_rating(call: Call, version: sheets.Version) -> dict[str, Any]:
+    return {"rating": " ".join(rating.sentences(rating.of(version), version))} if version.rating else {}
+
+
 @goes_on
 def _then(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> Next | None:
     if not shelf.is_wall(version):
         return None
+    its = rating.of(version)
+    if its.wishes and not number:
+        return Next("make", {"card": CARD, "sheet": paper.id}, call.say("card.draft_wall.next.rated"))
+    number = number or its.best
     return Next("pick_one", {"sheet": paper.id, "number": number or "the one they choose"}, call.say("card.draft_wall.next.pick", sheet=paper.id))
 
 
@@ -110,27 +162,45 @@ def _grown(settings: Mapping[str, Any], tested: Mapping[str, Any]) -> dict[str, 
 
 def _liked(call: Call, paper: sheets.Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
     """The drafts somebody pointed at: their files, and their words as the lines of a new wall."""
-    wall = next((version for version in reversed(paper.versions) if version.card == CARD and sheets.tried(version)), None) if paper else None
+    wall = _wall_on(paper)
     if wall is None:
         raise Trouble("no_wall_yet", Repair("make", {"card": CARD}), sheet=paper.title if paper else "")
-    top = paper.version()
-    wall = top if top.card == CARD and sheets.tried(top) else wall
     said = given["settings"][LIKE]
+    said = rating.of(wall).like() if said == RATED else said
     try:
         numbers = [*dict.fromkeys(int(number) for number in (said if isinstance(said, list) else [said]))]
     except (TypeError, ValueError):
         raise Trouble("wrong_argument", argument=LIKE, wanted="list of numbers", given=str(said)[:80]) from None
-    if len(numbers) > MOST_LIKED:
-        raise Trouble("too_many_liked", most=MOST_LIKED)
+    if len(numbers) > rating.MOST_LIKED:
+        raise Trouble("too_many_liked", most=rating.MOST_LIKED)
     begins = beginning.of(call, paper, wall, numbers, BETWEEN)
     words = dict.fromkeys(_pictures(wall)[number - 1].facts["prompt"] for number in numbers)
     return {"begins": begins, "prompt": "\n".join(words), "whole": wall.prompt, "idea": wall.idea, "written_by": wall.written_by, "added": wall.added}
+
+
+def _wall_on(paper: sheets.Sheet | None, version: str = "") -> sheets.Version | None:
+    """The wall that was meant, the one on top, or the newest."""
+    if not paper or not paper.now:
+        return None
+    walls = [one for one in paper.versions if one.card == CARD and sheets.tried(one)]
+    return next((one for one in walls if one.id == (version or paper.now)), None if version else walls[-1] if walls else None)
+
+
+def _parts(said: list[str], written: str, paper: sheets.Sheet | None) -> dict[str, tuple[str, ...]]:
+    """The five words of each line: from the prompt as it was sent, or from the draft that had the same line before. A style may have put words of its own around a line."""
+    known = {piece.facts["prompt"]: tuple(piece.facts["parts"]) for version in (paper.versions if paper else ()) for piece in version.pieces if piece.facts.get("parts")}
+    sent = read(written)
+    fresh = {words: line.parts for words, line in zip(said, sent) if line.parts} if len(sent) == len(said) else {}
+    return {**known, **fresh}
 
 
 def _pictures(wall: sheets.Version) -> list[sheets.Piece]:
     return [piece for piece in wall.pieces if piece.kind == "picture"]
 
 
-def _advice(count: int, liked: list[str]) -> str:
+def _advice(count: int, wall: sheets.Version | None = None, liked: Iterable[int] = ()) -> str:
     text = Path(__file__).with_name("request_between.md" if liked else "request.md").read_text(encoding="utf-8")
-    return text.replace("{count}", str(count)).replace("{liked}", "\n".join(f"- {line}" for line in liked)).strip()
+    facts = {number: wall.pieces[number - 1].facts for number in liked}
+    shown = [f"- {number}: {bracketed(Line(its['prompt'], tuple(its.get('parts', ()))))}" for number, its in facts.items()]
+    said = rating.sentences(rating.of(wall), wall) if wall else []
+    return text.replace("{count}", str(count)).replace("{liked}", "\n".join(shown)).replace("{rated}", " ".join(["What the person thinks of the last wall:", *said]) if said else "").replace("\n\n\n\n", "\n\n").strip()

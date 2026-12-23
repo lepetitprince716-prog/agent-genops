@@ -5,10 +5,10 @@ import { lift, newSheet } from './actions.js'
 import { trail, wayKey } from './way.js'
 import { icon } from './icons.js'
 
-function laid(name, file, title, given) {
+function laid(name, file, title, { number, ...given }) {
   const blank = () => h('i', {}, icon('image'))
   return h('button', { type: 'button', class: 'laid', 'aria-label': title, ...given, onclick: () => { desk.open = ''; show(); given.onclick() } },
-    file ? h('img', { src: pictureAt(name, file, 320), alt: '', loading: 'lazy', onerror: event => event.target.replaceWith(blank()) }) : blank(), h('span', {}, title))
+    file ? h('img', { src: pictureAt(name, file, 320) + (number ? `&number=${number}` : ''), alt: '', loading: 'lazy', onerror: event => event.target.replaceWith(blank()) }) : blank(), h('span', {}, title))
 }
 
 /** The drawer of one's own pictures: how the one on the table came about, then all the others. */
@@ -19,5 +19,5 @@ export function heap(place) {
     drawn.length > 1 && h('section', { class: 'sheet goes' }, h('div', { class: 'paper' }), trail()),
     h('div', { class: 'pile' },
       h('button', { type: 'button', class: 'laid', onclick: () => newSheet() }, h('i', {}, icon('pen')), h('span', {}, say('desk.new_sheet'))),
-      ...others.map(other => laid(nameOf(other.id, other.picture), other.picture && other.file, other.title, { onclick: () => lift(other.id) })))))
+      ...others.map(other => laid(nameOf(other.id, other.picture), other.picture && other.file, other.title, { number: other.number, onclick: () => lift(other.id) })))))
 }

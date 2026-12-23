@@ -104,7 +104,7 @@ function held(version) {
 export function rest(sheet) {
   const drawn = sheet.versions.filter(version => version.picture)
   const shown = drawn.find(version => version.id === sheet.now) ?? drawn.at(-1)
-  const known = { id: sheet.id, title: sheet.title, picture: shown?.id ?? '', file: shown?.picture ?? '' }
+  const known = { id: sheet.id, title: sheet.title, picture: shown?.id ?? '', file: shown?.picture ?? '', number: shown?.rating?.best ?? 0 }
   const place = desk.sheets.findIndex(other => other.id === sheet.id)
   if (place < 0) desk.sheets.unshift(known)
   else desk.sheets[place] = known

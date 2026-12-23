@@ -23,6 +23,16 @@ def goes_on(function: Callable[[Call, sheets.Sheet, sheets.Version, int], Next |
     return function
 
 
+
+_tells: list[Callable[[Call, sheets.Version], dict[str, Any]]] = []
+
+
+def tells(function: Callable[[Call, sheets.Version], dict[str, Any]]) -> Callable[[Call, sheets.Version], dict[str, Any]]:
+    """Offer a function that knows more of some versions than their values. What it answers stands in what an AI reads of them."""
+    _tells.append(function)
+    return function
+
+
 @operation()
 def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: your last sheet."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
@@ -56,7 +66,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
         raise jobs.lost_trouble(paper, version.id)
     if version.state == "yours":
         return _persons_turn(call, paper, told)
-    told |= {"settings": sheets.settings_of(version), **_turned(call, paper)}
+    told |= {"settings": sheets.settings_of(version), **_more(call, version), **_turned(call, paper)}
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     if known:
@@ -90,7 +100,7 @@ def look(
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
+        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
@@ -108,7 +118,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
         return Answer(told)
     top = paper.version()
     names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "source")
-    told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top)}
+    told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top), **_more(call, top)}
     told |= _turned(call, paper)
     told["others"] = [f"{v.id} {v.state}: {'. '.join(filter(None, (v.idea[:60], sheets.values_of(v))))}" for v in paper.versions if v is not top][-12:]
     if top.trouble:
@@ -194,6 +204,10 @@ def list_tasks(call: Call) -> Answer:
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
     return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+
+
+def _more(call: Call, version: sheets.Version) -> dict[str, Any]:
+    return {name: said for function in _tells for name, said in function(call, version).items()}
 
 
 def _turned(call: Call, paper: sheets.Sheet) -> dict[str, Any]:

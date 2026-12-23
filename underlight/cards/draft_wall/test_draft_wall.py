@@ -4,10 +4,11 @@ from unittest import mock
 from PIL import Image
 
 from underlight.cards import drawing, knobs, shelf, trying, turning
-from underlight.cards.draft_wall.lines import drafts, lines
+from underlight.cards.draft_wall import rating
+from underlight.cards.draft_wall.lines import drafts, lines, read, seen_otherwise
 from underlight.cards.test_cards import Desk
 from underlight.desk import letter
-from underlight.hub import jobs, sheets
+from underlight.hub import jobs, operations, sheets, table
 from underlight.hub.troubles import Trouble
 
 CARD = "draft_wall"
@@ -16,6 +17,26 @@ CARD = "draft_wall"
 class Lines(unittest.TestCase):
     def test_numbers_and_empty_lines_of_an_ai_are_no_part_of_the_words(self):
         self.assertEqual(lines("1. a gull\n\n2) two boats\n- a pier\n```\n 12: fog \n3 boys on a wall\n1girl, rain"), ["a gull", "two boats", "a pier", "fog", "3 boys on a wall", "1girl, rain"])
+
+    def test_the_five_words_in_brackets_are_for_the_person_and_not_for_the_model(self):
+        five = ("抢走那一刻", "女孩和海鸥", "站在木桥上看", "阴天", "平涂动画")
+        for line in ("[抢走那一刻 / 女孩和海鸥 / 站在木桥上看 / 阴天 / 平涂动画] 1girl, a gull", "3. 【抢走那一刻／女孩和海鸥／站在木桥上看／阴天／平涂动画】1girl, a gull", "[抢走那一刻|女孩和海鸥|站在木桥上看|阴天|平涂动画]: 1girl, a gull", "[抢走那一刻 / 女孩和海鸥 / 站在木桥上看 / 阴天 / 平涂动画]\n1girl, a gull"):
+            self.assertEqual([(its.words, its.parts) for its in read(line)], [("1girl, a gull", five)], line)
+        self.assertEqual([(its.words, its.parts) for its in read("safe, [a / b / c / d / e] 1girl")], [("safe, 1girl", (*"abcde",))])
+
+    def test_a_line_without_them_or_with_too_few_is_as_good_as_ever(self):
+        self.assertEqual([(its.words, its.parts) for its in read("[a / b / c / d / e] one\ntwo\n[a / b / c] three\n[red:blue:0.5] four")], [("one", (*"abcde",)), ("two", ()), ("three", ()), ("[red:blue:0.5] four", ())])
+
+    def test_one_sentence_is_seen_from_eight_sides_and_every_second_draft_keeps_it(self):
+        for sentence in ("a flower shop", "a girl with a red umbrella", "一只橘猫", "a gull stealing a fish"):
+            said = seen_otherwise(sentence)
+            for count in (32, 16):
+                wall = [draft.words for draft in drafts("\n".join(said), count, 0)]
+                self.assertEqual((wall.count(sentence), {wall.count(words) for words in said[1::2]}), (count // 2, {count // 16}), sentence)
+
+    def test_a_view_the_sentence_speaks_of_already_is_left_out(self):
+        for sentence, gone in (("a shop at night", "night"), ("雨夜的橘猫", "fog"), ("a cat behind a window", "window"), ("海辺を上から見下ろす", "from above"), ("창문 너머의 고양이", "window")):
+            self.assertFalse([line for line in seen_otherwise(sentence)[1::2] if gone in line.removeprefix(sentence)], sentence)
 
     def test_fewer_lines_go_round_with_other_seeds_and_no_more_are_drawn_than_asked_for(self):
         wall = drafts("a\nb\nc", 7, 100)
@@ -154,8 +175,8 @@ class Wall(Desk):
     def test_an_ai_that_wants_more_like_two_is_told_their_words(self):
         sheet = self.wall()
         writing = drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}).result["writing"]
-        self.assertIn("- a gull\n- a pier\n", writing)
-        self.assertNotIn("- a boat", writing)
+        self.assertIn("- 1: a gull\n- 3: a pier\n", writing)
+        self.assertNotIn("a boat", writing)
         drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}, prompt="gulls on a pier\na pier full of gulls\na gull asleep\na wet pier")
         self.assertEqual((self.top(sheet).idea, self.top(sheet).prompt), ("a harbour", "gulls on a pier\na pier full of gulls\na gull asleep\na wet pier"))
 
@@ -197,6 +218,95 @@ class Wall(Desk):
         with mock.patch.object(drawing.wearing, "said", side_effect=lambda call, words, worn, sheet: f"ink, {words}"):
             drawing.make(self.page, "x", prompt="a\nb", card=CARD, model="anima")
         self.assertEqual([fact["prompt"] for fact in self.started.call_args.args[6]][:3], ["ink, a", "ink, b", "ink, a"])
+
+    def rate(self, sheet, call=None, **given):
+        answer = operations.run("rate_wall", {"sheet": sheet, "rating": given}, call or self.page)
+        return answer["result"] if answer["ok"] else answer["trouble"]
+
+    def test_a_rating_changes_only_what_it_names_and_stays_with_the_wall(self):
+        sheet = self.wall()
+        self.rate(sheet, kept=[3, 1], passed=[[2, 4]])
+        self.rate(sheet, said=[{"number": 1, "at": [0.75, 0.2], "words": "这块天再暗一点"}])
+        self.rate(sheet, best=3)
+        self.assertEqual(self.top(sheet).rating, {"best": 3, "kept": [3, 1], "passed": [[2, 4]], "said": [{"number": 1, "at": [0.75, 0.2], "words": "这块天再暗一点"}]})
+        self.rate(sheet, passed=[], said=[])
+        self.assertEqual(self.top(sheet).rating, {"best": 3, "kept": [3, 1]})
+
+    def test_a_rating_that_cannot_be_is_not_stored(self):
+        sheet = self.wall()
+        self.rate(sheet, kept=[1])
+        for given, code in (({"kept": [40]}, "unknown_picture"), ({"best": 2}, "best_not_kept"), ({"kept": [], "best": 1}, "best_not_kept"), ({"want": [{"number": 1, "part": "price"}]}, "wrong_argument"), ({"said": [{"number": 1, "words": " "}]}, "wrong_argument"), ({"said": [{"number": 1, "words": "x", "at": [2, 0]}]}, "wrong_argument"), ({"passed": [1]}, "wrong_argument"), ({"stars": 5}, "unknown_argument")):
+            self.assertEqual(self.rate(sheet, **given)["code"], code, given)
+        self.assertEqual(self.top(sheet).rating, {"kept": [1]})
+        repair = self.rate(sheet, best=2)["repairs"][0]
+        operations.run(repair["do"], repair["with"], self.page)
+        self.assertEqual(self.top(sheet).rating, {"best": 2, "kept": [1, 2]})
+
+    def test_a_rating_from_a_newer_or_a_broken_file_takes_nothing_else_with_it(self):
+        sheet = self.wall()
+        sheets.change(self.page, sheet, "v1", rating={"stars": 5})
+        self.assertEqual(rating.of(self.top(sheet)), rating.Rating())
+
+    def test_an_ai_reads_the_rating_in_sentences_with_the_words_of_the_person(self):
+        sheet = self.wall("[early / a gull / far / grey / ink] a gull\na boat\na pier\na fog")
+        self.assertNotIn("rating", table.read_sheet(self.chat, sheet).result["on_top"])
+        self.rate(sheet, best=1, kept=[1, 3], passed=[[2, 4]], want=[{"number": 1, "part": "light"}], said=[{"number": 1, "at": [0.75, 0.2], "words": "这块天再暗一点"}])
+        told = table.read_sheet(self.chat, sheet).result["on_top"]["rating"]
+        self.assertEqual(told, "They like 1 best of 4. They also keep 3. In the next wall they want the light of 1 (grey). About 1, upper right (0.75, 0.2), they said: “这块天再暗一点” They passed over 2 and 4.")
+
+    def test_an_ai_adds_what_the_person_says_and_takes_nothing_they_wrote(self):
+        sheet = self.wall()
+        self.rate(sheet, said=[{"number": 1, "words": "darker"}])
+        self.rate(sheet, self.chat, said=[{"number": 2, "words": "calmer"}])
+        self.assertEqual([one["words"] for one in self.top(sheet).rating["said"]], ["darker", "calmer"])
+
+    def test_the_next_wall_of_an_ai_knows_the_whole_rating(self):
+        sheet = self.wall("[early / a gull / far / grey / ink] a gull\na boat\na pier\na fog")
+        self.rate(sheet, best=3, kept=[1, 3], passed=[[2, 4]], want=[{"number": 1, "part": "view"}], said=[{"number": 3, "words": "no people"}])
+        answer = drawing.make(self.chat, card=CARD, sheet=sheet)
+        self.assertEqual(answer.next.given["settings"], {"like": [3, 1]})
+        for said in ("- 3: a pier", "- 1: [early / a gull / far / grey / ink] a gull", "the view of 1 (far)", "“no people”", "passed over 2 and 4"):
+            self.assertIn(said, answer.result["writing"])
+        self.assertIn("“no people”", letter.write_letter(self.page, "a harbour", CARD, "anima", sheet).result["letter"])
+
+    def test_the_answer_of_a_chat_without_tools_begins_from_what_was_kept(self):
+        sheet = self.wall()
+        self.rate(sheet, best=3, kept=[1, 3], said=[{"number": 3, "words": "no people"}])
+        lines = "\n".join(f"[early / a gull / far / grey / ink] a gull, {n}" for n in range(4))
+        done = operations.run("take_answer", {"answer": f"PROMPT: {lines}\nBY: Somebody", "idea": "a harbour", "card": CARD, "sheet": sheet, "written_for": "anima", "settings": {"like": "rated"}}, self.page)
+        self.assertTrue(done["ok"], done)
+        top = self.top(sheet)
+        self.assertEqual((top.settings["begins"]["numbers"], top.written_by, "like" in top.touched), ([3, 1], "Somebody", False))
+        self.assertEqual({tuple(fact["parts"]) for fact in self.started.call_args.args[6]}, {("early", "a gull", "far", "grey", "ink")})
+
+    def test_somebody_who_wanted_none_gets_another_direction_and_no_beginning(self):
+        sheet = self.wall()
+        self.rate(sheet, passed=[[1, 2, 3, 4]])
+        answer = drawing.make(self.chat, card=CARD, sheet=sheet)
+        self.assertIn("They want none of those they looked at.", answer.result["writing"])
+        self.assertNotIn("like", answer.next.given.get("settings", {}))
+
+    def test_without_an_ai_the_next_wall_begins_from_the_best_and_two_more(self):
+        sheet = self.wall()
+        self.rate(sheet, best=2, kept=[1, 3, 4, 2])
+        operations.run("draw", {"idea": "a harbour", "card": CARD, "sheet": sheet, "settings": {"like": "rated"}}, self.page)
+        self.assertEqual(self.top(sheet).settings["begins"]["numbers"], [2, 4, 3])
+
+    def test_the_five_words_go_along_to_the_drafts_and_to_the_same_words_again(self):
+        sheet = self.wall("[early / a gull / far / grey / ink] a gull\na boat\na pier\na fog", count=5)
+        self.assertEqual(([piece.facts.get("parts") for piece in self.top(sheet).pieces][:2], self.top(sheet).prompt.splitlines()[0]), ([["early", "a gull", "far", "grey", "ink"], None], "a gull"))
+        operations.run("draw", {"idea": "a harbour", "card": CARD, "sheet": sheet, "once_more": True}, self.page)
+        self.assertEqual([fact.get("parts") for fact in self.started.call_args.args[6]], [["early", "a gull", "far", "grey", "ink"], None, None, None, ["early", "a gull", "far", "grey", "ink"]])
+
+    def test_words_in_the_language_of_the_person_do_not_make_the_line_foreign(self):
+        drawing.make(self.chat, "海鸥", prompt="\n".join(f"[抢走 / 海鸥 / 很远 / 阴天 / 水墨] a gull, {n}" for n in range(4)), card=CARD, model="anima", settings={"count": 4})
+        self.assertEqual([fact["prompt"] for fact in self.started.call_args.args[6]], [f"a gull, {n}" for n in range(4)])
+
+    def test_one_sentence_of_a_person_gives_views_and_the_large_one_keeps_its_own(self):
+        made = operations.run("draw", {"idea": "a harbour", "card": CARD, "model": "anima", "settings": {"count": 16}}, self.page)["result"]
+        facts = self.started.call_args.args[6]
+        self.assertEqual((sum(fact["prompt"] == "safe, a harbour" for fact in facts), len({fact["prompt"] for fact in facts})), (8, 9))
+        self.assertEqual(self.top(made["sheet"]).written_by, "")
 
 
 class Arriving(unittest.TestCase):

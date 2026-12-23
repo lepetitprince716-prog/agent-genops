@@ -72,8 +72,11 @@ class Foreign(Desk):
         sheet, _ = self.drawn(card="draft_wall", settings={"count": 4})
         node = self.running(sheet)
         self.assertEqual(self.started.call_args.args[1][node]["inputs"]["sentence"], SENTENCE)
-        arrived("p1", {f"safe, {SENTENCE}": f"safe, {ENGLISH}"}, node)
-        self.assertEqual({fact["prompt"] for fact in jobs._running["p1"].facts}, {f"safe, {ENGLISH}"})
+        lines = sheets.read(self.call("page"), sheet).version().prompt.splitlines()
+        arrived("p1", {line: line.replace(SENTENCE, ENGLISH) for line in lines}, node)
+        told = [fact["prompt"] for fact in jobs._running["p1"].facts]
+        self.assertEqual((told[0], told[2]), (f"safe, {ENGLISH}",) * 2)
+        self.assertTrue(all(one.startswith(f"safe, {ENGLISH}, ") for one in (told[1], told[3])), told)
 
     def test_a_sentence_nobody_understood_offers_the_ways_out(self):
         sheet, _ = self.drawn()

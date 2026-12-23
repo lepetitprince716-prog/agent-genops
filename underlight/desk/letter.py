@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..cards import drawing, shelf, takes
-from ..hub import Answer, Call, Trouble, operation
+from ..hub import Answer, Call, Trouble, operation, sheets
 from ..models import suits
 
 _LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
@@ -21,6 +21,7 @@ def write_letter(
     idea: Annotated[str, "The person's words."],
     card: Annotated[str, "Which card."] = "text_to_picture",
     model: Annotated[str, "Empty takes the one that suits this computer."] = "",
+    sheet: Annotated[str, "The sheet it is for."] = "",
 ) -> Answer:
     """What the person copies into the chat of an AI that cannot reach the desk."""
     chosen = shelf.card(card)
@@ -28,7 +29,7 @@ def write_letter(
     told = shelf.told(replace(call, language="en"), chosen)
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
-        idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(), choice.advice.strip()))),
+        idea=idea.strip(), picture=_PICTURE if takes.needs_sheet(chosen.takes) else "", card=told["name"], line=told["line"], model=entry["name"], writing="\n\n".join(filter(None, (chosen.how(sheets.read(call, sheet) if sheet else None), choice.advice.strip()))),
         language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
     return Answer({"letter": letter.strip() + "\n"})

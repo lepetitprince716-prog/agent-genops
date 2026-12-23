@@ -37,7 +37,7 @@ def make(
     asked_for: Annotated[list[str], "Names of settings the person asked for. They hold those from now on: change one only when they ask."] = [],
     written_by: Annotated[str, "Your name."] = "",
 ) -> Answer:
-    """Draw a picture with the person's own ComfyUI. Returns at once with a sheet number; the picture arrives with wait."""
+    """Draw a picture with the person's own ComfyUI. Returns at once; the picture arrives with wait."""
     return draw(call, {"idea": idea, "prompt": prompt, "added": added, "card": card, "model": model, "settings": settings, "sheet": sheet, "asked_for": asked_for, "written_by": written_by})
 
 
@@ -74,7 +74,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if thing.says and given["written_by"] in ("", BY) and not given.get("wrote") and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
-    words = given["prompt"] or given["idea"]
+    words = chosen.plain(given["prompt"]) or given["idea"]
     if not given["prompt"] and call.door != "page" and choice.writing:
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
@@ -91,7 +91,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
     words = given["prompt"] or choice.lead + ", ".join(filter(None, (given["idea"], thing.says)))
-    words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in chosen.each(words))
+    words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, set_to)))
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
     wanted = {
@@ -103,7 +103,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     laid = laying.lay(call, chosen, choice, words, set_to, thing)
     paper = paper or sheets.new(call, given["idea"] or call.say(f"card.{chosen.id}.name"))
     version = sheets.add(call, paper.id, **wanted)
-    several = chosen.several(words, set_to)
+    several = chosen.several(words, set_to, given["prompt"], paper)
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
     graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
     jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
@@ -134,7 +134,7 @@ def _meant(card: shelf.Card, paper: sheets.Sheet, thing: takes.Taken) -> shelf.C
 
 
 def chosen_for(call: Call, card: shelf.Card, given: dict[str, Any], before: holding.Before | None, changed: shelf.Choice | None = None) -> shelf.Choice:
-    words = given["prompt"] or given["idea"]
+    words = card.plain(given["prompt"]) or given["idea"]
     if given["model"]:
         return card.choice(given["model"])
     if before and before.model:

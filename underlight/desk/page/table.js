@@ -25,6 +25,7 @@ import { act } from './sign.js'
 import { isYours, outside } from './outside.js'
 import { askedBy, question, questionKey } from './guest.js'
 import { wallOf } from './wall/wall.js'
+import { modeOf } from './wall/place.js'
 import { hasWeight, stays, weighing } from './strokes/over.js'
 import { film, keepFrame } from './clip/film.js'
 import { movesOver } from './clip/moves.js'
@@ -50,22 +51,23 @@ view(() => {
   table.hidden = desk.firstStart
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
-  const wall = !tool && !coming && isWall(version)
+  const wall = !tool && !coming && isWall(version), picking = wall && modeOf(version)
   const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (isGrown(version) && !version.width ? grownRatio(version) : version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
-  body.toggle('tooled', Boolean(tool) && !liesBeside(tool))
+  body.toggle('tooled', Boolean(picking || tool && !liesBeside(tool)))
+  body.toggle('picking', Boolean(picking))
   body.toggle('circling', liesBeside(tool))
   const isShown = Boolean(version || coming) && !tool, beside = isShown && ratio >= .98 && liesLarger(ratio)
   body.toggle('tall', (isShown || tool === 'gradeOn' && innerWidth > 560) && ratio < .98 || beside)
   body.toggle('flat', beside)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken(), picking] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
-  if (tool === 'five') sheet.dataset.lamp = 1
-  else if (drawing(version)) follow(version)
+  if (tool === 'five' || picking) sheet.dataset.lamp = 1
+  if (tool !== 'five' && drawing(version) && stage.querySelector('.run')) follow(version)
 })
 
 const takesPicture = version => !onlyWords(desk.cards.find(card => card.id === version.card) ?? { takes: {} })

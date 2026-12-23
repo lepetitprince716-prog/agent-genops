@@ -160,7 +160,7 @@ export async function keepLight(version, { lamps, background }) {
 }
 
 export async function copyLetter(given = wanted(), wantedModel = model()) {
-  const written = await (desk.speaks?.letter() ?? act('write_letter', { idea: given.idea, card: given.card, model: wantedModel }))
+  const written = await (desk.speaks?.letter() ?? act('write_letter', { idea: given.idea, card: given.card, model: wantedModel, sheet: given.sheet ?? '' }))
   if (!written) return
   desk.letterText = null
   desk.connecting = true

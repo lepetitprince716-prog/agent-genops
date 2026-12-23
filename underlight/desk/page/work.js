@@ -21,7 +21,9 @@ import { others, question } from './guest.js'
 import { isOwn, paperNote } from './own.js'
 import { lackAct, lackKey, lacking, lackRow } from './lack.js'
 import { samples } from './strokes/samples.js'
-import { fromOneLine, howMany, toMyAi, wallPress } from './wall/wall.js'
+import { howMany, wallPress } from './wall/wall.js'
+import { wallNote } from './wall/note.js'
+import { forNextWall } from './wall/rating.js'
 import { isYours, outside } from './outside.js'
 import { pictures } from './pictures_for_ai.js'
 import { doubtKey, from as whose, HERE, isUnread, rating, under } from './english.js'
@@ -183,8 +185,8 @@ view(() => {
   const aside = better && beside.matches && classes.contains('own') && classes.contains('flanked')
   if (desk.offered !== (aside ? better : null)) { desk.offered = aside ? better : null; show() }
   fill(offerPlace, better && !aside && [spoken(), better], () => better && !aside ? offer(better, said, leads(better)) : [])
-  const oneLine = kind === 'made' && fromOneLine(version)
-  fill(wallPlace, oneLine && [spoken(), version.id], () => oneLine ? toMyAi() : [])
+  const [noteKey, note] = kind === 'made' && wallNote(version) || []
+  fill(wallPlace, note && [spoken(), version.id, noteKey], () => note ? note() : [])
   fill(paperPlace, kind === 'made' && !classes.contains('tall') && isOwn(version) && [spoken(), version.id], () => kind === 'made' && !classes.contains('tall') && paperNote() || [])
   fill(lackPlace, fetches && [spoken(), lackKey(lack), kind, shape.id], () => fetches ? lackRow(lack, () => kind === 'rest' ? wanted() : !waitsForModel(shape) && forCard(shape)) || [] : [])
   const theirs = kind === 'rest' ? called() : null
@@ -317,7 +319,7 @@ const hasWords = () => desk.speaks ? desk.speaks.said() : Boolean(forAi().given.
 /** What is written under a picture is for the card that would follow it, everything else for the picture itself. */
 function forAi() {
   const follows = top()?.picture && desk.next.trim() && (mover(top()) ?? changer())
-  return follows ? { given: { idea: desk.next.trim(), card: follows.id, model: '', settings: {}, sheet: desk.sheet.id }, by: kindOf(follows).id } : { given: wanted(), by: model() }
+  return follows ? { given: { idea: desk.next.trim(), card: follows.id, model: '', settings: {}, sheet: desk.sheet.id }, by: kindOf(follows).id } : { given: isWall(top()) ? forNextWall(top(), wanted()) : wanted(), by: model() }
 }
 
 function connect() {

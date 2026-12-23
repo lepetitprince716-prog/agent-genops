@@ -141,8 +141,8 @@ class Card:
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         """The answer of `make` for a card that is more than one drawing, or None."""
 
-    def how(self) -> str:
-        """How to write for this card whatever the model, where that is more than its own sentence."""
+    def how(self, paper: Sheet | None = None) -> str:
+        """How to write for this card whatever the model, where that is more than its own sentence. With a sheet: for what comes next on it."""
         return ""
 
     def asked(self, call: Call, paper: Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
@@ -153,8 +153,16 @@ class Card:
         """The words of every picture that has words of its own."""
         return [words]
 
-    def several(self, words: str, settings: Mapping[str, Any]) -> list[dict[str, Any]]:
-        """For a card that makes many pictures in one go, what sets each of them apart. Its graph then has a part `drafts` that saves them in this order."""
+    def plain(self, prompt: str) -> str:
+        """The words of a prompt that are for the model."""
+        return prompt
+
+    def spread(self, words: str, settings: Mapping[str, Any]) -> list[str]:
+        """The words of every picture when nobody wrote a prompt and there is only what the person said."""
+        return self.each(words)
+
+    def several(self, words: str, settings: Mapping[str, Any], written: str = "", paper: Sheet | None = None) -> list[dict[str, Any]]:
+        """For a card that makes many pictures in one go, what sets each of them apart. Its graph then has a part `drafts` that saves them in this order. `written` is the prompt as it was sent."""
         return []
 
     def take_in(self, call: Call, paper: Any, version: Any, picture: Any) -> Any:

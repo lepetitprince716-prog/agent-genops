@@ -47,7 +47,7 @@ class Version:
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
     `touched` names what the person holds. `given_back` are values the next version starts with instead of these: what the person set after
     a picture that they picked later was drawn.
-    `turned` is what was turned since and is not drawn yet, see `turned.py`.
+    `turned` is what was turned since and is not drawn yet, see `turned.py`. `rating` is what the person thinks of its pictures, in the words of its card.
     """
 
     id: str
@@ -71,6 +71,7 @@ class Version:
     pieces: tuple[Piece, ...] = ()
     given_back: dict[str, Any] = field(default_factory=dict)
     turned: turned.Turned = field(default_factory=dict)
+    rating: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
