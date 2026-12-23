@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -152,6 +154,30 @@ class Letters(Desk):
 
 class Page(unittest.TestCase):
     PAGE = Path(opening.__file__).parent / "page"
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_a_picture_that_is_done_at_once_is_shown(self):
+        """The websocket tells of the end while the page still lays the answer that came before it."""
+        code = """
+            let laid
+            globalThis.document = { hidden: false, startViewTransition(change) { laid = change; return { ready: Promise.resolve() } } }
+            globalThis.matchMedia = () => ({ matches: false })
+            globalThis.location = { pathname: '', search: '' }
+            globalThis.history = { replaceState() {} }
+            const { desk } = await import('./state.js'), { lay } = await import('./actions.js')
+            const paper = state => ({ id: 'a', now: 'v1', versions: [{ id: 'v1', card: 'c', state }] })
+            lay(paper('waiting'))
+            desk.heard.a = paper('done')
+            await laid()
+            process.exit(desk.sheet.versions[0].state === 'done' ? 0 : 1)
+        """
+        with tempfile.TemporaryDirectory() as folder:
+            for script in self.PAGE.glob("*.js"):
+                shutil.copy(script, folder)
+            Path(folder, "package.json").write_text('{"type": "module"}')
+            Path(folder, "try.js").write_text(code)
+            done = subprocess.run(["node", "try.js"], cwd=folder, capture_output=True, text=True, timeout=60)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
 
     def test_every_word_the_page_asks_for_exists(self):
         import re

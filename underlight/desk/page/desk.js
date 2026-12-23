@@ -57,6 +57,7 @@ hear('sheet', ({ sheet }) => {
   const newest = sheet.versions.at(-1)
   const begun = newest?.state === 'waiting' && (desk.newest?.[sheet.id] !== newest.id)
   desk.newest = { ...desk.newest, [sheet.id]: newest?.id }
+  desk.heard[sheet.id] = sheet
   rest(sheet)
   if (sheet.id === desk.sheet?.id) lay(sheet)
   else if (begun && !desk.unsent && !desk.sending) lay(sheet)

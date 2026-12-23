@@ -11,10 +11,11 @@ export async function act(name, given = {}) {
   return answer.ok ? answer.result : null
 }
 
-export function lay(sheet) {
+/** `known` is what the websocket had last told of the sheet when it was asked for. Whatever it told since then is newer than the answer. */
+export function lay(sheet, known = desk.heard[sheet?.id]) {
   const arrives = sheet?.id !== desk.sheet?.id || sheet?.versions.length !== desk.sheet?.versions.length
   const change = () => {
-    desk.sheet = sheet
+    desk.sheet = sheet = desk.heard[sheet?.id] === known ? sheet : desk.heard[sheet.id]
     followTop()
     history.replaceState(null, '', sheet ? `#${sheet.id}` : location.pathname + location.search)
     show()
@@ -24,8 +25,9 @@ export function lay(sheet) {
 
 export async function lift(id) {
   desk.unsent = desk.letterOut = false
+  const known = desk.heard[id]
   const sheet = await act('read_sheet', { sheet: id })
-  if (sheet) lay(sheet)
+  if (sheet) lay(sheet, known)
 }
 
 export function newSheet() {
