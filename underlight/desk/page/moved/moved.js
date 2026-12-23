@@ -35,7 +35,7 @@ export function line(place, { anywhere = false } = {}) {
   }
   grip.onpointerdown = event => {
     event.preventDefault()
-    grip.focus({ preventScroll: true })
+    grip.focus({ preventScroll: true, focusVisible: false })
     grip.setPointerCapture(event.pointerId)
     place.classList.remove('runs')
     const { left, width } = place.getBoundingClientRect(), from = event.clientX, began = at
