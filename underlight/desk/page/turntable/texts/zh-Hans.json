@@ -1,8 +1,7 @@
 {
  "solid.about": "{name}，3D 模型。方向键转动，加号和减号拉近拉远。",
  "solid.draw_from_here": "从这一面画",
- "solid.again": "再做一次",
- "solid.longest": "最长边",
+ "solid.again": "重做模型",
  "solid.hand": "鼠标拖动的是",
  "solid.hand.turn": "转它",
  "solid.hand.lamp": "移灯",
@@ -13,5 +12,13 @@
  "solid.glb": "带颜色，给 Blender 和游戏",
  "solid.stl": "给 3D 打印机，实心封闭",
  "solid.stl_open": "给 3D 打印机，有小开口",
- "solid.blender": "在那里打开"
+ "solid.blender": "在那里打开",
+ "solid.wide": "宽",
+ "solid.high": "高",
+ "solid.deep": "深",
+ "solid.range": "最长边可以是 {low} 到 {high} cm",
+ "solid.blender_opens": "正在打开 Blender。",
+ "solid.blender_open": "已在 Blender 里打开。在那里存盘，改动就回到这里。",
+ "solid.blender_changed": "你在 Blender 里改过它。",
+ "solid.blender_bring": "拿到这里"
 }

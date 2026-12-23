@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from .glb import Solid, blended, turned
+from .glb import Solid, blended, turn_of, turned
 
 
 def standing(solid: Solid, centimetres: float = 0) -> Solid:
@@ -65,7 +65,39 @@ def pieces(faces: np.ndarray, count: int) -> int:
 def facts(solid: Solid) -> dict[str, Any]:
     """What one wants to know before it is printed or put into a game."""
     points, faces = welded(solid)
-    return {"faces": len(solid.faces), "centimetres": [round(float(value) * 100, 1) for value in solid.size], "closed": openings(faces) == 0, "parts": pieces(faces, len(points)), **({"bones": len(solid.bones)} if solid.bones else {})}
+    return {
+        "faces": len(solid.faces), "centimetres": centimetres(solid), "closed": openings(faces) == 0, "parts": pieces(faces, len(points)),
+        **({"bones": len(solid.bones)} if solid.bones else {"legs": legs(points, faces)}), **({"shown": solid.shown} if solid.shown else {}),
+    }
+
+
+def centimetres(solid: Solid) -> list[float]:
+    """Width, height, depth."""
+    return [round(float(value) * 100, 1) for value in solid.size]
+
+
+def legs(points: np.ndarray, faces: np.ndarray) -> int:
+    """How many separate things of some size it stands on, cut through a little above the foot and once more higher up. 0 when that is not one number, or when it is not upright."""
+    low, size = points.min(0), points.max(0) - points.min(0)
+    if size[1] < 1.2 * max(size[0], size[2]):
+        return 0
+    found = {_cut(points, faces, low[1] + share * size[1], size[1] * 0.03) for share in (0.12, 0.24)}
+    return found.pop() if len(found) == 1 else 0
+
+
+def _cut(points: np.ndarray, faces: np.ndarray, level: float, least: float) -> int:
+    above = points[faces, 1] > level
+    through = faces[above.any(1) & ~above.all(1)]
+    if not len(through):
+        return 0
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    links = coo_matrix((np.ones(len(through) * 2), (np.r_[through[:, 0], through[:, 1]], np.r_[through[:, 1], through[:, 2]])), (len(points),) * 2)
+    whose = connected_components(links, directed=False)[1]
+    used = np.unique(through)
+    flat, part = points[used][:, [0, 2]], whose[used]
+    return sum(float(np.ptp(flat[part == one], axis=0).max()) > least for one in np.unique(part))
 
 
 def stl(solid: Solid) -> bytes:
@@ -91,8 +123,21 @@ def with_looks(solid: Solid) -> Solid:
 
 def posed(solid: Solid, turns: dict[str, np.ndarray]) -> Solid:
     """The skin after its bones were turned, each by nine numbers in the space of the thing, around its own beginning. It stands on zero again."""
+    return _bent(solid, _stands(solid, turns))[0] if solid.bones else solid
+
+
+def bending(solid: Solid, turns: dict[str, np.ndarray]) -> Solid:
+    """The same pose for another program: the skin stays as it was made and the bones stand turned, so that they can go on being moved there."""
     if not solid.bones:
         return solid
+    stands = _stands(solid, turns)
+    stands = np.array(stands)
+    stands[:, 1, 3] -= _bent(solid, stands)[1]
+    own = [np.linalg.inv(stands[bone.before]) @ stand if bone.before >= 0 else stand for bone, stand in zip(solid.bones, stands)]
+    return replace(solid, bones=tuple(replace(bone, place=tuple(one[:3, 3].tolist()), turn=turn_of(one[:3, :3])) for bone, one in zip(solid.bones, own)))
+
+
+def _stands(solid: Solid, turns: dict[str, np.ndarray]) -> list[np.ndarray]:
     rest = np.linalg.inv(solid.rests)
     stands: list[np.ndarray] = []
     for number, bone in enumerate(solid.bones):
@@ -103,9 +148,13 @@ def posed(solid: Solid, turns: dict[str, np.ndarray]) -> Solid:
             stand = stand.copy()
             stand[:3, :3] = stand[:3, :3] @ around.T @ turns[bone.name] @ around
         stands.append(stand)
-    moves = np.array(stands) @ solid.rests
-    bent = blended(solid, moves)
-    return replace(bent, points=bent.points - (0, bent.points[:, 1].min(), 0))
+    return stands
 
 
-__all__ = ["facts", "openings", "pieces", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]
+def _bent(solid: Solid, stands: list[np.ndarray] | np.ndarray) -> tuple[Solid, float]:
+    bent = blended(solid, np.array(stands) @ solid.rests)
+    lowest = float(bent.points[:, 1].min())
+    return replace(bent, points=bent.points - (0, lowest, 0)), lowest
+
+
+__all__ = ["bending", "centimetres", "facts", "legs", "openings", "pieces", "posed", "sized", "standing", "stl", "turned", "welded", "with_looks"]

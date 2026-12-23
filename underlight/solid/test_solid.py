@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import struct
 import sys
 import tempfile
@@ -12,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.hub import Trouble
-from underlight.solid import bones, drawing, form, glb, keeping, made
+from underlight.solid import bones, desk, drawing, form, glb, keeping, likeness, made
 from underlight.stage import blending, scene
 from underlight.stage.setting import figure_in
 
@@ -112,6 +113,15 @@ class Files(unittest.TestCase):
         self.assertAlmostEqual(max(stage.thing("small").size), 0.24, 2)
         self.assertEqual(scene.read(stage.told()), stage)
 
+    def test_what_was_saved_in_blender_while_nobody_listened_is_noticed(self) -> None:
+        file = self.folder / "solid-abcd.blend"
+        self.assertFalse(desk._changed_there(file))
+        file.write_bytes(b"one")
+        desk._seen_there(file)
+        self.assertFalse(desk._changed_there(file))
+        os.utime(file, ns=(1, 1))
+        self.assertTrue(desk._changed_there(file))
+
     def test_blender_takes_it_and_gives_it_back(self) -> None:
         if not blending.find():
             self.skipTest("Blender is not on this computer")
@@ -174,6 +184,60 @@ class Forms(unittest.TestCase):
         np.testing.assert_allclose(form.posed(bent, turn).points, form.posed(before, turn).points * (0.5 / before.size.max()), atol=1e-6)
 
 
+    def test_who_stands_on_two_legs_is_told_from_a_jug_and_a_table(self) -> None:
+        def upright(*feet: tuple[float, float]) -> glb.Solid:
+            post, body = ball(), ball()
+            parts = [replace(post, points=(post.points - (0, 1, 0)) * (0.1, 0.5, 0.1) + (x, 0.5, z)) for x, z in feet] + [replace(body, points=(body.points - (0, 1, 0)) * (0.4, 0.6, 0.4) + (0, 1.4, 0))]
+            count = np.cumsum([0, *(len(part.points) for part in parts)])
+            return glb.Solid(np.concatenate([part.points for part in parts]), np.concatenate([part.faces + first for part, first in zip(parts, count)]))
+
+        self.assertEqual(form.facts(upright((-0.2, 0), (0.2, 0)))["legs"], 2)
+        self.assertEqual(form.facts(upright((-0.2, -0.2), (0.2, -0.2), (-0.2, 0.2), (0.2, 0.2)))["legs"], 4)
+        self.assertEqual(form.facts(upright((0, 0)))["legs"], 1)
+        self.assertEqual(form.facts(form.with_looks(made.jug()))["legs"], 0)
+
+
+class Likeness(unittest.TestCase):
+    """A jug has a handle on one side only, so a picture of it tells from where it was seen."""
+
+    def setUp(self) -> None:
+        self.jug = form.with_looks(made.jug())
+
+    def cut_out(self, turn: float, up: float) -> np.ndarray:
+        cloud = likeness._cloud(self.jug)
+        colour, there = likeness._seen(cloud, turn, up)
+        large = np.kron(np.where(there[..., None], np.maximum(colour, 0.05), 0), np.ones((5, 5, 1)))
+        return np.pad((large * 255).astype(np.uint8), ((40, 90), (130, 20), (0, 0)))
+
+    def test_it_begins_from_the_side_the_picture_shows(self) -> None:
+        for turn, up in ((40, 12), (285, 25)):
+            with self.subTest(turn=turn):
+                shown = likeness.like(self.jug, self.cut_out(turn, up)).shown
+                self.assertLess(abs((shown["turn"] - turn + 180) % 360 - 180), 8)
+                self.assertLess(abs(shown["up"] - up), 10)
+
+    def test_its_colours_go_back_to_those_of_the_picture_and_keep_their_brightness(self) -> None:
+        cut = self.cut_out(40, 12)
+        faded = self.jug.skins["colour"].astype(float) @ np.array([[0.9, 0.1, 0], [0.1, 0.9, 0], [0.25, 0, 0.6]])
+        worn = replace(self.jug, skins={"colour": faded.clip(0, 255).astype(np.uint8)})
+        back = likeness.like(worn, cut).skins["colour"].astype(float)
+        tint = lambda skin: skin / np.maximum(skin.sum(-1, keepdims=True), 1)  # noqa: E731
+        true = tint(self.jug.skins["colour"].astype(float))
+        self.assertLess(np.abs(tint(back) - true).mean(), np.abs(tint(faded) - true).mean() * 0.6)
+        self.assertLess(np.abs(back @ likeness._BRIGHT - faded @ likeness._BRIGHT).mean(), 4)
+
+    def test_a_picture_of_something_else_changes_nothing(self) -> None:
+        other = np.zeros((300, 300, 3), np.uint8)
+        other[140:160, 20:280] = (40, 200, 40)
+        after = likeness.like(self.jug, other, np.full((100, 100, 3), (200, 40, 40), np.uint8))
+        self.assertIs(after.skins, self.jug.skins)
+        self.assertEqual([*after.shown], ["ground"])
+
+    def test_how_it_was_shown_lies_in_the_file(self) -> None:
+        shown = {"turn": 300.0, "up": 5.0, "ground": [0.9, 0.7, 0.2]}
+        self.assertEqual(glb.read(glb.told(form.sized(replace(self.jug, shown=shown), 30), "jug")).shown, shown)
+
+
 class OnTheWay(unittest.TestCase):
     def test_what_is_there_so_far_can_be_made_out(self) -> None:
         cells = np.stack(np.meshgrid(*[np.arange(12)] * 3), -1).reshape(-1, 3)
@@ -201,6 +265,21 @@ class Bones(unittest.TestCase):
             way, meant = after[numbers[two]] - after[numbers[one]], wanted[joints[1]] - wanted[joints[0]]
             self.assertGreater(way @ meant / np.linalg.norm(way) / np.linalg.norm(meant), 0.999, one)
         self.assertGreater(after[numbers["RightHand"], 1], after[numbers["Head"], 1])
+
+    def test_another_program_gets_the_pose_and_bones_that_still_bend(self) -> None:
+        her = person()
+        turns = bones.turns(bones.poses(her)["sit"])
+        given = form.bending(her, turns)
+        np.testing.assert_array_equal(given.points, her.points)
+        self.assertEqual([bone.name for bone in given.bones], [bone.name for bone in her.bones])
+        np.testing.assert_allclose(glb.read(glb.told(given, "her")).points, form.posed(her, turns).points, atol=1e-5)
+
+    def test_poses_hold_after_she_came_back_sitting(self) -> None:
+        her = person()
+        sat = glb.read(glb.told(form.bending(her, bones.turns(bones.poses(her)["sit"])), "her"))
+        before, after = (form.posed(one, bones.turns(bones.poses(one)["walk"])).points for one in (her, sat))
+        limbs = [n for n, bone in enumerate(her.bones) if any(part in bone.name for part in ("Arm", "Leg"))]
+        np.testing.assert_allclose((after - after[0])[limbs], (before - before[0])[limbs], atol=0.09)
 
     def test_vroid_names_are_known_and_a_thing_without_legs_has_no_poses(self) -> None:
         her = person()

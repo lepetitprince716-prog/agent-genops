@@ -141,8 +141,12 @@ def grey(stage: Stage) -> np.ndarray:
     return _bytes(drawn(stage).lit)
 
 
-def painted(stage: Stage) -> np.ndarray:
-    """The stage in the same light, solid things with their own colours."""
+OPEN_FLOOR = 0.67
+"""How bright the floor is in the open, so that a ground of its own colour has that colour there."""
+
+
+def painted(stage: Stage, ground: list[float] | None = None) -> np.ndarray:
+    """The stage in the same light, solid things with their own colours. `ground` is the colour of floor and air, red, green, blue from 0 to 1."""
     width, height = stage.size
     eye, frame = view(stage.camera)
     points, looks, faces, whose = _all(stage)
@@ -155,7 +159,12 @@ def painted(stage: Stage) -> np.ndarray:
     colour[own] = _dyes(stage, points, faces, whose, found.whose[own], place[own])
     owner = np.where(own, whose[np.maximum(found.whose, 0)], np.where(owner == -1, -1, FLOOR))
     facing = np.where(((direction * ways).sum(-1) > 0)[..., None] & own[..., None], -direction, direction)
-    return _bytes(_light(stage, points, faces, whose, place, facing, owner, near, np.clip(-(facing * ways).sum(-1) / np.linalg.norm(ways, axis=-1), 0, 1), colour))
+    lit = _light(stage, points, faces, whose, place, facing, owner, near, np.clip(-(facing * ways).sum(-1) / np.linalg.norm(ways, axis=-1), 0, 1), colour)
+    if ground:
+        clear = np.exp(-np.maximum(1 / np.maximum(near, 1e-6) - 8, 0) / 22)
+        bare = np.where(owner == -1, 1, np.minimum(lit[..., 0] / OPEN_FLOOR + (1 - clear) * (1 - (0.5 + 0.12 * stage.lamp.strength) / OPEN_FLOOR), 1))
+        lit = np.where(own[..., None], lit, bare[..., None] * np.array(ground, np.float32))
+    return _bytes(lit)
 
 
 def _dyes(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, face: np.ndarray, place: np.ndarray) -> np.ndarray:
@@ -177,11 +186,11 @@ def _dyes(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray
         v, w = np.clip((bb * ao - ab * bo) / over, 0, 1), np.clip((aa * bo - ab * ao) / over, 0, 1)
         spots = solid.spots[solid.faces[face[mine] - first]]
         at = spots[:, 0] + (spots[:, 1] - spots[:, 0]) * v[:, None] + (spots[:, 2] - spots[:, 0]) * w[:, None]
-        found[mine] = _picked(solid.skins["colour"], at)
+        found[mine] = picked(solid.skins["colour"], at)
     return found
 
 
-def _picked(picture: np.ndarray, at: np.ndarray) -> np.ndarray:
+def picked(picture: np.ndarray, at: np.ndarray) -> np.ndarray:
     """The colours at these places of a picture, blended from the four around each."""
     high, wide = picture.shape[:2]
     x, y = np.clip(at[:, 0] * wide - 0.5, 0, wide - 1), np.clip(at[:, 1] * high - 0.5, 0, high - 1)

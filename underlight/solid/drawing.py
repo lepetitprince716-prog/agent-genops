@@ -6,8 +6,12 @@ from typing import Any
 import numpy as np
 
 NAME = "it"
-LENS, TURN, UP = 60, 30, 10
-"""Where one stands at first, as `desk/page/turntable/turntable.js` has it. Change both."""
+LENS, TURN, UP, ROOM = 60, 30, 10, 1.08
+"""Where one stands at first when no picture tells it, as `desk/page/turntable/turntable.js` has it. Change both."""
+LAMP = {"height": 42, "strength": 0.75}
+GROUND = [0.78, 0.82, 0.8]
+BESIDE_US = -48
+"""The lamp stands to the left of whoever looks."""
 SIDES = {"front": 0, "right": 90, "behind": 180, "left": 270}
 
 
@@ -16,28 +20,49 @@ def staged(of: str, camera: dict[str, Any], size: tuple[int, int] = (1024, 1024)
     return {"size": list(size), "things": [{"name": NAME, "shape": "solid", "of": of}], "camera": camera, **({"lamp": lamp} if lamp else {})}
 
 
-def stand(of: str, turn: float = TURN, up: float = UP) -> dict[str, Any]:
+def begins(of: str) -> tuple[float, float]:
+    """As the picture showed it, or a little from the side."""
+    from .keeping import kept
+
+    shown = kept(of).shown
+    return float(shown.get("turn", TURN)), float(shown.get("up", UP))
+
+
+def stand(of: str, turn: float | None = None, up: float | None = None) -> dict[str, Any]:
     """The place from where all of it is in the picture, whichever way it is turned."""
     from .keeping import size_of
 
+    first = begins(of)
+    turn, up = first[0] if turn is None else turn, first[1] if up is None else up
     wide, high, deep = size_of(of)
-    far = max(np.hypot(wide, deep), high) / 2 * 1.12 / np.sin(np.arctan(18 / LENS))
     a, b = np.radians(turn), np.radians(up)
+    far = _far(np.hypot(wide, deep) / 2, high / 2, b)
     return {"at": [round(float(np.sin(a) * np.cos(b) * far), 4), round(float(np.cos(a) * np.cos(b) * far), 4)], "height": round(float(max(high / 2 + np.sin(b) * far, 0.02)), 4), "lens": LENS, "looks_at": [0, round(high / 2, 4), 0]}
 
 
-def shown(of: str, camera: dict[str, Any] | None = None, size: tuple[int, int] = (1024, 1024), lamp: dict[str, Any] | None = None) -> np.ndarray:
-    """In its colours and its light, drawn twice as large for smooth edges."""
-    from ..stage import pictures, scene
+def _far(reach: float, half: float, up: float) -> float:
+    """As near as it goes without cutting anything off while the thing turns once round."""
+    around = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    level = np.array([[-half], [half]])
+    down = np.abs(level * np.cos(up) - reach * np.sin(around) * np.sin(up))
+    return float((level * np.sin(up) + reach * np.sin(around) * np.cos(up) + np.maximum(np.abs(reach * np.cos(around)), down) * LENS / 18).max() * ROOM)
 
-    double = pictures.painted(scene.read(staged(of, camera or stand(of), (size[0] * 2, size[1] * 2), lamp))).astype(np.uint16)
+
+def shown(of: str, camera: dict[str, Any] | None = None, size: tuple[int, int] = (1024, 1024), lamp: dict[str, Any] | None = None) -> np.ndarray:
+    """In its colours and its light, on the ground of its picture, drawn twice as large for smooth edges."""
+    from ..stage import pictures, scene
+    from .keeping import kept
+
+    camera = camera or stand(of)
+    lamp = lamp or {**LAMP, "comes_from": round((float(np.degrees(np.arctan2(*camera["at"]))) + BESIDE_US + 180) % 360 - 180, 1)}
+    double = pictures.painted(scene.read(staged(of, camera, (size[0] * 2, size[1] * 2), lamp)), kept(of).shown.get("ground", GROUND)).astype(np.uint16)
     rows, columns = size[1], size[0]
     return ((double[0::2, 0::2] + double[1::2, 0::2] + double[0::2, 1::2] + double[1::2, 1::2] + 2) // 4).astype(np.uint8)[:rows, :columns]
 
 
 def around(of: str, side: int = 512) -> np.ndarray:
     """From the front, the right, behind and the left, in one picture."""
-    four = [shown(of, stand(of, turn), (side, side)) for turn in SIDES.values()]
+    four = [shown(of, stand(of, turn, UP), (side, side)) for turn in SIDES.values()]
     return np.concatenate([np.concatenate(four[:2], 1), np.concatenate(four[2:], 1)])
 
 

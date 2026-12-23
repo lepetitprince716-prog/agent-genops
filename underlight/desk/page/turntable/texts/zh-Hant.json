@@ -1,8 +1,7 @@
 {
  "solid.about": "{name}，3D 模型。方向鍵轉動，加號和減號拉近拉遠。",
  "solid.draw_from_here": "從這一面畫",
- "solid.again": "再做一次",
- "solid.longest": "最長邊",
+ "solid.again": "重做模型",
  "solid.hand": "滑鼠拖動的是",
  "solid.hand.turn": "轉它",
  "solid.hand.lamp": "移燈",
@@ -13,5 +12,13 @@
  "solid.glb": "帶顏色，給 Blender 和遊戲",
  "solid.stl": "給 3D 列印機，實心封閉",
  "solid.stl_open": "給 3D 列印機，有小開口",
- "solid.blender": "在那裡開啟"
+ "solid.blender": "在那裡開啟",
+ "solid.wide": "寬",
+ "solid.high": "高",
+ "solid.deep": "深",
+ "solid.range": "最長邊可以是 {low} 到 {high} cm",
+ "solid.blender_opens": "正在開啟 Blender。",
+ "solid.blender_open": "已在 Blender 開啟。在那裡存檔，改動就會回到這裡。",
+ "solid.blender_changed": "你在 Blender 改過它。",
+ "solid.blender_bring": "拿到這裡"
 }

@@ -2,7 +2,7 @@ import { less, turn } from './math.js'
 import { lampWay, view, zoomOf } from './setting.js'
 
 /** The grey picture as the node draws it (`stage/pictures.py`), quick enough to follow the hand. The light is the same rule; change both. */
-const NEAR = 0.08, FAR = 220, SHADOW = 1024
+const NEAR = 0.08, FAR = 220, SHADOW = 1024, OPEN_FLOOR = 0.67
 const RULE = `
 vec3 stageLight(vec3 look, float open, float floorHere, float ahead, float toUs, vec3 dye) {
   float turned = clamp(dot(look, lamp), 0., 1.), above = .5 + .5 * look.y;
@@ -19,7 +19,7 @@ void main() { spot = mark; at = frame * place + foot; turnedLook = frame * look;
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 at, turnedLook; in vec2 spot; out vec4 colour;
-uniform vec3 lamp, eye, ahead; uniform float strong, floorHere, picked, bare, painted, bumpy, glossy; uniform sampler2D dye, bumps, shine; uniform mat4 toLamp; uniform sampler2DShadow shade;
+uniform vec3 lamp, eye, ahead, ground; uniform float strong, floorHere, grounded, picked, bare, painted, bumpy, glossy; uniform sampler2D dye, bumps, shine; uniform mat4 toLamp; uniform sampler2DShadow shade;
 ${RULE}
 float open(vec3 place) {
   vec3 p = (toLamp * vec4(place, 1.)).xyz * .5 + .5;
@@ -52,9 +52,10 @@ void main() {
     float glint = pow(max(dot(reflect(normalize(way), look), lamp), 0.), mix(6., 120., smooth_ * smooth_));
     shown += glint * smooth_ * smooth_ * lamplit * (.35 + .65 * strong) * mix(vec3(.55), dyed * 1.4, how.y);
   }
+  if (floorHere * grounded > .5) shown = ground * min(shown.r / OPEN + (1. - exp(-max(far - 8., 0.) / 22.)) * (1. - (.5 + .12 * strong) / OPEN), 1.);
   float rim = 1. - abs(dot(look, normalize(way)));
   colour = vec4(mix(shown, vec3(1., .847, .29), picked * (.16 + .7 * rim * rim)), 1.);
-}`.replace('SPREAD', (1.6 / SHADOW).toFixed(6)).replace('REACH', (5.2 / SHADOW).toFixed(6))
+}`.replace('SPREAD', (1.6 / SHADOW).toFixed(6)).replace('REACH', (5.2 / SHADOW).toFixed(6)).replaceAll('OPEN', OPEN_FLOOR.toFixed(3))
 const DARK = `#version 300 es
 precision mediump float; void main() {}`
 
@@ -79,8 +80,8 @@ class Drawn {
     gl.enable(gl.DEPTH_TEST)
   }
 
-  /** `picked` is the name of what glows. `bare` leaves out the floor and the shadows, for the small pictures. `painted` shows solid things in their own colours. */
-  draw(stage, placed, picked = '', { bare = false, box, painted = false } = {}) {
+  /** `picked` is the name of what glows. `bare` leaves out the floor and the shadows, for the small pictures. `painted` shows solid things in their own colours, `ground` is the colour of floor and air, red, green, blue from 0 to 1. */
+  draw(stage, placed, picked = '', { bare = false, box, painted = false, ground = null } = {}) {
     const { gl } = this, [x, y, width, height] = box ?? [0, 0, this.canvas.width, this.canvas.height]
     const eyes = view(stage.camera), lamp = lampWay(stage.lamp), toLamp = bare ? IDENTITY : lampView(placed, lamp, this.setting)
     const skins = placed.map(one => [one, this.#buffer(one.figure ?? this.setting.shape(one.thing))])
@@ -97,7 +98,7 @@ class Drawn {
     gl.enable(gl.SCISSOR_TEST)
     gl.scissor(x, y, width, height)
     const sky = bare ? null : 0.5 + 0.12 * stage.lamp.strength
-    gl.clearColor(...bare ? [.863, .918, .902] : [sky, sky, sky], 1)
+    gl.clearColor(...bare ? [.863, .918, .902] : ground ?? [sky, sky, sky], 1)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     const { program, at } = this.main
     gl.useProgram(program)
@@ -111,6 +112,8 @@ class Drawn {
     gl.uniform3fv(at('ahead'), eyes.ahead)
     gl.uniform1f(at('strong'), stage.lamp.strength)
     gl.uniform1f(at('bare'), Number(bare))
+    gl.uniform1f(at('grounded'), Number(Boolean(ground)))
+    gl.uniform3fv(at('ground'), ground ?? [0, 0, 0])
     gl.uniform1f(at('floorHere'), 0)
     for (const [one, buffer] of skins) {
       gl.uniform1f(at('picked'), Number(Boolean(picked) && one.thing.name === picked))

@@ -17,6 +17,7 @@ def main(words: list[str]) -> int:
         words = [words[1], "--help"]
     wants_help = "-h" in words or "--help" in words
     if not words or words[0] in ("-h", "--help", "help"):
+        print('One step at a time: python cli.py NAME --argument value\nFor example: python cli.py make --idea "a snail that carries a house"\nEverything about one step: python cli.py help NAME\n')
         for op in operations.offered("shell"):
             print(f"{_usage(op)}\n    {op.about.splitlines()[0]}")
         return 0

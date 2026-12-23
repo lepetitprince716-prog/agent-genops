@@ -121,7 +121,11 @@
    ],
    "longest_side": 0.0,
    "name": "thing",
-   "filename_prefix": "underlight/solid"
+   "filename_prefix": "underlight/solid",
+   "before": [
+    "open",
+    0
+   ]
   }
  }
 }

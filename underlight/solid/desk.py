@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -43,7 +44,11 @@ def open_turntable(call: Call, sheet: Annotated[str, "Which sheet."], version: A
 
     paper, wanted, piece = on(call, sheet, version)
     solid = kept(piece.file)
-    return Answer({"sheet": paper.id, "version": wanted.id, "file": piece.file, "facts": piece.facts, "longest": list(_LONGEST), "poses": poses(solid), "blender": blending.find() is not None})
+    file = _blend(call, paper.id)
+    return Answer({
+        "sheet": paper.id, "version": wanted.id, "file": piece.file, "facts": piece.facts, "longest": list(_LONGEST), "poses": poses(solid),
+        "blender": blending.find() is not None, "in_blender": "open" if blending.is_open(file) else "changed" if _changed_there(file) else "",
+    })
 
 
 @operation(writes=True)
@@ -86,8 +91,6 @@ def see_solid(
     file = piece.file
     can = [*poses(kept(file))]
     if pose and pose != "straight":
-        if pose not in can:
-            raise Trouble("not_a_choice", argument="pose", given=pose, choices=", ".join(can) or "none, it has no bones")
         file = _posed(call, file, pose)
     try:
         picture = shown(file, stand(file, float(turn))) if turn else around(file)
@@ -111,30 +114,31 @@ def save_solid(
     version: Annotated[str, "Which version. Empty: its newest 3D model."] = "",
     kind: Annotated[Literal["glb", "stl"], "glb keeps colours and bones, for Blender, games and drawing programs. stl is for a 3D printer."] = "glb",
     folder: Annotated[str, "Only when the person names one: its full path. Otherwise their Pictures folder."] = "",
+    pose: Annotated[str, "For one with bones: the pose it is saved in, as see_solid names them. Empty: as it was made."] = "",
 ) -> Answer:
     """Save a 3D model as one file where the person finds it."""
     from .form import facts, stl
-    from .glb import named
 
     paper, wanted, piece = on(call, sheet, version)
     chosen = folder or settings.read(call).get("saving", {}).get("folder", "")
     target = Path(chosen).expanduser() if chosen else saving.pictures_folder()
     if not target.is_absolute():
         raise Trouble("folder_unclear", given=folder)
-    body = named(path_of(piece.file).read_bytes(), _name(paper)) if kind == "glb" else stl(kept(piece.file))
+    name = saving.name_from(f"{paper.title} {call.say(f'stage.pose.{pose}')}") if pose else _name(paper)
+    body = _for_programs(piece.file, _name(paper), pose) if kind == "glb" else stl(kept(_posed(call, piece.file, pose) if pose else piece.file))
     try:
         target.mkdir(parents=not chosen, exist_ok=True)
-        saved = saving.write_new(target, _name(paper), f".{kind}", body)
+        saved = saving.write_new(target, name, f".{kind}", body)
     except OSError as error:
-        elsewhere = {"sheet": paper.id, "version": wanted.id, "kind": kind, "folder": str(call.places.output / "saved")}
+        elsewhere = {"sheet": paper.id, "version": wanted.id, "kind": kind, "pose": pose, "folder": str(call.places.output / "saved")}
         raise Trouble("cannot_save", Repair("save_solid", elsewhere), folder=str(target), detail=error.strerror or type(error).__name__) from None
     from ..export import desk as export
 
     export.can_be_shown(saved)
-    return Answer({"file": str(saved), "megabytes": round(len(body) / 1e6, 1), **_measured(piece.facts or facts(kept(piece.file)))})
+    return Answer({"file": str(saved), "megabytes": round(len(body) / 1e6, 1), **_measured({**(piece.facts or facts(kept(piece.file))), **({"centimetres": _tall(call, piece.file, pose)} if pose else {})})})
 
 
-@operation(doors=("page",), writes=True)
+@operation(doors=("page",))
 def draw_from_here(
     call: Call,
     sheet: Annotated[str, "Which sheet."],
@@ -144,30 +148,36 @@ def draw_from_here(
     size: Annotated[list[int], "Width and height of the new picture."] = [1216, 832],  # noqa: B006
     pose: Annotated[str, "The pose it was turned in."] = "",
 ) -> Answer:
-    """Stand the thing on a stage exactly as it is seen now, so that a new picture can be drawn from this view."""
-    from ..stage import put_down, read_stage
+    """A stage with the thing exactly as it is seen now, so that a new picture can be drawn from this view. It is written down once something on it is moved or drawn, on a sheet of its own: the 3D model stays where it is."""
+    from ..stage import opened, read_stage
 
     paper, wanted, piece = on(call, sheet, version)
     file = _posed(call, piece.file, pose) if pose else piece.file
     stage = read_stage({"size": size, "things": [{"name": _name(paper), "shape": "solid", "of": file, "at": [0, 0]}], "camera": camera, "lamp": lamp})
-    made = put_down(call, paper, stage, "", ("stage",))
-    return Answer({"sheet": paper.id, "version": made.id})
+    return Answer({**opened(call, stage), "title": paper.title})
 
 
 @operation(writes=True)
-def open_solid_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "", version: Annotated[str, "Which version. Empty: its newest 3D model."] = "") -> Answer:
+def open_solid_in_blender(
+    call: Call,
+    sheet: Annotated[str, "Which sheet. Empty: the last one."] = "",
+    version: Annotated[str, "Which version. Empty: its newest 3D model."] = "",
+    pose: Annotated[str, "For one with bones: the pose it stands in there, as see_solid names them. The bones go on bending."] = "",
+) -> Answer:
     """Open a 3D model in the person's own Blender. Whenever they save there, it comes back to its sheet by itself. Only when they want Blender."""
     from ..stage import blending
-    from .glb import named
 
     paper, wanted, piece = on(call, sheet, version)
     file = _blend(call, paper.id)
     if not blending.is_open(file):
+        if _changed_there(file):
+            _came_back(call, paper.id, wanted.id, file)
         file.parent.mkdir(parents=True, exist_ok=True)
         given = file.with_suffix(".glb")
-        given.write_bytes(named(path_of(piece.file).read_bytes(), _name(paper)))
+        given.write_bytes(_for_programs(piece.file, _name(paper), pose))
         into_blender(given, file)
         given.unlink(missing_ok=True)
+        _seen_there(file)
         blending.show(file, lambda saved: _came_back(call, paper.id, wanted.id, saved))
     return Answer({"sheet": paper.id, "version": wanted.id, "file": str(file)})
 
@@ -198,6 +208,39 @@ def out_of_blender(source: Path, target: Path) -> None:
 _SCRIPT = Path(__file__).with_name("in_blender.py")
 
 
+def _changed_there(file: Path) -> bool:
+    """Whether somebody saved in Blender while nobody here was listening."""
+    note = file.with_suffix(".seen")
+    return file.is_file() and note.is_file() and note.read_text("utf-8") != str(file.stat().st_mtime_ns)
+
+
+def _seen_there(file: Path) -> None:
+    file.with_suffix(".seen").write_text(str(file.stat().st_mtime_ns), "utf-8")
+
+
+def _for_programs(of: str, name: str, pose: str) -> bytes:
+    """With its bones, standing in the pose, and still to be bent."""
+    from .bones import poses, turns
+    from .form import bending
+    from .glb import named, told
+
+    if not pose:
+        return named(path_of(of).read_bytes(), name)
+    return told(bending(kept(of), turns(_one_of(poses(kept(of)), pose))), name)
+
+
+def _one_of(can: dict[str, Any], pose: str) -> Any:
+    if pose not in can:
+        raise Trouble("not_a_choice", argument="pose", given=pose, choices=", ".join(can) or "none, it has no bones")
+    return can[pose]
+
+
+def _tall(call: Call, of: str, pose: str) -> list[float]:
+    from .form import centimetres
+
+    return centimetres(kept(_posed(call, of, pose)))
+
+
 def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Version:
     from PIL import Image
 
@@ -207,22 +250,24 @@ def _came_back(call: Call, sheet: str, source: str, saved: Path) -> sheets.Versi
 
     target = _free(call, sheet)
     given = target.with_suffix(".told.glb")
+    stood = str(saved.stat().st_mtime_ns)
     out_of_blender(saved, given)
-    write(with_looks(read(given)), target, _name(sheets.read(call, sheet)))
+    paper = sheets.read(call, sheet)
+    before = kept(on(call, sheet, source)[2].file)
+    write(replace(with_looks(read(given)), shown=before.shown), target, _name(paper))
     given.unlink(missing_ok=True)
+    saved.with_suffix(".seen").write_text(stood, "utf-8")
     file = _below(call, target)
     solid, cover = kept(file), target.with_suffix(".png")
     picture = Image.fromarray(shown(file))
     picture.save(cover)
-    idea = sheets.read(call, sheet).version(source).idea
+    idea = paper.version(source).idea
     pieces = (sheets.Piece(_below(call, cover)), sheets.Piece(file, "model", facts(solid)))
     return sheets.add(call, sheet, card="", choice="", idea=idea, settings={}, touched=("blender",), source=source, state="done", picture=pieces[0].file, pieces=pieces, width=picture.width, height=picture.height)
 
 
 def _posed(call: Call, file: str, pose: str) -> str:
     """The thing frozen in a pose, kept beside its file."""
-    from dataclasses import replace
-
     from .bones import poses, turns
     from .form import posed
     from .glb import write
@@ -230,7 +275,7 @@ def _posed(call: Call, file: str, pose: str) -> str:
     target = path_of(file).with_name(f"{Path(file).stem}.{pose}.glb")
     if not target.is_file():
         solid = kept(file)
-        write(replace(posed(solid, turns(poses(solid)[pose])), bones=(), held=None, held_by=None, rests=None), target, pose)
+        write(replace(posed(solid, turns(_one_of(poses(solid), pose))), bones=(), held=None, held_by=None, rests=None), target, pose)
     return _below(call, target)
 
 

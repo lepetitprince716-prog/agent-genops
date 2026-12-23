@@ -23,7 +23,7 @@ def take(source, target):
 
 
 def give(target):
-    bpy.ops.export_scene.gltf(filepath=target, export_format="GLB", use_visible=True, export_animations=False, export_apply=not any(one.type == "ARMATURE" for one in bpy.context.scene.objects))
+    bpy.ops.export_scene.gltf(filepath=target, export_format="GLB", use_visible=True, export_animations=False, export_rest_position_armature=False, export_apply=not any(one.type == "ARMATURE" for one in bpy.context.scene.objects))
 
 
 given = sys.argv[sys.argv.index("--") + 1:]

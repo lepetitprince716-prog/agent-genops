@@ -76,7 +76,8 @@
      "skin",
      "painted",
      "creases",
-     "dressed"
+     "dressed",
+     "alike"
     ],
     "title": "card.make",
     "at": [
@@ -88,6 +89,7 @@
      440
     ],
     "names": {
+     "FILE_3D_GLB": "form",
      "IMAGE": "picture",
      "MASK": "cutout",
      "MESH": "form",
@@ -134,6 +136,7 @@
        300
       ],
       "names": {
+       "FILE_3D_GLB": "form",
        "IMAGE": "picture",
        "MASK": "cutout",
        "MESH": "form",
@@ -170,6 +173,7 @@
        300
       ],
       "names": {
+       "FILE_3D_GLB": "form",
        "IMAGE": "picture",
        "MASK": "cutout",
        "MESH": "form",
@@ -205,6 +209,7 @@
        300
       ],
       "names": {
+       "FILE_3D_GLB": "form",
        "IMAGE": "picture",
        "MASK": "cutout",
        "MESH": "form",
@@ -236,6 +241,7 @@
        300
       ],
       "names": {
+       "FILE_3D_GLB": "form",
        "IMAGE": "picture",
        "MASK": "cutout",
        "MESH": "form",
@@ -259,7 +265,8 @@
        "skin",
        "painted",
        "creases",
-       "dressed"
+       "dressed",
+       "alike"
       ],
       "at": [
        680,
@@ -270,6 +277,7 @@
        300
       ],
       "names": {
+       "FILE_3D_GLB": "form",
        "IMAGE": "picture",
        "MASK": "cutout",
        "MESH": "form",
@@ -343,6 +351,7 @@
    "painted": "part.painted",
    "creases": "part.creases",
    "dressed": "part.dressed",
+   "alike": "part.alike",
    "save": "part.save"
   },
   "weighs": {
@@ -358,6 +367,7 @@
    "skin": 8,
    "painted": 6,
    "creases": 6,
+   "alike": 3,
    "save": 10
   }
  },
@@ -753,7 +763,7 @@
    "project_back": 0.0,
    "fix_poles": false,
    "smooth_iters": 2,
-   "drop_small_components": 0.01,
+   "drop_small_components": 0.08,
    "precluster_max_verts": 20000000
   }
  },
@@ -850,11 +860,28 @@
    ]
   }
  },
+ "alike": {
+  "class_type": "UnderlightLikePicture",
+  "inputs": {
+   "mesh": [
+    "dressed",
+    0
+   ],
+   "cut_out": [
+    "see_cut",
+    0
+   ],
+   "picture": [
+    "picture",
+    0
+   ]
+  }
+ },
  "save": {
   "class_type": "UnderlightKeepSolid",
   "inputs": {
    "model_3d": [
-    "dressed",
+    "alike",
     0
    ],
    "longest_side": 20.0,

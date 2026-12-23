@@ -3232,6 +3232,14 @@
      }
     ]
    },
+   "optional": {
+    "before": [
+     "FILE_3D_GLB",
+     {
+      "tooltip": "What it was made from, to be shown from the same side."
+     }
+    ]
+   },
    "hidden": {
     "prompt": [
      "PROMPT"
@@ -3247,6 +3255,9 @@
     "longest_side",
     "name",
     "filename_prefix"
+   ],
+   "optional": [
+    "before"
    ],
    "hidden": [
     "prompt",
@@ -3265,6 +3276,67 @@
   "python_module": "custom_nodes.underlight-sketchiii",
   "category": "Underlight",
   "output_node": true,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightLikePicture": {
+  "input": {
+   "required": {
+    "mesh": [
+     "MESH",
+     {}
+    ],
+    "cut_out": [
+     "IMAGE",
+     {
+      "tooltip": "The thing alone, on black."
+     }
+    ]
+   },
+   "optional": {
+    "picture": [
+     "IMAGE",
+     {
+      "tooltip": "The whole picture, for the ground it stands on."
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "mesh",
+    "cut_out"
+   ],
+   "optional": [
+    "picture"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "FILE_3D_GLB"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "model_3d"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightLikePicture",
+  "display_name": "Like in the picture",
+  "description": "Finds the side the picture shows, so that the 3D model begins from there, and brings its colours back to those of the picture.",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
   "deprecated": false,
   "experimental": false,
   "dev_only": false,

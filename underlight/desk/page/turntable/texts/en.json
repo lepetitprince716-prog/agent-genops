@@ -1,8 +1,7 @@
 {
  "solid.about": "{name}, a 3D model. Arrow keys turn it, plus and minus go nearer and farther.",
  "solid.draw_from_here": "Draw from this side",
- "solid.again": "Try once more",
- "solid.longest": "Longest side",
+ "solid.again": "Make a new model",
  "solid.hand": "What the mouse moves",
  "solid.hand.turn": "Turn it",
  "solid.hand.lamp": "Move the lamp",
@@ -13,5 +12,13 @@
  "solid.glb": "with colours, for Blender and games",
  "solid.stl": "for a 3D printer, solid and closed",
  "solid.stl_open": "for a 3D printer; has small openings",
- "solid.blender": "open it there"
+ "solid.blender": "open it there",
+ "solid.wide": "W",
+ "solid.high": "H",
+ "solid.deep": "D",
+ "solid.range": "Longest side: {low} to {high} cm",
+ "solid.blender_opens": "Blender is opening.",
+ "solid.blender_open": "It is open in Blender. Whenever you save there, it comes back here.",
+ "solid.blender_changed": "You changed it in Blender.",
+ "solid.blender_bring": "Bring it here"
 }

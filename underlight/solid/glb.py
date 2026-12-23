@@ -31,7 +31,8 @@ class Bone:
 @dataclass(frozen=True)
 class Solid:
     """One thing: metres, y up, looking along z. `skins` are pictures as arrays: `colour`, `bumps` for the way small creases look, `shine` with
-    roughness in green and metal in blue. `rests` turns a place into the space of each bone, row by row."""
+    roughness in green and metal in blue. `rests` turns a place into the space of each bone, row by row. `shown` is how it stood in the picture it
+    was made from: `turn` and `up` of whoever looks at it, `ground` the colour behind it."""
 
     points: np.ndarray
     faces: np.ndarray
@@ -42,6 +43,7 @@ class Solid:
     held_by: np.ndarray | None = None
     held: np.ndarray | None = None
     rests: np.ndarray | None = None
+    shown: dict[str, Any] = field(default_factory=dict)
 
     @property
     def size(self) -> np.ndarray:
@@ -92,7 +94,7 @@ def told(solid: Solid, name: str) -> bytes:
                 nodes[bone.before + 1].setdefault("children", []).append(number + 1)
         more["skins"] = [{"joints": [*range(1, len(nodes))], "inverseBindMatrices": values(solid.rests.transpose(0, 2, 1).reshape(-1, 16), "MAT4", 5126, 0)}]
     document = {
-        "asset": {"version": "2.0", "generator": "Underlight"}, "scene": 0, "scenes": [{"name": name, "nodes": roots}], "nodes": nodes, **more,
+        "asset": {"version": "2.0", "generator": "Underlight", **({"extras": {"shown": solid.shown}} if solid.shown else {})}, "scene": 0, "scenes": [{"name": name, "nodes": roots}], "nodes": nodes, **more,
         "meshes": [{"name": name, "primitives": [{"attributes": attributes, "indices": faces, "material": 0}]}],
         "materials": [{"name": f"{name} skin", "pbrMetallicRoughness": surface, **({"normalTexture": numbers["bumps"]} if "bumps" in numbers else {})}],
         **({"textures": [{"source": number, "sampler": 0} for number in range(len(pictures))], "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}], "images": [*pictures.values()]} if pictures else {}),
@@ -188,7 +190,9 @@ class _Reading:
             each = {material: self._pictures(material) for material in dict.fromkeys(worn)}
             made, skins = (made, each[worn[0]]) if len(each) == 1 else _on_one_skin(made, worn, each)
         solid = _joined(made)
-        return replace(self._with_bones(solid, skin, stands) if skin else solid, skins=skins)
+        extras = self.document.get("asset", {}).get("extras")
+        shown = extras.get("shown") if isinstance(extras, dict) else None
+        return replace(self._with_bones(solid, skin, stands) if skin else solid, skins=skins, shown=shown if isinstance(shown, dict) else {})
 
     def _roots(self) -> list[int]:
         scenes = self.document.get("scenes")
@@ -221,7 +225,7 @@ class _Reading:
             while before not in joints and before >= 0:
                 before = above.get(before, -1)
             own = np.linalg.inv(stands[before]) @ stands[joint] if before >= 0 else stands[joint]
-            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), _turn_of(own[:3, :3])))
+            bones.append(Bone(str(nodes[joint].get("name") or f"bone_{joint}"), joints.index(before) if before >= 0 else -1, tuple(own[:3, 3].tolist()), turn_of(own[:3, :3])))
         stood = np.array([stands[joint] for joint in joints])
         if np.abs(stood @ rests - np.eye(4)).max() > 1e-5:
             solid = blended(solid, stood @ rests)
@@ -309,7 +313,7 @@ def turned(turn: Any) -> np.ndarray:
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-def _turn_of(matrix: np.ndarray) -> tuple[float, float, float, float]:
+def turn_of(matrix: np.ndarray) -> tuple[float, float, float, float]:
     m = matrix / np.maximum(np.linalg.norm(matrix, axis=0), 1e-12)
     four = np.array([[m[0, 0] - m[1, 1] - m[2, 2], 0, 0, 0], [m[0, 1] + m[1, 0], m[1, 1] - m[0, 0] - m[2, 2], 0, 0], [m[0, 2] + m[2, 0], m[1, 2] + m[2, 1], m[2, 2] - m[0, 0] - m[1, 1], 0], [m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], m[0, 0] + m[1, 1] + m[2, 2]]])
     way = np.linalg.eigh(four)[1][:, -1]

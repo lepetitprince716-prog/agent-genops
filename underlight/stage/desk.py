@@ -78,23 +78,26 @@ def see_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: your last o
 @operation(doors=("page",))
 def open_stage(call: Call, sheet: Annotated[str, "Which sheet. Empty: a new stage."] = "", version: Annotated[str, "Which version. Empty: the newest stage."] = "") -> Answer:
     """What the page needs to show a stage and let it be moved."""
+    paper = sheets.read(call, sheet) if sheet else None
+    return Answer(opened(call, stage_of(paper, version) if paper else None, paper))
+
+
+def opened(call: Call, stage: Stage | None, paper: sheets.Sheet | None = None) -> dict[str, Any]:
     from .figure import body
 
-    paper = sheets.read(call, sheet) if sheet else None
-    stage = stage_of(paper, version) if paper else None
     card = shelf.card(CARD)
     drew = holding.before(paper, card) if paper else None
     choice = drew.choice if drew else suits(call, card.choices)
     tested = card.settings({}, choice)["strength"]
     ids = {one.id for one in card.choices}
-    return Answer({
-        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
+    return {
+        "stage": (stage or _new(call)).told(), "starts": _starts(paper, stage) if paper and stage else {}, "body": body(), "poses": scene.poses(), "pairs": scene.pairs(), "blender": blending.find() is not None,
         "shapes": {name: list(size) for name, size in scene.SHAPES.items()}, "card": CARD,
         "strength": {"value": drew.settings.get("strength", tested) if drew else tested, "given": tested, "held": bool(drew and "strength" in drew.held)},
         "models": [{"id": one.id, "name": call.say(f"card.{CARD}.model.{one.id}")} for one in card.choices if _SLOWER.get(one.id) not in ids or one.id == choice.id], "model": choice.id, "model_held": bool(drew and "model" in drew.held),
         "idea": drew.version.idea if drew else paper.version().idea if paper and paper.now else "",
         "prompt": drew.version.prompt if drew and drew.version.written_by else "", "written_by": drew.version.written_by if drew else "",
-    })
+    }
 
 
 @operation(doors=("page",), writes=True)
@@ -259,4 +262,4 @@ def _bare(version: sheets.Version) -> bool:
     return version.card == "" and "stage" in version.settings
 
 
-__all__ = ["CARD", "STARTS", "bring_from_blender", "keep_stage", "open_in_blender", "open_stage", "put_down", "see_stage", "set_stage", "take_pose", "stage_of", "stage_words"]
+__all__ = ["CARD", "STARTS", "bring_from_blender", "keep_stage", "open_in_blender", "open_stage", "opened", "put_down", "see_stage", "set_stage", "take_pose", "stage_of", "stage_words"]

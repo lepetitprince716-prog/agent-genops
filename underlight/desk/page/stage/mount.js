@@ -17,23 +17,25 @@ export const staged = () => element
 export const stageOf = version => version?.settings.stage ?? null
 const isBare = version => Boolean(stageOf(version)) && !version.card
 
-export async function setUp(from = '', version = '') {
-  const given = await act('open_stage', { sheet: from, version })
+/** `seen` is a stage that lies nowhere yet, such as the view of a 3D model. It gets a sheet of its own once something on it is moved, and leaving it leads back. */
+export async function setUp(from = '', version = '', seen = null) {
+  const given = seen ?? await act('open_stage', { sheet: from, version }), back = seen && desk.sheet?.id
   if (!given) return
   Object.assign(desk, { open: '', turning: false, connecting: false })
   sheet = from
   writer = given.written_by
   written = JSON.stringify(given.stage)
-  let saving = Promise.resolve(), own = !from
+  let saving = Promise.resolve(), own = !from && !seen
   const keep = made => saving = saving.then(async () => {
-    const kept = await act('keep_stage', { stage: made, sheet })
+    const kept = await act('keep_stage', { stage: made, sheet, ...!sheet && given.title && { title: given.title } })
     if (!kept) return
     written = JSON.stringify(made)
     if (sheet !== kept.sheet) { sheet = kept.sheet; await lift(sheet) }
   })
   const card = desk.cards.find(card => card.id === given.card), kindOf = model => card.models.find(one => one.id === (model || given.model))
   element = stage({
-    given, words: given.idea, prompt: given.prompt, say, keep, away: putAway, heard: show,
+    given, words: given.idea, prompt: given.prompt, say, keep, heard: show,
+    away() { putAway(); if (back && desk.sheet?.id !== back) lift(back) },
     strength: { ...given.strength }, models: given.models.length > 1 && { all: given.models, now: given.model, held: given.model_held },
     press(model) { const lack = lacking(kindOf(model)); return { says: lack?.bytes ? say('desk.first.fetch', { size: size(lack.bytes) }) : say('desk.draw') } },
     more: desk.offers.has('open_in_blender') && given.blender ? [{ say: say('stage.blender'), told: say('stage.in_blender'), act: () => act('open_in_blender', { sheet }) }] : [],

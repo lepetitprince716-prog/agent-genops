@@ -3,35 +3,46 @@ import { clamp, radians, round } from '../stage/math.js'
 import { Setting } from '../stage/setting.js'
 import { fetchSolid, inSize, posed } from './glb.js'
 
-/** Where one stands at first, as `solid/drawing.py` draws the cover. Change both. */
-const LENS = 60, BEGIN = { turn: 30, up: 10, near: 1 }, LAMP = { comes_from: -50, height: 40, strength: 0.75 }
+/** Where one stands at first when no picture tells it, as `solid/drawing.py` draws the cover. Change both. */
+const LENS = 60, TURN = 30, UP = 10, ROOM = 1.08, LAMP = { height: 42, strength: 0.75 }, BESIDE_US = -48, GROUND = [0.78, 0.82, 0.8]
+const AROUND = Array.from({ length: 24 }, (_, n) => n * Math.PI / 12)
 const ONCE = 6500, SHARPEST = 2
 
 /**
- * A solid thing to turn under the hand. Returns `{ element, camera(size), look({ turn, up, near }), lamp(), pose(turns), hand(which) }`; `size` is the shape of the picture that is to show the same.
+ * A solid thing to turn under the hand. Returns `{ element, camera(size), look({ turn, up, near }), lamp(), pose(turns), hand(which), left(), metres() }`; `size` is the shape of the picture that is to show the same.
  *
  * `file` is its GLB, `cover` the picture that stands there until it is open, or for good where a browser has no WebGL 2. `drags` is
- * what the hand moves: `turn` or `lamp`. `about` names it for somebody who does not see it.
+ * what the hand moves: `turn` or `lamp`. `about` names it for somebody who does not see it. `shown` is how the picture showed it: `turn`, `up`, `ground`.
+ * `from` is what `left()` said of the same thing before: it stands as it was left and does not present itself again.
  */
-export function turntable({ file, cover, about, ready = () => {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches }) {
+export function turntable({ file, cover, about, shown = {}, from = null, ready = () => {}, still = matchMedia('(prefers-reduced-motion: reduce)').matches }) {
   const element = Object.assign(document.createElement('div'), { className: 'turntable', tabIndex: 0 })
   element.setAttribute('role', 'application')
   element.setAttribute('aria-label', about)
   const picture = Object.assign(new Image(), { src: cover, alt: '', draggable: false }), canvas = document.createElement('canvas')
   element.append(picture, canvas)
 
-  let at = { ...BEGIN }, lamp = { ...LAMP }, drags = 'turn', solid = null, whole = null, drawn = null, setting = null, due = 0, last = 0, drift = 0, presenting = 0, wanted = null
+  const begins = { turn: shown.turn ?? TURN, up: shown.up ?? UP, near: 1 }, lit = { ...LAMP, comes_from: begins.turn + BESIDE_US }
+  let at = { ...from?.at ?? begins }, lamp = { ...from?.lamp ?? lit }, drags = from?.drags ?? 'turn', solid = null, whole = null, drawn = null, setting = null, due = 0, last = 0, drift = 0, presenting = 0, wanted = null
   const skin = { size: [1, 1, 1] }
 
-  const reach = () => Math.max(Math.hypot(skin.size[0], skin.size[2]), skin.size[1]) / 2 * 1.12
+  element.dataset.hand = drags
+  /** As near as it goes without cutting anything off while the thing turns once round. */
+  function away(up) {
+    const reach = Math.hypot(skin.size[0], skin.size[2]) / 2, half = skin.size[1] / 2
+    return Math.max(...AROUND.flatMap(angle => [-half, half].map(level => {
+      const across = reach * Math.cos(angle), deep = reach * Math.sin(angle)
+      return level * Math.sin(up) + deep * Math.cos(up) + Math.max(Math.abs(across), Math.abs(level * Math.cos(up) - deep * Math.sin(up))) * LENS / 18
+    }))) * ROOM
+  }
   const middle = () => [0, skin.size[1] / 2, 0]
 
   /** The thing turns and the lamp stays in the room, so for the stage both go around it together. */
   function camera([width, height] = [1, 1]) {
-    const far = reach() / Math.sin(Math.atan(18 / LENS)) / at.near, up = radians(at.up), turn = radians(at.turn), [, y] = middle()
+    const up = radians(at.up), far = away(up) / at.near, turn = radians(at.turn), [, y] = middle()
     return { at: [round(Math.sin(turn) * Math.cos(up) * far, 4), round(Math.cos(turn) * Math.cos(up) * far, 4)], height: round(Math.max(y + Math.sin(up) * far, 0.02), 4), lens: round(LENS * Math.min(width, height) / Math.max(width, height), 2), looks_at: [0, round(y, 4), 0] }
   }
-  const shining = () => ({ ...lamp, comes_from: round(((lamp.comes_from + at.turn - BEGIN.turn + 180) % 360 + 360) % 360 - 180, 1) })
+  const shining = () => ({ ...lamp, comes_from: round(((lamp.comes_from + at.turn - begins.turn + 180) % 360 + 360) % 360 - 180, 1) })
 
   function draw(now) {
     due = 0
@@ -39,8 +50,8 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
     last = now
     if (presenting) {
       const share = Math.min((presenting += passed) / ONCE, 1)
-      at.turn = BEGIN.turn + 360 * (share < 1 ? share * share * (3 - 2 * share) : 1)
-      if (share === 1) { presenting = 0; at.turn = BEGIN.turn }
+      at.turn = begins.turn + 360 * (share < 1 ? share * share * (3 - 2 * share) : 1)
+      if (share === 1) { presenting = 0; at.turn = begins.turn }
     } else if (Math.abs(drift) > 0.002) {
       at.turn += drift * passed
       drift *= Math.exp(-passed / 260)
@@ -49,7 +60,7 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
     if (!width || !drawn) return
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height })
     const stage = { size: [width, height], camera: camera([width, height]), lamp: shining(), things: [{ name: 'it', shape: 'solid', of: file, at: [0, 0], turn: 0, size: skin.size }] }
-    drawn.draw(stage, setting.placed(stage), '', { painted: true })
+    drawn.draw(stage, setting.placed(stage), '', { painted: true, ground: shown.ground ?? GROUND })
     element.classList.add('open')
     if (presenting || Math.abs(drift) > 0.002) later()
     else last = 0
@@ -61,8 +72,8 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
     whole = next
     const size = [0, 1, 2].map(axis => Math.max(next.high[axis] - next.low[axis], 1e-6)), times = Math.max(1, 1 / Math.max(...size))
     skin.size = size.map(side => side * times)
-    const shown = inSize(next, skin.size)
-    setting.shape = () => shown
+    const skinned = inSize(next, skin.size)
+    setting.shape = () => skinned
     later()
   }
 
@@ -73,7 +84,7 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
     drawn = drawer(canvas, setting)
     if (wanted) pose(wanted)
     else wear(solid)
-    if (!still) presenting = 1
+    if (!still && !from) presenting = 1
     ready()
   }
 
@@ -117,7 +128,7 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
     later()
   }
   element.addEventListener('wheel', event => { event.preventDefault(); halt(); at.near = clamp(at.near * Math.exp(-event.deltaY * 0.0012), 0.6, 6); later() }, { passive: false })
-  element.ondblclick = () => { halt(); at = { ...BEGIN }; lamp = { ...LAMP }; later() }
+  element.ondblclick = () => { halt(); at = { ...begins }; lamp = { ...lit }; later() }
   element.onkeydown = event => {
     const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[event.key], near = { '+': 1.15, '=': 1.15, '-': 1 / 1.15 }[event.key]
     if (!step && !near) return
@@ -139,5 +150,5 @@ export function turntable({ file, cover, about, ready = () => {}, still = matchM
 
   const look = to => { halt(); at = { ...at, ...to }; later() }
 
-  return { element, camera, look, lamp: shining, pose, hand: which => { drags = which; element.dataset.hand = which }, isPosed: () => Boolean(wanted && whole !== solid) }
+  return { element, camera, look, lamp: shining, pose, hand: which => { drags = which; element.dataset.hand = which }, left: () => ({ at: presenting ? { ...begins } : { ...at }, lamp: { ...lamp }, drags }), metres: () => whole && [0, 1, 2].map(axis => whole.high[axis] - whole.low[axis]) }
 }

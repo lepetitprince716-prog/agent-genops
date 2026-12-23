@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
+from io import BytesIO
 
 import numpy as np
 import torch
@@ -10,7 +12,7 @@ from comfy_extras.nodes_save_3d import get_mesh_batch_item
 from PIL import Image
 
 from ..hub import places
-from . import drawing, form, glb
+from . import drawing, form, glb, likeness
 
 _MOST_PLACES = 1_500_000
 
@@ -60,14 +62,17 @@ class KeepSolid(io.ComfyNode):
                 io.Float.Input("longest_side", default=20.0, min=0.0, max=2000.0, step=0.5, tooltip="How long its longest side is, in centimetres. 0 keeps the size it has."),
                 io.String.Input("name", default="thing", tooltip="What it is called in Blender or a game engine."),
                 io.String.Input("filename_prefix", default="underlight/solid"),
+                io.File3DGLB.Input("before", optional=True, tooltip="What it was made from, to be shown from the same side."),
             ],
             is_output_node=True,
         )
 
     @classmethod
-    def execute(cls, model_3d, longest_side: float, name: str, filename_prefix: str) -> io.NodeOutput:
+    def execute(cls, model_3d, longest_side: float, name: str, filename_prefix: str, before=None) -> io.NodeOutput:
         solid = _of_mesh(model_3d) if isinstance(model_3d, Types.MESH) else glb.read(model_3d.get_bytes())
         solid = form.standing(form.with_looks(solid), longest_side)
+        if before is not None:
+            solid = replace(solid, shown=glb.read(before.get_bytes(), pictures=False).shown)
         output = places.inside().output
         stem = f"{filename_prefix}-{time.time_ns():x}"
         path = output / f"{stem}.glb"
@@ -86,6 +91,28 @@ def _of_mesh(mesh) -> glb.Solid:
     skins = {which: _cut_out(picture) for which, picture in (("colour", mesh.texture), ("bumps", mesh.normal_map), ("shine", mesh.metallic_roughness)) if picture is not None}
     given = [None if one is None else one.cpu().numpy() for one in (looks, spots)]
     return glb.Solid(points.cpu().numpy().astype(np.float64), faces.cpu().numpy().astype(np.int64), *given, skins=skins)
+
+
+class LikePicture(io.ComfyNode):
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightLikePicture",
+            display_name="Like in the picture",
+            category="Underlight",
+            description="Finds the side the picture shows, so that the 3D model begins from there, and brings its colours back to those of the picture.",
+            inputs=[
+                io.Mesh.Input("mesh"),
+                io.Image.Input("cut_out", tooltip="The thing alone, on black."),
+                io.Image.Input("picture", optional=True, tooltip="The whole picture, for the ground it stands on."),
+            ],
+            outputs=[io.File3DGLB.Output(display_name="model_3d")],
+        )
+
+    @classmethod
+    def execute(cls, mesh, cut_out, picture=None) -> io.NodeOutput:
+        solid = likeness.like(_of_mesh(mesh), _cut_out(cut_out), None if picture is None else _cut_out(picture))
+        return io.NodeOutput(Types.File3D(BytesIO(glb.told(solid, "thing")), file_format="glb"))
 
 
 class OpenSolid(io.ComfyNode):
