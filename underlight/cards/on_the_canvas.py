@@ -87,9 +87,12 @@ def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, want
 
 
 def _picture(call: Call, version: sheets.Version) -> dict[str, str] | None:
-    if not version.picture or not (call.places.output / version.picture).is_file():
+    """What lies finished on the sheet: the clip where one was made, not the still that stands for it."""
+    clip = next((piece.file for piece in version.pieces if piece.kind == "clip"), "")
+    file = next((file for file in (clip, version.picture) if file and (call.places.output / file).is_file()), None)
+    if file is None:
         return None
-    folder, _, name = version.picture.rpartition("/")
+    folder, _, name = file.rpartition("/")
     return {"filename": name, "subfolder": folder, "type": "output"}
 
 

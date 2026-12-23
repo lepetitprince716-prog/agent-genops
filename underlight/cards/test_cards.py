@@ -317,6 +317,19 @@ class Canvas(Desk):
             mark = {"card": "text_to_picture"}
             return seen({"prompt": graph, "extra_data": {"extra_pnginfo": {"workflow": {"extra": {"underlight": mark}}}}})["prompt"]
 
+    def test_a_clip_lies_on_its_sheet_as_the_clip_and_not_as_its_first_picture(self):
+        sheet, _, _ = self.draw(model="anima")
+        folder = self.root / "output" / "underlight"
+        folder.mkdir(parents=True, exist_ok=True)
+        pieces = [sheets.Piece(f"underlight/run{end}", kind, {}) for end, kind in ((".png", "picture"), (".mp4", "clip"))]
+        for piece in pieces:
+            (self.root / "output" / piece.file).write_bytes(b"")
+        sheets.change(self.page, sheet, "v1", state="done", picture=pieces[0].file, pieces=tuple(pieces))
+        shown = lambda: on_the_canvas.lay_sheet(self.page, sheet).result["document"]["extra"]["underlight"]["shown"]
+        self.assertEqual(shown(), {"filename": "run.mp4", "subfolder": "underlight", "type": "output"})
+        (folder / "run.mp4").unlink()
+        self.assertEqual(shown()["filename"], "run.png")
+
     def test_an_old_picture_opens_with_its_model_where_it_lies_now(self):
         sheet, graph, document = self.draw(model="anima")
         name = "anima-turbo-v1.2b.safetensors"

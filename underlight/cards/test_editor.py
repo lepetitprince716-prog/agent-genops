@@ -194,6 +194,14 @@ await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, pictur
 console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
         self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
 
+    def test_a_clip_that_is_finished_arrives_as_the_clip(self):
+        said = self.played("""
+await opens('abcd', 'v1')
+const clip = { ...top, picture: 'underlight/run.png', pieces: [{ file: 'underlight/run.png', kind: 'picture' }, { file: 'underlight/run.mp4', kind: 'clip' }] }
+await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [clip] })
+console.log(JSON.stringify(app.graph.extra.underlight.shown.filename))""")
+        self.assertEqual(said, "run.mp4")
+
     def test_english_that_arrives_while_the_picture_is_drawn_stands_on_the_sheet_and_is_nobodys_yellow(self):
         said = self.played("""
 await opens('abcd', 'v1')

@@ -5,6 +5,7 @@ import { front, markOf, standing } from './table.js'
 
 const runs = new Map(), jobs = new Map(), onTheWay = [], acts = new Set()
 const page = document.documentElement
+const MOVES = /\.(mp4|webm|mkv|mov)$/i
 const keyOf = (mark, id) => mark?.sheet || id
 const here = () => markOf(front()) && keyOf(markOf(front()), front().id)
 
@@ -169,10 +170,10 @@ hear(told => {
   }
 })
 
-/** The finished picture on the sheet that gives it. */
+/** The finished picture on the sheet that gives it. ComfyUI takes everything for a still that is not said to move. */
 export function showPicture(shown) {
   const id = Object.entries(markOf(front())?.parts ?? {}).find(([, name]) => name === 'save')?.[0]
-  if (shown && id) app.nodeOutputs[id] = { images: [shown] }
+  if (shown && id) app.nodeOutputs[id] = { images: [shown], ...MOVES.test(shown.filename) && { animated: [true] } }
 }
 
 standing((sheets, why) => {

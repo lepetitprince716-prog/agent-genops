@@ -156,8 +156,9 @@ function reworded(laid, { prompt, written_by, wrote }) {
 }
 
 function shows(top) {
-  if (top.state !== 'done' || !top.picture || current().shown?.filename === top.picture.split('/').pop()) return
-  const [filename, ...folders] = top.picture.split('/').reverse()
+  const file = top.pieces?.find(({ kind, file }) => kind === 'clip' && file)?.file ?? top.picture
+  if (top.state !== 'done' || !file || current().shown?.filename === file.split('/').pop()) return
+  const [filename, ...folders] = file.split('/').reverse()
   quietly(() => { current().shown = { filename, subfolder: folders.reverse().join('/'), type: 'output' } })
   facts().document.extra.underlight.shown = current().shown
   showPicture(current().shown)
