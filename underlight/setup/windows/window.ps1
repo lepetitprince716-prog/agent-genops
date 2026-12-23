@@ -60,8 +60,9 @@ function Show-Choices {
     $TheRows.Children.Clear()
     $size = Say 'setup.new.size' @{ fetch = $Seen.fetch; disk = $Seen.disk; free = (Format-Size (Get-FreeBytes $script:Folder)) }
     if ($Seen.here -and $script:Folder -eq $Seen.folder) { $size = Say 'setup.new.going_on' @{ here = $Seen.here; fetch = $Seen.fetch } }
+    if ($Seen.begun) { Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched }
     foreach ($one in $Seen.comfyui | Where-Object { $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into.has') (Say 'setup.into.again') $one.folder }
-    Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched
+    if (-not $Seen.begun) { Add-Row 'new' (Say 'setup.new') $size $script:Folder $script:Touched }
     foreach ($one in $Seen.comfyui | Where-Object { -not $_.has_underlight }) { Add-Row $one.folder (Say 'setup.into') (Say 'setup.into.what') $one.folder }
     if ($script:Pointed) {
         $head = 'setup.into'; $under = 'setup.into.what'
@@ -230,7 +231,7 @@ $Clock.Add_Tick({
             $script:Page = 'where'
             # Who opens this again is here for the one they have, unless a download waits to go on. Of several nobody can say which.
             $has = @($Seen.comfyui | Where-Object { $_.has_underlight })
-            if ($has.Count -eq 1 -and -not $Seen.here) { $script:Chosen = $has[0].folder }
+            if ($has.Count -eq 1 -and -not $Seen.begun) { $script:Chosen = $has[0].folder }
             if ($Seen.trouble -and -not $Seen.comfyui) { $script:Now.trouble = $Seen.trouble; $script:Page = 'trouble'; $script:Seen = $null }
         }
         elseif ($script:Now.done.address) { $Window.Close(); return }

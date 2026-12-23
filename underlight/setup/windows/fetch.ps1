@@ -51,6 +51,7 @@ function Get-Wanted($Wanted, [string]$From, [string]$Folder) {
     while ($true) {
         $before = 0
         if (Test-Path -LiteralPath $part) { $before = (Get-Item -LiteralPath $part).Length }
+        Set-Share $before $Wanted.bytes
         try {
             Receive-Rest $From $part $Wanted.bytes $direct
             Start-Step 'check'

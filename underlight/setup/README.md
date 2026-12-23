@@ -14,6 +14,8 @@ Puts Underlight on a computer, starts it, and takes it out again.
 - PowerShell names do not care about capitals: `$state` and `$State` are one variable.
 - `Install.bat` starts PowerShell minimised, and Windows hands that on to the first window. `window.ps1` undoes it.
 - `window_door.py` may run in a Python that never ran ComfyUI, without numpy or psutil. It loads only `setup`, `connect` and `hub`.
+- `.state/begun.txt` beside the scripts names the folder of a setup that has not ended. `_setup/unpacked.whole` says that only the last move is missing.
+- A folder that Windows Explorer or a virus scanner looks into cannot be moved for minutes. `Move-WhenFree` waits, then says so.
 - When our folder is moved while ComfyUI runs, nothing can be read from it any more. Read words before `placing.aside`.
 - The `tar` of Windows 11 opens `.7z`; the one of Windows 10 does not, so 7-Zip's own `7zr.exe` is fetched there.
 - `UNDERLIGHT_START_WITH="--lowvram"` adds words to ComfyUI's start line from the next start on.

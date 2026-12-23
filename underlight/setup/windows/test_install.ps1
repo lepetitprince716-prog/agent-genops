@@ -45,8 +45,11 @@ try {
     [void][IO.Directory]::CreateDirectory("$chosen\_setup"); [IO.File]::WriteAllText("$chosen\_setup\install.log", ''); [IO.File]::WriteAllText("$chosen\_setup\$($Engine.archive.file).part", '12345')
     Set-Begun $chosen
     Assert-Equal $chosen (Get-SuggestedFolder) 'the folder in which an earlier time stopped is proposed again'
+    Assert-Equal 'True' (Test-Unfinished $chosen $Engine) 'as unfinished'
     Assert-Equal 5 (Get-Here $chosen $Engine) 'with what lies there already'
     Clear-Begun
+    [void][IO.Directory]::CreateDirectory("$chosen\$($Engine.folder)")
+    Assert-Equal 'False' (Test-Unfinished $chosen $Engine) 'one that is complete'
     Assert-Equal 'False' ((Get-SuggestedFolder) -eq $chosen) 'and not any more when it is finished'
 
     $new = Join-Path $Home1 'unpacked'; [void][IO.Directory]::CreateDirectory("$new\inside")
@@ -61,6 +64,9 @@ try {
     Assert-Equal 490 (Get-SecondsLeft $began.AddSeconds(10) 1510e6 2000e6) 'what was here before is not taken for speed'
     foreach ($s in 11..60) { $left = Get-SecondsLeft $began.AddSeconds($s) (1510e6 + ($s - 10) * 5e6) 2000e6 }
     Assert-Equal 48 $left 'a slow start is forgotten'
+    $script:Lately = @()
+    [void](Get-SecondsLeft $began 0 2000e6); [void](Get-SecondsLeft $began.AddSeconds(20) 0 2000e6); [void](Get-SecondsLeft $began.AddSeconds(20.1) 1e6 2000e6)
+    Assert-Equal 190 (Get-SecondsLeft $began.AddSeconds(30) 100e6 2000e6) 'nor is the wait for the first byte'
 
     $bytes = New-Object byte[] 3000000; (New-Object Random 5).NextBytes($bytes)
     $given = Join-Path $Home1 'given.bin'; [IO.File]::WriteAllBytes($given, $bytes)

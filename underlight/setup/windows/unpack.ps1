@@ -21,6 +21,7 @@ function Expand-Engine([string]$Archive, [string]$Root, $Engine) {
     }
     Move-WhenFree (Join-Path $draft $Engine.folder) (Join-Path $Root $Engine.folder)
     [IO.File]::Delete($whole)
+    [IO.Directory]::Delete($draft)
 }
 
 # A virus scanner may still be reading the new files, and Windows moves the folder only when it is done.

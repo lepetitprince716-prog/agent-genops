@@ -29,6 +29,10 @@ function Get-FreeBytes([string]$Folder) { ([IO.DriveInfo]([IO.Path]::GetPathRoot
 
 function Test-Ours([string]$Folder) { Test-Path -LiteralPath (Join-Path $Folder '_setup\install.log') }
 
+function Test-Unfinished([string]$Folder, $Engine) {
+    ((Test-Ours $Folder) -and -not (Test-Path -LiteralPath (Join-Path $Folder $Engine.folder))) -or $Folder -eq (Get-Begun)
+}
+
 function Test-Empty([string]$Folder) { -not (Test-Path -LiteralPath $Folder) -or -not @([IO.Directory]::EnumerateFileSystemEntries($Folder) | Select-Object -First 1) }
 
 # The next double-click on Install goes on in the folder that the person chose, wherever it is.
@@ -40,6 +44,13 @@ function Set-Begun([string]$Folder) {
 
 function Clear-Begun { if (Test-Path -LiteralPath (Get-BegunNote)) { [IO.File]::Delete((Get-BegunNote)) } }
 
+function Get-Begun {
+    if (Test-Path -LiteralPath (Get-BegunNote)) {
+        $noted = [IO.File]::ReadAllText((Get-BegunNote))
+        if (Test-Ours $noted) { $noted }
+    }
+}
+
 function Get-Here([string]$Folder, $Engine) {
     $whole = Join-Path $Folder "_setup\$($Engine.archive.file)"
     foreach ($file in $whole, "$whole.part") { if (Test-Path -LiteralPath $file) { return (Get-Item -LiteralPath $file).Length } }
@@ -47,12 +58,10 @@ function Get-Here([string]$Folder, $Engine) {
 }
 
 function Get-SuggestedFolder {
-    if (Test-Path -LiteralPath (Get-BegunNote)) {
-        $noted = [IO.File]::ReadAllText((Get-BegunNote))
-        if (Test-Ours $noted) { return $noted }
-    }
+    $noted = Get-Begun
+    if ($noted) { return $noted }
     $drives = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | Sort-Object { -$_.AvailableFreeSpace })
-    $begun = $drives | ForEach-Object { Join-Path $_.Name 'Underlight' } | Where-Object { Test-Ours $_ } | Select-Object -First 1
+    $begun = $drives | ForEach-Object { Join-Path $_.Name 'Underlight' } | Where-Object { Test-Unfinished $_ $script:Engine } | Select-Object -First 1
     if ($begun) { return $begun }
     foreach ($number in '', 2, 3, 4, 5) {
         $folder = Join-Path $drives[0].Name "Underlight$number"

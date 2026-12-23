@@ -23,11 +23,14 @@ function Start-Step([string]$Name) {
 
 # From the last half minute only: a connection starts slowly, and what lay here from an earlier time took no time now.
 function Get-SecondsLeft([DateTime]$Now, [double]$Done, [double]$Total) {
+    # Waiting for the first byte says nothing about the speed.
+    if ($script:Lately.Count -and $script:Lately[0].done -eq $Done) { $script:Lately = @() }
     $script:Lately = @($script:Lately | Where-Object { ($Now - $_.at).TotalSeconds -le 30 -and $_.done -le $Done }) + @{ at = $Now; done = $Done }
     $first = $script:Lately[0]
     $seconds = ($Now - $first.at).TotalSeconds
     if ($seconds -lt 8 -or $Done -le $first.done) { return -1 }
-    [int][math]::Min(($Total - $Done) * $seconds / ($Done - $first.done), 86400)
+    $left = ($Total - $Done) * $seconds / ($Done - $first.done)
+    if ($left -gt 4 * 3600) { -1 } else { [int]$left }
 }
 
 function Set-Share([double]$Done, [double]$Total) {
