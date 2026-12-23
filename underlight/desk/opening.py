@@ -40,7 +40,7 @@ def open_page(call: Call, sheet: Annotated[str, "The sheet to put on the table. 
 def choose(
     call: Call,
     language: Annotated[str, "The language of the page."] = "",
-    depth: Annotated[Literal["", "first", "more"], "How much the page shows."] = "",
+    depth: Annotated[Literal["", "first", "more", "all"], "How much the page shows."] = "",
     begun: Annotated[bool, "The first start is over."] = False,
 ) -> Answer:
     """Remember how the person wants the page."""
@@ -64,14 +64,8 @@ def resting(paper: sheets.Sheet) -> dict[str, Any]:
 
 def _card(call: Call, card: shelf.Card) -> dict[str, Any]:
     told = shelf.told(call, card)
-    controls = {control.id: control for control in card.controls}
-    told["settings"] = [{**setting, **_scale(controls[setting["id"]])} for setting in told["settings"]]
     told["models"] = [{**model, "loads": choice.model, "reads": choice.reads} for model, choice in zip(told["models"], card.choices)]
     return {**told, "model": suits(call, card.choices).id}
-
-
-def _scale(control: shelf.Control) -> dict[str, Any]:
-    return {"low": control.low, "high": control.high, "step": control.step} if control.kind == "number" else {}
 
 
 def _ready(call: Call) -> bool:

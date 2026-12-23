@@ -11,11 +11,11 @@ from .operations import operation
 from .troubles import Repair, Trouble
 
 __all__ = ["opening", "saving"]
-_LAST = "Leave empty for the one last worked on."
+_LAST = "Empty: the last one."
 
 
 @operation()
-def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question to the person (r-...). Leave empty for the sheet last worked on."] = "") -> Answer:
+def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (r-...). Empty: the sheet last worked on."] = "") -> Answer:
     """Wait up to 45 seconds, then say how it stands: done, still going, or failed and why."""
     if id.startswith("t-"):
         task = tasks.wait(id, call.patience)
@@ -39,6 +39,7 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question t
         raise Trouble.again(version.trouble)
     if version.state in ("waiting", "drawing"):
         raise jobs.lost_trouble(paper, version.id)
+    told["settings"] = sheets.settings_of(version)
     if version.state == "stopped":
         return Answer(told, Next("draw_again", {"sheet": paper.id, "version": version.id}, call.say("hub.next.draw_again")))
     return Answer({**told, "seconds": version.seconds}, _to_look(call, paper))
@@ -47,11 +48,11 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question t
 @operation(offline=True)
 def look(
     call: Call,
-    sheet: Annotated[str, f'Which sheet. {_LAST} "test" shows a word instead, to find out whether you can see pictures.'] = "",
-    version: Annotated[str, "Which version, for example v2. Leave empty for the one on top. In the test: the word you read."] = "",
-    beside: Annotated[str, "A second version to show to the right of it."] = "",
+    sheet: Annotated[str, f'{_LAST} "test" shows a word instead, to find out whether you see pictures.'] = "",
+    version: Annotated[str, "Which version, for example v2. Empty: the one on top. In the test: the word you read."] = "",
+    beside: Annotated[str, "A second version, shown to its right."] = "",
     part: Annotated[str, "Only one part, enlarged: left,top,right,bottom as shares of the whole, for example 0.4,0.1,0.7,0.5."] = "",
-    number: Annotated[int, "One picture of a version that holds several."] = 0,
+    number: Annotated[int, "One of several pictures."] = 0,
 ) -> Answer:
     """See a finished picture yourself; the person does not see it by this. The picture is attached to the answer; if you cannot see it, say so, describe nothing and let the person look. Look before you speak of a picture, or say which of two is better. Compare it with what they asked for. Never promise that hands or small details are right."""
     if sheet == "test":
@@ -66,7 +67,7 @@ def look(
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
+        "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
@@ -74,7 +75,7 @@ def look(
 
 @operation(offline=True)
 def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
-    """Read the words on a sheet: what the person said, the version on top in full, the others in a line each, what they changed on the page, and any note they left for you. It does not show the picture."""
+    """Read a sheet: what the person said, the version on top in full, the others in a line each, the values and which of them the person holds, and any note for you. It does not show the picture."""
     paper = sheets.read(call, sheet)
     if call.door == "page":
         return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
@@ -82,8 +83,8 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
     if not paper.now:
         return Answer(told)
     top = paper.version()
-    names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "settings", "touched", "source")
-    told["on_top"] = {name: value for name in names if (value := getattr(top, name))}
+    names = ("id", "state", "card", "choice", "idea", "prompt", "added", "written_by", "source")
+    told["on_top"] = {name: value for name in names if (value := getattr(top, name))} | {"settings": sheets.settings_of(top)}
     told["others"] = [f"{v.id} {v.state}: {v.idea[:60]}" for v in paper.versions if v is not top][-12:]
     if top.trouble:
         again = Trouble.again(top.trouble)
@@ -93,7 +94,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
 
 
 @operation(writes=True)
-def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated[str, "Leave empty for the one on top."] = "") -> Answer:
+def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated[str, "Empty: the one on top."] = "") -> Answer:
     """Draw a version once more exactly as it was, after it was lost, stopped or failed. For a different picture use make with this sheet."""
     paper = sheets.read(call, sheet)
     wanted = paper.version(version)
@@ -103,7 +104,7 @@ def draw_again(call: Call, sheet: Annotated[str, _LAST] = "", version: Annotated
 
 
 @operation(writes=True)
-def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. Leave empty for the sheet last worked on."] = "") -> Answer:
+def stop(call: Call, id: Annotated[str, "The sheet or the task (t-...) to stop. Empty: the sheet last worked on."] = "") -> Answer:
     """Stop our own drawing or task. Work that somebody else started in ComfyUI is left alone."""
     if id.startswith("t-"):
         tasks.stop(id)
@@ -143,7 +144,7 @@ def list_sheets(call: Call) -> Answer:
 
 def _known(call: Call, version: sheets.Version, number: int) -> dict[str, Any]:
     pieces = [piece for piece in version.pieces if piece.kind == "picture"]
-    return {name: texts.worded(call.language, fact) for name, fact in pieces[max(number, 1) - 1].facts.items()} if len(pieces) >= max(number, 1) else {}
+    return {name: texts.worded(call.language, fact) for name, fact in pieces[max(number, 1) - 1].facts.items() if isinstance(fact, dict) or number} if len(pieces) >= max(number, 1) else {}
 
 
 def _changed(before: sheets.Version, now: sheets.Version) -> str:

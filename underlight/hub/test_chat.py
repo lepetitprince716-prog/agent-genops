@@ -308,7 +308,7 @@ class Program(unittest.TestCase):
     def test_the_terminal_lists_what_it_can_do(self):
         listed = self.run_cli()
         self.assertEqual(listed.returncode, 0, listed.stderr)
-        self.assertIn(b"make --idea", listed.stdout)
+        self.assertIn(b"make [--idea]", listed.stdout)
         self.assertIn("wants", self.run_cli("make", "wants").stderr.decode())
 
     def test_only_answers_come_out_and_the_line_may_close_at_once(self):

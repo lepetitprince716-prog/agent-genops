@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+from ..cards import trying
 from ..hub import Call, sheets
 from . import memory
 from .gallery import Picture
@@ -31,7 +32,8 @@ def _known(call: Call) -> dict[str, Memory]:
         found = {}
         for paper in sheets.recent(call, 2000):
             for version in paper.versions:
-                told = memory.of_block(memory.block(paper.id, version))
-                found.update({file: told for file in {version.picture, *(piece.file for piece in version.pieces)} if file})
+                for piece in version.pieces or (sheets.Piece(version.picture),):
+                    its = replace(version, settings=trying.with_facts(version.settings, piece.facts))
+                    found.update({piece.file: memory.of_block(memory.block(paper.id, its))} if piece.file else {})
         _seen[folder] = (at, found)
     return _seen[folder][1]

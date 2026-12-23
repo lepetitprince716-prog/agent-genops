@@ -9,6 +9,8 @@
  "card.text_to_picture.shape.wide": "橫式",
  "card.text_to_picture.shape.square": "方形",
  "card.text_to_picture.shape.tall": "直式",
+ "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.pace": "快慢",
  "card.text_to_picture.pace.careful": "慢慢畫",
  "card.text_to_picture.pace.quick": "快快畫",

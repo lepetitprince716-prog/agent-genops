@@ -69,5 +69,10 @@
  "desk.first.english": "它只读得懂英文。你用中文说，由你的 AI 写成它要的话。",
  "desk.first.cannot": "这台电脑还画不了",
  "desk.first.look_again": "再看一次",
- "desk.first.smallest": "最小的模型它也跑不动。"
+ "desk.first.smallest": "最小的模型它也跑不动。",
+ "desk.draw_like_this": "照这样画",
+ "desk.try_five": "试五档",
+ "desk.pick_one": "就用这张",
+ "desk.give_back": "{name}交给 AI",
+ "desk.in_comfy": "在 ComfyUI 里打开"
 }

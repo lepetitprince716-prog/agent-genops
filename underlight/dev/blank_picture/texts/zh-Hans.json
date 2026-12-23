@@ -5,6 +5,9 @@
  "card.blank_picture.shape.wide": "横的",
  "card.blank_picture.shape.square": "方的",
  "card.blank_picture.shape.tall": "竖的",
+ "card.blank_picture.shape.16:9": "16:9",
+ "card.blank_picture.shape.9:16": "9:16",
  "card.blank_picture.seed": "换一张",
- "card.blank_picture.model.blank": "none"
+ "card.blank_picture.model.blank": "none",
+ "card.blank_picture.words": "笔触代表的内容"
 }

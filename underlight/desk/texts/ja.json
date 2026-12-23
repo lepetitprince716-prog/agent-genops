@@ -69,5 +69,10 @@
  "desk.first.english": "読めるのは英語だけです。日本語で伝えて、自分の AI に書いてもらいます。",
  "desk.first.cannot": "このパソコンではまだ描けません",
  "desk.first.look_again": "もう一度確認する",
- "desk.first.smallest": "いちばん小さいモデルも動きません。"
+ "desk.first.smallest": "いちばん小さいモデルも動きません。",
+ "desk.draw_like_this": "この設定で描く",
+ "desk.try_five": "五通り試す",
+ "desk.pick_one": "これで続ける",
+ "desk.give_back": "{name}を AI にまかせる",
+ "desk.in_comfy": "ComfyUI で開く"
 }

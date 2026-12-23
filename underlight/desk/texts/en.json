@@ -69,5 +69,10 @@
  "desk.first.english": "It reads only English. In another language, your AI writes the words for it.",
  "desk.first.cannot": "This computer cannot draw yet",
  "desk.first.look_again": "Look again",
- "desk.first.smallest": "Even the smallest model is too much for it."
+ "desk.first.smallest": "Even the smallest model is too much for it.",
+ "desk.draw_like_this": "Draw it like this",
+ "desk.try_five": "Try five",
+ "desk.pick_one": "Go on with this",
+ "desk.give_back": "Give {name} back to the AI",
+ "desk.in_comfy": "Open in ComfyUI"
 }

@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from ..cards import drawing as cards
-from ..cards import shelf
+from ..cards import drawing, holding, shelf
 from ..hub import Answer, Call, operation, sheets
 
 
@@ -18,24 +17,18 @@ def draw(
     exactly: Annotated[bool, "The very same picture again."] = False,
 ) -> Answer:
     """Draw what the page shows: the settings of the version on top with the person's own over them. Words an AI wrote stay in use until the person changes the idea."""
+    chosen = shelf.card(card)
+    before = holding.before(sheets.read(call, sheet), chosen) if sheet else None
     given: dict[str, Any] = {"idea": idea, "card": card, "model": model, "settings": settings, "sheet": sheet}
-    before = _before(call, sheet)
-    if before and before.card == card:
-        seeds = {control.id for control in shelf.card(card).controls if control.kind == "seed"}
-        kept = {name: value for name, value in before.settings.items() if exactly or name not in seeds}
-        given |= {"model": model or before.choice, "settings": {**kept, **settings}}
-        if before.idea == idea and before.written_by:
-            given |= {"prompt": before.prompt, "added": before.added, "written_by": before.written_by}
-    return make(call, touched=(*settings, *(["model"] if model else [])), **given)
-
-
-def make(call: Call, touched: tuple[str, ...], **given: Any) -> Answer:
-    answer = cards.make(call, **given)
-    if set(sheets.read(call, answer.result["sheet"]).version(answer.result["version"]).touched) != set(touched):
-        sheets.change(call, answer.result["sheet"], answer.result["version"], touched=touched)
-    return answer
-
-
-def _before(call: Call, sheet: str) -> sheets.Version | None:
-    paper = sheets.read(call, sheet) if sheet else None
-    return paper.version() if paper and paper.now else None
+    if before:
+        its = before.version
+        choice = chosen.choice(model or before.choice.id)
+        if its.idea == idea and its.written_by:
+            given |= {"prompt": its.prompt, "added": its.added, "written_by": its.written_by}
+        if exactly:
+            given |= {"model": choice.id, "settings": {**before.drew, **settings}}
+        else:
+            let_go = [name for name in before.held if name not in holding.names(chosen, choice, settings) and name not in ("model", "seed")]
+            given["settings"] = {**{name: holding.start_of(sheets.read(call, sheet), chosen, its, name) for name in let_go if name in before.drew and name not in its.given_back}, **settings}
+        given = drawing.for_another(chosen, choice, {**given, "model": given["model"] or choice.id})
+    return drawing.draw(call, given, (*settings, *(["model"] if model else [])))

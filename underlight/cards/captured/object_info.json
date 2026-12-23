@@ -1433,5 +1433,172 @@
   "category": "model/loaders",
   "output_node": false,
   "has_intermediate_output": false
+ },
+ "UnderlightMossSteps": {
+  "input": {
+   "required": {
+    "steps": [
+     "INT",
+     {
+      "default": 15,
+      "min": 10,
+      "max": 30,
+      "step": 1
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "steps"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "SIGMAS",
+   "SAMPLER",
+   "STRING"
+  ],
+  "output_is_list": [
+   false,
+   false,
+   false
+  ],
+  "output_name": [
+   "sigmas",
+   "sampler",
+   "pattern"
+  ],
+  "output_tooltips": [
+   null,
+   null,
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightMossSteps",
+  "display_name": "MOSS steps",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
+ },
+ "UnderlightStrokes": {
+  "input": {
+   "required": {
+    "words": [
+     "STRING",
+     {
+      "default": "",
+      "multiline": true
+     }
+    ],
+    "width": [
+     "INT",
+     {
+      "default": 1216,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "height": [
+     "INT",
+     {
+      "default": 832,
+      "min": 64,
+      "max": 4096,
+      "step": 16
+     }
+    ],
+    "steps": [
+     "INT",
+     {
+      "default": 24,
+      "min": 1,
+      "max": 200
+     }
+    ],
+    "cfg": [
+     "FLOAT",
+     {
+      "default": 5.0,
+      "min": 0.0,
+      "max": 20.0,
+      "step": 0.1
+     }
+    ],
+    "sampler_name": [
+     "COMBO",
+     {
+      "default": "lines",
+      "multiselect": false,
+      "options": [
+       "lines",
+       "crossed",
+       "waves",
+       "rings",
+       "rays",
+       "dots"
+      ]
+     }
+    ],
+    "seed": [
+     "INT",
+     {
+      "default": 0,
+      "min": 0,
+      "max": 18446744073709551615,
+      "control_after_generate": true
+     }
+    ]
+   }
+  },
+  "input_order": {
+   "required": [
+    "words",
+    "width",
+    "height",
+    "steps",
+    "cfg",
+    "sampler_name",
+    "seed"
+   ]
+  },
+  "is_input_list": false,
+  "output": [
+   "IMAGE"
+  ],
+  "output_is_list": [
+   false
+  ],
+  "output_name": [
+   "IMAGE"
+  ],
+  "output_tooltips": [
+   null
+  ],
+  "output_matchtypes": null,
+  "name": "UnderlightStrokes",
+  "display_name": "Strokes instead of a model",
+  "description": "",
+  "python_module": "custom_nodes.underlight-sketchiii",
+  "category": "Underlight",
+  "output_node": false,
+  "deprecated": false,
+  "experimental": false,
+  "dev_only": false,
+  "api_node": false,
+  "price_badge": null,
+  "search_aliases": null,
+  "essentials_category": null,
+  "has_intermediate_output": false
  }
 }

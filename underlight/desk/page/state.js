@@ -2,7 +2,7 @@
 export const desk = {
   opened: false, closed: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', touched: {}, model: '', unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -33,6 +33,12 @@ export const nameOf = (sheet, version) => `${sheet}/${version}`
 /** The file is part of the address because a version that is drawn again keeps its name. */
 export const pictureAt = (name, file, width) => `/underlight/picture/${name}?${new URLSearchParams({ ...(width && { width }), file })}`
 
+/** A version from before the dials has words for what are numbers now. */
+function spelled(version, card) {
+  const values = Object.entries(version?.settings ?? {}).filter(([name]) => version.touched.includes(name))
+  return Object.assign({}, ...values.map(([name, value]) => card?.settings.find(setting => setting.id === name)?.stands_for?.[value] ?? { [name]: value }))
+}
+
 /** Take over the words and settings of the version on top, unless the person has begun to change them. */
 export function followTop() {
   if (desk.unsent) return
@@ -44,7 +50,7 @@ export function followTop() {
   const card = desk.cards.find(card => card.id === version?.card)
   if (card) desk.card = card
   desk.words = version?.idea ?? ''
-  desk.touched = Object.fromEntries((version?.touched ?? []).filter(name => name !== 'model').map(name => [name, version.settings[name]]))
+  desk.touched = spelled(version, card)
   desk.model = version?.touched.includes('model') ? version.choice : ''
 }
 

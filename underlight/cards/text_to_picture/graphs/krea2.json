@@ -5,8 +5,20 @@
    "prompt": [
     "words.value"
    ],
-   "shape": [
-    "shape.shape"
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "steps": [
+    "draw.steps"
+   ],
+   "sampler": [
+    "draw.sampler_name"
+   ],
+   "scheduler": [
+    "draw.scheduler"
    ],
    "seed": [
     "draw.seed"
@@ -22,7 +34,6 @@
      "said",
      "understand",
      "nothing",
-     "shape",
      "paper",
      "draw",
      "develop"
@@ -34,7 +45,7 @@
     ],
     "size": [
      440,
-     480
+     600
     ],
     "names": {
      "STRING": "words",
@@ -114,8 +125,24 @@
       "label": "words"
      },
      {
-      "control": "shape",
-      "label": "shape"
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "scheduler",
+      "label": "dial.scheduler"
      },
      {
       "control": "seed",
@@ -147,7 +174,6 @@
    "said": "part.said",
    "understand": "part.understand",
    "nothing": "part.nothing",
-   "shape": "part.shape",
    "paper": "part.paper",
    "draw": "part.draw",
    "develop": "part.develop",
@@ -212,23 +238,11 @@
    ]
   }
  },
- "shape": {
-  "class_type": "UnderlightShape",
-  "inputs": {
-   "shape": "wide"
-  }
- },
  "paper": {
   "class_type": "EmptyLatentImage",
   "inputs": {
-   "width": [
-    "shape",
-    0
-   ],
-   "height": [
-    "shape",
-    1
-   ],
+   "width": 1216,
+   "height": 832,
    "batch_size": 1
   }
  },

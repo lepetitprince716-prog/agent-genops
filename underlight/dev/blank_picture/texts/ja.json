@@ -5,6 +5,9 @@
  "card.blank_picture.shape.wide": "横長",
  "card.blank_picture.shape.square": "正方形",
  "card.blank_picture.shape.tall": "縦長",
+ "card.blank_picture.shape.16:9": "16:9",
+ "card.blank_picture.shape.9:16": "9:16",
  "card.blank_picture.seed": "もう一枚",
- "card.blank_picture.model.blank": "none"
+ "card.blank_picture.model.blank": "none",
+ "card.blank_picture.words": "線で描くもの"
 }

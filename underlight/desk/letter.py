@@ -4,10 +4,9 @@ import re
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import shelf
+from ..cards import drawing, shelf
 from ..hub import Answer, Call, Trouble, operation
 from ..models import suits
-from . import drawing
 
 _LANGUAGES = {"en": "English", "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese as written in Taiwan", "ja": "Japanese", "ko": "Korean"}
 _LABEL = re.compile(r"^[\s>*_#-]*([A-Za-z_]+)[\s*_]*[:：][\s*_]*(.*)$")
@@ -27,7 +26,7 @@ def write_letter(
     entry = next(m for m in told["models"] if m["id"] == choice.id)
     letter = Path(__file__).with_name("letter.md").read_text(encoding="utf-8").format(
         idea=idea.strip(), card=told["name"], promise=told["promise"], model=entry["name"], writing=choice.advice.strip(),
-        language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (chosen.only_for(control) or [choice.id])),
+        language=_LANGUAGES[call.language], settings="\n".join(_setting(control) for control in chosen.controls if control.options and choice.id in (control.only_for or [choice.id])),
     )
     return Answer({"letter": letter.strip() + "\n"})
 
@@ -50,7 +49,7 @@ def take_answer(
         raise Trouble("answer_empty")
     read["written_by"] = read["written_by"] or call.say("desk.my_ai")
     given = {"idea": idea, "card": card, "model": model or written_for, "sheet": sheet, **read, "settings": {**read["settings"], **settings}}
-    return drawing.make(call, touched=(*settings, *(["model"] if model else [])), **given)
+    return drawing.draw(call, given, (*settings, *(["model"] if model else [])))
 
 
 def parsed(answer: str, card: shelf.Card) -> dict[str, Any]:

@@ -61,8 +61,8 @@ def for_ai(call: Call, sheet: str, version: str, beside: str = "", part: str = "
     """
     if sheet == "test":
         return _small(_test_picture()), "image/jpeg"
-    if not number and not beside and not part and (count := _count(call, sheet, version)) > 1:
-        return _small(_wall([_opened(path_of(call, sheet, version, n)) for n in range(1, count + 1)])), "image/jpeg"
+    if not number and not beside and not part and len(there := _there(call, sheet, version)) > 1:
+        return _small(_wall([_opened(path_of(call, sheet, version, n)) for n in there], _numbered(call, sheet, version, there))), "image/jpeg"
     images = [_cut(_opened(path_of(call, sheet, version, _whole("number", number))), part)]
     if beside:
         images.append(_cut(_opened(path_of(call, sheet, beside)), part))
@@ -92,8 +92,17 @@ def is_test_word(said: str) -> bool:
     return bool(_test_word) and _test_word in said.upper()
 
 
-def _count(call: Call, sheet: str, version: str) -> int:
-    return sum(piece.kind == "picture" for piece in sheets.read(call, sheet).version(version).pieces)
+def _there(call: Call, sheet: str, version: str) -> list[int]:
+    """The numbers of the pictures that have arrived."""
+    files = [piece.file for piece in sheets.read(call, sheet).version(version).pieces if piece.kind == "picture"]
+    return [number for number, file in enumerate(files, 1) if file]
+
+
+def _numbered(call: Call, sheet: str, version: str, there: list[int]) -> list[str]:
+    """Each number with the value that sets its picture apart, where that is short enough to be read beside it."""
+    pieces = [piece for piece in sheets.read(call, sheet).version(version).pieces if piece.kind == "picture"]
+    said = [" x ".join(str(value) for name, value in pieces[number - 1].facts.items() if name != "style" and isinstance(value, (int, float, str))) for number in there]
+    return [f"{number}   {value}" if value and len(value) <= 24 else str(number) for number, value in zip(there, said)]
 
 
 def _opened(path: Path) -> Image:
@@ -132,12 +141,12 @@ def _side_by_side(images: list[Image], names: list[str]) -> Image:
     return _laid_out(images, names, len(images), max(image.width for image in images), height)
 
 
-def _wall(images: list[Image]) -> Image:
+def _wall(images: list[Image], names: list[str]) -> Image:
     columns = math.ceil(math.sqrt(len(images)))
     side = 1440 // columns
     for image in images:
         image.thumbnail((side, side))
-    return _laid_out(images, [str(n) for n in range(1, len(images) + 1)], columns, max(i.width for i in images), max(i.height for i in images))
+    return _laid_out(images, names, columns, max(i.width for i in images), max(i.height for i in images))
 
 
 def _laid_out(images: list[Image], names: list[str], columns: int, width: int, height: int) -> Image:

@@ -31,6 +31,7 @@ from .cwc.nodedefs.derive import widget_layout  # noqa: E402
 from .cwc.nodedefs.types import WidgetKind  # noqa: E402
 from .reading import Reading  # noqa: E402
 from .recipe import is_link, split  # noqa: E402
+from .recipe import is_link, split, text_of  # noqa: E402
 
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 
@@ -140,7 +141,7 @@ def main() -> int:
     cases, jobs = [], []
 
     def say(key: str) -> str:
-        return words.get(f"card.{given.card}.{key}", key)
+        return words.get(text_of(given.card, key), key)
 
     for path in given.graphs:
         graph = json.loads(path.read_text(encoding="utf-8"))

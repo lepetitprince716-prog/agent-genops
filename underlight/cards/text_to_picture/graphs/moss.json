@@ -5,8 +5,17 @@
    "prompt": [
     "words.value"
    ],
-   "shape": [
-    "shape.shape"
+   "width": [
+    "paper.width"
+   ],
+   "height": [
+    "paper.height"
+   ],
+   "cfg": [
+    "guide.cfg"
+   ],
+   "steps": [
+    "steps.steps"
    ],
    "seed": [
     "noise.noise_seed"
@@ -24,13 +33,11 @@
      "said",
      "understand",
      "nothing",
-     "shape",
      "paper",
      "fewer_calls",
      "guide",
      "noise",
      "steps",
-     "stepper",
      "draw",
      "develop"
     ],
@@ -41,7 +48,7 @@
     ],
     "size": [
      440,
-     480
+     560
     ],
     "names": {
      "STRING": "words",
@@ -162,8 +169,20 @@
       "label": "words"
      },
      {
-      "control": "shape",
-      "label": "shape"
+      "control": "width",
+      "label": "dial.width"
+     },
+     {
+      "control": "height",
+      "label": "dial.height"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
      },
      {
       "control": "seed",
@@ -197,13 +216,11 @@
    "said": "part.said",
    "understand": "part.understand",
    "nothing": "part.nothing",
-   "shape": "part.shape",
    "paper": "part.paper",
    "fewer_calls": "part.fewer_calls",
    "guide": "part.guide",
    "noise": "part.noise",
    "steps": "part.steps",
-   "stepper": "part.stepper",
    "draw": "part.draw",
    "develop": "part.develop",
    "save": "part.save"
@@ -292,32 +309,23 @@
    ]
   }
  },
- "shape": {
-  "class_type": "UnderlightShape",
-  "inputs": {
-   "shape": "wide"
-  }
- },
  "paper": {
   "class_type": "EmptyFlux2LatentImage",
   "inputs": {
-   "width": [
-    "shape",
-    0
-   ],
-   "height": [
-    "shape",
-    1
-   ],
+   "width": 1216,
+   "height": 832,
    "batch_size": 1
   }
  },
  "fewer_calls": {
   "class_type": "MOSSImageAccelerate",
   "inputs": {
-   "preset": "tcfg_15",
+   "preset": "exact",
    "warmup": 0.6,
-   "pattern": "N",
+   "pattern": [
+    "steps",
+    2
+   ],
    "skip_mode": "hold",
    "cache_space": "x0",
    "model": [
@@ -351,21 +359,9 @@
   }
  },
  "steps": {
-  "class_type": "MOSSPinnedTCFGScheduler",
+  "class_type": "UnderlightMossSteps",
   "inputs": {
-   "steps": 15,
-   "guided_steps": 9,
-   "cutoff_sigma": 0.701,
-   "shift": 5.0
-  }
- },
- "stepper": {
-  "class_type": "MOSSRestartedAB2Sampler",
-  "inputs": {
-   "cfg_cutoff_sigma": 0.701,
-   "ratio_cap": 0.5,
-   "late_ratio_cap": -1.0,
-   "tail_ratio_cap": -1.0
+   "steps": 15
   }
  },
  "draw": {
@@ -380,8 +376,8 @@
     0
    ],
    "sampler": [
-    "stepper",
-    0
+    "steps",
+    1
    ],
    "sigmas": [
     "steps",

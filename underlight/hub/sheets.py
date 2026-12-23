@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import threading
 from collections.abc import Callable
@@ -39,6 +40,7 @@ class Version:
     """One try on a sheet. `idea` is what the person said; `prompt` is what the model read, and `written_by` wrote it.
 
     `pieces` is everything the card made, in the order people count it; `picture` is the one that stands for it.
+    `touched` names what the person holds. `given_back` is what they let go of since: the values the next version starts with.
     """
 
     id: str
@@ -59,6 +61,7 @@ class Version:
     trouble: dict[str, Any] | None = None
     made_at: str = ""
     pieces: tuple[Piece, ...] = ()
+    given_back: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -88,6 +91,35 @@ class Sheet:
                 facts = {**known["facts"], "sheet": self.title} if known["facts"].get("sheet") == self.id else known["facts"]
                 version["trouble"] = Trouble.again({**known, "facts": facts}).told(language)
         return told
+
+
+def held_by(version: Version) -> list[str]:
+    """What the person holds, by the names they say."""
+    return ["size" if name == "width" else name for name in version.touched if name != "height"]
+
+
+def settings_of(version: Version) -> str:
+    """The values a version was drawn with, in one line an AI and a person can read, and which of them the person holds."""
+    values = dict(version.settings)
+    size = [f"{values.pop('width')}x{values.pop('height')}"] if {"width", "height"} <= values.keys() else []
+    held = held_by(version)
+    said = [*size, *(_said(name, value) for name, value in values.items() if value not in (None, "", []))]
+    tried = [f"{number}: {', '.join(_said(name, value) for name, value in piece.facts.items())}" for number, piece in enumerate(version.pieces, 1) if piece.facts]
+    back = [_said(name, value) for name, value in version.given_back.items()]
+    parts = [", ".join(said), *(["Picture " + "; ".join(tried)] if tried else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"Given back, so the next one has {', '.join(back)}"] if back else [])]
+    return ". ".join(part for part in parts if part)
+
+
+def _said(name: str, value: Any) -> str:
+    if name == "styles" and isinstance(value, list):
+        return ", ".join(f"style {_file_name(style.get('name'))} {style.get('strength', '')}".strip() for style in value)
+    if isinstance(value, (list, dict)):
+        return name
+    return f"{name} {value}"
+
+
+def _file_name(path: Any) -> str:
+    return re.split(r"[\\/]", str(path or ""))[-1].removesuffix(".safetensors")
 
 
 def kind_of(file: str) -> Kind:

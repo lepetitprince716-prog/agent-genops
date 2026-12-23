@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -36,7 +37,11 @@ class Desk(unittest.TestCase):
         return sheets.read(self.call, sheet).version()
 
     def by_ai(self):
-        return self.do("make", idea="a fox", prompt="a fox under a paper lamp", added="a lamp", written_by="Claude", settings={"shape": "tall"})["sheet"]
+        given = {"idea": "a fox", "prompt": "a fox under a paper lamp", "added": "a lamp", "written_by": "Claude", "settings": {"shape": "tall"}}
+        return operations.run("make", given, replace(self.call, door="chat"))["result"]["sheet"]
+
+    def shape(self, sheet):
+        return shelf.card(CARD).standing(self.top(sheet).settings, shelf.card(CARD).choice(self.top(sheet).choice)).get("shape")
 
 
 class Drawing(Desk):
@@ -45,7 +50,7 @@ class Drawing(Desk):
         first = self.top(sheet)
         self.do("draw", idea="a fox", sheet=sheet)
         second = self.top(sheet)
-        self.assertEqual((second.prompt, second.added, second.written_by, second.settings["shape"]), (first.prompt, "a lamp", "Claude", "tall"))
+        self.assertEqual((second.prompt, second.added, second.written_by, self.shape(sheet)), (first.prompt, "a lamp", "Claude", "tall"))
         self.assertNotEqual(second.settings["seed"], first.settings["seed"])
         self.assertEqual(second.touched, ())
 
@@ -61,12 +66,12 @@ class Drawing(Desk):
         top = self.top(sheet)
         self.assertIn("a red fox", top.prompt)
         self.assertNotIn("paper lamp", top.prompt)
-        self.assertEqual((top.written_by, top.added, top.touched, top.settings["shape"]), ("", "", ("shape",), "square"))
+        self.assertEqual((top.written_by, top.added, top.touched, self.shape(sheet)), ("", "", ("width", "height"), "square"))
 
     def test_changed_words_keep_the_settings_that_the_page_shows(self):
         sheet = self.by_ai()
         self.do("draw", idea="a red fox", sheet=sheet)
-        self.assertEqual((self.top(sheet).settings["shape"], self.top(sheet).touched), ("tall", ()))
+        self.assertEqual((self.shape(sheet), self.top(sheet).touched), ("tall", ()))
 
     def test_words_that_the_model_cannot_read_are_not_drawn(self):
         trouble = operations.run("draw", {"idea": "沙滩上的一条狗", "model": "anima"}, self.call)["trouble"]
@@ -79,6 +84,24 @@ class Drawing(Desk):
         self.do("put_on_top", sheet=sheet, version="v1")
         self.do("draw", idea="a fox", sheet=sheet)
         self.assertEqual((self.top(sheet).source, self.top(sheet).prompt), ("v1", "a fox under a paper lamp"))
+
+
+    def test_what_the_page_no_longer_holds_goes_back(self):
+        sheet = self.by_ai()
+        self.do("draw", idea="a fox", sheet=sheet, settings={"shape": "square", "steps": 12}, model="anima")
+        self.assertEqual(self.top(sheet).touched, ("width", "height", "steps", "model"))
+        self.do("draw", idea="a fox", sheet=sheet, settings={"steps": 12})
+        self.assertEqual((self.top(sheet).touched, self.top(sheet).settings["steps"], self.shape(sheet)), (("steps",), 12, "tall"))
+
+    def test_a_dial_the_other_model_does_not_have_is_left_out(self):
+        sheet = self.by_ai()
+        self.do("draw", idea="a red fox", sheet=sheet, settings={"sampler": "er_sde", "steps": 12}, model="anima")
+        self.do("draw", idea="a red fox", sheet=sheet, settings={"sampler": "er_sde", "steps": 12}, model="moss")
+        self.assertEqual((self.top(sheet).touched, "sampler" in self.top(sheet).settings), (("steps", "model"), False))
+
+    def test_the_answer_of_an_ai_does_not_turn_what_is_held(self):
+        sheet = self.do("take_answer", answer="PROMPT: a fox\nSHAPE: tall\nBY: Kimi", idea="狐狸", settings={"width": 1024, "height": 1024})["sheet"]
+        self.assertEqual((self.shape(sheet), self.top(sheet).touched), ("square", ("width", "height")))
 
 
 class Waiting(Desk):
@@ -161,7 +184,7 @@ class Letters(Desk):
     def test_only_what_the_person_set_is_theirs(self):
         sheet = self.do("take_answer", answer="PROMPT: a fox\nSHAPE: tall\nBY: Kimi", idea="狐狸")["sheet"]
         top = self.top(sheet)
-        self.assertEqual((top.touched, top.settings["shape"], top.written_by, top.idea), ((), "tall", "Kimi", "狐狸"))
+        self.assertEqual((top.touched, self.shape(sheet), top.written_by, top.idea), ((), "tall", "Kimi", "狐狸"))
 
 
 class Page(unittest.TestCase):

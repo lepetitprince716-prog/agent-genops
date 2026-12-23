@@ -9,26 +9,42 @@
   {
    "id": "shape",
    "kind": "choice",
-   "default": "wide",
    "options": {
     "wide": {
-     "shape": "wide"
+     "width": 1216,
+     "height": 832
     },
     "square": {
-     "shape": "square"
+     "width": 1024,
+     "height": 1024
     },
     "tall": {
-     "shape": "tall"
+     "width": 832,
+     "height": 1216
+    },
+    "16:9": {
+     "width": 1280,
+     "height": 720
+    },
+    "9:16": {
+     "width": 720,
+     "height": 1280
     }
    }
   },
   {
    "id": "pace",
    "kind": "choice",
-   "default": "careful",
+   "only_for": [
+    "moss"
+   ],
    "options": {
-    "careful": {},
-    "quick": {}
+    "careful": {
+     "steps": 15
+    },
+    "quick": {
+     "steps": 10
+    }
    }
   },
   {
@@ -49,7 +65,51 @@
     "RTX 5080": 1.7
    },
    "smallest_card": 8,
-   "lead": "safe, "
+   "lead": "safe, ",
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "sgm_uniform",
+      "beta",
+      "normal",
+      "kl_optimal"
+     ]
+    }
+   ]
   },
   {
    "id": "moss",
@@ -59,13 +119,37 @@
    "seconds": {
     "RTX 5080": 4.1
    },
-   "quick": {
-    "graph": "moss-quick.json",
-    "seconds": {
-     "RTX 5080": 2.9
+   "smallest_card": 8,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "cfg",
+     "low": 1.5,
+     "high": 6,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 10,
+     "high": 30,
+     "step": 1
     }
-   },
-   "smallest_card": 8
+   ]
   },
   {
    "id": "krea2",
@@ -75,7 +159,51 @@
    "seconds": {
     "RTX 5080": 4.8
    },
-   "smallest_card": 8
+   "smallest_card": 8,
+   "pixels": [
+    600000,
+    1700000
+   ],
+   "dials": [
+    {
+     "id": "width",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "height",
+     "low": 512,
+     "high": 1536,
+     "step": 16
+    },
+    {
+     "id": "steps",
+     "low": 4,
+     "high": 16,
+     "step": 1
+    },
+    {
+     "id": "sampler",
+     "tried": [
+      "euler",
+      "euler_ancestral",
+      "er_sde",
+      "dpmpp_2m",
+      "res_multistep"
+     ]
+    },
+    {
+     "id": "scheduler",
+     "tried": [
+      "simple",
+      "sgm_uniform",
+      "beta",
+      "normal",
+      "kl_optimal"
+     ]
+    }
+   ]
   }
  ]
 }

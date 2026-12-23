@@ -8,7 +8,7 @@ from unittest import mock
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf
+from underlight.cards import drawing, from_editor, on_the_canvas, pretend, shelf, timing
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -17,18 +17,19 @@ from underlight.models import catalogue
 
 CAPTURED = Path(__file__).parent / "captured"
 CARD = shelf.card("text_to_picture")
+TURNED = {"anima": {"width", "height", "steps", "sampler", "scheduler"}, "krea2": {"width", "height", "steps"}, "moss": {"width", "height", "cfg", "steps"}, "moss-quick": {"width", "height", "steps"}}
 MODEL_FILES = ("unet_name", "clip_name", "vae_name")
 
 
 class Graphs(unittest.TestCase):
     def every(self):
-        return [(choice.id, step) for choice in CARD.choices for step in ([choice, choice.at("quick")] if choice.quick else [choice])]
+        return [(choice.id, choice) for choice in CARD.choices]
 
     def test_every_value_a_person_sets_reaches_the_graph(self):
         for name, step in self.every():
             graph = CARD.graph(step, {"prompt": "a red kite", "seed": 7, "shape": "tall"})
             said = [value for node in graph.values() for value in node["inputs"].values() if not isinstance(value, list)]
-            for value in ("a red kite", 7, "tall"):
+            for value in ("a red kite", 7, 832, 1216):
                 self.assertIn(value, said, name)
 
     def test_the_sheet_one_writes_on_is_the_one_that_draws(self):
@@ -44,18 +45,12 @@ class Graphs(unittest.TestCase):
             loaded = {value for node in CARD.graph(step, {}).values() for port, value in node["inputs"].items() if port in MODEL_FILES}
             self.assertEqual(loaded, files, name)
 
-    def test_quick_is_another_graph_and_faster(self):
-        moss = CARD.choice("moss")
-        self.assertNotEqual(CARD.graph(moss, {}), CARD.graph(moss.at("quick"), {}))
-        for card_size, seconds in moss.at("quick").seconds.items():
-            self.assertLess(seconds, moss.seconds[card_size])
-
     def test_a_card_has_five_controls_at_most_with_the_words_and_the_kind(self):
         self.assertLessEqual(len(CARD.controls) + 2, 5)
 
     def test_pace_belongs_only_to_the_models_that_have_two(self):
-        self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("moss"))["pace"], "quick")
-        self.assertNotIn("pace", CARD.settings({"pace": "quick"}, CARD.choice("anima")))
+        self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("moss"))["steps"], 10)
+        self.assertEqual(CARD.settings({"pace": "quick"}, CARD.choice("anima")), CARD.settings({}, CARD.choice("anima")))
 
 
 class Writing(unittest.TestCase):
@@ -102,7 +97,7 @@ class Making(Desk):
             drawing.make(self.call("page"), "雨夜的橘猫", model="anima", settings={"shape": "tall"})
         answer = drawing.make(self.call("page"), **caught.exception.repairs[1].given)
         version = sheets.read(self.call("page"), answer.result["sheet"]).version()
-        self.assertEqual((version.choice, version.prompt, version.settings["shape"]), ("moss", "雨夜的橘猫", "tall"))
+        self.assertEqual((version.choice, version.prompt, CARD.standing(version.settings, CARD.choice("moss"))["shape"]), ("moss", "雨夜的橘猫", "tall"))
 
     def test_foreign_letters_to_be_drawn_on_a_sign_are_no_foreign_words(self):
         drawing.make(self.call("chat"), "x", prompt='a bookshop, the sign reads "夜航书店"', model="anima")
@@ -179,19 +174,20 @@ class Canvas(Desk):
             self.assertEqual(set(mark["parts"]), set(graph))
             self.assertEqual(from_editor.read_back(CARD, graph, mark), (graph_words(graph, mark), {**mark["settings"]}))
             values = {name: value for node in document["nodes"] for name, value in zip([i["name"] for i in node["inputs"] if "widget" in i], node.get("widgets_values", []))}
-            self.assertEqual((values["shape"], values["seed"]), ("tall", 7))
+            self.assertEqual((values["width"], values["height"], values["seed"]), (832, 1216, 7))
 
     def test_the_same_sheet_is_the_same_bytes_from_the_editor_the_page_and_the_chat(self):
         sent = json.loads((CAPTURED / "sent_by_the_editor.json").read_text(encoding="utf-8"))
         for name, graph in sent.items():
-            model, _, pace = name.partition("-")
+            model = name.partition("-")[0]
             words = next(node for node in graph.values() if node["class_type"] == "PrimitiveStringMultiline")["inputs"]["value"]
-            shape = next(node for node in graph.values() if node["class_type"] == "UnderlightShape")["inputs"]["shape"]
-            seed = next(value for node in graph.values() for field, value in node["inputs"].items() if field in ("seed", "noise_seed") and isinstance(value, int))
+            mark = self.lay(model)
+            settings = from_editor.read_back(CARD, graph, mark)[1]
+            self.assertEqual({dial.id for dial in CARD.choice(model).dials if settings[dial.id] != CARD.tested(CARD.choice(model))[dial.id]}, TURNED[name])
             ran = {"editor": self.through_the_handler(graph)}
             for door in ("page", "chat"):
                 call = replace(self.call(door), language="zh-Hans")
-                drawing.make(call, "x", prompt=words, model=model, settings={"shape": shape, "seed": seed, **({"pace": pace or "careful"} if model == "moss" else {})})
+                drawing.make(call, "x", prompt=words, model=model, settings=settings)
                 ran[door] = self.started.call_args.args[1]
                 document = self.started.call_args.args[5]
             # A node without a title of ours is called what ComfyUI calls it, and only its page knows that name in the reader's language.
@@ -204,6 +200,9 @@ class Canvas(Desk):
                         self.assertTrue(node["_meta"].pop("title"), id)
             for door, graph in ran.items():
                 self.assertEqual(json.dumps(graph, ensure_ascii=False), json.dumps(ran["page"], ensure_ascii=False), f"{name} {door}")
+
+    def lay(self, model):
+        return self.draw(model=model)[2]["extra"]["underlight"]
 
     def through_the_handler(self, graph):
         server = mock.Mock()
@@ -233,11 +232,11 @@ class Canvas(Desk):
         sheet, graph, document = self.draw(model="anima", prompt="1girl, a cat", written_by="Someone")
         graph, mark = self.as_sent(document, graph)
         ids = {name: id for id, name in mark["parts"].items()}
-        graph[ids["shape"]]["inputs"]["shape"] = "square"
+        graph[ids["paper"]]["inputs"] |= {"width": 1024, "height": 1024}
         graph[ids["draw"]]["inputs"]["seed"] = 99
         version, paper = from_editor.keep(self.page, graph, mark)
         self.assertEqual((paper, version.id, version.source, version.written_by), (sheet, "v2", "v1", "Someone"))
-        self.assertEqual((version.settings, version.touched), ({"shape": "square", "seed": 99}, ("shape",)))
+        self.assertEqual((version.settings, version.touched), ({"width": 1024, "height": 1024, "steps": 8, "sampler": "euler", "scheduler": "simple", "seed": 99}, ("model", "width", "height")))
         graph[ids["words"]]["inputs"]["value"] = "a dog"
         version, _ = from_editor.keep(self.page, graph, mark)
         self.assertEqual((version.idea, version.prompt, version.written_by), ("a dog", "a dog", ""))
@@ -259,9 +258,9 @@ class Canvas(Desk):
         sheet, _, _ = self.draw(model="moss", settings={"pace": "quick", "shape": "tall"})
         laid = on_the_canvas.lay_sheet(self.page, sheet, model="krea2", words="a dog").result
         mark = laid["document"]["extra"]["underlight"]
-        self.assertEqual((mark["choice"], mark["settings"]["shape"], "pace" in mark["settings"]), ("krea2", "tall", False))
+        self.assertEqual((mark["choice"], mark["settings"]["width"], mark["settings"]["steps"], "cfg" in mark["settings"]), ("krea2", 832, 10, False))
         self.assertIn("a dog", json.dumps(laid["document"]["nodes"]))
-        self.assertEqual(laid["touched"], ["prompt", "shape", "model"])
+        self.assertEqual(laid["touched"], ["prompt", "width", "height", "steps", "model"])
 
 
 def graph_words(graph, mark):
@@ -284,9 +283,15 @@ class Times(Desk):
         made = drawing.make(call, "a cat", model="moss").result
         sheets.change(call, made["sheet"], made["version"], state="done", seconds=12.4)
         self.assertEqual(self.model("moss")["seconds"], 12.4)
-        self.assertEqual(self.model("moss")["quick"]["seconds"], 2.9)
         drawing.make(call, "a dog", model="moss")
         self.assertEqual(self.started.call_args.args[4], 12.4)
+
+    def test_more_steps_and_more_pixels_take_longer_and_five_take_less_than_five_times_one(self):
+        call, moss = self.call("page"), CARD.choice("moss")
+        one = timing.expected(call, CARD, moss, {})
+        self.assertEqual((one, timing.expected(call, CARD, moss, {"steps": 10})), (4.1, 2.9))
+        self.assertGreater(timing.expected(call, CARD, moss, {"width": 1536, "height": 1088}), 1.4 * one)
+        self.assertTrue(4 * one < timing.expected(call, CARD, moss, {}, 5) < 5 * one)
 
 
 if __name__ == "__main__":

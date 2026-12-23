@@ -24,9 +24,12 @@ function widget(name) {
   }
 }
 
+/** The settings that stand on the sheet as fields. A sheet from before the dials has words for them instead. */
+const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => widget(name))
+
 function values() {
   const settings = { ...current().settings }
-  for (const name of ['shape', 'seed']) if (widget(name)) settings[name] = widget(name).widget.value
+  for (const name of onSheet()) settings[name] = widget(name).widget.value
   return { words: widget('prompt')?.widget.value ?? '', model: current().choice, settings }
 }
 
@@ -59,14 +62,46 @@ function addChoices(mark) {
     added.serialize = false
     return added
   }
+  const names = options => Object.fromEntries(Object.entries(options).map(([id, { name }]) => [id, name]))
   if (laid.kinds.length > 1) choose('underlight_kind', say(`card.${mark.card}.kind`), mark.choice, Object.fromEntries(laid.kinds.map(kind => [kind.id, kind.name])), model => lay({ model }))
-  if (laid.options.pace && laid.kinds.find(kind => kind.id === mark.choice)?.paces) {
-    choose('underlight_pace', say(`card.${mark.card}.pace`), mark.settings.pace, laid.options.pace, pace => lay({ settings: { pace } }))
+  for (const { id, name, options } of laid.presets) {
+    const own = widget(id)?.widget
+    if (own) own.options = { ...own.options, getOptionLabel: option => options[option]?.name ?? option }
+    else if (Object.values(options).every(({ values }) => Object.keys(values).every(widget))) choose(`underlight_${id}`, name, '', names(options), option => option && put(options[option].values))
   }
-  for (const [name, options] of Object.entries(laid.options)) {
+  const back = place.addWidget('button', 'underlight_give_back', '', () => giveBack(), { serialize: false })
+  back.label = say('cards.give_back_all')
+  back.serialize = false
+}
+
+/** Turn dials from outside, as if the person had. */
+export function put(settings) {
+  for (const [name, value] of Object.entries(settings)) {
     const its = widget(name)?.widget
-    if (its) its.options = { ...its.options, getOptionLabel: id => options[id] ?? id }
+    if (its) its.value = value
   }
+  app.canvas.setDirty(true, true)
+  refresh()
+}
+
+/** Which word stands for the numbers that are set now, if one does. */
+function showPresets(settings) {
+  for (const { id, options } of facts()?.presets ?? []) {
+    const its = hosts().flatMap(node => node.widgets ?? []).find(each => each.name === `underlight_${id}`)
+    const stands = Object.entries(options).find(([, { values }]) => Object.entries(values).every(([name, value]) => settings[name] === value))?.[0] ?? ''
+    if (its && its.value !== stands) its.value = stands
+  }
+}
+
+/** What the person set goes back to what it was before, one name or everything, and an AI may turn it again. */
+export async function giveBack(names = []) {
+  const laid = facts(), mark = current()
+  if (!laid) return
+  const { next_time: before } = await ask('give_back', { sheet: mark.sheet, settings: names })
+  const free = name => !names.length || names.includes(name)
+  laid.touched = laid.touched.filter(name => name === 'prompt' || !free(name))
+  const was = laid.free = { ...(laid.free ?? laid.document.extra.underlight.settings), ...before }
+  put(Object.fromEntries(onSheet().filter(name => name !== 'seed' && free(name)).map(name => [name, was[name]])))
 }
 
 async function lay({ model, settings = {} }) {
@@ -78,10 +113,14 @@ async function lay({ model, settings = {} }) {
 export function refresh() {
   const mark = current(), laid = facts()
   if (!mark) return closeSlip(), markYellow([])
-  const now = values(), was = laid?.document.extra.underlight.settings ?? {}
+  const now = values(), was = laid?.free ?? laid?.document.extra.underlight.settings ?? {}
   const wrote = laid && now.words !== laid.words
-  const yellow = new Set([...(laid?.touched ?? []), ...(wrote ? ['prompt'] : []), ...(was.shape !== now.settings.shape ? ['shape'] : [])])
-  const names = { model: 'underlight_kind', pace: 'underlight_pace' }
+  const turned = onSheet().filter(name => name !== 'seed' && was[name] !== now.settings[name])
+  const yellow = new Set([...(laid?.touched ?? []), ...(wrote ? ['prompt'] : []), ...turned])
+  const names = { model: 'underlight_kind' }
+  showPresets(now.settings)
+  const back = hosts().flatMap(node => node.widgets ?? []).find(each => each.name === 'underlight_give_back')
+  if (back) back.disabled = !turned.length && !laid?.touched.some(name => name !== 'prompt')
   markYellow([...yellow].map(name => widget(names[name] ?? name)).filter(Boolean).map(({ node, widget }) => [node.id, widget.name]))
   unreadable() ? askForReader() : closeSlip()
 }
@@ -110,7 +149,7 @@ export function beforeRun() {
   if (!its || !laid) return
   const now = values()
   const same = now.words === laid.words && JSON.stringify(now.settings) === JSON.stringify(laid.document.extra.underlight.settings)
-  if (same && laid.document.extra.underlight.shown) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
+  if (same && laid.document.extra.underlight.shown && !laid.touched.includes('seed')) quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) })
 }
 
 /** The sheet changed on the server: drawn from here, from the page or from a chat. */
@@ -121,7 +160,7 @@ export async function follow(paper) {
   if (!top) return
   if (top.id !== mark.version) {
     const now = values()
-    const mine = top.prompt === now.words && top.choice === now.model && ['shape', 'pace'].every(name => top.settings[name] === now.settings[name])
+    const mine = top.prompt === now.words && top.choice === now.model && facts() && onSheet().every(name => name === 'seed' || !(name in top.settings) || top.settings[name] === now.settings[name])
     const untouched = !facts() || now.words === facts().words
     if (!mine && untouched) return open(paper.id, top.id)
     if (!mine) return

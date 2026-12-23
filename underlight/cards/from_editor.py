@@ -9,7 +9,7 @@ from dataclasses import replace
 from typing import Any
 
 from ..hub import Call, Trouble, jobs, sheets, texts
-from . import shelf, takes, timing
+from . import holding, shelf, takes, timing
 from .laying import in_order
 
 log = logging.getLogger("underlight")
@@ -38,7 +38,8 @@ def _take_over(call: Call, prompt: str, graph: dict[str, Any], workflow: dict[st
     try:
         if _arrived(call, prompt):
             version, paper = keep(call, graph, workflow["extra"]["underlight"])
-            jobs.follow(call, prompt, graph, paper, version.id, timing.expected(call, version.card, _choice(version), version.settings.get("pace", "")), workflow)
+            card = shelf.card(version.card)
+            jobs.follow(call, prompt, graph, paper, version.id, timing.expected(call, card, card.choice(version.choice), version.settings), workflow)
             while any(job.prompt == prompt for job in jobs.on(paper)):
                 time.sleep(_EVERY)
                 jobs.hear({"type": "progress_state", "data": {"prompt_id": prompt, "nodes": progress(prompt)}})
@@ -68,11 +69,12 @@ def keep(call: Call, graph: dict[str, Any], mark: dict[str, Any]) -> tuple[sheet
         words = {"idea": before.idea, "prompt": prompt, "written_by": before.written_by, "added": before.added}
     else:
         words = {"idea": said, "prompt": prompt}
-    was = {**(before.settings if before else mark.get("settings", {})), "model": before.choice if before else mark["choice"]}
-    changed = [name for name, value in {**settings, "model": mark["choice"]}.items() if name != "seed" and was.get(name, value) != value]
-    touched = tuple(dict.fromkeys([*(before.touched if before else ()), *changed]))
+    choice = card.choice(mark["choice"])
+    was = {**card.spelled_out({**before.settings, **before.given_back} if before else mark.get("settings", {}), choice), "model": before.choice if before else choice.id}
+    changed = [name for name, value in {**settings, "model": choice.id}.items() if name != "seed" and was.get(name, value) != value]
+    touched = tuple(name for name in holding.names(card, choice, [*(before.touched if before else ()), *changed]) if name in settings or name == "model")
     paper = mark["sheet"] if before else sheets.new(call, said).id
-    version = sheets.add(call, paper, card=card.id, choice=mark["choice"], settings=settings, touched=touched, source=_source(card, before), **words)
+    version = sheets.add(call, paper, card=card.id, choice=choice.id, settings=settings, touched=touched, source=_source(card, before), **words)
     return version, paper
 
 
@@ -85,15 +87,29 @@ def read_back(card: shelf.Card, graph: dict[str, Any], mark: dict[str, Any]) -> 
         value = graph.get(running.get(part, ""), {}).get("inputs", {}).get(field)
         if value is not None and not isinstance(value, list):
             found[control] = value
-    settings = dict(mark.get("settings", {}))
-    for control in card.controls:
+    choice = card.choice(mark["choice"])
+    for name, places in card.recipe(choice)["bind"].items():
+        # A sheet laid before the card had this dial still holds its value.
+        part, _, field = places[0].rpartition(".")
+        value = graph.get(running.get(part, ""), {}).get("inputs", {}).get(field)
+        if name not in found and choice.dial(name) and value is not None and not isinstance(value, list):
+            found[name] = value
+    known = {control.id for control in card.controls} | {dial.id for dial in choice.dials}
+    read = {name: value for name, value in found.items() if name in known}
+    for control in card.own_controls():
         if control.kind == "choice":
             fits = [option for option, values in control.options.items() if values and all(found.get(name) == value for name, value in values.items())]
-            settings.update({control.id: fits[0]} if fits else {})
-        elif control.id in found:
-            settings[control.id] = found[control.id]
+            read.update({control.id: fits[0]} if fits else {})
+    settings = {**card.spelled_out(mark.get("settings", {}), choice), **card.spelled_out(read, choice)}
+    if settings.get("styles"):
+        settings["styles"] = [{**style, "strength": _strength(graph, running.get(f"style_{number}", ""), style)} for number, style in enumerate(settings["styles"], 1)]
     settings |= takes.read_back(card.takes, found)
     return str(found.get("prompt", "")), settings
+
+
+def _strength(graph: dict[str, Any], node: str, style: dict[str, Any]) -> Any:
+    found = graph.get(node, {}).get("inputs", {}).get("strength_model")
+    return found if isinstance(found, (int, float)) else style.get("strength")
 
 
 def _source(card: shelf.Card, before: sheets.Version | None) -> str:
@@ -108,10 +124,6 @@ def _before(call: Call, mark: dict[str, Any]) -> sheets.Version | None:
         return sheets.read(call, mark["sheet"]).version(mark["version"]) if mark.get("sheet") else None
     except Trouble:
         return None
-
-
-def _choice(version: sheets.Version) -> shelf.Choice:
-    return shelf.card(version.card).choice(version.choice).at(version.settings.get("pace", ""))
 
 
 def _progress(prompt: str) -> dict[str, Any]:

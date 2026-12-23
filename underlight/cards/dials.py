@@ -1,0 +1,75 @@
+"""The real parameters of a picture model that a person may turn, under the names the world knows them by."""
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from math import sqrt
+from typing import Any
+
+from ..hub import Trouble, near
+
+SIZE = ("width", "height")
+
+
+@dataclass(frozen=True)
+class Dial:
+    """`low`, `high` and `step` are what this model was seen to draw well with. `tried` are the values of a choice that are worth
+    seeing side by side; any other that ComfyUI knows is taken too. The tested value stands in the graph and nowhere else."""
+
+    id: str
+    low: float = 0
+    high: float = 0
+    step: float = 0
+    tried: tuple[str, ...] = ()
+
+    @property
+    def is_number(self) -> bool:
+        return not self.tried
+
+    def fitted(self, value: Any, known: Iterable[str] = ()) -> Any:
+        """The nearest value this model can draw with."""
+        return self._number(value) if self.is_number else self._one_of(value, [*known] or [*self.tried])
+
+    def _number(self, value: Any) -> float | int:
+        number = as_number(self.id, value)
+        steps = round((min(max(number, self.low), self.high) - self.low) / self.step)
+        return whole(round(self.low + steps * self.step, 4))
+
+    def _one_of(self, value: Any, known: list[str]) -> str:
+        wanted = str(value).strip().lower().replace(" ", "_")
+        if wanted not in known:
+            raise Trouble("not_a_choice", argument=self.id, given=value, choices=", ".join(dict.fromkeys([*near(wanted, known), *self.tried])))
+        return wanted
+
+    def spread(self, tested: Any) -> list[Any]:
+        """Five values worth seeing: the ends, the tested one, and what lies between them."""
+        if not self.is_number:
+            return [*dict.fromkeys([*([tested] if tested in self.tried else []), *self.tried])][:5]
+        tested = float(tested)
+        wanted = (self.low, (self.low + tested) / 2, tested, (tested + self.high) / 2, self.high)
+        return [*dict.fromkeys(self.fitted(value) for value in wanted)]
+
+
+def as_number(name: str, value: Any) -> float:
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        number = float(value)
+        if number != number or number in (float("inf"), float("-inf")):
+            raise ValueError
+        return number
+    except (TypeError, ValueError):
+        raise Trouble("wrong_argument", argument=name, wanted="number", given=str(value)[:80]) from None
+
+
+def whole(number: float) -> float | int:
+    return int(number) if float(number).is_integer() else number
+
+
+def fitted_size(width: Any, height: Any, dials: Mapping[str, Dial], pixels: tuple[int, ...]) -> dict[str, int]:
+    """The nearest size this model draws well, in the same proportion: neither too many pixels for it nor too few, and no side too long."""
+    wide, high = (max(as_number(name, value), 1) for name, value in zip(SIZE, (width, height)))
+    fewest, most = pixels or (0, float("inf"))
+    scale = min(max(1, sqrt(fewest / (wide * high))), sqrt(most / (wide * high)))
+    scale = min(scale, *(dials[name].high / side for name, side in zip(SIZE, (wide, high))))
+    return {name: int(dials[name].fitted(side * scale)) for name, side in zip(SIZE, (wide, high))}

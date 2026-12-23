@@ -130,12 +130,12 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does: stop a drawing or a task, draw_again what was lost, bring_picture or bring_drawing from a file on this computer, use_thing that find_things found, repair what check_computer found, restart_comfyui, "
-        "or take a step of training or node_packs. NEXT and REPAIR lines say when, with everything filled in. If something is missing, the answer says what the step takes."
+        "Do what no other tool here does: try_values draws up to five values of one setting side by side, pick_one goes on with one, give_back frees a setting the person held, stop, draw_again what was lost, "
+        "bring_picture from a file, use_thing from find_things, repair, restart_comfyui, or a step of training or node_packs. NEXT and REPAIR lines say when and how, and an answer says what is missing."
     )
     return _tool("do_more", about, {
         "what": {"type": "string", "enum": [op.name for op in _known().values() if op.writes and op.name not in _ALONE], "description": "The step."},
-        "with": {"type": "object", "description": "What the step takes, by name."},
+        "with": {"type": "object", "description": 'What the step takes, by name. try_values: {"setting": "cfg", "values": [2, 3, 4]}.'},
     }, writes=True)
 
 

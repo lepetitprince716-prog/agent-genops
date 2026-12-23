@@ -69,5 +69,10 @@
  "desk.first.english": "영어만 읽어요. 한국어로 말하면 내 AI가 모델에게 줄 글을 써요.",
  "desk.first.cannot": "이 컴퓨터에서는 아직 그릴 수 없어요",
  "desk.first.look_again": "다시 확인하기",
- "desk.first.smallest": "가장 작은 모델도 돌아가지 않아요."
+ "desk.first.smallest": "가장 작은 모델도 돌아가지 않아요.",
+ "desk.draw_like_this": "이대로 그리기",
+ "desk.try_five": "다섯 가지 해 보기",
+ "desk.pick_one": "이걸로 이어 가기",
+ "desk.give_back": "{name}: AI에게 맡기기",
+ "desk.in_comfy": "ComfyUI에서 열기"
 }

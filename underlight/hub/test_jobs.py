@@ -196,6 +196,34 @@ class Jobs(Bench):
         self.assertIn("40%", told[1]["facts"]["reach"])
         self.assertNotIn("%", told[0]["facts"]["reach"])
 
+    def several(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m", settings={"cfg": 3, "seed": 1}, touched=("cfg",))
+        jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"cfg": 2}, {"cfg": 3}, {"cfg": 4}], saves=("save_1", "save_2", "save_3"))
+        self.prompt = jobs.of(self.paper.id).prompt
+        self.comfy.begin(self.prompt)
+        self.tell("execution_start")
+
+    def there(self):
+        return [(piece.file, piece.facts["cfg"]) for piece in sheets.read(self.call, self.paper.id).version("v2").pieces]
+
+    def test_several_pictures_arrive_one_after_the_other_each_in_its_place(self):
+        self.several()
+        self.assertEqual(self.there(), [("", 2), ("", 3), ("", 4)])
+        self.tell("executed", node="save_2", output=saved("b.png")["save"])
+        self.assertEqual(self.there(), [("", 2), ("underlight/b.png", 3), ("", 4)])
+        self.assertEqual(sheets.read(self.call, self.paper.id).version("v2").state, "drawing")
+        self.comfy.end(self.prompt, ["execution_success", {}], {f"save_{number}": saved(name)["save"] for number, name in ((3, "c.png"), (1, "a.png"), (2, "b.png"))})
+        self.over()
+        self.assertEqual(self.there(), [("underlight/a.png", 2), ("underlight/b.png", 3), ("underlight/c.png", 4)])
+        self.assertEqual(sheets.settings_of(sheets.read(self.call, self.paper.id).version("v2")), "cfg 3, seed 1. Picture 1: cfg 2; 2: cfg 3; 3: cfg 4. The person holds cfg")
+
+    def test_what_arrived_before_a_stop_stays(self):
+        self.several()
+        self.tell("executed", node="save_1", output=saved("a.png")["save"])
+        self.comfy.end(self.prompt, ["execution_interrupted", {"node_type": "EmptyImage"}])
+        self.over()
+        self.assertEqual((self.there(), sheets.read(self.call, self.paper.id).version("v2").state), ([("underlight/a.png", 2)], "stopped"))
+
     def test_stop_takes_a_waiting_job_out_and_interrupts_a_running_one(self):
         sheets.add(self.call, self.paper.id, card="c", choice="m")
         jobs.start(self.call, GRAPH, self.paper.id, "v2")

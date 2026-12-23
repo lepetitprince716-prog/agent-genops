@@ -9,6 +9,8 @@
  "card.text_to_picture.shape.wide": "wide",
  "card.text_to_picture.shape.square": "square",
  "card.text_to_picture.shape.tall": "tall",
+ "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.pace": "Pace",
  "card.text_to_picture.pace.careful": "careful",
  "card.text_to_picture.pace.quick": "quick",

@@ -10,7 +10,6 @@ from .. import canvas
 from ..hub import Call, Trouble
 from ..machine import Unknown, comfyui_version
 from ..models import as_comfy_names
-from .sizes import SIZES
 from .shelf import Card, Choice
 from .takes import Taken
 
@@ -37,10 +36,9 @@ class Laid:
 
 
 def lay(call: Call, card: Card, choice: Choice, prompt: str, settings: dict[str, Any], taken: Taken = Taken(), shown: dict[str, str] | None = None) -> Laid:
-    paced = choice.at(settings.get("pace", ""))
-    graph = {"_sheet": _with_room(card.recipe(paced), prompt, taken.size if all(taken.size) else SIZES.get(settings.get("shape", ""), (0, 0))), **as_comfy_names(call, paced.model, card.graph(paced, {"prompt": prompt, **card.bound(settings), **taken.values}))}
+    graph = {"_sheet": _with_room(card.recipe(choice), prompt, taken.size if all(taken.size) else (settings.get("width", 0), settings.get("height", 0))), **as_comfy_names(call, choice.model, card.graph(choice, {"prompt": prompt, **settings, **taken.values}))}
     definitions = _definitions(call, graph)
-    document = canvas.sheet(graph, definitions, lambda key: call.say(f"card.{card.id}.{key}"), shown)
+    document = canvas.sheet(graph, definitions, lambda key: call.say(canvas.text_of(card.id, key)), shown)
     document["extra"]["underlight"] |= {"card": card.id, "choice": choice.id, "settings": {**taken.kept, **settings}, "language": call.language}
     document["extra"]["workflowRendererVersion"] = "Vue-corrected"
     return Laid(_as_it_runs(graph, document, definitions), document)

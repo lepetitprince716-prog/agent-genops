@@ -1,9 +1,10 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, drawnFromWords, model, show, top, view } from './state.js'
+import { desk, drawnFromWords, show, top, view } from './state.js'
 import { answered, copyLetter, draw, forget } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
+import { isTurned, takes } from './dials.js'
 import { added, groups, thumbs } from './others.js'
 
 const form = $('work')
@@ -38,19 +39,20 @@ view(() => {
   const laid = fill(came, [spoken(), desk.sheet?.id, desk.depth, version, [...before, ...group].map(other => [other.id, other.picture])], () => version && [
     version !== begun && [thumbs(desk.sheet, before), version.idea && h('p', { class: 'said' }, h('span', {}, version.idea))],
     added(version),
-    desk.depth === 'more' && version.prompt !== version.idea && h('p', { class: 'read' }, version.prompt),
+    desk.depth !== 'first' && version.prompt !== version.idea && h('p', { class: 'read' }, version.prompt),
     group.length > 1 && thumbs(desk.sheet, group)
   ])
   if (laid) came.querySelector('.thumbs .now')?.scrollIntoView({ block: 'nearest' })
-  fill(settings, [spoken(), desk.card?.id, desk.touched, desk.model, model(), version?.id, desk.cards.length], () => controls(begun))
+  fill(settings, [spoken(), desk.depth, desk.card, desk.touched, desk.model, desk.unsent, version?.id, version?.state, begun?.settings, begun?.given_back, desk.cards.length], controls)
   settings.hidden = doing.hidden = desk.letterOut
   const arriving = Object.values(desk.tasks).some(task => task.state === 'running')
   const waits = arriving && desk.waiting && desk.waiting.given.sheet === (desk.sheet?.id ?? '') && !desk.unsent
-  const time = timeOf(begun)
-  fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits), time], () => waits ? [
+  const time = takes()
+  const press = say(isTurned() ? 'desk.draw_like_this' : 'desk.draw')
+  fill(doing, [spoken(), desk.sending, !desk.words.trim(), Boolean(waits), time, press], () => waits ? [
     h('p', { class: 'waits' }, say('desk.when_ready')), h('button', { type: 'button', onclick: forget }, say('desk.never_mind'))
   ] : [
-    h('button', { class: 'main', disabled: !desk.words.trim() || Boolean(desk.sending) }, say('desk.draw')),
+    h('button', { class: 'main', disabled: !desk.words.trim() || Boolean(desk.sending) }, press),
     time && h('p', { class: 'takes' }, time)
   ])
   fill(byAi, [spoken(), desk.letterOut, desk.letterOut && desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => desk.letterOut ? answerPlace() : [
@@ -58,14 +60,6 @@ view(() => {
     desk.offers.has('list_ai') && h('button', { type: 'button', onclick: () => openDrawer('ai') }, say('desk.title.ai'))
   ])
 })
-
-/** Nothing is said about a graphics card that never ran it. */
-function timeOf(version) {
-  const chosen = desk.card.models.find(other => other.id === model())
-  const pace = desk.touched.pace ?? (version?.card === desk.card.id ? version.settings.pace : '')
-  const { seconds, time } = (pace === 'quick' && chosen?.quick) || chosen || {}
-  return seconds ? time : ''
-}
 
 function answerPlace() {
   const answer = h('textarea', { id: 'answer', rows: 4, oninput: () => { go.disabled = !answer.value.trim() } })

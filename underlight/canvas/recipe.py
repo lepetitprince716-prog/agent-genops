@@ -44,6 +44,11 @@ class Recipe:
         return _with_inner(self.cards)
 
 
+def text_of(card: str, label: str) -> str:
+    """The key of a label's words. A dial is called the same on every card."""
+    return f"cards.{label}" if label.startswith("dial.") else f"card.{card}.{label}"
+
+
 def split(graph: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """The nodes ComfyUI runs, and the `_sheet` entry beside them."""
     return {name: node for name, node in graph.items() if name != "_sheet"}, graph.get("_sheet") or {}

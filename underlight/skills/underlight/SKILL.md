@@ -38,6 +38,8 @@ Then they say what they think, and the sheet goes on:
 
 `read_sheet` tells you what the person did on the page since you last looked. Read it when they speak of something you did not do, or when you come back to a sheet. What they set by hand stays as they set it.
 
+**Size, steps, CFG, sampler** are yours to choose for each picture, and `list_cards` tells which of them a model has. When the person names one themselves, send it and put its name into `asked_for`: from then on they hold it. If the desk then refuses a value of yours, ask them, or reach the same end another way. When they are not sure which value they want, `do_more` with `try_values` shows up to five side by side, and `pick_one` goes on with the one they choose.
+
 ## What only the person may decide
 
 Draw, wait, look, read and repair what you broke without asking. That is what they came for.

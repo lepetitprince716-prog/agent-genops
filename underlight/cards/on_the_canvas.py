@@ -7,7 +7,10 @@ from typing import Annotated, Any
 
 from ..hub import Answer, Call, jobs, operation, sheets
 from ..models import listed_now
-from . import laying, shelf, takes, wearing
+from . import drawing, holding, laying, shelf, takes
+
+_REMADE = {"shape", "how_much", "steps", "stepper", "fewer_calls"}
+"""Parts of the cards that turned a word into numbers before the numbers themselves could be turned."""
 
 
 @operation(doors=("page",))
@@ -24,8 +27,12 @@ def lay_sheet(
     drawn = paper.version(version)
     card = shelf.card(drawn.card)
     choice = card.choice(model or drawn.choice)
-    changed = bool(model or settings or words)
-    wanted = replace(drawn, choice=choice.id, settings=card.settings({**_kept(choice, drawn), **settings}, choice), prompt=words or drawn.prompt)
+    changed = bool(model or settings or words or drawn.given_back)
+    before = holding.before(replace(paper, now=drawn.id), card)
+    kept = holding.carried(before, card, choice, True) if before else {}
+    asked = drawing.for_another(card, choice, {"settings": settings})["settings"]
+    seed = {"seed": drawn.settings["seed"]} if "seed" in drawn.settings else {}
+    wanted = replace(drawn, choice=choice.id, settings=card.settings({**kept, **seed, **asked}, choice, card.known(call, choice)), prompt=words or drawn.prompt)
     shown = _picture(call, drawn)
     thing = takes.take(call, card.takes, paper, {**drawn.settings, **settings})
     laid = laying.lay(call, card, choice, wanted.prompt, wanted.settings, thing, shown)
@@ -33,22 +40,20 @@ def lay_sheet(
         laid = altered
     return Answer({
         "document": laid.of(paper.id, drawn.id), "title": paper.title, "sheet": paper.id, "version": drawn.id, "words": wanted.prompt,
-        "drawing": bool(jobs.on(paper.id)), "touched": _touched(drawn, wanted),
-        "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "paces": bool(c.quick), "reads": c.reads} for c in card.choices],
-        "options": {control.id: {option: call.say(f"card.{card.id}.{control.id}.{option}") for option in control.options} for control in card.controls if control.options},
+        "drawing": bool(jobs.on(paper.id)), "touched": _touched(card, choice, drawn, wanted),
+        "kinds": [{"id": c.id, "name": call.say(f"card.{card.id}.model.{c.id}"), "reads": c.reads} for c in card.choices],
+        "dials": [dial.id for dial in choice.dials],
+        "presets": [{"id": control.id, "name": call.say(f"card.{card.id}.{control.id}"), "options": {option: {"name": call.say(f"card.{card.id}.{control.id}.{option}"), "values": values} for option, values in control.options.items()}} for control in card.presets(choice)],
     })
 
 
-def _kept(choice: shelf.Choice, drawn: sheets.Version) -> dict[str, Any]:
-    """The settings that still mean something for this model. What was worn fits only the model it was put on."""
-    return {name: value for name, value in drawn.settings.items() if (name != "pace" or choice.quick) and (name not in wearing.NAMES or choice.id == drawn.choice)}
-
-
-def _touched(drawn: sheets.Version, wanted: sheets.Version) -> list[str]:
+def _touched(card: shelf.Card, choice: shelf.Choice, drawn: sheets.Version, wanted: sheets.Version) -> list[str]:
     """What stands in yellow: the person's own words, and what they set by hand."""
     words = ["prompt"] if wanted.prompt.endswith(drawn.idea) or wanted.prompt != drawn.prompt else []
-    changed = [name for name, value in wanted.settings.items() if name in drawn.settings and drawn.settings[name] != value]
-    return list(dict.fromkeys([*words, *(name for name in drawn.touched if name in wanted.settings or name == "model"), *changed, *(["model"] if wanted.choice != drawn.choice else [])]))
+    was = {**card.spelled_out(drawn.settings, choice), **drawn.given_back}
+    changed = [name for name, value in wanted.settings.items() if name in was and was[name] != value]
+    held = holding.names(card, choice, [*drawn.touched, *changed, *(["model"] if wanted.choice != drawn.choice else [])])
+    return list(dict.fromkeys([*words, *(name for name in held if name in wanted.settings or name == "model")]))
 
 
 def _picture(call: Call, version: sheets.Version) -> dict[str, str] | None:
@@ -60,7 +65,7 @@ def _picture(call: Call, version: sheets.Version) -> dict[str, str] | None:
 
 def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict[str, str] | None, listed: dict[str, str]) -> laying.Laid | None:
     """The document inside the picture, when the person rebuilt the sheet in the editor and our own no longer describes it."""
-    if not shown:
+    if not shown or len(version.pieces) > 1:
         return None
     from PIL import Image
 
@@ -69,10 +74,23 @@ def _altered(call: Call, version: sheets.Version, laid: laying.Laid, shown: dict
             ran, document = (_renamed(json.loads(image.info.get(name, "null")), listed) for name in ("prompt", "workflow"))
     except (OSError, ValueError):
         return None
-    if not ran or not document or "underlight" not in (document.get("extra") or {}) or _plain(ran) == _plain(laid.graph):
+    mark = (document or {}).get("extra", {}).get("underlight")
+    if not ran or not mark or mark.get("tried") or _plain(ran) == _plain(laid.graph) or _only_older(ran, mark, laid):
         return None
     document["extra"]["underlight"]["shown"] = shown
     return laying.Laid(ran, document)
+
+
+def _only_older(ran: dict[str, Any], mark: dict[str, Any], laid: laying.Laid) -> bool:
+    """Drawn before the card had its dials, and never rebuilt by hand. Our own document says the same and can be turned."""
+    now = laid.document["extra"]["underlight"]
+    if mark.get("recipe", {}).get("bind", {}).keys() <= now["recipe"]["bind"].keys():
+        return False
+    then, today = ({name: graph[id] for id, name in its["parts"].items() if id in graph} for graph, its in ((ran, mark), (laid.graph, now)))
+    if len(ran) != len(then) or not today.keys() - _REMADE <= then.keys() or then.keys() - today.keys() - _REMADE:
+        return False
+    alike = [(then[name]["inputs"], node["inputs"]) for name, node in today.items() if name not in _REMADE]
+    return all(before.get(port) == value for before, after in alike for port, value in after.items() if not isinstance(value, list) and not isinstance(before.get(port), list))
 
 
 def _renamed(kept: Any, listed: dict[str, str]) -> Any:

@@ -21,16 +21,20 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .options :checked + span { text-decoration: underline 3px; text-underline-offset: 7px }
 .options label:has(:focus-visible) { outline: 3px solid var(--pencil-lit); outline-offset: 2px; border-radius: 3px }
 .yours .options label:has(:checked) { color: var(--you) }
-.number { grid-template-columns: 6.2em 1fr 4.5em; align-items: center }
-.number output { text-align: end; font-variant-numeric: tabular-nums }
-.number input { accent-color: var(--edge); height: 28px; width: 100% }
-.switch input { accent-color: var(--edge); width: 22px; height: 22px; margin: 3px 0 }
-.row input[type=text] { background: var(--slate); border: 0; border-radius: 4px; padding: 6px 10px; width: 100% }
+.row:has(.set) { align-items: center }
+.set { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.set input[type=range] { accent-color: var(--edge); height: 28px; flex: 1; min-width: 40px }
+.set input[type=number], .set select { background: var(--slate); color: inherit; border: 0; border-radius: 4px; padding: 6px 8px; min-width: 0; font-variant-numeric: tabular-nums }
+.set input[type=number] { width: 4.6em }
+.set #dial-seed { flex: 1 }
+.set select { flex: 1 }
+.set .five { flex: none; margin-inline-start: auto; padding: 4px 10px; min-height: 28px; font-size: 14px }
+.mark { width: 24px; height: 24px; min-height: 0; padding: 0; margin-inline-start: 2px; background: radial-gradient(circle, var(--you) 5px, transparent 6px); vertical-align: middle }
+.all-back { justify-self: start }
 .wears { scroll-margin-bottom: 190px }
 .wears button { justify-self: start; max-width: 100%; white-space: pre-line; overflow-wrap: anywhere; text-align: start }
 .yours.wears button { background: var(--you); color: var(--ink) }
-.yours output { color: var(--you) }
-.yours input { accent-color: var(--you) }
+.yours .set input, .yours .set select { color: var(--you); accent-color: var(--you) }
 
 .doing { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
 .takes { width: 100%; text-align: center; font-size: 14px; color: var(--soft); order: 1 }
@@ -53,6 +57,8 @@ fieldset.row legend { float: left; width: 6.2em; margin-inline-end: 12px; paddin
 .empty .slip textarea { font-size: 20px; min-height: 128px; padding: 20px 24px }
 .empty .settings { justify-self: center }
 .empty .row > span, .empty legend, .empty .options label { color: var(--ink-soft) }
+.empty .set input[type=number], .empty .set select, .empty .all-back { background: #DCEAE6; color: var(--ink) }
+.empty .yours .set input[type=number], .empty .yours .set select { background: var(--you) }
 .empty .options label:has(:checked) { color: var(--ink) }
 .empty .yours .options label:has(:checked) { color: var(--ink) }
 .empty .yours .options :checked + span { background: var(--you); text-decoration: none; padding: 1px 7px; margin: 0 -7px; border-radius: 3px }

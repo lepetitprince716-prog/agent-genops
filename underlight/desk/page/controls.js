@@ -1,52 +1,70 @@
 import { h } from './dom.js'
 import { known, say } from './server.js'
-import { desk, model as modelNow, show } from './state.js'
+import { desk, model as modelNow, show, top } from './state.js'
+import { dials, giveBack, isHeld, presets, set, tryFive, valueOf, wordOf } from './dials.js'
 import { wears } from './wearing.js'
 
-/** The card on the table, its settings as the card describes them, and the choice of model where there is one. */
-export function controls(version) {
+/** The card on the table, the choice of model where there is one, and as many of its dials as the person wants to see. */
+export function controls() {
   const card = desk.card
   if (!card) return []
-  const same = version?.card === card.id ? version : null
-  const model = modelNow()
-  const settings = card.settings.filter(setting => setting.kind !== 'seed' && (setting.only_for ?? [model]).includes(model)).map(setting => {
-    const value = desk.touched[setting.id] ?? same?.settings[setting.id] ?? setting.default
-    return row(setting, value, setting.id in desk.touched, chosen => { desk.touched = { ...desk.touched, [setting.id]: chosen }; touch() })
-  })
+  const more = desk.depth !== 'first', all = desk.depth === 'all'
+  const size = more && dials().some(dial => dial.id === 'width')
   return [
-    desk.cards.length > 1 && options('card', say('desk.card'), Object.fromEntries(desk.cards.map(other => [other.id, other.name])), card.id, false, chosen => {
-      Object.assign(desk, { card: desk.cards.find(other => other.id === chosen), touched: {}, model: '' })
-      touch()
+    desk.cards.length > 1 && options('card', say('desk.card'), Object.fromEntries(desk.cards.map(other => [other.id, other.name])), card.id, [], chosen => {
+      Object.assign(desk, { card: desk.cards.find(other => other.id === chosen), touched: {}, model: '', unsent: true })
+      show()
     }),
-    card.models.length > 1 && options('model', say(known(`card.${card.id}.kind`) ? `card.${card.id}.kind` : 'desk.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), model, Boolean(desk.model), chosen => { desk.model = chosen; touch() }),
-    ...settings,
-    ...wears()
+    card.models.length > 1 && options('model', say(known(`card.${card.id}.kind`) ? `card.${card.id}.kind` : 'desk.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), desk.model ? ['model'] : [], chosen => { desk.model = chosen; desk.unsent = true; show() }),
+    ...presets().map(preset => {
+      const names = [...new Set(Object.values(preset.stands_for).flatMap(Object.keys))]
+      return options(preset.id, preset.name, preset.options, wordOf(preset), isHeld(names) ? names : [], word => set(preset.stands_for[word]))
+    }),
+    size && row(say('cards.dial.size'), ['width', 'height'], 'size', number(dials().find(dial => dial.id === 'width')), h('span', {}, '×'), number(dials().find(dial => dial.id === 'height'))),
+    ...(more ? dials().filter(dial => !['width', 'height'].includes(dial.id)) : []).map(dial => dial.tried
+      ? row(dial.name, [dial.id], 'list', list(dial, all), five(dial))
+      : row(dial.name, [dial.id], 'number', ...slider(dial), five(dial))),
+    all && card.settings.some(setting => setting.kind === 'seed') && row(say('cards.dial.seed'), ['seed'], 'size', number({ id: 'seed', name: say('cards.dial.seed'), low: 0, high: Number.MAX_SAFE_INTEGER, step: 1 }), five({ id: 'seed', name: say('cards.dial.seed') })),
+    ...wears(),
+    Object.keys(desk.touched).length + Boolean(desk.model) > 0 && h('button', { type: 'button', class: 'all-back', onclick: () => giveBack([...Object.keys(desk.touched), 'model']) }, say('cards.give_back_all'))
   ]
 }
 
-function touch() {
-  desk.unsent = true
-  show()
+const mark = (name, held) => held.length > 0 && h('button', { type: 'button', class: 'mark', 'aria-label': say('desk.give_back', { name }), title: say('desk.give_back', { name }), onclick: () => giveBack(held) })
+
+function row(name, ids, kind, ...inside) {
+  const held = ids.filter(id => id in desk.touched)
+  return h('div', { class: `row ${kind} ${held.length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name, mark(name, held)), h('div', { class: 'set' }, ...inside))
 }
 
-function row(setting, value, touched, change) {
-  if (setting.options) return options(setting.id, setting.name, setting.options, value, touched, change)
-  if (setting.kind === 'switch') {
-    return h('label', { class: `row switch ${touched ? 'yours' : ''}` }, h('span', {}, setting.name), h('input', { type: 'checkbox', checked: Boolean(value), onchange: event => change(event.target.checked) }))
-  }
-  if (setting.kind === 'number') {
-    const shown = h('output', {}, String(value))
-    return h('label', { class: `row number ${touched ? 'yours' : ''}` }, h('span', {}, setting.name),
-      h('input', { type: 'range', min: String(setting.low), max: String(setting.high), step: String(setting.step), value: String(value), oninput: event => { shown.textContent = event.target.value }, onchange: event => change(Number(event.target.value)) }), shown)
-  }
-  if (setting.kind === 'words') {
-    return h('label', { class: `row ${touched ? 'yours' : ''}` }, h('span', {}, setting.name), h('input', { type: 'text', value: value ?? '', onchange: event => change(event.target.value) }))
-  }
-  return null
+const fitted = (dial, value) => Number((dial.low + Math.round((Math.min(Math.max(value, dial.low), dial.high) - dial.low) / dial.step) * dial.step).toFixed(4))
+
+function number(dial) {
+  return h('input', { type: 'number', id: `dial-${dial.id}`, 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id) ?? ''), onchange: event => {
+    const value = event.target.valueAsNumber
+    if (Number.isNaN(value)) event.target.value = valueOf(dial.id) ?? ''
+    else set({ [dial.id]: event.target.value = fitted(dial, value) })
+  } })
 }
 
-function options(id, name, choices, value, touched, change) {
-  return h('fieldset', { class: `row ${touched ? 'yours' : ''}` }, h('legend', {}, name),
+function slider(dial) {
+  const typed = number(dial)
+  return [h('input', { type: 'range', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id)),
+    oninput: event => { typed.value = event.target.value }, onchange: event => set({ [dial.id]: Number(event.target.value) }) }), typed]
+}
+
+function list(dial, all) {
+  const now = valueOf(dial.id)
+  const names = [...new Set([...dial.tried, now, ...(all ? dial.all : [])])]
+  return h('select', { id: `dial-${dial.id}`, 'aria-label': dial.name, onchange: event => set({ [dial.id]: event.target.value }) }, ...names.map(name => h('option', { value: name, selected: name === now }, name)))
+}
+
+/** Only from a picture that lies there as the settings say. */
+const five = dial => top()?.state === 'done' && !desk.unsent && desk.cards.some(card => card.id === top().card) &&
+  h('button', { type: 'button', class: 'five', 'aria-label': `${dial.name}: ${say('desk.try_five')}`, onclick: () => tryFive(dial.id) }, say('desk.try_five'))
+
+function options(id, name, choices, value, held, change) {
+  return h('fieldset', { class: `row ${held.length ? 'yours' : ''}` }, h('legend', {}, name, mark(name, held)),
     h('div', { class: 'options' }, ...Object.entries(choices).map(([choice, words]) => h('label', {},
       h('input', { type: 'radio', name: `setting-${id}`, value: choice, checked: choice === value, onchange: () => change(choice) }), h('span', {}, words)))))
 }

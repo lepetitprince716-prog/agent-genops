@@ -2,11 +2,12 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 from underlight import drawers
-from underlight.cards import drawing, shelf, wearing
+from underlight.cards import drawing, shelf, trying, wearing
 from underlight.drawers import acting, away, drawer, facts, finding, for_anyone, made_up, worn
 from underlight.drawers.test_library import Shelf
 from underlight.drawers.test_pictures import Pictures
@@ -134,7 +135,9 @@ class Wearing(Shelf):
         version = sheets.read(self.page, told["sheet"]).version()
         self.assertEqual(version.prompt, "a tram, rnwndw")
         again = self.make(sheet=told["sheet"], prompt=version.prompt).result
-        self.assertEqual(sheets.read(self.page, again["sheet"]).version().prompt, "a tram")
+        self.assertEqual(sheets.read(self.page, again["sheet"]).version().prompt, "a tram, rnwndw")
+        off = self.make(sheet=told["sheet"], prompt=version.prompt, settings={"styles": []}).result
+        self.assertEqual(sheets.read(self.page, off["sheet"]).version().prompt, "a tram")
 
     def test_a_style_that_is_only_words_is_worn_and_taken_off_like_any_other(self):
         first = self.make().result
@@ -215,6 +218,22 @@ class Wearing(Shelf):
             again = acting.use_thing(self.page, picture["id"], "again", same=same).result
             version = sheets.read(self.page, again["sheet"]).version()
             self.assertEqual((again["sheet"], version.prompt, version.settings["styles"][0]["strength"], version.settings["seed"] == 7), (told["sheet"], "a tram, rnwndw", 0.6, same))
+
+
+    def test_the_strength_of_the_one_style_is_turned_without_naming_it_and_tried_in_five(self):
+        sheet = self.make(settings={"styles": [{"id": self.id("rain"), "strength": 0.7}]}).result["sheet"]
+        chat = replace(self.page, door="chat")
+        drawing.make(chat, sheet=sheet, settings={"strength": 0.4}, asked_for=["strength"])
+        top = sheets.read(self.page, sheet).version()
+        self.assertEqual((top.settings["styles"][0]["strength"], top.touched, top.prompt), (0.4, ("styles", "model"), "a tram, rnwndw"))
+        with self.assertRaises(Trouble) as raised:
+            drawing.make(chat, sheet=sheet, settings={"strength": 1})
+        self.assertEqual((raised.exception.code, raised.exception.facts["held"]), ("person_holds", "LoRA strength rain 0.4"))
+        with mock.patch.object(trying, "missing", return_value=[]):
+            told = trying.try_values(chat, "strength", [0.2, 0.9], sheet).result
+        graph = self.start.call_args.args[1]
+        self.assertEqual(sorted(node["inputs"]["strength_model"] for node in graph.values() if node["class_type"] == "LoraLoaderModelOnly"), [0.2, 0.9])
+        self.assertEqual((told["values"], sum(node["class_type"] == "UNETLoader" for node in graph.values())), ({"1": 0.2, "2": 0.9}, 1))
 
 
 class Drawer(Shelf):

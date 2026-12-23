@@ -11,6 +11,7 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 | `page/state.js` | what the server last said, and what the person has not sent yet |
 | `page/actions.js` | everything a click does |
 | `page/table.js`, `work.js`, `others.js`, `sheets.js` | the lit sheet; the slip and its settings; earlier words; the other sheets |
+| `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; the rows that show it |
 | `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
 | `page/first.js`, `drawer.js`, `tasks.js` | first start; models, computer and AI programs; downloads |
 

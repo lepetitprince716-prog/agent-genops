@@ -11,11 +11,20 @@
    "mark": [
     "mark.image"
    ],
-   "seed": [
-    "draw.seed"
-   ],
    "denoise": [
     "redraw.denoise"
+   ],
+   "steps": [
+    "draw.steps"
+   ],
+   "sampler": [
+    "draw.sampler_name"
+   ],
+   "scheduler": [
+    "draw.scheduler"
+   ],
+   "seed": [
+    "draw.seed"
    ]
   },
   "cards": {
@@ -79,11 +88,11 @@
     "title": "card.draw",
     "at": [
      420,
-     230
+     170
     ],
     "size": [
      420,
-     380
+     500
     ],
     "names": {
      "STRING": "words",
@@ -196,7 +205,19 @@
      },
      {
       "control": "denoise",
-      "label": "denoise"
+      "label": "dial.denoise"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "scheduler",
+      "label": "dial.scheduler"
      },
      {
       "control": "seed",

@@ -34,6 +34,7 @@ class Job:
     graph: dict[str, Any] = field(default_factory=dict, repr=False)
     expected: float = 0
     facts: tuple[dict[str, Any], ...] = ()
+    saves: tuple[str, ...] = ()
     accepted: bool = False
     drawing: bool = False
     began: float = 0
@@ -96,16 +97,34 @@ def explained(call: Call, failure: Failure) -> Trouble:
 
 
 def start(
-    call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = ()
+    call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = (), saves: Iterable[str] = (),
 ) -> None:
-    """Queue a graph. What it saves lands on the version; `facts` go to the pieces one by one, in the order they are made."""
-    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": list(facts := tuple(facts))}, ensure_ascii=False))
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts), canvas)
+    """Queue a graph. What it saves lands on the version; `facts` go to the pieces one by one, in the order they are made.
+
+    `saves` names the nodes that save, one for each of the facts. Their pictures then arrive on the sheet one after the other, each in its place.
+    """
+    facts, saves = tuple(facts), tuple(saves)
+    keep(call, graph, sheet, version, expected, canvas, facts, saves)
+    if saves:
+        sheets.change(call, sheet, version, pieces=_places(facts))
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, graph, expected, facts, saves), canvas)
+
+
+def keep(
+    call: Call, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None, facts: Iterable[dict[str, Any]] = (), saves: Iterable[str] = (),
+) -> None:
+    """Write down how a version is drawn, for the day it has to be drawn again."""
+    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": [*facts], "saves": [*saves]}, ensure_ascii=False))
+
+
+def _places(facts: Iterable[dict[str, Any]]) -> tuple[sheets.Piece, ...]:
+    """Where the pictures will lie. A piece without a file is still being drawn."""
+    return tuple(sheets.Piece("", facts=fact) for fact in facts)
 
 
 def follow(call: Call, prompt: str, graph: dict[str, Any], sheet: str, version: str, expected: float = 0, canvas: dict[str, Any] | None = None) -> None:
     """Take charge of a job that ComfyUI's editor queued itself. It has to be in ComfyUI's queue or history by now."""
-    places.write(_kept(call, sheet, version), json.dumps({"graph": graph, "canvas": canvas, "expected": expected, "facts": []}, ensure_ascii=False))
+    keep(call, graph, sheet, version, expected, canvas)
     with _changed:
         _running[prompt] = Job(prompt, call, sheet, version, graph, expected, accepted=True)
     _remember(call)
@@ -118,12 +137,13 @@ def again(call: Call, sheet: str, version: str) -> None:
         kept = places.read(_kept(call, sheet, version))
     except (OSError, ValueError):
         raise Trouble("nothing_to_repeat", sheet=sheets.read(call, sheet).title) from None
-    sheets.change(call, sheet, version, state="waiting", picture="", pieces=(), seconds=0, trouble=None)
+    facts, saves = tuple(kept["facts"]), tuple(kept.get("saves", ()))
+    sheets.change(call, sheet, version, state="waiting", picture="", pieces=_places(facts) if saves else (), seconds=0, trouble=None)
     graph = kept["graph"]
     linked = {value[0] for node in graph.values() for value in node["inputs"].values() if isinstance(value, list) and value}
     # ComfyUI skips a node whose inputs did not change, and would name the file that is gone. It ignores inputs it does not know.
     fresh = {name: node if name in linked else {**node, "inputs": {**node["inputs"], "underlight_again": uuid.uuid4().hex}} for name, node in graph.items()}
-    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], tuple(kept["facts"])), kept["canvas"])
+    _submit(Job(str(uuid.uuid4()), call, sheet, version, fresh, kept["expected"], facts, saves), kept["canvas"])
 
 
 def on(sheet: str) -> list[Job]:
@@ -179,6 +199,8 @@ def hear(message: dict[str, Any]) -> None:
         events.tell("progress", sheet=job.sheet, version=job.version, share=round(job.share, 3), expected=job.expected, passed=round(time.monotonic() - job.began, 1) if job.began else 0)
     elif kind == "execution_error" and data.get("exception_type") == "ExecutionBlocked":
         _set(job, blocked=_failure(job, data))
+    elif kind == "executed" and str(data.get("node")) in job.saves:
+        _arrives(job, job.saves.index(str(data["node"])), _files({"": data.get("output") or {}}))
     elif kind == "executing" and data.get("node") is None:
         _judge(job)
 
@@ -290,15 +312,36 @@ def _judge(job: Job) -> bool:
     return True
 
 
+def _arrives(job: Job, place: int, files: list[str]) -> None:
+    """One of several pictures is there while the others are still being drawn."""
+    with _changed:
+        if job.prompt in _running and files:
+            pieces = [*sheets.read(job.call, job.sheet).version(job.version).pieces]
+            pieces[place] = sheets.Piece(files[0], sheets.kind_of(files[0]), job.facts[place])
+            sheets.change(job.call, job.sheet, job.version, **_standing(job, tuple(pieces)))
+
+
 def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
-    items = [item for output in outputs.values() for told in output.values() if isinstance(told, list) for item in told if isinstance(item, dict)]
-    files = ["/".join(filter(None, (str(item.get("subfolder") or "").replace("\\", "/"), item["filename"]))) for item in items if item.get("type") == "output" and item.get("filename")]
     # A node of ours tells what it found out about its pictures as `ui={"underlight_facts": [one for each]}`; ComfyUI passes that on.
-    found = next((told["underlight_facts"] for told in outputs.values() if told.get("underlight_facts")), [])
-    facts = [{**mine, **its} for mine, its in zip_longest(job.facts, found, fillvalue={})]
-    pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(files))
-    if not pieces:
-        return {}
+    told = next((output["underlight_facts"] for output in outputs.values() if output.get("underlight_facts")), [])
+    facts = [{**mine, **its} for mine, its in zip_longest(job.facts, told, fillvalue={})]
+    if job.saves:
+        found = [_files({"": outputs.get(node) or {}}) for node in job.saves]
+        each = [next((output["underlight_facts"][0] for node, output in outputs.items() if node.endswith(f"_{number}") and output.get("underlight_facts")), {}) for number in range(1, len(found) + 1)]
+        facts = [{**mine, **its} for mine, its in zip(job.facts, each)]
+        pieces = tuple(sheets.Piece(files[0], sheets.kind_of(files[0]), fact) for files, fact in zip(found, facts) if files)
+    else:
+        pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(_files(outputs)))
+    return _standing(job, pieces) if pieces else {}
+
+
+def _files(outputs: dict[str, Any]) -> list[str]:
+    items = [item for output in outputs.values() for told in output.values() if isinstance(told, list) for item in told if isinstance(item, dict)]
+    return ["/".join(filter(None, (str(item.get("subfolder") or "").replace("\\", "/"), item["filename"]))) for item in items if item.get("type") == "output" and item.get("filename")]
+
+
+def _standing(job: Job, pieces: tuple[sheets.Piece, ...]) -> dict[str, Any]:
+    """The first picture stands for all of them."""
     picture = next((piece.file for piece in pieces if piece.kind == "picture"), "")
     width, height = _size(job.call.places.output / picture) if picture else (0, 0)
     return {"pieces": pieces, "picture": picture, "width": width, "height": height}
@@ -336,6 +379,8 @@ def _end(job: Job, **known: Any) -> None:
     with _changed:
         if job.prompt not in _running:
             return
+        if job.saves and known.get("state") != "done":
+            known["pieces"] = tuple(piece for piece in sheets.read(job.call, job.sheet).version(job.version).pieces if piece.file)
         try:
             sheets.change(job.call, job.sheet, job.version, **known)
         finally:

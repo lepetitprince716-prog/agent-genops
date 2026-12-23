@@ -68,21 +68,18 @@ def again(call: Call, picture: Picture, same: bool) -> Answer:
     known = picture.memory
     if known and known.made_by == "desk" and known.card in shelf.cards():
         card = shelf.card(known.card)
-        names = {*(control.id for control in card.controls), *card.takes}
-        settings = {name: value for name, value in known.settings.items() if name in names}
-        if same and known.seed is not None and "seed" in names:
-            settings["seed"] = known.seed
-        if known.styles:
-            settings["styles"] = list(known.styles)
         choice = card.choice(known.choice)
+        names = {*(control.id for control in card.controls), *(dial.id for dial in choice.dials), *card.takes}
+        settings = {**{name: value for name, value in known.settings.items() if name in names}, "styles": list(known.styles), "base": ""}
+        if "seed" in names:
+            settings["seed"] = known.seed if same and known.seed is not None else secrets.randbelow(2**48)
         if known.base and re.split(r"[\\/]", known.base)[-1] not in str(card.graph(choice, {})):
             settings["base"] = known.base
-        answer = drawing.make(
-            call, known.idea, prompt=known.words, added=known.added, card=known.card, model=known.choice, settings=settings,
-            sheet=_sheet_of(call, picture) or "", written_by=known.written_by,
-        )
-        sheets.change(call, answer.result["sheet"], answer.result["version"], touched=known.touched)
-        return answer
+        given = {
+            "idea": known.idea, "prompt": known.words, "added": known.added, "card": known.card, "model": known.choice, "settings": settings,
+            "sheet": _sheet_of(call, picture) or "", "written_by": known.written_by,
+        }
+        return drawing.draw(call, given, known.touched)
     texts = picture_file.read(picture.path).texts
     try:
         graph, canvas = json.loads(texts["prompt"]), json.loads(texts.get("workflow", "null"))

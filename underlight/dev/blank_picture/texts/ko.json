@@ -5,6 +5,9 @@
  "card.blank_picture.shape.wide": "가로",
  "card.blank_picture.shape.square": "정사각형",
  "card.blank_picture.shape.tall": "세로",
+ "card.blank_picture.shape.16:9": "16:9",
+ "card.blank_picture.shape.9:16": "9:16",
  "card.blank_picture.seed": "다시 한 장",
- "card.blank_picture.model.blank": "none"
+ "card.blank_picture.model.blank": "none",
+ "card.blank_picture.words": "선으로 그릴 것"
 }

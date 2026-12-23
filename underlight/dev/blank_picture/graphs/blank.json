@@ -2,14 +2,26 @@
  "_sheet": {
   "format": 1,
   "bind": {
+   "prompt": [
+    "paper.words"
+   ],
    "width": [
     "paper.width"
    ],
    "height": [
     "paper.height"
    ],
+   "sampler": [
+    "paper.sampler_name"
+   ],
+   "steps": [
+    "paper.steps"
+   ],
+   "cfg": [
+    "paper.cfg"
+   ],
    "seed": [
-    "paper.color"
+    "paper.seed"
    ]
   },
   "cards": {
@@ -20,21 +32,37 @@
     "title": "name",
     "at": [
      0,
-     200
+     60
     ],
     "size": [
-     340,
-     260
+     360,
+     520
     ],
     "fold": true,
     "show": [
      {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
       "control": "width",
-      "label": "shape"
+      "label": "dial.width"
      },
      {
       "control": "height",
-      "label": "shape"
+      "label": "dial.height"
+     },
+     {
+      "control": "sampler",
+      "label": "dial.sampler"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
      },
      {
       "control": "seed",
@@ -60,12 +88,15 @@
   }
  },
  "paper": {
-  "class_type": "EmptyImage",
+  "class_type": "UnderlightStrokes",
   "inputs": {
+   "words": "",
    "width": 1216,
    "height": 832,
-   "batch_size": 1,
-   "color": 4343871
+   "steps": 24,
+   "cfg": 5.0,
+   "sampler_name": "lines",
+   "seed": 0
   }
  },
  "save": {

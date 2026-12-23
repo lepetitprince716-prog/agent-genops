@@ -9,6 +9,8 @@
  "card.text_to_picture.shape.wide": "가로",
  "card.text_to_picture.shape.square": "정사각형",
  "card.text_to_picture.shape.tall": "세로",
+ "card.text_to_picture.shape.16:9": "16:9",
+ "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.pace": "그리는 속도",
  "card.text_to_picture.pace.careful": "꼼꼼하게",
  "card.text_to_picture.pace.quick": "빠르게",
