@@ -15,6 +15,7 @@ body { margin: 0; padding: 40px; background: #1d1d1b; color: #eee; font: 17px/1.
 section { margin: 0 0 72px }
 h2 { margin: 0 0 4px; font-size: 24px }
 p { margin: 0 0 12px; max-width: 80ch }
+a { color: inherit }
 .red { color: #ff8b7a }
 .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start }
 figure { margin: 0; flex: 1 1 560px; max-width: 1100px }
@@ -37,7 +38,8 @@ def write(out: Path, cards: list[dict[str, Any]], known: dict[tuple[str, str, st
             others.setdefault((note["card"], note["choice"]), []).append(note)
     done, red = sum(note["state"] == "done" for note in visits), sum(note["state"] == "failed" for note in known.values())
     missing = sum(note["state"] == "missing" for note in visits)
-    title = f"{done} drawn, {red} failed, {missing} without their models"
+    others_sent = sum(not note.get("same", True) for note in known.values())
+    title = f"{done} drawn, {red} failed, {missing} without their models" + f", {others_sent} sent as another job" * bool(others_sent)
     body = [_visit(out, names.get(note["card"], {}), note, others.get((note["card"], note["choice"]), [])) for note in visits]
     seconds = json.dumps(notes.for_cards(known.values()), indent=1)
     path = out / "index.html"

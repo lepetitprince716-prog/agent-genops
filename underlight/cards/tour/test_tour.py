@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 from underlight.cards import shelf
 from underlight.cards.tour import given, notes, report, same, seen
-from underlight.cards.tour.page import would_run
+from underlight.cards.tour.page import PageDoor, would_run
 from underlight.cards.tour.desk import Desk, PersonDraws
 from underlight.hub import jobs, operations, places
 from underlight.hub.talking import facts, following, trouble
@@ -133,6 +133,24 @@ class WhatIsSeen(unittest.TestCase):
         queue.assert_not_called()
         self.assertEqual(job, {"graph": {"1": {}}, "sheet": "aaaa", "version": "v2"})
         self.assertIn("aaaa", desk.mine)
+
+    def test_a_sheet_the_page_made_by_itself_goes_away_too_and_the_button_is_answered(self):
+        desk, browser, answers = self.desk({}), mock.Mock(said=[]), {}
+        folder = self.folder / "user" / "underlight" / "sheets"
+        folder.mkdir(parents=True)
+        (folder / "hers.json").write_text("{}")
+        browser.answers.side_effect = lambda **by_name: answers.update(by_name)
+        browser.js.side_effect = lambda body, *_: "made" if "hash" in body else False
+
+        def press(selector, **_):
+            if selector == "#draw":
+                self.assertFalse(answers["draw"]({"idea": "a dancer", "sheet": "hers"})["ok"])
+
+        browser.press.side_effect = press
+        gets = given.Given(make={"idea": "a dancer"}, page=(["type", "#words"], ["press", "#draw"]))
+        found = PageDoor(desk, browser).visit({"id": "pose_first", "envelope": "draw"}, gets, {}, "pose_first")
+        self.assertEqual((found["step"], found["sent"]["idea"]), ("draw", "a dancer"))
+        self.assertEqual(desk.mine, {"made"})
 
     def test_two_jobs_are_the_same_but_for_the_lots_the_sheet_and_the_words_around(self):
         desk = self.desk({})

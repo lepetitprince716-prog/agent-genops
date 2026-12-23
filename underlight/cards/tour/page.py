@@ -28,6 +28,7 @@ class PageDoor:
         sent: list[tuple[str, dict[str, Any]]] = []
         sheet = self.desk.twin(known["sheet"]) if "sheet" in known else ""
 
+        stood = self.desk.standing()
         begun = {version["id"] for version in self.desk.sheet(sheet)["versions"]} if sheet else set()
 
         def held(step: str) -> Any:
@@ -66,6 +67,9 @@ class PageDoor:
             raise Failed({"code": "page_stopped", "say": f"The page stopped at {at}. {self.browser.js(_SAYS)}".strip(), "detail": "\n".join([str(failed), *self.browser.said])}) from None
         finally:
             self.browser.answers()
+            # A stage makes a sheet of its own as soon as it is set up.
+            for made in {self.browser.js("return location.hash.slice(1).split('/')[0]"), *(body.get("sheet", "") for _, body in sent)} - stood - {""}:
+                self.desk.keep_apart(made)
         step, body = sent[0]
         found = {"step": step, "sent": body, "said": self.browser.said}
         if draws and step != "save_as":

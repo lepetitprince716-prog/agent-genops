@@ -80,6 +80,9 @@ class Desk:
         self._mine.write_text(json.dumps(sorted(self.mine)), encoding="utf-8")
         return sheet
 
+    def standing(self) -> set[str]:
+        return {path.stem for path in (self.places.data / "sheets").glob("*.json")}
+
     def twin(self, sheet: str) -> str:
         """A second sheet with the same things on it, for another door."""
         folder, id = self.places.data / "sheets", sheets.free_name(self.call)
