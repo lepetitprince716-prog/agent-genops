@@ -95,7 +95,10 @@ footer { padding: 14px 32px; background: var(--room); display: flex; flex-wrap: 
   header { padding: 16px 16px 12px; gap: 10px }
   main { padding: 4px 16px 32px }
   footer { padding: 12px 16px }
-  nav { gap: 0 16px }
+  /* the names keep one line; where they fill it, the way out stands above them */
+  .top { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 0 16px }
+  .top > .quiet { margin-inline-start: auto }
+  nav { flex-wrap: nowrap; white-space: nowrap; gap: 0 16px }
   nav button { font: var(--type-name); min-height: 36px }
   .back { margin: -4px 0 -8px }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px }

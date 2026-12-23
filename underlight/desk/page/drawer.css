@@ -6,12 +6,13 @@ dialog::backdrop { background: rgb(6 12 14 / .55) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
 .inside { padding: 26px var(--space-table) 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
 .inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--grain, url(paper.svg)) 0 0 / 640px; mix-blend-mode: soft-light; opacity: .2 }
-.inside .head { height: auto; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px }
+dialog .inside .head h2 { display: block }
+dialog .inside .head { height: auto; min-height: 0; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px }
 .inside h2 { font: var(--type-title) }
 .inside h3 { font: var(--type-word); font-weight: 600 }
 .inside button { min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--key-off); color: var(--key-off-ink) }
 .inside button:hover:not(:disabled) { filter: brightness(1.12) }
-.inside .head button { background: none; color: var(--text); padding: 0 6px }
+.inside .head button { background: none; color: var(--text); padding: 0 6px; margin-inline-end: -6px }
 .inside .head button:hover { text-decoration: underline 2px; text-underline-offset: 6px }
 .inside ul { display: grid; gap: 26px }
 .inside li { display: grid; gap: 4px; justify-items: start }
