@@ -181,7 +181,8 @@ class Starting(Stage):
         self.assertIn("start_broke_off", self.codes())
         with mock.patch.object(starting.os, "kill") as kill:
             starting._close(os.getpid(), time.time() - 9000)
-        kill.assert_not_called()
+        # Signal 0 only asks whether the process is there.
+        self.assertEqual([call for call in kill.call_args_list if call.args[1] != 0], [])
 
     def test_a_line_of_proc_is_read(self):
         line = "4242 (python (3) x) {} 1 4242 4242 0 -1 4194304 100 0 0 0 5 1 0 0 20 0 1 0 12000 1000 50 18446744073709551615\n"
