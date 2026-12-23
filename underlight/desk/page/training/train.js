@@ -100,7 +100,7 @@ async function fetchAll(needs) {
   for (const need of needs) {
     if (!await act(need.do, need.with)) return
     while (school.data.busy) await new Promise(done => setTimeout(done, 1000))
-    if (school.data.id !== id || school.data.before?.needs.some(other => other.do === need.do)) return
+    if (school.data.id !== id || school.data.before?.needs.some(other => other.do === need.do && other.with.name === need.with.name)) return
   }
   await act('train_run', { training: id })
 }

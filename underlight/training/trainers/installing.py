@@ -11,7 +11,8 @@ from typing import Annotated, Any
 from urllib.parse import unquote
 
 from ...hub import Answer, Call, Next, Repair, Trouble, operation, settings, tasks
-from ..files import write_json
+from ...models import told_size
+from ..files import write, write_json
 from . import HERE, about, download_bytes, environment, home, is_installed, lender, link, pins, python_of, trainers_to_fetch, wanted, wheels
 from .fetching import Fetching
 
@@ -26,7 +27,7 @@ def _asks(call: Call, name: str, folder: str = "") -> dict[str, Any] | None:
     if is_installed(call, name) or _fetching(name):
         return None
     pin = wanted(name)
-    return {"name": name, "download": _gigabytes(download_bytes(call, pin)), "disk": _gigabytes(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin.get("licence") or about.everyone()[name].licence}
+    return {"name": name, "what": {"text": "training.fetch.program" if "source" in pin else "training.fetch.files", "name": name}, "download": told_size(download_bytes(call, pin)), "disk": told_size(_disk_bytes(pin)), "folder": folder or str(home(call)), "licence": pin.get("licence") or about.everyone()[name].licence}
 
 
 @operation(writes=True, asks=_asks)
@@ -98,6 +99,9 @@ def _install(call: Call, root: Path, name: str, pin: dict[str, Any], progress: t
         fetching.file(file, folder / file["to"])
     if "source" in pin:
         _make_python(call, root, folder, pin, fetching)
+    for snapshot in folder.glob("hub/models--*/snapshots/*"):
+        # Hugging Face's own programs find a snapshot by the name of its branch.
+        write(snapshot.parents[1] / "refs" / "main", snapshot.name)
     write_json(folder / "installed.json", {"name": name, "version": pin["version"]})
     return {"name": name, "folder": str(folder)}
 

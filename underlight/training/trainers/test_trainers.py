@@ -407,7 +407,7 @@ class Described(unittest.TestCase):
             self.assertTrue(told.licence and told.home.startswith("https://"), name)
             for base, how in told.bases.items():
                 self.assertIn(base, recipes.bases(), name)
-                self.assertLessEqual(set(how.files), set(recipes.bases()[base]["files"]), name)
+                self.assertLessEqual(set(how.files), set(recipes.bases()[base]["files"]) | {ways.FOLDER}, name)
             for word in {**told.words, **{word: 1 for base in told.bases.values() for word in base.words}}:
                 self.assertIn(word, values.WORDS, name)
             for word, rule in told.words.items():

@@ -1,0 +1,114 @@
+{
+ "name": "OneTrainer",
+ "home": "https://github.com/Nerogar/OneTrainer",
+ "licence": "AGPL-3.0",
+ "systems": ["windows", "linux"],
+ "houses": [
+  {
+   "name": "OneTrainer",
+   "marks": ["scripts/train.py", "modules/trainer/GenericTrainer.py", "modules/util/config/TrainConfig.py"],
+   "pythons": ["venv", ".venv", ".pixi/envs/cuda", ".pixi/envs/default", "../../venv"],
+   "version": [".git/refs/heads/master~^([0-9a-f]{8})", ".git/HEAD~^([0-9a-f]{8})", "pyproject.toml~(?m)^version\\s*=\\s*[\"']([^\"']+)"]
+  }
+ ],
+ "bases": {
+  "anima": {
+   "program": "modules/model/AnimaModel.py",
+   "files": {"folder": "base_model_name"},
+   "networks": ["lora"],
+   "keys": {"model_type": "ANIMA", "layer_filter": "attn1,attn2,ff", "transformer.train": true, "transformer.weight_dtype": "BFLOAT_16"},
+   "words": {
+    "conv_rank": null, "conv_alpha": null, "min_snr": null, "noise_offset": null,
+    "leave_out_words": {"to": "text_encoder.dropout_probability", "unless": [0]},
+    "checkpointing": "transformer.gradient_checkpointing"
+   }
+  },
+  "illustrious": {
+   "program": "modules/model/StableDiffusionXLModel.py",
+   "files": {"checkpoint": "base_model_name", "folder": ""},
+   "networks": ["lora"],
+   "keys": {"model_type": "STABLE_DIFFUSION_XL_10_BASE", "layer_filter": "attentions", "unet.train": true, "unet.weight_dtype": "FLOAT_16"},
+   "words": {
+    "conv_rank": null, "conv_alpha": null, "timesteps": null, "timestep_scale": null, "shift": null,
+    "leave_out_words": {"to": ["text_encoder.dropout_probability", "text_encoder_2.dropout_probability"], "unless": [0]},
+    "checkpointing": "unet.gradient_checkpointing"
+   }
+  }
+ },
+ "knows": {
+  "config.json": [{"defaults": ["modules/util/config/TrainConfig.py", "modules/util/config/ConceptConfig.py"], "says": ["modules/util/config/BaseConfig.py"]}],
+  "config.json:model_type": [{"says": ["modules/util/enum/ModelType.py"]}],
+  "config.json:optimizer.optimizer": [{"says": ["modules/util/enum/Optimizer.py"]}],
+  "config.json:learning_rate_scheduler": [{"says": ["modules/util/enum/LearningRateScheduler.py"]}],
+  "config.json:timestep_distribution": [{"says": ["modules/util/enum/TimestepDistribution.py"]}],
+  "config.json:loss_weight_fn": [{"says": ["modules/util/enum/LossWeight.py"]}],
+  "config.json:output_model_format": [{"says": ["modules/util/enum/ModelFormat.py"]}],
+  "config.json:train_dtype": [{"says": ["modules/util/enum/DataType.py"]}]
+ },
+ "needs": [
+  "config.json:training_method", "config.json:model_type", "config.json:base_model_name", "config.json:workspace_dir", "config.json:cache_dir", "config.json:final_output_dir",
+  "config.json:run_name", "config.json:concepts", "config.json:path", "config.json:learning_rate", "config.json:lora_rank", "config.json:epochs", "config.json:continue_last_backup"
+ ],
+ "writes": {
+  "config.json": {
+   "__version": 14,
+   "training_method": "LORA",
+   "workspace_dir": "{here}/work",
+   "cache_dir": "{here}/cache",
+   "huggingface_cache_dir": "{folder}/hub",
+   "offline_mode": true,
+   "tensorboard_mode": "OFF",
+   "run_name": "{name}",
+   "run_name_mode": "CUSTOM",
+   "final_output_dir": "{here}/out",
+   "output_model_format": "KOHYA_LORA",
+   "output_dtype": "BFLOAT_16",
+   "train_dtype": "BFLOAT_16",
+   "epochs": 100000,
+   "batch_size": "{batch}",
+   "gradient_accumulation_steps": "{gather}",
+   "resolution": "{resolution}",
+   "learning_rate_warmup_steps": 0,
+   "optimizer": {"optimizer": "ADAMW_8BIT"},
+   "text_encoder": {"train": false, "train_embedding": false, "weight_dtype": "BFLOAT_16"},
+   "text_encoder_2": {"train": false, "train_embedding": false, "weight_dtype": "BFLOAT_16"},
+   "vae": {"weight_dtype": "FLOAT_32"},
+   "save_every_unit": "NEVER",
+   "backup_after_unit": "NEVER",
+   "rolling_backup": true,
+   "rolling_backup_count": 2,
+   "sample_after_unit": "NEVER",
+   "samples": [],
+   "concepts": [{"name": "pictures", "path": "{pictures}", "text": {"prompt_source": "sample"}}]
+  }
+ },
+ "runs": [{"does": "train", "words": ["{python}", "{trainer}/run_onetrainer.py", "{here}/config.json", "{run}/stop", "{steps}", "{save_every}"]}],
+ "words": {
+  "rank": "lora_rank",
+  "alpha": "lora_alpha",
+  "learning_rate": "learning_rate",
+  "optimizer": {
+   "to": "optimizer.optimizer",
+   "as": {"adamw": "ADAMW", "adamw8bit": "ADAMW_8BIT", "lion": "LION", "lion8bit": "LION_8BIT", "adafactor": "ADAFACTOR", "prodigy": "PRODIGY", "came": "CAME", "adamw_schedulefree": "SCHEDULE_FREE_ADAMW"}
+  },
+  "scheduler": {"to": "learning_rate_scheduler", "as": {"constant": "CONSTANT", "constant_with_warmup": "CONSTANT", "linear": "LINEAR", "cosine": "COSINE", "rex": "REX"}},
+  "warmup": "learning_rate_warmup_steps",
+  "timesteps": {"to": "timestep_distribution", "as": {"uniform": "UNIFORM", "sigmoid": "LOGIT_NORMAL", "logit_normal": "LOGIT_NORMAL"}},
+  "timestep_scale": "noising_weight",
+  "shift": "timestep_shift",
+  "min_snr": {"to": "loss_weight_strength", "unless": [0]},
+  "noise_offset": "offset_noise_weight",
+  "seed": "concepts.*.seed",
+  "precision": {"to": "train_dtype", "as": {"bf16": "BFLOAT_16", "fp16": "FLOAT_16", "full": "FLOAT_32"}},
+  "average": {"to": "ema_decay", "unless": [0]}
+ },
+ "reports": {
+  "bar": "style:",
+  "loss": "smooth loss=([0-9.]+(?:e[+-]?[0-9]+)?)",
+  "last": "out/style.safetensors",
+  "ended": "style is finished"
+ },
+ "stops": {"touch": "{run}/stop"},
+ "folder": "one",
+ "goes_on": {"counts_from": "by_itself"}
+}

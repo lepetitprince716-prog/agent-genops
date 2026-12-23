@@ -52,7 +52,7 @@ def hand(plan: Plan) -> Handed:
             _set(files[file], key.split("."), value)
 
     for role, target in base.files.items():
-        if role in plan.files:
+        if role in plan.files and target:
             put(target, slashed(plan.files[role]))
     for target, value in base.keys.items():
         put(target, value)
@@ -60,7 +60,7 @@ def hand(plan: Plan) -> Handed:
     text = json.dumps([told.writes, told.runs])
     for word, value in plan.values.items():
         rule = words.get(word)
-        if word == "network" and value not in base.networks or rule is None and value != WORDS[word].plain and f"{{{word}}}" not in text and word not in ("looks", "save_after_looks"):
+        if word == "network" and value not in base.networks or rule is None and not _asks_nothing(word, value, plan.values) and f"{{{word}}}" not in text and word not in ("looks", "save_after_looks"):
             left_out.append(word)
             continue
         targets = _targets(rule, value)
@@ -83,8 +83,10 @@ def hand(plan: Plan) -> Handed:
         file, _, key = target.partition(":")
         known = knowing.words(Path(plan.source), places, base.program) if not plan.practice else {}
         if known:
-            lost |= {(file, name) for name in (_sift_flags(flags, known) if file == _FLAGS else _sift_texts(files[file], key.split("."), known) if key else _sift(files[file], known))}
+            lost |= {(file, name) for name in (_sift_flags(flags, known) if file == _FLAGS else _sift_inside(files[file], key.split("."), known) if key else _sift(files[file], known))}
     left_out += [came_from[one] for one in sorted(lost) if came_from.get(one)]
+    if hasattr(hands, "leaves_out"):
+        left_out += hands.leaves_out(plan)
     lacks = [need for need in told.needs if tuple(need.split(":", 1)) in lost or (_FLAGS, need[2:].replace("-", "_")) in lost and need.startswith(_FLAGS)]
 
     runs = [{"does": run["does"], "words": [str(_filled(word, holes)) for word in run["words"]]} for run in told.runs]
@@ -125,6 +127,11 @@ def _filled(value: Any, holes: dict[str, Any]) -> Any:
     if (whole := _HOLE.fullmatch(value)) and whole[1] in holes:
         return holes[whole[1]]
     return _HOLE.sub(lambda hole: str(holes.get(hole[1], hole[0])), value)
+
+
+def _asks_nothing(word: str, value: Any, values: dict[str, Any]) -> bool:
+    """A trainer that lacks the word then lacks nothing. An alpha as large as the rank changes nothing either."""
+    return value == WORDS[word].plain or word == "alpha" and value == values.get("rank")
 
 
 def _targets(rule: Any, value: Any) -> list[tuple[str, Any]] | None:
@@ -173,11 +180,18 @@ def _sift(node: Any, known: dict[str, knowing.Known]) -> list[str]:
     return lost
 
 
-def _sift_texts(node: Any, keys: list[str], known: dict[str, knowing.Known]) -> list[str]:
-    """For a list of "name=value"."""
+def _sift_inside(node: Any, keys: list[str], known: dict[str, knowing.Known]) -> list[str]:
+    """One part of a file: its own words, a list of "name=value", or one value. A text has to be among what the copy says, anything else is known by its name."""
     for key in keys[:-1]:
-        node = node.get(key, {})
+        node = node[int(key)] if isinstance(node, list) else node.get(key, {})
     texts = node.get(keys[-1], [])
+    if isinstance(texts, dict) or isinstance(texts, list) and any(isinstance(one, dict) for one in texts):
+        return _sift(texts, known)
+    if not isinstance(texts, list):
+        if (texts if isinstance(texts, str) else keys[-1]) in known:
+            return []
+        del node[keys[-1]]
+        return [keys[-1]]
     lost = [text for text in texts if text.split("=")[0] not in known]
     if lost:
         node[keys[-1]] = [text for text in texts if text not in lost]

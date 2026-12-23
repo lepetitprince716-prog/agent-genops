@@ -262,6 +262,8 @@ def _before(call: Call, job: state.Training) -> dict[str, Any]:
         needs.append({"do": "get_trainer", "with": {"name": way.about.name}, "bytes": way.bytes})
     if (bundle := running.bundle_of(job, way)) and (absent := missing(call, bundle)):
         needs.append({"do": "get_ready", "with": {"model": bundle}, "bytes": sum(file["bytes"] for file in absent)})
+    if (folder := ways.folder_of(job, way)) and not trainers.is_installed(call, folder):
+        needs.append({"do": "get_trainer", "with": {"name": folder}, "bytes": trainers.download_bytes(call, trainers.wanted(folder))})
     how = "unknown" if not way.seconds else "own" if way.tested == "here" else "like"
     return {"needs": needs, "trouble": None, "who": who, "say": call.say(f"training.page.before.{how}", card=ways.card_name() or "GPU", disk=round(running.ROOM / 1e9))}
 

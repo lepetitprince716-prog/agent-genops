@@ -35,6 +35,8 @@ def _words(root: Path, places: str, changed: int) -> dict[str, Known]:
         for reader, where in place.items():
             if reader == "follows":
                 known = _follow(root, where)
+            elif reader == "asks_in":
+                known = (word for file, classes in where.items() for word in _asks_in(root / file, classes))
             else:
                 known = (word for pattern in where for file in sorted(root.glob(pattern)) for word in READERS[reader](file))
             for word in known:
@@ -114,11 +116,29 @@ def _defaults(file: Path) -> Iterator[Known]:
 
 def _asks(file: Path) -> Iterator[Known]:
     """`told.get("x", 1)`, `told["x"]` and `"x" in told`."""
+    yield from _asked(_tree(file) or ast.Module([], []))
+
+
+def _asks_in(file: Path, classes: list[str]) -> Iterator[Known]:
+    """Only what these classes ask for: the same word may mean nothing in the class beside them."""
     for node in ast.walk(_tree(file) or ast.Module([], [])):
+        if isinstance(node, ast.ClassDef) and node.name in classes:
+            yield from _asked(node)
+
+
+def _asked(tree: ast.AST) -> Iterator[Known]:
+    for node in ast.walk(tree):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("get", "pop") and node.args and isinstance(name := _plain(node.args[0]), str):
             yield Known(name, default=_plain(node.args[1]) if len(node.args) > 1 else None)
         elif isinstance(node, ast.Subscript) and isinstance(name := _plain(node.slice), str) or isinstance(node, ast.Compare) and isinstance(node.ops[0], (ast.In, ast.NotIn)) and isinstance(name := _plain(node.left), str):
             yield Known(name)
+
+
+def _says(file: Path) -> Iterator[Known]:
+    """Every text that stands in the file: for names of values, which no parser lists."""
+    for node in ast.walk(_tree(file) or ast.Module([], [])):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) < 60:
+            yield Known(node.value)
 
 
 def _schema(file: Path) -> Iterator[Known]:
@@ -136,7 +156,7 @@ def _schema(file: Path) -> Iterator[Known]:
         return
 
 
-READERS = {"argparse": _argparse, "fields": _fields, "defaults": _defaults, "asks": _asks, "schema": _schema}
+READERS = {"argparse": _argparse, "fields": _fields, "defaults": _defaults, "asks": _asks, "says": _says, "schema": _schema}
 
 
 def _follow(root: Path, program: str) -> Iterator[Known]:

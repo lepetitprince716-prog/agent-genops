@@ -11,11 +11,14 @@ from ..machine import computer
 from ..models import catalogue
 from . import card, measured, state, trainers, values
 from .recipes import Recipe
+from .recipes import bases
 from .recipes import look as one_look
 from .trainers import about, copies, handing
 
 _SYSTEM = "windows" if os.name == "nt" else "linux"
 EVERYWHERE = "everywhere"
+FOLDER = "folder"
+"""The role of what a base needs besides the files ComfyUI has."""
 Tested = Literal["here", "whole", "short", "read"]
 
 
@@ -138,6 +141,12 @@ def first(call: Call, job: state.Training) -> about.About:
     return ways[0].about
 
 
+def folder_of(job: state.Training, way: Way) -> str:
+    """The name under which that folder is fetched. Empty when this trainer needs none."""
+    base = job.recipe["base"]
+    return bases()[base][FOLDER] if FOLDER in way.about.bases[base].files and not card.practising() else ""
+
+
 def _way(call: Call, job: state.Training, told: about.About, copy: copies.Copy | None) -> Way:
     base, name = job.recipe["base"], copy.name if copy else told.name
     if cannot := _cannot(job, told, copy, name):
@@ -184,7 +193,9 @@ def plan(call: Call, job: state.Training, copy: copies.Copy, run: state.Run, sho
     """What the keeper is handed. `strict`: every file of the base has to be there."""
     recipe, told = Recipe(**job.recipe), copy.about
     now = values.together(recipe.shipped(run.card_gb, told.name), job.values, *run.eased)
-    files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in recipe.files.items() if role in told.bases[recipe.base].files}
+    files = {role: _model_path(call, catalogue()["files"][file]["name"], strict and not copy.practice) for role, file in bases()[recipe.base]["files"].items() if role in told.bases[recipe.base].files}
+    if FOLDER in told.bases[recipe.base].files:
+        files[FOLDER] = str(trainers.home(call) / bases()[recipe.base][FOLDER])
     return trainers.Plan(
         about=told.place, trainer=told.name, version=copy.version, house=copy.house, base=recipe.base, python=str(copy.python or ""), source=str(copy.source), files=files, title=job.trigger or job.id,
         values=now, total=run.total, save_every=run.save_every, look=one_look(job.a_look, now), pictures=str(state.folder(call, job.id) / "run" / "pictures"),

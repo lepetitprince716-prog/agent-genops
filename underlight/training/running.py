@@ -11,10 +11,10 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, tasks
-from ..models import missing
-from . import card, state, ways, words
+from ..models import missing, told_size
+from . import card, state, trainers, ways, words
 from .files import link, write, write_json
-from .recipes import Recipe
+from .recipes import Recipe, bases
 
 ACTIVE = ("starting", "training", "waiting")
 ROOM = 4_000_000_000
@@ -115,9 +115,11 @@ def _ready(call: Call, job: state.Training, place: Path) -> ways.Way:
     """Everything that can be known to be wrong before the card is touched."""
     way = ways.chosen(call, job)
     if way.copy is None:
-        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": way.about.name}), name=way.name, size=f"{way.bytes / 1e9:.1f}")
+        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": way.about.name}), name=way.name, size=told_size(way.bytes))
     if (bundle := bundle_of(job, way)) and (absent := missing(call, bundle)):
         raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
+    if folder := ways.folder_of(job, way):
+        trainers.needed(call, folder)
     if card.is_taken(call.places.data):
         raise Trouble("training_card_taken")
     if shutil.disk_usage(place).free < ROOM:
@@ -127,7 +129,8 @@ def _ready(call: Call, job: state.Training, place: Path) -> ways.Way:
 
 def bundle_of(job: state.Training, way: ways.Way) -> str:
     """The models this trainer starts from. Some bring their own, and a rehearsal needs none."""
-    return job.recipe["bundle"] if way.about.bases[job.recipe["base"]].files and not card.practising() else ""
+    base = job.recipe["base"]
+    return bases()[base]["bundle"] if set(way.about.bases[base].files) - {ways.FOLDER} and not card.practising() else ""
 
 
 def _prepare(job: state.Training, recipe: Recipe, trainer: str, place: Path) -> state.Training:

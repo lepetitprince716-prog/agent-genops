@@ -2,6 +2,7 @@
  "anima": {
   "bundle": "anima-to-train",
   "files": {"dit": "anima-base", "text_encoder": "qwen3-06b", "vae": "qwen-image-vae"},
+  "folder": "anima-diffusers",
   "blocks": 28,
   "licence": "Derived from Anima: CircleStone Labs Non-Commercial License 1.2, https://huggingface.co/circlestone-labs/Anima/blob/main/LICENSE.md",
   "draws_with": {"card": "text_to_picture", "choice": "anima"}
@@ -9,6 +10,7 @@
  "illustrious": {
   "bundle": "illustrious-to-train",
   "files": {"checkpoint": "illustrious-v2"},
+  "folder": "sdxl-words",
   "licence": "Derived from Illustrious XL 2.0: CreativeML Open RAIL-M, https://huggingface.co/OnomaAIResearch/Illustrious-XL-v2.0",
   "draws_with": {"graph": "illustrious.json"}
  },
@@ -20,8 +22,9 @@
   "draws_with": {"card": "text_to_picture", "choice": "krea2"}
  },
  "moss": {
-  "bundle": "",
-  "files": {},
+  "bundle": "moss-to-train",
+  "files": {"dit": "moss-base-bf16", "text_encoder": "qwen35-9b-bf16", "vae": "flux2-vae"},
+  "folder": "moss-words",
   "licence": "Derived from MOSS-Image: Apache-2.0, https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base",
   "draws_with": {"card": "text_to_picture", "choice": "moss"}
  }

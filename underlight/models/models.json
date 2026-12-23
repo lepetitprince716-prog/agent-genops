@@ -478,6 +478,26 @@
    "family": "krea2"
   },
   {
+   "id": "moss-to-train",
+   "name": "MOSS-Image Base",
+   "jobs": [
+    "train"
+   ],
+   "offer": "yes",
+   "terms": "apache-2.0",
+   "needs": {
+    "card_gb": 16,
+    "memory_gb": 32,
+    "easy_memory_gb": 64
+   },
+   "files": [
+    "moss-base-bf16",
+    "qwen35-9b-bf16",
+    "flux2-vae"
+   ],
+   "family": "moss"
+  },
+  {
    "id": "colour-lines",
    "name": "Anima Any-Test",
    "jobs": [
@@ -1593,6 +1613,48 @@
      "host": "modelscope",
      "repo": "Comfy-Org/MOSS-Image",
      "path": "diffusion_models/moss_image_sft_int8_convrot.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "moss-base-bf16",
+   "folder": "diffusion_models",
+   "name": "moss_image_base_bf16.safetensors",
+   "bytes": 10164655808,
+   "sha256": "cacd158728a1fb9e57c408a922b54752ec71fceb566b3821269927964e62b41f",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "diffusion_models/moss_image_base_bf16.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "diffusion_models/moss_image_base_bf16.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "qwen35-9b-bf16",
+   "folder": "text_encoders",
+   "name": "qwen3.5_9b_bf16.safetensors",
+   "bytes": 19306312328,
+   "sha256": "7e6e9f08d598f829cb940e60ac0c698e1f1c27a47daffd7e598cd78c78b4cc53",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "text_encoders/qwen3.5_9b_bf16.safetensors",
+     "revision": "2929efe3cdd506c0a430bcfca70a9a8d805cc095"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/MOSS-Image",
+     "path": "text_encoders/qwen3.5_9b_bf16.safetensors",
      "revision": "master"
     }
    ]

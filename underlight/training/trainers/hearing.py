@@ -119,7 +119,7 @@ def _whole(path: Path, size: int, changed: int) -> bool:
 # The kinds of trouble an AI can do something about, each with what trainers and PyTorch write when it happens.
 _KINDS = {
     "training_main_memory_full": r"DefaultCPUAllocator: not enough memory|paging file is too small|os error 1455|^MemoryError|Unable to allocate .*(?:MiB|GiB)",
-    "training_out_of_memory": r"CUDA out of memory|OutOfMemoryError|CUDA error: out of memory|CUDA_ERROR_OUT_OF_MEMORY",
+    "training_out_of_memory": r"CUDA out of memory|OOM during training step.*|OutOfMemoryError|CUDA error: out of memory|CUDA_ERROR_OUT_OF_MEMORY",
     "training_not_a_number": r"(?:loss|latents?)\S* (?:is|are|became|came out as) (?:nan|not finite)|NaN (?:loss|detected)|not a number",
     "training_word_unknown": r"unrecognized arguments: .*|invalid choice: .*|Invalid user config.*|unexpected keyword argument .*|extra keys not allowed.*",
     "training_base_unreadable": r"size mismatch for .*|Missing keys? in checkpoint.*|Unexpected keys? in checkpoint.*|Error\(s\) in loading state_dict.*|SafetensorError.*|HeaderTooLarge.*|MetadataIncompleteBuffer.*",

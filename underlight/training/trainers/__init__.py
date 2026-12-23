@@ -80,7 +80,7 @@ from . import about, handing, hearing  # noqa: E402  they build what stands abov
 
 
 def connect(told: about.About) -> ModuleType | None:
-    """The part of one of our trainers that data cannot say: any of prepare(plan, files), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part)."""
+    """The part of one of our trainers that data cannot say: any of prepare(plan, files), leaves_out(plan), runs(plan, runs), seen(plan, place, part), ask_to_stop(plan, place, part)."""
     if told.ours and (Path(told.place) / "connect.py").is_file():
         return importlib.import_module(f"{__name__}.{Path(told.place).name}.connect")
     return None
@@ -144,7 +144,7 @@ def python_of(folder: Path) -> Path:
 
 def fetched() -> dict[str, dict[str, Any]]:
     """What can be fetched, by name, each with its files, sizes and hashes."""
-    return {**{name: told.fetch for name, told in about.everyone().items() if told.fetch}, "describer": pins()["describer"]}
+    return {**{name: told.fetch for name, told in about.everyone().items() if told.fetch}, "describer": pins()["describer"], **pins().get("parts", {})}
 
 
 def trainers_to_fetch() -> dict[str, dict[str, Any]]:
@@ -183,7 +183,10 @@ def download_bytes(call: Call, pin: dict[str, Any]) -> int:
 def needed(call: Call, name: str) -> Path:
     """The folder of this trainer, or the offer to fetch it."""
     if not is_installed(call, name):
-        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name, size=f"{download_bytes(call, wanted(name)) / 1e9:.1f}")
+        # The keeper loads this file too and stays small without the models.
+        from ...models import told_size
+
+        raise Trouble("training_trainer_missing", Repair("get_trainer", {"name": name}), name=name, size=told_size(download_bytes(call, wanted(name))))
     return home(call) / name
 
 

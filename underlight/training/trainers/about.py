@@ -31,7 +31,7 @@ class House:
 
 @dataclass(frozen=True)
 class Base:
-    """`files`: the role of a file to where its path is written. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer."""
+    """`files`: the role of a file to where its path is written, or to nothing when it is only a placeholder. `pairs`: how many pairs of layers a finished file has, by kind of network. `words` and `knows` go over those of the trainer."""
 
     program: str
     files: dict[str, str] = field(default_factory=dict)
