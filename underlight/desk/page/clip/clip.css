@@ -68,6 +68,9 @@
   .circling:has(.row-of) #table { grid-template-columns: 400px minmax(0, 1fr) }
 }
 @media (max-width: 560px) {
+  :is(.held, .circling):has(.moves) #table, :is(.held, .circling):has(.moves) .stage { flex: none }
+  .circling:has(.moves) .stage { container-type: inline-size }
+  .circling:has(.moves) .picture { width: 100cqw }
   .film-line { padding: 0 10px; gap: 6px }
   .moves .rulers { grid-template-columns: 1fr }
   .moves .may { flex-wrap: wrap }
