@@ -254,6 +254,10 @@ def _for_person(call: Call) -> Call:
     return call if call.door == "page" else replace(call, language=settings.language(call))
 
 
+def joined(call: Call, names: Iterable[str]) -> str:
+    return ("、" if call.language in ("zh-Hans", "zh-Hant", "ja") else ", ").join(names)
+
+
 def _name(call: Call, model: str) -> str:
     return texts.worded(call.language, called(model))
 
@@ -315,7 +319,7 @@ def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress
         arrived += [name for name in wanted if name not in arrived and not left & set(bundle(name)["files"])]
         progress.at(past, total, arrived=list(arrived))
     if left_out:
-        events.tell("trouble", trouble=Trouble("styles_left_out", names=", ".join(_name(call, name) for name in left_out)).told(call.language))
+        events.tell("trouble", trouble=Trouble("styles_left_out", names=joined(call, (_name(call, name) for name in left_out))).told(call.language))
     return {"models": wanted, **({"say": " ".join(damaged)} if damaged else {})}
 
 

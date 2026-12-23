@@ -9,7 +9,7 @@ A picture and a sentence become a clip of two to five seconds. Several pictures 
 | `guard.py` | refuses a wrong pair of models, stops within a layer, ends a job before the memory is gone |
 | `film.py` | reads a clip: one picture, a strip for an AI, GIF, WebP, a copy without words |
 | `desk.py` | what the cards take, `keep_frame`, and what failures mean |
-| `../cards/make_it_move/`, `../cards/between_two/`, `../cards/words_to_clip/` | the cards. The last one draws its first picture with MOSS-Image and lets it move in the same job |
+| `../cards/make_it_move/`, `../cards/between_two/`, `../cards/words_to_clip/` | the cards. The last one draws its first picture with MOSS-Image and lets it move in the same job. `draft-base` does so with the plain MOSS base, for whoever has that one or cannot reach Civitai; everything that moves in it is the graph of `draft` |
 | `../cards/writing/wan.md`, `wan_words.md` | how an AI writes for it |
 | `../desk/page/clip/` | the clip and its tools on the page |
 

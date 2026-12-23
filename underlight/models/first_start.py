@@ -9,7 +9,7 @@ from .model_list import bundle, files
 from .model_list import styles as styles_on
 from .choosing import RUNS, fit, fit_said
 from .folders import free, home, index, missing
-from .ready import SPARE, Plan, begin, described, plan, told_size
+from .ready import SPARE, Plan, begin, described, joined, plan, told_size
 
 LIKES = ("drawing", "photograph", "material", "painterly", "watercolour", "ink", "pencil", "flat", "print", "storybook", "retro", "lettering")
 _FOR = {
@@ -103,5 +103,4 @@ def _cost(planned: Plan, name: str) -> dict[str, int]:
 
 
 def _liked(call: Call, likes: set[str]) -> str:
-    joint = "、" if call.language in ("zh-Hans", "zh-Hant", "ja") else ", "
-    return call.say("models.why.liked", likes=joint.join(call.say(f"models.like.{like}") for like in LIKES if like in likes)) if likes else ""
+    return call.say("models.why.liked", likes=joined(call, (call.say(f"models.like.{like}") for like in LIKES if like in likes))) if likes else ""
