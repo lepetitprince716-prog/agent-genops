@@ -12,6 +12,7 @@ from .desk import Desk, Failed
 from .given import Given, filled
 
 _READY = "return !!document.body && !document.body.classList.contains('opening') && !!document.querySelector('.bag')"
+_STAGE = "return deep(document, '#put-away').some(seen)"
 _SAYS = "return deep(document, '.trouble, [role=alert]').filter(seen).map(one => one.innerText.trim()).filter(Boolean).join(' ')"
 _A_HAND = 0.6
 """Nobody types sooner after a press, and the table is still being laid."""
@@ -35,6 +36,8 @@ class PageDoor:
         try:
             self.browser.open(f"{self.desk.comfy.url}/underlight/?language=en{'#' + sheet if sheet else ''}")
             self.browser.until(_READY, seconds=30, what="the desk")
+            if self.browser.js(_STAGE):  # the desk begins where it was left, and a stage covers the envelopes
+                self.browser.press("#put-away")
             at = "the envelope"
             self.browser.press(f".bag.{card['envelope']} .opener")
             at = "the card"
@@ -68,7 +71,7 @@ class PageDoor:
         elif kind == "type":
             self.browser.type(selector, known["words"])
         else:
-            across, down, wide, high = self.browser.place(selector, seconds=40)
+            across, down, wide, high, *_ = self.browser.place(selector, seconds=40)
             left, top = across - wide / 2, down - high / 2
             if kind == "circle":
                 x0, y0, x1, y1 = more[0]

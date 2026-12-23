@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 from ...hub import places
-from .. import shelf
 from . import given, notes, report, same, seen
 from .browser import Browser
 from .chat import ChatDoor, Drawn
@@ -122,7 +121,7 @@ def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, 
     mine = same.kept(desk, note["sheet"], note["version"]) if note["state"] == "done" and not gets.do else None
     if page:
         job = page.pop("job", None)
-        yield page | (same.told(desk, mine, job, _lead(card, choice)) if mine and job else {})
+        yield page | (same.told(desk, mine, job) if mine and job else {})
     if browser and mine and "editor" in doors:
         try:
             its = EditorDoor(desk, browser).visit(note["sheet"], name)
@@ -130,11 +129,6 @@ def _visit(desk: Desk, chat: ChatDoor, browser: Browser | None, card: dict[str, 
             yield {"door": "editor", "state": "done", "said": its["said"], **same.told(desk, on_top, its)}
         except Failed as failed:
             yield {"door": "editor", **_failed(failed)}
-
-
-def _lead(card: dict[str, Any], choice: str) -> str:
-    draws = shelf.card(card.get("opens") or card["id"])
-    return draws.choice(choice).lead if choice else ""
 
 
 def _failed(failed: Failed) -> dict[str, Any]:

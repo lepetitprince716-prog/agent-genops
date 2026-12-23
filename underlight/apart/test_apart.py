@@ -12,7 +12,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.apart import parting, pile, stack, store, things
 from underlight.apart.things import Found, Thing
-from underlight.hub import operations, sheets
+from underlight.cards import drawing, pretend
+from underlight.hub import jobs, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.hub.texts import LANGUAGES
@@ -224,6 +225,20 @@ class ThingsTest(unittest.TestCase):
 
 
 class DeskTest(unittest.TestCase):
+    def test_what_fills_the_ground_behind_is_never_told_the_names_of_the_things(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            Image.new("RGB", (64, 64)).save(Path(folder) / "one.png")
+            things = [{"name": "jug", "box": [0.1, 0.1, 0.5, 0.5]}]
+            for door, idea in (("chat", ""), ("page", "IMG_2034"), ("page", "\u6c34\u58f6")):
+                call = Call("en", door, Places(*[Path(folder)] * 5, {}), pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : native"))
+                paper = sheets.new(call, "one")
+                sheets.add(call, paper.id, card="", choice="", picture="one.png", state="done", width=64, height=64)
+                with mock.patch.object(jobs, "start"), mock.patch.object(drawing.laying, "lay") as lay, mock.patch.object(drawing, "missing", return_value=[]):
+                    drawing.draw(call, {"card": "into_layers", "sheet": paper.id, "idea": idea, "settings": {"things": things}})
+                words = lay.call_args.args[3]
+                self.assertIn("no humans", words, (door, idea))
+                self.assertNotIn("jug", words)
+
     def test_a_wrong_box_is_told_in_every_language_with_its_repair(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             Image.new("RGB", (64, 64)).save(Path(folder) / "one.png")

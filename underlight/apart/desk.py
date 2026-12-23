@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, first_part, kind, loadable, on_top, shelf
-from ..circle import marks
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 from ..light.desk import before_lamps
@@ -34,6 +33,8 @@ def find_layers(
     wait: Annotated[bool, "Stay until they are found."] = True,
 ) -> Answer:
     """See which things of a picture come apart into layers, from the front to the back, before it is done. Look at the picture first, name every thing a person would want to move, and give a box for each."""
+    from ..circle import marks
+
     paper = sheets.read(call, sheet)
     found = before_lamps(paper, paper.version(version) if version else on_top(paper))
     wanted = _read(things, paper.id)
@@ -136,6 +137,7 @@ def _is_clear(file: Path) -> bool:
 @kind("things", in_picture=True, back=_back, words=_in_words)
 def _things(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The things somebody chose, or everything that stands out by itself."""
+    from ..circle import marks
     from .things import written
 
     chosen = _read(given or [], paper.id)

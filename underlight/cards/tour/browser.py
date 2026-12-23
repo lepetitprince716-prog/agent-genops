@@ -126,6 +126,7 @@ class Browser:
     def open(self, address: str) -> None:
         self.said = []
         self.ask("Page.navigate", url="about:blank")
+        self.ask("Storage.clearDataForOrigin", origin=address.split("/", 3)[0] + "//" + address.split("/", 3)[2], storageTypes="local_storage")
         self.ask("Page.navigate", url=address)
 
     def js(self, body: str, *given: Any) -> Any:
@@ -144,11 +145,13 @@ class Browser:
         return found
 
     def place(self, selector: str, seconds: float = 20) -> list[float]:
-        """The middle and the size of the first thing one can see and touch, once it stands still."""
+        """The middle and the size of the first thing one can see and touch, once it stands still, and a spot on it where nothing else lies over it."""
         look = """
         const one = deep(document, given[0]).find(one => seen(one) && !one.disabled); if (!one) return null
         one.scrollIntoView({ block: 'nearest' }); await new Promise(done => setTimeout(done, 120))
-        const box = one.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2, box.width, box.height]"""
+        const box = one.getBoundingClientRect(), spots = [.5, .15, .85, .3, .7].flatMap(down => [.5, .2, .8].map(across => [box.left + box.width * across, box.top + box.height * down]))
+        const free = spots.find(([x, y]) => { let hit = document.elementFromPoint(x, y); while (hit?.shadowRoot && hit !== one) { const inner = hit.shadowRoot.elementFromPoint(x, y); if (!inner || inner === hit) break; hit = inner } return hit && (one.contains(hit) || hit.contains(one) && !hit.matches('button')) })
+        return free && [box.left + box.width / 2, box.top + box.height / 2, box.width, box.height, ...free]"""
         before = None
         for _ in range(40):
             if (now := self.until(look, selector, seconds=seconds, what=selector)) == before:
@@ -157,7 +160,7 @@ class Browser:
         return now
 
     def press(self, selector: str, seconds: float = 20) -> None:
-        self.drag([self.place(selector, seconds)[:2]])
+        self.drag([self.place(selector, seconds)[4:]])
 
     def drag(self, path: list[list[float]]) -> None:
         """Down at the first place, over all the others, up at the last. One place alone is a press."""

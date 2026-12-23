@@ -5,10 +5,17 @@
  "make": {
   "idea": "Like late afternoon",
   "settings": {
-   "warmth": 0.6,
-   "contrast": 0.12,
-   "saturation": 0.2
+   "look": "afternoon"
   }
  },
- "page": [["press", ".look[data-id=afternoon]"], ["press", "#work .key"]]
+ "page": [
+  [
+   "press",
+   ".look[data-id=afternoon]"
+  ],
+  [
+   "press",
+   "#work .key"
+  ]
+ ]
 }

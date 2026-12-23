@@ -74,7 +74,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     if thing.says and given["written_by"] in ("", BY) and not given.get("wrote") and before and given["prompt"] == before.version.prompt:
         given["prompt"] = ""
     set_to, hold = _settings(call, chosen, choice, given, before, thing, held)
-    words = chosen.plain(given["prompt"]) or given["idea"]
+    words = chosen.plain(given["prompt"]) or _own_words(chosen, choice) or given["idea"]
     if not given["prompt"] and call.door != "page" and choice.writing:
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         now = {"words_now": before.version.prompt} if before else {}
@@ -91,7 +91,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     set_to |= wearing.fitted(call, choice, set_to, {**given, "model": choice.id})
     if held is None and same:
         _ask_first(call, chosen, choice, given, before, set_to, wearing.NAMES)
-    words = given["prompt"] or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
+    words = given["prompt"] or _own_words(chosen, choice) or chosen.plainly(choice, given["idea"], thing.says, set_to, paper)
     words = "\n".join(wearing.said(call, one, set_to, given["sheet"]) for one in (chosen.each(words) if given["prompt"] else chosen.spread(words, set_to)))
     if set_to.get("seed", 0) is None:
         set_to["seed"] = _seed(before, choice, words, {**thing.kept, **set_to})
@@ -110,6 +110,15 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
     told = {"sheet": paper.id, "version": version.id, **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
+
+
+def _own_words(card: shelf.Card, choice: shelf.Choice) -> str:
+    """What the graph of a card says to its model when the card asks nobody for words."""
+    recipe = card.recipe(choice) if choice.graph and "words" not in card.takes.values() else {}
+    for place in recipe.get("bind", {}).get("prompt", ()):
+        node, _, port = place.rpartition(".")
+        return card.graph(choice, {})[node]["inputs"][port]
+    return ""
 
 
 def _place_of(before: holding.Before | None, card: shelf.Card, idea: str) -> dict[str, Any]:

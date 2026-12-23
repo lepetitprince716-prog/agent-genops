@@ -58,7 +58,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
     def test_the_terminal_answers_without_any_other_package(self):
         done = subprocess.run([sys.executable, "-B", "-c", self.BARE, str(places.PACK / "cli.py"), "help"], capture_output=True, timeout=120, env={**os.environ, "PYTHONUTF8": "1"})
         self.assertEqual((done.returncode, done.stderr), (0, b""))
-        for name in ("open_desk", "add_to_comfyui", "check_computer"):
+        for name in ("open_desk", "add_to_comfyui", "check_computer", "find_layers"):
             self.assertIn(name, done.stdout.decode("utf-8"))
 
 
