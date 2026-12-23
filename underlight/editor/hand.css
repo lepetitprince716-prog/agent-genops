@@ -28,7 +28,6 @@
 .lg-node:has(.ul-words) [data-testid=node-widgets] { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); grid-template-rows: minmax(120px, 1fr); align-content: start; gap: 2px 32px; margin: 0 24px; }
 .lg-node:has(.ul-words) [data-widget-type=underlight] { grid-column: 1 / -1; margin-inline: 0 !important; }
 .lg-node:has(.ul-words) [data-widget-name=underlight_kind] { grid-column: 1 / -1; }
-.lg-node:has(.ul-words) [data-widget-type=underlight]:has(.ul-why):not(:has(.ul-why p)) { grid-column: span 1 / -1; }
 .lg-node:has(.ul-words) [data-widget-name=underlight_give_back] button { justify-content: flex-start; width: auto; justify-self: start; border-radius: 0; border-bottom: 2px solid var(--ul-mark); padding: 0; font-weight: 500; }
 
 /* ComfyUI's own rows there and on the parts inside: the name at the left, the number at the right, large enough to be read. */
@@ -47,12 +46,13 @@
 
 .ul-hand, .ul-act { font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; color: var(--node-foreground); }
 .ul-hand [hidden], .ul-act[hidden] { display: none !important; }
-.ul-hand button, .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-.ul-hand :focus-visible, .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
+.ul-hand button:where(:not(.knobs *)), .ul-act { margin: 0; border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.ul-hand :focus-visible:where(:not(.knobs *)), .ul-act:focus-visible { outline: 2px solid var(--ul-picture); outline-offset: 3px; }
 .ul-words { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
 .lg-node .ul-hand textarea { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font-family: inherit; resize: none; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; overflow-wrap: break-word; box-shadow: none; }
 
 .ul-slip { position: relative; flex: none; padding: 18px 22px 20px; border-radius: 2px; background: var(--ul-grain, none), var(--ul-yellow, var(--ul-you)); background-blend-mode: soft-light, normal; color: var(--ul-youink); box-shadow: 0 1px 2px rgb(20 40 44 / .3), 0 10px 16px -10px rgb(20 40 44 / .5); }
+:root[data-ul-pane] .ul-slip:not(.ul-fresh) { padding: 9px 16px 11px; }
 /* Words that go on below the edge of the slip fade there, so that no line is cut through. */
 .ul-slip textarea { mask-image: linear-gradient(#000 0 0); }
 .ul-slip.ul-more:not(:focus-within) textarea { mask-image: linear-gradient(#000 calc(100% - 30px), #0000); }
@@ -88,19 +88,6 @@
 .ul-values .ul-mine { padding: 0 6px; margin: 0 -6px; border-radius: 2px; background: var(--ul-yellow); color: var(--ul-youink); }
 
 .ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
-.lg-node [data-widget-type=underlight]:has(.ul-why) { order: 8; }
-.lg-node [data-widget-type=underlight]:has(.ul-empty) { display: none !important; }
-:root:not([data-ul-values]) .lg-node :is(.ul-at-once, .ul-usual) { display: none; }
-:root:not([data-ul-values]) .lg-node [data-widget-type=underlight]:has(.ul-why):not(:has(.ul-why p)) { display: none !important; }
-.ul-why { padding-top: 0; font-size: 15px; }
-.ul-why p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; }
-.ul-why b { font-weight: 500; font-variant-numeric: tabular-nums; }
-.ul-why span { color: var(--muted-foreground); }
-.ul-why .ul-row { min-height: 0; }
-.ul-at-once { display: flex; margin-left: auto; }
-.ul-hand .ul-at-once .ul-opt { height: 36px; justify-content: center; padding: 0 14px; }
-.ul-hand .ul-at-once .ul-pick span { color: var(--node-foreground); }
-.ul-usual { border-bottom: 2px solid var(--ul-mark) !important; }
 
 .ul-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
 .ul-shapes { display: flex; flex: 0 1 auto; margin-left: -10px; }

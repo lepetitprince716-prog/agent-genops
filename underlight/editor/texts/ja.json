@@ -16,7 +16,7 @@
  "editor.own": "設定",
  "editor.own.away": "しまう",
  "editor.swap": "絵を変える",
- "editor.inside": "中を見る",
+ "editor.inside": "ノードを見る",
  "editor.saved": "ファイルを見る",
  "editor.steps": "{count} ステップ",
  "editor.seconds_left": "あと {n} 秒",

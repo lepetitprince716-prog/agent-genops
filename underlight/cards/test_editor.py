@@ -69,7 +69,7 @@ class Editor(unittest.TestCase):
 
 
 STAGE = {
-    "page.js": "globalThis.document = globalThis.window = new EventTarget(); globalThis.setInterval = () => 0",
+    "page.js": "globalThis.document = globalThis.window = Object.assign(new EventTarget(), { documentElement: { dataset: {} } }); globalThis.setInterval = () => 0",
     "app.js": "export const app = { graph: null, canvas: { setDirty() {} }, extensionManager: { workflow: { openWorkflows: [] } }, loadGraphData: async document => { globalThis.lay(document) } }",
     "api.js": "export const api = new EventTarget()",
     "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key, hear = () => {}",
@@ -162,6 +162,30 @@ api.dispatchEvent(new Event('reconnected'))
 await new Promise(done => setTimeout(done, 50))
 console.log(JSON.stringify([asked.at(-1)[0], steps, yellow, live.values().steps.why]))""")
         self.assertEqual(said, ["read_sheet", 12, [], "finer"])
+
+    def test_the_sheet_is_not_laid_anew_for_other_rulers_while_ours_stand(self):
+        laid = """
+await opens('abcd', 'v1')
+document.documentElement.dataset.ulKnobs = %s
+const before = asked.length
+await live.follow({ id: 'abcd', now: 'v1', turns: 2, outside: ['seed'], versions: [top] })
+await new Promise(done => setTimeout(done, 200))
+console.log(JSON.stringify([asked.slice(before).map(([name]) => name), live.values().steps.outside, live.values().seed.outside]))"""
+        self.assertEqual(self.played(laid % "''"), [[], False, True])
+        self.assertEqual(self.played(laid.replace("document.documentElement.dataset.ulKnobs = %s", ""))[0], ["lay_sheet"])
+
+    def test_a_strength_goes_to_every_half_of_a_model_and_words_have_none(self):
+        said = self.played("""
+await opens('abcd', 'v1')
+const field = value => ({ name: 'strength_model', value }), mark = app.graph.extra.underlight
+const fields = [field(.8), field(.8), field(.5)]
+fields.forEach((one, place) => app.graph.nodes.push({ id: 11 + place, widgets: [one] }))
+app.graph.getNodeById = id => app.graph.nodes.find(node => String(node.id) === id)
+mark.parts = { 11: 'style_1_high', 12: 'style_1_low', 13: 'style_2' }
+mark.settings.styles = [{ name: 'words' }, { name: 'ink', strength: .8 }, { name: 'oil', strength: .5 }]
+live.turn({ styles: [{ name: 'words' }, { name: 'ink', strength: .6 }, { name: 'oil', strength: .5 }] })
+console.log(JSON.stringify([fields.map(({ value }) => value), live.values().styles.value.map(style => style.strength ?? null)]))""")
+        self.assertEqual(said, [[0.6, 0.6, 0.5], [None, 0.6, 0.5]])
 
     def test_a_picture_that_is_finished_arrives_though_nothing_else_is_new(self):
         said = self.played("""

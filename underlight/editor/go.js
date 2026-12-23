@@ -15,12 +15,14 @@ import { shield, slipField } from './words.js'
 
 const STOP_AGAIN = 400, STOP_TRIES = 15
 
-const key = h('button', { type: 'button', className: 'ul-key', onclick: press })
-const row = h('div', { className: 'ul-row' }, shapes, key), foot = h('div', { className: 'ul-hand ul-foot' }, quiet, line, row)
+/** The one button. The rulers take it to their own foot while they stand. */
+export const key = h('button', { type: 'button', className: 'ul-key', onclick: press })
+const row = h('div', { className: 'ul-row' }, shapes, key)
+export const foot = h('div', { className: 'ul-hand ul-foot' }, quiet, line, row)
 shield(foot)
 
 /** A card that needs no words, such as one for light, has its button on the sheet with its values. */
-const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : sheets().find(({ node, role }) => role === 'numbers' && node.subgraph)
+export const wordless = () => said() || !markOf(front()) || app.canvas.graph !== front() ? null : sheets().find(({ node, role }) => role === 'numbers' && node.subgraph)
 
 /** The one next thing: what the button says and what it does. */
 function next() {
@@ -84,6 +86,7 @@ function show() {
   // Without shapes the values stand where those would, so that the foot is one row.
   const beside = shapes.hidden ? row : foot
   if (quiet.parentElement !== beside) beside.prepend(quiet)
+  if (!('ulKnobs' in document.documentElement.dataset) && key.parentElement !== row) row.append(key)
   if (key.textContent !== its.word) key.textContent = its.word
   key.lang = language()
   key.classList.toggle('ul-getting', Boolean(its.going))

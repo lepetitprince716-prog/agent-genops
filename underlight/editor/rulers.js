@@ -1,0 +1,155 @@
+import { panel } from '/underlight/page/knobs/panel.js'
+import { holdBefore } from './developing.js'
+import { foot, key, wordless } from './go.js'
+import { openValues } from './head.js'
+import { ask, hear, language, say } from './hub.js'
+import { allTold, heed, layOut, outside, turn, values } from './live.js'
+import { follow, moment } from './moment.js'
+import { layAgain } from './place.js'
+import { said, step } from './said.js'
+import { current, facts, fields, giveBack, lay } from './sheet.js'
+import { sheets, standing } from './table.js'
+
+const page = document.documentElement, SIDES = ['width', 'height'], NOT_COMPARED = ['prompt', 'idea', 'model'], ASKED_AGAIN = 1500, LONGEST = 120
+for (const href of ['/underlight/page/knobs/knobs.css', new URL('./rulers.css', import.meta.url)]) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }))
+
+const acts = new Set()
+/** The panel hears of everything: values, the run, and what this door finds out by asking. */
+const tell = () => { stand(); for (const act of acts) act() }
+
+/** What `knobs_of` said last, and for what. Something new is asked when no picture is on its way, so that its seconds are known. */
+let told = null, asked = ''
+const drawing = () => moment().phase === 'drawing'
+const turnedTo = () => Object.fromEntries(Object.entries(values()).filter(([, its]) => its.turned).map(([name, its]) => [name, its.value]))
+async function askKnobs() {
+  const mark = current()
+  if (!mark?.card || !facts()) return
+  const { version, card } = mark, sheet = version ? mark.sheet : '', model = values().model?.value ?? mark.choice
+  const key = JSON.stringify([language(), sheet, version, card, model, mark.settings.styles?.map(({ name }) => name), facts().back, turnedTo()])
+  if (key === asked || (drawing() && told?.card === card && told.model === model)) return
+  asked = key
+  try {
+    const answer = await ask('knobs_of', { sheet, card, model, ...!version && { settings: turnedTo() } })
+    if (key !== asked) return
+    told = { ...answer, card, model }
+  } catch (error) {
+    if (key !== asked) return
+    if (!error.trouble) return void setTimeout(() => { if (key === asked) asked = '', askKnobs() }, ASKED_AGAIN)
+    told = null
+  }
+  tell()
+}
+const askAgain = () => { asked = ''; askKnobs() }
+
+/** Only what has a field in this file can be turned here, or it would change nothing. */
+const isHere = knob => knob.id === 'size' ? SIDES.every(side => fields(side).length) : knob.style ? values().styles !== undefined : knob.id === 'model' || fields(knob.id).length > 0
+function knobs() {
+  if (!told || told.card !== current()?.card) return null
+  return { ...told, knobs: told.knobs.filter(isHere) }
+}
+
+/** The sheets as the desk has them, for the picture that lay on top before. */
+const papers = new Map(), last = new Map()
+let lies = {}
+const canCompare = version => version?.state === 'done' && version.picture && version.pieces?.length < 2 && version.card === current()?.card
+function keep(paper) {
+  papers.set(paper.id, paper)
+  const top = paper.versions.find(({ id }) => id === paper.now)
+  if (!canCompare(top) || (lies.sheet === paper.id && lies.version === top.id)) return
+  if (lies.sheet === paper.id) last.set(paper.id, lies.version)
+  lies = { sheet: paper.id, version: top.id }
+}
+async function askPaper() {
+  const { sheet, version } = current() ?? {}
+  if (!sheet || !version || papers.get(sheet)?.versions.some(({ id }) => id === version)) return
+  keep(await ask('read_sheet', { sheet }).catch(() => ({ id: sheet, versions: [] })))
+  tell()
+}
+
+export const topOf = () => { const paper = papers.get(current()?.sheet); return paper?.versions.find(({ id }) => id === paper.now) }
+function versionBefore() {
+  const paper = papers.get(current()?.sheet), version = topOf()
+  if (!version) return null
+  const known = paper.versions.find(({ id }) => id === last.get(paper.id))
+  if (canCompare(known) && known !== version) return known
+  return paper.versions.slice(0, paper.versions.indexOf(version)).reverse().find(canCompare) ?? null
+}
+
+export const pictureAt = (version, file, more = {}) => `/underlight/picture/${current().sheet}/${version}?${new URLSearchParams({ ...more, file })}`
+function before() {
+  const version = topOf(), other = canCompare(version) && versionBefore()
+  if (!other) return null
+  const names = Object.keys({ ...other.settings, ...version.settings }).filter(name => !NOT_COMPARED.includes(name) && (values()[name] || told?.knobs.some(({ id }) => id === name)))
+  const was = Object.fromEntries(names.filter(name => JSON.stringify(version.settings[name]) !== JSON.stringify(other.settings[name])).map(name => [name, other.settings[name]]))
+  if (version.choice !== other.choice) was.model = other.choice
+  if (version.prompt !== other.prompt) was.idea = other.idea
+  return { version: other.id, picture: pictureAt(other.id, other.picture, { width: 640 }), was }
+}
+
+const isReady = () => !drawing() && canCompare(topOf()) && topOf().id === current().version
+export const isPlain = () => Boolean(current()?.version && facts()) && (said()?.prompt ?? facts().words) === facts().words && !values().model?.turned
+
+export const door = {
+  say, knobs, values, layOut, outside, before,
+  heed(act) { acts.add(act); act(); return () => acts.delete(act) },
+  turn({ model, ...given }, { still }) {
+    if (model && !current().version) return void lay({ model })
+    turn({ ...given, ...model && { model } }, { still })
+  },
+  letGo() { step(); askKnobs() },
+  giveBack,
+  putBefore() { const other = versionBefore(); return other && ask('put_on_top', { sheet: current().sheet, version: other.id }) },
+  holdBefore: on => holdBefore(on && before()?.picture),
+  // where a picture takes a moment only, the word stays while it is drawn, or it would blink with every turn
+  canTryFive: () => isPlain() && (Boolean(told?.takes.quick) || isReady()),
+  async tryFive(setting, style = '', given = []) {
+    await allTold()
+    for (let left = LONGEST; left && !isReady(); left--) await new Promise(done => setTimeout(done, 100))
+    await ask('try_values', { setting, sheet: current().sheet, ...style && { style }, ...given.length && { values: given } })
+  },
+  isDrawing: drawing,
+  async drawAtOnce(on) {
+    if (told) told = { ...told, takes: { ...told.takes, at_once: on } }
+    tell()
+    await ask('draw_at_once', { on })
+  },
+  key: () => key
+}
+
+let rows = null
+const cover = document.head.appendChild(document.createElement('style'))
+
+/** The panel stands where the values are open and somebody has said what can be turned. Only then ComfyUI's own rows for the same values are away. */
+function stand() {
+  const now = page.dataset.underlight && (said() ? 'ulValues' in page.dataset && said() : wordless()), stands = Boolean(now && knobs()?.knobs.length)
+  if (stands === 'ulKnobs' in page.dataset && !stands) return
+  const names = stands ? [...knobs().knobs.flatMap(({ id }) => id === 'size' ? [...SIDES, 'shape'] : [id]), 'model'] : []
+  const places = names.flatMap(name => { const its = fields(name)[0]; return its ? sheets().filter(({ node }) => node.widgets?.includes(its)).map(({ node }) => [node.id, its.name]) : [] })
+  const away = stands ? [...places, ...['kind', 'shape', 'give_back'].map(name => [now.node.id, `underlight_${name}`])] : []
+  const text = away.map(([node, name]) => `:root[data-underlight-sheet] .lg-node[data-node-id="${node}"] [data-widget-name="${CSS.escape(String(name))}"] { display: none; }`).join('\n')
+  if (cover.textContent !== text) cover.textContent = text
+  if (stands === 'ulKnobs' in page.dataset) return
+  if (stands) {
+    rows ??= panel(door)
+    if (rows.parentElement !== foot) foot.append(rows)
+  }
+  page.toggleAttribute('data-ul-knobs', stands)
+  layAgain()
+}
+
+heed(() => { askKnobs(); tell() })
+follow(() => { askKnobs(); askPaper(); tell() })
+new MutationObserver(tell).observe(page, { attributes: true, attributeFilter: ['data-ul-values', 'data-underlight-sheet'] })
+hear(news => {
+  if (news.kind === 'sheet' && news.sheet.id === current()?.sheet) keep(news.sheet), tell()
+  if (news.kind === 'settings') askAgain()
+  if (news.kind !== 'turned' || news.sheet !== current()?.sheet) return
+  // What an AI lays out or turns is seen at once.
+  if (Object.values(news.turned).some(({ by }) => by !== 'person') || String(news.outside) !== String(facts()?.outside)) openValues()
+})
+standing((all, why) => {
+  if (why === 'left') return stand()
+  askKnobs()
+  askPaper()
+  tell()
+})

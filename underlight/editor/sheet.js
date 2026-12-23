@@ -25,12 +25,45 @@ export function widget(name) {
   }
 }
 
+/** The node of a part, at any depth: `2:2105:2021`. */
+function nodeOf(part) {
+  const path = Object.entries(current().parts ?? {}).find(([, name]) => name === part)?.[0].split(':') ?? []
+  let node = null
+  for (let graph = root(); graph && path.length; graph = node?.subgraph) node = graph.getNodeById(path.shift())
+  return path.length ? null : node
+}
+
+/** Every field a value stands in: the one outside, or those inside that it goes to. */
+export function fields(name) {
+  const outside = widget(name)
+  if (outside) return [outside.widget]
+  return (current()?.recipe.bind?.[name] ?? []).map(place => {
+    const [part, field] = place.split('.')
+    return nodeOf(part)?.widgets?.find(each => each.name === field)
+  }).filter(Boolean)
+}
+
+/** For each worn style the fields of its strength. A model in two halves wears each style twice, and one that is only words has none. */
+export function strengths() {
+  const parts = Object.values(current()?.parts ?? {})
+  let number = 0
+  return (current()?.settings.styles ?? []).map(style => {
+    if (!('strength' in style)) return []
+    const name = `style_${++number}`
+    return parts.filter(part => part === name || part.startsWith(`${name}_`)).map(part => nodeOf(part)?.widgets?.find(({ name }) => name === 'strength_model')).filter(Boolean)
+  })
+}
+
+/** The worn styles with the strengths that stand in ComfyUI's fields. */
+export const worn = () => strengths().map(([field], place) => ({ ...current().settings.styles[place], ...field && { strength: field.value } }))
+
 /** The settings that stand on the sheet as fields. A sheet from before the dials has words for them instead. */
-const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => widget(name))
+const onSheet = () => [...(facts()?.dials ?? []), 'shape', 'how_much', 'seed'].filter(name => fields(name).length)
 
 function values() {
   const settings = { ...current().settings }
-  for (const name of onSheet()) settings[name] = widget(name).widget.value
+  for (const name of onSheet()) settings[name] = fields(name)[0].value
+  if (settings.styles?.length) settings.styles = worn()
   return { words: widget('prompt')?.widget.value ?? '', model: current().choice, settings }
 }
 
@@ -91,8 +124,7 @@ function addChoices(mark) {
 /** Turn dials from outside, as if the person had. */
 export function put(settings) {
   for (const [name, value] of Object.entries(settings)) {
-    const its = widget(name)?.widget
-    if (its) its.value = value
+    for (const its of fields(name)) its.value = value
   }
   app.canvas.setDirty(true, true)
   refresh()
@@ -129,7 +161,7 @@ async function letGo(wanted) {
 }
 
 /** Another model starts from its own values. Only what the person holds goes along. */
-async function lay({ model, settings = {} }) {
+export async function lay({ model, settings = {} }) {
   const now = values(), mark = current(), was = free()
   const mine = onSheet().filter(name => facts()?.touched.includes(name) || was[name] !== now.settings[name])
   if (mark.version) return turn({ model: model ?? now.model })
@@ -179,6 +211,6 @@ export function beforeRun() {
 
 /** Another picture of the same, also where the person holds the number of this one. */
 export function anotherSeed() {
-  const its = widget('seed')
-  if (its) notByHand(() => quietly(() => { its.widget.value = Math.floor(Math.random() * 2 ** 48) }))
+  const its = fields('seed'), seed = Math.floor(Math.random() * 2 ** 48)
+  if (its.length) notByHand(() => quietly(() => its.forEach(field => { field.value = seed })))
 }

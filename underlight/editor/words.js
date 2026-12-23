@@ -7,7 +7,7 @@ import { note } from './slip.js'
 import { standing } from './table.js'
 import { changedWords } from './yellow.js'
 
-const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]], OPEN = 260
+const FRESH = [[32, 50], [28, 44], [20, 32]], WRITTEN = [[28, 44, 2], [20, 32, 3], [16, 26, 6]], BESIDE = [[24, 36, 1], [20, 30, 2], [16, 26, 6]], OPEN = 260
 
 export const slipField = h('textarea', { spellcheck: false, rows: 1 })
 const prompt = h('textarea', { spellcheck: false, rows: 1, lang: 'en' })
@@ -43,7 +43,7 @@ shield(words)
 function fit(fresh) {
   slipField.style.height = fresh ? '100%' : '0'
   const room = fresh ? slipField.clientHeight : 0
-  for (const [size, line, lines] of fresh ? FRESH : WRITTEN) {
+  for (const [size, line, lines] of fresh ? FRESH : 'ulPane' in document.documentElement.dataset ? BESIDE : WRITTEN) {
     Object.assign(slipField.style, { fontSize: `${size}px`, lineHeight: `${line}px` })
     const high = fresh ? room : lines * line
     if (slipField.scrollHeight <= high + 1) break

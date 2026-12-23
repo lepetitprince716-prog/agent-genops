@@ -297,15 +297,22 @@ document.addEventListener('pointerover', event => under(event) && findBefore(fro
 document.addEventListener('pointerdown', event => {
   const place = event.button === 0 && under(event), address = place && runOf(front()).before
   if (!address) return
-  const its = paperOn(place)
-  its.before.src = address
-  press = { its, x: event.clientX, y: event.clientY, due: setTimeout(() => {
-    if (!lay(its)) return
-    Object.assign(its.view.style, { left: 0, top: 0, width: '100%', height: '100%' })
-    its.box.dataset.before = ''
-    left.textContent = say('editor.the_one_before')
-  }, PRESSED) }
+  press = { its: paperOn(place), x: event.clientX, y: event.clientY, due: setTimeout(() => lift(press.its, address), PRESSED) }
 }, { capture: true, passive: true })
+function lift(its, address) {
+  its.before.src = address
+  if (!lay(its)) return
+  Object.assign(its.view.style, { left: 0, top: 0, width: '100%', height: '100%' })
+  its.box.dataset.before = ''
+  left.textContent = say('editor.the_one_before')
+}
+/** The picture at this address lies on the sheet until it is called without one, or until the finger is up. */
+export function holdBefore(address) {
+  const place = address && worn() && !isInner(app.canvas.graph) && givesOf(sheets())
+  if (!place) return release()
+  press = { its: paperOn(place) }
+  lift(press.its, address)
+}
 function release() {
   if (!press) return
   clearTimeout(press.due)
@@ -313,5 +320,5 @@ function release() {
   press = null
   look()
 }
-document.addEventListener('pointermove', event => press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4 && release(), { capture: true, passive: true })
+document.addEventListener('pointermove', event => press?.due && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4 && release(), { capture: true, passive: true })
 for (const over of ['pointerup', 'pointercancel']) document.addEventListener(over, release, { capture: true, passive: true })

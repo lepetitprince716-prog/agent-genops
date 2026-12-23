@@ -3,7 +3,7 @@ import { api } from '/scripts/api.js'
 import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
 import { showPicture } from './moment.js'
-import { current, facts, keep, open, refresh, widget } from './sheet.js'
+import { current, facts, fields, keep, open, refresh, strengths, widget, worn } from './sheet.js'
 import { front, quietly, standing } from './table.js'
 
 const PERSON = 'person', WORDS = ['idea', 'prompt'], TYPED = 700, LOOK = 250
@@ -31,37 +31,18 @@ const table = hands({
 let last = null
 const isKept = () => Boolean(current()?.version && facts()?.on_top) && current() === last
 
-/** The node of a part, at any depth: `2:2105:2021`. */
-function nodeOf(part) {
-  const path = Object.entries(current().parts ?? {}).find(([, name]) => name === part)?.[0].split(':') ?? []
-  let node = null
-  for (let graph = front(); graph && path.length; graph = node?.subgraph) node = graph.getNodeById(path.shift())
-  return path.length ? null : node
-}
-
-function fields(name) {
-  const outside = widget(name)
-  if (outside) return [outside.widget]
-  return (current().recipe.bind?.[name] ?? []).map(place => {
-    const [part, field] = place.split('.')
-    return nodeOf(part)?.widgets?.find(each => each.name === field)
-  }).filter(Boolean)
-}
-
-const strengths = () => (current().settings.styles ?? []).map((style, i) => nodeOf(`style_${i + 1}`)?.widgets?.find(({ name }) => name === 'strength_model'))
-
 /** The names of the values of this sheet that are one number, word or switch. */
 const names = () => Object.keys(current().recipe.bind ?? {}).filter(name => !WORDS.includes(name) && plain(current().settings[name]) && fields(name).length)
 
 function onCanvas() {
   const mark = current(), now = Object.fromEntries(names().map(name => [name, fields(name)[0].value]))
   const prompt = String(fields('prompt')[0]?.value ?? '')
-  if (mark.settings.styles?.length) now.styles = mark.settings.styles.map((style, i) => 'strength' in style ? { ...style, strength: strengths()[i]?.value ?? style.strength } : style)
+  if (mark.settings.styles?.length) now.styles = worn()
   return { ...now, prompt, idea: mark.idea ?? prompt }
 }
 
 function set(name, value) {
-  if (name === 'styles') return value.forEach((style, i) => { const its = strengths()[i]; if (its && its.value !== style.strength) turnField(its, style.strength) })
+  if (name === 'styles') return strengths().forEach((its, place) => its.forEach(field => value[place]?.name === current().settings.styles[place].name && turnField(field, value[place].strength)))
   for (const field of fields(name)) turnField(field, value)
 }
 
@@ -116,7 +97,7 @@ function show(answered) {
   const model = turned.model?.to ?? laid.drew_with
   const dressed = ['styles', 'base'].some(name => turned[name] && !same(bare(turned[name].to), bare(current().settings[name])))
   const undressed = laid.dressed && !turned.styles && !turned.base
-  if (model !== current().choice || !same(outside, laid.outside) || dressed || undressed) return soon(relay)
+  if (model !== current().choice || (!same(outside, laid.outside) && !rulersStand()) || dressed || undressed) return soon(relay)
   note()
   readHand()
   // While somebody else's hand is still moving the step of undo waits for it. Then it is one.
@@ -133,6 +114,9 @@ function place(turned, how) {
 }
 
 const bare = worn => Array.isArray(worn) ? worn.map(({ strength, ...style }) => style) : worn
+
+/** While our rulers stand on the sheet nobody sees which of ComfyUI's own rows lie outside. The file gets the new ones the next time it is opened, and no sheet blinks for them now. */
+const rulersStand = () => 'ulKnobs' in document.documentElement.dataset
 
 let waiting = 0
 /** Laying the sheet anew takes its fields away, so it waits until no hand is on them. */
@@ -170,7 +154,7 @@ function shows(top) {
   showPicture(current().shown)
 }
 
-const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
+const built = ({ card, choice, parts, recipe, settings }) => ({ card, choice, parts, bind: recipe.bind, cards: rulersStand() ? [] : Object.values(recipe.cards ?? {}).map(({ show }) => show), worn: [bare(settings.styles), settings.base] })
 
 /** A new version that is built like the one in front is taken over where it lies, value by value; what the person turned meanwhile stays theirs. */
 async function arrive(sheet, top) {
@@ -189,7 +173,7 @@ async function arrive(sheet, top) {
   const before = onCanvas(), known = table.news(), turned = known.version === id && known.turns > laid.turns ? known.turned : laid.turned
   keep(laid)
   quietly(() => {
-    const { idea, prompt, ...rest } = its
+    const { idea, prompt, recipe, ...rest } = its // the rows on the canvas are still those of the recipe it was laid by
     Object.assign(mark, rest, { older: null, idea: before.idea, prompt: before.prompt })
     seen = onCanvas()
   })
@@ -246,7 +230,7 @@ export function notByHand(act) {
 export function values() {
   if (!current() || !facts()) return {}
   const { turned } = table.news(), now = onCanvas(), from = start(), shown = current().recipe.cards ?? {}
-  const lies = new Set(Object.values(shown).flatMap(({ show = [] }) => show.map(({ control }) => control)))
+  const lies = new Set(outside() ?? Object.values(shown).flatMap(({ show = [] }) => show.map(({ control }) => control)))
   return Object.fromEntries(Object.entries({ ...now, model: current().choice }).map(([name, value]) => {
     const its = turned[name], was = its ? its.was : name === 'model' ? value : from[name], mine = table.own(name)
     return [name, { value: mine?.value ?? value, was, by: mine ? PERSON : its?.by ?? '', why: mine ? '' : its?.why ?? '', held: Boolean(mine) || facts().touched.includes(name), turned: Boolean(its || mine) || !same(value, was), outside: lies.has(name) }]
@@ -265,6 +249,14 @@ export function turn(given, { still = false } = {}) {
 
 /** Exactly these lie on the sheet to be turned. None: those of the card. */
 export const layOut = names => table.layOut(names?.length ? names : ['usual'])
+/** What somebody laid out here, or null for what the card brings. */
+export const outside = () => isKept() && table.news().sheet === current().sheet ? table.news().outside : facts()?.outside ?? null
+
+/** Until the server knows everything this page's own hand has turned. */
+export async function allTold() {
+  readHand()
+  for (let left = 60; left && table.names().length; left--) await new Promise(done => setTimeout(done, 50))
+}
 
 /** `act(values)` now and whenever a value has changed. Returns a function that ends it. */
 export function heed(act) {

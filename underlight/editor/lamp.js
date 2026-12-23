@@ -6,9 +6,10 @@ const HEAD = 24, STRENGTH = { rest: 1, broken: 1, drawing: .85, done: .5 }, REAC
 const lamp = Object.assign(document.createElement('div'), { className: 'ul-lamp' })
 let last = '', lit = null
 
-/** Where the work is, else the finished picture, else where one writes. */
+/** Where the work is, else the finished picture, else where one writes. Beside a chat the rulers keep the light: it would jump to and fro with every turn of them. */
 function wanted(all) {
   const { phase, at, preview } = moment(), by = role => all.find(sheet => sheet.role === role)
+  if (page.hasAttribute('data-ul-pane') && page.hasAttribute('data-ul-knobs') && !page.hasAttribute('data-ul-inside') && (by('writes') ?? by('numbers'))) return by('writes') ?? by('numbers')
   if (phase !== 'drawing') last = ''
   else if (at) last = at
   return (phase === 'drawing' && ((preview && !page.hasAttribute('data-ul-inside') && by('gives')) || sheetAt(last))) || by(phase === 'done' ? 'gives' : 'writes') || by('numbers') || all[0]
@@ -93,3 +94,4 @@ standing((all, why) => {
   for (const { element } of all) if (element) moved.observe(element, { attributes: true, attributeFilter: ['style'] }), grown.observe(element)
 })
 follow(light)
+new MutationObserver(light).observe(page, { attributes: true, attributeFilter: ['data-ul-knobs'] })

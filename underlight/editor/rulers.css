@@ -1,0 +1,15 @@
+.lg-node :is(.ul-foot, .ul-before), .lg-node > .knob-pair {
+  --knob-paper: var(--ul-paper); --knob-text: var(--ul-text); --knob-quiet: var(--ul-quiet); --knob-mark: var(--ul-mark); --knob-tick: var(--ul-tick);
+  --knob-yellow: var(--ul-yellow); --knob-youink: var(--ul-youink); --knob-key: var(--ul-key);
+}
+:root:not([data-ul-knobs]) .ul-foot > .knobs, :root[data-ul-knobs] .ul-foot > .ul-row { display: none; }
+
+.lg-node [data-widget-type=underlight]:has(.ul-before) { order: 9; margin: 0 !important; }
+/* Beside a chat the rulers follow the words at once. */
+:root[data-ul-pane][data-ul-knobs] .lg-node:has(.ul-words):not(:has(.ul-fresh)) {
+  & [data-testid=node-widgets] { grid-template-rows: minmax(54px, 1fr); }
+  & [data-widget-type=underlight]:has(.ul-words) { min-height: 54px !important; }
+}
+/* A print of its own under the rulers, which hangs on the sheet of the picture and lies in the same light. */
+.lg-node > .knob-pair { position: absolute !important; z-index: 1; border-radius: 3px; overflow: hidden; background: var(--ul-grain, none), var(--ul-paper); background-blend-mode: soft-light, normal; box-shadow: 0 10px 26px var(--ul-shadow); font: 400 16px/24px var(--font-inter), 'Microsoft YaHei UI', sans-serif; }
+.lg-node > .knob-pair.knob-bare { visibility: hidden; }

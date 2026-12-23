@@ -14,7 +14,7 @@
 | `place.js` | measures the sheets, lays them by the plan and brings them into view |
 | `places.js` | the places the file keeps, and what the person arranged |
 | `pane.js` | a narrow window beside a chat: ComfyUI's bars away, a way out and a way to draw at the top |
-| `lamp.js`, `lamp.css` | which one sheet is lit, the light under it, and the side it comes from on all others |
+| `lamp.js`, `lamp.css` | which one sheet is lit (beside a chat the one with the rulers), the light under it, and the side it comes from on all others |
 | `arrows.js`, `ways.js`, `drawing.css` | one arrow between two sheets instead of ComfyUI's lines, and dots only where one points or pulls |
 | `inside.js`, `inside.css` | an opened sheet: its ground and tabs, the way further in, the values that reach each part, the pictures that go in and come out |
 | `developing.js`, `stages.js`, `drawing.css` | the picture that comes up on its sheet, the pencil line over it, the seconds, and the picture before |
@@ -28,7 +28,8 @@
 | `trouble.js` | a missing model, a download, a picture that failed: one line above the button, with its repair |
 | `slip.js`, `yellow.js` | a note under the slip with ways out, the letter for an AI and its answer, and yellow for what the person changed |
 | `live.js` | what the person or an AI turns, before it is drawn: `values`, `turn`, `heed`, `layOut`; a new version joins with it |
-| `why.js` | who turned a value and what for; letting go draws |
+| `rulers.js`, `rulers.css` | what one turns: the door of `/underlight/page/knobs/` to a sheet in ComfyUI. Its panel stands at the foot in place of ComfyUI's rows |
+| `before.js` | the picture before, under the rulers where there is room, else as a strip under the new one |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
 | `ruler/` | measures an open workflow against the look we want |
 
@@ -71,7 +72,7 @@ standing(sheets => {
 })
 ```
 
-For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (1100 px wide or less) and `data-ul-inside` (the name of the opened sheet) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
+For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phase`, `data-ul-pane` (1100 px wide or less) and `data-ul-inside` (the name of the opened sheet), `data-ul-values` (the values are open) and `data-ul-knobs` (our rulers stand) on `<html>`; `data-ul-developing` on the sheet whose picture is being drawn. All of them are gone when a file of somebody else is in front.
 
 ## What one writes and presses
 
@@ -80,7 +81,9 @@ For a style sheet: `data-ul-role` and `data-ul-lit` on `.lg-node`; `data-ul-phas
 - **Idea and prompt.** `idea` is the person's sentence, `prompt` the text the model gets. As long as nobody wrote a prompt, the sentence stands in it, between what the model wants around it (`lead`). When the sentence changes after a prompt was written, the prompt goes to `older`, struck out and not sent. `wrote` is the prompt before words in it were changed by hand. All of it is in `extra.underlight`, so undo and a saved file have it.
 - **ComfyUI's text field is covered, never changed.** Without our script it is back. A value is given with `turn`, as a hand would.
 - **The yellow stroke** is a second layer with the same letters. Both layers take their font from one rule in `hand.css`; when they do not agree on the height, the stroke is left out.
-- **The values.** ComfyUI's own rows, two beside each other where there is room, only while `data-ul-values` is on `<html>` (the word in the head switches it). On a sheet that takes or gives a picture its rows for files and formats come out only when somebody asked for the values; the word in its head opens ComfyUI's own file picker.
+- **The values.** Our rulers, only while `data-ul-values` is on `<html>` (the word in the head switches it, and what an AI lays out opens them). They write into ComfyUI's own fields, wherever those are, and say nothing of a value that has no field in this file. ComfyUI's rows for the same values are away only while the rulers stand (`data-ul-knobs`); without them, or for a value they do not know, the rows are there, two beside each other.
+- **What lies outside changes the file later.** While the rulers stand, laying out others changes only the panel. Which fields ComfyUI shows outside follows when the sheet is opened the next time, so that no sheet blinks. Without the rulers the sheet is laid again at once.
+- **Files and formats.** On a sheet that takes or gives a picture its rows for files and formats come out only when somebody asked for the values; the word in its head opens ComfyUI's own file picker.
 - **ComfyUI's red** is hidden only where the line in `trouble.js` says the same. A file without a card of ours names the missing model and leads to ComfyUI's own list, which knows where it comes from. A trouble it does not know of keeps its frame and its notice.
 - **Change a spot** opens `/underlight/?card=circle_it#<sheet>` after it has put this version on top.
 

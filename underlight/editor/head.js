@@ -13,18 +13,26 @@ const OWN = 'underlight.own', CIRCLE = 'circle_it'
 const act = (name, onclick) => h('button', { type: 'button', className: 'ul-act', onclick }, sign(name), h('span'))
 const speak = (button, text) => { if (button.title !== text) button.title = button.ariaLabel = button.lastChild.textContent = text }
 
-/** Whether the values stand open on the sheet one writes on. Remembered in this browser; in a narrow window beside a chat they are open from the start. */
-let opened = localStorage.getItem(OWN)
+/** Whether the values stand open on the sheet one writes on. Remembered in this browser. Until the person chooses they are open beside a chat, and everywhere as soon as there is a picture. */
+let opened = localStorage.getItem(OWN), called = false
 /** Files, formats and names on the sheets that take or give a picture are nobody's daily business, so there they stay away until asked for. */
 const everything = () => opened === '1'
-const isOpen = () => opened === null ? 'ulPane' in document.documentElement.dataset : opened === '1'
+const isOpen = () => called || (opened === null ? 'ulPane' in document.documentElement.dataset || Boolean(said()?.mark.shown) : opened === '1')
 
 const values = act('tune', () => {
   opened = isOpen() ? '0' : '1'
+  called = false
   localStorage.setItem(OWN, opened)
   show()
   layAgain()
 })
+/** Somebody else has put values here to be turned. That is no choice of the person, so nothing is remembered. */
+export function openValues() {
+  if (isOpen()) return
+  called = true
+  show()
+  layAgain()
+}
 /** The values of the picture in one quiet line, as long as they are put away. */
 export const quiet = h('button', { type: 'button', className: 'ul-values', hidden: true, onclick: () => values.click() })
 const NAMED = { steps: value => say('editor.steps', { count: value }), sampler: String, scheduler: () => '' }

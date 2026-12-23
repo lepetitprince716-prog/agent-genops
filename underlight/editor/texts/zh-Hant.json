@@ -16,7 +16,7 @@
  "editor.own": "調參數",
  "editor.own.away": "收起來",
  "editor.swap": "換圖",
- "editor.inside": "看裡面",
+ "editor.inside": "看節點",
  "editor.saved": "看檔案",
  "editor.steps": "{count} 步",
  "editor.seconds_left": "還要 {n} 秒",
