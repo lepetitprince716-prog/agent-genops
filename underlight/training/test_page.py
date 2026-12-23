@@ -147,6 +147,16 @@ class Page(Home):
         self.assertTrue(all((state.folder(self.page, made.id) / "pictures" / p.file).is_file() for p in made.pictures))
         self.assertEqual(state.read(self.page, job.id).run.state, "done")
 
+    def test_after_words_that_did_not_teach_the_next_attempt_asks_who_writes(self):
+        job = self.finished()
+        columns = ({"id": "without", "version": "", "strength": 0}, {"id": "v1", "version": "v1", "strength": 1})
+        by = [replace(p, written_by="describer" if p.number > 1 else "person") for p in job.pictures]
+        recipe = {**job.recipe, "pictures": {**job.recipe["pictures"], "enough": 1}}
+        for liked, blank in (([], len(by) - 1), (["v1"], 0)):
+            state.save(state.folder(self.call, job.id), replace(job, recipe=recipe, pictures=tuple(by), may_be_seen=False, comparison=state.Comparison(columns, ({"id": "face", "label": ""},), {}, {"face": liked})))
+            made = state.read(self.page, on_the_page.train_again(self.chat, job.id).result["training"])
+            self.assertEqual((sum(not p.words for p in made.pictures), made.may_be_seen), (blank, None if blank else False))
+
     def test_a_setting_can_be_changed_within_what_was_tried_and_given_back(self):
         job = self.job(10)
         told = on_the_page.train_recipe(self.page, job.id, {"looks": 10, "resolution": 700}).result

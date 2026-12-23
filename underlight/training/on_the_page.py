@@ -120,8 +120,18 @@ def train_again(
         shutil.copyfile(here / "traits.json", there / "traits.json")
     same_form = recipe.words["form"] == old.recipe["words"]["form"]
     pictures = old.pictures if same_form else tuple(replace(p, words="", written_by="", means="", wish="") for p in old.pictures)
-    state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=old.may_be_seen, shared=old.shared, shared_means=old.shared_means))
+    may_be_seen = old.may_be_seen
+    if same_form and _wants_better_words(old):
+        pictures = tuple(replace(p, words="", written_by="") if p.written_by == "describer" else p for p in pictures)
+        may_be_seen = may_be_seen or None
+    state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=may_be_seen, shared=old.shared, shared_means=old.shared_means))
     return Answer({"training": job.id, "name": job.name, "pictures": len(job.pictures)}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
+
+
+def _wants_better_words(old: state.Training) -> bool:
+    """What the last comparison advised is what the next attempt begins with."""
+    sheet = old.comparison
+    return bool(sheet and sheet.answered and comparing.verdict(sheet)[2] == "not_learnt" and comparing.next_try(old) == "words")
 
 
 @operation(doors=("page", "shell"), writes=True)
