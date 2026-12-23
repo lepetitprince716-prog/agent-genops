@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
 import { desk, nameOf, pictureAt, show, top, view } from './state.js'
-import { askForLight, changePlace, hold, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
+import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
 import { slip } from './slip/slip.js'
@@ -10,10 +10,10 @@ import { lettersOver } from './lettering/mount.js'
 import { coloursOver, moreFiles } from './colours/hook.js'
 import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
+import { staged } from './stage/mount.js'
 import { icon } from './icons.js'
-import { save, take, takes, toolOn } from './taking.js'
+import { hold, save, take, takes, toolOn } from './taking.js'
 
-const staged = () => null
 const WIDE = 1216 / 832
 const measured = {}
 const gone = new Set()
@@ -58,6 +58,7 @@ function withTool(tool, version, name) {
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
   const more = tool === 'savingOn' ? moreFiles(version) : []
+  if (tool === 'slipOn') return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
   return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), more.length > 0 && h('div', { class: 'files' }, ...more.map(link => { link.className = 'act'; link.prepend(icon('save')); return link })), paper())
 }
 
@@ -95,15 +96,21 @@ const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
 /** Several values of one setting. Each picture shows itself when it is there; one press goes on with it. */
 function sideBySide(version, name) {
   return h('div', { class: 'side-by-side' }, ...tried(version).map((piece, place) => {
-    const value = Object.entries(piece.facts).filter(([name]) => name !== 'style').map(([, value]) => value).join(' × ')
+    const facts = Object.entries(piece.facts).filter(([name]) => name !== 'style'), named = facts.length === 1 && `cards.dial.${facts[0][0]}`
+    const value = [named && known(named) && say(named), facts.map(([, value]) => value).join(' × ')].filter(Boolean).join(' ')
     return h('figure', {}, piece.file ? h('img', { src: `${pictureAt(name, piece.file, 640)}&number=${place + 1}`, alt: value }) : h('div', { class: 'to-come' }),
       h('figcaption', {}, h('span', {}, value), piece.file && h('button', { type: 'button', 'aria-label': `${say('desk.pick_one')}: ${value}`, onclick: () => pickOne(version.id, place + 1) }, say('desk.pick_one'))))
   }))
 }
 
-const slipOver = (version, name) => slip({
-  picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
-})
+export let besideSlip = null
+const slipOver = (version, name) => {
+  const laid = slip({
+    apart: true, picture: pictureAt(name, version.picture, widest()), words: desk.next.trim(), say, ways: waysToChange(version), away: () => hold('slipOn', ''), done: given => changePlace(version, given)
+  })
+  besideSlip = laid.words
+  return laid
+}
 
 function lampOver(version, name) {
   let unlit = version.id

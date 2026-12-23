@@ -134,15 +134,6 @@ export async function keepLight(version, { lamps, background }) {
   if (named) await sendOrKeep('draw', { idea: named.words, card: desk.light, sheet: desk.sheet.id, settings: { picture: version, lamps, background } })
 }
 
-/** `tool` names the field that holds which picture it lies on. The keyboard goes along: onto the tool, and back to the head of the picture. */
-export async function hold(tool, on) {
-  desk[tool] = on
-  show()
-  await null
-  const place = on ? document.querySelector('#stage .on-top > *')?.shadowRoot?.querySelector('[tabindex]') : document.querySelector('.picture .act')
-  place?.focus({ preventScroll: true })
-}
-
 export async function copyLetter(given = wanted(), wantedModel = model()) {
   const written = await act('write_letter', { idea: given.idea, card: given.card, model: wantedModel })
   if (!written) return

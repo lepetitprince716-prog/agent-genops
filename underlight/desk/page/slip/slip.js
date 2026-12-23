@@ -1,6 +1,6 @@
 import { Marked } from './marked.js'
 
-const css = new URL('slip.css', import.meta.url).href
+const css = new URL('slip.css', import.meta.url).href, apart_css = new URL('apart.css', import.meta.url).href
 const icons = {
   pencil: '<path d="M4 20l1.2-5L16 4.2a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
   eraser: '<path d="M9 19.5l-4.7-4.7a2 2 0 0 1 0-2.8l7.7-7.7a2 2 0 0 1 2.8 0l4.9 4.9a2 2 0 0 1 0 2.8L12.5 19.5z"/><path d="M8.5 7.8l7.7 7.7M9 19.5h11"/>',
@@ -14,12 +14,15 @@ const icons = {
  * where `stands` is true for the one taken when nobody chooses. `done({ drawing, words, model, denoise })` gets a PNG as a data
  * address, solid where the person marked, what they wrote, and the model and the denoise, or nothing where they left it alone.
  * `away()` is called when they take the slip off again.
+ *
+ * With `apart` only the tools stay on the picture. What is written and chosen lies in a second element, `words` of the one returned,
+ * for the sheet beside it; the marks are yellow and the rest of the picture goes dark.
  */
-export function slip({ picture, words = '', say, ways, done, away }) {
+export function slip({ picture, words = '', say, ways, done, away, apart = false }) {
   const host = document.createElement('div')
   const root = host.attachShadow({ mode: 'open' })
   root.innerHTML = `
-    <link rel="stylesheet" href="${css}">
+    <link rel="stylesheet" href="${apart ? apart_css : css}">
     <form class="paper">
       <div class="tools" role="toolbar">
         ${['pencil', 'eraser', 'undo'].map(tool => `<button type="button" id="${tool}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[tool]}</svg><span></span></button>`).join('')}
@@ -32,16 +35,26 @@ export function slip({ picture, words = '', say, ways, done, away }) {
       <div class="ways" role="group" hidden></div>
       <div class="ruler" hidden><label for="denoise"></label><button type="button" id="back" disabled></button><span class="scale"><i></i><input id="denoise" type="range" min="0.3" max="1" step="0.05" value="1"><i></i></span></div>
     </form>`
-  const $ = id => root.querySelector(id)
+  const roots = [root]
+  if (apart) {
+    host.words = document.createElement('div')
+    const beside = host.words.attachShadow({ mode: 'open' }), form = document.createElement('form')
+    form.className = 'beside'
+    form.append(...['.line', '.ways', '.ruler'].map(part => root.querySelector(part)))
+    beside.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: apart_css }), form)
+    roots.push(beside)
+  }
+  const $$ = id => roots.flatMap(one => [...one.querySelectorAll(id)]), $ = id => $$(id)[0]
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
-  const denoise = $('#denoise'), number = $('#back'), [low, high] = root.querySelectorAll('.scale i')
+  const denoise = $('#denoise'), number = $('#back'), [low, high] = $$('.scale i')
   $('.ruler label').textContent = say('slip.denoise')
   low.textContent = say('slip.keeps')
   high.textContent = say('slip.new')
   number.title = say('slip.back')
   $('#away').textContent = say('slip.away')
   $('#done').textContent = say('slip.done')
+  if (apart) stage.style.setProperty('--shape', 'var(--ratio)')
   $('.first span').textContent = say('slip.first')
   stage.setAttribute('aria-label', say('slip.stage'))
   written.placeholder = say('slip.words')
@@ -52,7 +65,7 @@ export function slip({ picture, words = '', say, ways, done, away }) {
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
-    stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
+    if (!apart) stage.style.setProperty('--shape', image.naturalWidth / image.naturalHeight)
     new ResizeObserver(paint).observe(stage)
     refresh()
   }
@@ -77,7 +90,8 @@ export function slip({ picture, words = '', say, ways, done, away }) {
     if (!marked || !width) return
     canvas.width = Math.round(width * devicePixelRatio)
     canvas.height = Math.round(height * devicePixelRatio)
-    marked.show(canvas, getComputedStyle(host).getPropertyValue('--you').trim() || '#FFD84A')
+    const you = getComputedStyle(host).getPropertyValue('--you').trim() || '#FFD84A'
+    marked.show(canvas, ...(apart ? [marked.strokes.length ? 'rgb(6 16 20 / .7)' : 'transparent', you, .009] : [you]))
   }
 
   const at = event => {
@@ -117,7 +131,7 @@ export function slip({ picture, words = '', say, ways, done, away }) {
     marked.box(way, event.shiftKey)
     refresh()
   }
-  root.addEventListener('keydown', event => {
+  for (const one of roots) one.addEventListener('keydown', event => {
     if (event.key === 'Escape') away()
     if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0] !== written) { event.preventDefault(); undo() }
   })
@@ -125,6 +139,7 @@ export function slip({ picture, words = '', say, ways, done, away }) {
   function turn(byHand) {
     turned = byHand
     number.disabled = !byHand
+    denoise.style.setProperty('--now', denoise.value)
     number.textContent = (+denoise.value).toFixed(2)
   }
 
@@ -133,7 +148,7 @@ export function slip({ picture, words = '', say, ways, done, away }) {
   function showWays() {
     $('.ways').hidden = offered.length < 2
     $('.ruler').hidden = !taken()?.denoise
-    for (const button of root.querySelectorAll('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
+    for (const button of $$('.ways button')) button.setAttribute('aria-pressed', button.value === taken()?.id)
   }
 
   Promise.resolve(ways).then(known => {
@@ -159,7 +174,7 @@ export function slip({ picture, words = '', say, ways, done, away }) {
   denoise.oninput = () => turn(true)
   number.onclick = () => { denoise.value = denoise.defaultValue; turn(false); denoise.focus() }
   written.oninput = refresh
-  $('form').onsubmit = event => {
+  for (const form of $$('form')) form.onsubmit = event => {
     event.preventDefault()
     if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), model: way, denoise: turned && taken()?.denoise ? +denoise.value : null })
   }

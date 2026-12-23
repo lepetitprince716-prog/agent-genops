@@ -60,8 +60,8 @@ export class Marked {
     for (let place = 3; place < data.length; place += 4) if (data[place] > 127) { this.any = true; break }
   }
 
-  /** The paper with light under the marked place, and the pencil on it. The light is the very mask that is sent. */
-  show(canvas, colour) {
+  /** The paper with light under the marked place, and the pencil on it. The light is the very mask that is sent. `thick` is the share of the picture a line takes. */
+  show(canvas, colour, lead = PENCIL, thick = 0.005) {
     const { width, height } = canvas
     const brush = canvas.getContext('2d')
     const under = this.#light ??= document.createElement('canvas')
@@ -75,7 +75,7 @@ export class Marked {
     brush.globalAlpha = 1
     brush.globalCompositeOperation = 'destination-out'
     brush.drawImage(under, 0, 0)
-    if (this.any) {
+    if (this.any && lead === PENCIL) {
       const rim = Math.max(width, height) / 90
       brush.globalCompositeOperation = 'destination-over'
       brush.shadowColor = '#FFFFFF'
@@ -92,22 +92,22 @@ export class Marked {
       brush.globalAlpha = 1
     }
     brush.globalCompositeOperation = 'source-over'
-    this.#pencil(brush, width, height)
+    this.#pencil(brush, width, height, lead, thick)
   }
 
   #light = null
 
-  #pencil(brush, width, height) {
+  #pencil(brush, width, height, colour, thick) {
     const layer = this.#lead ??= document.createElement('canvas')
     Object.assign(layer, { width, height })
     const lead = layer.getContext('2d')
     for (const stroke of this.strokes) {
       lead.globalCompositeOperation = stroke.tool === 'eraser' ? 'destination-out' : 'source-over'
-      lead.strokeStyle = lead.fillStyle = PENCIL
+      lead.strokeStyle = lead.fillStyle = colour
       if (stroke.tool === 'box') {
         lead.lineWidth = Math.max(width, height) * 0.004
         lead.strokeRect(stroke.left * width, stroke.top * height, (stroke.right - stroke.left) * width, (stroke.bottom - stroke.top) * height)
-      } else line(lead, stroke.points, width, height, stroke.tool === 'eraser' ? 0.045 : 0.005)
+      } else line(lead, stroke.points, width, height, stroke.tool === 'eraser' ? 0.045 : thick)
     }
     brush.drawImage(layer, 0, 0)
   }

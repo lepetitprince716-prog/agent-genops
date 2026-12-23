@@ -1,6 +1,7 @@
 import { desk, nameOf, onlyWords, show, top, view } from './state.js'
-import { hold, newSheet } from './actions.js'
+import { newSheet } from './actions.js'
 import { choosePicture } from './colours/drop.js'
+import { setUp } from './stage/mount.js'
 
 export const takes = (card, what) => Object.values(card.takes).includes(what)
 
@@ -22,6 +23,19 @@ export function toolOn() {
   return here ? [...Object.values(TOOLS), 'savingOn'].find(tool => desk[tool] === here) ?? '' : ''
 }
 
+let byKeys = false
+addEventListener('keydown', () => { byKeys = true }, true)
+addEventListener('pointerdown', () => { byKeys = false }, true)
+
+/** `tool` names the field that holds which picture it lies on. The keyboard goes along: onto the tool, and back to the head of the picture. */
+export async function hold(tool, on) {
+  desk[tool] = on
+  show()
+  await null
+  const place = on ? document.querySelector('#stage .on-top > *')?.shadowRoot?.querySelector('[tabindex]') : byKeys && document.querySelector('.picture .act')
+  if (place) place.focus({ preventScroll: true })
+}
+
 export function putAway() {
   for (const tool of [...Object.values(TOOLS), 'savingOn']) desk[tool] = ''
 }
@@ -32,6 +46,7 @@ export function take(id) {
   Object.assign(desk, { open: '', hand: '', turning: false, connecting: false, trouble: null })
   putAway()
   if (takes(card, 'file')) return choosePicture()
+  if (takes(card, 'stage')) return setUp(...(top()?.settings.stage ? [desk.sheet.id, top().id] : []))
   if (onlyWords(card)) {
     newSheet(card)
     return void queueMicrotask(() => document.getElementById('words')?.focus())

@@ -25,7 +25,7 @@ export function controls() {
 
 const holds = ids => ids.filter(id => id in desk.touched || id === 'model' && desk.model)
 
-const mark = (name, ids) => holds(ids).length > 0 && h('button', { type: 'button', class: 'back', 'aria-label': say('desk.give_back', { name }), title: say('desk.give_back', { name }), onclick: () => giveBack(holds(ids)) }, icon('back'))
+const mark = (name, ids) => holds(ids).length > 0 && h('button', { type: 'button', class: 'give-back', 'aria-label': say('desk.give_back', { name }), title: say('desk.give_back', { name }), onclick: () => giveBack(holds(ids)) }, icon('back'))
 
 export function row(name, ids, inside, more) {
   return h('div', { class: `list ${holds(ids).length ? 'yours' : ''}`, role: 'group', 'aria-label': name }, h('span', {}, name), mark(name, ids), more, inside)
@@ -50,7 +50,7 @@ function ticks(dial) {
 function ruler(dial) {
   const typed = number(dial), facts = now => JSON.stringify({ low: dial.low, high: dial.high, now, tested: dial.tested, ticks: ticks(dial) })
   const drawn = h('div', { class: 'ruler', 'data-pen': 'ruler', 'data-facts': facts(valueOf(dial.id)) }, h('input', { type: 'range', 'aria-label': dial.name, min: String(dial.low), max: String(dial.high), step: String(dial.step), value: String(valueOf(dial.id)),
-    oninput: event => { typed.value = event.target.value; drawn.dataset.facts = facts(Number(event.target.value)) }, onchange: event => set({ [dial.id]: Number(event.target.value) }), ondblclick: () => giveBack([dial.id]) }))
+    oninput: event => { typed.value = event.target.value; drawn.dataset.facts = facts(Number(event.target.value)) }, onchange: event => set({ [dial.id]: Number(event.target.value) }), ondblclick: () => set({ [dial.id]: dial.tested }) }))
   return h('div', { class: `dial ${dial.id in desk.touched ? 'yours' : ''}`, role: 'group', 'aria-label': dial.name }, h('p', {}, h('span', {}, dial.name), mark(dial.name, [dial.id]), five(dial), typed), drawn)
 }
 
@@ -64,5 +64,5 @@ function pick(name, choices, value, change, id) {
 }
 
 /** Only from a picture that lies there as the settings say. */
-const five = dial => top()?.state === 'done' && !desk.unsent && top().card === desk.card.id &&
+const five = dial => top()?.state === 'done' && top().card === desk.card.id &&
   h('button', { type: 'button', class: 'five', 'aria-label': `${dial.name}: ${say('desk.try_five')}`, onclick: () => tryFive(dial.id) }, say('desk.try_five'))

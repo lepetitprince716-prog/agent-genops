@@ -6,9 +6,9 @@ import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
 import { giveBack, isTurned, presets, set, takes as time, wordOf } from './dials.js'
 import { choosePicture } from './colours/drop.js'
-import { cost, open, pair } from './envelopes.js'
+import { cost, openEnvelope, pair } from './envelopes.js'
 import { comesFirst, held, toolOn } from './taking.js'
-import { act } from './table.js'
+import { act, besideSlip } from './table.js'
 
 const form = $('work')
 
@@ -52,7 +52,7 @@ function press() {
   }
   if (!version) return { says: say('desk.draw'), go: () => desk.words.trim() ? draw() : idea.text.focus() }
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
-  if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: say('desk.redraw_all'), go: goOn } : { go: () => open('change') }
+  if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() }
   return version.state === 'done' && 'seed' in version.settings ? { says: say('desk.again'), go: again } : {}
 }
@@ -92,7 +92,7 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun === version, Object.keys(desk.touched).length, desk.sheet?.id], () => tops(kind, card, tool, version, begun))
   before.hidden = kind !== 'hand' && kind !== 'tool'
-  fill(before, [spoken(), kind, card, tool, version?.id, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind === 'tool' ? h('p', { class: 'line quiet' }, toolCard(tool)?.line) : [])
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
 
   body.hidden = !(version && ['made', 'dials'].includes(kind) && version.written_by && version.prompt)
   fill(body, [spoken(), body.hidden, version?.prompt, version?.written_by], () => body.hidden ? [] : [
@@ -110,7 +110,7 @@ view(() => {
   fill(sayRest, [spoken(), say_.hidden, kind, says, Boolean(off || desk.sending), Boolean(waits)], () => say_.hidden ? [] : waits ? later() : [kind === 'made' && tune(), button()])
 
   foot.hidden = !(kind === 'rest' || kind === 'hand' && !shows.next)
-  fill(foot, foot.hidden ? '' : [spoken(), kind, says, Boolean(off || desk.sending), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => open('mine') }), button()])
+  fill(foot, foot.hidden ? '' : [spoken(), kind, says, Boolean(off || desk.sending), Boolean(waits), desk.card, desk.touched, desk.model], () => foot.hidden ? [] : kind === 'rest' ? waits ? later() : [shapes(), button()] : [version ? h('span') : act('pictures', say('desk.mine'), { onclick: () => openEnvelope('mine') }), button()])
   ways.hidden = kind !== 'connect'
   fill(ways, ways.hidden ? '' : [spoken(), desk.letterOut, desk.letterText, !desk.words.trim(), desk.offers.has('list_ai')], () => ways.hidden ? [] : connect())
 })
@@ -125,6 +125,7 @@ function tops(kind, card, tool, version, begun) {
   const away = () => { desk.hand = desk.kind = ''; show() }
   if (kind === 'rest') return [h('h2', {}, h('label', { for: 'words' }, desk.card === desk.cards.find(onlyWords) ? say('desk.title.words') : desk.card.name)), tune()]
   if (kind === 'hand') return [h('h2', {}, card.name), h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))]
+  if (tool === 'slipOn' && kind === 'tool') return h('h2', {}, say('desk.title.inside'))
   if (kind === 'tool') return h('h2', {}, toolCard(tool)?.name ?? say('desk.save'))
   if (!['made', 'dials'].includes(kind)) return []
   return [

@@ -22,7 +22,6 @@
 .slip ::placeholder { color: inherit; opacity: 1 }
 /* nothing written: paper, not yellow. Only the first slip of an empty desk is yellow before a word stands on it */
 .slip.empty:not(.first) { background: var(--slip-empty); color: var(--slip-empty-ink) }
-.slip:focus-within { outline: 3px solid var(--focus); outline-offset: 2px }
 .slip.empty::after { content: ''; position: absolute; left: 14px; top: calc(12px + .2em); width: 2.5px; height: 1.3em; border-radius: 2px; background: var(--you-ink); animation: caret 1.1s steps(1) infinite }
 .slip.empty textarea { caret-color: transparent }
 @keyframes caret { 60% { opacity: 0 } }
@@ -61,7 +60,6 @@
 option { background: var(--lit); color: var(--ink) }
 .size { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums }
 .size input { width: 3.4em; border: 0; background: none; text-align: end; min-height: 26px; padding: 0; appearance: textfield; border-radius: 3px }
-.size input[name=seed] { width: 11em }
 .size input::-webkit-inner-spin-button { display: none }
 .size input:hover, .number:hover { box-shadow: 0 2px 0 var(--tick) }
 .pick.shape { width: 22px; flex: none }
@@ -76,13 +74,14 @@ option { background: var(--lit); color: var(--ink) }
 
 /* a card in the hand */
 .before { display: grid; gap: 10px; align-content: start; justify-items: start }
+.circling .before { justify-items: stretch }
 .rest .before { flex: 1; align-content: space-evenly; justify-items: stretch }
 .large .pair { margin: 0 auto; max-width: 560px; grid-template-columns: 1fr 44px 1fr }
 .large .wax { width: 32px; height: 32px }
 .large .mini { font-size: 18px; line-height: 26px; padding: 12px }
 .taken .line { font-size: 17px; line-height: 27px }
-.back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
-.back svg { width: 16px; height: 16px }
+.give-back { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: var(--here) }
+.give-back svg { width: 16px; height: 16px }
 .letter { background: var(--slip-empty) !important; color: var(--slip-empty-ink); padding: 8px 12px !important; border-radius: 2px; font-size: 14px; line-height: 21px }
 
 /* something is missing, on its way, or asked */
@@ -118,6 +117,11 @@ option { background: var(--lit); color: var(--ink) }
 .rest .key { min-width: 136px; min-height: 56px; font-size: 20px }
 .rest .key.low { min-width: 0; min-height: 40px; font-size: 16px }
 
+.noted .words { --lines: 3 }
+.rest.opened .words { min-height: 0; padding-block: 12px 14px; gap: 10px }
+.rest.opened .slip.first { font-size: 22px; line-height: 34px; padding-block: 10px }
+.rest.opened .slip.first::after { top: calc(10px + .1em) }
+.rest.opened .slip.first textarea { min-height: 34px }
 .tall .words { align-self: stretch; --lines: 4 }
 .tall .say { flex: 1; flex-direction: column; min-height: 0 }
 .tall .top.wraps { flex-wrap: wrap }
@@ -147,8 +151,9 @@ option { background: var(--lit); color: var(--ink) }
   .opened .tasks { display: none }
   .rest .words { align-self: stretch }
   .rest .words > .slip { flex: 1 }
-  .rest.opened .slip.first { font-size: 24px; line-height: 36px; min-height: 80px }
   .dials .words { --lines: 6; gap: 12px }
+  .noted .words { --lines: 4 }
+  .noted .say .slip { min-height: 64px }
   .dials .say .slip { min-height: 64px }
   .list .five { display: none }
   .list:is(:hover, :focus-within) .five { display: inline }

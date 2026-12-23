@@ -1,8 +1,4 @@
-.staging :is(#work, #others, #sheets, .bring) { display: none }
-.empty.staging #table { display: grid; order: 0 }
-.staging .stack.spread { --side: 16px; --head: 34px; --room-x: 0px; --room-y: 28px; width: min(100cqw - 24px, 1180px) }
-.staging .spread .on-top { padding-bottom: 12px }
-@media (max-width: 1000px) {
-  .staging #table { padding: 12px 0 }
-  .staging .spread { height: max(calc(100dvh - 160px), 700px) }
-}
+.staging .words { display: none !important }
+.staging #table { display: flex !important }
+.staging .stage .with-tool.spread { width: min(100cqw, 1240px) }
+@media (max-width: 560px) { .staging .stage .with-tool.spread { height: max(100cqh, 700px) } }

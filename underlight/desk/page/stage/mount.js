@@ -1,7 +1,7 @@
-import { $, h } from '../dom.js'
+import { h } from '../dom.js'
 import { act, lift, sendOrKeep } from '../actions.js'
 import { ask, say } from '../server.js'
-import { desk, show, top, view } from '../state.js'
+import { desk, show, view } from '../state.js'
 import { stage } from './stage.js'
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('page.css', import.meta.url).href }))
@@ -10,8 +10,6 @@ let element = null, sheet = '', written = ''
 
 /** The table shows the stage while it is up, whatever happens to the sheet under it. */
 export const staged = () => element
-
-export const stageButton = version => desk.offers.has('open_stage') && version.settings.stage ? h('button', { type: 'button', id: 'set-the-stage', onclick: () => setUp(desk.sheet.id, version.id) }, say('stage.open')) : null
 
 export async function setUp(from = '', version = '') {
   const given = await act('open_stage', { sheet: from, version })
@@ -54,13 +52,3 @@ view(async () => {
   const { ok, result } = await ask('open_stage', { sheet, version: newest.id })
   if (ok && element) { written = JSON.stringify(result.stage); element.take(result) }
 })
-
-const begin = h('button', { type: 'button', class: 'bring', id: 'new-stage', onclick: () => setUp() })
-view(() => {
-  begin.hidden = !desk.opened || desk.firstStart || !desk.offers.has('open_stage')
-  if (begin.hidden) return
-  begin.textContent = say('stage.begin')
-  if (!begin.isConnected) $('side').append(begin)
-})
-
-export { top }

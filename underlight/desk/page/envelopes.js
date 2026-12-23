@@ -13,7 +13,7 @@ narrow.addEventListener('change', show)
 
 export const envelopes = () => NAMES.map(id => ({ id, name: say(`desk.envelope.${id}`), cards: desk.cards.filter(card => card.envelope === id).sort((one, other) => one.place - other.place) })).filter(({ cards }) => cards.length)
 
-export const open = id => settle(() => { Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
+export const openEnvelope = id => settle(() => { Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
 
 const nameOn = card => card.id === 'own' && narrow.matches ? say('desk.title.snap') : card.name
 
@@ -29,7 +29,7 @@ function measure(lying, places) {
   const rows = Math.ceil(lying.length / 3), spare = [...names.keys()].sort((one, other) => names[other] - names[one]).slice(0, rows * 3 - lying.length)
   const across = places > 4 ? Math.ceil(places / 2) : places
   return {
-    '--cols': names.map((sum, place) => `${Math.max(.3 + .022 * sum + .045 * (lying[place].cards.length > 2 ? sum * .55 : sum), widest[place] * .15).toFixed(2)}fr`).join(' '),
+    '--cols': names.map((sum, place) => `${Math.max(.3 + .022 * sum + .045 * (lying[place].cards.length > 2 ? sum * .55 : sum), widest[place] * .15, .8).toFixed(2)}fr`).join(' '),
     '--tabs': lying.map(({ name }) => `${(long(name) + .8).toFixed(2)}fr`).join(' '),
     '--across': across, '--down': tracks(Math.ceil(places / across)), '--thirds': tracks(Math.ceil((desk.sheet ? lying.length : places) / 3)), spare: desk.sheet ? spare : []
   }
@@ -49,7 +49,7 @@ view(() => {
   if (bags.hidden) return
   const lying = envelopes(), leaf = desk.cards.some(card => card.id === 'own')
   const { spare, ...measures } = measure(lying, lying.length + Number(leaf))
-  for (const [name, value] of Object.entries(measures)) document.documentElement.style.setProperty(name, value)
+  for (const [name, value] of Object.entries(measures)) bags.style.setProperty(name, value)
   document.body.classList.toggle('calm', !desk.sheet && !desk.open && !desk.turning)
   document.body.classList.toggle('opened', Boolean(desk.open))
   document.body.classList.toggle('held', Boolean(desk.open || desk.turning || desk.connecting))
@@ -57,7 +57,7 @@ view(() => {
     ...lying.map((envelope, place) => h('div', { class: `bag ${envelope.id} ${desk.open === envelope.id ? 'open' : ''} ${spare.includes(place) ? 'wide' : ''}`, role: 'group', 'aria-label': envelope.name },
       h('span', { class: 'peek', 'aria-hidden': 'true' }, ...peek(envelope)),
       h('span', { class: 'front' }, h('b', { 'aria-hidden': 'true' }, envelope.name), h('span', { class: 'names' }, ...envelope.cards.map(card => h('button', { type: 'button', class: card.id === 'own' ? 'own' : '', onclick: () => take(card.id) }, nameOn(card))))),
-      h('button', { type: 'button', class: 'opener', 'aria-expanded': String(desk.open === envelope.id), 'aria-controls': 'spread', 'aria-label': envelope.name, onclick: () => open(envelope.id) }))),
+      h('button', { type: 'button', class: 'opener', 'aria-expanded': String(desk.open === envelope.id), 'aria-controls': 'spread', 'aria-label': envelope.name, onclick: () => openEnvelope(envelope.id) }))),
     leaf && !desk.sheet && h('button', { type: 'button', class: 'leaf', onclick: () => take('own') }, icon('image'), h('b', {}, say(narrow.matches ? 'desk.title.snap' : 'desk.title.bring')))
   ])
   lie(lying)
@@ -72,11 +72,12 @@ function lie(lying) {
   spread.dataset.n = many
   spread.style.setProperty('--n', Math.max(1, Math.min(many, 4)))
   if (mine) return heap(spread)
-  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(card => h('button', { type: 'button', class: 'card', 'data-card': card.id, onclick: () => take(card.id) }, pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))))
+  fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'}`, 'data-card': card.id, onclick: () => take(card.id) }, pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))))
 }
 
 export function pair(card) {
   const from = shown(card, 'from'), to = shown(card)
+  if (!to) return null
   return h('div', { class: 'pair', 'aria-hidden': 'true' },
     from ? h('img', { src: from, alt: '' }) : card.example ? h('span', { class: 'mini' }, card.example) : h('span'),
     arrow(), h('div', { class: 'out' }, to && h('img', { src: to, alt: '' }), card.envelope === 'move' && h('i', { class: 'plays' }, icon('play'))))

@@ -3,7 +3,7 @@ import { ask, known, say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { choose } from './actions.js'
 import { openDrawer } from './drawer.js'
-import { open } from './envelopes.js'
+import { openEnvelope } from './envelopes.js'
 import { icon } from './icons.js'
 import { act } from './table.js'
 import { drawers } from './wearing.js'
@@ -44,7 +44,7 @@ view(() => {
   fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), friends, [...desk.offers].length], () => [
     h('h1', {}, 'Underlight Sketchiii'),
     desk.opened && !desk.firstStart && [
-      act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => open('mine') }),
+      act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),
       act('plug', friends?.length ? say('desk.connected', { who: friends[0] }) : say('desk.connect'), { class: friends?.length ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } })
     ],
     desk.opened && [h('button', { type: 'button', class: 'act only', 'aria-label': say('desk.set'), 'aria-expanded': String(desk.menu), 'aria-controls': 'menu', onclick: () => { desk.menu = !desk.menu; show() } }, icon('globe')), desk.menu && menu()]
