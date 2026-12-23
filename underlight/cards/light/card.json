@@ -1,0 +1,26 @@
+{
+ "id": "light",
+ "envelope": "edit",
+ "takes": {
+  "idea": "words",
+  "picture": "unlit",
+  "lamps": "lamps"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "background",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "choices": [
+  {
+   "id": "lamp",
+   "graph": "light.json",
+   "model": "depth",
+   "writing": "",
+   "smallest_card": 4
+  }
+ ]
+}

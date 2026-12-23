@@ -1,0 +1,23 @@
+{
+ "light.comma": "、",
+ "light.and": "。もう一つは",
+ "light.from.left": "左から",
+ "light.from.right": "右から",
+ "light.from.above": "上から",
+ "light.from.below": "下から",
+ "light.from.ahead": "正面から",
+ "light.from.behind": "後ろから",
+ "light.from.behind_left": "左後ろから",
+ "light.from.behind_right": "右後ろから",
+ "light.height.above": "高め",
+ "light.height.below": "低め",
+ "light.warm": "温かい",
+ "light.cold": "冷たい",
+ "light.soft": "やわらかい",
+ "light.hard": "かたい",
+ "trouble.lamps_missing": "ランプがまだありません。どこから照らすかを教えてください。",
+ "trouble.lamps_missing.list_cards": "ランプの置き方を読む",
+ "trouble.wrong_lamps": "ランプは一つか二つのリストで、それぞれ x、y、front、strength、warm、hard を数で書きます。これは合いません：{given}。",
+ "trouble.forms_gone": "ランプが絵の形をもう一度さぐる必要があります。",
+ "trouble.forms_gone.take_lamp": "今する"
+}

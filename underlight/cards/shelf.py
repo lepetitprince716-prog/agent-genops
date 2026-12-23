@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
-from ..hub import Call, Trouble, near
+from ..hub import Call, Trouble, near, texts
 from ..hub.sheets import Version
 from . import timing, wearing
 
@@ -145,6 +145,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
 
     return {
         "id": card.id, "envelope": card.envelope, "name": say("name"), "promise": say("promise"), "takes": card.takes, "gives": card.gives,
+        **({"how": say("how")} if f"card.{card.id}.how" in texts.load("en") else {}),
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
     }

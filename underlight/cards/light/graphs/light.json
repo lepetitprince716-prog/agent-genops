@@ -1,0 +1,251 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "picture": [
+    "picture.image"
+   ],
+   "x": [
+    "light.x"
+   ],
+   "y": [
+    "light.y"
+   ],
+   "front": [
+    "light.front"
+   ],
+   "strength": [
+    "light.strength"
+   ],
+   "warm": [
+    "light.warm"
+   ],
+   "hard": [
+    "light.hard"
+   ],
+   "second_x": [
+    "light.second_x"
+   ],
+   "second_y": [
+    "light.second_y"
+   ],
+   "second_front": [
+    "light.second_front"
+   ],
+   "second_strength": [
+    "light.second_strength"
+   ],
+   "second_warm": [
+    "light.second_warm"
+   ],
+   "second_hard": [
+    "light.second_hard"
+   ],
+   "background": [
+    "light.background"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     60
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "light": {
+    "parts": [
+     "depth_model",
+     "depth",
+     "forms",
+     "light"
+    ],
+    "title": "card.light",
+    "at": [
+     420,
+     0
+    ],
+    "size": [
+     380,
+     620
+    ],
+    "names": {
+     "IMAGE": "result",
+     "picture": "picture",
+     "UNDERLIGHT_LIGHT": "light"
+    },
+    "show": [
+     {
+      "control": "x",
+      "label": "x"
+     },
+     {
+      "control": "y",
+      "label": "y"
+     },
+     {
+      "control": "front",
+      "label": "front"
+     },
+     {
+      "control": "strength",
+      "label": "strength"
+     },
+     {
+      "control": "warm",
+      "label": "warm"
+     },
+     {
+      "control": "hard",
+      "label": "hard"
+     },
+     {
+      "control": "second_x",
+      "label": "second_x"
+     },
+     {
+      "control": "second_y",
+      "label": "second_y"
+     },
+     {
+      "control": "second_front",
+      "label": "second_front"
+     },
+     {
+      "control": "second_strength",
+      "label": "second_strength"
+     },
+     {
+      "control": "second_warm",
+      "label": "second_warm"
+     },
+     {
+      "control": "second_hard",
+      "label": "second_hard"
+     },
+     {
+      "control": "background",
+      "label": "background"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     890,
+     0
+    ],
+    "names": {
+     "picture": "result",
+     "light": "light"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "depth_model": "part.depth_model",
+   "depth": "part.depth",
+   "forms": "part.forms",
+   "light": "part.light",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "depth_model": {
+  "class_type": "LoadDA3Model",
+  "inputs": {
+   "model_name": "depth_anything_3_mono_large.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "depth": {
+  "class_type": "DA3Inference",
+  "inputs": {
+   "da3_model": [
+    "depth_model",
+    0
+   ],
+   "image": [
+    "picture",
+    0
+   ],
+   "resolution": 504,
+   "resize_method": "upper_bound_resize",
+   "mode": "mono"
+  }
+ },
+ "forms": {
+  "class_type": "UnderlightForms",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "depth": [
+    "depth",
+    0
+   ]
+  }
+ },
+ "light": {
+  "class_type": "UnderlightLamps",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "forms": [
+    "forms",
+    0
+   ],
+   "x": 0.12,
+   "y": 0.15,
+   "front": 0.4,
+   "strength": 0.7,
+   "warm": 0.5,
+   "hard": 0.2,
+   "second_x": 0.95,
+   "second_y": 0.2,
+   "second_front": -0.5,
+   "second_strength": 0.0,
+   "second_warm": -0.3,
+   "second_hard": 0.3,
+   "background": false
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeepLight",
+  "inputs": {
+   "picture": [
+    "light",
+    0
+   ],
+   "light": [
+    "light",
+    1
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

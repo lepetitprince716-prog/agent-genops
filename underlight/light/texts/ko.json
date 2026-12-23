@@ -1,0 +1,23 @@
+{
+ "light.comma": ", ",
+ "light.and": "; 그리고 ",
+ "light.from.left": "왼쪽에서",
+ "light.from.right": "오른쪽에서",
+ "light.from.above": "위에서",
+ "light.from.below": "아래에서",
+ "light.from.ahead": "정면에서",
+ "light.from.behind": "뒤에서",
+ "light.from.behind_left": "왼쪽 뒤에서",
+ "light.from.behind_right": "오른쪽 뒤에서",
+ "light.height.above": "높게",
+ "light.height.below": "낮게",
+ "light.warm": "따뜻하게",
+ "light.cold": "차갑게",
+ "light.soft": "부드럽게",
+ "light.hard": "또렷하게",
+ "trouble.lamps_missing": "아직 램프가 없습니다. 빛이 어디에서 올지 말해 주세요.",
+ "trouble.lamps_missing.list_cards": "램프 놓는 법 읽기",
+ "trouble.wrong_lamps": "램프는 한두 개의 목록이며, 각각 x, y, front, strength, warm, hard를 숫자로 적습니다. 이것은 맞지 않습니다: {given}.",
+ "trouble.forms_gone": "램프가 그림의 형태를 한 번 더 더듬어야 합니다.",
+ "trouble.forms_gone.take_lamp": "지금 하기"
+}

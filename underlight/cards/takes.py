@@ -20,19 +20,23 @@ class Taken:
 
 Kind = Callable[[Call, sheets.Sheet, str, Any], Taken]
 _kinds: dict[str, Kind] = {}
+_back: dict[str, Callable[[dict[str, Any]], Any]] = {}
 _as_given: set[str] = set()
 
 
-def kind(name: str, as_given: bool = False) -> Callable[[Kind], Kind]:
+def kind(name: str, as_given: bool = False, back: Callable[[dict[str, Any]], Any] | None = None) -> Callable[[Kind], Kind]:
     """Teach the cards to take something new. The function gets the call, the sheet, the name the card uses for it, and what was given, None when nothing was.
 
     `as_given`: the graph holds the very value the sheet keeps, so one that was changed in the editor is read back from there.
+    `back`: makes that value again from the values the graph holds, by the names its recipe binds. None when it cannot.
     """
 
     def register(function: Kind) -> Kind:
         _kinds[name] = function
         if as_given:
             _as_given.add(name)
+        if back:
+            _back[name] = back
         return function
 
     return register
@@ -43,7 +47,8 @@ def needs_sheet(takes: dict[str, str]) -> bool:
 
 
 def read_back(takes: dict[str, str], found: dict[str, Any]) -> dict[str, Any]:
-    return {name: found[name] for name, what in takes.items() if what in _as_given and name in found}
+    made = {name: _back[what](found) for name, what in takes.items() if what in _back}
+    return {**{name: found[name] for name, what in takes.items() if what in _as_given and name in found}, **{name: value for name, value in made.items() if value is not None}}
 
 
 def take(call: Call, takes: dict[str, str], paper: sheets.Sheet | None, given: dict[str, Any]) -> Taken:

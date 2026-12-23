@@ -1,0 +1,23 @@
+{
+ "light.comma": "，",
+ "light.and": "；再加一盏，",
+ "light.from.left": "从左边来",
+ "light.from.right": "从右边来",
+ "light.from.above": "从上面来",
+ "light.from.below": "从下面来",
+ "light.from.ahead": "从正面来",
+ "light.from.behind": "从背后来",
+ "light.from.behind_left": "从左后方来",
+ "light.from.behind_right": "从右后方来",
+ "light.height.above": "高处",
+ "light.height.below": "低处",
+ "light.warm": "暖",
+ "light.cold": "冷",
+ "light.soft": "柔和",
+ "light.hard": "硬朗",
+ "trouble.lamps_missing": "还没有灯。说说光从哪里来。",
+ "trouble.lamps_missing.list_cards": "看看灯怎么放",
+ "trouble.wrong_lamps": "灯是一盏或两盏的列表，每盏用数字写 x、y、front、strength、warm、hard。这个对不上：{given}。",
+ "trouble.forms_gone": "灯需要再摸一遍这张图的起伏。",
+ "trouble.forms_gone.take_lamp": "现在就做"
+}

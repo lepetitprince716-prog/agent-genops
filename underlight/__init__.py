@@ -8,6 +8,7 @@ from . import (
     desk,
     doctor,
     drawers,
+    light,
     models,
     packs,
     setup,
@@ -22,6 +23,7 @@ if "server" in sys.modules and not packs.on_trial():
 
     open_door(sys.modules["server"].PromptServer.instance)
     drawers.open_door(sys.modules["server"].PromptServer.instance)
+    light.open_door(sys.modules["server"].PromptServer.instance)
     packs.watch_start(sys.modules["server"].PromptServer.instance)
 
 

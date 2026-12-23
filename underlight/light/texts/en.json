@@ -1,0 +1,23 @@
+{
+ "light.comma": ", ",
+ "light.and": "; and ",
+ "light.from.left": "from the left",
+ "light.from.right": "from the right",
+ "light.from.above": "from above",
+ "light.from.below": "from below",
+ "light.from.ahead": "from the front",
+ "light.from.behind": "from behind",
+ "light.from.behind_left": "from behind on the left",
+ "light.from.behind_right": "from behind on the right",
+ "light.height.above": "high",
+ "light.height.below": "low",
+ "light.warm": "warm",
+ "light.cold": "cold",
+ "light.soft": "soft",
+ "light.hard": "hard",
+ "trouble.lamps_missing": "There is no lamp yet. Say where the light should come from.",
+ "trouble.lamps_missing.list_cards": "Read how lamps are placed",
+ "trouble.wrong_lamps": "Lamps are a list of one or two, each with x, y, front, strength, warm and hard as numbers. This does not fit: {given}.",
+ "trouble.forms_gone": "The lamp has to feel the picture's forms once more.",
+ "trouble.forms_gone.take_lamp": "Do it now"
+}
