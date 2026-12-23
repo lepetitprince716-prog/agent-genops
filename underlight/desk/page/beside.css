@@ -35,6 +35,8 @@
 .from { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center }
 .from img { width: 76px; height: 101px; object-fit: cover; border-radius: 2px }
 .from p { text-wrap: balance }
+.from .act { white-space: normal; line-height: 21px }
+.from > div { display: grid; gap: 6px; min-width: 0 }
 .lifted { padding: 14px }
 .words .from { grid-template-columns: 60px 1fr }
 .words .from img { width: 60px; height: 60px }
@@ -59,9 +61,11 @@
 .words .programs { display: flex; flex-wrap: wrap; gap: 4px 22px }
 .words .programs .ai svg { color: #2F6FE0 }
 
+/* the words get what they need, the way scrolls in the rest */
+@media (min-width: 561px) and (max-width: 1100px) { .tall.way:not(.opened) #table { grid-template-rows: minmax(0, max-content) minmax(min-content, 1fr) } .tall.way:not(.opened) .stage { height: 0; min-height: 100% } }
 @media (max-width: 1100px) {
-  .flanked #beside { max-height: calc(var(--h) - 190px) }
-  .own.flanked #beside { max-height: none }
+  .way #beside { display: flex; flex-direction: column }
+  .way .goes { min-height: 0 }
   .own.flanked .say .slip { min-height: 72px }
 }
 @media (min-width: 1101px) {
@@ -113,6 +117,7 @@
   .lifted { padding: 10px 12px }
   .lifted .from { grid-template-columns: 1fr }
   .lifted img { display: none }
+  :lang(en) .own .head h2 { display: none }
   .words .from img { width: 48px; height: 48px }
-  .lack { flex-wrap: wrap }
+  .lack .short { flex: 1 1 9em; font-size: 14px; line-height: 20px }
 }

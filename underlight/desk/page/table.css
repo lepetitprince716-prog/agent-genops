@@ -130,7 +130,8 @@
   .head { padding: 4px 12px 0; gap: 8px }
   .head .acts { gap: 18px }
   .rest.opened .words { display: none }
-  .opened .stage, .tooled .stage { flex: 1; container-type: size }
+  .opened .stage, .tooled .stage, .dials .stage, .connect .stage { flex: 1 1 0; min-height: 120px; container-type: size }
+  :is(.dials, .connect) .picture { width: min(100cqw, (100cqh - var(--head)) * var(--ratio)) }
   .with-tool { padding: 8px 10px 10px; width: 100cqw }
   .with-tool.lamped { --tool: 330px }
   .with-tool.coloured { --tool: 320px }

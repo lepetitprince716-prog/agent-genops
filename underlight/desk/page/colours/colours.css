@@ -36,6 +36,8 @@ button[aria-pressed=true] { background: var(--ink, #1F2D33); color: #FFFFFF }
 .ask > label { font-size: 15px; color: var(--ink-soft, #4B5E65) }
 .ask > .line { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 8px; align-items: end }
 textarea { flex: 1; font: inherit; color: var(--you-ink, #3A2C00); background: var(--you, #FFD84A); border: 0; border-radius: 4px; padding: 9px 12px; min-height: 40px; max-height: 96px; resize: none }
+/* yellow is only what somebody wrote */
+textarea:placeholder-shown { background: var(--slip-empty, #DCE6E4) }
 .ruler { display: grid; grid-template-columns: max-content minmax(90px, 150px) 3.2em; align-items: center; column-gap: 8px; min-height: 32px; font-size: 15px; color: var(--ink-soft, #4B5E65) }
 .ruler .name { min-height: 28px; padding: 0 8px; margin-inline-start: -8px; background: none; color: inherit; opacity: 1 }
 .ruler .line { display: contents }

@@ -6,7 +6,7 @@ import { askedBy, question, questionKey } from './guest.js'
 import { becomes, isOwn, paperNote } from './own.js'
 import { trail, wayKey } from './way.js'
 
-const place = $('beside')
+const place = $('beside'), phone = matchMedia('(max-width: 560px)')
 const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}`, ...given }, h('div', { class: 'paper' }), inside)
 
 /** What lies beside a tall picture: what an AI asks, what an own picture can become, or the way it came. A wide one leaves no room for it. */
@@ -17,6 +17,7 @@ view(() => {
   place.hidden = !kind
   for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
   has.toggle('flanked', Boolean(kind))
+  if (kind === 'way' && phone.matches) has.add('held')
   fill(place, kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
     : kind === 'own' ? [paperNote() && sheet('lifted', paperNote()), ...becomes().map(laid)]
       : kind === 'way' ? sheet('goes', trail()) : [])

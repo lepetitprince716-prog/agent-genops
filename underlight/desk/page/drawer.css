@@ -1,22 +1,28 @@
-dialog { border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--slate); color: var(--text); box-shadow: -20px 0 60px rgb(0 0 0 / .5) }
+dialog { --on: 0; border: 0; padding: 0; margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(520px, 100vw); max-width: none; background: var(--sheet); color: var(--text); box-shadow: -20px 0 60px var(--shadow); scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
 dialog:focus-visible { outline: 0 }
 dialog[open] { animation: slide .2s ease-out }
 dialog::backdrop { background: rgb(6 12 14 / .55) }
+.lit dialog::backdrop { background: rgb(24 50 56 / .35) }
 @keyframes slide { from { transform: translateX(40px); opacity: 0 } }
-.inside { padding: 30px 32px 48px; display: grid; gap: 24px }
-.inside .head { display: flex; justify-content: space-between; align-items: center; gap: 16px }
-.inside button { background: #45606A }
-.inside button:hover:not(:disabled) { background: #55737E }
-.inside ul { display: grid; gap: 28px }
-.inside li { display: grid; gap: 6px; justify-items: start }
-.inside li button { margin-top: 6px }
+.inside { padding: 26px 30px 48px; display: grid; gap: 24px; align-content: start; min-height: 100%; position: relative; isolation: isolate }
+.inside::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .2 }
+.inside .head { height: auto; padding: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px }
+.inside h2 { font-size: 26px; line-height: 36px }
+.inside h3 { font: 600 17px/26px var(--body) }
+.inside button { min-height: 40px; padding: 0 16px; border-radius: 4px; background: var(--key-off); color: var(--key-off-ink); font-weight: 500 }
+.inside button:hover:not(:disabled) { filter: brightness(1.12) }
+.inside .head button { background: none; color: var(--text); font-weight: 400; padding: 0 6px }
+.inside .head button:hover { text-decoration: underline 2px; text-underline-offset: 6px }
+.inside ul { display: grid; gap: 26px }
+.inside li { display: grid; gap: 4px; justify-items: start }
+.inside li button { margin-top: 8px }
 .inside .programs { gap: 14px }
-.programs li { grid-template-columns: 1fr auto; align-items: center }
-.programs li button { margin: 0 }
+.inside .programs li { grid-template-columns: 1fr auto; align-items: center }
+.inside .programs li button { margin: 0 }
 .programs p, .programs .asks { grid-column: 1 / -1 }
-.programs .asks button { margin: 12px 8px 0 0 }
-.state { color: #B9D9D2 }
-.wrong { display: grid; gap: 10px; justify-items: start; background: var(--room); border-radius: 4px; padding: 16px 18px }
+.inside .programs .asks button { margin: 12px 10px 0 0 }
+.state { color: var(--soft) }
+.wrong { display: grid; gap: 10px; justify-items: start; color: var(--wrong) }
 .lines { display: grid; gap: 12px; justify-items: start }
-.lines pre, .asks pre { background: var(--room); border-radius: 4px; padding: 14px 16px; width: 100%; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
-@media (max-width: 560px) { .inside { padding: 20px 18px 40px } }
+.lines pre, .asks pre { background: var(--slip-empty); color: var(--slip-empty-ink); border-radius: 2px; padding: 12px 14px; margin: 0; width: 100%; max-height: 40dvh; overflow: auto; font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 560px) { .inside { padding: 18px 16px 40px } }

@@ -29,7 +29,7 @@ export function colours({ name, shape, open, close, keep, words, away, say, idea
           <button type="button" id="pick" aria-pressed="false"></button><button type="button" id="from" aria-pressed="false"></button><input type="file" id="picture" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="close" aria-pressed="false"></button><button type="button" id="undo" disabled>↶</button>
           <span class="end"><button type="button" id="away"></button><button type="button" id="keep" disabled></button></span>
         </div>
-        <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200"></textarea><button id="go" disabled></button></div></form>
+        <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200" placeholder=" "></textarea><button id="go" disabled></button></div></form>
       </div>
     </div>`
   const $ = id => root.querySelector(id)
