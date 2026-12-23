@@ -1,5 +1,5 @@
 {
- "id": "draft_wall",
+ "id": "draft_wall", "part": "cards",
  "envelope": "draw",
  "place": 2,
  "takes": {

@@ -6,7 +6,7 @@ from typing import Any
 
 from aiohttp import web
 
-from ..hub.http_door import PAGE, ours
+from ..hub import http_door
 from . import beside, formats, imaging
 from .choosing import INCOMING
 
@@ -22,12 +22,12 @@ def open_door(server: Any, home: Path) -> None:
         raise web.HTTPFound("/underlight/training/")
 
     @routes.get("/underlight/training/")
-    @ours
+    @http_door.ours
     async def page(request: web.Request) -> web.StreamResponse:
-        return web.FileResponse(PAGE / "training" / "index.html", headers={"Cache-Control": "no-cache"})
+        return web.FileResponse(http_door.PAGE / "training" / "index.html", headers={"Cache-Control": "no-cache"})
 
     @routes.post("/underlight/training/incoming/{batch}")
-    @ours
+    @http_door.ours
     async def incoming(request: web.Request) -> web.StreamResponse:
         batch, name = request.match_info["batch"], Path(request.query.get("name", "")).name
         if request.headers.get("X-Underlight") != "1" or not batch.isalnum() or Path(name).suffix.lower() not in formats.SUFFIXES | set(beside.SUFFIXES) and name != beside.LIST:
@@ -45,22 +45,22 @@ def open_door(server: Any, home: Path) -> None:
         return web.json_response({"ok": True})
 
     @routes.get("/underlight/training/{training}/shown/{name}")
-    @ours
+    @http_door.ours
     async def shown(request: web.Request) -> web.StreamResponse:
         return _file(home, request, "shown", request.match_info["name"])
 
     @routes.get("/underlight/training/{training}/picture/{name}")
-    @ours
+    @http_door.ours
     async def picture(request: web.Request) -> web.StreamResponse:
         return await _small(request, _path(home, request, "pictures", request.match_info["name"]), "")
 
     @routes.get("/underlight/training/{training}/drawn/{name}")
-    @ours
+    @http_door.ours
     async def drawn(request: web.Request) -> web.StreamResponse:
         return await _small(request, _path(home, request, "sheet", request.match_info["name"]), "drawn-")
 
     @routes.get("/underlight/training/{training}/sample/{step}")
-    @ours
+    @http_door.ours
     async def sample(request: web.Request) -> web.StreamResponse:
         """`step` and not a file name: every start of the trainer writes into a folder of its own."""
         from . import state

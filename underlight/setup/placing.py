@@ -11,7 +11,8 @@ from pathlib import Path
 from ..hub import Repair, Trouble, places
 from ..machine import ComfyInstall, Unknown, comfy_installs, comfyui_at, comfyui_version
 
-FOLDER = "underlight-sketchiii"
+WHOLE, PIECE = "underlight-sketchiii", "underlight-piece"
+FOLDER = PIECE if (places.PACK / "piece.json").is_file() else WHOLE
 EXTRAS = "extras"
 """Add-ons lie beside the pack in the repository and inside it once it is installed. They do nothing until somebody switches them on."""
 _LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
@@ -71,11 +72,19 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
     draft = pack.with_name(f"{FOLDER}.new.disabled")
     if draft.exists():
         aside(draft)
-    before = None
     try:
         shutil.copytree(source, draft, ignore=_LEFT_OUT)
         if extras.is_dir():
             shutil.copytree(extras, draft / EXTRAS, ignore=_LEFT_OUT, dirs_exist_ok=True)
+    except OSError as error:
+        raise _cannot_write(comfyui.nodes, error) from None
+    return exchanged(draft, pack)
+
+
+def exchanged(draft: Path, pack: Path) -> Path | None:
+    """The finished folder takes its place. Returns where the one before was moved to."""
+    before = None
+    try:
         if pack.exists():
             if (pack / ".state").is_dir():
                 shutil.copytree(pack / ".state", draft / ".state")
@@ -84,8 +93,12 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
     except OSError as error:
         if before and not pack.exists():
             before.rename(pack)
-        raise Trouble("cannot_write_there", folder=str(comfyui.nodes), detail=error.strerror or type(error).__name__) from None
+        raise _cannot_write(pack.parent, error) from None
     return before
+
+
+def _cannot_write(folder: Path, error: OSError) -> Trouble:
+    return Trouble("cannot_write_there", folder=str(folder), detail=error.strerror or type(error).__name__)
 
 
 def too_old(comfyui: ComfyUI, source: Path = places.PACK) -> bool:

@@ -1,5 +1,5 @@
 {
- "id": "between_two",
+ "id": "between_two", "part": "moving",
  "envelope": "move",
  "place": 2,
  "takes": {

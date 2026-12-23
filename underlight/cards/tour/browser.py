@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ...poster.browser import SYSTEM_FLAGS, find_browser
+from .. import posters
 
 WIDE, HIGH = 980, 1163
 """The pane beside a conversation, where the page is used most."""
@@ -34,7 +34,7 @@ class PageFailed(RuntimeError):
 
 
 def program(wanted: str = "") -> str:
-    return wanted or str(find_browser())
+    return wanted or str(posters.find_browser())
 
 
 class Browser:
@@ -43,7 +43,7 @@ class Browser:
         self._loop = asyncio.new_event_loop()
         threading.Thread(target=self._loop.run_forever, daemon=True).start()
         self._program = subprocess.Popen(
-            [program(wanted), *_FLAGS, *SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"],
+            [program(wanted), *_FLAGS, *posters.SYSTEM_FLAGS, f"--user-data-dir={self._profile}", "about:blank"],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         self._waiting: dict[int, asyncio.Future[Any]] = {}

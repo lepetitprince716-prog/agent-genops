@@ -9,7 +9,7 @@ from collections.abc import Mapping
 
 import numpy as np
 
-from ..flats.colour import TO_LAB, TO_LMS
+from ..flats import TO_LAB, TO_LMS
 from . import numbers
 
 _FROM_LMS, _FROM_LAB = (np.linalg.inv(way.astype(np.float64)).astype(np.float32) for way in (TO_LMS, TO_LAB))

@@ -11,8 +11,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Repair, Trouble
-from ..hub.places import write
+from ..hub import Call, Repair, Trouble, places
 from . import changes, page, theirs, trying
 from .offers import HERE, Offer
 from .room import DoesNotStart, Room, opened
@@ -103,7 +102,7 @@ def _reference(call: Call, home: Path, old: dict[str, Any], uses: list[Use], ste
     except DoesNotStart as stopped:
         raise Trouble("cannot_try_packs_now", Repair("check_computer"), said=stopped.said) from None
     seen = look.page and {"opened": look.page.opened, "errors": sorted(look.page.errors), "failed": look.page.failed}
-    write(kept, json.dumps({"mark": mark, "nodes": look.nodes, "failed": look.failed, "page": seen, "seconds": look.seconds}, ensure_ascii=False))
+    places.write(kept, json.dumps({"mark": mark, "nodes": look.nodes, "failed": look.failed, "page": seen, "seconds": look.seconds}, ensure_ascii=False))
     return look
 
 

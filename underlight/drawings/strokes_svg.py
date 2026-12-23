@@ -16,7 +16,7 @@ def svg(cover: np.ndarray, ink: str = "#1a1a1f") -> str:
         cover = np.asarray(Image.fromarray(cover.astype(np.float32)).resize((round(width * share), round(height * share)), Image.Resampling.BOX), np.float32)
     drawn = np.pad(cover > 0.4, 1)
     depth = ndi.distance_transform_edt(drawn)
-    from ..keep.thinning import centreline
+    from ..keep import centreline
 
     paths = []
     for line in _walks(centreline(drawn)):

@@ -10,8 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..cards import shelf
-from ..hub import Answer, Call, Repair, Trouble, texts
-from ..hub.places import Places
+from ..hub import Answer, Call, Repair, Trouble, places, texts
 from . import needs
 
 log = logging.getLogger("underlight")
@@ -250,7 +249,7 @@ def _how(own: dict[str, Any]) -> str:
 _shelves: list[Shelf] = []
 
 
-def open_shelf(where: Places) -> None:
+def open_shelf(where: places.Places) -> None:
     """One desk has one shelf of them."""
     _shelves[:] = [Shelf(where.data / FOLDER)]
 

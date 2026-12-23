@@ -13,9 +13,7 @@ from comfy_api.latest import io
 from comfy_extras.nodes_model_patch import AnimaLLLiteApply
 from PIL import Image
 
-from ..circle import cutting
-from ..circle.area import GRID, Box
-from ..circle.origin import file_of
+from ..circle import GRID, Box, cutting, file_of
 from . import grain, joining, rings
 
 _MOST = 16384

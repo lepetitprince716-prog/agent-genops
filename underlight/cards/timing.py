@@ -8,8 +8,7 @@ from math import prod
 from statistics import median
 from typing import TYPE_CHECKING, Any
 
-from ..hub import Call, sheets
-from ..hub.comfy import Comfy
+from ..hub import Call, Comfy, sheets
 from .dials import with_facts
 
 if TYPE_CHECKING:

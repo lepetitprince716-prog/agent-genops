@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..cards import Taken, holding, kind, loadable, on_top, shelf
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets
-from ..hub.pictures import clip_of, path_of
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets
 from . import numbers
 
 if TYPE_CHECKING:
@@ -192,7 +191,7 @@ def save_cube(
         saved = saving.write_new(target, saving.name_from(f"{paper.title} {name}"), ".cube", cubes.written(cubes.of(grade.of), name.encode("ascii", "ignore").decode().strip(" ,") or "Underlight").encode())
     except OSError as error:
         raise Trouble("cannot_save", Repair("save_cube", {"sheet": paper.id, "version": wanted.id, "said": said, "folder": str(call.places.output / "saved")}), folder=str(target), detail=error.strerror or type(error).__name__) from None
-    from ..export.desk import can_be_shown
+    from ..export import can_be_shown
 
     can_be_shown(saved)
     return Answer({"file": str(saved)}, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")) if call.door == "chat" else None)

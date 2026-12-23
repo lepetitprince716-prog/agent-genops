@@ -1,11 +1,13 @@
-from . import first_start
+from . import first_start, kept
 from .model_list import bundle, called, catalogue, files, link, styles
 from .choosing import RUNS, fit, fit_told, offered, standing_in, suits, why
 from .damage import check_model_files
-from ..hub.nearest import Stopped as DownloadStopped
+from ..hub import nearest
 from .fetch import fetch as fetch_file
 from .folders import as_comfy_names, index, listed_now, missing, names_in_comfy, to_fetch
 from .kept import only_the_newest
 from .ready import broken_off, size_to_fetch, told_download, told_size
 
-__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "broken_off", "bundle", "called", "catalogue", "check_model_files", "fetch_file", "files", "index", "listed_now", "fit", "fit_told", "link", "missing", "names_in_comfy", "offered", "only_the_newest", "size_to_fetch", "standing_in", "styles", "suits", "to_fetch", "told_download", "told_size", "why"]
+DownloadStopped = nearest.Stopped
+
+__all__ = ["DownloadStopped", "RUNS", "as_comfy_names", "broken_off", "bundle", "called", "catalogue", "check_model_files", "fetch_file", "files", "index", "kept", "listed_now", "fit", "fit_told", "link", "missing", "names_in_comfy", "offered", "only_the_newest", "size_to_fetch", "standing_in", "styles", "suits", "to_fetch", "told_download", "told_size", "why"]

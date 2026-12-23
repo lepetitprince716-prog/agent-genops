@@ -5,8 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ..flats.areas import as_hex
-from ..flats.colour import oklab
+from ..flats import as_hex, oklab
 
 _APART = 0.055
 

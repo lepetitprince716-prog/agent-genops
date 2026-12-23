@@ -30,7 +30,7 @@ class Strokes:
 
 
 def strokes(cover: np.ndarray) -> Strokes:
-    from ..keep.thinning import centreline
+    from ..keep import centreline
 
     dark = ndi.grey_dilation(cover, size=(5, 5))
     share = cover / np.maximum(dark, 1e-3)

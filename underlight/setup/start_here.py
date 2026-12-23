@@ -5,8 +5,7 @@ from pathlib import Path
 
 runpy.run_path(str(Path(__file__).with_name("pack.py")))["opened"]()
 
-from underlight.hub.client import Desk  # noqa: E402
-from underlight.hub.texts import say  # noqa: E402
+from underlight.hub import Desk, texts  # noqa: E402
 from underlight.setup.language import persons  # noqa: E402
 
 
@@ -14,7 +13,7 @@ def main() -> int:
     sys.stdout.reconfigure(errors="replace")
     language = persons()
     desk = Desk("page", language)
-    print("\n  " + say(language, "setup.start.wait"), flush=True)
+    print("\n  " + texts.say(language, "setup.start.wait"), flush=True)
     name, given, waited = "open_desk", {}, 0
     while True:
         answer = desk.do(name, given)
@@ -26,16 +25,16 @@ def main() -> int:
             for line in _lines(result):
                 print("\n  " + line)
             if name == "open_desk":
-                print("\n  " + say(language, "setup.start.longer"), flush=True)
+                print("\n  " + texts.say(language, "setup.start.longer"), flush=True)
             name, given = "open_desk", {}
             continue
         trouble = answer["trouble"]
         print("\n  " + trouble["say"])
         repair = next(iter(trouble["repairs"]), None)
         if repair is None:
-            input("\n  " + say(language, "setup.start.close"))
+            input("\n  " + texts.say(language, "setup.start.close"))
             return 1
-        input("\n  " + say(language, "setup.start.repair", what=repair["say"]))
+        input("\n  " + texts.say(language, "setup.start.repair", what=repair["say"]))
         name, given = repair["do"], repair["with"]
 
 

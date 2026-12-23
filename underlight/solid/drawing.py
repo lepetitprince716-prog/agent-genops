@@ -103,7 +103,7 @@ def _as_clay(deep: np.ndarray, there: np.ndarray, side: int) -> np.ndarray:
 
 def first_blocks(cells: np.ndarray, side: int = 640) -> np.ndarray:
     """The rough form, cube by cube."""
-    from ..stage.drawing import seen
+    from ..stage import seen
 
     filled = {tuple(cell) for cell in cells.tolist()}
     points, looks = [], []

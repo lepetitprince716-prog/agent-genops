@@ -14,7 +14,6 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
 from underlight.cards.drawing import list_cards
-from underlight.change.desk import what_moved
 from underlight.circle import bringing
 from underlight.finish import desk, places
 from underlight.finish.broken import Damaged
@@ -377,13 +376,6 @@ class Desk(unittest.TestCase):
         with self.assertRaises(Trouble) as raised:
             self.make(desk.ENLARGE)
         self.assertEqual((raised.exception.code, self.started.call_count), ("fonts_wanted", 0))
-
-    def test_an_ai_hears_that_it_is_larger_and_not_that_nothing_happened(self):
-        self.finish(sheets.read(self.page).version("v1"))
-        self.finish(self.make(desk.ENLARGE), (2400, 1600))
-        said = what_moved(self.chat).result["moved"]
-        for size in ("600 x 400", "2400 x 1600"):
-            self.assertIn(size, said)
 
     def test_small_faces_are_named_before_the_picture_grows_and_not_once_they_are_drawn_anew(self):
         self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]

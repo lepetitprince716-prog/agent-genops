@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..flats.colour import oklab
+from ..flats import oklab
 from . import numbers, rule
 
 _SEEN = 3000

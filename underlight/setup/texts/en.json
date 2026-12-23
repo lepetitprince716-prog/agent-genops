@@ -98,5 +98,10 @@
  "setup.start.still": "{n} min so far, and still going. ComfyUI reads many files the first time; later it is quicker.",
  "setup.stopped": "This did not work",
  "setup.start.done": "Close",
- "trouble.comfy_does_not_leave": "Windows cannot close the ComfyUI that broke down. Restart the computer, that frees the graphics card."
+ "trouble.comfy_does_not_leave": "Windows cannot close the ComfyUI that broke down. Restart the computer, that frees the graphics card.",
+ "ask.take": "Copy the parts {parts} of Underlight into the ComfyUI in {folder}? One folder is added there, nothing else changes.",
+ "setup.taken": "Copied: {parts}, with {others} other parts they lean on, {size} in {folder}.",
+ "setup.taken.page": "Copied: {parts}, with the page, the chat and the {others} other parts they lean on, {size} in {folder}.",
+ "setup.taken.nodes": "Restart that ComfyUI. The nodes are then under Underlight in its node list.",
+ "trouble.whole_pack_is_there": "The whole of Underlight is in that ComfyUI already, in {folder}. Every part is in it."
 }

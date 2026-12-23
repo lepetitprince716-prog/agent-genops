@@ -11,6 +11,7 @@ from .aiming import around_camera, view, zoom
 from .drawing import Seen, seen
 from .scene import Stage
 from .setting import placed, skins
+from .solids import solids
 
 FLOOR = 200
 FAR = 60.0
@@ -171,8 +172,6 @@ def painted(stage: Stage, ground: list[float] | None = None) -> np.ndarray:
 
 
 def _dyes(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray, face: np.ndarray, place: np.ndarray) -> np.ndarray:
-    from ..solid import kept
-
     found, count = np.full((len(face), 3), np.nan), 0
     a, b, c = (points[faces[face, n]] for n in range(3))
     for number, thing in enumerate(stage.things):
@@ -180,7 +179,7 @@ def _dyes(stage: Stage, points: np.ndarray, faces: np.ndarray, whose: np.ndarray
         count += int((whose == number).sum())
         if not thing.of:
             continue
-        solid, mine = kept(thing.of), whose[face] == number
+        solid, mine = solids.kept(thing.of), whose[face] == number
         if solid.spots is None or "colour" not in solid.skins:
             continue
         one, two, off = b[mine] - a[mine], c[mine] - a[mine], place[mine] - a[mine]

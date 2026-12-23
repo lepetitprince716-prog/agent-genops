@@ -10,8 +10,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, events, operation, settings, tasks, texts
-from ..hub.nearest import Stopped, part_of
+from ..hub import Answer, Call, Next, Repair, Trouble, events, nearest, operation, settings, tasks, texts
 from ..machine import shown, summary
 from . import kept
 from .model_list import bundle, called, catalogue, files, link
@@ -37,7 +36,7 @@ class Item:
 
     @property
     def arrived(self) -> int:
-        part = part_of(self.target)
+        part = nearest.part_of(self.target)
         return min(part.stat().st_size, self.file["bytes"]) if part.is_file() else 0
 
     @property
@@ -226,7 +225,7 @@ def broken_off(call: Call) -> list[tasks.Task]:
     """A download that ended with ComfyUI, told like one that broke off, so that the page can offer to go on. Tasks do not outlive ComfyUI; what arrived does."""
     begun = [name for name in settings.read(call).get("models", {}).get("begun", []) if name in {**catalogue()["bundles"], **catalogue()["styles"]}]
     absent = {file["id"]: file for name in begun for file in missing(call, name)}
-    came = sum(part.stat().st_size for file in absent.values() if (part := part_of(home(call, file["folder"]) / file["name"])).is_file())
+    came = sum(part.stat().st_size for file in absent.values() if (part := nearest.part_of(home(call, file["folder"]) / file["name"])).is_file())
     if not came or any(task.kind == "download" for task in tasks.recent()):
         return []
     needed = {file["id"]: file["bytes"] for name in begun for file in files(name)}
@@ -348,7 +347,7 @@ def _bring(call: Call, owner: str, name: str | dict[str, str], item: Item, repor
             raise Trouble("another_file_there", again, name=name, file=unlike.name, folder=shown(unlike.parent), size=told_size(plan(call, [owner]).download))
         fetch(item.file, item.target, report, note)
         return aside
-    except Stopped as stopped:
+    except nearest.Stopped as stopped:
         if stopped.damaged:
             raise Trouble("download_damaged", again, *other, name=name, **_by_hand(item.file, item.target.parent)) from None
         raise Trouble("download_stopped", again, *other, name=name, done=told_size(stopped.done), total=told_size(item.file["bytes"]), **_by_hand(item.file, item.target.parent)) from None

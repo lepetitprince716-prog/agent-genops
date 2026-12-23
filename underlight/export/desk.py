@@ -11,8 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, saving, settings, sheets, texts
-from ..hub.pictures import clip_of, path_of
+from ..hub import Answer, Call, Next, Repair, Trouble, clip_of, operation, path_of, saving, settings, sheets, texts
 from ..models import DownloadStopped, fetch_file
 from .places import DRAWN, PAPERS, SHEET_EDGE, SHOWN, Place, place_of, places, things, wanted_dpi
 
@@ -338,10 +337,7 @@ def _reach(letters: Any, scale: float) -> tuple[float, float, float, float]:
 def _letters(call: Call, composition: Mapping[str, Any], scale: float, picture: Any, part: tuple[float, float, float, float] = (0, 0, 1, 1)) -> list[Any]:
     import numpy as np
 
-    from ..poster import getting
-    from ..poster.browser import BrowserNotFound
-    from ..poster.scene import flat_figure
-    from ..poster.setting import letters
+    from ..poster import BrowserNotFound, flat_figure, getting, letters
 
     getting.here(call, composition["script"], {block["voice"] for block in composition["blocks"]})
     figure = None
@@ -408,9 +404,7 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
     import numpy as np
     from PIL import Image
 
-    from ..poster.compositions import read
-    from ..poster.scene import read_scene
-    from ..poster.setting import propose_for
+    from ..poster import compositions, propose_for, read_scene
 
     words: dict[str, str] = {role: "" for role in ("title", "line", "when", "where", "by")}
     for role, said in json.loads(asked):
@@ -422,7 +416,7 @@ def _anew(fonts: Path, picture: _Kept, asked: str, look: str, voice: str, script
         own = np.asarray(figure.resize((seen.shape[1], seen.shape[0]), Image.Resampling.BILINEAR, box=box))
         tries.append({"scene": read_scene(seen, figure=own), "sheet": sheet if sheet[0] else None, "like": look, "cost": cost})
     found = propose_for(tries, words, fonts, voice=voice, paper=paper, language=_LANGUAGES.get(script, "en"))
-    return (parts[found[0]][0], read([found[1]])[0]) if found else None
+    return (parts[found[0]][0], compositions.read([found[1]])[0]) if found else None
 
 
 def _sharp(goes: Place, picture: Any, layout: Any) -> dict[str, Any]:
@@ -476,7 +470,7 @@ def _moved(one: Any, layout: Any, scale: float) -> Any:
 
 
 def _flat(call: Call, picture: Any, layout: Any, size: tuple[int, int]) -> Any:
-    from ..poster.setting import lay_over
+    from ..poster import lay_over
 
     seen, _, letters = _with_letters(call, picture, layout, size)
     for one in letters:
@@ -541,7 +535,7 @@ def _made(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int,
             return ".png", _clean_png(picture), {}
         return ".jpg", _jpeg(_on_white(picture), 95), {}
     if goes.kind == "layers":
-        from ..drawings.desk import layers_file
+        from ..drawings import layers_file
 
         own = layers_file(call, version) or next((call.places.output / piece.file for piece in version.pieces if piece.file.lower().endswith(".psd")), None)
         return ".psd", own.read_bytes() if own and own.is_file() else _layered(call, paper, version, number), {}

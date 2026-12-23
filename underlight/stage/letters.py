@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..cards import shelf
-from ..desk.letter import parsed
+from ..desk import letter as letters
 from ..hub import Answer, Call, Trouble, operation, sheets, texts
 from ..models import suits
 from . import desk, scene
@@ -43,7 +43,7 @@ def take_stage_answer(
 ) -> Answer:
     """Set up the stage of an answer. Nothing is drawn: the person looks at it first."""
     given, rest = _stage_in(answer)
-    read = parsed(rest, shelf.card(desk.CARD))
+    read = letters.parsed(rest, shelf.card(desk.CARD))
     prompt = read["prompt"] if _PROMPT.search(rest) else ""
     if given is None and not prompt:
         raise Trouble("answer_empty")

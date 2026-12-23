@@ -8,16 +8,11 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, events, places, requests, settings
-from ..hub.comfy import Comfy
+from ..hub import Call, Comfy, events, places, requests, settings
 from . import at_start, sets, standing
 from .offers import offers
 
 log = logging.getLogger("underlight")
-
-
-def on_trial() -> bool:
-    return bool(os.environ.get(at_start.TRY))
 
 
 def watch_start(server: Any) -> None:

@@ -4,8 +4,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
-from ..canvas.cwc.nodedefs.derive import slot_layout, widget_layout
-from ..canvas.cwc.nodedefs.registry import NodeDefs
+from ..canvas import NodeDefs, slot_layout, widget_layout
 
 _BEGINS = ("workflow>", "workflow/")
 

@@ -15,8 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Trouble, places
-from ..hub.comfy import Comfy
+from ..hub import Call, Comfy, Trouble, places
 from . import at_start
 
 LONGEST_START = 300

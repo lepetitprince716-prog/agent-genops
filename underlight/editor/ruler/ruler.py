@@ -23,9 +23,9 @@ if not __package__:
     sys.path.insert(0, str(HERE.parents[2]))
     __package__ = "underlight.editor.ruler"
 
-from ...canvas.compare import CHROME, differences  # noqa: E402
+from ...canvas import compare
 from ...hub import texts  # noqa: E402
-from ...hub.comfy import Comfy  # noqa: E402
+from ...hub import Comfy
 from . import judge, prepare  # noqa: E402
 from .judge import FREE, Value  # noqa: E402
 
@@ -37,7 +37,7 @@ def main() -> int:
     ask.add_argument("workflows", nargs="+")
     ask.add_argument("--url", default="http://127.0.0.1:8188")
     ask.add_argument("--tools", type=Path, required=True)
-    ask.add_argument("--chrome", default=CHROME)
+    ask.add_argument("--chrome", default=compare.CHROME)
     ask.add_argument("--out", type=Path, required=True)
     ask.add_argument("--picture", type=Path, help="a PNG for every place that shows one: the workflow as it looks after a run")
     ask.add_argument("--beside", action="append", default=[], metavar="LEVEL=PICTURE", help="put the picture of a level, such as film or film.make-it-move, beside this one")
@@ -116,7 +116,7 @@ def report(name: str, found: dict[str, Any], definitions: dict[str, Any]) -> tup
         levels.append((read["name"], *judge.level(read, shots, outside=index == 0)))
     before, now, later = ({id: node for id, node in found[when].items() if node.get("class_type") in definitions} for when in ("before", "now", "later"))
     unknown = len(found["before"]) - len(before)
-    differs, later = differences(before, now, {}, definitions), differences(now, later, {}, definitions)
+    differs, later = compare.differences(before, now, {}, definitions), compare.differences(now, later, {}, definitions)
     said = [*found["said"], *([f"{unknown} nodes are unknown to this ComfyUI and were not compared"] if unknown else [])]
     whole = judge.whole({
         "changed": int(found["opened"]["changed"]), "undo": found["opened"]["undo"], "changed_inside": int(found["after"]["changed"]),

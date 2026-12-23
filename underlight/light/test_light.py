@@ -14,7 +14,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight import cards
-from underlight.cards import first_part, from_editor, shelf
+from underlight.cards import first_part, from_editor, posters, shelf
 from underlight.hub import Trouble, operations, sheets
 from underlight.hub.call import Call
 from underlight.hub.places import Places
@@ -22,7 +22,6 @@ from underlight.hub.texts import LANGUAGES
 from underlight.light import desk, lamps, shade, store
 from underlight.light.forms import Forms, forms
 from underlight.light.lamps import Lamp
-from underlight.poster import SYSTEM_FLAGS, BrowserNotFound, find_browser
 
 PAGE = Path(__file__).resolve().parents[1] / "desk" / "page" / "lamp"
 ROUND, WALL, SKY = (0.8, 0.55, 0.4), (0.5, 0.5, 0.5), (0.6, 0.7, 0.9)
@@ -258,8 +257,8 @@ try {
 def on_the_graphics_card(picture: np.ndarray, found: Forms, lamp_sets: list[tuple[Lamp, ...]]) -> list[np.ndarray]:
     """The same picture, lit by the page's own rule in a browser."""
     try:
-        browser = find_browser()
-    except BrowserNotFound:
+        browser = posters.find_browser()
+    except (posters.BrowserNotFound if posters else Trouble):
         raise unittest.SkipTest("no Edge or Chrome on this computer, so the page's rule cannot be tried") from None
     height, width = picture.shape[:2]
     rgba = np.dstack([(picture * 255).round().astype(np.uint8), np.full((height, width), 255, np.uint8)])
@@ -272,7 +271,7 @@ def on_the_graphics_card(picture: np.ndarray, found: Forms, lamp_sets: list[tupl
         page = Path(folder) / "page.html"
         page.write_text(ON_THE_CARD % ((PAGE / "shade.js").read_text("utf-8").replace("export ", ""), json.dumps(given)), "utf-8")
         flags = ["--headless=new", "--no-first-run", "--disable-extensions", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--virtual-time-budget=60000", f"--user-data-dir={folder}/browser", "--dump-dom"]
-        told = subprocess.run([str(browser), *SYSTEM_FLAGS, *flags, page.as_uri()], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
+        told = subprocess.run([str(browser), *posters.SYSTEM_FLAGS, *flags, page.as_uri()], capture_output=True, timeout=240).stdout.decode("utf-8", "replace")
     said = told.partition("SEEN")[2].partition("END")[0]
     if not said or said.startswith("failed"):
         raise AssertionError(f"the browser drew nothing: {said or told[-400:]}")

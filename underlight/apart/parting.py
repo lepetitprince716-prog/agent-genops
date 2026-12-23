@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter
 
-from ..circle.meeting import stretched
+from ..circle import stretched
 from . import edges, stack
 from .things import Found, Network, around
 

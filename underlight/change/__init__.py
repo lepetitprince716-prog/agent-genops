@@ -1,4 +1,5 @@
 from . import desk
+from .desk import named
 
 
 def nodes() -> list:
@@ -7,4 +8,4 @@ def nodes() -> list:
     return [Example, LookAtExample, TakeOver]
 
 
-__all__ = ["desk", "nodes"]
+__all__ = ["desk", "named", "nodes"]

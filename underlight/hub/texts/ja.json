@@ -42,6 +42,7 @@
  "trouble.nothing_made": "最後まで進みましたが、ファイルができませんでした。",
  "trouble.nothing_made.check_computer": "パソコンを確認",
  "trouble.nothing_to_repeat": "「{sheet}」のこの画像をどう描いたかの記録が残っていません。同じ絵に新しく描いてください。",
+ "trouble.part_missing": "この操作には Underlight の {part} が必要ですが、この ComfyUI にはほかの部分だけが入っています。全体のパックには含まれています。",
  "trouble.our_fault": "Underlight 側で不具合が起きました：{detail}",
  "trouble.our_fault.draw_again": "もう一度描く",
  "trouble.picture_gone": "「{sheet}」のこの画像は、もう出力フォルダーにありません。",

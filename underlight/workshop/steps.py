@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..cards import drawing, on_top, shelf, takes, timing
-from ..hub import Answer, Call, Trouble, sheets, texts
-from ..hub.sheets import Sheet, Version
+from ..hub import Answer, Call, Sheet, Trouble, Version, sheets, texts
 from ..models import missing
 from . import running
 from .own_card import OwnCard, OwnChoice, plain

@@ -9,8 +9,7 @@ from PIL import Image
 
 from . import files
 from . import kept
-from ..flats.areas import Areas
-from ..flats.shading import Shade
+from ..flats import Areas, Shade
 
 
 @dataclass(frozen=True)

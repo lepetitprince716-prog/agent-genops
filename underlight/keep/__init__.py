@@ -4,5 +4,6 @@ from .light import brighten, carry_light, smooth, without_strokes
 from .lines import Kept, keep_lines
 from .moved import Box, Moved, Place, moved
 from .skin import Shift, Skin, skin_back
+from .thinning import centreline
 
-__all__ = ["Box", "Drift", "Fit", "Kept", "Moved", "Place", "Shift", "Skin", "Spot", "align", "brighten", "carry_light", "drift", "keep_lines", "moved", "settle", "skin_back", "smooth", "without_strokes"]
+__all__ = ["Box", "Drift", "Fit", "Kept", "Moved", "Place", "Shift", "Skin", "Spot", "align", "brighten", "carry_light", "centreline", "drift", "keep_lines", "moved", "settle", "skin_back", "smooth", "without_strokes"]

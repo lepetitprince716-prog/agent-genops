@@ -5,8 +5,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ...hub import settings
-from ...hub.talking import Chat, facts, following, trouble
+from ...hub import settings, talking
 from .desk import Desk, Failed
 from .given import CARDS, Given, filled, over
 
@@ -27,7 +26,7 @@ class Drawn:
 
 class ChatDoor:
     def __init__(self, desk: Desk) -> None:
-        self.desk, self.chat = desk, Chat(name="tour")
+        self.desk, self.chat = desk, talking.Chat(name="tour")
         self._tools = {tool["name"] for tool in self.chat.ask("tools/list")["tools"]}
 
     def do(self, step: str, **given: Any) -> str:
@@ -36,8 +35,8 @@ class ChatDoor:
         answer = self.chat.call(step, **given) if step in self._tools else self.chat.call("do_more", what=step, **{"with": given})
         said = answer["content"][0]["text"]
         if answer.get("isError"):
-            raise Failed({**trouble(said), "step": step, "given": given})
-        if sheet := facts(said).get("sheet"):
+            raise Failed({**talking.trouble(said), "step": step, "given": given})
+        if sheet := talking.facts(said).get("sheet"):
             self.desk.keep_apart(sheet)
         return said
 
@@ -45,14 +44,14 @@ class ChatDoor:
         """Lay down what the card works on. Returns the sheet, and what the last step said the order has to hold."""
         known, following_order = {"folder": str(self.desk.out / "pictures")}, {}
         for name, picture in zip(("sheet", "second"), given.brings):
-            known[name] = facts(self.do(given.bring if name == "sheet" else "bring_picture", file=str(CARDS / picture)))["sheet"]
+            known[name] = talking.facts(self.do(given.bring if name == "sheet" else "bring_picture", file=str(CARDS / picture)))["sheet"]
         for step, asked in given.first:
             said = self.do(step, **filled(asked, known))
-            known["sheet"] = facts(said)["sheet"]
+            known["sheet"] = talking.facts(said)["sheet"]
             if step == "make":
                 self.wait(known["sheet"])
             else:
-                following_order = following(said)[1]
+                following_order = talking.following(said)[1]
         return known.get("sheet", ""), following_order, known
 
     def order(self, card: dict[str, Any], choice: str, given: Given, sheet: str, begun: dict[str, Any], known: dict[str, str]) -> dict[str, Any]:
@@ -62,7 +61,7 @@ class ChatDoor:
     def draw(self, order: dict[str, Any]) -> Drawn:
         self.desk.most()
         said = self.do("make", **order)
-        told = facts(said)
+        told = talking.facts(said)
         if "version" not in told:
             raise Failed({"code": "not_drawn", "say": said, "step": "make", "given": order})
         version = self.wait(told["sheet"], told["version"])
@@ -74,7 +73,7 @@ class ChatDoor:
         before = settings.read(self.desk.call).get("saving", {})
         began = time.monotonic()
         try:
-            file = facts(self.do(step, **asked))["file"]
+            file = talking.facts(self.do(step, **asked))["file"]
         finally:
             settings.change(self.desk.call, "saving", **{name: before.get(name, "") for name in ("folder", "place")})
         return Drawn(known["sheet"], self._version(known["sheet"]), {"do": step, **asked}, round(time.monotonic() - began, 1), 0, file)

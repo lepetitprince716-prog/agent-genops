@@ -10,12 +10,15 @@ from urllib.parse import quote, urlencode, urlsplit
 from . import operations, pictures, places, texts
 from .call import Call, Door, Talk
 from .comfy import Comfy, Refused
+from .handed import Handed
 from .toolbox import spelled
 from .troubles import Repair, Trouble
 
 LONGEST = 45
 _SOON = 2.4
 _NEEDS_THIS_PROCESS = ("open_desk",)
+
+starting, coming_back = Handed("setup"), Handed("setup")
 
 
 class Desk:
@@ -39,8 +42,6 @@ class Desk:
 
     def _done(self, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:
         if name == "wait" and str(given.get("id") or "").startswith("r-"):
-            from ..setup import coming_back
-
             return coming_back.wait(self, str(given["id"]), patience, lambda left: self._do(self.door, name, given, left))
         return self._do(self.door, name, given, patience)
 
@@ -57,13 +58,11 @@ class Desk:
 
     def running(self) -> Comfy | None:
         """The ComfyUI that takes our calls. Raises `comfy_is_busy` for one that has its hands full, and nobody waits for that in silence."""
-        from ..setup import starting
-
         last = places.last_start()
         comfy = Comfy(last.url) if last else None
         state = comfy.state(_SOON) if comfy else "closed"
-        silent = state == "busy" and not starting.is_gone(last) or state == "closed" and last and starting.keeps_its_door(last)
-        if silent and not starting.broken_down(last):
+        silent = state == "busy" and not (starting and starting.is_gone(last)) or state == "closed" and last and starting and starting.keeps_its_door(last)
+        if silent and not (starting and starting.broken_down(last)):
             raise Trouble("comfy_is_busy", Repair("check_computer"))
         return comfy if state == "open" else None
 

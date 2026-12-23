@@ -42,6 +42,7 @@
  "trouble.nothing_made": "The drawing came to its end, but no file came out of it.",
  "trouble.nothing_made.check_computer": "Check the computer",
  "trouble.nothing_to_repeat": "Nobody knows any more how this picture of “{sheet}” was drawn. Draw a new one on the same sheet instead.",
+ "trouble.part_missing": "This needs the part {part} of Underlight, and only other parts of it are in this ComfyUI. The whole pack has it.",
  "trouble.our_fault": "Something in Underlight itself went wrong: {detail}",
  "trouble.our_fault.draw_again": "Draw it again",
  "trouble.picture_gone": "This picture of “{sheet}” is not in the output folder any more.",

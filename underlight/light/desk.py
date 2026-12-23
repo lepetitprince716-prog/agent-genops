@@ -6,8 +6,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from ..cards import Taken, first_part, kind, loadable, on_top
-from ..hub import Answer, Call, Repair, Trouble, operation, sheets
-from ..hub.pictures import path_of
+from ..hub import Answer, Call, Repair, Trouble, operation, path_of, sheets
 from . import lamps
 
 CARD = "light"

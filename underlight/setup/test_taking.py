@@ -1,0 +1,96 @@
+"""One part of the pack by itself in a ComfyUI that has nothing of ours."""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from underlight.hub import Call, Repair, Trouble, operations, places
+from underlight.setup.layers import Pack
+from underlight.setup.taking import Piece
+
+WHOLE = not (places.PACK / "piece.json").exists()
+
+
+@unittest.skipUnless(WHOLE, "this is a piece already")
+class Taking(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.comfy = Path(folder.name).resolve() / "ComfyUI"
+        for name in ("custom_nodes", "models", "user", "input", "output"):
+            (self.comfy / name).mkdir(parents=True)
+        self.piece = self.comfy / "custom_nodes" / "underlight-piece"
+        self.call = Call("en", "shell", places.Places(places.PACK, self.comfy, self.comfy / "user", self.comfy / "input", self.comfy / "output", {}), None)
+
+    def take(self, *parts, **more):
+        return operations.run("take", {"parts": list(parts), "into": str(self.comfy), **more}, self.call)
+
+    def run_there(self, *words):
+        done = subprocess.run([sys.executable, "-B", str(self.piece / "cli.py"), *words], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def test_one_part_starts_by_itself_and_offers_only_what_is_there(self):
+        told = self.take("circle")["result"]
+        size = sum(path.stat().st_size for path in self.piece.rglob("*") if path.is_file())
+        self.assertIn(f"{size / 1e6:.1f} MB", told["said"])
+        self.assertEqual({path.parent.name for path in self.piece.glob("cards/*/card.json")}, {"circle_it", "text_to_picture"})
+        said = self.run_there("help")
+        self.assertIn("mark_place", said)
+        for gone in ("set_stage", "train_run", "add_pack"):
+            self.assertNotIn(gone, said)
+        self.assertTrue((self.piece / "README.md").read_text("utf-8").startswith("# circle"))
+        self.assertTrue((self.piece / "LICENSE").is_file())
+        self.assertFalse([*self.piece.rglob("test_*")])
+
+    def test_what_was_taken_earlier_stays(self):
+        self.take("circle")
+        self.take("light")
+        self.assertEqual(json.loads((self.piece / "piece.json").read_text("utf-8"))["asked"], ["circle", "light"])
+        self.assertTrue((self.piece / "cards" / "circle_it").is_dir() and (self.piece / "cards" / "light").is_dir())
+
+    def test_nodes_alone_come_without_the_page(self):
+        told = self.take("moss")["result"]
+        self.assertEqual({path.parent.name for path in self.piece.glob("*/__init__.py")}, {"moss"})
+        self.assertNotIn("page", told["said"])
+
+    def test_where_the_whole_pack_is_nothing_is_added(self):
+        (self.comfy / "custom_nodes" / "underlight-sketchiii").mkdir()
+        self.assertEqual(self.take("circle")["trouble"]["code"], "whole_pack_is_there")
+        self.assertFalse(self.piece.exists())
+
+    def test_an_unknown_part_is_told_with_those_there_are(self):
+        self.assertIn("poster", self.take("posters")["trouble"]["say"])
+
+    def test_a_piece_is_whole(self):
+        """Whatever a part imports, and every node of its cards, comes along."""
+        pack = Pack()
+        for part in sorted(pack.parts - {"dev"}):
+            piece = Piece.of([part])
+            files = {name.as_posix() for name in piece.files()}
+            for taken in pack.imports:
+                if taken.file.relative_to(places.PACK).as_posix() in files:
+                    self.assertIn(taken.part, piece.parts, f"{part}: {taken}")
+            for card in piece.cards:
+                self.assertLessEqual(pack.cards[card]["needs"], piece.parts, f"{part}: {card}")
+
+    def test_the_links_of_a_readme_lead_somewhere(self):
+        self.take("circle", "poster", "cards", tests=True)
+        text = (self.piece / "README.md").read_text("utf-8")
+        inside = [link for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", text) if link.split("/")[0] in {"circle", "poster", "cards"}]
+        self.assertTrue(inside)
+        self.assertEqual([link for link in inside if not (self.piece / link).exists()], [])
+
+
+class Lacking(unittest.TestCase):
+    def test_a_repair_or_a_next_step_that_is_not_here_is_not_offered(self):
+        trouble = Trouble("comfy_not_running", Repair("open_desk"), Repair("fly_to_the_moon"))
+        self.assertEqual([way["do"] for way in trouble.told("en")["repairs"]], ["open_desk"])
+        self.assertFalse(operations.here("make", {"card": "no_such_card"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

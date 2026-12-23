@@ -7,8 +7,7 @@ from urllib.parse import quote
 
 from ..cards import Taken, kind, loadable, on_top, timing
 from ..finish import desk as finishing
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
-from ..hub.pictures import path_of
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
 from . import papers
 
 CARD = "draw_beyond"
@@ -50,7 +49,7 @@ def lay_paper(
 @timing.lengthens("paper")
 def _pieces(given: dict[str, Any], size: tuple[int, int]) -> float:
     """Every ring and every piece that is gone over counts as one picture."""
-    from ..circle.area import Box
+    from ..circle import Box
     from . import rings
 
     laid = papers.read(given, *size)

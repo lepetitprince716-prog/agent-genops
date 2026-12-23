@@ -5,8 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 from urllib.parse import urlencode
 
-from ..hub import Answer, Call, Trouble, operation
-from ..hub.pictures import path_of
+from ..hub import Answer, Call, Trouble, operation, path_of
 
 if TYPE_CHECKING:
     import numpy as np

@@ -27,6 +27,8 @@ class Trouble(Exception):
         return known
 
     def told(self, language: str) -> dict[str, Any]:
+        from . import operations
+
         if self.said and not texts.has(f"trouble.{self.code}"):  # it happened to an add-on that is switched off now
             return {"code": self.code, "facts": self.facts, "say": self.said, "repairs": []}
         return {
@@ -37,6 +39,6 @@ class Trouble(Exception):
             **({"details": texts.say(language, exact, **self.facts)} if texts.has(exact := f"trouble.{self.code}.details") else {}),
             "repairs": [
                 {"do": repair.do, "with": repair.given, "say": texts.say(language, f"trouble.{self.code}.{repair.do}", **self.facts)}
-                for repair in self.repairs
+                for repair in self.repairs if operations.here(repair.do, repair.given)
             ],
         }

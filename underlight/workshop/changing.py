@@ -5,8 +5,7 @@ import copy
 import json
 from typing import Any
 
-from ..cards import shelf
-from ..cards.dials import SIZE, Dial, whole
+from ..cards import SIZE, Dial, shelf, whole
 from ..hub import Call, Trouble, near, places
 from . import knobs, making, needs
 from .own_card import FOLDER, OwnCard, named, plainly

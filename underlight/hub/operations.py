@@ -11,6 +11,7 @@ from typing import Annotated, Any, Literal
 
 from . import guests, requests
 from .call import Answer, Call, Door, Next
+from .handed import Handed
 from .troubles import Repair, Trouble
 
 log = logging.getLogger("underlight")
@@ -52,6 +53,14 @@ def operation(
         return function
 
     return register
+
+
+cards = Handed("cards")
+
+
+def here(do: str, given: dict[str, Any]) -> bool:
+    """Whether this ComfyUI has the operation, and the card it names. A piece of the pack lacks some."""
+    return do in _known and (not cards or not given.get("card") or cards.there(given["card"]))
 
 
 def withdraw(module: str) -> list[str]:
@@ -100,8 +109,8 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
             answer = op.function(call, **parsed)
             if call.door == "chat" and op.writes and isinstance(answer.result, dict) and answer.result.get("version"):
                 guests.made(name, answer.result["sheet"])
-        following = answer.next and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
-        return {"ok": True, "result": answer.result, "next": following}
+        following = answer.next and here(answer.next.do, answer.next.given) and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
+        return {"ok": True, "result": answer.result, "next": following or None}
     except Trouble as trouble:
         return {"ok": False, "trouble": trouble.told(call.language)}
     except Exception as error:

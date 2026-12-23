@@ -12,12 +12,13 @@ import underlight.export.desk  # noqa: F401
 import underlight.hub.table  # noqa: F401
 from PIL import Image, ImageDraw
 from PIL.PngImagePlugin import PngInfo
+from underlight.drawings import desk as colouring, test_drawings
 from underlight.export import desk, press
 from underlight.export.cut import cut, ground, whole
 from underlight.export.places import SHEET_EDGE, SHOWN, place_of, places, things
 from underlight.export.test_export import cmyk_profile
-from underlight.hub import operations, settings, sheets
-from underlight.hub.test_pictures import Table
+from underlight.hub import Trouble, operations, pictures, saving, settings, sheets
+from underlight.hub.test_pictures import Table, noise
 from underlight.layers import read_psd
 from underlight.poster.setting import Letters
 
@@ -410,6 +411,65 @@ class Cutting(unittest.TestCase):
     def test_every_place_is_known(self):
         self.assertEqual(list(places())[: len(SHOWN)], list(SHOWN))
         self.assertNotIn("badge_58", places())
+
+
+class Saving(Table):
+    def test_the_idea_is_the_name_and_nothing_is_replaced(self):
+        sheet = self.drawn(noise(8, 8), idea="A fox: what does it say?")
+        saved = [Path(self.do("save_as", sheet=sheet)["result"]["file"]) for _ in range(3)]
+        self.assertEqual([file.name for file in saved], ["A fox what does it say.png", "A fox what does it say 2.png", "A fox what does it say 3.png"])
+        self.assertEqual(saved[0].parent, self.home / "Pictures")
+        self.assertEqual({file.read_bytes() for file in saved}, {pictures.path_of(self.call, sheet).read_bytes()})
+
+    def test_names_windows_takes(self):
+        for idea, name in (("雨夜的图书馆", "雨夜的图书馆"), ("con", "con picture"), ("NUL.txt", "NUL.txt picture"), ("../../etc/passwd", "etc passwd"), ("...", "picture"), ("", "picture"), ("line\nbreak\ttab", "line break tab"), ("x" * 300, "x" * 60)):
+            self.assertEqual(saving.name_from(idea), name)
+
+    def test_the_folder_the_person_named_is_remembered(self):
+        sheet, mine = self.drawn(noise(8, 8)), self.home / "foxes"
+        self.assertEqual(Path(self.do("save_as", sheet=sheet, folder=str(mine))["result"]["file"]).parent, mine)
+        self.assertEqual(Path(self.do("save_as", sheet=sheet)["result"]["file"]).parent, mine)
+
+    def test_a_folder_that_cannot_be_used_leads_to_one_that_can(self):
+        sheet = self.drawn(noise(8, 8))
+        (self.home / "a file").write_text("x")
+        self.assertEqual(self.do("save_as", sheet=sheet, folder=str(self.home / "mistyped" / "foxes"))["trouble"]["code"], "cannot_save")
+        self.assertEqual(self.do("save_as", sheet=sheet, folder="somewhere")["trouble"]["code"], "folder_unclear")
+        trouble = self.do("save_as", sheet=sheet, folder=str(self.home / "a file"))["trouble"]
+        self.assertEqual(trouble["code"], "cannot_save")
+        repair = trouble["repairs"][0]
+        self.assertTrue(self.do(repair["do"], **repair["with"])["ok"])
+
+    def test_one_of_several_and_a_picture_that_is_no_png(self):
+        sheet = self.drawn(Image.new("RGB", (9, 9), "red"), Image.new("RGB", (9, 9), "blue"))
+        with Image.open(self.do("save_as", sheet=sheet, number=2)["result"]["file"]) as saved:
+            self.assertEqual(saved.getpixel((1, 1)), (0, 0, 255))
+        noise(9, 9).save(self.call.places.output / "x.webp")
+        sheets.change(self.call, sheet, "v1", pieces=[sheets.Piece("x.webp", "picture", {})], picture="x.webp")
+        with Image.open(self.do("save_as", sheet=sheet)["result"]["file"]) as saved:
+            self.assertEqual(saved.format, "PNG")
+
+
+class Coloured(unittest.TestCase):
+    def test_the_layers_are_there_however_soon_they_are_saved(self) -> None:
+        at_work = test_drawings.OnTheDesk()
+        at_work.setUp()
+        self.addCleanup(at_work.doCleanups)
+        call, root, paper = at_work.call, at_work.root, at_work.bring(test_drawings.house())
+        with mock.patch.object(colouring, "_layers"):
+            colouring.colour_areas(call, {"1": "#c23a2e"}, sheet=paper.id, idea="a red sky")
+            colouring.colour_areas(call, {"#c23a2e": "#204060"}, sheet=paper.id)
+        saved = Path(desk.save_as(call, paper.id, place="layers", folder=str(root)).result["file"])
+        self.assertEqual([layer.name for layer in read_psd(saved).layers], ["Flats", "Lines"])
+        self.assertNotIn("red", saved.name)
+        shown = desk.show_save(call, paper.id, place="clear").result
+        self.assertEqual([place["id"] for place in shown["places"]][-1], "clear")
+        lines = Image.open(io.BytesIO(base64.b64decode(shown["picture"].split(",")[1])))
+        self.assertGreater(min(lines.getpixel((5, 5))), 250)
+        clear = Path(desk.save_as(call, paper.id, place="clear", folder=str(root)).result["file"])
+        self.assertEqual(Image.open(clear).mode, "RGBA")
+        with self.assertRaises(Trouble):
+            desk.save_as(call, paper.id, place="strokes", folder=str(root))
 
 
 if __name__ == "__main__":

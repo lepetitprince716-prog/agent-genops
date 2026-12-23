@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from math import floor
 from typing import Any, Literal
 
-from ..cards.dials import whole
+from ..cards import whole
 from .wiring import Place, Port, Wiring, is_link
 
 Kind = Literal["number", "choice", "switch", "words"]

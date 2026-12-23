@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from ..doctor import Wrong, check
-from ..doctor.around import Around
+from ..doctor import Around, Wrong, check
 from ..hub import Repair, Trouble
 from . import theirs
 

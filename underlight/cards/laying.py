@@ -7,7 +7,7 @@ from unicodedata import east_asian_width
 from urllib.parse import quote
 
 from .. import canvas
-from ..hub import Call, Repair, Trouble, sheets
+from ..hub import Call, Handed, Repair, Trouble, sheets
 from ..machine import Unknown, comfyui_version
 from . import beginning
 from .shelf import Card, Choice
@@ -20,6 +20,8 @@ _AROUND_WORDS = 130
 _WORDS = (100, 480)
 _CONTROL = 40
 _OURS = ("Underlight", "MOSS")
+
+packs = Handed("packs")
 
 
 @dataclass(frozen=True)
@@ -108,10 +110,8 @@ def _definitions(call: Call, graph: dict[str, Any]) -> dict[str, Any]:
     found = {name: entry for kind in kinds for name, entry in call.running().get(f"/object_info/{quote(kind)}").items()}
     # A node of ours that is not there is no question of ComfyUI's age.
     if lacks := [kind for kind in kinds if kind not in found and not kind.startswith(_OURS)]:
-        from ..packs import on_offer, size_of
-
-        if pack := next((offer for offer in on_offer().values() if {*lacks} & {*offer.nodes}), None):
-            raise Trouble("pack_missing", Repair("add_pack", {"pack": pack.id}), pack=pack.name, size=size_of(call, pack))
+        if pack := packs and next((offer for offer in packs.on_offer().values() if {*lacks} & {*offer.nodes}), None):
+            raise Trouble("pack_missing", Repair("add_pack", {"pack": pack.id}), pack=pack.name, size=packs.size_of(call, pack))
         version = comfyui_version(call.places.comfy)
         raise Trouble("comfyui_lacks", node=", ".join(lacks), version="?" if isinstance(version, Unknown) else version)
     return found

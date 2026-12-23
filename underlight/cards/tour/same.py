@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ...canvas.compare import differences
+from ...canvas import compare
 from .desk import Desk
 
 _LOTS = {"seed", "noise_seed"}
@@ -18,7 +18,7 @@ def kept(desk: Desk, sheet: str, version: str) -> dict[str, Any]:
 
 def told(desk: Desk, one: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
     named = json.loads(json.dumps(other["graph"], ensure_ascii=False).replace(other.get("sheet") or one["sheet"], one["sheet"]))
-    differs = differences(_without_lots(one["graph"]), _dressed_alike(one["graph"], _without_lots(named)), {}, desk.definitions())
+    differs = compare.differences(_without_lots(one["graph"]), _dressed_alike(one["graph"], _without_lots(named)), {}, desk.definitions())
     return {"same": not differs, "differs": [line[:400] for line in differs]}
 
 

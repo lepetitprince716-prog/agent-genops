@@ -1,5 +1,5 @@
 {
- "id": "picture_to_lines",
+ "id": "picture_to_lines", "part": "drawings",
  "envelope": "line", "place": 1,
  "takes": {
   "idea": "words",

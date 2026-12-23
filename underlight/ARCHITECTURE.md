@@ -43,7 +43,25 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `trace`, `flats`, `keep`, `layers`, `export` | picture work without a model |
 | `dev` | a card that needs no model, offered when `UNDERLIGHT_DEV` is set |
 
-A part imports another only through that part's `__init__.py`. Imports are relative. Nothing beyond ComfyUI's own Python packages is needed.
+## Layers
+
+Every part can be taken alone, so a part imports only what stands in a row below its own, also inside functions, and only names in the `__all__` of that part. `setup/test_layers.py` reads this table and all imports. A part below that needs one above it says `packs = Handed("packs")` (`hub/handed.py`), and `packs` hands itself in when it loads.
+
+| Parts |
+|---|
+| `grade`, `solid` |
+| `apart`, `export`, `ink` |
+| `drawings` |
+| `beyond`, `change` |
+| `cast`, `finish`, `training`, `workshop` |
+| `addons`, `editor`, `light`, `packs`, `poster`, `stage` |
+| `circle`, `desk`, `doctor`, `drawers`, `moving` |
+| `cards`, `setup` |
+| `connect`, `models` |
+| `canvas`, `machine`, `trace`, `words` |
+| `dev`, `flats`, `hub`, `keep`, `layers`, `moss`, `skills` |
+
+Imports are relative. Nothing beyond ComfyUI's own Python packages is needed.
 
 ## Operations
 

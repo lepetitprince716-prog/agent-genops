@@ -3,13 +3,14 @@ from importlib import import_module
 from typing import Any
 
 from . import desk
+from .desk import can_be_shown
 
 # These bring numpy and Pillow, which the start of a chat does without.
 _LATER = {
     "crop_to": "crop", "save": "files", "Proof": "inks", "proof": "inks", "save_cmyk": "inks", "press_pdf": "press", "Shape": "press", "Sheet": "sheet", "print_sheet": "sheet",
     "Target": "targets", "load_targets": "targets",
 }
-__all__ = ["desk", *_LATER]
+__all__ = ["can_be_shown", "desk", *_LATER]
 
 
 def __getattr__(name: str) -> Any:

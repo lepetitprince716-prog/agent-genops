@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from ..hub.places import write
+from ..hub import places
 from .offers import Offer, offers
 
 log = logging.getLogger("underlight")
@@ -39,7 +39,7 @@ def ask(home: Path, offer: Offer) -> dict[str, Any]:
         log.info("the registry did not answer about %s: %s", offer.id, error)
         return known(home).get(offer.id, {})
     with _asking:
-        write(home / "standing.json", json.dumps({**known(home), offer.id: found}, ensure_ascii=False, indent=1))
+        places.write(home / "standing.json", json.dumps({**known(home), offer.id: found}, ensure_ascii=False, indent=1))
     return found
 
 

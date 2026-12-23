@@ -7,9 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..canvas.cwc.ingest.canvas import load_canvas
-from ..canvas.cwc.ingest.limits import exceeds_depth
-from ..canvas.cwc.report import CwcError
+from ..canvas import CwcError, exceeds_depth, load_canvas
 from ..hub import Trouble
 
 _LARGEST = 64_000_000

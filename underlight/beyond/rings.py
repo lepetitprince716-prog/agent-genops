@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..circle.area import GRID, Box
+from ..circle import GRID, Box
 
 WIDEST = 0.75
 """The widest ring in which nothing came twice."""

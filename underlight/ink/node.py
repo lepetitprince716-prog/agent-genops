@@ -47,7 +47,7 @@ class Ink(io.ComfyNode):
 
     @classmethod
     def execute(cls, picture: torch.Tensor, hand: str, weight: float) -> io.NodeOutput:
-        from ..drawings.files import in_ink
+        from ..drawings import files
         from .lines import line_drawing
 
-        return io.NodeOutput(in_ink(line_drawing(picture[0, ..., :3].float().cpu().numpy(), hand), weight))
+        return io.NodeOutput(files.in_ink(line_drawing(picture[0, ..., :3].float().cpu().numpy(), hand), weight))

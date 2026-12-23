@@ -22,8 +22,7 @@ if __name__ == "__main__":
         module.__path__ = [str(folder)]
     __package__ = "underlight.training"
 
-from ..hub import Repair, Trouble
-from ..hub.comfy import Comfy, Refused
+from ..hub import Comfy, Refused, Repair, Trouble
 from . import card, measured, recipes, state, trainers
 from .files import Lock, read_json, write_json
 from .trainers import Plan, Seen, about, handing, hearing

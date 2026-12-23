@@ -6,8 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..hub import Answer, Call, operation, places
-from ..hub.texts import load
+from ..hub import Answer, Call, operation, places, texts
 from ..machine import Host
 from . import keeping, settings_file, skills, toml
 from .programs import NAME, AiProgram, all_programs, one, server
@@ -88,7 +87,7 @@ def _half(call: Call, program: AiProgram) -> dict[str, Any]:
 
 def _then(call: Call, program: AiProgram) -> str:
     own = f"connect.then.{program.id}"
-    return call.say(own if own in load(call.language) else "connect.then.other", name=program.name) + " " + call.say("connect.then.try")
+    return call.say(own if own in texts.load(call.language) else "connect.then.other", name=program.name) + " " + call.say("connect.then.try")
 
 
 def _entry(program: AiProgram) -> str:

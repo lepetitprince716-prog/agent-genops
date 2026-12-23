@@ -4,8 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-from ..hub import Call, sheets
-from ..hub.pictures import path_of
+from ..hub import Call, path_of, sheets
 
 if TYPE_CHECKING:
     from .wearing import Graph

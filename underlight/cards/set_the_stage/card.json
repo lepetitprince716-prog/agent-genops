@@ -1,5 +1,5 @@
 {
- "id": "set_the_stage",
+ "id": "set_the_stage", "part": "stage",
  "envelope": "solid",
  "place": 3,
  "takes": {

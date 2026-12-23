@@ -4,14 +4,13 @@ from typing import Any
 
 from aiohttp import web
 
-from ..hub import places
-from ..hub.http_door import ours
+from ..hub import http_door, places
 from .faces import faces
 
 
 def open_door(server: Any) -> None:
     @server.routes.get("/underlight/font/{id}")
-    @ours
+    @http_door.ours
     async def font(request: web.Request) -> web.StreamResponse:
         folder = places.inside().data / "fonts"
         face = next((face for face in faces() if face.id == request.match_info["id"]), None)

@@ -43,13 +43,13 @@ def forget_addon(call: Call, addon: Annotated[str, _ADDON]) -> Answer:
 def open_door(server: Any) -> None:
     from aiohttp import web
 
-    from ..hub.http_door import ours
+    from ..hub import http_door
 
     here = places.inside()
     loading.begin(_wanted(Call("en", "page", here, None)))
 
     @server.routes.get("/underlight/addon/{addon}/{path:.+}")
-    @ours
+    @http_door.ours
     async def part(request: web.Request) -> web.StreamResponse:
         its = loading.folder_of(request.match_info["addon"])
         page = its and (its.folder / "page").resolve()

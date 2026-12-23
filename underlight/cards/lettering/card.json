@@ -1,5 +1,5 @@
 {
- "id": "lettering",
+ "id": "lettering", "part": "poster",
  "envelope": "use", "place": 2,
  "takes": {
   "idea": "words",

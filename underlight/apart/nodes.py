@@ -9,8 +9,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..circle import pixels
-from ..circle.origin import file_of, texts_of
+from ..circle import file_of, pixels, texts_of
 from ..hub import places, texts
 from ..layers import flatten, write_psd
 from . import parting, pile, stack, store, things
@@ -184,8 +183,7 @@ def _named(language: str) -> pile.Names:
 
 def _drawn_from(file: Path | None) -> pile.Drawn | None:
     """The colours and the lines of a picture that was coloured on a drawing here."""
-    from ..drawings import files, kept
-    from ..drawings.laid import Laid
+    from ..drawings import Laid, files, kept
 
     if not file or not kept.there(file) or not files.clear_beside(file).is_file():
         return None

@@ -1,5 +1,5 @@
 {
- "id": "enlarge",
+ "id": "enlarge", "part": "finish",
  "envelope": "use",
  "place": 1,
  "takes": {

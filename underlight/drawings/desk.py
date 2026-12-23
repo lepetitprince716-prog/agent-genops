@@ -12,9 +12,8 @@ from typing import Annotated, Any
 from urllib.parse import urlencode
 
 from ..cards import Taken, kind, loadable, on_top, shelf
-from ..change.desk import named
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
-from ..hub.pictures import path_of
+from ..change import named
+from ..hub import Answer, Call, Next, Repair, Trouble, operation, path_of, sheets
 from . import chart
 
 CARD = "flat_colours"
@@ -219,7 +218,7 @@ def _laid_down(call: Call, sheet: str, path: Path, drawn: Any, more: tuple[sheet
 
 def _found(call: Call, paper: sheets.Sheet, version: sheets.Version) -> Path:
     """The picture of this version, with its areas beside it. They are looked for once."""
-    from ..flats.areas import find_areas
+    from ..flats import find_areas
     from . import files, kept
 
     path = path_of(call, paper.id, version.id)

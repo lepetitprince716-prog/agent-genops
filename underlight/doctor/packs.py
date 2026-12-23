@@ -6,13 +6,15 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-from ..hub import Repair, Trouble
+from ..hub import Handed, Repair, Trouble
 from . import aside
 from .around import Around
 from .checks import Wrong, check, mendable
 from .mending import Done, mends
 
 _MISSING = re.compile(r"No module named '([^']+)'")
+
+theirs = Handed("packs")
 
 
 @check("packs")
@@ -64,10 +66,8 @@ def _in_a_set(around: Around, path: Path) -> bool:
 
 
 def _without_module(around: Around, name: str, module: str) -> Wrong:
-    from ..packs import theirs
-
     path = around.packs[name]
-    offer = None if _in_a_set(around, path) else theirs.offer_for(theirs.known(path))
+    offer = None if _in_a_set(around, path) or not theirs else theirs.offer_for(theirs.known(path))
     if offer:
         code = "offered_pack_misses_module"
         return Wrong(Trouble(code, Repair("add_pack", {"pack": offer.id}), Repair("repair", {"id": f"{code}:{name}"}), pack=name, module=module), "spoils", name)

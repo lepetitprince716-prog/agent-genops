@@ -4,7 +4,8 @@ import sys
 from importlib import import_module
 from typing import Any
 
-from . import desk, getting
+from ..cards import posters
+from . import browser, desk, getting
 from .browser import SYSTEM_FLAGS, BrowserNotFound, RenderError, RenderTimeout, find_browser
 from .desk import CARD, before_letters
 from .faces import Face, faces, missing_letters, script_of, speaking, voices
@@ -15,10 +16,10 @@ if sys.platform == "win32":
 # These bring numpy and Pillow, which the start of a chat does without.
 _LATER = {
     "render": "pages", "render_pdf": "pages", "flat_figure": "scene", "read_scene": "scene", "Letters": "setting", "canvas_of": "setting", "laid": "setting",
-    "lay_over": "setting", "letters": "setting", "propose": "setting", "reword": "setting",
+    "lay_over": "setting", "letters": "setting", "propose": "setting", "propose_for": "setting", "reword": "setting",
 }
 __all__ = [
-    "CARD", "BrowserNotFound", "Face", "RenderError", "RenderTimeout", "SYSTEM_FLAGS", "before_letters", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "script_of", "speaking", "voices", *_LATER,
+    "CARD", "BrowserNotFound", "Face", "Job", "RenderError", "RenderTimeout", "SYSTEM_FLAGS", "before_letters", "compositions", "desk", "faces", "find_browser", "getting", "missing_letters", "nodes", "open_door", "scene", "script_of", "speaking", "voices", *_LATER,
 ]
 
 
@@ -38,3 +39,6 @@ def open_door(server: Any) -> None:
     from .door import open_door
 
     open_door(server)
+
+
+posters.bring(browser)

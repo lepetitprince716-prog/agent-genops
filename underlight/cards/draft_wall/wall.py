@@ -6,8 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
 
-from ...hub import Answer, Call, Next, Repair, Trouble, operation, sheets
-from ...hub.table import goes_on, tells
+from ...hub import Answer, Call, Next, Repair, Trouble, operation, sheets, table
 from .. import beginning, drawing, holding, shelf
 from ..dials import SIZE, as_number
 from . import rating
@@ -141,12 +140,12 @@ def _rated(call: Call, paper: sheets.Sheet, wall: sheets.Version, given: Mapping
     return sheets.update(call, paper.id, written).version(wall.id)
 
 
-@tells
+@table.tells
 def _tells_rating(call: Call, version: sheets.Version) -> dict[str, Any]:
     return {"rating": "\n".join(rating.sentences(rating.of(version), version))} if version.rating else {}
 
 
-@goes_on
+@table.goes_on
 def _then(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> Next | None:
     if not shelf.is_wall(version):
         return None

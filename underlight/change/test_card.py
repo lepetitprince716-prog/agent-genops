@@ -10,6 +10,7 @@ from underlight import finish
 from underlight.cards import drawing, on_the_canvas, shelf
 from underlight.change import desk
 from underlight.circle import bringing
+from underlight.finish import test_finish
 from underlight.hub import jobs, places, sheets
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -136,6 +137,18 @@ class Changing(unittest.TestCase):
         self.assertEqual(told["moved"], "The face stayed as it was. This changed: lower right. The rest stayed.")
         with self.assertRaises(Trouble):
             desk.what_moved(self.call, {"face": [0.5, 0.5, 0.2, 0.6]})
+
+
+class Larger(unittest.TestCase):
+    def test_an_ai_hears_that_it_is_larger_and_not_that_nothing_happened(self):
+        at_work = test_finish.Desk()
+        at_work.setUp()
+        self.addCleanup(at_work.doCleanups)
+        at_work.finish(sheets.read(at_work.page).version("v1"))
+        at_work.finish(at_work.make(finish.desk.ENLARGE), (2400, 1600))
+        said = desk.what_moved(at_work.chat).result["moved"]
+        for size in ("600 x 400", "2400 x 1600"):
+            self.assertIn(size, said)
 
 
 if __name__ == "__main__":

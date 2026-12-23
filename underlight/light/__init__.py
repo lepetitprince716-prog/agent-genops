@@ -1,6 +1,7 @@
 from typing import Any
 
 from . import desk
+from .desk import before_lamps
 
 
 def nodes() -> list:
@@ -15,4 +16,4 @@ def open_door(server: Any) -> None:
     open_door(server)
 
 
-__all__ = ["desk", "nodes", "open_door"]
+__all__ = ["before_lamps", "desk", "nodes", "open_door"]

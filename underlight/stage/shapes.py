@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .solids import solids
+
 STEP = 0.18
 ROUND = 32
 
@@ -11,9 +13,7 @@ def skin(shape: str, size: tuple[float, float, float], window: tuple[float, floa
     """Points, faces, and the direction each point looks. Edges are sharp, so corners are there once for every side."""
     wide, high, deep = size
     if shape == "solid":
-        from ..solid import skin_of
-
-        return skin_of(of, size)
+        return solids.skin_of(of, size)
     if shape == "ball":
         return _round(wide / 2, [(np.sin(a) * wide / 2, high / 2 - np.cos(a) * high / 2) for a in np.linspace(0, np.pi, ROUND // 2 + 1)], deep / wide, True)
     if shape == "cylinder":

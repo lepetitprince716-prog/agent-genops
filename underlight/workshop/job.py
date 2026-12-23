@@ -6,13 +6,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from ..canvas.cwc.canvas.model import Canvas, NodeMode
-from ..canvas.cwc.nodedefs.derive import widget_layout
-from ..canvas.cwc.nodedefs.registry import NodeDefs
-from ..canvas.cwc.nodedefs.types import WidgetKind
-from ..canvas.cwc.prompt.bypass import ResolveError
-from ..canvas.cwc.prompt.from_canvas import HOST_VALUES, canvas_to_prompt
-from ..canvas.cwc.subgraph import flatten_subgraphs, subgraph_definitions
+from ..canvas import HOST_VALUES, Canvas, NodeDefs, NodeMode, ResolveError, WidgetKind, canvas_to_prompt, flatten_subgraphs, subgraph_definitions, widget_layout
 from . import grouped
 
 Graph = dict[str, dict[str, Any]]

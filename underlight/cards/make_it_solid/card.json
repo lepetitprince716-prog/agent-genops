@@ -1,5 +1,5 @@
 {
- "id": "make_it_solid",
+ "id": "make_it_solid", "part": "solid",
  "envelope": "solid", "place": 1,
  "takes": {
   "idea": "words",

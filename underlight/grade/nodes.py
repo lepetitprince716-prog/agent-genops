@@ -10,8 +10,7 @@ import torch
 from comfy_api.latest import InputImpl, io, ui
 from PIL import Image
 
-from ..circle import pixels
-from ..circle.origin import file_of, texts_of
+from ..circle import file_of, pixels, texts_of
 from . import clip, cube, numbers, place
 from .work import Grade
 

@@ -66,7 +66,7 @@ def _known(cut: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
 
 
 def _cloud(solid: Solid) -> _Cloud:
-    from ..stage.pictures import picked
+    from ..stage import picked
 
     chance = np.random.default_rng(5)
     corners = solid.points[solid.faces]

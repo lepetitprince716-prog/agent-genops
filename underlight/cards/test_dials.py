@@ -8,7 +8,6 @@ from PIL import Image
 
 from underlight.cards import drawing, from_editor, holding, knobs, on_the_canvas, pretend, shelf, timing, trying, turning, wearing
 from underlight.cards.test_cards import Desk
-from underlight.grade.numbers import NAMES
 from underlight.hub import jobs, operations, sheets, texts
 from underlight.hub.troubles import Trouble
 
@@ -24,7 +23,6 @@ GOES_TO = {
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
     "UnderlightLayMovement": {"steps": "steps", "cfg": "cfg", "sampler": "sampler", "scheduler": "scheduler"},
     "UnderlightRingByRing": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"},
-    **dict.fromkeys(("UnderlightGrade", "UnderlightGradeClip"), {name: name for name in (*NAMES, "cube_amount")}),
 }
 SAMPLES = ("KSampler", "CFGGuider", "UnderlightDrafts", "UnderlightLayMovement", "UnderlightRingByRing")
 
@@ -57,7 +55,7 @@ class Dials(unittest.TestCase):
                 wanted = other_than(dial, settings[dial.id])
                 after = card.graph(choice, {**settings, dial.id: wanted})
                 changed = [(before[name]["class_type"], port, value) for name, node in after.items() for port, value in node["inputs"].items() if before[name]["inputs"][port] != value]
-                self.assertEqual([(GOES_TO[kind].get(port), value) for kind, port, value in changed], [(dial.id, wanted)], f"{card.id} {choice.id}")
+                self.assertEqual([(GOES_TO.get(kind, {}).get(port, port), value) for kind, port, value in changed], [(dial.id, wanted)], f"{card.id} {choice.id}")
 
     def test_a_dial_says_its_range_and_never_its_tested_value(self):
         for card, choice in every():

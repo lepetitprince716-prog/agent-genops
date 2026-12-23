@@ -47,7 +47,7 @@ _GENTLER: dict[str, dict[str, list[float]]] = {
 
 @lru_cache(maxsize=None)
 def _figure(pose: str) -> Any:
-    from ..stage.setting import figure_in
+    from ..stage import figure_in
 
     return figure_in(pose, _GENTLER.get(pose))
 

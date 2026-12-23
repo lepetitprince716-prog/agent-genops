@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Trouble, near
-from ..solid import pose_of, stands
+from .solids import solids
 from .words import DIRECTIONS
 
 FORMAT = 1
@@ -197,7 +197,7 @@ def _thing(given: Any, known: dict[str, Thing]) -> tuple[str, Thing, dict[str, A
         raise Trouble("stage_not_for_it", name=name, given=", ".join(none), works=", ".join(["at", "turn", "faces", "on", "up", "size", *(["pose"] if shape == "solid" else [])]))
     if shape == "solid":
         before = old if old and old.shape == "solid" else None
-        file, size = stands(of, given, (before.of, before.size) if before else None)
+        file, size = solids.stands(of, given, (before.of, before.size) if before else None)
         thing = replace(before or Thing(name=name, shape=shape), of=file, size=size)
     else:
         thing = old if old and old.shape == shape else Thing(name=name, shape=shape, size=SHAPES.get(shape, (0, 0, 0)))
@@ -266,7 +266,7 @@ def _told(thing: Thing) -> dict[str, Any]:
         told["up"] = _short(thing.up)
     if thing.person:
         return {**told, "build": thing.build, "height": _short(thing.height), "pose": thing.pose, **({"joints": thing.joints} if thing.joints else {})}
-    return {**told, **({"of": thing.of} if thing.of else {}), **({"pose": pose} if (pose := pose_of(thing.of)[1]) else {}), "size": _short(thing.size), **({"window": _short(thing.window)} if thing.window else {})}
+    return {**told, **({"of": thing.of} if thing.of else {}), **({"pose": pose} if thing.of and (pose := solids.pose_of(thing.of)[1]) else {}), "size": _short(thing.size), **({"window": _short(thing.window)} if thing.window else {})}
 
 
 def _short(value: Any) -> Any:

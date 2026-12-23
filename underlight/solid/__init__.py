@@ -1,4 +1,5 @@
-from . import desk
+from ..stage import solids
+from . import desk, keeping
 from .keeping import file_of, in_pose, kept, pose_of, size_of, skin_of, stands
 
 
@@ -9,3 +10,5 @@ def nodes() -> list:
 
 
 __all__ = ["desk", "file_of", "in_pose", "kept", "nodes", "pose_of", "size_of", "skin_of", "stands"]
+
+solids.bring(keeping)

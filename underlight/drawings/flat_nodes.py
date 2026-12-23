@@ -7,9 +7,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..flats import areas_redrawn
-from ..flats.areas import find_areas, of_hex
-from ..flats.shading import shade as shade_of
+from ..flats import areas_redrawn, find_areas, of_hex, shade as shade_of
 from . import chart, kept
 from .files import Drawing
 from .laid import Laid, sized

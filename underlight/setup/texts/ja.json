@@ -98,5 +98,10 @@
  "setup.start.still": "{n} 分たちましたが、続いています。ComfyUI は初回だけ多くのファイルを読みます。次からは速くなります。",
  "setup.stopped": "うまくいきませんでした",
  "setup.start.done": "閉じる",
- "trouble.comfy_does_not_leave": "止まった ComfyUI を Windows が閉じられません。パソコンを再起動すると、グラフィックボードが空きます。"
+ "trouble.comfy_does_not_leave": "止まった ComfyUI を Windows が閉じられません。パソコンを再起動すると、グラフィックボードが空きます。",
+ "ask.take": "Underlight のうち {parts} だけを、{folder} の ComfyUI にコピーしますか。フォルダーが一つ増えるだけで、ほかは変わりません。",
+ "setup.taken": "{parts} と、必要なほかの {others} 個の部分をコピーしました。{size}、場所は {folder} です。",
+ "setup.taken.page": "{parts} と、ページ、チャット、必要なほかの {others} 個の部分をコピーしました。{size}、場所は {folder} です。",
+ "setup.taken.nodes": "その ComfyUI を再起動すると、ノード一覧の Underlight に並びます。",
+ "trouble.whole_pack_is_there": "その ComfyUI にはもう Underlight の全体が {folder} に入っています。どの部分も含まれています。"
 }

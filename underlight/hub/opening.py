@@ -6,6 +6,7 @@ from typing import Annotated
 
 from . import sheets
 from .call import Answer, Call, Next
+from .client import starting
 from .comfy import Comfy
 from .operations import operation
 from .troubles import Repair, Trouble
@@ -34,8 +35,6 @@ def open_desk(
 
 def _start(call: Call) -> Comfy | None:
     """Starts ComfyUI, or goes on waiting for the one that is starting. None when it needs longer than one call may last."""
-    from ..setup import starting
-
     started = starting.begin(call)
     comfy, until = Comfy(started.url), time.monotonic() + _PATIENCE
     while time.monotonic() < until:

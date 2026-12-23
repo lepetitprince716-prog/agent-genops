@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from ..hub import Next, Repair, Trouble, places
-from ..setup.process import process_began
+from ..setup import process_began
 from . import aside, diary
 from .around import Around
 from .checks import Wrong, check, mendable

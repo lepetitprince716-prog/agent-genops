@@ -1,7 +1,15 @@
-from . import events, guests, jobs, nearest, settings, sheets, tasks, texts, turned
+from . import client, events, guests, jobs, nearest, operations, pictures, places, requests, saving, settings, sheets, table, talking, tasks, texts, turned
 from .call import Answer, Call, Next
+from .client import Desk
+from .comfy import Comfy, Refused
+from .handed import Handed
 from .operations import near, operation
+from .pictures import clip_of, path_of
+from .sheets import Sheet, Version
 from .toolbox import spelled
 from .troubles import Repair, Trouble
 
-__all__ = ["events", "guests", "jobs", "nearest", "settings", "sheets", "tasks", "texts", "turned", "Answer", "Call", "Next", "Repair", "Trouble", "near", "operation", "spelled"]
+__all__ = [
+    "client", "events", "guests", "http_door", "jobs", "nearest", "operations", "pictures", "places", "requests", "saving", "settings", "sheets", "table", "talking", "tasks", "texts", "turned",
+    "Answer", "Call", "Comfy", "Desk", "Handed", "Next", "Refused", "Repair", "Sheet", "Trouble", "Version", "clip_of", "near", "operation", "path_of", "spelled",
+]

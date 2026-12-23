@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
 
-from ..hub.comfy import Refused
+from ..hub import Refused
 from .room import Room
 
 SMALL = 512

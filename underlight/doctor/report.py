@@ -5,8 +5,7 @@ import re
 from typing import Any
 
 from .. import machine
-from ..hub import Call
-from ..hub.texts import worded
+from ..hub import Call, texts
 from .around import Around
 from .checks import Looked
 from .last_end import ended
@@ -45,7 +44,7 @@ def write(call: Call, around: Around, looked: Looked) -> str:
         words = run.failure
         lines += ["", f"ComfyUI's own words, at {words.node or 'the start'}:", f"{words.kind}: {words.message[:600]}", *_steps(words.trace)]
     if end := ended(around) if around.start else None:
-        lines += ["", f"How ComfyUI ended the last time, at {end.node or 'a node that is not known'}:", worded("en", end.said), *_steps(end.cry)]
+        lines += ["", f"How ComfyUI ended the last time, at {end.node or 'a node that is not known'}:", texts.worded("en", end.said), *_steps(end.cry)]
     return without_private("\n".join(lines)) + "\n"
 
 

@@ -4,8 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from ..hub import Call, sheets
-from ..hub.pictures import path_of
+from ..hub import Call, path_of, sheets
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,13 @@
-from . import checking, operations
+import sys
+
+from ..cards import laying
+from ..doctor import packs as looked_at
+from . import checking, operations, theirs
 from .offers import offers as on_offer
 from .operations import size_of
-from .settling import on_trial, watch_start
+from .settling import watch_start as open_door
 
-__all__ = ["checking", "on_offer", "on_trial", "operations", "size_of", "watch_start"]
+__all__ = ["checking", "on_offer", "open_door", "operations", "size_of"]
+
+laying.packs.bring(sys.modules[__name__])
+looked_at.theirs.bring(theirs)

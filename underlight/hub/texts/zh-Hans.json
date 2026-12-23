@@ -42,6 +42,7 @@
  "trouble.nothing_made": "画完了，却没有得到文件。",
  "trouble.nothing_made.check_computer": "检查电脑",
  "trouble.nothing_to_repeat": "“{sheet}”的这张图当时是怎么画的，已经没有记录了。在同一张画上重新画一张吧。",
+ "trouble.part_missing": "这一步要用到 Underlight 的 {part} 部分，而这个 ComfyUI 里只装了其他部分。完整的包里有它。",
  "trouble.our_fault": "Underlight 自己出错了：{detail}",
  "trouble.our_fault.draw_again": "再画一次",
  "trouble.picture_gone": "“{sheet}”的这张图已经不在输出文件夹里了。",

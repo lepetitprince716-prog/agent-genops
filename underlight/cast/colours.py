@@ -7,8 +7,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from ..flats.areas import as_hex
-from ..flats.colour import oklab
+from ..flats import as_hex, oklab
 
 _SIDE = 360
 _STRONG = 0.075

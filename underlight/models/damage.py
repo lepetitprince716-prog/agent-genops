@@ -7,8 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Literal
 
-from ..hub import Call
-from ..hub.nearest import hash_of
+from ..hub import Call, nearest
 from ..machine import shown
 from .model_list import catalogue
 from .folders import index
@@ -49,7 +48,7 @@ def _damage(path: Path, size: int, file: dict[str, Any] | None, hashes: bool) ->
             _sound[stamp] = _header_is_sound(path, size)
         if not _sound[stamp]:
             return "unreadable" if file else "cut_short"
-        if hashes and file and hash_of(path) != file["sha256"]:
+        if hashes and file and nearest.hash_of(path) != file["sha256"]:
             return "wrong_hash"
     except OSError:
         return None

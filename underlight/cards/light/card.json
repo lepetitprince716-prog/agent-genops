@@ -1,5 +1,5 @@
 {
- "id": "light",
+ "id": "light", "part": "light",
  "envelope": "change", "place": 6,
  "takes": {
   "idea": "words",

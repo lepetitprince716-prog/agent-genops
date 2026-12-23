@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 
-from ..flats.areas import Areas, as_hex
+from ..flats import Areas, as_hex
 
 _LONGEST = 1400
 

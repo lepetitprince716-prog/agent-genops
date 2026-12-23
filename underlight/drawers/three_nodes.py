@@ -8,8 +8,7 @@ import nodes as core
 from comfy_api.latest import io
 from comfy_execution.graph_utils import ExecutionBlocker, GraphBuilder
 
-from ..hub import Call, Trouble, places, texts
-from ..hub.comfy import Comfy
+from ..hub import Call, Comfy, Trouble, places, texts
 from . import partners
 from .blocks import of_base
 from .files import FOLDERS, Kind

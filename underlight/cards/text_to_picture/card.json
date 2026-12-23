@@ -1,5 +1,5 @@
 {
- "id": "text_to_picture",
+ "id": "text_to_picture", "part": "cards",
  "envelope": "draw",
  "place": 1,
  "takes": {

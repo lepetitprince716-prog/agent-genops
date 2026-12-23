@@ -1,5 +1,5 @@
 {
- "id": "give_it_bones",
+ "id": "give_it_bones", "part": "solid",
  "envelope": "solid", "place": 2,
  "takes": {
   "idea": "words",

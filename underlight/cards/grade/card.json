@@ -1,5 +1,5 @@
 {
- "id": "grade",
+ "id": "grade", "part": "grade",
  "envelope": "change",
  "place": 7,
  "takes": {"idea": "words", "picture": "ungraded", "place": "place_if_any", "cube": "cube_if_any"},

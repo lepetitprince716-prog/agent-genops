@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from typing import Any
 
@@ -26,7 +27,7 @@ def main(words: list[str]) -> int:
         for name, field in op.schema["properties"].items():
             print(f"    --{name}  {'(JSON) ' if field.get('type') in ('object', 'array') else ''}{field.get('description', '')}{' One of: ' + ', '.join(field['enum']) if 'enum' in field else ''}")
         return 0
-    given, wrong = _given(words[1:])
+    given, wrong = _given(_with_name(words))
     if wrong:
         print(f"expected --name value, got {wrong}", file=sys.stderr)
         return 2
@@ -49,6 +50,13 @@ def _ask_here(desk: Desk, asked: dict[str, Any]) -> dict[str, Any]:
 
 def _usage(op: operations.Operation) -> str:
     return f"{op.name} " + " ".join(f"--{name}" if name in op.schema["required"] else f"[--{name}]" for name in op.schema["properties"])
+
+
+def _with_name(words: list[str]) -> list[str]:
+    """`take circle poster --into X`: what stands before the first name belongs to the first list an operation needs."""
+    first = next((name for op in operations.offered("shell") if op.name == words[0] for name in op.schema["required"] if op.schema["properties"][name]["type"] == "array"), None)
+    bare = next((n for n, word in enumerate(words[1:]) if word.startswith("--")), len(words) - 1)
+    return [f"--{first}", json.dumps(words[1 : bare + 1]), *words[bare + 1 :]] if first and bare else words[1:]
 
 
 def _given(words: list[str]) -> tuple[dict[str, str], str]:

@@ -8,8 +8,7 @@ import numpy as np
 import torch
 from comfy_api.latest import io, ui
 
-from ..circle import pixels
-from ..circle.origin import file_of, texts_of
+from ..circle import file_of, pixels, texts_of
 from ..hub import places
 from . import lamps, shade, store
 from .forms import Forms, forms

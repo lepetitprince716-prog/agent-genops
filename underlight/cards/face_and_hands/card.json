@@ -1,5 +1,5 @@
 {
- "id": "face_and_hands",
+ "id": "face_and_hands", "part": "finish",
  "envelope": "change",
  "place": 5,
  "takes": {

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..circle.pixels import Pixels
+from ..circle import Pixels
 from . import cube, numbers, rule
 
 _AT_ONCE = 1 << 16

@@ -8,7 +8,7 @@ from ..hub import Repair, Trouble, places, requests, texts
 from . import starting
 
 if TYPE_CHECKING:
-    from ..hub.client import Desk
+    from ..hub import Desk
 
 Answer = dict[str, Any]
 

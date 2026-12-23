@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from ..hub import Answer, Call, Repair, Trouble, near, texts
 from ..models import as_comfy_names
-from ..hub.sheets import Sheet, Version
+from ..hub import Sheet, Version
 from . import dials, timing, wearing
 from .dials import SIZE, Dial
 
@@ -104,6 +104,8 @@ class Card:
     controls: tuple[Control, ...]
     choices: tuple[Choice, ...]
     folder: Path
+    part: str = ""
+    """The part of the pack it belongs to, for whoever takes that part alone."""
     place: int = 99
     wishes: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
@@ -409,6 +411,10 @@ def lying() -> list[Card | Entry]:
     """Everything in the envelopes, in order. What an add-on or the person brought comes after ours."""
     known = [*ours().values(), *entries().values()]
     return [*sorted(known, key=lambda one: (ENVELOPES.index(one.envelope), one.place, one.id)), *(card for id, card in cards().items() if id not in ours())]
+
+
+def there(wanted: str) -> bool:
+    return wanted in cards() or wanted in entries()
 
 
 def card(wanted: str) -> Card:

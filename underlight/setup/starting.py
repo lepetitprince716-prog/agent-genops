@@ -11,8 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ..hub import Call, Repair, Trouble, places
-from ..hub.comfy import Comfy
+from ..hub import Call, Comfy, Repair, Trouble, places
 from .process import process_began, work_of
 
 RUNNER = Path(__file__).with_name("run_comfyui.py")

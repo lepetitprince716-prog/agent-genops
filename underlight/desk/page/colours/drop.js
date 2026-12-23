@@ -12,6 +12,9 @@ document.body.append(chosen, sign)
 
 let deep = 0
 
+/** Where only some parts of the pack are, a picture comes as it is. */
+const way = () => ['bring_drawing', 'bring_picture'].find(one => desk.offers.has(one))
+
 /** It lies on the table at once, from the person's own file. The copy, and the paper lifted out of a photo, come behind it. */
 async function bring(file) {
   if (!file || desk.bringing || desk.closed || await desk.speaks?.bring?.(file) || await desk.outside?.bring(file) || await desk.workflows?.bring(file)) return
@@ -25,7 +28,7 @@ async function bring(file) {
     form.append('type', 'input')
     const answer = await fetch('/upload/image', { method: 'POST', body: form })
     const { subfolder, name } = answer.ok ? await answer.json() : {}
-    const brought = await act('bring_drawing', { file: name ? `${subfolder}/${name}` : file.name, title })
+    const brought = await act(way(), { file: name ? `${subfolder}/${name}` : file.name, title })
     if (brought) await layDown(brought)
     if (brought) desk.workflows?.carries(file, `${subfolder}/${name}`, brought.sheet)
   } catch {
@@ -78,7 +81,7 @@ addEventListener('paste', event => {
 /** A telephone offers its camera only for pictures of every kind. */
 const byHand = matchMedia('(pointer: coarse)')
 export const choosePicture = () => {
-  if (!desk.opened || !desk.offers.has('bring_drawing')) return
+  if (!desk.opened || !way()) return
   chosen.accept = byHand.matches ? 'image/*' : TAKEN
   chosen.click()
 }

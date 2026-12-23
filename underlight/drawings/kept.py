@@ -8,8 +8,7 @@ import numpy as np
 from PIL import Image
 
 from ..circle import pixels
-from ..flats.areas import Areas, as_hex, of_hex
-from ..flats.shading import Shade
+from ..flats import Areas, Shade, as_hex, of_hex
 
 AREAS, SHADE, LINES = ".areas.png", ".shade.png", ".lines.png"
 

@@ -189,6 +189,7 @@ class Operations(Bench):
             self.assertEqual(operations.run("broken", {}, self.call)["trouble"]["code"], "our_fault")
 
     def test_a_closed_comfyui_offers_to_open_it(self):
+        self.during(mock.patch.dict(operations._known, open_desk=operations._known["fetch"]))
         trouble = operations.run("fetch", {"size": 1}, Call("ja", "chat", self.call.places, None))["trouble"]
         self.assertEqual((trouble["code"], trouble["repairs"][0]["do"]), ("comfy_not_running", "open_desk"))
 

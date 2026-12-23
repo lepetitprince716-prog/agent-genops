@@ -98,5 +98,10 @@
  "setup.start.still": "已经 {n} 分钟，还在继续。ComfyUI 第一次要读很多文件，以后会快得多。",
  "setup.stopped": "没有成功",
  "setup.start.done": "关闭",
- "trouble.comfy_does_not_leave": "Windows 关不掉崩溃的 ComfyUI。请重启电脑，显卡就空出来了。"
+ "trouble.comfy_does_not_leave": "Windows 关不掉崩溃的 ComfyUI。请重启电脑，显卡就空出来了。",
+ "ask.take": "把 Underlight 的这些部分复制到 {folder} 的 ComfyUI 里：{parts}？那里会多一个文件夹，其他都不变。",
+ "setup.taken": "已复制 {parts}，连同它们要用到的另外 {others} 个部分，共 {size}，在 {folder}。",
+ "setup.taken.page": "已复制 {parts}，连同页面、对话和它们要用到的另外 {others} 个部分，共 {size}，在 {folder}。",
+ "setup.taken.nodes": "重启那个 ComfyUI，节点就在节点列表的 Underlight 里。",
+ "trouble.whole_pack_is_there": "那个 ComfyUI 里已经有完整的 Underlight 了，在 {folder}，每个部分都在里面。"
 }

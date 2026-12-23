@@ -1,5 +1,5 @@
 {
- "id": "flat_colours",
+ "id": "flat_colours", "part": "drawings",
  "envelope": "colour", "place": 1,
  "takes": {
   "idea": "words",

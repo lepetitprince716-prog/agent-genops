@@ -1,5 +1,5 @@
 {
- "id": "words_to_clip",
+ "id": "words_to_clip", "part": "moving",
  "envelope": "move",
  "place": 3,
  "takes": {

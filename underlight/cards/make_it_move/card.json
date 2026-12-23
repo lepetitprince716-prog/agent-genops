@@ -1,5 +1,5 @@
 {
- "id": "make_it_move",
+ "id": "make_it_move", "part": "moving",
  "envelope": "move",
  "place": 1,
  "takes": {

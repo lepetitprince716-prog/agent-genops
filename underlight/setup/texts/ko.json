@@ -98,5 +98,10 @@
  "setup.start.still": "{n}분째 계속하고 있습니다. ComfyUI는 처음에 많은 파일을 읽습니다. 다음부터는 훨씬 빠릅니다.",
  "setup.stopped": "잘 되지 않았습니다",
  "setup.start.done": "닫기",
- "trouble.comfy_does_not_leave": "Windows가 멈춘 ComfyUI를 닫지 못합니다. 컴퓨터를 다시 시작하면 그래픽카드가 비워집니다."
+ "trouble.comfy_does_not_leave": "Windows가 멈춘 ComfyUI를 닫지 못합니다. 컴퓨터를 다시 시작하면 그래픽카드가 비워집니다.",
+ "ask.take": "Underlight에서 {parts} 부분만 {folder}의 ComfyUI로 복사할까요? 폴더가 하나 늘어날 뿐 다른 것은 바뀌지 않습니다.",
+ "setup.taken": "{parts}와(과) 여기에 필요한 다른 부분 {others}개를 복사했습니다. 크기는 {size}, 위치는 {folder}입니다.",
+ "setup.taken.page": "{parts}와(과) 페이지, 채팅, 여기에 필요한 다른 부분 {others}개를 복사했습니다. 크기는 {size}, 위치는 {folder}입니다.",
+ "setup.taken.nodes": "그 ComfyUI를 다시 시작하면 노드 목록의 Underlight 아래에 나타납니다.",
+ "trouble.whole_pack_is_there": "그 ComfyUI에는 이미 Underlight 전체가 {folder}에 있습니다. 모든 부분이 들어 있습니다."
 }

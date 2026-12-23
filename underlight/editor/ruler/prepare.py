@@ -11,9 +11,7 @@ from PIL import Image
 
 from ...cards import on_the_canvas, shelf
 from ...circle import bringing, desk
-from ...hub import places, sheets
-from ...hub.call import Call
-from ...hub.comfy import Comfy
+from ...hub import Call, Comfy, places, sheets
 
 SIZE = (1344, 768)
 

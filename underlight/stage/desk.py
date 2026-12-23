@@ -9,9 +9,9 @@ from typing import Annotated, Any
 from ..cards import Taken, holding, kind, shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..models import offered, suits
-from ..solid import file_of, in_pose
 from . import blending, posing, scene, ways
 from .scene import Stage
+from .solids import solids
 
 CARD = "set_the_stage"
 STARTS = {"things": [{"name": "figure 1", "shape": "figure", "pose": "at_ease", "turn": 15}], "camera": {"looks_at": "figure 1", "shows": "whole", "from": 0, "height": 1.2}}
@@ -144,8 +144,8 @@ def _named_by_sheet(call: Call, stage: dict[str, Any]) -> dict[str, Any]:
         return stage
 
     def filed(one: dict[str, Any]) -> dict[str, Any]:
-        file = file_of(call, of := str(one["of"]))
-        return {**one, "of": in_pose(file, one["pose"], str(one.get("name", "")), "" if of == file else of) if one.get("pose") else file}
+        file = solids.file_of(call, of := str(one["of"]))
+        return {**one, "of": solids.in_pose(file, one["pose"], str(one.get("name", "")), "" if of == file else of) if one.get("pose") else file}
 
     return {**stage, "things": [filed(one) if isinstance(one, dict) and one.get("of") else one for one in things]}
 

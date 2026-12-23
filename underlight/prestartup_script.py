@@ -6,7 +6,9 @@ from pathlib import Path
 
 
 def _run(name: str, file: str, start: str) -> None:
-    """Load one file by itself: the pack is no package yet. Whatever goes wrong here must not keep ComfyUI from starting."""
+    """Load one file by itself: the pack is no package yet. Whatever goes wrong here must not keep ComfyUI from starting. A piece of the pack may lack it."""
+    if not Path(__file__).resolve().with_name(file.partition("/")[0]).is_dir():
+        return
     try:
         spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
         module = sys.modules[name] = importlib.util.module_from_spec(spec)

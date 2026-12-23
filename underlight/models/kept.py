@@ -7,10 +7,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ..hub import Call, Trouble
+from ..hub import Call, Handed, Trouble
 from ..machine import shown
 
 Move = Callable[[Path, Path], Any]
+
+drawers = Handed("drawers")
 
 
 def damaged_beside(folder: Path, name: str) -> list[Path]:
@@ -24,10 +26,8 @@ def damaged_beside(folder: Path, name: str) -> list[Path]:
 
 def only_the_newest(call: Call, newest: Path, name: str, move: Move | None = None) -> None:
     """The older ones go where put-away things lie, and can come back from the drawer."""
-    from .. import drawers
-
     for path in damaged_beside(newest.parent, name):
-        if path == newest:
+        if path == newest or not drawers:
             continue
         try:
             drawers.put_aside(call, path, move)

@@ -10,8 +10,7 @@ from typing import Any
 from unittest import mock
 
 from ..cards import pretend, shelf
-from ..hub import jobs, operations, places, requests, sheets, texts
-from ..hub.call import Call
+from ..hub import Call, jobs, operations, places, requests, sheets, texts
 from . import desk, loading
 
 LIMITS = {"name": 16, "line": 70}
