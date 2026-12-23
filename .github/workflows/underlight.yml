@@ -5,10 +5,12 @@ on:
     branches: [main, underlight]
     paths:
       - "underlight/**"
+      - "comfyui/skills/comfyui/data/errors.json"
       - ".github/workflows/underlight.yml"
   pull_request:
     paths:
       - "underlight/**"
+      - "comfyui/skills/comfyui/data/errors.json"
       - ".github/workflows/underlight.yml"
 
 permissions:

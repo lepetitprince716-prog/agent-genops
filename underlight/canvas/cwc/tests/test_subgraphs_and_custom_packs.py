@@ -20,8 +20,7 @@ from cwc.prompt.from_canvas import canvas_to_prompt
 from cwc.render.svg import render_svg
 from cwc.subgraph import flatten_subgraphs
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-WORKBENCH_UI = REPO_ROOT / "comfyui" / "workbench" / "dist" / "omni_ubisoft_workbench.ui.json"
+NESTED_UI = Path(__file__).resolve().parent / "fixtures" / "nested_subgraphs.ui.json"
 
 
 def _hires_custom_graph() -> dict:
@@ -327,14 +326,14 @@ class TestSubgraphPackingAndFlattening(unittest.TestCase):
         for ext in compiled.canvas.raw.get("extra", {}).get("linkExtensions") or []:
             self.assertIn(ext["id"], root_link_ids)
 
-    def test_render_phase1_ubisoft_workbench_through_cwc(self) -> None:
-        self.assertTrue(WORKBENCH_UI.is_file(), f"Expected Phase 1 workbench at {WORKBENCH_UI}")
+    def test_a_large_canvas_of_subgraphs_is_rendered_and_flattened(self) -> None:
+        self.assertTrue(NESTED_UI.is_file(), f"Expected the canvas at {NESTED_UI}")
         defs = NodeDefs.load(include_custom=True)
-        canvas = load_canvas(WORKBENCH_UI.read_bytes())
+        canvas = load_canvas(NESTED_UI.read_bytes())
         svg = render_svg(canvas, defs)
         self.assertIn("subgraph-badge", svg)
         self.assertIn("[SUBGRAPH ·", svg)
-        # Flattening Phase 1 workbench should cleanly expand the active engine without error
+        # Flattening it should cleanly expand the active engine without error
         flattened = flatten_subgraphs(canvas)
         self.assertGreater(len(flattened.nodes), len(canvas.nodes))
 
