@@ -99,6 +99,7 @@
 
 @media (max-width: 1100px) {
   #spread:not([data-n="7"]) .cost { grid-area: 3 / 2 / 4 / 4; justify-self: start; line-height: 22px }
+  #spread:is([data-n="1"], [data-n="2"]) { --row: max(174px, 50%) }
   #spread[data-n="1"] { grid-template-columns: minmax(0, 480px); justify-content: center }
 }
 :is(:lang(en), :lang(ja)) #spread[data-n="7"] { --row: 144px }

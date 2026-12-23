@@ -1,7 +1,7 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
 import { desk, drawnFromWords, onlyWords, show, top, view } from './state.js'
-import { again, answered, changer, copyLetter, draw, drawWith, forget, goOn, stop } from './actions.js'
+import { again, answered, changer, choose, copyLetter, draw, drawWith, forget, goOn, stop } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { controls } from './controls.js'
 import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
@@ -63,7 +63,10 @@ const writes = card => card.models.some(model => model.writing)
 const key = h('button', { type: 'button', class: 'key', onclick: () => press().go?.() })
 const button = () => key.textContent && key
 
-const tune = () => h('div', { class: 'acts hold' }, act('tune', say('desk.tune'), { onclick: () => { Object.assign(desk, { turning: true, open: '' }); show() } }))
+/** Whoever opens the values wants to see them on the tools too, until they leave everything to the AI again. */
+const deeper = depth => { if ((desk.depth === 'first') !== (depth === 'first')) choose({ depth }) }
+
+const tune = () => h('div', { class: 'acts hold' }, act('tune', say('desk.tune'), { onclick: () => { Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } }))
 
 view(() => {
   form.hidden = desk.firstStart
@@ -136,7 +139,7 @@ function tops(kind, card, tool, version, begun) {
     begun !== version && version?.idea && version.idea !== desk.sheet.title && h('span', { class: 'said' }, version.idea),
     kind === 'made' ? [begun && tune(), undo()] : h('div', { class: 'acts' },
       undo(),
-      act('back', say('cards.give_back_all'), { onclick: () => { desk.turning = false; if (Object.keys(desk.touched).length || desk.model) giveBack([...Object.keys(desk.touched), 'model']); show() } }),
+      act('back', say('cards.give_back_all'), { onclick: () => { desk.turning = false; if (Object.keys(desk.touched).length || desk.model) giveBack([...Object.keys(desk.touched), 'model']); show(); deeper('first') } }),
       act('inside', say('desk.in_comfy'), { href: `/${desk.sheet ? `?underlight=${desk.sheet.id}` : ''}`, target: 'underlight-editor' }))
   ]
 }
