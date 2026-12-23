@@ -48,13 +48,19 @@ def small(rgb: np.ndarray, side: int) -> np.ndarray:
 
 
 def looks_like_paper(rgb: np.ndarray) -> bool:
-    """Whether most of the picture is one bare ground with marks on it, as a drawing has and a painting or photograph has not."""
+    """Whether the picture is one bare ground with marks on it, as a drawing has and a painting or photograph has not."""
     view = small(rgb, _SIDE)
     tint = paper_colour(view)
     even = view / (tint * paper_light(view, tint)[..., None])
     bare = (even.min(2) > 0.86) & (np.ptp(even, axis=2) < 0.1)
     light = float(np.percentile(view.max(2), 90))
-    return bool(bare.mean() > 0.4 and light > 0.35 and np.ptp(tint) < 0.45)
+    if bare.mean() <= 0.4 or light <= 0.35 or np.ptp(tint) >= 0.45:
+        return False
+    if 0.2 < np.ptp(tint) < 0.35 and tint[0] > tint[1] > tint[2]:
+        return True  # aged or toned paper, often under broad chalk
+    grey = (even.min(2) > 0.28) & (even.min(2) < 0.78)
+    broad = ndi.binary_opening(grey, iterations=3).mean()
+    return bool(broad < 0.1 and (np.ptp(even, axis=2) > 0.18).mean() < 0.17)
 
 
 def find_sheet(rgb: np.ndarray) -> Sheet | None:

@@ -97,12 +97,12 @@ def from_paper(scan: np.ndarray) -> Lifted | None:
     """The drawing on a scan or photo, straight and evenly lit. None for a picture that is no drawing on paper."""
     rgb = _picture(scan, "scan")
     found = find_sheet(rgb)
-    if found is None and not looks_like_paper(rgb):
-        return None
     if found:
         rgb = straighten(rgb, found)
     left, top, right, bottom = rim(rgb)
     rgb = rgb[top:rgb.shape[0] - bottom, left:rgb.shape[1] - right]
+    if not looks_like_paper(rgb):
+        return None
     return Lifted(lift(rgb), found is not None)
 
 

@@ -71,6 +71,13 @@ class SheetTest(unittest.TestCase):
         painting = (painting - painting.min()) / np.ptp(painting)
         self.assertIsNone(from_paper(painting.astype(np.float32)))
 
+    def test_a_photograph_with_a_pale_sky_is_no_drawing(self) -> None:
+        photo = np.full((600, 900, 3), 0.93, np.float32)
+        grain = ndi.gaussian_filter(np.random.default_rng(5).random((250, 900)), 8)
+        grain = (grain - grain.min()) / np.ptp(grain)
+        photo[350:] = np.clip(1.6 * grain - 0.4, 0.03, 0.93)[..., None]
+        self.assertIsNone(from_paper(photo))
+
     def test_a_narrow_rim_of_the_scanner_is_seen(self) -> None:
         page = drawing()
         page[:, -9:] = 0.8
