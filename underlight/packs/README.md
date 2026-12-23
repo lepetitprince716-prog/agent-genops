@@ -35,6 +35,8 @@ python packs/stories --comfyui <a copy> --work <new folder> untouched        eve
 - A pack can behave in the trial and end ComfyUI afterwards. Only the watched start catches that.
 - Packs of the person are loaded in the trial from where they lie, so one that writes into its own folder at import does it there too.
 - ComfyUI's page tells of a script that failed as a warning, not as an error (since 1.61).
+- Some packs run `pip install` when they are imported. The trial forbids it (`PIP_NO_INDEX`), the person's own start does not. Compare files only after the packs of that ComfyUI have started once.
+- The number of steps is tied to other settings in some graphs. `trying.small` lowers it for `KSampler` only.
 - Some packs swallow their own import error and load without nodes. `nodes` in the offer is what notices it.
 - A port from the range for outgoing connections can answer the one who asks it. `free_port` stays below that range.
 - The registry answers for a version, not for a pack. A version can be withdrawn after it was added: the desk then asks the person whether to take it back.
