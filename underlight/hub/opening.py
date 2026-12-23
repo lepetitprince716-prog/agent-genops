@@ -4,6 +4,7 @@ import time
 import webbrowser
 from typing import Annotated
 
+from . import sheets
 from .call import Answer, Call, Next
 from .comfy import Comfy
 from .operations import operation
@@ -13,14 +14,22 @@ _PATIENCE = 40
 
 
 @operation(offline=True)
-def open_desk(call: Call, sheet: Annotated[str, "Open this sheet. Leave empty for the one last worked on."] = "") -> Answer:
-    """Show the person a picture or a sheet: opens the desk in their browser. Starts ComfyUI first if it is closed."""
+def open_desk(
+    call: Call,
+    sheet: Annotated[str, "Empty: the last one."] = "",
+    beside: Annotated[bool, "True when you can open an address in a browser pane beside this chat: open the one you get. Else their browser opens."] = False,
+) -> Answer:
+    """Show the person a sheet, its picture and parameters. Starts ComfyUI first if it is closed."""
     comfy = call.comfy or _start(call)
     if comfy is None:
-        return Answer({"starting": True}, Next("open_desk", {"sheet": sheet} if sheet else {}, call.say("hub.next.still_starting")))
+        given = {**({"sheet": sheet} if sheet else {}), **({"beside": True} if beside else {})}
+        return Answer({"starting": True}, Next("open_desk", given, call.say("hub.next.still_starting")))
     address = f"{comfy.url}/underlight/" + (f"#{sheet}" if sheet else "")
-    webbrowser.open(address)
-    return Answer({"address": address}, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))
+    if not beside:
+        webbrowser.open(address)
+    last = sheet or next((paper.id for paper in sheets.recent(call, 1)), "")
+    told = {"open_in_your_pane" if beside else "address": address, "as_a_workflow": f"{comfy.url}/" + (f"?underlight={last}" if last else "")}
+    return Answer(told, None if sheet else Next("list_cards", {}, call.say("hub.next.cards")))
 
 
 def _start(call: Call) -> Comfy | None:

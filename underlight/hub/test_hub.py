@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from unittest import mock
 
-from underlight.hub import jobs, operations, pictures, places, requests, sheets, table, tasks, texts
+from underlight.hub import jobs, opening, operations, pictures, places, requests, sheets, table, tasks, texts
 from underlight.hub.call import Answer, Call
 from underlight.hub.troubles import Repair, Trouble
 
@@ -133,6 +133,23 @@ class Operations(Bench):
     def test_a_closed_comfyui_offers_to_open_it(self):
         trouble = operations.run("fetch", {"size": 1}, Call("ja", "chat", self.call.places, None))["trouble"]
         self.assertEqual((trouble["code"], trouble["repairs"][0]["do"]), ("comfy_not_running", "open_desk"))
+
+
+class Opening(Bench):
+    def opened(self, **given):
+        with mock.patch("webbrowser.open") as browser:
+            answer = opening.open_desk(replace(self.call, comfy=mock.Mock(url="http://127.0.0.1:8188")), **given)
+        return answer.result, [call.args[0] for call in browser.call_args_list]
+
+    def test_an_ai_with_a_pane_of_its_own_gets_the_address_and_no_window_opens(self):
+        desk, workflow = "http://127.0.0.1:8188/underlight/#k7fp", "http://127.0.0.1:8188/?underlight=k7fp"
+        self.assertEqual(self.opened(sheet="k7fp", beside=True), ({"open_in_your_pane": desk, "as_a_workflow": workflow}, []))
+        self.assertEqual(self.opened(sheet="k7fp"), ({"address": desk, "as_a_workflow": workflow}, [desk]))
+
+    def test_without_a_name_the_workflow_is_the_sheet_last_worked_on(self):
+        self.assertEqual(self.opened()[0]["as_a_workflow"], "http://127.0.0.1:8188/")
+        paper = sheets.new(self.call, "a lighthouse")
+        self.assertEqual(self.opened()[0]["as_a_workflow"], f"http://127.0.0.1:8188/?underlight={paper.id}")
 
 
 class Sheets(Bench):

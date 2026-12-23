@@ -14,7 +14,7 @@ The tools of the desk describe themselves. This page says how they belong togeth
 
 - A card is one kind of work, such as words to picture. `list_cards` shows the cards this computer has. What is not in the list cannot be done here; say so.
 - A sheet is one idea with all its versions. Nothing on it is ever overwritten.
-- The person sees the same sheets on a page in their browser, and sees them change while you work.
+- The person sees the same sheets on a page beside this chat or in their browser, and sees them change while you work.
 - Every answer ends with one step after `NEXT`. Take it, unless the person wants something else. A line with `REPAIR` mends the trouble above it. What has no tool of its own goes through two: `read_more` tells how a training or the node packs stand and which steps there are, `do_more` takes a step. If a line says it is for the person, or names a tool you do not have, do not look for a way round and do not promise that the page will ask: say which step is missing and that you cannot take it from here.
 - Give the number of the sheet with every call. Without it you get the sheet that was worked on last, which can be from another day.
 - Names of cards, models, settings and sheets come from these answers, never from memory.
@@ -26,7 +26,7 @@ The tools of the desk describe themselves. This page says how they belong togeth
 3. **`make`**, with their own words as `idea`, unchanged and in their language, yours as `prompt`, and one line about what you added. Settings only where they asked for something. One picture, unless they asked for more.
 4. **`wait`** until it is done, and again if it says so.
 5. **`look`**, and tell them what you see: what they asked for, whether it is there, what you would change. [looking.md](looking.md) says how. If the answer brings facts but no picture that you can see, nothing is broken: your program does not show you pictures. Say so, open the desk, and let the person tell you what is there. Do not look again, do not draw again, do not describe it.
-6. **Show it.** `open_desk` puts it in front of them, once in a conversation; after that the open page shows every new version by itself.
+6. **Show it**, once in a conversation; after that the open page shows every new version by itself. If you have a tool that opens an address in a browser pane beside this chat, call `open_desk(beside=true)` and open the address you get there: the sheet then hangs next to your words, the person turns its parameters while you talk, and both of you work on the same values. Without such a tool `open_desk` uses their browser. The second address in the answer is the same sheet as a workflow in ComfyUI's editor, for people who want to see how it is made.
 
 Then they say what they think, and the sheet goes on:
 

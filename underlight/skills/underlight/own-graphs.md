@@ -4,7 +4,7 @@ For people who work with ComfyUI's nodes, and for a wish that no card fulfils.
 
 ## Look before you build
 
-A card may do it already with another setting. Every sheet opens as a graph: `http://127.0.0.1:8188/?underlight=<sheet>` in the browser. There the person can change anything, and what they draw comes back to the same sheet. Often one changed node is all they need.
+A card may do it already with another setting. Every sheet opens as a graph: the second address that `open_desk` answers with. There the person can change anything, and what they draw comes back to the same sheet. Often one changed node is all they need.
 
 ## Write the graph
 
