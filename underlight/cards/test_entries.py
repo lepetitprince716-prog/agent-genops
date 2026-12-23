@@ -28,7 +28,7 @@ class Entries(unittest.TestCase):
 
     def test_no_entry_keeps_a_graph_or_a_model_of_its_own(self):
         for entry in ENTRIES.values():
-            self.assertEqual({path.name for path in entry.folder.iterdir()} - {"from.webp", "to.webp"}, {"entry.json", "texts", "wishes.json", "test_wishes.json"}, entry.id)
+            self.assertEqual({path.name for path in entry.folder.iterdir()} - {"from.webp", "to.webp"}, {"entry.json", "texts", "wishes.json", "test_wishes.json", "tour.json"}, entry.id)
 
     def test_each_leads_to_a_card_or_an_operation_that_is_there(self):
         for entry in ENTRIES.values():

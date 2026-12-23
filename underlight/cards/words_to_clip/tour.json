@@ -1,0 +1,10 @@
+{
+ "make": {
+  "idea": "A crocodile and a granny share an umbrella",
+  "prompt": "A crocodile in a brown coat and a small old lady stand under one red umbrella at a kerb, rain pours down. The crocodile slowly tilts the umbrella towards her, drops run off its edge. The camera stays still.",
+  "settings": {
+   "seconds": 2,
+   "size": "480p"
+  }
+ }
+}

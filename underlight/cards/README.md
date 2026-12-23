@@ -21,6 +21,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `draft_wall/` | many small pictures in one go, with its own README |
 | `small_nodes.py` | the nodes ComfyUI lacks |
 | `pretend.py` | a made-up ComfyUI for tests |
+| `tour/` | walks every card once on the desk that runs and leaves a page to look at |
 | `writing/<id>.md` | how to write for one model. An AI gets it from `list_cards(card=...)`, or from `make` without a `prompt` |
 
 ## Add a card
@@ -31,6 +32,7 @@ A card does one thing. "New picture" is the first. The page, a chat and ComfyUI'
 | `texts/` | `card.<id>.name`: what one gets, two to five words, the same on the page, in the chat and in the editor, and it has to work on a button. `card.<id>.line`: one sentence that is true. `card.<id>.example`: what somebody would say to it |
 | `from.webp`, `to.webp` | 720 x 540, one subject, really made by this card. Without `from`, the example stands in its place. `good.webp`, if there is one, shows several things the card does well once somebody holds it over a picture. `moves.webp`, 480 x 360, is `to` in motion for a card that makes clips; `to` stays the still one, for the envelope and for people who want no movement. `samples.webp`, a strip of squares 240 pixels wide, shows one sample for each option of the card's first choice, and the page offers them as pictures. With letters in the picture also `to.en.webp`, `to.ja.webp` and so on |
 | `wishes.json` | 8 to 20 everyday words for each language |
+| `tour.json` | what it is given when all cards are tried, see `tour/README.md` |
 | `test_wishes.json` | ten things somebody would say, for each language, none of them in `wishes.json` |
 
 The page compares what is written with the wishes of all cards in all languages. The parts of a wish between spaces stand in this order, at most 24 characters apart; a part in Latin letters is a whole word, any other may stand inside one. The card whose wishes cover most of the letters is offered, and none when two cover the same. So a longer wish wins over a shorter one: `换成` belongs to one card, and `背景 换成` takes it away for another. Leave out words that people also use to describe a picture, such as a lamp or a photo.

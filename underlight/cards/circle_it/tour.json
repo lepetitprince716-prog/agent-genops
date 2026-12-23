@@ -1,0 +1,25 @@
+{
+ "brings": [
+  "circle_it/from.webp"
+ ],
+ "first": [
+  [
+   "mark_place",
+   {
+    "change": [
+     [
+      0.24,
+      0.48,
+      0.82,
+      0.75
+     ]
+    ],
+    "sheet": "{sheet}"
+   }
+  ]
+ ],
+ "make": {
+  "idea": "A bowl of cherries instead of the biscuits",
+  "prompt": "A white bowl full of dark red cherries stands on the table."
+ }
+}

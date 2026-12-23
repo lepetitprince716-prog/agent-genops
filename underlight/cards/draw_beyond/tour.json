@@ -1,0 +1,18 @@
+{
+ "brings": [
+  "lettering/from.webp"
+ ],
+ "make": {
+  "idea": "Make it a wallpaper for my phone",
+  "prompt": "a small dark hut on a grassy hill at dusk, a wide orange and grey evening sky above, long grass in the wind below",
+  "settings": {
+   "paper": {
+    "shape": "phone",
+    "at": [
+     0.5,
+     0.7
+    ]
+   }
+  }
+ }
+}

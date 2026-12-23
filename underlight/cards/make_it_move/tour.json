@@ -1,0 +1,13 @@
+{
+ "brings": [
+  "make_it_move/from.webp"
+ ],
+ "make": {
+  "idea": "She runs after the gull",
+  "prompt": "The gull beats its wings and flies off to the left with the biscuit, the girl runs after it, waves roll behind them. The camera stays still.",
+  "settings": {
+   "seconds": 2,
+   "size": "480p"
+  }
+ }
+}

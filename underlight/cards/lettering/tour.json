@@ -1,0 +1,21 @@
+{
+ "brings": [
+  "lettering/from.webp"
+ ],
+ "make": {
+  "idea": "A night in the hut, Friday from six",
+  "settings": {
+   "poster": {
+    "words": "title: One Night Up\nline: Soup, stars and no signal\nwhen: Friday, from six",
+    "keep_clear": [
+     [
+      0.4,
+      0.55,
+      0.7,
+      0.8
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "brings": [
+  "to_print/from.webp"
+ ],
+ "make": {
+  "idea": "Make it big enough to print",
+  "settings": {
+   "scale": 2
+  }
+ }
+}

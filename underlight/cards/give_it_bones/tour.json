@@ -1,0 +1,23 @@
+{
+ "brings": [
+  "give_it_bones/from.webp"
+ ],
+ "first": [
+  [
+   "make",
+   {
+    "card": "make_it_solid",
+    "sheet": "{sheet}",
+    "idea": "The fox as a figure",
+    "settings": {
+     "longest_side": 20,
+     "faces": 20000,
+     "detail": 1024
+    }
+   }
+  ]
+ ],
+ "make": {
+  "idea": "Let the little fox walk"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "brings": [
+  "flat_colours/from.webp",
+  "make_it_move/from.webp"
+ ],
+ "bring": "bring_drawing",
+ "make": {
+  "idea": "These two in the colours of the picture with the gull",
+  "settings": {
+   "like": "{second}"
+  }
+ }
+}

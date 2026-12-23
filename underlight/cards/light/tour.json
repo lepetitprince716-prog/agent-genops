@@ -1,0 +1,20 @@
+{
+ "brings": [
+  "light/from.webp"
+ ],
+ "make": {
+  "idea": "As if a window stood open on the left in the evening",
+  "settings": {
+   "lamps": [
+    {
+     "x": -0.1,
+     "y": 0.4,
+     "front": 0.3,
+     "strength": 0.8,
+     "warm": 0.8,
+     "hard": 0.3
+    }
+   ]
+  }
+ }
+}

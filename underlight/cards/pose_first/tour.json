@@ -1,0 +1,51 @@
+{
+ "first": [
+  [
+   "set_stage",
+   {
+    "idea": "A dancer, right leg high, seen from below",
+    "stage": {
+     "size": [
+      832,
+      1216
+     ],
+     "things": [
+      {
+       "name": "dancer",
+       "shape": "figure",
+       "pose": "high_kick",
+       "turn": -40,
+       "joints": {
+        "right_leg": [
+         20,
+         135,
+         40
+        ],
+        "right_knee": [
+         4
+        ],
+        "right_foot": [
+         55
+        ],
+        "left_arm": [
+         20,
+         95,
+         0
+        ]
+       }
+      }
+     ],
+     "camera": {
+      "looks_at": "dancer",
+      "shows": "everything",
+      "height": 0.25
+     }
+    }
+   }
+  ]
+ ],
+ "make": {
+  "idea": "A dancer, right leg high, seen from below",
+  "prompt": "1girl, solo, a dancer in a red dress kicks her right leg high beside her head, seen from below, full body, barefoot, an empty stage with a dark blue curtain, one bright light from above."
+ }
+}

@@ -1,0 +1,140 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image, ImageDraw
+
+from underlight.cards import shelf
+from underlight.cards.tour import given, notes, report, seen
+from underlight.cards.tour.desk import Desk, PersonDraws
+from underlight.hub import operations, places
+from underlight.hub.talking import facts, following, trouble
+
+
+class WhatTheyGet(unittest.TestCase):
+    def test_every_card_of_ours_is_on_the_tour(self):
+        ours = {*shelf.ours(), *shelf.entries()}
+        self.assertEqual({card for card in ours if given.has(card)}, ours)
+
+    def test_what_is_brought_lies_in_the_repository_and_is_small(self):
+        files = {file for card in {*shelf.ours(), *shelf.entries()} for file in given.of(card).brings}
+        self.assertLess(sum((given.CARDS / file).stat().st_size for file in files), 900_000)
+
+    def test_steps_and_settings_are_ones_the_chat_and_the_card_know(self):
+        steps = {op.name: op.schema["properties"] for op in operations.offered("chat")}
+        for card in {*shelf.ours(), *shelf.entries()}:
+            its = given.of(card)
+            for step, asked in (*its.first, *([its.do] if its.do else ())):
+                self.assertLessEqual({*asked}, {*steps[step]}, (card, step))
+            if its.do:
+                continue
+            draws = shelf.card(card)
+            entry = shelf.entries().get(card)
+            choice = draws.choice(entry.first["with"].get("model", "")) if entry and entry.first["with"].get("model") else draws.choices[0]
+            known = {*draws.takes, *(control.id for control in draws.controls), *(dial.id for dial in choice.dials), "like", "exposure", "contrast", "warmth", "saturation"}
+            self.assertLessEqual({*its.make.get("settings", ())}, known, card)
+            self.assertTrue(its.make.get("prompt") or not choice.writing, f"{card} needs words")
+
+    def test_holes_are_filled_and_settings_laid_over_each_other(self):
+        self.assertEqual(given.filled({"cast": ["{sheet}"], "n": 2}, {"sheet": "abcd"}), {"cast": ["abcd"], "n": 2})
+        self.assertEqual(given.over({"sheet": "a", "settings": {"mark": "m"}}, {"settings": {"seed": 1}}), {"sheet": "a", "settings": {"mark": "m", "seed": 1}})
+
+
+class WhatTheChatSays(unittest.TestCase):
+    def test_the_next_step_is_read_with_all_it_holds(self):
+        said = 'sheet: abcd\nNEXT: make(card="circle_it", settings={"mark": "m (1), x"}) - Draw it\nREPAIR: open_desk()'
+        self.assertEqual(following(said), ("make", {"card": "circle_it", "settings": {"mark": "m (1), x"}}))
+        self.assertEqual(facts(said)["sheet"], "abcd")
+        self.assertEqual(following("sheet: abcd"), ("", {}))
+
+    def test_a_mistake_is_read_with_its_ways_out(self):
+        said = 'pack_missing: It needs one: a pack.\nREPAIR: do_more(what="add_pack", with={"pack": "x"}) - Add it'
+        self.assertEqual(trouble(said), {"code": "pack_missing", "say": "It needs one: a pack.", "repairs": [{"do": "add_pack", "with": {"pack": "x"}}]})
+
+
+class WhatIsSeen(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def drawn(self, name, *, line=True, size=(64, 48)):
+        picture = Image.new("RGB", size, "white")
+        if line:
+            ImageDraw.Draw(picture).line((0, 0, *size), fill="red", width=6)
+        picture.save(self.folder / name)
+        return self.folder / name
+
+    def test_an_empty_picture_and_an_unchanged_one_are_told_apart_from_a_good_one(self):
+        before, blank = self.drawn("a.png"), self.drawn("b.png", line=False)
+        self.assertEqual(seen.facts(blank, before), {"size": [64, 48], "empty": True, "same_as_input": False})
+        self.assertEqual(seen.facts(self.drawn("c.png", size=(128, 96)), blank), {"size": [128, 96], "empty": False, "same_as_input": False})
+        self.assertTrue(seen.facts(self.drawn("d.png"), before)["same_as_input"])
+
+    def test_black_lines_on_nothing_are_no_empty_picture(self):
+        clear = Image.new("RGBA", (64, 48), (0, 0, 0, 0))
+        ImageDraw.Draw(clear).line((0, 0, 64, 48), fill=(0, 0, 0, 255), width=4)
+        clear.save(self.folder / "lines.png")
+        self.assertFalse(seen.facts(self.folder / "lines.png", None)["empty"])
+
+    def test_a_line_that_was_cut_off_is_visited_again(self):
+        notes.write(self.folder, {"card": "a", "choice": "", "door": "chat", "state": "done"})
+        with (self.folder / notes.FILE).open("a", encoding="utf-8") as file:
+            file.write('{"card": "b", "cho')
+        self.assertEqual([*notes.read(self.folder)], [("a", "", "chat")])
+        notes.write(self.folder, {"card": "b", "choice": "", "door": "chat", "state": "done"})
+        self.assertEqual({key[0] for key in notes.read(self.folder)}, {"a", "b"})
+
+    def test_only_what_a_real_card_drew_becomes_seconds(self):
+        one = {"card": "enlarge", "draws": "enlarge", "choice": "photo", "door": "chat", "state": "done", "next": 4.2, "on": "NVIDIA GeForce RTX 5080", "on_gb": 16}
+        self.assertEqual(notes.for_cards([one, {**one, "choice": "quick", "stood_in": True}, {**one, "choice": "drawing", "state": "failed"}]), {"enlarge": {"photo": {"seconds": {"RTX 5080": 4.2}, "smallest_card": 16}}})
+
+    def test_the_page_shows_input_and_result_and_the_trouble_in_full(self):
+        known = {
+            ("enlarge", "photo", "chat"): {"card": "enlarge", "choice": "photo", "door": "chat", "draws": "enlarge", "state": "done", "on": "a card", "on_gb": 16, "first": 3, "next": 2, "brought": ["enlarge/from.webp"], "pictures": ["pictures/enlarge.png"], "seen": [{"size": [4, 4]}], "wrong": ["same_as_input"]},
+            ("light", "lamp", "chat"): {"card": "light", "choice": "lamp", "door": "chat", "draws": "light", "state": "failed", "on": "", "on_gb": 0, "trouble": {"code": "x", "say": "It <broke>", "detail": "line 7"}},
+        }
+        told = report.write(self.folder, [{"id": "enlarge", "name": "Enlarge", "models": []}, {"id": "light", "name": "Light", "models": []}], known).read_text("utf-8")
+        for words in ("1 drawn, 1 failed", "pictures/enlarge.png", "given-enlarge-from.webp", "unchanged", "It &lt;broke&gt;", "line 7"):
+            self.assertIn(words, told)
+
+    def desk(self, queue):
+        where = places.Places(places.PACK, self.folder, self.folder / "user", self.folder / "input", self.folder / "output", {})
+        running = mock.Mock()
+        running.get.side_effect = lambda path, **_: queue if path == "/queue" else {"devices": [{"type": "cuda", "name": "cuda:0 NVIDIA GeForce RTX 5080 : native", "vram_total": 16 * 2**30}]}
+        running.post.return_value = {"ok": True, "result": {}}
+        with mock.patch("underlight.cards.tour.desk.Comfy", return_value=running):
+            return Desk(places.LastStart("http://127.0.0.1:1", 1, "", (), "", where), self.folder)
+
+    @staticmethod
+    def job(client, sheet=""):
+        return [0, "p", {}, {"client_id": client, "extra_pnginfo": {"workflow": {"extra": {"underlight": {"sheet": sheet}}}}}, []]
+
+    def test_it_stops_when_somebody_else_draws_and_not_for_its_own(self):
+        desk = self.desk({"queue_running": [self.job("underlight", "mine")], "queue_pending": []})
+        self.assertEqual((desk.card, desk.card_gb), ("NVIDIA GeForce RTX 5080", 16))
+        with self.assertRaises(PersonDraws):
+            desk.heed()
+        desk.keep_apart("mine")
+        desk.heed()
+        with self.assertRaises(PersonDraws):
+            self.desk({"queue_running": [], "queue_pending": [self.job("a browser")]}).heed()
+
+    def test_its_sheets_leave_the_desk_and_the_persons_stay(self):
+        data, output = self.folder / "user" / "underlight", self.folder / "output"
+        (data / "sheets").mkdir(parents=True)
+        output.mkdir()
+        for sheet in ("mine", "hers"):
+            (output / f"{sheet}.png").write_bytes(b"x")
+            (data / "sheets" / f"{sheet}.json").write_text(json.dumps({"versions": [{"pieces": [{"file": f"{sheet}.png"}]}]}))
+        self.desk({}).keep_apart("mine")
+        self.desk({}).put_away()  # another run of the tour, after one that was ended hard
+        self.assertEqual([path.name for path in (data / "sheets").iterdir()], ["hers.json"])
+        self.assertEqual([path.name for path in output.iterdir()], ["hers.png"])
+        self.assertTrue((self.folder / "put away" / "sheets" / "mine.json").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

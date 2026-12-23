@@ -1,0 +1,13 @@
+{
+ "brings": [
+  "make_it_solid/from.webp"
+ ],
+ "make": {
+  "idea": "This snail, to stand on my shelf",
+  "settings": {
+   "longest_side": 12,
+   "faces": 20000,
+   "detail": 1024
+  }
+ }
+}

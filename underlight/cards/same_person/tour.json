@@ -1,0 +1,14 @@
+{
+ "brings": [
+  "give_it_bones/from.webp"
+ ],
+ "make": {
+  "idea": "Waiting in the snow for the last bus",
+  "prompt": "The little fox in the yellow raincoat sits on a bench at a bus stop at night, snow falls thickly, one street lamp above.",
+  "settings": {
+   "cast": [
+    "{sheet}"
+   ]
+  }
+ }
+}

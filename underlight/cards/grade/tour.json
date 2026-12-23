@@ -1,0 +1,13 @@
+{
+ "brings": [
+  "light/from.webp"
+ ],
+ "make": {
+  "idea": "Like late afternoon",
+  "settings": {
+   "warmth": 0.6,
+   "contrast": 0.12,
+   "saturation": 0.2
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "brings": [
+  "to_print/from.webp"
+ ],
+ "do": [
+  "save_as",
+  {
+   "sheet": "{sheet}",
+   "place": "a3",
+   "folder": "{folder}"
+  }
+ ]
+}

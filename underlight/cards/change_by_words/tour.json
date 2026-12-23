@@ -1,0 +1,9 @@
+{
+ "brings": [
+  "change_by_words/from.webp"
+ ],
+ "make": {
+  "idea": "Put the dog in the snowy mountains",
+  "prompt": "Replace the beach with a snowy mountain slope under a clear blue sky. The dog stands in deep snow. Keep the dog, its pose and the blue ball exactly as they are."
+ }
+}

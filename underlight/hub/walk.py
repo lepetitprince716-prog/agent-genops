@@ -19,6 +19,8 @@ import importlib  # noqa: E402
 hub = importlib.import_module(f"{PACK.name}.hub")
 places, settings = hub.places, hub.settings
 Comfy = importlib.import_module(f"{PACK.name}.hub.comfy").Comfy
+talking = importlib.import_module(f"{PACK.name}.hub.talking")
+Chat, facts = talking.Chat, talking.facts
 
 IDEA = "a paper boat 纸船"
 failed = 0
@@ -31,43 +33,9 @@ def promise(words, kept, seen=""):
     return kept
 
 
-class Chat:
-    """An AI program: starts the chat door and talks to it line by line."""
-
-    def __init__(self, version="2025-11-25"):
-        self.program = subprocess.Popen([sys.executable, "-B", str(PACK / "cli.py"), "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        self.count = 0
-        self.hello = self.ask("initialize", protocolVersion=version, capabilities={}, clientInfo={"name": "walk", "version": "1"})
-        self.send(method="notifications/initialized")
-
-    def send(self, **message):
-        self.program.stdin.write(json.dumps({"jsonrpc": "2.0", **message}).encode() + b"\n")
-        self.program.stdin.flush()
-
-    def ask(self, method, **params):
-        self.count += 1
-        self.send(id=self.count, method=method, params=params)
-        for line in self.program.stdout:
-            answer = json.loads(line)
-            if answer.get("id") == self.count and "method" not in answer:
-                return answer["result"]
-        raise SystemExit("FAIL The chat door closed in the middle of a call")
-
-    def use(self, name, **given):
-        return self.ask("tools/call", name=name, arguments=given)["content"]
-
-    def close(self):
-        self.program.stdin.close()
-        return self.program.wait(10)
-
-
 def terminal(*words):
     done = subprocess.run([sys.executable, "-B", str(PACK / "cli.py"), *words], capture_output=True, stdin=subprocess.DEVNULL, timeout=90)
     return done.returncode, done.stdout.decode("utf-8", "replace").strip() or done.stderr.decode("utf-8", "replace").strip()
-
-
-def facts(text):
-    return dict(line.split(": ", 1) for line in text.splitlines() if ": " in line)
 
 
 def refused(comfy, headers, body=b"{}"):
