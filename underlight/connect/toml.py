@@ -8,18 +8,24 @@ from typing import Any
 try:
     import tomllib
 except ImportError:
-    tomllib = None
+    # Python 3.10 lacks it; its pip brings the same reader along.
+    try:
+        from pip._vendor import tomli as tomllib
+    except ImportError:
+        tomllib = None
 
 _STRINGS = re.compile(r'"""(?:\\.|.)*?"""|\'\'\'.*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'[^\'\n]*\'|#[^\n]*', re.S)
 _HEADER = re.compile(r"^[ \t]*\[\[?[ \t]*([^\n\]]+?)[ \t]*\]\]?", re.M)
 
 
 def read(text: str) -> dict[str, Any] | None:
-    """None where Python is too old to know TOML."""
+    """None where nothing here can read TOML."""
     return tomllib.loads(text) if tomllib else None
 
 
 def put(text: str, section: str, name: str, entry: dict[str, Any]) -> str:
+    if tomllib is None and re.search(rf"^[ \t]*{re.escape(section)}[ \t]*=", text, re.M):
+        raise ValueError(f"{section} is written inside one line")
     line = "\r\n" if "\r\n" in text else "\n"
     block = line.join([f"[{section}.{name}]", *(f"{key} = {_value(value)}" for key, value in entry.items())]) + line
     if span := _span(text, section, name):
