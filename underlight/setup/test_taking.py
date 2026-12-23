@@ -79,6 +79,12 @@ class Taking(unittest.TestCase):
             for card in piece.cards:
                 self.assertLessEqual(pack().cards[card]["needs"], piece.parts, f"{part}: {card}")
 
+    def test_the_page_asks_only_for_folders_that_come_along(self):
+        parts = Piece.of(["desk"]).parts
+        asked = {folder for path in (places.PACK / "desk" / "page").rglob("*") if path.suffix in (".html", ".css", ".js") for folder in re.findall(r"/underlight/(\w+)/", path.read_text("utf-8")) if (places.PACK / folder).is_dir()}
+        self.assertIn("fonts", asked)
+        self.assertLessEqual(asked - {"training"}, parts)  # the page of training is only named where training is
+
     def test_the_end_of_a_readme_says_what_comes_along(self):
         desk = Piece.of(["desk"]).parts
         for path in sorted(places.PACK.glob("*/README.md")):

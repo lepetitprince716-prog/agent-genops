@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,14 +17,19 @@ from contextlib import contextmanager
 from pathlib import Path
 from queue import Queue
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
+from ..hub import places
 from ..hub import places
 from . import placing
 from .layers import pack
 from .taking import Piece
 
+_IN_PAGE = re.compile(r"""(?:src|href)=["']([^"'#]+)""")
+_IN_CODE = re.compile(r"""(?:from|import)\s*\(?\s*['"]([./][^'"]+)""")
+_IN_STYLE = re.compile(r"""(?:url\(|@import\s)\s*["']?([^"')]+)""")
 _STARTS = 180
 _TESTS = 900
 _FOLDERS = ("custom_nodes", "models", "input", "output", "user", "temp")
@@ -40,10 +47,12 @@ def main() -> int:
     for number in range(args.at_once):
         ports.put(args.port + number)
 
+    offered = _of_the_whole(args.comfyui.resolve(), args.port)
+
     def alone(part: str) -> list[str]:
         port = ports.get()
         try:
-            wrong = tried(args.comfyui.resolve(), part, port, not args.no_tests)
+            wrong = tried(args.comfyui.resolve(), part, port, offered, not args.no_tests)
         except Exception as error:
             wrong = [f"{type(error).__name__}: {error}"]
         finally:
@@ -58,27 +67,42 @@ def main() -> int:
     return bool(failed)
 
 
-def tried(comfyui: Path, part: str, port: int, with_tests: bool) -> list[str]:
+def tried(comfyui: Path, part: str, port: int, offered: set[str], with_tests: bool) -> list[str]:
     piece, wrong = Piece.of([part]), []
     with tempfile.TemporaryDirectory(prefix=f"underlight-{part}-", ignore_cleanup_errors=True) as folder:
         base = Path(folder)
-        for name in _FOLDERS:
-            (base / name).mkdir()
+        _make_folders(base)
         piece.write(base / "custom_nodes" / placing.PIECE)
         with _running(comfyui, base, port) as log:
-            nodes = _asked(port, "/object_info")
-            ours = {name for name in nodes if nodes[name].get("python_module", "").endswith(placing.PIECE)}
-            due = {name for name, owner in pack().nodes.items() if owner == part}
-            if missing := sorted(due - ours):
+            if missing := sorted({name for name in offered if pack().nodes.get(name) == part} - _nodes(port, placing.PIECE)):
                 wrong.append(f"nodes that are not there: {', '.join(missing)}")
-            if piece.page and b"<html" not in _page(port).lower():
-                wrong.append("the page does not open")
+            if piece.page and (dead := _dead_ends(port)):
+                wrong.append(f"the page asks for what is not there: {', '.join(dead)}")
             said = log.read_text("utf-8", "replace")
             if broken := [line for line in said.splitlines() if placing.PIECE in line and ("IMPORT FAILED" in line or "File " in line or "Error" in line)]:
                 wrong.append("\n".join(broken[:20]))
         if with_tests and (missed := _own_tests(comfyui, base / "alone" / "underlight", part)):
             wrong.append(missed)
     return wrong
+
+
+def _of_the_whole(comfyui: Path, port: int) -> set[str]:
+    """Some nodes are only there for builders, so what a part owes is what the whole pack offers."""
+    with tempfile.TemporaryDirectory(prefix="underlight-whole-", ignore_cleanup_errors=True) as folder:
+        base = Path(folder)
+        _make_folders(base)
+        shutil.copytree(places.PACK, base / "custom_nodes" / placing.WHOLE, ignore=shutil.ignore_patterns("__pycache__", ".state"))
+        with _running(comfyui, base, port):
+            return _nodes(port, placing.WHOLE)
+
+
+def _make_folders(base: Path) -> None:
+    for name in _FOLDERS:
+        (base / name).mkdir()
+
+
+def _nodes(port: int, folder: str) -> set[str]:
+    return {name for name, node in _asked(port, "/object_info").items() if node.get("python_module", "").endswith(folder)}
 
 
 @contextmanager
@@ -107,9 +131,19 @@ def _asked(port: int, path: str) -> dict[str, Any]:
         return json.load(answer)
 
 
-def _page(port: int) -> bytes:
-    with urlopen(f"http://127.0.0.1:{port}/underlight/", timeout=30) as answer:
-        return answer.read()
+def _dead_ends(port: int) -> list[str]:
+    """Everything the page loads when it opens, and what those files load. One module that is missing leaves the page empty."""
+    seen, dead = ["/underlight/"], []
+    for path in seen:
+        try:
+            with urlopen(f"http://127.0.0.1:{port}{path}", timeout=30) as answer:
+                text = answer.read().decode("utf-8", "replace") if path.endswith(("/", ".js", ".css")) else ""
+        except HTTPError:
+            dead.append(path)
+            continue
+        asked = (_IN_CODE if path.endswith(".js") else _IN_STYLE if path.endswith(".css") else _IN_PAGE).findall(text)
+        seen += [one for one in dict.fromkeys(urlsplit(urljoin(path, link)).path for link in asked if "$" not in link and not link.startswith("data:")) if one not in seen]
+    return dead
 
 
 def _own_tests(comfyui: Path, piece: Path, part: str) -> str:

@@ -9,7 +9,7 @@ from underlight.cards import shelf
 
 PAGE = Path(__file__).parents[1] / "desk" / "page"
 STAGE = """
-globalThis.document = { documentElement: { lang: 'en' }, createElement: () => ({ setAttribute() {}, append(...inside) { this.inside = inside } }) }
+globalThis.document = { documentElement: { lang: 'en' }, createElement: () => ({ setAttribute() {}, append(...inside) { this.inside = [...this.inside ?? [], ...inside] } }) }
 globalThis.fetch = async () => ({ json: async () => ({ ok: true, result: { model: 'klein' } }) })
 const { desk } = await import('./state.js'), lines = await import('./tracing.js')
 const card = CARD, picture = { id: 'v1', state: 'done', picture: 'v1.png', settings: {} }
