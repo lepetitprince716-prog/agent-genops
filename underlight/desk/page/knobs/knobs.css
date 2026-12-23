@@ -39,6 +39,7 @@
 .knob-said { position: relative; height: 20px; font-size: 14px; line-height: 20px; color: var(--knob-quiet); font-variant-numeric: tabular-nums; white-space: nowrap }
 .knob-said > * { position: absolute; left: 0; top: 0; line-height: 20px }
 .knob .knob-word { color: var(--knob-text) }
+.knob-held .knob-word { text-decoration: underline 1.5px; text-underline-offset: 4px }
 .knob-word::after { content: ''; position: absolute; inset: -2px -4px }
 .knob-reach { color: var(--knob-text) }
 @media (pointer: coarse) { .knob-word::after { inset: -8px -4px -12px } .knob-five { height: 40px } }

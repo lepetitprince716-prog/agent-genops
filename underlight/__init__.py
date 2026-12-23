@@ -12,6 +12,7 @@ from . import (
     drawers,
     drawings,
     export,
+    finish,
     light,
     models,
     moving,

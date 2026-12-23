@@ -17,5 +17,6 @@
  "trouble.wrong_places.find_parts": "Find them again",
  "trouble.large_enough": "This picture is {size} pixels, large enough for any print. Enlarging it would take more memory than most computers have.",
  "trouble.too_large": "Enlarged {scale} times, this picture would be {size} pixels, more than this can hold in memory.",
- "trouble.too_large.make": "Enlarge it less"
+ "trouble.too_large.make": "Enlarge it less",
+ "finish.grown": "The same picture, {size} pixels instead of {before}. Nothing in it became another."
 }

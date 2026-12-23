@@ -10,7 +10,7 @@
  "card.face_and_hands.model.clear": "くっきりさせる（SeedVR2）",
  "card.face_and_hands.detail": "くっきり度",
  "card.face_and_hands.part.blend": "どれだけ取り入れるか",
- "card.face_and_hands.model.redraw": "崩れたので描き直す（イラスト、Anima）",
+ "card.face_and_hands.model.redraw": "崩れたイラストを描き直す（Anima）",
  "card.face_and_hands.picture": "絵",
  "card.face_and_hands.unused": "使いません",
  "card.face_and_hands.result": "新しい絵",

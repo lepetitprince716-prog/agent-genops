@@ -10,7 +10,7 @@
 | `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |
 | `desk.py` | what the cards take, and what a person and an AI see before anything is drawn |
 | `../cards/face_and_hands/`, `../cards/enlarge/` | the cards |
-| `../desk/page/finish/` | the tools on the page: numbered places, the size before and after, the picture at its real size |
+| `../desk/page/finish/` | the tools on the page: numbered rings that can be moved and pulled larger, the size before and after, the magnifier on an enlarged picture |
 
 ## How several places are drawn in one go
 
@@ -50,3 +50,4 @@ A photo is searched by the network for photos alone, because the one for drawing
 - A picture is enlarged from the version before it was enlarged, never twice.
 - Faces and hands come before enlarging. A small wrong face becomes a large wrong face.
 - ComfyUI's own Lanczos goes through eight bits; `Bring to size` does not.
+- A chat program and a terminal load the pack without ComfyUI. A part whose steps they should know has to stand in `underlight/__init__.py`, not only in `nodes.py`.

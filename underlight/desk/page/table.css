@@ -108,7 +108,9 @@
   .tooled:has(.spread) #table:is(.connect #table, :has(:is(#notes, #tasks) > *)) { grid-template-columns: 330px minmax(0, 1fr) }
   .tooled:has(.spread) #table:is(.connect #table, :has(:is(#notes, #tasks) > *)) .stage { grid-area: 1 / 2 / 3 / 3 }
 }
+/* the picture that goes into the card in the hand gets small, and the ways on from it wait */
 @media (max-width: 1100px) {
+  .taken:not(.rest) .head .acts { display: none }
   .rest .stage { display: none }
   .tall.opened #table { display: flex }
   .tall.opened .stage { container-type: size; display: flex }

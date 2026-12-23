@@ -1,6 +1,9 @@
 import hashlib
 import json
+import re
 import struct
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ import numpy as np
 from PIL import Image
 
 from underlight.cards import drawing, from_editor, on_the_canvas, shelf, timing
+from underlight.change.desk import what_moved
 from underlight.circle import bringing
 from underlight.finish import desk, places
 from underlight.hub import jobs, sheets
@@ -151,6 +155,15 @@ class Copy(unittest.TestCase):
             self.assertLessEqual({*parts.NAMES}, {file["name"] for file in files if file["folder"] == "detection"})
 
 
+class Doors(unittest.TestCase):
+    def test_every_step_a_card_names_is_there_while_comfyui_is_closed(self):
+        """A chat program and a terminal load the pack without ComfyUI, and with it only the parts that `__init__.py` names."""
+        told = subprocess.run([sys.executable, "-B", str(PACK / "cli.py"), "help"], capture_output=True, encoding="utf-8", timeout=120, check=True).stdout
+        for text in PACK.glob("cards/*/texts/en.json"):
+            for step in re.findall(r'(?:read|do)_more\(what="(\w+)"', " ".join(json.loads(text.read_text("utf-8")).values())):
+                self.assertRegex(told, rf"(?m)^{step} ", text.parent.parent.name)
+
+
 class Desk(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -235,6 +248,13 @@ class Desk(unittest.TestCase):
         large = self.finish(self.make(desk.ENLARGE), (2400, 1600))
         self.assertEqual(self.make(desk.ENLARGE, settings={"picture": large.id, "scale": 2}).source, "v1")
         self.assertEqual(self.sent("UnderlightToSize")["scale"], 2)
+
+    def test_an_ai_hears_that_it_is_larger_and_not_that_nothing_happened(self):
+        self.finish(sheets.read(self.page).version("v1"))
+        self.finish(self.make(desk.ENLARGE), (2400, 1600))
+        said = what_moved(self.chat).result["moved"]
+        for size in ("600 x 400", "2400 x 1600"):
+            self.assertIn(size, said)
 
     def test_small_faces_are_named_before_the_picture_grows_and_not_once_they_are_drawn_anew(self):
         self.seen = [{"part": "face", "box": [0.2, 0.2, 0.3, 0.4]}, FACE]

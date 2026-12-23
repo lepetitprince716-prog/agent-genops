@@ -29,8 +29,9 @@ def what_moved(
     old, new = _opened(call, paper.id, before.id, after.id)
     moved = keep.moved(old, new)
     found = {name: _said(*moved.within(box)) for name, box in boxes.items()}
+    said = {"text": "finish.grown", "before": f"{before.width} x {before.height}", "size": f"{after.width} x {after.height}"} if after.width > before.width and not moved.changed else told(moved, finish.faces(old, call))
     return Answer({
-        "sheet": paper.id, "compared": f"{before.id} with {after.id}", "moved": texts.worded(call.language, told(moved, finish.faces(old, call))), **({"places": found} if found else {}),
+        "sheet": paper.id, "compared": f"{before.id} with {after.id}", "moved": texts.worded(call.language, said), **({"places": found} if found else {}),
         "drawn_anew": f"{(moved.redrawn > 0.5).mean():.0%} of the picture", "other_light_or_colour": f"{(moved.recoloured > 0.5).mean():.0%}",
         "largest": [[round(share, 2) for share in place.box] for place in moved.changed[:4]],
     }, Next("look", {"sheet": paper.id, "version": after.id, "beside": before.id}, call.say("change.next.look")))

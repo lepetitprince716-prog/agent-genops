@@ -7,7 +7,7 @@
  "parts.count.face": "臉 {on} / {count}",
  "parts.count.hand": "手 {on} / {count}",
  "parts.none": "這裡沒找到臉，可以在圖上自己圈。",
- "parts.hands": "變清楚不會改手指。重畫也很少能把手畫對。",
+ "parts.hands": "變清楚不會改手指，重畫也很少能畫對。多出來的手指，先圈掉。",
  "parts.keeps": "更像原來",
  "parts.new": "改得更多",
  "parts.draw": "就修這些",
@@ -19,6 +19,6 @@
  "larger.screen": "螢幕上看夠了，印出來不大",
  "larger.too_large": "太大，記憶體放不下",
  "larger.small_faces": "有 {count} 張臉太小，放大了也糊，先修清楚。",
- "larger.real_size": "看原大",
- "larger.whole": "看整張"
+ "larger.after": "之後",
+ "larger.glass": "放大鏡，之前和之後"
 }

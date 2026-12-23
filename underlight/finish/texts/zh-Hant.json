@@ -17,5 +17,6 @@
  "trouble.wrong_places.find_parts": "重新找",
  "trouble.large_enough": "這張圖已經有 {size} 像素，印什麼都夠大了。再放大，大多數電腦的記憶體不夠用。",
  "trouble.too_large": "放大 {scale} 倍會有 {size} 像素，記憶體放不下。",
- "trouble.too_large.make": "放大少一點"
+ "trouble.too_large.make": "放大少一點",
+ "finish.grown": "還是同一張圖，從 {before} 變成了 {size} 像素。畫面沒有變樣。"
 }

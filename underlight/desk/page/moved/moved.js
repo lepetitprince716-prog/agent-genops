@@ -1,7 +1,8 @@
 import { h } from '../dom.js'
 import { known, say } from '../server.js'
 import { desk, nameOf, pictureAt, show, top } from '../state.js'
-import { drawWith } from '../actions.js'
+import { drawWith, putOnTop } from '../actions.js'
+import { act } from '../sign.js'
 
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('moved.css', import.meta.url).href }))
 
@@ -59,7 +60,7 @@ export function over(version, picture, width) {
 /** Under the picture: what became of the old one, and how much of it may be another. The same drawing is only laid over it anew, so this takes a moment. */
 export function told(version) {
   const card = cardOf(version), setting = card?.settings.find(setting => setting.id === 'may_change')
-  return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), setting && allowed(setting, version.settings.may_change, may => {
+  return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), !setting ? act('undo', say('moved.back'), { onclick: () => putOnTop(version.source) }) : allowed(setting, version.settings.may_change, may => {
     if (may !== version.settings.may_change && version === top()) drawWith(card, { idea: version.idea, settings: { may_change: may } })
   }))
 }

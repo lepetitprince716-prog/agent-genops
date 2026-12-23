@@ -15,6 +15,8 @@
 .with-words { --under: 88px; width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
 .what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--under); padding: 8px 18px 10px; font-size: 16px; line-height: 25px }
 .what-moved p { text-wrap: pretty }
+@media (min-width: 561px) { .what-moved:not(:has(.may)) { flex-wrap: nowrap } }
+.what-moved > .act { flex: none }
 .may { align-items: center }
 .may > .quiet { margin-inline-end: 8px }
 .may .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
@@ -39,3 +41,5 @@
 .before .line.quiet { font-size: 15px; line-height: 24px }
 .taken .what-moved .may { display: none }
 .taken .with-words { --under: 58px }
+.taken :is(.what-moved:not(:has(.may)), .glass) { display: none }
+.taken .with-words:not(:has(.may)) { --under: 0px }

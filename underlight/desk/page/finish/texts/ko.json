@@ -7,7 +7,7 @@
  "parts.count.face": "얼굴 {on} / {count}",
  "parts.count.hand": "손 {on} / {count}",
  "parts.none": "얼굴을 찾지 못했어요. 그림 위에 직접 표시해 주세요.",
- "parts.hands": "또렷하게 해도 손가락은 그대로예요. 다시 그려도 손이 제대로 되는 일은 드물어요.",
+ "parts.hands": "또렷하게 해도 손가락은 그대로이고, 다시 그려도 제대로 되는 일은 드물어요. 남는 손가락은 먼저 표시해서 지우세요.",
  "parts.keeps": "원래와 가깝게",
  "parts.new": "더 많이 바뀜",
  "parts.draw": "이것들 고치기",
@@ -19,6 +19,6 @@
  "larger.screen": "화면용이에요. 인쇄하면 작아요",
  "larger.too_large": "너무 커서 메모리에 안 들어가요",
  "larger.small_faces": "작은 얼굴이 {count}개 있어요. 키우면 흐리니 먼저 고치세요.",
- "larger.real_size": "실제 크기",
- "larger.whole": "전체 보기"
+ "larger.after": "이후",
+ "larger.glass": "돋보기, 이전과 이후"
 }

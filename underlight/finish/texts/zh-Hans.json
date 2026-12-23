@@ -17,5 +17,6 @@
  "trouble.wrong_places.find_parts": "重新找",
  "trouble.large_enough": "这张图已经有 {size} 像素，印什么都够大了。再放大，大多数电脑的内存不够用。",
  "trouble.too_large": "放大 {scale} 倍会有 {size} 像素，内存放不下。",
- "trouble.too_large.make": "放大少一点"
+ "trouble.too_large.make": "放大少一点",
+ "finish.grown": "还是同一张图，从 {before} 变成了 {size} 像素。画面没有变样。"
 }

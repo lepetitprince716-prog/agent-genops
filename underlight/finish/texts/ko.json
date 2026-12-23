@@ -17,5 +17,6 @@
  "trouble.wrong_places.find_parts": "다시 찾기",
  "trouble.large_enough": "이 그림은 이미 {size} 픽셀이라 어떤 인쇄에도 충분해요. 더 키우면 대부분의 컴퓨터에서 메모리가 모자라요.",
  "trouble.too_large": "{scale}배로 키우면 {size} 픽셀이라 메모리에 다 담을 수 없어요.",
- "trouble.too_large.make": "덜 키우기"
+ "trouble.too_large.make": "덜 키우기",
+ "finish.grown": "같은 그림이 {size} 픽셀이 됐어요. 원래는 {before}였어요. 그려진 내용은 그대로예요."
 }

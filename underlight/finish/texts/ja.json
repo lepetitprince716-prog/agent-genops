@@ -17,5 +17,6 @@
  "trouble.wrong_places.find_parts": "もう一度さがす",
  "trouble.large_enough": "この絵はもう {size} ピクセルあり、どんな印刷にも足ります。これ以上の拡大は、多くのパソコンでメモリが足りません。",
  "trouble.too_large": "{scale} 倍にすると {size} ピクセルになり、メモリに収まりません。",
- "trouble.too_large.make": "倍率を下げる"
+ "trouble.too_large.make": "倍率を下げる",
+ "finish.grown": "同じ絵のまま、{before} から {size} ピクセルになりました。描かれたものは変わっていません。"
 }
