@@ -125,7 +125,7 @@ def report(name: str, found: dict[str, Any], definitions: dict[str, Any]) -> tup
         "job_differences": differs, "job_differences_after_a_look_inside": later, "said": said,
         "levels": [{"name": level, "values": {value.name: value.told() for value in values}, "places": places} for level, values, places in levels],
     }
-    changed = found["after"]["where"]
+    changed = list(dict.fromkeys([*found["opened"]["where"], *found["after"]["where"]]))
     told = [f"changed in the file: {line}" for line in changed[:3]] + ([f"and {len(changed) - 3} more in the file"] if len(changed) > 3 else [])
     return result, _table(name, whole, levels, [*told, *differs, *later, *said])
 
