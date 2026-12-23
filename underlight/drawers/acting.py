@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from dataclasses import replace
 from typing import Annotated, Any, Literal
@@ -74,7 +75,7 @@ def again(call: Call, picture: Picture, same: bool) -> Answer:
         if known.styles:
             settings["styles"] = list(known.styles)
         choice = card.choice(known.choice)
-        if known.base and known.base not in str(card.graph(choice, {})):
+        if known.base and re.split(r"[\\/]", known.base)[-1] not in str(card.graph(choice, {})):
             settings["base"] = known.base
         answer = drawing.make(
             call, known.idea, prompt=known.words, added=known.added, card=known.card, model=known.choice, settings=settings,

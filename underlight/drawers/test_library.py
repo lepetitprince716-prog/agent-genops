@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from underlight.drawers import blocks, families, files, fit, gallery, header, library, made_up, search
+from underlight.cards import shelf
+from underlight.drawers import blocks, families, files, fit, gallery, hand, header, library, made_up, order, search
 from underlight.hub import places
 from underlight.hub.call import Call
 
@@ -96,6 +97,19 @@ class Listing(Shelf):
     def test_what_is_put_away_is_not_listed(self):
         self.style("_put_away/one")
         self.assertEqual(files.listed(self.page, "style"), [])
+
+    def test_what_only_enlarges_or_measures_is_no_base_model(self):
+        for name in ("seedvr2_3b_int8_convrot", "anima-turbo-v1.2b"):
+            made_up.base(self.painters / f"{name}.safetensors", "anima")
+        found, _ = order.bases(self.page, library.library(self.page), hand.Hand(), "", 5)
+        self.assertEqual([base.thing.file.path.stem for base in found], ["anima-turbo-v1.2b"])
+
+    def test_a_base_model_in_a_subfolder_is_in_hand(self):
+        name = "anima-turbo-v1.2b.safetensors"
+        made_up.base(self.painters / "mine" / name, "anima")
+        card = shelf.card("text_to_picture")
+        with mock.patch("underlight.drawers.hand.names_in_comfy", return_value={name: str(Path("mine", name))}):
+            self.assertEqual(hand.of_choice(self.page, card, card.choice("anima")).thing.file.path.name, name)
 
     def test_a_second_start_opens_no_file_again(self):
         for number in range(12):

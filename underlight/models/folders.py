@@ -52,6 +52,18 @@ def names_in_comfy(call: Call, bundle: str) -> dict[str, str]:
     return names
 
 
+def as_comfy_names(call: Call, bundle: str, graph: dict[str, Any]) -> dict[str, Any]:
+    """The graph with the files of this model under the names ComfyUI's own lists use."""
+    names = names_in_comfy(call, bundle) if bundle else {}
+    if not names:
+        return graph
+
+    def named(given: Any) -> Any:
+        return names.get(given, given) if isinstance(given, str) else given
+
+    return {part: {**node, "inputs": {port: named(value) for port, value in node["inputs"].items()}} for part, node in graph.items()}
+
+
 def home(call: Call, kind: str) -> Path:
     """Where a new file of this kind belongs: beside the models the person already has, on whatever drive that is."""
     roots = call.places.models.get(kind, ())

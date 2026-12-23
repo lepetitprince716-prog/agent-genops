@@ -197,7 +197,7 @@ def _room(name: str, planned: Plan) -> None:
 
 def _full(name: str, file: dict[str, Any], needed: int, folder: Path) -> Trouble:
     owner = next(entry["id"] for entry in (*catalogue()["bundles"].values(), *catalogue()["styles"].values()) if file["id"] in entry["files"])
-    return Trouble("disk_full", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
+    return Trouble("model_needs_room", Repair("get_ready", {"model": owner}), name=name, needed=told_size(needed), free=told_size(free(folder)), folder=shown(folder))
 
 
 def _work(call: Call, wanted: list[str], planned: Plan, progress: tasks.Progress) -> dict[str, Any]:
@@ -260,7 +260,7 @@ def _set_aside(call: Call, name: str, target: Path, again: Repair) -> None:
             return
         except PermissionError:
             if time.monotonic() > until:
-                raise Trouble("file_in_use", again, name=target.name) from None
+                raise Trouble("model_file_in_use", again, name=target.name) from None
             time.sleep(0.5)
 
 

@@ -14,7 +14,7 @@ Which models Underlight knows, which of them suits a computer, and how they get 
 | `first_start.py` | `propose_setup` and `start_setup`, for the page |
 | `damage.py` | `check_model_files`, for the computer check |
 
-Other parts import `missing`, `suits`, `why`, `names_in_comfy` and `check_model_files` from the package.
+Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy` and `check_model_files` from the package. A part that sends a graph to ComfyUI passes it through `as_comfy_names` first: a person may keep models in subfolders.
 
 ## Add a model
 

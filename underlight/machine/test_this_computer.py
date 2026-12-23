@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from underlight.hub.call import Call
-from underlight.machine import card_gb, comfyui_version, summary
+from underlight.machine import Unknown, card_gb, comfyui_version, summary
 from underlight.machine.this_computer import Computer, computer, model_folders, shown
 
 MODULE = "underlight.machine.this_computer"
@@ -35,8 +35,8 @@ class Summary(unittest.TestCase):
     def test_a_folder_that_is_shown_names_nobody(self):
         self.assertNotIn(Path.home().name.lower(), shown(Path.home() / "models").lower())
 
-    def test_no_version_is_an_empty_one(self):
-        self.assertEqual(comfyui_version(Path("no such folder")), "")
+    def test_a_folder_without_comfyui_has_no_version(self):
+        self.assertIsInstance(comfyui_version(Path("no such folder")), Unknown)
 
 
 if __name__ == "__main__":

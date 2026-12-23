@@ -148,6 +148,7 @@ class Recipes(unittest.TestCase):
             if recipe.bundle:
                 self.assertIn(recipe.bundle, known["bundles"], name)
                 self.assertEqual(set(recipe.files.values()), set(known["bundles"][recipe.bundle]["files"]), name)
+                self.assertEqual(recipe.smallest_card, known["bundles"][recipe.bundle]["needs"]["card_gb"], name)
             if "card" in recipe.draws_with:
                 shelf.card(recipe.draws_with["card"]).choice(recipe.draws_with["choice"])
             else:

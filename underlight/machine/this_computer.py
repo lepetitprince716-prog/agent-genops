@@ -11,7 +11,6 @@ from typing import Any
 
 from ..hub import Call
 from .comfy import find_comfy
-from .environment import comfyui_version as version_of
 from .graphics import graphics
 from .host import this_host
 from .installed import programs
@@ -49,12 +48,6 @@ def summary(call: Call) -> str:
     return call.say(f"machine.summary.{known}", card=found.card or "GPU", card_gb=found.card_gb, memory_gb=found.memory_gb)
 
 
-@lru_cache(maxsize=None)
-def comfyui_version(folder: Path) -> str:
-    found = version_of(folder)
-    return "" if isinstance(found, Unknown) else found
-
-
 def model_folders() -> list[Path]:
     """Where every ComfyUI on this computer keeps its models. Takes seconds the first time; real paths, not for showing."""
     if (pretended := _pretended()) and "model_folders" in pretended:
@@ -75,7 +68,7 @@ def shown(path: str | os.PathLike[str]) -> str:
 
 @lru_cache(maxsize=None)
 def _redactor():
-    return redactor(this_host())
+    return redactor()
 
 
 def _pretended() -> dict[str, Any]:

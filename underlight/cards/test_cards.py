@@ -103,6 +103,12 @@ class Making(Desk):
         loaded = {next(n["inputs"]["unet_name"] for n in c.args[1].values() if "unet_name" in n["inputs"]) for c in self.started.call_args_list}
         self.assertEqual(len(loaded), 3)
 
+    def test_a_model_kept_in_a_subfolder_is_loaded_from_there(self):
+        name = "anima-turbo-v1.2b.safetensors"
+        with mock.patch("underlight.models.folders.names_in_comfy", return_value={name: f"mine/{name}"}):
+            drawing.make(self.call("page"), "a cat", model="anima")
+        self.assertIn(f"mine/{name}", [value for node in self.started.call_args.args[1].values() for value in node["inputs"].values()])
+
     def test_a_chinese_idea_goes_to_a_model_that_is_here_and_reads_it(self):
         made = drawing.make(self.call("page"), "雨夜的橘猫").result
         self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss")

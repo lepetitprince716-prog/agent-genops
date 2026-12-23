@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from ..cards import shelf
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
 from ..hub.comfy import Refused
-from ..models import missing
+from ..models import as_comfy_names, missing
 from . import card, dressing, state, words
 from .checking import shown
 from .running import make_room
@@ -82,10 +82,14 @@ def _planned(call: Call, job: state.Training, strength_of: str, ideas: list[str]
 
 
 def _can_draw(call: Call, job: state.Training) -> None:
-    bundle = job.recipe["draws_with"].get("bundle") or _choice(job)[1].model if "card" in job.recipe["draws_with"] else job.recipe["bundle"]
+    bundle = _bundle(job)
     if not card.practising() and bundle and (absent := missing(call, bundle)):
         raise Trouble("training_model_missing", Repair("get_ready", {"model": bundle}), files=", ".join(file["name"] for file in absent), size=round(sum(f["bytes"] for f in absent) / 1e9, 1))
     make_room(call)
+
+
+def _bundle(job: state.Training) -> str:
+    return job.recipe["draws_with"].get("bundle") or _choice(job)[1].model if "card" in job.recipe["draws_with"] else job.recipe["bundle"]
 
 
 def _choice(job: state.Training) -> tuple[shelf.Card, shelf.Choice]:
@@ -133,7 +137,7 @@ def _draw(call: Call, place: Path, which: str, progress: tasks.Progress) -> dict
     folder.mkdir(exist_ok=True)
     for row, column in sheet.missing:
         progress.at(whole - len(sheet.missing))
-        picture = _one(call, graph(job, row, column), progress, whole - len(sheet.missing))
+        picture = _one(call, as_comfy_names(call, _bundle(job), graph(job, row, column)), progress, whole - len(sheet.missing))
         file = f"{which}-{uuid.uuid4().hex[:8]}.png"
         picture.save(folder / file)
         sheet = replace(sheet, cells={**sheet.cells, f"{row['id']}/{column['id']}": file})

@@ -52,7 +52,9 @@ def _short_name(path: Path) -> Path | None:
     return Path(buffer.value)
 
 
-def redactor(host: Host) -> Redactor:
+def redactor(host: Host | None = None) -> Redactor:
+    """Takes this person's names, folders and addresses out of a text."""
+    host = host or this_host()
     home = host.folders.home
     homes = [home]
     for other in (lambda: Path(os.path.realpath(home)), lambda: _short_name(home)):
@@ -67,11 +69,6 @@ def redactor(host: Host) -> Redactor:
     except Exception:
         user, computer = "", ""
     return Redactor(homes, user, computer)
-
-
-def redactor() -> Redactor:
-    """Takes this person's names, folders and addresses out of a text."""
-    return _redactor(this_host())
 
 
 def look(

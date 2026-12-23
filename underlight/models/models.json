@@ -230,6 +230,27 @@
    "family": "moss"
   },
   {
+   "id": "circle-it",
+   "name": "Anima Inpainting",
+   "jobs": [
+    "change-place"
+   ],
+   "offer": "yes",
+   "terms": "anima",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 16
+   },
+   "files": [
+    "anima-turbo",
+    "qwen3-06b",
+    "qwen-image-vae",
+    "anima-lllite-inpainting"
+   ],
+   "family": "anima"
+  },
+  {
    "id": "klein-4b",
    "name": "FLUX.2 klein 4B",
    "jobs": [
@@ -254,7 +275,6 @@
    "id": "anima-base",
    "name": "Anima Base",
    "jobs": [
-    "train",
     "line-art"
    ],
    "offer": "yes",
@@ -270,6 +290,44 @@
     "qwen-image-vae"
    ],
    "family": "anima"
+  },
+  {
+   "id": "anima-to-train",
+   "name": "Anima Base",
+   "jobs": [
+    "train"
+   ],
+   "offer": "yes",
+   "terms": "anima",
+   "needs": {
+    "card_gb": 8,
+    "memory_gb": 16,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "anima-base",
+    "qwen3-06b",
+    "qwen-image-vae"
+   ],
+   "family": "anima"
+  },
+  {
+   "id": "illustrious-to-train",
+   "name": "Illustrious XL 2.0",
+   "jobs": [
+    "train"
+   ],
+   "offer": "yes",
+   "terms": "openrail-m",
+   "needs": {
+    "card_gb": 12,
+    "memory_gb": 16,
+    "easy_memory_gb": 32
+   },
+   "files": [
+    "illustrious-v2"
+   ],
+   "family": "sdxl"
   },
   {
    "id": "colour-lines",
@@ -947,6 +1005,27 @@
      "host": "modelscope",
      "repo": "Comfy-Org/Anima-LLLite",
      "path": "model_patches/anima-lllite-any-test-like-v2.safetensors",
+     "revision": "master"
+    }
+   ]
+  },
+  {
+   "id": "anima-lllite-inpainting",
+   "folder": "model_patches",
+   "name": "anima-lllite-inpainting-v2.safetensors",
+   "bytes": 65772872,
+   "sha256": "5242e677d2be34ee70ca7c97c3b14ff5ee49838c03fc1e60ac4852a180db6ef5",
+   "sources": [
+    {
+     "host": "huggingface",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-inpainting-v2.safetensors",
+     "revision": "5b79999eead3359a3b888af05ae868d5abed34a2"
+    },
+    {
+     "host": "modelscope",
+     "repo": "Comfy-Org/Anima-LLLite",
+     "path": "model_patches/anima-lllite-inpainting-v2.safetensors",
      "revision": "master"
     }
    ]

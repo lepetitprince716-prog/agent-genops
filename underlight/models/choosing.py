@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Any, Literal, Protocol, TypeVar
 
 from ..hub import Call, settings
-from ..machine import comfyui_version, computer
+from ..machine import Unknown, comfyui_version, computer
 from .model_list import bundle, files
 from .folders import index, missing
 
@@ -33,7 +33,7 @@ def why(call: Call, choices: Sequence[Choice]) -> str:
 
 def fit(call: Call, model: str) -> Fit:
     needs, here = bundle(model)["needs"], computer()
-    if (least := bundle(model).get("comfyui")) and (version := comfyui_version(call.places.comfy)) and _number(version) < _number(least):
+    if (least := bundle(model).get("comfyui")) and not isinstance(version := comfyui_version(call.places.comfy), Unknown) and _number(version) < _number(least):
         return "comfyui"
     if here.card_gb is not None and here.card_gb < needs["card_gb"]:
         return "card"

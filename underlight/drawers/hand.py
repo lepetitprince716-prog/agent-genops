@@ -5,8 +5,9 @@ from typing import Any
 
 from ..cards import shelf
 from ..hub import Call, Trouble, near, sheets
-from ..models import catalogue, suits
+from ..models import catalogue, names_in_comfy, suits
 from .families import Family, families
+from .files import FOLDERS
 from .fit import Fit
 from .library import Library, Thing, library
 
@@ -59,6 +60,8 @@ def of_sheet(call: Call, sheet: str = "", model: str = "") -> Hand:
 def of_choice(call: Call, card: shelf.Card, choice: shelf.Choice, base: str = "") -> Hand:
     lib = library(call)
     name = base or painter(choice)
+    if name and not base:
+        name = names_in_comfy(call, choice.model).get(name, name)
     thing = lib.find(call, "base", name) if name else None
     family = (lib.family(thing) if thing else None) or kind_of(choice)
     return Hand(card.id, choice.id, call.say(f"card.{card.id}.model.{choice.id}"), thing, family)
@@ -67,7 +70,7 @@ def of_choice(call: Call, card: shelf.Card, choice: shelf.Choice, base: str = ""
 def painter(choice: shelf.Choice) -> str:
     """The file that paints, by the name the model list has for it."""
     bundle = catalogue()["bundles"].get(choice.model, {})
-    return next((catalogue()["files"][file]["name"] for file in bundle.get("files", ()) if catalogue()["files"][file]["kind"] == "diffusion"), "")
+    return next((catalogue()["files"][file]["name"] for file in bundle.get("files", ()) if catalogue()["files"][file]["folder"] in FOLDERS["base"]), "")
 
 
 def kind_of(choice: shelf.Choice) -> Family | None:

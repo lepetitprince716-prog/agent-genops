@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..hub import Call
+from ..models import as_comfy_names
 from .hand import choices_of
 from .library import Thing, library
 
@@ -23,7 +24,7 @@ def of(call: Call, base: Thing) -> Partners:
     if base.file.shelf == "checkpoints":
         return Partners({"base": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": base.file.name}}}, (["base", 0], ["base", 1], ["base", 2]))
     for card, choice in choices_of(library(call).family(base)):
-        found = {node["class_type"]: node for node in card.graph(choice, {}).values() if node["class_type"] in ("UNETLoader", "CLIPLoader", "VAELoader")}
+        found = {node["class_type"]: node for node in as_comfy_names(call, choice.model, card.graph(choice, {})).values() if node["class_type"] in ("UNETLoader", "CLIPLoader", "VAELoader")}
         if len(found) == 3:
             nodes = {
                 "base": {"class_type": "UNETLoader", "inputs": {**found["UNETLoader"]["inputs"], "unet_name": base.file.name}},

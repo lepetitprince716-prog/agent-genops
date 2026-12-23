@@ -121,7 +121,7 @@ class Stage(unittest.TestCase):
         for target, name, value in (
             (places, "_LAST_START", note), (diary, "NOTE", ours / ".state" / "start.json"), (machine, "look", lambda **_: COMPUTER),
             (try_start, "STUCK", 0.5), (Around, "_engine", lambda _: Engine("0.49.0")), (model_files, "catalogue", lambda: self.models), ("underlight.doctor.faults", "catalogue", lambda: self.models),
-            ("underlight.models.installed", "catalogue", lambda: self.models),
+            ("underlight.models.model_list", "catalogue", lambda: self.models),
         ):
             self.during(mock.patch(f"{target}.{name}", value) if isinstance(target, str) else mock.patch.object(target, name, value))
         model_files.by_name.cache_clear()

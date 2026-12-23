@@ -17,7 +17,7 @@ from underlight.hub.call import Call
 from underlight.hub.places import Places
 from underlight.machine import Computer
 from underlight.models import model_list as lists
-from underlight.models import check_model_files, choosing, fetch, first_start, folders, missing, names_in_comfy, ready, suits, why
+from underlight.models import as_comfy_names, check_model_files, choosing, fetch, first_start, folders, missing, names_in_comfy, ready, suits, why
 from underlight.models.breaking_server import BreakingServer
 
 BODY = random.Random(7).randbytes(3_000_000)
@@ -179,7 +179,7 @@ class Downloads(Bench):
         self.listing("good")
         with mock.patch.object(ready, "free", lambda folder: 1_000_000):
             answer = self.do("get_ready", model="small")
-        self.assertEqual(answer["trouble"]["code"], "disk_full")
+        self.assertEqual(answer["trouble"]["code"], "model_needs_room")
         self.assertEqual(self.server.log, [])
         self.assertIn("3 MB", answer["trouble"]["say"])
 
@@ -291,6 +291,9 @@ class Folders(Bench):
         (self.models / "vae" / "mine" / "small.safetensors").write_bytes(BODY)
         self.assertEqual(missing(self.call, "small"), [])
         self.assertEqual(names_in_comfy(self.call, "small"), {"small.safetensors": os.path.join("mine", "small.safetensors")})
+        graph = {"vae": {"class_type": "VAELoader", "inputs": {"vae_name": "small.safetensors", "from": ["model", 0]}}}
+        self.assertEqual(as_comfy_names(self.call, "small", graph)["vae"]["inputs"], {"vae_name": os.path.join("mine", "small.safetensors"), "from": ["model", 0]})
+        self.assertEqual(as_comfy_names(self.call, "", graph), graph)
 
     def test_a_file_of_another_kind_does_not_count(self):
         self.listing("good")

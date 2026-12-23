@@ -15,7 +15,6 @@ from .library import Library, Thing
 
 _STATES = {"fits": 0, "unsure": 1, "other": 2}
 Shown = Callable[[Thing], bool]
-_NOT_PAINTERS = ("upscaler", "detector", "pose", "depth", "background_removal")
 
 
 @dataclass(frozen=True)
@@ -55,7 +54,8 @@ def styles(call: Call, lib: Library, hand: Hand, words: str, patience: float, sh
 def bases(call: Call, lib: Library, hand: Hand, words: str, patience: float, shown: Shown = lambda thing: True) -> tuple[list[Base], int]:
     things, unread = lib.look(call, "base", patience)
     wanted = search.words(words)
-    others = {file["name"] for file in catalogue()["files"].values() if file["kind"] in _NOT_PAINTERS}
+    painters = {file for bundle in catalogue()["bundles"].values() if "family" in bundle for file in bundle["files"]}
+    others = {file["name"] for id, file in catalogue()["files"].items() if id not in painters}
     in_hand = same(hand.thing.file.name) if hand.thing else ""
     ways = ("in_hand", "ready", "same_kind", "nodes")
     found = []

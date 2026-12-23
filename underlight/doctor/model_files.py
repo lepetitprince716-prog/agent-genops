@@ -135,7 +135,7 @@ def wanted_bundles() -> tuple[str, ...]:
 
 def _files(bundle: str) -> list[dict[str, Any]]:
     data = catalogue()
-    return [data["files"][id] for id in data["bundles"][bundle]["files"]]
+    return [data["files"][id] for id in {**data["bundles"], **data["styles"]}[bundle]["files"]]
 
 
 def _begun(bundle: str, here: set[str]) -> bool:
@@ -150,7 +150,7 @@ def by_name() -> dict[str, dict[str, Any]]:
 
 
 def bundle_with(name: str) -> str | None:
-    listed = [*wanted_bundles(), *catalogue()["bundles"]]
+    listed = [*wanted_bundles(), *catalogue()["bundles"], *catalogue()["styles"]]
     return next((bundle for bundle in listed if any(f["name"] == name for f in _files(bundle))), None)
 
 
