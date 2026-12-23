@@ -1,20 +1,23 @@
 import { h } from '../dom.js'
 import { say, spoken } from '../server.js'
-import { desk, show } from '../state.js'
-import { act, lift } from '../actions.js'
+import { desk, followTop, nameOf, pictureAt, show } from '../state.js'
+import { act, lay } from '../actions.js'
+import { widest } from '../table.js'
 
-/** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. A drawing on paper is taken off its paper. */
+/** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. */
 const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp,.json'
 const chosen = h('input', { type: 'file', accept: TAKEN, hidden: true, onchange: () => { bring(chosen.files[0]); chosen.value = '' } })
 const sign = h('p', { class: 'dropping', role: 'status', hidden: true })
 document.body.append(chosen, sign)
 
-let bringing = false, deep = 0
+let deep = 0
 
+/** It lies on the table at once, from the person's own file. The copy, and the paper lifted out of a photo, come behind it. */
 async function bring(file) {
-  if (!file || bringing || desk.closed || await desk.workflows?.bring(file)) return
-  bringing = true
-  tell('colours.bringing')
+  if (!file || desk.bringing || desk.closed || await desk.workflows?.bring(file)) return
+  const title = file.name.replace(/\.\w+$/, ''), address = URL.createObjectURL(file)
+  Object.assign(desk, { bringing: { address, title }, open: '', turning: false, connecting: false, menu: false, trouble: null })
+  show()
   try {
     const form = new FormData()
     form.append('image', file, file.name || 'drawing.png')
@@ -22,16 +25,29 @@ async function bring(file) {
     form.append('type', 'input')
     const answer = await fetch('/upload/image', { method: 'POST', body: form })
     const { subfolder, name } = answer.ok ? await answer.json() : {}
-    const brought = await act('bring_drawing', { file: name ? `${subfolder}/${name}` : file.name, title: file.name.replace(/\.\w+$/, '') })
-    if (brought) await lift(brought.sheet)
+    const brought = await act('bring_drawing', { file: name ? `${subfolder}/${name}` : file.name, title })
+    if (brought) await layDown(brought)
     if (brought) desk.workflows?.carries(file, `${subfolder}/${name}`, brought.sheet)
   } catch {
     desk.closed = true
-    show()
   } finally {
-    bringing = false
-    tell('')
+    desk.bringing = null
+    followTop()
+    show()
+    setTimeout(() => URL.revokeObjectURL(address), 2000)
   }
+}
+
+/** The picture of the desk takes the place of the file only when the browser has it. */
+async function layDown({ sheet, version }) {
+  const known = desk.heard[sheet], paper = await act('read_sheet', { sheet })
+  if (!paper) return
+  const picture = new Image()
+  picture.src = pictureAt(nameOf(sheet, version), paper.versions.find(one => one.id === version).picture, widest())
+  await picture.decode().catch(() => {})
+  desk.unsent = false
+  desk.bringing = null
+  lay(paper, known)
 }
 
 function tell(key) {
@@ -40,8 +56,8 @@ function tell(key) {
 }
 
 const files = event => [...event.dataTransfer?.types ?? []].includes('Files')
-addEventListener('dragenter', event => { if (files(event)) { deep++; if (!bringing) tell('colours.drop') } })
-addEventListener('dragleave', event => { if (files(event) && --deep <= 0) { deep = 0; if (!bringing) tell('') } })
+addEventListener('dragenter', event => { if (files(event)) { deep++; if (!desk.bringing) tell('colours.drop') } })
+addEventListener('dragleave', event => { if (files(event) && --deep <= 0) { deep = 0; tell('') } })
 addEventListener('dragover', event => { if (files(event)) { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' } })
 addEventListener('drop', event => {
   if (!files(event)) return
@@ -55,4 +71,10 @@ addEventListener('paste', event => {
   if (file) { event.preventDefault(); bring(file) }
 })
 
-export const choosePicture = () => { if (desk.opened && desk.offers.has('bring_drawing')) chosen.click() }
+/** A telephone offers its camera only for pictures of every kind. */
+const byHand = matchMedia('(pointer: coarse)')
+export const choosePicture = () => {
+  if (!desk.opened || !desk.offers.has('bring_drawing')) return
+  chosen.accept = byHand.matches ? 'image/*' : TAKEN
+  chosen.click()
+}

@@ -31,6 +31,14 @@ const DRAWN = {
     stroke(-9, width + 7, 0, 41, .7), stroke(-6, width + 9, height, 43, .7), upright(stroke(-7, height + 9, 0, 47, .7)), upright(stroke(-9, height + 6, width, 53, .7)),
     upright(stroke(-10, 14, width / 2, 5, .7)), upright(stroke(height - 14, height + 10, width / 2, 6, .7)), stroke(-10, 14, height / 2, 7, 0), stroke(width - 14, width + 10, height / 2, 8, 0)
   ].map(path => lead(path, 'stroke="var(--draw-line)" stroke-width="2"')).join(''),
+  way(width, height, seed, rows, place) {
+    const at = [...place.querySelectorAll('.thumb')].map(({ offsetLeft: left, offsetTop: top, offsetWidth: size }) => ({ left, top, across: left + size / 2, down: top + size / 2, end: top + size }))
+    return lead(rows.map(([from, off], row) => {
+      const [here, before] = [at[row], at[from]]
+      if (!before) return ''
+      return off && !rows[from][1] ? `M${before.across} ${before.end}V${here.down - 14}Q${before.across} ${here.down} ${before.across + 12} ${here.down}H${here.left}` : `M${before.across} ${before.end}V${here.top}`
+    }).join(''), 'stroke="var(--mark)" stroke-width="2.4"')
+  },
   ruler(width, height, seed, { low, high, now, tested, ticks }) {
     const at = value => (value - low) / (high - low) * width, tall = ticks % 5 ? 4 : 5
     const marks = Array.from({ length: ticks + 1 }, (_, tick) => `<path d="M${(tick / ticks * width).toFixed(1)} ${tick % tall ? 11 : 6}V17" stroke="var(--tick)" stroke-width="1.6"/>`).join('')
@@ -51,7 +59,7 @@ export function drawPens() {
     if (!width || known.get(place) === key) continue
     known.set(place, key)
     place.querySelector(':scope > svg.pen')?.remove()
-    place.insertAdjacentHTML('afterbegin', `<svg class="pen ${pen}-line" aria-hidden="true">${DRAWN[pen](width, height, seed, JSON.parse(facts))}</svg>`)
+    place.insertAdjacentHTML('afterbegin', `<svg class="pen ${pen}-line" aria-hidden="true">${DRAWN[pen](width, height, seed, JSON.parse(facts), place)}</svg>`)
   }
 }
 

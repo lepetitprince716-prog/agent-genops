@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from underlight.cards import pretend, shelf
+from underlight.cards import pretend, shelf, test_wishes
 from underlight.desk import fonts, letter, opening, waiting
 from underlight.hub import Trouble, operations, places, settings, sheets
 from underlight.hub.call import Call
@@ -54,6 +54,18 @@ class Drawing(Desk):
         self.assertEqual((second.prompt, second.added, second.written_by, self.shape(sheet)), (first.prompt, "a lamp", "Claude", "tall"))
         self.assertNotEqual(second.settings["seed"], first.settings["seed"])
         self.assertEqual(second.touched, ())
+
+    def test_words_for_the_model_can_be_changed_by_hand_and_changed_back(self):
+        sheet = self.by_ai()
+        self.do("turn_by_hand", sheet=sheet, settings={"prompt": "a fox under a blue lamp"})
+        self.do("draw", idea="a fox", sheet=sheet)
+        top = self.top(sheet)
+        self.assertEqual((top.idea, top.prompt, top.written_by, top.wrote), ("a fox", "a fox under a blue lamp", "Claude", "a fox under a paper lamp"))
+        self.do("draw", idea="a fox", sheet=sheet)
+        self.assertEqual((self.top(sheet).prompt, self.top(sheet).wrote), (top.prompt, top.wrote))
+        self.do("turn_by_hand", sheet=sheet, settings={"prompt": "a fox under a paper lamp"})
+        self.do("draw", idea="a fox", sheet=sheet)
+        self.assertEqual(self.top(sheet).prompt, "a fox under a paper lamp")
 
     def test_the_same_picture_again_keeps_the_seed(self):
         sheet = self.by_ai()
@@ -326,6 +338,37 @@ class Page(unittest.TestCase):
             console.log(JSON.stringify([...seen, desk.unsent]))
         """
         self.assertEqual(self.played(code), [["a fox at night", {"steps": 20, "cfg": 4}, "m"], ["a fox at night", {"steps": 20}, ""], ["a fox", {"cfg": 5}, ""], True])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_the_page_finds_the_card_somebody_means(self):
+        """The rule in the browser and the one that `cards/test_wishes.py` measures the words with say the same."""
+        folders = [*(path.parent for path in sorted((places.PACK / "cards").glob("*/card.json"))), self.PAGE.parent / "own"]
+        cards = [{"id": folder.name, "wishes": json.loads((folder / "wishes.json").read_text(encoding="utf-8"))} for folder in folders]
+        said = [one for folder in folders for words in json.loads((folder / "test_wishes.json").read_text(encoding="utf-8")).values() for one in words]
+        said += ["a cup of tea at dusk, lamp on the table", "海边的灯塔，傍晚", "ＰＳＤ", "", "take\nit away"]
+        code = f"""
+            const {{ best }} = await import('./wish.js')
+            console.log(JSON.stringify({json.dumps(said)}.map(one => best(one, {json.dumps(cards)})?.id ?? '')))
+        """
+        wishes = test_wishes.every()
+        self.assertEqual(self.played(code), [test_wishes.best(one, wishes) for one in said])
+
+    @unittest.skipUnless(shutil.which("node"), "needs Node.js")
+    def test_the_way_of_a_picture_has_what_nothing_came_from_at_its_side(self):
+        code = """
+            const source = await (await import('node:fs/promises')).readFile('way.js', 'utf8')
+            const { way } = await import('data:text/javascript,' + encodeURIComponent(source.replace(/^import .*$/gm, '')))
+            const version = (id, source = '', picture = 'p') => ({ id, source, picture })
+            const told = versions => way(versions).map(({ version, from, off }) => [version.id, from, off])
+            console.log(JSON.stringify([
+              told([version('words'), version('lines', 'words'), version('flats', 'lines'), version('red', 'words'), version('again', 'red'), version('failed', 'red', ''), version('smile', 'failed')]),
+              told([version('v1'), version('v2', 'v1')]), told([])
+            ]))
+        """
+        self.assertEqual(self.played(code), [
+            [["words", -1, False], ["lines", 0, True], ["flats", 1, True], ["red", 0, False], ["again", 3, True], ["smile", 3, False]],
+            [["v1", -1, False], ["v2", 0, False]], [],
+        ])
 
     def test_every_word_the_page_asks_for_exists(self):
         import re

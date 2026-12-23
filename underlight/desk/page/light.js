@@ -4,10 +4,10 @@ let due = 0, watched = new Set()
 
 const within = (value, low, high) => Math.min(high, Math.max(low, value))
 
-/** One lamp for the whole table. It lies under the sheet with `data-lamp`, 0 to 1, and lights the near edges of the others. */
+/** One lamp for the whole table. It lies under the sheet or the card with `data-lamp`, 0 to 1, and lights the near edges of the other sheets. */
 function shine() {
   const sheets = [...document.querySelectorAll('.sheet')].filter(sheet => sheet.getClientRects().length)
-  const lit = sheets.find(sheet => sheet.dataset.lamp)
+  const lit = [...document.querySelectorAll('[data-lamp]')].filter(sheet => sheet.getClientRects().length).at(-1)
   const power = lit ? Number(lit.dataset.lamp) : 0
   lamp.style.setProperty('--glow-by', power)
   if (!lit) return

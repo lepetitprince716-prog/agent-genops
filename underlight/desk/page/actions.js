@@ -1,5 +1,5 @@
 import { settle } from './dom.js'
-import { follow } from './live.js'
+import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
 import { desk, drawnFromWords, followTop, model, nameOf, rest, show, top } from './state.js'
 
@@ -32,14 +32,15 @@ export async function lift(id, { stay = false } = {}) {
   if (sheet) lay(sheet, known)
 }
 
-export function newSheet(card = desk.card) {
+/** `words` go along onto the empty sheet. */
+export function newSheet(card = desk.card, words = '') {
   desk.unsent = desk.letterOut = false
   desk.trouble = null
-  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false, writing: true })
+  Object.assign(desk, { card, hand: '', next: '', open: '', turning: false, writing: true, carried: words })
   lay(null)
 }
 
-const wanted = () => ({ idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' })
+export const wanted = () => ({ idea: desk.words.trim(), card: desk.card.id, model: desk.model, settings: desk.touched, sheet: desk.sheet?.id ?? '' })
 
 async function send(name, given) {
   desk.sending = true
@@ -59,6 +60,7 @@ async function send(name, given) {
 
 export async function draw() {
   if (!desk.words.trim() || desk.sending) return
+  await allTold()
   await sendOrKeep('draw', wanted())
 }
 
@@ -148,6 +150,17 @@ export async function copyLetter(given = wanted(), wantedModel = model()) {
   document.getElementById('answer')?.focus()
 }
 
+/** What is missing comes first. An idea that is there already is drawn when it has come. */
+export async function fetchFirst(model, given) {
+  if (desk.sending) return
+  desk.sending = true
+  show()
+  const begun = await act('get_ready', { model })
+  desk.sending = false
+  if (begun && given?.idea) await keepForLater('draw', given)
+  show()
+}
+
 async function keepForLater(name, given) {
   const kept = await act('draw_when_ready', { do: name, given })
   if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
@@ -198,10 +211,13 @@ export async function repair(trouble, repair, openDrawer) {
   if (trouble.code === 'model_missing' && ['draw', 'take_answer'].includes(trouble.tried)) await keepForLater(trouble.tried, trouble.given)
 }
 
-export async function reply(question, yes) {
+/** `answer`: `yes`, or `choice` from 1, or `words`. */
+export async function reply(question, answer) {
   desk.questions = desk.questions.filter(other => other.id !== question.id)
+  if (answer.words) desk.next = ''
+  if (question.choices) desk.guest = { ...desk.guest, doing: null }
   show()
-  await act('answer_request', { id: question.id, yes })
+  await act('answer_request', { id: question.id, ...answer })
 }
 
 export async function choose(chosen) {

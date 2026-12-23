@@ -8,6 +8,7 @@ import './first.js'
 import './table.js'
 import { take, toolOn } from './taking.js'
 import './envelopes.js'
+import './beside.js'
 import './work.js'
 import './tasks.js'
 import './drawer.js'
@@ -32,7 +33,7 @@ async function open() {
   Object.assign(desk, {
     opened: true, closed: false, language: page.language, depth: page.depth, firstStart: page.first_start && desk.offers.has('propose_setup'),
     cards: page.cards, card: page.cards.find(card => card.id === (desk.card?.id ?? new URLSearchParams(location.search).get('card')) && onlyWords(card)) ?? page.cards.find(onlyWords),
-    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
+    circle: page.circle, light: page.light, lettering: page.lettering, models: page.models, guest: { ...page.guest, came: Boolean(page.guest.doing) }, sheets: page.sheets, sheet: page.sheet, waiting: page.waiting, tasks: Object.fromEntries(page.tasks.map(task => [task.id, task])),
     progress: Object.fromEntries(page.drawing.map(job => [nameOf(job.sheet, job.version), { share: job.share, expected: job.expected, since: Date.now(), began: job.share }]))
   })
   followTop()
@@ -72,6 +73,7 @@ desk.learnCards = learnCards
 
 hear('open', () => { if (desk.closed || !desk.opened) open() })
 hear('close', () => { desk.closed = true; show() })
+hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
 hear('request', askQuestions)
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)

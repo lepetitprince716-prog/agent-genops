@@ -4,6 +4,7 @@ import { desk, show, view } from './state.js'
 import { act } from './actions.js'
 import { size } from './tasks.js'
 import { drawers } from './wearing.js'
+import { meetAgain } from './guest.js'
 
 const drawer = $('drawer')
 const ASKS = { models: 'list_models', computer: 'check_computer', ai: 'list_ai' }
@@ -20,11 +21,12 @@ function wonder(program) {
   show()
 }
 
-export async function openDrawer(name) {
+/** `program`: the AI program somebody pointed at already. */
+export async function openDrawer(name, program = '') {
   if (name === 'packs') return drawers('pack')
   opened = name
   found = null
-  asked = ''
+  asked = program
   done = ''
   desk.trouble = null
   if (!drawer.open) drawer.showModal()
@@ -40,7 +42,7 @@ async function look() {
   show()
 }
 
-drawer.addEventListener('close', () => { opened = ''; desk.trouble = null; show() })
+drawer.addEventListener('close', () => { if (opened === 'ai') meetAgain(); opened = ''; desk.trouble = null; show() })
 drawer.addEventListener('click', event => { if (event.target === drawer) drawer.close() })
 
 view(() => {

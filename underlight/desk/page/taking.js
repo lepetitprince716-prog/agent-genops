@@ -1,5 +1,6 @@
 import { desk, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
+import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
 import { setUp } from './stage/mount.js'
 
@@ -7,6 +8,9 @@ export const takes = (card, what) => Object.values(card.takes).includes(what)
 
 /** The marks of a drawing with nothing behind them lie beside it as a file of their own. Only then can colour go under them. */
 export const isDrawing = version => version?.pieces.some(piece => piece.file.endsWith('.clear.png'))
+
+/** Whether somebody writes for this card. */
+export const writes = card => card.models.some(model => model.writing)
 
 export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_lines')
 
@@ -50,6 +54,14 @@ export function take(id) {
   if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done') return lie(id)
   lay(card)
+}
+
+/** Takes the card that was offered for these words, and brings them along wherever they are still of use. */
+export function accept(card, words) {
+  if (onlyWords(card)) return void newSheet(card, words)
+  const later = takes(card, 'file') && best(words, desk.cards.filter(other => other !== card))
+  desk.next = later || writes(card) && !takes(card, 'file') ? words : ''
+  take(card.id)
 }
 
 function lie(id) {

@@ -12,7 +12,8 @@ import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
 import { staged } from './stage/mount.js'
 import { isOver, over, told as saidOf } from './moved/moved.js'
-import { icon } from './icons.js'
+import { act } from './sign.js'
+import { askedBy, question, questionKey } from './guest.js'
 import { hold, save, take, takes, toolOn } from './taking.js'
 
 const WIDE = 1216 / 832
@@ -24,24 +25,22 @@ const drawing = version => ['waiting', 'drawing'].includes(version?.state)
 const table = $('table'), stage = $('stage'), root = document.documentElement
 const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread' }
 
-export const act = (sign, words, given) => h(given.href ? 'a' : 'button', { ...(!given.href && { type: 'button' }), ...given, class: `act ${given.class ?? ''}` }, icon(sign), h('span', {}, words))
-
 view(() => {
   showNotes()
   table.hidden = desk.firstStart
   if (table.hidden) return
-  const version = top(), name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' ? toolOn() : ''
-  const ratio = measured[name + version?.picture] ?? (version?.width ? version.width / version.height : ((desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' ? toolOn() : ''
+  const ratio = coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : ((desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
-  body.toggle('rest', !version && !tool)
+  body.toggle('rest', !version && !tool && !coming)
   body.toggle('tooled', Boolean(tool) && tool !== 'slipOn')
   body.toggle('circling', tool === 'slipOn')
-  body.toggle('tall', Boolean(version) && !tool && ratio < .98)
+  body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, tool === 'staged' ? tool : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : !version && !tool ? blank() : tool ? withTool(tool, version, name) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : picture(version, name))
   const sheet = stage.firstElementChild
-  if (sheet) (version || tool) && !desk.turning && !desk.connecting && !desk.hand && !noted ? sheet.dataset.lamp = drawing(version) ? .85 : .5 : delete sheet.dataset.lamp
+  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (drawing(version)) follow(version)
 })
 
@@ -60,6 +59,15 @@ function withTool(tool, version, name) {
   }
   if (tool === 'slipOn') return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
   return h('section', { class: `sheet picture with-tool on-top ${KIND[tool]}` }, over[tool](), paper())
+}
+
+/** One's own picture lies there at once, from the file the browser has. What the browser cannot show is named. */
+function onItsWay(coming) {
+  return h('section', { class: 'sheet picture pegged' }, paper(),
+    h('div', { class: 'head' }, h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, h('span', { class: 'quiet', role: 'status' }, say('desk.arriving')))),
+    h('div', { class: 'view' }, coming.unseen ? h('div', { class: 'told-so' }, h('p', {}, coming.title)) : h('img', { src: coming.address, alt: coming.title,
+      onload: event => { coming.ratio = event.target.naturalWidth / event.target.naturalHeight; show() }, onerror: () => { coming.unseen = true; show() } })),
+    h('div', { class: 'run unsure', 'data-pen': 'run', role: 'progressbar', 'aria-label': say('desk.arriving') }))
 }
 
 function picture(version, name) {
@@ -167,18 +175,21 @@ let noted = false
 /** What is asked and what went wrong stands on the sheet with the words, never over the picture. */
 function showNotes() {
   const version = top(), notes = $('notes')
+  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = desk.questions.filter(one => !one.choices)
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
   const before = noted
-  noted = Boolean(desk.closed || trouble || desk.questions.length) && (!desk.firstStart || desk.closed)
+  noted = Boolean(desk.closed || desk.busy || trouble || doubts.length || asked) && (!desk.firstStart || desk.closed)
   if (noted && !before) Object.assign(desk, { open: '' })
   document.body.classList.toggle('noted', noted)
-  fill(notes, [spoken(), noted, desk.closed, trouble, desk.questions.map(question => question.id)], () => !noted ? [] : [
+  fill(notes, [spoken(), noted, desk.closed, desk.busy, trouble, doubts.map(one => one.id), questionKey(asked)], () => !noted ? [] : [
     desk.closed && h('div', { class: 'note' }, h('p', {}, known('desk.closed') ? say('desk.closed') : 'ComfyUI is closed.')),
-    ...desk.questions.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.question), h('div', { class: 'choices' },
-      h('button', { type: 'button', class: 'key', onclick: () => reply(question, true) }, say('desk.yes')),
-      h('button', { type: 'button', class: 'key low', onclick: () => reply(question, false) }, say('desk.no'))))),
+    desk.busy && !desk.closed && h('div', { class: 'note', role: 'status' }, h('p', {}, known('desk.busy') ? say('desk.busy') : 'ComfyUI is busy.')),
+    ...doubts.map(question => h('div', { class: 'note', role: 'group' }, h('p', {}, question.who && h('b', {}, question.who), question.question), h('div', { class: 'choices' },
+      h('button', { type: 'button', class: 'key', onclick: () => reply(question, { yes: true }) }, say('desk.yes')),
+      h('button', { type: 'button', class: 'key low', onclick: () => reply(question, { yes: false }) }, say('desk.no'))))),
+    asked && h('div', { class: 'asks-you', role: 'group' }, ...askedBy(asked)),
     trouble && h('div', { class: 'note', role: 'alert' }, ...troubled(trouble), h('button', { type: 'button', class: 'key low', onclick: () => { desk.trouble = null; show() } }, say('desk.close')))
   ])
 }
 
-const widest = () => Math.min(2560, Math.ceil(table.clientWidth * devicePixelRatio / 320) * 320)
+export const widest = () => Math.min(2560, Math.ceil(table.clientWidth * devicePixelRatio / 320) * 320)

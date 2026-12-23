@@ -37,6 +37,11 @@ export function follow() {
 listenToHand(() => table.names().map(name => [name, table.own(name).value]))
 export const isBusy = () => table.busy()
 
+/** Words for the model that were just changed reach the sheet before it is drawn. */
+export async function allTold() {
+  for (let left = 30; left && table.own('prompt'); left--) await new Promise(done => setTimeout(done, 50))
+}
+
 /** `{ cfg: { value, was, by, why, held, turned, outside } }` for the sheet on the table. */
 export function values() {
   const version = own(), turned = turnedSince(version), outside = desk.sheet?.outside

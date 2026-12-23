@@ -12,6 +12,12 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/actions.js` | everything a click does |
 | `page/table.js` | the picture, its head, and the tool that lies on it |
 | `page/work.js` | the sheet with the words: what was said, the prompt, the slip, the one button that says what happens |
+| `page/wish.js` | which card somebody means by what they write |
+| `page/beside.js` | what lies beside a tall picture: a question, an own picture's next cards, or the way |
+| `page/way.js` | every version by what was done to it, on one pencil line |
+| `page/own.js`, `colours/drop.js` | a picture of one's own: on its way, lifted out of its photo, and what it can become |
+| `page/guest.js` | the AI at the table: who it is, what it does, what it asks |
+| `page/lack.js` | a model that is not here yet |
 | `page/envelopes.js` | the envelopes, their cards, and what an own picture can become |
 | `page/taking.js` | what happens when a card is taken: a new sheet, a tool on the picture, or the card in the hand |
 | `page/sheets.js` | behind "Pictures": how this one came about, and all the others |
@@ -26,12 +32,19 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`. Its photo shows a drawing by Gustave Caillebotte, CC0, Cleveland Museum of Art.
 - A card is taken by what it needs (`takes` in `card.json`). Only words: an empty sheet with its title. A tool of its own: one line in `TOOLS` in `taking.js` and in `withTool` in `table.js`. Anything else that works on a picture lies in the hand with its slip, its kinds and one button; that needs no code.
 - The sheet with `data-lamp` (0 to 1) lies on the lamp; there is one at a time. What is drawn by hand carries `data-pen`, and `data-facts` where a size is not enough.
+- `best()` in `wish.js` looks at all cards. Whatever it finds is offered above the slip and taken only by a touch, or by Enter once the person has seen it. `accept()` in `taking.js` brings the words along where they are of use.
+- `kind` in `work.js` names what the words sheet shows now, and `press()` what its button does. A new state is one value of `kind`.
+- The newest version and all it came from are the main line of the way; the rest lies at its side. `did()` in `way.js` finds the words for a step.
 - A button appears only while the server offers its operation (`desk.offers`).
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
 - Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`, `desk.envelope.*`, the name of a card) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use, and `letters.txt` beside it for the test. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
 
 ## What bites
 
+- `top()` is nothing while a picture of one's own is on its way (`desk.bringing`), and what lies on the table is the person's own file.
+- A prompt that was changed by hand keeps the name of the AI that wrote it, and `wrote` holds its words. The editor does the same.
+- `lacks` counts whole files of a bundle. What really has to be fetched says `what_is_missing`: files elsewhere on this computer cost nothing.
+- An AI that does the same thing again is not told of twice within a minute, so an answer takes its line in the bar away.
 - Troubles are stored in the language they happened in. `told()` in `server.js` words them again. A fact that is itself a text, such as the name of a style, has to travel as `{"text": key}`, or it stays behind in the old language.
 - What is laid on a slip lives only in the page, so the slip keeps its language until it is taken off.
 - `choose()` does not go through `act()`: a success there takes the trouble on the page away.

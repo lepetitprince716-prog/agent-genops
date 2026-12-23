@@ -2,9 +2,9 @@ import { joined } from './held.js'
 
 /** What the server last said, and the words and settings the person has not sent yet. */
 export const desk = {
-  opened: false, closed: false, language: '', depth: 'first', firstStart: false,
+  opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -16,13 +16,18 @@ export const view = draw => views.push(draw)
 export function show() {
   if (due) return
   due = true
-  queueMicrotask(() => { due = false; views.forEach(draw => draw(desk)) })
+  queueMicrotask(() => {
+    due = false
+    // one part that breaks leaves the others standing
+    for (const draw of views) try { draw(desk) } catch (error) { setTimeout(() => { throw error }) }
+  })
 }
 
 /** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. */
 export const onlyWords = card => Object.values(card.takes).every(what => what === 'words')
 
-export const top = () => desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
+/** Nothing, while a picture of one's own is on its way: that one lies on the table then. */
+export const top = () => desk.bringing ? null : desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null
 
 /** What was drawn from words alone. A changed place keeps the words of the picture it was changed on. */
 export function drawnFromWords(version) {
@@ -72,7 +77,9 @@ export function followTop() {
   desk.known = { ...now, under: Object.keys(under) }
   // also when the person set something after the picture that they picked was drawn
   desk.unsent = Object.keys(version?.given_back ?? {}).some(name => version.touched.includes(name)) || Object.keys(turnedSince(version)).length > 0 || desk.known.under.length > 0 || Object.keys({ ...mine, ...now.held }).some(name => JSON.stringify(mine[name]) !== JSON.stringify(now.held[name]))
-  Object.assign(desk, { touched, model, words })
+  Object.assign(desk, { touched, model, words, prompt: prompt ?? (turnedSince(version).prompt?.held ? turnedSince(version).prompt.to : null) })
+  if (version || !desk.carried) return
+  Object.assign(desk, { words: desk.carried, carried: '', unsent: true })
 }
 
 /** What the person holds on a version, drawn or only turned, and its words. */

@@ -32,7 +32,11 @@ export function told(trouble) {
   }
 }
 
+/** These answer at once unless ComfyUI has its hands full. The others may take as long as they need. */
+const QUICK = new Set(['open_page', 'read_sheet', 'put_on_top', 'choose', 'draw'])
+
 export async function ask(name, given = {}) {
+  const slow = QUICK.has(name) && setTimeout(() => heard.busy?.(true), 8000)
   try {
     const answer = await fetch(`/underlight/do/${name}?language=${language || navigator.language}`, {
       method: 'POST', headers: { 'X-Underlight': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(given)
@@ -40,6 +44,9 @@ export async function ask(name, given = {}) {
     return await answer.json().catch(() => ({ ok: false, trouble: { code: 'answer_broken', facts: {}, say: say('desk.answer_broken'), repairs: [{ do: 'check_computer', with: {}, say: say('desk.title.computer') }] } }))
   } catch {
     return { ok: false, closed: true, trouble: { code: 'comfy_not_running', facts: {}, say: say('desk.closed'), repairs: [] } }
+  } finally {
+    clearTimeout(slow)
+    if (slow) heard.busy?.(false)
   }
 }
 

@@ -74,28 +74,15 @@
 
 /* what lies in the drawer of one's own pictures */
 .heap { grid-column: 1 / -1; display: grid; gap: 8px; max-height: min(480px, 46dvh); overflow-y: auto; margin: -8px; padding: 8px; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
-.heap h2 { font-size: 19px; line-height: 26px }
-.heap > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px }
+.heap.two { grid-template-columns: minmax(240px, 1fr) 2.2fr; gap: 16px; align-items: start; overflow: visible }
+.heap.two > * { max-height: min(464px, calc(46dvh - 16px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent }
+.heap.two > .pile { margin: -6px; padding: 6px }
+.pile { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px }
 .laid { position: relative; background: var(--sheet); border-radius: 3px; padding: 6px 6px 3px; text-align: center; box-shadow: 0 6px 14px -4px var(--shadow); transition: translate .15s; min-width: 0 }
 .laid:hover { translate: 0 -3px }
 .laid img, .laid i { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; border-radius: 2px; filter: brightness(var(--peek)); display: grid; place-items: center; background: #E3EEEB; color: #17262A }
 .laid i svg { width: 26px; height: 26px }
 .laid span { display: block; font-size: 14px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.laid[aria-current] { box-shadow: 0 0 0 3px var(--lit), 0 0 16px 5px rgb(214 255 243 / .5) }
-.lit .laid[aria-current] { box-shadow: 0 0 0 3px var(--ink) }
-
-#beside { display: grid; gap: 12px; align-content: start }
-#beside .card { grid-template-columns: 1fr; padding: 10px 10px 8px }
-#beside .card > * { grid-area: auto }
-#beside :is(p, .cost) { display: none }
-@media (min-width: 1101px) {
-  #beside { gap: 10px; --row: 206px }
-  #beside .card { grid-template-columns: var(--row) 1fr; padding: 9px 12px 9px 9px }
-  #beside .pair { grid-area: 1 / 1 / 3 / 2 }
-  #beside h3 { grid-area: 1 / 2 }
-  #beside .card p { grid-area: 2 / 2; display: block }
-}
-@media (max-width: 560px) { #beside .card:nth-child(n + 3) { display: none } }
 
 @media (max-width: 1100px) {
   #spread:not([data-n="7"]) .cost { grid-area: 3 / 2 / 4 / 4; justify-self: start; line-height: 22px }
@@ -152,7 +139,9 @@
   .card h3, .cost { line-height: 24px }
   .card p { line-height: 20px }
   .pair { grid-template-columns: 1fr 22px 1fr }
-  .heap > div { grid-template-columns: repeat(3, 1fr) }
+  .pile { grid-template-columns: repeat(3, 1fr) }
+  .heap.two { grid-template-columns: 1fr; overflow-y: auto }
+  .heap.two > * { max-height: none }
 }
 @media (max-height: 799px) { #spread { max-height: 40dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; margin: -8px -8px -4px; padding: 8px } }
 

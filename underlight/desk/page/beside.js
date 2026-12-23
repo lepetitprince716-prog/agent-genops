@@ -1,0 +1,24 @@
+import { $, fill, h } from './dom.js'
+import { spoken } from './server.js'
+import { desk, top, view } from './state.js'
+import { laid } from './envelopes.js'
+import { askedBy, question, questionKey } from './guest.js'
+import { becomes, isOwn, paperNote } from './own.js'
+import { trail, wayKey } from './way.js'
+
+const place = $('beside')
+const sheet = (kind, inside, given = {}) => h('section', { class: `sheet ${kind}`, ...given }, h('div', { class: 'paper' }), inside)
+
+/** What lies beside a tall picture: what an AI asks, what an own picture can become, or the way it came. A wide one leaves no room for it. */
+view(() => {
+  const version = top(), asked = question(), has = document.body.classList
+  const free = version && has.contains('tall') && !desk.open && !desk.turning && !desk.connecting && !desk.hand
+  const kind = !free ? '' : asked ? 'asks' : isOwn(version) ? 'own' : desk.sheet.versions.filter(other => other.picture).length > 1 ? 'way' : ''
+  place.hidden = !kind
+  for (const one of ['asks', 'own', 'way']) has.toggle(one, kind === one)
+  has.toggle('flanked', Boolean(kind))
+  fill(place, kind && [spoken(), kind, version.id, kind === 'asks' ? questionKey(asked) : kind === 'way' ? wayKey() : becomes()], () => kind === 'asks' ? sheet('note', askedBy(asked), { 'data-lamp': '.9' })
+    : kind === 'own' ? [paperNote() && sheet('lifted', paperNote()), ...becomes().map(laid)]
+      : kind === 'way' ? sheet('goes', trail()) : [])
+  if (kind === 'way') place.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+})

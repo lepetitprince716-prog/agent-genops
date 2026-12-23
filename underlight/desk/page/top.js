@@ -1,11 +1,12 @@
 import { $, fill, h } from './dom.js'
-import { ask, known, say, spoken } from './server.js'
+import { known, say, spoken } from './server.js'
 import { desk, show, view } from './state.js'
 import { choose } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { openEnvelope } from './envelopes.js'
 import { icon } from './icons.js'
-import { act } from './table.js'
+import { act } from './sign.js'
+import { guest, isHere } from './guest.js'
 import { drawers } from './wearing.js'
 
 const LANGUAGES = { en: 'English', 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語', ko: '한국어' }
@@ -15,13 +16,6 @@ function shine(on) {
   document.documentElement.classList.toggle('lit', on)
   localStorage.setItem('underlight-light', on ? 'lit' : 'night')
   show()
-}
-
-let friends = null
-async function meet() {
-  friends = []
-  const answer = await ask('list_ai')
-  if (answer.ok) { friends = answer.result.programs.filter(program => program.connected).map(program => program.name); show() }
 }
 
 const doors = () => [
@@ -40,12 +34,11 @@ const menu = () => h('div', { class: 'menu', id: 'menu' },
 
 view(() => {
   document.body.dataset.depth = desk.depth
-  if (desk.opened && !desk.firstStart && !friends && desk.offers.has('list_ai')) meet()
-  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), friends, [...desk.offers].length], () => [
+  fill($('bar'), [spoken(), desk.language, desk.firstStart, desk.opened, desk.open === 'mine', desk.connecting, desk.menu, lit(), guest(), [...desk.offers].length], () => [
     h('h1', {}, 'Underlight Sketchiii'),
     desk.opened && !desk.firstStart && [
       act('pictures', say('desk.mine'), { class: 'mine', 'aria-expanded': String(desk.open === 'mine'), onclick: () => openEnvelope('mine') }),
-      act('plug', friends?.length ? say('desk.connected', { who: friends[0] }) : say('desk.connect'), { class: friends?.length ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } })
+      act('plug', guest(), { class: isHere() ? 'ai' : '', 'aria-expanded': String(desk.connecting), onclick: () => { Object.assign(desk, { connecting: !desk.connecting, letterOut: false, turning: false, open: '', menu: false }); show() } })
     ],
     desk.opened && [h('button', { type: 'button', class: 'act only', 'aria-label': say('desk.set'), 'aria-expanded': String(desk.menu), 'aria-controls': 'menu', onclick: () => { desk.menu = !desk.menu; show() } }, icon('globe')), desk.menu && menu()]
   ].flat())
