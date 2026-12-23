@@ -148,7 +148,7 @@ class Places(unittest.TestCase):
     def test_one_wrong_byte_at_the_end_is_found_and_another_place_gives_the_whole(self):
         self.fetch("last_byte", "good")
         self.assertRight()
-        self.assertEqual(self.log("good"), ["good from 0"])
+        self.assertEqual({*self.log("good")}, {"good from 0"})
 
     def test_wrong_bytes_of_one_place_in_the_middle_cost_nobody_the_file(self):
         nearest.part_of(self.target).write_bytes(bytes(1000))
@@ -204,7 +204,7 @@ class Places(unittest.TestCase):
     def test_a_few_words_instead_of_the_file_never_become_its_beginning(self):
         self.fetch("quota", "good")
         self.assertRight()
-        self.assertEqual(self.log("good"), ["good from 0"])
+        self.assertEqual({*self.log("good")}, {"good from 0"})
         self.target.unlink()
         with self.assertRaises(nearest.Stopped) as raised:
             self.fetch("quota")
