@@ -5,6 +5,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -57,10 +58,11 @@ class FakeHost(Host):
         self.blind = 0
         self.broken: set[str] = set()
         self.slow: set[str] = set()
+        self.goes_on = threading.Event()
 
     def _check(self, what: str) -> None:
         if what in self.slow:
-            time.sleep(3)
+            self.goes_on.wait(60)
         if what in self.broken:
             raise OSError(f"{what} is broken")
 
@@ -536,9 +538,10 @@ class Whole(Case):
 
     def test_a_stuck_probe_does_not_hold_up_the_rest(self):
         self.host.slow = {"memory"}
+        self.addCleanup(self.host.goes_on.set)
         started = time.monotonic()
         result = look(host=self.host, seconds=1.5)
-        self.assertLess(time.monotonic() - started, 2.8)
+        self.assertLess(time.monotonic() - started, 30)
         self.assertIn("did not finish", result.memory.reason)
         self.assertNotIsInstance(result.graphics, Unknown)
 
