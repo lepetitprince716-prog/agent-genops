@@ -39,6 +39,15 @@ A thing with `"of": "k7dq"` is the 3D model of that sheet (`solid/`). Metres and
 
 Reading also takes wishes, and writes down what they come to: `on` without `at`, `faces`, `looks_at`, `left_hand_on` and the like for people; `from`, `distance`, `behind`, `shows` for the camera; directions in words. The full list for an AI is `card.set_the_stage.how`.
 
+## Another door into this room
+
+A card of its own that begins with a certain stage, such as one person near, adds no second room. `solid/` does it already (`draw_from_here`).
+
+- On the page: `setUp('', '', given)` of `desk/page/stage/mount.js`. `given` is what an operation of yours answers: `{**stage.opened(call, stage.read_stage({...})), "title": ...}`. With `"picked": "figure 1"` that person is in the hand at once: joints on the body, poses beside it. The sheet begins with the first change. The bare room is `setUp()`, a stage that lies on a sheet `setUp(sheet, version)`.
+- In a chat: `set_stage` with a `figure`, a `pose` and `joints`; `take_pose(picture, person, sheet)` for the pose in a picture; then `make(card="set_the_stage")`. A wish that becomes another card's door ends in these same calls.
+- One person, near: `{"things": [{"name": "figure 1", "shape": "figure", "pose": "at_ease", "turn": 15}], "camera": {"looks_at": "figure 1", "shows": "whole", "from": 0, "height": 1.2}, "size": [832, 1216]}`. `shows` is `whole`, `knees`, `half` or `face`, and the camera comes as near as that needs. Two who talk are `pairs.talking` in `poses.json`.
+- The words of the panel are `desk/page/stage/texts/`, the sentences of the operations `stage/texts/`, five languages each.
+
 ## Adding something
 
 - A pose is a line in `poses.json`. Turns are in the words of `figure.py`; what is left out is straight. Look at it from two sides before it stays.

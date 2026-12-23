@@ -14,7 +14,7 @@ const WINDOW = [1.2, 1.2, 0.9]
 /**
  * A stage to set up by hand. Returns an element to put where the picture was.
  *
- * `given` is what `open_stage` answered. `keep(stage)` writes down what was moved, `draw({ stage, words, prompt, strength, model })` draws
+ * `given` is what `open_stage` answered; `given.picked` names who is in the hand from the beginning. `keep(stage)` writes down what was moved, `draw({ stage, words, prompt, strength, model })` draws
  * from it, `away()` puts it away. `strength` is `{ value, given, held }`, how strictly the picture keeps to the stage, or nothing.
  * `models` is `{ all: [{ id, name }], now, held }`, `press(model)` what the one button says for it, `prompt` the words an AI wrote for the model.
  * `more` are further buttons, `{ say, act, told }`; `told` is shown while it goes on. `takePose(file)` answers the pose in a picture, or nothing.
@@ -52,7 +52,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
   dots.forEach(dot => dot.setAttribute('aria-label', say(`stage.joint.${dot.dataset.joint.split('_').at(-1)}`)))
 
   const setting = new Setting(given, () => later()), starts = given.starts ?? {}
-  let now = structuredClone(given.stage), picked = '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
+  let now = structuredClone(given.stage), picked = given.picked ?? '', standing = [], seeing = null, drawn = null, due = 0, gone = false, moved = false, saving = 0, busy = null, shaped = '', shoulder = ''
   const past = []
 
   const named = name => now.things.find(thing => thing.name === name)
