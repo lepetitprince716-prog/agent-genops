@@ -127,5 +127,5 @@
     "^noreply@deepseek\\.com$",
     "^noreply@cursor\\.com$"
   ],
-  "allowed_binary_suffixes": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"]
+  "allowed_binary_suffixes": [".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff2"]
 }
