@@ -99,8 +99,14 @@ class English(unittest.TestCase):
         for english, inside in {"A house": "a house", "Slumped on a train": "slumped on a train", "Mia is here": "Mia is here", "Hatsune Miku": "Hatsune Miku", "NASA": "NASA"}.items():
             self.assertEqual(goes_on(english), inside)
 
-    def test_a_word_we_know_needs_no_model(self):
-        self.assertEqual(self.said("水母", " x\n"), ("jellyfish", []))
+    def test_a_word_alone_gets_its_article_and_never_becomes_another_word(self):
+        self.assertEqual(self.said("냥이", " A cat\n")[0], "A cat")
+        self.assertEqual(self.said("水母", " A sea cucumber\n")[0], "jellyfish")
+        self.assertEqual(self.said("水母", " \n")[0], "jellyfish")
+
+    def test_the_baby_of_an_animal_is_a_baby_animal(self):
+        self.assertEqual(self.said("在温室里睡觉的小家伙", " A dragon's baby sleeping in a greenhouse\n")[0], "A baby dragon sleeping in a greenhouse")
+        self.assertEqual(self.said("在温室里睡觉的小家伙", " A woman's baby sleeping in a greenhouse\n")[0], "A woman's baby sleeping in a greenhouse")
 
     def test_a_long_text_goes_sentence_by_sentence(self):
         said, asked = self.said("山坡上有一座很大的房子。" * 9, " A house on a hill\n")

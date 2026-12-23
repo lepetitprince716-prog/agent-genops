@@ -149,5 +149,7 @@
  "サクラ": "Sakura", "ユキ": "Yuki", "タロウ": "Taro", "ハナコ": "Hanako", "窓の外": "outside the window", "木の下": "under a tree", "橋の上": "on a bridge", "道端": "at the roadside", "屋根の上": "on a roof", "頭の上": "on the head", "手に持": "holding", "持って": "holding",
  "持つ": "holding", "咥えて": "holding in the mouth", "くわえて": "holding in the mouth", "押して": "pushing", "引いて": "pulling", "乗って": "riding", "乗る": "riding", "掲げ": "holding up", "運んで": "carrying", "見て": "looking at", "見る": "looking at", "見つけ": "finding",
  "探して": "looking for", "迷子": "lost", "開けて": "opening", "覗": "peeking", "のぞ": "peeking", "手を伸ば": "reaching out", "目を閉じ": "with closed eyes", "隠れ": "hiding", "逆さ": "upside down", "一匹": "one", "二匹": "two", "三匹": "three",
- "二羽": "two", "三羽": "three", "一輪": "a single flower"
+ "二羽": "two", "三羽": "three", "一輪": "a single flower", "にゃん": "cat", "ニャン": "cat", "にゃーん": "cat", "猫ちゃん": "cat", "ねこちゃん": "cat", "わんわん": "dog", "わんちゃん": "dog", "ワンちゃん": "dog", "犬ちゃん": "dog",
+ "もふ": "fluffy", "うさちゃん": "bunny", "うさぎさん": "rabbit", "くまさん": "bear", "ぞうさん": "elephant", "きりんさん": "giraffe", "ぴよ": "chick", "猫娘": "cat-eared girl", "ドラゴンの赤ちゃん": "baby dragon", "竜の子": "baby dragon", "子狐": "little fox", "子ぎつね": "little fox",
+ "子ぐま": "bear cub", "子熊": "bear cub", "子ども部屋": "children's room", "子豚": "piglet", "子鹿": "fawn", "子羊": "lamb"
 }

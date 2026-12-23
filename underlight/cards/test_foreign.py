@@ -2,9 +2,10 @@ import json
 from unittest import mock
 
 from underlight import words
-from underlight.cards import drawing, foreign, from_editor, shelf
+from underlight.cards import drawing, foreign, from_editor, shelf, turning
 from underlight.cards.test_cards import Desk
-from underlight.hub import jobs, sheets
+from underlight.desk import drawing as _  # noqa: F401  the page draws with it
+from underlight.hub import jobs, operations, sheets
 from underlight.words.arriving import arrived
 
 SENTENCE, ENGLISH = "雨夜的橘猫", "An orange cat on a rainy night"
@@ -58,6 +59,14 @@ class Foreign(Desk):
         said = json.dumps(kept, ensure_ascii=False).replace(json.dumps({"idea": SENTENCE}, ensure_ascii=False)[1:-1], "")
         self.assertNotIn(SENTENCE, said)
         self.assertEqual(kept["canvas"]["extra"]["underlight"]["written_by"], words.BY)
+
+    def test_the_words_of_an_ai_count_over_those_of_this_computer(self):
+        sheet, _ = self.drawn()
+        sheets.change(self.call("page"), sheet, "v1", prompt=f"safe, {ENGLISH}", written_by=words.BY)
+        turning.turn_values(self.call("chat"), prompt="1cat, orange fur, wet street, neon", sheet=sheet, written_by="Claude")
+        operations.run("draw", {"idea": SENTENCE, "sheet": sheet}, self.call("page"))
+        its = sheets.read(self.call("page"), sheet).version()
+        self.assertEqual((its.idea, its.prompt, its.written_by), (SENTENCE, "1cat, orange fur, wet street, neon", "Claude"))
 
     def test_a_wall_tells_the_english_of_every_draft(self):
         sheet, _ = self.drawn(card="draft_wall", settings={"count": 4})

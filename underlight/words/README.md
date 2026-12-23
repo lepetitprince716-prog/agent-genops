@@ -29,4 +29,4 @@ The encoder is small and invents what it does not know: without the list, bubble
 - An entry that comes through is searched by its first four letters, so `bookstore` counts for `bookshop`.
 - ComfyUI hands the same objects to every node that saves. A copy in `as_drawn` would leave the sentence in the picture.
 - The node never comes from ComfyUI's cache, or the sheet would never hear of the English.
-- On a processor alone a sentence takes 5 to 20 seconds.
+- On an RTX 5080 the sentences of a set of sixty pictures cost about a second each at most. On a processor alone one takes 5 to 30 seconds.

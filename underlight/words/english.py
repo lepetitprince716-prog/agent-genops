@@ -20,6 +20,10 @@ _COUNTED = {"1": ("one", "a", "an"), "2": ("two", "pair", "couple"), "3": ("thre
 _QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']")
 
 
+_YOUNG = re.compile(r"\b(a |the |)(?!(?:wo)?man|mother|father|parent|couple|sister|brother|her|his|it|friend)([a-z]+)'s baby\b", re.I)
+"""A dragon's baby is drawn as a human one."""
+
+
 class NotUnderstood(Exception):
     """The model gave nothing that could be used."""
 
@@ -55,7 +59,7 @@ def _pieces(line: str, ask: Ask) -> str:
     for piece in foreign.finditer(line):
         if any(start <= piece.start() < end for start, end in kept):
             continue
-        english = _whole(piece[0], ask)
+        english = _only_word(piece[0]) or _whole(piece[0], ask)
         before, after = line[at:piece.start()], line[piece.end():piece.end() + 1]
         said += [before, " " if before and before[-1].isalnum() else "", goes_on(english), " " if after.isalnum() else ""]
         at = piece.end()
@@ -65,8 +69,6 @@ def _pieces(line: str, ask: Ask) -> str:
 def _whole(words: str, ask: Ask) -> str:
     words = words.strip()
     alone = known_words(words)
-    if len(alone) == 1 and alone[0][0] == words.strip(_ENDS):
-        return alone[0][1]
     tries: list[tuple[int, str]] = []
     lost = alone
     for way in (_as_it_is, _with_english_words_in_it, _clause_by_clause):
@@ -77,9 +79,16 @@ def _whole(words: str, ask: Ask) -> str:
             return english
         tries.append((len(lost) + len(strayed), english))
         lost = lost or alone
+    if (not tries or len(alone) == 1 and lost) and (only := _only_word(words)):
+        return only
     if not tries:
         raise NotUnderstood(words)
     return min(tries, key=lambda one: one[0])[1]
+
+
+def _only_word(words: str) -> str:
+    known = known_words(words)
+    return known[0][1] if len(known) == 1 and known[0][0] == words.strip(_ENDS) else ""
 
 
 def _as_it_is(words: str, _: Known, ask: Ask) -> str:
@@ -133,7 +142,7 @@ def _shots(its: str) -> list[list[str]]:
 def _usable(words: str, answer: str) -> str | None:
     """The answer with the lettering as it was, or nothing when it is empty, endless, a copy of an example, or still foreign."""
     english = answer.lstrip().split("\n")[0].strip()
-    english = _lettered(words, english.rstrip(_ENDS))
+    english = _YOUNG.sub(r"\1baby \2", _lettered(words, english.rstrip(_ENDS)))
     plain = LETTERING.sub(" ", english)
     if not re.search("[A-Za-z]{2}", plain) or FOREIGN.search(plain):
         return None
