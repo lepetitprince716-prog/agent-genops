@@ -468,7 +468,7 @@
    "needs": {
     "card_gb": 16,
     "memory_gb": 32,
-    "easy_memory_gb": 48
+    "easy_memory_gb": 64
    },
    "files": [
     "krea2-raw",
