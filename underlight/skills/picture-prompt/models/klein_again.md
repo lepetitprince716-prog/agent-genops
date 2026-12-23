@@ -10,6 +10,6 @@ Form: English, two to five sentences. No "keep" sentences, no description of the
 - Two people: name each with what they do and on which side.
 - Other clothes only when the person asks for them. Say them plainly, "Mori wears striped pyjamas".
 - Words that name another way of drawing change them as well. Without such words the picture stays in the manner of theirs.
-- Whoever will come back often can have a name: `do_more` with `keep_person`.
+- Whoever will come back often can have a name of their own. From then on the name in a sentence is enough.
 
 People who really exist: only oneself, or somebody who said yes. If you cannot tell, ask once, and kindly.

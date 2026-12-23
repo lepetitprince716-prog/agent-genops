@@ -308,14 +308,14 @@ def _listed(node: dict[str, Any], port: str) -> list[str]:
     return [*said[0]] if isinstance(said[0], list) else [*(said[1].get("options") or [])]
 
 
-_kinds: dict[str, type[Card]] = {}
+_kinds: dict[tuple[str, str], type[Card]] = {}
 
 
-def kind(gives: str) -> Callable[[type[Card]], type[Card]]:
-    """Name the class for every card that gives this, or takes it."""
+def kind(gives: str = "", *, takes: str = "") -> Callable[[type[Card]], type[Card]]:
+    """Name the class for every card that gives this, or for every card that takes this."""
 
     def register(card: type[Card]) -> type[Card]:
-        _kinds[gives] = card
+        _kinds[("takes", takes) if takes else ("gives", gives)] = card
         return card
 
     return register
@@ -520,7 +520,8 @@ def from_json(data: dict[str, Any], folder: Path) -> Card:
         **({"strength": _dial({"id": "strength", **c["strength"]})} if "strength" in c else {}),
     }) for c in data.pop("choices"))
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven
-    made = next((_kinds[what] for what in (data["gives"], *data["takes"].values()) if what in _kinds), Card)
+    sides = [("gives", data["gives"]), *(("takes", what) for what in data["takes"].values())]
+    made = next((_kinds[side] for side in sides if side in _kinds), Card)
     return made(**data, controls=controls, choices=choices, folder=folder, wishes=_wishes(folder))
 
 

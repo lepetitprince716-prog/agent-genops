@@ -129,7 +129,7 @@ def with_told(words: str, cast: Sequence[Member]) -> str:
     return "\n".join([scene, *lines])
 
 
-@shelf.kind("cast")
+@shelf.kind(takes="cast")
 class Casting(shelf.Card):
     """The card draws somebody again. Its words name them, or they are laid beside the words."""
 
