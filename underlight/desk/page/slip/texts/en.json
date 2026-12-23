@@ -9,6 +9,7 @@
  "slip.first": "Circle what should change",
  "slip.stage": "The picture. Draw on it. With the keyboard: Enter lays a box, arrows move it, Shift and arrows change its size.",
  "slip.words": "What should be here?",
+ "slip.hand": "A hand that is drawn wrong seldom comes right here. The picture you have now is kept.",
  "slip.denoise": "Denoising strength",
  "slip.keeps": "keeps the old",
  "slip.new": "all new",

@@ -150,6 +150,13 @@ console.log(JSON.stringify([begun, [its.ofPlace, its.preview], goesOn({ since: 1
         self.assertEqual(begun, [[place, 0, None] for place in range(1, 6)])
         self.assertEqual((further, whole), ([0.5, 50], 0.4))
 
+    def test_a_wrong_hand_is_known_before_it_is_drawn(self):
+        """Repairing a hand nearly always fails, so the slip says it while somebody writes."""
+        mends = ["Repair the hand.", "fix her fingers", "six fingers on his hand, too many", "修一下手", "手画坏了", "手指多了一根", "手を直して", "指がおかしい", "손을 고쳐 줘"]
+        others = ["put a gold ring on her finger", "she waves with this hand", "把手表修好", "给她戴手套", "手袋を直して", "fix the lamp", "손목시계를 고쳐 줘", "", "make her smile"]
+        known = played(self, "slip/hand.js", f"import {{ wrongHand }} from './hand.js'; console.log(JSON.stringify([{json.dumps(mends)}, {json.dumps(others)}].map(all => all.filter(wrongHand))))")
+        self.assertEqual(known, [mends, []])
+
 
 if __name__ == "__main__":
     unittest.main()

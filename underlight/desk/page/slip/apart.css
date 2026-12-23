@@ -17,6 +17,8 @@ svg:not(.pen) { width: 18px; height: 18px; fill: none; stroke: currentColor; str
 
 .beside { display: grid; gap: 12px }
 .several .opt { flex-flow: row wrap; align-items: baseline; justify-content: flex-start; gap: 0 7px; min-width: 0; height: auto; min-height: 40px; padding: 7px 14px; white-space: normal; text-align: start }
+.know { color: var(--quiet) }
+.know:empty { display: none }
 .several small { font-size: 14px; color: var(--quiet) }
 
 .ruler { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center }

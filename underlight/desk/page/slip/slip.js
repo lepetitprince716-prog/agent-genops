@@ -3,6 +3,7 @@ import { named } from '../names.js'
 import { slim } from '../knobs/slim.js'
 import { h } from '../dom.js'
 import { choice, look, penned } from '../tool/tool.js'
+import { wrongHand } from './hand.js'
 
 const css = new URL('apart.css', import.meta.url).href, knobs = new URL('../knobs/knobs.css', import.meta.url).href
 const icons = {
@@ -38,6 +39,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
     ${look}<link rel="stylesheet" href="${knobs}"><link rel="stylesheet" href="${css}">
     <form class="beside">
       <label class="slip"><textarea id="words" rows="1" maxlength="400"></textarea></label>
+      <p class="know" role="status"></p>
       <div class="several" role="group" hidden></div>
       <div class="turns" hidden></div>
       <div class="foot"><button type="button" id="gone" class="key low"></button><button id="done" class="key"></button></div>
@@ -77,6 +79,7 @@ export function slip({ picture, words = '', say, ways, done, away, begun = { had
     $('#gone').disabled = !marked?.any
     $('#gone').hidden = Boolean(written.value.trim())
     $('.slip').classList.toggle('empty', !written.value)
+    $('.know').textContent = wrongHand(written.value) ? say('slip.hand') : ''
     $('.first').hidden = Boolean(marked?.strokes.length)
     if (!due) due = requestAnimationFrame(() => { due = 0; paint() })
     keep()
