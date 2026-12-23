@@ -1,0 +1,19 @@
+{
+ "change.nothing": "Hardly anything changed. Say it another way, or mark the place with \"Change a spot\".",
+ "change.all_of_it": "The whole picture was drawn anew.",
+ "change.shade": "Every line stayed. Some colours are different.",
+ "change.shade_of_all": "Every line stayed. Light and colour are different.",
+ "change.here": "Drawn anew: {where}. The rest stayed.",
+ "change.here_and_shade": "Drawn anew: {where}. Elsewhere the lines stayed, and light and colour changed.",
+ "change.where.two": "{one} and {other}",
+ "change.where.much": "a large part",
+ "change.where.top_left": "upper left",
+ "change.where.top_middle": "the top",
+ "change.where.top_right": "upper right",
+ "change.where.middle_left": "the left",
+ "change.where.middle_middle": "the middle",
+ "change.where.middle_right": "the right",
+ "change.where.bottom_left": "lower left",
+ "change.where.bottom_middle": "the bottom",
+ "change.where.bottom_right": "lower right"
+}

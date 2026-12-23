@@ -1,0 +1,121 @@
+"""From a picture a model drew anew, take over as much as was allowed, and say what became of the old one."""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from math import ceil
+from typing import Any, Literal, get_args
+
+import numpy as np
+from PIL import Image
+from scipy.ndimage import distance_transform_edt, gaussian_filter, label
+
+from .. import keep
+
+May = Literal["what changed", "light and colour", "everything"]
+MAY = get_args(May)
+_ALL_OF_IT = 0.8
+_EDGE = 0.012
+_BORDER = 0.02
+_CALM = 0.06
+_FITTED = 768
+_RIM = 16
+
+
+@dataclass(frozen=True)
+class Taken:
+    picture: np.ndarray
+    moved: keep.Moved
+
+
+def take_over(old: np.ndarray, new: np.ndarray, may: May) -> Taken:
+    """Both are red, green and blue from 0 to 1 and of one size. Where nothing is taken over the old numbers stand exactly as they were."""
+    new, made_up = _in_place(old, new)
+    if may == "light and colour":
+        picture = keep.carry_light(old, new)
+    elif may == "what changed":
+        picture = _what_changed(old, new, made_up)
+    else:
+        picture = new
+    return Taken(picture, keep.moved(old, picture))
+
+
+def _in_place(old: np.ndarray, new: np.ndarray) -> tuple[np.ndarray, int]:
+    """A model moves the whole picture by a few pixels. It is moved back, unless too much of an edge would have to be made up; and how wide that edge is."""
+    height, width = old.shape[:2]
+    less = max(1.0, max(height, width) / _FITTED)
+    small = [_sized(picture, round(width / less), round(height / less)) for picture in (old, new)]
+    fit = keep.align(*small)
+    fit = replace(fit, dx=fit.dx * less, dy=fit.dy * less)
+    off = max(abs(fit.dx) / width, abs(fit.dy) / height) + abs(fit.scale - 1) / 2
+    if not fit.trusted or not 0.0003 < off < _BORDER:
+        return new, 0
+    return keep.settle(new, fit, (height, width)), ceil(off * max(height, width))
+
+
+def _what_changed(old: np.ndarray, new: np.ndarray, made_up: int) -> np.ndarray:
+    moved = keep.moved(old, new)
+    changed = np.maximum(moved.redrawn, moved.recoloured) > 0.5
+    if made_up:
+        parts, _ = label(changed)
+        rim = made_up + _RIM
+        inner = np.unique(parts[rim:-rim, rim:-rim])
+        changed &= np.isin(parts, inner[inner > 0])
+    if changed.mean() > _ALL_OF_IT:
+        return new
+    if not changed.any():
+        return old
+    edge = max(4.0, _EDGE * max(changed.shape))
+    share = np.clip(1 - (distance_transform_edt(~changed) - edge / 2) / edge, 0, 1)
+    share = (share * share * (3 - 2 * share))[..., None].astype(np.float32)
+    return np.where(share > 0, old + (np.clip(new + _shade(old, new, ~changed, edge), 0, 1) - old) * share, old)
+
+
+def _shade(old: np.ndarray, new: np.ndarray, calm: np.ndarray, edge: float) -> np.ndarray:
+    """The model's own slight shade, seen where nothing changed and carried into where something did."""
+    apart = old - new
+    known = (calm & (np.abs(apart).max(2) < _CALM)).astype(np.float32)
+    if known.mean() < 0.02:
+        return np.zeros_like(new)
+    step = max(1, max(known.shape) // 320)
+    small = lambda field: field[::step, ::step]
+    weight, values = small(known), small(apart * known[..., None])
+    near, far = 2 * edge / step, 12 * edge / step
+    whole = values.sum((0, 1)) / weight.sum()
+    wide = gaussian_filter(weight, far)[..., None]
+    field = (gaussian_filter(values, (far, far, 0)) + 0.01 * whole) / (wide + 0.01)
+    close = gaussian_filter(weight, near)[..., None]
+    field = (gaussian_filter(values, (near, near, 0)) + 0.1 * field) / (close + 0.1)
+    return _sized(field, known.shape[1], known.shape[0])
+
+
+def _sized(picture: np.ndarray, width: int, height: int) -> np.ndarray:
+    if picture.shape[:2] == (height, width):
+        return picture
+    return np.stack([np.asarray(Image.fromarray(picture[..., one].astype(np.float32)).resize((width, height), Image.Resampling.HAMMING)) for one in range(3)], 2)
+
+
+def told(moved: keep.Moved) -> dict[str, Any]:
+    """One plain sentence, as a text with facts, about what stayed and what did not."""
+    redrawn, recoloured = float((moved.redrawn > 0.5).mean()), float((moved.recoloured > 0.5).mean())
+    if redrawn < 0.004 and recoloured < 0.004:
+        return {"text": "change.nothing"}
+    if redrawn > 0.7:
+        return {"text": "change.all_of_it"}
+    if redrawn < 0.004 or not moved.places:
+        return {"text": "change.shade_of_all" if recoloured > 0.5 else "change.shade"}
+    return {"text": "change.here_and_shade" if recoloured > 0.5 else "change.here", "where": _where(moved)}
+
+
+def _where(moved: keep.Moved) -> dict[str, Any]:
+    first, *more = moved.places
+    if first.share > 0.3:
+        return {"text": "change.where.much"}
+    second = next((place for place in more if place.share > first.share / 3 and _name(place) != _name(first)), None)
+    return {"text": "change.where.two", "one": {"text": _name(first)}, "other": {"text": _name(second)}} if second else {"text": _name(first)}
+
+
+def _name(place: keep.Place) -> str:
+    left, top, right, bottom = place.box
+    across = ("left", "middle", "right")[min(int((left + right) / 2 * 3), 2)]
+    down = ("top", "middle", "bottom")[min(int((top + bottom) / 2 * 3), 2)]
+    return f"change.where.{down}_{across}"

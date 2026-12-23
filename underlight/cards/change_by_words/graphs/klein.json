@@ -1,0 +1,503 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "picture": [
+    "picture.image"
+   ],
+   "may_change": [
+    "back.may_change"
+   ],
+   "steps": [
+    "sigmas.steps"
+   ],
+   "seed": [
+    "noise.noise_seed"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     130
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "words",
+     "whole",
+     "cut",
+     "reader",
+     "developer",
+     "said",
+     "model",
+     "read",
+     "nothing",
+     "seen",
+     "understand",
+     "unwanted",
+     "size",
+     "paper",
+     "guide",
+     "noise",
+     "sampler",
+     "sigmas",
+     "draw",
+     "develop",
+     "back"
+    ],
+    "title": "name",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     420,
+     430
+    ],
+    "names": {
+     "STRING": "words",
+     "IMAGE": "result",
+     "picture": "picture",
+     "UNDERLIGHT_CUT": "where"
+    },
+    "inside": {
+     "cut": {
+      "title": "card.cut",
+      "parts": [
+       "whole",
+       "cut"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       250
+      ],
+      "names": {
+       "MASK": "everything",
+       "picture": "picture",
+       "piece": "small",
+       "place": "unused",
+       "UNDERLIGHT_CUT": "where"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "reader",
+       "developer",
+       "said",
+       "read",
+       "nothing",
+       "seen",
+       "understand",
+       "unwanted"
+      ],
+      "at": [
+       0,
+       350
+      ],
+      "size": [
+       344,
+       360
+      ],
+      "names": {
+       "piece": "small",
+       "CONDITIONING": "words",
+       "VAE": "developer",
+       "LATENT": "paper",
+       "nothing.CONDITIONING": "avoid",
+       "unwanted.CONDITIONING": "avoid"
+      }
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "size",
+       "paper",
+       "guide",
+       "noise",
+       "sampler",
+       "sigmas",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "image": "small",
+       "positive": "words",
+       "negative": "avoid",
+       "draw.LATENT": "undeveloped",
+       "draw.output": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "back"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       710
+      ],
+      "names": {
+       "samples": "undeveloped",
+       "cut": "where",
+       "vae": "developer",
+       "back.IMAGE": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "may_change",
+      "label": "may_change"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     930,
+     0
+    ],
+    "names": {
+     "picture": "result",
+     "cut": "where"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "words": "part.words",
+   "whole": "part.whole",
+   "cut": "part.cut",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "model": "part.model",
+   "read": "part.read",
+   "nothing": "part.nothing",
+   "seen": "part.seen",
+   "understand": "part.understand",
+   "unwanted": "part.unwanted",
+   "size": "part.size",
+   "paper": "part.paper",
+   "guide": "part.guide",
+   "noise": "part.noise",
+   "sampler": "part.sampler",
+   "sigmas": "part.pace",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "back": "part.back",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "whole": {
+  "class_type": "SolidMask",
+  "inputs": {
+   "value": 1.0,
+   "width": 64,
+   "height": 64
+  }
+ },
+ "cut": {
+  "class_type": "UnderlightCutOut",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "mark": [
+    "whole",
+    0
+   ],
+   "around": 1.0,
+   "megapixels": 1.0
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b_fp4_flux2.safetensors",
+   "type": "flux2",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "read": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "text": [
+    "said",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "read",
+    0
+   ]
+  }
+ },
+ "seen": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "cut",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "understand": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "read",
+    0
+   ],
+   "latent": [
+    "seen",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "nothing",
+    0
+   ],
+   "latent": [
+    "seen",
+    0
+   ]
+  }
+ },
+ "size": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "cut",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "size",
+    0
+   ],
+   "height": [
+    "size",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "guide": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "positive": [
+    "understand",
+    0
+   ],
+   "negative": [
+    "unwanted",
+    0
+   ],
+   "cfg": 1.0
+  }
+ },
+ "noise": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 0
+  }
+ },
+ "sampler": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  }
+ },
+ "sigmas": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": [
+    "size",
+    0
+   ],
+   "height": [
+    "size",
+    1
+   ]
+  }
+ },
+ "draw": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "noise",
+    0
+   ],
+   "guider": [
+    "guide",
+    0
+   ],
+   "sampler": [
+    "sampler",
+    0
+   ],
+   "sigmas": [
+    "sigmas",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ]
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "back": {
+  "class_type": "UnderlightTakeOver",
+  "inputs": {
+   "piece": [
+    "develop",
+    0
+   ],
+   "cut": [
+    "cut",
+    2
+   ],
+   "may_change": "what changed"
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeep",
+  "inputs": {
+   "picture": [
+    "back",
+    0
+   ],
+   "cut": [
+    "cut",
+    2
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

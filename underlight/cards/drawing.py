@@ -52,7 +52,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
         return answer
     paper = paper or (sheets.read(call) if takes.needs_sheet(chosen.takes) else None)
     before = holding.before(paper, chosen, as_drawn=as_drawn)
-    given |= {"card": chosen.id, "settings": {**_place_of(before, chosen), **given["settings"]}}
+    given |= {"card": chosen.id, "settings": {**_place_of(before, chosen, given["idea"]), **given["settings"]}}
     if call.door != "page":
         given = _heeding(before, given)
     thing = takes.take(call, chosen.takes, paper, given["settings"])
@@ -91,9 +91,10 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
-def _place_of(before: holding.Before | None, card: shelf.Card) -> dict[str, Any]:
-    """The mark or the lamps of the version on top go on until somebody gives others."""
-    return {name: before.drew[name] for name, what in card.takes.items() if what != "words" and name in before.drew} if before and before.on_top else {}
+def _place_of(before: holding.Before | None, card: shelf.Card, idea: str) -> dict[str, Any]:
+    """The mark or the lamps of the version on top go on until somebody gives others. So does the picture it was made of, until the person wants something else: that begins with what lies there now."""
+    another = before is not None and any(choice.writing for choice in card.choices) and idea not in ("", before.version.idea)
+    return {name: before.drew[name] for name, what in card.takes.items() if what != "words" and name in before.drew and not (what == "picture" and another)} if before and before.on_top else {}
 
 
 def _heeding(before: holding.Before | None, given: dict[str, Any]) -> dict[str, Any]:

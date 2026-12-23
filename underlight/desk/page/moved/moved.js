@@ -1,0 +1,71 @@
+import { h } from '../dom.js'
+import { say } from '../server.js'
+import { desk, nameOf, pictureAt, show, top } from '../state.js'
+import { drawWith } from '../actions.js'
+
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('moved.css', import.meta.url).href }))
+
+const cardOf = version => desk.cards.find(card => card.id === version.card)
+const before = version => desk.sheet.versions.find(other => other.id === version.source && other.picture)
+
+/** What our own check found out about a picture that was drawn over another one. */
+const found = version => version?.state === 'done' ? version.pieces?.[0]?.facts?.moved : undefined
+export const isOver = version => Boolean(found(version) && before(version))
+
+/** Told by the server in the reader's language, or as it came over the wire. */
+const inWords = fact => fact?.text ? say(fact.text, fact) : fact
+
+const seen = new Set()
+
+/** The picture before lies over the new one, up to a line one can pull. The first time the line runs across by itself: what moves under it is what changed. */
+export function over(version, picture, width) {
+  const old = before(version), place = h('div', { class: 'over' })
+  const grip = h('button', { type: 'button', class: 'grip', role: 'slider', 'aria-label': say('moved.before'), 'aria-valuemin': '0', 'aria-valuemax': '100', onkeydown: event => {
+    const step = { ArrowLeft: -.05, ArrowDown: -.05, ArrowRight: .05, ArrowUp: .05, Home: -1, End: 1 }[event.key]
+    if (step) { event.preventDefault(); to(at + step) }
+  } }, h('span', {}, say('moved.before')))
+  let at = 0
+  const to = share => {
+    at = Math.min(Math.max(share, 0), 1)
+    place.style.setProperty('--at', at)
+    grip.setAttribute('aria-valuenow', Math.round(at * 100))
+  }
+  grip.onpointerdown = event => {
+    event.preventDefault()
+    grip.focus({ preventScroll: true })
+    grip.setPointerCapture(event.pointerId)
+    place.classList.remove('runs')
+    const { left, width } = place.getBoundingClientRect(), from = event.clientX, began = at
+    let pulled = false
+    grip.onpointermove = move => { pulled ||= Math.abs(move.clientX - from) > 3; if (pulled) to(began + (move.clientX - from) / width) }
+    grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; if (!pulled) { place.classList.add('glides'); to(at > .5 ? 0 : 1); setTimeout(() => place.classList.remove('glides'), 500) } }
+  }
+  const image = h('img', { class: 'old', alt: '', draggable: 'false', src: pictureAt(nameOf(desk.sheet.id, old.id), old.picture, width) })
+  place.append(picture, image, grip)
+  to(0)
+  const key = nameOf(desk.sheet.id, version.id) + version.picture
+  if (!seen.has(key)) {
+    seen.add(key)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) Promise.all([image, picture.querySelector('img') ?? picture].map(one => one.decode?.().catch(() => {}))).then(() => place.classList.add('runs'))
+  }
+  return place
+}
+
+/** Under the picture: what became of the old one, and how much of it may be another. The same drawing is only laid over it anew, so this takes a moment. */
+export function told(version) {
+  const card = cardOf(version), setting = card?.settings.find(setting => setting.id === 'may_change')
+  return h('div', { class: 'what-moved' }, h('p', { role: 'status' }, inWords(found(version))), setting && allowed(setting, version.settings.may_change, may => {
+    if (may !== version.settings.may_change && version === top()) drawWith(card, { idea: version.idea, settings: { may_change: may } })
+  }))
+}
+
+const picked = {}
+/** What the person chose for a card in the hand, beside its words. */
+export const pickedFor = card => picked[card.id] ?? {}
+
+/** The choices of a card that are settings of their own, before anything is drawn with it. */
+export const choicesOf = card => card.settings.filter(setting => setting.kind === 'choice' && !setting.stands_for).map(setting =>
+  allowed(setting, pickedFor(card)[setting.id] ?? setting.default, id => { picked[card.id] = { ...pickedFor(card), [setting.id]: id }; show() }))
+
+const allowed = (setting, now, choose) => h('div', { class: 'several may', role: 'group', 'aria-label': setting.name }, h('span', { class: 'quiet' }, setting.name),
+  ...Object.entries(setting.options).map(([id, words]) => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now), onclick: () => choose(id) }, words)))

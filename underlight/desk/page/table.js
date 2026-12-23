@@ -11,6 +11,7 @@ import { coloursOver } from './colours/hook.js'
 import { choosePicture } from './colours/drop.js'
 import { savingOver } from './saving/mount.js'
 import { staged } from './stage/mount.js'
+import { isOver, over, told as saidOf } from './moved/moved.js'
 import { icon } from './icons.js'
 import { hold, save, take, takes, toolOn } from './taking.js'
 
@@ -64,13 +65,14 @@ function withTool(tool, version, name) {
 function picture(version, name) {
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
   const mover = desk.cards.find(card => card.envelope === 'move' && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
-  return h('section', { class: 'sheet picture pegged' }, paper(),
+  const drawnOver = isOver(version) && !isGone(version, name)
+  return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
       version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
       mover && act('move', mover.name, { onclick: () => take(mover.id) })
     ] : []))),
-    seen(version, name),
+    seen(version, name), drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
 }
 
@@ -78,11 +80,12 @@ function seen(version, name) {
   if (version.state === 'done' && isGone(version, name)) return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
   if (tried(version).length) return h('div', { class: 'view' }, sideBySide(version, name))
   if (version.state === 'done') {
-    return h('div', { class: 'view' }, h('a', { href: pictureAt(name, version.picture), target: '_blank', 'aria-label': say('desk.full_size'), onclick: event => { if (desk.open || desk.turning || desk.connecting) { event.preventDefault(); Object.assign(desk, { open: '', turning: false, connecting: false, letterOut: false }); show() } } }, h('img', {
+    const whole = h('a', { href: pictureAt(name, version.picture), target: '_blank', 'aria-label': say('desk.full_size'), onclick: event => { if (desk.open || desk.turning || desk.connecting) { event.preventDefault(); Object.assign(desk, { open: '', turning: false, connecting: false, letterOut: false }); show() } } }, h('img', {
       src: pictureAt(name, version.picture, widest()), alt: version.idea,
       onload: event => { measured[name + version.picture] = event.target.naturalWidth / event.target.naturalHeight; show() },
       onerror: () => { gone.add(name + version.picture); show() }
-    })))
+    }))
+    return h('div', { class: 'view' }, isOver(version) ? over(version, whole, widest()) : whole)
   }
   if (version.state === 'failed') return h('div', { class: 'view' }, toldSo(...troubled({ ...told(version.trouble), lies: true })))
   if (version.state === 'stopped') return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.stopped')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))

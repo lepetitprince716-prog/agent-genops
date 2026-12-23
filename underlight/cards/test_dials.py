@@ -14,7 +14,7 @@ from underlight.hub.troubles import Trouble
 EARLIER = json.loads((Path(__file__).parent / "captured" / "before_the_dials.json").read_text(encoding="utf-8"))
 WORLD = ("width", "height", "steps", "cfg", "sampler", "scheduler", "denoise")
 GOES_TO = {
-    "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"},
+    "EmptyLatentImage": {"width": "width", "height": "height"}, "EmptyFlux2LatentImage": {"width": "width", "height": "height"}, "CFGGuider": {"cfg": "cfg"}, "Flux2Scheduler": {"steps": "steps"},
     "KSampler": {"steps": "steps", "cfg": "cfg", "sampler_name": "sampler", "scheduler": "scheduler"}, "UnderlightMossSteps": {"steps": "steps"}, "UnderlightRedraw": {"denoise": "denoise"},
     "UnderlightStrokes": {"width": "width", "height": "height", "steps": "steps", "cfg": "cfg", "sampler_name": "sampler"},
 }
@@ -60,7 +60,7 @@ class Dials(unittest.TestCase):
     def test_the_first_five_stand_on_the_outside_of_the_card_in_the_editor(self):
         for card, choice in every():
             shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed")]
-            its_own = [control.id for control in card.own_controls() if control.kind == "number"]
+            its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice")]
             outside = [*its_own, *(dial.id for dial in choice.dials)][: 6 if choice.dial("width") else 5]
             self.assertEqual(shown, outside, f"{card.id} {choice.id}")
             for its in card.recipe(choice)["cards"].values():

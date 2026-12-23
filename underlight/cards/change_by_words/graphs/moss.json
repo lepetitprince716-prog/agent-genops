@@ -1,0 +1,459 @@
+{
+ "_sheet": {
+  "format": 1,
+  "bind": {
+   "prompt": [
+    "words.value"
+   ],
+   "picture": [
+    "picture.image"
+   ],
+   "may_change": [
+    "back.may_change"
+   ],
+   "steps": [
+    "draw.steps"
+   ],
+   "cfg": [
+    "draw.cfg"
+   ],
+   "seed": [
+    "draw.seed"
+   ]
+  },
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "card.picture",
+    "at": [
+     0,
+     130
+    ],
+    "size": [
+     330,
+     400
+    ],
+    "names": {
+     "IMAGE": "picture",
+     "MASK": "unused"
+    },
+    "show": []
+   },
+   "draw": {
+    "parts": [
+     "words",
+     "whole",
+     "cut",
+     "reader",
+     "developer",
+     "said",
+     "model",
+     "editor",
+     "structure",
+     "understand",
+     "nothing",
+     "size",
+     "paper",
+     "draw",
+     "develop",
+     "back"
+    ],
+    "title": "name",
+    "at": [
+     420,
+     60
+    ],
+    "size": [
+     420,
+     430
+    ],
+    "names": {
+     "STRING": "words",
+     "IMAGE": "result",
+     "picture": "picture",
+     "UNDERLIGHT_CUT": "where"
+    },
+    "inside": {
+     "cut": {
+      "title": "card.cut",
+      "parts": [
+       "whole",
+       "cut"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       344,
+       250
+      ],
+      "names": {
+       "MASK": "everything",
+       "picture": "picture",
+       "piece": "small",
+       "place": "unused",
+       "UNDERLIGHT_CUT": "where"
+      }
+     },
+     "read": {
+      "title": "card.read",
+      "parts": [
+       "words",
+       "reader",
+       "developer",
+       "said",
+       "understand",
+       "nothing"
+      ],
+      "at": [
+       0,
+       350
+      ],
+      "size": [
+       344,
+       360
+      ],
+      "names": {
+       "piece": "small",
+       "CONDITIONING": "words",
+       "VAE": "developer",
+       "LATENT": "paper",
+       "nothing.CONDITIONING": "avoid",
+       "unwanted.CONDITIONING": "avoid"
+      }
+     },
+     "paint": {
+      "title": "card.paint",
+      "parts": [
+       "model",
+       "editor",
+       "structure",
+       "size",
+       "paper",
+       "draw"
+      ],
+      "at": [
+       400,
+       0
+      ],
+      "size": [
+       456,
+       710
+      ],
+      "names": {
+       "image": "small",
+       "positive": "words",
+       "negative": "avoid",
+       "draw.LATENT": "undeveloped",
+       "draw.output": "undeveloped"
+      }
+     },
+     "back": {
+      "title": "card.back",
+      "parts": [
+       "develop",
+       "back"
+      ],
+      "at": [
+       912,
+       0
+      ],
+      "size": [
+       400,
+       710
+      ],
+      "names": {
+       "samples": "undeveloped",
+       "cut": "where",
+       "vae": "developer",
+       "back.IMAGE": "result"
+      }
+     }
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "words"
+     },
+     {
+      "control": "may_change",
+      "label": "may_change"
+     },
+     {
+      "control": "cfg",
+      "label": "dial.cfg"
+     },
+     {
+      "control": "steps",
+      "label": "dial.steps"
+     },
+     {
+      "control": "seed",
+      "label": "dial.seed"
+     }
+    ]
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "card.result",
+    "at": [
+     930,
+     0
+    ],
+    "names": {
+     "picture": "result",
+     "cut": "where"
+    },
+    "picture": true
+   }
+  },
+  "steps": {
+   "picture": "part.picture",
+   "words": "part.words",
+   "whole": "part.whole",
+   "cut": "part.cut",
+   "reader": "part.reader",
+   "developer": "part.developer",
+   "said": "part.said",
+   "model": "part.model",
+   "editor": "part.editor",
+   "structure": "part.structure",
+   "understand": "part.understand",
+   "nothing": "part.nothing",
+   "size": "part.size",
+   "paper": "part.paper",
+   "draw": "part.draw",
+   "develop": "part.develop",
+   "back": "part.back",
+   "save": "part.save"
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": ""
+  }
+ },
+ "words": {
+  "class_type": "PrimitiveStringMultiline",
+  "inputs": {
+   "value": ""
+  }
+ },
+ "whole": {
+  "class_type": "SolidMask",
+  "inputs": {
+   "value": 1.0,
+   "width": 64,
+   "height": 64
+  }
+ },
+ "cut": {
+  "class_type": "UnderlightCutOut",
+  "inputs": {
+   "picture": [
+    "picture",
+    0
+   ],
+   "mark": [
+    "whole",
+    0
+   ],
+   "around": 1.0,
+   "megapixels": 1.0
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+   "type": "moss_image",
+   "device": "default"
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae_small.safetensors"
+  }
+ },
+ "said": {
+  "class_type": "UnderlightWords",
+  "inputs": {
+   "words": [
+    "words",
+    0
+   ]
+  }
+ },
+ "model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "moss_image_sft_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "editor": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "lora_name": "moss_image_edit_lora_rank_64_bf16.safetensors",
+   "strength_model": 1.0
+  }
+ },
+ "structure": {
+  "class_type": "SkipLayerGuidanceDiTSimple",
+  "inputs": {
+   "model": [
+    "editor",
+    0
+   ],
+   "double_layers": "",
+   "single_layers": "22",
+   "start_percent": 0.0,
+   "end_percent": 1.0
+  }
+ },
+ "understand": {
+  "class_type": "TextEncodeMOSSImageEdit",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "prompt": [
+    "said",
+    0
+   ],
+   "edit_format": "Moss-Image-Edit",
+   "image_strength": 1.0,
+   "images.image_0": [
+    "cut",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "nothing": {
+  "class_type": "TextEncodeMOSSImageEdit",
+  "inputs": {
+   "clip": [
+    "reader",
+    0
+   ],
+   "prompt": "",
+   "edit_format": "Moss-Image-Edit",
+   "image_strength": 1.0,
+   "images.image_0": [
+    "cut",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "size": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "cut",
+    0
+   ]
+  }
+ },
+ "paper": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "size",
+    0
+   ],
+   "height": [
+    "size",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "draw": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "structure",
+    0
+   ],
+   "positive": [
+    "understand",
+    0
+   ],
+   "negative": [
+    "nothing",
+    0
+   ],
+   "latent_image": [
+    "paper",
+    0
+   ],
+   "seed": 0,
+   "steps": 30,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "back": {
+  "class_type": "UnderlightTakeOver",
+  "inputs": {
+   "piece": [
+    "develop",
+    0
+   ],
+   "cut": [
+    "cut",
+    2
+   ],
+   "may_change": "what changed"
+  }
+ },
+ "save": {
+  "class_type": "UnderlightKeep",
+  "inputs": {
+   "picture": [
+    "back",
+    0
+   ],
+   "cut": [
+    "cut",
+    2
+   ],
+   "filename_prefix": "underlight/sheet"
+  }
+ }
+}

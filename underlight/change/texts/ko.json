@@ -1,0 +1,19 @@
+{
+ "change.nothing": "거의 바뀌지 않았어요. 다르게 말하거나 ‘한 곳 고치기’로 그곳을 표시해 보세요.",
+ "change.all_of_it": "그림 전체가 새로 그려졌어요.",
+ "change.shade": "선은 모두 그대로예요. 일부 색이 바뀌었어요.",
+ "change.shade_of_all": "선은 모두 그대로예요. 빛과 색이 바뀌었어요.",
+ "change.here": "{where}만 새로 그렸어요. 나머지는 그대로예요.",
+ "change.here_and_shade": "{where}만 새로 그렸어요. 다른 곳은 선은 그대로이고 빛과 색이 바뀌었어요.",
+ "change.where.two": "{one}, {other}",
+ "change.where.much": "넓은 부분",
+ "change.where.top_left": "왼쪽 위",
+ "change.where.top_middle": "위쪽",
+ "change.where.top_right": "오른쪽 위",
+ "change.where.middle_left": "왼쪽",
+ "change.where.middle_middle": "가운데",
+ "change.where.middle_right": "오른쪽",
+ "change.where.bottom_left": "왼쪽 아래",
+ "change.where.bottom_middle": "아래쪽",
+ "change.where.bottom_right": "오른쪽 아래"
+}

@@ -1,0 +1,77 @@
+{
+ "id": "change_by_words",
+ "envelope": "change",
+ "place": 2,
+ "takes": {
+  "idea": "words",
+  "picture": "picture"
+ },
+ "gives": "picture",
+ "controls": [
+  {
+   "id": "may_change",
+   "kind": "choice",
+   "default": "little",
+   "options": {
+    "little": {
+     "may_change": "what changed"
+    },
+    "light": {
+     "may_change": "light and colour"
+    },
+    "all": {
+     "may_change": "everything"
+    }
+   }
+  },
+  {
+   "id": "seed",
+   "kind": "seed"
+  }
+ ],
+ "choices": [
+  {
+   "id": "moss",
+   "graph": "moss.json",
+   "model": "moss-edit",
+   "writing": "moss_change",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "cfg",
+     "low": 1.5,
+     "high": 6,
+     "step": 0.1
+    },
+    {
+     "id": "steps",
+     "low": 12,
+     "high": 40,
+     "step": 1
+    }
+   ]
+  },
+  {
+   "id": "klein",
+   "graph": "klein.json",
+   "model": "klein-4b",
+   "writing": "klein_change",
+   "smallest_card": 8,
+   "dials": [
+    {
+     "id": "steps",
+     "low": 2,
+     "high": 8,
+     "step": 1
+    }
+   ]
+  },
+  {
+   "id": "qwen",
+   "graph": "qwen.json",
+   "model": "qwen21-turbo",
+   "writing": "qwen_change",
+   "smallest_card": 8
+  }
+ ]
+}

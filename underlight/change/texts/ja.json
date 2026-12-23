@@ -1,0 +1,19 @@
+{
+ "change.nothing": "ほとんど変わっていません。言い方を変えるか、「一か所直す」で場所を示してください。",
+ "change.all_of_it": "絵ぜんぶが描き直されました。",
+ "change.shade": "線はすべてそのまま。色が一部変わりました。",
+ "change.shade_of_all": "線はすべてそのまま。光と色が変わりました。",
+ "change.here": "{where}を描き直しました。ほかはそのままです。",
+ "change.here_and_shade": "{where}を描き直しました。ほかの線はそのままで、光と色が変わりました。",
+ "change.where.two": "{one}と{other}",
+ "change.where.much": "大きな部分",
+ "change.where.top_left": "左上",
+ "change.where.top_middle": "上",
+ "change.where.top_right": "右上",
+ "change.where.middle_left": "左",
+ "change.where.middle_middle": "中央",
+ "change.where.middle_right": "右",
+ "change.where.bottom_left": "左下",
+ "change.where.bottom_middle": "下",
+ "change.where.bottom_right": "右下"
+}

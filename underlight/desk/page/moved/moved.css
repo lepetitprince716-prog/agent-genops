@@ -1,0 +1,32 @@
+.over { position: relative; height: 100%; --at: 0; overflow: hidden }
+.over > a { display: block; height: 100% }
+.over .old { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0); pointer-events: none }
+.grip { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * 100%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; border-radius: 0 }
+.grip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 20.5px; width: 3px; background: #FFFFFF; box-shadow: 0 0 5px rgb(0 0 0 / .55) }
+.grip span { position: absolute; bottom: 14px; right: 22px; padding: 3px 12px 4px; border-radius: 3px 0 0 3px; background: #FFFFFF; color: #17242A; font-size: 15px; line-height: 23px; white-space: nowrap; box-shadow: 0 1px 5px rgb(0 0 0 / .45); translate: calc(100% * (1 - min(var(--at) * 6, 1))) 0 }
+.grip:focus-visible { outline-offset: -3px }
+.glides .old { transition: clip-path .4s ease-out }
+.glides .grip { transition: left .4s ease-out }
+.runs .old { animation: back 1.5s .25s cubic-bezier(.45, 0, .3, 1) backwards }
+.runs .grip { animation: run 1.5s .25s cubic-bezier(.45, 0, .3, 1) backwards }
+@keyframes back { from { clip-path: inset(0 0 0 0) } }
+@keyframes run { from { left: 100% } }
+
+.with-words { --under: 88px; width: min(100cqw, (100cqh - var(--head) - var(--under)) * var(--ratio)) }
+.what-moved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 28px; min-height: var(--under); padding: 8px 18px 10px; font-size: 16px; line-height: 25px }
+.what-moved p { text-wrap: pretty }
+.may { align-items: center }
+.may > .quiet { margin-inline-end: 8px }
+.may .opt { height: 40px; min-width: 0; padding: 4px 12px; justify-content: center }
+.opened .what-moved { display: none }
+.opened .with-words { --under: 0px }
+@media (min-width: 761px) { .with-words { --under: 58px } }
+.tall .with-words { --under: 116px; width: min(58vw, (var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+.tall .what-moved { padding-inline: 14px; align-content: center }
+@media (min-width: 1101px) {
+  .with-words, .tall .with-words { width: calc((var(--h) - var(--head) - var(--under)) * var(--ratio)) }
+}
+@media (max-width: 560px) {
+  .with-words, .tall .with-words { width: 100cqw }
+  .what-moved { padding-inline: 12px }
+}

@@ -3,6 +3,7 @@ import sys
 from . import (
     canvas,
     cards,
+    change,
     circle,
     connect,
     desk,

@@ -10,6 +10,7 @@ import { choosePicture } from './colours/drop.js'
 import { cost, openEnvelope, pair } from './envelopes.js'
 import { comesFirst, held, toolOn } from './taking.js'
 import { act, besideSlip } from './table.js'
+import { choicesOf, pickedFor } from './moved/moved.js'
 
 const form = $('work')
 
@@ -49,7 +50,7 @@ function press() {
   if (card) {
     if (!version?.picture) return { says: say('desk.blank.pick'), go: choosePicture }
     const doing = comesFirst(card) ?? card
-    return { says: doing === card ? say('desk.draw') : doing.name, go: () => drawWith(doing, { idea: writes(doing) ? desk.next.trim() : '', model: desk.kind ?? '' }), off: writes(doing) && !desk.next.trim() }
+    return { says: doing === card ? say('desk.draw') : doing.name, go: () => drawWith(doing, { idea: writes(doing) ? desk.next.trim() : '', model: desk.kind ?? '', settings: pickedFor(doing) }), off: writes(doing) && !desk.next.trim() }
   }
   if (!version) return { says: say('desk.draw'), go: () => desk.words.trim() ? draw() : idea.text.focus() }
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
@@ -96,7 +97,7 @@ view(() => {
   head.className = `top ${['made', 'dials'].includes(kind) ? 'wraps' : ''}`
   fill(headRest, [spoken(), kind, desk.card?.id, card, tool, version?.idea, begun?.id, begun === version, Object.keys(desk.touched).length, Boolean(desk.letGo), desk.sheet?.id], () => tops(kind, card, tool, version, begun))
   before.hidden = kind !== 'hand' && kind !== 'tool'
-  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
+  fill(before, [spoken(), kind, card, tool, version?.id, tool && version?.picture, card && comesFirst(card)?.id, desk.kind, card && pickedFor(card)], () => kind === 'hand' ? taken(card, version) : kind !== 'tool' ? [] : tool === 'slipOn' ? besideSlip : h('p', { class: 'line quiet' }, toolCard(tool)?.line))
 
   const since = turnedSince(begun === version ? begun : null), prompt = since.prompt?.to ?? (since.idea ? '' : version?.prompt), who = since.prompt && since.prompt.by !== 'person' ? since.prompt.by : version?.written_by
   body.hidden = !(version && ['made', 'dials'].includes(kind) && who && prompt)
@@ -159,6 +160,7 @@ function taken(card, version) {
     h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : card.line),
     !version?.picture && h('div', { class: 'large' }, pair(card)),
     version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, one.name))),
+    ...version?.picture && !doing ? choicesOf(card) : [],
     version?.picture && !doing && cost(card)
   ]
 }
