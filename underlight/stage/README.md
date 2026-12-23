@@ -13,6 +13,7 @@ Grey shapes, jointed people, one camera, one lamp. A person pushes them about on
 | `drawing.py`, `pictures.py` | the stage without a graphics card: grey, depth, bodies, one colour each, skeletons |
 | `telling.py` | what one sees, in words, and what is probably not meant |
 | `wording.py` | the sentences for the prompt: which way large things run and what lies on what |
+| `ways.py`, `ways.json` | one way of drawing for the whole picture; a new one is a line with the words people have for it |
 | `blending.py` | Blender on this computer: found, opened, heard when somebody saves there; `solid/` uses it too |
 | `blender.py`, `in_blender.py` | the stage as a Blender file and back; the second runs inside Blender |
 | `photo.py`, `posing.py`, `graphs/pose.json` | a pose out of a photograph or a drawing |
@@ -68,8 +69,10 @@ A card of its own that begins with a certain stage adds no second room. `BEGINS`
 ## What the models do with it
 
 - Anima stands first because it kept places, poses and the height of the camera in all six test stages and is by far the smallest and quickest of the choices.
-- Words cure what strength does not. From "stone steps" alone the steps turned to face us, and the jar stood on a counter nobody had put there, at strength 1 as well. With sentences for which way things run and what lies on what, four pictures of four were right when the sentences belonged to a whole prompt. What `wording.py` adds to a bare idea is weaker: the shelf comes back to its place, but the steps still turn and a counter is still invented.
-- The fast MOSS-Image kept places, turned steps and the jar on its shelf in eight pictures of eight. From 0.8 on, clothes take over the round shoulders of the grey figures; at 0.4 people no longer keep their size.
+- Each model has a strength of its own: 0.8 for Anima, 0.5 for the fast MOSS-Image. MOSS at 0.6 and 0.7 made a dwarf of the man behind the counter, from 0.8 on clothes take over the round shoulders of the grey figures, at 0.4 people no longer keep their size. A new model gets its value in `card.json` and in its graph; page and editor read it from there.
+- Without a named way of drawing MOSS makes the room a photograph and leaves the people dolls. So the words of the desk begin with one: the person's, else that of the sheet before, else `USUAL` in `ways.py`. Gouache tore the edges of the paper in both models, ink filled Anima's shadows with black hatching.
+- Words cure what strength does not. "Stands free on open ground, rising from the lower left to the upper right" put the steps of a bare idea the right way round with Anima in seven pictures of nine. Naming a side wall built one, and "one single jar" beside the jar of the person was drawn as a second jar.
+- What words do not cure in Anima: in a kitchen or a shop she adds a counter or a third person in most pictures, and two people may change places. The fast MOSS kept places, steps and shelf in twenty pictures of twenty at 0.5, and added somebody to a talk of two in two of them.
 - A stage changed in Blender (somebody moved aside, a new pose, another lens) came back as a true picture both times.
 - Krea 2 is not offered: with a pose add-on the pictures had black blotches, with the depth picture as a reference they broke into a mosaic, and from the grey picture it did not keep the places.
 

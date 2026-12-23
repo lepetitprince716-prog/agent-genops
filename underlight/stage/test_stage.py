@@ -128,7 +128,7 @@ class SceneTest(unittest.TestCase):
             return telling.in_prompt(scene.read({"things": [{"name": "x", "at": [0, 0], **thing}], "camera": {"shows": "everything", "from": 0, "height": 1.8, **camera}}))
 
         steps = {"name": "steps 1", "shape": "stairs", "size": [2.4, 1.6, 2.7]}
-        for turn, words in ((0, "The steps face us"), (-35, "The steps rise from the lower left to the upper right, their open side towards the right edge"), (35, "rise from the lower right to the upper left, their open side towards the left edge"), (90, "seen from the side, rising to the left"), (180, "seen from behind"), (-140, "their high end nearer to us, coming down towards the left")):
+        for turn, words in ((0, "The short flight of steps faces us"), (-35, "stands free on open ground, rising from the lower left to the upper right, nothing beside it"), (35, "rising from the lower right to the upper left, nothing beside it"), (90, "seen from the side, rising to the left"), (180, "seen from behind"), (-140, "its high end nearer to us, coming down towards the left")):
             with self.subTest(turn):
                 self.assertIn(words, said({**steps, "turn": turn}))
                 self.assertIn(words, said({**steps, "turn": turn + 70}, **{"from": 70}), "it is what one sees that counts")
@@ -144,9 +144,10 @@ class SceneTest(unittest.TestCase):
                 {"name": "wall 1", "shape": "wall", "at": [0, -0.55], "size": [5, 2.8, 0.1]}, {"name": shelf, "shape": "box", "size": [1.8, 0.05, 0.3], "up": 1.45, "at": [0, -0.35]},
                 {"name": jar, "shape": "cylinder", "size": [0.14, 0.22, 0.14], "on": shelf}, {"name": child, "shape": "figure", "at": [0.4, 0.4], "turn": 180}], "camera": {"shows": "everything", "from": 0, "height": 1}}))
 
-        self.assertIn("The wall closes the picture at the back. The shelf hangs high up on the wall, straight across the picture. The jar stands on the shelf.", said("shelf", "jar", "child"))
+        self.assertIn("The wall at the back is bare, the floor before it is empty. The shelf hangs high up on the wall, straight across the picture. The jar stands on the shelf.", said("shelf", "jar", "child"))
         nameless = said("箱子 1", "圆柱 1", "人 1")
         self.assertIn("The shelf hangs high up on the wall, straight across the picture.", nameless)
+        self.assertIn("There is only one thing on the shelf.", nameless, "else it fills with jars")
         self.assertNotIn("stands on", nameless, "a thing nobody named is drawn as one more of what the person did name")
         self.assertNotIn("One ", nameless, "the person has named the shelf already, and one more is a second shelf")
         plank = {"name": "箱子 1", "shape": "box", "size": [4, 0.08, 0.4], "up": 1.2}

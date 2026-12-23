@@ -7,7 +7,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 _WAYS: dict[str, str] = json.loads(Path(__file__).with_name("ways.json").read_text(encoding="utf-8"))
-USUAL = "An illustration in ink and gouache with slightly grainy colour"
+USUAL = "A hand-painted illustration in soft colours"
+"""Both models keep people and room in one hand with it. Gouache tears the edges of the paper, ink hatches the shadows black."""
 _A_THING = re.compile(r"\b(hold(s|ing)?|hang(s|ing)?|read(s|ing)?|on the wall)\b|[挂掛拿抱读讀翻読持飾]|看着|看著|들고|걸려|읽", re.IGNORECASE)
 """Beside these words a painting or a comic is something in the picture."""
 

@@ -14,6 +14,7 @@ _LARGE, _LONG, _WIDE, _BENCH = 1.2, 1.5, 0.25, 2.6
 _MOST = 5
 _PEOPLE = {"man", "woman", "girl", "boy", "child", "baby"}
 _NAME = r"[A-Za-z][A-Za-z' -]*"
+_FLIGHT, _FEW = "flight of steps", "short flight of steps"
 _SOME, _COUNT = "One of them", ("two", "three", "four", "several")
 
 
@@ -25,10 +26,11 @@ def things_in_words(stage: Stage, shares: dict[str, float]) -> str:
     builds = [one.thing.build for one in standing.values() if one.thing.person]
     nouns = {name: _somebody(one.thing, builds) if one.figure else _noun(one.thing, carried.get(name.casefold()), _before_a_wall(one, standing)) for name, one in seen.items()}
     often = [*nouns.values()]
+    clear = all(one.figure or one.thing.shape == "wall" or one.thing.on or one.foot[1] > 0.4 for one in standing.values())
     lines = []
     for name in sorted(seen, key=lambda name: -shares[name]):
         one, noun = seen[name], nouns[name]
-        how = "" if one.figure or not noun else _wall(stage, one) if one.thing.shape == "wall" else _how(stage, one, standing)
+        how = "" if one.figure or not noun else _wall(stage, one, clear) if one.thing.shape == "wall" else _how(stage, one, standing)
         if how:
             if _many(noun):
                 how = re.sub(r"^(stand|hang|run|close|rise|face|come)s", r"\1", re.sub(r"^is ", "are ", how)).replace(" its ", " their ")
@@ -37,10 +39,12 @@ def things_in_words(stage: Stage, shares: dict[str, float]) -> str:
     for name, one in seen.items():
         under = next((other for other in seen if other.casefold() == one.thing.on.casefold()), "") if one.thing.on else ""
         noun = nouns[name]
+        if under and not noun and nouns[under] == "shelf" and sum(other.thing.on.casefold() == under.casefold() for other in seen.values()) == 1:
+            lines.append("There is only one thing on the shelf")
         if not under or not noun or not nouns[under]:
             continue
         does = "sit" if one.figure and one.thing.rests == "seat" else "stand"
-        what = noun, does, _called(nouns[under], often)
+        what = noun, does, _called("steps" if nouns[under] in (_FLIGHT, _FEW) else nouns[under], often)
         lying[what] = lying.get(what, 0) + 1
     for (noun, does, on), count in lying.items():
         if count == 1:
@@ -88,11 +92,10 @@ def _stairs(stage: Stage, one: Placed) -> str:
     if abs(turned) > 110:
         return f"is seen from behind at an angle, its high end nearer to us, coming down towards the {'left' if turned < 0 else 'right'}"
     to = "right" if top[0] > foot[0] else "left"
-    side = "right" if turned < 0 else "left"
     if 70 < abs(turned) < 110:
         return f"is seen from the side, rising to the {to}"
-    rises = f"rises from the {'lower ' if top[1] < foot[1] else 'upper '}{'left' if to == 'right' else 'right'} to the {'upper' if top[1] < foot[1] else 'lower'} {to}"
-    return f"{rises}, its open side towards the {side} edge"
+    rises = f"rising from the {'lower ' if top[1] < foot[1] else 'upper '}{'left' if to == 'right' else 'right'} to the {'upper' if top[1] < foot[1] else 'lower'} {to}"
+    return f"stands free on open ground, {rises}, nothing beside it"
 
 
 def _where(stage: Stage, one: Placed) -> str:
@@ -100,13 +103,13 @@ def _where(stage: Stage, one: Placed) -> str:
     return "" if one.thing.shape == "wall" or 0.3 < middle < 0.7 else f" on the {'left' if middle < 0.5 else 'right'}"
 
 
-def _wall(stage: Stage, one: Placed) -> str:
+def _wall(stage: Stage, one: Placed, clear: bool) -> str:
     opening = one.thing.window
     has = "" if not opening else ", with an open doorway in it" if opening[2] < 0.1 else ", with one window in it"
     turned = (one.thing.turn - looks_from(stage.camera) + 90) % 180 - 90
     middle = _spots(stage, one.middle[None])[0]
     if abs(turned) < 50:
-        return f"closes the picture at the back{has}"
+        return f"at the back is bare{has}{', the floor before it is empty' if clear else ''}"
     return f"runs along the {'left' if middle[0] < 0.5 else 'right'} side{has}"
 
 
@@ -155,7 +158,7 @@ def _noun(thing: Thing, on_it: Placed | None, by_a_wall: bool) -> str:
         if on_it is not None and on_it.figure and on_it.thing.rests == "seat":
             return "low wall" if long > _BENCH else "long bench" if long > _LARGE else ""
         return "long counter" if 0.75 <= high <= 1.3 and long > _LARGE and long > _LONG * min(wide, deep) else ""
-    return {"stairs": "steps", "table": "table", "wall": "wall"}.get(thing.shape, "")
+    return {"stairs": _FEW if high < 2.6 else _FLIGHT, "table": "table", "wall": "wall"}.get(thing.shape, "")
 
 
 def _called(noun: str, often: list[str]) -> str:
@@ -164,4 +167,4 @@ def _called(noun: str, often: list[str]) -> str:
 
 
 def _many(noun: str) -> bool:
-    return noun[0].islower() and noun.endswith("s") and not noun.endswith("ss")
+    return noun[0].islower() and noun.endswith("s") and not noun.endswith("ss") and noun not in (_FLIGHT, _FEW)
