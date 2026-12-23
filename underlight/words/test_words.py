@@ -188,6 +188,9 @@ class English(unittest.TestCase):
     def test_people_who_each_do_something_are_put_into_english_one_after_the_other(self):
         said, asked = self.said("爷爷在下棋，妈妈在唱歌", " Grandfather is playing Chinese chess\n", " Mother is singing\n")
         self.assertEqual((said, len(asked)), ("Grandfather is playing Chinese chess, mother is singing", 2))
+        said, asked = self.said("할아버지는 장기 두고 할머니는 뒤에서 부채질해 줌", " Grandfather is playing Korean chess\n", " Grandmother is fanning with a hand fan from behind\n")
+        self.assertEqual((said, len(asked)), ("Grandfather is playing Korean chess, grandmother is fanning with a hand fan from behind", 2))
+        self.assertEqual(len(self.said("여동생은 폰만 보고 있음", " A little sister is looking only at a phone\n")[1]), 1)
 
     def test_letters_without_a_known_word_are_not_made_into_a_picture(self):
         for words in ("啊呜咕噜叽里呱啦嘎嘣脆噗噗", "あぱぱぱ ふにゃふにゃ ぬぬぬ", "ㅁㄴㅇㄹ 뷁숑 ㅋㅋㅋㅋ"):

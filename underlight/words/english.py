@@ -19,6 +19,7 @@ _LONG = 70
 _LONG_IN_LETTERS = 200
 _SENTENCE = re.compile(r"(?<=[。！？!?\n؟।۔])\s*|(?<=[다요죠까]\.)\s+|(?<=[a-z\u00df-\u1cff]{2}\.)\s+")
 _CLAUSE = re.compile(r"[，、；;,\n]\s*|(?<=[。！？!?])\s*")
+_AND_THEN = re.compile(r"(?<=[\uac00-\ud7af]고) (?!있|싶|나서|는 )")
 _ENDS = "。．.,，、；;：: \n"
 _COUNTED = {"1": ("one", "a", "an"), "2": ("two", "pair", "couple"), "3": ("three",), "4": ("four",), "5": ("five",), "6": ("six",), "7": ("seven",), "8": ("eight",), "9": ("nine",), "10": ("ten",), "11": ("eleven",), "12": ("twelve", "dozen")}
 _QUOTED = re.compile(r"[\"“「『']([^\"“”「」『』\n]*)[\"”」』']")
@@ -122,9 +123,22 @@ def _from_another(words: str, ask: Ask) -> str:
 
 def _ways(words: str) -> tuple[Callable[[str, Known, Ask], str | None], ...]:
     """Where several people each do something of their own, one long answer mixes up who does what."""
-    busy = [clause for clause in _CLAUSE.split(words) if any({*english.split()} & _PEOPLE for _, english in known_words(clause))]
+    busy = [clause for clause in _clauses(words) if _has_people(clause)]
     whole = (_as_it_is, _with_english_words_in_it)
     return (_clause_by_clause, *whole) if len(busy) > 1 else (*whole, _clause_by_clause)
+
+
+def _clauses(words: str) -> list[str]:
+    """`할아버지는 장기 두고 할머니는 부채질해 줌`: Korean joins what two people do without any sign between them."""
+    clauses = []
+    for clause in filter(None, _CLAUSE.split(words)):
+        parts = _AND_THEN.split(clause)
+        clauses += parts if all(map(_has_people, parts)) else [clause]
+    return clauses
+
+
+def _has_people(words: str) -> bool:
+    return any({*english.split()} & _PEOPLE for _, english in known_words(words)) or bool(names(words))
 
 
 def _only_word(words: str) -> str:
@@ -145,7 +159,7 @@ def _with_english_words_in_it(words: str, lost: Known, ask: Ask) -> str | None:
 
 
 def _clause_by_clause(words: str, _: Known, ask: Ask) -> str | None:
-    clauses = [clause for clause in _CLAUSE.split(words) if clause.strip(_ENDS)]
+    clauses = [clause for clause in _clauses(words) if clause.strip(_ENDS)]
     if len(clauses) < 2:
         return None
     first, *more = (ask(_asked(clause), _room(clause)).split("\n")[0].strip(_ENDS) for clause in clauses)
