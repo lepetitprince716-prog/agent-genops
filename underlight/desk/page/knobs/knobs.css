@@ -17,7 +17,7 @@
 .knob-top:has(.knob-why:not([hidden])) .knob-title { flex: 0 1 6.2em }
 .knob-why { flex: 1 1 0; min-width: 7em; margin-inline-start: auto; font-size: 14px; line-height: 18px; max-height: 36px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--knob-quiet); text-align: end; text-wrap: balance; overflow-wrap: anywhere }
 .knob-value { flex: none; display: flex; justify-content: flex-end; align-items: center; min-width: 76px; height: 38px; padding: 0 8px; border-radius: 2px; background: var(--field); font-size: 29px; font-weight: 400; line-height: 38px; cursor: text }
-.knob-top > .knob-value:nth-last-child(1):is(.knob-name + *, .knob-title + *) { margin-inline-start: auto }
+.knob-top > .knob-value:is(.knob-name + *, .knob-title + *, .knob-why[hidden] + *, .knob-why[hidden] + .knob-five[hidden] + *) { margin-inline-start: auto }
 .knob-value input { height: 38px; line-height: 38px; padding-bottom: 2px !important; text-align: end; font-variant-numeric: tabular-nums; user-select: text }
 .knob-panel input:hover:not(:focus), .knob-value:hover:not(:focus-within) { box-shadow: 0 2px 0 var(--knob-tick) }
 .knob-value input:hover { box-shadow: none !important }
