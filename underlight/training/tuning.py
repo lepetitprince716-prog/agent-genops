@@ -11,6 +11,8 @@ from .trainers import about, old_settings, whole_looks
 from .trainers.about import About
 from .values import WORDS, Word, with_changes
 
+_LISTED = 60
+
 
 @operation(writes=True, offline=True)
 def train_recipe(
@@ -19,7 +21,7 @@ def train_recipe(
     change: Annotated[dict[str, Any], 'New values by name, for example {"looks": 20}. null gives one back to the recipe. Only before something was learnt.'] = {},
     trainer: Annotated[str, "Who is to train, as train_ways names it under `trainer`. auto: the best one, as without a choice."] = "",
     folder: Annotated[str, "Where the person's own copy of a trainer lies. Leave empty for the one fetched by us."] = "",
-    like: Annotated[str, "Full path of a settings file from an earlier training (.toml, .json, .yaml). Its values are taken over, and what has no counterpart here is listed."] = "",
+    like: Annotated[str, "Full path of a settings file from an earlier training (.toml, .json, .yaml). Its values are taken over; the answer says under `like` what became of each, what was changed, and what has no counterpart. Tell the person what differs."] = "",
 ) -> Answer:
     """Every setting of a training with its reason, beside the values of the recipe as it is shipped, and change some of them or the trainer. Nothing here has to be touched: change one thing at a time, and only for a reason."""
     job = state.read(call, training)
@@ -31,20 +33,29 @@ def train_recipe(
     who, recipe = ways.first(call, job), Recipe(**job.recipe)
     size = ways.card_size(job) or recipe.smallest_card
     shipped = recipe.shipped(size, who.name)
-    old = old_settings.read(choosing.file_at(like), about.everyone(state.home(call)), job.a_look) if like else None
+    old = old_settings.read(choosing.file_at(like), about.everyone(state.home(call)), job.a_look, job.repeats, shipped.get("batch", 1)) if like else None
+    # What a trainer is not told, it does not do. Only the recipe would.
+    off = {name: WORDS[name].plain for name, value in shipped.items() if WORDS[name].plain not in (None, value) and name not in {*old.taken, *old.refused, *old.unknown}} if old else {}
     if old:
-        change = {**old.taken, **change}
+        change = {**off, **old.taken, **change}
     if change:
         job = _changed(call, job, values=with_changes(shipped, job.values, {_ours(name, who): value for name, value in change.items()}))
     now = ways.values_of(job, who.name, size)
     steps, apart = recipe.steps(job.a_look, now)
-    came = {"like": {"written_for": old.trainer, "taken": old.taken, "not_taken": old.refused, "no_counterpart": sorted(old.strange)[:60]}} if old else {}
+    came = {"like": _came(old, off, [name for name in now if name not in {*change, *old.refused, *job.values}])} if old else {}
     return Answer({
         **came,
         "training": job.id, "trainer": who.name, "folder": (job.hands or {}).get("folder", ""), "chosen": job.hands is not None,
         "rows": [_row(call, name, now[name], shipped.get(name), who, may_change) for name in WORDS if name in now], "steps": steps, "save_every": apart, "sum": _sum(call, job, recipe, who, now), "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{recipe.id}"), "can_change": may_change,
         "more": {name: {**_allowed(word), "why": call.say(f"training.why.{name}")} for name, word in WORDS.items() if name not in now},
     })
+
+
+def _came(old: old_settings.Read, off: dict[str, Any], recipes: list[str]) -> dict[str, Any]:
+    """What became of an old file. What was changed or left out is said in every case, the rest only where there is something."""
+    strange, more = sorted(old.strange), len(old.strange) - _LISTED
+    known = {"steps_then": old.steps, "changed": old.changed, "off": sorted(off), "did_not_count": old.idle, "not_there": old.not_there, "from_the_recipe": recipes}
+    return {"written_for": old.trainer, "taken": old.taken, "not_taken": old.refused, "no_counterpart": strange[:_LISTED] + ([f"+{more}"] if more > 0 else []), **{name: value for name, value in known.items() if value}}
 
 
 def _changed(call: Call, job: state.Training, **known: Any) -> state.Training:
@@ -110,8 +121,9 @@ def _name_of(name: str, trainer: About) -> str:
         return "" if target.endswith("[]") else _last(target)
     if found := _holds(trainer.writes, f"{{{name}}}"):
         return _last(found)
-    if also := [word for word, ours in trainer.also.items() if ours == name]:
-        return also[-1]
+    in_steps = {_last(_holds(trainer.writes, hole)) for hole in ("{steps}", "{save_every}")}
+    if also := [word for word in trainer.also.get(name, []) if word not in in_steps]:
+        return also[0]
     return _last(_holds(trainer.writes, "{save_every}")) if name == "save_after_looks" else ""
 
 

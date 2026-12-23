@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
-from . import state
+from . import beside, state
 from .files import read_json
 
 if TYPE_CHECKING:
@@ -71,6 +71,7 @@ def _told(call: Call, job: state.Training, place: Path, found: list[looking_over
         "doubtful": [{"number": n, "kept": job.picture(n).kept, "why": " ".join(call.say(f"training.found.{f.code}", like=f.like) for f in reasons[n])} for n in here if n in reasons],
         "doubtful_in_all": len(reasons), "page": page, "pages": max(1, -(-len(numbers) // _A_SHEET)),
     }
+    result |= beside.uneven(job)
     if here and may_show(call, job):
         result["pictures"] = [_sheet(job, place, reasons, here, f"check-{'all' if everything else 'doubtful'}-{page}.jpg")]
     if job.looked_over:

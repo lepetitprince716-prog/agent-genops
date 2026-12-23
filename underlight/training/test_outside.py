@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from underlight.hub.troubles import Trouble
-from underlight.training import bringing_back, card, choosing, comparing, keeping, layers, recipes, running, state, taking_out, tuning
+from underlight.training import bringing_back, card, checking, choosing, comparing, keeping, layers, on_the_page, recipes, running, state, taking_out, tuning, values
 from underlight.training.test_training import Home, drawing, header_of
 from underlight.training.trainers import about, old_settings
 
@@ -76,6 +76,17 @@ class Recognised(unittest.TestCase):
         self.assertEqual(self.read({"diffusion_model.layers.0.proj.q.lokr_w1": [4, 4], "diffusion_model.layers.0.proj.q.lokr_w2": [9, 9]}, "house.safetensors").network, "lokr")
         self.assertEqual(self.read(anima(), "my style 3.safetensors", {"training_info": '{"step": 30}'}).step, 30)
 
+    def test_a_look_at_all_pictures_is_not_taken_for_a_step(self):
+        for name, notes, told in (("style-000002.safetensors", {}, (0, 2)), ("epoch-3.safetensors", {}, (0, 3)), ("style-000002.safetensors", {"ss_steps": "80", "ss_epoch": "2"}, (80, 2)), ("style_000000500.safetensors", {}, (500, 0)), ("ink-2026-12-23_13-08-06-save-14-0-14.safetensors", {}, (14, 0))):
+            found = self.read(anima(), name, notes)
+            self.assertEqual((found.step, found.epoch), told, name)
+        folder = lora(self.base / "epoch12" / "adapter_model.safetensors", anima())
+        self.assertEqual((layers.read(folder).step, layers.read(folder).epoch), (0, 12))
+
+    def test_only_who_says_so_is_named_as_the_trainer(self):
+        for notes, name in (({}, ""), ({"software": '{"name": "ai-toolkit"}'}, "ai-toolkit"), ({"modelspec.implementation_version": "sd-scripts/0128ca"}, "sd-scripts"), ({"software": "[1"}, "")):
+            self.assertEqual(self.read(anima(), notes=notes).trainer, name)
+
     def test_what_could_run_is_broken_or_no_style_is_refused(self):
         whole = lora(self.base / "cut.safetensors", anima())
         whole.write_bytes(whole.read_bytes()[:-3])
@@ -133,6 +144,21 @@ class Back(Home):
             lora(there / folder / "adapter_model.safetensors", anima(), fill=number)
         told = bringing_back.train_bring_back(self.call, [str(self.base / "result")]).result
         self.assertEqual([(v["file"], v["step"]) for v in told["versions"]], [("step12/adapter_model.safetensors", 12), ("step24/adapter_model.safetensors", 24)])
+
+    def test_files_that_name_no_training_get_one_and_the_answer_says_what_is_missing(self):
+        waiting, there = self.job(), self.base / "alone"
+        lora(there / "ink-000001.safetensors", anima(), fill=1)
+        lora(there / "ink-000002.safetensors", anima(), fill=2)
+        lora(there / "older" / "one.safetensors", anima(), fill=3)
+        told = bringing_back.train_bring_back(self.call, [str(there)]).result
+        notes = " ".join(told["notes"])
+        for part in (waiting.id, "trigger", "older"):
+            self.assertIn(part, notes)
+        self.assertEqual([(v["step"], v["epoch"]) for v in told["versions"]], [(None, 1), (None, 2)])
+        self.assertNotIn("trained_with", told)
+        named = bringing_back.train_bring_back(self.call, [str(there / "ink-000001.safetensors")], waiting.id).result
+        self.assertNotIn("notes", named)
+        self.assertNotIn("1 versions", named["say"])
 
     def test_a_training_that_ran_here_is_not_changed(self):
         job, file = self.finished(), lora(self.base / "a.safetensors", anima())
@@ -225,12 +251,29 @@ class Out(Home):
         self.assertIn("Copy the folder result back", yes.stdout)
         made = (out / "result" / "style-step00000004.safetensors").stat().st_mtime_ns
         self.assertEqual((run().returncode, (out / "result" / "style-step00000004.safetensors").stat().st_mtime_ns), (0, made), "what is done is not done again")
+        self.assertIn("Nothing is training", run("stop").stdout)
         again = run("again", stdin=subprocess.DEVNULL)
         self.assertEqual(again.returncode, 0, "nothing is fetched twice, so nothing is asked: " + again.stdout + again.stderr)
-        (out / "trainer" / "library.py").write_text("raise SystemExit('no memory')")
+        self.assertTrue((out / "result-1" / "style-step00000004.safetensors").is_file(), "what was trained before is kept")
+        whole = (out / "trainer" / "anima_train_network.py").read_text(encoding="utf-8")
+        (out / "trainer" / "anima_train_network.py").write_text(whole + "raise SystemExit('no memory')\n", encoding="utf-8")
         self.assertEqual(run("again").returncode, 1)
-        back = bringing_back.train_bring_back(self.call, [str(out / "result")]).result
-        self.assertEqual((back["training"], back["versions"][0]["step"]), (job.id, 4))
+        (out / "trainer" / "anima_train_network.py").write_text(whole, encoding="utf-8")
+        kept = run()
+        self.assertEqual((kept.returncode, "bash start.sh again" in kept.stdout, "trained trainer" in kept.stdout), (1, True, False), "it cannot go on, so it does not begin anew unasked")
+        alone = Path(shutil.copytree(out / "result", self.base / "carried" / "result"))
+        back = bringing_back.train_bring_back(self.call, [str(alone)]).result
+        self.assertEqual((back["training"], back["versions"][0]["step"], back["trained_with"]), (job.id, 4, "sd-scripts"))
+        shutil.move(state.folder(self.call, job.id), self.base / "gone")
+        other = bringing_back.train_bring_back(self.call, [str(alone)]).result
+        self.assertEqual((other["name"], state.read(self.call, other["training"]).trigger, "notes" in other), (job.name, job.trigger, False), "on a computer that never saw it")
+
+    def test_the_page_says_where_it_goes_on_after_an_early_end(self):
+        job = self.job()
+        for trainer, says in (("sd-scripts", "from the first step"), ("OneTrainer", "from what it saved last")):
+            out = Path(self.out(job, trainer=trainer)["folder"])
+            self.assertIn(says, (out / "README.txt").read_text(encoding="utf-8"))
+        self.assertIn('"continue_last_backup": true', (out / "settings" / "config.json").read_text(encoding="utf-8"))
 
 
 class Beside(Home):
@@ -258,6 +301,19 @@ class Beside(Home):
         self.assertEqual(ran.run.total, 24 * 6)
         self.assertEqual(len(list((state.folder(self.call, job.id) / "run" / "pictures").glob("0004*.txt"))), 3)
 
+    def test_a_line_that_cannot_be_read_and_folders_that_count_are_told(self):
+        there = self.base / "set"
+        for number, folder in enumerate(("10_ink", "3_sketch", "3_sketch"), 1):
+            (there / folder).mkdir(parents=True, exist_ok=True)
+            drawing(number).save(there / folder / f"{number}.png")
+        (there / "3_sketch" / "metadata.jsonl").write_text('{"file_name": "2.png", "text": "boat, lake, day, cloudy"\n\n{"file_name": "3.png", "text": "train, bridge, river, dusk"}\n', encoding="utf-8")
+        told = self.begun(there)
+        self.assertEqual((told["descriptions_taken_over"], told["pictures_in_one_look"], told["looks_by_folder"]), (1, 16, {"10_ink": 10, "3_sketch": 3}))
+        self.assertEqual([one["file"] for one in told["not_taken"]], ["metadata.jsonl"])
+        self.assertRegex(told["not_taken"][0]["why"], r"\b1\b")
+        self.assertEqual(checking.train_check(self.call, told["training"]).result["looks_by_folder"], {"10_ink": 10, "3_sketch": 3})
+        self.assertEqual(on_the_page.open_training(self.call, told["training"]).result["refused"][0]["file"], "metadata.jsonl")
+
     def test_one_folder_that_repeats_everything_changes_nothing(self):
         (self.base / "20_ink").mkdir()
         for number in (1, 2):
@@ -282,6 +338,95 @@ class Beside(Home):
         with self.assertRaises(Trouble) as caught:
             old_settings.read(there / "else.json", about.everyone(), 10)
         self.assertEqual(caught.exception.code, "training_settings_unknown")
+
+
+
+class Before(Home):
+    """Settings files of earlier trainings."""
+
+    def old(self, text: str, job=None, recipe="illustrious-style", pictures=20, name="old.toml", **beside):
+        if job is None:
+            job = self.job(pictures)
+            job = state.save(state.folder(self.call, job.id), replace(job, recipe=recipes.recipes()[recipe].told()))
+        self.asked = job
+        (self.base / name).write_text(text, encoding="utf-8")
+        for file, inside in beside.items():
+            (self.base / f"{file}.toml").write_text(inside, encoding="utf-8")
+        with mock.patch.object(card, "memory", lambda: card.Memory(16384, 15000)):
+            told = tuning.train_recipe(self.call, job.id, like=str(self.base / name)).result
+        return told, told["like"], {row["name"]: row["value"] for row in told["rows"]}
+
+    def test_a_value_that_happens_to_be_the_recipes_stays_when_another_moves(self):
+        for told in (self.old("network_dim = 64\nnetwork_alpha = 16\n"), None):
+            if told is None:
+                with mock.patch.object(card, "memory", lambda: card.Memory(16384, 15000)):
+                    by_hand = tuning.train_recipe(self.call, state.new(self.call, "x", "style", recipes.recipes()["illustrious-style"].told(), "x").id, {"rank": 64, "alpha": 16}).result
+                told = by_hand, None, {row["name"]: row["value"] for row in by_hand["rows"]}
+            self.assertEqual((told[2]["rank"], told[2]["alpha"]), (64, 16))
+        self.assertEqual(values.with_changes({"rank": 32, "alpha": 16}, {"rank": 64, "alpha": 16}, {"rank": None}), {}, "with the rank given back nothing is the person's own")
+
+    def test_which_of_two_lengths_counted(self):
+        told, like, _ = self.old('{"network_dim": 8, "epoch": 10, "max_train_epochs": 0, "max_train_steps": 1600, "save_every_n_epochs": 2, "train_batch_size": 4, "gradient_accumulation_steps": 2}', name="kohya.json", pictures=80)
+        self.assertEqual((told["steps"], like["steps_then"], like["did_not_count"]), (1600, 1600, {"epoch": 10}))
+        told, like, _ = self.old("network_dim = 8\nmax_train_epochs = 10\nmax_train_steps = 1600\n")
+        self.assertEqual((told["steps"], like["did_not_count"]), (200, {"max_train_steps": 1600}))
+
+    def test_repeats_of_the_old_list_or_of_the_folders_belong_to_an_old_epoch(self):
+        listed = "[[datasets]]\nbatch_size = 1\n[[datasets.subsets]]\nimage_dir = 'D:/x'\nnum_repeats = 10\n"
+        told, like, _ = self.old('network_dim = 8\nmax_train_epochs = 10\nsave_every_n_epochs = 2\ndataset_config = "D:/x/listed.toml"\n', listed=listed)
+        self.assertEqual((told["steps"], told["save_every"], like["steps_then"], like["taken"]["looks"]), (2000, 400, 2000, 100))
+        job = self.job(20)
+        job = state.save(state.folder(self.call, job.id), replace(job, recipe=recipes.recipes()["illustrious-style"].told(), pictures=tuple(replace(p, repeats=10) for p in job.pictures)))
+        told, like, _ = self.old('{"network_dim": 8, "epoch": 10, "save_every_n_epochs": 2, "max_train_steps": 0, "train_batch_size": 4, "gradient_accumulation_steps": 2}', job, name="kohya.json")
+        self.assertEqual((told["steps"], like["steps_then"]), (250, 250))
+
+    def test_more_looks_than_can_be_set_and_a_list_that_is_gone_are_said(self):
+        _, like, now = self.old('network_dim = 8\nmax_train_epochs = 900\ndataset_config = "D:/x/gone.toml"\n')
+        self.assertEqual((now["looks"], like["changed"]["looks"], like["not_there"]), (200, "900", ["gone.toml"]))
+        self.assertIn("batch", like["from_the_recipe"])
+
+    def test_the_learning_rate_that_the_drawing_part_really_had(self):
+        _, like, now = self.old("network_dim = 8\nlearning_rate = 1e-4\nunet_lr = 4e-4\n")
+        self.assertEqual((now["learning_rate"], like["did_not_count"]), (4e-4, {"learning_rate": 1e-4}))
+        self.assertEqual(self.old('{"network_dim": 8, "learning_rate": 0.0001, "unet_lr": 0}', name="k.json")[2]["learning_rate"], 1e-4)
+
+    def test_kinds_of_network_and_their_small_filters(self):
+        window = '{"LoRA_type": "%s", "network_dim": 8, "network_alpha": 4, "conv_dim": 6, "conv_alpha": 3, "lr_warmup": 10, "lr_warmup_steps": 0}'
+        for kind, network, conv in (("Standard", "lora", 0), ("Kohya LoCon", "lora", 6), ("LyCORIS/LoHa", "loha", 6), ("Kohya LoKr", "lokr", 6)):
+            _, like, now = self.old(window % kind, name="k.json")
+            self.assertEqual((like["taken"]["network"], now["network"], now["conv_rank"], now["warmup"], like["not_taken"]), (network, network, conv, 0.1, {}), kind)
+            self.assertEqual("conv_dim" in like.get("did_not_count", {}), not conv)
+        self.assertEqual(self.old(window % "LyCORIS/iA3", name="k.json")[1]["not_taken"], {"network": "LyCORIS/iA3"})
+        self.assertEqual(self.old('network_dim = 8\nnetwork_module = "lycoris.kohya"\nnetwork_args = ["algo=loha", "conv_dim=2"]\n')[2]["network"], "loha")
+        self.assertEqual(self.old('network_dim = 8\nnetwork_module = "networks.dylora"\n')[1]["not_taken"], {"network": "networks.dylora"})
+
+    def test_what_the_file_is_silent_about_was_off(self):
+        _, like, now = self.old("network_dim = 8\n")
+        self.assertEqual((now["conv_rank"], now["min_snr"], now["gather"], now["batch"]), (0, 0, 1, 1))
+        self.assertEqual(like["off"], ["batch", "conv_alpha", "conv_rank", "gather", "min_snr", "noise_offset"])
+        self.assertLessEqual({"scheduler", "learning_rate"}, set(like["from_the_recipe"]))
+
+    def test_two_sides_become_one_with_as_many_pixels(self):
+        _, like, now = self.old("network_dim = 8\n[[datasets]]\nresolution = [896, 1152]\n")
+        self.assertEqual((now["resolution"], like["changed"]["resolution"]), (1024, "896, 1152"))
+
+    def test_the_forms_other_trainers_write(self):
+        # A .yaml may be written like JSON as well, and this one needs no reader that may be missing.
+        process = {"type": "sd_trainer", "network": {"type": "lora", "linear": 24, "linear_alpha": 12}, "save": {"save_every": 250}, "datasets": [{"folder_path": "D:/x", "resolution": [512, 768, 1024], "num_repeats": 3}], "train": {"steps": 2000, "batch_size": 1, "lr": 2e-4, "optimizer": "adamw8bit"}}
+        told, like, now = self.old(json.dumps({"job": "extension", "config": {"process": [process]}}), recipe="anima-style", name="old.json")
+        self.assertEqual((like["written_for"], now["rank"], now["alpha"], now["learning_rate"], now["resolution"], told["steps"], like["changed"]), ("ai-toolkit", 24, 12, 2e-4, 1024, 2000, {"resolution": "512, 768, 1024"}))
+        window = {"__version": 14, "training_method": "LORA", "lora_rank": 24, "lora_alpha": 12.0, "learning_rate": 1e-4, "learning_rate_warmup_steps": 100, "learning_rate_scheduler": "COSINE", "optimizer": {"optimizer": "ADAMW_8BIT"}, "batch_size": 2, "gradient_accumulation_steps": 2,
+                  "epochs": 40, "save_every": 5, "save_every_unit": "EPOCH", "resolution": "768,1024", "loss_weight_fn": "CONSTANT", "loss_weight_strength": 5.0, "ema": "OFF", "ema_decay": 0.999, "concepts": [{"path": "D:/x", "balancing": 2.0, "balancing_strategy": "REPEATS"}]}
+        told, like, now = self.old(json.dumps(window), name="one.json")
+        self.assertEqual((like["written_for"], now["rank"], now["alpha"], now["looks"], now["save_after_looks"], now["warmup"], now["resolution"], now["min_snr"], now.get("average", 0), told["steps"]), ("OneTrainer", 24, 12, 80, 10, 50, 1024, 0, 0, 400))
+        self.assertEqual(self.old(json.dumps({**window, "loss_weight_fn": "MIN_SNR_GAMMA", "save_every_unit": "MINUTE"}), name="one.json")[2]["min_snr"], 5)
+
+    def test_a_rank_out_of_reach_and_a_list_of_pictures_are_not_taken_for_something_unknown(self):
+        self.assertEqual(self.old('network_module = "networks.lora"\nnetwork_dim = 256\nlearning_rate = 1e-4\n')[1]["not_taken"], {"rank": "256"})
+        for text, code in (("[[datasets]]\nresolution = 1024\nbatch_size = 2\n[[datasets.subsets]]\nimage_dir = 'D:/x'\nnum_repeats = 2\n", "training_settings_pictures"), ("colour = 2\n", "training_settings_unknown")):
+            with self.assertRaises(Trouble) as caught:
+                self.old(text)
+            self.assertEqual((caught.exception.code, caught.exception.repairs[0].do), (code, "train_recipe"))
 
 
 if __name__ == "__main__":

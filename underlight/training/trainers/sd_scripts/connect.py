@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -11,6 +12,7 @@ from typing import Any
 from ...files import read_json, write_json
 from .. import Plan, Seen, hearing
 
+_KINDS = {"standard": "lora", "anima": "lora", "lora": "lora", "locon": "lora", "loha": "loha", "lokr": "lokr", "diag-oft": "oft", "oft": "oft"}
 _ENDED = {"finished": "finished", "stopped": "stopped", "failed": "failed", "interrupted": "stopped", "aborted": "failed"}
 
 
@@ -29,6 +31,37 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         write_json(Path(plan.here) / "shows.json", plan.shows)
         settings |= {"sample_prompts": f"{plan.here}/shows.json".replace("\\", "/"), "sample_every_n_steps": plan.save_every, "sample_at_first": not plan.resume}
     return files
+
+
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The window of kohya_ss saves everything it shows, also what the chosen kind has no use for. LyCORIS is one program with many kinds."""
+    told, idle = dict(told), {}
+    where = {name.split(".")[-1]: name for name in told}
+    arguments = told.get(where.get("network_args", ""), [])
+    arguments = arguments.split() if isinstance(arguments, str) else list(arguments)
+    if window := told.pop("LoRA_type", None):
+        kind = _KINDS.get(window.split("/")[-1].removeprefix("Kohya ").lower())
+        filters = {name: told.pop(name) for name in ("conv_dim", "conv_alpha") if name in told}
+        if window in ("Standard", "Anima") or not kind:
+            idle |= filters
+        else:
+            arguments += [f"{name}={value}" for name, value in filters.items()]
+        told["network"] = kind or window
+        if told.get("seed") == 0:
+            idle["seed"] = told.pop("seed")
+        percent, steps = (float(told.get(name) or 0) for name in ("lr_warmup", "lr_warmup_steps"))
+        told.pop("lr_warmup", None)
+        if percent and steps:
+            idle["lr_warmup"] = percent
+        elif percent:
+            told["lr_warmup_steps"] = percent / 100
+    elif module := str(told.get(where.get("network_module", ""), "")):
+        algo = next((text.split("=", 1)[1].strip("\"'") for text in arguments if text.startswith("algo=")), "lora")
+        name = algo if module == "lycoris.kohya" else "lora" if re.fullmatch(r"networks\.lora(_(?!fa)\w+)?", module) else module.removeprefix("networks.")
+        told["network"] = _KINDS.get(name, algo if module == "lycoris.kohya" else module)
+    if arguments:
+        told[where.get("network_args", "network_args")] = [text for text in arguments if not text.startswith("algo=")]
+    return told, idle
 
 
 def _run(place: Path, part: int) -> Path:

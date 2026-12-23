@@ -26,12 +26,37 @@ def prepare(plan: Plan, files: dict[str, Any]) -> dict[str, Any]:
         told["loss_weight_fn"] = "MIN_SNR_GAMMA"
     if "ema_decay" in told:
         told |= {"ema": "GPU", "ema_update_step_interval": 1}
-    told["continue_last_backup"] = bool(plan.resume)
+    # Elsewhere nobody can tell it later that there is something to go on from. It begins anew when it finds nothing.
+    told["continue_last_backup"] = bool(plan.resume) or bool(plan.here) and not Path(plan.here).is_dir()
     if plan.resume:
         told["clear_cache_before_training"] = False
     if plan.here:
         _aside(Path(plan.here) / "work")
     return files
+
+
+def as_today(told: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """What stands in every one of its files although it does nothing, and what it counts otherwise than we do."""
+    told, idle = dict(told), {}
+    gather = told.get("gradient_accumulation_steps") or 1
+    if (warmup := told.get("learning_rate_warmup_steps") or 0) > 1:
+        told["learning_rate_warmup_steps"] = warmup / gather
+    if "noising_weight" in told:
+        told["noising_weight"] += 1
+    for name, needs, value in (("loss_weight_strength", "loss_weight_fn", "MIN_SNR_GAMMA"), ("save_every", "save_every_unit", "EPOCH")):
+        if name in told and told.get(needs) != value:
+            idle[name] = told.pop(name)
+    if "loss_weight_strength" in told:
+        del told["loss_weight_fn"]
+    if told.get("ema", "OFF") == "OFF" and "ema_decay" in told:
+        idle["ema_decay"] = told.pop("ema_decay")
+    sizes = [int(size) for size in str(told.get("resolution", "")).split(",") if size.strip().isdigit()]
+    if len(sizes) > 1:
+        told["resolution"] = max(sizes)
+    for name in [name for name in told if re.fullmatch(r"concepts\.\d+\.(balancing|repeats)", name)]:
+        if told.get(f"{name.rsplit('.', 1)[0]}.balancing_strategy", "REPEATS") == "REPEATS":
+            told[f"{name.rsplit('.', 1)[0]}.num_repeats"] = told.pop(name)
+    return told, idle
 
 
 def _aside(work: Path) -> None:

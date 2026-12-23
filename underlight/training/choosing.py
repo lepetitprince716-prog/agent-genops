@@ -61,10 +61,14 @@ def train_pictures(
     if (ended := tasks.read(task.id)).trouble:
         raise Trouble.again(ended.trouble)
     after = state.load(place)
-    refused = [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in after.refused]
+    told |= beside.uneven(after)
     if theirs := [picture.words for picture in after.pictures if picture.written_by == "person"]:
         told |= {"descriptions_taken_over": len(theirs), **({"all_begin_with": start, "ask": call.say("training.beside.trigger", word=start)} if (start := beside.common_start(theirs)) and not trigger else {})}
-    return Answer({**told, "pictures": len(after.pictures), "not_taken": refused}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
+    return Answer({**told, "pictures": len(after.pictures), "not_taken": refusals(call, after)}, Next("train_check", {"training": job.id}, call.say("training.next.check")))
+
+
+def refusals(call: Call, job: state.Training) -> list[dict[str, str]]:
+    return [{"file": Path(one["source"]).name, "why": call.say(f"training.refused.{one['why']}", lines=one.get("lines", ""))} for one in job.refused]
 
 
 def recipe_for(call: Call, aim: state.Aim, base: str) -> Recipe:
@@ -117,7 +121,8 @@ def _gather(place: Path, sources: list[Path], progress: tasks.Progress) -> dict[
     pictures.mkdir(exist_ok=True)
     traits = read_json(place / "traits.json") or {}
     job = state.load(place)
-    fresh, refused, done = [], [], 0
+    fresh, done = [], 0
+    refused = [{"source": str(file), "why": "lines", "lines": lines} for file, lines in beside.unread(sources)]
     number = max((p.number for p in job.pictures), default=0)
 
     def keep() -> None:

@@ -2,37 +2,55 @@
 from __future__ import annotations
 
 import json
+import math
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ...hub import Trouble
+from ...hub import Repair, Trouble
 from .. import values
 from .about import About
 
 _HOLE = re.compile(r"\{(\w+)\}")
 _LARGEST = 5_000_000
+_IN_STEPS = {"looks": "{steps}", "save_after_looks": "{save_every}"}
 
 
 @dataclass(frozen=True)
 class Read:
-    """`taken` in our words. `refused`: ours, but a value we do not take. `strange`: what has no counterpart here."""
+    """`taken` in our words. `refused`: ours, but a value we do not take. `strange`: what has no counterpart here.
+
+    `changed`: what the file said, where we had to take something near it. `idle`: what stood in it and was overruled by something else in it.
+    `not_there`: files with more settings that it names. `unknown`: words of ours that would stand in those. `steps`: how long that training was, 0 when it cannot be known.
+    """
 
     trainer: str
     taken: dict[str, Any]
     refused: dict[str, str]
     strange: dict[str, Any]
+    changed: dict[str, str]
+    idle: dict[str, Any]
+    not_there: list[str]
+    unknown: set[str]
+    steps: int
 
 
-def read(file: Path, abouts: dict[str, About], a_look: int) -> Read:
-    """The trainer whose words leave least of the file unexplained. A second file it names, with the pictures in it, is read too."""
-    told = _parsed(file)
-    found = [_as(about, _flat({**told}), file.parent, a_look) for about in abouts.values() if not about.apart]
-    best = max(found, key=lambda one: ("rank" in one.taken, -len(one.strange), len(one.taken)), default=None)
+def read(file: Path, abouts: dict[str, About], a_look: int, repeats: int = 1, batch: int = 1) -> Read:
+    """The trainer whose words leave least of the file unexplained. A second file it names, with the pictures in it, is read too.
+
+    `a_look`: how many pictures one look takes here. `repeats`: what the folders of the pictures say, for a file that says nothing itself. `batch`: what counts when only a lost file knew it.
+    """
+    told = _flat(_parsed(file))
+    able = [about for about in abouts.values() if about.writes]
+    best = max((_as(about, told, file.parent, a_look, repeats, batch) for about in able), key=lambda one: ("rank" in one.taken or "rank" in one.refused, -len(one.strange), len(one.taken) + len(one.refused)), default=None)
     # A training of ours always says its rank. Who does not find one there reads somebody else's words.
-    if best is None or "rank" not in best.taken:
-        raise Trouble("training_settings_unknown", file=file.name, known=", ".join(abouts))
+    if best is None or "rank" not in best.taken and "rank" not in best.refused:
+        again = Repair("train_recipe")
+        if lists := [about.name for about in able if _lists_pictures(_written(about), told)]:
+            raise Trouble("training_settings_pictures", again, file=file.name, trainer=", ".join(lists))
+        raise Trouble("training_settings_unknown", again, file=file.name, known=", ".join(about.name for about in able))
     return best
 
 
@@ -79,42 +97,111 @@ def _flat(node: Any, above: str = "") -> dict[str, Any]:
     return {name: value for key, one in pairs for name, value in _flat(one, f"{above}.{key}" if above else str(key)).items()}
 
 
-def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int) -> Read:
-    written = {f"{file}:{key}": value for file, told in about.writes.items() for key, value in _flat(told).items()}
-    for key, value in written.items():
-        # Settings name the file with the pictures; where it still lies, its values count as well.
-        if isinstance(value, str) and (other := re.fullmatch(r"\{here\}/([\w.-]+)", value)) and other[1] in about.writes and isinstance(name := _get(flat, key.split(":", 1)[1])[1], str):
-            second = next((path for path in (Path(name), folder / Path(name.replace("\\", "/")).name) if path.is_file()), None)
-            if second:
-                flat = {**_flat(_parsed(second)), **flat}
+def _written(about: About) -> dict[str, Any]:
+    return {f"{file}:{key}": value for file, told in about.writes.items() for key, value in _flat(told).items()}
+
+
+def _as(about: About, flat: dict[str, Any], folder: Path, a_look: int, repeats: int, batch: int) -> Read:
+    from . import connect
+
+    written = _written(about)
+    flat, not_there, unknown = _with_the_list(about, written, flat, folder)
+    original, idle = flat, {}
+    if hasattr(hands := connect(about), "as_today"):
+        try:
+            flat, idle = hands.as_today(flat)
+        except (TypeError, ValueError):  # a text where this trainer has a number: written for another one
+            pass
     used: set[str] = set()
-    raw: dict[str, Any] = {}
 
     def look(target: str) -> Any:
         key, value = _get(flat, target.split(":", 1)[-1].lstrip("-"))
         used.update(key)
         return value
 
+    rules = {**{name: rule for base in about.bases.values() for name, rule in base.words.items() if rule}, **about.words}
+    in_steps = {_name(target) for target, value in written.items() if value in _IN_STEPS.values()}
+    raw: dict[str, Any] = {}
+    steps: set[str] = set()
+    for word in values.WORDS:
+        # Nothing or 0 means "see the other one" wherever two settings say the same.
+        said = [(_name(target), given) for target, given in _said(about, written, word, rules.get(word), look) if given is not None]
+        said = [(name, given) for name, given in said if given not in (0, "", "0") or len(said) == 1]
+        if said:
+            (name, raw[word]), *rest = said
+            steps |= {word} & _IN_STEPS.keys() if name in in_steps else set()
+            idle |= {other: given for other, given in rest if other and other != name and not _same(given, raw[word])}
+    _look_at_the_rest(about, written, flat, used)
+    listed = [number for name, value in flat.items() if _name(name) == "num_repeats" and (number := _number(value, None))]
+    if len(set(listed)) < 2:
+        used |= {name for name in flat if _name(name) == "num_repeats"}
+    strange = {name: value for name, value in flat.items() if name not in used and _name(name) not in idle and value not in (None, "", [], {})}
+    lists = [rule for rule in about.words.values() if isinstance(rule, dict) and str(rule.get("to", "")).endswith("[]")]
+    starts = tuple(rule["as"].split("{value}")[0] for rule in lists)
+    strange |= {text: "" for rule in lists for text in _get(flat, rule["to"])[1] or () if isinstance(text, str) and not text.startswith(starts)}
+
+    each = a_look / max(1, _number(raw.get("batch"), batch if "batch" in unknown else 1) * _number(raw.get("gather"), 1))
+    turns = sum(listed) / len(listed) if listed else 1 if _lists_pictures(written, flat) else repeats
+    length = 0.0
+    for word in _IN_STEPS:
+        if number := _number(raw.get(word), 0):
+            raw[word] = number / each if word in steps else number * turns
+            length = length or raw[word] * each
+    sizes = _get(original, "resolution")[1] or _get(original, "resolutions")[1]
+    taken, refused, changed = _ours(raw, sizes)
+    return Read(about.name, taken, refused, strange, changed, idle, not_there, unknown - raw.keys(), 0 if not_there and "looks" not in steps else round(length))
+
+
+def _with_the_list(about: About, written: dict[str, Any], flat: dict[str, Any], folder: Path) -> tuple[dict[str, Any], list[str], set[str]]:
+    """Settings name the file with the pictures. Where it still lies, its values count as well; where it is gone, some of our words stay unknown."""
+    gone, unknown = [], set()
     for target, value in written.items():
-        value = value[0] if isinstance(value, list) and value else value
-        if isinstance(value, str) and (hole := _HOLE.fullmatch(value)) and hole[1] in {*values.WORDS, "steps", "save_every"} and (given := look(target)) is not None:
-            raw[hole[1]] = given
-        elif value is not None and not isinstance(value, dict):
-            look(target)
-    for base in about.bases.values():
-        for target in (*base.files.values(), *base.keys):
-            look(target)
-    for word, rule in {**{name: rule for base in about.bases.values() for name, rule in base.words.items() if rule}, **about.words}.items():
-        if (given := _back(rule, look)) is not None:
-            raw[word] = given
-    for name, word in about.also.items():
-        if (given := look(name)) is not None and word not in raw:
-            named = _named(about.words.get(word), given)
-            raw[word] = given if named is None else named
-    starts = tuple(rule["as"].split("{value}")[0] for rule in about.words.values() if isinstance(rule, dict) and str(rule.get("to", "")).endswith("[]"))
-    strange = {name: value for name, value in flat.items() if name not in used and value not in (None, "", [], {})}
-    strange |= {text: "" for rule in about.words.values() if isinstance(rule, dict) and str(rule.get("to", "")).endswith("[]") for text in _get(flat, rule["to"])[1] or () if isinstance(text, str) and not text.startswith(starts)}
-    return _ours(about, raw, strange, a_look)
+        other = re.fullmatch(r"\{here\}/([\w.-]+)", value) if isinstance(value, str) else None
+        name = _get(flat, target.split(":", 1)[1])[1] if other and other[1] in about.writes else None
+        if not isinstance(name, str) or not name:
+            continue
+        plain = Path(name.replace("\\", "/")).name
+        if second := next((path for path in (Path(name), folder / plain) if path.is_file()), None):
+            flat = {**_flat(_parsed(second)), **flat}
+            continue
+        gone.append(plain)
+        unknown |= {hole for file, value in written.items() if file.startswith(f"{other[1]}:") for hole in _HOLE.findall(str(value))}
+        unknown |= {word for word, rule in about.words.items() if f"{other[1]}:" in json.dumps(rule)}
+    return flat, gone, unknown
+
+
+def _said(about: About, written: dict[str, Any], word: str, rule: Any, look: Any) -> Iterator[tuple[str, Any]]:
+    """All that the file says of this word, what wins first."""
+    for name in about.also.get(word, []):
+        given = look(name)
+        yield name, given if (named := _named(rule, given)) is None else named
+    if rule:
+        target = rule if isinstance(rule, str) else rule.get("to", "")
+        yield target if isinstance(target, str) and not target.endswith("[]") else "", _back(rule, look)
+    for target, value in written.items():
+        one = isinstance(value, list) and len(value) == 1
+        if (value[0] if isinstance(value, list) and value else value) in (f"{{{word}}}", _IN_STEPS.get(word)):
+            given = look(target)
+            # Where we write a list of one, theirs are sizes to train one after the other.
+            yield target, max(_numbers(given), default=given) if one else given
+
+
+def _look_at_the_rest(about: About, written: dict[str, Any], flat: dict[str, Any], used: set[str]) -> None:
+    """What we write without a word of ours. A switch or a number that differs from ours is told, a path or a name is not."""
+    bases = about.bases.values()
+    ours = {**written, **{key: value for base in bases for key, value in base.keys.items()}, **{key: "" for base in bases for key in base.files.values() if key}}
+    for target, value in ours.items():
+        key, given = _get(flat, target.split(":", 1)[-1])
+        if given is None or not isinstance(value, (bool, int, float)) or _same(value, given) or target.split(":", 1)[-1].startswith("_"):
+            used.update(key)
+
+
+def _lists_pictures(written: dict[str, Any], flat: dict[str, Any]) -> bool:
+    return any(value == "{pictures}" and _get(flat, target.split(":", 1)[1])[0] for target, value in written.items())
+
+
+def _name(target: str) -> str:
+    return target.split(":")[-1].split(".")[-1].lstrip("-")
 
 
 def _get(flat: dict[str, Any], key: str) -> tuple[list[str], Any]:
@@ -163,17 +250,15 @@ def _same(one: Any, other: Any) -> bool:
     return str(one).lower() == str(other).lower()
 
 
-def _ours(about: About, raw: dict[str, Any], strange: dict[str, Any], a_look: int) -> Read:
-    taken, refused = {}, {}
-    each = a_look / max(1, _number(raw.get("batch"), 1) * _number(raw.get("gather"), 1))
-    for steps, looks in (("steps", "looks"), ("save_every", "save_after_looks")):
-        if (given := _number(raw.pop(steps, None), 0)) and looks not in raw:
-            raw[looks] = min(max(1, round(given / each)), values.WORDS[looks].most)
-    for name, value in raw.items():
-        word = values.WORDS[name]
+def _ours(raw: dict[str, Any], resolution: Any) -> tuple[dict[str, Any], dict[str, str], dict[str, str]]:
+    taken, refused, changed = {}, {}, {}
+    for name, given in raw.items():
+        word, value, said = values.WORDS[name], given, []
         if word.kind in ("whole", "number"):
-            sides = [number for one in (value if isinstance(value, list) else str(value).split(",")) if (number := _number(one, None)) is not None]
-            value = max(sides, default=value)
+            said = _numbers(resolution if name == "resolution" and resolution is not None else given)
+            value = _side(given) if name == "resolution" else max(_numbers(given), default=given)
+            if name in _IN_STEPS:
+                value = min(max(1, round(value)), word.most)
             value = int(value) if word.kind == "whole" and isinstance(value, float) and value.is_integer() else value
         elif word.kind == "choice":
             value = str(value).lower()
@@ -184,8 +269,21 @@ def _ours(about: About, raw: dict[str, Any], strange: dict[str, Any], a_look: in
         try:
             taken[name] = values.checked(name, value, str(raw.get("optimizer", "")))
         except Trouble:
-            refused[name] = str(value)[:60]
-    return Read(about.name, taken, refused, strange)
+            refused[name] = str(given)[:60]
+            continue
+        if any(abs(one - taken[name]) >= (1 if name in _IN_STEPS else 1e-9) for one in said):
+            changed[name] = ", ".join(f"{one:g}" for one in said)
+    return taken, refused, changed
+
+
+def _side(given: Any) -> Any:
+    """Two sides are width and height: the square with as many pixels, because pictures are sorted by their shape in any case."""
+    sides = _numbers(given)
+    return math.sqrt(sides[0] * sides[1]) if len(sides) == 2 else max(sides, default=given)
+
+
+def _numbers(given: Any) -> list[float]:
+    return [number for one in (given if isinstance(given, list) else str(given).split(",")) if (number := _number(one, None)) is not None]
 
 
 def _number(given: Any, otherwise: Any) -> Any:

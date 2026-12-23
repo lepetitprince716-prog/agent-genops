@@ -46,10 +46,12 @@ def checked(name: str, value: Any, optimizer: str = "") -> Any:
 
 
 def with_changes(shipped: dict[str, Any], mine: dict[str, Any], change: dict[str, Any]) -> dict[str, Any]:
-    """The person's own values after a change. What is given back, by null or by the shipped value, is theirs no longer."""
+    """The person's own values after a change. What is given back, by null or by the shipped value, is theirs no longer. Only alpha would move with their rank, so there the shipped value is one of their own."""
     optimizer = change.get("optimizer") or mine.get("optimizer") or shipped.get("optimizer", "")
     told = {name: None if value is None and name in WORDS else checked(name, value, optimizer) for name, value in change.items()}
-    return {name: value for name, value in {**mine, **told}.items() if value is not None and value != shipped.get(name)}
+    now = {name: value for name, value in {**mine, **told}.items() if value is not None}
+    moved = now.get("rank", shipped.get("rank")) != shipped.get("rank")
+    return {name: value for name, value in now.items() if value != shipped.get(name) or name == "alpha" and moved}
 
 
 def together(shipped: dict[str, Any], mine: dict[str, Any], *eased: dict[str, Any]) -> dict[str, Any]:

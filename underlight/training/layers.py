@@ -17,8 +17,10 @@ _INWARDS = re.compile(r"^(lora_down|lora_A|lora\.down|hada_w1_b)")
 _ROOTS = re.compile(r"^(lora_unet_|lora_transformer_|lycoris_|base_model\.model\.|model\.diffusion_model\.|diffusion_model\.|pipe\.(?:dit|unet)\.|transformer\.(?!blocks_)|unet\.|net\.)")
 _LOADS = ("lora_", "lycoris_", "diffusion_model.")
 _READER = re.compile(r"^(lora_te|text_encoder|te\d?[._]|lora_prior_te|conditioner\.)")
-_STEP_FOLDER = re.compile(r"^(?:global_)?(?:step|epoch)_?(\d+)$", re.I)
-_STEP = re.compile(r"(?:step|_s|_u)[-_]?(\d+)|[-_](\d{6,})$", re.I)
+_STEP_FOLDER = re.compile(r"^(?:(?:global_)?step_?|checkpoint-)(\d+)$", re.I)
+_STEP = re.compile(r"(?:step|_s|_u)[-_]?(\d+)|[-_](\d{7,})$|-save-(\d+)-\d+-\d+$", re.I)
+# Many trainers write looks at all pictures with six digits, and steps with eight or nine.
+_EPOCH = re.compile(r"epoch[-_]?(\d+)$|[-_](\d{6})$", re.I)
 
 
 class Unfit(ValueError):
@@ -27,7 +29,7 @@ class Unfit(ValueError):
 
 @dataclass(frozen=True)
 class Layers:
-    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `names`: what a layer is called in the file, and as ComfyUI finds it."""
+    """`base` is empty when no base we know of has such layers. `reader`: it changes the part that reads the words, too. `step` and `epoch`, a look at all pictures: 0 when nothing tells. `trainer`: only when the file says so. `names`: what a layer is called in the file, and as ComfyUI finds it."""
 
     base: str
     base_name: str
@@ -36,6 +38,8 @@ class Layers:
     count: int
     reader: bool
     step: int
+    epoch: int
+    trainer: str
     names: dict[str, str]
 
 
@@ -46,10 +50,6 @@ def _bases() -> list[dict[str, Any]]:
 
 def name_of(base: str) -> str:
     return next((one["is"] for one in _bases() if one["base"] == base), base)
-
-
-def any_is(found: Layers, pattern: str) -> bool:
-    return any(re.search(pattern, name) for name in found.names)
 
 
 def header(path: Path) -> tuple[dict[str, Any], dict[str, str]]:
@@ -84,7 +84,7 @@ def read(path: Path) -> Layers:
     base = _base(set(plain.values()), inwards)
     ranks = Counter(shape[0] for shape in inwards.values() if shape)
     names = {name: _loaded(name, base["as"]) if name in drawing else name for name in told} if base else {}
-    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), _step(path, notes), names)
+    return Layers(base["base"] if base else "", base["is"] if base else "", kinds.most_common(1)[0][0], ranks.most_common(1)[0][0] if ranks else 0, len(plain), len(drawing) < len(split), *_when(path, notes), _trainer(notes), names)
 
 
 def pairs(path: Path) -> tuple[int, int]:
@@ -122,16 +122,29 @@ def _loaded(name: str, root: str) -> str:
     return f"{root}{layer.replace('.', '_') if root.endswith('_') else layer}{part}"
 
 
-def _step(path: Path, notes: dict[str, str]) -> int:
-    """0 when neither the name, the folder nor the notes tell."""
-    if found := _STEP_FOLDER.match(path.parent.name):
-        return int(found[1])
-    if found := _STEP.search(path.stem):
-        return int(found[1] or found[2])
-    told = notes.get("ss_steps") or next((value for name, value in notes.items() if name.endswith("_step")), "")
-    if not told and notes.get("training_info"):
-        try:
-            told = json.loads(notes["training_info"]).get("step", "")
-        except (ValueError, AttributeError):
-            told = ""
+def _when(path: Path, notes: dict[str, str]) -> tuple[int, int]:
+    """The step and the look at all pictures it was kept after, from the names, else from the notes."""
+    folder, info = path.parent.name, _told(notes.get("training_info"))
+    step = _first(_STEP_FOLDER.match(folder), _STEP.search(path.stem)) or _whole(notes.get("ss_steps")) or _whole(next((value for name, value in notes.items() if name.endswith("_step")), "")) or _whole(info.get("step"))
+    return step, _first(_EPOCH.fullmatch(folder), _EPOCH.search(path.stem)) or _whole(notes.get("ss_epoch"))
+
+
+def _first(*found: re.Match[str] | None) -> int:
+    return next((int(number) for one in found if one for number in one.groups() if number), 0)
+
+
+def _whole(told: Any) -> int:
     return int(told) if str(told).isdigit() else 0
+
+
+def _told(text: Any) -> dict[str, Any]:
+    try:
+        told = json.loads(text)
+    except (TypeError, ValueError):
+        return {}
+    return told if isinstance(told, dict) else {}
+
+
+def _trainer(notes: dict[str, str]) -> str:
+    """The names of the layers do not tell: several trainers write the same ones."""
+    return str(_told(notes.get("software")).get("name") or notes.get("modelspec.implementation_version", "").partition("/")[0])[:40]

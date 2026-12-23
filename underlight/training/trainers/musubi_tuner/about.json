@@ -102,6 +102,7 @@
   "states_whole": "random_states_*",
   "ended": "model saved."
  },
+ "also": {"looks": ["max_train_epochs", "max_train_steps"], "save_after_looks": ["save_every_n_steps", "save_every_n_epochs"]},
  "goes_on": {"with": "resume", "counts_from": "zero", "hands": "whole"},
  "fetch": {
   "version": "0.3.6",

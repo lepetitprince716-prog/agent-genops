@@ -46,8 +46,8 @@ def train_take_out(
             shutil.copyfile(place / "pictures" / picture.file, file)
             write(file.with_suffix(".txt"), words.finished(picture.words, recipe.words["form"], job.trigger))
         plan, left_out = _write(call, job, recipe, told, out, card_gb)
-        write(out / NOTE, json.dumps({"training": job.id, "base": recipe.base, "trainer": told.name}, indent=1) + "\n")
-        write(out / "README.txt", call.say("training.out.page", name=job.name, trainer=told.name, base=call.say(f"training.base.{recipe.base}"), pictures=len(job.kept_pictures), steps=plan.total, home=told.home, licence=recipe.licence))
+        write(out / NOTE, json.dumps({"training": job.id, "name": job.name, "trigger": job.trigger, "base": recipe.base, "trainer": told.name}, ensure_ascii=False, indent=1) + "\n")
+        write(out / "README.txt", call.say("training.out.page", name=job.name, trainer=told.name, base=call.say(f"training.base.{recipe.base}"), pictures=len(job.kept_pictures), steps=plan.total, home=told.home, licence=recipe.licence, again=call.say(f"training.out.again.{'saved' if _goes_on(told) else 'first'}")))
     except OSError as error:
         raise Trouble("training_not_written", folder=str(out), detail=str(error)[:200]) from error
     return Answer({
@@ -70,6 +70,11 @@ def _trainer(call: Call, job: state.Training, wanted: str) -> about.About:
             raise Trouble(why, again, name=wanted, base=base)
         raise Trouble("training_trainer_other_system", again, name=wanted, systems=", ".join(known[wanted].systems))
     raise Trouble("training_trainer_lacks_base", again, name=wanted or "-", base=base)
+
+
+def _goes_on(told: about.About) -> bool:
+    """Whether it finds by itself what it saved. Where it has to be named, only the keeper does that."""
+    return bool(told.goes_on) and not told.goes_on.key
 
 
 def _plain(name: str) -> str:
@@ -142,8 +147,9 @@ def _start(call: Call, told: about.About, plan: Plan, seen: Any, runs: list[list
         "installs": "\n".join(f"    pip {shlex.join(shlex.split(line))}" for line in told.installs) or "    :",
         "environment": "\n".join(f"  export {name}={_word(seen(handing.filled(plan, value)))}" for name, value in plan.environment.items()) or "  :",
         "runs": "\n".join('  "$PYTHON" ' + " ".join(map(_word, run[1:])) for run in runs),
+        "goes_on": "yes" if _goes_on(told) else "no",
         "can_fetch": "yes" if fetch and told.installs else "no",
-        **{name: shlex.quote(call.say(f"training.out.sh.{name}", trainer=told.name, home=told.home)) for name in ("no_trainer", "will_fetch_trainer", "will_fetch_models", "ask", "view", "stopped", "done", "broke", "failed")},
+        **{name: shlex.quote(call.say(f"training.out.sh.{name}", trainer=told.name, home=told.home)) for name in ("no_trainer", "will_fetch_trainer", "will_fetch_models", "ask", "view", "stopped", "nothing", "kept", "done", "broke", "failed")},
     }
     text = Path(__file__).with_name("start.sh").read_text(encoding="utf-8")
     return re.sub(r"@(\w+)@", lambda hole: known[hole[1]], text)

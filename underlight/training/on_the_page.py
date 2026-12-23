@@ -42,7 +42,7 @@ def open_training(
     return Answer({
         **told, "id": job.id, "name": job.name, "aim": job.aim, "stage": job.stage, "busy": busy, "trouble": _went_wrong(job), "pictures": pictures, "kept": kept, "amount": call.say(f"training.amount.{job.aim}.{amount}", kept=kept, **wanted),
         "doubts": [{"number": f.number, "code": f.code, "like": f.like, "why": call.say(f"training.found.{f.code}", like=f.like)} for f in _findings(place, job) if f.number in there and (not f.like or f.like in there)],
-        "refused": [{"file": Path(r["source"]).name, "why": call.say(f"training.refused.{r['why']}")} for r in job.refused],
+        "refused": choosing.refusals(call, job),
         "may_be_seen": job.may_be_seen, "shared": job.shared, "shared_means": job.shared_means, "describer": job.recipe["words"]["form"] == "tags", "notes": describing.notes(call, job, job.recipe["words"]["form"]),
         "run": _run(call, job), "before": _before(call, job) if job.stage == "train" else None, "tried": tried,
         "comparison": _comparison(call, job, place, "comparison"), "strengths": _comparison(call, job, place, "strengths"),

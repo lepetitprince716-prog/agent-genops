@@ -86,5 +86,6 @@
   "ended": "TRAINING COMPLETE!"
  },
  "folder": "one",
+ "also": {"save_after_looks": ["save_every_n_steps", "save_every_n_epochs"]},
  "goes_on": {"with": "resume_from_checkpoint", "counts_from": "there"}
 }

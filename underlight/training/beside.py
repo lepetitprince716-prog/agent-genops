@@ -7,13 +7,16 @@ from collections import Counter
 from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
+from .state import Training
 from .words import Form, faults, tidy
 
 SUFFIXES = (".txt", ".caption")
 LIST = "metadata.jsonl"
 _COUNTED = re.compile(r"^(\d{1,3})_")
 _OFTEN = 100
+_NAMED = 8
 _LARGEST = 20_000_000
 
 
@@ -31,6 +34,12 @@ def repeats_of(picture: Path) -> int:
     return min(max(int(counted[1]), 1), _OFTEN) if counted else 1
 
 
+def uneven(job: Training) -> dict[str, Any]:
+    """Folders like 10_name and 3_name: the pictures of one are looked at more often than those of the other."""
+    folders = {Path(picture.source).parent.name: picture.repeats for picture in job.kept_pictures}
+    return {"looks_by_folder": folders, "pictures_in_one_look": job.a_look} if len(set(folders.values())) > 1 else {}
+
+
 def _text(file: Path) -> str:
     if file.stat().st_size > _LARGEST:
         return ""
@@ -45,21 +54,31 @@ def _text(file: Path) -> str:
 
 def _listed(folder: Path) -> dict[str, str]:
     file = folder / LIST
-    return _lines(file, file.stat().st_mtime_ns) if file.is_file() else {}
+    return _lines(file, file.stat().st_mtime_ns)[0] if file.is_file() else {}
+
+
+def unread(pictures: Iterable[Path]) -> list[tuple[Path, str]]:
+    """Lists with lines that say nothing we understand, and the numbers of those lines."""
+    files = dict.fromkeys(folder / LIST for picture in pictures for folder in picture.parents[:2])
+    found = ((file, _lines(file, file.stat().st_mtime_ns)[1]) for file in files if file.is_file())
+    return [(file, ", ".join(map(str, lines[:_NAMED])) + (" ..." if len(lines) > _NAMED else "")) for file, lines in found if lines]
 
 
 @lru_cache(maxsize=16)
-def _lines(file: Path, changed: int) -> dict[str, str]:
-    found = {}
-    for line in _text(file).splitlines():
+def _lines(file: Path, changed: int) -> tuple[dict[str, str], list[int]]:
+    found, lost = {}, []
+    for number, line in enumerate(_text(file).splitlines(), 1):
+        if not line.strip():
+            continue
         try:
             told = json.loads(line)
             name, text = told["file_name"], next((told[key] for key in ("text", "caption", "prompt") if told.get(key)), "")
         except (ValueError, KeyError, TypeError, AttributeError):
+            lost.append(number)
             continue
         if isinstance(name, str) and isinstance(text, str):
             found[name.replace("\\", "/")] = " ".join(text.split())
-    return found
+    return found, lost
 
 
 def as_theirs(text: str, form: Form, trigger: str = "") -> dict[str, str]:

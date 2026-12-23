@@ -40,12 +40,13 @@ class Picture:
 
 @dataclass(frozen=True)
 class Version:
-    """`name` is what the person's own file was called, for one that was trained elsewhere."""
+    """`name` is what the person's own file was called, for one that was trained elsewhere. `epoch`: which look at all pictures it was kept after, where only that is known."""
 
     id: str
     step: int
     file: str
     name: str = ""
+    epoch: int = 0
 
 
 @dataclass(frozen=True)
@@ -149,7 +150,12 @@ class Training:
 
     def turns(self, picture: Picture) -> int:
         """How often this one is looked at in one look at all. Only what differs between pictures counts."""
-        return picture.repeats // math.gcd(*(kept.repeats for kept in self.kept_pictures))
+        return picture.repeats // self.repeats
+
+    @property
+    def repeats(self) -> int:
+        """How often even the pictures that count least were looked at in one look of an earlier training."""
+        return max(1, math.gcd(*(kept.repeats for kept in self.kept_pictures)))
 
     @property
     def a_look(self) -> int:

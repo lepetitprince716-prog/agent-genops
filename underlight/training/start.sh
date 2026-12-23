@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bash start.sh         fetches what is missing after a yes, trains, and shows how it goes
 # bash start.sh stop    ends it
-# bash start.sh again   trains once more, over what lies in result/
+# bash start.sh again   trains once more from the first step; what lies in result/ is put aside
 # TRAINER=/folder       a trainer that is here already     PYTHON=/path  the Python it runs with
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -11,6 +11,7 @@ TRAINER=${TRAINER:-$HERE/trainer}
 [ ! -d "$TRAINER" ] || TRAINER=$(cd "$TRAINER" && pwd)
 PROGRAM=@program@
 mkdir -p "$OUT"
+cp training.json "$OUT/" 2> /dev/null || true
 
 alive() { [ -s "$OUT/pid" ] && kill -0 "$(cat "$OUT/pid")" 2>/dev/null; }
 have() { [ -f "$1" ] && [ "$(wc -c < "$1")" -eq "$2" ]; }
@@ -55,7 +56,7 @@ put_together() {
 }
 
 if [ "${1:-}" = stop ]; then
-  alive && kill -- "-$(cat "$OUT/pid")" && echo @stopped@
+  if alive; then kill -- "-$(cat "$OUT/pid")" && echo @stopped@; else echo @nothing@; fi
   exit 0
 fi
 
@@ -70,9 +71,11 @@ if [ "${1:-}" = go ]; then
   exit 0
 fi
 
+kept() { [ -n "$(cd "$OUT" && find . -name '*.safetensors' -not -path './prepared/*' -not -path '*cache*' -print -quit)" ]; }
 ready() { [ -f "$OUT/log.txt" ] && [ "$(tail -n 1 "$OUT/log.txt")" = "== ready" ]; }
 
 if ! alive && ready && [ "${1:-}" != again ]; then echo @done@; exit 0; fi
+if ! alive && [ "${1:-}" != again ] && [ @goes_on@ = no ] && kept; then echo @kept@; exit 1; fi
 if ! alive; then
   lacks=0
   while read -r name bytes _; do have "$name" "$bytes" || lacks=$((lacks + bytes)); done < <(files)
@@ -87,6 +90,13 @@ if ! alive; then
     while read -r name bytes sum addresses; do
       have "$name" "$bytes" || fetch "$name" "$bytes" "$sum" $addresses
     done < <(files)
+  fi
+  if [ "${1:-}" = again ]; then
+    number=1
+    while [ -e "$OUT-$number" ]; do number=$((number + 1)); done
+    mv "$OUT" "$OUT-$number"
+    mkdir "$OUT"
+    cp training.json "$OUT/" 2> /dev/null || true
   fi
   safe() { printf '%s' "$1" | sed 's/[&#\\]/\\&/g'; }
   for file in settings/*; do sed -e "s#\"\./trainer\([/\"]\)#\"$(safe "$(inside)")\1#g" -e "s#\"\./#\"$(safe "$HERE")/#g" "$file" > "$OUT/${file##*/}"; done
