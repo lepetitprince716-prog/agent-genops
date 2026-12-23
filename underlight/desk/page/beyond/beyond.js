@@ -12,7 +12,9 @@ document.head.append(Object.assign(document.createElement('link'), { rel: 'style
 const GRIPS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
 const NAMES = { '-1,-1': 'top_left', '0,-1': 'top', '1,-1': 'top_right', '1,0': 'right', '1,1': 'bottom_right', '0,1': 'bottom', '-1,1': 'bottom_left', '-1,0': 'left' }
 /** The share of the table that the paper takes, so that there is always room to pull. */
-const ROOM = .74
+const ROOM = .8
+/** Room for the size, which is written under the paper. */
+const UNDER = 44
 const NEAR = 10, STEP = 1 / 50
 const written = size => size.map(side => side.toLocaleString('en').replace(',', '\u2009')).join(' × ')
 
@@ -41,16 +43,16 @@ export function beyondOver(version, name, width, card, away) {
   const shapes = () => known ? ratios(known.shapes) : []
   /** Nothing is pulled yet: one step back on every side is what the button does, and it shows as a line around the picture. */
   const wanted = () => touched ? paper : known?.paper ?? none()
-  const tooLarge = () => { const [wide, high] = sizeWith(wanted(), size); return known && wide * high > known.most }
+  const tooLarge = () => { const [wide, high] = sizeWith(wanted(), size); return known && (wide * high > known.most || wide > size[0] * known.times || high > size[1] * known.times) }
   const ready = () => known && isAny(wanted()) && !tooLarge()
 
   function fit() {
     const { clientWidth: wide, clientHeight: high } = field
     if (!wide || pulling) return
     const [across, down] = sizeWith(wanted(), size)
-    scale = Math.min(wide * ROOM / across, high * ROOM / down)
+    scale = Math.min(wide * ROOM / across, high * ROOM / down, (high - UNDER - 20) / down)
     const [here, there] = sizeWith(paper, size)
-    place((wide - here * scale) / 2 + (touched ? 0 : 0), (high - there * scale) / 2)
+    place((wide - here * scale) / 2, Math.max((high - there * scale - UNDER) / 2, (wanted().top - paper.top) * scale + 10))
   }
 
   let corner = [0, 0]
@@ -89,7 +91,7 @@ export function beyondOver(version, name, width, card, away) {
       its.onpointermove = its.onpointerup = its.onpointercancel = null
       pulling = false
       field.classList.remove('pulls')
-      draw()
+      settle()
     }
   }
 
@@ -100,7 +102,7 @@ export function beyondOver(version, name, width, card, away) {
     touched = true
     const by = way.map((step, axis) => step * size[axis] * STEP)
     paper = pulled(paper, size, grip, by, { all: event.shiftKey && grip.every(Boolean) }).paper
-    draw()
+    settle()
   }
 
   image.onpointerdown = event => {
@@ -116,7 +118,7 @@ export function beyondOver(version, name, width, card, away) {
   function take({ ratio, either }) {
     touched = true
     paper = shaped(either && size[1] > size[0] ? 1 / ratio : ratio, size)
-    draw()
+    settle()
   }
 
   const option = its => {
@@ -130,12 +132,19 @@ export function beyondOver(version, name, width, card, away) {
     if (!known) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('beyond.looking')))
     if (!slip.isConnected) beside.replaceChildren(slip, options, start_)
     options.replaceChildren(...known.shapes.filter(one => one.outside).map(option))
-    start_.replaceChildren(...[known.clear && h('p', { class: 'line quiet' }, say('beyond.clear')), touched && act('undo', say('beyond.again'), { onclick: () => { touched = false; paper = none(); draw() } }), h('span', { class: 'quiet' }, takes(its(), work())), button(say('desk.draw'), start, !ready(), its())].filter(Boolean))
+    start_.replaceChildren(...[known.clear && h('p', { class: 'line quiet' }, say('beyond.clear')), touched && act('undo', say('beyond.again'), { onclick: () => { touched = false; paper = none(); draw() } }), h('span', { class: 'quiet' }, takes(its())), button(say('desk.draw'), start, !ready(), its())].filter(Boolean))
   }
+  const settle = () => { draw(); if (ready()) time() }
   const options = h('div', { class: 'several shapes', role: 'group', 'aria-label': say('beyond.shapes') }), start_ = h('div', { class: 'start' })
   const its = () => known.ways.find(({ stands }) => stands)
-  /** How much there is to draw beside one ring. */
-  const work = () => { const [wide, high] = sizeWith(wanted(), size), grown = wide * high / size[0] / size[1]; return Math.max(1, Math.log(grown) / Math.log(known.ring)) }
+
+  /** The more paper, the more rings: the time is asked for again whenever the hand rests. */
+  async function time() {
+    const asked = wanted(), answer = await ask('lay_paper', { sheet: desk.sheet.id, version: version.id, paper: asked })
+    if (!answer.ok || SIDES.some(side => asked[side] !== wanted()[side])) return
+    known.ways = answer.result.ways
+    draw()
+  }
 
   const start = () => sendOrKeep('draw', { idea: words.trim() || card.name, ...!words.trim() && { gone: true }, card: card.id, sheet: desk.sheet.id, settings: { paper: { ...wanted(), of: version.id } } }, true)
 

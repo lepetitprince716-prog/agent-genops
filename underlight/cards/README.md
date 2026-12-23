@@ -47,7 +47,7 @@ The page compares what is written with the wishes of all cards in all languages.
 | `seconds` | measured time by the name of the graphics card. No other card is ever told this number |
 | `reads` | the languages it reads. Left out: any. A sentence it cannot read is put into English first, see `words/`. The graph then needs its `UnderlightWords` and its text encoder |
 | `lead` | put before plain words of a person. The words of an AI go as they are |
-| `gone` | for a card with a mark: the words that only take away what is marked |
+| `gone` | for a card with a mark: the words that only take away what is marked. For new paper: the words that stand in when the field stays empty |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |
 | `smallest_card` | gigabytes of graphics memory it was tried with |

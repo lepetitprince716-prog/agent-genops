@@ -42,7 +42,7 @@ def find_parts(
     told = {
         "sheet": paper.id, "version": found.id,
         "places": [{"number": number, **place.told(), "pixels": round((place.box[2] - place.box[0]) * picture.width)} for number, place in enumerate(seen, 1)],
-        "ways": _ways(call, CARD, "", picture.size),
+        "ways": ways_of(call, CARD, "", picture.size),
     }
     if call.door == "page":
         return Answer(told)
@@ -138,7 +138,7 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     return Answer({
         "version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": small,
         "look_at": _eye(largest.box) if largest else [0.5, 0.4],
-        "ways": _ways(call, ENLARGE, taken.choice, taken.size),
+        "ways": ways_of(call, ENLARGE, taken.choice, taken.size),
     })
 
 
@@ -163,14 +163,14 @@ def _cleared(paper: sheets.Sheet, version: str) -> bool:
     return its.card == CARD
 
 
-def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[dict[str, Any]]:
-    """`seconds` are those of one place, or of the picture as large as it gets when nobody says how large."""
+def ways_of(call: Call, card_id: str, manner: str, size: tuple[int, int], **settings: Any) -> list[dict[str, Any]]:
+    """The models of a card, which of them stands, and what each still has to fetch. `seconds` are those with these settings: of one place, or of the picture as large as it gets, when nobody says more."""
     card = shelf.card(card_id)
     stands = next((choice for choice in card.choices if choice.id == manner), None) or suits(call, card.choices)
     told = []
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
-        seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls(choice)}, size=size)
+        seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls(choice)} | settings, size=size)
         its = {"id": choice.id, "name": known["name"], "fetch": size_to_fetch(call, choice.model) if absent else "", "stands": choice == stands, "seconds": seconds}
         told.append({**its, "dials": known.get("dials", [])} if call.door == "page" else {name: value for name, value in its.items() if value})
     return told

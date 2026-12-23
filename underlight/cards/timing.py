@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 _SEEN = 40
 _weights: dict[str, Callable[[dict[str, Any]], float]] = {}
+_lengths: dict[str, Callable[[Any, tuple[int, int]], float]] = {}
 _BESIDE = 0.12
 """The share of a picture's time that reads the words and turns the result into pixels, whatever the steps."""
 _LARGE = 12_000_000
@@ -27,6 +28,16 @@ def weighs(*cards: str) -> Callable[[Callable[[dict[str, Any]], float]], Callabl
 
     def register(function: Callable[[dict[str, Any]], float]) -> Callable[[dict[str, Any]], float]:
         _weights.update(dict.fromkeys(cards, function))
+        return function
+
+    return register
+
+
+def lengthens(setting: str) -> Callable[[Callable[[Any, tuple[int, int]], float]], Callable[[Any, tuple[int, int]], float]]:
+    """Offer a function that says from the value of a setting and the size of the picture it is made from how many times the work of one there is."""
+
+    def register(function: Callable[[Any, tuple[int, int]], float]) -> Callable[[Any, tuple[int, int]], float]:
+        _lengths[setting] = function
         return function
 
     return register
@@ -44,7 +55,8 @@ def work(card: Card, choice: Choice, each: Sequence[dict[str, Any]]) -> float:
 def more(settings: dict[str, Any], size: tuple[int, int]) -> float:
     """Places are drawn one after the other, and enlarging takes as long as its result is large, beside 12 megapixels."""
     places, grown = settings.get("places"), settings.get("scale")
-    return (len(places) if isinstance(places, list) and places else 1) * (grown**2 * prod(size) / _LARGE if isinstance(grown, (int, float)) and all(size) else 1)
+    own = prod(says(settings[name], size) for name, says in _lengths.items() if settings.get(name) and all(size))
+    return own * (len(places) if isinstance(places, list) and places else 1) * (grown**2 * prod(size) / _LARGE if isinstance(grown, (int, float)) and all(size) else 1)
 
 
 def _each(card: Card, choice: Choice, version: sheets.Version) -> list[dict[str, Any]]:

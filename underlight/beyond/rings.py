@@ -7,6 +7,10 @@ from ..circle.area import GRID, Box
 
 WIDEST = 0.5
 """The widest ring in which nothing came twice."""
+PIXELS = 2**20
+"""The size the model draws best."""
+_SOFT = 0.87
+"""A ring drawn smaller than this for its place on the paper is gone over once more in full size."""
 LONGEST_VIEW = 2.2
 """Longer than this for its height, a view leaves out what lies far from the new paper."""
 _AS_IT_IS = (0.6, 1.3)
@@ -23,6 +27,21 @@ class View:
     @property
     def scale(self) -> float:
         return self.across / self.box.width
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Everything that is drawn: each ring with the picture before it, then what goes over it in full size."""
+
+    rings: list[tuple[Box, View]]
+    tiles: list[Box]
+
+
+def plan(old: Box, whole: Box, share: float = WIDEST, pixels: int = PIXELS) -> Plan:
+    bounds = [old, *grown(old, whole, share)]
+    views = [seen(before, after, pixels) for before, after in zip(bounds, bounds[1:])]
+    soft = min(view.scale for view in views) < _SOFT
+    return Plan([*zip(bounds, views)], tiles(old, whole, round(pixels**0.5 / GRID) * GRID) if soft else [])
 
 
 def grown(old: Box, whole: Box, share: float) -> list[Box]:

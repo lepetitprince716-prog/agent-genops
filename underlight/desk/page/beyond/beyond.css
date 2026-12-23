@@ -1,15 +1,16 @@
-.picture.papered { width: 100cqw; height: 100%; align-self: stretch }
+.picture.papered { width: 100cqw; height: 100%; align-self: stretch; --here: var(--text); --quiet: var(--soft); --focus: var(--blue) }
+.picture.papered::before, .picture.papered > .paper, body:has(.papered) .lamp { display: none }
 .beyond-tool { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100% }
 .beyond-tool .head { justify-content: flex-end }
-.table-top { position: relative; min-height: 0; overflow: hidden; margin: 0 10px 10px; border-radius: 3px; touch-action: none; user-select: none; -webkit-user-select: none }
-.more-paper { position: absolute; background: #FBFAF5; box-shadow: 0 2px 4px rgb(0 0 0 / .3), 0 16px 34px -10px rgb(0 0 0 / .55); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
+.table-top { position: relative; min-height: 0; overflow: clip; overflow-clip-margin: 64px; touch-action: none; user-select: none; -webkit-user-select: none }
+.more-paper { position: absolute; background: #FBFAF5; box-shadow: var(--halo); transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out }
 .more-paper > img { position: absolute; max-width: none; object-fit: fill; transition: inherit; cursor: grab }
 .more-paper.offered > img { cursor: default }
 .pulls :is(.more-paper, img) { transition: none }
 .pulls img { cursor: grabbing }
 .more-paper::before { content: ''; position: absolute; inset: calc(-1 * var(--top)) calc(-1 * var(--right)) calc(-1 * var(--bottom)) calc(-1 * var(--left)); border: 2px dashed currentColor; opacity: 0; transition: opacity .2s; pointer-events: none }
 .more-paper.offered::before { opacity: .6 }
-.more-paper.holds { box-shadow: 0 0 0 3px var(--you), 0 16px 34px -10px rgb(0 0 0 / .55) }
+.more-paper.holds { box-shadow: 0 0 0 3px var(--you), var(--halo) }
 
 .pull { position: absolute; width: 48px; height: 48px; translate: -50% -50%; touch-action: none; z-index: 1 }
 .pull::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 14px; height: 14px; translate: -50% -50%; border-radius: 9px; background: #FFFFFF; box-shadow: 0 0 0 2px rgb(18 28 32 / .85), 0 2px 8px rgb(0 0 0 / .5); transition: scale .15s }
@@ -31,6 +32,11 @@
 .measure b { font-weight: 600 }
 .measure span:empty { display: none }
 .holds .measure span { padding: 0 8px; border-radius: 2px; background: var(--you); color: var(--you-ink) }
+
+@media (max-width: 560px) {
+  #table:has(.papered) > .stage { flex: 1 1 0; height: auto }
+  #table:has(.papered) > .words { flex: none }
+}
 
 .choosing .shapes .opt { height: 60px; justify-content: flex-end }
 .choosing .slip { min-height: 0 }

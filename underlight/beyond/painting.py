@@ -15,11 +15,10 @@ from PIL import Image
 
 from ..circle import cutting
 from ..circle.area import GRID, Box
+from ..circle.origin import file_of
 from . import rings
 
 _MOST = 16384
-_SOFT = 0.87
-"""A ring drawn smaller than this for its place on the paper is gone over once more in full size."""
 _SHOWN = 768
 _BLANK = (250, 249, 243)
 
@@ -48,7 +47,7 @@ class MorePaper(io.ComfyNode):
         paper = torch.from_numpy(_mirrored(_colours(picture), old, whole))[None]
         area = np.ones(paper.shape[1:3], bool)
         area[old.rows] = False
-        return io.NodeOutput(paper, cutting.CutOut(paper, area, np.zeros_like(area), whole, cutting._file(cls.hidden), old))
+        return io.NodeOutput(paper, cutting.CutOut(paper, area, np.zeros_like(area), whole, file_of(cls.hidden), old))
 
 
 class RingByRing(io.ComfyNode):
@@ -86,16 +85,13 @@ class RingByRing(io.ComfyNode):
     @classmethod
     def execute(cls, picture, cut, model, filler, vae, positive, negative, seed, steps, cfg, sampler_name, scheduler, ring, megapixels, sharpen, look, edge) -> io.NodeOutput:
         whole, old = Box(0, 0, picture.shape[2], picture.shape[1]), cut.old
-        pixels = round(megapixels * 2**20)
+        plan = rings.plan(old, whole, ring, round(megapixels * 2**20))
+        tiles = plan.tiles if sharpen else []
         paper = _colours(picture).copy()
-        bounds = [old, *rings.grown(old, whole, ring)]
-        views = [rings.seen(before, after, pixels) for before, after in zip(bounds, bounds[1:])]
-        soft = sharpen and min(view.scale for view in views) < _SOFT
-        tiles = rings.tiles(old, whole, round(pixels**0.5 / GRID) * GRID) if soft else []
-        shown = _Shown(paper, cut.area, comfy.utils.ProgressBar((len(views) + len(tiles)) * steps))
+        shown = _Shown(paper, cut.area, comfy.utils.ProgressBar((len(plan.rings) + len(tiles)) * steps))
         paint = _Painter(model, filler, vae, positive, negative, steps, cfg, sampler_name, scheduler, edge)
 
-        for number, (before, view) in enumerate(zip(bounds, views)):
+        for number, (before, view) in enumerate(plan.rings):
             seen = _shared(before, view.box)
             lies = _moved(seen, view.box)
             place = np.ones((view.box.height, view.box.width), bool)
@@ -133,8 +129,8 @@ class _Painter:
 
     def __call__(self, piece: np.ndarray, place: np.ndarray, across: int, down: int, seed: int, denoise: float, look: float, show: Callable) -> np.ndarray:
         """The piece with its place drawn. What lies around it comes back as it was."""
-        image = cutting._sized(torch.from_numpy(np.ascontiguousarray(piece))[None], across, down)
-        mask = cutting._sized(torch.from_numpy(place.astype(np.float32))[None, ..., None], across, down)[..., 0]
+        image = cutting.sized(torch.from_numpy(np.ascontiguousarray(piece))[None], across, down)
+        mask = cutting.sized(torch.from_numpy(place.astype(np.float32))[None, ..., None], across, down)[..., 0]
         hidden = (mask > 0.5).float() if denoise == 1 else torch.zeros_like(mask)
         latent = comfy.sample.fix_empty_latent_channels(self.model, self.vae.encode(image))
         cells = torch.nn.functional.max_pool2d((mask > 0.01).float()[None], 8)

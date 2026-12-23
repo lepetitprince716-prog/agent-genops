@@ -59,9 +59,9 @@ class CutOutPlace(io.ComfyNode):
             raise ValueError("Nothing is marked, so nothing can change.")
         box, across, down = places.view(places.bounds(area), width, height, around, round(megapixels * 1024 * 1024))
         rows, columns = box.rows
-        piece = _sized(picture[:, rows, columns, :3], across, down)
+        piece = sized(picture[:, rows, columns, :3], across, down)
         inside = torch.from_numpy(area[rows, columns].astype(np.float32))[None, ..., None]
-        place = _sized(inside, across, down)[..., 0]
+        place = sized(inside, across, down)[..., 0]
         return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, places.kept(said, width, height), box, file_of(cls.hidden)))
 
 
@@ -157,7 +157,7 @@ class PutBackWhatChanged(io.ComfyNode):
 def _together(piece: torch.Tensor, cut: CutOut, share_of: Callable[[np.ndarray, np.ndarray], np.ndarray], same_colours: bool) -> torch.Tensor:
     rows, columns = cut.box.rows
     result = cut.picture.repeat(len(piece) if len(cut.picture) == 1 else 1, 1, 1, 1)
-    for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
+    for index, drawn in enumerate(sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
         old = result[index, rows, columns, :3]
         before, after = old.float().cpu().numpy(), drawn.float().cpu().numpy()
         fading = share_of(before, after)
@@ -205,7 +205,7 @@ class KeepTheRest(io.ComfyNode):
         return io.NodeOutput(ui=ui.SavedImages(saved))
 
 
-def _sized(image: torch.Tensor, width: int, height: int) -> torch.Tensor:
+def sized(image: torch.Tensor, width: int, height: int) -> torch.Tensor:
     if image.shape[1:3] == (height, width):
         return image
     turned = torch.nn.functional.interpolate(image.movedim(-1, 1).float(), size=(height, width), mode="bicubic", antialias=True)

@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import quote
 
-from ..cards import Taken, kind, loadable, on_top
+from ..cards import Taken, kind, loadable, on_top, timing
+from ..finish import desk as finishing
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 from ..hub.pictures import path_of
 from . import papers
@@ -16,7 +17,6 @@ MOST_PIXELS = 40_000_000
 MOST_TIMES = 5
 STEP_BACK = {"all": 0.25}
 """What is laid around a picture when nobody says how much."""
-RING = 0.5
 _OUTSIDE = ("square", "print", "screen", "phone", "cinema")
 
 
@@ -35,7 +35,7 @@ def lay_paper(
     given = {**laid.told(), "of": found.id}
     if call.door == "page":
         return Answer({
-            "paper": laid.told(), "most": MOST_PIXELS, "times": MOST_TIMES, "ring": 1 / (1 - RING), "clear": _is_clear(call, pile.id, found.id),
+            "paper": laid.told(), "most": MOST_PIXELS, "times": MOST_TIMES, "ways": finishing.ways_of(call, CARD, "", size, paper=laid.told()), "clear": _is_clear(call, pile.id, found.id),
             "shapes": [{"id": name, "ratio": wide / high, "either": name in papers.EITHER_WAY, "outside": name in _OUTSIDE} for name, (wide, high) in papers.SHAPES.items()],
         })
     _allowed(call, pile, laid, size)
@@ -45,6 +45,20 @@ def lay_paper(
         "you_see": call.say("beyond.you_see"), **({"note": call.say("beyond.clear")} if _is_clear(call, pile.id, found.id) else {}), "pictures": [{"path": _shown(call, pile.id, found.id, laid)}],
     }
     return Answer(told, Next("make", {"card": CARD, "sheet": pile.id, "settings": {"paper": given}}, call.say("beyond.next.make")))
+
+
+@timing.lengthens("paper")
+def _pieces(given: dict[str, Any], size: tuple[int, int]) -> float:
+    """Every ring and every piece that is gone over counts as one picture."""
+    from ..circle.area import Box
+    from . import rings
+
+    laid = papers.read(given, *size)
+    if not laid.is_any:
+        return 1
+    old = Box(laid.left, laid.top, laid.left + size[0], laid.top + size[1])
+    plan = rings.plan(old, Box(0, 0, *laid.size(*size)))
+    return len(plan.rings) + len(plan.tiles)
 
 
 def _in_words(call: Call, given: Any) -> str:
