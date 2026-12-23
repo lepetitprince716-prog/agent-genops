@@ -6,6 +6,7 @@ A drawing comes from paper, gets lines or colours, and stays the person's own: i
 |---|---|---|
 | `bring_drawing(file)` | chat, page | a scan, photo or PSD on a new sheet. A drawing leaves its paper as version 2; anything else stays as it is |
 | `colour_areas(colours)` | chat, page | colours areas at once, without a model. Without `colours` it gives a map with numbers. `close` draws a line across an open outline |
+| `way_to_lines` | page | whether a picture is traced as a drawing or as a photo when nobody says so; `make` finds it out the same way |
 | `open_colours` | page | what the page needs to change colours under the hand |
 | card `picture_to_lines` | all | clean ink after a picture, see-through and as SVG strokes |
 | card `flat_colours` | all | a model colours the drawing from words or after another picture (`like`), and `flats` makes exact areas of it |

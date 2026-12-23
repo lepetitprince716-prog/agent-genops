@@ -99,6 +99,18 @@ def _strokes_between(outlines: np.ndarray, rgb: np.ndarray, detail: float) -> np
     return strokes * ndi.maximum_filter(kept, 3)
 
 
+def share_on_strokes(rgb: np.ndarray) -> float:
+    """How much more often edges run along dark strokes than chance would have it, and a little for strokes that are bold."""
+    small = resize(rgb, working_shape(rgb.shape, 700)).clip(0, 1)
+    strokes = recover_strokes(small, 0.5)
+    steep = ndi.gaussian_gradient_magnitude(small @ LUMA, 1.2)
+    edges = steep > max(0.03, float(np.quantile(steep, 0.93)))
+    near = ndi.binary_dilation(strokes > 0.4, iterations=3)
+    if not edges.any() or near.all():
+        return 0.0
+    return float((near[edges].mean() - near.mean()) / (1 - near.mean()) + 2 * (strokes > 0.7).mean())
+
+
 def crisp(line: np.ndarray, low: float, high: float) -> np.ndarray:
     return np.clip((line - low) / (high - low), 0, 1).astype(np.float32)
 

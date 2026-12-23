@@ -3,7 +3,7 @@
  "envelope": "line", "place": 1,
  "takes": {
   "idea": "words",
-  "picture": "picture"
+  "picture": "traced"
  },
  "gives": "picture",
  "controls": [

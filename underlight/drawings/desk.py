@@ -31,6 +31,27 @@ def _drawing(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height))
 
 
+@kind("traced")
+def _traced(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
+    """A picture to draw lines after, and which way suits it."""
+    version = paper.version(str(given)) if given else on_top(paper)
+    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_way(call, paper.id, version.id))
+
+
+@operation(doors=("page",))
+def way_to_lines(call: Call, sheet: Annotated[str, "Which sheet."], version: Annotated[str, "Which version."]) -> Answer:
+    """Whether a picture is traced as a drawing or as a photo, when nobody says so."""
+    return Answer({"model": _way(call, sheet, version)})
+
+
+def _way(call: Call, sheet: str, version: str) -> str:
+    from ..trace import is_drawn
+    from . import files
+
+    path = path_of(call, sheet, version)
+    return "drawn" if files.drawing(path) or is_drawn(files.picture(path).on_white) else "photo"
+
+
 @kind("palette")
 def _palette(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The only colours that may be used: written out, or taken from the picture on another sheet."""

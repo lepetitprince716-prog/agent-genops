@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
-from underlight.trace import ink, lift, method_for, trace
+from underlight.trace import ink, is_drawn, lift, method_for, trace
 
 OVER = 4
 
@@ -151,6 +151,10 @@ class Photo(unittest.TestCase):
         found = trace(picture, "photo") > 0.4
         for eye in (550, 650):
             self.assertGreater(found[358:382, eye - 16:eye + 16].sum(), 20)
+
+    def test_a_photo_is_told_from_a_drawing(self):
+        self.assertFalse(is_drawn(self.scene()))
+        self.assertTrue(is_drawn(drawing()[0]))
 
 
 class Manga(unittest.TestCase):

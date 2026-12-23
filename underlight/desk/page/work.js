@@ -14,6 +14,7 @@ import { toolOn } from './hand.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { named } from './names.js'
+import { chooseWay, wayFor } from './tracing.js'
 import { choicesOf, elsewhere, pick, pickedFor } from './moved/moved.js'
 import { called, castOf, drawsAgain, inIt, settingsOf } from './cast/cast.js'
 import { solidOf } from './turntable/mount.js'
@@ -296,14 +297,14 @@ function tops(kind, card, tool, version, begun, fetches) {
 function taken(card, version) {
   const doing = comesFirst(card)
   const kinds = (doing ?? card).models
-  if (version?.picture && !kinds.some(({ id }) => id === desk.kind)) desk.kind = kinds.length > 1 ? kinds[0].id : ''
+  if (version?.picture) desk.kind = wayFor(doing ?? card, kinds, version)
   return [
     h('p', { class: 'line' }, doing ? say('desk.first_this', { card: doing.name }) : version?.picture && waitsForModel(card) && known(`card.${card.id}.waits`) ? say(`card.${card.id}.waits`) : card.line),
     !drawsAgain(card) && (!version?.picture || !doing && !writes(card)) && h('div', { class: `large ${version?.picture ? 'where-room' : ''}` }, pair(card)),
     ...(version?.picture || drawsAgain(card)) && !doing ? choicesOf(card) : [],
     drawsAgain(card) && canBegin(card) && shapes(card.settings.find(setting => setting.id === 'shape'), pickedFor(card).shape ?? 'wide', name => pick(card, 'shape', name)),
     version?.picture && !doing && card.pictures?.good && h('img', { class: 'good', src: card.pictures.good, alt: '' }),
-    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => { desk.kind = one.id; show() } }, named(one.name)))),
+    version?.picture && kinds.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': (doing ?? card).name }, ...kinds.map(one => h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(one.id === desk.kind), onclick: () => chooseWay(one.id) }, named(one.name)))),
     version?.picture && !doing && !kindOf(card)?.lacks && cost(card)
   ]
 }

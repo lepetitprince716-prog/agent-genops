@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from underlight.cards import drawing as making
@@ -233,6 +233,16 @@ class OnTheDesk(unittest.TestCase):
         for call in start.call_args_list:
             flats, = (node["inputs"] for node in call.args[1].values() if node["class_type"] == "UnderlightFlats")
             self.assertIs(flats["ground"], True)
+
+    def test_a_photo_becomes_lines_as_a_photo_and_a_drawing_as_a_drawing(self) -> None:
+        down, across = np.mgrid[:400, :600]
+        beach = np.where(np.hypot(down - 200, across - 300)[..., None] < 90, (150, 115, 80), (168, 171, 174)).astype(np.uint8)
+        for picture, way in ((Image.fromarray(beach).filter(ImageFilter.GaussianBlur(1.5)), "photo"), (house(), "drawn")):
+            with self.subTest(way), mock.patch.object(jobs, "start"):
+                paper = self.bring(picture, f"{way}.png")
+                making.make(self.call, "ink", card="picture_to_lines", sheet=paper.id)
+                self.assertEqual(sheets.read(self.call, paper.id).version().choice, way)
+                self.assertEqual(desk.way_to_lines(self.call, paper.id, "v1").result["model"], way)
 
     def test_words_never_become_a_picture_to_look_at(self) -> None:
         paper = self.bring(house())
