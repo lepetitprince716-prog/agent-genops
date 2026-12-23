@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 PACK = Path(__file__).resolve().parents[1]
-BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/each_alone.py", "setup/first_look/", "cards/tour/", "editor/ruler/", "hub/walk.py")
+BUILDERS = ("dev/", "check.py", "setup/build_zip.py", "setup/each_alone.py", "setup/renew_copy.py", "setup/first_look/", "cards/tour/", "editor/ruler/", "hub/walk.py")
 """What only somebody who builds the pack needs."""
 
 

@@ -1,10 +1,10 @@
 {
  "repository": "https://github.com/lepetitprince716-prog/comfyui-moss-accel",
- "commit": "5ac7e06b42c77921f2938a350f9d6b965b3cc6ad",
+ "commit": "cf1bc7ca019ed6587d8996db06a26dc9a0873dfd",
  "files": {
   "ab2.py": "13e568c673b2846569d77f5ff3d0c1bd798610340e4bba5539a851ab694dfd08",
   "compile_int8.py": "bc0af3429a61bc90f834f6f55a0ddd9c70ba23da6298e21403a21334186ba91f",
-  "lora_delivery.py": "37c0b363ee8243bd2f91eae7df6ecf75fdd9b0bdcaa3918463830904ee99776c",
+  "lora_delivery.py": "77d31bf98b2f48b344fe716ed3e5dbe10b16d87daca7a7e16bc83b9058bac4fb",
   "node.py": "dc43848d179051e90e4a71973ed5fcc4020813cb499046b9436c99e410c84447",
   "plan.py": "66e1811d079bfb216aa788fcbe49ac6de95d500250bf3a07b9e2c524403df25f",
   "runtime.py": "a45314c05a271ffe2c3ae8b59159a1009b1d82a84e83fa881c9bc15d6521907f",

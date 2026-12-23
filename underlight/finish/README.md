@@ -11,7 +11,7 @@
 | `asked.json` | the words for that, one pattern for each language: `another_shade` for all of the skin, `on_the_skin` for what lies on it. A wish in another language is taken as unread: a shift of up to 8 counts as a mistake, and what stands out on the skin stays |
 | `broken.py` | a file of a network that cannot be read: it is put beside itself as `.damaged`, and the desk offers to fetch it again, also when somebody asks a second time |
 | `larger.py` | an enlarged picture in the numbers of its file: 8 or 16 bits, transparency, colour profile |
-| `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |
+| `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there, `python setup/renew_copy.py finish/sr` brings the newest version here |
 | `desk.py` | what the cards take, and what a person and an AI see before anything is drawn |
 | `../cards/face_and_hands/`, `../cards/enlarge/` | the cards |
 | `../desk/page/finish/` | the tools on the page: numbered rings that can be moved and pulled larger, the size before and after, the magnifier on an enlarged picture |
