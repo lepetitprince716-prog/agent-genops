@@ -73,12 +73,13 @@ desk.learnCards = learnCards
 
 hear('open', () => { if (desk.closed || !desk.opened) open() })
 hear('close', () => { desk.closed = true; show() })
+hear('addons', () => open())
 hear('busy', busy => { if (busy !== desk.busy) { desk.busy = busy; show() } })
 hear('request', askQuestions)
 hear('sheet', ({ sheet }) => {
   const known = desk.sheets.find(other => other.id === sheet.id)
   const newest = sheet.versions.at(-1)
-  const begun = newest?.state === 'waiting' && (desk.newest?.[sheet.id] !== newest.id)
+  const begun = ['waiting', 'yours'].includes(newest?.state) && (desk.newest?.[sheet.id] !== newest.id)
   desk.newest = { ...desk.newest, [sheet.id]: newest?.id }
   desk.heard[sheet.id] = sheet
   rest(sheet)

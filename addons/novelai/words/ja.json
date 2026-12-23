@@ -18,7 +18,7 @@
  "card.novelai.model.v5_curated": "V5 Curated（控えめ）",
  "card.novelai.model.v5": "V5 Full（いちばん物知り）",
  "card.novelai.model.v4_5": "V4.5 Full（ひとつ前）",
- "ask.novelai_draw": "{who} が NovelAI 用に「{idea}」を用意しました。{cost}{left}今描きますか？",
+ "ask.novelai_draw": "NovelAI 用に「{idea}」を用意しました。{cost}{left}今描きますか？",
  "novelai.cost.none": "Anlas はかかりません。",
  "novelai.cost.some": "およそ {anlas} Anlas かかります。",
  "novelai.left": "残りは {anlas} です。",
@@ -26,7 +26,7 @@
  "novelai.allowance": "無料分の残り {percent}%",
  "novelai.used_up": "このモデルの無料分は今は使い切っています",
  "novelai.no_plan": "このアカウントには有効なプランがありません",
- "novelai.ask_again": "もう一度確認",
+ "novelai.ask_again": "残高を確認",
  "novelai.draw": "描く · {anlas} Anlas",
  "novelai.draw.about": "描く · 約 {anlas} Anlas",
  "novelai.again": "もう一枚 · {anlas} Anlas",
@@ -55,5 +55,6 @@
  "trouble.novelai_line_broke_paid": "絵が届く前に接続が切れ、{anlas} Anlas 減りました。NovelAI は同じ絵をもう一度は渡しません。書いたものは残っています。",
  "trouble.novelai_already": "この絵はもう描いているか、できあがっています。",
  "trouble.novelai_changed": "お尋ねしたあとで内容が変わったため、送っていません。確かめて、そちらで押してください。",
- "trouble.novelai_one_at_a_time": "向こうで別の絵を描いています。一枚ずつです。"
+ "trouble.novelai_one_at_a_time": "向こうで別の絵を描いています。一枚ずつです。",
+ "novelai.asks_you": "{who} が用意しました。押すのはあなたです。"
 }

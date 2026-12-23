@@ -18,7 +18,7 @@
  "card.novelai.model.v5_curated": "V5 Curated, 더 무난하게",
  "card.novelai.model.v5": "V5 Full, 가장 많이 알아요",
  "card.novelai.model.v4_5": "V4.5 Full, 이전 세대",
- "ask.novelai_draw": "{who}: NovelAI로 그릴 “{idea}” 준비를 마쳤습니다. {cost} {left} 지금 그릴까요?",
+ "ask.novelai_draw": "NovelAI로 그릴 “{idea}” 준비를 마쳤습니다. {cost} {left} 지금 그릴까요?",
  "novelai.cost.none": "Anlas가 들지 않습니다.",
  "novelai.cost.some": "약 {anlas} Anlas가 듭니다.",
  "novelai.left": "{anlas} 남아 있습니다.",
@@ -26,7 +26,7 @@
  "novelai.allowance": "무료분 {percent}% 남음",
  "novelai.used_up": "이 모델의 무료분은 지금 다 썼습니다",
  "novelai.no_plan": "이 계정에는 사용 중인 구독이 없습니다",
- "novelai.ask_again": "다시 확인",
+ "novelai.ask_again": "잔액 확인",
  "novelai.draw": "그리기 · {anlas} Anlas",
  "novelai.draw.about": "그리기 · 약 {anlas} Anlas",
  "novelai.again": "한 장 더 · {anlas} Anlas",
@@ -55,5 +55,6 @@
  "trouble.novelai_line_broke_paid": "그림이 도착하기 전에 연결이 끊겼고 {anlas} Anlas가 줄었습니다. NovelAI는 같은 그림을 다시 주지 않습니다. 쓴 내용은 그대로 있습니다.",
  "trouble.novelai_already": "이 그림은 이미 그리는 중이거나 다 그렸습니다.",
  "trouble.novelai_changed": "물어본 뒤에 내용이 바뀌어서 보내지 않았습니다. 확인하고 그곳에서 눌러 주세요.",
- "trouble.novelai_one_at_a_time": "저쪽에서 다른 그림을 그리고 있습니다. 한 번에 한 장씩입니다."
+ "trouble.novelai_one_at_a_time": "저쪽에서 다른 그림을 그리고 있습니다. 한 번에 한 장씩입니다.",
+ "novelai.asks_you": "{who}가 준비했습니다. 누르는 것은 당신입니다."
 }

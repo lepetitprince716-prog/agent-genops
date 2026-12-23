@@ -38,7 +38,7 @@ class NovelAI(OutsideCard):
         for older in requests.waiting():
             if older.do == "novelai_draw" and older.given["sheet"] == paper.id and older.given != given:
                 requests.answer(older.id, False, lambda asked: {})
-        facts = {"who": call.ai or version.written_by or "?", "idea": version.idea[:80] or paper.title, "cost": purse.cost_told(cost), "left": purse.left_told(call)}
+        facts = {"idea": version.idea[:80] or paper.title, "cost": purse.cost_told(cost), "left": purse.left_told(call)}
         asked = requests.file(call, "novelai_draw", given, facts).told(call)
         return Answer({**told, "asked": asked["id"], "question": asked["question"], "for_person": asked["for_person"]}, Next("wait", {"id": asked["id"]}, call.say("hub.next.person_decides")))
 

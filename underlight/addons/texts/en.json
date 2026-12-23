@@ -8,5 +8,7 @@
  "trouble.unknown_addon": "There is no add-on called {given}. There is: {nearest}.",
  "trouble.addon_broken": "This add-on does not start ({detail}). Nothing else is affected.",
  "trouble.addon_busy": "“{sheet}” is still being drawn out there. Switch it off when the picture is here.",
- "trouble.only_by_hand": "“{card}” draws one picture at a time, and the person starts each one on the desk."
+ "trouble.only_by_hand": "“{card}” draws one picture at a time, and the person starts each one on the desk.",
+ "addons.forget": "Take it out",
+ "addons.use": "Use it"
 }

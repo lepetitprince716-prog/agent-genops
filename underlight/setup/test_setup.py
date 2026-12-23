@@ -131,6 +131,21 @@ class Placing(InAFolder):
             self.assertIsNone(placing.put_in(placing.comfyui_in(str(code)), source))
         self.assertEqual([placing.FOLDER], os.listdir(code / "custom_nodes"))
 
+    def test_add_ons_beside_the_pack_come_along_and_a_folder_of_that_name_in_comfyui_does_not(self):
+        code = comfyui(self.home / "git", portable=False)
+        source = pack(self.home / "source" / "underlight")
+        addon = self.home / "source" / "addons" / "something"
+        addon.mkdir(parents=True)
+        (addon / "addon.json").write_text("{}")
+        for _ in range(2):
+            self.assertIsNone(placing.put_in(placing.comfyui_in(str(code)), source))
+        there = code / "custom_nodes" / placing.FOLDER
+        self.assertTrue((there / "extras" / "something" / "addon.json").is_file())
+        (code / "custom_nodes" / "addons").mkdir()
+        self.assertIsNone(placing.put_in(placing.comfyui_in(str(code)), there))
+        (addon / "addon.json").write_text('{"for": "us"}')
+        self.assertIsNotNone(placing.put_in(placing.comfyui_in(str(code)), source))
+
     def test_leaves_what_is_not_ours(self):
         code = comfyui(self.home / "git", portable=False)
         there = code / "custom_nodes" / placing.FOLDER

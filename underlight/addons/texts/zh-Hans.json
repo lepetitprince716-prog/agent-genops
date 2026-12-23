@@ -8,5 +8,7 @@
  "trouble.unknown_addon": "没有叫 {given} 的扩展。有：{nearest}。",
  "trouble.addon_broken": "这个扩展启动不了（{detail}）。别的都不受影响。",
  "trouble.addon_busy": "“{sheet}”还在那边画着。等图回来了再关。",
- "trouble.only_by_hand": "“{card}”一次只画一张，每一张都由本人在桌面上开始。"
+ "trouble.only_by_hand": "“{card}”一次只画一张，每一张都由本人在桌面上开始。",
+ "addons.forget": "拿掉",
+ "addons.use": "拿来用"
 }

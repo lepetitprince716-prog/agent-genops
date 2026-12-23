@@ -11,9 +11,9 @@ from underlight.addons import trying
 from underlight.cards import loadable
 from underlight.hub import requests, sheets
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parents[1]
 WORKSHOP = HERE.parents[1] / "midjourney" / "scripts" / "mj.ts"
-CAPTURED = json.loads((HERE / "captured" / "mj_lint.json").read_text(encoding="utf-8"))
+CAPTURED = json.loads((HERE / "tests" / "mj_lint.json").read_text(encoding="utf-8"))
 """What `mj lint --json` said about each prompt. The live comparison below runs wherever Bun is."""
 
 
@@ -156,7 +156,7 @@ class OnTheDesk(trying.Desk):
 
     def test_nothing_in_here_speaks_to_midjourney(self):
         for path in HERE.rglob("*.py"):
-            if not path.name.startswith("test_"):
+            if "tests" not in path.parts:
                 self.assertNotRegex(path.read_text(encoding="utf-8"), r"import (urllib|http|socket|requests|aiohttp|subprocess|webbrowser)")
         page = (HERE / "page" / "page.js").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"fetch\(\s*['`\"]https?:|XMLHttpRequest|EventSource")

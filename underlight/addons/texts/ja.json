@@ -8,5 +8,7 @@
  "trouble.unknown_addon": "{given} という追加機能はありません。あるのは {nearest} です。",
  "trouble.addon_broken": "この追加機能は起動できません（{detail}）。ほかには影響ありません。",
  "trouble.addon_busy": "「{sheet}」をまだ向こうで描いています。絵が届いてから切ってください。",
- "trouble.only_by_hand": "「{card}」は一度に一枚だけで、一枚ごとに本人が机の上で始めます。"
+ "trouble.only_by_hand": "「{card}」は一度に一枚だけで、一枚ごとに本人が机の上で始めます。",
+ "addons.forget": "取り除く",
+ "addons.use": "使ってみる"
 }

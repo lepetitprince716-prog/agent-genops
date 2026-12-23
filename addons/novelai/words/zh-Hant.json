@@ -18,7 +18,7 @@
  "card.novelai.model.v5_curated": "V5 Curated，更穩妥",
  "card.novelai.model.v5": "V5 Full，懂得最多",
  "card.novelai.model.v4_5": "V4.5 Full，上一代",
- "ask.novelai_draw": "{who} 替 NovelAI 擺好了「{idea}」。{cost}{left}現在畫嗎？",
+ "ask.novelai_draw": "替 NovelAI 擺好了「{idea}」。{cost}{left}現在畫嗎？",
  "novelai.cost.none": "這張不花 Anlas。",
  "novelai.cost.some": "這張大約花 {anlas} Anlas。",
  "novelai.left": "你有 {anlas}。",
@@ -26,7 +26,7 @@
  "novelai.allowance": "免費的份還剩 {percent}%",
  "novelai.used_up": "這個模型免費的份暫時用完了",
  "novelai.no_plan": "這個帳號現在沒有訂閱",
- "novelai.ask_again": "再問一次",
+ "novelai.ask_again": "更新餘額",
  "novelai.draw": "畫出來 · {anlas} Anlas",
  "novelai.draw.about": "畫出來 · 約 {anlas} Anlas",
  "novelai.again": "再畫一張 · {anlas} Anlas",
@@ -55,5 +55,6 @@
  "trouble.novelai_line_broke_paid": "圖還沒到，線就斷了，扣了 {anlas} Anlas。NovelAI 不會把同一張再給一次。你寫的都還在。",
  "trouble.novelai_already": "這張已經在畫了，或者已經畫完了。",
  "trouble.novelai_changed": "問過你之後這張又改過，所以沒有送出去。看一眼，在那裡按。",
- "trouble.novelai_one_at_a_time": "那邊還在畫另一張。一次一張。"
+ "trouble.novelai_one_at_a_time": "那邊還在畫另一張。一次一張。",
+ "novelai.asks_you": "{who} 擺好了這張，等你來按。"
 }

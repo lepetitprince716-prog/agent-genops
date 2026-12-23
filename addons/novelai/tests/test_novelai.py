@@ -12,8 +12,8 @@ from underlight.cards import shelf
 from underlight.hub import jobs, operations, requests, sheets, toolbox
 from underlight.hub.mcp_door import McpDoor
 
-HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).parents[1]
+sys.path.insert(0, str(Path(__file__).parent))
 from pretend_service import KEY, Pretend  # noqa: E402
 
 WORDS = "no humans, a paper boat on a flooded platform, evening"

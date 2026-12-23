@@ -5,7 +5,8 @@ import importlib.util
 import logging
 import sys
 import threading
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, replace
 from typing import Any
 
 from ..cards import shelf
@@ -14,6 +15,8 @@ from .finding import AddOn, found
 
 log = logging.getLogger("underlight")
 _lock = threading.RLock()
+A_MOMENT = 0.5
+"""Whoever looked at the shelf just before still wants to name the cards that lay there, so the words go last."""
 
 
 @dataclass(frozen=True)
@@ -49,7 +52,10 @@ def turn_off(id: str) -> None:
         for module in [module for module in sys.modules if f"{module}.".startswith(f"{name}.")]:
             del sys.modules[module]
         vars(sys.modules[__package__]).pop(id, None)
-        _on.pop(id, None)
+        if id in _on:
+            _on[id] = replace(_on[id], cards={})
+            time.sleep(A_MOMENT)
+            del _on[id]
 
 
 def is_on(id: str) -> bool:
@@ -65,6 +71,10 @@ def begin(wanted: list[Any]) -> None:
                 turn_on(here[id])
             except Trouble:
                 continue
+
+
+def cards_of(id: str) -> list[str]:
+    return [*_on[id].cards] if id in _on else []
 
 
 def folder_of(id: str) -> AddOn | None:

@@ -25,6 +25,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 | `page/live.js`, `hands.js` | what is turned on the sheet by a person or an AI before it is drawn; `hands.js` is used by ComfyUI's editor too |
 | `page/dials.js`, `controls.js` | which value counts for a setting, turning it and giving it back; the rows that show it |
 | `page/wearing.js` | opens the drawers with what is in hand, and shows the styles and the base model a picture wears |
+| `page/outside.js` | the sheet of a card whose picture comes from outside; `page/services.js` switches such add-ons on and off below the node packs |
 | `page/first.js`, `drawer.js`, `tasks.js` | first start; models, computer and AI programs; downloads |
 
 ## Adding something
@@ -37,6 +38,7 @@ The page at `/underlight/`: sheets of paper on a table with one lamp, and seven 
 - The newest version and all it came from are the main line of the way; the rest lies at its side. `did()` in `way.js` finds the words for a step.
 - A button appears only while the server offers its operation (`desk.offers`).
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
+- A card with a `page` brings a module. The desk keeps its sheet, its rulers and its one button, and asks the module: `press()` what the button says and does, `about()` and `paper()` as `{ key, make }` what stands below the prompt and in the place of the picture, and where it likes `written()` for the prompt as it will be sent, `ratio()`, `bring(file)` for a file it was waiting for, `answers(question)` for a question its button answers. It imports the desk's own modules by their address, such as `/underlight/page/state.js`, and gets the same ones.
 - Words go into `texts/`, never into the code. A title in the marker face (`desk.title.*`, `desk.envelope.*`, the name of a card) needs `python fonts.py <LXGW Marker Gothic.ttf>` afterwards, which writes `page/fonts/marker.woff2` with just the letters in use, and `letters.txt` beside it for the test. It needs `fonttools` and `brotli`. Without the file, titles use the system's face.
 
 ## What bites

@@ -1,5 +1,5 @@
 """What a picture costs, before it is asked for. The service quotes no price to programs, so this is the arithmetic of its own page, and it is
-held against what a picture really took: `learn` keeps the difference, and the next price is told with it."""
+held against what a picture really took: `learn` keeps what it was dearer, and the next price is told with that. It is never told lower."""
 from __future__ import annotations
 
 import json
@@ -40,7 +40,7 @@ def quote(model: str, width: int, height: int, steps: int, account: Account, lea
 def learn(model: str, width: int, height: int, steps: int, account: Account, took: int) -> Learnt:
     if _is_free(model, width, height, steps, account):
         return Learnt(paid_free=took > 0)
-    return Learnt(times=took / _reckoned(model, width, height, steps) if took > 0 else 1)
+    return Learnt(times=max(took / _reckoned(model, width, height, steps), 1))
 
 
 def _reckoned(model: str, width: int, height: int, steps: int) -> int:

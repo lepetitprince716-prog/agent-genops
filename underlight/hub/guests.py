@@ -57,7 +57,7 @@ def last(call: Call) -> str:
 
 
 def _doing(call: Call, operation: str, given: dict[str, Any]) -> str:
-    known = texts.load("en")
+    known = texts.everything("en")
     if operation == "make":
         card = given.get("card") or (sheets.read(call, given["sheet"]).version().card if given.get("sheet") else "")
         if (key := f"card.{card}.doing") in known:

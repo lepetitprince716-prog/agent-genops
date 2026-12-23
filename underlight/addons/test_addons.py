@@ -63,6 +63,14 @@ class Switching(trying.Desk):
         self.assertEqual(state(), before)
         self.assertEqual(self.trouble("pretend_hello")["code"], "unknown_operation")
 
+    def test_somebody_who_reads_the_shelf_meanwhile_can_still_name_what_lay_there(self):
+        self.do("switch_addon", addon="pretend", on=True)
+        heard = []
+        with mock.patch.object(loading.time, "sleep", side_effect=lambda _: heard.append((texts.has("pretend.hello"), loading.cards_of("pretend")))):
+            loading.turn_off("pretend")
+        self.assertEqual(heard, [(True, [])])
+        self.assertFalse(texts.has("pretend.hello"))
+
     def test_it_comes_back_changed_when_it_was_changed(self):
         self.do("switch_addon", addon="pretend", on=True)
         self.do("switch_addon", addon="pretend", on=False)

@@ -16,6 +16,7 @@ import { isOver, over, told as saidOf } from './moved/moved.js'
 import { partsOver } from './finish/parts.js'
 import { closer, closeUp, isClose, isLarger, largerOver } from './finish/larger.js'
 import { act } from './sign.js'
+import { isYours, outside } from './outside.js'
 import { askedBy, question, questionKey } from './guest.js'
 import { wallOf } from './wall/wall.js'
 import { film, keepFrame } from './clip/film.js'
@@ -39,7 +40,7 @@ view(() => {
   if (table.hidden) return
   const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' ? toolOn() : ''
   const wall = !tool && !coming && isWall(version)
-  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : ((desk.card && valueOf('width') / valueOf('height')) || WIDE))
+  const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
   const body = document.body.classList
   body.toggle('rest', !version && !tool && !coming)
@@ -47,9 +48,9 @@ view(() => {
   body.toggle('circling', liesBeside(tool))
   body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened)], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
-  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
+  if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
   if (drawing(version)) follow(version)
 })
 
@@ -81,7 +82,14 @@ function onItsWay(coming) {
     h('div', { class: 'run unsure', 'data-pen': 'run', role: 'progressbar', 'aria-label': say('desk.arriving') }))
 }
 
+/** Nothing is drawn by itself here: what the person does next stands where the picture will be. */
+function waits() {
+  const its = outside()?.paper().make() ?? [h('p', {}, say('addons.off_now')), act('more', say('drawers.pack'), { onclick: () => openDrawer('packs') })]
+  return h('section', { class: 'sheet picture pegged waits' }, paper(), h('div', { class: 'head' }), h('div', { class: 'view none' }, h('div', { class: 'frame', 'data-pen': 'frame' }, its)))
+}
+
 function picture(version, name) {
+  if (isYours(version)) return waits()
   if (solidOf(version) && !isGone(version, name)) {
     const { head, view, below } = solidOn(version)
     return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
@@ -199,7 +207,7 @@ let noted = false
 /** What is asked and what went wrong stands on the sheet with the words, never over the picture. */
 function showNotes() {
   const version = top(), notes = $('notes')
-  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = desk.questions.filter(one => !one.choices)
+  const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = desk.questions.filter(one => !one.choices && !outside()?.answers?.(one))
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
   const before = noted
   noted = Boolean(desk.closed || desk.busy || trouble || doubts.length || asked) && (!desk.firstStart || desk.closed)

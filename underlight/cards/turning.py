@@ -154,7 +154,7 @@ def how_long(
     kept = holding.carried(before, chosen, choice, True) if before else {}
     given = drawing.for_another(chosen, choice, {"settings": settings})["settings"]
     wanted = chosen.settings({**kept, **{name: value for name, value in given.items() if name not in chosen.takes}}, choice, drawn=[kept])
-    told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"})))
+    told = timing.told(call, chosen, choice, *[wanted] * (pictures * shelf.in_one_go(chosen, choice, {name: value for name, value in wanted.items() if name == "count"}))) if not chosen.page else {}  # another computer draws those
     return Answer({**told, "quick": 0 < told.get("seconds", 0) <= AT_ONCE, "at_once": wants_at_once(call)})
 
 
@@ -266,7 +266,7 @@ def _draw_now(call: Call, sheet: str, card: str) -> None:
 
 def _is_quick(call: Call, card: shelf.Card, before: holding.Before) -> bool:
     choice = card.choice(before.model or before.choice.id)
-    return 0 < timing.expected(call, card, choice, card.settings(holding.carried(before, card, choice, True), choice)) <= AT_ONCE
+    return not card.page and 0 < timing.expected(call, card, choice, card.settings(holding.carried(before, card, choice, True), choice)) <= AT_ONCE
 
 
 def _give_up(call: Call, sheet: str) -> bool:

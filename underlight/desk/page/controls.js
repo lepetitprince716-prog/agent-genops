@@ -17,7 +17,7 @@ export function controls() {
     dials().some(dial => dial.id === 'width' && lies(dial)) && row(say('cards.dial.size'), SIZE, size(), reach(SIZE)),
     ...turned.filter(dial => dial.tried).map(dial => row(dial.name, [dial.id], pick(dial.name, Object.fromEntries([...new Set([...dial.tried, valueOf(dial.id), ...dial.all])].map(name => [name, name])), valueOf(dial.id), value => set({ [dial.id]: value }), dial.id), five(dial))),
     !outside && card.models.length > 1 && row(say('cards.dial.model'), ['model'], pick(say('cards.dial.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), chosen => set({}, chosen), 'model')),
-    ...outside ? [] : wears(),
+    ...outside || card.page ? [] : wears(),
     ...(outside ? [] : switches()).map(({ id, name }) => row(name, [id], h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
     ...(outside ? [] : said()).map(setting => row(setting.name, [setting.id], setting.kind === 'words'
       ? h('input', { type: 'text', class: 'says', id: `dial-${setting.id}`, 'aria-label': setting.name, value: String(valueOf(setting.id) ?? ''), onchange: event => set({ [setting.id]: event.target.value }) })
@@ -96,5 +96,5 @@ function pick(name, choices, value, change, id) {
   return h('span', { class: `pick ${id}` }, h('select', { id: `dial-${id}`, 'aria-label': name, onchange: event => change(event.target.value) }, ...Object.entries(choices).map(([choice, words]) => h('option', { value: choice, selected: choice === value }, words))), icon('more'))
 }
 
-const five = dial => top()?.state === 'done' && top().card === desk.card.id && desk.card.gives !== 'drafts' &&
+const five = dial => !desk.card.page && top()?.state === 'done' && top().card === desk.card.id && desk.card.gives !== 'drafts' &&
   h('button', { type: 'button', class: 'five', disabled: !canTry(), 'aria-label': `${dial.name}: ${say('desk.try_five')}`, onclick: () => tryFive(dial.id) }, say('desk.try_five'))

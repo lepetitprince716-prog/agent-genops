@@ -77,6 +77,6 @@ def _find(addon: str) -> AddOn:
 def _told(call: Call, addon: AddOn) -> dict[str, Any]:
     words = addon.words(call.language)
     return {
-        "id": addon.id, "on": loading.is_on(addon.id), "name": words[f"addon.{addon.id}.name"], "line": words[f"addon.{addon.id}.line"],
+        "id": addon.id, "on": loading.is_on(addon.id), "cards": loading.cards_of(addon.id), "name": words[f"addon.{addon.id}.name"], "line": words[f"addon.{addon.id}.line"],
         "keeps": words.get(f"addon.{addon.id}.keeps", "") if outside.keeps(call, addon.id) else "", "terms": addon.about.get("terms", ""),
     }

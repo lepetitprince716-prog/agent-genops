@@ -12,6 +12,8 @@ from ..hub import Repair, Trouble, places
 from ..machine import ComfyInstall, Unknown, comfy_installs, comfyui_at, comfyui_version
 
 FOLDER = "underlight-sketchiii"
+EXTRAS = "extras"
+"""Add-ons lie beside the pack in the repository and inside it once it is installed. They do nothing until somebody switches them on."""
 _LEFT_OUT = shutil.ignore_patterns(".state", "__pycache__", ".git", "*.pyc")
 
 
@@ -63,7 +65,8 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
         return None
     if pack.exists() and (_is_link(pack) or (pack / ".git").exists() or not _is_ours(pack)):
         raise Trouble("folder_is_taken", folder=str(pack))
-    if _content(pack) == _content(source):
+    extras = _beside(source)
+    if _content(pack) == {**_content(source), **{os.path.join(EXTRAS, name): inside for name, inside in _content(extras).items()}}:
         return None
     draft = pack.with_name(f"{FOLDER}.new.disabled")
     if draft.exists():
@@ -71,6 +74,8 @@ def put_in(comfyui: ComfyUI, source: Path = places.PACK) -> Path | None:
     before = None
     try:
         shutil.copytree(source, draft, ignore=_LEFT_OUT)
+        if extras.is_dir():
+            shutil.copytree(extras, draft / EXTRAS, ignore=_LEFT_OUT, dirs_exist_ok=True)
         if pack.exists():
             if (pack / ".state").is_dir():
                 shutil.copytree(pack / ".state", draft / ".state")
@@ -106,6 +111,12 @@ def _patiently(act) -> None:
             if time.monotonic() > until:
                 raise
             time.sleep(0.25)
+
+
+def _beside(source: Path) -> Path:
+    """The add-ons of the repository, or a folder that is not there: `custom_nodes` may hold something else of that name."""
+    beside = source.parent / "addons"
+    return beside if any(beside.glob("*/addon.json")) else source / "no add-ons"
 
 
 def _content(folder: Path) -> dict[str, bytes]:

@@ -8,5 +8,7 @@
  "trouble.unknown_addon": "{given}이라는 추가 기능은 없습니다. 있는 것은 {nearest}입니다.",
  "trouble.addon_broken": "이 추가 기능이 시작되지 않습니다({detail}). 다른 것에는 영향이 없습니다.",
  "trouble.addon_busy": "“{sheet}” 그림을 아직 저쪽에서 그리고 있습니다. 그림이 도착한 뒤에 꺼 주세요.",
- "trouble.only_by_hand": "“{card}”은 한 번에 한 장만 그리며, 매번 본인이 책상에서 시작합니다."
+ "trouble.only_by_hand": "“{card}”은 한 번에 한 장만 그리며, 매번 본인이 책상에서 시작합니다.",
+ "addons.forget": "없애기",
+ "addons.use": "꺼내 쓰기"
 }

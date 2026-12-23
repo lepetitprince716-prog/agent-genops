@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from ..cards import pretend, shelf
 from ..hub import jobs, operations, places, requests, sheets, texts
@@ -23,6 +24,9 @@ class Desk(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, True)
         self.addCleanup(self._quiet)
+        at_once = mock.patch.object(loading, "A_MOMENT", 0)
+        at_once.start()
+        self.addCleanup(at_once.stop)
         requests._asked.clear()
         if self.addon:
             self.addCleanup(loading.turn_off, self.addon)

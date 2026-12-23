@@ -14,7 +14,7 @@ let deep = 0
 
 /** It lies on the table at once, from the person's own file. The copy, and the paper lifted out of a photo, come behind it. */
 async function bring(file) {
-  if (!file || desk.bringing || desk.closed || await desk.workflows?.bring(file)) return
+  if (!file || desk.bringing || desk.closed || await desk.outside?.bring(file) || await desk.workflows?.bring(file)) return
   const title = file.name.replace(/\.\w+$/, ''), address = URL.createObjectURL(file)
   Object.assign(desk, { bringing: { address, title }, open: '', turning: false, connecting: false, menu: false, trouble: null })
   show()

@@ -8,5 +8,7 @@
  "trouble.unknown_addon": "沒有叫 {given} 的擴充。有：{nearest}。",
  "trouble.addon_broken": "這個擴充啟動不了（{detail}）。別的都不受影響。",
  "trouble.addon_busy": "「{sheet}」還在那邊畫著。等圖回來了再關。",
- "trouble.only_by_hand": "「{card}」一次只畫一張，每一張都由本人在桌面上開始。"
+ "trouble.only_by_hand": "「{card}」一次只畫一張，每一張都由本人在桌面上開始。",
+ "addons.forget": "拿掉",
+ "addons.use": "拿來用"
 }

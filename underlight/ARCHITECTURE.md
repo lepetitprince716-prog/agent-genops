@@ -32,6 +32,7 @@ While ComfyUI runs, the chat and the terminal pass every call to it. While it is
 | `doctor` | checks and repairs |
 | `setup`, `connect` | installing, starting, and telling the person's AI about the desk |
 | `training` | making a style of one's own |
+| `addons` | switching add-ons on and off. They lie in `addons/` beside the pack, or in `extras/` inside it once installed, and nothing of one runs while it is off |
 | `moss` | the fast MOSS-Image nodes |
 | `poster` | words set on a picture with real type, and the browser that draws them |
 | `trace`, `flats`, `keep`, `layers`, `export` | picture work without a model |
@@ -125,6 +126,10 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 
 `/?underlight=<sheet>` opens a sheet in ComfyUI's editor. The page, a chat and the editor send the same graph for the same sheet, byte for byte but for the seed. A run from the editor becomes the next version of its sheet.
 
+## A version that waits for the person
+
+`state: "yours"` says that everything is laid out and nothing goes on by itself, today or next week. A card whose picture comes from outside makes such versions: it has a `page` of its own and answers `make` in `lay_out` instead of giving a graph, so nothing that draws by itself can draw with it. `wait` tells an AI whose turn it is and returns when the person did their part. `jobs.elsewhere(call, sheet, version, fetch)` follows a picture that another computer draws; when it fails, the version is the person's again with its trouble and everything on it. How such a card is made: `addons/README.md`.
+
 ## The page and the web interface
 
 | Request | Answer |
@@ -135,6 +140,7 @@ A choice is one model's way to do the card's work: a graph, a bundle of `models/
 | the same with `?for=ai&beside=<version>` | what an AI is given: one JPEG of at most 700 000 bytes |
 | `GET /underlight/card/<id>/from`, `/to` | what a card shows of itself, in the reader's language where it has letters in it |
 | `GET /underlight/preview/<sheet>` | the picture as it grows, or 204 when nothing is growing |
+| `GET /underlight/addon/<id>/<file>` | what an add-on brings for the page, while it is on |
 | `GET /underlight/texts/<language>` | all texts of one language |
 | `GET /underlight/`, `/underlight/page/<file>` | the page |
 | `/underlight/#<sheet>` | the page with this sheet, its version on top |
@@ -163,6 +169,7 @@ Every client pays for the list of tools in every conversation, so it holds twelv
 | `sheets/<id>.json`, `settings.json` | written whole or not at all. `.before` is the state before the last change |
 | `*.damaged` | a file that could not be read. `.before` took its place |
 | `graphs/<sheet>/<version>.json` | what `draw_again` runs |
+| `addons/<id>/` | what an add-on keeps for itself, such as a locked key. `forget_addon` empties it, also while the add-on is off |
 | `cards/<id>/` | a card of the person's own, in the form of ours. It survives an update and a removal of the pack |
 | `answers.json` | what came of the last 20 questions to the person |
 | `drawing.json` | what was being drawn, to find it again after a restart |
