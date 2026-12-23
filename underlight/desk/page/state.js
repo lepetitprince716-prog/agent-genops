@@ -4,7 +4,7 @@ import { joined } from './held.js'
 export const desk = {
   opened: false, closed: false, busy: false, language: '', depth: 'first', firstStart: false,
   cards: [], models: [], base: undefined, card: null, sheets: [], sheet: null, heard: {}, progress: {}, tasks: {}, waiting: null, questions: [], trouble: null, offers: new Set(),
-  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
+  circle: '', slipOn: '', light: '', lampOn: '', lettering: '', lettersOn: '', partsOn: '', largerOn: '', movesOn: '', rowOn: '', keepsOn: '', savingOn: '', letterFor: null, words: '', next: '', open: '', hand: '', turning: false, connecting: false, menu: false, writing: false, carried: '', refused: '', prompt: null, bringing: null, guest: { who: '', doing: null }, touched: {}, model: '', known: { under: [], held: {} }, letGo: null, brought: {}, unsent: false, letterOut: false, takes: ''
 }
 
 const views = []
@@ -43,6 +43,10 @@ export const turnedSince = version => version?.turned ?? {}
 
 /** The model that would draw now: the person's own choice, the one an AI turned to, the one of the version on top, or the one that suits this computer. */
 export const model = () => desk.model || (drawnFromWords(top())?.card === desk.card.id && turnedSince(drawnFromWords(top())).model?.to) || (drawnFromWords(top())?.card === desk.card.id ? drawnFromWords(top()).choice : desk.card.model)
+
+/** The film a version holds, and the card that made it: what is said under a clip makes another one. */
+export const filmOf = version => version?.pieces?.find(piece => piece.kind === 'clip' && piece.file)
+export const mover = version => filmOf(version) && desk.cards.find(card => card.id === version.card && card.gives === 'clip')
 
 export const nameOf = (sheet, version) => `${sheet}/${version}`
 

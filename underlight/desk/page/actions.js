@@ -1,7 +1,7 @@
 import { settle } from './dom.js'
 import { allTold, follow } from './live.js'
 import { ask, told } from './server.js'
-import { desk, drawnFromWords, followTop, isWall, model, nameOf, rest, show, top } from './state.js'
+import { desk, drawnFromWords, followTop, isWall, model, mover, nameOf, rest, show, top } from './state.js'
 
 export async function act(name, given = {}) {
   const answer = await ask(name, given)
@@ -50,7 +50,7 @@ async function send(name, given) {
   if (drawn) {
     desk.unsent = desk.letterOut = desk.connecting = false
     desk.next = desk.hand = ''
-    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.partsOn = desk.largerOn = desk.savingOn = ''
+    desk.slipOn = desk.lampOn = desk.lettersOn = desk.coloursOn = desk.linesOn = desk.partsOn = desk.largerOn = desk.movesOn = desk.rowOn = desk.keepsOn = desk.savingOn = ''
     if (drawn.sheet !== desk.sheet?.id) await lift(drawn.sheet)
     followTop()
   }
@@ -69,7 +69,7 @@ export const changer = () => isWall(top()) ? undefined : desk.cards.find(card =>
 
 /** What is written under a picture changes it. Without a card that can, the whole picture is drawn anew from both. */
 export async function goOn() {
-  const next = desk.next.trim(), card = changer()
+  const next = desk.next.trim(), card = mover(top()) ?? changer()
   if (!next || desk.sending) return
   if (card) return sendOrKeep('draw', { idea: next, card: card.id, sheet: desk.sheet.id, settings: {} })
   const before = desk.words.trim().replace(/[。.,，、]$/, ''), dense = /[\u3040-\u30ff\u4e00-\u9fff]/.test(before)
@@ -163,7 +163,7 @@ export async function fetchFirst(model, given) {
 
 async function keepForLater(name, given) {
   const kept = await act('draw_when_ready', { do: name, given })
-  if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.partsOn = desk.largerOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
+  if (kept) { desk.waiting = kept.waiting; desk.slipOn = desk.partsOn = desk.largerOn = desk.movesOn = desk.rowOn = desk.hand = ''; desk.unsent = desk.letterOut = false }
   show()
 }
 

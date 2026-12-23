@@ -1,4 +1,4 @@
-import { desk, isWall, nameOf, onlyWords, show, top, view } from './state.js'
+import { desk, filmOf, isWall, nameOf, onlyWords, show, top, view } from './state.js'
 import { newSheet } from './actions.js'
 import { best } from './wish.js'
 import { choosePicture } from './colours/drop.js'
@@ -19,10 +19,10 @@ export const linesCard = () => desk.cards.find(card => card.id === 'picture_to_l
 /** What has to be done before this card can take the picture on the table. */
 export const comesFirst = card => !top()?.picture ? null : takes(card, 'areas') && !isDrawing(top()) ? linesCard() : takes(card, 'solid') && !isSolid(top()) ? desk.cards.find(other => other.gives === 'model' && takes(other, 'picture')) : null
 
-const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn' }
+const TOOLS = { mark: 'slipOn', lamps: 'lampOn', poster: 'lettersOn', areas: 'coloursOn', places: 'partsOn', larger: 'largerOn', start: 'movesOn', poses: 'rowOn' }
 
 /** Some leave the picture where it is and lie beside it with what one chooses. */
-export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn'].includes(tool)
+export const liesBeside = tool => ['slipOn', 'partsOn', 'largerOn', 'movesOn', 'rowOn', 'keepsOn'].includes(tool)
 
 /** The card a tool belongs to. */
 export const cardOf = tool => desk.cards.find(card => Object.entries(TOOLS).some(([what, its]) => its === tool && takes(card, what)))
@@ -32,7 +32,7 @@ export const held = () => desk.cards.find(card => card.id === desk.hand) ?? null
 /** The name of the tool that lies on the picture, if one does. */
 export function toolOn() {
   const version = top(), here = version?.picture && nameOf(desk.sheet.id, version.id) + version.picture
-  return here ? [...Object.values(TOOLS), 'savingOn'].find(tool => desk[tool] === here) ?? '' : ''
+  return here ? [...Object.values(TOOLS), 'savingOn', 'keepsOn'].find(tool => desk[tool] === here) ?? '' : ''
 }
 
 let byKeys = false
@@ -49,7 +49,7 @@ export async function hold(tool, on) {
 }
 
 export function putAway() {
-  for (const tool of [...Object.values(TOOLS), 'savingOn']) desk[tool] = ''
+  for (const tool of [...Object.values(TOOLS), 'savingOn', 'keepsOn']) desk[tool] = ''
 }
 
 export function take(id) {
@@ -84,7 +84,7 @@ function lay(card) {
   return hold(tool, nameOf(desk.sheet.id, top().id) + top().picture)
 }
 
-export const save = () => hold('savingOn', nameOf(desk.sheet.id, top().id) + top().picture)
+export const save = () => hold(filmOf(top()) ? 'keepsOn' : 'savingOn', nameOf(desk.sheet.id, top().id) + top().picture)
 
 /** A card that waits for its picture, or for the step before it, goes on by itself when that is there. */
 let waited = ''

@@ -25,6 +25,7 @@ function around(width, height, seed) {
 const lead = (path, more = '') => `<path fill="none" stroke-linecap="round" filter="url(#lead)" d="${path}" ${more}/>`
 
 const DRAWN = {
+  lead: (width, height) => lead(stroke(0, width, height / 2, 29, .8)),
   ring: (width, height, seed) => `<path d="${around(width, height, seed)}"/>`,
   run: width => `<path d="${stroke(5, width - 5, 6, 21, .9)}" fill="none" stroke="var(--run)" stroke-width="9" stroke-linecap="round" filter="url(#wax)"/>`,
   frame: (width, height) => [

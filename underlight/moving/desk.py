@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any
 
-from ..cards import Taken, kind, loadable, on_top, timing
+from ..cards import Taken, kind, loadable, on_top, shelf, timing
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, pictures, sheets
 from . import film, measures
 
@@ -69,6 +69,13 @@ def _weighs(settings: dict[str, Any]) -> float:
     """How much film there is: time grows a little faster than its pixels, and every part of a row is a clip of its own."""
     seconds = sum(float(pose.get("seconds") or 2) for pose in settings["poses"][:-1]) if settings.get("poses") else float(settings.get("seconds") or 3)
     return (measures.SIZES[settings.get("size") or "576p"] / measures.SIZES["576p"]) ** 1.2 * (seconds * 4 + 1) / 13
+
+
+@operation(doors=("page",))
+def time_to_move(call: Call, card: Annotated[str, "Which card."], model: Annotated[str, "Which of its models."], settings: Annotated[dict[str, Any], "What it would be made with."] = {}) -> Answer:
+    """The seconds a clip takes on this computer, 0 while nobody knows."""
+    its = shelf.card(card)
+    return Answer({"seconds": timing.expected(call, its, its.choice(model), settings)})
 
 
 @operation(writes=True, offline=True)

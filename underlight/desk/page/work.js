@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { say, spoken } from './server.js'
-import { desk, drawnFromWords, isWall, model, onlyWords, show, top, turnedSince, view } from './state.js'
+import { desk, drawnFromWords, isWall, model, mover, onlyWords, show, top, turnedSince, view } from './state.js'
 import { drawsAtOnce, isBusy, turn } from './live.js'
 import { again, answered, changer, choose, copyLetter, draw, drawWith, fetchFirst, forget, goOn, reply, stop, wanted } from './actions.js'
 import { openDrawer } from './drawer.js'
@@ -8,7 +8,7 @@ import { controls, undrawnValues } from './controls.js'
 import { giveBack, isTurned, presets, set, takeBack, takes as time, wordOf } from './dials.js'
 import { choosePicture } from './colours/drop.js'
 import { cost, offer, openEnvelope, pair } from './envelopes.js'
-import { accept, cardOf, comesFirst, held, liesBeside, toolOn, writes } from './taking.js'
+import { accept, cardOf, comesFirst, held, liesBeside, take, toolOn, writes } from './taking.js'
 import { besideSlip } from './table.js'
 import { act } from './sign.js'
 import { choicesOf, pickedFor } from './moved/moved.js'
@@ -65,7 +65,7 @@ function offered(at_once) {
 }
 function look(words) {
   read = words
-  const inHand = top() ? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id !== 'own' || !isOwn(top()))) : null
+  const inHand = top() ? mover(top()) ?? changer() : desk.card, card = words ? best(words, desk.cards.filter(other => other.id !== 'own' || !isOwn(top()))) : null
   found = card && card !== inHand && !(onlyWords(card) && !top()) ? card : null
 }
 
@@ -88,11 +88,12 @@ function press() {
   if (isDrawing()) return { says: say('desk.stop'), go: () => stop(desk.sheet.id) }
   const wall = isWall(version) && wallPress()
   if (wall?.go) return wall
-  const ahead = desk.next.trim() && changer() && lacking(kindOf(changer()))
+  const ahead = desk.next.trim() && !mover(version) && changer() && lacking(kindOf(changer()))
   if (ahead) return { says: ahead.bytes ? getting(ahead) : say('desk.change_it'), go: () => fetchFirst(ahead.model, forCard(changer())) }
+  if (desk.next.trim() && mover(version)) return { says: say('clip.again'), go: goOn }
   if (desk.next.trim()) return changer() ? { says: say('desk.change_it'), go: goOn } : begun ? { says: wall?.says ?? say('desk.redraw_all'), go: goOn } : { go: () => openEnvelope('change') }
   if (desk.unsent && begun) return { says: say(isTurned() ? 'desk.draw_like_this' : 'desk.redraw_all'), go: draw, off: !desk.words.trim() || desk.prompt?.trim() === '' }
-  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say(solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
+  return version.state === 'done' && 'seed' in version.settings ? { says: wall?.says ?? say(mover(version) ? 'clip.again' : solidOf(version) ? 'solid.again' : 'desk.again'), go: again } : {}
 }
 
 const kindOf = card => card.models.find(one => one.id === desk.kind) ?? card.models.find(one => one.id === card.model)
@@ -120,7 +121,7 @@ const deeper = depth => { if ((desk.depth === 'first') !== (depth === 'first')) 
 
 /** What was turned and is not drawn yet can be read without opening the values. */
 function tune() {
-  const door = act('tune', say('desk.tune'), { onclick: () => { Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } })
+  const door = act('tune', say('desk.tune'), { onclick: () => { if (mover(top())) { deeper('more'); return take(top().card) } Object.assign(desk, { turning: true, open: '' }); show(); deeper('more') } })
   door.append(...undrawnValues().slice(0, SEEN).map(({ name, was, to, by }) => h('b', { class: by ? '' : 'mine' }, `${name} ${was === '' ? '' : `${was} → `}${to}`)))
   return h('div', { class: 'acts hold' }, door)
 }
@@ -132,7 +133,7 @@ view(() => {
   const version = top(), begun = drawnFromWords(version), card = held(), tool = toolOn()
   const better = !desk.connecting && !desk.turning && !card && !tool && !desk.bringing && !desk.open ? offered() : null
   const kind = kindNow = !desk.opened ? 'none' : desk.connecting ? 'connect' : desk.turning ? 'dials' : card ? 'hand' : tool ? 'tool' : desk.bringing ? 'coming' : question() ? 'asked' : version ? better ? 'offered' : 'made' : 'rest'
-  const shape = kind === 'hand' && version?.picture ? comesFirst(card) ?? card : kind === 'rest' ? desk.card : kind === 'made' && desk.next.trim() && !isDrawing() ? changer() : null
+  const shape = kind === 'hand' && version?.picture ? comesFirst(card) ?? card : kind === 'rest' ? desk.card : kind === 'made' && desk.next.trim() && !isDrawing() ? mover(version) ?? changer() : null
   const classes = document.body.classList
   classes.toggle('dials', kind === 'dials')
   classes.toggle('connect', kind === 'connect')
@@ -188,7 +189,7 @@ view(() => {
   key.classList.toggle('low', Boolean(better))
   say_.hidden = !(shows.next || kind === 'dials' || kind === 'made' || kind === 'asked')
   next.place.hidden = !shows.next
-  if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
+  if (shows.next) next.show(desk.next, card ? card.example ?? say('desk.next') : kind === 'asked' ? say('desk.tell_what') : isDrawing() ? say('desk.meanwhile') : mover(version) ? say('clip.more') : !begun ? say('desk.what') : isWall(version) ? say('card.draft_wall.next') : say('desk.next'), 'slip')
   if (next.place.parentElement !== say_) say_.prepend(next.place)
   fill(sayRest, [spoken(), say_.hidden, kind, Boolean(begun), Boolean(says), Boolean(waits), desk.quick, desk.atOnce, begun?.turned, kind === 'dials' && [time(), desk.touched, desk.model, Boolean(desk.letGo)]], () => say_.hidden ? [] : waits ? later() : kind === 'dials' ? underRulers(begun) : [kind === 'made' && begun && tune(), button()])
 

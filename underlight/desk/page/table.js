@@ -1,6 +1,6 @@
 import { $, fill, h } from './dom.js'
 import { known, say, sentences, spoken, told } from './server.js'
-import { desk, drawnFromWords, isWall, nameOf, pictureAt, show, top, view } from './state.js'
+import { desk, drawnFromWords, filmOf, isWall, nameOf, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
 import { pickOne, tried, valueOf } from './dials.js'
@@ -18,6 +18,10 @@ import { closer, closeUp, isClose, isLarger, largerOver } from './finish/larger.
 import { act } from './sign.js'
 import { askedBy, question, questionKey } from './guest.js'
 import { wallOf } from './wall/wall.js'
+import { film, keepFrame } from './clip/film.js'
+import { movesOver } from './clip/moves.js'
+import { rowOver } from './clip/row.js'
+import { keepOver } from './clip/keep.js'
 import { cardOf, hold, liesBeside, save, take, takes, toolOn } from './taking.js'
 
 const WIDE = 1216 / 832
@@ -61,6 +65,7 @@ function withTool(tool, version, name) {
     staged,
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
     partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))),
+    ...Object.fromEntries(Object.entries({ movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
     savingOn: () => savingOver(version, pictureAt(name, version.picture, widest()))
   }
   if (liesBeside(tool)) return h('section', { class: 'sheet picture pegged on-top slipped' }, over[tool](), paper())
@@ -82,13 +87,13 @@ function picture(version, name) {
     return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
   }
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
-  const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
-  const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name)
+  const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start')), circle = desk.cards.find(card => card.id === desk.circle)
+  const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version)
   return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
-    h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
+    h('div', { class: 'head' }, done && (moves ? h('h2', {}, say('clip.title.moving')) : !drawnFromWords(version) && h('h2', {}, say('desk.title.yours'))), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [
       act('save', say('desk.save'), { onclick: save }),
-      version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
-      large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : mover && act('move', mover.name, { onclick: () => take(mover.id) })
+      moves ? act('image', say('clip.keep_frame'), { onclick: () => keepFrame(version) }) : version.card === desk.lettering ? act('pen', say('lettering.change'), { onclick: () => take(desk.lettering) }) : circle && act('circle', circle.name, { onclick: () => take(circle.id) }),
+      large ? act(isClose(version) ? 'image' : 'circle', say(isClose(version) ? 'larger.whole' : 'larger.real_size'), { onclick: () => { closer(version, !isClose(version)); show() } }) : mover && act('move', mover.name, { onclick: () => take(moves ? version.card : mover.id) })
     ] : []))),
     seen(version, name), drawnOver && saidOf(version),
     drawing(version) && h('div', { class: 'run', 'data-pen': 'run', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': say('desk.drawing') }))
@@ -96,6 +101,7 @@ function picture(version, name) {
 
 function seen(version, name) {
   if (version.state === 'done' && isGone(version, name)) return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
+  if (version.state === 'done' && filmOf(version)) return film(version, widest())
   if (tried(version).length) return h('div', { class: 'view' }, sideBySide(version, name))
   if (version.state === 'done') {
     const whole = h('a', { href: pictureAt(name, version.picture), target: '_blank', 'aria-label': say('desk.full_size'), onclick: event => { if (desk.open || desk.turning || desk.connecting) { event.preventDefault(); Object.assign(desk, { open: '', turning: false, connecting: false, letterOut: false }); show() } } }, h('img', {

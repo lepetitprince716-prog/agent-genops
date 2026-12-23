@@ -1,0 +1,76 @@
+.picture:has(.film-line) { --line: 54px; width: min(100cqw, (100cqh - var(--head) - var(--line)) * var(--ratio)) }
+@media (max-width: 860px) { .picture:has(.film-line) .head h2 { display: none } .picture:has(.film-line) .head .acts { margin-inline-start: auto } }
+.film { cursor: pointer; border-radius: 0 }
+.film video { display: block; width: 100%; height: 100%; object-fit: cover }
+.start-film { position: absolute; left: 20px; bottom: 20px; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: rgb(250 255 253 / .94); color: #17242A; box-shadow: 0 2px 14px rgb(0 0 0 / .4) }
+.start-film svg { width: 34px; height: 34px; translate: 1px 0 }
+.film-line { height: var(--line, 54px); display: flex; align-items: center; gap: 12px; padding: 0 16px }
+.film-line .step { flex: none; width: 34px; height: 40px; display: grid; place-items: center; border-radius: 3px }
+.film-line .step svg { width: 20px; height: 20px }
+.film-line .step.on svg { rotate: 180deg }
+.film-line .step:hover { background: color-mix(in srgb, var(--here) 10%, transparent) }
+.film-line .at { flex: none; min-width: 4.2em; text-align: end }
+.reel { position: relative; flex: 1; min-width: 0; height: 46px; margin-inline: 8px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none }
+.reel b { position: absolute; top: 15px; width: 1.6px; margin-left: -.8px; height: 5px; background: var(--tick); font: 500 13px/16px var(--body); text-indent: -.5ch; color: var(--quiet) }
+.reel b.whole { height: 11px; top: 9px; padding-top: 16px; background: linear-gradient(var(--tick), var(--tick)) 0 0 / 100% 11px no-repeat; white-space: nowrap }
+.reel .drawn { position: absolute; inset: 16px 0 auto; height: 8px; color: var(--mark); clip-path: inset(-6px calc((1 - var(--at, 0)) * 100%) -6px -6px) }
+.reel i { position: absolute; left: calc(var(--at, 0) * 100%); top: 4px; width: 5px; height: 26px; margin-left: -2.5px; border-radius: 3px; background: var(--mark) }
+.lead-line path { stroke: var(--mark); stroke-width: 4 }
+.opened .film-line { display: none }
+.opened .picture:has(.film-line) { --line: 0px }
+
+.moves { display: grid; gap: 12px }
+.moves .hint { font-size: 15px; line-height: 22px }
+.moves .rulers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 32px; align-items: end }
+.moves .dial { max-width: none }
+.moves .may { align-items: center; flex-wrap: nowrap; white-space: nowrap }
+.moves .may.yours .opt[aria-pressed=true] { background: var(--yours); color: var(--you-ink); border-radius: 3px }
+.moves .may > .quiet { margin-inline-end: 6px }
+.moves .goes-round { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; margin-inline-start: auto }
+.moves .goes-round input { width: 18px; height: 18px; accent-color: var(--ink) }
+.moves .goes-round.yours span { background: var(--yours); color: var(--you-ink); padding: 1px 8px; border-radius: 3px }
+.moves .detail { display: flex; flex-wrap: wrap; gap: 0 12px }
+.moves .detail span { white-space: nowrap }
+
+.picture:has(.row-of) { width: 100cqw; align-self: flex-start }
+.row-of { --most: calc(100cqh - var(--head) - 24px); display: flex; justify-content: center; align-items: center; gap: 12px 4px; padding: 4px 18px 18px; max-height: calc(100cqh - var(--head)); overflow: auto; scrollbar-width: thin }
+.row-of.long { flex-wrap: wrap; justify-content: start; --most: calc((100cqh - var(--head) - 40px) / 2) }
+.pose { position: relative; flex: var(--a, 1.4) 1 0; min-width: 0; max-width: calc(var(--a, 1.4) * var(--most)) }
+.long .pose { flex: 0 1 calc(25% - 64px); max-width: calc(var(--a, 1.4) * var(--most)) }
+.long .gap { min-width: 56px }
+.pose > button { display: block; width: 100%; border-radius: 3px; line-height: 0 }
+.pose img { width: 100%; height: auto; border-radius: 3px }
+.pose.picked img { outline: 4px solid var(--yours); outline-offset: 2px }
+.pose .acts { position: absolute; inset: auto 8px 8px; display: flex; justify-content: center; gap: 4px; margin: 0 }
+.pose .acts .act { background: rgb(18 28 32 / .86); color: #FFFFFF; padding: 0 12px; min-height: 36px; border-radius: 3px }
+.gap { flex: none; display: grid; justify-items: center; gap: 2px; min-width: 84px }
+.gap .wax { width: 26px; height: 26px }
+.gap label { display: flex; align-items: baseline; gap: 4px }
+.gap input { width: 2.6em; border: 0; background: none; text-align: end; font-weight: 500; border-radius: 3px; appearance: textfield; font-variant-numeric: tabular-nums }
+.gap input::-webkit-inner-spin-button { display: none }
+.gap.yours input { background: var(--yours); color: var(--you-ink); padding: 0 6px }
+.empty-pose { flex: 1 1 0; max-width: 340px; min-height: 140px; align-self: stretch; display: grid; place-items: center; text-align: center; text-wrap: balance; padding: 16px; border-radius: 3px; background: var(--slip-empty); color: var(--slip-empty-ink) }
+.tray { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding: 3px 3px 8px; margin: -3px }
+.tray button { flex: none; border-radius: 3px }
+.tray img { height: 84px; width: auto; max-width: 140px; object-fit: cover; border-radius: 3px }
+.tray .bring { height: 84px; width: 104px; padding: 6px; text-align: center; font-size: 14px; line-height: 19px; background: var(--slip-empty); color: var(--slip-empty-ink); display: grid; place-items: center }
+
+.keeps .opt { flex-direction: row; gap: 10px }
+.kept-as { display: grid; gap: 2px }
+.kept-as label { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; padding: 6px 0; cursor: pointer }
+.kept-as input { width: 18px; height: 18px; accent-color: var(--ink); align-self: center }
+.kept-as .quiet { grid-column: 2 }
+
+@media (min-width: 1101px) {
+  .picture:has(.film-line), .tall .picture:has(.film-line) { width: calc((var(--h) - var(--head) - var(--line)) * var(--ratio)) }
+  .opened .picture:has(.film-line) { width: calc((var(--h) - var(--head)) * var(--ratio)) }
+  .picture:has(.row-of) { width: calc(100vw - 2 * var(--side-gap) - 28px - 400px); max-width: none }
+  .circling:has(.row-of) #table { grid-template-columns: 400px minmax(0, 1fr) }
+}
+@media (max-width: 560px) {
+  .film-line { padding: 0 10px; gap: 6px }
+  .moves .rulers { grid-template-columns: 1fr }
+  .moves .may { flex-wrap: wrap }
+  .row-of { flex-wrap: wrap }
+  .gap { min-width: 56px }
+}
