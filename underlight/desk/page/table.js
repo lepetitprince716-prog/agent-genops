@@ -82,7 +82,7 @@ function picture(version, name) {
     return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
   }
   const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
-  const mover = desk.cards.find(card => card.envelope === 'move' && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
+  const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'picture')), circle = desk.cards.find(card => card.id === desk.circle)
   const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name)
   return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
     h('div', { class: 'head' }, done && !drawnFromWords(version) && h('h2', {}, say('desk.title.yours')), h('div', { class: 'acts' }, ...(drawing(version) ? [h('span', { class: 'quiet left', role: 'status' })] : done ? [

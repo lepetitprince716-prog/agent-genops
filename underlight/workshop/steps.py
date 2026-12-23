@@ -92,7 +92,8 @@ class OwnSteps(OwnCard):
         model = known.get(f"{first}model.{self.steps[0]['model']}", "")
         title = texts.load(language)["workshop.knob.title"]
         later = {name: f"{_dial(setting, language)} ({_name(self.steps[int(number) - 1]['card'], language)})" for name in self.own.get("out", ()) for setting, _, number in [name.rpartition("_")]}
-        mine = {**later, "name": plain(self.own["name"]), "promise": plain(self.own.get("promise") or self.own["name"]), "line": plain(self.own.get("promise") or self.own["name"]), "model.own": model, "title": title}
+        promise = plain(self.own.get("promise") or " · ".join(_name(step["card"], language) for step in self.steps))
+        mine = {**later, "name": plain(self.own["name"]), "promise": promise, "line": promise, **({"example": plain(said[:40])} if (said := self.steps[0].get("idea", "")) else {}), "model.own": model, "title": title}
         return {**{f"card.{self.id}.{key.removeprefix(first)}": text for key, text in known.items()}, **{f"card.{self.id}.{key}": text for key, text in mine.items()}}
 
 
@@ -104,7 +105,8 @@ def _dial(setting: str, language: str) -> str:
 
 
 def _name(card: str, language: str) -> str:
-    return texts.load(language).get(f"card.{card}.name", card)
+    known = shelf.cards().get(card)
+    return known.own["name"] if isinstance(known, OwnCard) else texts.load(language).get(f"card.{card}.name", card)
 
 
 def _each(card: OwnCard) -> list[tuple[shelf.Card, shelf.Choice, dict[str, Any]]]:

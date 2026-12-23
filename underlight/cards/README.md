@@ -50,6 +50,10 @@ The page compares what is written with the wishes of all cards in all languages.
 4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.
 5. If the graph uses a new node, add its entry from `/object_info` to `captured/object_info.json`.
 
+## A card of the person's own
+
+`workshop/` puts cards beside these with `shelf.bring`. They lie in `user/underlight/cards/<id>/` in the same form. What such a card does in its own way are methods of `shelf.Card` that do nothing here: `ready`, `in_comfy`, `described`, `painter`, `timed` and `draw`. Its names are texts of the person and come through `texts.bring`.
+
 ## Dials
 
 A dial is one real parameter of one graph: `width`, `height`, `steps`, `cfg`, `sampler`, `scheduler`, `denoise`, under the names every ComfyUI user knows. `seed` is there where the card lists it, and `strength` belongs to a style.

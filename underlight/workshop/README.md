@@ -1,6 +1,6 @@
 # workshop: a card of one's own
 
-Turns a ComfyUI workflow somebody found into a card of the desk. The card lies in the person's folder, `user/underlight/cards/<id>/`, as plain JSON: `card.json` and `graphs/graph.json`, in the same form as ours in `cards/`. What only an own card has stands under `own`. No card holds code.
+Makes cards of the desk in two ways: of the steps somebody just did on a sheet, and of a ComfyUI workflow they found. A card can be changed by talking about it, every change can be taken back, and it can be given to somebody else as one file. The card lies in the person's folder, `user/underlight/cards/<id>/`, as plain JSON: `card.json` and `graphs/graph.json`, in the same form as ours in `cards/`. What only an own card has stands under `own`. No card holds code.
 
 | File | What it does |
 |---|---|
@@ -15,6 +15,21 @@ Turns a ComfyUI workflow somebody found into a card of the desk. The card lies i
 | `own_card.py` | the shelf with the person's cards, and what such a card does in its own way |
 | `work.py`, `desk.py` | what was read is kept until a card is made of it; the operations |
 | `files.py` | a second picture, a clip or a sound that a card takes |
+| `grouped.py` | unfolds group nodes, which ComfyUI had before sheets inside sheets |
+| `steps.py`, `running.py` | a card of several steps: what belongs to it, and doing one after the other, also after a restart |
+| `changing.py` | settings out and in, a value for good, another model, a style, a further step; every change on a pile |
+| `giving.py`, `clean.py` | the file for somebody else, what must not go along, and what may not come in |
+| `faces.py` | the two pictures a card shows on its envelope |
+
+On the page `desk/page/workshop/` has the sheet a workflow is read on and the one that keeps steps. In ComfyUI's editor `editor/make_card.js` hands over what is open there, with the job the editor would send.
+
+## A card of steps
+
+`own.steps` holds what each version was drawn with: card, model, settings, and words if the person said something new at that step. Outside, the card is the one that does its first step, with the settings kept from then. The next step begins when `jobs.after` tells that a version is finished, so a step that failed goes on after `draw_again`. What belongs to one picture only is not kept: a marked place (`running.BY_HAND`) is asked for again, and numbers of colour areas are dropped. A card of a workflow gets further steps under `own.then`.
+
+## A file for somebody else
+
+A card of a workflow is given away as a workflow that opens in any ComfyUI, with the card in `extra.underlight_card`. `clean.py` takes out folders, names, keys and addresses; prompts of the first step, words the workflow came with, and names of pictures are left out before. Words of later steps go along, and the answer says so. A file that comes in is checked against the keys a card may have, and the person is asked before it is taken in.
 
 ## The job stays the same
 

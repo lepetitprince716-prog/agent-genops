@@ -11,6 +11,10 @@ const bags = $('bags'), spread = $('spread')
 const narrow = matchMedia('(max-width: 560px)')
 narrow.addEventListener('change', show)
 
+const ON_FRONT = 6
+/** The front has room for so many names. Whoever made many cards of their own finds the rest inside. */
+const onFront = cards => cards.length <= ON_FRONT ? cards : [...cards].sort((one, other) => Boolean(one.own) - Boolean(other.own)).slice(0, Math.max(ON_FRONT, cards.filter(card => !card.own).length))
+
 export const envelopes = () => NAMES.map(id => ({ id, name: say(`desk.envelope.${id}`), cards: desk.cards.filter(card => card.envelope === id).sort((one, other) => one.place - other.place) })).filter(({ cards }) => cards.length)
 
 export const openEnvelope = id => settle(() => { Object.assign(desk, { open: desk.open === id ? '' : id, turning: false, connecting: false, menu: false }); show(); return Promise.resolve() })
@@ -24,8 +28,8 @@ const long = words => [...words].reduce((sum, letter) => sum + (letter.charCodeA
 const tracks = rows => `${Array(rows).fill('minmax(10px, 1fr) auto').join(' var(--between) ')} 0px`
 
 function measure(lying, places) {
-  const names = lying.map(({ cards }) => cards.reduce((sum, card) => sum + long(card.name) + .6, 0))
-  const longest = lying.map(({ name, cards }) => Math.max(long(name) * 1.5, ...cards.map(card => long(nameOn(card)))))
+  const names = lying.map(({ cards }) => onFront(cards).reduce((sum, card) => sum + long(card.name) + .6, 0))
+  const longest = lying.map(({ name, cards }) => Math.max(long(name) * 1.5, ...onFront(cards).map(card => long(nameOn(card)))))
   const cells = desk.sheet ? lying.length : places, rows = Math.ceil(cells / 3), spare = [...names.keys()].sort((one, other) => names[other] - names[one]).slice(0, rows * 3 - cells)
   const across = places > 4 ? Math.ceil(places / 2) : places
   return {
@@ -57,7 +61,7 @@ view(() => {
   fill(bags, [spoken(), desk.open, Boolean(desk.sheet), narrow.matches, spare, lying.map(({ cards }) => cards.map(card => [card.id, card.name, card.pictures]))], () => [
     ...lying.map((envelope, place) => h('div', { class: `bag ${envelope.id} ${desk.open === envelope.id ? 'open' : ''} ${spare.includes(place) ? 'wide' : ''}`, role: 'group', 'aria-label': envelope.name },
       h('span', { class: 'peek', 'aria-hidden': 'true' }, ...peek(envelope)),
-      h('span', { class: 'front' }, h('b', { 'aria-hidden': 'true' }, envelope.name), h('span', { class: 'names' }, ...envelope.cards.map(card => h('button', { type: 'button', class: card.id === 'own' ? 'own' : '', onclick: () => take(card.id) }, nameOn(card))))),
+      h('span', { class: 'front' }, h('b', { 'aria-hidden': 'true' }, envelope.name), h('span', { class: 'names' }, ...onFront(envelope.cards).map(card => h('button', { type: 'button', class: card.id === 'own' ? 'own' : '', onclick: () => take(card.id) }, nameOn(card))))),
       h('button', { type: 'button', class: 'opener', 'aria-expanded': String(desk.open === envelope.id), 'aria-controls': 'spread', 'aria-label': envelope.name, onclick: () => openEnvelope(envelope.id) }))),
     leaf && !desk.sheet && h('button', { type: 'button', class: 'leaf', onclick: () => take('own') }, icon('image'), h('b', {}, say(narrow.matches ? 'desk.title.snap' : 'desk.title.bring')))
   ])
