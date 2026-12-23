@@ -58,7 +58,7 @@ function ahead(version) {
   shown.next = isLater(wall) ? null : next
 }
 
-const label = (version, number) => `${word('number', { number })}. ${partsOf(version, number).filter(Boolean).join(', ') || version.pieces[number - 1].facts.prompt || ''}`
+const label = (version, number) => `${word('number', { number })}. ${partsOf(version, number).filter(Boolean).join(say('words.between')) || version.pieces[number - 1].facts.prompt || ''}`
 
 function lay(version, lying) {
   const { place } = shown, at = [...place.children].indexOf(document.activeElement), first = document.activeElement === document.body

@@ -1,6 +1,6 @@
 {
  "card.draw_beyond.name": "바깥까지 그리기",
- "card.draw_beyond.line": "가장자리를 당기면 그림이 이어져요. 원래 그림은 한 픽셀도 바뀌지 않아요.",
+ "card.draw_beyond.line": "가장자리를 당기면 그림이 이어져요. 원래 그림은 그대로 남아요.",
  "card.draw_beyond.example": "휴대폰 배경화면으로 만들어 줘",
  "card.draw_beyond.doing": "바깥을 그리는 중",
  "card.draw_beyond.how": "settings.paper says how much more: {{\"top\": 0.5}} is half the picture above it, {{\"right\": 400}} pixels, {{\"all\": 0.3}} a step back on every side, or a shape: {{\"shape\": \"phone\", \"at\": [0.5, 1]}}, where at says where the picture lies, 0 left or top, 1 right or bottom. Shapes: square, print, classic, post, screen, story, phone, cinema, or any such as 21:9. lay_paper shows it before anything is drawn. Think of what somebody needs: feet are missing, so bottom; a wallpaper has its clock at the top, so a calm place there. The same paper with other words begins with the same picture again; new paper goes on from the one on top.",

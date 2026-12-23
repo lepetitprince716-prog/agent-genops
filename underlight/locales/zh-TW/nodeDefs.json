@@ -1,19 +1,19 @@
 {
  "UnderlightBase": {
-  "display_name": "選一個底模",
-  "description": "載入底模，並帶上讀詞的和把結果變成畫面的部分。",
+  "display_name": "選一個基礎模型",
+  "description": "載入基礎模型，並帶上讀詞的和把結果變成畫面的部分。",
   "inputs": {
    "base": {
-    "name": "底模"
+    "name": "基礎模型"
    }
   }
  },
  "UnderlightStyle": {
-  "display_name": "選一個風格",
-  "description": "把風格（LoRA）加到底模上，並送出它要聽到的詞。風格是給別的模型做的時候會停下來說明。",
+  "display_name": "選一個畫風",
+  "description": "把畫風（LoRA）加到基礎模型上，並送出觸發詞。畫風是給別的模型做的時候會停下來說明。",
   "inputs": {
    "style": {
-    "name": "風格"
+    "name": "畫風"
    },
    "strength": {
     "name": "強度"
@@ -21,7 +21,7 @@
   },
   "outputs": {
    "2": {
-    "name": "要聽到的詞"
+    "name": "觸發詞"
    }
   }
  },
@@ -353,7 +353,7 @@
  "UnderlightLamps": {
   "inputs": {
    "background": {
-    "name": "遠處也照亮"
+    "name": "背景也照亮"
    },
    "front": {
     "name": "背後 ↔ 面前"

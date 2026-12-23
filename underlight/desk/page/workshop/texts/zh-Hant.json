@@ -41,7 +41,7 @@
  "workshop.page.skip": "跳過這一步",
  "workshop.page.give": "送給別人",
  "workshop.page.given": "「{file}」在下載資料夾裡。你的資料夾、寫過的話和圖都沒帶出去。",
- "workshop.page.put_away": "收掉這張卡片",
+ "workshop.page.put_away": "收起這張卡片",
  "workshop.page.full": "已經有 {most} 項了，先點掉一項。",
  "workshop.page.put_in": "放進 {folder}",
  "workshop.page.search": "上網找",

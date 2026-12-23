@@ -18,6 +18,6 @@
  "trouble.lamps_missing": "ランプがまだありません。どこから照らすかを教えてください。",
  "trouble.lamps_missing.list_cards": "ランプの置き方を読む",
  "trouble.wrong_lamps": "ランプは一つか二つのリストで、それぞれ x、y、front、strength、warm、hard を数で書きます。これは合いません：{given}。",
- "trouble.forms_gone": "ランプが絵の形をもう一度さぐる必要があります。",
- "trouble.forms_gone.take_lamp": "今する"
+ "trouble.forms_gone": "ランプを使うには、絵の凹凸をもう一度読み取る必要があります。",
+ "trouble.forms_gone.take_lamp": "読み取る"
 }

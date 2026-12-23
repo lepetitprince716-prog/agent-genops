@@ -37,7 +37,7 @@
  "card.picture_to_lines.avoid": "not wanted",
  "card.picture_to_lines.undeveloped": "not developed yet",
  "card.picture_to_lines.developer": "between pixels and model",
- "card.picture_to_lines.model.klein": "Photo or coloured picture: drawn anew, fewer gaps (FLUX.2 klein)",
+ "card.picture_to_lines.model.klein": "Photo or coloured picture: drawn again, fewer gaps (FLUX.2 klein)",
  "card.picture_to_lines.card.read": "Look and read",
  "card.picture_to_lines.card.paint": "Draw",
  "card.picture_to_lines.card.over": "Lay it over the picture",

@@ -12,6 +12,6 @@
  "slip.denoise": "ノイズ除去強度",
  "slip.keeps": "元を残す",
  "slip.new": "すべて新しく",
- "slip.back": "AI に戻す",
+ "slip.back": "AI に任せる",
  "slip.ways": "変更に使うモデル"
 }

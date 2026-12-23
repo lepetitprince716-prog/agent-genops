@@ -1,6 +1,6 @@
 {
  "card.change_by_words.name": "Background",
- "card.change_by_words.line": "Another place, season or hour, drawn anew. People and poses stay.",
+ "card.change_by_words.line": "Another place, season or hour, drawn again. People and poses stay.",
  "card.change_by_words.example": "Put the dog in the snowy mountains",
  "card.change_by_words.note": "Only one small thing?",
  "card.change_by_words.doing": "is changing the picture",
@@ -28,7 +28,7 @@
  "card.change_by_words.card.cut": "Bring it to size",
  "card.change_by_words.card.read": "Read the words",
  "card.change_by_words.card.paint": "Paint",
- "card.change_by_words.card.back": "Take over what may change",
+ "card.change_by_words.card.back": "Change only what may change",
  "card.change_by_words.part.picture": "The picture as it was",
  "card.change_by_words.part.words": "The words",
  "card.change_by_words.second": "The second picture",
@@ -56,7 +56,7 @@
  "card.change_by_words.part.pace": "Steps",
  "card.change_by_words.part.draw": "Draw",
  "card.change_by_words.part.develop": "Develop",
- "card.change_by_words.part.back": "Take over what may change",
+ "card.change_by_words.part.back": "Change only what may change",
  "card.change_by_words.part.save": "Save, the rest untouched",
  "card.change_by_words.part.skin": "Keep the colour of the skin"
 }

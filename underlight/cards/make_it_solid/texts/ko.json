@@ -1,6 +1,6 @@
 {
  "card.make_it_solid.name": "3D 모델로",
- "card.make_it_solid.line": "돌려 보고 STL로 출력해요. 뒷면은 짐작이고, 평면으로 칠한 사람은 눈이 없어요.",
+ "card.make_it_solid.line": "돌려 보고 3D로 출력해요. 뒷면은 짐작이고, 평면으로 칠한 사람은 눈이 없어요.",
  "card.make_it_solid.note": "물건 하나가 온전히 나오고 살짝 옆에서 본 그림이 좋아요. 평면으로 칠한 사람의 얼굴에는 눈과 입이 없어요. 그림에 보이지 않는 뒷면은 지어낸 모습이에요.",
  "card.make_it_solid.example": "이 달팽이를 책장에 세워 두고 싶어요",
  "card.make_it_solid.doing": "3D 모델을 만드는 중",

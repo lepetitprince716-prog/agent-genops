@@ -3,7 +3,7 @@
  "stage.next.read": "先看看場景怎麼寫，再擺一個。",
  "stage.next.again": "姿勢還在讀，稍等再問一次。",
  "trouble.nobody_in_picture": "這張圖裡沒認出完整的人。肩膀和腿都看得見的圖最好。",
- "trouble.stage_missing": "這張紙上還沒有擺場景。",
+ "trouble.stage_missing": "這張畫上還沒有擺場景。",
  "trouble.stage_missing.set_stage": "擺一個",
  "trouble.stage_not_read": "{where} 讀不懂：{given}。位置寫成公尺數的清單，例如 [0.5, -1.2]，其餘寫數字或名字。",
  "trouble.stage_newer": "這個場景是較新的 Underlight 寫的（格式 {given}，這裡認得到 {known}）。更新之後就能打開。",

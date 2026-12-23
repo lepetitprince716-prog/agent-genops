@@ -21,7 +21,7 @@
  "card.between_two.model_second": "low noise model",
  "card.between_two.quick_first": "few-step LoRA for the high noise model",
  "card.between_two.quick_second": "few-step LoRA for the low noise model",
- "card.between_two.hand_over": "Hands over at",
+ "card.between_two.hand_over": "Changes model at",
  "card.between_two.file_name": "file name",
  "card.between_two.result": "The clip",
  "card.between_two.seconds": "Seconds",

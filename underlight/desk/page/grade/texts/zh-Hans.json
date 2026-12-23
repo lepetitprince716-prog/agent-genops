@@ -7,7 +7,7 @@
  "grade.cube": "打开 .cube",
  "grade.cube.off": "拿掉",
  "grade.cube.save": "存成 .cube",
- "grade.saved": "存好了，打开看看",
+ "grade.saved": "存好了，打开文件夹",
  "grade.shadows": "暗处",
  "grade.midtones": "中间",
  "grade.highlights": "亮处",
@@ -18,7 +18,7 @@
  "grade.place.only": "只改圈里",
  "grade.place.off": "去掉圈",
  "grade.keep": "就用这个颜色",
- "grade.back": "还回去",
+ "grade.back": "还原",
  "grade.stage": "换了颜色的图",
  "grade.blind": "这个浏览器没法边转边看，按下按钮就能看到颜色。"
 }

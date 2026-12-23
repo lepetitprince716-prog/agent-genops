@@ -3,7 +3,7 @@
  "beyond.next.make": "外側を描く。",
  "trouble.no_paper": "まだどの端も引かれていないので、描く場所がありません。",
  "trouble.no_paper.lay_paper": "紙を広げる",
- "trouble.paper_too_large": "{size} 画素は一度に描くには大きすぎます。少しだけ広げて、そこからもう一度続けてください。",
+ "trouble.paper_too_large": "{size} ピクセルは一度に描くには大きすぎます。少しだけ広げて、そこからもう一度続けてください。",
  "trouble.paper_too_large.lay_paper": "紙を小さくする",
  "trouble.wrong_paper": "どれだけ広げるのか読み取れません：{given}。",
  "trouble.wrong_paper.lay_paper": "紙を置き直す"

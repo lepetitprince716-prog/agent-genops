@@ -32,7 +32,7 @@ This changes nothing. The answer holds `card`, `trouble` (empty, or the reason w
 1. Into which ComfyUI, if `comfyui` lists any, or into a new folder? Name the folder, 2.1 GB to download and 4.6 GB on the disk. Models come later, from 2 GB up, and the person is asked again before each.
 2. Open the desk right away?
 
-## 4. Put it there
+## 4. Install it there
 
 A ComfyUI of its own in a new folder. With 2 MB/s it takes about 25 minutes, on a slow line hours, so run it in the background and tell the person how long it will be:
 

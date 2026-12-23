@@ -14,7 +14,7 @@
  "card.text_to_picture.shape.16:9": "16:9",
  "card.text_to_picture.shape.9:16": "9:16",
  "card.text_to_picture.negative": "画里不要什么",
- "card.text_to_picture.seed": "换一张",
+ "card.text_to_picture.seed": "再来一张",
  "card.text_to_picture.words": "想要的样子",
  "card.text_to_picture.result": "成品",
  "card.text_to_picture.part.model": "画图的模型",

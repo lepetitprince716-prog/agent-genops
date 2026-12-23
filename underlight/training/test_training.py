@@ -99,6 +99,10 @@ class Descriptions(unittest.TestCase):
         self.assertEqual(words.faults("1girl, red scarf, bench, park, day", "tags", trigger="@dots7"), [])
         self.assertEqual(words.faults('A sign that says "開店" hangs over the door of a small bakery on a quiet street.', "prose"), [])
 
+    def test_what_the_person_reads_has_the_commas_of_their_language(self):
+        for line, better in (("红色的船, 海,白天", "红色的船，海，白天"), ("赤い船, 海, 昼", "赤い船、海、昼"), ("빨간 배, 바다", "빨간 배, 바다"), ("1girl, red coat", "1girl, red coat"), ("红色的船, day", "红色的船，day")):
+            self.assertEqual(words.in_their_language(line), better)
+
     def test_the_trigger_comes_first(self):
         self.assertEqual(words.finished(words.tidy("Red_Scarf, cat, cat.", "tags"), "tags", "@dots7"), "@dots7, red scarf, cat")
 

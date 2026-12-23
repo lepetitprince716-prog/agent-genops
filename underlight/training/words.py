@@ -34,6 +34,13 @@ def tidy(text: str, form: Form) -> str:
     return ", ".join(seen)
 
 
+def in_their_language(line: object) -> str:
+    """What an AI wrote for the person. AIs join Chinese and Japanese tags with the comma of English ones."""
+    text = " ".join(str(line).split())
+    letter = r"[\u3040-\u30ff\u3400-\u9fff]"
+    return re.sub(rf"(?<={letter}), ?|, ?(?={letter})", "、" if re.search(r"[\u3040-\u30ff]", text) else "，", text)
+
+
 def faults(text: str, form: Form, aim: str = "style", trigger: str = "") -> list[tuple[str, str]]:
     """What keeps a description from teaching well: a code with the text `training.words.<code>`, and the words meant."""
     found = []

@@ -1,13 +1,13 @@
 {
- "addons.title": "外部の有料サービス",
- "addons.about": "お金がかかり、よそのコンピューターで描き、言葉や絵がそこへ送られます。使わなくても、この机でできることは変わりません。",
+ "addons.title": "有料のオンラインサービス",
+ "addons.about": "お金がかかり、よそのコンピューターで描き、言葉や絵がそこへ送られます。使わなくても、机のほかの機能はそのまま使えます。",
  "addons.on": "使う",
  "addons.off": "使わない",
  "addons.terms": "利用規約",
  "addons.off_now": "この紙は、今は使っていないサービスを待っています。",
- "trouble.unknown_addon": "{given} という追加機能はありません。あるのは {nearest} です。",
- "trouble.addon_broken": "この追加機能は起動できません（{detail}）。ほかには影響ありません。",
- "trouble.addon_busy": "「{sheet}」をまだ向こうで描いています。絵が届いてから切ってください。",
+ "trouble.unknown_addon": "{given} という有料サービスはありません。あるのは {nearest} です。",
+ "trouble.addon_broken": "この有料サービスは起動できません（{detail}）。ほかには影響ありません。",
+ "trouble.addon_busy": "「{sheet}」をまだ向こうで描いています。絵が届いてから「使わない」を押してください。",
  "trouble.only_by_hand": "「{card}」は一度に一枚だけで、一枚ごとに本人が机の上で始めます。",
  "addons.forget": "取り除く",
  "addons.use": "使ってみる"

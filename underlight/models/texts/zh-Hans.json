@@ -30,8 +30,8 @@
  "models.for.depth": "看出画里的远近。",
  "models.for.pose": "读出人物的姿势。",
  "models.for.bones": "给 3D 人形装上骨骼，好摆姿势。",
- "models.for.model-from-picture": "一张图变成立体物件。",
- "models.for.model-from-views": "几个角度的图变成立体人物。",
+ "models.for.model-from-picture": "一张图变成 3D 物件。",
+ "models.for.model-from-views": "几个角度的图变成 3D 人物。",
  "models.for.wan22-5b": "用小一些的模型做短片。",
  "models.for.wan22-picture": "让图动起来。",
  "models.for.wan22-picture-small": "让图动起来，文件小一些。",
@@ -150,6 +150,6 @@
  "models.size_and_time": "{size}，在这里约 {count} 分钟",
  "models.fits.untried": "需要多少显存还没有人测过。",
  "models.fits.smaller": "只在 {least} GB 以上的显卡上试过。这台是 {card} GB，还没有人在这么小的卡上试过。",
- "models.fits.partly": "{least} GB 显存能跑，不过它做的事里有的只在 {most} GB 上试过。用它画的那张卡片上写着是哪一种。",
+ "models.fits.partly": "{least} GB 显存能跑，不过它做的事里有的只在 {most} GB 上试过。用它画的那张卡上写着是哪一种。",
  "models.fits.memory_tight": "{memory} GB 内存有点紧，画的时候先关掉别的程序。"
 }

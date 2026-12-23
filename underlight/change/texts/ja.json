@@ -27,6 +27,6 @@
  "change.where.bottom_left": "左下",
  "change.where.bottom_middle": "下",
  "change.where.bottom_right": "右下",
- "trouble.no_example": "{given} に絵がありません。シートの番号か、ファイルを指定してください。",
+ "trouble.no_example": "{given} に絵がありません。紙の番号か、ファイルを指定してください。",
  "trouble.nothing_before": "「{sheet}」にはまだ絵が一枚しかないので、比べるものがありません。"
 }

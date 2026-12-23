@@ -10,7 +10,7 @@
  },
  "UnderlightStyle": {
   "display_name": "画風を選ぶ",
-  "description": "画風（LoRA）をベースモデルに重ね、反応する言葉を渡します。別のモデル用の画風なら、そこで止まって知らせます。",
+  "description": "画風（LoRA）をベースモデルに重ね、呼び出しの言葉を渡します。別のモデル用の画風なら、そこで止まって知らせます。",
   "inputs": {
    "style": {
     "name": "画風"
@@ -21,7 +21,7 @@
   },
   "outputs": {
    "2": {
-    "name": "反応する言葉"
+    "name": "呼び出しの言葉"
    }
   }
  },
@@ -72,7 +72,7 @@
  },
  "UnderlightKeepLetters": {
   "display_name": "保存（ほかはそのまま）",
-  "description": "元のファイルの画素に文字だけを入れます。ほかのバイト、16ビット、カラープロファイルは変わりません。",
+  "description": "元のファイルのピクセルに文字だけを入れます。ほかのバイト、16ビット、カラープロファイルは変わりません。",
   "inputs": {
    "letters": {
     "name": "文字"
@@ -353,7 +353,7 @@
  "UnderlightLamps": {
   "inputs": {
    "background": {
-    "name": "遠くも照らす"
+    "name": "背景も照らす"
    },
    "front": {
     "name": "後ろ ↔ 手前"

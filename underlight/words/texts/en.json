@@ -4,7 +4,7 @@
  "words.unsure": "Not sure about: {words}",
  "words.between": ", ",
  "words.all_ages": "All ages",
- "words.better": "My AI writes this better",
+ "words.better": "Let my AI write it",
  "words.unread": "This computer could not make that out, so the picture may show something else",
  "words.guessed": "This computer hardly knows this language, so the English is often wrong",
  "words.letters": "This model often gets “{letters}” wrong",

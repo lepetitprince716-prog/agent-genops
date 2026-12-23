@@ -1,6 +1,6 @@
 {
  "card.give_it_bones.name": "관절 달기",
- "card.give_it_bones.line": "팔다리를 구부려 포즈를 잡아요. 똑바로 선 인물용이고 손가락, 꼬리, 망토는 자주 틀려요.",
+ "card.give_it_bones.line": "팔다리를 구부려 자세를 잡아요. 똑바로 선 인물용이고 손가락, 꼬리, 망토는 자주 틀려요.",
  "card.give_it_bones.example": "작은 잠수부를 걷게 해 줘",
  "card.give_it_bones.doing": "관절을 다는 중",
  "card.give_it_bones.how": "No words are needed. It gives a 3D model on the sheet a skeleton with Mixamo's names, so that Blender, Unity or Unreal can move it, and it can be posed here. It works for figures that stand upright with arms and legs clear of the body and of each other. Say its limits before you start: fingers are often wrong, and tails, capes, long hair and skirts follow the nearest leg. When the picture shows arms lying against the body, draw the figure anew with arms held away and legs apart, make that one solid, and then give it bones. Afterwards look with read_more(what=\"see_solid\", with={{\"pose\": \"walk\"}}); it names the poses it can take. To draw a new picture of it in one, give set_stage the same \"pose\" beside its \"of\". A bad skeleton is another try with a new seed.",

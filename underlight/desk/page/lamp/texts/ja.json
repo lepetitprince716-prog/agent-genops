@@ -1,6 +1,6 @@
 {
  "lamp.first": "ランプを動かす",
- "lamp.feeling": "絵の出っぱりと奥行きをさぐっています。数秒かかります",
+ "lamp.feeling": "絵の凹凸と奥行きを読み取っています。数秒かかります",
  "lamp.still": "パソコンが忙しいので、今回だけ少し長くかかります。次からはすぐに使えます。",
  "lamp.off": "このランプを外す",
  "lamp.one": "一つめのランプ",
@@ -24,7 +24,7 @@
  "lamp.hard": "硬さ",
  "lamp.hard.low": "やわらかい",
  "lamp.hard.high": "かたい",
- "lamp.background": "遠くも照らす",
+ "lamp.background": "背景も照らす",
  "lamp.before": "元の絵",
  "lamp.keep": "この光を残す",
  "lamp.ai": "自分の AI に置いてもらう",

@@ -1,6 +1,6 @@
 {
  "card.words_to_clip.name": "ひとことで動画",
- "card.words_to_clip.line": "絵がなくても、ひとことが数秒の動画になる。",
+ "card.words_to_clip.line": "絵がなくても、ひとことが数秒の動画になります。",
  "card.words_to_clip.example": "ワニがおばあさんに傘を差しかけ、雨がざあざあ降る",
  "card.words_to_clip.doing": "動画を作っています",
  "card.words_to_clip.part.begin": "絵の後ろに空のフィルムをつなぐ",
@@ -37,7 +37,7 @@
  "card.words_to_clip.model_second": "低ノイズモデル",
  "card.words_to_clip.quick_first": "高ノイズモデル用の高速化 LoRA",
  "card.words_to_clip.quick_second": "低ノイズモデル用の高速化 LoRA",
- "card.words_to_clip.hand_over": "交代するときのノイズ",
+ "card.words_to_clip.hand_over": "モデルを替えるときのノイズ",
  "card.words_to_clip.file_name": "ファイル名",
  "card.words_to_clip.result": "動画",
  "card.words_to_clip.seconds": "秒数",

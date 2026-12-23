@@ -25,7 +25,7 @@
  "card.make_it_move.model_second": "低噪模型",
  "card.make_it_move.quick_first": "高噪模型的加速 LoRA",
  "card.make_it_move.quick_second": "低噪模型的加速 LoRA",
- "card.make_it_move.hand_over": "噪声剩多少时换人",
+ "card.make_it_move.hand_over": "噪声剩多少时换模型",
  "card.make_it_move.file_name": "文件名",
  "card.make_it_move.result": "短片",
  "card.make_it_move.seconds": "秒数",

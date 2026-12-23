@@ -22,7 +22,7 @@
  "saving.clear": "Only the lines, with nothing behind them.",
  "saving.strokes": "The lines as strokes that Illustrator and Inkscape can edit.",
  "saving.layers_colours": "Colours and lines lie on layers of their own, for Photoshop, Clip Studio and Krita.",
- "saving.hold": "What do you want to hold?",
+ "saving.hold": "What do you want to print?",
  "saving.size": "Size",
  "saving.wide": "Width",
  "saving.high": "Height",

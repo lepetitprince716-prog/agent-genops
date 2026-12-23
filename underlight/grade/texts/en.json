@@ -14,7 +14,7 @@
  "trouble.clip_has_no_place.make": "Grade all of it",
  "trouble.not_a_cube": "{given} is not a .cube with a table of colours. Export it once more as a 3D LUT.",
  "trouble.no_such_file.list_cards": "Read what goes here",
- "trouble.nothing_graded": "These are the picture's own colours. There is nothing to save as a .cube yet.",
+ "trouble.nothing_graded": "These are the picture’s own colours. There is nothing to save as a .cube yet.",
  "trouble.nothing_graded.make": "Give it an even light",
- "trouble.cannot_save.save_cube": "Save it in ComfyUI's folder"
+ "trouble.cannot_save.save_cube": "Save it in ComfyUI’s folder"
 }

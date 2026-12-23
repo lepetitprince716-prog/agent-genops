@@ -1,6 +1,6 @@
 {
  "card.between_two.name": "二枚をつなぐ",
- "card.between_two.line": "最初と最後の絵から、間の動きを描く。",
+ "card.between_two.line": "最初と最後の絵から、間の動きを描きます。",
  "card.between_two.example": "立ち上がって、傘を開く",
  "card.between_two.doing": "絵をつないでいます",
  "card.between_two.row": "順に並べた絵",
@@ -21,7 +21,7 @@
  "card.between_two.model_second": "低ノイズモデル",
  "card.between_two.quick_first": "高ノイズモデル用の高速化 LoRA",
  "card.between_two.quick_second": "低ノイズモデル用の高速化 LoRA",
- "card.between_two.hand_over": "交代するときのノイズ",
+ "card.between_two.hand_over": "モデルを替えるときのノイズ",
  "card.between_two.file_name": "ファイル名",
  "card.between_two.result": "動画",
  "card.between_two.seconds": "秒数",

@@ -9,11 +9,11 @@
   }
  },
  "UnderlightStyle": {
-  "display_name": "选一个风格",
-  "description": "把风格（LoRA）加到底模上，并送出它要听到的词。风格是给别的模型做的时候会停下来说明。",
+  "display_name": "选一个画风",
+  "description": "把画风（LoRA）加到底模上，并送出触发词。画风是给别的模型做的时候会停下来说明。",
   "inputs": {
    "style": {
-    "name": "风格"
+    "name": "画风"
    },
    "strength": {
     "name": "强度"
@@ -21,7 +21,7 @@
   },
   "outputs": {
    "2": {
-    "name": "要听到的词"
+    "name": "触发词"
    }
   }
  },
@@ -353,7 +353,7 @@
  "UnderlightLamps": {
   "inputs": {
    "background": {
-    "name": "远处也照亮"
+    "name": "背景也照亮"
    },
    "front": {
     "name": "背后 ↔ 面前"

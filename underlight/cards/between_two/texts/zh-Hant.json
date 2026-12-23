@@ -21,7 +21,7 @@
  "card.between_two.model_second": "低噪模型",
  "card.between_two.quick_first": "高噪模型的加速 LoRA",
  "card.between_two.quick_second": "低噪模型的加速 LoRA",
- "card.between_two.hand_over": "雜訊剩多少時換人",
+ "card.between_two.hand_over": "雜訊剩多少時換模型",
  "card.between_two.file_name": "檔名",
  "card.between_two.result": "短片",
  "card.between_two.seconds": "秒數",

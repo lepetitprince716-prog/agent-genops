@@ -1,6 +1,6 @@
 {
  "card.set_the_stage.name": "무대 꾸미기",
- "card.set_the_stage.line": "회색 블록과 카메라를 먼저 놓고, 그대로 그립니다.",
+ "card.set_the_stage.line": "회색 블록과 카메라를 먼저 놓고, 그대로 그려요.",
  "card.set_the_stage.example": "계산대 앞 두 사람, 뒤에서 본 모습",
  "card.set_the_stage.doing": "무대를 꾸미는 중",
  "hub.doing.set_stage": "무대를 꾸미는 중",
@@ -10,7 +10,7 @@
  "card.set_the_stage.model.moss-turbo": "무엇이든 (MOSS-Image)",
  "card.set_the_stage.model.moss": "무엇이든, 조금 느리게 (MOSS-Image Base)",
  "card.set_the_stage.strength": "제어 강도",
- "card.set_the_stage.seed": "다른 그림",
+ "card.set_the_stage.seed": "다시 한 장",
  "card.set_the_stage.words": "무엇을 그릴지",
  "card.set_the_stage.result": "완성된 그림",
  "card.set_the_stage.avoid": "피할 것",
@@ -23,7 +23,7 @@
  "card.set_the_stage.width": "너비",
  "card.set_the_stage.height": "높이",
  "card.set_the_stage.follows": "무대를 따르는 모델",
- "card.set_the_stage.card.stage": "당신의 무대",
+ "card.set_the_stage.card.stage": "내 무대",
  "card.set_the_stage.card.draw": "그리기",
  "card.set_the_stage.card.result": "완성된 그림",
  "card.set_the_stage.card.read": "글 읽기",
@@ -48,9 +48,9 @@
  "card.set_the_stage.part.paper": "빈 종이",
  "card.set_the_stage.part.draw": "그리기",
  "card.set_the_stage.part.guide": "글을 따라가기",
- "card.set_the_stage.part.noise": "시작할 때의 잡티",
+ "card.set_the_stage.part.noise": "시작 노이즈",
  "card.set_the_stage.part.steps": "한 걸음의 크기",
- "card.set_the_stage.part.stepper": "걸음을 내딛는 방법",
+ "card.set_the_stage.part.stepper": "샘플러",
  "card.set_the_stage.part.develop": "현상",
  "card.set_the_stage.part.save": "완성된 그림"
 }

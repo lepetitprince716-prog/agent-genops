@@ -154,7 +154,7 @@ is the one written in this repository.
 
 | When | What | Places |
 | --- | --- | --- |
-| You press "Put it there" in the installer | ComfyUI, and on Windows 10 the unpacker 7zr | github.com, gh-proxy.org, gh-proxy.com |
+| You press "Install it there" in the installer | ComfyUI, and on Windows 10 the unpacker 7zr | github.com, gh-proxy.org, gh-proxy.com |
 | You say yes to a model or a style | the model files | modelscope.cn, huggingface.co, hf-mirror.com, civitai.com, and for one small file github.com, gh-proxy.org, gh-proxy.com |
 | You say yes to a node pack | its archive | codeload.github.com, gh-proxy.org, gh-proxy.com, cdn.comfy.org |
 | | the Python packages it needs | files.pythonhosted.org, repo.huaweicloud.com, mirrors.aliyun.com, mirror.sjtu.edu.cn |

@@ -12,13 +12,13 @@
  "grade.midtones": "Middle",
  "grade.highlights": "Bright",
  "grade.disc": "{tone}: pull toward a colour. Arrow keys work too.",
- "grade.place": "Circle a place",
+ "grade.place": "Circle a spot",
  "grade.place.done": "Done circling",
- "grade.place.keeps": "The place stays",
- "grade.place.only": "Only the place",
+ "grade.place.keeps": "The spot stays",
+ "grade.place.only": "Only the spot",
  "grade.place.off": "Remove the circle",
  "grade.keep": "Keep these colours",
- "grade.back": "Give it back",
+ "grade.back": "Reset",
  "grade.stage": "The picture in its new colours",
  "grade.blind": "This browser cannot show the colours while you turn. Press the button to see them."
 }

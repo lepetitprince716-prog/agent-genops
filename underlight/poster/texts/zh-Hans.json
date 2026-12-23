@@ -5,7 +5,7 @@
  "trouble.fonts_wanted": "这台电脑上还没有这些字要用的字体。这种文字的字体一共 {size}，免费。",
  "trouble.fonts_wanted.get_fonts": "下载，{size}",
  "trouble.browser_missing": "字要靠 Microsoft Edge 或 Google Chrome 来画，这台电脑上两个都没有。装上一个就能用。",
- "trouble.fonts_on_the_way": "这些字要用的字体还在下载：{total} 里到了 {done}。",
+ "trouble.fonts_on_the_way": "这些字要用的字体还在下载：已下载 {done}，共 {total}。",
  "trouble.fonts_on_the_way.wait": "等它们到齐",
  "trouble.fonts_unreachable": "“{name}”从哪儿都没能下载下来。已经下好的都留着。过会儿再试，或者用浏览器下载，放进 {folder}：{address}",
  "trouble.fonts_unreachable.get_fonts": "再试一次",

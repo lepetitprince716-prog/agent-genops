@@ -1,6 +1,6 @@
 {
  "card.picture_to_lines.name": "線画にする",
- "card.picture_to_lines.line": "写真も下書きも完成した絵も、白黒の線画に。",
+ "card.picture_to_lines.line": "写真も下描きも完成した絵も、白黒の線画にします。",
  "card.picture_to_lines.doing": "線を起こしています",
  "card.picture_to_lines.kind": "元の画像",
  "card.picture_to_lines.model.drawn": "鉛筆やペンの絵：その線を使う",
@@ -12,7 +12,7 @@
  "card.picture_to_lines.unused": "使いません",
  "card.picture_to_lines.drawing": "線画",
  "card.picture_to_lines.result": "線画",
- "card.picture_to_lines.words": "ことば",
+ "card.picture_to_lines.words": "言葉",
  "card.picture_to_lines.card.picture": "元の絵",
  "card.picture_to_lines.card.trace": "線を起こす",
  "card.picture_to_lines.card.result": "線画",

@@ -30,8 +30,8 @@
  "models.for.depth": "絵の奥行きを読み取ります。",
  "models.for.pose": "人物のポーズを読み取ります。",
  "models.for.bones": "3D の人型に骨を入れ、ポーズをつけられるようにします。",
- "models.for.model-from-picture": "1 枚の絵から立体物を作ります。",
- "models.for.model-from-views": "いくつかの方向の絵から立体の人物を作ります。",
+ "models.for.model-from-picture": "1 枚の絵から 3D の物を作ります。",
+ "models.for.model-from-views": "いくつかの方向の絵から 3D の人物を作ります。",
  "models.for.wan22-5b": "小さめのモデルで短い動画を作ります。",
  "models.for.wan22-picture": "絵を動かします。",
  "models.for.wan22-picture-small": "小さめのファイルで絵を動かします。",
@@ -99,7 +99,7 @@
  "models.terms.civitai-credit": "画風の作者名を添えれば、絵を販売できます。",
  "models.terms.civitai-free": "できた絵は販売できます。ダウンロードには無料の Civitai アカウントでのログインが必要です。",
  "models.fits.good": "このパソコンで快適に動きます。",
- "models.fits.tight": "このパソコンで動きますが、メモリ {memory} GB では余裕がありません。描いている間は他のアプリを閉じてください。",
+ "models.fits.tight": "このパソコンで動きますが、メモリ {memory} GB では余裕がありません。描いている間はほかのプログラムを閉じてください。",
  "models.fits.card": "{needed} GB 以上のグラフィックボードを想定しています。このパソコンは {card} GB で、この大きさではまだ試していません。",
  "models.fits.memory": "メモリ {needed} GB を想定しています。このパソコンは {memory} GB です。",
  "models.fits.comfyui": "ComfyUI {needed} 以降が必要です。今は {version} です。",
@@ -148,8 +148,8 @@
  "models.fits.no_card": "{needed} GB 以上のグラフィックボードを想定していますが、このパソコンにはありません。",
  "models.why.less_room": "空き容量が少ないため、いちばん小さい {name} を使います。",
  "models.size_and_time": "{size}、ここでは約 {count} 分",
- "models.fits.untried": "必要なグラフィックメモリはまだ計測されていません。",
+ "models.fits.untried": "必要なビデオメモリはまだ計測されていません。",
  "models.fits.smaller": "{least} GB 以上のグラフィックボードでだけ試しました。このパソコンは {card} GB で、この大きさではまだ試していません。",
- "models.fits.partly": "グラフィックメモリ {least} GB で動きますが、できることの一部は {most} GB でだけ試しました。どちらかは、使うカードに書いてあります。",
- "models.fits.memory_tight": "メモリ {memory} GB では余裕がありません。描いている間は他のアプリを閉じてください。"
+ "models.fits.partly": "ビデオメモリ {least} GB で動きますが、できることの一部は {most} GB でだけ試しました。どちらかは、使うカードに書いてあります。",
+ "models.fits.memory_tight": "メモリ {memory} GB では余裕がありません。描いている間はほかのプログラムを閉じてください。"
 }

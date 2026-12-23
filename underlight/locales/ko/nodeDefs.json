@@ -10,18 +10,18 @@
  },
  "UnderlightStyle": {
   "display_name": "화풍 고르기",
-  "description": "화풍(LoRA)을 베이스 모델에 입히고, 화풍이 기다리는 말을 넘겨줍니다. 다른 모델용 화풍이면 멈추고 알려 줍니다.",
+  "description": "화풍(LoRA)을 베이스 모델에 입히고, 화풍을 부르는 말을 넘겨줍니다. 다른 모델용 화풍이면 멈추고 알려 줍니다.",
   "inputs": {
    "style": {
     "name": "화풍"
    },
    "strength": {
-    "name": "세기"
+    "name": "강도"
    }
   },
   "outputs": {
    "2": {
-    "name": "기다리는 말"
+    "name": "화풍을 부르는 말"
    }
   }
  },
@@ -353,7 +353,7 @@
  "UnderlightLamps": {
   "inputs": {
    "background": {
-    "name": "먼 곳도 비추기"
+    "name": "배경도 비추기"
    },
    "front": {
     "name": "뒤 ↔ 앞"

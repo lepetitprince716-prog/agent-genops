@@ -38,7 +38,7 @@
  "card.grade.ends.saturation.low": "灰",
  "card.grade.ends.saturation.high": "鲜艳",
  "card.grade.picture": "这张图",
- "card.grade.unused": "没有用到",
+ "card.grade.unused": "用不到",
  "card.grade.result": "新的颜色",
  "card.grade.grade": "调好的数值",
  "card.grade.clip": "这段视频",
@@ -49,7 +49,7 @@
  "card.grade.card.graded": "换了颜色的视频",
  "card.grade.part.picture": "原来的图",
  "card.grade.part.grade": "调明暗和颜色",
- "card.grade.part.save": "按原图的位数保存",
+ "card.grade.part.save": "保存，位深不变",
  "card.grade.part.clip": "原来的视频",
  "card.grade.part.graded": "每一帧换上新颜色"
 }

@@ -1,8 +1,8 @@
 {
  "card.same_person.name": "同一個人",
- "card.same_person.line": "換個地方，做別的事，還是 Ta。",
+ "card.same_person.line": "換個地方，做別的事，還是這個人。",
  "card.same_person.example": "在雪地裡等末班車",
- "card.same_person.doing": "正在再畫 Ta",
+ "card.same_person.doing": "正在再畫這個人",
  "card.same_person.shape": "畫幅",
  "card.same_person.shape.wide": "橫式",
  "card.same_person.shape.square": "方形",
@@ -40,6 +40,6 @@
  "card.same_person.part.sigmas": "步數",
  "card.same_person.part.draw": "畫",
  "card.same_person.part.develop": "顯影",
- "card.same_person.part.compare": "還是 Ta 嗎",
+ "card.same_person.part.compare": "還是同一個人嗎",
  "card.same_person.part.save": "儲存"
 }

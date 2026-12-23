@@ -1,6 +1,6 @@
 {
  "moving.next.go_on": "这一格已经是桌上最新的一张，可以像别的画一样改，也可以从这里接着动。",
- "trouble.no_clip_here": "「{sheet}」上还没有短片。",
+ "trouble.no_clip_here": "“{sheet}”上还没有短片。",
  "trouble.no_clip_here.make": "让它动",
  "trouble.poses_missing": "至少要两张画，按先后排好。",
  "trouble.poses_missing.list_cards": "看看怎么给",

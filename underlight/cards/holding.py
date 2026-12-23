@@ -118,7 +118,7 @@ def told(call: Call, card: Card, settings: dict[str, Any], held: Iterable[str]) 
     for name in held:
         if name not in SIZE:
             said.append(f"{name_of(call, card, name)} {_plainly(settings.get(name))}".strip())
-    return ", ".join(said)
+    return call.say("words.between").join(said)
 
 
 def name_of(call: Call, card: Card, name: str) -> str:

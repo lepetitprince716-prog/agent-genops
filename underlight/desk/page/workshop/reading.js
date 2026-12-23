@@ -71,7 +71,7 @@ function cardOfOthers(read) {
   return [
     card.promise && h('p', {}, card.promise),
     h('p', { class: 'quiet' }, say('workshop.page.by', { name: card.by || say('workshop.page.nobody') }), card.terms && ` ${card.terms}`),
-    h('p', {}, lacks.length ? say('workshop.page.lacks', { what: lacks.slice(0, 6).join(', ') }) : say('workshop.page.all_here')),
+    h('p', {}, lacks.length ? say('workshop.page.lacks', { what: lacks.slice(0, 6).join(say('words.between')) }) : say('workshop.page.all_here')),
     h('div', { class: 'choices' }, h('button', { type: 'button', class: 'key', onclick: async () => { const made = await send('make_card', { workflow: read.id, name: card.name }); if (made) landed(made) } }, say('workshop.page.take')), h('button', { type: 'button', class: 'key low', onclick: away }, say('workshop.page.leave')))
   ]
 }

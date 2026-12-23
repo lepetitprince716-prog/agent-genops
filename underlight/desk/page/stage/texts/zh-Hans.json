@@ -19,7 +19,7 @@
  "stage.set": "从镜头里看到的场景。键盘：回车逐个选中，方向键推动它或镜头，逗号和句号转身，加号减号走近走远，Delete 拿走。",
  "stage.turn": "转身",
  "stage.plan": "从上面看的场景，有镜头和灯",
- "stage.give_back": "还给 AI",
+ "stage.give_back": "交给 AI",
  "stage.all_back": "都交给 AI",
  "stage.lens": "镜头",
  "stage.camera_height": "机位高",

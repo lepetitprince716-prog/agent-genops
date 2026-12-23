@@ -10,7 +10,7 @@
  "trouble.no_joints_here.make": "先に関節を付ける",
  "trouble.nothing_solid": "この絵からは一つの物を見分けられず、形になりませんでした。背景がすっきりした、物が一つだけの絵が一番うまくいきます。",
  "trouble.nothing_solid.make": "もう一度試す",
- "trouble.solid_too_large": "この解像度ではグラフィックスカードのメモリが足りませんでした。一段下げるとずっと少なくて済みます。",
+ "trouble.solid_too_large": "この解像度ではグラフィックボードのメモリが足りませんでした。一段下げるとずっと少なくて済みます。",
  "trouble.solid_too_large.make": "一段下げて作り直す",
  "trouble.solid_size": "一番長い辺は {low}〜{high} cm にできます。",
  "trouble.no_blender_file.open_solid_in_blender": "Blender で開く",

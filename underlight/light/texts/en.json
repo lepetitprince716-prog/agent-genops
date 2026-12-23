@@ -18,6 +18,6 @@
  "trouble.lamps_missing": "There is no lamp yet. Say where the light should come from.",
  "trouble.lamps_missing.list_cards": "Read how lamps are placed",
  "trouble.wrong_lamps": "Lamps are a list of one or two, each with x, y, front, strength, warm and hard as numbers. This does not fit: {given}.",
- "trouble.forms_gone": "The lamp has to feel the picture's forms once more.",
+ "trouble.forms_gone": "The shapes in the picture have to be read once more before the lamp can light them.",
  "trouble.forms_gone.take_lamp": "Do it now"
 }

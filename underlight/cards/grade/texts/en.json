@@ -14,7 +14,7 @@
  "card.grade.look.rain": "Rainy day",
  "card.grade.look.print": "Old print",
  "card.grade.look.greys": "Black and white",
- "card.grade.only_there": "Only the circled place",
+ "card.grade.only_there": "Only the circled spot",
  "card.grade.knob.exposure": "Light",
  "card.grade.knob.contrast": "Contrast",
  "card.grade.knob.warmth": "Warmth",
@@ -49,7 +49,7 @@
  "card.grade.card.graded": "The clip in new colours",
  "card.grade.part.picture": "The picture as it was",
  "card.grade.part.grade": "Set light and colour",
- "card.grade.part.save": "Save, in the picture's own bits",
+ "card.grade.part.save": "Save, in the picture’s own bits",
  "card.grade.part.clip": "The clip as it was",
  "card.grade.part.graded": "Every frame in new colours"
 }

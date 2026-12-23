@@ -13,6 +13,6 @@
  "card.give_it_bones.card.result": "装好关节",
  "card.give_it_bones.part.open": "3D 模型",
  "card.give_it_bones.part.model": "SkinTokens",
- "card.give_it_bones.part.bones": "找出骨头",
- "card.give_it_bones.part.save": "连骨头一起存"
+ "card.give_it_bones.part.bones": "找出骨架",
+ "card.give_it_bones.part.save": "连骨架一起存"
 }

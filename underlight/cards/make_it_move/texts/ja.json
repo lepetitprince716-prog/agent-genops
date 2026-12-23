@@ -1,6 +1,6 @@
 {
  "card.make_it_move.name": "動かす",
- "card.make_it_move.line": "雨、風、髪、光。絵が数秒のあいだ動き出す。",
+ "card.make_it_move.line": "雨、風、髪、光。絵が数秒のあいだ動きます。",
  "card.make_it_move.example": "麦畑に風、灯台の光がひと回り",
  "card.make_it_move.doing": "絵を動かしています",
  "card.make_it_move.model.small": "小さめのモデル（Wan 2.2 5B）",
@@ -25,7 +25,7 @@
  "card.make_it_move.model_second": "低ノイズモデル",
  "card.make_it_move.quick_first": "高ノイズモデル用の高速化 LoRA",
  "card.make_it_move.quick_second": "低ノイズモデル用の高速化 LoRA",
- "card.make_it_move.hand_over": "交代するときのノイズ",
+ "card.make_it_move.hand_over": "モデルを替えるときのノイズ",
  "card.make_it_move.file_name": "ファイル名",
  "card.make_it_move.result": "動画",
  "card.make_it_move.seconds": "秒数",

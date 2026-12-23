@@ -1,6 +1,6 @@
 {
  "card.make_it_solid.name": "變成 3D 模型",
- "card.make_it_solid.line": "可以轉著看，也能存成 STL 去列印。背面是猜的，平塗畫的人臉上會沒有眼睛。",
+ "card.make_it_solid.line": "可以轉著看，也能拿去 3D 列印。背面是猜的，平塗畫的人臉上會沒有眼睛。",
  "card.make_it_solid.note": "最好是：畫裡只有一樣東西，完整，稍微側一點。平塗畫的人，臉上會沒有眼睛和嘴。背面畫裡看不到，是猜著補的。",
  "card.make_it_solid.example": "把這隻蝸牛做成能放在書架上的",
  "card.make_it_solid.doing": "正在變成 3D 模型",
@@ -11,7 +11,7 @@
  "card.make_it_solid.detail": "形體精細度",
  "card.make_it_solid.seed": "種子",
  "card.make_it_solid.picture": "畫",
- "card.make_it_solid.unused": "沒用到",
+ "card.make_it_solid.unused": "用不到",
  "card.make_it_solid.cutout": "去背結果",
  "card.make_it_solid.form": "形體",
  "card.make_it_solid.blocks": "方塊",

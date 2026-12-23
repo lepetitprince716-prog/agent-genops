@@ -48,11 +48,11 @@ def train_words(
     if call.agreed and not job.may_be_seen:
         job = state.change(place, lambda now: replace(now, may_be_seen=True))
     if shared:
-        job = state.change(place, lambda now: replace(now, shared=" ".join(shared.split())[:120], shared_means=" ".join(str(means.get("shared", "")).split())[:120]))
+        job = state.change(place, lambda now: replace(now, shared=" ".join(shared.split())[:120], shared_means=words.in_their_language(means.get("shared", ""))[:120]))
     refused = []
     if write:
         good, refused = _sorted_out(call, job, write)
-        said = {int(number): " ".join(str(line).split())[:300] for number, line in means.items() if str(number).isdigit()}
+        said = {int(number): words.in_their_language(line)[:300] for number, line in means.items() if str(number).isdigit()}
         by = written_by or "AI"
         job = state.change(place, lambda now: replace(now, pictures=tuple(replace(p, words=good[p.number], written_by=by, means=said.get(p.number, ""), wish="") if p.number in good else p for p in now.pictures)))
     blank = [p for p in job.kept_pictures if not p.words or p.wish]

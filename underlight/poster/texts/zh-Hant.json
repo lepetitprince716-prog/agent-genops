@@ -5,7 +5,7 @@
  "trouble.fonts_wanted": "這台電腦上還沒有這些字要用的字型。這種文字的字型一共 {size}，免費。",
  "trouble.fonts_wanted.get_fonts": "下載，{size}",
  "trouble.browser_missing": "文字要由 Microsoft Edge 或 Google Chrome 來畫，這台電腦兩個都沒有。裝好其中一個就能用。",
- "trouble.fonts_on_the_way": "這些字要用的字型還在下載：{total} 中已到 {done}。",
+ "trouble.fonts_on_the_way": "這些字要用的字型還在下載：已下載 {done}，共 {total}。",
  "trouble.fonts_on_the_way.wait": "等字型到齊",
  "trouble.fonts_unreachable": "「{name}」從哪裡都沒能下載成功。已經下載的都留著。晚點再試，或用瀏覽器下載，放進 {folder}：{address}",
  "trouble.fonts_unreachable.get_fonts": "再試一次",

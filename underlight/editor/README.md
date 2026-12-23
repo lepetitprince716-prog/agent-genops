@@ -164,7 +164,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 ## Rules
 
 - The person's settings are never written. New nodes are switched on in the memory of this browser tab while a sheet of ours is open, and go back with it.
-- Another tab of theirs looks as they left it. "Dress all of ComfyUI like the desk" in ComfyUI's settings is their choice.
+- Another tab of theirs looks as they left it. "Use these colours in all of ComfyUI" in ComfyUI's settings is their choice.
 - Yellow means "you changed this": the slip, a circled place, and the number of a value, never its whole row. Nothing else is yellow.
 - `python check.py cards editor` tests this folder.
 

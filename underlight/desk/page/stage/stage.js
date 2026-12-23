@@ -145,7 +145,7 @@ export function stage({ given, words = '', prompt = '', strength = null, models 
 
   /** A camera inside a box would show nothing but its wall: the box is left out, and one is told. */
   function lookOut() {
-    const around = aroundCamera(now, standing), names = around.map(one => one.thing.name).join(', ')
+    const around = aroundCamera(now, standing), names = around.map(one => one.thing.name).join(say('words.between'))
     visible = standing.filter(one => !around.includes(one))
     if (names) Object.assign(hint, { textContent: say('stage.inside', { what: names }), hidden: false })
     else if (within) hint.hidden = true

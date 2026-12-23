@@ -28,7 +28,7 @@
  "card.change_by_words.card.cut": "調整大小",
  "card.change_by_words.card.read": "讀懂文字",
  "card.change_by_words.card.paint": "畫",
- "card.change_by_words.card.back": "只收下可以變的",
+ "card.change_by_words.card.back": "只換可以變的地方",
  "card.change_by_words.part.picture": "原本的圖",
  "card.change_by_words.part.words": "文字",
  "card.change_by_words.second": "第二張圖",
@@ -56,7 +56,7 @@
  "card.change_by_words.part.pace": "步數",
  "card.change_by_words.part.draw": "畫",
  "card.change_by_words.part.develop": "顯影",
- "card.change_by_words.part.back": "只收下可以變的",
+ "card.change_by_words.part.back": "只換可以變的地方",
  "card.change_by_words.part.save": "儲存，其餘原封不動",
  "card.change_by_words.part.skin": "皮膚維持原本的顏色"
 }

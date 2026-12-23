@@ -37,7 +37,7 @@
  "card.words_to_clip.model_second": "low noise model",
  "card.words_to_clip.quick_first": "few-step LoRA for the high noise model",
  "card.words_to_clip.quick_second": "few-step LoRA for the low noise model",
- "card.words_to_clip.hand_over": "Hands over at",
+ "card.words_to_clip.hand_over": "Changes model at",
  "card.words_to_clip.file_name": "file name",
  "card.words_to_clip.result": "The clip",
  "card.words_to_clip.seconds": "Seconds",

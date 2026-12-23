@@ -1,6 +1,6 @@
 {
  "moving.next.go_on": "이 장면이 맨 위 그림이 됐어요. 다른 그림처럼 고치거나 여기서부터 이어서 움직일 수 있어요.",
- "trouble.no_clip_here": "'{sheet}'에는 아직 영상이 없어요.",
+ "trouble.no_clip_here": "‘{sheet}’에는 아직 영상이 없어요.",
  "trouble.no_clip_here.make": "움직이게 하기",
  "trouble.poses_missing": "그림이 두 장 이상, 순서대로 필요해요.",
  "trouble.poses_missing.list_cards": "주는 방법 보기",

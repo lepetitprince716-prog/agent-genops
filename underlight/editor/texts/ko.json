@@ -1,10 +1,10 @@
 {
  "editor.look": "모양",
  "editor.skin": "책상의 색",
- "editor.skin.night": "어두운 방",
- "editor.skin.lit": "환한 라이트 테이블",
+ "editor.skin.night": "밤",
+ "editor.skin.lit": "낮",
  "editor.skin.picture": "종이 위의 그림에서",
- "editor.everywhere": "ComfyUI 전체를 책상과 같은 모양으로",
+ "editor.everywhere": "ComfyUI 전체에 이 색 쓰기",
  "editor.everywhere.why": "끄면 책상의 종이만 이 모양이 되고, 쓰던 테마는 그대로 남습니다.",
  "editor.blank": "그림이 여기에 나타나요",
  "editor.blank.moves": "영상이 여기에 나타나요",

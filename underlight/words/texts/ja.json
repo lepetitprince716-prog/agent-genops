@@ -1,12 +1,12 @@
 {
  "words.here": "このパソコンが英語にしました",
  "words.doing": "英語にしています",
- "words.unsure": "自信のないことば：{words}",
+ "words.unsure": "自信のない言葉：{words}",
  "words.between": "、",
  "words.all_ages": "全年齢",
- "words.better": "自分の AI ならもっとうまく書けます",
+ "words.better": "自分の AI に書いてもらう",
  "words.unread": "この文は読み取れなかったので、違う絵になっているかもしれません",
- "words.guessed": "このパソコンはこの言葉をあまり知らないので、英語がよく間違っています",
+ "words.guessed": "このパソコンはこの言語が苦手なので、英語が間違っていることがよくあります",
  "words.letters": "このモデルは「{letters}」をよく書き間違えます",
  "words.draw_with": "{model} で描く",
  "words.fetch_and_draw": "{model} で描く（{size} のダウンロード）"

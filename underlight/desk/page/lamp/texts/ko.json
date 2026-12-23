@@ -1,6 +1,6 @@
 {
  "lamp.first": "램프를 끌어 보세요",
- "lamp.feeling": "그림의 튀어나온 곳과 들어간 곳을 더듬는 중입니다. 몇 초면 됩니다",
+ "lamp.feeling": "그림에서 가깝고 먼 곳을 읽는 중입니다. 몇 초면 됩니다",
  "lamp.still": "컴퓨터가 바빠서 이번만 조금 더 걸립니다. 다음부터는 바로 쓸 수 있습니다.",
  "lamp.off": "이 램프 빼기",
  "lamp.one": "첫 번째 램프",
@@ -24,7 +24,7 @@
  "lamp.hard": "빛의 결",
  "lamp.hard.low": "부드럽게",
  "lamp.hard.high": "또렷하게",
- "lamp.background": "먼 곳도 비추기",
+ "lamp.background": "배경도 비추기",
  "lamp.before": "원래 모습",
  "lamp.keep": "이 빛 남기기",
  "lamp.ai": "내 AI에게 맡기기",

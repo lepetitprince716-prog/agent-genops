@@ -11,8 +11,8 @@
  "apart.you_see": "見つかったものに番号が付いています。1 がいちばん手前です。色がそれぞれ一つのもの全体をちょうど覆っているか見てください。相手の言葉で短い名前を付け、動かしそうにないものは外し、足りないものは枠で足してください。",
  "apart.next.make": "これらをレイヤーに分けます。",
  "apart.next.again": "まだ探しています。もう一度聞いてください。",
- "trouble.no_things": "この絵には、ひとりでに見分けられるものがありません。はがしたいものを囲んでください。",
+ "trouble.no_things": "この絵からは、自動で見分けられるものがありませんでした。分けたいものを囲んでください。",
  "trouble.no_things.mark_place": "囲む",
- "trouble.wrong_things": "この指定は読めません: {why}。",
+ "trouble.wrong_things": "この指定は読めません：{why}。",
  "trouble.wrong_things.find_layers": "もう一度探す"
 }

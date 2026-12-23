@@ -10,7 +10,7 @@
  "knobs.all": "其余 {count} 种",
  "knobs.on": "开",
  "knobs.off": "关",
- "knobs.left": "留在原来的模型：{styles}",
+ "knobs.left": "这个模型用不上：{styles}",
  "knobs.five_seeds": "换种子画五张",
  "knobs.compare": "和刚才比",
  "knobs.other_words": "另一段提示词",

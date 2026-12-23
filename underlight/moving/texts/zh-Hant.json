@@ -10,7 +10,7 @@
  "trouble.clip_only_begins.make": "換大的來畫",
  "trouble.clip_memory_full": "電腦的記憶體快用完了，趕在當機之前先停了下來。短一點、小一點的用得少，關掉別的程式也有用。",
  "trouble.clip_memory_full.make": "先畫 2 秒，480p",
- "trouble.clip_card_full": "這一段放不進這張顯卡的顯示記憶體。",
+ "trouble.clip_card_full": "這一段放不進這張顯示卡的顯示記憶體。",
  "trouble.clip_card_full.make": "先畫 2 秒，480p",
  "trouble.not_a_clip": "{given} 打不開，它可能不是影片。MP4、MOV、WebM 和 MKV 都可以。",
  "moving.next.brought": "影片已經放在單獨一張紙上了，看一看它。"

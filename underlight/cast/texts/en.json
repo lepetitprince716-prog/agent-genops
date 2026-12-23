@@ -1,5 +1,5 @@
 {
- "cast.not_all": "Not to be found in this picture:",
+ "cast.not_all": "Not found in this picture:",
  "cast.next.make": "Write what happens now, with their name in it.",
  "cast.next.write": "Write the prompt after `writing` and call make again with it.",
  "cast.more": "Add a picture",
@@ -20,7 +20,7 @@
  "trouble.unknown_person.list_cast": "See who is here",
  "trouble.person_gone": "The picture {given} is no longer where it was.",
  "trouble.person_gone.list_cast": "See who is here",
- "trouble.nobody_there": "It is not clear who shall be in the picture. {given}",
+ "trouble.nobody_there": "It is not clear who should be in the picture. {given}",
  "trouble.nobody_there.list_cast": "See who is here",
  "trouble.too_many_people": "This model tells {most} people apart. Leave somebody out."
 }

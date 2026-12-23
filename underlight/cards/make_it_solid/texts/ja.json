@@ -1,6 +1,6 @@
 {
  "card.make_it_solid.name": "3Dモデルにする",
- "card.make_it_solid.line": "回して見て、STL で印刷も。後ろは想像、平塗りの人物の顔は目が付きません。",
+ "card.make_it_solid.line": "回して見たり、3D プリントしたり。後ろは想像で作り、平塗りの人物の顔には目が付きません。",
  "card.make_it_solid.note": "向いているのは、物が一つ、全体が入り、少し斜めから見た絵。平塗りで描いた人物の顔には目や口が付きません。絵に写っていない後ろ側は想像で作られます。",
  "card.make_it_solid.example": "このカタツムリを棚に飾りたい",
  "card.make_it_solid.doing": "3Dモデルを作っています",

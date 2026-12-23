@@ -30,7 +30,7 @@
  "card.words_to_lines.shape.tall": "直式",
  "card.words_to_lines.shape.16:9": "16:9",
  "card.words_to_lines.shape.9:16": "9:16",
- "card.words_to_lines.seed": "換一張",
+ "card.words_to_lines.seed": "再來一張",
  "card.words_to_lines.words": "想要的樣子",
  "card.words_to_lines.part.model": "畫圖的模型",
  "card.words_to_lines.part.reader": "讀懂文字的模型",

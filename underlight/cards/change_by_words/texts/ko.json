@@ -1,6 +1,6 @@
 {
  "card.change_by_words.name": "배경 바꾸기",
- "card.change_by_words.line": "장소, 계절, 날씨, 시간을 바꿔요. 전체를 새로 그리고 사람과 포즈는 남겨요.",
+ "card.change_by_words.line": "장소, 계절, 날씨, 시간을 바꿔요. 전체를 새로 그리고 사람과 자세는 남겨요.",
  "card.change_by_words.example": "배경을 눈 덮인 산으로 바꿔 줘",
  "card.change_by_words.note": "작은 한 곳만 바꿀까요?",
  "card.change_by_words.doing": "그림을 바꾸는 중",
@@ -28,7 +28,7 @@
  "card.change_by_words.card.cut": "크기 맞추기",
  "card.change_by_words.card.read": "글 읽기",
  "card.change_by_words.card.paint": "그리기",
- "card.change_by_words.card.back": "바뀌어도 되는 것만 받기",
+ "card.change_by_words.card.back": "바뀌어도 되는 곳만 바꾸기",
  "card.change_by_words.part.picture": "원래 그림",
  "card.change_by_words.part.words": "글",
  "card.change_by_words.second": "두 번째 그림",
@@ -56,7 +56,7 @@
  "card.change_by_words.part.pace": "스텝",
  "card.change_by_words.part.draw": "그리기",
  "card.change_by_words.part.develop": "현상",
- "card.change_by_words.part.back": "바뀌어도 되는 것만 받기",
+ "card.change_by_words.part.back": "바뀌어도 되는 곳만 바꾸기",
  "card.change_by_words.part.save": "저장, 나머지는 그대로",
  "card.change_by_words.part.skin": "피부색은 원래대로"
 }

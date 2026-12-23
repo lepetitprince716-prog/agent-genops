@@ -5,7 +5,7 @@
  "colours.looking": "Finding the areas between the lines",
  "colours.mix": "Change this colour",
  "colours.more": "New colour",
- "colours.pick": "Pick up",
+ "colours.pick": "Pick a colour",
  "colours.from": "From a picture",
  "colours.only": "The words keep to these colours now",
  "colours.no_picture": "This file does not open as a picture",
@@ -26,7 +26,7 @@
  "colours.like.other": "Another picture",
  "colours.like.mine": "Pictures on your desk",
  "colours.like.go": "Give it these colours",
- "colours.like.again": "Colour it anew",
+ "colours.like.again": "Colour it again",
  "colours.like.ground": "Paint a background too",
  "colours.swap": "Drag one colour onto another and they change places"
 }
