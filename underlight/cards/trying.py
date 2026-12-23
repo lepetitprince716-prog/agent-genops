@@ -143,7 +143,9 @@ def side_by_side(graphs: list[dict[str, Any]]) -> tuple[dict[str, Any], tuple[st
             if name not in shared:
                 inputs = {port: [f"{value[0]}_{number}", value[1]] if _is_link(value, graph) and value[0] not in shared else value for port, value in node["inputs"].items()}
                 whole[f"{name}_{number}"] = {**node, "inputs": inputs}
-    saving = next(name for name in first if name not in fed)
+    ends = [name for name in first if name not in fed]
+    # A graph of somebody else may also show pictures on the way, and go on behind the part that saves.
+    saving = next((name for name in [*ends, *first] if "filename_prefix" in first[name]["inputs"]), ends[0])
     return whole, tuple(f"{saving}_{number}" for number in range(1, len(graphs) + 1))
 
 

@@ -9,7 +9,7 @@ from urllib.parse import unquote
 from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
-from underlight.cards import drawing, holding, laying, shelf
+from underlight.cards import drawing, holding, laying, shelf, trying
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
@@ -159,6 +159,19 @@ class Making(Bench):
             drawing.make(self.chat, card=card.id, sheet=answer.result["sheet"], settings={"denoise": 0.6})
         self.assertEqual(told.exception.code, "person_holds")
         self.assertIn("Denoising strength (Refine) 0.3", told.exception.told("en")["say"])
+
+    def test_five_values_lie_side_by_side_although_the_workflow_also_shows_pictures(self):
+        document = heron()
+        next(node for node in document["nodes"] if node["id"] == 12)["mode"] = 0
+        read = desk.read_workflow(self.chat, self.file(document)).result["workflow"]
+        card = desk.make_card(self.chat, name="shows", workflow=read, outside=["cfg"]).result["card"]
+        sheet = drawing.make(self.chat, prompt="a heron", card=card).result["sheet"]
+        sheets.change(self.chat, sheet, "v1", state="done")
+        trying.try_values(self.chat, "cfg", [3, 5, 9], sheet)
+        graph, saves = self.started.call_args.args[1], self.started.call_args.args[7]
+        self.assertEqual([graph[name]["class_type"] for name in saves], ["SaveImage"] * 3)
+        self.assertEqual(sorted(node["inputs"]["cfg"] for node in graph.values() if node["class_type"] == "KSampler" and node["inputs"]["seed"] != 22), [3, 5, 9])
+        self.assertEqual(sum(node["class_type"] == "CheckpointLoaderSimple" for node in graph.values()), 1)
 
     def test_the_sheet_in_the_editor_runs_what_the_desk_runs(self):
         card = self.made()
