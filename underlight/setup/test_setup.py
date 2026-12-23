@@ -40,7 +40,7 @@ def comfyui(folder: Path, version: str = "0.49.0", portable: bool = True) -> Pat
 
 def pack(folder: Path, mark: str = "new") -> Path:
     folder.mkdir(parents=True)
-    (folder / "pyproject.toml").write_text('name = "underlight-sketchiii"\nrequires-comfyui = ">=0.49.0"\n')
+    (folder / "pyproject.toml").write_text(f'name = "{placing.FOLDER}"\nrequires-comfyui = ">=0.49.0"\n')
     (folder / "mark.txt").write_text(mark)
     return folder
 

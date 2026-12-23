@@ -76,7 +76,7 @@ def tried(comfyui: Path, part: str, port: int, with_tests: bool) -> list[str]:
             said = log.read_text("utf-8", "replace")
             if broken := [line for line in said.splitlines() if placing.PIECE in line and ("IMPORT FAILED" in line or "File " in line or "Error" in line)]:
                 wrong.append("\n".join(broken[:20]))
-        if with_tests and (missed := _own_tests(comfyui, base / "tests" / "underlight", part)):
+        if with_tests and (missed := _own_tests(comfyui, base / "alone" / "underlight", part)):
             wrong.append(missed)
     return wrong
 

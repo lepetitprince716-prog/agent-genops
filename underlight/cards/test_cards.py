@@ -471,8 +471,10 @@ class Times(Desk):
         self.assertTrue(4 * one < timing.expected(call, CARD, moss, *[{}] * 5) < 5 * one)
 
     def test_reading_every_step_twice_is_told_before(self):
-        for model in ("anima", "moss-turbo"):
-            choice = CARD.choice(model)
+        measured = [choice for choice in map(CARD.choice, ("anima", "moss-turbo")) if choice.seconds]  # a newer version of a model has no seconds until somebody measured it
+        self.assertTrue(measured)
+        for choice in measured:
+            model = choice.id
             one, twice, more = (timing.expected(self.call("page"), CARD, choice, {"cfg": cfg}) for cfg in (1, 1.1, 2))
             self.assertEqual(one, choice.seconds["RTX 5080"])
             self.assertGreater(twice, 1.7 * one, model)
