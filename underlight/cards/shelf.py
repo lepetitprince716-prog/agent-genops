@@ -118,6 +118,10 @@ class Card:
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
         """The answer of `make` for a card that is more than one drawing, or None."""
 
+    def how(self) -> str:
+        """How to write for this card whatever the model, where that is more than its own sentence."""
+        return ""
+
     def asked(self, call: Call, paper: Sheet | None, given: dict[str, Any]) -> dict[str, Any]:
         """What was asked for, in the words and settings the graph takes."""
         return given
@@ -230,7 +234,7 @@ class Card:
         turned = {dial.id: dial.fitted(values[dial.id], known.get(dial.id, ())) for dial in choice.dials if dial.id not in SIZE}
         turned |= {dial.id: value for dial in choice.dials if dial.is_number and dial.id not in SIZE for value in stands(dial.id).values()}
         size = stands(*SIZE) or dials.fitted_size(*(values[name] for name in SIZE), {name: choice.dial(name) for name in SIZE}, choice.pixels) if choice.dial("width") else {}
-        own = {name: _fitting(control, given.get(name, control.default)) for name, control in controls.items()}
+        own = {name: _fitting(control, control.default if given.get(name) is None else given[name]) for name, control in controls.items()}
         return {**size, **turned, **own, **wearing.worn(given)}
 
     def has(self, name: str, choice: Choice) -> bool:
@@ -340,7 +344,7 @@ def told(call: Call, card: Card) -> dict[str, Any]:
     return {
         "id": card.id, **({"own": True} if card.is_own else {}), "envelope": card.envelope, "name": say("name"), "line": say("line" if written("line") else "promise"), "takes": card.takes, "gives": card.gives,
         **({"example": say("example")} if written("example") else {}),
-        **({"how": say("how")} if written("how") else {}),
+        **({"how": how} if (how := card.how() or (say("how") if written("how") else "")) else {}),
         "settings": [setting(control) for control in card.controls],
         "models": [model(choice) for choice in card.choices],
     }

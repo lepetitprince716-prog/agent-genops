@@ -7,6 +7,8 @@
  "card.draft_wall.part.drafts": "한 장씩 그리기",
  "card.draft_wall.part.wall": "전부",
  "card.draft_wall.next.write": "Nothing is drawn yet. Write {count} different pictures as lines of prompt, then draw.",
+ "card.draft_wall.next.pick": "The person sees these on their desk too and points at one. This draws it large; when they want it changed, such as at night, add a prompt with all its words anew. More like up to three of them: make(card=\"draft_wall\", sheet=\"{sheet}\", settings={{\"like\": [3, 9]}}).",
+ "card.draft_wall.too_few": "{wanted}장인데 {count}줄뿐이면 같은 그림이 반복돼요. 한 장에 한 줄씩 써 주세요.",
  "card.draft_wall.large": "이걸 크게 그리기",
  "card.draft_wall.large.how": "같은 그림을 더 곱게. 작은 부분은 달라질 수 있어요.",
  "card.draft_wall.circle": "동그라미 치기",

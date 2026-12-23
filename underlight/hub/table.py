@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
@@ -13,6 +14,13 @@ from .troubles import Repair, Trouble
 
 __all__ = ["opening", "saving"]
 _LAST = "Empty: your last one."
+_goes_on: list[Callable[[Call, sheets.Sheet, sheets.Version, int], Next | None]] = []
+
+
+def goes_on(function: Callable[[Call, sheets.Sheet, sheets.Version, int], Next | None]) -> Callable[[Call, sheets.Sheet, sheets.Version, int], Next | None]:
+    """Offer a function that knows what comes after looking at some versions. It gets the number of the picture that was looked at, or 0."""
+    _goes_on.append(function)
+    return function
 
 
 @operation()
@@ -85,7 +93,8 @@ def look(
         "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
-    return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
+    following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
+    return Answer(told, following or Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
 
 
 @operation(offline=True)

@@ -144,7 +144,8 @@ def settings_of(version: Version) -> str:
     """Its values, what sets each of several pictures apart, what the person holds, and what the next one starts with instead."""
     held = held_by(version)
     going = version.state in ("waiting", "drawing")
-    several = [f"{number}: {_apart(piece)}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
+    words = {str(piece.facts.get("prompt", "")) for piece in tried(version)}
+    several = [f"1 to {len(version.pieces)}: the same words, each with another seed"] if words not in (set(), {""}) and len(words) == 1 else [f"{number}: {_apart(piece)}" for number, piece in enumerate(tried(version), 1) if piece.file or going]
     back = [_said(name, value) for name, value in version.given_back.items()]
     parts = [values_of(version), *(["Picture " + "; ".join(several)] if several else []), *([f"The person holds {', '.join(held)}"] if held else []), *([f"The next one has {', '.join(back)}"] if back else [])]
     return ". ".join(part for part in parts if part)

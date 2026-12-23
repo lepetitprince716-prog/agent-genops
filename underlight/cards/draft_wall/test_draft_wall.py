@@ -69,6 +69,16 @@ class Wall(Desk):
         self.assertIn("Writing for Anima", answer.result["writing"])
         self.assertEqual((answer.next.do, answer.next.given["card"], answer.next.given["settings"]), ("make", CARD, {"count": 16}))
 
+    def test_the_number_the_person_named_is_theirs(self):
+        made = drawing.make(self.chat, "a harbour", prompt="a\nb\nc\nd", card=CARD, model="anima", settings={"count": 16}, asked_for=["count"]).result
+        self.assertIn("count", self.top(made["sheet"]).touched)
+
+    def test_an_ai_with_one_line_for_many_pictures_is_asked_again(self):
+        answer = drawing.make(self.chat, "a harbour", prompt="a gull over a harbour", card=CARD, model="anima", settings={"count": 16})
+        self.started.assert_not_called()
+        self.assertIn("1 line for 16 pictures", answer.result["why"])
+        self.assertIn("different pictures", drawing.list_cards(self.chat, CARD).result["how"])
+
     def test_one_draft_is_drawn_large_from_its_own_picture(self):
         for model, sampled in (("anima", "KSampler"), ("krea2", "KSampler"), ("moss", "SamplerCustomAdvanced")):
             sheet = self.wall(model=model)
@@ -110,13 +120,13 @@ class Wall(Desk):
         writing = drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}).result["writing"]
         self.assertIn("- a gull\n- a pier\n", writing)
         self.assertNotIn("- a boat", writing)
-        drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}, prompt="gulls on a pier\na pier full of gulls")
-        self.assertEqual((self.top(sheet).idea, self.top(sheet).prompt), ("a harbour", "gulls on a pier\na pier full of gulls"))
+        drawing.make(self.chat, card=CARD, sheet=sheet, settings={"like": [1, 3]}, prompt="gulls on a pier\na pier full of gulls\na gull asleep\na wet pier")
+        self.assertEqual((self.top(sheet).idea, self.top(sheet).prompt), ("a harbour", "gulls on a pier\na pier full of gulls\na gull asleep\na wet pier"))
 
     def test_a_new_wall_of_new_words_begins_on_blank_paper(self):
         sheet = self.wall()
         drawing.make(self.page, card=CARD, sheet=sheet, settings={"like": [1, 3]})
-        drawing.make(self.chat, card=CARD, sheet=sheet, prompt="a storm\na calm")
+        drawing.make(self.chat, card=CARD, sheet=sheet, prompt="a storm\na calm\na fog\na flood")
         self.assertNotIn("begins", self.top(sheet).settings)
 
     def test_too_many_and_none_are_told(self):

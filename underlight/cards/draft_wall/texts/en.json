@@ -7,6 +7,8 @@
  "card.draft_wall.part.drafts": "Draw them one by one",
  "card.draft_wall.part.wall": "All of them",
  "card.draft_wall.next.write": "Nothing is drawn yet. Write {count} different pictures as lines of prompt, then draw.",
+ "card.draft_wall.next.pick": "The person sees these on their desk too and points at one. This draws it large; when they want it changed, such as at night, add a prompt with all its words anew. More like up to three of them: make(card=\"draft_wall\", sheet=\"{sheet}\", settings={{\"like\": [3, 9]}}).",
+ "card.draft_wall.too_few": "{count} line for {wanted} pictures would give the same picture again and again. Write one line for each. One picture of a wall with other words is pick_one with its number and a prompt.",
  "card.draft_wall.large": "Draw this one large",
  "card.draft_wall.large.how": "Same picture, finer. Small things may change.",
  "card.draft_wall.circle": "Circle it",

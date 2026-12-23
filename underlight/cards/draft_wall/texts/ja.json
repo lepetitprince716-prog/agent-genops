@@ -7,6 +7,8 @@
  "card.draft_wall.part.drafts": "一枚ずつ描く",
  "card.draft_wall.part.wall": "ぜんぶ",
  "card.draft_wall.next.write": "Nothing is drawn yet. Write {count} different pictures as lines of prompt, then draw.",
+ "card.draft_wall.next.pick": "The person sees these on their desk too and points at one. This draws it large; when they want it changed, such as at night, add a prompt with all its words anew. More like up to three of them: make(card=\"draft_wall\", sheet=\"{sheet}\", settings={{\"like\": [3, 9]}}).",
+ "card.draft_wall.too_few": "{wanted} 枚に対して {count} 行だけでは、同じ絵が並びます。一枚に一行ずつ書いてください。",
  "card.draft_wall.large": "これを大きく描く",
  "card.draft_wall.large.how": "同じ絵をもっと細かく。小さなところは変わります。",
  "card.draft_wall.circle": "丸をつける",

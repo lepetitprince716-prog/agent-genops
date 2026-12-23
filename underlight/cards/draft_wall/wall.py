@@ -5,13 +5,16 @@ from pathlib import Path
 from typing import Any
 
 from ...hub import Answer, Call, Next, Repair, Trouble, sheets
+from ...hub.table import goes_on
 from .. import beginning, drawing, holding, shelf
 from ..dials import SIZE
-from .lines import drafts, lines
+from .lines import MOST, drafts, lines
 
 CARD = "draft_wall"
 LIKE = "like"
 MOST_LIKED = 3
+FEW = 4
+"""An AI that sends fewer lines has not been asked yet: it would be one picture again and again."""
 BETWEEN = 0.8
 """How far a new wall goes from the drafts the person liked."""
 SAME, OTHERWISE = 0.6, 0.8
@@ -23,21 +26,26 @@ LARGE = 1_011_712
 class Wall(shelf.Card):
     """Many small pictures of one idea. Its words are one picture on each line."""
 
+    def how(self) -> str:
+        return _advice(MOST, [])
+
     def draw(self, call: Call, given: dict[str, Any], held: Iterable[str] | None) -> Answer | None:
-        if given["prompt"] or call.door != "chat":
+        written = lines(given["prompt"])
+        if len(written) >= FEW or call.door != "chat":
             return None
         paper = sheets.read(call, given["sheet"]) if given["sheet"] else None
         before = holding.before(paper, self)
-        if before and not given["idea"] and not given["settings"].get(LIKE):
+        if before and not written and not given["idea"] and not given["settings"].get(LIKE):
             return None  # the same words once more
-        if not (given["idea"] or paper):
+        if not (given["idea"] or written or paper):
             raise Trouble("argument_missing", operation="make", argument="idea")
         choice = drawing.chosen_for(call, self, given, before)
-        count = self.settings({name: given["settings"][name] for name in ("count",) if name in given["settings"]}, choice)["count"]
+        asked_for = {**(before.settings if before else {}), **given["settings"]}
+        count = self.settings({name: asked_for[name] for name in ("count",) if name in asked_for}, choice)["count"]
         liked = lines(_liked(call, paper, given)["prompt"]) if given["settings"].get(LIKE) else []
         asked = {name: value for name, value in given.items() if value and name not in ("added", "written_by")}
         return Answer(
-            {"drawn": False, "writing": _advice(count, liked) + "\n\n" + choice.advice},
+            {"drawn": False, **({"why": call.say("card.draft_wall.too_few", count=len(written), wanted=count)} if written else {}), "writing": _advice(count, liked) + "\n\n" + choice.advice},
             Next("make", {**asked, "card": self.id, "model": choice.id, "prompt": "...\n...\n..."}, call.say("card.draft_wall.next.write", count=count)),
         )
 
@@ -76,6 +84,13 @@ def large(call: Call, paper: sheets.Sheet, wall: sheets.Version, number: int, pr
     return drawing.draw(call, {
         "idea": wall.idea, "prompt": prompt or draft.facts["prompt"], "card": its.id, "model": choice.id, "settings": settings, "sheet": paper.id, "written_by": written_by or wall.written_by,
     }, held)
+
+
+@goes_on
+def _then(call: Call, paper: sheets.Sheet, version: sheets.Version, number: int) -> Next | None:
+    if not shelf.is_wall(version):
+        return None
+    return Next("pick_one", {"sheet": paper.id, "number": number or "the one they choose"}, call.say("card.draft_wall.next.pick", sheet=paper.id))
 
 
 def _grown(settings: Mapping[str, Any]) -> dict[str, float]:
