@@ -106,21 +106,21 @@ class NothingElseChanges(Bench):
         self.assertLessEqual(np.abs(after - (240, 225, 190)).max(), 1)
 
 
-class HowMuch(unittest.TestCase):
+class Redraw(unittest.TestCase):
     PLACE = torch.from_numpy(marked(200, 200, (50, 0, 150, 100)))[None]
 
-    def hidden(self, how_much):
-        return cutting.HowMuch.execute(self.PLACE, how_much).args[2][0].numpy() > 0
+    def hidden(self, denoise):
+        return cutting.Redraw.execute(self.PLACE, denoise).args[2][0].numpy() > 0
 
-    def test_whoever_shall_stay_the_same_is_seen(self):
-        self.assertFalse(self.hidden("touch_up").any())
-        self.assertFalse(self.hidden("change").any())
+    def test_below_one_the_old_picture_is_seen(self):
+        for denoise in (0.65, 0.95):
+            self.assertFalse(self.hidden(denoise).any())
 
     def test_what_shall_go_is_hidden_up_to_the_rim(self):
-        hidden = self.hidden("replace")
-        self.assertTrue(hidden[0:80, 70:130].all())
+        hidden = self.hidden(1.0)
+        self.assertTrue(hidden[0:93, 57:143].all())
         self.assertFalse((hidden & ~(self.PLACE[0].numpy() > 0)).any())
-        self.assertFalse(hidden[:, 50:60].any())
+        self.assertFalse(hidden[:, 50:53].any())
 
 
 if __name__ == "__main__":

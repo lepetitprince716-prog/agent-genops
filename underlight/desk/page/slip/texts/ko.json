@@ -7,8 +7,8 @@
  "slip.first": "바꿀 곳에 동그라미를 치세요",
  "slip.stage": "그림 위에 그릴 수 있습니다. 키보드로는 Enter로 상자를 놓고, 화살표로 옮기고, Shift와 화살표로 크기를 바꿉니다.",
  "slip.words": "여기를 어떻게 바꿀까요?",
- "slip.how_much": "얼마나 바꿀까요",
- "slip.touch_up": "살짝 다듬기",
- "slip.change": "바꾸기",
- "slip.replace": "통째로 갈아 끼우기"
+ "slip.denoise": "디노이즈 강도",
+ "slip.keeps": "원래대로",
+ "slip.new": "전부 새로",
+ "slip.back": "AI에게 돌려주기"
 }

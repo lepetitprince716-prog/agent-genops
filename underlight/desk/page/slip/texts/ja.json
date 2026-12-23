@@ -7,8 +7,8 @@
  "slip.first": "変えたいところを丸で囲む",
  "slip.stage": "絵の上に描けます。キーボードでは、Enterで枠を置き、矢印で動かし、Shiftと矢印で大きさを変えます。",
  "slip.words": "ここをどうしたい？",
- "slip.how_much": "どのくらい変えるか",
- "slip.touch_up": "少し整える",
- "slip.change": "変える",
- "slip.replace": "まるごと取り替える"
+ "slip.denoise": "ノイズ除去強度",
+ "slip.keeps": "元を残す",
+ "slip.new": "すべて新しく",
+ "slip.back": "AI に戻す"
 }

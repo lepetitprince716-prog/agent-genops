@@ -14,8 +14,8 @@
    "seed": [
     "draw.seed"
    ],
-   "how_much": [
-    "how_much.how_much"
+   "denoise": [
+    "redraw.denoise"
    ]
   },
   "cards": {
@@ -61,7 +61,7 @@
     "parts": [
      "words",
      "cut",
-     "how_much",
+     "redraw",
      "model",
      "filler",
      "reader",
@@ -99,8 +99,8 @@
       "label": "words"
      },
      {
-      "control": "how_much",
-      "label": "how_much"
+      "control": "denoise",
+      "label": "denoise"
      },
      {
       "control": "seed",
@@ -143,7 +143,7 @@
    "develop": "part.develop",
    "back": "part.back",
    "save": "part.save",
-   "how_much": "how_much"
+   "redraw": "part.redraw"
   }
  },
  "picture": {
@@ -179,14 +179,14 @@
    "megapixels": 1.0
   }
  },
- "how_much": {
-  "class_type": "UnderlightHowMuch",
+ "redraw": {
+  "class_type": "UnderlightRedraw",
   "inputs": {
    "place": [
     "cut",
     1
    ],
-   "how_much": "replace"
+   "denoise": 1.0
   }
  },
  "model": {
@@ -289,13 +289,13 @@
     0
    ],
    "strength": [
-    "how_much",
+    "redraw",
     1
    ],
    "start_percent": 0.0,
    "end_percent": 1.0,
    "mask": [
-    "how_much",
+    "redraw",
     2
    ]
   }
@@ -325,7 +325,7 @@
    "sampler_name": "euler",
    "scheduler": "simple",
    "denoise": [
-    "how_much",
+    "redraw",
     0
    ]
   }

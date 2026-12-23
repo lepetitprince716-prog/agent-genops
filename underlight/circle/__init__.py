@@ -2,9 +2,9 @@ from . import bringing, desk
 
 
 def nodes() -> list:
-    from .cutting import CutOutPlace, HowMuch, KeepTheRest, PutBack
+    from .cutting import CutOutPlace, Redraw, KeepTheRest, PutBack
 
-    return [CutOutPlace, HowMuch, PutBack, KeepTheRest]
+    return [CutOutPlace, Redraw, PutBack, KeepTheRest]
 
 
 __all__ = ["desk", "nodes"]

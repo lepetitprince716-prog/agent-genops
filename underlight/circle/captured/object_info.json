@@ -653,23 +653,21 @@
   "essentials_category": null,
   "has_intermediate_output": false
  },
- "UnderlightHowMuch": {
+ "UnderlightRedraw": {
   "input": {
    "required": {
     "place": [
      "MASK",
      {}
     ],
-    "how_much": [
-     "COMBO",
+    "denoise": [
+     "FLOAT",
      {
-      "default": "replace",
-      "multiselect": false,
-      "options": [
-       "touch_up",
-       "change",
-       "replace"
-      ]
+      "tooltip": "1 puts something new there. Less starts from the old picture and keeps its colours and shapes.",
+      "default": 1.0,
+      "min": 0.3,
+      "max": 1.0,
+      "step": 0.05
      }
     ]
    }
@@ -677,7 +675,7 @@
   "input_order": {
    "required": [
     "place",
-    "how_much"
+    "denoise"
    ]
   },
   "is_input_list": false,
@@ -692,7 +690,7 @@
    false
   ],
   "output_name": [
-   "strength",
+   "denoise",
    "how closely to look",
    "what is hidden"
   ],
@@ -702,8 +700,8 @@
    null
   ],
   "output_matchtypes": null,
-  "name": "UnderlightHowMuch",
-  "display_name": "How much may change",
+  "name": "UnderlightRedraw",
+  "display_name": "Redraw the place",
   "description": "",
   "python_module": "custom_nodes.underlight-sketchiii",
   "category": "Underlight",

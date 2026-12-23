@@ -14,6 +14,7 @@ from . import meeting, pixels
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
 _EDGE = 12
+_SEEN = 4
 
 
 @dataclass(frozen=True)
@@ -60,35 +61,39 @@ class CutOutPlace(io.ComfyNode):
         return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, box, _file(cls.hidden)))
 
 
-class HowMuch(io.ComfyNode):
-    """Three words instead of three numbers that belong together.
+class Redraw(io.ComfyNode):
+    """The denoise, and the two things the filling model needs with it.
 
-    A person stays the same person only while the model that fills the place still sees the old picture there.
-    To put something else there it must not see it at all. It does see the rim where the new picture fades in,
-    so that what it draws ends inside the mark instead of being cut off by it.
+    Below 1 it sees the old picture under the mark, the less closely the more may change. At 1 the place is hidden from
+    it, all but a thin rim, so that what it draws ends inside the mark instead of being cut off by it. A wider rim
+    brings the old colour back.
     """
 
-    WORDS = {"touch_up": (0.65, 0.3, True), "change": (0.8, 0.15, True), "replace": (1.0, 1.0, False)}
+    LOOK = ((0.65, 0.3), (0.8, 0.15))
 
     @classmethod
     def define_schema(cls) -> io.Schema:
         return io.Schema(
-            node_id="UnderlightHowMuch",
-            display_name="How much may change",
+            node_id="UnderlightRedraw",
+            display_name="Redraw the place",
             category="Underlight",
-            inputs=[io.Mask.Input("place"), io.Combo.Input("how_much", options=list(cls.WORDS), default="replace")],
+            inputs=[
+                io.Mask.Input("place"),
+                io.Float.Input("denoise", default=1.0, min=0.3, max=1.0, step=0.05, tooltip="1 puts something new there. Less starts from the old picture and keeps its colours and shapes."),
+            ],
             outputs=[
-                io.Float.Output("strength", display_name="strength"),
+                io.Float.Output("strength", display_name="denoise"),
                 io.Float.Output("look", display_name="how closely to look"),
                 io.Mask.Output("hidden_place", display_name="what is hidden"),
             ],
         )
 
     @classmethod
-    def execute(cls, place: torch.Tensor, how_much: str) -> io.NodeOutput:
-        strength, look, sees = cls.WORDS[how_much]
-        hidden = np.zeros(place.shape, np.float32) if sees else np.stack([places.soft(one > 0.5, _EDGE) >= 1 for one in place.cpu().numpy()]).astype(np.float32)
-        return io.NodeOutput(strength, look, torch.from_numpy(hidden).to(place))
+    def execute(cls, place: torch.Tensor, denoise: float) -> io.NodeOutput:
+        if denoise < 1:
+            return io.NodeOutput(denoise, float(np.interp(denoise, *zip(*cls.LOOK))), torch.zeros_like(place))
+        hidden = np.stack([places.soft(one > 0.5, _SEEN) >= 1 for one in place.cpu().numpy()]).astype(np.float32)
+        return io.NodeOutput(1.0, 1.0, torch.from_numpy(hidden).to(place))
 
 
 class PutBack(io.ComfyNode):

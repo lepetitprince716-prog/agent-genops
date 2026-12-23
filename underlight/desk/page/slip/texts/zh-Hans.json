@@ -7,8 +7,8 @@
  "slip.first": "圈出想改的地方",
  "slip.stage": "这张图，可以在上面画。用键盘：回车放一个框，方向键移动，Shift 加方向键改大小。",
  "slip.words": "这里想变成什么？",
- "slip.how_much": "改多少",
- "slip.touch_up": "修一修",
- "slip.change": "改一改",
- "slip.replace": "整个换掉"
+ "slip.denoise": "重绘幅度",
+ "slip.keeps": "保留原样",
+ "slip.new": "全新",
+ "slip.back": "交回给 AI"
 }

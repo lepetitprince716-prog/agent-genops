@@ -7,14 +7,11 @@ const icons = {
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/>'
 }
 
-const amounts = ['touch_up', 'change', 'replace']
-
 /**
  * A slip of yellow tracing paper on a picture. Returns an element to put where the picture was.
  *
- * `say(key)` gives a text of this folder. `done({ drawing, words, how_much })` gets a PNG as a data address, solid where
- * the person marked, what they wrote, and how much may
- * change, or nothing when they left that alone. `away()` is called when they take the slip off again.
+ * `say(key)` gives a text of this folder. `done({ drawing, words, denoise })` gets a PNG as a data address, solid where
+ * the person marked, what they wrote, and the denoise, or nothing when they left it to the AI. `away()` is called when they take the slip off again.
  */
 export function slip({ picture, words = '', say, done, away }) {
   const host = document.createElement('div')
@@ -30,14 +27,16 @@ export function slip({ picture, words = '', say, done, away }) {
         <img alt="" draggable="false"><canvas></canvas><p class="first" aria-hidden="true"><span></span></p>
       </div>
       <div class="line"><input id="words" autocomplete="off" maxlength="400"><button id="done"></button></div>
-      <fieldset class="much"><legend></legend>${amounts.map(amount => `<label><input type="radio" name="much" value="${amount}"><span></span></label>`).join('')}</fieldset>
+      <div class="ruler"><label for="denoise"></label><button type="button" id="back" disabled></button><span class="scale"><i></i><input id="denoise" type="range" min="0.3" max="1" step="0.05" value="1"><i></i></span></div>
     </form>`
   const $ = id => root.querySelector(id)
   const stage = $('.stage'), image = $('img'), canvas = $('canvas'), written = $('#words')
   for (const tool of ['pencil', 'eraser', 'undo']) $(`#${tool} span`).textContent = say(`slip.${tool}`)
-  $('.much legend').textContent = say('slip.how_much')
-  for (const amount of amounts) $(`[value=${amount}] + span`).textContent = say(`slip.${amount}`)
-  $('[value=replace]').checked = true
+  const denoise = $('#denoise'), number = $('#back'), [low, high] = root.querySelectorAll('.scale i')
+  $('.ruler label').textContent = say('slip.denoise')
+  low.textContent = say('slip.keeps')
+  high.textContent = say('slip.new')
+  number.title = say('slip.back')
   $('#away').textContent = say('slip.away')
   $('#done').textContent = say('slip.done')
   $('.first span').textContent = say('slip.first')
@@ -46,7 +45,7 @@ export function slip({ picture, words = '', say, done, away }) {
   written.setAttribute('aria-label', say('slip.words'))
   written.value = words
 
-  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, chosen = ''
+  let marked = null, tool = 'pencil', drawing = null, penSeen = false, due = 0, turned = false
 
   image.onload = () => {
     marked = new Marked(image.naturalWidth, image.naturalHeight)
@@ -120,6 +119,12 @@ export function slip({ picture, words = '', say, done, away }) {
     if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && event.composedPath()[0] !== written) { event.preventDefault(); undo() }
   })
 
+  function turn(byHand) {
+    turned = byHand
+    number.disabled = !byHand
+    number.textContent = (+denoise.value).toFixed(2)
+  }
+
   function undo() {
     marked?.undo()
     refresh()
@@ -129,13 +134,15 @@ export function slip({ picture, words = '', say, done, away }) {
   $('#eraser').onclick = () => choose('eraser')
   $('#undo').onclick = () => { undo(); if ($('#undo').disabled) choose('pencil') }
   $('#away').onclick = () => away()
-  $('.much').onchange = event => { chosen = event.target.value }
+  denoise.oninput = () => turn(true)
+  number.onclick = () => { denoise.value = denoise.defaultValue; turn(false); denoise.focus() }
   written.oninput = refresh
   $('form').onsubmit = event => {
     event.preventDefault()
-    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), how_much: chosen })
+    if (marked?.any && written.value.trim()) done({ drawing: marked.drawing(), words: written.value.trim(), denoise: turned ? +denoise.value : null })
   }
   choose('pencil')
+  turn(false)
   refresh()
   return host
 }

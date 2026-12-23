@@ -80,10 +80,10 @@ export const redraw = () => { desk.unsent = false; return sendOrKeep('draw', { .
 
 export const answered = answer => sendOrKeep('take_answer', { ...desk.letterFor.given, answer, written_for: desk.letterFor.model })
 
-/** What the slip of tracing paper gives back: a drawing over the picture, what should be there, and how much may go. */
-export async function changePlace(version, { drawing, words, how_much }) {
+/** What the slip of tracing paper gives back: a drawing over the picture, what should be there, and the denoise if they turned it. */
+export async function changePlace(version, { drawing, words, denoise }) {
   const marked = await act('mark_drawn', { sheet: desk.sheet.id, version: version.id, drawing })
-  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, sheet: desk.sheet.id, settings: { mark: marked.mark, ...how_much && { how_much } } })
+  if (marked) await sendOrKeep('draw', { idea: words, card: desk.circle, sheet: desk.sheet.id, settings: { mark: marked.mark, ...denoise && { denoise } } })
 }
 
 /** The lamp is held over the picture without lamps, also when a lit one lies on top. */

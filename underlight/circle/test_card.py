@@ -52,10 +52,10 @@ class Circling(unittest.TestCase):
         return sheets.change(self.call, self.sheet, version.id, state="done", picture=f"{version.id}.png", width=301, height=200)
 
     def test_the_graph_changes_the_marked_picture_as_much_as_was_said(self):
-        self.make(how_much="change", seed=7)
+        self.make(denoise=0.8, seed=7)
         graph = self.started.call_args.args[1]
         said = [value for node in graph.values() for value in node["inputs"].values()]
-        for value in (self.mark, f"underlight/brought-{self.sheet}.png [output]", "change", 7, "safe, a red ball"):
+        for value in (self.mark, f"underlight/brought-{self.sheet}.png [output]", 0.8, 7, "safe, a red ball"):
             self.assertIn(value, said)
 
     def test_the_graph_loads_the_files_that_get_ready_downloads(self):
