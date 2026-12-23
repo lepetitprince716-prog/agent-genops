@@ -54,12 +54,11 @@ const example = written => written.find(picture => picture.by !== 'person') ?? w
 /** What is said and what is left unsaid, shown on one of their own pictures. */
 function top(data, written) {
   const one = example(written)
-  if (!one) {
-    return data.may_be_seen ? h('div', { class: 'to-ai' }, h('p', { class: 'large' }, say('training.page.words.tell_ai')), h('p', { class: 'letter', id: 'letter', tabindex: '0' }, sentence(data)), school.copied === false && h('p', {}, say('training.page.words.by_hand'))) : null
-  }
-  return h('div', { class: 'told' }, h('img', { src: pictureAt(data, one, 768), alt: '' }),
-    h('div', {}, h('p', { class: 'soft' }, say('training.page.words.said')), h('p', { class: 'large' }, one.means || one.words)),
-    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: 'large' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), ...data.notes.map(note => h('p', { class: 'warn' }, note))))
+  const by_hand = school.copied === false
+  const letter = data.may_be_seen && (!one || by_hand) && h('div', { class: 'to-ai' }, h('p', { class: 'large' }, say('training.page.words.tell_ai')), h('p', { class: 'letter', id: 'letter', tabindex: '0' }, sentence(data)), by_hand && h('p', {}, say('training.page.words.by_hand')))
+  return [letter, one && h('div', { class: 'told' }, h('img', { src: pictureAt(data, one, 768), alt: '' }),
+    h('div', {}, h('p', { class: 'soft' }, say('training.page.words.said')), h('p', { class: 'large' }, one.words), one.means && h('p', { class: 'soft' }, one.means)),
+    h('div', {}, h('p', { class: 'soft' }, say(`training.page.words.unsaid.${data.aim}`)), h('p', { class: 'large' }, data.shared || say(`training.page.words.unsaid.${data.aim}.any`)), ...data.notes.map(note => h('p', { class: 'warn' }, note))))]
 }
 
 const sentence = data => say('training.page.words.letter', { name: data.name, id: data.id })
@@ -77,10 +76,11 @@ function card(data, picture) {
     const field = slip({ placeholder: say('training.page.words.write'), 'aria-label': say('training.page.picture', { number: picture.number }), onkeydown: event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); event.target.blur() } if (event.key === 'Escape') { event.target.dataset.left = '1'; school.writing = 0; show() } }, onblur: event => save(data, picture, event.target) }, picture.wish || picture.words)
     return [image, field]
   }
-  const mine = picture.wish || (picture.by === 'person' && picture.words)
+  const mine = picture.by === 'person' && picture.words && !picture.wish
   return [image,
-    h('button', { type: 'button', class: `says ${mine ? 'mine' : ''} ${picture.words || picture.wish ? '' : 'blank'}`, disabled: Boolean(data.run), onclick: open }, picture.wish || picture.means || picture.words || say('training.page.words.none')),
-    picture.wish ? h('p', { class: 'soft' }, say('training.page.words.waits')) : picture.means && h('details', {}, h('summary', {}, say('training.page.words.english')), h('p', {}, picture.words)),
+    picture.wish && h('p', { class: 'idea' }, picture.wish), picture.wish && h('p', { class: 'soft' }, say('training.page.words.waits')),
+    h('button', { type: 'button', class: `says ${mine ? 'mine' : ''} ${picture.words ? '' : 'blank'}`, disabled: Boolean(data.run), onclick: open }, picture.words || say('training.page.words.none')),
+    picture.means && !picture.wish && h('p', { class: 'soft' }, picture.means),
     ...picture.notes.map(note => h('p', { class: 'warn' }, note))]
 }
 

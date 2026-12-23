@@ -1,6 +1,6 @@
 import { fill, h } from '../dom.js'
 import { say, spoken } from '../server.js'
-import { act, again, drawnAt, kept, pictureAt, school, show } from './state.js'
+import { act, again, drawnAt, kept, pictureAt, school, show, upwards } from './state.js'
 import { grow, main, quiet, ring, sheet } from './parts.js'
 
 export function edge(data) {
@@ -52,6 +52,7 @@ async function answer(data, all, row, which, open) {
   if (!told) return
   school.lookingAgain = false
   school.row = open < 0 ? school.row : open
+  upwards()
   show()
 }
 

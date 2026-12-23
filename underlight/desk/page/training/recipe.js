@@ -28,8 +28,8 @@ export const recipe = {
       h('table', {},
         h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, say('training.page.recipe.this')), h('th', {}, say('training.page.recipe.shipped')), h('th', {}, ''))),
         h('tbody', {}, ...rows.map(row => h('tr', { class: same(row.value, row.shipped) ? '' : 'yours' },
-          h('th', { scope: 'row' }, row.name),
-          h('td', {}, 'least' in row ? h('input', { type: 'text', inputmode: 'decimal', value: shown(row.value), 'aria-label': row.name, onchange: event => change(row.name, Number(event.target.value)) }) : shown(row.value)),
-          h('td', {}, shown(row.shipped)), h('td', {}, row.why))))))
+          h('th', { scope: 'row' }, row.is),
+          h('td', {}, 'least' in row ? h('input', { type: 'text', inputmode: 'decimal', value: shown(row.value), 'aria-label': row.is, onchange: event => change(row.name, Number(event.target.value)) }) : shown(row.value)),
+          h('td', {}, can_change && 'least' in row && !same(row.value, row.shipped) ? h('button', { type: 'button', 'aria-label': say('training.page.recipe.give_back', { name: row.is }), onclick: () => change(row.name, row.shipped) }, shown(row.shipped)) : shown(row.shipped)), h('td', {}, row.why))))))
   }
 }

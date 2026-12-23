@@ -12,6 +12,9 @@ let due = false
 
 export const view = draw => views.push(draw)
 
+/** Another sheet or another row begins at its top. */
+export const upwards = () => queueMicrotask(() => { document.querySelector('.lit .body')?.scrollTo(0, 0); scrollTo(0, 0) })
+
 export function show() {
   if (due) return
   due = true
@@ -28,7 +31,7 @@ export async function start(training = '', blank = false) {
     return show()
   }
   const data = { pictures: [], ...answer.result }
-  Object.assign(school, { data, here: stepOf(data.stage), closed: false, away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', recipe: null, writer: '' })
+  Object.assign(school, { data, here: data.stage === 'keep' && data.comparison?.verdict?.outcome === 'not_learnt' ? 'compare' : stepOf(data.stage), closed: false, away: '', dropped: null, name: '', aim: 'style', row: null, cover: '', recipe: null, writer: '' })
   history.replaceState(null, '', data.id ? `#${data.id}` : location.pathname + location.search)
   show()
 }

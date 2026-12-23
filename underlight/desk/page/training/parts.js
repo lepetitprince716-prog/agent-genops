@@ -44,6 +44,13 @@ export async function copy(text) {
     await navigator.clipboard.writeText(text)
     return true
   } catch {
-    return false
+    // some browsers refuse the first way and still know the old one
+    const field = h('textarea', { class: 'unseen' })
+    field.value = text
+    document.body.append(field)
+    field.select()
+    const done = document.execCommand('copy')
+    field.remove()
+    return done
   }
 }

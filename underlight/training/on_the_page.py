@@ -106,7 +106,8 @@ def train_again(
     here, there = state.folder(call, old.id), state.folder(call, job.id)
     for picture in old.pictures:
         link(here / "pictures" / picture.file, there / "pictures" / picture.file)
-    shutil.copyfile(here / "traits.json", there / "traits.json")
+    if (here / "traits.json").is_file():
+        shutil.copyfile(here / "traits.json", there / "traits.json")
     same_form = recipe.words["form"] == old.recipe["words"]["form"]
     pictures = old.pictures if same_form else tuple(replace(p, words="", written_by="", means="", wish="") for p in old.pictures)
     state.change(there, lambda now: replace(now, pictures=pictures, may_be_seen=old.may_be_seen, shared=old.shared))
@@ -131,11 +132,13 @@ def train_recipe(
     usually = dict(_settings(shipped.told(), size)) if shipped else {}
     for name, value in _settings(job.recipe, size):
         least, most = _MAY_CHANGE.get(name, (None, None))
-        rows.append({"name": name, "value": value, "shipped": usually.get(name), "why": call.say(f"training.why.{name}"), **({"least": least, "most": most} if least is not None and not job.run else {})})
+        rows.append({"name": name, "is": _KNOWN_AS.get(name, name), "value": value, "shipped": usually.get(name), "why": call.say(f"training.why.{name}"), **({"least": least, "most": most} if least is not None and not job.run else {})})
     steps, apart = Recipe(**job.recipe).steps(max(1, len(job.kept_pictures)))
     return Answer({"training": job.id, "rows": rows, "steps": steps, "save_every": apart, "pictures": len(job.kept_pictures), "from": call.say(f"training.from.{job.recipe['id']}"), "can_change": job.run is None})
 
 
+# the four that are ours, under the names other trainers use
+_KNOWN_AS = {"looks": "epochs", "save_after_looks": "save_every_n_epochs", "together": "batch_size", "gather": "gradient_accumulation_steps"}
 _MAY_CHANGE = {"looks": (4, 200), "save_after_looks": (1, 50), "resolution": (512, 1280), "network_dim": (4, 128), "network_alpha": (1, 128), "learning_rate": (0.000001, 0.001)}
 
 
@@ -259,8 +262,8 @@ def _comparison(call: Call, job: state.Training, place: Path, which: str) -> dic
 
 
 def _snug(text: str) -> str:
-    """Chinese sets no space between "第 3 版" and the word after it, only where an id like "v3" would stand."""
-    return re.sub(r"(?<=[\u4e00-\u9fff]) (?=[\u4e00-\u9fff])", "", text)
+    """Chinese and Japanese set no space between "第 3 版" and the word after it, only where an id like "v3" would stand."""
+    return re.sub(r"(?<=[\u4e00-\u9fff]) (?=[\u3040-\u30ff\u4e00-\u9fff])", "", text)
 
 
 _noted: dict[tuple, list[str]] = {}

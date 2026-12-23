@@ -1,6 +1,6 @@
 import { $, fill, h } from '../dom.js'
 import { ask, hear, listen, say, speak, spoken, told } from '../server.js'
-import { STEPS, again, refresh, reload, school, act, show, start, stepOf, view } from './state.js'
+import { STEPS, again, refresh, reload, school, act, show, start, stepOf, upwards, view } from './state.js'
 import * as choose from './choose.js'
 import * as look from './look.js'
 import * as words from './words.js'
@@ -34,8 +34,11 @@ view(() => {
   ])
 })
 
+let lastLit = school.here
+
 view(() => {
   const { data, here } = school
+  if (here !== lastLit) { lastLit = here; upwards() }
   const front = STEPS.indexOf(stepOf(data.stage))
   STEPS.forEach((step, place) => {
     const { sheet, small, inside } = sheets[step]
