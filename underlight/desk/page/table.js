@@ -198,16 +198,18 @@ function troubled(trouble) {
     !repairs.length && trouble.lies && h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw')))]
 }
 
-let noted = false
+let noted = false, calling = false
 
 /** What is asked and what went wrong stands on the sheet with the words, never over the picture. */
 function showNotes() {
   const version = top(), notes = $('notes')
   const asked = document.body.classList.contains('tall') && version ? null : question(), doubts = desk.questions.filter(one => !one.choices && !outside()?.answers?.(one))
   const trouble = desk.trouble && !(version?.trouble && version.trouble.code === desk.trouble.code) ? told(desk.trouble) : null
-  const before = noted
   noted = Boolean(desk.closed || desk.busy || trouble || doubts.length || asked) && (!desk.firstStart || desk.closed)
-  if (noted && !before) Object.assign(desk, { open: '' })
+  // that ComfyUI is busy passes by itself and takes nothing away that somebody has just opened
+  const calls = noted && Boolean(desk.closed || trouble || doubts.length || asked)
+  if (calls && !calling) Object.assign(desk, { open: '' })
+  calling = calls
   document.body.classList.toggle('noted', noted)
   fill(notes, [spoken(), noted, desk.closed, desk.busy, trouble, doubts.map(one => one.id), questionKey(asked)], () => !noted ? [] : [
     desk.closed && h('div', { class: 'note' }, h('p', {}, known('desk.closed') ? say('desk.closed') : 'ComfyUI is closed.')),
