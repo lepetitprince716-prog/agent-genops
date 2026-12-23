@@ -2,7 +2,7 @@ import { follow, moment } from './moment.js'
 import { sheetAt, sheets, standing } from './table.js'
 
 const page = document.documentElement
-const HEAD = 24, STRENGTH = { rest: 1, broken: 1, drawing: .85, done: .5 }, REACH = 640, SOON = 200
+const HEAD = 24, STRENGTH = { rest: 1, broken: 1, drawing: .85, done: .5 }, REACH = 640, SOON = 200, BETWEEN = 120, STEP = 8
 const lamp = Object.assign(document.createElement('div'), { className: 'ul-lamp' })
 let last = '', lit = null
 
@@ -15,7 +15,7 @@ function wanted(all) {
 }
 
 function light() {
-  const all = sheets().filter(({ element }) => element), sheet = wanted(all), before = lit
+  const all = standingNow(), sheet = wanted(all), before = lit
   lit = sheet?.node ?? null
   for (const { node, element } of all) {
     element.toggleAttribute('data-ul-lit', node === lit)
@@ -26,6 +26,7 @@ function light() {
   if (!sheet) return lamp.remove()
   const table = sheet.element.parentElement
   if (lamp.parentElement !== table) table.prepend(lamp)
+  around = 0
   lay(all)
   if (before && before !== lit) travel()
 }
@@ -51,29 +52,38 @@ function clean(all) {
 const boxOf = ({ node, element }) => ({ x: node.pos[0], y: node.pos[1] - 30 - HEAD, w: element.offsetWidth, h: element.offsetHeight + HEAD })
 const between = (value, low, high) => Math.min(high, Math.max(low, value))
 
-/** The lamp under its sheet, and on every other sheet the side the light comes from. */
+/** The lamp lies under its sheet at once. The sheets around are painted anew for every change of theirs, so while something is dragged they follow a few times a second. */
 function lay(all) {
   const under = all.find(({ node }) => node === lit)
   if (!under) return
-  const strength = STRENGTH[moment().phase], b = boxOf(under), cx = b.x + b.w / 2, cy = b.y + b.h / 2
-  Object.assign(lamp.style, { translate: `${b.x}px ${b.y}px`, width: `${b.w}px`, height: `${b.h}px` })
+  const strength = STRENGTH[moment().phase], { x, y, w, h } = boxOf(under)
+  Object.assign(lamp.style, { translate: `${x}px ${y}px`, width: `${w}px`, height: `${h}px` })
   lamp.style.setProperty('--ul-strength', strength)
+  const wait = around + BETWEEN - performance.now()
+  clearTimeout(late)
+  if (wait > 0) late = setTimeout(() => lay(standingNow()), wait)
+  else shine(all, under, strength)
+}
+
+let around = 0, late = 0
+function shine(all, under, strength) {
+  around = performance.now()
+  const b = boxOf(under), cx = b.x + b.w / 2, cy = b.y + b.h / 2
   for (const sheet of all) {
-    const r = boxOf(sheet), key = [r.x, r.y, r.w, r.h, b.x, b.y, b.w, b.h, strength].join()
-    if (boxes.get(sheet.element) === key) continue
-    boxes.set(sheet.element, key)
-    const gx = Math.max(b.x - r.x - r.w, r.x - b.x - b.w, 0), gy = Math.max(b.y - r.y - r.h, r.y - b.y - b.h, 0), wide = gx >= gy
-    const dx = r.x + r.w / 2 - cx, dy = r.y + r.h / 2 - cy, long = Math.hypot(dx, dy) || 1
-    const set = { dx: (dx / long).toFixed(3), dy: (dy / long).toFixed(3), nx: `${between(cx, r.x, r.x + r.w) - r.x}px`, ny: `${between(cy, r.y, r.y + r.h) - r.y}px`,
-      fw: wide ? '340px' : '620px', fh: wide ? '620px' : '340px', dw: `${wide ? r.w * 1.3 : r.w * 2}px`, dh: `${wide ? r.h * 2 : r.h * 1.3}px`,
-      by: sheet === under ? 0 : (strength * between(1 - Math.hypot(gx, gy) / REACH, 0, 1)).toFixed(3) }
-    for (const [name, value] of Object.entries(set)) sheet.element.style.setProperty(`--ul-${name}`, value)
+    const r = boxOf(sheet), gx = Math.max(b.x - r.x - r.w, r.x - b.x - b.w, 0), gy = Math.max(b.y - r.y - r.h, r.y - b.y - b.h, 0), wide = gx >= gy
+    const dx = r.x + r.w / 2 - cx, dy = r.y + r.h / 2 - cy, long = Math.hypot(dx, dy) || 1, px = value => `${Math.round(value / STEP) * STEP}px`
+    const set = [(dx / long).toFixed(1), (dy / long).toFixed(1), px(between(cx, r.x, r.x + r.w) - r.x), px(between(cy, r.y, r.y + r.h) - r.y), wide ? '340px' : '620px', wide ? '620px' : '340px',
+      px(wide ? r.w * 1.3 : r.w * 2), px(wide ? r.h * 2 : r.h * 1.3), sheet === under ? '0' : (strength * between(1 - Math.hypot(gx, gy) / REACH, 0, 1)).toFixed(2)]
+    const had = boxes.get(sheet.element) ?? []
+    set.forEach((value, at) => { if (value !== had[at]) sheet.element.style.setProperty(SIDES[at], value) })
+    boxes.set(sheet.element, set)
   }
 }
 
 /** A sheet that is dragged, pulled larger or fills with a picture takes the light with it. */
 let due = 0
-const again = () => { due ||= requestAnimationFrame(() => { due = 0; lay(sheets().filter(({ element }) => element)) }) }
+const standingNow = () => sheets().filter(({ element }) => element)
+const again = () => { due ||= requestAnimationFrame(() => { due = 0; lay(standingNow()) }) }
 const moved = new MutationObserver(again), grown = new ResizeObserver(again)
 
 standing((all, why) => {

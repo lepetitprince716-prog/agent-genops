@@ -66,7 +66,7 @@ class Look(unittest.TestCase):
     def test_the_style_sheets_use_only_names_that_somebody_gives(self):
         given = {f"--ul-{name.lower()}" for name in self.skins["night"]} | set(re.findall(r"(--ul-[\w-]+)\s*:", "".join(CODE.values())))
         given |= {f"--ul-{name}{what}" for name in ("slot", "hole") for what in ("", "-glow", "-edge")} | {"--ul-tint"}
-        given |= {f"--ul-{name}" for name in re.findall(r"\b(dx|dy|nx|ny|fw|fh|dw|dh|by):", CODE["lamp.js"])} | {"--ul-strength"}
+        given |= {f"--ul-{name}" for name in re.findall(r"\b(dx|dy|nx|ny|fw|fh|dw|dh|by)'", CODE["lamp.js"])} | {"--ul-strength"}
         for name in ("paper.css", "lamp.css", "quiet.css"):
             self.assertEqual(set(re.findall(r"var\((--ul-[\w-]+)", CODE[name])) - given, set(), name)
 

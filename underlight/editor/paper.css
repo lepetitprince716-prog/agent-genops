@@ -2,7 +2,16 @@
 
 /* 0 to 1, how much a sheet lies on the lamp. Everything that differs between a dark and a lit sheet comes from this number. */
 @property --ul-on { syntax: '<number>'; inherits: true; initial-value: 0; }
-@property --ul-by { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Where the light comes from. Only the paper itself reads these, so a change does not reach every control on the sheet. */
+@property --ul-by { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --ul-dx { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --ul-dy { syntax: '<number>'; inherits: false; initial-value: .5; }
+@property --ul-nx { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ul-ny { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --ul-fw { syntax: '<length>'; inherits: false; initial-value: 340px; }
+@property --ul-fh { syntax: '<length>'; inherits: false; initial-value: 620px; }
+@property --ul-dw { syntax: '<length>'; inherits: false; initial-value: 900px; }
+@property --ul-dh { syntax: '<length>'; inherits: false; initial-value: 1500px; }
 
 :root[data-underlight] body {
   background: radial-gradient(ellipse 72% 78% at 50% 52%, var(--ul-pool, var(--ul-glow)) 0, var(--ul-ground) 62%, var(--ul-rim) 150%) fixed !important;
@@ -23,18 +32,19 @@
   --node-foreground: var(--ul-text); --foreground: var(--ul-text); --muted-foreground: var(--ul-quiet);
   --secondary: var(--ul-field); --input: var(--ul-field); --component-node-widget-background: var(--ul-field);
   --background: var(--ul-paper); --ul-head: 24px; --ul-peg: clamp(50px, calc(var(--node-width, 440px) * .27), 144px);
-  --ul-cast: calc((1 - var(--ul-on)) * (10px + var(--ul-by) * 22px));
   color: var(--ul-text); transition: --ul-on .2s, --ul-by .2s; --tw-drop-shadow: none; filter: none;
 }
 :root[data-underlight] .lg-node:is([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel]) { --ul-head: 0px; }
 :root[data-underlight] .lg-node[data-mode=bypass] { --ul-paper: color-mix(in srgb, var(--ul-time) 45%, var(--ul-sheet)); }
 
 /* The paper: one piece from the edge above the holes to the foot, with one mask, so that no seam shows at any zoom. */
-:root[data-underlight] .lg-node::before, :root[data-underlight] .lg-node::after { content: ''; position: absolute; inset: calc(var(--ul-head) * -1) 0 0; border-radius: 3px; }
+:root[data-underlight] .lg-node::before, :root[data-underlight] .lg-node::after { content: ''; position: absolute; inset: calc(var(--ul-head) * -1) 0 0; border-radius: 3px;
+  --ul-by: inherit; --ul-dx: inherit; --ul-dy: inherit; --ul-nx: inherit; --ul-ny: inherit; --ul-fw: inherit; --ul-fh: inherit; --ul-dw: inherit; --ul-dh: inherit; --ul-cast: calc((1 - var(--ul-on)) * (10px + var(--ul-by) * 22px));
+}
 :root[data-underlight] .lg-node::before {
   z-index: -1; background: var(--ul-grain, none), var(--ul-shine, none), var(--ul-paper); background-blend-mode: soft-light, normal, normal;
-  --ul-shine: radial-gradient(ellipse var(--ul-fw, 340px) var(--ul-fh, 620px) at var(--ul-nx, 0) var(--ul-ny, 0), rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)))) 0, rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * .34)) 42%, rgb(var(--ul-side) / 0) 100%);
-  box-shadow: inset calc(var(--ul-dx, 0) * 2px) calc(var(--ul-dy, 0) * 2px) 0 rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * 1.7)), inset 0 1px 0 rgb(255 255 255 / calc((1 - var(--ul-on)) * .07));
+  --ul-shine: radial-gradient(ellipse var(--ul-fw) var(--ul-fh) at var(--ul-nx) var(--ul-ny), rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)))) 0, rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * .34)) 42%, rgb(var(--ul-side) / 0) 100%);
+  box-shadow: inset calc(var(--ul-dx) * 2px) calc(var(--ul-dy) * 2px) 0 rgb(var(--ul-side) / calc(var(--ul-sideby) * var(--ul-by) * (1 - var(--ul-on)) * 1.7)), inset 0 1px 0 rgb(255 255 255 / calc((1 - var(--ul-on)) * .07));
 }
 :root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel])::before {
   mask: var(--ul-slot) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat, linear-gradient(#000 0 0);
@@ -48,7 +58,7 @@
 /* Below the paper: what one sees at the edge of a hole, the sheets of a stack, and the shadow that falls away from the lamp. */
 :root[data-underlight] .lg-node::after {
   z-index: -2; pointer-events: none; --ul-leaves: 0 0 0 0 transparent;
-  box-shadow: var(--ul-leaves), 0 1px 3px color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent), calc(var(--ul-dx, 0) * var(--ul-cast)) calc(var(--ul-dy, .5) * var(--ul-cast) + 8px) 30px 0 color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent);
+  box-shadow: var(--ul-leaves), 0 1px 3px color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent), calc(var(--ul-dx) * var(--ul-cast)) calc(var(--ul-dy) * var(--ul-cast) + 8px) 30px 0 color-mix(in srgb, var(--ul-shadow) calc((1 - var(--ul-on)) * 100%), transparent);
 }
 :root[data-underlight] .lg-node:not([data-collapsed], [data-node-type=Reroute], [data-subgraph-io-panel], [data-ul-lit])::after {
   background: var(--ul-slot-edge) calc(50% - var(--ul-peg)) 8px / 34px 9px no-repeat, var(--ul-hole-edge) 50% 7.5px / 10px 10px no-repeat, var(--ul-slot-edge) calc(50% + var(--ul-peg)) 8px / 34px 9px no-repeat;
@@ -113,7 +123,7 @@
 :root[data-underlight] .lg-node[data-ul-blank] { --ul-sheet: var(--ul-drawfar); --ul-ink: var(--ul-drawink); --ul-soft: var(--ul-drawink); }
 :root[data-underlight] .lg-node[data-ul-blank]:not([data-ul-lit])::before {
   --ul-near: color-mix(in srgb, var(--ul-drawnear) calc((1 - var(--ul-on)) * 100%), transparent);
-  --ul-shine: radial-gradient(ellipse calc(var(--ul-dw, 900px) * .8) var(--ul-dh, 1500px) at var(--ul-nx, 0) var(--ul-ny, 0), var(--ul-near) 0, color-mix(in srgb, var(--ul-near) 42%, transparent) 36%, color-mix(in srgb, var(--ul-near) 12%, transparent) 70%, transparent 100%);
+  --ul-shine: radial-gradient(ellipse calc(var(--ul-dw) * .8) var(--ul-dh) at var(--ul-nx) var(--ul-ny), var(--ul-near) 0, color-mix(in srgb, var(--ul-near) 42%, transparent) 36%, color-mix(in srgb, var(--ul-near) 12%, transparent) 70%, transparent 100%);
 }
 .ul-blank { position: absolute; inset: 0; display: grid; place-items: center; }
 .ul-blank svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--ul-ticklit, currentColor) calc(var(--ul-tip, 0) * 100%), var(--ul-drawline, currentColor)); }
