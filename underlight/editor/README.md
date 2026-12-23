@@ -140,6 +140,9 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - ComfyUI makes a sheet that waits for its picture 106 px high while it loads. The places are therefore read from the file in `onConfigure`, not from the nodes.
 - ComfyUI builds no element for a sheet far outside the view, and one without an element cannot be measured. `fit` comes first for that.
 - `standing` waits for each `act`, so a slow one keeps the sheet hidden, at most three seconds.
+- What the light sets on a sheet (`--ul-by`, `--ul-dx` and so on) is registered as not inherited. An inherited one makes the browser work out every control of every sheet anew while somebody drags, ten times slower without a graphics card.
+- ComfyUI takes the element of one file for the node of the same number in the next. Whoever marks a sheet takes the mark away again when `standing` says `left`.
+- `z-index: -1` inside of a sheet lies between its paper and its shadow only for `::before` and `::after` of `.lg-node`; everything ComfyUI draws stands in a box of its own above both.
 - ComfyUI shows a dot in the tab of every file that was never saved. That one does not mean "changed".
 - ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.
 - ComfyUI restores the tabs of last time after `setup`. A sheet opened before `workflow.tabsRestored` lands under them.

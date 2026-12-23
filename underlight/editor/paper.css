@@ -99,6 +99,7 @@
 :root[data-underlight] [data-part=node-title], :root[data-underlight] [data-part=node-title] * { font-family: 'Underlight Marker', var(--font-inter), sans-serif; font-weight: 400; line-height: 28px; }
 :root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-lead], [data-part=node-header-row], .lg-node-header) { overflow: visible; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-title] { padding-left: 20px; }
+:root[data-underlight] .lg-node:not([data-collapsed]) :is([data-part=node-header-row], .ul-head) { translate: 0 -2px; }
 :root[data-underlight] .lg-node:not([data-collapsed]) [data-part=node-collapse-button] { position: absolute; left: -2px; top: 3px; opacity: 0; }
 :root[data-underlight] .lg-node:not([data-collapsed]):hover [data-part=node-collapse-button], :root[data-underlight] [data-part=node-collapse-button]:focus-visible { opacity: .7; }
 :root[data-underlight] .lg-node textarea { font-family: var(--font-inter), sans-serif; font-size: 14px; line-height: 1.65; }
@@ -125,6 +126,6 @@
   --ul-near: color-mix(in srgb, var(--ul-drawnear) calc((1 - var(--ul-on)) * 100%), transparent);
   --ul-shine: radial-gradient(ellipse calc(var(--ul-dw) * .8) var(--ul-dh) at var(--ul-nx) var(--ul-ny), var(--ul-near) 0, color-mix(in srgb, var(--ul-near) 42%, transparent) 36%, color-mix(in srgb, var(--ul-near) 12%, transparent) 70%, transparent 100%);
 }
-.ul-blank { position: absolute; inset: 0; display: grid; place-items: center; }
+.ul-blank { position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center; }
 .ul-blank svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: color-mix(in srgb, var(--ul-ticklit, currentColor) calc(var(--ul-tip, 0) * 100%), var(--ul-drawline, currentColor)); }
 .ul-blank p { margin: 0; padding: 0 48px; text-align: center; font: 400 18px/32px var(--font-inter), sans-serif; color: var(--ul-text, currentColor); }

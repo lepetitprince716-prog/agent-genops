@@ -18,11 +18,22 @@ function shape(all) {
   return given ? [given.naturalWidth, given.naturalHeight] : null
 }
 
+/** How far down ComfyUI's own controls reach on this sheet. The ruled frame begins below them. */
+function taken(element) {
+  const box = element.getBoundingClientRect(), by = element.clientHeight / box.height
+  const rows = [...(element.closest('.lg-node')?.querySelectorAll('[data-testid=node-widget]') ?? [])].filter(row => row.offsetHeight)
+  return Math.round(Math.max(0, ...rows.map(row => (row.getBoundingClientRect().bottom - box.top) * by)))
+}
+
 function rule(paper) {
-  const { clientWidth: width, clientHeight: height } = paper.element
-  if (!width || !height) return
+  const width = paper.element.clientWidth
+  if (!width) return
+  const top = taken(paper.element), height = paper.element.clientHeight - top
+  if (height < 4 * EDGE) return paper.element.style.setProperty('visibility', 'hidden')
+  paper.element.style.visibility = ''
+  paper.element.style.paddingTop = `${top}px`
   const room = [width - 2 * EDGE, height - 2 * EDGE], [wide, high] = paper.shape ?? room, by = Math.min(room[0] / wide, room[1] / high)
-  const w = Math.round(wide * by), h = Math.round(high * by), x = (width - w) / 2, y = (height - h) / 2, key = [x, y, w, h].join()
+  const w = Math.round(wide * by), h = Math.round(high * by), x = (width - w) / 2, y = top + (height - h) / 2, key = [x, y, w, h].join()
   if (paper.key === key) return
   paper.key = key
   const line = (seed, ax, ay, bx, by) => ruled([x + ax, y + ay], [x + bx, y + by], { seed })
