@@ -1,6 +1,6 @@
 """Make `page/fonts/marker.woff2` again after a title or the name of a card has changed: `python underlight/desk/fonts.py LXGWMarkerGothic-Regular.ttf [more letters]`.
 
-`letters.txt` beside it says which letters are in the file, so that a test can tell which are missing.
+`letters.txt` beside it says which letters are in the file, so that a test can tell which are missing. What was in it once stays, because names come and go.
 
 Needs `fonttools` and `brotli`, which the pack itself does not. The font is LXGW Marker Gothic, SIL Open Font License 1.1,
 https://github.com/lxgw/LxgwMarkerGothic.
@@ -25,7 +25,8 @@ def letters() -> set[str]:
 if __name__ == "__main__":
     from fontTools.subset import main
 
-    cut = "".join(sorted(letters() | set("".join(sys.argv[2:]))))
+    listed = FONT.with_name("letters.txt")
+    cut = "".join(sorted(letters() | set("".join(sys.argv[2:])) | set(listed.read_text(encoding="utf-8").strip("\n"))))
     main([sys.argv[1], f"--text={cut}", f"--output-file={FONT}", "--flavor=woff2", "--layout-features=*", "--name-IDs=*"])
-    FONT.with_name("letters.txt").write_text(cut + "\n", encoding="utf-8", newline="\n")
+    listed.write_text(cut + "\n", encoding="utf-8", newline="\n")
     print(FONT.stat().st_size)
