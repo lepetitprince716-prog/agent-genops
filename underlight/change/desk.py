@@ -22,7 +22,7 @@ def what_moved(
     before = paper.version(beside or after.source or after.id)
     if before.id == after.id:
         raise Trouble("nothing_before", sheet=paper.title)
-    from .. import keep
+    from .. import finish, keep
     from .taking_over import told
 
     boxes = {str(name)[:40]: _box(str(name), box) for name, box in places.items()}
@@ -30,7 +30,7 @@ def what_moved(
     moved = keep.moved(old, new)
     found = {name: _said(*moved.within(box)) for name, box in boxes.items()}
     return Answer({
-        "sheet": paper.id, "compared": f"{before.id} with {after.id}", "moved": texts.worded(call.language, told(moved)), **({"places": found} if found else {}),
+        "sheet": paper.id, "compared": f"{before.id} with {after.id}", "moved": texts.worded(call.language, told(moved, finish.faces(old, call))), **({"places": found} if found else {}),
         "drawn_anew": f"{(moved.redrawn > 0.5).mean():.0%} of the picture", "other_light_or_colour": f"{(moved.recoloured > 0.5).mean():.0%}",
         "largest": [[round(share, 2) for share in place.box] for place in moved.changed[:4]],
     }, Next("look", {"sheet": paper.id, "version": after.id, "beside": before.id}, call.say("change.next.look")))

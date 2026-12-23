@@ -101,7 +101,7 @@ def _manner(call: Call, paper: sheets.Sheet, version: str = "") -> str:
     """Drawn or photographed, told by the picture itself. Nothing while the file that tells them apart is not here."""
     from . import parts
 
-    lying = _networks(call)
+    lying = networks(call)
     if parts.MANNER not in lying:
         return ""
     with _one_at_a_time:
@@ -111,7 +111,7 @@ def _manner(call: Call, paper: sheets.Sheet, version: str = "") -> str:
 def _seen(call: Call, picture: Image.Image) -> tuple[list[Place], str]:
     from . import parts, places
 
-    lying = _networks(call)
+    lying = networks(call)
     if len(lying) < len(parts.NAMES):
         card = shelf.card(CARD)
         choice = suits(call, card.choices)
@@ -121,7 +121,7 @@ def _seen(call: Call, picture: Image.Image) -> tuple[list[Place], str]:
         return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__)), parts.manner(colours, lying.__getitem__)
 
 
-def _networks(call: Call) -> dict[str, Path]:
+def networks(call: Call) -> dict[str, Path]:
     from . import parts
 
     known = index(call, ("detection",))["detection"]

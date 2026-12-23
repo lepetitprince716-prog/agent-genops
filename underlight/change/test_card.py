@@ -6,6 +6,7 @@ from unittest import mock
 
 from PIL import Image
 
+from underlight import finish
 from underlight.cards import drawing, on_the_canvas, shelf
 from underlight.change import desk
 from underlight.circle import bringing
@@ -104,10 +105,11 @@ class Changing(unittest.TestCase):
         made = self.make("take the hand away")
         Image.fromarray((hand * 255).astype("uint8")).save(self.root / "output" / "new.png")
         sheets.change(self.call, self.sheet, made.id, state="done", picture="new.png", width=800, height=800)
-        told = desk.what_moved(self.at("chat"), {"face": [0.35, 0.28, 0.65, 0.6], "hand": [0.74, 0.62, 0.88, 0.72]}).result
+        with mock.patch.object(finish, "faces", return_value=[(0.35, 0.28, 0.65, 0.6)]):
+            told = desk.what_moved(self.at("chat"), {"face": [0.35, 0.28, 0.65, 0.6], "hand": [0.74, 0.62, 0.88, 0.72]}).result
         self.assertEqual(told["places"]["face"], "its lines stayed")
         self.assertIn("drawn anew", told["places"]["hand"])
-        self.assertIn("lower right", told["moved"])
+        self.assertEqual(told["moved"], "The face stayed as it was. This changed: lower right. The rest stayed.")
         with self.assertRaises(Trouble):
             desk.what_moved(self.call, {"face": [0.5, 0.5, 0.2, 0.6]})
 

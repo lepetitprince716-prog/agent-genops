@@ -53,6 +53,17 @@ class TakingOver(unittest.TestCase):
         self.assertEqual(taken.moved.places, ())
         self.assertLess(taken.picture.mean(), OLD.mean() * 0.6)
 
+    def test_it_tells_of_a_face_first(self) -> None:
+        face, other = (0.35, 0.28, 0.65, 0.6), (0.73, 0.6, 0.9, 0.73)
+        without = take_over(OLD, inked(*scene(800, without="hand")), "what changed").moved
+        self.assertEqual(told(without, [face])["face"], {"text": "change.face.stayed"})
+        self.assertEqual(told(without, [face, other])["face"], {"text": "change.faces.some", "count": 1, "all": 2})
+        self.assertEqual(told(take_over(OLD, inked(*scene(800, bend=9)), "everything").moved, [face])["face"], {"text": "change.face.in_part"})
+        self.assertEqual(told(take_over(OLD, OLD[::-1], "everything").moved, [face])["face"], {"text": "change.face.drawn_anew"})
+        self.assertEqual(told(take_over(OLD, self.night, "everything").moved, [face])["face"], {"text": "change.face.in_another_light"})
+        for language in texts.LANGUAGES:
+            self.assertNotIn("{", texts.worded(language, told(without, [face, other])))
+
     def test_it_says_where(self) -> None:
         without = inked(*scene(800, without="hand"))
         fact = told(take_over(OLD, as_a_model_would(without), "what changed").moved)

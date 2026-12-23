@@ -28,6 +28,10 @@ LoadImage ─► Cut out the marked place, all of it ─► piece ─► any mod
 
 The pair from `circle` brings the picture to the size the model likes and keeps 16 bits, transparency and colour profile. So the size that comes out is the size that went in, whatever the model draws.
 
+## What it says
+
+The sentence comes from `keep.moved` and never from a model that looks at pictures. Where `finish` has the files that find faces, it begins with the faces of the old picture: stayed, kept its lines in another light, changed in part, drawn anew. `what_moved` answers the same for any place an AI names.
+
 ## Another model
 
 A graph with this beginning and end, a choice in `card.json`, a writing card. If it gives back a picture that is moved by more than two hundredths, it is taken as it is, and nothing of the old one can be kept.

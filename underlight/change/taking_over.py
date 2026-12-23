@@ -15,11 +15,14 @@ May = Literal["what changed", "light and colour", "everything"]
 MAY = get_args(May)
 _ALL_OF_IT = 0.75
 _MUCH = 0.3
+_A_LITTLE = 0.0002
 _EDGE = 0.012
 _BORDER = 0.02
 _CALM = 0.06
 _FITTED = 768
 _RIM = 16
+_KEPT = ("stayed", "in_another_light", "in_part", "drawn_anew")
+_INSIDE = 0.08
 
 
 @dataclass(frozen=True)
@@ -95,8 +98,33 @@ def _sized(picture: np.ndarray, width: int, height: int) -> np.ndarray:
     return np.stack([np.asarray(Image.fromarray(picture[..., one].astype(np.float32)).resize((width, height), Image.Resampling.HAMMING)) for one in range(3)], 2)
 
 
-def told(moved: keep.Moved) -> dict[str, Any]:
-    """One plain sentence, as a text with facts, about what stayed and what did not."""
+def told(moved: keep.Moved, faces: list[keep.Box] | None = None) -> dict[str, Any]:
+    """Plain words, as a text with facts, about what stayed and what did not. The faces of the old picture are told of first of all, because that is where people look."""
+    said = _said(moved)
+    if not faces or said["text"] == "change.nothing":
+        return said
+    kept = [_kept(moved, face) for face in faces]
+    worst = max(kept, key=_KEPT.index)
+    one = "face" if len(faces) == 1 else "faces"
+    if len({*kept}) > 1 and worst in _KEPT[2:]:
+        face = {"text": "change.faces.some", "count": sum(how in _KEPT[2:] for how in kept), "all": len(faces)}
+    else:
+        face = {"text": f"change.{one}.{worst}"}
+    return {"text": "change.and_faces", "said": said, "face": face}
+
+
+def _kept(moved: keep.Moved, face: keep.Box) -> str:
+    left, top, right, bottom = face
+    across, down = (right - left) * _INSIDE, (bottom - top) * _INSIDE
+    redrawn, recoloured = moved.within((left + across, top + down, right - across, bottom - down))
+    if redrawn > 0.5:
+        return "drawn_anew"
+    if recoloured > 0.3:
+        return "in_part" if redrawn > 0.12 else "in_another_light"
+    return "in_part" if max(redrawn, recoloured / 2) > 0.03 else "stayed"
+
+
+def _said(moved: keep.Moved) -> dict[str, Any]:
     redrawn, recoloured = float((moved.redrawn > 0.5).mean()), float((moved.recoloured > 0.5).mean())
     if not moved.changed:
         return {"text": "change.nothing"}
@@ -104,7 +132,7 @@ def told(moved: keep.Moved) -> dict[str, Any]:
         return {"text": "change.all_of_it"}
     if recoloured > 0.5:
         return {"text": "change.here_and_shade", "where": _where(moved.places)} if moved.places else {"text": "change.shade_of_all"}
-    return {"text": "change.here" if moved.places else "change.shade", "where": _where(moved.changed)}
+    return {"text": "change.here" if redrawn > _A_LITTLE else "change.shade", "where": _where(moved.changed)}
 
 
 def _where(places: tuple[keep.Place, ...]) -> dict[str, Any]:

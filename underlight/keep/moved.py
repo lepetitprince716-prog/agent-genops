@@ -14,14 +14,17 @@ WINDOW = 9.0
 FLOOR = 0.012
 OTHER_DRAWING = (0.35, 0.62)
 OTHER_COLOUR = (0.035, 0.09)
-SMALLEST = 0.002
+SMALLEST = 0.0006
+
+Box = tuple[float, float, float, float]
+"""Left, top, right and bottom, in shares of the picture."""
 
 
 @dataclass(frozen=True)
 class Place:
-    """Somewhere it is no longer the same; box is (left, top, right, bottom) in shares of the picture, `share` how much of it that is."""
+    """Somewhere it is no longer the same; `share` is how much of the picture that is."""
 
-    box: tuple[float, float, float, float]
+    box: Box
     share: float
 
 
@@ -35,7 +38,7 @@ class Moved:
     places: tuple[Place, ...]
     changed: tuple[Place, ...]
 
-    def within(self, box: tuple[float, float, float, float]) -> tuple[float, float]:
+    def within(self, box: Box) -> tuple[float, float]:
         """How much of a box, given in shares of the picture, was drawn anew and how much has another colour."""
         height, width = self.redrawn.shape
         left, top, right, bottom = (round(share * side) for share, side in zip(box, (width, height, width, height)))

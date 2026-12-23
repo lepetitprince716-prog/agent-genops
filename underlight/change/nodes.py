@@ -3,6 +3,7 @@ from __future__ import annotations
 import torch
 from comfy_api.latest import io
 
+from .. import finish
 from .taking_over import MAY, take_over, told
 
 
@@ -29,10 +30,11 @@ class TakeOver(io.ComfyNode):
         old = cut.picture[:1, ..., :3]
         height, width = old.shape[1:3]
         before, results, facts = old[0].float().cpu().numpy(), [], []
+        faces = finish.faces(before)
         for drawn in _sized(piece[..., :3], width, height):
             taken = take_over(before, drawn.float().cpu().numpy(), may_change)
             results.append(torch.from_numpy(taken.picture))
-            facts.append({"moved": told(taken.moved)})
+            facts.append({"moved": told(taken.moved, faces)})
         return io.NodeOutput(torch.stack(results).to(cut.picture), ui={"underlight_facts": facts})
 
 
