@@ -6,7 +6,7 @@
  "models.for.illustrious": "Drawings, with the largest choice of styles made by others.",
  "models.for.qwen21-turbo": "Pictures with a lot of lettering, and changes to a picture.",
  "models.for.ideogram46": "A new picture in the style of one you show it.",
- "models.for.moss-edit": "Changing a picture by saying what should be different.",
+ "models.for.moss-edit": "Changing a picture by saying what should be different. It redraws the whole picture.",
  "models.for.circle-it": "Changing one place of a picture and leaving the rest alone.",
  "models.for.klein-4b": "Changing a picture on a small card.",
  "models.for.anima-base": "Line art.",

@@ -85,7 +85,7 @@ class Waiting(Desk):
         self.assertEqual(self.waits("take_answer", answer="PROMPT: a wet dog, low sun").prompt, "a wet dog, low sun")
 
     def waits(self, do, **more):
-        with mock.patch.object(waiting, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file"}]) as missing:
+        with mock.patch.object(waiting, "_LOOK_AGAIN", 0.02), mock.patch("underlight.cards.drawing.missing", return_value=[{"name": "a file", "bytes": 1}]) as missing:
             self.do("draw_when_ready", do=do, given={"idea": "a dog on a beach", "card": CARD, "model": "", "settings": {}, "sheet": "", **more})
             time.sleep(0.1)
             self.assertEqual(sheets.recent(self.call), [])
@@ -109,7 +109,7 @@ class Opening(Desk):
         self.assertIn(CARD, [card["id"] for card in page["cards"]])
 
     def test_the_first_start_is_for_those_without_a_model(self):
-        with mock.patch.object(opening, "missing", return_value=[{"name": "a file"}]):
+        with mock.patch.object(opening, "missing", return_value=[{"name": "a file", "bytes": 1}]):
             self.assertTrue(self.do("open_page")["first_start"])
             self.do("choose", begun=True)
             self.assertFalse(self.do("open_page")["first_start"])

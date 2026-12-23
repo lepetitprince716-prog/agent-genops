@@ -5,7 +5,7 @@
  "trouble.unknown_card": "沒有叫 {given} 的卡。最接近的：{nearest}。",
  "trouble.unknown_model": "這張卡沒有叫 {given} 的模型。最接近的：{nearest}。",
  "trouble.unknown_setting": "{card} 沒有叫 {given} 的設定。最接近的：{nearest}。",
- "trouble.model_missing": "這張卡要用的模型還沒下載：{files}。",
+ "trouble.model_missing": "這張卡要用的模型還沒下載：{files}，共 {size}。",
  "trouble.model_missing.get_ready": "下載",
  "cards.next.write": "還沒有畫。照這張說明替模型寫好詞，再畫。",
  "cards.time.own": "這台電腦上約 {seconds} 秒",

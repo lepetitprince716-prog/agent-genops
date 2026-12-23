@@ -6,7 +6,7 @@
  "models.for.illustrious": "イラスト用。公開されている画風がいちばん豊富です。",
  "models.for.qwen21-turbo": "文字の多い絵と、絵の手直しに。",
  "models.for.ideogram46": "見せた絵と同じ画風で新しい絵を描きます。",
- "models.for.moss-edit": "どこを変えたいか伝えて、絵を直します。",
+ "models.for.moss-edit": "どこを変えたいか伝えて、絵を直します。絵全体が描き直されます。",
  "models.for.circle-it": "絵の中の囲んだところだけを描き直します。",
  "models.for.klein-4b": "メモリの少ないグラフィックボードでの絵の手直しに。",
  "models.for.anima-base": "線画に。",

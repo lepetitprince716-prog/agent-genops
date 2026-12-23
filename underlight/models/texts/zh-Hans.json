@@ -6,7 +6,7 @@
  "models.for.illustrious": "画插画，别人做好的画风最多。",
  "models.for.qwen21-turbo": "字多的图，也能改图。",
  "models.for.ideogram46": "给它一张图，照那个画风画新的。",
- "models.for.moss-edit": "说一句哪里要变，就照着改图。",
+ "models.for.moss-edit": "说一句哪里要变，就照着改图。整张图都会重画。",
  "models.for.circle-it": "圈出图里的一处，只改那里。",
  "models.for.klein-4b": "小显卡上改图。",
  "models.for.anima-base": "画线稿。",

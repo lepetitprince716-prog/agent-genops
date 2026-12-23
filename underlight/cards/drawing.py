@@ -5,7 +5,7 @@ import secrets
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets
-from ..models import missing, suits
+from ..models import missing, suits, told_size
 from . import laying, shelf, takes, timing, wearing
 
 _NOT_LATIN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]")
@@ -44,7 +44,7 @@ def make(
     set_to = chosen.settings(settings, choice)
     _readable(call, prompt or idea, chosen, choice, {"idea": idea, "card": chosen.id, "settings": settings, "sheet": sheet})
     if choice.model and (absent := missing(call, choice.model)):
-        raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent))
+        raise Trouble("model_missing", Repair("get_ready", {"model": choice.model}), model=choice.id, files=", ".join(file["name"] for file in absent), size=told_size(sum(file["bytes"] for file in absent)))
     set_to |= wearing.fitted(call, choice, set_to, {"idea": idea, "prompt": prompt, "added": added, "card": chosen.id, "model": choice.id, "settings": settings, "sheet": sheet, "written_by": written_by})
     if "seed" in set_to and set_to["seed"] is None:
         set_to["seed"] = secrets.randbelow(2**48)

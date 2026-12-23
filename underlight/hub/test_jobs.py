@@ -127,7 +127,7 @@ class Jobs(Bench):
     def test_an_error_arrives_whole_and_wakes_the_waiting(self):
         heard = []
         jobs.explains(lambda call, failure: 1 / 0)
-        jobs.explains(lambda call, failure: heard.append(failure) or Trouble("model_missing", Repair("get_ready", {"model": "x"}), model="x", files="y"))
+        jobs.explains(lambda call, failure: heard.append(failure) or Trouble("model_missing", Repair("get_ready", {"model": "x"}), model="x", files="y", size="1.0 GB"))
         said = {"exception_type": "torch.OutOfMemoryError", "exception_message": "out of memory\n", "node_type": "KSampler", "node_id": "draw", "traceback": ["one\n", "two\n"]}
 
         def fail():

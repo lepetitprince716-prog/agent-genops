@@ -112,7 +112,7 @@ class Making(Desk):
     def test_a_chinese_idea_goes_to_a_model_that_is_here_and_reads_it(self):
         made = drawing.make(self.call("page"), "雨夜的橘猫").result
         self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "moss")
-        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big"}]), self.assertRaises(Trouble) as caught:
+        with mock.patch.object(drawing, "missing", side_effect=lambda call, model: [] if model == "anima-turbo" else [{"name": "big", "bytes": 1}]), self.assertRaises(Trouble) as caught:
             drawing.make(self.call("page"), "雨夜的橘猫")
         self.assertEqual(caught.exception.code, "words_not_read")
 

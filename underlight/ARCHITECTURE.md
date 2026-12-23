@@ -57,7 +57,7 @@ The docstring and the annotations are what an AI reads, so they say when to use 
 ## Troubles
 
 ```python
-raise Trouble("model_missing", Repair("get_ready", {"card": card.id}), model=name)
+raise Trouble("model_missing", Repair("get_ready", {"model": name}), model=name, files=files, size=told_size(bytes))
 ```
 
 A trouble names what happened, carries the facts, and lists operations that repair it. Its words are `trouble.<code>` and `trouble.<code>.<repair>`. An exception that is not a `Trouble` is told as `our_fault` and logged.
