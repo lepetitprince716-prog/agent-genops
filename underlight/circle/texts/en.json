@@ -12,5 +12,8 @@
  "circle.next.look": "Look at the picture, then mark the place that should change.",
  "trouble.no_such_picture": "There is no picture at {given}.",
  "trouble.no_such_picture.bring_picture": "Choose another picture",
- "trouble.not_a_picture": "{given} is not a picture this computer can open. PNG, JPEG, WebP and TIFF work."
+ "trouble.not_a_picture": "{given} is not a picture this computer can open. PNG, JPEG, WebP and TIFF work.",
+ "circle.reach.inside": "Nothing changed outside the mark.",
+ "circle.reach.beyond": "The change went beyond the mark to where the thing ends: by {percent}% of what was marked.",
+ "circle.reach.everything": "The model drew the whole view anew, so only the marked place was taken from it."
 }

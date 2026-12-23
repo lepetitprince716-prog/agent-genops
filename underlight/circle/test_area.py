@@ -6,7 +6,7 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
-from underlight.circle import area, meeting, pixels
+from underlight.circle import area, meeting, pixels, reach
 
 
 def marked(height, width, box):
@@ -115,6 +115,74 @@ class Views(unittest.TestCase):
     def test_a_view_of_about_the_right_size_is_not_resized(self):
         seen, across, down = area.view(area.Box(300, 200, 900, 700), 1216, 832, 2.0, 1024 * 1024)
         self.assertEqual((seen.width, seen.height), (across, down))
+
+
+def area_of(height, width, box):
+    return marked(height, width, box) > 0
+
+
+class Reaches(unittest.TestCase):
+    """A person in a jumper beside another one. Only part of the jumper is marked."""
+
+    def setUp(self):
+        self.old = np.full((400, 500, 3), 0.7, np.float32)
+        self.jumper, self.trousers, self.coat = area_of(400, 500, (150, 80, 330, 260)), area_of(400, 500, (150, 260, 330, 390)), area_of(400, 500, (400, 80, 480, 300))
+        self.old[self.jumper], self.old[self.trousers], self.old[self.coat] = (0.2, 0.4, 0.2), (0.2, 0.2, 0.4), (0.9, 0.8, 0.1)
+        self.new = self.old + np.random.default_rng(1).normal(0, 0.03, self.old.shape).astype(np.float32)
+        self.new[self.jumper] = (0.5, 0.05, 0.15)
+        self.mark, self.nothing = area_of(400, 500, (180, 110, 300, 275)), np.zeros((400, 500), bool)
+
+    def found(self, **other):
+        given = {"old": self.old, "new": self.new, "marked": self.mark, "kept": self.nothing, "edge": 12} | other
+        return reach.found(**given)
+
+    def test_the_jumper_changes_to_its_last_stitch_and_nothing_far_from_it(self):
+        found = self.found()
+        self.assertGreater(found.share[self.jumper].min(), 0.95)
+        self.assertGreater(found.beyond, 0.4)
+        self.assertEqual(found.share[:, 345:].max(), 0)
+        self.assertFalse(found.everything)
+
+    def test_what_the_model_changed_beside_it_stays_as_it_was(self):
+        self.new[self.trousers], self.new[self.coat] = (0.8, 0.7, 0.5), (0.4, 0.1, 0.4)
+        found = self.found()
+        self.assertGreater(found.share[84:256, 154:326].min(), 0.95)
+        self.assertLess(found.share[265:380, 155:325].max(), 0.05)
+        self.assertEqual(found.share[self.coat].max(), 0)
+
+    def test_a_small_mark_takes_the_folds_along_that_it_did_not_touch(self):
+        fold = area_of(400, 500, (160, 200, 320, 225))
+        self.old[fold], self.new[fold] = (0.1, 0.2, 0.1), (0.2, 0.02, 0.06)
+        found = self.found(marked=area_of(400, 500, (200, 110, 280, 170)))
+        self.assertGreater(found.share[84:225, 200:280].min(), 0.95)
+
+    def test_what_was_marked_out_stays_wherever_the_change_goes(self):
+        hand = area_of(400, 500, (260, 150, 320, 200))
+        found = self.found(marked=self.mark & ~hand, kept=hand)
+        self.assertEqual(found.share[hand].max(), 0)
+        self.assertGreater(found.share[90:140, 160:320].min(), 0.95)
+
+    def test_a_picture_drawn_all_anew_changes_only_the_mark(self):
+        found = self.found(new=1 - self.old)
+        self.assertTrue(found.everything)
+        self.assertEqual(found.share[~self.mark].max(), 0)
+
+    def test_a_change_that_runs_on_past_the_view_fades_out_there(self):
+        wide = np.zeros((400, 500), bool)
+        wide[80:260] = True
+        new = self.old.copy()
+        new[wide] = (0.5, 0.05, 0.15)
+        across = area_of(400, 500, (60, 90, 440, 250))
+        found = self.found(old=np.where(wide[..., None], np.float32((0.2, 0.4, 0.2)), self.old), new=new, marked=across, goes_on=(True, False, False, False))
+        self.assertLess(found.share[100:240, 0].max(), 0.05)
+        self.assertGreater(found.share[100:240, 499].min(), 0.95)
+
+    def test_a_large_picture_is_measured_small_and_changed_to_the_same_edge(self):
+        large = {name: np.kron(value, np.ones((3, 3, 1) if value.ndim == 3 else (3, 3), value.dtype)) for name, value in (("old", self.old), ("new", self.new), ("marked", self.mark), ("kept", self.nothing))}
+        share = self.found(**large, edge=36).share
+        self.assertEqual(share.shape, (1200, 1500))
+        self.assertGreater(share[250:770, 460:980].min(), 0.95)
+        self.assertEqual(share[:, 1040:].max(), 0)
 
 
 if __name__ == "__main__":

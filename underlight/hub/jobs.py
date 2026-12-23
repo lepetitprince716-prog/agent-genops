@@ -7,6 +7,7 @@ import time
 import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any
 
@@ -292,7 +293,10 @@ def _judge(job: Job) -> bool:
 def _made(job: Job, outputs: dict[str, Any]) -> dict[str, Any]:
     items = [item for output in outputs.values() for told in output.values() if isinstance(told, list) for item in told if isinstance(item, dict)]
     files = ["/".join(filter(None, (str(item.get("subfolder") or "").replace("\\", "/"), item["filename"]))) for item in items if item.get("type") == "output" and item.get("filename")]
-    pieces = tuple(sheets.Piece(file, sheets.kind_of(file), job.facts[n] if n < len(job.facts) else {}) for n, file in enumerate(files))
+    # A node of ours tells what it found out about its pictures as `ui={"underlight_facts": [one for each]}`; ComfyUI passes that on.
+    found = next((told["underlight_facts"] for told in outputs.values() if told.get("underlight_facts")), [])
+    facts = [{**mine, **its} for mine, its in zip_longest(job.facts, found, fillvalue={})]
+    pieces = tuple(sheets.Piece(file, sheets.kind_of(file), facts[n] if n < len(facts) else {}) for n, file in enumerate(files))
     if not pieces:
         return {}
     picture = next((piece.file for piece in pieces if piece.kind == "picture"), "")

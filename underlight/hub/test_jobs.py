@@ -184,6 +184,18 @@ class Jobs(Bench):
                          [("underlight/1.png", "picture", {"seed": 1}), ("underlight/2.png", "picture", {"seed": 2}), ("a.mp4", "clip", {}), ("3d/a.glb", "model", {})])
         self.assertEqual(version.picture, "underlight/1.png")
 
+    def test_what_a_node_found_out_is_kept_with_its_picture(self):
+        sheets.add(self.call, self.paper.id, card="c", choice="m")
+        jobs.start(self.call, GRAPH, self.paper.id, "v2", facts=[{"seed": 1}, {"seed": 2}])
+        found = {"underlight_facts": [{"reach": {"text": "circle.reach.inside"}}, {"reach": {"text": "circle.reach.beyond", "percent": 40}}]}
+        self.comfy.end(jobs.of(self.paper.id).prompt, ["execution_success", {}], {"back": found, **saved("1.png", "2.png")})
+        jobs.reconcile()
+        paper = sheets.read(self.call, self.paper.id)
+        self.assertEqual(paper.version("v2").pieces[1].facts, {"seed": 2, "reach": found["underlight_facts"][1]["reach"]})
+        told = paper.told("en")["versions"][1]["pieces"]
+        self.assertIn("40%", told[1]["facts"]["reach"])
+        self.assertNotIn("%", told[0]["facts"]["reach"])
+
     def test_stop_takes_a_waiting_job_out_and_interrupts_a_running_one(self):
         sheets.add(self.call, self.paper.id, card="c", choice="m")
         jobs.start(self.call, GRAPH, self.paper.id, "v2")

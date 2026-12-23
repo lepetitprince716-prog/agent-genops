@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from . import events, places
+from . import events, places, texts
 from .call import Call
 from .troubles import Trouble
 
@@ -78,9 +78,11 @@ class Sheet:
         raise Trouble("unknown_version", sheet=self.title, given=wanted, known=", ".join(v.id for v in self.versions))
 
     def told(self, language: str = "") -> dict[str, Any]:
-        """Everything on the sheet. With a language, troubles are worded in it instead of the one they were written down in."""
+        """Everything on the sheet. With a language, troubles and facts are worded in it instead of the one they were written down in."""
         told = asdict(self)
         for version in told["versions"] if language else ():
+            for piece in version["pieces"]:
+                piece["facts"] = {name: texts.worded(language, fact) for name, fact in piece["facts"].items()}
             if known := version["trouble"]:
                 # Written down before people saw titles, it holds the number of the sheet.
                 facts = {**known["facts"], "sheet": self.title} if known["facts"].get("sheet") == self.id else known["facts"]

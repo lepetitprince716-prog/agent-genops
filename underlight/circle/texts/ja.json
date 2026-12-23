@@ -12,5 +12,8 @@
  "circle.next.look": "絵を見てから、変えたいところに印をつけます。",
  "trouble.no_such_picture": "{given} に絵がありません。",
  "trouble.no_such_picture.bring_picture": "別の絵を選ぶ",
- "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。"
+ "trouble.not_a_picture": "{given} は絵として開けません。PNG、JPEG、WebP、TIFF が使えます。",
+ "circle.reach.inside": "印の外は何も変わっていません。",
+ "circle.reach.beyond": "変化は印を越えて、その物の端まで及びました。印の面積の {percent}% ぶん広がっています。",
+ "circle.reach.everything": "モデルが全体を描き直したため、印を付けた場所だけを使いました。"
 }

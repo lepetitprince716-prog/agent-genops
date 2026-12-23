@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import torch
 from comfy_api.latest import io, ui
 
 from . import area as places
-from . import meeting, pixels
+from . import meeting, pixels, reach
 
 _LOADERS = ("LoadImage", "LoadImageOutput")
 _EDGE = 12
@@ -19,10 +20,11 @@ _SEEN = 4
 
 @dataclass(frozen=True)
 class CutOut:
-    """What the way back needs: the whole picture, the marked area, where the cut-out lay, and the file it all came from."""
+    """What the way back needs: the whole picture, the marked area, what was marked out of it, where the cut-out lay, and the file it all came from."""
 
     picture: torch.Tensor
     area: np.ndarray
+    kept: np.ndarray
     box: places.Box
     file: Path | None
 
@@ -50,7 +52,8 @@ class CutOutPlace(io.ComfyNode):
     @classmethod
     def execute(cls, picture: torch.Tensor, mark: torch.Tensor, around: float, megapixels: float) -> io.NodeOutput:
         height, width = picture.shape[1:3]
-        area = places.of(mark.amax(0).float().cpu().numpy(), width, height)
+        said = mark.amax(0).float().cpu().numpy()
+        area = places.of(said, width, height)
         if not area.any():
             raise ValueError("Nothing is marked, so nothing can change.")
         box, across, down = places.view(places.bounds(area), width, height, around, round(megapixels * 1024 * 1024))
@@ -58,7 +61,7 @@ class CutOutPlace(io.ComfyNode):
         piece = _sized(picture[:, rows, columns, :3], across, down)
         inside = torch.from_numpy(area[rows, columns].astype(np.float32))[None, ..., None]
         place = _sized(inside, across, down)[..., 0]
-        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, box, _file(cls.hidden)))
+        return io.NodeOutput(piece, place.to(piece.device), CutOut(picture, area, places.kept(said, width, height), box, _file(cls.hidden)))
 
 
 class Redraw(io.ComfyNode):
@@ -114,16 +117,54 @@ class PutBack(io.ComfyNode):
 
     @classmethod
     def execute(cls, piece: torch.Tensor, cut: CutOut, edge: int, same_colours: bool) -> io.NodeOutput:
-        rows, columns = cut.box.rows
-        fading = places.soft(cut.area[rows, columns], edge)
+        fading = places.soft(cut.area[cut.box.rows], edge)
+        return io.NodeOutput(_together(piece, cut, lambda old, drawn: fading, same_colours))
+
+
+class PutBackWhatChanged(io.ComfyNode):
+    """For an edit model, which leaves alone what the words do not name. The way back for a sampler that fills a hole is `PutBack`."""
+
+    @classmethod
+    def define_schema(cls) -> io.Schema:
+        return io.Schema(
+            node_id="UnderlightPutBackWhatChanged",
+            display_name="Put back what changed",
+            category="Underlight",
+            description="The mark says what is meant, the change says where it ends: a jumper turns red to its last stitch although only the chest was marked.",
+            inputs=[
+                io.Image.Input("piece"),
+                Cut.Input("cut"),
+                io.Int.Input("edge", default=_EDGE, min=0, max=256, tooltip="How many pixels the change takes to fade out. The fade lies around what changed."),
+            ],
+            outputs=[io.Image.Output("picture", display_name="picture")],
+        )
+
+    @classmethod
+    def execute(cls, piece: torch.Tensor, cut: CutOut, edge: int) -> io.NodeOutput:
+        box, (height, width) = cut.box, cut.area.shape
+        goes_on = (box.left > 0, box.top > 0, box.right < width, box.bottom < height)
+        reached = []
+
+        def share(old: np.ndarray, drawn: np.ndarray) -> np.ndarray:
+            reached.append(reach.found(old, drawn, cut.area[box.rows], cut.kept[box.rows], edge, goes_on))
+            return reached[-1].share
+
+        picture = _together(piece, cut, share, True)
+        return io.NodeOutput(picture, ui={"underlight_facts": [{"reach": one.told()} for one in reached]})
+
+
+def _together(piece: torch.Tensor, cut: CutOut, share_of: Callable[[np.ndarray, np.ndarray], np.ndarray], same_colours: bool) -> torch.Tensor:
+    rows, columns = cut.box.rows
+    result = cut.picture.repeat(len(piece) if len(cut.picture) == 1 else 1, 1, 1, 1)
+    for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
+        old = result[index, rows, columns, :3]
+        before, after = old.float().cpu().numpy(), drawn.float().cpu().numpy()
+        fading = share_of(before, after)
+        if same_colours:
+            drawn = drawn + torch.from_numpy(meeting.settled(before, after, fading)).to(drawn)
         share = torch.from_numpy(fading)[..., None].to(cut.picture)
-        result = cut.picture.repeat(len(piece) if len(cut.picture) == 1 else 1, 1, 1, 1)
-        for index, drawn in enumerate(_sized(piece[..., :3], cut.box.width, cut.box.height).to(cut.picture)):
-            old = result[index, rows, columns, :3]
-            if same_colours:
-                drawn = drawn + torch.from_numpy(meeting.settled(old.float().cpu().numpy(), drawn.float().cpu().numpy(), fading)).to(drawn)
-            result[index, rows, columns, :3] = torch.where(share > 0, old + (drawn.clamp(0, 1) - old) * share, old)
-        return io.NodeOutput(result)
+        result[index, rows, columns, :3] = torch.where(share > 0, old + (drawn.clamp(0, 1) - old) * share, old)
+    return result
 
 
 class KeepTheRest(io.ComfyNode):

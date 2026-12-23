@@ -69,6 +69,22 @@ class Marks(unittest.TestCase):
         told = desk.mark_drawn(self.call, "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()).result
         self.assertEqual(told["mark"], self.mark()["mark"])
 
+    def test_what_was_marked_out_is_told_from_what_was_never_marked(self):
+        name = self.mark(change=[[0.2, 0.2, 0.8, 0.8]], keep=[[0.1, 0.4, 0.4, 0.6]])["mark"]
+        with Image.open(marks.file(self.call, name)) as image:
+            loaded = 1 - np.asarray(image.getchannel("A"), np.float32) / 255
+        self.assertFalse(area.of(loaded, 400, 300)[120:180, 40:160].any())
+        kept = area.kept(loaded, 400, 300)
+        self.assertTrue(kept[122:178, 42:158].all())
+        self.assertFalse(kept[:115].any() or kept[185:].any() or kept[:, 165:].any())
+        self.assertTrue(area.kept(loaded, 1000, 750)[310:440, 110:390].all())
+
+    def test_a_hole_in_a_drawn_mark_is_marked_out(self):
+        ring = np.zeros((300, 400), np.float32)
+        ring[50:250, 100:300] = 1
+        ring[120:180, 160:240] = 0
+        self.assertEqual(area.kept(ring, 400, 300).sum(), 60 * 80)
+
     def test_a_smaller_drawing_covers_the_same_shares_of_a_large_picture(self):
         self.version("large.png", (3000, 2400))
         name = self.mark()["mark"]

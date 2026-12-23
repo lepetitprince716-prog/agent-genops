@@ -44,7 +44,8 @@ class Bench(unittest.TestCase):
         piece, place, cut = cut_out.execute(picture, torch.from_numpy(mark)[None], settings.get("around", 2.0), settings.get("megapixels", 0.3)).args
         self.assertEqual(piece.shape[1:3], place.shape[1:])
         self.assertFalse(any(side % area.GRID for side in place.shape[1:]))
-        result = cutting.PutBack.execute(draw(piece), cut, 12, settings.get("same_colours", True)).args[0]
+        self.back = settings["back"](draw(piece), cut) if "back" in settings else cutting.PutBack.execute(draw(piece), cut, 12, settings.get("same_colours", True))
+        result = self.back.args[0]
         keep = type("KeepTheRest", (cutting.KeepTheRest,), {"hidden": SimpleNamespace(prompt=prompt, extra_pnginfo=None)})
         saved = keep.execute(result, cut, "after").ui.results[0]
         return self.folder / saved["filename"]
@@ -104,6 +105,27 @@ class NothingElseChanges(Bench):
         Image.new("RGB", (512, 512), (240, 225, 190)).save(self.folder / "before.png")
         after = np.asarray(Image.open(self.changed("before.png", marked(512, 512, (150, 150, 350, 350)), lambda piece: piece - 0.03))).astype(int)
         self.assertLessEqual(np.abs(after - (240, 225, 190)).max(), 1)
+
+
+class ReachesFurther(Bench):
+    def test_an_edited_thing_changes_whole_and_every_other_byte_stays(self):
+        values = np.random.default_rng(3).integers(90, 110, (301, 403, 4), np.uint8)
+        thing = np.zeros((301, 403), bool)
+        thing[60:240, 90:310] = True
+        values[thing, :3] = (40, 90, 40)
+        Image.fromarray(values).save(self.folder / "before.png")
+        green = lambda piece: (piece[..., 1:2] > piece[..., :1] + 0.1) & (piece[..., 1:2] > piece[..., 2:3] + 0.1)
+        file = self.changed("before.png", marked(301, 403, (130, 90, 270, 210)), lambda piece: torch.where(green(piece), torch.tensor([0.6, 0.1, 0.1]), piece), around=3.0,
+                            back=lambda piece, cut: cutting.PutBackWhatChanged.execute(piece, cut, 12))
+        after = np.asarray(Image.open(file))
+        self.assertTrue((after[63:237, 93:307, 0] > 120).all())
+        around = np.zeros_like(thing)
+        around[40:260, 70:330] = True
+        np.testing.assert_array_equal(after[~around], values[~around])
+        np.testing.assert_array_equal(after[..., 3], values[..., 3])
+        fact = self.back.ui["underlight_facts"][0]["reach"]
+        self.assertEqual(fact["text"], "circle.reach.beyond")
+        self.assertAlmostEqual(fact["percent"], 100 * (180 * 220 / (120 * 140) - 1), delta=15)
 
 
 class Redraw(unittest.TestCase):

@@ -67,6 +67,14 @@ class Looking(Table):
         self.assertTrue(left[0] > 200 > left[2] and right[2] > 200 > right[0], (left, right))
         self.assertEqual(self.do("look", sheet=sheet, beside="v1")["result"]["you_see"], "v2 on the left, v1 on the right")
 
+    def test_what_was_found_out_about_a_picture_is_told_in_words(self):
+        sheet = self.drawn(Image.new("RGB", (300, 400), "red"), Image.new("RGB", (300, 400), "blue"))
+        facts = [{"reach": {"text": "circle.reach.inside"}}, {"reach": {"text": "circle.reach.beyond", "percent": 40}}]
+        pieces = [sheets.Piece(piece.file, piece.kind, fact) for piece, fact in zip(sheets.read(self.call, sheet).version().pieces, facts)]
+        sheets.change(self.call, sheet, "v1", pieces=pieces)
+        self.assertIn("40%", self.do("look", sheet=sheet, number=2)["result"]["reach"])
+        self.assertNotIn("%", self.do("look", sheet=sheet)["result"]["reach"])
+
     def test_a_part_is_enlarged_and_a_wrong_part_is_told(self):
         image = Image.new("RGB", (400, 400), "red")
         image.paste("blue", (200, 200, 400, 400))

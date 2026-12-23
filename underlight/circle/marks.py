@@ -36,13 +36,16 @@ def from_drawing(png: bytes) -> np.ndarray:
         return np.asarray(drawn.convert("RGBA").getchannel("A")) > 127
 
 
-def keep(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray) -> str:
-    """Write the mark down and give its name, the way `LoadImage` takes it."""
+def keep(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray, kept: np.ndarray | None = None) -> str:
+    """Write the mark down and give its name, the way `LoadImage` takes it. What was marked out is a trace less solid than the rest."""
     if not marked.any():
         raise Trouble("nothing_marked", Repair("mark_place", {"sheet": sheet, "version": version}))
     small = picture.convert("RGB")
     small.thumbnail((LONGEST_SIDE, LONGEST_SIDE))
-    clear = Image.fromarray(np.where(area.of(marked.astype(np.float32), *small.size), 0, 255).astype(np.uint8))
+    solid = np.where(area.of(marked.astype(np.float32), *small.size), 0, 255)
+    if kept is not None:
+        solid[area.of(kept.astype(np.float32), *small.size) & (solid > 0)] = round(255 * (1 - area.KEPT))
+    clear = Image.fromarray(solid.astype(np.uint8))
     small.putalpha(clear)
     name = f"{FOLDER}/{sheet}-{version}-{hashlib.sha256(clear.tobytes()).hexdigest()[:8]}.png"
     path = call.places.input / name

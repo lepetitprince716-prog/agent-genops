@@ -12,5 +12,8 @@
  "circle.next.look": "그림을 본 다음 바꿀 곳을 표시하세요.",
  "trouble.no_such_picture": "{given}에 그림이 없습니다.",
  "trouble.no_such_picture.bring_picture": "다른 그림 고르기",
- "trouble.not_a_picture": "{given}은(는) 그림으로 열 수 없습니다. PNG, JPEG, WebP, TIFF를 쓸 수 있습니다."
+ "trouble.not_a_picture": "{given}은(는) 그림으로 열 수 없습니다. PNG, JPEG, WebP, TIFF를 쓸 수 있습니다.",
+ "circle.reach.inside": "표시 밖은 아무것도 바뀌지 않았습니다.",
+ "circle.reach.beyond": "변화가 표시를 넘어 그 물건의 끝까지 이어졌습니다. 표시 넓이의 {percent}%만큼 넓습니다.",
+ "circle.reach.everything": "모델이 화면 전체를 다시 그려서 표시한 곳만 가져왔습니다."
 }

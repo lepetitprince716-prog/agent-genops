@@ -12,5 +12,8 @@
  "circle.next.look": "先看看這張圖，再標出要改的地方。",
  "trouble.no_such_picture": "{given} 這裡沒有圖片。",
  "trouble.no_such_picture.bring_picture": "換一張圖",
- "trouble.not_a_picture": "{given} 打不開，它可能不是圖片。PNG、JPEG、WebP 和 TIFF 都可以。"
+ "trouble.not_a_picture": "{given} 打不開，它可能不是圖片。PNG、JPEG、WebP 和 TIFF 都可以。",
+ "circle.reach.inside": "標記之外沒有任何變動。",
+ "circle.reach.beyond": "變動越過標記，一直到這樣東西的邊緣：多出標記面積的 {percent}%。",
+ "circle.reach.everything": "模型把整個畫面都重畫了，所以只取了標記的地方。"
 }

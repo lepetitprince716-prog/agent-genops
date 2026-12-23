@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated, Any
 from urllib.parse import urlencode
 
-from . import jobs, opening, operations, pictures, requests, saving, sheets, tasks
+from . import jobs, opening, operations, pictures, requests, saving, sheets, tasks, texts
 from .call import Answer, Call, Next
 from .operations import operation
 from .troubles import Repair, Trouble
@@ -66,7 +66,7 @@ def look(
     told = {
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else first.id,
-        "part": part, **pictures.facts(Path(files[0])), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
+        "part": part, **pictures.facts(Path(files[0])), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": files,
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     return Answer(told, Next("open_desk", {"sheet": paper.id}, call.say("hub.next.show_person")))
@@ -139,6 +139,11 @@ def list_tasks(call: Call) -> Answer:
 def list_sheets(call: Call) -> Answer:
     """The sheets on the desk, newest first."""
     return Answer({"sheets": [paper.told(call.language) for paper in sheets.recent(call)]})
+
+
+def _known(call: Call, version: sheets.Version, number: int) -> dict[str, Any]:
+    pieces = [piece for piece in version.pieces if piece.kind == "picture"]
+    return {name: texts.worded(call.language, fact) for name, fact in pieces[max(number, 1) - 1].facts.items()} if len(pieces) >= max(number, 1) else {}
 
 
 def _changed(before: sheets.Version, now: sheets.Version) -> str:

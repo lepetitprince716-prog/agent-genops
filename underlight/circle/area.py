@@ -5,10 +5,11 @@ from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import binary_fill_holes, binary_opening, distance_transform_edt
 
 GRID = 16
 SMALLEST_VIEW = 384
+KEPT = 5 / 255
 MOST_MORE = 1.5
 
 
@@ -34,9 +35,20 @@ class Box:
 
 def of(mark: np.ndarray, width: int, height: int) -> np.ndarray:
     """The area that may change, as true and false for every pixel. Everything that shows or uses a mark asks here."""
-    if mark.shape != (height, width):
-        mark = np.asarray(Image.fromarray(mark.astype(np.float32)).resize((width, height), Image.Resampling.BILINEAR))
-    return mark > 0.5
+    return _fitted(mark, width, height) > 0.5
+
+
+def kept(mark: np.ndarray, width: int, height: int) -> np.ndarray:
+    """What was marked out: it stays, however far a change spreads. A mark says it with a value close to nothing, or with a hole."""
+    fitted = _fitted(mark, width, height)
+    place = fitted > 0.5
+    return binary_opening((fitted > KEPT / 2) & (fitted < KEPT * 2), iterations=2) | (binary_fill_holes(place) & ~place)
+
+
+def _fitted(mark: np.ndarray, width: int, height: int) -> np.ndarray:
+    if mark.shape == (height, width):
+        return mark
+    return np.asarray(Image.fromarray(mark.astype(np.float32)).resize((width, height), Image.Resampling.BILINEAR))
 
 
 def bounds(area: np.ndarray) -> Box:

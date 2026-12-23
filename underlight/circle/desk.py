@@ -31,8 +31,9 @@ def mark_place(
     paper, found, picture = _picture(call, sheet, version)
     from . import marks
 
-    marked = marks.from_boxes(*picture.size, _boxes("change", change), _boxes("keep", keep))
-    return _marked(call, paper.id, found.id, picture, marked)
+    keep = _boxes("keep", keep)
+    marked = marks.from_boxes(*picture.size, _boxes("change", change), keep)
+    return _marked(call, paper.id, found.id, picture, marked, marks.from_boxes(*picture.size, keep, []))
 
 
 @operation(doors=("page",), writes=True)
@@ -80,19 +81,19 @@ def _picture(call: Call, sheet: str, version: str) -> tuple[sheets.Sheet, sheets
         return paper, found, ImageOps.exif_transpose(opened).convert("RGB")
 
 
-def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray) -> Answer:
+def _marked(call: Call, sheet: str, version: str, picture: Image.Image, marked: np.ndarray, kept: np.ndarray | None = None) -> Answer:
     import folder_paths
     import numpy as np
 
     from . import area, marks
 
-    name = marks.keep(call, sheet, version, picture, marked)
-    kept = area.of(marks.read(call, name).astype(np.float32), *picture.size)
+    name = marks.keep(call, sheet, version, picture, marked, kept)
+    place = area.of(marks.read(call, name).astype(np.float32), *picture.size)
     seen = Path(name).stem + ".jpg"
     folder = Path(folder_paths.get_temp_directory())
     folder.mkdir(parents=True, exist_ok=True)
-    marks.shown(picture, kept).save(folder / seen, quality=88)
-    share = float(kept.mean())
+    marks.shown(picture, place).save(folder / seen, quality=88)
+    share = float(place.mean())
     told = {
         "mark": name, "sheet": sheet, "version": version, "share_of_picture": round(share, 3), "you_see": call.say("circle.you_see"),
         "note": call.say("circle.nearly_everything") if share > _TOO_MUCH else "",
