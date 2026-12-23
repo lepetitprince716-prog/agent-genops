@@ -34,8 +34,24 @@ def read_workflow(
     if found.card:
         return Answer({"workflow": found.id, "card": giving.told(call, found.card)}, Next("make_card", {"workflow": found.id, "name": found.card["cards"][found.card["card"]]["card"]["own"]["name"]}, call.say("workshop.next.take")))
     if call.door == "page":
-        return Answer(gist.facts(found))
+        return Answer({**gist.facts(found, call.language), "envelope": making.envelope(found), "outside": making_ids(found)})
     return Answer({"workflow": found.id, "gist": gist.told(found)}, Next("make_card", {"workflow": found.id, "name": "...", "outside": making_ids(found)}, call.say("workshop.next.choose")))
+
+
+@operation(doors=("page",))
+def open_workflow(
+    call: Call,
+    document: Annotated[dict[str, Any], "What the editor holds, or what a file says."] = {},
+    job: Annotated[dict[str, Any], "What the editor would run for it, when it is open there. Then nothing has to be guessed."] = {},
+    title: Annotated[str, "What it is called."] = "",
+    workflow: Annotated[str, "The number it was read under before, when it was opened in the editor to be read exactly."] = "",
+) -> Answer:
+    """Read a workflow that lies in the browser: dropped on the page, or open in ComfyUI's editor."""
+    source = work.again(call, workflow).source if workflow else None
+    given = {"workflow": document, "output": job} if job else document
+    found = work.read(call, carried.from_json(given, title or (source.title if source else "")), source, workflow)
+    events.tell("workflow", workflow=found.id)
+    return read_workflow(call, workflow=found.id)
 
 
 def _from_somebody(call: Call, name: str, workflow: str = "", **_: Any) -> dict[str, Any] | None:
@@ -56,6 +72,7 @@ def make_card(
     promise: Annotated[str, "One plain sentence in their language: what goes in and what comes out."] = "",
     outside: Annotated[list[str], "The settings people really turn, five at most, by their ids. Width and height count as one: size. Empty: the most telling ones."] = [],
     envelope: Annotated[str, "Where it lies: draw, line, colour, change, move, solid or use. Empty: by what it takes and gives."] = "",
+    models: Annotated[dict[str, str], "Another file in the place of a missing one that nobody can get, both by name. Say so to the person."] = {},
     writing: Annotated[str, "Two or three lines for the AI that writes for it: how these words want to be written, from what the workflow shows."] = "",
 ) -> Answer:
     """Make a card of a workflow that was read. From then on it is used like any other card, with make."""
@@ -66,6 +83,11 @@ def make_card(
     card, graph = making.build(found, id, name.strip(), promise.strip(), envelope, outside, {})
     card["own"] |= {"writing": writing.strip(), "came_with": _came_with(found)}
     keep(call, id, card, graph)
+    if models:
+        draft = changing.Draft(call, shelf.card(id))
+        changing.stand_in(draft, models)
+        draft.write()
+        look_again()
     return _made(call, id)
 
 
@@ -80,16 +102,17 @@ def keep_steps(
 ) -> Answer:
     """Make a card of what was just done on a sheet: every step that led to the picture, with its settings. From then on one sentence, or one picture, runs them all again. What needs a hand each time, such as a marked place, is asked for at that step."""
     paper = sheets.read(call, sheet)
-    done, brought = steps.taken_from(paper, version)
-    if not done:
+    way, brought = steps.way_to(paper, version)
+    if not way:
         raise Trouble("no_steps_yet", sheet=paper.title)
+    done = steps.taken_from(way)
     last = shelf.card(done[-1]["card"])
     id = free_id(name)
     own = {"format": 1, "kind": "steps", "name": name.strip(), "promise": promise.strip(), "steps": [dict(step) for step in done]}
     keep(call, id, {"id": id, "envelope": envelope if envelope in shelf.ENVELOPES else last.envelope if len(done) == 1 or brought else "draw", "own": own})
     _show(call, id, paper, version, brought)
     card = shelf.card(id)
-    told = {"card": id, "name": own["name"], "steps": [_step_said(call, step) for step in done], "begins_with": "a picture" if brought else "a sentence"}
+    told = {"card": id, "name": own["name"], "envelope": card.envelope, "steps": [_step_said(call, step) for step in done], "begins_with": "a picture" if brought else "a sentence"}
     return Answer(told, Next("make", {"card": id, "prompt": "..."} if not brought else {"card": id, "sheet": "..."}, call.say("workshop.next.use")) if card else None)
 
 
@@ -205,8 +228,9 @@ def skip_step(call: Call, sheet: Annotated[str, "Empty: the last one."] = "") ->
 def steps_on(call: Call, sheet: Annotated[str, "Which sheet."]) -> Answer:
     """How far a card with several steps is on this sheet, and whether what lies there could become such a card."""
     paper = sheets.read(call, sheet)
-    done = steps.taken_from(paper)[0] if paper.now else []
-    return Answer({"steps": running.told(call, paper.id), "could_keep": [_step_said(call, step) for step in done]})
+    way, brought = steps.way_to(paper) if paper.now else ([], None)
+    told = [{"version": version.id, "name": call.say(_NAME.format(step["card"])), "says": step.get("idea", ""), "hand": bool(step.get("hand"))} for version, step in zip(way, steps.taken_from(way))]
+    return Answer({"steps": running.told(call, paper.id), "could_keep": told, "begins_with": brought.id if brought else ""})
 
 
 @operation(writes=True)

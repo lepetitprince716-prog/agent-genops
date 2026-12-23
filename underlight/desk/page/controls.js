@@ -2,7 +2,7 @@ import { h } from './dom.js'
 import { known, say } from './server.js'
 import { desk, drawnFromWords, model as modelNow, show, top, turnedSince } from './state.js'
 import { begin, layOut, turn } from './live.js'
-import { canTry, dials, giveBack, presets, set, switches, takes, tryFive, typed, valueOf, wordOf } from './dials.js'
+import { canTry, dials, giveBack, presets, said, set, switches, takes, tryFive, typed, valueOf, wordOf } from './dials.js'
 import { icon } from './icons.js'
 import { wears } from './wearing.js'
 
@@ -19,6 +19,9 @@ export function controls() {
     !outside && card.models.length > 1 && row(say('cards.dial.model'), ['model'], pick(say('cards.dial.model'), Object.fromEntries(card.models.map(other => [other.id, other.name])), modelNow(), chosen => set({}, chosen), 'model')),
     ...outside ? [] : wears(),
     ...(outside ? [] : switches()).map(({ id, name }) => row(name, [id], h('input', { type: 'checkbox', id: `dial-${id}`, 'aria-label': name, checked: Boolean(valueOf(id)), onchange: event => set({ [id]: event.target.checked }) }))),
+    ...(outside ? [] : said()).map(setting => row(setting.name, [setting.id], setting.kind === 'words'
+      ? h('input', { type: 'text', class: 'says', id: `dial-${setting.id}`, 'aria-label': setting.name, value: String(valueOf(setting.id) ?? ''), onchange: event => set({ [setting.id]: event.target.value }) })
+      : pick(setting.name, setting.options, valueOf(setting.id), value => set({ [setting.id]: value }), setting.id))),
     seed && lies(seed) && row(seed.name, ['seed'], h('span', { class: 'size' }, number(seed)), five(seed)),
     outside && h('button', { type: 'button', class: 'act', onclick: () => layOut() }, icon('more'), h('span', {}, say('cards.rulers.usual'))),
     takes() && h('p', { class: 'list quiet' }, takes())

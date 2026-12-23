@@ -65,9 +65,10 @@ view(() => {
 })
 
 function lie(lying) {
-  const envelope = lying.find(({ id }) => id === desk.open), mine = desk.open === 'mine'
-  spread.hidden = !envelope && !mine
+  const envelope = lying.find(({ id }) => id === desk.open), mine = desk.open === 'mine', leaf = desk.leaves?.[desk.open]
+  spread.hidden = !envelope && !mine && !leaf
   if (spread.hidden) return void fill(spread, '', () => [])
+  if (leaf) return leaf(spread)
   const many = envelope?.cards.length ?? 0
   spread.className = many > 4 ? 'many' : ''
   spread.dataset.n = many
@@ -76,7 +77,7 @@ function lie(lying) {
   fill(spread, [spoken(), envelope.id, envelope.cards, top()?.id, top()?.state], () => envelope.cards.map(laid))
 }
 
-const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'}`, 'data-card': card.id, onclick: () => take(card.id) }, pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))
+const laid = card => h('button', { type: 'button', class: `card ${shown(card) ? '' : 'bare'} ${desk.fresh === card.id ? 'fresh' : ''}`, 'data-card': card.id, onclick: () => take(card.id) }, card.own && h('i', { class: 'yours-sign' }), pair(card), h('h3', {}, card.name), h('p', {}, card.line), cost(card))
 
 /** A picture that was brought in has no words yet. What it can become lies beside it. */
 view(() => {

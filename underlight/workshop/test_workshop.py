@@ -13,7 +13,7 @@ from underlight.cards import drawing, holding, laying, shelf
 from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.workshop import carried, desk, gist, job, own_card, running, work
+from underlight.workshop import carried, desk, gist, job, own_card, running, steps, work
 
 CAPTURED = Path(__file__).parent / "captured"
 NODES = json.loads((CAPTURED / "object_info.json").read_text(encoding="utf-8"))
@@ -273,10 +273,18 @@ class Steps(Bench):
         self.finish(sheet, "v1")
         self.finish(sheet, "v2")
         paper = sheets.read(self.chat, sheet)
-        self.assertEqual([(v.card, v.prompt, v.settings.get("cfg"), v.settings.get("upscale")) for v in paper.versions], [(self.draws.id, "a white owl", 5, None), (self.enlarges.id, "", None, 3)])
+        self.assertEqual([(v.card, v.prompt, v.settings.get("cfg"), v.settings.get("upscale")) for v in paper.versions], [(self.draws.id, "a white owl", 5, None), (self.enlarges.id, "a white owl", None, 3)])
         self.assertEqual(paper.versions[1].source, "v1")
         self.assertIsNone(running.told(self.chat, sheet))
         self.assertEqual(paper.versions[0].touched, ())
+
+    def test_words_that_only_came_along_are_those_of_the_new_idea(self):
+        sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id).result["sheet"]
+        self.finish(sheet, "v1")
+        drawing.make(self.chat, card=self.draws.id, sheet=sheet, settings={"cfg": 5})
+        self.finish(sheet, "v2")
+        way = [sheets.read(self.chat, sheet).version(name) for name in ("v1", "v2")]
+        self.assertEqual([step.get("prompt") for step in steps.taken_from(way)], ["a grey heron", None])
 
     def test_it_is_called_and_turned_like_the_card_that_does_its_first_step(self):
         card = self.kept()

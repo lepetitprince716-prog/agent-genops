@@ -13,20 +13,30 @@ from ..models import missing
 from . import running
 from .own_card import OwnCard, OwnChoice, plain
 
+_WORDS = ("idea", "prompt", "written_by", "added")
 _OF_ONE_PICTURE = {"picture", "unlit", "unlettered", "drawing", "areas", "colours"}
 """A version of the sheet, or numbers of its areas. A card finds the picture on top by itself."""
 
 
-def taken_from(paper: Sheet, version: str = "") -> tuple[list[dict[str, Any]], Version | None]:
-    """The steps that led to a version, and the picture somebody brought if it all began with one."""
+def way_to(paper: Sheet, version: str = "") -> tuple[list[Version], Version | None]:
+    """The versions that led to this one, each made by a card, and the picture somebody brought if it all began with one."""
     now, found = paper.version(version) if version else on_top(paper), []
     while now.card:
-        card = shelf.card(now.card)
-        found.insert(0, _step(card, now))
-        if not takes.needs_sheet(card.takes) or not now.source:
+        found.insert(0, now)
+        if not takes.needs_sheet(shelf.card(now.card).takes) or not now.source:
             return found, None
         now = _behind(paper, now)
     return found, now
+
+
+def taken_from(way: list[Version]) -> list[dict[str, Any]]:
+    """What was said anew at a step belongs to it. Words that only came along from the step before come along next time too."""
+    found = [_step(shelf.card(version.card), version) for version in way]
+    for before, now, step in zip(way, way[1:], found[1:]):
+        if now.idea == before.idea:
+            for name in _WORDS:
+                step.pop(name, None)
+    return found
 
 
 def _behind(paper: Sheet, version: Version) -> Version:
@@ -42,7 +52,7 @@ def _step(card: shelf.Card, version: Version) -> dict[str, Any]:
     settings = {name: value for name, value in card.spelled_out(version.settings, choice).items() if card.has(name, choice) and name != "seed" and value not in (None, [], "")}
     hand = [name for name, what in card.takes.items() if what in running.BY_HAND and name in settings]
     kept = {name: _for_another(card.takes.get(name), value) for name, value in settings.items() if card.takes.get(name) not in running.BY_HAND | _OF_ONE_PICTURE}
-    words = {name: value for name in ("idea", "prompt", "written_by", "added") if (value := getattr(version, name))}
+    words = {name: value for name in _WORDS if (value := getattr(version, name))}
     return {"card": card.id, "model": choice.id, **words, "settings": kept, **({"hand": hand} if hand else {})}
 
 
@@ -121,7 +131,7 @@ def draw(card: OwnCard, call: Call, given: dict[str, Any], held: Iterable[str] |
         ready(card, call)
         first, mine = card.steps[0], _split(card, given["settings"])
         paper = sheets.read(call, given["sheet"]) if given["sheet"] or takes.needs_sheet(card.takes) else None
-        words = {} if given["idea"] or given["prompt"] or not paper else {name: first[name] for name in ("idea", "prompt", "written_by", "added") if name in first}
+        words = {} if given["idea"] or given["prompt"] or not paper else {name: first[name] for name in _WORDS if name in first}
         said = [*given["asked_for"], *(given["settings"] if call.door == "page" else ())]
         asked = {**given, **words, "card": first["card"], "model": first["model"], "sheet": paper.id if paper else "", "asked_for": [], "settings": {**first["settings"], **mine.get(0, {})}}
         answer = drawing.draw(call, asked, [name for name in dict.fromkeys([*(held or ()), *said]) if name in mine.get(0, {}) or name in first["settings"]])

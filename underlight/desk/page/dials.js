@@ -9,6 +9,8 @@ const chosen = () => desk.card.models.find(other => other.id === model())
 
 /** What can be turned: the dials of the model, and the numbers of the card itself. */
 export const dials = () => [...(chosen()?.dials ?? []), ...desk.card.settings.filter(setting => setting.kind === 'number').map(setting => ({ ...setting, tested: setting.default }))]
+/** What is said or chosen on a card itself, such as the title of a poster. */
+export const said = () => desk.card.settings.filter(setting => setting.kind === 'words' || setting.kind === 'choice' && !setting.stands_for)
 export const switches = () => desk.card.settings.filter(setting => setting.kind === 'switch')
 export const presets = () => desk.card.settings.filter(setting => setting.stands_for && (setting.only_for ?? [model()]).includes(model()))
 
@@ -17,7 +19,7 @@ export function valueOf(name) {
   if (name in desk.touched) return desk.touched[name]
   const version = own(), since = turnedSince(version)
   if (name in since) return since[name].to
-  const tested = [...dials(), ...switches().map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
+  const tested = [...dials(), ...[...switches(), ...said()].map(({ id, default: tested }) => ({ id, tested }))].find(dial => dial.id === name)?.tested
   const goesAlong = version && (version.choice === model() || ['width', 'height', 'seed'].includes(name))
   return (goesAlong ? version.given_back?.[name] ?? version.settings[name] : undefined) ?? tested
 }

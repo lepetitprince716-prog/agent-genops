@@ -18,6 +18,7 @@ log = logging.getLogger("underlight")
 FOLDER = "cards"
 _USUAL = "workshop.sheet."
 _EVERY = 1.0
+_ALIAS = {"lora_strength": "strength"}
 
 
 @dataclass(frozen=True)
@@ -92,7 +93,7 @@ class OwnCard(shelf.Card):
             **{f"stage.{number}": _stage(stage, language) for number, stage in own.get("stages", {}).items()},
         }
         for knob, called in own.get("called", {}).items():
-            said[f"knob.{knob}"] = said[knob] = plain(_knob(called, language))
+            said[f"knob.{knob}"] = said[knob] = plain(named(called, language))
         return {f"card.{self.id}.{key}": text for key, text in said.items()}
 
 
@@ -128,11 +129,12 @@ def _longer(said: list[Any], value: str) -> list[Any] | None:
     return None
 
 
-def _knob(called: dict[str, str], language: str) -> str:
+def named(called: dict[str, str], language: str) -> str:
+    """What a setting is called: as the person said, by its real name in their language, or as its node has it."""
     if called.get("said"):
         return called["said"]
     known, name = texts.load(language), called["is"]
-    usual = next((known[key] for key in (f"cards.dial.{name}", f"workshop.knob.{name}") if key in known), name)
+    usual = next((known[key] for key in (f"cards.dial.{_ALIAS.get(name, name)}", f"workshop.knob.{name}") if key in known), name)
     return f"{usual} ({called['of']})" if called.get("of") else usual
 
 

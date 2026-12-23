@@ -20,7 +20,7 @@ _SIZE = ("width", "height")
 _SHAPES = {"wide": 1.5, "square": 1.0, "tall": 2 / 3, "16:9": 16 / 9, "9:16": 9 / 16}
 
 
-def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: list[str], called: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
+def build(work: Work, id: str, name: str, promise: str, lies_in: str, outside: list[str], called: dict[str, str]) -> tuple[dict[str, Any], dict[str, Any]]:
     """The card and its graph. Nothing is written yet."""
     graph, work = _saving(work)
     wiring = work.wiring
@@ -36,7 +36,7 @@ def build(work: Work, id: str, name: str, promise: str, envelope: str, outside: 
     graph = {part[node]: _node(work, node, part) for node in work.graph}
     laid = _sheet(work, part, chosen, bind, files)
     card = {
-        "id": id, "envelope": envelope if envelope in shelf.ENVELOPES else _envelope(work, takes), "takes": takes, "gives": work.gives,
+        "id": id, "envelope": lies_in if lies_in in shelf.ENVELOPES else envelope(work), "takes": takes, "gives": work.gives,
         "controls": controls(chosen, bool(rolled)),
         "choices": [{"id": "own", "graph": "graph.json", "model": "", "writing": "own" if words else "", "dials": dials(chosen)}],
         "own": {
@@ -115,7 +115,9 @@ def _takes(work: Work, words: bool) -> tuple[dict[str, str], dict[str, Place]]:
     return takes, files
 
 
-def _envelope(work: Work, takes: dict[str, str]) -> str:
+def envelope(work: Work) -> str:
+    """Where a card like this would be looked for."""
+    takes, _ = _takes(work, bool(work.words[0]))
     if work.gives == "clip":
         return "move"
     if work.gives == "model":

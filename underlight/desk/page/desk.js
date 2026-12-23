@@ -12,6 +12,7 @@ import './work.js'
 import './tasks.js'
 import './drawer.js'
 import './training/mount.js'
+import './workshop/mount.js'
 import { relight } from './light.js'
 import { drawPens } from './pens.js'
 
@@ -66,6 +67,8 @@ async function askQuestions() {
   if (answer.ok) desk.questions = answer.result.requests
   show()
 }
+
+desk.learnCards = learnCards
 
 hear('open', () => { if (desk.closed || !desk.opened) open() })
 hear('close', () => { desk.closed = true; show() })

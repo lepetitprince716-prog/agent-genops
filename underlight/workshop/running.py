@@ -109,7 +109,9 @@ def _go(call: Call, sheet: str, run: dict[str, Any]) -> None:
     jobs.expect(sheet, True)
     try:
         with alone():
-            answer = drawing.draw(call, {"idea": step.get("idea", ""), "prompt": step.get("prompt", ""), "added": step.get("added", ""), "written_by": step.get("written_by", ""), "card": step["card"], "model": step["model"], "settings": {**step["settings"], **more}, "sheet": sheet}, ())
+            said = sheets.read(call, sheet).version(run["version"])
+            words = {name: step.get(name, "") if step.get("idea") else getattr(said, name) for name in ("idea", "prompt", "added", "written_by")}
+            answer = drawing.draw(call, {**words, "card": step["card"], "model": step["model"], "settings": {**step["settings"], **more}, "sheet": sheet}, ())
         _keep(call, sheet, {**run, "version": answer.result["version"]})
         events.tell("steps", sheet=sheet, steps=told(call, sheet))
     except Exception as error:

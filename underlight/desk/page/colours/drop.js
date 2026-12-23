@@ -4,7 +4,7 @@ import { desk, show } from '../state.js'
 import { act, lift } from '../actions.js'
 
 /** A file from outside becomes a sheet: dropped anywhere, pasted, or chosen with the button. A drawing on paper is taken off its paper. */
-const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp'
+const TAKEN = '.png,.jpg,.jpeg,.webp,.tif,.tiff,.psd,.bmp,.json'
 const chosen = h('input', { type: 'file', accept: TAKEN, hidden: true, onchange: () => { bring(chosen.files[0]); chosen.value = '' } })
 const sign = h('p', { class: 'dropping', role: 'status', hidden: true })
 document.body.append(chosen, sign)
@@ -12,7 +12,7 @@ document.body.append(chosen, sign)
 let bringing = false, deep = 0
 
 async function bring(file) {
-  if (!file || bringing || desk.closed) return
+  if (!file || bringing || desk.closed || await desk.workflows?.bring(file)) return
   bringing = true
   tell('colours.bringing')
   try {
@@ -24,6 +24,7 @@ async function bring(file) {
     const { subfolder, name } = answer.ok ? await answer.json() : {}
     const brought = await act('bring_drawing', { file: name ? `${subfolder}/${name}` : file.name, title: file.name.replace(/\.\w+$/, '') })
     if (brought) await lift(brought.sheet)
+    if (brought) desk.workflows?.carries(file, `${subfolder}/${name}`, brought.sheet)
   } catch {
     desk.closed = true
     show()

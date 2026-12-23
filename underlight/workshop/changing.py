@@ -33,9 +33,9 @@ class Draft:
         number = 1 + max((int(path.stem) for path in pile.glob("*.json")), default=0)
         now = Draft(self.call, self.before)
         places.write(pile / f"{number:04}.json", json.dumps({"card": now.card, "graph": now.graph}, ensure_ascii=False))
-        self._write()
+        self.write()
 
-    def _write(self) -> None:
+    def write(self) -> None:
         if self.graph:
             places.write(self.folder / "graphs" / "graph.json", plainly(self.graph))
         places.write(self.folder / "card.json", plainly(self.card))
@@ -46,7 +46,7 @@ class Draft:
             return False
         kept = places.read(pile[-1])
         self.card, self.graph = kept["card"], kept["graph"]
-        self._write()
+        self.write()
         pile[-1].replace(pile[-1].with_suffix(".undone"))
         return True
 

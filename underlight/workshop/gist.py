@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 from .knobs import Knob
+from .own_card import named
 from .work import Work
 
 _SHOWN = 26
@@ -67,6 +69,12 @@ def _line(knob: Knob) -> str:
     return f"- {knob.id}: {value}, {reach}, {where}" + (f" ({knob.of})" if knob.of else "")
 
 
+def _to_a_person(knobs: list[Knob]) -> list[Knob]:
+    """Width and height are one to a person."""
+    height = next((knob.value for knob in knobs if knob.id == "height"), "")
+    return [replace(knob, value=f"{knob.value} × {height}") if knob.id == "width" and height else knob for knob in knobs if knob.id != "height"]
+
+
 def _called(work: Work, name: str) -> str:
     title = work.wiring.title(name)
     return f" ({_short(title, 40)})" if title else ""
@@ -77,7 +85,7 @@ def _short(words: str, most: int = _WORDS) -> str:
     return words if len(words) <= most else words[:most].rsplit(" ", 1)[0] + " ..."
 
 
-def facts(work: Work) -> dict[str, Any]:
+def facts(work: Work, language: str) -> dict[str, Any]:
     """The same for a page: what it takes and gives, what it needs, and what can be turned."""
     wanted, _ = work.words
     return {
@@ -85,6 +93,6 @@ def facts(work: Work) -> dict[str, Any]:
         "takes": [*(["words"] if wanted else []), *(kind for _, _, kind in work.media)], "gives": work.gives, "words": [str(work.graph[name]["inputs"][port]) for name, port in wanted[:1]],
         "models": [{"file": one.file, "here": bool(one.here), "as": one.here if one.here != one.file else "", "size": one.size, "bundle": one.bundle, "page": one.page, "like": one.like} for one in work.needs.models],
         "packs": [{"name": one.name, "offer": one.offer, "page": one.page, "nodes": one.nodes} for one in work.needs.packs], "packs_here": work.needs.here,
-        "knobs": [{"id": one.id, "base": one.base, "of": one.of, "kind": one.kind, "value": one.value, "worth": one.worth} for one in work.knobs],
+        "knobs": [{"id": one.id, "name": named({"is": one.base, "of": one.of}, language), "value": one.value} for one in _to_a_person(work.knobs)],
         "doubtful": sorted({work.wiring.shown(name) for name in work.doubtful}),
     }
