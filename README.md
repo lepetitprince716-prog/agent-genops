@@ -30,24 +30,24 @@ Everything was measured on an RTX 5080, where a picture takes about 2 seconds wi
 ## What you can do today
 
 - Say what you want to see and get a finished picture. Each new try stays on the same sheet, with its words and settings.
-- Circle one place and say what should be there. Everything outside the circle stays exactly as it was.
+- Circle one place and say what should be there. Only the thing you circled changes; the rest of the picture stays as it was.
 - Hold a lamp over a picture. Light and shade change; lines and colours stay.
 - Put a title, a time and a place on it. The desk proposes three posters, set in real fonts, so no letter comes out wrong.
 - Find your models, styles and old pictures in drawers, and see whether a style fits before you put it on.
 - Open a picture as a ComfyUI graph with a tidy layout, and go on from there.
 - Ask what is wrong when ComfyUI does not start or a picture fails. The doctor names the cause and repairs what it can.
 
-Teaching a model a style from your own pictures works too, but is still on trial. The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
+Teaching a model a style from your own pictures is built, but nobody has run it to the end yet. The desk speaks English, 简体中文, 繁體中文, 日本語 and 한국어.
 
-The desk can connect Claude, Codex, Cursor, Gemini CLI, Trae, Cherry Studio and others for you. With an AI on a website, copy the note the desk writes and paste its answer back. You can also write the words yourself.
+The desk can connect Claude, Codex, Cursor, Gemini CLI, Trae and others for you. For Cherry Studio and other programs it writes the lines that you paste there. With an AI on a website, copy the note the desk writes and paste its answer back. You can also write the words yourself.
 
 ## What leaves your computer
 
-Drawing happens on your computer, and pictures stay there. What you write to your AI goes to the company behind it, and so does every picture it looks at. The desk itself goes online to download what you agreed to, and to look up node packs.
+Drawing happens on your computer, and pictures stay there. What you write to your AI goes to the company behind it, and so does every picture it looks at. The desk itself goes online to download what you agreed to, and to look up node packs. The NovelAI add-on is the exception: it is off until you switch it on, and then it sends your words to NovelAI, which draws the picture and charges for it.
 
 ## What it costs
 
-The desk and ComfyUI are free, and no picture costs anything. Your AI costs what it costs you now. Each model has terms of its own, and some do not allow every commercial use; the desk shows them before the download.
+The desk and ComfyUI are free, and so is every picture drawn on your computer. Your AI costs what it costs you now. Each model has terms of its own, and some do not allow every commercial use; the desk shows them before the download.
 
 ## Getting rid of it
 

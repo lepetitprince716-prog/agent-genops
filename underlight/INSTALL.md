@@ -15,7 +15,7 @@ C:/Windows/System32/tar.exe -xf underlight.zip
 
 If your commands may not reach the network or write outside your own folder, ask the person to allow it.
 
-From here on `INSTALLER` stands for the full path of `agent-genops-main\underlight\setup\windows\underlight.ps1` in that folder. In the smaller zip from the release page it is `underlight-sketchiii\setup\windows\underlight.ps1`.
+From here on `INSTALLER` stands for the full path of `agent-genops-main\underlight\setup\windows\underlight.ps1` in that folder.
 
 Every command ends with 0 when it worked. Otherwise the last lines say what is wrong and what helps; read them to the person.
 

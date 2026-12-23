@@ -175,6 +175,10 @@ own, and the desk follows them. The places are written in
 What ComfyUI and node packs of your own ask for is up to them. What you write to an AI, and every picture
 it looks at, goes to the company behind that AI.
 
+The add-ons in [`addons/`](addons/) are off until you switch one on. The NovelAI one draws on NovelAI's
+computers: when you press its button, your words, your settings and your NovelAI key go to image.novelai.net,
+and NovelAI charges your account. The Midjourney one sends nothing: you copy the words and paste them there.
+
 ## If something leaks
 
 Assume a pushed secret is already copied. Revoke or rotate it first, then remove it from the
@@ -269,6 +273,10 @@ github.com、huggingface.co、modelscope.cn 和 civitai.com 会把下载转到�
 [`pins.json`](underlight/training/trainers/pins.json) 里。
 
 ComfyUI 和你自己装的节点包会要什么，由它们决定。你写给 AI 的话和它看过的图片，会到提供这个 AI 的公司那里。
+
+[`addons/`](addons/) 里的附加件平时都关着，要你自己打开。NovelAI 附加件在 NovelAI 的电脑上画图：你按下它的按钮，
+你写的话、设置和你的 NovelAI 密钥就会发到 image.novelai.net，费用由 NovelAI 从你的账号里扣。Midjourney 附加件
+什么都不发：话由你复制，自己粘到那边。
 
 ### 万一泄露了
 
