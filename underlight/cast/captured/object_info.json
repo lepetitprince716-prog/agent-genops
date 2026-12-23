@@ -751,11 +751,11 @@
     "megapixels": [
      "FLOAT",
      {
-      "tooltip": "The size this model looks at best.",
+      "tooltip": "The size this model looks at best. Small, 0.09, gives its colours and none of its things.",
       "default": 1.0,
-      "min": 0.25,
+      "min": 0.05,
       "max": 4.0,
-      "step": 0.05
+      "step": 0.01
      }
     ]
    }

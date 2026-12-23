@@ -70,7 +70,7 @@ class Areas:
 
     def divided(self, cover: np.ndarray, lines: Sequence[Line]) -> Areas:
         """Divided along lines that close an open outline. New areas are numbered on and begin with the colour they had."""
-        labels, came = parted(self.labels, _strong(cover), lines)
+        labels, came = parted(self.labels, strong(cover), lines)
         return Areas(labels, np.concatenate([self.colours, self.colours[list(came.values())]])) if came else self
 
 
@@ -90,14 +90,14 @@ def work_shape(shape: tuple[int, ...]) -> tuple[int, int]:
 def find_areas(marks: np.ndarray, guide: np.ndarray | None = None, palette: np.ndarray | None = None, gap: float | None = None) -> Areas:
     """The areas between the lines of `marks` (RGBA), white, or coloured as `guide` is and divided where its colours meet."""
     shape = work_shape(marks.shape)
-    cover = _strong(_sized(marks[..., 3], shape))
+    cover = strong(sized(marks[..., 3], shape))
     unit = max(float(np.sqrt(shape[0] * shape[1])) / 1024, 0.5)
     labels = regions(cover, gap)
     if guide is None:
         if gap is None:
             labels = opened(labels, cover, unit)
         return Areas(_without_specks(labels, cover, 4 * _SPECK * unit**2, None), np.full((labels.max() + 1, 3), 255, np.uint8)).tidy()
-    guide = np.stack([_sized(guide[..., channel], shape) for channel in range(3)], -1)
+    guide = np.stack([sized(guide[..., channel], shape) for channel in range(3)], -1)
     flat = paint(split(labels, guide, cover), guide, palette, lines=cover)
     return _by_colour(np.rint(flat * 255).astype(np.uint8), cover, unit)
 
@@ -125,13 +125,13 @@ def enlarged(labels: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     return out
 
 
-def _sized(plane: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+def sized(plane: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     if plane.shape == shape:
         return plane
     return np.asarray(Image.fromarray(np.ascontiguousarray(plane, np.float32)).resize(shape[::-1], Image.Resampling.HAMMING), np.float32).clip(0, 1)
 
 
-def _strong(cover: np.ndarray) -> np.ndarray:
+def strong(cover: np.ndarray) -> np.ndarray:
     """Pale pencil closes an area just as ink does."""
     drawn = cover[cover > 0.08]
     if not drawn.size:

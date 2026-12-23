@@ -6,9 +6,9 @@ const SHOWN = 9, MINE = 6
  * The second picture beside a drawing: a place to lay it, its colours under it, and the button that hands them over.
  *
  * `chosen` is `{ ref, address }` or null, `mine` the pictures on the desk as `{ ref, address, title }`, `lay(file)` answers `{ ref, address }`,
- * `chose(one)` keeps the choice, `go(ref)` colours the drawing. `done` when the drawing has its colours already.
+ * `chose(one)` keeps the choice, `go(ref, ground)` colours the drawing; `ground` leaves a painted background on its empty paper. `done` when the drawing has its colours already.
  */
-export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) {
+export function beside({ chosen, mine, lay, chose, go, away, done, ground = false, say, told }) {
   const element = document.createElement('section')
   element.className = 'beside'
   element.innerHTML = `
@@ -17,10 +17,11 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
     <input type="file" accept="image/*" hidden>
     <div class="drops" role="img"></div>
     <div class="mine" role="group"></div>
+    <label class="ground" hidden><input type="checkbox"><span></span></label>
     <button type="button" class="go" disabled></button>
     <button type="button" class="back"></button>`
   const $ = id => element.querySelector(id)
-  const image = $('img'), place = $('.place'), file = $('input'), button = $('.go')
+  const image = $('img'), place = $('.place'), file = $('input[type=file]'), button = $('.go'), painted = $('.ground input')
   let now = null, open = false
   $('h3').textContent = say('colours.like.title')
   place.querySelector('span').textContent = say('colours.like.place')
@@ -28,12 +29,15 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
   button.textContent = say(done ? 'colours.like.again' : 'colours.like.go')
   $('.mine').setAttribute('aria-label', say('colours.like.mine'))
   $('.drops').setAttribute('aria-label', say('colours.chart'))
+  $('.ground span').textContent = say('colours.like.ground')
+  painted.checked = ground
+  painted.onchange = () => may()
   offer()
   place.onclick = () => file.click()
   file.onchange = () => { bring(file.files[0]); file.value = '' }
   button.onclick = async () => {
     button.disabled = true
-    await go(now.ref)
+    await go(now.ref, painted.checked)
     if (element.isConnected) may()
   }
 
@@ -52,7 +56,8 @@ export function beside({ chosen, mine, lay, chose, go, away, done, say, told }) 
 
   const may = () => {
     button.disabled = !open || !now
-    button.hidden = done && (!now || now.ref === chosen?.ref)
+    button.hidden = done && (!now || now.ref === chosen?.ref && painted.checked === ground)
+    $('.ground').hidden = !now
   }
 
   async function show(one, fresh) {

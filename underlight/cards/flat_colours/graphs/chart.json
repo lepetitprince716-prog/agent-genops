@@ -118,7 +118,8 @@
    "shadow": false,
    "palette": "",
    "areas": "",
-   "colours": "{}"
+   "colours": "{}",
+   "ground": true
   }
  },
  "save": {

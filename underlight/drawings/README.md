@@ -27,6 +27,7 @@ The page part is `desk/page/colours/`; `beside.js` is the second picture whose c
 - Anima reads only English. The line patch wants dark lines on white; the other way round it paints a night.
 - Lines that close an outline are kept in the file of the areas. They all count together, since a figure may be open in two places.
 - `layers_file` writes the PSD when somebody saves before it is there.
+- The other picture goes in at 0.09 megapixels. At 1 its people and flowers came into the figures, at 0.09 only onto empty paper, which `flats/paper.py` gives one colour unless `ground` is on. Cut into tiles it left patches.
 - After another picture the colours stay as the model chose them. Moving each area to the nearest main colour of that picture was tried: from 0.05 in OKLab on faces turned grey and pale stone turned pink, below that it changed nothing worth seeing.
 - Areas are found once per version. When `find_areas` changes, old versions keep their old areas.
 

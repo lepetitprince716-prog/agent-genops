@@ -17,6 +17,9 @@
    "shadow": [
     "flats.shadow"
    ],
+   "ground": [
+    "flats.ground"
+   ],
    "colours": [
     "flats.colours"
    ]
@@ -136,6 +139,10 @@
     },
     "show": [
      {
+      "control": "ground",
+      "label": "ground"
+     },
+     {
       "control": "shadow",
       "label": "shadow"
      },
@@ -206,7 +213,7 @@
   "class_type": "UnderlightExample",
   "inputs": {
    "picture": "",
-   "megapixels": 1.0
+   "megapixels": 0.09
   }
  },
  "asked": {
@@ -424,7 +431,8 @@
    "coloured": [
     "develop",
     0
-   ]
+   ],
+   "ground": false
   }
  },
  "save": {

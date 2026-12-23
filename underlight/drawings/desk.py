@@ -230,7 +230,7 @@ def _keep(call: Call, paper: sheets.Sheet, under: sheets.Version, path: Path, ar
     pieces = (sheets.Piece(name), _piece(call, files.clear_beside(target)))
     settings = {
         "drawing": before.get("drawing", under.id), "areas": f"{kept.beside(path, kept.AREAS).relative_to(call.places.output.resolve()).as_posix()} [output]",
-        "colours": json.dumps(new), "shadow": laid.shaded, **({"like": before["like"]} if before.get("like") else {}),
+        "colours": json.dumps(new), "shadow": laid.shaded, **{name: before[name] for name in ("like", "ground") if before.get(name)},
     }
     made = sheets.add(
         call, paper.id, card=CARD, choice="chart", idea=idea, settings=settings, touched=("colours",) if call.door == "page" else (),

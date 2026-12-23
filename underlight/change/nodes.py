@@ -56,7 +56,7 @@ class Example(io.ComfyNode):
             category="Underlight",
             inputs=[
                 io.String.Input("picture", default="", tooltip="A picture in ComfyUI's input folder, or one of its output folder with [output] behind its name. Empty: none."),
-                io.Float.Input("megapixels", default=1.0, min=0.25, max=4.0, step=0.05, tooltip="The size this model looks at best."),
+                io.Float.Input("megapixels", default=1.0, min=0.05, max=4.0, step=0.01, tooltip="The size this model looks at best. Small, 0.09, gives its colours and none of its things."),
             ],
             outputs=[io.Image.Output("example", display_name="picture")],
         )

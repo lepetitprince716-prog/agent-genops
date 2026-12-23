@@ -201,6 +201,17 @@ class OnTheDesk(unittest.TestCase):
         self.assertIn(paper.id, given["LoadImage"]["image"])
         version = sheets.read(self.call, paper.id).version()
         self.assertEqual((version.card, version.choice), ("flat_colours", "picture"))
+        self.assertLess(given["UnderlightExample"]["megapixels"], 0.1, "larger, and its people and flowers come into the figure")
+        self.assertIs(given["UnderlightFlats"]["ground"], False)
+
+    def test_a_painted_background_stays_when_it_is_wanted_and_always_after_words(self) -> None:
+        paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")
+        with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):
+            making.make(self.call, card="flat_colours", model="picture", sheet=paper.id, settings={"like": other.id, "ground": True})
+            making.make(self.call, "a red house, blue sky", card="flat_colours", model="words", sheet=paper.id)
+        for call in start.call_args_list:
+            flats, = (node["inputs"] for node in call.args[1].values() if node["class_type"] == "UnderlightFlats")
+            self.assertIs(flats["ground"], True)
 
     def test_words_never_become_a_picture_to_look_at(self) -> None:
         paper = self.bring(house())

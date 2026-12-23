@@ -28,11 +28,11 @@ function otherPicture(version, sheet) {
   const used = version.settings?.like
   const mine = desk.sheets.filter(one => one.id !== sheet && one.picture && one.file).slice(0, LOOKED_AT).map(one => ({ ref: one.id, address: pictureAt(nameOf(one.id, one.picture), one.file, 320), title: one.title }))
   return {
-    mine, lay: laid, chosen: chosen.get(sheet) ?? (used ? { ref: used, address: address(used) } : null), done: version.card === FLATS && Boolean(used),
+    mine, lay: laid, chosen: chosen.get(sheet) ?? (used ? { ref: used, address: address(used) } : null), done: version.card === FLATS && Boolean(used), ground: Boolean(version.settings?.ground),
     chose: one => chosen.set(sheet, one),
-    async go(like) {
+    async go(like, ground) {
       const back = desk.entry
-      await sendOrKeep('draw', { idea: '', card: FLATS, model: 'picture', sheet, settings: { like } })
+      await sendOrKeep('draw', { idea: '', card: FLATS, model: 'picture', sheet, settings: { like, ground } })
       if (!desk.trouble) desk.hand = back
     }
   }

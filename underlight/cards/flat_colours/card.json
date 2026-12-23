@@ -25,6 +25,14 @@
    "default": false
   },
   {
+   "id": "ground",
+   "kind": "switch",
+   "default": false,
+   "only_for": [
+    "picture"
+   ]
+  },
+  {
    "id": "seed",
    "kind": "seed"
   }

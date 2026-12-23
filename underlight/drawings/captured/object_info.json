@@ -334,6 +334,13 @@
      {
       "tooltip": "The drawing as a model coloured it."
      }
+    ],
+    "ground": [
+     "BOOLEAN",
+     {
+      "tooltip": "Keep what the model painted on empty paper. Off: empty paper gets one colour, the one it has there most often.",
+      "default": true
+     }
     ]
    }
   },
@@ -346,7 +353,8 @@
     "colours"
    ],
    "optional": [
-    "coloured"
+    "coloured",
+    "ground"
    ]
   },
   "is_input_list": false,
