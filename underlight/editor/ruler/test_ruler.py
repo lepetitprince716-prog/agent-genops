@@ -81,7 +81,7 @@ class Judge(unittest.TestCase):
         self.assertEqual(judge.ground_of(shot), (255, 255, 255))
 
     def test_text_nobody_could_look_at_has_no_contrast(self):
-        found, places = self.level(texts=[text(shot=None, screen=None)])
+        found, places = self.level(texts=[text(shot=None)])
         self.assertIsNone(found["contrast"].value)
         self.assertEqual(places["contrast_not_seen"], 1)
 
