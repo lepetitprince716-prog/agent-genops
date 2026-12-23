@@ -39,6 +39,6 @@ export function coloursOver(version) {
     async keep(changed) {
       if (await act('colour_areas', { sheet, version: version.id, colours: changed })) holdColours('')
     },
-    words: ({ idea, strength }) => sendOrKeep('draw', { idea, card: FLATS, model: 'words', sheet, settings: { strength } })
+    words: ({ idea, strength, palette }) => sendOrKeep('draw', { idea, card: FLATS, model: 'words', sheet, settings: { strength, ...(palette && { palette }) } })
   })
 }

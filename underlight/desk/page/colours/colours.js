@@ -1,5 +1,6 @@
 import { ruler } from '../lamp/ruler.js'
 import { Areas } from './areas.js'
+import { coloursOf } from './palette.js'
 
 const css = new URL('colours.css', import.meta.url).href
 const FIRST = ['#f7e3d0', '#e8b89a', '#8a5a3c', '#3d3230', '#c8402f', '#e9a23b', '#f3e2a0', '#7fa468', '#5d9fb0', '#2f4b78', '#b58bb0', '#d9d6cf']
@@ -9,8 +10,8 @@ const SHOWN = 24
  * The colours under a drawing, to be changed by hand. Returns an element to put where the picture was.
  *
  * `open()` answers `{ areas, lines, shade, colours }`: addresses of the areas, the lines and the shadows, and the colour of each area.
- * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength })` when a model is to
- * colour the drawing, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time.
+ * No answer closes it again. `keep(colours)` is called with what the person changed, `words({ idea, strength, palette })` when a model is to
+ * colour the drawing, with `palette` when only the colours of another picture may be used, `away()` when the colours are put away. `strength` is how closely the model followed the lines last time.
  */
 export function colours({ shape, open, keep, words, away, say, idea = '', strength = 1 }) {
   const host = document.createElement('div')
@@ -23,7 +24,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
         <div class="chart" role="radiogroup"></div>
         <div class="tools">
           <label class="mix"><input type="color" id="mix"><span></span></label>
-          <button type="button" id="more"></button><button type="button" id="pick" aria-pressed="false"></button><button type="button" id="undo" disabled></button>
+          <button type="button" id="more"></button><button type="button" id="pick" aria-pressed="false"></button><button type="button" id="from" aria-pressed="false"></button><input type="file" id="picture" accept="image/*" hidden><button type="button" id="undo" disabled></button>
           <span class="end"><button type="button" id="away"></button><button type="button" id="keep" disabled></button></span>
         </div>
         <form class="ask"><label for="idea"></label><div class="line"><textarea id="idea" rows="1" maxlength="1200"></textarea><button id="go" disabled></button></div></form>
@@ -34,14 +35,14 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   stage.style.setProperty('--shape', shape)
   stage.setAttribute('aria-label', say('colours.stage'))
   chart.setAttribute('aria-label', say('colours.chart'))
-  for (const [id, key] of [['.mix span', 'mix'], ['#more', 'more'], ['#pick', 'pick'], ['#undo', 'undo'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
+  for (const [id, key] of [['.mix span', 'mix'], ['#more', 'more'], ['#pick', 'pick'], ['#from', 'from'], ['#undo', 'undo'], ['#away', 'away'], ['#keep', 'keep'], ['.ask > label', 'words'], ['#go', 'go']]) $(id).textContent = say(`colours.${key}`)
   let strict = strength
   const much = ruler({ name: say('colours.strength'), back: say('lamp.back'), low: 0, high: 1, turned: value => { strict = value } })
   much.set(strength, 1)
   $('.ask').append(much.element)
   idea_.value = idea
 
-  let areas = null, now = '', order = [], filling = null, gone = false
+  let areas = null, now = '', order = [], only = false, filling = null, gone = false
 
   function lay() {
     if (!order.includes(now)) order.unshift(now)
@@ -137,6 +138,23 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
   mix.onchange = () => { mixing = null }
   $('#more').onclick = () => { now = other(now); lay(); mix.focus(); mix.showPicker?.() }
   $('#pick').onclick = () => picking($('#pick').getAttribute('aria-pressed') !== 'true')
+  const keepTo = colours => {
+    only = Boolean(colours)
+    $('#from').setAttribute('aria-pressed', only)
+    tell(only ? 'colours.only' : '')
+  }
+  $('#from').onclick = () => { if (only) keepTo(null); else $('#picture').click() }
+  $('#picture').onchange = async event => {
+    const [file] = event.target.files
+    event.target.value = ''
+    const found = file && await coloursOf(file).catch(() => null)
+    if (gone || !file) return
+    if (!found?.length) return tell('colours.no_picture')
+    order = found
+    now = found[0]
+    keepTo(found)
+    lay()
+  }
   $('#undo').onclick = () => { areas.undo(); lay() }
   $('#away').onclick = () => away()
   $('#keep').onclick = () => {
@@ -149,7 +167,7 @@ export function colours({ shape, open, keep, words, away, say, idea = '', streng
     event.preventDefault()
     if (!idea_.value.trim()) return
     $('#go').disabled = true
-    Promise.resolve(words({ idea: idea_.value.trim(), strength: strict })).finally(() => { if (!gone) grow() })
+    Promise.resolve(words({ idea: idea_.value.trim(), strength: strict, palette: only && order })).finally(() => { if (!gone) grow() })
   }
   idea_.onkeydown = event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); $('.ask').requestSubmit() } }
 
