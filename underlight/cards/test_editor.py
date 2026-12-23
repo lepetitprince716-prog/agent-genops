@@ -69,29 +69,35 @@ class Editor(unittest.TestCase):
 
 
 STAGE = {
+    "page.js": "globalThis.document = globalThis.window = new EventTarget(); globalThis.setInterval = () => 0",
     "app.js": "export const app = { graph: null, canvas: { setDirty() {} }, extensionManager: { workflow: { openWorkflows: [] } }, loadGraphData: async document => { globalThis.lay(document) } }",
-    "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key",
+    "api.js": "export const api = new EventTarget()",
+    "hub.js": "export const asked = []\nexport const ask = async (name, given) => { asked.push([name, given]); return globalThis.answer(name, given) }\nexport const say = key => key, hear = () => {}",
     "moment.js": "export const showPicture = () => {}", "slip.js": "export const closeSlip = () => {}, copyLetter = () => {}, showSlip = () => {}",
-    "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act()", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
+    "table.js": "export const markOf = graph => graph?.extra.underlight, quietly = act => act(), front = () => globalThis.shown?.(), standing = act => { globalThis.stand = act }", "yellow.js": "export const markYellow = marks => { globalThis.yellow = marks.map(([, name]) => name) }",
 }
-"""What `sheet.js` stands on in ComfyUI's page, as little of it as it takes."""
+"""What `sheet.js` and `live.js` stand on in ComfyUI's page, as little of it as it takes."""
 SCENE = """
+import './page.js'
 import { app } from './app.js'
 import { asked } from './hub.js'
 import * as sheet from './sheet.js'
 const VALUES = { anima: { steps: 8, seed: 5 }, moss: { steps: 15, cfg: 3, seed: 5 } }
 globalThis.lay = document => {
   const settings = document.extra.underlight.settings
-  app.graph = { extra: document.extra, nodes: [{ id: 1, properties: { underlight: 'draw' }, widgets: Object.entries({ prompt: document.words, ...settings }).map(([name, value]) => ({ name, value })) }] }
+  app.graph = { extra: document.extra, nodes: [{ id: 1, properties: { underlight: 'draw' }, widgets: Object.entries({ prompt: document.words, ...settings }).map(([name, value]) => ({ name, value })), addWidget(type, name, value, callback) { const its = { name, value, callback }; this.widgets.push(its); return its } }] }
 }
 const top = { id: 'v1', choice: 'anima', prompt: 'a boat', touched: [], given_back: {}, settings: VALUES.anima, state: 'done' }
 globalThis.answer = (name, { sheet, version, model = 'anima', settings = {}, words = 'a boat' }) => {
   if (name === 'give_back') return { next_time: {} }
+  if (name === 'read_sheet') return { id: 'abcd', now: 'v1', turns: 2, versions: [top] }
   const free = { ...VALUES[model], ...top.given_back }, now = { ...free, ...settings }
   const underlight = { sheet, version, choice: model, settings: now, recipe: { bind: Object.fromEntries(['prompt', ...Object.keys(now)].map(each => [each, [`draw.${each}`]])) } }
   const touched = [...top.touched, ...Object.keys(settings).filter(each => settings[each] !== free[each])]
-  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
+  return { sheet, version, title: 'a boat', words, free, held: top.touched, touched, as_drawn: model === 'anima', on_top: true, turned: {}, turns: 1, outside: null, dials: Object.keys(now).filter(each => each !== 'seed'), presets: [], kinds: ['anima', 'moss'].map(id => ({ id, name: id, reads: [] })), document: { words, extra: { underlight } } }
 }
+globalThis.shown = () => app.graph
+const live = await import('./live.js'), opens = async (...given) => { await sheet.open(...given); await sheet.dress(); globalThis.stand([], 'open') }
 const kind = async model => { sheet.refresh(); await app.graph.nodes[0].widgets.find(each => each.name === 'underlight_kind').callback(model); await sheet.dress() }
 Object.defineProperty(globalThis, 'steps', { get: () => sheet.widget('steps').widget.value })
 """
@@ -106,15 +112,17 @@ class Turned(unittest.TestCase):
             Path(folder, "package.json").write_text('{"type": "module"}')
             for name, code in STAGE.items():
                 Path(folder, name).write_text(code)
-            Path(folder, "sheet.js").write_text(CODE["sheet.js"].replace("/scripts/app.js", "./app.js"), encoding="utf-8")
+            for name in ("sheet.js", "live.js"):
+                Path(folder, name).write_text(CODE[name].replace("/scripts/", "./").replace("/underlight/page/", "./"), encoding="utf-8")
+            shutil.copy(EDITOR.parent / "desk" / "page" / "hands.js", folder)
             Path(folder, "scene.js").write_text(SCENE + scene, encoding="utf-8")
             done = subprocess.run(["node", "scene.js"], cwd=folder, capture_output=True, text=True, timeout=60)
         self.assertEqual(done.stderr, "")
         return json.loads(done.stdout)
 
     def test_another_model_gets_only_what_the_person_turned(self):
-        change = "app.graph.nodes[0].addWidget = (type, name, value, callback) => { const its = { name, value, callback }; app.graph.nodes[0].widgets.push(its); return its }; await sheet.dress(); %s; await kind('moss').catch(() => {}); console.log(JSON.stringify([asked.at(-1)[1].settings, steps]))"
-        opened = "await sheet.open('abcd', 'v1');"
+        change = "await sheet.dress(); %s; await kind('moss').catch(() => {}); console.log(JSON.stringify([asked.at(-1)[1].settings, steps]))"
+        opened = "await sheet.open('abcd');"
         self.assertEqual(self.played(opened + change % ""), [{}, 15])
         self.assertEqual(self.played(opened + change % "sheet.put({ steps: 12 })"), [{"steps": 12}, 12])
 
@@ -125,11 +133,11 @@ class Turned(unittest.TestCase):
     def test_what_was_given_back_in_the_chat_is_no_longer_yellow(self):
         said = self.played("""
 top.touched = ['steps', 'seed']
-await sheet.open('abcd', 'v1')
+await opens('abcd', 'v1')
 sheet.refresh()
 const before = yellow
 top.touched = ['seed']
-await sheet.follow({ id: 'abcd', now: 'v1', versions: [top] })
+await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [top] })
 console.log(JSON.stringify([before, steps, yellow]))""")
         self.assertEqual(said, [["steps", "seed"], 8, ["seed"]])
 
@@ -147,8 +155,8 @@ console.log(JSON.stringify([asked.at(-1)[1], sheet.facts().dials, yellow]))""")
 
     def test_a_picture_that_is_finished_arrives_though_nothing_else_is_new(self):
         said = self.played("""
-await sheet.open('abcd', 'v1')
-await sheet.follow({ id: 'abcd', now: 'v1', versions: [{ ...top, picture: 'underlight/one.png' }] })
+await opens('abcd', 'v1')
+await live.follow({ id: 'abcd', now: 'v1', turns: 1, versions: [{ ...top, picture: 'underlight/one.png' }] })
 console.log(JSON.stringify(app.graph.extra.underlight.shown))""")
         self.assertEqual(said, {"filename": "one.png", "subfolder": "underlight", "type": "output"})
 

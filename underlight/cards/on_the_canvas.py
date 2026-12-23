@@ -28,7 +28,7 @@ def lay_sheet(
     paper = _paper(call, sheet, version, empty_for)
     drawn = paper.version(version)
     card = shelf.card(drawn.card)
-    choice = card.choice(model or drawn.choice)
+    choice = card.choice(model or drawn.turned.get("model", {}).get("to") or drawn.choice)
     changed = bool(model or settings or words or drawn.given_back or paper.outside is not None)
     before = holding.before(replace(paper, now=drawn.id), card, as_drawn=True)
     kept = holding.carried(before, card, choice, True) if before else {}

@@ -65,6 +65,18 @@
 .ul-values .ul-mine { padding: 0 6px; margin: 0 -6px; border-radius: 2px; background: var(--ul-yellow); color: var(--ul-youink); }
 
 .ul-foot { padding: 16px 0 14px; display: flex; flex-direction: column; gap: 12px; }
+.lg-node [data-widget-type=underlight]:has(.ul-why) { order: 8; }
+.lg-node [data-widget-type=underlight]:has(.ul-empty) { display: none !important; }
+.ul-why { padding-top: 8px; font-size: 15px; }
+.ul-why p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; }
+.ul-why b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.ul-why span { color: var(--muted-foreground); }
+.ul-why .ul-row { min-height: 0; }
+.ul-at-once { display: flex; margin-left: auto; }
+.ul-hand .ul-at-once .ul-opt { height: 36px; justify-content: center; padding: 0 14px; }
+.ul-hand .ul-at-once .ul-pick span { color: var(--node-foreground); }
+.ul-usual { border-bottom: 2px solid var(--ul-mark) !important; }
+
 .ul-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
 .ul-shapes { display: flex; flex: 0 1 auto; margin-left: -10px; }
 .ul-hand .ul-opt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 0 auto; min-width: 60px; height: 60px; padding: 0 9px 5px; font-size: 15px; line-height: 20px; color: var(--muted-foreground); white-space: nowrap; }

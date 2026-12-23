@@ -36,7 +36,7 @@ export function hands({ send, changed }) {
   function take(told, answered = false) {
     if (told.sheet !== news.sheet) mine.clear(), waiting = {}, rulers = [], clearTimeout(clock), clock = 0
     else if (told.turns < news.turns) return false
-    news = { sheet: told.sheet, version: told.version, turned: told.turned, outside: told.outside ?? null, turns: told.turns }
+    news = { sheet: told.sheet, version: told.version, turned: told.turned ?? {}, outside: told.outside ?? null, turns: told.turns }
     changed(answered)
     return true
   }

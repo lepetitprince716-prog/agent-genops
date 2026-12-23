@@ -135,12 +135,12 @@ def _read_more() -> Operation:
 
 def _do_more() -> Operation:
     about = (
-        "Do what no other tool here does. turn_values(settings, rulers) sets values and lays out rulers without drawing, try_values(setting, values) draws up to five values of one setting side by side, pick_one(number) goes on with the one the person chose, "
-        "give_back(settings) frees what the person held, draw_again draws what was lost, bring_picture(file) takes one from a file. NEXT and REPAIR lines say when and how."
+        "Do what no other tool here does. turn_values(settings, rulers) sets values and lays out rulers undrawn, try_values(setting, values) draws up to five side by side, pick_one(number) goes on with one, "
+        "give_back(settings) frees what the person held, draw_again draws what was lost, bring_picture(file) takes one from a file. NEXT and REPAIR say when and how."
     )
     return _tool("do_more", about, {
         "what": {"type": "string", "description": f"One of {', '.join(steps_alone())}; or a step that read_more names for {' or '.join(JOBS)}."},
-        "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values, {"settings": ["cfg"]} for give_back.'},
+        "with": {"type": "object", "description": 'What the step takes, by name: {"setting": "cfg", "values": [2, 3, 4]} for try_values.'},
     }, writes=True)
 
 

@@ -190,7 +190,14 @@ option { background: var(--lit); color: var(--ink) }
   .dials .wraps .act, .dials .said { font-size: 14px }
   .ways { gap: 14px }
 }
-.why { grid-column: 2; margin: 2px 0 0; font-size: 14px; color: var(--soft) }
-.why b { font-weight: 600 }
-.why span { display: block }
-.at-once { width: 100%; order: 2; justify-content: center }
+.why { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
+.why span { margin-inline-start: 10px }
+.dial:has(.why) { height: 78px }
+.dial .why { position: absolute; left: 0; right: 0; bottom: 0; display: block }
+.dial:has(.why) .ruler { bottom: 28px }
+.list:has(.why) { flex-wrap: wrap }
+.list .why { flex: 0 0 100% }
+.at-once { display: flex; gap: 4px; margin-inline-start: auto; align-items: center }
+.at-once .opt { height: 38px; min-width: 0; padding: 9px 12px }
+.at-once input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
+.at-once ~ .key { margin-left: 0 }

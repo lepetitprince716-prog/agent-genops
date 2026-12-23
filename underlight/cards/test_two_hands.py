@@ -72,7 +72,7 @@ class Turning(TwoHands):
         self.by_ai(sheet, settings={"cfg": 2}, why="less gloss")
         self.by_hand(sheet, cfg=5)
         told = turning.give_back(self.page, ["cfg"], sheet).result
-        self.assertEqual((told["next_time"], told["still_held"], self.pending(sheet)), ({"cfg": 2}, [], {"cfg": (3, 2, "Claude")}))
+        self.assertEqual((told["now"], told["still_held"], self.pending(sheet)), ({"cfg": 2}, [], {"cfg": (3, 2, "Claude")}))
         self.by_hand(sheet, cfg=3)
         self.assertEqual((self.pending(sheet), sheets.held_by(self.top(sheet))), ({"cfg": (3, 3, "person")}, ["cfg"]))
 

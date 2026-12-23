@@ -3,7 +3,6 @@ import { api } from '/scripts/api.js'
 import { hands } from '/underlight/page/hands.js'
 import { ask, hear } from './hub.js'
 import { showPicture } from './moment.js'
-import { look } from './said.js'
 import { current, facts, keep, open, refresh, widget } from './sheet.js'
 import { front, quietly, standing } from './table.js'
 
@@ -20,7 +19,7 @@ const table = hands({
   changed: answered => show(answered),
   async send(message) {
     try {
-      return await ask('turn_by_hand', { ...message, card: current()?.card ?? '' })
+      return await ask('turn_by_hand', { ...message, card: current()?.card ?? '', exactly: true })
     } catch (error) {
       return error.trouble ? { refused: error.trouble } : null
     }

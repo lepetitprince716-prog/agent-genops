@@ -4,7 +4,7 @@ import { desk, drawnFromWords, followTop, listenToHand, show, top, turnedSince }
 import { act, lift } from './actions.js'
 import { dials, valueOf } from './dials.js'
 
-const PERSON = 'person', STEPS = 50
+const PERSON = 'person', STEPS = 50, IN_HAND = ['hand', 'connecting', 'slipOn', 'lampOn', 'lettersOn', 'coloursOn', 'linesOn', 'savingOn']
 const acts = new Set(), steps = []
 
 const own = () => { const version = drawnFromWords(top()); return version?.card === desk.card?.id ? version : null }
@@ -101,6 +101,9 @@ export async function drawsAtOnce(on) {
 export const readAgain = () => desk.sheet && !desk.closed && lift(desk.sheet.id, { stay: true })
 
 hear('turned', told => {
+  // What an AI turns or lays out is seen at once, unless a tool is in the hand.
+  const byAi = Object.values(told.turned).some(({ by }) => by !== PERSON), laidOut = told.outside && String(told.outside) !== String(desk.sheet?.outside)
+  if (told.sheet === desk.sheet?.id && (byAi || laidOut) && !IN_HAND.some(name => desk[name])) desk.turning = true
   for (const sheet of new Set([desk.sheet, desk.heard[told.sheet]])) {
     const its = sheet?.id === told.sheet && sheet.versions.find(version => version.id === told.version)
     if (its && told.turns >= (sheet.turns ?? 0)) { its.turned = told.turned; Object.assign(sheet, { outside: told.outside, turns: told.turns }) }

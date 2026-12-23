@@ -26,6 +26,8 @@
 | `words.js`, `choices.js`, `go.js`, `head.js` | the slip and the prompt, the shapes, the one button, the words in the heads and the line of values |
 | `trouble.js` | a missing model, a download, a picture that failed: one line above the button, with its repair |
 | `slip.js`, `yellow.js` | a note under the slip with ways out, the letter for an AI and its answer, and yellow for what the person changed |
+| `live.js` | what the person or an AI turns, before it is drawn: `values`, `turn`, `heed`, `layOut`; a new version joins with it |
+| `why.js` | who turned a value and what for; letting go draws |
 | `lay_again.js`, `drawers.js` | belong to `canvas` and `drawers` |
 | `ruler/` | measures an open workflow against the look we want |
 
