@@ -169,9 +169,11 @@ class Places(unittest.TestCase):
 
     @SOON
     def test_after_wrong_bytes_who_gave_none_of_them_is_asked_first(self):
-        self.fetch("crawls", "last_byte", "late")
+        begin, begun = nearest._Load._begin, []
+        with mock.patch.object(nearest._Load, "_begin", lambda load, line: (begun.append(line.address), begin(load, line))[1]):
+            self.fetch("crawls", "last_byte", "late")
         self.assertRight()
-        self.assertEqual((len(self.log("crawls")), len(self.log("last_byte"))), (1, 1))
+        self.assertEqual(begun[:3], [self.at("crawls"), self.at("last_byte"), self.at("late")])
         self.assertIn(("hub.again", ""), self.notes, "why the number begins at nothing again is said")
 
     @SOON
