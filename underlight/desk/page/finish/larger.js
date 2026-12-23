@@ -34,8 +34,7 @@ export function largerOver(version, name, width, card, away) {
     const most = Math.sqrt(known.most / known.width / known.height), tooLarge = times > most
     beside.replaceChildren(
       h('p', { class: 'sizes' }, h('span', { class: 'quiet' }, `${known.width} × ${known.height}`), h('span', { class: 'quiet', 'aria-hidden': 'true' }, '→'), h('strong', {}, `${size[0]} × ${size[1]}`), h('span', {}, tooLarge ? say('larger.too_large') : fills ? say('larger.fills', { paper: fills }) : say('larger.screen'))),
-      ruler({ ...setting, tested: setting.default }, scale, value => { scale = value }, draw),
-      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), sharp && ruler(sharp, much, value => { much = value }, draw)].filter(Boolean),
+      ...[known.small_faces > 0 && faces && h('p', { class: 'first-this' }, h('span', {}, say('larger.small_faces', { count: known.small_faces })), h('button', { type: 'button', class: 'act', onclick: () => take(faces.id) }, faces.name)), ways(known.ways, its, id => { way = id; much = null; draw() }), ruler({ ...setting, tested: setting.default }, scale, value => { scale = value }, draw), sharp && ruler(sharp, much, value => { much = value }, draw)].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, (times / setting.default) ** 2)), button(card.name, start, tooLarge)))
   }
 

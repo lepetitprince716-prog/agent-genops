@@ -24,7 +24,7 @@ export function strengthOf(card, way) {
 export function ruler(dial, held, set, done) {
   const one = oneRuler({ knob: { ...dial, ends: dial.ends?.map(end => say(end)) }, say, letGo: done, turned(value) { const free = value === dial.tested; set(free ? null : value); one.set({ value, held: !free }) } })
   one.set({ value: held ?? dial.tested, held: held !== null })
-  return one.element
+  return h('div', { class: 'half' }, one.element)
 }
 
 /** What it costs before it begins: a download, or the seconds this computer needs. Nothing is said about one that never ran it. */
