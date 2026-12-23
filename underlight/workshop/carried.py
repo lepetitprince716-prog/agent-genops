@@ -20,11 +20,12 @@ MARK = "underlight_card"
 
 @dataclass(frozen=True)
 class Carried:
-    """`document` is the sheet the editor opens, `graph` the job that ran. A file holds one of them or both."""
+    """`document` is the sheet the editor opens, `graph` the job that ran. A file holds one of them or both, and `card` when it is a card somebody gave away."""
 
     document: dict[str, Any] | None = None
     graph: dict[str, Any] | None = None
     title: str = ""
+    card: dict[str, Any] | None = None
 
 
 def open_file(path: Path) -> Carried:
@@ -48,6 +49,8 @@ def open_file(path: Path) -> Carried:
 
 def from_json(given: Any, title: str) -> Carried:
     """Also what other programs wrap around it: `{"workflow": ..., "prompt": ...}` and `{"output": ...}`."""
+    if isinstance(given, dict) and (card := (given.get("extra") or {}).get(MARK) or given.get(MARK)):
+        return Carried(_checked(given) if _is_document(given) else None, None, title, card)
     if _is_document(given):
         return Carried(_checked(given), None, title)
     if job := _job(given):

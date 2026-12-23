@@ -10,7 +10,7 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 from underlight.cards import drawing, holding, laying, shelf
-from underlight.hub import jobs, places, sheets, texts
+from underlight.hub import jobs, operations, places, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.workshop import carried, desk, gist, job, own_card, running, work
@@ -411,6 +411,107 @@ class Changing(Bench):
             with self.assertRaises(Trouble) as told:
                 desk.change_card(self.chat, card, inside=["cfg"])
             self.assertEqual(told.exception.code, code)
+
+
+PRIVATE = {
+    "folder": "\\".join(("C:", "Users", "mariette", "secret project")), "home": "/".join(("", "home", "mariette", "pictures", "me.png")), "share": "\\\\nas\\family",
+    "key": "sk-" + "abcdEFGH1234567890abcdEFGH", "token": "hf_" + "AbCdEfGhIjKlMnOpQrStUv", "mail": "mariette" + "@example.org", "number": ".".join(("192", "168", "7", "21")),
+    "words": "my sister in the garden", "picture": "my-sister.png",
+}
+
+
+class Giving(Bench):
+    def private(self):
+        """The same workflow, used by somebody for a year."""
+        document = heron()
+        nodes = {node["id"]: node for node in document["nodes"]}
+        nodes[6]["widgets_values"][0] = PRIVATE["words"]
+        nodes[5]["widgets_values"][0] = f"blurry, see {PRIVATE['folder']}\\notes.txt and {PRIVATE['home']}, ask {PRIVATE['mail']} at {PRIVATE['number']}"
+        nodes[3]["widgets_values"][0] = f"{PRIVATE['share']}\\thin-lines.safetensors"
+        nodes[3]["title"] = f"Lines {PRIVATE['key']}"
+        nodes[11]["widgets_values"][0] = "mariette/private/heron"
+        nodes[14]["widgets_values"][0] = f"Made by Someone. token {PRIVATE['token']}"
+        read = desk.read_workflow(self.chat, self.file(document)).result["workflow"]
+        with mock.patch("getpass.getuser", return_value="mariette"):
+            return desk.make_card(self.chat, name="Heron", workflow=read, writing="Short plain sentences.").result["card"]
+
+    def give(self, card, **given):
+        with mock.patch("getpass.getuser", return_value="mariette"):
+            answer = desk.give_card(self.chat, card, **given).result
+        return answer, Path(answer["file"]).read_text(encoding="utf-8")
+
+    def test_nothing_private_goes_along(self):
+        answer, text = self.give(self.private(), by="Someone", terms="Free to use")
+        for what, planted in PRIVATE.items():
+            self.assertNotIn(json.dumps(planted, ensure_ascii=False)[1:-1], text, what)
+        for part in ("mariette", "secret project", "nas", "sister", "192.168"):
+            self.assertNotIn(part, text)
+        self.assertLessEqual({"folders", "keys", "addresses"}, answer["taken_out"].keys())
+        for kept in ("Someone", "Free to use", "thin-lines.safetensors", "blurry", "Short plain sentences."):
+            self.assertIn(kept, text)
+
+    def test_it_opens_as_a_workflow_anywhere_and_runs_the_same_job(self):
+        card = shelf.card(self.private())
+        _, text = self.give(card.id)
+        document = json.loads(text)
+        found = job.read(document, self.nodes)
+        self.assertEqual((found.strangers, found.doubtful), ((), ()))
+        kinds = sorted(node["class_type"] for node in found.graph.values())
+        self.assertEqual(kinds, sorted(node["class_type"] for name, node in card.graph(card.choices[0], {}).items()))
+        self.assertFalse([kind for kind in kinds if kind.startswith("Underlight")])
+
+    def test_dropped_on_another_desk_it_is_the_card_again_once_the_person_agrees(self):
+        mine = self.private()
+        desk.change_card(self.chat, mine, outside=["lora_strength"], inside=["cfg"])
+        _, text = self.give(mine, by="Someone")
+        was = shelf.card(mine)
+        desk.put_card_away(self.chat, mine)
+        read = desk.read_workflow(self.chat, self.file(json.loads(text), "given.json"))
+        self.assertEqual((read.result["card"]["by"], read.result["card"]["name"]), ("Someone", "Heron"))
+        self.assertNotIn(mine, shelf.cards())
+        asked = operations.run("make_card", {"name": "Heron", "workflow": read.result["workflow"]}, self.chat)
+        self.assertIn("Someone", asked["result"]["for_person"])
+        self.assertNotIn(mine, shelf.cards())
+        there = shelf.card(desk.make_card(self.chat, name="Heron", workflow=read.result["workflow"]).result["card"])
+        self.assertEqual(([dial.id for dial in there.choices[0].dials], there.takes), ([dial.id for dial in was.choices[0].dials], was.takes))
+        self.assertTrue(drawing.make(self.chat, prompt="a stork", card=there.id).result["sheet"])
+
+    def test_a_workflow_of_ones_own_needs_no_question(self):
+        read = desk.read_workflow(self.chat, self.file(heron())).result["workflow"]
+        self.assertIn("card", operations.run("make_card", {"name": "Heron", "workflow": read}, self.chat)["result"])
+
+    def test_a_card_that_holds_what_no_card_holds_is_left_alone(self):
+        _, text = self.give(self.private())
+        for spoil in (
+            lambda card, graph: card.update({"script": "import os"}), lambda card, graph: card["own"].update({"run": "x"}), lambda card, graph: card.update({"envelope": "../../x"}),
+            lambda card, graph: graph["_sheet"]["bind"].update({"cfg": ["nowhere.cfg"]}), lambda card, graph: graph.update({"x": "y"}), lambda card, graph: card.pop("controls"),
+        ):
+            document = json.loads(text)
+            inside = document["extra"]["underlight_card"]
+            one = inside["cards"][inside["card"]]
+            spoil(one["card"], one["graph"])
+            with self.assertRaises(Trouble) as told:
+                desk.read_workflow(self.chat, self.file(document, "bad.json"))
+            self.assertEqual(told.exception.code, "card_damaged")
+        document = json.loads(text)
+        inside = document["extra"]["underlight_card"]
+        inside["cards"] = {"../../evil": inside["cards"][inside["card"]]}
+        inside["card"] = "../../evil"
+        with self.assertRaises(Trouble):
+            desk.read_workflow(self.chat, self.file(document, "bad.json"))
+
+    def test_a_card_of_steps_brings_the_own_cards_that_do_them(self):
+        first = self.private()
+        read = desk.read_workflow(self.chat, self.file(bigger(), "bigger.json")).result["workflow"]
+        second = desk.make_card(self.chat, name="Bigger", workflow=read, outside=["upscale"]).result["card"]
+        desk.change_card(self.chat, first, then={"card": second, "settings": {"upscale": 3}})
+        _, text = self.give(first)
+        desk.put_card_away(self.chat, first)
+        read = desk.read_workflow(self.chat, self.file(json.loads(text), "given.json")).result
+        self.assertEqual(read["card"]["steps"], 2)
+        there = shelf.card(desk.make_card(self.chat, name="Both", workflow=read["workflow"]).result["card"])
+        self.assertNotEqual(there.steps[1]["card"], second)
+        self.assertIn(there.steps[1]["card"], shelf.cards())
 
 
 if __name__ == "__main__":

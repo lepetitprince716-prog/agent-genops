@@ -74,5 +74,11 @@
  "trouble.nothing_to_take_back": "\"{card}\"은(는) 처음 만든 그대로예요. 되돌릴 변경이 없어요.",
  "trouble.no_own_card": "아직 내 카드가 없어요.",
  "trouble.no_own_card.read_workflow": "워크플로 읽기",
- "trouble.not_an_own_card": "{given}은(는) 기본 카드라 그대로 둬요. 이 카드로 그린 단계를 내 카드로 남기면 그 카드는 바꿀 수 있어요."
+ "trouble.not_an_own_card": "{given}은(는) 기본 카드라 그대로 둬요. 이 카드로 그린 단계를 내 카드로 남기면 그 카드는 바꿀 수 있어요.",
+ "workshop.next.take": "누가 만들었고 무엇이 필요한지 말하고, 원하는지 물어보세요.",
+ "workshop.next.words_go_along": "뒤 단계의 이 말들도 함께 나가요. 보이고 싶지 않으면 그 단계를 빼세요.",
+ "ask.make_card": "\"{name}\" 카드를 받을까요? 만든 사람: {by}. 이용 조건: {terms}. 여기에 없는 것: {needs}.",
+ "trouble.card_is_newer": "이 카드는 더 새로운 Underlight로 만들었어요. 먼저 업데이트하세요.",
+ "trouble.card_damaged": "이 카드는 손상되어 받지 않았어요: {detail}",
+ "trouble.own_card_lacks_cards": "\"{card}\"에는 이 책상에 없는 카드가 필요해요: {cards}."
 }

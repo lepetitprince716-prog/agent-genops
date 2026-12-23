@@ -74,5 +74,11 @@
  "trouble.nothing_to_take_back": "「{card}」は作ったときのままです。取り消す変更はありません。",
  "trouble.no_own_card": "自分のカードはまだありません。",
  "trouble.no_own_card.read_workflow": "ワークフローを読み込む",
- "trouble.not_an_own_card": "{given} は最初から付いているカードで、変えられません。これで描いた手順を自分のカードにすれば、そちらは変えられます。"
+ "trouble.not_an_own_card": "{given} は最初から付いているカードで、変えられません。これで描いた手順を自分のカードにすれば、そちらは変えられます。",
+ "workshop.next.take": "誰が作り、何が必要かを伝えて、使いたいか聞きます。",
+ "workshop.next.words_go_along": "あとの手順のこの言葉も一緒に渡ります。見せたくない手順は外してください。",
+ "ask.make_card": "カード「{name}」を受け取りますか？ 作者：{by}。利用条件：{terms}。ここに足りないもの：{needs}。",
+ "trouble.card_is_newer": "このカードは新しい Underlight で作られています。先に更新してください。",
+ "trouble.card_damaged": "このカードは壊れているため、受け取りませんでした：{detail}",
+ "trouble.own_card_lacks_cards": "「{card}」は、この机にないカードを使います：{cards}。"
 }

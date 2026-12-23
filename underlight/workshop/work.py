@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..hub import Call, Trouble, places
-from . import grouped, job, knobs, needs
+from . import giving, grouped, job, knobs, needs
 from .carried import Carried
 from .job import Graph
 from .wiring import Definitions, Place, Wiring
@@ -41,6 +41,7 @@ class Work:
     strangers: tuple[str, ...] = ()
     doubtful: tuple[str, ...] = ()
     rolls: tuple[str, ...] = ()
+    card: dict[str, Any] | None = None
 
     @cached_property
     def wiring(self) -> Wiring:
@@ -77,6 +78,10 @@ class Work:
 
 
 def read(call: Call, carried: Carried, source: Source | None = None, id: str = "") -> Work:
+    if carried.card:
+        work = Work(id or f"w-{secrets.token_hex(2)}", source or Source(carried.title), None, {}, {}, card=giving.read(carried.card))
+        _keep(call, work, carried)
+        return work
     kinds = {node["type"] for each in _levels(carried.document) for node in each} | grouped.kinds(carried.document or {}) | {node["class_type"] for node in (carried.graph or {}).values()}
     definitions = needs.installed(call, kinds | {"SaveImage"})
     strangers: Iterable[str] = {node["class_type"] for node in (carried.graph or {}).values()} - definitions.keys()
@@ -102,13 +107,13 @@ def again(call: Call, id: str = "") -> Work:
     if not path.is_file() or not path.resolve().is_relative_to(folder.resolve()):
         raise Trouble("unknown_workflow", given=id or "-")
     kept = places.read(path)
-    return read(call, Carried(kept["document"], kept["ran"], kept["source"]["title"]), Source(**kept["source"]), path.stem)
+    return read(call, Carried(kept["document"], kept["ran"], kept["source"]["title"], kept.get("card")), Source(**kept["source"]), path.stem)
 
 
 def _keep(call: Call, work: Work, carried: Carried) -> None:
     """`ran` is only there when somebody saw this very job run. Otherwise it is read from the document each time."""
     folder = _folder(call)
-    places.write(folder / f"{work.id}.json", json.dumps({"source": asdict(work.source), "document": carried.document, "ran": carried.graph}, ensure_ascii=False))
+    places.write(folder / f"{work.id}.json", json.dumps({"source": asdict(work.source), "document": carried.document, "ran": carried.graph, "card": carried.card}, ensure_ascii=False))
     for old in sorted(folder.glob("w-*.json"), key=lambda path: -path.stat().st_mtime)[_KEPT:]:
         old.replace(old.with_suffix(".old"))
 

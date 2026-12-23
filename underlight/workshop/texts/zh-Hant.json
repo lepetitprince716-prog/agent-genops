@@ -74,5 +74,11 @@
  "trouble.nothing_to_take_back": "「{card}」還是剛做好的樣子，沒有可復原的變更。",
  "trouble.no_own_card": "還沒有自己的卡片。",
  "trouble.no_own_card.read_workflow": "讀一個工作流程",
- "trouble.not_an_own_card": "{given} 是內建的卡片，不改它。用它畫一張，再把步驟留成自己的卡片，那張就能改。"
+ "trouble.not_an_own_card": "{given} 是內建的卡片，不改它。用它畫一張，再把步驟留成自己的卡片，那張就能改。",
+ "workshop.next.take": "說清楚是誰做的、需要什麼，再問對方要不要。",
+ "workshop.next.words_go_along": "後面幾步裡的這些話會一起帶走。不想給別人看的，就去掉那一步。",
+ "ask.make_card": "要收下「{name}」這張卡片嗎？作者：{by}。使用條件：{terms}。這裡還缺：{needs}。",
+ "trouble.card_is_newer": "這張卡片是用更新的 Underlight 做的，請先更新你的。",
+ "trouble.card_damaged": "這張卡片損壞了，沒有收下：{detail}",
+ "trouble.own_card_lacks_cards": "「{card}」要用這張桌子上沒有的卡片：{cards}。"
 }

@@ -59,8 +59,8 @@ def of_sheet(call: Call, sheet: str = "", model: str = "") -> Hand:
 
 def of_choice(call: Call, card: shelf.Card, choice: shelf.Choice, base: str = "") -> Hand:
     lib = library(call)
-    name = base or painter(choice)
-    if name and not base:
+    name = base or painter(choice) or card.painter(choice)
+    if name and not base and choice.model:
         name = names_in_comfy(call, choice.model).get(name, name)
     thing = lib.find(call, "base", name) if name else None
     family = (lib.family(thing) if thing else None) or kind_of(choice)

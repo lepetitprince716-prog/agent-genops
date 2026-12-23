@@ -74,5 +74,11 @@
  "trouble.nothing_to_take_back": "「{card}」还是刚做好的样子，没有可撤回的改动。",
  "trouble.no_own_card": "还没有自己的卡。",
  "trouble.no_own_card.read_workflow": "读一个工作流",
- "trouble.not_an_own_card": "{given} 是自带的卡，不改它。用它画一张，再把步骤留成自己的卡，那张就能改。"
+ "trouble.not_an_own_card": "{given} 是自带的卡，不改它。用它画一张，再把步骤留成自己的卡，那张就能改。",
+ "workshop.next.take": "说清是谁做的、需要什么，再问对方要不要。",
+ "workshop.next.words_go_along": "后面几步里的这些话会一起带走。不想给别人看的，就去掉那一步。",
+ "ask.make_card": "收下「{name}」这张卡吗？作者：{by}。使用条件：{terms}。这里还缺：{needs}。",
+ "trouble.card_is_newer": "这张卡是用更新的 Underlight 做的，先把你的更新一下。",
+ "trouble.card_damaged": "这张卡坏了，没有收下：{detail}",
+ "trouble.own_card_lacks_cards": "「{card}」要用这张桌子上没有的卡：{cards}。"
 }

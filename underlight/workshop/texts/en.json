@@ -74,5 +74,11 @@
  "trouble.nothing_to_take_back": "\"{card}\" is as it was made. There is no change to take back.",
  "trouble.no_own_card": "There is no card of your own yet.",
  "trouble.no_own_card.read_workflow": "Read a workflow",
- "trouble.not_an_own_card": "{given} came with the desk and stays as it is. A card made of what you do with it can be changed: keep the steps on a sheet as a card."
+ "trouble.not_an_own_card": "{given} came with the desk and stays as it is. A card made of what you do with it can be changed: keep the steps on a sheet as a card.",
+ "workshop.next.take": "Say who made it and what it needs, and ask whether they want it.",
+ "workshop.next.words_go_along": "These words of the later steps go along. Leave a step out if they are private.",
+ "ask.make_card": "Take in the card \"{name}\"? Made by: {by}. Their terms: {terms}. Still missing here: {needs}.",
+ "trouble.card_is_newer": "This card was made with a newer Underlight. Bring yours up to date first.",
+ "trouble.card_damaged": "This card is damaged, so it was left alone: {detail}",
+ "trouble.own_card_lacks_cards": "\"{card}\" uses cards that this desk does not have: {cards}."
 }

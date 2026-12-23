@@ -104,6 +104,10 @@ class Card:
         """What ComfyUI says about the nodes, for the one who lays the sheet."""
         return definitions
 
+    def painter(self, choice: Choice) -> str:
+        """The file that paints, when no bundle of the model list says it."""
+        return ""
+
     def timed(self, call: Call, *each: dict[str, Any]) -> float | None:
         """The seconds of a card that is more than one drawing, 0 while they are not known."""
 

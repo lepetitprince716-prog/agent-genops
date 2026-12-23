@@ -68,6 +68,10 @@ class OwnCard(shelf.Card):
 
         return steps.timed(self, call, each[0] if each else {}) if self.steps and not running.one_step.get() else None
 
+    def painter(self, choice: shelf.Choice) -> str:
+        loads = [node["inputs"].get(port) for node in self._file(choice).values() for port in ("unet_name", "ckpt_name") if "class_type" in node]
+        return next((name for name in loads if isinstance(name, str)), "")
+
     def in_comfy(self, call: Call, choice: shelf.Choice, graph: dict[str, Any]) -> dict[str, Any]:
         definitions = needs.installed(call, {node["class_type"] for node in graph.values()})
         return needs.renamed(graph, needs.models(graph, definitions))
@@ -220,7 +224,9 @@ def read(data: dict[str, Any], path: Path) -> OwnCard:
 
 
 def _how(own: dict[str, Any]) -> str:
-    return own.get("writing", "")
+    """How to write for it: what somebody found out, and the words it came with."""
+    came = own.get("came_with", "")
+    return "\n".join(filter(None, (own.get("writing", ""), f"The words it came with, for their form and not for what they show: {came}" if came else "")))
 
 
 _shelves: list[Shelf] = []
