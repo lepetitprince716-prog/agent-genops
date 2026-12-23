@@ -1,0 +1,728 @@
+{
+ "_sheet": {
+  "format": 1,
+  "cards": {
+   "picture": {
+    "parts": [
+     "picture"
+    ],
+    "title": "Your picture",
+    "names": {
+     "image": "Your picture"
+    },
+    "at": [
+     0,
+     52
+    ],
+    "size": [
+     340,
+     400
+    ]
+   },
+   "move": {
+    "parts": [
+     "begin",
+     "join",
+     "shift_first",
+     "unwanted",
+     "steps",
+     "develop",
+     "wanted",
+     "draft",
+     "developer",
+     "reader",
+     "model_second",
+     "model_first",
+     "hand_over",
+     "cfg",
+     "quick_second",
+     "quick_first",
+     "draw_first",
+     "draw_second",
+     "cfg_draft",
+     "hand_over_draft",
+     "steps_draft",
+     "which_first",
+     "which_hand_over",
+     "which_steps",
+     "which_cfg",
+     "shift_second",
+     "which_second",
+     "seconds",
+     "rate",
+     "length"
+    ],
+    "title": "Make it move",
+    "names": {
+     "VIDEO": "video",
+     "start_image": "picture"
+    },
+    "show": [
+     {
+      "control": "prompt",
+      "label": "what should happen"
+     },
+     {
+      "control": "seconds",
+      "to": [
+       "seconds.value"
+      ],
+      "label": "seconds"
+     },
+     {
+      "control": "fast",
+      "to": [
+       "draft.value"
+      ],
+      "label": "fast draft"
+     },
+     {
+      "control": "seed",
+      "label": "try another"
+     }
+    ],
+    "at": [
+     396,
+     52
+    ],
+    "size": [
+     398,
+     440
+    ],
+    "inside": {
+     "start": {
+      "title": "Beginning",
+      "parts": [
+       "begin",
+       "seconds",
+       "rate",
+       "length",
+       "developer"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "size": [
+       225,
+       284
+      ],
+      "names": {
+       "begin.positive": "wanted",
+       "begin.negative": "not wanted",
+       "begin.latent": "blank film",
+       "developer.VAE": "developer",
+       "rate.FLOAT": "frames a second",
+       "start_image": "picture"
+      },
+      "show": [
+       {
+        "control": "fps",
+        "to": [
+         "rate.value"
+        ],
+        "label": "frames a second"
+       }
+      ]
+     },
+     "words": {
+      "title": "Read the words",
+      "parts": [
+       "reader",
+       "wanted",
+       "unwanted"
+      ],
+      "at": [
+       0,
+       380
+      ],
+      "size": [
+       225,
+       328
+      ],
+      "names": {
+       "wanted.CONDITIONING": "words",
+       "unwanted.CONDITIONING": "not wanted"
+      },
+      "show": [
+       {
+        "control": "unwanted",
+        "to": [
+         "unwanted.text"
+        ],
+        "label": "not wanted"
+       }
+      ]
+     },
+     "first": {
+      "title": "Lay down the movement",
+      "parts": [
+       "model_first",
+       "quick_first",
+       "which_first",
+       "shift_first",
+       "draw_first"
+      ],
+      "at": [
+       281,
+       0
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "LATENT": "film",
+       "steps": "steps",
+       "cfg": "cfg",
+       "end_at_step": "hand over",
+       "switch": "draft"
+      }
+     },
+     "second": {
+      "title": "Fill in detail",
+      "parts": [
+       "model_second",
+       "quick_second",
+       "which_second",
+       "shift_second",
+       "draw_second"
+      ],
+      "at": [
+       681,
+       0
+      ],
+      "size": [
+       344,
+       284
+      ],
+      "names": {
+       "LATENT": "film",
+       "steps": "steps",
+       "cfg": "cfg",
+       "start_at_step": "hand over",
+       "switch": "draft"
+      }
+     },
+     "steps": {
+      "title": "In how many steps",
+      "parts": [
+       "steps",
+       "hand_over",
+       "cfg",
+       "steps_draft",
+       "hand_over_draft",
+       "cfg_draft",
+       "which_steps",
+       "which_hand_over",
+       "which_cfg",
+       "draft"
+      ],
+      "at": [
+       281,
+       380
+      ],
+      "size": [
+       744,
+       328
+      ],
+      "names": {
+       "which_steps.output": "steps",
+       "which_cfg.output": "cfg",
+       "which_hand_over.output": "hand over",
+       "draft.BOOLEAN": "draft"
+      },
+      "show": [
+       {
+        "control": "steps",
+        "to": [
+         "steps.value"
+        ],
+        "label": "steps"
+       },
+       {
+        "control": "hand_over",
+        "to": [
+         "hand_over.value"
+        ],
+        "label": "hand over at"
+       },
+       {
+        "control": "cfg",
+        "to": [
+         "cfg.value"
+        ],
+        "label": "cfg"
+       },
+       {
+        "control": "draft_steps",
+        "to": [
+         "steps_draft.value"
+        ],
+        "label": "steps, draft"
+       },
+       {
+        "control": "draft_hand_over",
+        "to": [
+         "hand_over_draft.value"
+        ],
+        "label": "hand over at, draft"
+       }
+      ]
+     },
+     "last": {
+      "title": "Develop",
+      "parts": [
+       "develop",
+       "join"
+      ],
+      "at": [
+       1081,
+       0
+      ],
+      "size": [
+       456,
+       708
+      ],
+      "names": {
+       "VIDEO": "video",
+       "samples": "film",
+       "vae": "developer",
+       "fps": "frames a second"
+      }
+     }
+    }
+   },
+   "result": {
+    "parts": [
+     "save"
+    ],
+    "title": "Result",
+    "names": {
+     "filename_prefix": "file name",
+     "format": "format",
+     "codec": "codec"
+    },
+    "picture": true,
+    "at": [
+     850,
+     0
+    ],
+    "size": [
+     620,
+     700
+    ]
+   }
+  },
+  "bind": {
+   "prompt": [
+    "wanted.text"
+   ],
+   "seed": [
+    "draw_first.noise_seed",
+    "draw_second.noise_seed"
+   ]
+  }
+ },
+ "picture": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "example.png"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "filename_prefix": "video/Wan2.2_i2v",
+   "format": "auto",
+   "format.codec": "auto",
+   "codec": "auto",
+   "video": [
+    "join",
+    0
+   ]
+  }
+ },
+ "begin": {
+  "class_type": "WanImageToVideo",
+  "inputs": {
+   "width": 640,
+   "height": 640,
+   "length": [
+    "length",
+    1
+   ],
+   "batch_size": 1,
+   "positive": [
+    "wanted",
+    0
+   ],
+   "negative": [
+    "unwanted",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ],
+   "start_image": [
+    "picture",
+    0
+   ]
+  }
+ },
+ "join": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "fps": [
+    "rate",
+    0
+   ],
+   "bit_depth": 8,
+   "color_space": "sRGB",
+   "chroma_subsampling": "auto",
+   "codec": "none",
+   "images": [
+    "develop",
+    0
+   ]
+  }
+ },
+ "shift_first": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 5.0,
+   "model": [
+    "which_first",
+    0
+   ]
+  }
+ },
+ "unwanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "overexposed, static, blurred details, subtitles",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "steps": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 20
+  }
+ },
+ "develop": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "draw_second",
+    0
+   ],
+   "vae": [
+    "developer",
+    0
+   ]
+  }
+ },
+ "wanted": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Rain runs down the glass, the lamp flickers once, she turns a page of the book",
+   "clip": [
+    "reader",
+    0
+   ]
+  }
+ },
+ "draft": {
+  "class_type": "PrimitiveBoolean",
+  "inputs": {
+   "value": false
+  }
+ },
+ "developer": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "reader": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "model_second": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "model_first": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "hand_over": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 10
+  }
+ },
+ "cfg": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 3.5
+  }
+ },
+ "quick_second": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "model_second",
+    0
+   ]
+  }
+ },
+ "quick_first": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "model_first",
+    0
+   ]
+  }
+ },
+ "draw_first": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "add_noise": "enable",
+   "noise_seed": 264244520398999,
+   "steps": [
+    "which_steps",
+    0
+   ],
+   "cfg": [
+    "which_cfg",
+    0
+   ],
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "start_at_step": 0,
+   "end_at_step": [
+    "which_hand_over",
+    0
+   ],
+   "return_with_leftover_noise": "enable",
+   "model": [
+    "shift_first",
+    0
+   ],
+   "positive": [
+    "begin",
+    0
+   ],
+   "negative": [
+    "begin",
+    1
+   ],
+   "latent_image": [
+    "begin",
+    2
+   ]
+  }
+ },
+ "draw_second": {
+  "class_type": "KSamplerAdvanced",
+  "inputs": {
+   "add_noise": "disable",
+   "noise_seed": 264244520398999,
+   "steps": [
+    "which_steps",
+    0
+   ],
+   "cfg": [
+    "which_cfg",
+    0
+   ],
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "start_at_step": [
+    "which_hand_over",
+    0
+   ],
+   "end_at_step": [
+    "which_steps",
+    0
+   ],
+   "return_with_leftover_noise": "disable",
+   "model": [
+    "shift_second",
+    0
+   ],
+   "positive": [
+    "begin",
+    0
+   ],
+   "negative": [
+    "begin",
+    1
+   ],
+   "latent_image": [
+    "draw_first",
+    0
+   ]
+  }
+ },
+ "cfg_draft": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 1
+  }
+ },
+ "hand_over_draft": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 2
+  }
+ },
+ "steps_draft": {
+  "class_type": "PrimitiveInt",
+  "inputs": {
+   "value": 4
+  }
+ },
+ "which_first": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "draft",
+    0
+   ],
+   "on_false": [
+    "model_first",
+    0
+   ],
+   "on_true": [
+    "quick_first",
+    0
+   ]
+  }
+ },
+ "which_hand_over": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "draft",
+    0
+   ],
+   "on_false": [
+    "hand_over",
+    0
+   ],
+   "on_true": [
+    "hand_over_draft",
+    0
+   ]
+  }
+ },
+ "which_steps": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "draft",
+    0
+   ],
+   "on_false": [
+    "steps",
+    0
+   ],
+   "on_true": [
+    "steps_draft",
+    0
+   ]
+  }
+ },
+ "which_cfg": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "draft",
+    0
+   ],
+   "on_false": [
+    "cfg",
+    0
+   ],
+   "on_true": [
+    "cfg_draft",
+    0
+   ]
+  }
+ },
+ "shift_second": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "shift": 5.0,
+   "model": [
+    "which_second",
+    0
+   ]
+  }
+ },
+ "which_second": {
+  "class_type": "ComfySwitchNode",
+  "inputs": {
+   "switch": [
+    "draft",
+    0
+   ],
+   "on_false": [
+    "model_second",
+    0
+   ],
+   "on_true": [
+    "quick_second",
+    0
+   ]
+  }
+ },
+ "seconds": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 5
+  }
+ },
+ "rate": {
+  "class_type": "PrimitiveFloat",
+  "inputs": {
+   "value": 16
+  }
+ },
+ "length": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "floor (a * b + 1)",
+   "values.a": [
+    "seconds",
+    0
+   ],
+   "values.b": [
+    "rate",
+    0
+   ]
+  }
+ }
+}

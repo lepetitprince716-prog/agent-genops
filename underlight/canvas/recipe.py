@@ -30,12 +30,18 @@ class Card:
     names: dict[str, str] = field(default_factory=dict)
     picture: bool = False
     fold: bool = False
+    inside: tuple[Card, ...] = ()
+    path: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Recipe:
     cards: tuple[Card, ...]
     steps: dict[str, str] = field(default_factory=dict)
+
+    def every(self) -> list[Card]:
+        """The cards of all levels, each before the ones inside it."""
+        return _with_inner(self.cards)
 
 
 def split(graph: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -48,16 +54,25 @@ def read(nodes: dict[str, Any], sheet: dict[str, Any]) -> Recipe:
         raise RecipeError(f"format {sheet['format']} is newer than this pack, which knows {FORMAT}")
     bind = sheet.get("bind", {})
     cards = tuple(_card(name, given, nodes, bind) for name, given in (sheet.get("cards") or _usual(nodes, bind)).items())
-    named = [part for card in cards for part in card.parts]
-    twice = sorted({part for part in named if named.count(part) > 1})
-    if twice:
-        raise RecipeError(f"on two cards: {', '.join(twice)}")
-    return Recipe(cards, dict(sheet.get("steps", {})))
+    recipe = Recipe(cards, dict(sheet.get("steps", {})))
+    for level in (cards, *(card.inside for card in recipe.every())):
+        named = [part for card in level for part in card.parts]
+        twice = sorted({part for part in named if named.count(part) > 1})
+        if twice:
+            raise RecipeError(f"on two cards: {', '.join(twice)}")
+    return recipe
 
 
-def _card(name: str, given: dict[str, Any], nodes: dict[str, Any], bind: dict[str, list[str]]) -> Card:
-    unknown = [part for part in given["parts"] if part not in nodes]
-    if unknown or not given["parts"]:
+def _with_inner(cards: tuple[Card, ...]) -> list[Card]:
+    return [each for card in cards for each in (card, *_with_inner(card.inside))]
+
+
+def _card(name: str, given: dict[str, Any], nodes: dict[str, Any], bind: dict[str, list[str]], above: tuple[str, ...] = ()) -> Card:
+    path = (*above, name)
+    inside = tuple(_card(each, inner, nodes, bind, path) for each, inner in given.get("inside", {}).items())
+    parts = tuple(dict.fromkeys([*given.get("parts", ()), *(part for card in inside for part in card.parts)]))
+    unknown = [part for part in parts if part not in nodes]
+    if unknown or not parts:
         raise RecipeError(f"card {name}: no such part: {', '.join(unknown)}" if unknown else f"card {name} has no parts")
     show = []
     for item in given.get("show", ()):
@@ -65,13 +80,13 @@ def _card(name: str, given: dict[str, Any], nodes: dict[str, Any], bind: dict[st
         to = tuple(item.get("to") or bind.get(control, ()))
         if not to:
             raise RecipeError(f"card {name}: nothing says where {control} goes")
-        outside = [place for place in to if place.rsplit(".", 1)[0] not in given["parts"]]
+        outside = [place for place in to if place.rsplit(".", 1)[0] not in parts]
         if outside:
             raise RecipeError(f"card {name}: {control} drives {', '.join(outside)}, which is on another card")
         show.append(Control(control, item.get("label", control), to))
     return Card(
-        name, tuple(given["parts"]), given.get("title", name), _pair(given.get("at")), _pair(given.get("size")), tuple(show),
-        dict(given.get("names", {})), bool(given.get("picture")), bool(given.get("fold")),
+        name, parts, given.get("title", name), _pair(given.get("at")), _pair(given.get("size")), tuple(show),
+        dict(given.get("names", {})), bool(given.get("picture")), bool(given.get("fold")), inside, path,
     )
 
 

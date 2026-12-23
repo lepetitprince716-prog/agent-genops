@@ -49,9 +49,27 @@ const open = async (document, job) => {
   const run = await app.graphToPrompt()
   found.prompt = run.output
   found.saved = run.workflow
-  if (job.inside !== undefined) {
-    const host = app.graph._nodes.filter(node => node.subgraph)[job.inside]
-    app.canvas.openSubgraph(host.subgraph, host)
+  const reach = path => path.reduce(({ graph }, id) => { const node = graph.getNodeById(id); return { graph: node.subgraph, node } }, { graph: app.graph })
+  const turn = ({ at, name, value }) => {
+    const { node } = reach(at), its = node.widgets?.find(each => each.name === name)
+    if (!its) throw new Error(`${node.type} ${at.join(':')} has no field ${name}, only ${node.widgets?.map(each => each.name)}`)
+    its.value = value
+    its.callback?.(value, app.canvas, node)
+  }
+  found.turned = []
+  for (const each of job.turns ?? []) {
+    turn(each)
+    found.turned.push((await app.graphToPrompt()).output)
+  }
+  if (job.turns) {
+    await app.loadGraphData(JSON.parse(JSON.stringify(app.graph.serialize())), true, true, `${job.name} again`)
+    await wait(job.wait ?? 1200)
+    const again = await app.graphToPrompt()
+    found.again = { prompt: again.output, saved: again.workflow }
+  }
+  for (const depth of (job.inside ?? []).keys()) {
+    const { graph, node } = reach(job.inside.slice(0, depth + 1))
+    app.canvas.openSubgraph(graph, node)
     await wait(1200)
   }
   const { ds, canvas, graph } = app.canvas, frame = canvas.getBoundingClientRect()
@@ -64,9 +82,10 @@ const open = async (document, job) => {
   ds.offset = [(free.x + (free.width - (right - left) * ds.scale) / 2) / ds.scale - left, (free.y + (free.height - (bottom - top) * ds.scale) / 2) / ds.scale - top]
   app.canvas.setDirty(true, true)
   await wait(900)
+  found.panels = [graph.inputNode, graph.outputNode].filter(Boolean).map(each => [...each.pos, ...each.size].map(Math.round))
   found.sizes = graph._nodes.map(node => {
     const drawn = window.document.querySelector(`[data-node-id="${node.id}"]`)?.getBoundingClientRect()
-    return { id: node.id, title: node.title, size: [...node.size].map(Math.round), drawn: drawn && [drawn.width, drawn.height].map(length => Math.round(length / ds.scale)), box: drawn && [drawn.left, drawn.top, drawn.right, drawn.bottom] }
+    return { id: node.id, title: node.title, pos: [...node.pos].map(Math.round), size: [...node.size].map(Math.round), drawn: drawn && [drawn.width, drawn.height].map(length => Math.round(length / ds.scale)), box: drawn && [drawn.left, drawn.top, drawn.right, drawn.bottom] }
   })
   const drawn = found.sizes.filter(node => node.box)
   found.overlaps = drawn.flatMap((one, index) => drawn.slice(index + 1)

@@ -10,7 +10,7 @@ from .cwc.nodedefs.types import WidgetKind
 from .cwc.prompt.dynamic import dynamic_widgets, process
 from .cwc.prompt.model import wrap_widget_value
 from .fold import Say, fold
-from .reading import Reading
+from .reading import CardPath, Reading
 from .recipe import FORMAT, read
 from .sheet import MARK
 
@@ -32,9 +32,8 @@ def rebuild(document: dict[str, Any], definitions: dict[str, Any], say: Say) -> 
     old = Reading(document, defs)
     if old.wiring() != mark["wiring"] or any(node["type"] not in definitions for node in old.parts.values()):
         return None
-    moved: dict[tuple[str, str], str] = {}
-    graph = {name: {"class_type": node["type"], "inputs": _inputs(name, old, defs, definitions, moved)} for name, node in old.parts.items()}
-    recipe, inner_ids = read(graph, mark["recipe"]), {card: host["type"] for card, host in old.hosts.items()}
+    graph, moved = as_a_graph(old, defs, definitions)
+    recipe, inner_ids = read(graph, mark["recipe"]), {path: host["type"] for path, host in old.hosts.items()}
     said = mark.get("said", {})
 
     def speak(key: str) -> str:
@@ -51,9 +50,9 @@ def rebuild(document: dict[str, Any], definitions: dict[str, Any], say: Say) -> 
     for name, node in now.parts.items():
         _keep(node, old.parts[name], then.parts[name])
         _keep_settings(node, name, old, defs, moved)
-    for card, host in now.hosts.items():
-        theirs = old.hosts[card]  # the editor writes no title when it is the name of the card's inside
-        _keep(host, {"title": old.inside[theirs["type"]]["name"], **theirs}, then.hosts[card])
+    for path, host in now.hosts.items():
+        theirs = old.hosts[path]  # the editor writes no title when it is the name of the card's inside
+        _keep(host, {"title": old.inside[theirs["type"]]["name"], **theirs}, then.hosts[path])
         now.inside[host["type"]]["name"] = host["title"]
         now.inside[host["type"]] |= {key: value for key in ("groups", "inputNode", "outputNode") if (value := old.inside[theirs["type"]].get(key))}
     added = [copy.deepcopy(each["node"]) for each in old.strangers]
@@ -69,6 +68,12 @@ def rebuild(document: dict[str, Any], definitions: dict[str, Any], say: Say) -> 
     return fresh
 
 
+def as_a_graph(reading: Reading, defs: NodeDefs, definitions: dict[str, Any]) -> tuple[dict[str, Any], dict[tuple[str, str], str]]:
+    """The flat graph a document runs, by the names of its parts, and the files that lie elsewhere on this computer."""
+    moved: dict[tuple[str, str], str] = {}
+    return {name: {"class_type": node["type"], "inputs": _inputs(name, reading, defs, definitions, moved)} for name, node in reading.parts.items()}, moved
+
+
 def _types(document: dict[str, Any]) -> set[str]:
     return {node["type"] for nodes in [document["nodes"], *(each["nodes"] for each in (document.get("definitions") or {}).get("subgraphs", []))] for node in nodes}
 
@@ -77,9 +82,9 @@ def _has_reroutes(document: dict[str, Any]) -> bool:
     return bool((document.get("extra") or {}).get("reroutes")) or any(each.get("reroutes") for each in (document.get("definitions") or {}).get("subgraphs", []))
 
 
-def _ports(reading: Reading) -> dict[str, Any]:
+def _ports(reading: Reading) -> dict[CardPath, Any]:
     """What each card offers on its outside. Somebody may have put another setting there."""
-    return {card: ([slot["name"] for slot in host["inputs"]], [slot["name"] for slot in host["outputs"]]) for card, host in reading.hosts.items()}
+    return {path: ([slot["name"] for slot in host["inputs"]], [slot["name"] for slot in host["outputs"]]) for path, host in reading.hosts.items()}
 
 
 def _inputs(name: str, old: Reading, defs: NodeDefs, definitions: dict[str, Any], moved: dict[tuple[str, str], str]) -> dict[str, Any]:
@@ -126,7 +131,7 @@ def _keep(node: dict[str, Any], old: dict[str, Any], then: dict[str, Any]) -> No
     for key, value in old.items():
         if key not in _OURS:
             node[key] = copy.deepcopy(value)
-    node["properties"] = {**node["properties"], **old["properties"]}
+    node["properties"] = {**node["properties"], **{key: value for key, value in old["properties"].items() if key != "previewExposures" or key not in then["properties"]}}
     if old.get("title") not in (None, then.get("title")):
         node["title"] = old["title"]
     for side in ("inputs", "outputs"):
@@ -138,10 +143,11 @@ def _keep(node: dict[str, Any], old: dict[str, Any], then: dict[str, Any]) -> No
 
 def _keep_settings(node: dict[str, Any], name: str, old: Reading, defs: NodeDefs, moved: dict[tuple[str, str], str]) -> None:
     """Settings that never reach the graph stay too: what happens to a number after each run, or a choice of words like {red|blue}."""
-    own, outside, nodedef = old.values(name), old.set_outside(name), defs.get(node["type"])
+    own, nodedef = old.values(name), defs.get(node["type"])
+    fed = {slot["widget"]["name"] for slot in node["inputs"] if "widget" in slot and slot["link"] is not None}
     named = node.get("widgets_values_named")
     for index, widget in enumerate(widget_layout(nodedef, own)):
-        if widget.name in own and widget.name not in outside and (name, widget.name) not in moved and index < len(node["widgets_values"]):
+        if widget.name in own and widget.name not in fed and (name, widget.name) not in moved and index < len(node["widgets_values"]):
             node["widgets_values"][index] = own[widget.name]
             if named is not None:
                 named[widget.name] = own[widget.name]

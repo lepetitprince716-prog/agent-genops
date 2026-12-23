@@ -32,12 +32,34 @@ The sheet runs the same graph, value for value. It only looks different.
 | `title` | key of the card's title |
 | `at`, `size` | place and size. Left out, the cards stand in columns from left to right |
 | `show` | the controls on the outside, in this order. A control goes where `bind` says, or where its own `"to": ["part.input"]` says. One control may drive several inputs |
-| `names` | labels for wires and fields, by the name of the slot or by its type |
+| `names` | labels for wires and fields, by `part.slot`, by the name of the slot or by its type |
 | `picture` | this card shows the result and is made large |
+| `inside` | cards of the same form inside this one, in order. Each level can have its own |
 | `fold` | make a card of one node a closed card too, so that only its `show` is visible |
 | `steps` | titles for the parts inside, by part |
 
 Every `label`, `title` and `names` value is a key for `say`. A graph without `cards` gets the usual ones: what goes in, the work, what comes out.
+
+## Cards inside a card
+
+```json
+"move": {"title": "card.move", "show": [{"control": "seed", "to": ["draw_first.noise_seed", "draw_second.noise_seed"], "label": "seed"}], "inside": {
+ "steps": {"parts": ["steps", "cfg", "which_steps"], "title": "card.steps", "at": [281, 380], "size": [744, 328],
+           "names": {"which_steps.output": "steps"}, "show": [{"control": "steps", "to": ["steps.value"], "label": "steps"}]},
+ "first": {"parts": ["model_first", "draw_first"], "title": "card.first", "at": [281, 0], "size": [344, 284]}
+}}
+```
+
+- The outer card needs no `parts` of its own. A part no inner card names goes to the one that needs it first.
+- `show` of any card may point to a part at any depth below. The setting is a field on every card on the way, fed from the outermost one.
+- Numbers that several cards use are parts of one inner card with `show`. Its outputs go to the others.
+- A field that is fed shows the number that will arrive. Constants and switches are followed (`arriving.py`); where something has to run first, the field says what the graph says.
+- Pictures, words and film are drawn to the next column. Everything else, and whatever would cross a sheet or another wire, is a name at both ends, so name the outputs in `names`.
+- `extra.underlight.arrows` of the inner graph lists every pair of neighbours with something to look at going between them, also where ComfyUI's own line is not drawn. Draw arrows from this list.
+- `at` and `size` count as everywhere in ComfyUI, from below the title. Our look shows 52 px above that place: leave 24 px between sheets that belong together and 56 where an arrow lies.
+- An inner card with a sampler shows the picture it is working on. The outermost one does not, its picture has a sheet of its own.
+
+The deepest level is laid out for a window of 1590 x 760 at full size: high columns are split, wide rows stand in two bands. ComfyUI's own nodes keep ComfyUI's name in the reader's language there; `steps` still names their wires.
 
 ## Inside a card
 
@@ -49,16 +71,18 @@ Parts stand in columns from left to right, each as close as it can to the one th
 
 - Values, places, sizes, colours, names and notes of the person stay. A model file is found again when this computer keeps it in another folder.
 - It returns None and the sheet stays as it was saved when somebody changed the wires, added a bend to one, or put another setting on the outside of a card.
-- `extra.underlight` in the document carries the recipe, its words, and `parts`: the name of every part by the id it runs under, such as `2:2011`.
+- `extra.underlight` in the document carries the recipe, its words, and `parts`: the name of every part by the id it runs under, such as `2:2011`, or `2:2105:2011` two levels deep.
 
 ## Checking
 
 `python underlight/check.py canvas` runs the tests of this part and of the compiler.
 
-`python underlight/canvas/compare.py --tools <folder with puppeteer-core> --out <folder> --look <graph.json> ...` opens each sheet in the editor of a running ComfyUI and holds what the editor would run against the graph, field for field. Only this proves that a sheet is right: run it after every change here and after an update of ComfyUI's editor. `--look` adds pictures of the sheet and of the inside of its cards, `--plain` leaves our look away, `--definitions` takes a saved `/object_info`, so that nodes that are not installed can be checked too.
+`python underlight/canvas/compare.py --tools <folder with puppeteer-core> --out <folder> --look <graph.json> ...` opens each sheet in the editor of a running ComfyUI and holds what the editor would run against the graph, field for field. Only this proves that a sheet is right: run it after every change here and after an update of ComfyUI's editor. `--turn` turns one value on every sheet and node of every level and checks that it arrives where it should and nowhere else, also after saving and opening. `--look` adds pictures of the sheet and of the inside of its cards, `--plain` leaves our look away, `--definitions` takes a saved `/object_info`, so that nodes that are not installed can be checked too.
 
 ## What bites
 
+- Numbers of nodes are used once in the whole file, over all levels. The editor loses pictures of inner cards otherwise.
+- The compiler in `cwc/` reads one level of cards. `reading.py` reads any depth and is held against what the editor exported (`captured/clip.edited.json`).
 - A control is an input of the card whose wire ends on the setting inside. The editor reads the card's `widgets_values` by position over all inputs that end on a setting, also the ones another card feeds, so each of them needs a value there.
 - Words set on the outside of a card reach the model exactly as they are written. Inside, and on a plain node, the editor treats `{a|b}` and `//` as commands. The compiler writes such words so that they come out unchanged.
 - Names are kept in `properties.underlight`. A card and a part may have the same name; a card is a node whose type is one of the file's subgraphs.

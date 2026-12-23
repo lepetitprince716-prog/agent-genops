@@ -8,69 +8,67 @@ from .cwc.nodedefs.derive import widget_layout
 from .cwc.nodedefs.registry import NodeDefs
 
 IN, OUT = -10, -20
+CardPath = tuple[str, ...]
+Source = tuple[str, int]
 
 
 class Reading:
     """What a saved document says, by the names its parts have in the graph it was made from.
 
     Values are read by name where the editor wrote names, because the order of the settings belongs to the ComfyUI that
-    saved the file. `values` holds them as they stand in the document, `graph` as ComfyUI would run them.
+    saved the file. A card is known by its path: its own name after those of the cards around it.
     """
 
     def __init__(self, document: dict[str, Any], defs: NodeDefs) -> None:
         self.document, self.defs = document, defs
         self.inside = {each["id"]: each for each in (document.get("definitions") or {}).get("subgraphs", [])}
-        self.hosts = {node["properties"]["underlight"]: node for node in document["nodes"] if "underlight" in node.get("properties", {}) and node["type"] in self.inside}
+        self.hosts: dict[CardPath, dict[str, Any]] = {}
         self.parts: dict[str, dict[str, Any]] = {}
+        self.home: dict[str, CardPath] = {}
         self.strangers: list[dict[str, Any]] = []
-        self._name: dict[tuple[str | None, int], str] = {}
-        for place, nodes in [(None, document["nodes"]), *((card, self.inside[host["type"]]["nodes"]) for card, host in self.hosts.items())]:
-            for node in nodes:
-                name = node.get("properties", {}).get("underlight")
-                if place is None and name in self.hosts and node is self.hosts[name]:
-                    continue
-                if name is None or name in self.parts:
-                    self.strangers.append({"in": place, "node": node})
-                    continue
-                self.parts[name] = node
-                self._name[place, node["id"]] = name
-        self.wires = self._wires()
+        self._nodes: dict[CardPath, dict[int, dict[str, Any]]] = {}
+        self._links: dict[CardPath, dict[int, dict[str, Any]]] = {}
+        self._name: dict[tuple[CardPath, int], str] = {}
+        self._enter((), document["nodes"], [dict(zip(("id", "origin_id", "origin_slot", "target_id", "target_slot", "type"), link)) for link in document["links"]], frozenset())
+        self.wires = {(name, slot["name"]): source for name, node in self.parts.items() for slot in node["inputs"] if isinstance(source := self._comes_from(self.home[name], slot), tuple)}
 
-    def _wires(self) -> dict[tuple[str, str], tuple[str, int]]:
-        """Where every fed input takes its value from, through the cards."""
-        card_of = {host["id"]: card for card, host in self.hosts.items()}
-        roots = {link[0]: link for link in self.document["links"]}
+    def _enter(self, level: CardPath, nodes: list[dict[str, Any]], links: list[dict[str, Any]], around: frozenset[str]) -> None:
+        self._nodes[level], self._links[level] = {node["id"]: node for node in nodes}, {link["id"]: link for link in links}
+        for node in nodes:
+            name = node.get("properties", {}).get("underlight")
+            path = (*level, name)
+            if name is not None and node["type"] in self.inside and node["type"] not in around and path not in self.hosts:
+                self.hosts[path] = node
+                inner = self.inside[node["type"]]
+                self._enter(path, inner["nodes"], inner["links"], around | {node["type"]})
+            elif name is None or name in self.parts or node["type"] in self.inside:
+                self.strangers.append({"in": level, "node": node})
+            else:
+                self.parts[name], self.home[name], self._name[level, node["id"]] = node, level, name
 
-        def outside(origin: int, slot: int) -> tuple[str, int] | None:
-            if origin in card_of:
-                card = card_of[origin]
-                back = next((link for link in self._links(card) if link["target_id"] == OUT and link["target_slot"] == slot), None)
-                return (self._name[card, back["origin_id"]], back["origin_slot"]) if back and (card, back["origin_id"]) in self._name else None
-            return (self._name[None, origin], slot) if (None, origin) in self._name else None
-
-        found: dict[tuple[str, str], tuple[str, int]] = {}
-        for (place, id), name in self._name.items():
-            links = {link["id"]: link for link in self._links(place)} if place else {}
-            for slot in self.parts[name]["inputs"]:
-                source = None
-                if place is None and slot.get("link") in roots:
-                    source = outside(roots[slot["link"]][1], roots[slot["link"]][2])
-                elif slot.get("link") in links:
-                    link = links[slot["link"]]
-                    if link["origin_id"] != IN:
-                        source = (self._name[place, link["origin_id"]], link["origin_slot"]) if (place, link["origin_id"]) in self._name else None
-                    else:
-                        entry = self.hosts[place]["inputs"][link["origin_slot"]]
-                        source = outside(roots[entry["link"]][1], roots[entry["link"]][2]) if entry.get("link") in roots else None
-                if source:
-                    found[name, slot["name"]] = source
-        return found
-
-    def _links(self, card: str) -> list[dict[str, Any]]:
-        return self.inside[self.hosts[card]["type"]]["links"]
+    def _comes_from(self, level: CardPath, slot: dict[str, Any]) -> Source | dict[str, Any] | None:
+        """The part a wire starts at, through all levels, or the setting on a card it ends at: `{"value": ...}`."""
+        link = self._links[level].get(slot.get("link"))
+        if link is None:
+            return None
+        if link["origin_id"] == IN:
+            host = self.hosts[level]
+            entry = host["inputs"][link["origin_slot"]]
+            if entry.get("link") is not None:
+                return self._comes_from(level[:-1], entry)
+            return {"value": shown[entry["name"]]} if entry["name"] in (shown := _shown(host)) else None
+        origin, origin_slot = link["origin_id"], link["origin_slot"]
+        while (level, origin) not in self._name:
+            node = self._nodes[level].get(origin, {})
+            level = (*level, node.get("properties", {}).get("underlight", ""))
+            back = next((each for each in self._links.get(level, {}).values() if each["target_id"] == OUT and each["target_slot"] == origin_slot), None)
+            if back is None or self.hosts[level] is not node:
+                return None
+            origin, origin_slot = back["origin_id"], back["origin_slot"]
+        return self._name[level, origin], origin_slot
 
     def values(self, name: str) -> dict[str, Any]:
-        """The settings of one part, the ones set on the outside of its card included."""
+        """The settings of one part, the ones set on the outside of its cards included."""
         node = self.parts[name]
         own = node.get("widgets_values_named")
         if own is None:
@@ -79,14 +77,8 @@ class Reading:
         return {**own, **self.set_outside(name)}
 
     def set_outside(self, name: str) -> dict[str, Any]:
-        place = next(place for (place, _), known in self._name.items() if known == name)
-        if place is None:
-            return {}
-        host, node = self.hosts[place], self.parts[name]
-        shown = dict(zip([slot["name"] for slot in host["inputs"] if "widget" in slot], host.get("widgets_values") or []))
-        shown.update(host.get("widgets_values_named") or {})
-        ends = {link["target_slot"]: host["inputs"][link["origin_slot"]]["name"] for link in self._links(place) if link["origin_id"] == IN and link["target_id"] == node["id"]}
-        return {slot["widget"]["name"]: shown[ends[index]] for index, slot in enumerate(node["inputs"]) if "widget" in slot and ends.get(index) in shown}
+        found = {slot["widget"]["name"]: self._comes_from(self.home[name], slot) for slot in self.parts[name]["inputs"] if "widget" in slot}
+        return {setting: source["value"] for setting, source in found.items() if isinstance(source, dict)}
 
     def wiring(self) -> str:
         """A fingerprint of what is connected to what. It changes when somebody rewires, not when they set or move something."""
@@ -94,6 +86,11 @@ class Reading:
         lines = sorted([*end, *source] for end, source in self.wires.items())
         joined = sorted(str(each["node"]["type"]) for each in self.strangers if each["in"] or _joined(each["node"]))
         return hashlib.sha256(json.dumps([kinds, lines, joined]).encode()).hexdigest()[:16]
+
+
+def _shown(host: dict[str, Any]) -> dict[str, Any]:
+    by_place = zip([slot["name"] for slot in host["inputs"] if "widget" in slot], host.get("widgets_values") or [])
+    return {**dict(by_place), **(host.get("widgets_values_named") or {})}
 
 
 def _joined(node: dict[str, Any]) -> bool:
