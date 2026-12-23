@@ -22,12 +22,16 @@ document.head.appendChild(document.createElement('style')).textContent = `
 
 const views = new WeakMap()
 
+/** ComfyUI's bars come and go a moment after they are told to. */
+const bars = new ResizeObserver(() => layAgain())
+let watched = null
+
 /** The part of the window where no bar of ComfyUI lies. */
 function table(beside) {
-  const rect = what => document.querySelector(what)?.getBoundingClientRect()
-  const free = rect('[data-testid=graph-canvas-gutter]'), view = document.querySelector('[data-testid=zoom-controls-button]')?.parentElement
+  const gutter = document.querySelector('[data-testid=graph-canvas-gutter]'), free = gutter?.getBoundingClientRect(), view = document.querySelector('[data-testid=zoom-controls-button]')?.parentElement
+  if (gutter && gutter !== watched) bars.disconnect(), bars.observe(watched = gutter)
   if (beside && free?.top === 0) return { left: 16, top: 44, right: innerWidth - 16, bottom: innerHeight - 16 }
-  if (!free?.width) return { left: TABLE.left, top: TABLE.top, right: innerWidth - TABLE.right, bottom: innerHeight - TABLE.bottom }
+  if (!free?.width || (free.top === 0 && !app.extensionManager.focusMode)) return { left: TABLE.left, top: TABLE.top, right: innerWidth - TABLE.right, bottom: innerHeight - TABLE.bottom }
   const bar = view?.checkVisibility() && view.getBoundingClientRect()
   return { left: free.left + EDGE - 8, top: free.top + EDGE - 4, right: free.right - EDGE + 8, bottom: (bar?.top > innerHeight / 2 ? bar.top - 4 : free.bottom) - EDGE }
 }
@@ -227,5 +231,12 @@ for (const event of ['click', 'input']) {
 
 document.addEventListener('pointerdown', ({ target }) => {
   const its = markOf(front()) && keptOf(app.canvas.graph)
-  if (its && target.closest?.('.lg-node') && getComputedStyle(target).cursor.endsWith('-resize')) its.pulled = true
+  if (!its || !target.closest?.('.lg-node') || !getComputedStyle(target).cursor.endsWith('-resize')) return
+  its.pulled = true
+  const graph = app.canvas.graph
+  addEventListener('pointerup', () => setTimeout(() => {
+    if (keptOf(graph) !== its) return
+    takeNote(graph)
+    its.pulled = false
+  }, 60), { capture: true, once: true })
 }, true)

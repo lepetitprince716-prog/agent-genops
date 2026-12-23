@@ -1,4 +1,5 @@
 import { app } from '/scripts/app.js'
+import { api } from '/scripts/api.js'
 import { fit, lay, layAgain, layInside, letGo, lookAgain, lookedElsewhere, trim } from './place.js'
 import { expect, remember } from './places.js'
 import { build, front, label, markOf, note, noted, sheets, tell } from './table.js'
@@ -6,6 +7,7 @@ import { build, front, label, markOf, note, noted, sheets, tell } from './table.
 const page = document.documentElement
 const NODES_FILL_IN = 1500, SHOWN_AFTER = 3000, REST = 3, SLOTS_MEASURED = 12
 document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-settling] :is([data-testid=transform-pane], #graph-canvas) { visibility: hidden !important; }'
+document.head.appendChild(document.createElement('style')).textContent = ':root[data-ul-kept] [data-testid=workflow-tab]:has([data-state=on], [data-state=active], [aria-selected=true], [aria-pressed=true]) [data-testid=workflow-dirty-indicator] { visibility: hidden; }'
 
 const loading = new WeakSet(), theirs = new WeakMap()
 let turn = 0, busy = 0, shown = false, cover = 0, opened = null, held = null
@@ -74,6 +76,7 @@ async function arrive(why, first) {
     if (!await still(mine)) return false
     trim()
     label()
+    dot()
     return true
   } finally {
     busy--
@@ -87,9 +90,13 @@ async function comeBack(why, first) {
   if (await arrive(why, first) && await still(turn, SLOTS_MEASURED)) note(before)
 }
 
+/** ComfyUI puts a dot on every tab that is no file yet. A sheet of ours is kept on the desk, so there it only stands for a change. */
+const dot = () => page.toggleAttribute('data-ul-kept', Boolean(markOf(front())) && app.extensionManager.workflow?.activeWorkflow?.isModified === false)
+
 async function leave() {
   turn++
   show()
+  dot()
   if (!shown) return
   shown = false
   letGo()
@@ -135,6 +142,7 @@ app.registerExtension({
     if (opened !== graph) return comeBack('tab')
     opened = null
     lookAgain(held)
+    dot()
   },
   setup() {
     app.canvas.canvas.addEventListener('litegraph:set-graph', ({ detail: { newGraph, oldGraph } }) => {
@@ -148,6 +156,7 @@ app.registerExtension({
       const view = theirs.get(newGraph)
       comeBack('level', !view).then(() => view && app.canvas.graph === newGraph && lookAgain(view))
     })
+    api.addEventListener('graphChanged', () => setTimeout(dot))
     let due
     const again = () => {
       if (shown) layAgain()

@@ -143,7 +143,7 @@ They lie between sheets, outside and wherever an inner graph holds sheets or nam
 - What the light sets on a sheet (`--ul-by`, `--ul-dx` and so on) is registered as not inherited. An inherited one makes the browser work out every control of every sheet anew while somebody drags, ten times slower without a graphics card.
 - ComfyUI takes the element of one file for the node of the same number in the next. Whoever marks a sheet takes the mark away again when `standing` says `left`.
 - `z-index: -1` inside of a sheet lies between its paper and its shadow only for `::before` and `::after` of `.lg-node`; everything ComfyUI draws stands in a box of its own above both.
-- ComfyUI shows a dot in the tab of every file that was never saved. That one does not mean "changed".
+- ComfyUI shows a dot in the tab of every file that was never saved. On the tab of our sheet in front `settle.js` hides it until something is changed (`[data-testid=workflow-dirty-indicator]`).
 - ComfyUI loads every `.js` here for everybody, also for those who never open a sheet. Keep the top of a file light, and fetch nothing from outside.
 - ComfyUI restores the tabs of last time after `setup`. A sheet opened before `workflow.tabsRestored` lands under them.
 - ComfyUI rolls a new seed right after a run. Then the sheet no longer says what made its picture, so a sheet opens with that switched off. Run without a change rolls one beforehand.

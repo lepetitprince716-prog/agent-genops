@@ -49,7 +49,7 @@ export function takeNote(graph) {
   if (its.beside) its.own.pane = now
   else Object.assign(its, { file: now, own: { ...its.own, wide: true } })
   for (const [id, box] of now) if (!its.file.has(id)) its.file.set(id, box)
-  return Object.assign(its, { put: now, pulled: false })
+  return Object.assign(its, { put: now })
 }
 
 /** The file never learns for which window we laid it. What the person arranged beside a chat is kept apart from the wide places. */

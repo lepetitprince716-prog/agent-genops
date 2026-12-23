@@ -58,7 +58,7 @@ export async function dress() {
 
 function addChoices(mark) {
   const laid = facts(), place = widget('seed')?.node ?? hosts().at(-2)
-  if (!laid || !place || place.widgets?.some(each => each.name === 'underlight_kind')) return
+  if (!laid || !place || place.widgets?.some(each => each.name === 'underlight_give_back')) return
   const choose = (name, label, chosen, options, change) => {
     const added = place.addWidget('combo', name, chosen, value => change(value), { values: Object.keys(options), getOptionLabel: id => options[id] ?? id, serialize: false })
     added.label = label
