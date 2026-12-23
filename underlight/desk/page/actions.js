@@ -157,7 +157,7 @@ export function drawNew() {
 /** A card with a picture in the hand. What it works on is the picture on top. */
 export const drawWith = (card, given) => sendOrKeep('draw', { card: card.id, sheet: desk.sheet?.id ?? '', settings: {}, ...given, idea: given.idea || drawnFromWords(top())?.idea || desk.sheet.title })
 
-const notHere = trouble => ['model_missing', 'model_half_here'].includes(trouble?.code)
+const notHere = trouble => ['model_missing', 'model_half_here', 'model_incomplete'].includes(trouble?.code)
 
 /** While a model is on its way, an idea for it needs no second question. With `told` the button said what has to be fetched first, and one press does both. */
 export async function sendOrKeep(name, given, told = false) {

@@ -532,8 +532,8 @@ class Several(GoingOn):
         self.assertEqual(told["values"], {"1": 0.5, "2": 2})
 
     def test_the_time_for_several_is_that_of_their_own_values(self):
-        sheet = self.first()
-        sheets.change(self.page, sheet, "v1", state="done", seconds=4.1)
+        for sheet in (self.first(), self.first()):
+            sheets.change(self.page, sheet, "v1", state="done", seconds=4.1)
         card, each = shelf.card("text_to_picture"), [{"steps": number} for number in (28, 29, 30)]
         told = trying.try_values(self.chat, "steps", [28, 29, 30], sheet).result
         self.assertAlmostEqual(told["expected_seconds"], sum(timing.expected(self.chat, card, CHOICE, one) for one in each), delta=1.1)

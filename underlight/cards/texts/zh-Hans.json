@@ -26,7 +26,7 @@
  "cards.time.large.unmeasured": "在 {size} GB 显存的显卡上试过。更小的显卡还没有人试过。要多久，画完第一张就知道。",
  "cards.time.unknown": "{size} GB 显存放得下。要多久，画完第一张就知道。",
  "trouble.words_not_read": "{model} 只读得懂英文。",
- "trouble.model_too_large": "{model} 还没下载，下载了也跑不动。{why}",
+ "trouble.model_too_large": "{model} 还没下载，这台电脑多半也跑不动。{why}",
  "trouble.model_too_large.make": "换一个跑得动的来画",
  "trouble.words_need_ai": "做这一步的模型只读得懂英文，要请你的 AI 来写。",
  "trouble.words_need_ai.write_letter": "复制给我的 AI",
@@ -75,5 +75,11 @@
  "trouble.waits_for_no_picture": "这张纸没有在等外面的图。不写 sheet，它就会有自己的一张纸。",
  "trouble.only_brought": "这是带进来的，还没有节点。先在这里用一张卡片处理它，再到 ComfyUI 里打开。",
  "trouble.only_brought.list_cards": "看看有哪些卡片",
- "trouble.no_sheet_for_it": "「{card}」照常能画，只是没法在 ComfyUI 的编辑器里摊开。请在这里调。"
+ "trouble.no_sheet_for_it": "「{card}」照常能画，只是没法在 ComfyUI 的编辑器里摊开。请在这里调。",
+ "cards.time.once": "到现在只画过一张，用了 {seconds} 秒，里面可能有载入模型的时间。后面的一般会快一些。",
+ "cards.doubt.smaller": "到现在只在 {size} GB 以上的显卡上试过。这块是 {card} GB，画的时候可能会因为显存不够停下来。",
+ "cards.doubt.unmeasured": "这个需要多少显存还没有人测过。这块显卡是 {card} GB，画的时候可能会因为显存不够停下来。",
+ "trouble.model_incomplete": "{model} 在这台电脑上不完整：{whole} 个文件里缺 {count} 个（{files}）。{how}",
+ "trouble.model_incomplete.get_ready": "补齐缺的文件",
+ "trouble.model_incomplete.make": "先用已有的那个画"
 }

@@ -84,5 +84,16 @@
  "hub.nothing_begun": "沒有開始畫新的。上一次的要求（{order}）沒有被接受：{why}",
  "hub.nothing_begun.words": "還沒有開始畫。上一次的 {order} 只拿回了這個模型的寫法。把寫好的詞放進 prompt，再送一次。",
  "hub.lies_on_top": "「{sheet}」上面放的還是 {version}，是那次要求之前的。",
- "trouble.which_sheet": "上一次的要求沒有寫明是哪張畫，也沒有被接受，所以不清楚這次指的是哪一張。請寫上 sheet，或把整個要求重新送一次。"
+ "trouble.which_sheet": "上一次的要求沒有寫明是哪張畫，也沒有被接受，所以不清楚這次指的是哪一張。請寫上 sheet，或把整個要求重新送一次。",
+ "hub.nothing_ordered": "這段對話裡還沒有要過圖，沒有什麼好等的。",
+ "hub.last_picture": "「{sheet}」上最後一張畫出來的圖是之前的 {version}。",
+ "hub.failed_is": "說的是「{sheet}」的 {version}。",
+ "trouble.never_drawn": "「{sheet}」的 {version} 沒有畫出來：{why}",
+ "trouble.never_drawn.draw_again": "再畫一次",
+ "trouble.nothing_drawn": "「{sheet}」的 {version} 裡沒有圖，還沒有畫過。",
+ "trouble.nothing_drawn.draw_again": "再畫一次",
+ "trouble.not_reached": "ComfyUI 正在處理很大的東西，例如載入模型。這次的要求沒有送到，什麼也沒有開始。過一分鐘再送一次。",
+ "trouble.not_reached.check_computer": "看看它有沒有反應了",
+ "trouble.no_answer_yet": "ComfyUI 收到了這次要求，還沒有回應，可能正在處理很大的東西。不要再送一次，用 wait 就能知道結果。",
+ "trouble.no_answer_yet.wait": "等結果"
 }

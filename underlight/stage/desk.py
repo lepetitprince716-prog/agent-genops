@@ -55,7 +55,7 @@ def stage_of(paper: sheets.Sheet, version: str = "") -> Stage | None:
     return scene.read(under.settings["stage"]) if under and under.settings.get("stage") else None
 
 
-@operation(writes=True, offline=True)
+@operation(writes=True, offline=True, draws=True, anew=("stage",))
 def set_stage(
     call: Call,
     stage: Annotated[dict[str, Any], "The stage, or only what should change; things are known by their names. The words are in list_cards(card=set_the_stage)."],
@@ -195,7 +195,7 @@ def open_in_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the l
     return Answer({"sheet": paper.id, "file": str(file)})
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def bring_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
     """Read the stage back from the Blender file of a sheet, when ComfyUI was closed while the person worked on it. Otherwise it comes by itself."""
     from . import blender

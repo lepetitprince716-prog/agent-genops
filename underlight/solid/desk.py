@@ -182,7 +182,7 @@ def open_solid_in_blender(
     return Answer({"sheet": paper.id, "version": wanted.id, "file": str(file)})
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def bring_solid_from_blender(call: Call, sheet: Annotated[str, "Which sheet. Empty: the last one."] = "") -> Answer:
     """Read a 3D model back from the Blender file of its sheet, when ComfyUI was closed while the person worked on it. Otherwise it comes by itself."""
     paper, wanted, _ = on(call, sheet)

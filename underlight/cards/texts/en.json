@@ -26,7 +26,7 @@
  "cards.time.large.unmeasured": "Tried on a card with {size} GB. Nobody has tried a smaller card yet. How long it takes here shows after the first picture.",
  "cards.time.unknown": "Fits a card with {size} GB. How long it takes here shows after the first picture.",
  "trouble.words_not_read": "{model} reads only English.",
- "trouble.model_too_large": "{model} is not on this computer, and it would not run here. {why}",
+ "trouble.model_too_large": "{model} is not on this computer, and it is probably too large for it. {why}",
  "trouble.model_too_large.make": "Draw it with one that runs here",
  "trouble.words_need_ai": "This is done by a model that reads only English, so your AI has to write it.",
  "trouble.words_need_ai.write_letter": "Copy it for my AI",
@@ -75,5 +75,11 @@
  "trouble.waits_for_no_picture": "This sheet waits for no picture from outside. Without a sheet it gets one of its own.",
  "trouble.only_brought": "This was only brought in, so it has no nodes yet. Let a card work on it here first, then open it in ComfyUI.",
  "trouble.only_brought.list_cards": "See the cards",
- "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here."
+ "trouble.no_sheet_for_it": "\"{card}\" draws as it should, but ComfyUI's editor cannot show it as a sheet. Turn its settings here.",
+ "cards.time.once": "The only picture so far took {seconds} s here, perhaps with loading the model. The next ones are usually quicker.",
+ "cards.doubt.smaller": "So far this was only tried on graphics cards with {size} GB or more. This one has {card} GB, so it may stop for lack of memory.",
+ "cards.doubt.unmeasured": "How much graphics memory this needs has not been measured yet. This card has {card} GB, and it may stop for lack of memory.",
+ "trouble.model_incomplete": "{model} is not complete on this computer: {count} of its {whole} files are missing ({files}). {how}",
+ "trouble.model_incomplete.get_ready": "Get what is missing",
+ "trouble.model_incomplete.make": "Draw with the one that is here"
 }

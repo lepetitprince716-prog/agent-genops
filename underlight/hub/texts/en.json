@@ -84,5 +84,16 @@
  "hub.nothing_begun": "Nothing new is being drawn. The last order ({order}) was refused: {why}",
  "hub.nothing_begun.words": "Nothing is being drawn yet. The last order ({order}) only brought back how to write for this model. Send it again with the finished words in prompt.",
  "hub.lies_on_top": "“{sheet}” still shows {version}, from before that order.",
- "trouble.which_sheet": "The last order named no sheet and was refused, so it is not clear which picture this one is for. Name the sheet, or send the whole order again."
+ "trouble.which_sheet": "The last order named no sheet and was refused, so it is not clear which picture this one is for. Name the sheet, or send the whole order again.",
+ "hub.nothing_ordered": "Nothing has been ordered in this conversation yet, so there is nothing to wait for.",
+ "hub.last_picture": "The last picture on “{sheet}” is {version}, from before.",
+ "hub.failed_is": "This is about {version} of “{sheet}”.",
+ "trouble.never_drawn": "There is no picture in {version} of “{sheet}”, because drawing it failed: {why}",
+ "trouble.never_drawn.draw_again": "Draw it again",
+ "trouble.nothing_drawn": "There is no picture in {version} of “{sheet}”: nothing has been drawn there.",
+ "trouble.nothing_drawn.draw_again": "Draw it again",
+ "trouble.not_reached": "ComfyUI is busy with something large, such as loading a model. This order did not reach it and nothing was begun. Send it once more in a minute.",
+ "trouble.not_reached.check_computer": "Look whether it answers again",
+ "trouble.no_answer_yet": "ComfyUI took this order and has not answered yet. It may be busy with something large. Do not send it a second time; wait says what became of it.",
+ "trouble.no_answer_yet.wait": "Wait for it"
 }

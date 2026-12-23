@@ -84,5 +84,16 @@
  "hub.nothing_begun": "新しい絵は始まっていません。直前の指示（{order}）は受け付けられませんでした：{why}",
  "hub.nothing_begun.words": "まだ何も描いていません。直前の {order} では、このモデル向けの書き方が返っただけです。仕上げた言葉を prompt に入れて、もう一度送ってください。",
  "hub.lies_on_top": "「{sheet}」にあるのは {version} のままで、その指示より前の絵です。",
- "trouble.which_sheet": "直前の指示はどの絵か書かれないまま受け付けられなかったため、今回がどの絵のことかわかりません。sheet を書くか、指示全体をもう一度送ってください。"
+ "trouble.which_sheet": "直前の指示はどの絵か書かれないまま受け付けられなかったため、今回がどの絵のことかわかりません。sheet を書くか、指示全体をもう一度送ってください。",
+ "hub.nothing_ordered": "この会話ではまだ何も頼まれていないので、待つものはありません。",
+ "hub.last_picture": "「{sheet}」にある最後の絵は、以前の {version} です。",
+ "hub.failed_is": "これは「{sheet}」の {version} のことです。",
+ "trouble.never_drawn": "「{sheet}」の {version} は描けませんでした：{why}",
+ "trouble.never_drawn.draw_again": "もう一度描く",
+ "trouble.nothing_drawn": "「{sheet}」の {version} に絵はありません。まだ描かれていません。",
+ "trouble.nothing_drawn.draw_again": "もう一度描く",
+ "trouble.not_reached": "ComfyUI はモデルの読み込みなど大きな処理をしています。この指示は届かず、何も始まっていません。1 分ほどしてからもう一度送ってください。",
+ "trouble.not_reached.check_computer": "また返事をするか確かめる",
+ "trouble.no_answer_yet": "ComfyUI はこの指示を受け取りましたが、まだ返事がありません。大きな処理をしているのかもしれません。もう一度送らず、wait で結果を確かめてください。",
+ "trouble.no_answer_yet.wait": "結果を待つ"
 }

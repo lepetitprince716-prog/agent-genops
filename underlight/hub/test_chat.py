@@ -13,8 +13,8 @@ from unittest import mock
 
 import underlight.hub.table  # noqa: F401
 from underlight.hub import operations, sheets, texts, toolbox
-from underlight.hub.call import Answer, Next, Talk
-from underlight.hub.client import Desk as Client
+from underlight.hub.call import Answer, Missed, Next, Talk
+from underlight.hub.client import Desk as Client, plain
 from underlight.hub.mcp_door import STATELESS, VERSIONS, McpDoor
 from underlight.hub.places import PACK
 from underlight.hub.test_hub import Bench
@@ -336,7 +336,7 @@ class AfterAnOrder(Bench):
         self.during(mock.patch.dict(operations._known))
         operations._known.pop("make", None)
 
-        @operations.operation(writes=True, draws=True)
+        @operations.operation(writes=True, draws=True, anew=("idea",))
         def make(call, idea: Annotated[str, ""] = "", sheet: Annotated[str, ""] = "", settings: Annotated[dict, ""] = {}):
             """Draw."""
             if settings.get("held"):
@@ -428,6 +428,103 @@ class AfterAnOrder(Bench):
         self.assertEqual(self.do("make", settings={"seed": 1})["trouble"]["code"], "which_sheet")
         self.assertEqual(self.do("make", sheet=sheet)["result"]["version"], "v2")
         self.assertEqual(self.do("make")["result"]["version"], "v3")
+
+    def test_whoever_ordered_nothing_is_not_told_that_a_picture_is_ready(self):
+        self.do("make", idea="a fox")
+        fresh = replace(self.call, who="fresh", talk=Talk())
+        said = operations.run("wait", {}, fresh)
+        self.assertIs(said["result"]["begun"], False)
+        self.assertIn("a fox", said["result"]["last_picture"])
+        self.assertIsNone(said["next"])
+
+    def test_a_picture_from_a_file_that_is_not_there_and_a_step_nobody_knows_are_orders_too(self):
+        @operations.operation(writes=True, draws=True, anew=("file",))
+        def bring(call, file: Annotated[str, ""], sheet: Annotated[str, ""] = ""):
+            """Bring."""
+            if file == "gone.png":
+                raise Trouble("our_fault", operation="bring", detail="no such file")
+            return Answer({"sheet": sheets.new(call, file).id, "version": "v1"})
+
+        self.do("make", idea="a fox")
+        self.do("wait")
+        self.do("make", settings={"held": 1})
+        for step, given, why in (("bring", {"file": "gone.png"}, "no such file"), ("make_i", {"idea": "an owl"}, "make_i")):
+            self.assertFalse(self.do(step, **given)["ok"])
+            said = self.do("wait")["result"]
+            self.assertIs(said["begun"], False)
+            self.assertIn(f"({step})", said["say"])
+            self.assertIn(why, said["say"])
+            self.assertEqual(self.do("make", settings={"seed": 1})["trouble"]["code"], "which_sheet")
+        self.assertTrue(self.do("bring", file="here.png")["ok"], "it has a sheet of its own")
+
+    def failed(self, idea="a fox"):
+        """A sheet with a good picture under one that failed."""
+        sheet = self.do("make", idea=idea)["result"]["sheet"]
+        self.do("wait")
+        self.do("make", sheet=sheet)
+        sheets.change(self.call, sheet, "v2", state="failed", picture="", trouble=Trouble("our_fault", operation="make", detail="the lens cracked").told("en"))
+        return sheet
+
+    def test_what_failed_is_neither_a_picture_that_lies_there_nor_one_that_got_lost(self):
+        sheet = self.failed()
+        for step in ("look", "wait"):
+            trouble = self.do(step, sheet=sheet)["trouble"] if step == "look" else self.do(step, id=sheet)["trouble"]
+            told = json.dumps(trouble)
+            self.assertNotIn("output folder", told)
+            for part in ("the lens cracked", "a fox", "v2"):
+                self.assertIn(part, told)
+        self.do("make", sheet=sheet, settings={"held": 1})
+        said = self.do("wait", id=sheet)["result"]
+        self.refused({"ok": True, "result": said, "next": None})
+        self.assertNotIn("lies_on_top", said)
+        self.assertIn("the lens cracked", said["failed_before"])
+        self.assertIn("v1", said["last_picture"])
+
+    def test_a_picture_that_was_stopped_before_it_was_there_is_not_called_lost(self):
+        sheet = self.failed()
+        sheets.change(self.call, sheet, "v2", state="stopped", trouble=None)
+        self.assertEqual(self.do("look", sheet=sheet)["trouble"]["code"], "nothing_drawn")
+
+    def test_an_old_failure_says_whose_it_is_and_what_became_of_the_order_after_it(self):
+        sheet = self.do("make", idea="a red kite")["result"]["sheet"]
+        sheets.change(self.call, sheet, "v1", state="failed", picture="", trouble=Trouble("our_fault", operation="make", detail="the lens cracked").told("en"))
+        self.do("make", idea="an owl", settings={"held": 1})
+        said = plain(self.do("wait"), "chat")
+        for part in ("the lens cracked", "a red kite", "v1", "a value is held"):
+            self.assertIn(part, said)
+
+    def test_whoever_looks_instead_of_waiting_hears_of_the_refusal_too(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        self.do("wait")
+        self.assertNotIn("last_order", self.do("read_sheet", sheet=sheet)["result"])
+        self.do("make", sheet=sheet, settings={"held": 1})
+        with mock.patch("underlight.hub.pictures.path_of", return_value="fox.png"), mock.patch("underlight.hub.pictures.facts", return_value={}):
+            for step in ("look", "read_sheet"):
+                self.assertIn("a value is held", self.do(step, sheet=sheet)["result"]["last_order"], step)
+
+    def test_an_order_that_never_reached_comfyui_is_told_as_not_begun(self):
+        sheet = self.do("make", idea="a fox")["result"]["sheet"]
+        for words, given in (({"idea": "a boat"}, {}), ({}, {"sheet": sheet})):
+            desk = Client("chat")
+            with mock.patch.object(Client, "running", side_effect=Trouble("comfy_is_busy")):
+                said = desk.do("make", {**words, **given, "settings": {"seed": 1}})
+                self.assertEqual(desk.do("read_sheet", {})["trouble"]["code"], "comfy_is_busy", "a question loses nothing")
+            self.assertEqual(said["trouble"]["code"], "not_reached")
+            home = mock.Mock(places=self.call.places)
+            home.post.side_effect = lambda path, given, timeout, headers: operations.run(path.split("/")[-1].split("?")[0], given, replace(self.call, who=headers["X-Underlight-Who"], talk=Talk.heard(headers.get("X-Underlight-Talk", "")), missed=Missed.heard(headers.get("X-Underlight-Missed", ""))))
+            with mock.patch.object(Client, "running", return_value=home):
+                for _ in range(2):
+                    answer = desk.do("wait", given and {"id": sheet}, 0.1)
+                    self.assertIs(answer["result"]["begun"], False)
+                    self.assertIn("(make)", answer["result"]["say"])
+                    self.assertIsNone(answer["next"])
+
+    def test_an_order_that_comfyui_took_without_an_answer_is_not_to_be_sent_twice(self):
+        desk, home = Client("chat"), mock.Mock()
+        home.post.side_effect = TimeoutError
+        with mock.patch.object(Client, "running", return_value=home):
+            trouble = desk.do("make", {"idea": "a boat"})["trouble"]
+        self.assertEqual((trouble["code"], [one["do"] for one in trouble["repairs"]]), ("no_answer_yet", ["wait"]))
 
     def test_a_refused_order_on_a_named_sheet_makes_it_the_last_one(self):
         first, second = (sheets.new(self.call, name).id for name in ("one", "two"))

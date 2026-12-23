@@ -5,10 +5,11 @@ from collections.abc import Callable, Sequence
 from functools import lru_cache
 from itertools import islice
 from math import prod
-from statistics import median
+from statistics import median_low
 from typing import TYPE_CHECKING, Any
 
 from ..hub import Call, Comfy, sheets
+from ..machine import computer
 from .dials import with_facts
 
 if TYPE_CHECKING:
@@ -76,9 +77,19 @@ def _took(call: Call, card: Card, choice: Choice) -> list[float]:
     return [*islice(took, 5)]
 
 
-def own(call: Call, card: Card, choice: Choice) -> float:
-    """Seconds this computer usually takes for one picture with the tested values, or 0 when it has not drawn one yet."""
-    return median(_took(call, card, choice) or [0])
+def own(call: Call, card: Card, choice: Choice) -> tuple[float, bool]:
+    """Seconds this computer usually takes for one picture with the tested values, or 0 when it has not drawn one yet, and whether that is
+    sure. A single picture may hold the loading of the model, so of an even number the quicker one in the middle counts."""
+    took = _took(call, card, choice)
+    return median_low(took or [0]), len(took) > 1
+
+
+def _known(call: Call, card: Card, choice: Choice) -> tuple[float, str]:
+    """The seconds of this computer and what is said of them. A single picture gives way to a measurement on the same graphics card."""
+    here, sure = own(call, card, choice)
+    if sure or here and not measured(call, choice.seconds)[1]:
+        return here, "own" if sure else "once"
+    return 0, ""
 
 
 def at_best(call: Call, card: Card, choice: Choice, settings: dict[str, Any], size: tuple[int, int] = (0, 0)) -> float:
@@ -106,15 +117,15 @@ def expected(call: Call, card: Card, choice: Choice, *each: dict[str, Any], size
     if (all_steps := card.timed(call, *each)) is not None:
         return all_steps
     larger = more(each[0] if each else {}, size)
-    return round((own(call, card, choice) or measured(call, choice.seconds)[1] / more(choice.measured_with, size)) * work(card, choice, each) * larger, 1)
+    return round((_known(call, card, choice)[0] or measured(call, choice.seconds)[1] / more(choice.measured_with, size)) * work(card, choice, each) * larger, 1)
 
 
 def told(call: Call, card: Card, choice: Choice, *each: dict[str, Any]) -> dict[str, Any]:
     """The time these values take, in a sentence that says where it is known from."""
-    here = own(call, card, choice)
+    here, known = _known(call, card, choice)
     seconds = expected(call, card, choice, *(one or ({} if here else choice.measured_with) for one in each or ({},)))
     if here or seconds and card.timed(call, *each) is not None:
-        return {"seconds": seconds, "time": call.say("cards.time.own", seconds=_plain(seconds))}
+        return {"seconds": seconds, "time": call.say(f"cards.time.{known or 'own'}", seconds=_plain(seconds))}
     if seconds:
         return {"seconds": seconds, "time": call.say("cards.time.like", seconds=_plain(seconds), card=measured(call, choice.seconds)[0])}
     return {"time": _tried(call, choice)}
@@ -132,6 +143,14 @@ def _tried(call: Call, choice: Choice) -> str:
     if choice.smallest_card <= SMALL:
         return call.say("cards.time.unknown", size=choice.smallest_card)
     return call.say("cards.time.large" if choice.took_gb else "cards.time.large.unmeasured", size=choice.smallest_card, **({"took": f"{choice.took_gb:g}"} if choice.took_gb else {}))
+
+
+def doubt(call: Call, card: Card, choice: Choice) -> str:
+    """What the person should hear before a drawing that nobody tried on a graphics card this small, or whose need nobody measured. Nothing once it was drawn here."""
+    has = computer().card_gb
+    if not choice.model or not has or choice.smallest_card and has >= choice.smallest_card or own(call, card, choice)[0]:
+        return ""
+    return call.say(f"cards.doubt.{'smaller' if choice.smallest_card else 'unmeasured'}", card=has, **({"size": choice.smallest_card} if choice.smallest_card else {}))
 
 
 def _plain(seconds: float) -> str:

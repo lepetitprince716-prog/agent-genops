@@ -26,7 +26,7 @@
  "cards.time.large.unmeasured": "{size} GB 그래픽 카드에서 해 보았습니다. 더 작은 카드에서는 아직 해 보지 않았습니다. 걸리는 시간은 첫 그림을 그리면 알 수 있습니다.",
  "cards.time.unknown": "{size} GB 그래픽 카드에 들어갑니다. 걸리는 시간은 첫 그림을 그리면 알 수 있습니다.",
  "trouble.words_not_read": "{model}, 이 모델은 영어만 읽습니다.",
- "trouble.model_too_large": "{model}은(는) 아직 이 컴퓨터에 없고, 받아도 돌아가지 않습니다. {why}",
+ "trouble.model_too_large": "{model}은(는) 아직 이 컴퓨터에 없고, 받아도 돌아가지 않을 가능성이 큽니다. {why}",
  "trouble.model_too_large.make": "여기서 돌아가는 모델로 그리기",
  "trouble.words_need_ai": "이 일을 하는 모델은 영어만 읽습니다. 내 AI에게 글을 부탁하세요.",
  "trouble.words_need_ai.write_letter": "내 AI용으로 복사",
@@ -75,5 +75,11 @@
  "trouble.waits_for_no_picture": "이 종이는 밖에서 올 그림을 기다리지 않습니다. sheet를 비우면 새 종이에 놓입니다.",
  "trouble.only_brought": "가져오기만 한 것이라 아직 노드가 없어요. 먼저 여기서 카드로 작업한 뒤 ComfyUI에서 여세요.",
  "trouble.only_brought.list_cards": "카드 보기",
- "trouble.no_sheet_for_it": "\"{card}\"은(는) 그대로 그릴 수 있지만 ComfyUI 편집기에서는 펼칠 수 없어요. 설정은 여기서 바꾸세요."
+ "trouble.no_sheet_for_it": "\"{card}\"은(는) 그대로 그릴 수 있지만 ComfyUI 편집기에서는 펼칠 수 없어요. 설정은 여기서 바꾸세요.",
+ "cards.time.once": "지금까지 한 장을 그렸고 {seconds}초 걸렸습니다. 모델을 불러오는 시간이 들어 있을 수 있습니다. 다음부터는 대개 더 빠릅니다.",
+ "cards.doubt.smaller": "지금까지 {size} GB 이상의 그래픽 카드에서만 해 보았습니다. 이 카드는 {card} GB라서 메모리가 모자라 멈출 수 있습니다.",
+ "cards.doubt.unmeasured": "그래픽 메모리가 얼마나 필요한지는 아직 잰 적이 없습니다. 이 카드는 {card} GB라서 메모리가 모자라 멈출 수 있습니다.",
+ "trouble.model_incomplete": "이 컴퓨터의 {model}은(는) 다 갖춰지지 않았습니다. 파일 {whole}개 중 {count}개가 없습니다({files}). {how}",
+ "trouble.model_incomplete.get_ready": "없는 파일 채우기",
+ "trouble.model_incomplete.make": "지금 있는 모델로 그리기"
 }

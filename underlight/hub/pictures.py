@@ -50,6 +50,8 @@ def path_of(call: Call, sheet: str, version: str = "", number: int = 0) -> Path:
     if path is None or not path.is_relative_to(call.places.output.resolve()) or not path.is_file():
         if going:
             raise Trouble("still_drawing", Repair("wait", {"id": sheet}), sheet=paper.title)
+        if not file:
+            raise sheets.undrawn(call, paper, found)
         raise Trouble("picture_gone", Repair("draw_again", {"sheet": sheet, "version": found.id}), sheet=paper.title)
     return path
 

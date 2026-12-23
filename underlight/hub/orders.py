@@ -43,23 +43,19 @@ def _top(call: Call, sheet: str) -> tuple[str, str]:
     return paper.id, paper.now
 
 
-def _words(given: dict[str, Any]) -> bool:
-    return bool(given.get("idea") or given.get("prompt"))
-
-
-def surely_meant(call: Call, given: dict[str, Any]) -> None:
+def surely_meant(call: Call, sheet: str, anew: bool) -> None:
     """An order without a sheet goes on with the last one. After a refused order for something new nobody can tell whether that is meant."""
     last = _last.get(call.who)
-    if call.door == "chat" and last and last.nameless and not given.get("sheet") and not _words(given):
+    if call.door == "chat" and last and last.nameless and not sheet and not anew:
         raise Trouble("which_sheet")
 
 
-def refused(call: Call, operation: str, given: dict[str, Any], why: dict[str, Any] | None) -> None:
+def refused(call: Call, operation: str, sheet: str, anew: bool, why: dict[str, Any] | None) -> None:
+    """`anew`: it would have begun a sheet of its own."""
     if call.door != "chat":
         return
     last = _last.get(call.who, Order())
-    sheet = str(given.get("sheet") or "")
-    nameless = last.nameless if why and why["code"] == "which_sheet" else not sheet and _words(given) and why is not None
+    nameless = last.nameless if why and why["code"] == "which_sheet" else not sheet and anew and why is not None
     _note(call, Order(last.begun, operation, why, _top(call, sheet), nameless))
 
 
@@ -72,14 +68,41 @@ def went(call: Call, answer: Answer) -> None:
 def unfinished(call: Call, id: str, paper: sheets.Sheet | None) -> Answer | None:
     """The answer to somebody who waits although nothing was begun. None: there is something to tell."""
     last = _last.get(call.who)
-    if call.door != "chat" or not last or not last.refused:
+    if call.door != "chat":
+        return None
+    if not last and not id and not call.talk.sheet and not (paper and (paper.now and paper.version().state == "yours" or sheets.turned_on(paper))):
+        return Answer({"begun": False, "say": call.say("hub.nothing_ordered"), **_last_picture(call, paper)})
+    if not last or not last.refused:
         return None
     if paper and last.begun == (paper.id, paper.now):
         return None
     if id and last.nameless or paper and paper.id == last.on[0] and paper.now != last.on[1] or id and paper and paper.id != last.on[0]:
         return None
-    lies = {"lies_on_top": call.say("hub.lies_on_top", sheet=paper.title, version=paper.now)} if paper and paper.now else {}
-    return Answer({"begun": False, "say": _said(call, last), **lies})
+    return Answer({"begun": False, "say": _said(call, last), **(_lies(call, paper) if id or call.talk.sheet else {})})
+
+
+def _lies(call: Call, paper: sheets.Sheet | None) -> dict[str, str]:
+    """What can be seen on the sheet. A version that failed shows nothing, so the last picture under it is named."""
+    if not paper or not paper.now:
+        return {}
+    top = paper.version()
+    if top.picture:
+        return {"lies_on_top": call.say("hub.lies_on_top", sheet=paper.title, version=top.id)}
+    return {**({"failed_before": sheets.undrawn(call, paper, top).told(call.language)["say"]} if top.trouble else {}), **_last_picture(call, paper)}
+
+
+def _last_picture(call: Call, paper: sheets.Sheet | None) -> dict[str, str]:
+    drawn = [version for version in paper.versions if version.picture] if paper else []
+    seen = next((version for version in drawn if version.id == paper.now), drawn[-1]) if drawn else None
+    return {"last_picture": call.say("hub.last_picture", sheet=paper.title, version=seen.id)} if seen else {}
+
+
+def still_refused(call: Call, paper: sheets.Sheet) -> dict[str, str]:
+    """Said with a sheet that somebody looks at instead of waiting, until something else is ordered."""
+    last = _last.get(call.who)
+    if call.door == "chat" and last and last.refused and (last.nameless or (paper.id, paper.now) in (last.on, last.begun)):
+        return {"last_order": _said(call, last)}
+    return {}
 
 
 def told(call: Call, paper: sheets.Sheet) -> dict[str, str]:

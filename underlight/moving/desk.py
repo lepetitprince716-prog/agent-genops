@@ -94,7 +94,7 @@ def _by_the_draft(call: Call, card: shelf.Card, choice: shelf.Choice, settings: 
     return round(known * (_LOADING + (1 - _LOADING) * looks / 4 * longer), 1)
 
 
-@operation(writes=True, offline=True)
+@operation(writes=True, offline=True, draws=True)
 def keep_frame(
     call: Call,
     at: Annotated[str, 'The second, for example 1.5, or "last", to let the story go on from there.'] = "last",

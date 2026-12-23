@@ -26,7 +26,7 @@
  "cards.time.large.unmeasured": "在 {size} GB 顯示記憶體的顯示卡上試過。更小的顯示卡還沒有人試過。要多久，畫完第一張就知道。",
  "cards.time.unknown": "{size} GB 顯示記憶體放得下。要多久，畫完第一張就知道。",
  "trouble.words_not_read": "{model} 只讀得懂英文。",
- "trouble.model_too_large": "{model} 還沒下載，下載了也跑不動。{why}",
+ "trouble.model_too_large": "{model} 還沒下載，這台電腦大概也跑不動。{why}",
  "trouble.model_too_large.make": "換一個跑得動的來畫",
  "trouble.words_need_ai": "做這一步的模型只讀得懂英文，要請你的 AI 來寫。",
  "trouble.words_need_ai.write_letter": "複製給我的 AI",
@@ -75,5 +75,11 @@
  "trouble.waits_for_no_picture": "這張紙沒有在等外面的圖。不寫 sheet，它就會有自己的一張紙。",
  "trouble.only_brought": "這是帶進來的，還沒有節點。先在這裡用一張卡片處理它，再到 ComfyUI 裡打開。",
  "trouble.only_brought.list_cards": "看看有哪些卡片",
- "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。"
+ "trouble.no_sheet_for_it": "「{card}」照常能畫，只是沒辦法在 ComfyUI 的編輯器裡攤開。請在這裡調。",
+ "cards.time.once": "到現在只畫過一張，用了 {seconds} 秒，裡面可能有載入模型的時間。後面的通常會快一些。",
+ "cards.doubt.smaller": "到現在只在 {size} GB 以上的顯示卡上試過。這張是 {card} GB，畫的時候可能會因為顯示記憶體不夠而停下來。",
+ "cards.doubt.unmeasured": "這個需要多少顯示記憶體還沒有人測過。這張顯示卡是 {card} GB，畫的時候可能會因為顯示記憶體不夠而停下來。",
+ "trouble.model_incomplete": "{model} 在這台電腦上不完整：{whole} 個檔案裡缺 {count} 個（{files}）。{how}",
+ "trouble.model_incomplete.get_ready": "補齊缺少的檔案",
+ "trouble.model_incomplete.make": "先用已有的那個畫"
 }

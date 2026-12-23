@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any, Literal, Protocol, TypeVar
 
 from ..hub import Call, settings, texts
@@ -17,6 +17,14 @@ class Choice(Protocol):
 
 
 C = TypeVar("C", bound=Choice)
+
+_ran: list[Callable[[str], list[int]]] = []
+
+
+def ran(function: Callable[[str], list[int]]) -> Callable[[str], list[int]]:
+    """Offer a function that knows on graphics cards of which memory a model was really run: the smallest one for each thing it does. `needs` in the list only decides what is offered."""
+    _ran.append(function)
+    return function
 
 
 def suits(call: Call, choices: Sequence[C]) -> C:
@@ -44,15 +52,22 @@ def fit(call: Call, model: str) -> Fit:
 
 
 def fit_said(call: Call, model: str) -> str:
-    return texts.worded(call.language, fit_told(call, model))
+    told = fit_told(call, model)
+    said = [texts.worded(call.language, told)]
+    if fit(call, model) == "tight" and told["text"] != "models.fits.tight":
+        said.append(call.say("models.fits.memory_tight", memory=told["memory"]))
+    return ("" if call.language in ("zh-Hans", "zh-Hant", "ja") else " ").join(said)
 
 
 def fit_told(call: Call, model: str) -> dict[str, Any]:
-    """Whether it runs here and why, as a fact for a text."""
+    """Whether it runs here and why, as a fact for a text. That it does is only said where it was run on a card as small as this one."""
     needs, here, found = bundle(model)["needs"], computer(), fit(call, model)
     needed = {"card": needs["card_gb"], "memory": needs["memory_gb"], "comfyui": bundle(model).get("comfyui")}.get(found)
+    tried = sorted(size for function in _ran for size in function(model))
     said = "no_card" if found == "card" and not here.card_gb else found
-    return {"text": f"models.fits.{said}", "needed": needed, "card": here.card_gb, "memory": here.memory_gb, "version": str(comfyui_version(call.places.comfy))}
+    if found in ("good", "tight"):
+        said = "untried" if not tried else "smaller" if here.card_gb < tried[0] else "partly" if here.card_gb < tried[-1] else found
+    return {"text": f"models.fits.{said}", "needed": needed, **({"least": tried[0], "most": tried[-1]} if tried else {}), "card": here.card_gb, "memory": here.memory_gb, "version": str(comfyui_version(call.places.comfy))}
 
 
 def offered(call: Call, choices: Sequence[C], known: Index | None = None) -> list[C]:

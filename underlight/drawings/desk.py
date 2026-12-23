@@ -104,7 +104,7 @@ def _colours(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     return Taken({name: said} if given else {}, {name: said})
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True, anew=("file",))
 def bring_drawing(
     call: Call,
     file: Annotated[str, "The full path of a scan, a phone photo, a PSD or a video clip on this computer, or the name of a file in ComfyUI's input folder."],
@@ -145,7 +145,7 @@ def bring_drawing(
     return Answer({**told, "version": second.id, "photo": first.id, "size": "%dx%d" % drawn.size}, Next("look", {"sheet": paper.id}, call.say("drawings.next.drawing")))
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True)
 def colour_areas(
     call: Call,
     colours: Annotated[dict[str, str], 'New colours, such as {"3": "#c23a2e", "#ffffff": "#f4e9d8"}. A number is one area; a colour stands for every area that has it now. Leave it out to get the areas with their numbers.'] = {},

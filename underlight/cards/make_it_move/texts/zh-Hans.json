@@ -3,7 +3,7 @@
  "card.make_it_move.line": "雨、风、头发、灯光动起来，几秒的短片。",
  "card.make_it_move.example": "风吹过麦田，灯塔的光转了一圈",
  "card.make_it_move.doing": "正在让画动起来",
- "card.make_it_move.model.small": "小显卡用（Wan 2.2 5B）",
+ "card.make_it_move.model.small": "小一些的模型（Wan 2.2 5B）",
  "card.make_it_move.card.picture": "你的画",
  "card.make_it_move.card.alone": "画这一段",
  "card.make_it_move.part.picture": "要动起来的画",

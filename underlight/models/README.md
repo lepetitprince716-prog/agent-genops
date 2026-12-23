@@ -22,7 +22,7 @@ Other parts import `missing`, `suits`, `why`, `as_comfy_names`, `names_in_comfy`
 2. Add an entry to `bundles` (a model with all it needs) or `styles` (a LoRA or a set of words for one `base`). Styles without files are words only.
    - `offer`: `yes`; `marked` when it needs a login, newer ComfyUI or special terms; `reserve` keeps it out of the lists people see.
    - `instead`: another model that does the same work and comes from elsewhere. Who has that one is not made to load this one, and a download that breaks off offers it (`get_instead`). It stands in until this one arrives. Every bundle with a file that only one place has needs one, and each card that draws with the bundle needs a choice for both: `offered` keeps the one with fewer files left to load. Styles that only the closed place has are left out of the queue, and the page says which.
-   - `needs`: `memory_gb` is the least that works, below `easy_memory_gb` the person is told to close other programs.
+   - `needs` is our estimate and decides what is offered: below `card_gb` or `memory_gb` nobody is asked to load it, below `easy_memory_gb` the person is told to close other programs. That a model fits is only said where a card with `smallest_card` was run (`choosing.ran`); everything else reads as untried.
    - `page`: where the terms of this one style stand, when they differ from page to page.
 3. Add `models.for.<id>` to all five files in `texts/`, and `models.terms.<id>` if the licence is new.
 4. Run `python -m underlight.models.check`, then `python -m underlight.models.check --online <file id>`. The second asks every source for the size and hash without downloading.

@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from typing import Annotated, Any
 
 from ..hub import Answer, Call, Next, Repair, Trouble, jobs, operation, sheets, turned
-from ..models import RUNS, bundle, called, fit, fit_told, half_there, missing, standing_in, suits, told_download, told_part
+from ..models import RUNS, bundle, called, elsewhere, files, fit, fit_told, half_there, missing, standing_in, suits, told_download, told_part, told_size
 from ..words import BY, unwritten
 from . import beginning, foreign, holding, laying, shelf, takes, timing, wearing
 from .foreign import here_first, reads, surely_reads, takes_it
@@ -24,7 +24,7 @@ def list_cards(call: Call, card: Annotated[str, "One card's id, to read all abou
     return Answer({"cards": found}, Next("list_cards", {"card": found[0]["id"]}, call.say("cards.next.read")) if len(found) == 1 else None)
 
 
-@operation(writes=True, draws=True)
+@operation(writes=True, draws=True, anew=("idea", "prompt"))
 def make(
     call: Call,
     idea: Annotated[str, "What the person wants to see, in their own words. Leave it out for a small change to a sheet."] = "",
@@ -108,7 +108,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     seconds = timing.expected(call, chosen, choice, *[{**thing.kept, **set_to}] * max(len(several), 1), size=thing.size)
     graph = foreign.in_english(laid.graph, "\n".join(chosen.each(sentence))) if sentence else laid.graph
     jobs.start(call, graph, paper.id, version.id, seconds, laid.of(paper.id, version), several, [laid.node("drafts")] * len(several) if several else ())
-    told = {"sheet": paper.id, "version": version.id, **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
+    told = {"sheet": paper.id, "version": version.id, **foreign.letters_told(call, chosen, choice, words), **({"expected_seconds": seconds} if seconds else {}), **({"tell_the_person": doubt} if call.door != "page" and (doubt := timing.doubt(call, chosen, choice)) else {}), **_brought(chosen, choice, given["settings"], set_to, before, hold), **_in_vain(chosen, choice, given["settings"], set_to), **({"drawn_with": f"{choice.id}, because {asked_choice.id} is not on this computer"} if choice is not asked_choice else {}), **thing.tells, **({"with_what_was_turned": turned.line(before.turned)} if before and before.turned else {})}
     return Answer(told, Next("wait", {"id": paper.id}, call.say("cards.next.wait")))
 
 
@@ -294,9 +294,15 @@ def _with_less_to_load(call: Call, card: shelf.Card, choice: shelf.Choice, given
 
 
 def not_here(call: Call, choice: shelf.Choice, absent: list[dict[str, Any]], *instead: Repair) -> Trouble:
-    half = half_there(call, choice.model)
-    return Trouble("model_half_here" if half else "model_missing", Repair("get_ready", {"model": choice.model}), *instead, model=called(choice.model), files=", ".join(file["name"] for file in absent),
-                   size=told_download(call, sum(file["bytes"] for file in absent)), **(told_part(*half) if half else {}))
+    names, ready = ", ".join(file["name"] for file in absent), Repair("get_ready", {"model": choice.model})
+    if half := half_there(call, choice.model):
+        return Trouble("model_half_here", ready, *instead, model=called(choice.model), files=names, size=told_download(call, sum(file["bytes"] for file in absent)), **told_part(*half))
+    whole, lying = files(choice.model), elsewhere(call, absent)
+    lacks, load = sum(file["bytes"] for file in absent), sum(file["bytes"] for file in absent if file.get("id") not in lying)
+    if load and lacks * 2 > sum(file["bytes"] for file in whole):
+        return Trouble("model_missing", ready, *instead, model=called(choice.model), files=names, size=told_download(call, load))
+    how = {"text": f"models.ask.{'download' if load == lacks else 'some_here' if load else 'all_here'}", "download": told_download(call, load), "here": told_size(lacks - load)}
+    return Trouble("model_incomplete", ready, *instead, model=called(choice.model), files=names, count=len(absent), whole=len(whole), how=how)
 
 
 def _suiting(call: Call, card: shelf.Card, words: str) -> shelf.Choice:

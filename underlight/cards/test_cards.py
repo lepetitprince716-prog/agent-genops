@@ -14,8 +14,8 @@ from underlight.cards.pretend import with_cards
 from underlight.hub import jobs, places, settings, sheets, texts
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
-from underlight.machine import Computer
-from underlight.models import catalogue, choosing
+from underlight.machine import Computer, Unknown
+from underlight.models import catalogue, choosing, files
 
 CAPTURED = Path(__file__).parent / "captured"
 CARD = shelf.card("text_to_picture")
@@ -213,9 +213,9 @@ class Making(Desk):
         self.assertEqual(sheets.read(self.call("page"), made["sheet"]).version().choice, "anima")
 
     def test_nobody_is_asked_to_download_what_does_not_run_here(self):
-        absent = [{"name": "big", "bytes": 1}]
+        absent = [max(files("krea2-turbo"), key=lambda file: file["bytes"])]
         for size, code, repairs in ((8, "model_too_large", ["make"]), (0, "model_too_large", []), (16, "model_missing", ["get_ready"]), (None, "model_missing", ["get_ready"])):
-            with mock.patch.object(drawing, "missing", return_value=absent), mock.patch("underlight.models.choosing.computer", lambda: Computer("a card", size, 16 if size == 8 else 64)), self.assertRaises(Trouble) as caught:
+            with mock.patch.object(drawing, "missing", return_value=absent), mock.patch.object(drawing, "elsewhere", return_value={}), mock.patch("underlight.models.choosing.computer", lambda: Computer("a card", size, 16 if size == 8 else 64)), self.assertRaises(Trouble) as caught:
                 drawing.make(self.call("page"), "a cat", model="krea2")
             self.assertEqual((caught.exception.code, [repair.do for repair in caught.exception.repairs]), (code, repairs), size)
         self.assertEqual(sheets.recent(self.call("page")), [])
@@ -515,13 +515,58 @@ class Times(Desk):
         self.assertEqual([timing.told(call, CARD, two, *each)["seconds"] for each in ((), ({},))], [4.8, 4.8])
         self.assertEqual([timing.expected(call, CARD, two, {"places": [{}] * count}) for count in (1, 2, 4)], [2.4, 4.8, 9.6])
 
-    def test_the_first_picture_here_replaces_the_measured_time(self):
+    def test_the_second_picture_here_replaces_the_measured_time(self):
         call = self.call("page")
-        made = drawing.make(call, "a cat", model="moss").result
-        sheets.change(call, made["sheet"], made["version"], state="done", seconds=12.4)
-        self.assertEqual(self.model("moss")["seconds"], 12.4)
+        for told in (CARD.choice("moss").seconds["RTX 5080"], 12.4):
+            made = drawing.make(call, "a cat", model="moss").result
+            sheets.change(call, made["sheet"], made["version"], state="done", seconds=12.4)
+            self.assertEqual(self.model("moss")["seconds"], told)
         drawing.make(call, "a dog", model="moss")
         self.assertEqual(self.started.call_args.args[4], 12.4)
+
+    def drawn_in(self, *seconds):
+        """The time told after pictures that took so long here, the first one with loading the model."""
+        for took in seconds:
+            made = drawing.make(self.call("page"), "a cat", model="moss-turbo").result
+            sheets.change(self.call("page"), made["sheet"], made["version"], state="done", seconds=took)
+        return timing.told(self.call("page"), CARD, CARD.choice("moss-turbo"))
+
+    def test_the_loading_of_a_model_is_not_told_as_the_time_of_a_picture(self):
+        self.comfy = pretend.comfy("RTX 5080")
+        measured = CARD.choice("moss-turbo").seconds["RTX 5080"]
+        self.assertEqual(self.drawn_in(22.6)["seconds"], measured)
+        self.assertEqual(self.drawn_in(2.8)["seconds"], 2.8, "one with loading and one without")
+
+    def test_one_picture_on_a_card_nobody_measured_says_what_its_time_may_hold(self):
+        self.comfy = pretend.comfy("cpu")
+        told = self.drawn_in(22.6)
+        self.assertEqual(told["seconds"], 22.6)
+        self.assertIn("loading", told["time"])
+        self.assertNotIn("loading", self.drawn_in(3)["time"])
+
+    def test_an_ai_hears_before_the_picture_that_nobody_tried_so_small_a_card(self):
+        choice = replace(CARD.choice("moss-turbo"), smallest_card=16)
+        for card, size, said in ((8, 16, "16 GB"), (8, 0, "8 GB"), (16, 16, ""), (None, 16, "")):
+            with mock.patch.object(timing, "computer", lambda card=card: Computer("a card", card, 32)):
+                told = timing.doubt(self.call("chat"), CARD, replace(choice, smallest_card=size))
+            self.assertTrue(said in told if said else not told, (card, size, told))
+        with mock.patch.object(timing, "doubt", return_value="mind it"):
+            self.assertEqual(drawing.make(self.call("chat"), "a cat", prompt="a cat", model="moss-turbo").result["tell_the_person"], "mind it")
+
+    def test_a_card_and_the_list_of_models_say_the_same_of_a_small_card(self):
+        for model, card, said in (("moss-edit", 8, "good"), ("moss-turbo", 8, "partly"), ("klein-4b", 8, "partly"), ("klein-4b", 16, "good"), ("wan22-picture", 12, "smaller"), ("wan22-5b", 8, "untried"), ("wan22-picture", 8, "card")):
+            if not any(choice.model == model for one in shelf.cards().values() for choice in one.choices):
+                continue
+            with self.subTest(model=model, card=card), mock.patch.object(choosing, "computer", lambda card=card: Computer("a card", card, 64)), mock.patch.object(choosing, "comfyui_version", return_value=Unknown("")):
+                self.assertEqual(choosing.fit_told(self.call("chat"), model)["text"], f"models.fits.{said}")
+
+    def test_only_a_few_small_files_away_is_not_the_whole_model_away(self):
+        painter, *small = [{"name": name, "bytes": size, "id": name} for name, size in (("painter", 4_000_000_000), ("eyes", 44_000_000), ("hands", 62_000_000))]
+        for absent, lying, code, said in ((small, False, "model_incomplete", "106 MB"), (small, True, "model_incomplete", "Nothing to download"), ([painter, *small], False, "model_missing", "4.1 GB"), ([painter, *small], True, "model_incomplete", "Nothing to download")):
+            with self.subTest(code=code, lying=lying), mock.patch.object(drawing, "half_there", return_value=None), mock.patch.object(drawing, "files", return_value=[painter, *small]), mock.patch.object(drawing, "elsewhere", return_value={file["id"]: "there" for file in absent} if lying else {}):
+                told = drawing.not_here(self.call("chat"), CARD.choice("moss"), absent).told("en")
+                self.assertEqual(told["code"], code)
+                self.assertIn(said, told["say"])
 
     def test_more_steps_and_more_pixels_take_longer_and_five_take_less_than_five_times_one(self):
         call, moss = self.call("page"), CARD.choice("moss")

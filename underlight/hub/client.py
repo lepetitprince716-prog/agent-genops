@@ -8,7 +8,7 @@ from typing import Any
 from urllib.parse import quote, urlencode, urlsplit
 
 from . import operations, pictures, places, texts
-from .call import Call, Door, Talk
+from .call import Call, Door, Missed, Talk
 from .comfy import Comfy, Refused
 from .handed import Handed
 from .toolbox import spelled
@@ -27,15 +27,17 @@ class Desk:
     def __init__(self, door: Door, language: str = "en") -> None:
         self.door, self.language, self.who = door, texts.nearest(language), uuid.uuid4().hex if door == "chat" else ""
         self.ai, self.can_ask = "", False
-        self._talk = Talk()
+        self._talk, self._missed = Talk(), Missed()
 
     def do(self, name: str, given: dict[str, Any], patience: float = LONGEST) -> dict[str, Any]:
         try:
             answer = self._done(name, given, patience)
         except Trouble as trouble:
             # Only a busy ComfyUI comes here. What was waited for is asked for again under its own number.
-            again = Trouble(trouble.code, Repair("wait", given)) if name == "wait" else trouble
-            answer = {"ok": False, "trouble": again.told(self.language)}
+            if operations.draws(name):
+                self._missed = Missed(name, str(given.get("sheet") or ""), operations.begins_anew(name, given))
+                trouble = Trouble("not_reached", *trouble.repairs)
+            answer = {"ok": False, "trouble": (Trouble(trouble.code, Repair("wait", given)) if name == "wait" else trouble).told(self.language)}
         sheet = answer["result"].get("sheet") if answer["ok"] else given.get("sheet") if answer["trouble"]["code"] != "unknown_sheet" else None
         if self.door == "chat" and sheet and isinstance(sheet, str):
             self._talk = Talk(sheet, time.monotonic())
@@ -79,15 +81,18 @@ class Desk:
 
     def _do(self, door: Door, name: str, given: dict[str, Any], patience: float) -> dict[str, Any]:
         comfy = self.running()
+        call = self._call(door, comfy, patience)
+        if door == "chat":
+            self._missed = Missed()
         if comfy is None or name in _NEEDS_THIS_PROCESS:
-            return operations.run(name, given, self._call(door, comfy, patience))
+            return operations.run(name, given, call)
         try:
             return comfy.post(
                 f"/underlight/do/{quote(name, safe='')}?{urlencode({'language': self.language})}", given, timeout=90,
-                headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), "X-Underlight-Who": self.who, **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {})},
+                headers={"X-Underlight-Door": door, "X-Underlight-Patience": str(patience), "X-Underlight-Ai": quote(self.ai), "X-Underlight-Who": self.who, **({"X-Underlight-Talk": self._talk.told()} if self._talk.sheet else {}), **({"X-Underlight-Missed": call.missed.told()} if call.missed.order else {})},
             )
         except TimeoutError:
-            trouble = Trouble("comfy_is_busy", Repair("check_computer"))
+            trouble = Trouble("no_answer_yet", Repair("wait", {"id": given["sheet"]} if given.get("sheet") else {})) if operations.draws(name) else Trouble("comfy_is_busy", Repair("check_computer"))
         except (OSError, http.client.HTTPException, ValueError):
             trouble = Trouble("comfy_went_away", Repair("open_desk"))
         except Refused as refused:
@@ -96,14 +101,14 @@ class Desk:
 
     def _call(self, door: Door, comfy: Comfy | None, patience: float = LONGEST) -> Call:
         last = places.last_start()
-        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask)
+        return Call(self.language, door, last.places if last else places.guessed(), comfy, patience=patience, ai=self.ai, talk=self._talk, can_ask=self.can_ask, missed=self._missed if door == "chat" else Missed())
 
 
 def plain(answer: dict[str, Any], door: Door = "shell") -> str:
     """An answer as an AI reads it: one fact a line, then the one next step."""
     if not answer["ok"]:
         trouble = answer["trouble"]
-        lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")])]
+        lines = [f"{trouble['code']}: {trouble['say']}", *filter(None, [trouble.get("details")]), *trouble.get("beside", ())]
         lines += [_step("REPAIR", door, r) for r in trouble["repairs"]]
         return "\n".join(lines)
     lines = [f"{name}: {_short(value)}" for name, value in answer["result"].items() if value not in ("", None, [], {}, ()) and name not in ("pictures", "for_person")]

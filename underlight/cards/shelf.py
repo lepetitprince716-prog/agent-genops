@@ -11,7 +11,7 @@ from typing import Any, Literal
 from urllib.parse import quote
 
 from ..hub import Answer, Call, Repair, Trouble, near, texts
-from ..models import as_comfy_names
+from ..models import as_comfy_names, ran
 from ..hub import Sheet, Version
 from . import dials, timing, wearing
 from .dials import SIZE, Dial
@@ -385,6 +385,11 @@ def ours() -> dict[str, Card]:
 
 
 cards.cache_clear = ours.cache_clear
+
+
+@ran
+def _ran_on(model: str) -> list[int]:
+    return [choice.smallest_card for card in ours().values() for choice in card.choices if choice.model == model and choice.smallest_card]
 
 
 @dataclass(frozen=True)

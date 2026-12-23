@@ -806,7 +806,7 @@
   "output_matchtypes": null,
   "name": "UnderlightDetail",
   "display_name": "Sharpen in tiles",
-  "description": "Gives an enlarged picture back what enlarging leaves soft. SeedVR2 works tile by tile, so 4K fits a small card and no seam shows.",
+  "description": "Gives an enlarged picture back what enlarging leaves soft. SeedVR2 works tile by tile, and no seam shows.",
   "python_module": "custom_nodes.underlight-sketchiii",
   "category": "Underlight",
   "output_node": false,

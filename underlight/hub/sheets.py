@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from . import events, places, texts, turned
 from .call import Call, Talk
-from .troubles import Trouble
+from .troubles import Repair, Trouble
 
 State = Literal["waiting", "drawing", "done", "failed", "stopped", "yours"]
 """`yours`: everything is laid out and nothing happens until the person does something, today or next week."""
@@ -108,10 +108,21 @@ class Sheet:
             for piece in version["pieces"]:
                 piece["facts"] = {name: texts.worded(language, fact) for name, fact in piece["facts"].items()}
             if known := version["trouble"]:
-                # Written down before people saw titles, it holds the number of the sheet.
-                facts = {**known["facts"], "sheet": self.title} if known["facts"].get("sheet") == self.id else known["facts"]
-                version["trouble"] = Trouble.again({**known, "facts": facts}).told(language)
+                version["trouble"] = _again(self, known).told(language)
         return told
+
+
+def _again(paper: Sheet, known: dict[str, Any]) -> Trouble:
+    """What was written down before people saw titles holds the number of the sheet."""
+    return Trouble.again({**known, "facts": {**known["facts"], "sheet": paper.title}} if known["facts"].get("sheet") == paper.id else known)
+
+
+def undrawn(call: Call, paper: Sheet, version: Version) -> Trouble:
+    """Why there is no picture of a version that never had one."""
+    if version.trouble:
+        return Trouble("never_drawn", Repair("draw_again", {"sheet": paper.id, "version": version.id}), sheet=paper.title, version=version.id, why=_again(paper, version.trouble).told(call.language)["say"])
+    again = (Repair("draw_again", {"sheet": paper.id, "version": version.id}),) if version.state == "stopped" else ()
+    return Trouble("nothing_drawn", *again, sheet=paper.title, version=version.id)
 
 
 def on_top(paper: Sheet, version: str) -> Sheet:

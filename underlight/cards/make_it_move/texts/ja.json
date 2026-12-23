@@ -3,7 +3,7 @@
  "card.make_it_move.line": "雨、風、髪、光。絵が数秒のあいだ動き出す。",
  "card.make_it_move.example": "麦畑に風、灯台の光がひと回り",
  "card.make_it_move.doing": "絵を動かしています",
- "card.make_it_move.model.small": "小さめのグラフィックボード向け（Wan 2.2 5B）",
+ "card.make_it_move.model.small": "小さめのモデル（Wan 2.2 5B）",
  "card.make_it_move.card.picture": "あなたの絵",
  "card.make_it_move.card.alone": "フィルムを描く",
  "card.make_it_move.part.picture": "動き出す絵",

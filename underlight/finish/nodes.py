@@ -128,7 +128,7 @@ class Detail(io.ComfyNode):
             node_id="UnderlightDetail",
             display_name="Sharpen in tiles",
             category="Underlight",
-            description="Gives an enlarged picture back what enlarging leaves soft. SeedVR2 works tile by tile, so 4K fits a small card and no seam shows.",
+            description="Gives an enlarged picture back what enlarging leaves soft. SeedVR2 works tile by tile, and no seam shows.",
             inputs=[
                 io.Image.Input("picture"), io.Model.Input("model"), io.Vae.Input("vae"),
                 io.Int.Input("seed", default=0, min=0, max=2**53 - 1),

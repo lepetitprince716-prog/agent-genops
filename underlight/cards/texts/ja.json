@@ -26,7 +26,7 @@
  "cards.time.large.unmeasured": "{size} GB のグラフィックボードで試しました。これより小さいものではまだ試していません。かかる時間は、1 枚描くとわかります。",
  "cards.time.unknown": "{size} GB のグラフィックボードに収まります。かかる時間は、1 枚描くとわかります。",
  "trouble.words_not_read": "{model} が読めるのは英語だけです。",
- "trouble.model_too_large": "{model} はまだこのパソコンになく、入れても動きません。{why}",
+ "trouble.model_too_large": "{model} はまだこのパソコンになく、入れても動かない可能性が高いです。{why}",
  "trouble.model_too_large.make": "ここで動くモデルで描く",
  "trouble.words_need_ai": "ここを描くモデルは英語しか読めません。自分の AI に書いてもらいましょう。",
  "trouble.words_need_ai.write_letter": "AI 用にコピー",
@@ -75,5 +75,11 @@
  "trouble.waits_for_no_picture": "この紙は外からの絵を待っていません。sheet を書かなければ、新しい紙に置かれます。",
  "trouble.only_brought": "これは持ち込んだだけのもので、ノードはまだありません。先にここでカードを使い、それから ComfyUI で開いてください。",
  "trouble.only_brought.list_cards": "カードを見る",
- "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。"
+ "trouble.no_sheet_for_it": "「{card}」はそのまま描けますが、ComfyUI のエディターでは開けません。設定はここで変えてください。",
+ "cards.time.once": "これまでの 1 枚には {seconds} 秒かかりました。モデルの読み込みも入っているかもしれません。次からはたいてい速くなります。",
+ "cards.doubt.smaller": "これまで {size} GB 以上のグラフィックボードでしか試していません。このパソコンは {card} GB なので、メモリが足りずに止まるかもしれません。",
+ "cards.doubt.unmeasured": "必要なグラフィックメモリはまだ計測されていません。このパソコンは {card} GB なので、メモリが足りずに止まるかもしれません。",
+ "trouble.model_incomplete": "このパソコンの {model} はそろっていません。{whole} 個のファイルのうち {count} 個が足りません（{files}）。{how}",
+ "trouble.model_incomplete.get_ready": "足りないファイルをそろえる",
+ "trouble.model_incomplete.make": "今あるモデルで描く"
 }

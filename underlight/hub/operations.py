@@ -32,6 +32,7 @@ class Operation:
     offline: bool
     asks: Callable[..., dict[str, Any] | None] | None
     draws: bool = False
+    anew: tuple[str, ...] = ()
 
 
 _FIRST = ("list_cards", "make", "wait", "look", "read_sheet", "draw_again", "stop", "save_as", "open_desk")
@@ -40,20 +41,21 @@ _known: dict[str, Operation] = {}
 
 def operation(
     *, doors: Iterable[Door] = ("chat", "page", "shell"), writes: bool = False, offline: bool = False, asks: Callable[..., dict[str, Any] | None] | None = None,
-    draws: bool = False,
+    draws: bool = False, anew: tuple[str, ...] = (),
 ) -> Callable:
     """Offer a function through the doors. Its docstring and annotations are what the AI reads.
 
     `offline`: it works while ComfyUI is closed. `asks`: called with the same arguments, returns the facts for the
     question `ask.<name>` when only the person may allow this, or None when nothing needs asking.
     `draws`: a picture comes of it, so `wait` says when it was refused instead.
+    `anew`: with one of these arguments and no sheet it begins a sheet of its own; without them it goes on with the last one.
     """
 
     def register(function: Callable[..., Answer]) -> Callable[..., Answer]:
         name = function.__name__
         if name in _known:
             raise ValueError(f"two operations are called {name}")
-        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, draws)
+        _known[name] = Operation(name, inspect.getdoc(function) or "", function, _schema(function), frozenset(doors), writes, offline, asks, draws, anew)
         return function
 
     return register
@@ -90,12 +92,23 @@ def takes(name: str, argument: str) -> bool:
     return name in _known and argument in _known[name].schema["properties"]
 
 
+def draws(name: str) -> bool:
+    """Whether a picture comes of it. What nobody knows by this name was meant to do something too."""
+    return name not in _known or _known[name].draws
+
+
+def begins_anew(name: str, given: dict[str, Any]) -> bool:
+    return any(given.get(argument) for argument in (_known[name].anew if name in _known else ("idea", "prompt", "file")))
+
+
 def run(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
+    if call.missed.order:
+        orders.refused(call, call.missed.order, call.missed.sheet, call.missed.anew, Trouble("not_reached").told(call.language))
     said = _answered(name, given, call)
     if call.door == "chat" and not said["ok"]:
         guests.stops(name)
-        if (op := _known.get(name)) and op.draws and isinstance(given, dict):
-            orders.refused(call, name, given, said["trouble"])
+        if draws(name) and isinstance(given, dict):
+            orders.refused(call, name, str(given.get("sheet") or ""), begins_anew(name, given), said["trouble"])
     return said
 
 
@@ -112,7 +125,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
         if call.door == "chat":
             guests.comes(call, name, parsed)
         if op.draws and takes(name, "sheet"):
-            orders.surely_meant(call, parsed)
+            orders.surely_meant(call, parsed.get("sheet", ""), begins_anew(name, parsed))
         if op.asks and call.door != "page" and not call.agreed and (facts := op.asks(call, **parsed)) is not None:
             if call.comfy is None and not call.can_ask:
                 raise Trouble("ask_on_the_desk", Repair("open_desk"), what=call.say(f"ask.{name}", **facts), command=_typed(name, parsed))
@@ -126,7 +139,7 @@ def _answered(name: str, given: dict[str, Any], call: Call) -> dict[str, Any]:
                 guests.made(name, answer.result["sheet"])
                 orders.went(call, answer)
             elif op.draws and isinstance(answer.result, dict) and answer.result.get("drawn") is False:
-                orders.refused(call, name, parsed, None)
+                orders.refused(call, name, parsed.get("sheet", ""), False, None)
         following = answer.next and here(answer.next.do, answer.next.given) and {"do": answer.next.do, "with": answer.next.given, "say": answer.next.say}
         return {"ok": True, "result": answer.result, "next": following or None}
     except Trouble as trouble:

@@ -70,8 +70,9 @@ def wait(call: Call, id: Annotated[str, "A sheet, a task (t-...) or a question (
     if job is not None:
         return Answer({**told, "share_done": round(job.share, 2)}, Next("wait", {"id": paper.id}, call.say("hub.next.wait_more")))
     if version.trouble:
-        orders.told(call, paper)
-        raise Trouble.again(version.trouble)
+        failed = Trouble.again(version.trouble)
+        failed.beside = (call.say("hub.failed_is", sheet=paper.title, version=version.id), *orders.told(call, paper).values())
+        raise failed
     if version.state in ("waiting", "drawing"):
         raise jobs.lost_trouble(paper, version.id)
     if version.state == "yours":
@@ -111,6 +112,7 @@ def look(
         "sheet": paper.id,
         "you_see": f"{first.id} on the left, {wanted[1].id} on the right" if beside else f"{first.id}, picture {number}" if number else f"{first.id}, its {count} pictures by number" if count > 1 and not part else f"{first.id}, a clip: moments of it from the first to the last, each with its second" if clip and not part else first.id,
         "part": part, **pictures.facts(Path(files[0])), "settings": sheets.settings_of(first), **_more(call, first), **_turned(call, paper), **_known(call, first, number), "changed": before and _changed(before, first), "idea": first.idea, "words_by": first.written_by or "the person", "added": first.added, "files": [*files, *([str(clip)] if clip else [])],
+        **orders.still_refused(call, paper),
         "pictures": [{"path": f"/underlight/picture/{paper.id}/{first.id}?{urlencode({name: value for name, value in given.items() if value})}"}],
     }
     following = None if beside else next(filter(None, (function(call, paper, first, number) for function in _goes_on)), None)
@@ -123,7 +125,7 @@ def read_sheet(call: Call, sheet: Annotated[str, _LAST] = "") -> Answer:
     paper = sheets.read(call, sheet)
     if call.door == "page":
         return Answer(paper.told(call.language), _to_look(call, paper) if paper.now and paper.version().picture else None)
-    told: dict[str, Any] = {"sheet": paper.id, "title": paper.title, "note": paper.note}
+    told: dict[str, Any] = {"sheet": paper.id, "title": paper.title, "note": paper.note, **orders.still_refused(call, paper)}
     if not paper.now:
         return Answer(told)
     top = paper.version()

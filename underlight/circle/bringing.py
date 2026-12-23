@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from ..hub import Answer, Call, Next, Repair, Trouble, operation, sheets
 
 
-@operation(writes=True)
+@operation(writes=True, draws=True, anew=("file",))
 def bring_picture(
     call: Call,
     file: Annotated[str, "The full path of a picture on this computer, or the name of one in ComfyUI's input folder."],

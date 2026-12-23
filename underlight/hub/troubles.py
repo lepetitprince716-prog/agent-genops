@@ -18,6 +18,8 @@ class Trouble(Exception):
     def __init__(self, code: str, *repairs: Repair, **facts: Any) -> None:
         super().__init__(code, facts)
         self.code, self.repairs, self.facts, self.said = code, repairs, facts, ""
+        self.beside: tuple[str, ...] = ()
+        """Sentences for whoever asked just now. They are not part of what happened, so nobody writes them down."""
 
     @classmethod
     def again(cls, told: dict[str, Any]) -> Trouble:
@@ -30,13 +32,14 @@ class Trouble(Exception):
         from . import operations
 
         if self.said and not texts.has(f"trouble.{self.code}"):  # it happened to an add-on that is switched off now
-            return {"code": self.code, "facts": self.facts, "say": self.said, "repairs": []}
+            return {"code": self.code, "facts": self.facts, "say": self.said, **({"beside": [*self.beside]} if self.beside else {}), "repairs": []}
         return {
             "code": self.code,
             "facts": self.facts,
             "say": texts.say(language, f"trouble.{self.code}", **self.facts),
             # For whoever wants to know it exactly: the words of a program, a file, a path. The sentence itself does without.
             **({"details": texts.say(language, exact, **self.facts)} if texts.has(exact := f"trouble.{self.code}.details") else {}),
+            **({"beside": [*self.beside]} if self.beside else {}),
             "repairs": [
                 {"do": repair.do, "with": repair.given, "say": texts.say(language, f"trouble.{self.code}.{repair.do}", **self.facts)}
                 for repair in self.repairs if operations.here(repair.do, repair.given)
