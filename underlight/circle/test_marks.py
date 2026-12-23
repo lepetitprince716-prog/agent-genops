@@ -23,6 +23,7 @@ class Marks(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         root = Path(folder.name)
         self.call = Call("en", "chat", places.Places(places.PACK, root, root / "user", root / "input", root / "output", {}), mock.Mock())
+        self.call.comfy.get.return_value = {"devices": [{"name": "none"}]}
         given = mock.patch.dict(sys.modules, {"folder_paths": SimpleNamespace(get_temp_directory=lambda: str(root / "temp"))})
         given.start()
         self.addCleanup(given.stop)
