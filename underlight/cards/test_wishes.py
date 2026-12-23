@@ -3,6 +3,7 @@ import json
 import re
 import unicodedata
 import unittest
+from functools import cache
 from pathlib import Path
 
 from underlight.hub import texts
@@ -31,10 +32,16 @@ def plain(text):
 
 
 def _places(wish, said):
-    """The letters a wish covers. Its words stand in this order, close together; a word in Latin letters stands alone."""
+    """The letters a wish covers."""
+    match = _pattern(wish).search(said)
+    return [at for start, end in match.regs[1:] for at in range(start, end)] if match else []
+
+
+@cache
+def _pattern(wish):
+    """Its words stand in this order, close together; a word in Latin letters stands alone."""
     parts = [rf"(?<![a-z0-9]){re.escape(part)}(?![a-z0-9])" if re.fullmatch(r"[a-z0-9']+", part) else re.escape(part) for part in wish.split()]
-    match = re.search(rf".{{0,{NEAR}}}?".join(f"({part})" for part in parts), said)
-    return [at for number in range(len(parts)) for at in range(*match.span(number + 1))] if match else []
+    return re.compile(rf".{{0,{NEAR}}}?".join(f"({part})" for part in parts))
 
 
 class Wishes(unittest.TestCase):
