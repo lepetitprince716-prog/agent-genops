@@ -118,10 +118,12 @@ class PileTest(unittest.TestCase):
         picture = rounded(colours * (1 - lines[..., 3:]))
         cover = np.zeros((80, 100))
         cover[20:60, 30:70] = 1
-        ground, sheets = stack.exact(picture, colours, [(picture / 255, cover)])
+        cover[20:60, 60:70] = np.linspace(1, 0.1, 10)
+        ground, sheets = stack.exact(picture, colours * [1, 0.95, 0.9], [(picture / 255, cover)])
         nodes = pile.piled(picture, [("wall", pile.whole(ground)), ("cat", sheets[0])], pile.Drawn(colours, lines), None)
         self.assertEqual([child.name for child in nodes[1].children], ["Colour", "Lines"])
-        self.assertGreater((nodes[1].children[0].pixels[..., :3] == 204).mean(), 0.99, "no line is left in the colour")
+        colour = nodes[1].children[0].pixels
+        self.assertGreater((colour[colour[..., 3] == 255][:, :3] == 204).mean(), 0.99, "no line is left in the colour")
         self.assertTrue(np.array_equal(self.together(nodes)[..., :3], picture))
 
     def test_a_see_through_picture_stays_as_see_through_as_it_was(self) -> None:

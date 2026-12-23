@@ -2,25 +2,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 import numpy as np
 
 _ROWS = 512
 _NEAR = 0.3
 _TRIES = 9
-
-
-@dataclass(frozen=True)
-class Sheet:
-    """One layer as large as the picture: straight colours and cover, 8 bits each."""
-
-    name: str
-    pixels: np.ndarray
-
-    @property
-    def cover(self) -> np.ndarray:
-        return self.pixels[..., 3]
 
 
 def exact(picture: np.ndarray, ground: np.ndarray, layers: Sequence[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, list[np.ndarray]]:
@@ -47,8 +34,6 @@ def exact(picture: np.ndarray, ground: np.ndarray, layers: Sequence[tuple[np.nda
             ink = np.rint(np.clip(colours[rows], 0, 1) * 255.0)
             if mine.any():
                 want, below, thick = wanted[mine], under[mine], alpha[mine]
-                needs = np.where(want > below, (want - below) / np.maximum(255 - below, 1e-9), (below - want) / np.maximum(below, 1e-9)).max(-1)
-                thick = np.maximum(thick, np.ceil(np.minimum(needs, 1) * 255 - 1e-9) / 255)
                 alpha[mine], ink[mine] = met(want, below, thick)
             pixels[rows, :, :3] = ink
             pixels[rows, :, 3] = np.rint(alpha * 255)
@@ -59,6 +44,8 @@ def exact(picture: np.ndarray, ground: np.ndarray, layers: Sequence[tuple[np.nda
 def met(want: np.ndarray, below: np.ndarray, cover: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Cover and colours that bring `below` to `want`. Where rounding leaves it nearly half a step away, a slightly thicker cover meets it better,
     so that a program that reckons with less care comes to the same bytes."""
+    needs = np.where(want > below, (want - below) / np.maximum(255 - below, 1e-9), (below - want) / np.maximum(below, 1e-9)).max(-1, initial=0)
+    cover = np.maximum(cover, np.ceil(np.minimum(needs, 1) * 255 - 1e-9) / 255)
     best, ink = cover.copy(), np.rint(np.clip((want - (1 - cover[:, None]) * below) / cover[:, None], 0, 255))
     off = np.abs(below + (ink - below) * best[:, None] - want).max(-1)
     for step in range(1, _TRIES):
