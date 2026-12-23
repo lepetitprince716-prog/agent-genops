@@ -228,3 +228,7 @@ option { background: var(--lit); color: var(--ink) }
 .tall .hold .act { justify-content: flex-start }
 .hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
 .hold .act b { white-space: nowrap }
+@media (max-width: 560px) {
+  .say:has(.at-once) { flex-wrap: wrap }
+  .say:has(.at-once) .slip { flex: 1 0 100% }
+}

@@ -34,7 +34,7 @@
 .bag.open .front { margin-bottom: -10px }
 .bag ~ .leaf { display: none }
 .calm .bag ~ .leaf { display: grid }
-.leaf { grid-row: span 2; position: relative; isolation: isolate; border-radius: 3px 3px 0 0; background: radial-gradient(ellipse 140% 120% at 50% -10%, var(--draw-near), var(--draw-far)); color: var(--draw-ink); display: grid; place-items: center; align-content: start; box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
+.leaf { grid-row: span 2; position: relative; isolation: isolate; border-radius: 3px 3px 0 0; background: radial-gradient(ellipse 140% 120% at 50% -10%, color-mix(in srgb, var(--draw-near) 70%, var(--draw-far)), var(--draw-far)); color: var(--draw-ink); display: grid; place-items: center; align-content: start; box-shadow: 0 -2px 14px rgb(0 0 0 / .3) }
 .leaf::after { content: ''; position: absolute; inset: 0; background: url(paper.svg); mix-blend-mode: soft-light; opacity: .5 }
 .leaf svg { width: 32px; height: 32px; margin-bottom: 8px }
 .leaf b { font: 400 18px/26px Marker, var(--body); text-align: center; padding: 0 4px; text-wrap: balance; word-break: auto-phrase }
