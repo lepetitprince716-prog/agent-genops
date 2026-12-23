@@ -148,6 +148,7 @@
 @media (min-width: 761px) and (max-width: 1100px) { #spread:lang(en) { --row: 206px } }
 /* seven envelopes on a narrow page: each is as wide as its longest word, the one with most of them takes the rest */
 @media (min-width: 561px) and (max-width: 860px) {
+  #spread.many { max-height: calc(100dvh - 300px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--tick-off) transparent; & .card h3 { font: var(--type-word); font-weight: 600 } & :is(.card p, .cost) { font: var(--type-small) } }
   body:not(.calm, .slim) {
     & #bags { grid-template-columns: repeat(3, min-content) minmax(min-content, 1fr) repeat(3, min-content); gap: 0 6px }
     & .front { padding-inline: 6px }
