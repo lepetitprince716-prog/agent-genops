@@ -262,6 +262,9 @@ def steps_on(call: Call, sheet: Annotated[str, "Which sheet."]) -> Answer:
     """How far a card with several steps is on this sheet, and whether what lies there could become such a card."""
     paper = sheets.read(call, sheet)
     way, brought = steps.way_to(paper) if paper.now else ([], None)
+    kept = {tuple(step["card"] for step in card.steps) for card in shelf.cards().values() if isinstance(card, OwnCard)}
+    if tuple(version.card for version in way) in kept:
+        way = []
     told = [{"version": version.id, "name": call.say(_NAME.format(step["card"])), "says": step.get("idea", ""), "hand": bool(step.get("hand"))} for version, step in zip(way, steps.taken_from(way))]
     return Answer({"steps": running.told(call, paper.id), "could_keep": told, "begins_with": brought.id if brought else ""})
 
@@ -380,7 +383,7 @@ def _taken_in(call: Call, inside: dict[str, Any], name: str) -> Answer:
 def _show(call: Call, id: str, paper: sheets.Sheet, version: str, brought: sheets.Version | None) -> None:
     """What the card shows on its envelope: what somebody really made with it."""
     made = paper.version(version) if version else on_top(paper)
-    faces.keep(call, id, made.picture, brought.picture if brought else "")
+    faces.keep(call, id, made.picture, brought.picture if brought else "", whole="poster" in made.settings)
 
 
 def _made(call: Call, id: str) -> Answer:

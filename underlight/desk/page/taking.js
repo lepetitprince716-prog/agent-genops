@@ -57,7 +57,7 @@ export function take(id) {
   if (!card) return
   Object.assign(desk, { open: '', hand: '', turning: false, connecting: false, trouble: null })
   putAway()
-  if (takes(card, 'file')) return choosePicture()
+  if (takes(card, 'file') && !card.own) return choosePicture()
   if (takes(card, 'stage')) return setUp()
   if (onlyWords(card)) return newSheet(card)
   if (!top()?.picture || top().state !== 'done' || isWall(top())) return lie(id)
@@ -67,8 +67,8 @@ export function take(id) {
 /** Takes the card that was offered for these words, and brings them along wherever they are still of use. */
 export function accept(card, words) {
   if (onlyWords(card)) return void newSheet(card, words)
-  const later = takes(card, 'file') && best(words, desk.cards.filter(other => other !== card))
-  desk.next = later || writes(card) && !takes(card, 'file') ? words : ''
+  const later = takes(card, 'file') && !card.own && best(words, desk.cards.filter(other => other !== card))
+  desk.next = later || writes(card) && (card.own || !takes(card, 'file')) ? words : ''
   take(card.id)
 }
 

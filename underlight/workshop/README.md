@@ -35,6 +35,10 @@ What is chosen on the page arrives as one `change_card`, so that `undo_change` t
 
 A card of a workflow is given away as a workflow that opens in any ComfyUI, with the card in `extra.underlight_card`. `clean.py` takes out folders, names, keys and addresses; prompts of the first step, words the workflow came with, and names of pictures are left out before. Words of later steps go along, and the answer says so. A file that comes in is checked against the keys a card may have, and the person is asked before it is taken in.
 
+## Files, titles and what is missing
+
+What a card takes beside the picture on the table (`files.py`) is chosen on the card itself and goes along as the name it has in ComfyUI's input folder. The title of a step that sets letters is a field on the card, `steps.title_of` keeps the small lines around it. `needs.told` names each missing file with its folder and every way to it, and the page asks for it with `look_at_card` when a card is taken in the hand.
+
 ## The job stays the same
 
 Drawn with the values it came with, a card sends ComfyUI the job its workflow would have sent, field by field. `captured/heron.json` is a workflow with everything that makes this hard, `captured/heron.ran.json` is what ComfyUI's own editor sent for it. After an update of the editor, open the file there and compare again.

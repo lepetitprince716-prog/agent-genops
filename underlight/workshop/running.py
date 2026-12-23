@@ -100,6 +100,8 @@ def _go(call: Call, sheet: str, run: dict[str, Any]) -> None:
         _tell(call, sheet, None, call.say("workshop.steps.done", card=card.id))
         jobs.expect(sheet, False)
         return
+    from . import steps as steps_of
+
     step, more = card.steps[run["at"]], run["more"].get(str(run["at"]), {})
     if by_hand := [name for name in step.get("hand", ()) if name not in more]:
         _keep(call, sheet, {**run, "waits": by_hand[0]})
@@ -111,6 +113,8 @@ def _go(call: Call, sheet: str, run: dict[str, Any]) -> None:
         with alone():
             said = sheets.read(call, sheet).version(run["version"])
             words = {name: step.get(name, "") if step.get("idea") else getattr(said, name) for name in ("idea", "prompt", "added", "written_by")}
+            if "poster" in more:  # another title than the one the step was kept with
+                words = dict.fromkeys(words, "") | {"idea": steps_of.title_of(more["poster"]["words"])}
             answer = drawing.draw(call, {**words, "card": step["card"], "model": step["model"], "settings": {**step["settings"], **more}, "sheet": sheet}, ())
         _keep(call, sheet, {**run, "version": answer.result["version"]})
         events.tell("steps", sheet=sheet, steps=told(call, sheet))

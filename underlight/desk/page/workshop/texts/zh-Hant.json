@@ -54,5 +54,7 @@
  "workshop.page.aside": "收起來的",
  "workshop.page.instead_short": "換一個代替",
  "workshop.page.or_name": "取個名字，不寫就叫「{name}」",
- "workshop.page.first": "畫之前先補上"
+ "workshop.page.first": "畫之前先補上",
+ "workshop.page.pick": "選一個檔案",
+ "workshop.page.lacks_some": "這裡還缺 {count} 樣東西。"
 }

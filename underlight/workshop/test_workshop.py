@@ -272,12 +272,15 @@ class Steps(Bench):
         running.hear(self.chat, sheet, version)
 
     def kept(self):
+        return shelf.card(desk.keep_steps(self.chat, name="Large birds", sheet=self.sheet_of_two()).result["card"])
+
+    def sheet_of_two(self):
         """A drawing with CFG 5, then enlarged three times."""
         sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id, settings={"cfg": 5}).result["sheet"]
         self.finish(sheet, "v1")
         drawing.make(self.chat, card=self.enlarges.id, sheet=sheet, settings={"upscale": 3})
         self.finish(sheet, "v2")
-        return shelf.card(desk.keep_steps(self.chat, name="Large birds", sheet=sheet).result["card"])
+        return sheet
 
     def test_one_sentence_runs_the_same_steps_with_the_same_settings_on_a_new_sheet(self):
         card = self.kept()
@@ -290,6 +293,21 @@ class Steps(Bench):
         self.assertEqual(paper.versions[1].source, "v1")
         self.assertIsNone(running.told(self.chat, sheet))
         self.assertEqual(paper.versions[0].touched, ())
+
+    def test_another_title_stands_over_the_same_small_lines(self):
+        words = "title: Night\nof lights\nwhen: Friday"
+        self.assertEqual(steps.title_of(words), "Night\nof lights")
+        self.assertEqual(steps._with_title(words, "Dawn"), "title: Dawn\nwhen: Friday")
+        self.assertEqual([steps._with_title("Night", "Dawn"), steps._with_title(words, "title: Noon\nwhere: here")], ["Dawn", "title: Noon\nwhere: here"])
+        self.assertEqual(steps.title_of("Night at 20:30"), "Night at 20:30")
+
+    def test_steps_that_are_a_card_already_are_not_offered_again(self):
+        self.assertEqual(len(desk.steps_on(self.call("page"), self.sheet_of_two()).result["could_keep"]), 2)
+        card = self.kept()
+        sheet = drawing.make(self.chat, prompt="a white owl", card=card.id).result["sheet"]
+        self.finish(sheet, "v1")
+        self.finish(sheet, "v2")
+        self.assertEqual(desk.steps_on(self.call("page"), sheet).result["could_keep"], [])
 
     def test_words_that_only_came_along_are_those_of_the_new_idea(self):
         sheet = drawing.make(self.chat, idea="a heron", prompt="a grey heron", card=self.draws.id).result["sheet"]

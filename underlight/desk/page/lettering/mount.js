@@ -1,5 +1,5 @@
 import { act, sendOrKeep } from '../actions.js'
-import { say, spoken } from '../server.js'
+import { ask, say, spoken } from '../server.js'
 import { desk, nameOf, pictureAt, show } from '../state.js'
 import { size } from '../tasks.js'
 import { lettering } from './lettering.js'
@@ -22,10 +22,12 @@ export function lettersOver(version, name, width) {
     async fetchFonts(script, told) {
       const begun = await act('get_fonts', { script })
       if (!begun) return false
-      while (!begun.ready) {
+      let { here = [] } = begun
+      for (let turn = 1; !begun.ready; turn++) {
         const task = desk.tasks[begun.task]
         if (task && task.state !== 'running') return task.state === 'done'
-        told(task?.total ? task.done / task.total : 0)
+        if (turn % 10 === 0) here = (await ask('get_fonts', { script })).result?.here ?? here
+        told(task?.total ? task.done / task.total : 0, here)
         await new Promise(resolve => setTimeout(resolve, 200))
       }
       return true

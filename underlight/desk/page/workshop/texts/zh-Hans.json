@@ -54,5 +54,7 @@
  "workshop.page.aside": "收起来的",
  "workshop.page.instead_short": "换一个顶上",
  "workshop.page.or_name": "起个名字，不写就叫「{name}」",
- "workshop.page.first": "画之前先补上"
+ "workshop.page.first": "画之前先补上",
+ "workshop.page.pick": "选一个文件",
+ "workshop.page.lacks_some": "这里还缺 {count} 样东西。"
 }

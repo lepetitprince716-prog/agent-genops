@@ -54,5 +54,7 @@
  "workshop.page.aside": "Put away",
  "workshop.page.instead_short": "Use another one",
  "workshop.page.or_name": "Name it, or keep “{name}”",
- "workshop.page.first": "Before it can draw"
+ "workshop.page.first": "Before it can draw",
+ "workshop.page.pick": "Choose a file",
+ "workshop.page.lacks_some": "{count} things are still missing here."
 }

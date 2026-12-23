@@ -1,7 +1,7 @@
 import { ruler } from '../lamp/ruler.js'
 import { compose, retold, reworded } from './compose.js'
 import { show } from './draw.js'
-import { css, learn, load, needed, stackOf, weightOf } from './type.js'
+import { css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
 
 const sheet = new URL('lettering.css', import.meta.url).href
@@ -18,8 +18,8 @@ const element = (tag, given = {}, ...inside) => {
  * Words on a picture. Returns an element to put where the picture was.
  *
  * `take()` answers what the operation `take_letters` does, with `picture`, the address of the picture without words. No answer puts
- * everything away. `fetchFonts(script, told)` gets the typefaces of a script and tells the share that is here; it answers false when
- * they did not come. `keep({ words, shown })` is called with the poster the person wants, `away()` when they want none.
+ * everything away. `fetchFonts(script, told)` gets the typefaces of a script and tells the share that is here, and the ids of those that
+ * are; it answers false when they did not all come. `keep({ words, shown })` is called with the poster the person wants, `away()` when they want none.
  */
 export function lettering({ language, take, fetchFonts, keep, away, say, size }) {
   const host = document.createElement('div')
@@ -60,27 +60,46 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     $('.told').classList.toggle('going', share !== undefined)
   }
 
-  /** The typefaces for these words, loaded. False while they are still on their way. */
-  async function speaks(said, wanted) {
+  /** The first voices that are here can set the words. The others come later and add to what can be chosen. */
+  function arrived(ids) {
+    const fresh = faces.filter(face => !face.ready && ids.includes(face.id))
+    if (!fresh.length) return
+    for (const face of fresh) face.ready = true
+    learn(fresh)
+    if (one || !words.title) return
+    if (found.length < 3) return void arrange()
+    speaks(words, all()).then(ready => {
+      if (!ready || one) return
+      found = [...found, ...compose({ scene, words, voices, language, count: 9 }).filter(({ look, voice }) => !found.some(other => other.look === look && other.voice === voice))]
+      $('#more').hidden = found.length < 4
+    })
+  }
+
+  /** The typefaces for these words, loaded. False while none of the wanted voices is here. */
+  async function speaks(said, wanted, enough = 'some') {
     const script = scriptOf(Object.values(said).join(''), language)
     const absent = () => faces.filter(face => !face.ready && (face.scripts.includes(script) || face.scripts.includes('latin')))
     const missing = absent()
     if (missing.length) {
       const bytes = missing.reduce((sum, face) => sum + face.bytes, 0)
       const about = say('lettering.fonts', { size: size(bytes) })
-      tell(about, 0)
-      if (!fetching.has(script)) fetching.set(script, fetchFonts(script, share => tell(about, share)).finally(() => fetching.delete(script)))
-      if (!await fetching.get(script)) {
-        tell(say('lettering.no_fonts'))
-        $('.told').append(element('button', { type: 'button', textContent: say('lettering.fetch_again'), onclick: () => arrange() }))
-        return false
+      if (!fetching.has(script)) {
+        tell(about, 0)
+        fetching.set(script, fetchFonts(script, (share, here = []) => { tell(about, share); arrived(here) }).finally(() => fetching.delete(script)))
+        fetching.get(script).then(all => { if (all) { tell(''); arrived(missing.map(face => face.id)) } else stopped() })
       }
-      for (const face of missing) face.ready = true
-      learn(faces.filter(face => face.ready))
-      tell('')
+      const speaking = () => faceFor('plain', script) && wanted[enough](name => faceFor(name, script))
+      if (!speaking() && !await fetching.get(script)) return false
     }
     await Promise.all(needed(said, wanted, language).map(load))
     return true
+  }
+
+  /** Whoever stops the download, or loses the network, can go on with it from here. */
+  function stopped() {
+    if (found.length) return tell('')
+    tell(say('lettering.no_fonts'))
+    $('.told').append(element('button', { type: 'button', textContent: say('lettering.fetch_again'), onclick: () => arrange() }))
   }
 
   const all = () => Object.keys(voices).filter(name => voices[name].mood)
@@ -92,7 +111,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     found = compose({ scene, words, voices, language, count: 9 })
     if (before) found = [before, ...found.filter(({ look, voice }) => look !== before.look || voice !== before.voice)]
     from = 0
-    tell(found.length ? '' : say('lettering.too_long'))
+    if (!fetching.size) tell(found.length ? '' : say('lettering.too_long'))
     lay()
   }
 
@@ -369,7 +388,7 @@ export function lettering({ language, take, fetchFonts, keep, away, say, size })
     if (!poster?.shown.length) { await arrange(); return void fields.title.focus({ preventScroll: true }) }
     lay()
     // letters measured before their typeface is here would keep the wrong height
-    await speaks(words, all())
+    await speaks(words, [...new Set(poster.shown.flatMap(shown => shown.blocks.map(block => block.voice)))], 'every')
     found = poster.shown
     poster.shown.length > 1 ? lay() : pick(poster.shown[0])
   }

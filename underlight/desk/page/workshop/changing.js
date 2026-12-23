@@ -40,7 +40,7 @@ export function changingSheet(place) {
     h('div', { class: 'top' }, h('h2', {}, say(lacks(of.card).length ? 'workshop.page.first' : 'workshop.page.change')), h('div', { class: 'acts' }, act('close', say('desk.close'), { onclick: away }))),
     missing(of), knobs(of), envelopes(of),
     h('div', { class: 'say' }, nameSlip(of), h('button', { type: 'button', class: 'key', disabled: Boolean(of.making), onclick: () => change(of) }, say('workshop.page.changed'))),
-    h('div', { class: 'last' }, of.changes > 0 && act('undo', say('workshop.page.undo'), { onclick: () => undo(of) }), act('file', say('workshop.page.put_away'), { onclick: () => putAway(of) }))))
+    h('div', { class: 'last' }, act('file', say('workshop.page.put_away'), { onclick: () => putAway(of) }), of.changes > 0 && act('undo', say('workshop.page.undo'), { onclick: () => undo(of) }))))
 }
 
 const ids = names => names.map(id => id === 'width' ? 'size' : id)

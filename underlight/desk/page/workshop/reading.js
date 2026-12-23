@@ -27,7 +27,7 @@ export function readingSheet(place) {
   place.className = 'alone'
   if (!read) return void queueMicrotask(away)
   fill(place, [spoken(), 'reading', read.id, read.busy, read.failed, read.id && !read.given && knobsKey(read), read.instead, read.envelope, read.making], () => h('section', { class: 'sheet reading', 'data-lamp': '.9' }, paper(),
-    h('div', { class: 'top' }, read.knobs ? goesIn(read.takes, read.gives, read.words[0], read.picture) : h('h2', {}, read.given?.name ?? say('workshop.page.reading')), h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))),
+    h('div', { class: 'top' }, read.knobs ? goesIn(read.takes, read.gives, read.words[0], read.picture) : h('h2', {}, read.given?.name ?? say('workshop.page.reading')), !read.given && h('div', { class: 'acts' }, act('back', say('desk.never_mind'), { onclick: away }))),
     ...read.failed ? [h('p', { role: 'alert' }, read.failed)] : read.busy ? [h('p', { class: 'quiet', role: 'status' }, say('workshop.page.busy'))] : read.given ? cardOfOthers(read) : workflow(read)))
 }
 

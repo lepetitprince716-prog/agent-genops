@@ -54,5 +54,7 @@
  "workshop.page.aside": "치워 둔 카드",
  "workshop.page.instead_short": "다른 것으로",
  "workshop.page.or_name": "이름 짓기. 비우면 “{name}”",
- "workshop.page.first": "그리기 전에 먼저 채워 주세요"
+ "workshop.page.first": "그리기 전에 먼저 채워 주세요",
+ "workshop.page.pick": "파일 고르기",
+ "workshop.page.lacks_some": "아직 {count}가지가 없습니다."
 }

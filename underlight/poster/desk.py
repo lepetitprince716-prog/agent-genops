@@ -50,7 +50,7 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         poster = _picked(paper, given)
     else:
         poster = _proposed(call, paper, given)
-    getting.here(call, poster["shown"][0]["script"])
+    getting.here(call, poster["shown"][0]["script"], {block["voice"] for block in poster["shown"][0]["blocks"]})
     return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)})
 
 
@@ -70,7 +70,7 @@ def _proposed(call: Call, paper: sheets.Sheet, given: Mapping[str, Any]) -> dict
     for name, known in (("look", compositions.LOOKS), ("voice", voices())):
         if given.get(name) and given[name] not in known:
             raise Trouble("not_a_choice", argument=name, given=given[name], choices=", ".join(known))
-    getting.here(call, script_of(words, call.language))
+    getting.here(call, script_of(words, call.language), [given["voice"]] if given.get("voice") else ())
     version = before_letters(paper, paper.version(str(given["version"])) if given.get("version") else on_top(paper))
     picture = _shares(path_of(call, paper.id, version.id))
     from .setting import propose

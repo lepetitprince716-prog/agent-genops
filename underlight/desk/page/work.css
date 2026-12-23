@@ -169,6 +169,8 @@
 .hold .act { flex-wrap: wrap; justify-content: flex-end; white-space: normal }
 .hold .act b { white-space: nowrap }
 /* a card that asks for much: what one chooses scrolls, its button stays */
+.tall.taken .words > .before { grid-template-columns: minmax(0, 1fr) }
+.tall.taken .before > * { grid-area: auto; justify-self: start }
 .taken .words > .before { flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: none; padding-block: 1px }
 @media (max-width: 560px) { .taken .words { flex: 0 1 auto; min-height: 0 } .taken .words > :not(.before) { flex: none } }
 @media (min-width: 1101px) { .taken .say .slip { min-height: 64px } }

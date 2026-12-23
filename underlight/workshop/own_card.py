@@ -90,10 +90,12 @@ class OwnCard(shelf.Card):
 
     def _in_short(self, said: dict[str, str]) -> str:
         """What goes in, what comes out, and with which model: enough to tell it from the card beside it."""
-        kinds = dict.fromkeys(_KINDS.get(name.partition("_")[0], "") or what for name, what in self.takes.items())
-        ways = " → ".join(filter(None, (", ".join(said.get(f"workshop.page.{kind}", kind) for kind in kinds), said.get(f"workshop.page.{self.gives}", ""))))
         painter = needs.plain(self.painter(self.choices[0])).rpartition(".")[0]
-        return " · ".join(filter(None, (ways, painter)))
+        return " · ".join(filter(None, (self._ways(said), painter)))
+
+    def _ways(self, said: dict[str, str]) -> str:
+        kinds = dict.fromkeys(_KINDS.get(name.partition("_")[0], "") or what for name, what in self.takes.items())
+        return " → ".join(filter(None, (", ".join(said.get(f"workshop.page.{kind}", kind) for kind in kinds), said.get(f"workshop.page.{self.gives}", ""))))
 
     def words(self, language: str) -> dict[str, str]:
         """Every text a card has, from what the person called things, and from the usual names for the rest."""

@@ -8,14 +8,15 @@ from ..hub import Call, events, jobs, sheets
 from .own_card import FOLDER, OwnCard, look_again
 
 _SIZE = (720, 540)
+_PAPER = "#F1FBF7"
 
 
-def keep(call: Call, id: str, to: str, start: str = "") -> None:
-    """Both by their names in ComfyUI's output folder."""
+def keep(call: Call, id: str, to: str, start: str = "", whole: bool = False) -> None:
+    """Both by their names in ComfyUI's output folder. `whole` leaves the first as it is, because letters stand at its edges."""
     folder = call.places.data / FOLDER / id
     for name, file in (("to", to), ("from", start)):
         if file and (call.places.output / file).is_file():
-            _cut(call.places.output / file, folder / f"{name}.webp")
+            _cut(call.places.output / file, folder / f"{name}.webp", whole and name == "to")
 
 
 def of_file(call: Call, id: str, file: str) -> None:
@@ -36,7 +37,7 @@ def first_picture(call: Call, sheet: str, version: str) -> None:
         events.tell("cards", card=card.id)
 
 
-def _cut(source: Path, target: Path) -> None:
+def _cut(source: Path, target: Path, whole: bool = False) -> None:
     """The upper part of a tall picture, where the faces are, and the middle of a wide one."""
     from PIL import Image, ImageOps
 
@@ -46,4 +47,5 @@ def _cut(source: Path, target: Path) -> None:
             paper = Image.new("RGBA", picture.size, "white")
             paper.alpha_composite(picture.convert("RGBA"))
             picture = paper
-        ImageOps.fit(picture.convert("RGB"), _SIZE, centering=(0.5, 0.25)).save(target, "WEBP", quality=86)
+        picture = picture.convert("RGB")
+        (ImageOps.pad(picture, _SIZE, color=_PAPER) if whole else ImageOps.fit(picture, _SIZE, centering=(0.5, 0.25))).save(target, "WEBP", quality=86)

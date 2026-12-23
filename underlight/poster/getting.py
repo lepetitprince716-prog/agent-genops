@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -16,14 +17,14 @@ def folder(call: Call) -> Path:
     return call.places.data / "fonts"
 
 
-def absent(call: Call, script: str) -> list[Face]:
-    """What this script still needs, the plain face first, because every poster has small words."""
-    return sorted((face for face in speaking(script) if not face.ready(folder(call))), key=lambda face: (face.voice != "plain", face.bytes))
+def absent(call: Call, script: str, voices: Iterable[str] = ()) -> list[Face]:
+    """What this script still needs, or only these voices of it, the plain face first, because every poster has small words."""
+    return sorted((face for face in speaking(script, voices) if not face.ready(folder(call))), key=lambda face: (face.voice != "plain", face.bytes))
 
 
-def here(call: Call, script: str) -> None:
-    """Come back when the typefaces are here, or tell how far they are."""
-    if not absent(call, script):
+def here(call: Call, script: str, voices: Iterable[str] = ()) -> None:
+    """Come back when the typefaces are here, or tell how far they are. A poster that is set already needs those of its own voices only."""
+    if not absent(call, script, voices):
         return
     task = tasks.wait(_begin(call, script).id, min(call.patience, 40) - 5)
     if task.state == "running":
@@ -38,7 +39,7 @@ def get_fonts(call: Call, script: Annotated[Literal["latin", "hans", "hant", "ja
     if not absent(call, script):
         return Answer({"ready": True})
     task = _begin(call, script)
-    return Answer({"ready": False, "task": task.id}, Next("wait", {"id": task.id}))
+    return Answer({"ready": False, "task": task.id, "here": [face.id for face in speaking(script) if face.ready(folder(call))]}, Next("wait", {"id": task.id}))
 
 
 def _begin(call: Call, script: str) -> tasks.Task:

@@ -23,8 +23,8 @@ export function show() {
   })
 }
 
-/** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. */
-export const onlyWords = card => Object.values(card.takes).every(what => what === 'words')
+/** A card that needs nothing but words begins a sheet. Every other one goes on with a picture. A file for a card of one's own is chosen on the card. */
+export const onlyWords = card => Object.values(card.takes).every(what => what === 'words' || what === 'file' && card.own)
 
 /** Nothing, while a picture of one's own is on its way: that one lies on the table then. */
 export const top = () => desk.bringing ? null : desk.sheet?.versions.find(version => version.id === desk.sheet.now) ?? null

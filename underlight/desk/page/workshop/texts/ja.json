@@ -54,5 +54,7 @@
  "workshop.page.aside": "しまってあるカード",
  "workshop.page.instead_short": "代わりを選ぶ",
  "workshop.page.or_name": "名前を書く。空なら「{name}」",
- "workshop.page.first": "描く前に、これをそろえます"
+ "workshop.page.first": "描く前に、これをそろえます",
+ "workshop.page.pick": "ファイルを選ぶ",
+ "workshop.page.lacks_some": "ここにはまだ {count} つ足りません。"
 }

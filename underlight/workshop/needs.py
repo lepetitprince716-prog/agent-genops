@@ -15,7 +15,7 @@ _FILE = re.compile(r"\.(safetensors|ckpt|pt|pth|bin|gguf|onnx|sft)$", re.I)
 _SPLIT = re.compile(r"[\\/]")
 _FOLDERS = {
     "ckpt_name": "checkpoints", "unet_name": "diffusion_models", "lora_name": "loras", "vae_name": "vae", "control_net_name": "controlnet", "style_model_name": "style_models",
-    "clip_name": "text_encoders", "clip_name1": "text_encoders", "clip_name2": "text_encoders", "clip_name3": "text_encoders",
+    "clip_name": "text_encoders", "clip_name1": "text_encoders", "clip_name2": "text_encoders", "clip_name3": "text_encoders", "audio_encoder_name": "audio_encoders",
 }
 _FOLDERS_OF = {"UpscaleModelLoader": "upscale_models", "CLIPVisionLoader": "clip_vision", "ModelPatchLoader": "model_patches"}
 _CALLED = {"checkpoints": "workshop.knob.checkpoint", "diffusion_models": "workshop.knob.model", "loras": "workshop.knob.lora", "upscale_models": "workshop.knob.upscale_model", "text_encoders": "workshop.sheet.wire.CLIP", "vae": "workshop.sheet.wire.VAE", "controlnet": "workshop.model.controlnet"}

@@ -1,6 +1,7 @@
 """A card made of what somebody just did: the same steps with the same settings, one version for each, on another idea or another picture."""
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -13,6 +14,7 @@ from ..models import missing
 from . import running
 from .own_card import OwnCard, OwnChoice, plain
 
+_NAMED = re.compile(r"^(?:title|line|when|where|by)\s*[:：]", re.I | re.M)
 _WORDS = ("idea", "prompt", "written_by", "added")
 _OF_ONE_PICTURE = {"picture", "unlit", "unlettered", "drawing", "areas", "colours"}
 """A version of the sheet, or numbers of its areas. A card finds the picture on top by itself."""
@@ -93,7 +95,7 @@ class OwnSteps(OwnCard):
         title = texts.load(language)["workshop.knob.title"]
         later = {name: f"{_dial(setting, language)} ({_name(self.steps[int(number) - 1]['card'], language)})" for name in self.own.get("out", ()) for setting, _, number in [name.rpartition("_")]}
         promise = plain(self.own.get("promise") or " · ".join(_name(step["card"], language) for step in self.steps))
-        mine = {**later, "name": plain(self.own["name"]), "promise": promise, "line": promise, **({"example": plain(said[:40])} if (said := self.steps[0].get("idea", "")) else {}), "model.own": model, "title": title}
+        mine = {**later, "name": plain(self.own["name"]), "promise": promise, "line": promise if promise != self.own["name"] else self._ways(texts.load(language)), **({"example": plain(said[:40])} if (said := self.steps[0].get("idea", "")) else {}), "model.own": model, "title": title}
         return {**{f"card.{self.id}.{key.removeprefix(first)}": text for key, text in known.items()}, **{f"card.{self.id}.{key}": text for key, text in mine.items()}}
 
 
@@ -145,6 +147,22 @@ def draw(card: OwnCard, call: Call, given: dict[str, Any], held: Iterable[str] |
     return Answer({**answer.result, "card": card.id, "steps": len(card.steps), **({"then_asks_for_a_place": by_hand} if by_hand else {})}, answer.next)
 
 
+def title_of(words: str) -> str:
+    """The letters tool writes what stands on a poster as `title: ...`, `when: ...`."""
+    if not _NAMED.search(words):
+        return words
+    found = re.search(r"^title\s*[:：][ \t]*(.*(?:\n(?!\w+\s*[:：]).*)*)", words, re.I | re.M)
+    return found[1].strip() if found else ""
+
+
+def _with_title(words: str, title: str) -> str:
+    """Another title over the same small lines, unless whoever sets it wrote all of them."""
+    if not _NAMED.search(words) or _NAMED.search(title):
+        return title
+    before = title_of(words)
+    return words.replace(before, title, 1) if before else f"title: {title}\n{words}"
+
+
 def _split(card: OwnCard, settings: dict[str, Any]) -> dict[int, dict[str, Any]]:
     """Settings by the step they belong to. `title` is what the step says that sets letters, and `denoise_2` belongs to the second step."""
     later = {name: (number, setting) for name in card.own.get("out", ()) for setting, _, number in [name.rpartition("_")]}
@@ -154,7 +172,7 @@ def _split(card: OwnCard, settings: dict[str, Any]) -> dict[int, dict[str, Any]]
             parts.setdefault(int(number) - 1, {})[setting] = settings[name]
     for number, step in enumerate(card.steps):
         if "title" in settings and "poster" in step["settings"]:
-            parts.setdefault(number, {})["poster"] = {**step["settings"]["poster"], "words": str(settings["title"])}
+            parts.setdefault(number, {})["poster"] = {**step["settings"]["poster"], "words": _with_title(step["settings"]["poster"]["words"], str(settings["title"]))}
     return parts
 
 
@@ -164,7 +182,7 @@ def of_file(data: dict[str, Any], folder: Path, known: Mapping[str, shelf.Card])
     steps = tuple(own["steps"])
     first = known[steps[0]["card"]]
     choice, kept, hidden = first.choice(steps[0]["model"]), steps[0]["settings"], {*own.get("hidden", ())}
-    title = next((step["settings"]["poster"]["words"] for step in steps if "poster" in step["settings"]), None)
+    title = next((title_of(step["settings"]["poster"]["words"]) for step in steps if "poster" in step["settings"]), None)
     controls = [replace(control, default=kept.get(control.id, control.default), only_for=("own",) if choice.id in control.only_for else control.only_for) for control in first.controls if control.id not in hidden and not {*first.real_names(control.id, choice)} & hidden]
     controls += [shelf.Control("title", "words", title)] if title is not None and "title" not in hidden else []
     controls += [_later(steps, name, known) for name in own.get("out", ())]

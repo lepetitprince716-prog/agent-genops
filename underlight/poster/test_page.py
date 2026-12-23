@@ -83,6 +83,54 @@ class Slips(unittest.TestCase):
         self.assertEqual([len(found["kept"]["shown"]), found["gone"]], [1, 0])
         self.assertLessEqual(found["tall"], 801)
 
+    def test_the_first_voice_that_is_here_sets_the_words_and_the_others_add_to_them(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": False, "bytes": 1} for voice in ("plain", "loud", "book")]
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": None, "picture": DOT}
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          let told, came
+          const fetchFonts = (script, tell) => {{ told = tell; return new Promise(done => {{ came = done }}) }}
+          const host = lettering({{ language: 'en', say: key => key, size: String, away: () => {{}}, take: async () => ({json.dumps(taken)}), fetchFonts, keep: () => {{}} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id), cards = () => root.querySelectorAll('.wall .card').length
+          const rest = () => new Promise(next => setTimeout(next, 200))
+          await until(() => $('.slip textarea') && root.styleSheets.length); await rest()
+          const field = $('.slip textarea')
+          field.value = 'Night Light'; field.dispatchEvent(new Event('input', {{ bubbles: true }}))
+          await until(() => told)
+          told(.1, ['plain-latin']); await rest()
+          const none = cards()
+          told(.2, ['plain-latin', 'loud-latin'])
+          const first = await until(cards), going = $('.told').classList.contains('going')
+          came(false); await rest()
+          return {{ none, first, going, said: $('.told').textContent, still: cards() }}
+        """, **{"lettering/font.ttf": block_font("Night Light"), "font.ttf": block_font("Night Light")})
+        self.assertEqual((found["none"], found["going"], found["said"]), (0, True, ""))
+        self.assertGreater(found["first"], 0)
+        self.assertEqual(found["still"], found["first"])
+
+    def test_typefaces_that_did_not_come_can_be_fetched_on(self):
+        picture, _ = poster_picture(600, 400)
+        faces = [{"id": f"{voice}-latin", "voice": voice, "scripts": ["latin"], "weight": 0, "url": "font.ttf", "ready": False, "bytes": 1} for voice in ("plain", "loud")]
+        taken = {"scene": read_scene(picture), "cutout": "", "voices": voices(), "faces": faces, "poster": None, "picture": DOT}
+        found = self.seen(f"""
+          const {{ lettering }} = await import('./lettering/lettering.js')
+          let asked = 0
+          const host = lettering({{ language: 'en', say: key => key, size: String, away: () => {{}}, take: async () => ({json.dumps(taken)}), fetchFonts: async () => ++asked > 1, keep: () => {{}} }})
+          document.getElementById('place').append(host)
+          const root = host.shadowRoot, $ = id => root.querySelector(id)
+          await until(() => $('.slip textarea') && root.styleSheets.length); await new Promise(next => setTimeout(next, 200))
+          const field = $('.slip textarea')
+          field.value = 'Night Light'; field.dispatchEvent(new Event('input', {{ bubbles: true }}))
+          const again = await until(() => $('.told button'))
+          const said = $('.told').firstChild.textContent
+          again.click()
+          return {{ said, cards: await until(() => root.querySelectorAll('.wall .card').length), after: $('.told').textContent }}
+        """, **{"lettering/font.ttf": block_font("Night Light"), "font.ttf": block_font("Night Light")})
+        self.assertEqual((found["said"], found["after"]), ("lettering.no_fonts", ""))
+        self.assertGreater(found["cards"], 0)
+
     def test_a_title_typed_over_in_another_script_is_set_anew_and_lies_on_nothing(self):
         picture, _ = poster_picture(600, 400)
         faces = [{"id": f"{voice}-{script}", "voice": voice, "scripts": [script], "weight": 0, "url": "font.ttf", "ready": True, "bytes": 1} for voice in ("plain", "tin", "loud") for script in ("latin", "hans")]
