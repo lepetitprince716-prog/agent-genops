@@ -63,7 +63,9 @@ class Files(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        self.enterContext(mock.patch.object(keeping, "_output", return_value=self.folder))
+        output = mock.patch.object(keeping, "_output", return_value=self.folder)
+        output.start()
+        self.addCleanup(output.stop)
         self.jug = form.standing(form.with_looks(made.jug()), 24)
         glb.write(self.jug, self.folder / "jug.glb", "jug")
 
