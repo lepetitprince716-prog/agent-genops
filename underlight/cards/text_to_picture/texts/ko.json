@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "새 그림",
  "card.text_to_picture.line": "한 줄 쓰면 그림이 됩니다.",
- "card.text_to_picture.example": "바닷가 등대",
+ "card.text_to_picture.example": "밀밭의 등대",
  "card.text_to_picture.kind": "어떤 그림",
  "card.text_to_picture.model.anima": "애니메이션풍 그림 (Anima)",
  "card.text_to_picture.model.moss": "무엇이든 (MOSS-Image)",

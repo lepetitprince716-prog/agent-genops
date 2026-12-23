@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "新しい一枚",
  "card.text_to_picture.line": "ひとこと書けば、絵になる。",
- "card.text_to_picture.example": "海辺の灯台",
+ "card.text_to_picture.example": "麦畑の灯台",
  "card.text_to_picture.kind": "どんな絵",
  "card.text_to_picture.model.anima": "アニメ風のイラスト（Anima）",
  "card.text_to_picture.model.moss": "なんでも（MOSS-Image）",

@@ -67,6 +67,22 @@ class Shelf(unittest.TestCase):
                 if language != "en":
                     self.assertNotEqual(line, texts.load("en")[f"card.{card.id}.line"], f"{card.id} {language}")
 
+    NOT_DRAWN_YET = {"set_the_stage"}
+    """Cards that wait for a picture of their own. A name leaves this list with its picture."""
+
+    def test_every_card_shows_what_it_made_and_of_what(self):
+        own = self.OURS[0].folder.parents[1] / "desk" / "own"
+        self.assertEqual({card.id for card in self.OURS if "to" not in card.pictures()}, self.NOT_DRAWN_YET)
+        for folder in [*(card.folder for card in self.OURS if card.id not in self.NOT_DRAWN_YET), own]:
+            card = shelf.cards().get(folder.name)
+            self.assertTrue((folder / "from.webp").is_file() or f"card.{card.id}.example" in texts.load("en"), folder.name)
+            for path in folder.glob("*.webp"):
+                with Image.open(path) as image:
+                    self.assertEqual((image.format, image.size), ("WEBP", (720, 540)), path)
+                which, _, language = path.stem.partition(".")
+                self.assertIn(which, shelf.PICTURES, path)
+                self.assertIn(language, ("", *texts.LANGUAGES), path)
+
     def test_no_two_cards_have_one_name_or_one_place(self):
         for language in texts.LANGUAGES:
             names = [texts.load(language)[f"card.{card.id}.name"] for card in self.OURS]

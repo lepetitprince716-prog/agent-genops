@@ -1,7 +1,7 @@
 {
  "card.text_to_picture.name": "新的一张",
  "card.text_to_picture.line": "写一句，它画出来。",
- "card.text_to_picture.example": "海边的灯塔",
+ "card.text_to_picture.example": "麦田里的灯塔",
  "card.text_to_picture.kind": "想要哪种图",
  "card.text_to_picture.model.anima": "动漫插画（Anima）",
  "card.text_to_picture.model.moss": "什么都能画（MOSS-Image）",

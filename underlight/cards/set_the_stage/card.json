@@ -1,6 +1,6 @@
 {
  "id": "set_the_stage",
- "envelope": "draw",
+ "envelope": "solid", "place": 3,
  "takes": {
   "idea": "words",
   "stage": "stage"

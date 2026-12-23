@@ -17,7 +17,7 @@ The page at `/underlight/`: a light table with one sheet on it, the person's yel
 
 ## Adding something
 
-- `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`.
+- `open_page` gives every card with its envelope, words, pictures and what is still to download (`lacks`, in bytes, for each model). A picture of one's own is the last card in the first envelope: `own/`. Its photo shows a drawing by Gustave Caillebotte, CC0, Cleveland Museum of Art.
 - A card's controls are drawn from `card.json`. A card that takes a `mark` gets the slip of tracing paper in `page/slip/`.
 - A button appears only while the server offers its operation (`desk.offers`).
 - A new view calls `view(draw)` and fills its place with `fill(place, key, make)`. `key` holds everything the place shows; nothing is rebuilt while it stays the same, so focus and scrolling survive.
