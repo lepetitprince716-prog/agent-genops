@@ -65,6 +65,7 @@ Some wishes lead to a room that is there already, only with another beginning: a
 | `gone` | for a card with a mark: the words that only take away what is marked. For new paper: the words that stand in when the field stays empty |
 | `dials` | the real parameters of this graph, see below |
 | `pixels` | the least and the most width times height it draws well |
+| `without` | files of the model, by their id in `models/models.json`, that only other cards load, such as those that find hands. The card draws when they are missing |
 | `smallest_card` | gigabytes of graphics memory it was tried with |
 
 4. Add `model.<id>` and a `part.<name>` for every node to the five files in `<card>/texts/`.

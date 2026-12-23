@@ -231,6 +231,13 @@ class Opening(Desk):
         with mock.patch.object(opening, "missing", side_effect=lambda call, model, known=None: [] if model == "moss" else files(model)[:1]):
             self.assertEqual((lacks()["moss"], lacks()["anima-turbo"]), (0, files("anima-turbo")[0]["bytes"]))
 
+    def test_files_that_a_card_never_loads_are_not_told_as_missing_there(self):
+        only_these = lambda call, model, known=None: [file for file in files(model) if file["id"] in ("find-hands", "drawn-or-photo")]
+        with mock.patch.object(opening, "missing", side_effect=only_these):
+            lacks = {(card["id"], model["loads"]): (model["lacks"], model["fetch"]) for card in self.do("open_page")["cards"] for model in card["models"]}
+        self.assertEqual(lacks["flat_colours", "klein-4b"], (0, 0))
+        self.assertGreater(lacks["circle_it", "klein-4b"][0], 0)
+
     def test_a_time_is_only_there_when_a_card_like_this_was_measured(self):
         self.assertFalse(any("seconds" in model for card in self.do("open_page")["cards"] for model in card["models"]))
         self.call = replace(self.call, comfy=pretend.comfy("cuda:0 NVIDIA GeForce RTX 5080 : cudaMallocAsync"))

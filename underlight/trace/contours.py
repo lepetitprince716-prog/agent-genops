@@ -4,7 +4,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-from .ridge import LUMA, hysteresis, smoothstep, soften
+from .ridge import LUMA, Scale, hysteresis, smoothstep, soften
+from .strokes import recover_strokes
 
 
 def resize(picture: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
@@ -31,9 +32,11 @@ def calm_surface(plane: np.ndarray, radius: int, softness: float) -> np.ndarray:
     return ndi.uniform_filter(gain, size) * plane + ndi.uniform_filter(mean * (1 - gain), size)
 
 
-def flow(light: np.ndarray, sigma: float) -> tuple[np.ndarray, np.ndarray]:
-    gy, gx = ndi.sobel(light, 0), ndi.sobel(light, 1)
-    xx, yy, xy = (ndi.gaussian_filter(a, sigma) for a in (gx * gx, gy * gy, gx * gy))
+def flow(planes: np.ndarray, sigma: float) -> tuple[np.ndarray, np.ndarray]:
+    """The direction along the edges of one plane, or of several together."""
+    planes = planes.reshape(-1, *planes.shape[-2:])
+    gy, gx = ndi.sobel(planes, 1), ndi.sobel(planes, 2)
+    xx, yy, xy = (ndi.gaussian_filter(a.sum(0), sigma) for a in (gx * gx, gy * gy, gx * gy))
     across = 0.5 * np.arctan2(2 * xy, xx - yy)
     return np.cos(across), -np.sin(across)
 
@@ -59,20 +62,41 @@ def follow(value: np.ndarray, dy: np.ndarray, dx: np.ndarray, sigma: float) -> n
 
 
 def find_contours(rgb: np.ndarray, detail: float) -> np.ndarray:
-    """Flow-guided difference of Gaussians on a smoothed working copy."""
+    """Outlines where the light or the colour changes, and inside them the dark strokes that make a face."""
     small = resize(rgb, working_shape(rgb.shape, 1100))
     # Lifted shadows, so that a wood against an evening sky has an outline too.
-    light = (small @ LUMA).clip(0, 1) ** 0.6
+    light, colour = (small @ LUMA).clip(0, 1) ** 0.6, _colourfulness(small)
     for _ in range(2):
-        light = calm_surface(light, 3, 0.003)
-    dy, dx = flow(light, 2.2)
-    edge = np.zeros_like(light)
+        light, colour = calm_surface(light, 3, 0.003), calm_surface(colour, 3, 0.005)
+    dy, dx = flow(np.stack([light, colour]), 2.2)
+    by_light, by_colour = np.zeros_like(light), np.zeros_like(light)
     for size in (0.8, 1.7, 3.4):
         wide = ndi.gaussian_filter(light, 1.8 * size)
-        edge = np.maximum(edge, (wide - ndi.gaussian_filter(light, size)) / (wide + 0.15))
-    edge = follow(edge, dy, dx, 3.5)
-    level = 0.016 * 5 ** (0.5 - detail)
-    return draw_crests(edge, dy, dx, 0.4 * level, level, 0.02, rgb.shape[:2])
+        by_light = np.maximum(by_light, (wide - ndi.gaussian_filter(light, size)) / (wide + 0.15))
+        step = ndi.gaussian_filter(colour, size) - ndi.gaussian_filter(colour, 1.8 * size)
+        by_colour = np.maximum(by_colour, step / (wide + 0.15))
+    by_light, by_colour = follow(by_light, dy, dx, 3.5), follow(by_colour, dy, dx, 3.5)
+    clear = 0.016 * 5 ** (0.5 - detail)
+    level = np.quantile(np.maximum(by_light, by_colour), 1 - 0.1 * 3 ** (detail - 0.5)).clip(0.6 * clear, clear)
+    # Light draws an edge on its dark side and colour on its colourful side: both at once would be two lines.
+    alone = ndi.maximum_filter(by_light, 23) < 0.9 * level
+    edge = np.maximum(by_light, np.where(alone, by_colour, 0))
+    outlines = draw_crests(edge, dy, dx, 0.4 * level, level, 0.02, rgb.shape[:2])
+    return np.maximum(outlines, _strokes_between(outlines, rgb, detail))
+
+
+def _colourfulness(rgb: np.ndarray) -> np.ndarray:
+    red, green, blue = np.moveaxis(rgb, -1, 0)
+    return np.hypot(red - green, (red + green) / 2 - blue)
+
+
+def _strokes_between(outlines: np.ndarray, rgb: np.ndarray, detail: float) -> np.ndarray:
+    """Eyes, a mouth, folds: dark strokes away from every outline."""
+    unit = Scale.of(rgb.shape).unit
+    strokes = crisp(recover_strokes(rgb, detail), 0.15, 0.7)
+    away = ndi.distance_transform_edt(outlines < 0.4) > 3.5 * unit
+    kept = hysteresis(np.where(away, strokes, 0), 0.2, 0.6, 8 * unit)
+    return strokes * ndi.maximum_filter(kept, 3)
 
 
 def crisp(line: np.ndarray, low: float, high: float) -> np.ndarray:

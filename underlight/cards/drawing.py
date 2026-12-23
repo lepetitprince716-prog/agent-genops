@@ -84,7 +84,7 @@ def draw(call: Call, given: dict[str, Any], held: Iterable[str] | None = None) -
     sentence = "" if (reads if by_an_ai or chosen.page else surely_reads)(choice, words) else words.removeprefix(choice.lead)
     if sentence and (call.door == "chat" or chosen.page):  # an AI writes better English itself, and what is drawn elsewhere brings no text encoder
         raise foreign.not_read(call, "words_need_ai", chosen, choice, given)
-    if choice.model and (absent := missing(call, choice.model)):
+    if choice.model and (absent := choice.loads(missing(call, choice.model))):
         _runs(call, words, chosen, choice, given)
         raise not_here(call, choice, absent, *_with_less_to_load(call, chosen, choice, given))
     chosen.ready(call, choice)

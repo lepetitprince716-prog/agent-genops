@@ -127,6 +127,31 @@ class Photo(unittest.TestCase):
         small, large = trace(self.scene(1), "photo"), trace(self.scene(2), "photo")
         self.assertGreaterEqual(f1(large.reshape(512, 2, 512, 2).mean((1, 3)), small), 0.95)
 
+    def haze(self) -> tuple[np.ndarray, np.ndarray]:
+        """A sandy animal before a grey sea of the same lightness, with two dark eyes, and how far each point lies from its outline."""
+        y, x = np.mgrid[:832, :1216].astype(np.float32)
+        away = np.hypot(y - 400, x - 600) - 150
+        grey, sand = np.array([0.66, 0.67, 0.68], np.float32), np.array([0.78, 0.65, 0.48], np.float32)
+        picture = np.where((away < 0)[..., None], sand, grey)
+        for eye in (550, 650):
+            picture[np.hypot((y - 370) * 2.4, x - eye) < 12] = 0.25
+        noise = np.random.default_rng(3).normal(0, 0.008, picture.shape)
+        return (ndi.gaussian_filter(picture, (1.2, 1.2, 0)) + noise).clip(0, 1).astype(np.float32), away
+
+    def test_what_differs_only_in_colour_has_one_outline(self):
+        picture, away = self.haze()
+        found = trace(picture, "photo") > 0.4
+        y, x = np.nonzero(found & (np.abs(away) < 14))
+        self.assertGreater(len(np.unique(np.degrees(np.arctan2(y - 400, x - 600)).astype(int) // 4)), 85)
+        self.assertEqual(ndi.label(found[275:340, 600])[1], 0)
+        self.assertEqual(ndi.label(found[230:275, 600])[1], 1)
+
+    def test_a_face_has_its_eyes(self):
+        picture, _ = self.haze()
+        found = trace(picture, "photo") > 0.4
+        for eye in (550, 650):
+            self.assertGreater(found[358:382, eye - 16:eye + 16].sum(), 20)
+
 
 class Manga(unittest.TestCase):
     def page(self, pitch: float, radius: float, scale: int = 1) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

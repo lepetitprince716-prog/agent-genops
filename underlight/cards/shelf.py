@@ -60,7 +60,7 @@ class Choice:
     `reads` lists the languages the model understands, all of them when empty. `lead` goes before a bare idea that no AI
     turned into words for the model, and `gone` says to take away what is marked. `dials` are what may be turned, first what changes the picture most; `pixels` is the fewest and the
     most this model draws well. `strength` is how far a style is worth turning on it. `once` are words that stood for values on sheets of
-    earlier days, by setting.
+    earlier days, by setting. `without` are files of the model that only the graphs of other cards load, by their id in `models.json`.
     """
 
     id: str
@@ -76,9 +76,14 @@ class Choice:
     pixels: tuple[int, ...] = ()
     strength: Dial = Dial("strength", 0, 1.2, 0.05, five=(0, 0.3, 0.6, 0.9, 1.2))
     once:dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
+    without: tuple[str, ...] = ()
 
     def dial(self, name: str) -> Dial | None:
         return next((dial for dial in self.dials if dial.id == name), None)
+
+    def loads(self, absent: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Those of these files that this graph cannot do without."""
+        return [file for file in absent if file.get("id") not in self.without]
 
     @property
     def advice(self) -> str:
@@ -528,7 +533,7 @@ def from_json(data: dict[str, Any], folder: Path) -> Card:
     data = dict(data)
     controls = tuple(Control(**{**c, "only_for": tuple(c.get("only_for", ())), "above": tuple(c.get("above", ()))}) for c in data.pop("controls"))
     choices = tuple(Choice(**{
-        **c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "dials": tuple(map(_dial, c.get("dials", ()))),
+        **c, "reads": tuple(c.get("reads", ())), "pixels": tuple(c.get("pixels", ())), "without": tuple(c.get("without", ())), "dials": tuple(map(_dial, c.get("dials", ()))),
         **({"strength": _dial({"id": "strength", **c["strength"]})} if "strength" in c else {}),
     }) for c in data.pop("choices"))
     data["envelope"] = {"edit": "change"}.get(data["envelope"], data["envelope"])  # what cards said before there were seven

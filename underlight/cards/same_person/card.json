@@ -37,6 +37,12 @@
    "graph": "klein.json",
    "model": "klein-4b",
    "writing": "klein_again",
+   "without": [
+    "find-faces",
+    "find-photo-faces",
+    "find-hands",
+    "drawn-or-photo"
+   ],
    "smallest_card": 8,
    "pixels": [
     600000,

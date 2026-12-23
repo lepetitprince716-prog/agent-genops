@@ -73,20 +73,21 @@ def _cards(call: Call) -> list[dict[str, Any]]:
     """Every card, in the order it lies in its envelope."""
     needed = {choice.model: files(choice.model) for card in shelf.cards().values() for choice in card.choices if choice.model}
     known = index(call, {file["folder"] for wanted in needed.values() for file in wanted})
-    lacks = {model: sum(file["bytes"] for file in missing(call, model, known)) for model in needed}
+    lacks = {model: missing(call, model, known) for model in needed}
     fetch = to_fetch(call, needed, known)
     told = [*(_card(call, card, lacks, fetch) for card in shelf.lying()), _own(call)]
     return sorted(told, key=lambda card: (shelf.ENVELOPES.index(card["envelope"]), card["place"]))
 
 
-def _card(call: Call, card: shelf.Card | shelf.Entry, lacks: dict[str, int], fetch: dict[str, int]) -> dict[str, Any]:
+def _card(call: Call, card: shelf.Card | shelf.Entry, lacks: dict[str, list[dict[str, Any]]], fetch: dict[str, int]) -> dict[str, Any]:
     if isinstance(card, shelf.Entry):
         inside = _card(call, shelf.card(card.id), lacks, fetch) if card.opens in shelf.cards() else {"model": ""}
         only = card.first["with"].get("model")
         models = [model for model in inside.get("models", []) if only in (None, model["id"])]
         return {**inside, **shelf.told(call, card), "models": models, **({"model": only} if only else {}), "begins": card.begins, "place": card.place, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
     told = shelf.told(call, card)
-    told["models"] = [{**model, "loads": choice.model, **({"fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": lacks.get(choice.model, 0), "fetch": fetch.get(choice.model, 0)} for model, choice in zip(told["models"], card.choices)]
+    needs = [sum(file["bytes"] for file in choice.loads(lacks.get(choice.model, ()))) for choice in card.choices]
+    told["models"] = [{**model, "loads": choice.model, **({"fit": fit(call, choice.model)} if choice.model else {}), "reads": choice.reads, "lacks": need, "fetch": need and fetch.get(choice.model, 0)} for model, choice, need in zip(told["models"], card.choices, needs)]
     return {**told, **({"page": card.page} if card.page else {}), "place": card.place, "model": suits(call, card.choices).id, "wishes": card.wishes, "pictures": _pictures(call, card.id, card.pictures())}
 
 

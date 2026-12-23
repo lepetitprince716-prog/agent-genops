@@ -204,6 +204,27 @@ class OnTheDesk(unittest.TestCase):
         self.assertLess(given["UnderlightExample"]["megapixels"], 0.1, "larger, and its people and flowers come into the figure")
         self.assertIs(given["UnderlightFlats"]["ground"], False)
 
+    def test_files_that_only_other_cards_load_do_not_stop_it(self) -> None:
+        paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")
+        lying = catalogue()["files"]
+        for absent, starts in ((["find-hands", "drawn-or-photo"], True), (["flux2-vae", "find-hands"], False)):
+            with self.subTest(absent=absent), mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[lying[file] for file in absent]):
+                if starts:
+                    making.make(self.call, card="flat_colours", model="picture", sheet=paper.id, settings={"like": other.id})
+                else:
+                    with self.assertRaises(Trouble) as told:
+                        making.make(self.call, card="flat_colours", model="picture", sheet=paper.id, settings={"like": other.id})
+                    self.assertEqual(told.exception.facts["files"], lying["flux2-vae"]["name"])
+                self.assertEqual(start.called, starts)
+
+    def test_every_setting_it_offers_reaches_the_graph(self) -> None:
+        card = shelf.card("flat_colours")
+        for choice in card.choices:
+            bound = card.recipe(choice)["bind"]
+            for control in card.controls:
+                if choice.model and control.is_for(choice):
+                    self.assertIn(control.id, bound, choice.id)
+
     def test_a_painted_background_stays_when_it_is_wanted_and_always_after_words(self) -> None:
         paper, other = self.bring(house()), self.bring(Image.new("RGB", (90, 90), "#1e3ca0"), "blue.png")
         with mock.patch.object(jobs, "start") as start, mock.patch.object(making, "missing", return_value=[]):
