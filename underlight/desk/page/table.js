@@ -3,8 +3,8 @@ import { known, say, sentences, spoken, told } from './server.js'
 import { desk, drawnFromWords, filmOf, isWall, nameOf, pictureAt, show, top, view } from './state.js'
 import { askForLight, changePlace, keepLight, lampsInAnswer, progressOf, redraw, repair, reply, shine, takeLamp, waysToChange } from './actions.js'
 import { openDrawer } from './drawer.js'
-import { tried, valueOf } from './dials.js'
-import { pickOne } from './rulers.js'
+import { valueOf } from './dials.js'
+import { isStrip, strip } from './rulers.js'
 import { slip } from './slip/slip.js'
 import { lamp } from './lamp/lamp.js'
 import { lettersOver } from './lettering/mount.js'
@@ -33,13 +33,13 @@ const isGone = (version, name) => gone.has(name + version?.picture)
 const drawing = version => ['waiting', 'drawing'].includes(version?.state)
 
 const table = $('table'), stage = $('stage'), root = document.documentElement
-const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread' }
+const KIND = { slipOn: 'slipped', lampOn: 'lamped', lettersOn: 'spread', coloursOn: 'coloured', savingOn: 'spread', staged: 'spread', five: 'spread five' }
 
 view(() => {
   showNotes()
   table.hidden = desk.firstStart
   if (table.hidden) return
-  const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' ? toolOn() : ''
+  const version = top(), coming = desk.bringing, name = version ? nameOf(desk.sheet.id, version.id) : '', tool = staged() ? 'staged' : version?.state === 'done' && toolOn() || (version && !coming && isStrip(version) ? 'five' : '')
   const wall = !tool && !coming && isWall(version)
   const ratio = wall ? WIDE : coming?.ratio ?? measured[name + version?.picture] ?? (version?.width ? version.width / version.height : (outside()?.ratio?.() || (desk.card && valueOf('width') / valueOf('height')) || WIDE))
   root.style.setProperty('--ratio', ratio)
@@ -49,10 +49,11 @@ view(() => {
   body.toggle('circling', liesBeside(tool))
   body.toggle('tall', Boolean(version || coming) && !tool && ratio < .98)
   // a tool in another language would be a new one, without what is drawn on it
-  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
+  fill(stage, coming ? ['coming', spoken(), coming.address, coming.unseen] : tool === 'staged' ? tool : tool === 'five' ? [tool, name, spoken()] : wall ? ['wall', name, spoken()] : [tool || spoken(), name, version?.state, version?.picture, version?.trouble, isGone(version, name), tool, version?.pieces, isLarger(version) && isClose(version), desk.circle, desk.cards.length, Boolean(desk.opened), isYours(version) && [Boolean(outside()), outside()?.paper().key]], () => !desk.opened ? [] : coming ? onItsWay(coming) : !version && !tool ? blank() : tool ? withTool(tool, version, name) : wall ? wallOf(version) : picture(version, name))
   const sheet = stage.firstElementChild
   if (sheet) (version || tool || coming) && !desk.turning && !desk.connecting && !desk.hand && !noted && !question() && !isYours(version) && !document.body.classList.contains('offered') ? sheet.dataset.lamp = drawing(version) || coming ? .85 : .5 : delete sheet.dataset.lamp
-  if (drawing(version)) follow(version)
+  if (tool === 'five') sheet.dataset.lamp = 1
+  else if (drawing(version)) follow(version)
 })
 
 const paper = () => h('div', { class: 'paper' })
@@ -64,7 +65,7 @@ function blank() {
 
 function withTool(tool, version, name) {
   const over = {
-    staged,
+    staged, five: () => strip(version),
     slipOn: () => slipOver(version, name), lampOn: () => lampOver(version, name), lettersOn: () => lettersOver(version, name, widest()), coloursOn: () => coloursOver(version),
     partsOn: () => besides(partsOver(version, name, widest(), cardOf(tool), () => hold('partsOn', ''))), largerOn: () => besides(largerOver(version, name, widest(), cardOf(tool), () => hold('largerOn', ''))),
     ...Object.fromEntries(Object.entries({ movesOn: movesOver, rowOn: rowOver, keepsOn: keepOver }).map(([its, over]) => [its, () => besides(over(version, name, widest(), cardOf(tool), () => hold(its, '')))])),
@@ -95,7 +96,7 @@ function picture(version, name) {
     const { head, view, below } = solidOn(version)
     return h('section', { class: 'sheet picture pegged solid' }, paper(), h('div', { class: 'head' }, h('div', { class: 'acts' }, ...head)), view, below)
   }
-  const done = version.state === 'done' && !isGone(version, name) && !tried(version).length
+  const done = version.state === 'done' && !isGone(version, name)
   const mover = desk.cards.find(card => card.envelope === 'move' && !card.own && takes(card, 'start')), circle = desk.cards.find(card => card.id === desk.circle)
   const large = isLarger(version) && !isGone(version, name), drawnOver = isOver(version) && !isGone(version, name), moves = done && filmOf(version)
   return h('section', { class: `sheet picture pegged ${drawnOver ? 'with-words' : ''}` }, paper(),
@@ -111,7 +112,6 @@ function picture(version, name) {
 function seen(version, name) {
   if (version.state === 'done' && isGone(version, name)) return h('div', { class: 'view' }, toldSo(h('p', {}, say('desk.picture_gone')), h('button', { type: 'button', class: 'key', onclick: redraw }, say('desk.redraw'))))
   if (version.state === 'done' && filmOf(version)) return film(version, widest())
-  if (tried(version).length) return h('div', { class: 'view' }, sideBySide(version, name))
   if (version.state === 'done') {
     const whole = h('a', { href: pictureAt(name, version.picture), target: '_blank', 'aria-label': say('desk.full_size'), onclick: event => { if (desk.open || desk.turning || desk.connecting) { event.preventDefault(); Object.assign(desk, { open: '', turning: false, connecting: false, letterOut: false }); show() } } }, h('img', {
       src: pictureAt(name, version.picture, widest()), alt: version.idea,
@@ -129,18 +129,6 @@ function seen(version, name) {
 }
 
 const toldSo = (...inside) => h('div', { class: 'told-so' }, ...inside)
-
-/** Several values of one setting. Each picture shows itself when it is there; one press goes on with it. */
-function sideBySide(version, name) {
-  const going = ['waiting', 'drawing'].includes(version.state)
-  return h('div', { class: 'side-by-side' }, ...tried(version).map((piece, place) => {
-    if (!piece.file && !going) return null
-    const facts = Object.entries(piece.facts).filter(([name]) => name !== 'style'), named = facts.length === 1 && `cards.dial.${facts[0][0]}`
-    const value = [named && known(named) && say(named), facts.map(([, value]) => value).join(' × ')].filter(Boolean).join(' ')
-    return h('figure', {}, piece.file ? h('img', { src: `${pictureAt(name, piece.file, 640)}&number=${place + 1}`, alt: value }) : h('div', { class: 'to-come' }),
-      h('figcaption', {}, h('span', {}, value), piece.file && h('button', { type: 'button', 'aria-label': `${say('desk.pick_one')}: ${value}`, onclick: () => pickOne(version.id, place + 1) }, say('desk.pick_one'))))
-  }))
-}
 
 export let besideSlip = null
 const slipOver = (version, name) => {

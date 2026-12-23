@@ -89,7 +89,7 @@ A new version keeps the values of the one before it as long as the model is the 
 
 `try_values` draws up to five values of one setting as one job and one version. What is the same in all of them is in the graph once. Each piece of the version carries its value in `facts`, arrives when it is ready, and keeps its number when the drawing ends early.
 
-`pick_one` goes on with one of them. The person holds its value, and what they set while the pictures lay there stays theirs: the picked picture was drawn without it, so it waits in `given_back` for the next one. A picked seed is not held, or another try would draw the same picture again. The page tries five from what it shows, drawn or not (`try_five`), and `once_more` is the picture on top with another seed, whatever was turned since.
+`pick_one` goes on with one of them. The person holds its value, and what they set while the pictures lay there stays theirs: the picked picture was drawn without it, so it waits in `given_back` for the next one. A picked seed is not held, or another try would draw the same picture again. What was turned and is not drawn yet counts for the five too. `once_more` is the picture on top with another seed, whatever was turned since.
 
 ## What bites
 

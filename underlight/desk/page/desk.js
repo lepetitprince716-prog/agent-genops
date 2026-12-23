@@ -91,12 +91,12 @@ hear('sheet', ({ sheet }) => {
   standsNew(sheet)
   if (newest?.state === 'done' && desk.finished !== nameOf(sheet.id, newest.id)) { desk.finished = nameOf(sheet.id, newest.id); learnCards() }
 })
-hear('progress', ({ sheet, version, share, doing }) => {
+hear('progress', ({ sheet, version, share, doing, place }) => {
   const name = nameOf(sheet, version)
-  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share, ...doing && { doing } }
+  desk.progress[name] = { since: Date.now(), ...desk.progress[name], share, ...doing && { doing }, ...place && { place } }
   show()
 })
-hear('preview', ({ sheet, version, number }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number }; show() })
+hear('preview', ({ sheet, version, number, place }) => { desk.progress[nameOf(sheet, version)] = { since: Date.now(), share: 0, ...desk.progress[nameOf(sheet, version)], preview: number, ...place && { place } }; show() })
 hear('task', ({ task }) => { desk.tasks[task.id] = task; show(); if (task.state === 'done') learnCards() })
 hear('trouble', ({ trouble }) => { desk.trouble = trouble; show() })
 hear('settings', ({ settings }) => {

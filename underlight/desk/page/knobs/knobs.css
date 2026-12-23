@@ -111,3 +111,55 @@
 .knob-pair.knob-whole img { flex: 1; min-height: 0; width: 100%; height: 0 }
 .knob-pair.knob-whole .knob-pair-name { flex: none; height: 44px; line-height: 44px; padding-inline-start: 16px }
 .knob-pair.knob-whole .knob-pair-back { position: absolute; inset-inline-end: 16px; top: 0; height: 44px; max-width: 62% }
+
+/* five as one strip. The ruler lies on its upper edge, and it is no higher than the picture itself would be at this width, or a square */
+.knob-five-up { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 6px 2px 2px }
+.knob-five-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 40px }
+.knob-five-title { font-size: 24px; line-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.knob-five-away { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px }
+.knob-five-up button[class^=knob]:is(.knob-five-away):hover { text-decoration: underline 1.5px; text-underline-offset: 5px }
+.knob-strip { flex: 0 1 auto; height: 100%; min-height: 0; display: flex; flex-direction: column; margin-bottom: 12px }
+.knob-five-top { flex: none; position: relative; height: 78px; z-index: 3 }
+.knob-five-top > .knob-scale { position: absolute; top: 44px; margin: 0 }
+.knob-label { position: absolute; top: 2px; transform: translateX(-50%); height: 38px; line-height: 38px; font-size: 20px; font-variant-numeric: tabular-nums }
+.knob-label > span { display: block; overflow: hidden; text-overflow: ellipsis }
+.knob-label small { position: absolute; inset-inline-start: calc(100% + 8px + var(--aside, 0px)); top: 0; font-size: 15px; color: var(--knob-quiet) }
+.knob-hides > span { visibility: hidden }
+.knob-hides:not(.knob-beside) small { visibility: hidden }
+.knob-label.knob-chosen { background: var(--field); padding: 0 10px; border-radius: 2px }
+.knob-held .knob-label.knob-chosen { background: var(--knob-yellow); color: var(--knob-youink) }
+.knob-value.knob-over { position: absolute; left: 0; top: 2px; min-width: 0; justify-content: center; will-change: transform }
+.knob-value.knob-over input { text-align: center }
+.knob-held .knob-over { background: var(--knob-yellow); color: var(--knob-youink) }
+.knob-five-up:not(.knob-held) .knob-over { background: color-mix(in srgb, var(--knob-mark) 14%, var(--knob-paper)) }
+.knob-bands { position: relative; flex: 1 1 auto; height: 100%; max-height: calc(100cqw / min(var(--ratio), 1)); min-height: 120px; touch-action: none; cursor: grab; user-select: none; container-type: normal }
+.knob-bands:active { cursor: grabbing }
+.knob-strip { container-type: inline-size }
+.knob-band { position: absolute; top: 0; bottom: 0; cursor: inherit !important }
+.knob-print { position: absolute; inset: 0; overflow: hidden; background: color-mix(in srgb, var(--knob-tick) 26%, var(--knob-paper)) }
+.knob-print img { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none }
+.knob-soft { filter: blur(9px) saturate(.75) }
+.knob-comes { animation: knob-comes .5s ease-out }
+@keyframes knob-comes { from { opacity: .2; filter: blur(12px) saturate(.6) brightness(1.2) } }
+.knob-band.knob-is { z-index: 2; box-shadow: 0 0 22px 2px rgb(6 22 26 / .7), 0 0 3px rgb(6 22 26 / .8); clip-path: inset(0 -40px -40px -40px) }
+.knob-band.knob-is::after { content: ''; position: absolute; inset: 100% 0 auto; height: 12px; background: var(--knob-mark) }
+.knob-held .knob-band.knob-is::after { background: var(--knob-yellow) }
+.knob-run { position: absolute; left: 0; right: 0; top: 0; height: 12px; transition: clip-path .3s linear }
+.knob-run svg { display: block; width: 100%; height: 12px; overflow: visible }
+.knob-halt, .knob-use { background: var(--knob-key); color: var(--knob-paper); border-radius: 4px; text-align: center }
+.knob-halt { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); min-width: 64px; height: 40px; padding: 0 12px }
+.knob-five-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; margin-top: 12px }
+.knob-range { display: flex; align-items: center; gap: 10px; font-size: 17px; white-space: nowrap }
+.knob-range .knob-number { height: 40px; min-width: 60px; justify-content: center; font-size: 20px }
+.knob-range .knob-number input { height: 40px }
+.knob-use { min-width: 116px; height: 52px; margin-inline-start: auto; padding: 0 20px; font-size: 18px; font-weight: 500 }
+.knob-use:disabled { opacity: .5; cursor: default }
+@media (max-width: 560px) {
+  .knob-label { font-size: 16px }
+  .knob-label small { display: none }
+  .knob-value.knob-over { font-size: 22px; padding: 0 6px }
+  .knob-five-title { font-size: 20px }
+  .knob-range { gap: 6px; font-size: 16px }
+  .knob-range .knob-number { min-width: 48px; font-size: 18px }
+  .knob-halt { min-width: 0; padding: 0 8px; font-size: 15px }
+}

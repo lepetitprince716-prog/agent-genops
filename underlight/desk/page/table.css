@@ -14,15 +14,6 @@
 @keyframes along { 0% { clip-path: inset(1px 100% 1px 0) } 50% { clip-path: inset(1px 0 1px 0) } 100% { clip-path: inset(1px 0 1px 100%) } }
 .run { position: absolute; left: 0; right: 0; top: calc(var(--head) - 7px); height: 12px; z-index: 2; clip-path: inset(1px calc((1 - var(--share, 0)) * 100%) 1px 0); transition: clip-path .4s linear }
 .told-so { height: 100%; overflow: auto; display: grid; align-content: safe center; justify-items: center; gap: 18px; text-align: center; padding: 24px 10%; font-size: 18px; line-height: 28px; background: var(--lit); --on: 1; text-wrap: balance }
-.stage .picture:has(.side-by-side) { width: 100cqw; height: 100% }
-.opened .side-by-side figcaption { display: none }
-.picture:has(.side-by-side) .view { aspect-ratio: auto; height: calc(100% - var(--head)) }
-.side-by-side { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: safe center; gap: 10px; padding: 10px; height: 100%; overflow: auto; background: var(--lit) }
-.side-by-side figure { position: relative; display: grid; gap: 4px; align-content: start; min-width: 0 }
-.side-by-side :is(img, .to-come) { height: auto; aspect-ratio: var(--ratio); border-radius: 2px; background: #DCE6E4 }
-.side-by-side figcaption { display: grid; justify-items: start; line-height: 22px; font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-.side-by-side figcaption button { font-weight: 500; line-height: 28px; text-decoration: underline; text-underline-offset: 4px }
-.side-by-side .growing { display: none }
 
 /* nothing drawn yet */
 .blank { --sheet: var(--draw-far); --text: var(--draw-ink); --soft: var(--draw-ink) }
@@ -36,6 +27,7 @@
 .with-tool.lamped { --tool: 214px }
 .with-tool:is(.lamped, .coloured) { --high-enough: calc(100cqh - var(--tool) - 30px); width: max(min(100cqw, 640px), min(100cqw, (100cqh - var(--tool) - 30px) * var(--ratio) + 36px)) }
 .with-tool.coloured { --tool: 206px; min-width: min(100cqw, 736px) }
+.sheet.with-tool.five.spread { width: min(100cqw, 1240px); max-width: none; padding: 6px 20px 18px }
 .with-tool.spread { width: min(100cqw, 1240px); height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) }
 
 /* the pane with a tall picture: picture left, words right */
@@ -144,11 +136,12 @@
   .tall .head { padding-inline: 10px }
   .tall .head .acts { gap: 12px }
   .tall .head .act:nth-child(3), .own .head .act:first-child { display: none }
-  .side-by-side { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); padding: 8px; gap: 8px }
   .frame { inset: 26px }
   .likes { flex-direction: column; align-items: center }
   .likes label { flex: none; width: min(100%, 260px) }
 }
+
+.five .knob-five-title { font-family: Marker, var(--body); font-weight: 400 }
 
 /* while one turns: the picture, the sheet with the rulers whole beside or below it, the envelopes with their names only */
 .under { display: none }

@@ -235,11 +235,13 @@ class Letters(Desk):
     def test_five_can_be_tried_from_what_was_only_turned(self):
         sheet = self.do("draw", idea="a fox", model="moss", settings={"cfg": 4.5})["sheet"]
         with mock.patch("underlight.cards.trying.missing", return_value=[]):
-            self.do("try_five", setting="cfg", sheet=sheet, settings={"steps": 20})
+            self.do("turn_by_hand", sheet=sheet, settings={"steps": 22})
+            self.do("try_values", setting="cfg", sheet=sheet)
             top = self.top(sheet)
-            self.assertEqual((top.settings["steps"], top.settings["cfg"], top.touched), (20, 4.5, ("steps",)))
-            self.do("try_five", setting="steps", sheet=sheet, settings={"cfg": 2})
-        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).settings["cfg"]), (20, 2))
+            self.assertEqual((top.settings["steps"], top.settings["cfg"], {*top.touched}), (22, 4.5, {"steps", "cfg", "model"}))
+            self.do("turn_by_hand", sheet=sheet, settings={"cfg": 2})
+            self.do("try_values", setting="steps", sheet=sheet)
+        self.assertEqual((self.top(sheet).settings["steps"], self.top(sheet).settings["cfg"]), (22, 2))
 
 
 class Page(unittest.TestCase):

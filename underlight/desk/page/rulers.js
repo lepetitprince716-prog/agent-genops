@@ -1,14 +1,15 @@
 import { ask, say, spoken } from './server.js'
 import { $, h } from './dom.js'
 import { desk, isWall, model, nameOf, pictureAt, show, top, turnedSince, view } from './state.js'
-import { act, choose, putOnTop } from './actions.js'
+import { act, choose, draw, putOnTop, stop } from './actions.js'
 import { allTold, begin, layOut, turn, values } from './live.js'
-import { canTry, giveBack, own, set, takeBack } from './dials.js'
+import { canTry, giveBack, own, set, takeBack, tried, valueOf } from './dials.js'
 import { writings } from './controls.js'
 import { drawers, wornBase } from './wearing.js'
 import { widest } from './table.js'
 import { panel } from './knobs/panel.js'
 import { pair } from './knobs/pair.js'
+import { hang } from './knobs/hang.js'
 
 /** What `knobs_of` said last, and for what. Something new is asked once the hand has rested. */
 let told = null, asked = '', soon = 0
@@ -60,11 +61,50 @@ export function before() {
   return { version: other.id, picture: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, 640), large: pictureAt(nameOf(desk.sheet.id, other.id), other.picture, widest()), was }
 }
 
-const isBlank = () => !own()
-export const pickOne = (version, number) => { desk.unsent = false; return act('pick_one', { sheet: desk.sheet.id, version, number }) }
+/** Where to look first: the first face, once it is found. It costs a moment on the processor, so it is asked once for a picture. */
+const faces = new Map()
+function lookAt(version) {
+  const its = desk.sheet.versions.find(other => other.id === version.source && other.picture) ?? versionUnder(version), name = its && `${desk.sheet.id}/${its.id}`
+  if (!its || !desk.offers.has('find_parts')) return null
+  if (!faces.has(name)) {
+    faces.set(name, null)
+    ask('find_parts', { sheet: desk.sheet.id, version: its.id }).then(({ ok, result }) => {
+      const found = ok && (result.places.find(place => place.part === 'face') ?? result.places[0])
+      if (!found) return
+      const [left, top, right, bottom] = found.box
+      faces.set(name, { x: (left + right) / 2, y: (top + bottom) / 2 })
+      show()
+    })
+  }
+  return faces.get(name)
+}
+const versionUnder = version => desk.sheet.versions.slice(0, desk.sheet.versions.indexOf(version)).reverse().find(other => other.picture && other.state === 'done')
+
+/** The strip of five as it is now. */
+function five({ id }) {
+  const version = desk.sheet?.versions.find(other => other.id === id), pieces = version ? tried(version) : []
+  if (!pieces.length || !knobs()) return null
+  const { style, ...facts } = pieces[0].facts, setting = style ? 'strength' : Object.keys(facts)[0], several = Object.keys(facts).length > 1
+  const value = several ? 'size' : setting, known = told.knobs.find(knob => knob.id === value && (!style || knob.style === style))
+  const knob = known && known.kind !== 'size' && known.kind !== 'seed' ? known : { id: value, kind: 'choice', name: known?.name ?? say(`cards.dial.${value}`), title: '' }
+  const drawing = isUnderWay(version), going = drawing && desk.progress[nameOf(desk.sheet.id, id)] || {}, first = pieces.findIndex(piece => !piece.file) + 1
+  const pictures = pieces.map((piece, place) => {
+    const number = place + 1, name = nameOf(desk.sheet.id, id), isNow = drawing && !piece.file && number === (going.place ?? first)
+    return {
+      number, value: style ? piece.facts.strength : several ? Object.values(facts).length && Object.values(piece.facts).join(' × ') : piece.facts[setting],
+      src: piece.file && `${pictureAt(name, piece.file, 960)}&number=${number}`, drawing: isNow, share: isNow ? going.share : 0,
+      preview: isNow && going.preview ? `/underlight/preview/${desk.sheet.id}?number=${going.preview}` : ''
+    }
+  })
+  if (knob.kind === 'number') pictures.sort((one, other) => one.value - other.value)
+  const now = style ? version.settings.styles?.find(one => one.name === style)?.strength : several ? '' : version.settings[setting], { width, height } = { ...version.settings, ...several && pieces[0].facts }
+  return { knob, value: now, drawing, pictures, ratio: width / height, look: lookAt(version) }
+}
+
+const isBlank = () => !own(), isUnderWay = version => ['waiting', 'drawing'].includes(version?.state), LONGEST = 120
 export const door = {
   say, knobs, values, layOut,
-  heed: act => view(() => { if (desk.turning && desk.card) act() }),
+  heed: act => view(() => { if (desk.card) act() }),
   outside: () => desk.sheet?.outside ?? null,
   turn(given, { still }) {
     if (still) begin(Object.keys(given))
@@ -87,13 +127,31 @@ export const door = {
     const its = on && view && before()
     if (its) view.append(h('img', { class: 'held-over', src: its.large, alt: '' }))
   },
-  canTryFive: () => canTry() && !desk.card.page && desk.card.gives !== 'drafts' && !isWall(top()),
+  // where a picture takes a moment only, the word stays while it is drawn, or it would blink with every turn
+  canTryFive: () => !desk.card.page && desk.card.gives !== 'drafts' && !isWall(top()) && (canTry() || Boolean(told?.takes.quick) && isUnderWay(top()) && desk.words === own()?.idea && model() === own().choice),
   async tryFive(setting, style = '', given = []) {
     await allTold(true)
+    for (let left = LONGEST; left && isUnderWay(top()); left--) await new Promise(done => setTimeout(done, 100))
     const drawn = await act('try_values', { setting, sheet: desk.sheet.id, ...style && { style }, ...given.length && { values: given } })
     if (!drawn) return
     desk.unsent = false
     $('table').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  },
+  five,
+  stop: () => stop(desk.sheet.id),
+  pickOne: (number, { id }) => { desk.unsent = false; return act('pick_one', { sheet: desk.sheet.id, version: id, number }) },
+  /** The picture from before is on top again; the five stay in the way. */
+  async closeFive({ id }) {
+    const version = desk.sheet.versions.find(other => other.id === id), under = desk.sheet.versions.find(other => other.id === version.source && other.picture) ?? versionUnder(version)
+    if (isUnderWay(version)) await stop(desk.sheet.id)
+    if (under) await putOnTop(under.id)
+  },
+  async drawWith(version, knob, value) {
+    await door.closeFive(version)
+    set(knob.style ? { styles: valueOf('styles').map(style => style.name === knob.style ? { ...style, strength: value } : style) } : { [knob.id]: value })
+    await allTold(true)
+    // where letting go draws, it has begun already
+    if (!door.knobs()?.takes.at_once) await draw()
   },
   async drawAtOnce(on) {
     if (told) told = { ...told, takes: { ...told.takes, at_once: on } }
@@ -102,28 +160,30 @@ export const door = {
   },
   openStyles: () => drawers('style'),
   others: () => desk.offers.has('open_training') ? [{ name: say('desk.teach'), act: () => { location.href = '/underlight/training/' } }] : [],
-  extra: () => [...writings(), ...wornBase()],
-  key: () => desk.turning && door.button
+  extra: () => [...writings(), ...wornBase()]
 }
 
-export const rulers = panel(door)
-export const compared = pair(door)
+const whileTurning = { ...door, heed: act => view(() => { if (desk.turning && desk.card) act() }), key: () => desk.turning && door.button }
+export const rulers = panel(whileTurning)
+export const compared = pair(whileTurning)
+/** A strip that lies there, or nothing when none of its pictures ever came. */
+export const isStrip = version => tried(version).length > 0 && !isWall(version) && (isUnderWay(version) || tried(version).some(piece => piece.file))
+export const strip = version => hang(door, version)
 
 const ROOM = 190, body = document.body, table = $('table'), work = $('work')
 /** The picture before lies whole below the sheet with the words where that leaves room, else as a strip under the new one. Settled when the sheet opens, with the window, and with the number of rulers. */
-let settled = ''
+let settled = {}
 view(() => {
   const strip = desk.turning && !body.classList.contains('paired') && document.querySelector('.picture > .under')
   if (strip && compared.parentElement !== strip) strip.append(compared)
   compared.classList.toggle('knob-whole', body.classList.contains('paired'))
-  if (!desk.turning) return void (settled = '', body.classList.remove('paired'))
+  if (!desk.turning || body.classList.contains('tooled') || top() && isStrip(top())) return void body.classList.remove('paired')
   const key = [innerWidth, innerHeight, rulers.querySelectorAll('.knob').length, Boolean(top()?.picture)].join()
-  if (key === settled) return
+  if (key === settled.key) return void body.classList.toggle('paired', settled.is)
   setTimeout(() => {
     const [room, sheet, picture] = [table, work, document.querySelector('.picture') ?? work].map(place => place.getBoundingClientRect())
-    settled = key
     // in a narrow pane there is room below the picture, elsewhere below the words
-    body.classList.toggle('paired', sheet.top < room.top + 8 && Boolean(top()?.picture) && room.bottom - (innerWidth > 680 ? sheet : picture).bottom > ROOM)
+    settled = { key, is: sheet.height > 0 && sheet.top < room.top + 8 && Boolean(top()?.picture) && room.bottom - (innerWidth > 680 ? sheet : picture).bottom > ROOM }
     show()
   })
 })

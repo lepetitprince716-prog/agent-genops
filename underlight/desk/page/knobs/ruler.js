@@ -125,11 +125,11 @@ export function scale({ knob, places, moved, rested, back }) {
 }
 
 /** A number that can be written over. A typed one is kept as it was typed; only the range holds it. */
-export function field({ knob, typed, nudge, beyond, name = 'knob-value' }) {
+export function field({ knob, typed, nudge, beyond, name = 'knob-value', says = value => worded(knob, value) }) {
   const input = Object.assign(el('input'), { inputMode: 'decimal', autocomplete: 'off', spellcheck: false, ariaLabel: knob.title ? `${knob.name} ${knob.title}` : knob.name })
   const element = el('label', name, input)
   let shown = ''
-  const write = value => { shown = worded(knob, value); if (document.activeElement !== input) input.value = shown }
+  const write = value => { shown = says(value); if (document.activeElement !== input) input.value = shown }
   input.addEventListener('focus', () => input.select())
   input.addEventListener('pointerup', event => { if (input.selectionStart === input.selectionEnd && document.activeElement === input && !input.dataset.in) event.preventDefault(), input.select(); input.dataset.in = 1 })
   input.addEventListener('keydown', event => {
@@ -148,7 +148,7 @@ export function field({ knob, typed, nudge, beyond, name = 'knob-value' }) {
     typed(value)
   }
   input.addEventListener('blur', () => { delete input.dataset.in; take() })
-  const longest = Math.max(...[knob.low, knob.high].map(value => worded(knob, value).length))
+  const longest = Math.max(...[knob.low, knob.high].map(value => says(value).length))
   input.style.width = `${(longest - (String(worded(knob, knob.high)).includes('.') ? .55 : 0)).toFixed(2)}ch`
   return { element, input, write, isIn: () => document.activeElement === input }
 }

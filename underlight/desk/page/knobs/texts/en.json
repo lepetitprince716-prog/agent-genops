@@ -13,5 +13,12 @@
  "knobs.five_seeds": "Draw five with other seeds",
  "knobs.compare": "Compare with before",
  "knobs.other_words": "other words",
- "knobs.back": "Go back to this picture"
+ "knobs.back": "Go back to this picture",
+ "knobs.put_away": "Put away",
+ "knobs.now": "now",
+ "knobs.from": "From",
+ "knobs.to": "to",
+ "knobs.use": "Use {value}",
+ "knobs.draw": "Draw {value}",
+ "knobs.draw_five": "Draw five"
 }

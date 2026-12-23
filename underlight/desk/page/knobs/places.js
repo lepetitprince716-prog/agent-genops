@@ -43,8 +43,8 @@ export function standing(words, room, gap = 10) {
 /** The strip of five. Every band reaches half way to its neighbours, and the ruler on its edge has the same places, so that a value always lies above its own picture.
  *  Where values lie close together the ruler is stretched there, and no band is narrower than `least` of an even share. */
 export function strip(values, room, { low = -Infinity, high = Infinity, least = .7 } = {}) {
-  const count = values.length, half = place => (values[place + 1] - values[place]) / 2
-  const edges = [values[0] - half(0), ...values.slice(1).map((value, place) => value - half(place)), values[count - 1] + half(count - 2)]
+  const count = values.length, half = place => count > 1 ? (values[place + 1] - values[place]) / 2 : .5
+  const edges = [values[0] - half(0), ...values.slice(1).map((value, place) => value - half(place)), values[count - 1] + half(Math.max(0, count - 2))]
   const narrow = room / count * least, wide = edges.slice(1).map((edge, place) => edge - edges[place]), total = edges[count] - edges[0]
   let widths = wide.map(part => part / total * room)
   for (let turn = 0; turn < count; turn++) {
@@ -70,8 +70,8 @@ export function strip(values, room, { low = -Infinity, high = Infinity, least = 
 
 /** Five even values between two that somebody typed. The recommended one takes the place of its nearest. */
 export function finer(from, to, { low, high, step, tested }) {
-  const [one, other] = [kept({ low, high }, Math.min(from, to)), kept({ low, high }, Math.max(from, to))], whole = Number.isInteger(step)
-  const five = [0, 1, 2, 3, 4].map(part => one + (other - one) * part / 4).map(value => whole ? Math.round(value) : Number(value.toFixed(places(step) + 1)))
+  const [one, other] = [kept({ low, high }, Math.min(from, to)), kept({ low, high }, Math.max(from, to))], fine = (other - one) / 4 >= 2 * step || Number.isInteger(step) ? step : step / 10
+  const five = [0, 1, 2, 3, 4].map(part => one + (other - one) * part / 4).map(value => clean(Math.round(value / fine) * fine))
   if (tested > one && tested < other && !five.some(value => same(value, tested))) five[five.reduce((best, value, place) => Math.abs(value - tested) < Math.abs(five[best] - tested) ? place : best, 1)] = tested
   return [...new Set(five)]
 }

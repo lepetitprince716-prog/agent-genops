@@ -13,5 +13,12 @@
  "knobs.five_seeds": "換種子畫五張",
  "knobs.compare": "和剛才比",
  "knobs.other_words": "另一段提示詞",
- "knobs.back": "換回這張"
+ "knobs.back": "換回這張",
+ "knobs.put_away": "收起",
+ "knobs.now": "現在",
+ "knobs.from": "從",
+ "knobs.to": "到",
+ "knobs.use": "用 {value}",
+ "knobs.draw": "畫 {value}",
+ "knobs.draw_five": "畫五種"
 }

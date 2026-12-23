@@ -13,5 +13,12 @@
  "knobs.five_seeds": "换种子画五张",
  "knobs.compare": "和刚才比",
  "knobs.other_words": "另一段提示词",
- "knobs.back": "换回这张"
+ "knobs.back": "换回这张",
+ "knobs.put_away": "收起",
+ "knobs.now": "现在",
+ "knobs.from": "从",
+ "knobs.to": "到",
+ "knobs.use": "用 {value}",
+ "knobs.draw": "画 {value}",
+ "knobs.draw_five": "画五档"
 }

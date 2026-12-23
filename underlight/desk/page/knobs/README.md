@@ -26,18 +26,20 @@ What one turns, once for all doors: the page imports it, and ComfyUI's editor ta
 | `holdBefore(on)` | it lies over the present one while `on` |
 | `tryFive(id, style, values)` | without `values` the server chooses |
 | `five(version)` | the strip as it is now, see below |
-| `pickOne(number)`, `closeFive()`, `stop()` | |
+| `pickOne(number, version)` | goes on with one of the five; the person holds its value |
+| `drawWith(version, knob, value)` | the strip goes, the value is turned and drawn: for one that lies between two of the five |
+| `closeFive(version)`, `stop()` | the picture from before is on top again; the drawing ends and what is there stays |
 | `outside()` | `Sheet.outside`: the names somebody laid out, or `null` for the usual ones |
 | `canTryFive(knob)` | whether the picture on top can be drawn five times now |
 | `drawAtOnce(on)` | the person chooses when to draw |
 
 Not every door has these: `key()` gives the one button that draws, and the panel puts it at its foot; `openStyles()` opens the place where styles are chosen; `undo()` gives what takes the last giving back back, or nothing; `others()` more rows for the list of other parameters, `[{ name, act }]`; `extra()` elements of the door that belong under the rulers, such as what should not be in the picture.
 
-`five(version)`: `{ knob, style, ratio, look: { x, y }, value, pictures: [{ value, src, share, preview }] }`. `look` is the place of the picture to begin with, 0 to 1. `src` is there when a picture is finished; `share` and `preview` while it is drawn.
+`five(version)`: `{ knob, ratio, look: { x, y }, value, drawing, pictures: [{ number, value, src, drawing, share, preview }] }`, in the order they hang. `value` is that of the picture before. `look` is the place to begin with, 0 to 1, or nothing for the middle. `number` counts as the server does. `src` is there when a picture is finished; `drawing`, `share` and `preview` belong to the one that is being drawn. `hang(door, version)` asks for it at every `heed`.
 
 `ruler({ knob, say, turned, letGo, five, back, choose })` gives `{ element, set({ value, drawn, before, held, by, why, five }), busy() }`. Whoever needs only one ruler takes only that.
 
-Colours: `--knob-paper`, `-text`, `-quiet`, `-mark`, `-tick`, `-yellow`, `-youink`, `-key`, set by the door on anything around it. `-key` is the colour of the button, its letters are `-paper`.
+Colours: `--knob-paper`, `-text`, `-quiet`, `-mark`, `-tick`, `-yellow`, `-youink`, `-key`, set by the door on anything around it. `-key` is the colour of the button, its letters are `-paper`. `-run` is the wax line of what is being drawn.
 
 ## What bites
 

@@ -13,5 +13,12 @@
  "knobs.five_seeds": "시드를 바꿔 다섯 장 그리기",
  "knobs.compare": "방금 것과 비교",
  "knobs.other_words": "다른 문장",
- "knobs.back": "이 그림으로 돌아가기"
+ "knobs.back": "이 그림으로 돌아가기",
+ "knobs.put_away": "접기",
+ "knobs.now": "지금",
+ "knobs.from": "최소",
+ "knobs.to": "최대",
+ "knobs.use": "{value} 쓰기",
+ "knobs.draw": "{value}(으)로 그리기",
+ "knobs.draw_five": "5개 그리기"
 }
