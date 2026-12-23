@@ -1,6 +1,6 @@
-import { scriptOf } from './words.js'
+import { isTall, scriptOf } from './words.js'
 
-/** Faces are given by the server: `{ id, voice, scripts, url, weight }`. A voice speaks several scripts; Latin letters and figures always come from its Latin face. */
+/** Faces are given by the server: `{ id, voice, scripts, url, weight, whole }`. A voice speaks several scripts. Latin letters come from its Latin face, unless the face of the script is `whole`; one for `figures` lends its digits to all scripts. */
 const known = new Map()
 const loading = new Map()
 
@@ -23,21 +23,20 @@ export const faceFor = (voice, script) => [...known.values()].find(face => face.
 
 export const family = id => `letters-${id}`
 
-/** Latin first: the figures of a Chinese face are rarely as good as those of its Latin neighbour. */
 export function stackOf(voice, script) {
   const plain = plainOf(voice), latin = faceFor(voice, 'latin') ?? faceFor(plain, 'latin')
   const own = script === 'latin' ? null : faceFor(voice, script) ?? faceFor(plain, script)
-  return [latin, own].filter(Boolean)
+  return [faceFor(voice, 'figures'), ...(own?.whole ? [own, latin] : [latin, own])].filter(Boolean)
 }
 
 export const css = stack => stack.map(face => `"${family(face.id)}"`).join(', ')
 
-/** Every face is announced for all weights, so this only moves the axis of a variable one and nothing is thickened. */
-export const weightOf = stack => stack[0]?.weight || 400
+/** A variable face is announced for one weight only and stands at it whatever is asked for, so every face of a stack has its own. */
+export const weightOf = () => 400
 
 export function load(face) {
   if (!loading.has(face.id)) {
-    const font = new FontFace(family(face.id), face.names ? face.names.map(name => `local("${name}")`).join(', ') : `url("${face.url}")`, { weight: '1 1000' })
+    const font = new FontFace(family(face.id), face.names ? face.names.map(name => `local("${name}")`).join(', ') : `url("${face.url}")`, { weight: face.weight ? `${face.weight}` : '1 1000', ...(face.scripts.includes('figures') ? { unicodeRange: 'U+30-39' } : {}) })
     document.fonts.add(font)
     loading.set(face.id, font.load().catch(error => { loading.delete(face.id); document.fonts.delete(font); throw error }))
   }
@@ -50,9 +49,10 @@ export const needed = (words, voices, language) => {
   return [...new Set(voices.flatMap(voice => [plainOf(voice), voice]).flatMap(voice => stackOf(voice, script)))]
 }
 
-const FEATURES = '"palt", "kern"'
+/** Digits stand on the line, all of one height, also in faces whose own hang below it. */
+const FEATURES = { across: '"palt", "kern", "lnum"', down: '"vpal", "vkrn", "lnum"' }
 const ruler = document.createElement('div')
-ruler.style.cssText = `position:absolute; visibility:hidden; white-space:pre; font-size:1000px; line-height:1; width:max-content; contain:layout style; font-feature-settings:${FEATURES}`
+ruler.style.cssText = `position:absolute; visibility:hidden; white-space:pre; font-size:1000px; line-height:1; width:max-content; contain:layout style`
 // letters this large would make the page around them scroll
 const drawer = document.createElement('div')
 drawer.style.cssText = 'position:fixed; left:0; top:0; width:0; height:0; overflow:hidden; visibility:hidden'
@@ -77,32 +77,104 @@ export function runs(text, loud) {
 
 export const SMALL = 0.66
 
-/** Two figures stand side by side in a column, more of them lie down. */
-const PAIR = /(?<![\dA-Za-z.:])\d{2}(?![\dA-Za-z.:])/g
+/** Between Han, kana or Hangul and a Latin letter or a digit, in shares of the size. */
+const GAP = 0.06
+const LATIN = /[\p{Script=Latin}\d](?:[\p{Script=Latin}\d.:,/'’–-]*[\p{Script=Latin}\d])?/gu
+const heights = new Map()
 
-export function fillRow(row, text, loud, way = 'across') {
+/** How large Latin letters and digits of another face stand beside the letters of a script, and how much higher, so that both have one middle. */
+function beside(stack) {
+  const own = stack.find(face => !face.scripts.includes('latin') && !face.scripts.includes('figures')), latin = stack[0]
+  if (!own || own === latin || own.whole) return { scale: 1, lift: 0 }
+  const key = `${latin.id} ${own.id}`
+  if (!heights.has(key)) {
+    const ink = (face, letter) => { pen.font = `400 1000px "${family(face.id)}"`; const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = pen.measureText(letter); return [up / 1000, down / 1000] }
+    const [up, down] = ink(own, own.scripts.includes('ko') ? '한' : '国'), [cap] = ink(latin, '8')
+    const scale = Math.min(1.3, Math.max(0.8, 0.88 * (up + down) / cap))
+    heights.set(key, { scale, lift: (up - down - cap * scale) / 2 })
+  }
+  return heights.get(key)
+}
+
+/** A line in the pieces that differ in size: `{ text, scale, lift, gap }`. */
+function parts(text, stack, loud) {
+  const found = []
+  for (const run of runs(text, loud)) {
+    const size = run.small ? SMALL : 1
+    if (!isTall(text) && !/[\uac00-\ud7af]/.test(text)) { found.push({ text: run.text, scale: size, lift: 0, gap: 0 }); continue }
+    let from = 0
+    const add = (piece, more) => {
+      for (const text of piece.split(/(?<=[、。，．：；！？])(?=.)/u)) if (text) {
+        const mark = [...(found.at(-1)?.text ?? '')].at(-1)
+        found.push({ text, scale: size, lift: 0, gap: 0, open: /[、。，．]/.test(mark) || /[！？]/.test(mark) && /^[」』》）”’]/.test(text) ? Math.max(0, edge(mark, 1, false, stack).white - Math.max(0.2, edge(mark, 1, true, stack).white)) : 0, ...more })
+      }
+    }
+    for (const { 0: said, index } of run.text.matchAll(LATIN)) {
+      add(run.text.slice(from, index))
+      const { scale, lift } = beside(stack)
+      add(said, { scale: scale * size, lift: lift * size, latin: true })
+      from = index + said.length
+    }
+    add(run.text.slice(from))
+  }
+  const touches = /[\u3040-\u30fa\u30fc-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/
+  found.forEach((part, n) => {
+    if (part.open) part.gap = -part.open
+    const before = found[n - 1]
+    if (before && Boolean(before.latin) !== Boolean(part.latin) && touches.test(part.latin ? [...before.text].at(-1) : [...part.text][0])) part.gap = stack.at(-1).scripts.includes('ko') ? 0 : GAP
+  })
+  return found
+}
+
+/** One figure or two side by side stand upright in a column, more of them lie down. */
+const PAIR = /(?<![\dA-Za-z.])\d{1,2}(?![\dA-Za-z.])/g
+
+export function fillRow(row, text, loud, way = 'across', stack = []) {
   if (way === 'down') {
     let from = 0
-    const parts = []
+    const inside = []
     for (const pair of text.matchAll(PAIR)) {
       const span = document.createElement('span')
-      span.style.textCombineUpright = 'all'
+      // text-combine-upright sets a pair with a narrow 1 beside the middle of the column
+      const size = pair[0].length > 1 ? 0.88 : 1
+      span.style.cssText = `display:inline-flex; justify-content:center; align-items:center; writing-mode:horizontal-tb; font-size:${size}em; width:${1 / size}em; height:${1 / size}em; line-height:1`
       span.textContent = pair[0]
-      parts.push(text.slice(from, pair.index), span)
-      from = pair.index + 2
+      inside.push(text.slice(from, pair.index), span)
+      from = pair.index + pair[0].length
     }
-    return row.replaceChildren(...parts, text.slice(from))
+    return row.replaceChildren(...inside, text.slice(from))
   }
-  row.replaceChildren(...runs(text, loud).map(run => {
-    if (!run.small) return document.createTextNode(run.text)
+  row.replaceChildren(...parts(text, stack, loud).map(({ text, scale, lift, gap }) => {
+    if (scale === 1 && !lift && !gap) return document.createTextNode(text)
     const span = document.createElement('span')
-    span.style.fontSize = `${SMALL}em`
-    span.textContent = run.text
+    // a span in its own size would pull at the line; its box is taken out of the count and its place told by hand
+    span.style.cssText = `font-size:${scale}em; line-height:0; position:relative; top:${-lift / scale}em; margin-inline-start:${gap / scale}em`
+    span.textContent = text
     return span
   }))
 }
 
-/** Width and the ink around the baseline, for letters of size 1. */
+function inkOf(text) {
+  const ink = pen.measureText(text)
+  return { up: ink.actualBoundingBoxAscent / 1000, down: ink.actualBoundingBoxDescent / 1000, rise: ink.fontBoundingBoxAscent / 1000, fall: ink.fontBoundingBoxDescent / 1000 }
+}
+
+const HANGS = /[“”‘’"'«»「」『』,.，。、．]/
+
+/** The white between the box of a line and its ink at one end, and how far the line may hang over its edge there: small lines hang their quotation marks, commas and dots outside. */
+function edge(letter, scale, first, stack) {
+  if (!letter?.trim()) return { white: 0, hang: 0 }
+  pen.font = `400 1000px ${css(stack)}`
+  const ink = pen.measureText(letter), white = (first ? -ink.actualBoundingBoxLeft : ink.width - ink.actualBoundingBoxRight) / 1000
+  if (/[\p{L}\p{N}]/u.test(letter)) return { white: Math.min(0.12, Math.max(-0.12, white)) * scale, hang: 0 }
+  if (!drawer.isConnected) document.body.append(drawer)
+  Object.assign(ruler.style, { fontFamily: css(stack), fontWeight: 400, writingMode: 'horizontal-tb', fontFeatureSettings: FEATURES.across })
+  ruler.textContent = letter
+  const wide = ruler.offsetWidth / 1000, trimmed = Math.max(0, ink.width / 1000 - wide)
+  return { white: Math.max(0, white - trimmed) * scale, hang: HANGS.test(letter) ? wide * scale : 0 }
+}
+
+/** Width and the ink around the baseline, for letters of size 1. `before` and `after` are the white at its ends. */
 export function measure(text, stack, way = 'across', loud = false) {
   const name = css(stack)
   const key = `${name}|${way}|${loud}|${text}`
@@ -111,14 +183,18 @@ export function measure(text, stack, way = 'across', loud = false) {
   ruler.style.fontFamily = name
   ruler.style.fontWeight = weightOf(stack)
   ruler.style.writingMode = way === 'down' ? 'vertical-rl' : 'horizontal-tb'
-  fillRow(ruler, text, loud, way)
+  ruler.style.fontFeatureSettings = way === 'down' ? FEATURES.down : FEATURES.across
+  fillRow(ruler, text, loud, way, stack)
   const box = ruler.getBoundingClientRect()
   const zoom = ruler.offsetHeight ? (way === 'down' ? box.width / ruler.offsetWidth : box.height / ruler.offsetHeight) || 1 : 1
-  pen.font = `${weightOf(stack)} 1000px ${name}`
-  const ink = pen.measureText(text)
+  const pieces = way === 'down' ? [{ text, scale: 1, lift: 0 }] : parts(text, stack, loud)
+  pen.font = `400 1000px ${name}`
+  const ink = pieces.map(({ text, scale, lift }) => ({ ...inkOf(text), scale, lift }))
+  const long = (way === 'down' ? box.height : box.width) / zoom / 1000, letters = [...text], whole = inkOf(text)
+  const [first, last] = way === 'down' ? [{ white: 0, hang: 0 }, { white: 0, hang: 0 }] : [edge(letters[0], ink[0].scale, true, stack), edge(letters.at(-1), ink.at(-1).scale, false, stack)]
   const said = {
-    long: (way === 'down' ? box.height : box.width) / zoom / 1000, up: ink.actualBoundingBoxAscent / 1000, down: Math.max(0, ink.actualBoundingBoxDescent) / 1000,
-    before: Math.min(0.12, Math.max(-0.12, -ink.actualBoundingBoxLeft / 1000)), rise: ink.fontBoundingBoxAscent / 1000, fall: ink.fontBoundingBoxDescent / 1000
+    long, up: Math.max(...ink.map(({ up, scale, lift }) => up * scale + lift)), down: Math.max(0, ...ink.map(({ down, scale, lift }) => down * scale - lift)),
+    before: first.white, after: last.white, hang: [first.hang, last.hang], rise: whole.rise, fall: whole.fall
   }
   sizes.set(key, said)
   return said

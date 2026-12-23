@@ -1,9 +1,12 @@
 import copy
+import hashlib
+import http.server
 import json
 import sys
 import tempfile
 import threading
 import unittest
+import zlib
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
@@ -17,7 +20,7 @@ from underlight.hub import jobs, operations, places, sheets, tasks
 from underlight.hub.call import Call
 from underlight.hub.troubles import Trouble
 from underlight.models import DownloadStopped
-from underlight.poster import compositions, faces, getting, script_of, setting
+from underlight.poster import Face, compositions, faces, getting, script_of, setting
 
 NODES = json.loads((Path(__file__).parent / "captured" / "object_info.json").read_text(encoding="utf-8"))
 WORDS = "title: Night Concert\nwhen: Friday, 8 pm"
@@ -91,6 +94,11 @@ class Card(unittest.TestCase):
                 made = self.make(words=WORDS.replace("Friday", day), **more)
                 self.assertEqual((made.settings["poster"]["shown"], made.source), (compositions.read([said]), "v1"))
         self.assertEqual(self.proposed.call_count, 0)
+        with self.subTest("three stay when the same words come in another script, until new ones are asked for"):
+            three = self.finish(self.make(words=WORDS, anew=True))
+            self.proposed.reset_mock()
+            self.assertEqual(self.make(words="title: 夜场", version=three.id).settings["poster"]["shown"], compositions.read([said] * 3))
+            self.assertEqual(self.proposed.call_count, 0)
         for more in ({"anew": True}, {"look": "open"}):
             with self.subTest(more):
                 self.assertEqual(len(self.make(words=later, **more).settings["poster"]["shown"]), 3)
@@ -167,7 +175,7 @@ class Getting(unittest.TestCase):
         self.assertEqual(getting.absent(self.call, "ko"), [])
         self.assertTrue(getting.absent(self.call, "ja"))
         names = [call.args[0]["name"] for call in self.fetched.call_args_list]
-        self.assertEqual(sorted(names), sorted({face.file for face in faces() if {"ko", "latin"} & {*face.scripts}}))
+        self.assertEqual(sorted(names), sorted({face.file for face in faces() if {"ko", "latin", "figures"} & {*face.scripts}}))
 
     def test_a_poster_from_a_chat_asks_for_no_byte(self):
         """Also with a voice that is named, and with a poster that was set elsewhere."""
@@ -200,6 +208,35 @@ class Getting(unittest.TestCase):
         go.set()
         self.after(begun)
         getting.here(self.call, "ko", ["loud"])
+
+    def test_one_typeface_out_of_a_large_archive_asks_for_its_own_bytes_only(self):
+        letters, packer = b"letters" * 5000, zlib.compressobj(wbits=-zlib.MAX_WBITS)
+        packed = packer.compress(letters) + packer.flush()
+        archive, asked = b"other fonts" * 300 + packed + b"and more" * 900, []
+
+        class Answers(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                first, last = map(int, self.headers["Range"].removeprefix("bytes=").split("-"))
+                asked.append(last - first + 1)
+                part = archive[first:last + 1]
+                self.send_response(206)
+                self.send_header("Content-Length", str(len(part)))
+                self.end_headers()
+                self.wfile.write(part)
+
+            def log_message(self, *_):
+                pass
+
+        with http.server.HTTPServer(("127.0.0.1", 0), Answers) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.shutdown)
+            face = Face("x", "loud", ("hans",), "x.otf", "X", len(letters), hashlib.sha256(letters).hexdigest(), ({"host": "here", "url": f"http://127.0.0.1:{server.server_port}/a.zip"},), packed=(3300, len(packed)))
+            getting._from_an_archive(face, face.path(self.root), lambda done, doing: None)
+            self.assertEqual((face.path(self.root).read_bytes(), asked), (letters, [len(packed)]))
+            with self.assertRaises(DownloadStopped):
+                getting._from_an_archive(replace(face, file="y.otf", sha256="0" * 64), self.root / "y.otf", lambda done, doing: None)
+            self.assertFalse((self.root / "y.otf").exists())
+            server.shutdown()
 
     def test_no_connection_is_told_and_can_be_tried_again(self):
         self.fetched.side_effect = DownloadStopped(0, False)

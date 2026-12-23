@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import hashlib
+import os
 import threading
+import urllib.request
+import zlib
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from ..hub import Answer, Call, Next, Repair, Trouble, operation, tasks
+from ..hub import Answer, Call, Next, Repair, Trouble, nearest, operation, tasks
 from ..models import DownloadStopped, fetch_file, told_size
 from .faces import OF_THIS_COMPUTER, Face, speaking
 
@@ -74,6 +78,30 @@ def _begin(call: Call, script: str) -> tasks.Task:
         return task
 
 
+def _from_an_archive(face: Face, target: Path, arrived: nearest.Report) -> None:
+    """One font out of a large archive: only its own bytes are asked for."""
+    first, length = face.packed
+    for address in [place for source in face.sources for place in nearest.also(source["url"])]:
+        try:
+            asked = urllib.request.Request(address, headers={"Range": f"bytes={first}-{first + length - 1}", "User-Agent": "Mozilla/5.0 (file downloader)"})
+            opened, whole = zlib.decompressobj(-zlib.MAX_WBITS), bytearray()
+            with urllib.request.urlopen(asked, timeout=30) as answer:
+                if answer.status != 206:
+                    continue
+                while block := answer.read(1 << 18):
+                    whole += opened.decompress(block)
+                    arrived(len(whole), "download")
+        except (OSError, zlib.error):
+            continue
+        if hashlib.sha256(whole).hexdigest() == face.sha256:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            part = target.with_name(f"{target.name}.part")
+            part.write_bytes(whole)
+            os.replace(part, target)
+            return
+    raise DownloadStopped(0, False)
+
+
 def _work(call: Call, script: str, left: list[Face], progress: tasks.Progress) -> dict[str, Any]:
     past = here = 0
 
@@ -88,7 +116,7 @@ def _work(call: Call, script: str, left: list[Face], progress: tasks.Progress) -
     for face in left:
         target = face.path(folder(call))
         try:
-            fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, note)
+            _from_an_archive(face, target, arrived) if face.packed else fetch_file({"name": face.file, "bytes": face.bytes, "sha256": face.sha256, "sources": list(face.sources)}, target, arrived, note)
         except DownloadStopped:
             raise Trouble("fonts_unreachable", Repair("get_fonts", {"script": script}), name=face.name, address=face.sources[0]["url"], folder=str(target.parent)) from None
         past += face.bytes

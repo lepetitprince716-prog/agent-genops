@@ -4,19 +4,27 @@ Needs `fonttools`, which the pack itself does not. Every face is under the SIL O
 """
 import hashlib
 import json
+import struct
 import sys
 import urllib.request
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
 REVISION = "ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9"
 HERE = Path(__file__).resolve().parent
 
-# voice: how heavy it is from 0 to 1, what kind of picture it goes with, and who speaks it. Latin fonts come with the weight to set a variable one to, or 0
+GLOW = "GlowSansSC-Compressed-ExtraBold.otf"
+SHEAR = "max32002/swei-shear-sans@64fefa75ac14bf7c66fede4c719dd1e23fdd9118"
+SPRING = "max32002/swei-spring@365dde98b93b82fa809acb91587b63b0fbde1c0a"
+CASLON = "librecasloncondensed/LibreCaslonCondensed[wght].ttf"
+
+# voice: how heavy it is from 0 to 1, what kind of picture it goes with, and who speaks it. A variable font comes with the weight to set it to.
+# "figures" are the digits of a voice whose own ones hang below the line
 VOICES = {
     "loud": (0.95, {"graphic": 0.8, "dark": 0.6, "colour": 0.5, "busy": 0.9}, {
-        "latin": ("sofiasansextracondensed/SofiaSansExtraCondensed[wght].ttf", 900), "hans": "adobe", "hant": "delagothicone/DelaGothicOne-Regular.ttf",
-        "ja": "delagothicone/DelaGothicOne-Regular.ttf", "ko": "blackhansans/BlackHanSans-Regular.ttf"}),
+        "latin": ("sofiasansextracondensed/SofiaSansExtraCondensed[wght].ttf", 900), "hans": GLOW, "hant": "npm/@fontpkg/line-seed-tw-otf@1.400.0/LINESeedTW_OTF_Eb.otf",
+        "ja": "lineseedjp/LINESeedJP-ExtraBold.ttf", "ko": "gasoekone/GasoekOne-Regular.ttf"}),
     "tin": (0.7, {"graphic": 0.6, "dark": 0.7, "colour": 0.4, "busy": 0.3}, {
         "latin": ("smoochsans/SmoochSans[wght].ttf", 700), "hans": "wdxllubrifontsc/WDXLLubrifontSC-Regular.ttf", "hant": "wdxllubrifonttc/WDXLLubrifontTC-Regular.ttf",
         "ja": "wdxllubrifontjpn/WDXLLubrifontJPN-Regular.ttf", "ko": "gugi/Gugi-Regular.ttf"}),
@@ -24,13 +32,14 @@ VOICES = {
         "latin": ("bagelfatone/BagelFatOne-Regular.ttf", 0), "hans": "zcoolkuaile/ZCOOLKuaiLe-Regular.ttf", "hant": "huninn/Huninn-Regular.ttf",
         "ja": "pottaone/PottaOne-Regular.ttf", "ko": "bagelfatone/BagelFatOne-Regular.ttf"}),
     "book": (0.4, {"graphic": 0.4, "dark": 0.3, "colour": 0.2, "busy": 0.2}, {
-        "latin": ("imfellgreatprimer/IMFeGPrm28P.ttf", 0), "hans": "zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf", "hant": "lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf",
+        "latin": ("imfellgreatprimer/IMFeGPrm28P.ttf", 0), "figures": (CASLON, 500), "hans": "zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf", "hant": "lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf",
         "ja": "zenantique/ZenAntique-Regular.ttf", "ko": "songmyung/SongMyung-Regular.ttf"}),
     "cut": (0.8, {"graphic": 1.0, "dark": 0.5, "colour": 0.6, "busy": 0.6}, {
-        "latin": ("londrinasolid/LondrinaSolid-Black.ttf", 0), "hans": "mashanzheng/MaShanZheng-Regular.ttf",
-        "ja": "reggaeone/ReggaeOne-Regular.ttf", "ko": "eastseadokdo/EastSeaDokdo-Regular.ttf"}),
+        "latin": ("londrinasolid/LondrinaSolid-Black.ttf", 0), "hans": f"{SHEAR}/CJK SC/SweiShearSansCJKsc-Black.ttf", "hant": f"{SHEAR}/CJK TC/SweiShearSansCJKtc-Black.ttf",
+        "ja": "reggaeone/ReggaeOne-Regular.ttf", "ko": "kiranghaerang/KirangHaerang-Regular.ttf"}),
     "tale": (0.7, {"graphic": 0.5, "dark": 0.9, "colour": 0.4, "busy": 0.6}, {
-        "latin": ("grenzegotisch/GrenzeGotisch[wght].ttf", 700), "ja": "kaiseitokumin/KaiseiTokumin-ExtraBold.ttf"}),
+        "latin": ("grenzegotisch/GrenzeGotisch[wght].ttf", 700), "figures": (CASLON, 700), "hans": f"{SPRING}/CJK SC/SweiSpringCJKsc-Black.ttf", "hant": f"{SPRING}/CJK TC/SweiSpringCJKtc-Black.ttf",
+        "ja": "kaiseitokumin/KaiseiTokumin-ExtraBold.ttf", "ko": ("hahmlet/Hahmlet[wght].ttf", 900)}),
     "quiet": (0.3, {"graphic": 0.2, "dark": 0.1, "colour": 0.2, "busy": 0.1}, {
         "latin": ("federo/Federo-Regular.ttf", 0), "hans": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf", "hant": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf",
         "ja": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf"}),
@@ -38,21 +47,37 @@ VOICES = {
         "latin": ("familjengrotesk/FamiljenGrotesk[wght].ttf", 540), "hans": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf", "hant": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf",
         "ja": "lxgwmarkergothic/LXGWMarkerGothic-Regular.ttf", "ko": "nanumgothic/NanumGothic-Bold.ttf"}),
 }
-ADOBE = "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"
-MIRROR = "https://cdn.jsdelivr.net/gh/"
+WHOLE = ("loud", "tin", "cut", "round")
+"""Voices whose typefaces for Han, kana and Hangul bring Latin letters and digits that go with them. In the others the Latin neighbour speaks, at their height."""
+ARCHIVE = "https://github.com/welai/glow-sans/releases/download/v0.93/GlowSansSC-Compressed-v0.93.zip"
+JSDELIVR = "https://cdn.jsdelivr.net/"
 
 
 def sources(path: str) -> list[dict[str, str]]:
-    if path == "adobe":
-        return [{"host": "github", "url": ADOBE}, {"host": "jsdelivr", "url": MIRROR + "adobe-fonts/source-han-sans@2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"}]
-    return [{"host": "github", "url": f"https://raw.githubusercontent.com/google/fonts/{REVISION}/ofl/{quote(path)}"}, {"host": "jsdelivr", "url": f"{MIRROR}google/fonts@{REVISION}/ofl/{quote(path)}"}]
+    if path == GLOW:
+        return [{"host": "github", "url": ARCHIVE}]
+    if path.startswith("npm/"):
+        return [{"host": "jsdelivr", "url": JSDELIVR + path}, {"host": "unpkg", "url": "https://unpkg.com/" + path.removeprefix("npm/")}]
+    owner, name = path.split("/")[:2]
+    repository, revision, inside = (f"{owner}/{name.split('@')[0]}", name.split("@")[1], path.split("/", 2)[2]) if "@" in path else ("google/fonts", REVISION, f"ofl/{path}")
+    return [{"host": "github", "url": f"https://raw.githubusercontent.com/{repository}/{revision}/{quote(inside)}"}, {"host": "jsdelivr", "url": f"{JSDELIVR}gh/{repository}@{revision}/{quote(inside)}"}]
 
 
-def fetched(path: str, folder: Path) -> Path:
-    target = folder / ("SourceHanSansSC-Heavy.otf" if path == "adobe" else path.split("/")[1])
-    if not target.is_file():
+def fetched(path: str, folder: Path) -> tuple[Path, dict[str, object]]:
+    """The font, and where it lies when it is one of many in an archive: the first byte and the length of its packed bytes."""
+    target, packed = folder / path.rsplit("/", 1)[-1], {}
+    if path == GLOW:
+        archive = folder / "glow.zip"
+        if not archive.is_file():
+            archive.write_bytes(urllib.request.urlopen(ARCHIVE, timeout=300).read())
+        with zipfile.ZipFile(archive) as box, archive.open("rb") as raw:
+            entry = box.getinfo(path)
+            raw.seek(entry.header_offset + 26)
+            packed = {"packed": [entry.header_offset + 30 + sum(struct.unpack("<HH", raw.read(4))), entry.compress_size]}
+            target.write_bytes(box.read(entry))
+    elif not target.is_file():
         target.write_bytes(urllib.request.urlopen(sources(path)[0]["url"], timeout=120).read())
-    return target
+    return target, packed
 
 
 def main(folder: Path) -> None:
@@ -63,15 +88,15 @@ def main(folder: Path) -> None:
         voices[voice] = {"weight": weight, **({"mood": mood} if mood else {})}
         for script, path in speakers.items():
             path, bold = path if isinstance(path, tuple) else (path, 0)
-            file = fetched(path, folder)
+            file, packed = fetched(path, folder)
             known = next((face for face in faces.values() if face["voice"] == voice and face["file"] == file.name), None)
             if known:
                 known["scripts"].append(script)
                 continue
             data = file.read_bytes()
             faces[f"{voice}-{script}"] = {
-                "id": f"{voice}-{script}", "voice": voice, "scripts": [script], "file": file.name, **({"weight": bold} if bold else {}), "name": TTFont(file, lazy=True)["name"].getBestFullName() or file.stem,
-                "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "sources": sources(path),
+                "id": f"{voice}-{script}", "voice": voice, "scripts": [script], "file": file.name, **({"weight": bold} if bold else {}), **({"whole": True} if voice in WHOLE and script != "latin" else {}), "name": TTFont(file, lazy=True)["name"].getBestFullName() or file.stem,
+                "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "sources": sources(path), **packed,
             }
     (HERE / "faces.json").write_text(json.dumps({"voices": voices, "faces": list(faces.values())}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 

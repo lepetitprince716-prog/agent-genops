@@ -1,6 +1,6 @@
 import { slim as ruler } from '../knobs/slim.js'
 import { choice, heading, look, penned } from '../tool/tool.js'
-import { compose, retold, reworded } from './compose.js'
+import { compose, retold, reworded, saying } from './compose.js'
 import { show } from './draw.js'
 import { HERE, HERE_VOICES, css, faceFor, learn, load, needed, stackOf, weightOf } from './type.js'
 import { ROLES, isTall, read, scriptOf, written } from './words.js'
@@ -41,7 +41,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   penned(root)
   for (const id of ['back', 'more', 'done']) $(`#${id}`).textContent = say(`lettering.${id}`)
 
-  let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], from = 0, one = null, base = null, before = null, byHand = false, voiceByHand = false, chosen = -1, gone = false, turn = 0, heard = () => {}
+  let scene = null, picture = '', cutout = '', voices = {}, faces = [], words = Object.fromEntries(ROLES.map(role => [role, ''])), found = [], ways = [], from = 0, one = null, base = null, before = null, byHand = false, voiceByHand = false, chosen = -1, gone = false, turn = 0, heard = () => {}
   const fetching = new Map()
 
   const fields = Object.fromEntries(FIELDS.map(role => {
@@ -96,7 +96,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     return true
   }
 
-  const absent = script => faces.filter(face => !face.ready && (face.scripts.includes(script) || face.scripts.includes('latin')))
+  const absent = script => faces.filter(face => !face.ready && [script, 'latin', 'figures'].some(one => face.scripts.includes(one)))
 
   /** More typefaces are one press away and never come by themselves. */
   function offer(script) {
@@ -122,7 +122,12 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
     const mine = ++turn
     if (!words.title) { found = []; tell(say('lettering.first')); return lay() }
     if (!await speaks(words, all()) || mine !== turn || gone) return
-    found = compose({ scene, words, voices, language, count: 9 })
+    const script = scriptOf(Object.values(words).join(''), language), page = { scene, voices, language }
+    if (!before && !ways.length && found.length && found[0].script !== script) ways = found.slice(from, from + 3)
+    found = compose({ ...page, words, count: 9 })
+    // the same words in another script keep the ways they stood in
+    const kept = ways.map(way => saying(page, stackOf(way.voice, script).some(face => face.voice === way.voice) ? way : { ...way, voice: found[0]?.voice ?? HERE }, words)).filter(Boolean)
+    if (kept.length) found = [...kept, ...found.filter(({ look, voice }) => !kept.some(way => way.look === look && way.voice === voice))]
     if (before) found = [before, ...found.filter(({ look, voice }) => look !== before.look || voice !== before.voice)]
     from = 0
     if (!fetching.size) tell(found.length ? '' : say('lettering.too_long'))
@@ -381,7 +386,7 @@ export function lettering({ language, take, fetchFonts, keep, away, name, say, s
   }
 
   $('#back').onclick = () => { before = one.blocks.some(block => block.rows.length) ? one : null; one = null; keepBegun(); for (const role of FIELDS) fields[role].value = words[role]; lay(); arrange() }
-  $('#more').onclick = () => { from = from + 3 < found.length ? from + 3 : 0; lay() }
+  $('#more').onclick = () => { ways = []; from = from + 3 < found.length ? from + 3 : 0; lay() }
   root.addEventListener('keydown', event => { if (event.key === 'Escape') one ? $('#back').click() : $('.away').click() })
   $('form').onsubmit = event => {
     event.preventDefault()

@@ -45,8 +45,8 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         raise Trouble("poster_unclear", detail=f"{unknown[0]} is none of {', '.join(_ASKED)}")
     if given.get("shown"):
         poster = {"words": str(given.get("words", ""))[:2000], "shown": compositions.read(given["shown"])}
-    elif kept := _kept(paper, given):
-        poster = kept if given.get("words", kept["words"]) == kept["words"] else _reworded(call, paper, given, kept["shown"][0])
+    elif kept := _kept(paper, given, call.language):
+        poster = kept if given.get("words", kept["words"]) == kept["words"] else _reworded(call, paper, given, kept["shown"])
     else:
         poster = _proposed(call, paper, given)
     script = poster["shown"][0]["script"]
@@ -55,13 +55,14 @@ def _poster(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     return Taken({name: poster}, {"words": poster["words"], name: json.dumps(poster, ensure_ascii=False)}, tells={"more_typefaces": call.say("poster.more", script=script, size=size)} if size else {})
 
 
-def _kept(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any] | None:
-    """The poster that stays: the one that is picked, or the only one there is, unless another look or another typeface is wanted."""
+def _kept(paper: sheets.Sheet, given: Mapping[str, Any], language: str) -> dict[str, Any] | None:
+    """The poster that stays: the one that is picked, or the only one there is, unless another look or another typeface is wanted. Several stay when their words come in another script."""
     version = paper.version(str(given["version"])) if given.get("version") else on_top(paper)
     shown = version.settings.get("poster", {}).get("shown", []) if version.card == CARD else []
     if not given.get("pick"):
-        stays = len(shown) == 1 and not given.get("anew") and all(given.get(name) in (None, "", shown[0][name]) for name in ("look", "voice"))
         words = str(given.get("words", "")).strip()
+        other_script = bool(shown) and script_of(words, language) != shown[0]["script"]
+        stays = (len(shown) == 1 or other_script) and not given.get("anew") and all(given.get(name) in (None, "", *({one[name] for one in shown} if len(shown) == 1 else ())) for name in ("look", "voice"))
         return version.settings["poster"] if stays and words and words != version.settings["poster"]["words"] else None
     number = given["pick"]
     if not isinstance(number, int) or not 1 <= number <= len(shown):
@@ -69,12 +70,13 @@ def _kept(paper: sheets.Sheet, given: Mapping[str, Any]) -> dict[str, Any] | Non
     return {"words": version.settings["poster"]["words"], "shown": [shown[number - 1]]}
 
 
-def _reworded(call: Call, paper: sheets.Sheet, given: Mapping[str, Any], was: Mapping[str, Any]) -> dict[str, Any]:
+def _reworded(call: Call, paper: sheets.Sheet, given: Mapping[str, Any], shown: list[dict[str, Any]]) -> dict[str, Any]:
     from .setting import reword
 
     words = str(given["words"]).strip()[:2000]
-    found = _set(call, words, lambda: reword(_bare(call, paper, given), was, words, getting.folder(call), keep_clear=_boxes(given.get("keep_clear")), language=call.language))
-    return {"words": words, "shown": compositions.read([found])}
+    picture, clear = _bare(call, paper, given), _boxes(given.get("keep_clear"))
+    found = _set(call, words, lambda: [made for was in shown if (made := reword(picture, was, words, getting.folder(call), keep_clear=clear, language=call.language))])
+    return {"words": words, "shown": compositions.read(found)}
 
 
 def _bare(call: Call, paper: sheets.Sheet, given: Mapping[str, Any]) -> Any:
@@ -162,5 +164,5 @@ def take_letters(call: Call, sheet: Annotated[str, "Which sheet."], version: Ann
     return Answer({
         "version": bare.id, "file": bare.picture, "scene": read_scene(picture), "cutout": _around_the_figure(picture),
         "poster": worn.settings.get("poster") if worn.card == CARD else None, "voices": voices(),
-        "faces": [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "file": face.file, "bytes": face.bytes, "ready": face.ready(where), "url": f"/underlight/font/{face.id}"} for face in faces()],
+        "faces": [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "whole": face.whole, "file": face.file, "bytes": face.bytes, "ready": face.ready(where), "url": f"/underlight/font/{face.id}"} for face in faces()],
     })

@@ -96,40 +96,63 @@
    "scripts": [
     "hans"
    ],
-   "file": "SourceHanSansSC-Heavy.otf",
-   "name": "Source Han Sans SC Heavy",
-   "bytes": 17614484,
-   "sha256": "6374b11bc4c2cd4bd7be1a1d64cf5047906c8a6a025c64e023c6792e50ba985e",
+   "file": "GlowSansSC-Compressed-ExtraBold.otf",
+   "whole": true,
+   "name": "Glow Sans SC Compressed ExtraBold",
+   "bytes": 8957024,
+   "sha256": "6bbb644a2d58b1b7ef8682b87b8eb9f2084c3eb883b2647be0996321663afc07",
    "sources": [
     {
      "host": "github",
-     "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"
-    },
-    {
-     "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/adobe-fonts/source-han-sans@2.005R/OTF/SimplifiedChinese/SourceHanSansSC-Heavy.otf"
+     "url": "https://github.com/welai/glow-sans/releases/download/v0.93/GlowSansSC-Compressed-v0.93.zip"
     }
+   ],
+   "packed": [
+    14919393,
+    7358325
    ]
   },
   {
    "id": "loud-hant",
    "voice": "loud",
    "scripts": [
-    "hant",
+    "hant"
+   ],
+   "file": "LINESeedTW_OTF_Eb.otf",
+   "whole": true,
+   "name": "LINE Seed TW_OTF ExtraBold",
+   "bytes": 5628328,
+   "sha256": "f874fac411c4fa681c88739a780b4ff44552ae7e8e126441a927cdae8f578998",
+   "sources": [
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/npm/@fontpkg/line-seed-tw-otf@1.400.0/LINESeedTW_OTF_Eb.otf"
+    },
+    {
+     "host": "unpkg",
+     "url": "https://unpkg.com/@fontpkg/line-seed-tw-otf@1.400.0/LINESeedTW_OTF_Eb.otf"
+    }
+   ]
+  },
+  {
+   "id": "loud-ja",
+   "voice": "loud",
+   "scripts": [
     "ja"
    ],
-   "file": "DelaGothicOne-Regular.ttf",
-   "name": "Dela Gothic One",
-   "bytes": 2508848,
-   "sha256": "4ff87a0965f1b0505e5a2c58424bc6ad3cff27e56a82f21c2fc9d6b0e3857ee2",
+   "file": "LINESeedJP-ExtraBold.ttf",
+   "whole": true,
+   "name": "LINE Seed JP ExtraBold",
+   "bytes": 3594196,
+   "sha256": "649849e9e6881be25ac7bf5b02e9ea8d98e1dbfdffc5416784319731969e48ab",
    "sources": [
     {
      "host": "github",
-     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/delagothicone/DelaGothicOne-Regular.ttf"
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lineseedjp/LINESeedJP-ExtraBold.ttf"
     },
     {
      "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/delagothicone/DelaGothicOne-Regular.ttf"
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lineseedjp/LINESeedJP-ExtraBold.ttf"
     }
    ]
   },
@@ -139,18 +162,19 @@
    "scripts": [
     "ko"
    ],
-   "file": "BlackHanSans-Regular.ttf",
-   "name": "Black Han Sans",
-   "bytes": 998424,
-   "sha256": "31960809284026681774a8e52dc19ebcad26cf69b0ad9d560f288296fbb52739",
+   "file": "GasoekOne-Regular.ttf",
+   "whole": true,
+   "name": "Gasoek One",
+   "bytes": 1061372,
+   "sha256": "73a6b8e0d12a56f0a070f19b44a93ae050f98eb926da5d2a7c8d6db92bd8d9c3",
    "sources": [
     {
      "host": "github",
-     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/blackhansans/BlackHanSans-Regular.ttf"
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gasoekone/GasoekOne-Regular.ttf"
     },
     {
      "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/blackhansans/BlackHanSans-Regular.ttf"
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/gasoekone/GasoekOne-Regular.ttf"
     }
    ]
   },
@@ -183,6 +207,7 @@
     "hans"
    ],
    "file": "WDXLLubrifontSC-Regular.ttf",
+   "whole": true,
    "name": "WDXL Lubrifont SC",
    "bytes": 10344488,
    "sha256": "0134ed261d56aab8fa1860df677858c5d0d3ca899b2aa5430581c458a752e914",
@@ -204,6 +229,7 @@
     "hant"
    ],
    "file": "WDXLLubrifontTC-Regular.ttf",
+   "whole": true,
    "name": "WDXL Lubrifont TC",
    "bytes": 10345168,
    "sha256": "acae31588d34ba66a51a6271209bdcbb6105962f0f77a74729e69e3938f96775",
@@ -225,6 +251,7 @@
     "ja"
    ],
    "file": "WDXLLubrifontJPN-Regular.ttf",
+   "whole": true,
    "name": "WDXL Lubrifont JP N",
    "bytes": 10344400,
    "sha256": "f7a95e761a2d2c2ee6a90f8536e42ea9e50bae8840695f01704986e2bce34869",
@@ -246,6 +273,7 @@
     "ko"
    ],
    "file": "Gugi-Regular.ttf",
+   "whole": true,
    "name": "Gugi",
    "bytes": 990856,
    "sha256": "c0b1f979979cfc309fb2438fa9464f96173353e0c4842cc7a5919658184ed9d3",
@@ -289,6 +317,7 @@
     "hans"
    ],
    "file": "ZCOOLKuaiLe-Regular.ttf",
+   "whole": true,
    "name": "ZCOOL KuaiLe",
    "bytes": 1514968,
    "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
@@ -310,6 +339,7 @@
     "hant"
    ],
    "file": "Huninn-Regular.ttf",
+   "whole": true,
    "name": "Huninn",
    "bytes": 4683972,
    "sha256": "1bd770a5ffc0c06723b567686f8b5db5abf9ab54227f3bbc4e6fd648f4698805",
@@ -331,6 +361,7 @@
     "ja"
    ],
    "file": "PottaOne-Regular.ttf",
+   "whole": true,
    "name": "Potta One",
    "bytes": 4918516,
    "sha256": "bde843868b56e429e1c863da2efa76df533162b226d990efcb96d533b0ca2a93",
@@ -363,6 +394,28 @@
     {
      "host": "jsdelivr",
      "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/imfellgreatprimer/IMFeGPrm28P.ttf"
+    }
+   ]
+  },
+  {
+   "id": "book-figures",
+   "voice": "book",
+   "scripts": [
+    "figures"
+   ],
+   "file": "LibreCaslonCondensed[wght].ttf",
+   "weight": 500,
+   "name": "Libre Caslon Condensed",
+   "bytes": 169304,
+   "sha256": "b73d8ad2f728d7be5276073055cc2b50e90fd3a76bd03d5b4c1660162e613a79",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/librecasloncondensed/LibreCaslonCondensed%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/librecasloncondensed/LibreCaslonCondensed%5Bwght%5D.ttf"
     }
    ]
   },
@@ -477,18 +530,41 @@
    "scripts": [
     "hans"
    ],
-   "file": "MaShanZheng-Regular.ttf",
-   "name": "Ma Shan Zheng",
-   "bytes": 5857936,
-   "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+   "file": "SweiShearSansCJKsc-Black.ttf",
+   "whole": true,
+   "name": "獅尾快剪黑體SC Black",
+   "bytes": 10543172,
+   "sha256": "3bb2956cb7cb7186ce25ad8ff91b2b5f5e135b0927e4a98da3c58a9914fd657b",
    "sources": [
     {
      "host": "github",
-     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+     "url": "https://raw.githubusercontent.com/max32002/swei-shear-sans/64fefa75ac14bf7c66fede4c719dd1e23fdd9118/CJK%20SC/SweiShearSansCJKsc-Black.ttf"
     },
     {
      "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+     "url": "https://cdn.jsdelivr.net/gh/max32002/swei-shear-sans@64fefa75ac14bf7c66fede4c719dd1e23fdd9118/CJK%20SC/SweiShearSansCJKsc-Black.ttf"
+    }
+   ]
+  },
+  {
+   "id": "cut-hant",
+   "voice": "cut",
+   "scripts": [
+    "hant"
+   ],
+   "file": "SweiShearSansCJKtc-Black.ttf",
+   "whole": true,
+   "name": "獅尾快剪黑體 Black",
+   "bytes": 10523456,
+   "sha256": "5b91b090bee0643153ad942c6ceb6a3fe9cd06d6a6467797e6eee05e806f0ace",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/max32002/swei-shear-sans/64fefa75ac14bf7c66fede4c719dd1e23fdd9118/CJK%20TC/SweiShearSansCJKtc-Black.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/max32002/swei-shear-sans@64fefa75ac14bf7c66fede4c719dd1e23fdd9118/CJK%20TC/SweiShearSansCJKtc-Black.ttf"
     }
    ]
   },
@@ -499,6 +575,7 @@
     "ja"
    ],
    "file": "ReggaeOne-Regular.ttf",
+   "whole": true,
    "name": "Reggae One",
    "bytes": 2153256,
    "sha256": "aebe62598732d76036f30ec11bb0ec5f68938e373a06d1b4ceb6b9cf1abf3db2",
@@ -519,18 +596,19 @@
    "scripts": [
     "ko"
    ],
-   "file": "EastSeaDokdo-Regular.ttf",
-   "name": "East Sea Dokdo",
-   "bytes": 3178684,
-   "sha256": "8cebb39d375134fdbcedef9bf4ec4f6c3f02c39ed0aacd6e83f7a0f435e593b2",
+   "file": "KirangHaerang-Regular.ttf",
+   "whole": true,
+   "name": "Kirang Haerang",
+   "bytes": 5995608,
+   "sha256": "d677d28d466989017c520f00a2a7794ea581ea3d9fa9a830fbb44f1015eac72d",
    "sources": [
     {
      "host": "github",
-     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/kiranghaerang/KirangHaerang-Regular.ttf"
     },
     {
      "host": "jsdelivr",
-     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/kiranghaerang/KirangHaerang-Regular.ttf"
     }
    ]
   },
@@ -557,6 +635,70 @@
    ]
   },
   {
+   "id": "tale-figures",
+   "voice": "tale",
+   "scripts": [
+    "figures"
+   ],
+   "file": "LibreCaslonCondensed[wght].ttf",
+   "weight": 700,
+   "name": "Libre Caslon Condensed",
+   "bytes": 169304,
+   "sha256": "b73d8ad2f728d7be5276073055cc2b50e90fd3a76bd03d5b4c1660162e613a79",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/librecasloncondensed/LibreCaslonCondensed%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/librecasloncondensed/LibreCaslonCondensed%5Bwght%5D.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tale-hans",
+   "voice": "tale",
+   "scripts": [
+    "hans"
+   ],
+   "file": "SweiSpringCJKsc-Black.ttf",
+   "name": "獅尾四季春SC Black",
+   "bytes": 17369492,
+   "sha256": "7703c9f06717f12cd3bc3c03e9bd4ff700b7f159607de2e35459c2ed8b36c40d",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/max32002/swei-spring/365dde98b93b82fa809acb91587b63b0fbde1c0a/CJK%20SC/SweiSpringCJKsc-Black.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/max32002/swei-spring@365dde98b93b82fa809acb91587b63b0fbde1c0a/CJK%20SC/SweiSpringCJKsc-Black.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tale-hant",
+   "voice": "tale",
+   "scripts": [
+    "hant"
+   ],
+   "file": "SweiSpringCJKtc-Black.ttf",
+   "name": "Swei Spring CJK TC Black",
+   "bytes": 17730092,
+   "sha256": "7f71afb558abf3b599094119616502a29cdf31a339f8cf2223cec999f8995e56",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/max32002/swei-spring/365dde98b93b82fa809acb91587b63b0fbde1c0a/CJK%20TC/SweiSpringCJKtc-Black.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/max32002/swei-spring@365dde98b93b82fa809acb91587b63b0fbde1c0a/CJK%20TC/SweiSpringCJKtc-Black.ttf"
+    }
+   ]
+  },
+  {
    "id": "tale-ja",
    "voice": "tale",
    "scripts": [
@@ -574,6 +716,28 @@
     {
      "host": "jsdelivr",
      "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/kaiseitokumin/KaiseiTokumin-ExtraBold.ttf"
+    }
+   ]
+  },
+  {
+   "id": "tale-ko",
+   "voice": "tale",
+   "scripts": [
+    "ko"
+   ],
+   "file": "Hahmlet[wght].ttf",
+   "weight": 900,
+   "name": "Hahmlet",
+   "bytes": 3559144,
+   "sha256": "892bffe530255770a7435226154a02f519055ff6bedf64254f37f21d15a59279",
+   "sources": [
+    {
+     "host": "github",
+     "url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/hahmlet/Hahmlet%5Bwght%5D.ttf"
+    },
+    {
+     "host": "jsdelivr",
+     "url": "https://cdn.jsdelivr.net/gh/google/fonts@ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/hahmlet/Hahmlet%5Bwght%5D.ttf"
     }
    ]
   },

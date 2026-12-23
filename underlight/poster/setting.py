@@ -39,7 +39,7 @@ class Letters:
 
 
 def told(folder: Path, only_ready: bool = True) -> list[dict[str, Any]]:
-    return [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "url": f"fonts/{face.id}"} for face in faces() if not only_ready or face.ready(folder)]
+    return [{"id": face.id, "voice": face.voice, "scripts": face.scripts, "weight": face.weight, "whole": face.whole, "url": f"fonts/{face.id}"} for face in faces() if not only_ready or face.ready(folder)]
 
 
 def propose(

@@ -14,7 +14,7 @@ SCRIPTS = ("latin", "hans", "hant", "ja", "ko")
 
 @dataclass(frozen=True)
 class Face:
-    """One font file. It is fetched when somebody first needs it. `weight` sets a variable font, 0 leaves it as it is."""
+    """One font file. It is fetched when somebody first needs it. `weight` sets a variable font, 0 leaves it as it is. `whole` ones set Latin letters and digits themselves. `packed` is where its bytes lie in the archive at its sources, first and how many."""
 
     id: str
     voice: str
@@ -25,6 +25,8 @@ class Face:
     sha256: str
     sources: tuple[dict[str, str], ...]
     weight: int = 0
+    whole: bool = False
+    packed: tuple[int, int] | None = None
 
     def path(self, folder: Path) -> Path:
         return folder / self.file
@@ -49,13 +51,13 @@ OF_THIS_COMPUTER = ("here", "here_plain")
 
 @lru_cache(maxsize=1)
 def faces() -> tuple[Face, ...]:
-    return tuple(Face(**{**face, "scripts": tuple(face["scripts"]), "sources": tuple(face["sources"])}) for face in _list()["faces"])
+    return tuple(Face(**{**face, "scripts": tuple(face["scripts"]), "sources": tuple(face["sources"]), "packed": tuple(face["packed"]) if "packed" in face else None}) for face in _list()["faces"])
 
 
 def speaking(script: str, wanted: Iterable[str] = ()) -> list[Face]:
     """What these voices need for a script, with the Latin letters beside it and the face of the small texts."""
     names = {*wanted, "plain"} if wanted else set(voices())
-    return [face for face in faces() if face.voice in names and {script, "latin"} & {*face.scripts}]
+    return [face for face in faces() if face.voice in names and {script, "latin", "figures"} & {*face.scripts}]
 
 
 def script_of(text: str, language: str = "") -> str:

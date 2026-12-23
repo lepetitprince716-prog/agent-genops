@@ -211,7 +211,7 @@ class LetteringTest(unittest.TestCase):
         cls.work = Path(holder.name)
         cls.fonts = cls.work / "fonts"
         cls.fonts.mkdir()
-        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", ""))
+        letters = block_font("".join(map(chr, range(33, 127))) + CHINESE.replace("\n", "") + "雪夜電車臺北虎の町工場눈오는밤월일서울国한")
         for face in faces():
             face.path(cls.fonts).write_bytes(letters)
         ready = mock.patch.object(Face, "ready", lambda face, folder: face.path(folder).is_file())
@@ -302,6 +302,24 @@ class LetteringTest(unittest.TestCase):
                 ground = int(one["paper"][1:3], 16) / 255 if one["look"] == "sheet" else tone
                 for block in one["blocks"]:
                     self.assertGreater(abs(int(block["ink"][1:3], 16) / 255 - ground), 0.5)
+
+
+    def test_words_can_be_read_on_night_on_snow_and_on_a_picture_that_is_half_and_half(self) -> None:
+        light = lambda colours: np.where(colours <= 0.04045, colours / 12.92, ((colours + 0.055) / 1.055) ** 2.4) @ (0.2126, 0.7152, 0.0722)
+        said = {"en": CONCERT, "zh-Hans": CHINESE, "zh-Hant": "title: 雪夜電車\nwhen: 5月16日 19:30\nwhere: 臺北", "ja": "title: 夜の虎\nwhen: 5月16日 19:30\nwhere: 町工場", "ko": "title: 눈 오는 밤\nwhen: 5월 16일 19:30\nwhere: 서울"}
+        night, snow = np.array((0.04, 0.09, 0.3), np.float32), np.array((0.9, 0.94, 0.97), np.float32)
+        half = np.broadcast_to(night, (600, 400, 3)).copy()
+        half[:, 200:] = snow
+        for name, picture in (("night", np.broadcast_to(night, (600, 400, 3)).copy()), ("snow", np.broadcast_to(snow, (600, 400, 3)).copy()), ("half", half)):
+            for language, words in said.items():
+                for one in self.propose(picture, words, language=language):
+                    whole = laid(np.rint(picture * 255).astype(np.uint8), one, []) / 255
+                    for piece in self.set(picture, one):
+                        rows, columns = np.nonzero(piece.cover > 128)
+                        ink, ground = (light(np.array([int(piece.ink[at:at + 2], 16) / 255 for at in (1, 3, 5)])), light(whole[rows + piece.y, columns + piece.x]))
+                        contrast = (np.maximum(ink, ground) + 0.05) / (np.minimum(ink, ground) + 0.05)
+                        with self.subTest(name, language=language, look=one["look"], role=piece.role):
+                            self.assertGreaterEqual(float(np.quantile(contrast, 0.1)), 4.4 if piece.role == "title" else 6.9)
 
 
 class LeftoverTest(unittest.TestCase):

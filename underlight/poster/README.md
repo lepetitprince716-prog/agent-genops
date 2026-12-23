@@ -16,19 +16,23 @@ A **composition** is plain data: every line with its size and the place of its b
 
 ## A new voice
 
-Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License. What is installed on a computer is used there and never copied.
+Add it to `VOICES` in `make_fonts.py`: how heavy it is, what kind of picture it suits, one font per script, and `figures` when its own digits hang below the line. In a voice named in `WHOLE` the fonts for Han, kana and Hangul bring their own Latin letters; in the others the Latin neighbour is set to their height. Run the script, then look at posters in all five languages. Only fonts under the SIL Open Font License. What is installed on a computer is used there and never copied.
 
 ## A new look
 
 Add a function to `BUILDERS` in `compose.js`. It returns many options, each with its own cost for size and place; `ground.js` adds what the picture says: the figure, unrest, contrast. Say in `LOOKS` which voices suit it.
 
+## How a line is set
+
+`type.js` holds it for the page, the chat and the print: digits of one height, a little air between Han and Latin, less white behind a comma, one or two digits upright in a column. The ink of a line stands on the edge, and a small line hangs its quotation marks outside. A date stays in one line as long as that leaves it larger than the text beside it. A title needs 4.5 : 1 on what lies under it, a small line 7 : 1; a colour of the picture is made lighter or darker for that.
+
 ## New words on a poster that is there
 
-`reworded` in `compose.js` keeps every line where it is while that is good. If a line would lie on another, on the figure or over the edge, or if the script changes, the same look is made anew. Lines the person has put somewhere themselves only get smaller. A chat that sends other words alone gets this too: look, voice, paper and colours stay, and `anew` asks for three fresh ones.
+`reworded` in `compose.js` keeps every line where it is while that is good. If a line would lie on another, on the figure or over the edge, or if the script changes, the same look is made anew. Lines the person has put somewhere themselves only get smaller. A chat that sends other words alone gets this too: look, voice, paper and colours stay, and `anew` asks for three fresh ones. When the words come in another script, all three ways stay.
 
 ## What bites
 
-- No font lies in the pack. They are 0.1 to 18 MB each and come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. An AI is told their size with its answer and gets them with `get_fonts`, which asks the person first. `propose` uses the voices that are there, and `here` when there are none for the script.
+- No font lies in the pack. They are 0.1 to 18 MB each; one that its makers give only in an archive is taken out of it by asking for its own bytes (`packed`). They come through `hub/nearest.py` from raw.githubusercontent.com, cdn.jsdelivr.net and the other places `hub/nearest.json` names for them. On the page they are fetched only when somebody asks for them; until then posters stand in the voice `here`, a typeface the system brings along (`SYSTEM` in `type.js`). Such a poster may look a little different on another computer. An AI is told their size with its answer and gets them with `get_fonts`, which asks the person first. `propose` uses the voices that are there, and `here` when there are none for the script.
 - Letters are cut out one text at a time at the final size. One screenshot of a whole A3 sheet at 600 dpi would need several GB.
 - The browser gets nothing from the network and nothing from the disk but the files handed to it.
 

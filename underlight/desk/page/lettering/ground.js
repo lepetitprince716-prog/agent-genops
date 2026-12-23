@@ -4,12 +4,12 @@ export const luminance = hex => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-const needs = block => (block.role === 'title' ? 3.2 : 4.6)
+const needs = block => (block.role === 'title' ? 4.5 : 7)
 
 /** What lies under the letters: how busy it is, how light, and whether it is what the picture is about. */
 export class Ground {
-  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false } = {}) {
-    Object.assign(this, { scene, paper, canvas, behind, at: [0, 0] })
+  constructor(scene, { paper = '', canvas = [1000, scene.tall], behind = false, at = [0, 0] } = {}) {
+    Object.assign(this, { scene, paper, canvas, behind, at })
     const { grid } = scene
     scene.sums ??= Object.fromEntries(['rough', 'figure', 'low', 'high', 'cutout'].filter(name => grid[name]).map(name => [name, summed(grid[name], grid.columns, grid.rows)]))
     scene.solid ??= summed(grid.figure.map(value => (value > 0.42 ? 1 : 0)), grid.columns, grid.rows)
@@ -21,6 +21,12 @@ export class Ground {
     const x0 = Math.min(columns - 1, Math.max(0, Math.floor(left / 1000 * columns))), x1 = Math.min(columns, Math.max(x0 + 1, Math.ceil(right / 1000 * columns)))
     const y0 = Math.min(rows - 1, Math.max(0, Math.floor(top / this.scene.tall * rows))), y1 = Math.min(rows, Math.max(y0 + 1, Math.ceil(bottom / this.scene.tall * rows)))
     return [x0, y0, x1, y1]
+  }
+
+  /** The box as the picture counts, or nothing when it lies on the paper beside it. */
+  onPicture([left, top, right, bottom]) {
+    const [x, y] = this.at
+    return left - x < 1000 && top - y < this.scene.tall && right > x && bottom > y ? [left - x, top - y, right - x, bottom - y] : null
   }
 
   mean(sums, [x0, y0, x1, y1]) {
@@ -39,8 +45,9 @@ export class Ground {
         if (box[0] < 4 || box[1] < 4 || box[2] > wide - 4 || box[3] > high - 4) cost += 40
         for (const other of all) if (Math.min(box[2], other.box[2]) - Math.max(box[0], other.box[0]) > -air && Math.min(box[3], other.box[3]) - Math.max(box[1], other.box[1]) > -(title || other.block.role === 'title' ? air : 4) && other.block !== block) cost += 40
         all.push({ box, block })
-        if (box[1] >= tall || box[0] >= 1000) continue
-        const share = (box[2] - box[0]) * (box[3] - box[1]) / total * (title ? 1 : 0.7), cells = this.cells(box)
+        const seen = this.onPicture(box)
+        if (!seen) continue
+        const share = (box[2] - box[0]) * (box[3] - box[1]) / total * (title ? 1 : 0.7), cells = this.cells(seen)
         if (this.behind && title) {
           const covered = this.mean(sums.cutout, cells)
           hidden = Math.max(hidden, covered)
@@ -48,8 +55,10 @@ export class Ground {
           continue
         }
         const figure = this.mean(sums.figure, cells), covered = this.mean(solid, cells)
-        for (const [left, top, right, bottom] of clear) if (Math.min(box[2], right) > Math.max(box[0], left) && Math.min(box[3], bottom) > Math.max(box[1], top)) cost += 25
-        cost += 9 * Math.max(0, covered - 0.05) + share * (3.4 * figure + 16 * covered + (title ? 13 * (1.25 - weight) : 11) * this.mean(sums.rough, cells))
+        for (const [left, top, right, bottom] of clear) if (Math.min(seen[2], right) > Math.max(seen[0], left) && Math.min(seen[3], bottom) > Math.max(seen[1], top)) cost += 25
+        const [left, top, right, bottom] = seen, far = 2 * air, near = this.cells([left - far, top - far, right + far, bottom + far])
+        // a small figure under a long line would get lost in the mean
+        cost += Math.min(5, 0.8 * this.mean(solid, near) * (near[2] - near[0]) * (near[3] - near[1])) + 9 * Math.max(0, covered - 0.05) + share * (3.4 * figure + 16 * covered + (title ? 13 * (1.25 - weight) : 11) * this.mean(sums.rough, cells))
         const under = Math.max((this.lights[0] + 0.05) / (this.mean(sums.high, cells) + 0.05), (this.mean(sums.low, cells) + 0.05) / (this.lights[1] + 0.05))
         cost += share * 2.2 * Math.max(0, Math.log2(needs(block) * 1.25 / under))
       }
@@ -60,11 +69,12 @@ export class Ground {
 
   /** The weakest contrast an ink has under these letters, but for a tenth of the cells. */
   contrast(ink, boxes) {
-    const value = luminance(ink), { grid, tall } = this.scene, found = []
+    const value = luminance(ink), { grid } = this.scene
     let worst = Infinity
     for (const box of boxes) {
-      if (box[1] >= tall || box[0] >= 1000) { worst = Math.min(worst, ratio(value, luminance(this.paper))); continue }
-      const [x0, y0, x1, y1] = this.cells(box), own = []
+      const seen = this.onPicture(box)
+      if (!seen) { worst = Math.min(worst, ratio(value, luminance(this.paper))); continue }
+      const [x0, y0, x1, y1] = this.cells(seen), own = []
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
         const cell = y * grid.columns + x
         own.push(Math.min(ratio(value, grid.low[cell]), ratio(value, grid.high[cell])))
@@ -80,17 +90,30 @@ export class Ground {
     const { inks } = this.scene, plain = [inks.light, inks.dark]
     const best = boxes => plain.map(ink => ({ ink, value: this.contrast(ink, boxes) })).sort((a, b) => b.value - a.value)[0]
     const title = blocks.find(block => block.role === 'title')
-    const own = inks.own.map(one => ({ ...one, value: this.contrast(one.ink, title.boxes) })).filter(one => one.value >= 3 && one.strength > 0.085)
+    const own = inks.own.filter(one => one.strength > 0.085).map(one => this.readable(one, title.boxes)).filter(Boolean)
     title.ink = (own.sort((a, b) => b.strength * Math.min(b.value, 6) - a.strength * Math.min(a.value, 6))[0] ?? best(title.boxes)).ink
     const small = blocks.filter(block => block !== title), whole = best(small.flatMap(block => block.boxes))
     for (const block of small) {
       const same = this.contrast(title.ink, block.boxes)
-      block.ink = same >= 5.5 && block.voice === title.voice ? title.ink : whole.value >= 4 ? whole.ink : best(block.boxes).ink
+      block.ink = same >= 7 && block.voice === title.voice ? title.ink : whole.value >= 7 ? whole.ink : best(block.boxes).ink
     }
   }
 
+  /** A colour of the picture, made darker or lighter until the title can be read in it, as long as it stays that colour. */
+  readable(own, boxes) {
+    const parts = [1, 3, 5].map(at => parseInt(own.ink.slice(at, at + 2), 16)), full = 255 / Math.max(...parts, 1)
+    for (const share of [0, 0.1, 0.2, 0.3, 0.4]) for (const lighter of [false, true]) {
+      // as bright as it can be first, white only after that, or it turns pale
+      const bright = Math.min(full, 1 + 1.5 * share), white = lighter ? Math.max(0, share - (full - 1) / 1.5) : 0
+      const ink = `#${parts.map(part => Math.round(lighter ? part * bright * (1 - white) + 255 * white : part * (1 - share)).toString(16).padStart(2, '0')).join('')}`
+      const value = this.contrast(ink, boxes)
+      if (value >= needs({ role: 'title' })) return { ...own, ink, value, strength: own.strength * (1 - share / 2) }
+    }
+    return null
+  }
+
   pale(blocks) {
-    return blocks.reduce((sum, block) => sum + 1.6 * Math.max(0, Math.log2(needs(block) / this.contrast(block.ink, block.boxes))), 0)
+    return blocks.reduce((sum, block) => sum + 4 * Math.max(0, Math.log2(needs(block) / this.contrast(block.ink, block.boxes))), 0)
   }
 }
 
