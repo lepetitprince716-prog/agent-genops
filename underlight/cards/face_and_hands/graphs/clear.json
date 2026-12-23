@@ -8,6 +8,9 @@
    "places": [
     "find.places"
    ],
+   "detail": [
+    "blend.blend_factor"
+   ],
    "seed": [
     "draw.seed"
    ]
@@ -39,6 +42,7 @@
      "model",
      "developer",
      "draw",
+     "blend",
      "back"
     ],
     "title": "name",
@@ -48,7 +52,7 @@
     ],
     "size": [
      420,
-     260
+     290
     ],
     "names": {
      "IMAGE": "result",
@@ -56,9 +60,14 @@
      "UNDERLIGHT_CUT": "where",
      "find.each": "places",
      "cut.piece": "piece",
-     "draw.result": "fresh"
+     "draw.result": "fresh",
+     "blend.IMAGE": "fresh"
     },
     "show": [
+     {
+      "control": "detail",
+      "label": "detail"
+     },
      {
       "control": "seed",
       "label": "dial.seed"
@@ -87,6 +96,7 @@
    "model": "part.model",
    "developer": "part.developer",
    "draw": "part.sharpen",
+   "blend": "part.blend",
    "back": "part.back",
    "save": "part.save"
   }
@@ -158,11 +168,26 @@
    "prepass": 0.0
   }
  },
+ "blend": {
+  "class_type": "ImageBlend",
+  "inputs": {
+   "image1": [
+    "cut",
+    0
+   ],
+   "image2": [
+    "draw",
+    0
+   ],
+   "blend_factor": 0.7,
+   "blend_mode": "normal"
+  }
+ },
  "back": {
   "class_type": "UnderlightPutAllBack",
   "inputs": {
    "pieces": [
-    "draw",
+    "blend",
     0
    ],
    "cuts": [

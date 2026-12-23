@@ -462,7 +462,7 @@
    "family": "krea2"
   },
   {
-   "id": "fix-drawing",
+   "id": "redraw-faces",
    "name": "Anima Inpainting",
    "jobs": [
     "fix"
@@ -488,7 +488,7 @@
    "family": "anima"
   },
   {
-   "id": "fix-photo",
+   "id": "clear-faces",
    "name": "SeedVR2",
    "jobs": [
     "fix"
@@ -512,12 +512,12 @@
   },
   {
    "id": "enlarge",
-   "name": "SeedVR2 + Nomos2",
+   "name": "SeedVR2",
    "jobs": [
     "enlarge"
    ],
    "offer": "yes",
-   "terms": "cc-by-4.0",
+   "terms": "apache-2.0",
    "needs": {
     "card_gb": 8,
     "memory_gb": 16,
@@ -526,7 +526,6 @@
    "files": [
     "seedvr2-3b-int8",
     "seedvr2-vae",
-    "nomos2-realplksr",
     "drawn-or-photo"
    ]
   },
@@ -561,7 +560,8 @@
     "easy_memory_gb": 8
    },
    "files": [
-    "realesrgan-anime-6b"
+    "realesrgan-anime-6b",
+    "drawn-or-photo"
    ]
   },
   {

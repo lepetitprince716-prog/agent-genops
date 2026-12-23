@@ -64,7 +64,7 @@ class Dials(unittest.TestCase):
         for card, choice in every():
             shown = [item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ()) if item["control"] not in ("prompt", "seed", "negative", "row", *card.takes)]
             laid = {item["control"] for its in card.recipe(choice)["cards"].values() for item in its.get("show", ())}
-            its_own = [control.id for control in card.own_controls() if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
+            its_own = [control.id for control in card.own_controls(choice) if control.kind in ("number", "choice") or control.kind == "switch" and control.id in laid]
             outside = [*its_own, *(dial.id for dial in choice.dials if not dial.inside)][: 6 if choice.dial("width") else 5]
             self.assertEqual(shown, outside, f"{card.id} {choice.id}")
             for its in card.recipe(choice)["cards"].values():

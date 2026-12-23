@@ -1,9 +1,9 @@
 {
- "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. Hands get better more often than worse, not always: take them only when they need it.",
+ "finish.you_see": "Every place found, with its number. Look at each at full size. Leave out what is good, and add words for what must stay: beard, glasses, where they look, what the mouth does. The model clear never changes how many fingers there are; redraw does, not always for the better.",
  "finish.none": "No face and no hand was found. Look at the picture: a place you see can be given as a box in settings.places.",
  "finish.next.make": "重畫選好的地方。",
- "finish.done_one": "重畫了 1 處，其他地方原封不動。",
- "finish.done": "重畫了 {count} 處，其他地方原封不動。",
+ "finish.done_one": "修了 1 處，其他地方原封不動。",
+ "finish.done": "修了 {count} 處，其他地方原封不動。",
  "finish.and": "，",
  "finish.face": "{count} 張臉",
  "finish.faces": "{count} 張臉",

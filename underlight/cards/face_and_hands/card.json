@@ -10,15 +10,33 @@
  "gives": "picture",
  "controls": [
   {
+   "id": "detail",
+   "kind": "number",
+   "default": 0.7,
+   "low": 0.1,
+   "high": 1,
+   "step": 0.05,
+   "only_for": [
+    "clear"
+   ]
+  },
+  {
    "id": "seed",
    "kind": "seed"
   }
  ],
  "choices": [
   {
-   "id": "drawing",
-   "graph": "drawing.json",
-   "model": "fix-drawing",
+   "id": "clear",
+   "graph": "clear.json",
+   "model": "clear-faces",
+   "writing": "",
+   "smallest_card": 8
+  },
+  {
+   "id": "redraw",
+   "graph": "redraw.json",
+   "model": "redraw-faces",
    "writing": "",
    "smallest_card": 8,
    "dials": [
@@ -53,13 +71,6 @@
      ]
     }
    ]
-  },
-  {
-   "id": "photo",
-   "graph": "photo.json",
-   "model": "fix-photo",
-   "writing": "",
-   "smallest_card": 8
   }
  ]
 }

@@ -26,6 +26,9 @@ NAMES = (*(name for name, _ in FILES.values()), PHOTOGRAPHED[0], MANNER)
 _LONGEST_SIDE = 1280
 _GRID = 32
 _SAME = 0.5
+_TO_SPREAD = 0.2089
+"""From the mean of this ripple to the spread of the grain, after Immerkaer."""
+_GRAIN = 0.8
 
 Files = Callable[[str], Path]
 
@@ -36,10 +39,10 @@ def find(colours: np.ndarray, wanted: Iterable[Part], file: Files) -> list[Found
     found: list[Found] = []
     for part in dict.fromkeys(wanted):
         name, sure = FILES[part]
-        there = _drawn(picture, part, _network(file(name)), sure)
-        if part == "face":
-            there += _photographed(picture, _network(file(PHOTOGRAPHED[0])), PHOTOGRAPHED[1])
-        found += _once(there)
+        if part == "face" and manner(colours, file) == "photo":
+            found += _once(_photographed(picture, _network(file(PHOTOGRAPHED[0])), PHOTOGRAPHED[1]))
+        else:
+            found += _once(_drawn(picture, part, _network(file(name)), sure))
     return sorted(found, key=lambda one: (one.left + one.right, one.top))
 
 
@@ -48,6 +51,14 @@ def manner(colours: np.ndarray, file: Files) -> Manner:
     small = F.interpolate(_batch(colours), size=(384, 384), mode="bilinear", antialias=True, align_corners=False)
     drawn, photographed = next(iter(_network(file(MANNER))(small * 2 - 1).values()))[0].tolist()
     return "photo" if photographed > drawn else "drawing"
+
+
+def is_grainy(colours: np.ndarray) -> bool:
+    """Paper, paint and film lie as fine grain even over the calm places of a picture. Flat colour and clean lines have none there."""
+    grey = _batch(colours).mean(1, keepdim=True) * 255
+    ripple = torch.tensor([[1.0, -2, 1], [-2, 4, -2], [1, -2, 1]])[None, None]
+    fine = F.avg_pool2d(F.conv2d(grey, ripple).abs(), 16) * _TO_SPREAD
+    return bool(fine.numel()) and torch.quantile(fine, 0.25).item() > _GRAIN
 
 
 @lru_cache(maxsize=5)

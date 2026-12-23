@@ -3,7 +3,7 @@ import { ask, say } from '../server.js'
 import { desk, drawnFromWords, pictureAt } from '../state.js'
 import { act, sendOrKeep } from '../actions.js'
 import { drawPens } from '../pens.js'
-import { button, ruler, styled, takes, ways } from './beside.js'
+import { button, ruler, strengthOf, styled, takes, ways } from './beside.js'
 
 styled()
 
@@ -15,7 +15,7 @@ const SMALLEST = .012
  * `beside` is what lies on the sheet with the words: how many of which, by which model, how much is redrawn.
  */
 export function partsOver(version, name, width, card, away) {
-  let places = [], found = null, adds = 'face', way = null, denoise = null, pulled = null
+  let places = [], found = null, adds = 'face', way = null, much = null, pulled = null
   const rings = h('div', { class: 'rings' })
   const tools = Object.fromEntries(KINDS.map(kind => [kind, h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', onclick: () => { adds = kind; draw() } }, h('span', {}, say(`parts.mark.${kind}`)))]))
   const view = h('div', { class: 'view marking' }, h('img', { src: pictureAt(name, version.picture, width), alt: version.idea, draggable: 'false' }), rings)
@@ -30,12 +30,12 @@ export function partsOver(version, name, width, card, away) {
     for (const kind of KINDS) tools[kind].setAttribute('aria-pressed', kind === adds)
     rings.replaceChildren(...places.map(ring))
     if (!found) return beside.replaceChildren(h('p', { class: 'line quiet', role: 'status' }, say('parts.looking')))
-    const its = taken(), dial = its?.dials.find(({ id }) => id === 'denoise')
+    const its = taken(), dial = strengthOf(card, its)
     beside.replaceChildren(
       h('div', { class: 'several', role: 'group', 'aria-label': card.name }, ...KINDS.map(all)),
       ...[!places.length && h('p', { class: 'line', role: 'status' }, say('parts.none')), chosen().some(({ part }) => part === 'hand') && h('p', { class: 'line' }, say('parts.hands')),
-        ways(found.ways, its, id => { way = id; denoise = null; draw() }),
-        dial && ruler(dial, denoise, value => { denoise = value }, [say('parts.keeps'), say('parts.new')], draw)].filter(Boolean),
+        ways(found.ways, its, id => { way = id; much = null; draw() }),
+        dial && ruler(dial, much, value => { much = value }, draw)].filter(Boolean),
       h('div', { class: 'start' }, h('span', { class: 'quiet' }, takes(its, chosen().length)), button(say('parts.draw'), start, !chosen().length)))
   }
 
@@ -80,7 +80,7 @@ export function partsOver(version, name, width, card, away) {
   }
 
   const start = () => sendOrKeep('draw', { idea: drawnFromWords(version)?.idea || desk.sheet.title, card: card.id, model: way ?? taken().id, sheet: desk.sheet.id, settings: {
-    picture: version.id, places: chosen().map(({ part, box }) => ({ part, box })), ...denoise !== null && { denoise }
+    picture: version.id, places: chosen().map(({ part, box }) => ({ part, box })), ...much !== null && { [strengthOf(card, taken()).id]: much }
   } })
 
   draw()

@@ -33,10 +33,7 @@
     "parts": [
      "lines_model",
      "lines",
-     "size",
-     "model",
-     "developer",
-     "sharpen"
+     "size"
     ],
     "title": "name",
     "at": [
@@ -53,7 +50,9 @@
      "image": "picture",
      "original": "picture",
      "lines.IMAGE": "larger",
-     "size.result": "larger"
+     "size.result": "larger",
+     "sharpen.result": "fresh",
+     "blend.IMAGE": "larger"
     },
     "show": [
      {
@@ -83,9 +82,6 @@
    "lines_model": "part.lines_model",
    "lines": "part.lines",
    "size": "part.size",
-   "model": "part.model",
-   "developer": "part.developer",
-   "sharpen": "part.sharpen",
    "save": "part.save"
   }
  },
@@ -98,7 +94,7 @@
  "lines_model": {
   "class_type": "UpscaleModelLoader",
   "inputs": {
-   "model_name": "4xNomos2_realplksr_dysample.safetensors"
+   "model_name": "RealESRGAN_x4plus_anime_6B.pth"
   }
  },
  "lines": {
@@ -128,44 +124,11 @@
    "scale": 4.0
   }
  },
- "model": {
-  "class_type": "UNETLoader",
-  "inputs": {
-   "unet_name": "seedvr2_3b_int8_convrot.safetensors",
-   "weight_dtype": "default"
-  }
- },
- "developer": {
-  "class_type": "VAELoader",
-  "inputs": {
-   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
-  }
- },
- "sharpen": {
-  "class_type": "UnderlightDetail",
-  "inputs": {
-   "picture": [
-    "size",
-    0
-   ],
-   "model": [
-    "model",
-    0
-   ],
-   "vae": [
-    "developer",
-    0
-   ],
-   "seed": 0,
-   "tile": 1536,
-   "prepass": 0.0
-  }
- },
  "save": {
   "class_type": "UnderlightKeepLarger",
   "inputs": {
    "picture": [
-    "sharpen",
+    "size",
     0
    ],
    "original": [

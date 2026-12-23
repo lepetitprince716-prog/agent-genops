@@ -12,9 +12,17 @@ export function styled() {
 export const ways = (known, now, choose) => known.length > 1 && h('div', { class: 'several', role: 'group', 'aria-label': say('cards.dial.model') }, ...known.map(({ id, name }) =>
   h('button', { type: 'button', class: 'opt', 'data-pen': 'ring', 'aria-pressed': String(id === now?.id), onclick: () => choose(id) }, name)))
 
+/** The one number that says how much changes with this model: a setting of the card, or a dial of the model. */
+export function strengthOf(card, way) {
+  const setting = card.settings.find(({ kind, only_for }) => kind === 'number' && only_for?.includes(way?.id))
+  if (setting) return { ...setting, tested: setting.default, ends: ['parts.soft', 'parts.sharp'] }
+  const dial = way?.dials.find(({ id }) => id === 'denoise')
+  return dial && { ...dial, ends: ['parts.keeps', 'parts.new'] }
+}
+
 /** One number on the desk's own ruler. `set` hears every move, `null` for the tested value; `done` when the hand lets go. */
-export function ruler(dial, held, set, ends, done) {
-  const one = oneRuler({ knob: { ...dial, ...ends && { ends } }, say, letGo: done, turned(value) { const free = value === dial.tested; set(free ? null : value); one.set({ value, held: !free }) } })
+export function ruler(dial, held, set, done) {
+  const one = oneRuler({ knob: { ...dial, ends: dial.ends?.map(end => say(end)) }, say, letGo: done, turned(value) { const free = value === dial.tested; set(free ? null : value); one.set({ value, held: !free }) } })
   one.set({ value: held ?? dial.tested, held: held !== null })
   return one.element
 }

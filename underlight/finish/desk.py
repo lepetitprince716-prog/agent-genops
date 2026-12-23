@@ -35,14 +35,14 @@ def find_parts(
     paper = sheets.read(call, sheet)
     found = paper.version(version) if version else on_top(paper)
     picture = _opened(call, paper.id, found.id)
-    seen, manner = _seen(call, picture)
+    seen = _seen(call, picture)
     from . import places
 
     chosen = [place for place in seen if place.part == "face"]
     told = {
-        "sheet": paper.id, "version": found.id, "manner": manner,
+        "sheet": paper.id, "version": found.id,
         "places": [{"number": number, **place.told(), "pixels": round((place.box[2] - place.box[0]) * picture.width)} for number, place in enumerate(seen, 1)],
-        "ways": _ways(call, CARD, manner, picture.size),
+        "ways": _ways(call, CARD, "", picture.size),
     }
     if call.door == "page":
         return Answer(told)
@@ -72,18 +72,16 @@ def _places(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
     """The places somebody chose, or every face there is."""
     from . import places
 
-    manner = ""
     if given:
         try:
             chosen = places.read(given)
         except ValueError as wrong:
             raise Trouble("wrong_places", Repair("find_parts", {"sheet": paper.id}), why=str(wrong)) from None
     else:
-        seen, manner = _seen(call, _opened(call, paper.id, paper.now))
-        chosen = [place for place in seen if place.part == "face"]
+        chosen = [place for place in _seen(call, _opened(call, paper.id, paper.now)) if place.part == "face"]
     if not chosen:
         raise Trouble("no_parts", Repair("mark_place", {"sheet": paper.id}))
-    return Taken({name: [place.told() for place in chosen]}, {name: places.written(chosen)}, choice=manner or _manner(call, paper))
+    return Taken({name: [place.told() for place in chosen]}, {name: places.written(chosen)})
 
 
 @kind("larger")
@@ -94,21 +92,22 @@ def _larger(call: Call, paper: sheets.Sheet, name: str, given: Any) -> Taken:
         version = paper.version(version.source)
     if version.width * version.height * 4 > MOST_PIXELS:
         raise Trouble("large_enough", size=f"{version.width} x {version.height}")
-    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_manner(call, paper, version.id))
+    return Taken({name: version.id}, {name: loadable(call, paper.id, version.id)}, version.id, (version.width, version.height), choice=_material(call, paper.id, version.id))
 
 
-def _manner(call: Call, paper: sheets.Sheet, version: str = "") -> str:
-    """Drawn or photographed, told by the picture itself. Nothing while the file that tells them apart is not here."""
+def _material(call: Call, sheet: str, version: str) -> str:
+    """Whether lines and flat colour are enlarged, or something with grain: a photo, paint, paper. The picture tells it itself, once the network that knows photos is here."""
     from . import parts
 
     lying = networks(call)
     if parts.MANNER not in lying:
         return ""
+    colours = _colours(_opened(call, sheet, version))
     with _one_at_a_time:
-        return parts.manner(_colours(_opened(call, paper.id, version or paper.now)), lying.__getitem__)
+        return "photo" if parts.is_grainy(colours) or parts.manner(colours, lying.__getitem__) == "photo" else "drawing"
 
 
-def _seen(call: Call, picture: Image.Image) -> tuple[list[Place], str]:
+def _seen(call: Call, picture: Image.Image) -> list[Place]:
     from . import parts, places
 
     lying = networks(call)
@@ -118,7 +117,7 @@ def _seen(call: Call, picture: Image.Image) -> tuple[list[Place], str]:
         raise not_here(choice, missing(call, choice.model))
     colours = _colours(picture)
     with _one_at_a_time:
-        return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__)), parts.manner(colours, lying.__getitem__)
+        return places.of(parts.find(colours, ("face", "hand"), lying.__getitem__))
 
 
 def networks(call: Call) -> dict[str, Path]:
@@ -133,19 +132,29 @@ def ways_to_enlarge(call: Call, sheet: Annotated[str, "Which sheet."], version: 
     """The picture that would be enlarged, and the models that can, with the time each takes here or what it would still have to fetch."""
     paper = sheets.read(call, sheet)
     taken = _larger(call, paper, "picture", version)
-    return Answer({"version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": _small_faces(call, paper, taken), "ways": _ways(call, ENLARGE, taken.choice, taken.size)})
+    faces = _faces(call, paper, taken.source)
+    small = 0 if _cleared(paper, taken.source) else sum((place.box[2] - place.box[0]) * taken.size[0] < SMALL_FACE for place in faces)
+    largest = max(faces, key=lambda place: place.box[2] - place.box[0], default=None)
+    return Answer({
+        "version": taken.source, "width": taken.size[0], "height": taken.size[1], "most": MOST_PIXELS, "small_faces": small,
+        "look_at": [(largest.box[0] + largest.box[2]) / 2, (largest.box[1] + largest.box[3]) / 2] if largest else [0.5, 0.4],
+        "ways": _ways(call, ENLARGE, taken.choice, taken.size),
+    })
 
 
-def _small_faces(call: Call, paper: sheets.Sheet, taken: Taken) -> int:
-    """How many faces should be drawn anew before the picture grows. None once that was done."""
-    version = paper.version(taken.source)
-    while version.card != CARD and version.source:
-        version = paper.version(version.source)
+def _faces(call: Call, paper: sheets.Sheet, version: str) -> list[Place]:
     try:
-        seen = [] if version.card == CARD else _seen(call, _opened(call, paper.id, taken.source))[0]
+        return [place for place in _seen(call, _opened(call, paper.id, version)) if place.part == "face"]
     except Trouble:  # the networks are not here yet, and enlarging can do without
-        return 0
-    return sum(place.part == "face" and (place.box[2] - place.box[0]) * taken.size[0] < SMALL_FACE for place in seen)
+        return []
+
+
+def _cleared(paper: sheets.Sheet, version: str) -> bool:
+    """Whether the faces were made clear on the way to this version."""
+    its = paper.version(version)
+    while its.card != CARD and its.source:
+        its = paper.version(its.source)
+    return its.card == CARD
 
 
 def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[dict[str, Any]]:
@@ -155,7 +164,7 @@ def _ways(call: Call, card_id: str, manner: str, size: tuple[int, int]) -> list[
     told = []
     for choice, known in zip(card.choices, shelf.told(call, card)["models"]):
         absent = missing(call, choice.model)
-        seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls()}, size=size)
+        seconds = 0 if absent else timing.expected(call, card, choice, {control.id: control.default for control in card.own_controls(choice)}, size=size)
         its = {"id": choice.id, "name": known["name"], "fetch": told_size(sum(file["bytes"] for file in absent)) if absent else "", "stands": choice == stands, "seconds": seconds}
         told.append({**its, "dials": known.get("dials", [])} if call.door == "page" else {name: value for name, value in its.items() if value})
     return told

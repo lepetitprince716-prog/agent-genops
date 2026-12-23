@@ -50,7 +50,9 @@
      "image": "picture",
      "original": "picture",
      "lines.IMAGE": "larger",
-     "size.result": "larger"
+     "size.result": "larger",
+     "sharpen.result": "fresh",
+     "blend.IMAGE": "larger"
     },
     "show": [
      {

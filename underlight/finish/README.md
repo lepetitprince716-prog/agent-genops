@@ -3,13 +3,14 @@
 | File | Holds |
 |---|---|
 | `onnx_file.py` | runs a small ONNX network with torch. ComfyUI's Python has no ONNX runtime, and the detectors are published as ONNX only |
-| `parts.py` | finds faces, hands and eyes on the processor, and tells a drawing from a photo |
+| `parts.py` | finds faces, hands and eyes on the processor, tells a drawing from a photo, and grain from flat colour |
 | `places.py` | what the desk keeps of a place, and the area it covers |
 | `nodes.py` | the nodes |
 | `larger.py` | an enlarged picture in the numbers of its file: 8 or 16 bits, transparency, colour profile |
 | `sr/` | an unchanged copy of the tiled enlarger from [comfyui-moss-sr](https://github.com/lepetitprince716-prog/comfyui-moss-sr); changes are made there and copied here together with `source.json` |
 | `desk.py` | what the cards take, and what a person and an AI see before anything is drawn |
 | `../cards/face_and_hands/`, `../cards/enlarge/` | the cards |
+| `../desk/page/finish/` | the tools on the page: numbered places, the size before and after, the picture at its real size |
 
 ## How several places are drawn in one go
 
@@ -18,6 +19,20 @@ LoadImage ─► Find faces and hands ─► each place ─► Cut out the marke
 ```
 
 `each place` is a list, and ComfyUI runs what follows once for every entry. So one graph draws one face or twelve, one after the other, and never needs more memory than for one. No pixel belongs to two places: a hand before a face keeps what it covers.
+
+## Which model does what, and why
+
+| Card | Choice | Model | Tried |
+|---|---|---|---|
+| faces and hands | `clear` | SeedVR2 on the piece at one megapixel, seven tenths of it blended in | 18 faces, 48 to 301 pixels wide, 13 drawn and 5 photographed: 17 clearer with the same look, in one a nearly closed eye opened a little. In the photos the likeness by a face network was 0.95 on average and never below 0.90; different people reach 0.45 |
+| | `redraw` | Anima Inpainting | the same faces at 0.35 to 0.7: green eyes became teal, a closed eye opened, a straight mouth smiled. So it is for faces that are broken, with words for what must stay |
+| enlarge | `drawing` | Real-ESRGAN Anime | clean lines, flat colour stays flat; paper and grain are smoothed away |
+| | `photo` | SeedVR2 in tiles, six tenths blended in | skin, cloth, paint and paper stay. All of it is too hard: freckles become spots |
+| | `quick` | Nomos2 | thirty megabytes, good for photos too; it makes coloured dots out of watercolour grain |
+
+Not used, although it was the first plan: Nomos2 followed by SeedVR2 for drawings. It drew worm-like patterns into a watercolour and gave a cartoon figure new eyelashes. The round at half size first (`prepass`) makes skin and eyes harder still.
+
+Hands: `clear` never changed the number of fingers (18 hands). `redraw` at 0.45 made three of twenty better and two worse, and from 0.55 on fingers go missing. So hands are found and left out until somebody takes them.
 
 ## The networks
 
@@ -28,7 +43,7 @@ LoadImage ─► Find faces and hands ─► each place ─► Cut out the marke
 | `face_detection_yunet_2023mar` | faces in photos | MIT, by Shiqi Yu |
 | `anime_real_cls_mobilenetv3_v1.4` | drawing or photo | OpenRAIL, by deepghs |
 
-They are downloaded from their authors and are not part of this pack. For another one, add its file to `models/models.json` and its line to `parts.FILES`. A step the reader does not know is named when the file is opened; teach it in `_STEPS`.
+A photo is searched by the network for photos alone, because the one for drawings also finds faces in folds of cloth. They are downloaded from their authors and are not part of this pack. For another one, add its file to `models/models.json` and its line to `parts.FILES`. A step the reader does not know is named when the file is opened; teach it in `_STEPS`.
 
 ## What bites
 

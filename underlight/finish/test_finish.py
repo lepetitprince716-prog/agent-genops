@@ -100,6 +100,12 @@ class Reading(unittest.TestCase):
         one, same, other = parts.Found("face", 0.1, 0.1, 0.3, 0.3, 0.7), parts.Found("face", 0.11, 0.1, 0.32, 0.31, 0.9), parts.Found("face", 0.6, 0.1, 0.8, 0.3, 0.8)
         self.assertEqual(parts._once([one, same, other]), [same, other])
 
+    def test_paper_has_grain_and_flat_colour_has_none(self):
+        flat = np.zeros((200, 300, 3), np.float32)
+        flat[:, 150:] = (0.8, 0.3, 0.2)
+        paper = np.clip(flat + np.random.default_rng(1).normal(0, 1.5 / 255, flat.shape[:2])[..., None], 0, 1).astype(np.float32)
+        self.assertEqual((parts.is_grainy(flat), parts.is_grainy(paper)), (False, True))
+
     def test_places_come_from_left_to_right_where_they_are(self):
         """A stand-in for the network marks one place in its own pixels; the answer is in shares of the picture."""
         def network(picture):
@@ -152,12 +158,12 @@ class Desk(unittest.TestCase):
         self.root = Path(folder.name)
         self.comfy = mock.Mock()
         self.comfy.get.side_effect = lambda path: {kind: NODES[kind]} if (kind := path.removeprefix("/object_info/")) in NODES else {"devices": [{"name": "none"}]}
-        self.seen, self.manner = [FACE, HAND], "drawing"
+        self.seen, self.material = [FACE, HAND], "drawing"
         patches = (
             mock.patch.dict("sys.modules", {"folder_paths": mock.Mock(get_temp_directory=lambda: str(self.root / "temp"))}),
             mock.patch.object(drawing, "missing", return_value=[]), mock.patch.object(desk, "missing", return_value=[]),
-            mock.patch.object(desk, "_seen", side_effect=lambda call, picture: (places.read(self.seen), self.manner)),
-            mock.patch.object(desk, "_manner", side_effect=lambda *_: self.manner),
+            mock.patch.object(desk, "_seen", side_effect=lambda call, picture: places.read(self.seen)),
+            mock.patch.object(desk, "_material", side_effect=lambda *_: self.material),
         )
         for patch in patches:
             patch.start()
@@ -188,14 +194,26 @@ class Desk(unittest.TestCase):
 
     def test_with_nothing_said_every_face_is_drawn_anew_and_no_hand(self):
         version = self.make(desk.CARD)
-        self.assertEqual((version.settings["places"], version.choice, version.idea), ([FACE], "drawing", "1 face"))
+        self.assertEqual((version.settings["places"], version.choice, version.idea), ([FACE], "clear", "1 face"))
         self.assertEqual(json.loads(self.sent("UnderlightFindParts")["places"]), [FACE])
 
-    def test_a_photo_goes_to_the_model_for_photos_unless_somebody_names_one(self):
-        self.manner = "photo"
-        self.assertEqual(self.finish(self.make(desk.CARD)).choice, "photo")
+    def test_what_has_grain_goes_to_the_model_that_keeps_it_unless_somebody_names_one(self):
+        self.assertEqual(self.finish(self.make(desk.ENLARGE)).choice, "drawing")
+        self.sheet = bringing.bring_picture(self.page, "mine.png", "another").result["sheet"]
+        self.material = "photo"
         self.assertEqual(self.finish(self.make(desk.ENLARGE)).choice, "photo")
-        self.assertEqual(self.make(desk.CARD, model="drawing").choice, "drawing")
+        self.assertEqual(self.make(desk.ENLARGE, model="quick").choice, "quick")
+
+    def test_a_face_is_redrawn_with_the_words_for_it_only_when_somebody_asks(self):
+        self.finish(self.make(desk.CARD))
+        version = self.make(desk.CARD, model="redraw", settings={"denoise": 0.6})
+        self.assertEqual((version.choice, version.source, self.sent("UnderlightRedraw")["denoise"]), ("redraw", "v1", 0.6))
+        self.assertNotIn("detail", version.settings)
+
+    def test_a_setting_only_another_model_has_says_which(self):
+        with self.assertRaises(Trouble) as raised:
+            self.make(desk.CARD, model="redraw", settings={"detail": 0.5})
+        self.assertEqual((raised.exception.code, raised.exception.repairs[0].given["model"]), ("dial_not_here", "clear"))
 
     def test_an_ai_sees_the_numbers_and_can_send_what_it_got_with_its_own_words(self):
         answer = desk.find_parts(self.chat)
@@ -208,7 +226,7 @@ class Desk(unittest.TestCase):
         self.assertIn("grey beard", self.sent("UnderlightFindParts")["places"])
 
     def test_another_strength_starts_from_the_same_picture_and_places_on_the_new_one_from_that(self):
-        first = self.finish(self.make(desk.CARD))
+        first = self.finish(self.make(desk.CARD, model="redraw"))
         again = self.finish(self.make(desk.CARD, settings={"denoise": 0.6}))
         self.assertEqual((again.source, again.settings["places"], again.settings["seed"]), ("v1", first.settings["places"], first.settings["seed"]))
         self.assertEqual(self.make(desk.CARD, settings={"picture": again.id, "places": [HAND]}).source, again.id)
